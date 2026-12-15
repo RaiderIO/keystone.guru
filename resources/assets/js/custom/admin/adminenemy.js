@@ -1,5 +1,17 @@
 // @ts-nocheck
-class AdminEnemy extends Enemy {
+import {TEEMING_HIDDEN, TEEMING_VISIBLE, c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {DeleteMapState} from '../mapstate/deletemapstate.js';
+import {EnemyForcesCheckpointEnemySelection} from '../mapstate/enemyselection/enemyforcescheckpointenemyselection.js';
+import {EnemyPatrolEnemySelection} from '../mapstate/enemyselection/enemypatrolenemyselection.js';
+import {EnemySelection} from '../mapstate/enemyselection/enemyselection.js';
+import {MDTEnemySelection} from '../mapstate/enemyselection/mdtenemyselection.js';
+import {Enemy} from '../models/enemy.js';
+import {MapObject} from '../models/mapobject.js';
+import {StateManager} from '../statemanager.js';
+import {getHandlebarsDefaultVariables} from '../util.js';
+
+export class AdminEnemy extends Enemy {
 
     constructor(map, layer) {
         super(map, layer);

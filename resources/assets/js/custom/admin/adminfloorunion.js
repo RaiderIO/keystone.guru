@@ -1,5 +1,10 @@
 // @ts-nocheck
-let LeafletIconFloorUnion = L.divIcon({
+import {c} from '../constants.js';
+import {Attribute} from '../models/attribute.js';
+import {Icon} from '../models/icon.js';
+import {rotateLatLng} from '../util.js';
+
+export let LeafletIconFloorUnion = L.divIcon({
     html: '<i class="fas fa-object-group"></i>',
     iconSize: [32, 32],
     className: 'map_icon marker_div_icon_font_awesome map_icon_div_icon_unknown'
@@ -25,7 +30,7 @@ L.Draw.FloorUnion = L.Draw.Marker.extend({
  * @property {Number} size
  * @property {Number} rotation
  */
-class FloorUnion extends Icon {
+export class FloorUnion extends Icon {
     constructor(map, layer) {
         super(map, layer, {name: 'floorunion', has_route_model_binding: true});
 

@@ -1,3 +1,6 @@
+import {AdminDungeonMap} from './admin/admindungeonmap.js';
+import {AdminEnemy} from './admin/adminenemy.js';
+import {AdminPanelControls} from './admin/adminpanelcontrols.js';
 import {EnemyCanvasSpriteCache} from './enemyvisuals/canvas/enemycanvasspritecache.js';
 import {EnemyCanvasStyleProbe} from './enemyvisuals/canvas/enemycanvasstyleprobe.js';
 import {EnemyCanvasLayerGroup, EnemyCanvasRenderer, EnemyPath} from './enemyvisuals/canvas/enemypath.js';
@@ -27,9 +30,10 @@ import {PatherMapState} from './mapstate/pathermapstate.js';
 import {RaidMarkerSelectMapState} from './mapstate/raidmarkerselectmapstate.js';
 
 // ---------------------------------------------------------------------------
-// The map states, enemy selections, map controls, input players and canvas enemy renderer are constructed by their
-// bare global name - by dungeonmap.js, the models, the map object groups, the admin classes and the inline code -
-// which the browser resolves on window when that code runs. Each name must reach the class its module exports.
+// The map states, enemy selections, map controls, input players, canvas enemy renderer and the admin map, enemy and
+// panel controls are constructed or type-checked by their bare global name - by dungeonmap.js, the models, the map
+// object groups, the admin classes and the inline code - which the browser resolves on window when that code runs.
+// Each name must reach the class its module exports.
 // ---------------------------------------------------------------------------
 
 test.each(Object.entries({
@@ -62,6 +66,9 @@ test.each(Object.entries({
     EnemyForcesControls,
     EnemyVisualControls,
     FactionDisplayControls,
+    AdminDungeonMap,
+    AdminEnemy,
+    AdminPanelControls,
 }))('globalThis_given%s_isTheClassItsModuleExports', (name, exportedClass) => {
     // Arrange / Act
     const resolved = globalThis[name];

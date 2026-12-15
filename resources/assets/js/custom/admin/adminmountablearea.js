@@ -1,4 +1,6 @@
-class AdminMountableArea extends MountableArea {
+import {MountableArea} from '../models/mountablearea.js';
+
+export class AdminMountableArea extends MountableArea {
     constructor(map, layer) {
         super(map, layer);
     }

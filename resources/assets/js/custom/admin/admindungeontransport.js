@@ -1,5 +1,12 @@
 // @ts-nocheck
-class AdminDungeonTransport extends DungeonTransport {
+import {CoordinatesService} from '../coordinates/coordinatesservice.js';
+import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
+import {Attribute} from '../models/attribute.js';
+import {DungeonTransport} from '../models/dungeontransport.js';
+import {StateManager} from '../statemanager.js';
+import {LatLng} from '../structs/latlng.js';
+
+export class AdminDungeonTransport extends DungeonTransport {
     constructor(map, layer) {
         super(map, layer);
 
@@ -365,12 +372,4 @@ class AdminDungeonTransport extends DungeonTransport {
 
         this._getMapObjectGroup().unregister([MapObjectGroup.SIGNALS.LOADCOMPLETE, MapObjectGroup.SIGNALS.SAVE_SUCCESS, MapObjectGroup.SIGNALS.OBJECT_DELETED], this);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        AdminDungeonTransport,
-    });
 }

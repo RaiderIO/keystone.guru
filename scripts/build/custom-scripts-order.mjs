@@ -16,28 +16,8 @@ export const customScripts = [
     // depend on them, the map contexts, statemanager.js, dungeonmap.js, the echo objects,
     // messages and handlers, maptilelayer.js, hotkeys.js, the Models block (models/, the
     // polyline, kill zone and icon visuals, routeoverlay/), input/, mapstate/, the canvas enemy
-    // renderer, enemyvisuals/ and mapcontrols/ are ES modules, bundled by scripts/build/modules.mjs
-    // into custom-modules-{version}.js; the layout loads that bundle first
-
-    'resources/assets/js/custom/admin/enemyattaching.js',
-    // Shared by adminenemypatrol.js and adminenemyforcescheckpoint.js
-    'resources/assets/js/custom/admin/adminenemyconnections.js',
-    'resources/assets/js/custom/admin/admindungeonmap.js',
-    'resources/assets/js/custom/admin/adminenemy.js',
-    'resources/assets/js/custom/admin/adminenemymultiedit.js',
-    'resources/assets/js/custom/admin/adminenemypack.js',
-    'resources/assets/js/custom/admin/adminenemypatrol.js',
-    'resources/assets/js/custom/admin/adminfloorunion.js',
-    'resources/assets/js/custom/admin/adminfloorunionarea.js',
-    'resources/assets/js/custom/admin/admindrawcontrols.js',
-    'resources/assets/js/custom/admin/adminpanelcontrols.js',
-    'resources/assets/js/custom/admin/admindungeonfloorswitchmarker.js',
-    'resources/assets/js/custom/admin/admindungeonstart.js',
-    'resources/assets/js/custom/admin/admindungeontransport.js',
-    'resources/assets/js/custom/admin/adminmapicon.js',
-    'resources/assets/js/custom/admin/adminmountablearea.js',
-    // Depends on models/enemyforcescheckpoint.js (base class)
-    'resources/assets/js/custom/admin/adminenemyforcescheckpoint.js',
+    // renderer, enemyvisuals/, mapcontrols/ and admin/ are ES modules, bundled by
+    // scripts/build/modules.mjs into custom-modules-{version}.js; the layout loads that bundle first
 
     // Inline code
     'resources/assets/js/custom/inline/inlinemanager.js',

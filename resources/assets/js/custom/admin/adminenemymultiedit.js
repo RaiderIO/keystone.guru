@@ -1,6 +1,10 @@
 // @ts-nocheck
-const ENEMY_MULTI_SELECT_DRAWN_EVENT = 'enemymultiselect:drawn';
-const ENEMY_MULTI_EDIT_POPUP_ID = 'multi';
+import {DungeonMap} from '../dungeonmap.js';
+import {EnemyMultiEditEnemySelection} from '../mapstate/enemyselection/enemymultieditenemyselection.js';
+import {MapObject} from '../models/mapobject.js';
+
+export const ENEMY_MULTI_SELECT_DRAWN_EVENT = 'enemymultiselect:drawn';
+export const ENEMY_MULTI_EDIT_POPUP_ID = 'multi';
 
 /**
  * Draws a box like a rectangle, but creates nothing: it hands its bounds to AdminEnemyMultiEdit instead.
@@ -33,7 +37,7 @@ L.Draw.EnemyMultiSelect = L.Draw.Rectangle.extend({
  * Edits every enemy inside a box drawn with L.Draw.EnemyMultiSelect at once, through the same popup a single
  * enemy shows. Only the fields the mapper changed are written to the selected enemies.
  */
-class AdminEnemyMultiEdit {
+export class AdminEnemyMultiEdit {
     /**
      * @param {DungeonMap} map
      */
@@ -273,13 +277,4 @@ class AdminEnemyMultiEdit {
         this.map.leafletMap.off(ENEMY_MULTI_SELECT_DRAWN_EVENT, this._onSelectionDrawn);
         this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        AdminEnemyMultiEdit,
-        ENEMY_MULTI_SELECT_DRAWN_EVENT,
-    });
 }

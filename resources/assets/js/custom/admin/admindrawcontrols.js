@@ -1,4 +1,7 @@
-class AdminDrawControls extends DrawControls {
+import {c} from '../constants.js';
+import {DrawControls} from '../mapcontrols/drawcontrols.js';
+
+export class AdminDrawControls extends DrawControls {
     /**
      * @returns {import('../hotkeys.js').DrawTool[]}
      * @protected
@@ -193,8 +196,4 @@ class AdminDrawControls extends DrawControls {
             btnType: 'btn-danger',
         }];
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {AdminDrawControls});
 }

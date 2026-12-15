@@ -1,4 +1,6 @@
-class AdminEnemyPack extends EnemyPack {
+import {EnemyPack} from '../models/enemypack.js';
+
+export class AdminEnemyPack extends EnemyPack {
 
     constructor(map, layer) {
         super(map, layer);

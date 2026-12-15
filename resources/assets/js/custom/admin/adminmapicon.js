@@ -1,4 +1,6 @@
-class AdminMapIcon extends MapIcon {
+import {MapIcon} from '../models/mapicon.js';
+
+export class AdminMapIcon extends MapIcon {
 
     // Actually this class is quite empty. But I'll have it anyway for any possible later additions.
     constructor(map, layer) {

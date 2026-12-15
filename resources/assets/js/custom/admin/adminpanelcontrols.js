@@ -1,10 +1,16 @@
 // @ts-nocheck
+import {MAP_MAX_LAT, MAP_MAX_LNG} from '../constants.js';
+import {CoordinatesService} from '../coordinates/coordinatesservice.js';
+import {MapControl} from '../mapcontrols/mapcontrol.js';
+import {LatLng} from '../structs/latlng.js';
+import {getHandlebarsDefaultVariables, roundHalfAwayFromZero} from '../util.js';
+
 /**
  * Decimals shown for every coordinate in the readout.
  */
-const PRECISION = 3;
+export const PRECISION = 3;
 
-class AdminPanelControls extends MapControl {
+export class AdminPanelControls extends MapControl {
     constructor(map) {
         super(map);
 
