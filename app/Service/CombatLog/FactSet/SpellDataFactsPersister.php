@@ -113,6 +113,7 @@ class SpellDataFactsPersister
                 'event_type'      => CombatLogSpellEventType::SpellCreated,
                 'property'        => null,
                 'combat_log_path' => $combatLogFilePath,
+                'game_version_id' => $result->getGameVersionId(),
             ]);
         }
 
@@ -173,6 +174,7 @@ class SpellDataFactsPersister
             'event_type'      => CombatLogSpellEventType::SchoolRecorded,
             'property'        => null,
             'combat_log_path' => $combatLogFilePath,
+            'game_version_id' => $result->getGameVersionId(),
         ]);
 
         $result->updatedSpell();
@@ -294,6 +296,7 @@ class SpellDataFactsPersister
                 'model_class'     => Spell::class,
                 'model_id'        => $candidate['spell_id'],
                 'combat_log_path' => $combatLogFilePath,
+                'game_version_id' => $result->getGameVersionId(),
             ]);
 
             $result->createdNpcSpell();
@@ -339,7 +342,7 @@ class SpellDataFactsPersister
 
             $result->updatedSpell();
 
-            $this->activityEventService->recordSpellPropertyAdded($observation['spell_id'], $observation['property'], $combatLogFilePath, $observedOn);
+            $this->activityEventService->recordSpellPropertyAdded($observation['spell_id'], $observation['property'], $combatLogFilePath, $result->getGameVersionId(), $observedOn);
         }
     }
 

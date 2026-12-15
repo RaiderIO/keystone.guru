@@ -9,6 +9,7 @@ use App\Models\CombatLog\CombatLogPullObservation;
 use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\CombatLogWalkGraphContribution;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcSpell;
@@ -42,6 +43,7 @@ use App\Service\CombatLog\FactSet\SpellDataFactsPersister;
 use App\Service\CombatLog\Logging\CombatLogDataExtractionServiceLoggingInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
@@ -93,13 +95,14 @@ final class SpellDataFlagEquivalenceTest extends PublicTestCase
     }
 
     #[Test]
-    public function extractData_givenTheSameLogWithTheFlagOffAndOn_writesTheSameRows(): void
+    #[DataProvider('gameVersionProvider')]
+    public function extractData_givenTheSameLogWithTheFlagOffAndOn_writesTheSameRows(bool $withMappingVersion, ?string $expectedGameVersionKey): void
     {
         // Arrange - the fixture's synthetic dungeons, and three spells the database already has: two uncategorised, one
         // of them without a school, so the repair and both assignments run, and one an NPC casts that has a category
         $dungeonIds = [
-            1 => $this->createDungeon(['challenge_mode_id' => 9001, 'map_id' => 9101, 'zone_id' => 9101], withMappingVersion: false)->id,
-            2 => $this->createDungeon(['challenge_mode_id' => 9002, 'map_id' => 9102, 'zone_id' => 9102], withMappingVersion: false)->id,
+            1 => $this->createDungeon(['challenge_mode_id' => 9001, 'map_id' => 9101, 'zone_id' => 9101], withMappingVersion: $withMappingVersion)->id,
+            2 => $this->createDungeon(['challenge_mode_id' => 9002, 'map_id' => 9102, 'zone_id' => 9102], withMappingVersion: $withMappingVersion)->id,
         ];
         Carbon::setTestNow('2026-12-15 12:00:00');
 
@@ -121,6 +124,30 @@ final class SpellDataFlagEquivalenceTest extends PublicTestCase
             ['createdNpcs' => 2, 'createdNpcSpells' => 2, 'createdSpells' => 5, 'createdSpellDungeon' => 3, 'updatedSpells' => 18],
             array_intersect_key($flagOn['result'], array_flip(['createdNpcs', 'createdNpcSpells', 'createdSpells', 'createdSpellDungeon', 'updatedSpells'])),
         );
+        $expectedGameVersionId = $expectedGameVersionKey === null ? null : GameVersion::ALL[$expectedGameVersionKey];
+        $this->assertSame(
+            [
+                'npc_events'   => array_fill(0, 2, $expectedGameVersionId),
+                'spell_events' => array_fill(0, 23, $expectedGameVersionId),
+            ],
+            [
+                'npc_events'   => array_column($flagOn['npc_events'], 'game_version_id'),
+                'spell_events' => array_column($flagOn['spell_events'], 'game_version_id'),
+            ],
+        );
+    }
+
+    /**
+     * @return array<string, array{bool, string|null}>
+     */
+    public static function gameVersionProvider(): array
+    {
+        return [
+            // The default game version is Retail, the one candidate of the fixture's Retail project that maps them
+            'dungeons mapped in Retail' => [true, GameVersion::GAME_VERSION_RETAIL],
+            // Nothing tells the Retail project's candidates apart
+            'dungeons mapped in no game version' => [false, null],
+        ];
     }
 
     /**
@@ -178,8 +205,8 @@ final class SpellDataFlagEquivalenceTest extends PublicTestCase
             'npc_spells'                  => $this->rows(NpcSpell::query()->toBase()->whereIn('npc_id', self::NPC_IDS)->orderBy('npc_id')->orderBy('spell_id')->get(['npc_id', 'spell_id'])),
             'npcs'                        => $this->rows(Npc::query()->toBase()->whereIn('id', self::NPC_IDS)->orderBy('id')->get(['id', 'name', 'classification_id', 'npc_type_id', 'npc_class_id', 'aggressiveness', 'dangerous', 'truesight'])),
             'npc_dungeons'                => $this->rows(NpcDungeon::query()->toBase()->whereIn('npc_id', self::NPC_IDS)->orderBy('npc_id')->get(['npc_id', 'dungeon_id'])),
-            'spell_events'                => $this->rows(CombatLogSpellEvent::query()->toBase()->where('combat_log_path', $this->logPath)->orderBy('id')->get(['spell_id', 'event_type', 'property'])),
-            'npc_events'                  => $this->rows(CombatLogNpcEvent::query()->toBase()->where('combat_log_path', $this->logPath)->orderBy('id')->get(['npc_id', 'event_type', 'model_class', 'model_id'])),
+            'spell_events'                => $this->rows(CombatLogSpellEvent::query()->toBase()->where('combat_log_path', $this->logPath)->orderBy('id')->get(['spell_id', 'event_type', 'property', 'game_version_id'])),
+            'npc_events'                  => $this->rows(CombatLogNpcEvent::query()->toBase()->where('combat_log_path', $this->logPath)->orderBy('id')->get(['npc_id', 'event_type', 'model_class', 'model_id', 'game_version_id'])),
             'spell_property_observations' => $this->rows(CombatLogSpellPropertyObservation::query()->toBase()->where('combat_log_path', $this->logPath)->orderBy('spell_id')->orderBy('property')->get(['spell_id', 'property', 'observed_on', 'created_at'])),
         ];
     }
