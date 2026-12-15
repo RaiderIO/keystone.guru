@@ -20,6 +20,7 @@ use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcSpell;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCategory;
+use App\Models\Spell\SpellCounter;
 use App\Models\Spell\SpellDungeon;
 use App\Repositories\Database\CombatLog\CombatLogEncounterObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
@@ -40,6 +41,8 @@ use App\Service\CombatLog\DataExtractors\NpcCharacteristic\NpcCharacteristicFact
 use App\Service\CombatLog\DataExtractors\NpcCharacteristicDataExtractor;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
+use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFacts;
+use App\Service\CombatLog\DataExtractors\SpellCounterDataExtractor;
 use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFacts;
 use App\Service\CombatLog\DataExtractors\SpellDataExtractor;
 use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
@@ -60,6 +63,7 @@ use App\Service\CombatLog\FactSet\FactSetProcessException;
 use App\Service\CombatLog\FactSet\FactSetProcessInterface;
 use App\Service\CombatLog\FactSet\FactSetReference;
 use App\Service\CombatLog\FactSet\FactSetReferenceFactory;
+use App\Service\CombatLog\FactSet\FactSetSpellCounterDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetSpellDataDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetSubprocessDataExtractor;
 use App\Service\CombatLog\FactSet\Logging\FactSetSubprocessDataExtractorLoggingInterface;
@@ -492,7 +496,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     {
         // Arrange - a stand-in binary that writes its arguments as an NPC row's only spell
         $binary = $this->createBinary(<<<'SH'
-            printf '{"createmissingnpc":{"extractor":"createmissingnpc","npc_sightings":[{"dungeon_id":1,"has_owner":true,"name":"N","npc_id":7}]},"encountermechanic":{"encounter_observations":[{"affix_ids":null,"data":"{}","dungeon_id":1,"duration_ms":5,"encounter_id":8001,"key_level":null,"success":false}],"extractor":"encountermechanic"},"npccharacteristic":{"aura_sightings":[{"npc_id":7,"spell_id":5}],"extractor":"npccharacteristic"},"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"spelldata":{"extractor":"spelldata","npc_spell_candidates":[{"dungeon_id":1,"npc_id":7,"spell_id":5}],"schools_mask_repairs":[{"schools_mask":32,"spell_id":5}],"spell_dungeon_candidates":[{"dungeon_id":1,"spell_id":5}],"spell_properties":[{"property":"aura","spell_id":5}],"spells":[{"name":"S","schools_mask":32,"spell_id":5}]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
+            printf '{"createmissingnpc":{"extractor":"createmissingnpc","npc_sightings":[{"dungeon_id":1,"has_owner":true,"name":"N","npc_id":7}]},"encountermechanic":{"encounter_observations":[{"affix_ids":null,"data":"{}","dungeon_id":1,"duration_ms":5,"encounter_id":8001,"key_level":null,"success":false}],"extractor":"encountermechanic"},"npccharacteristic":{"aura_sightings":[{"npc_id":7,"spell_id":5}],"extractor":"npccharacteristic"},"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"spellcounter":{"counters":[{"dungeon_id":1,"npc_id":null,"property":"counter_vanish","spell_id":5}],"extractor":"spellcounter"},"spelldata":{"extractor":"spelldata","npc_spell_candidates":[{"dungeon_id":1,"npc_id":7,"spell_id":5}],"schools_mask_repairs":[{"schools_mask":32,"spell_id":5}],"spell_dungeon_candidates":[{"dungeon_id":1,"spell_id":5}],"spell_properties":[{"property":"aura","spell_id":5}],"spells":[{"name":"S","schools_mask":32,"spell_id":5}]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
             SH);
 
         try {
@@ -508,6 +512,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             $this->assertSame([['schools_mask' => 32, 'spell_id' => 5]], $facts->spellData->schoolsMaskRepairs);
             $this->assertSame([['dungeon_id' => 1, 'spell_id' => 5]], $facts->spellData->spellDungeonCandidates);
             $this->assertSame([['dungeon_id' => 1, 'npc_id' => 7, 'spell_id' => 5]], $facts->spellData->npcSpellCandidates);
+            $this->assertSame([['dungeon_id' => 1, 'npc_id' => null, 'property' => 'counter_vanish', 'spell_id' => 5]], $facts->spellCounter->counters);
             $this->assertSame([['property' => 'aura', 'spell_id' => 5]], $facts->spellData->spellProperties);
             $this->assertSame([['npc_id' => 7, 'spell_id' => 5]], $facts->npcCharacteristic->auraSightings);
         } finally {
@@ -886,5 +891,146 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         CombatLogSpellEvent::query()->whereIn('combat_log_path', $paths)->delete();
         CombatLogNpcEvent::query()->whereIn('combat_log_path', $paths)->delete();
         CombatLogSpellPropertyObservation::query()->whereIn('combat_log_path', $paths)->delete();
+    }
+
+    #[Test]
+    public function afterExtract_givenTheSpellCounterStandIn_appliesTheCountersOnceAfterTheSpellDataOnTheSharedBuffer(): void
+    {
+        // Arrange - an uncategorised spell the database has, a debuff of the file's spell data and a Vanish counter
+        // on it, cast by an NPC this file creates
+        config(['keystoneguru.combat_log_staleness.event_density_gate_enabled' => false]);
+        $dungeonId = Dungeon::query()->orderBy('id')->firstOrFail()->id;
+        Spell::create(['id' => self::KNOWN_SPELL_ID, 'category' => SpellCategory::Unknown->translationKey(), 'dispel_type' => '', 'icon_name' => '', 'name' => 'Known', 'schools_mask' => 1, 'aura' => false]);
+        $factSet = new FactSet(
+            new NpcWorthFacts([], []),
+            new WalkGraphFacts([]),
+            new EncounterMechanicFacts([]),
+            new CreateMissingNpcFacts([['dungeon_id' => $dungeonId, 'has_owner' => false, 'name' => 'Sighted', 'npc_id' => self::SIGHTED_NPC_ID]]),
+            new SpellDataFacts([], [], [], [], [['property' => SpellProperty::Debuff->value, 'spell_id' => self::KNOWN_SPELL_ID]]),
+            spellCounter: new SpellCounterFacts([['dungeon_id' => $dungeonId, 'npc_id' => self::SIGHTED_NPC_ID, 'property' => SpellProperty::CounterVanish->value, 'spell_id' => self::KNOWN_SPELL_ID]]),
+        );
+        $extractor           = $this->createExtractor($factSet, new ArrayObject());
+        $observationBuffer   = new SpellPropertyObservationBuffer();
+        $npcStandIn          = new FactSetCreateMissingNpcDataExtractor($extractor);
+        $spellDataStandIn    = new FactSetSpellDataDataExtractor($extractor, $observationBuffer);
+        $spellCounterStandIn = new FactSetSpellCounterDataExtractor($extractor, $observationBuffer);
+        $result              = new ExtractedDataResult();
+        $extractor->beforeExtract($result, self::COMBAT_LOG_PATH);
+        $extractor->extractFile($result, self::COMBAT_LOG_PATH, null);
+
+        // Act
+        $npcStandIn->afterExtract($result, self::COMBAT_LOG_PATH);
+        $spellDataStandIn->afterExtract($result, self::COMBAT_LOG_PATH);
+        $spellCounterStandIn->afterExtract($result, self::COMBAT_LOG_PATH);
+        $extractor->afterExtract($result, self::COMBAT_LOG_PATH);
+        $observationsBeforeTheBufferFlush = CombatLogSpellPropertyObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count();
+        $observationBuffer->flush();
+
+        // Assert - one flush wrote both observations, then applied the spell data's property before the counter
+        $this->assertSame(0, $observationsBeforeTheBufferFlush);
+        $this->assertSame(2, CombatLogSpellPropertyObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count());
+        $this->assertSame(SpellCounter::Vanish->value, Spell::query()->whereKey(self::KNOWN_SPELL_ID)->value('counters_mask'));
+        $this->assertSame(
+            [SpellProperty::Debuff->value, SpellProperty::CounterVanish->value],
+            CombatLogSpellEvent::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->where('event_type', CombatLogSpellEventType::PropertyChanged->value)->orderBy('id')->pluck('property')->map(static fn($property) => $property instanceof SpellProperty ? $property->value : $property)->all(),
+        );
+        $this->assertSame([self::KNOWN_SPELL_ID], NpcSpell::query()->where('npc_id', self::SIGHTED_NPC_ID)->pluck('spell_id')->all());
+        $this->assertSame(['createdNpcSpells' => 1, 'addedSpellCounters' => 1], array_intersect_key($result->toArray(), ['addedSpellCounters' => 0, 'createdNpcSpells' => 0]));
+    }
+
+    #[Test]
+    public function createExtractors_givenTheFactsSubprocessFlag_putsTheSpellCounterStandInInSpellCountersPlace(): void
+    {
+        // Arrange
+        config(['keystoneguru.combat_log_facts_subprocess.enabled' => true]);
+
+        // Act
+        $flagOn = app(DataExtractorFactoryInterface::class)->createExtractors();
+        config(['keystoneguru.combat_log_facts_subprocess.enabled' => false]);
+        $flagOff = app(DataExtractorFactoryInterface::class)->createExtractors();
+
+        // Assert
+        $this->assertInstanceOf(FactSetSpellCounterDataExtractor::class, $flagOn->get(3));
+        $this->assertCount(0, $flagOn->filter(static fn(object $extractor) => $extractor instanceof SpellCounterDataExtractor));
+        $this->assertInstanceOf(SpellCounterDataExtractor::class, $flagOff->get(3));
+        $this->assertCount(0, $flagOff->filter(static fn(object $extractor) => $extractor instanceof FactSetSpellCounterDataExtractor));
+    }
+
+    #[Test]
+    public function afterExtract_givenAFailingBinary_countersTheSpellTheFallbackCreated(): void
+    {
+        // Arrange - an NPC's debuff on a player falls off at the player's Vanish
+        config(['keystoneguru.combat_log_staleness.event_density_gate_enabled' => false]);
+        $dungeon = Dungeon::query()->where('challenge_mode_id', '>', 0)->orderBy('id')->firstOrFail();
+        $unit    = sprintf('Creature-0-1-2-3-%d-0000000001', self::FALLBACK_NPC_ID);
+        $logPath = sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir());
+        file_put_contents($logPath, implode(PHP_EOL, [
+            '11/25/2026 09:54:06.0002  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.0.5,PROJECT_ID,1',
+            sprintf('11/25/2026 09:54:06.1002  CHALLENGE_MODE_START,"Dungeon",%d,%d,12,[9,10]', $dungeon->map_id, $dungeon->challenge_mode_id),
+            sprintf('11/25/2026 09:54:06.9002  SPELL_AURA_APPLIED,%s,"T",0xa48,0x0,Player-1-00000001,"P",0x511,0x0,%d,"Fallback Hex",0x20,DEBUFF', $unit, self::FALLBACK_SPELL_ID),
+            '11/25/2026 09:54:08.0002  SPELL_CAST_SUCCESS,Player-1-00000001,"P",0x511,0x80000000,0000000000000000,nil,0x80000000,0x80000000,1856,"Vanish",0x1,Player-1-00000001,0000000000000000,10000,10000,0,0,1470,0,0,0,0,9916,9916,0,1.50,-1.50,0,0.1991,90',
+            sprintf('11/25/2026 09:54:08.0002  SPELL_AURA_REMOVED,%s,"T",0xa48,0x0,Player-1-00000001,"P",0x511,0x0,%d,"Fallback Hex",0x20,DEBUFF', $unit, self::FALLBACK_SPELL_ID),
+        ]) . PHP_EOL);
+        $binary    = $this->createBinary("echo '{\"error\":\"Line 1: boom\"}'\nexit 1");
+        $extractor = new FactSetSubprocessDataExtractor(
+            new FactSetProcess($binary, 10),
+            new FactSetReferenceFactory(),
+            $this->createApplier(),
+            app(CombatLogAffixGroupResolver::class),
+            app(CombatLogServiceInterface::class),
+            $this->createStubPublic(FactSetSubprocessDataExtractorLoggingInterface::class),
+        );
+        $result = new ExtractedDataResult();
+
+        try {
+            // Act
+            $extractor->extractFile($result, $logPath, null);
+            $extractor->afterExtract($result, $logPath);
+        } finally {
+            unlink($logPath);
+            unlink($binary);
+        }
+
+        // Assert
+        $this->assertSame(SpellCounter::Vanish->value, Spell::query()->whereKey(self::FALLBACK_SPELL_ID)->value('counters_mask'));
+        $this->assertTrue(CombatLogSpellPropertyObservation::query()->where('combat_log_path', $logPath)->where('spell_id', self::FALLBACK_SPELL_ID)->where('property', SpellProperty::CounterVanish->value)->exists());
+        $this->assertSame(1, $result->toArray()['addedSpellCounters']);
+    }
+
+    #[Test]
+    public function fromArray_givenASpellPropertyThatIsNoCounter_throws(): void
+    {
+        // Arrange
+        $facts = [
+            'counters' => [
+                ['dungeon_id' => 1, 'npc_id' => null, 'property' => SpellProperty::CounterVanish->value, 'spell_id' => 1],
+                ['dungeon_id' => 1, 'npc_id' => 2, 'property' => SpellProperty::Debuff->value, 'spell_id' => 1],
+            ],
+            'extractor' => SpellCounterFacts::EXTRACTOR,
+        ];
+
+        // Assert
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('counters row 1 is malformed');
+
+        // Act
+        SpellCounterFacts::fromArray($facts);
+    }
+
+    #[Test]
+    public function fromArray_givenACounterWithoutAnNpcKey_throws(): void
+    {
+        // Arrange
+        $facts = [
+            'counters'  => [['dungeon_id' => 1, 'property' => SpellProperty::CounterVanish->value, 'spell_id' => 1]],
+            'extractor' => SpellCounterFacts::EXTRACTOR,
+        ];
+
+        // Assert
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('counters row 0 is malformed');
+
+        // Act
+        SpellCounterFacts::fromArray($facts);
     }
 }

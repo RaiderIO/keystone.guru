@@ -7,6 +7,7 @@ use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFac
 use App\Service\CombatLog\DataExtractors\NpcCharacteristic\NpcCharacteristicFactsCollector;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthContext;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsCollector;
+use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFactsCollector;
 use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFactsCollector;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFactsCollector;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
@@ -59,6 +60,7 @@ final readonly class FactSetFileExtractor
         $encounterMechanicCollector = new EncounterMechanicFactsCollector($this->reference->blockedSpellIds);
         $createMissingNpcCollector  = new CreateMissingNpcFactsCollector($this->reference->summonedNpcIds);
         $spellDataCollector         = new SpellDataFactsCollector($this->reference->blockedSpellIds);
+        $spellCounterCollector      = new SpellCounterFactsCollector($this->reference->spellCounter, $this->reference->blockedSpellIds);
 
         $npcCharacteristicCollector = new NpcCharacteristicFactsCollector();
 
@@ -99,6 +101,7 @@ final readonly class FactSetFileExtractor
                     $encounterMechanicCollector->extract($context, $parsedEvent);
 
                     $npcCharacteristicCollector->extract($parsedEvent);
+                    $spellCounterCollector->extract($context->dungeonId, $parsedEvent);
                 }
             }
         } catch (Exception $exception) {
@@ -114,6 +117,7 @@ final readonly class FactSetFileExtractor
             $createMissingNpcCollector->finish(),
             $spellDataCollector->finish(),
             $npcCharacteristicCollector->finish(),
+            $spellCounterCollector->finish(),
         );
     }
 

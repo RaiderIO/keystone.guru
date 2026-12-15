@@ -2,6 +2,7 @@
 
 namespace App\Service\CombatLog\FactSet;
 
+use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterReference;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use JsonException;
 
@@ -27,20 +28,22 @@ final readonly class FactSetReference
      * @param array<int, list<int>>       $uiMapIdsByDungeonId                dungeon id => the ui map ids of its floors, ascending
      * @param array<int, int>             $uiMapIdMapping                     ui map id => the ui map id its floor stores
      * @param list<int>                   $summonedNpcIds                     NPCs that are summoned without a SUMMON event
+     * @param SpellCounterReference       $spellCounter                       the counter definitions and the spell columns they read
      */
     public function __construct(
-        public array             $dungeonIdsByChallengeModeId,
-        public array             $dungeonIdsByMapId,
-        public array             $projectDungeonIdsByChallengeModeId,
-        public array             $projectDungeonIdsByMapId,
-        public array             $encounterNpcIds,
-        public array             $blockedSpellIds,
-        public array             $charmSpellIds,
-        public array             $defeatedPercentages,
-        public array             $uiMapIdsByDungeonId,
-        public array             $uiMapIdMapping,
-        public WalkGraphSettings $walkGraphSettings,
-        public array             $summonedNpcIds,
+        public array                 $dungeonIdsByChallengeModeId,
+        public array                 $dungeonIdsByMapId,
+        public array                 $projectDungeonIdsByChallengeModeId,
+        public array                 $projectDungeonIdsByMapId,
+        public array                 $encounterNpcIds,
+        public array                 $blockedSpellIds,
+        public array                 $charmSpellIds,
+        public array                 $defeatedPercentages,
+        public array                 $uiMapIdsByDungeonId,
+        public array                 $uiMapIdMapping,
+        public WalkGraphSettings     $walkGraphSettings,
+        public array                 $summonedNpcIds,
+        public SpellCounterReference $spellCounter = new SpellCounterReference(),
     ) {
     }
 
@@ -79,6 +82,7 @@ final readonly class FactSetReference
                 (float)$data['walk_graph']['max_speed'],
             ),
             array_values(array_map(intval(...), $data['summoned_npc_ids'])),
+            SpellCounterReference::fromArray($data['spell_counter'] ?? []),
         );
     }
 
@@ -102,6 +106,7 @@ final readonly class FactSetReference
             'encounter_npc_ids'                        => $object($this->encounterNpcIds),
             'project_dungeon_ids_by_challenge_mode_id' => $object(array_map($object, $this->projectDungeonIdsByChallengeModeId)),
             'project_dungeon_ids_by_map_id'            => $object(array_map($object, $this->projectDungeonIdsByMapId)),
+            'spell_counter'                            => $this->spellCounter->toArray(),
             'summoned_npc_ids'                         => $this->sortedList($this->summonedNpcIds),
             'ui_map_id_mapping'                        => $object($this->uiMapIdMapping),
             'ui_map_ids_by_dungeon_id'                 => $object($this->uiMapIdsByDungeonId),

@@ -7,6 +7,7 @@ pub mod encounter_mechanic;
 pub mod npc_worth;
 pub mod php;
 pub mod reference;
+pub mod spell_counter;
 pub mod spell_data;
 pub mod walk_graph;
 
@@ -44,6 +45,7 @@ pub fn facts(
     let mut walk_graph = walk_graph::Collector::new(reference);
     let mut encounter_mechanic = encounter_mechanic::Collector::new(reference);
     let mut npc_characteristic = npc_characteristic::Collector::new();
+    let mut spell_counter = spell_counter::Collector::new(reference);
     let mut contexts = ContextTracker::new(reference, run_key_level, run_affix_ids);
     let mut combat_log_version = CombatLogVersion::latest_retail();
     let mut advanced_logging_enabled = true;
@@ -115,6 +117,9 @@ pub fn facts(
             npc_characteristic
                 .extract(&event)
                 .map_err(|error| format!("Line {line_nr}: {error}"))?;
+            spell_counter
+                .extract(context.dungeon_id, &event)
+                .map_err(|error| format!("Line {line_nr}: {error}"))?;
         }
     }
 
@@ -122,6 +127,7 @@ pub fn facts(
         "createmissingnpc": create_missing_npc.finish(),
         "encountermechanic": encounter_mechanic.finish(),
         "npcworth": npc_worth.finish(),
+        "spellcounter": spell_counter.finish(),
         "spelldata": spell_data.finish(),
         "version": FACT_SET_VERSION,
         "walkgraph": walk_graph.finish(),

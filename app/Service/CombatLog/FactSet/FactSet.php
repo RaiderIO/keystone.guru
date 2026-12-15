@@ -6,6 +6,7 @@ use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFacts;
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFacts;
 use App\Service\CombatLog\DataExtractors\NpcCharacteristic\NpcCharacteristicFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
+use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFacts;
 use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFacts;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFacts;
 use JsonException;
@@ -27,6 +28,7 @@ final readonly class FactSet
         public CreateMissingNpcFacts  $createMissingNpc,
         public SpellDataFacts         $spellData = new SpellDataFacts(),
         public NpcCharacteristicFacts $npcCharacteristic = new NpcCharacteristicFacts(),
+        public SpellCounterFacts      $spellCounter = new SpellCounterFacts(),
     ) {
     }
 
@@ -58,6 +60,7 @@ final readonly class FactSet
             CreateMissingNpcFacts::fromArray($facts[CreateMissingNpcFacts::EXTRACTOR]),
             SpellDataFacts::fromArray($facts[SpellDataFacts::EXTRACTOR]),
             NpcCharacteristicFacts::fromArray($facts[NpcCharacteristicFacts::EXTRACTOR]),
+            self::spellCounterFromArray($facts),
         );
     }
 
@@ -67,7 +70,7 @@ final readonly class FactSet
     public function toJson(): string
     {
         return sprintf(
-            '{"%s":%s,"%s":%s,"%s":%s,"%s":%s,"%s":%s,"version":%d,"%s":%s}',
+            '{"%s":%s,"%s":%s,"%s":%s,"%s":%s,"%s":%s,"%s":%s,"version":%d,"%s":%s}',
             CreateMissingNpcFacts::EXTRACTOR,
             $this->createMissingNpc->toJson(),
             EncounterMechanicFacts::EXTRACTOR,
@@ -76,11 +79,27 @@ final readonly class FactSet
             $this->npcCharacteristic->toJson(),
             NpcWorthFacts::EXTRACTOR,
             $this->npcWorth->toJson(),
+            SpellCounterFacts::EXTRACTOR,
+            $this->spellCounter->toJson(),
             SpellDataFacts::EXTRACTOR,
             $this->spellData->toJson(),
             self::VERSION,
             WalkGraphFacts::EXTRACTOR,
             json_encode($this->walkGraph->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
         );
+    }
+
+    /**
+     * @param array<mixed> $facts
+     *
+     * @throws UnexpectedValueException when the section is missing or malformed
+     */
+    private static function spellCounterFromArray(array $facts): SpellCounterFacts
+    {
+        if (!is_array($facts[SpellCounterFacts::EXTRACTOR] ?? null)) {
+            throw new UnexpectedValueException(sprintf('The FactSet lacks the %s section', SpellCounterFacts::EXTRACTOR));
+        }
+
+        return SpellCounterFacts::fromArray($facts[SpellCounterFacts::EXTRACTOR]);
     }
 }
