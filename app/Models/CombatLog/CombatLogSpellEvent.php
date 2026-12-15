@@ -3,6 +3,7 @@
 namespace App\Models\CombatLog;
 
 use App\Models\Spell\Spell;
+use App\Models\Traits\HasCombatLogGameVersion;
 use App\Models\Traits\RelatesToDefaultConnectionModels;
 use App\Models\Traits\SerializesDates;
 use Eloquent;
@@ -13,6 +14,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int                     $id
  * @property int                     $spell_id
+ * @property int|null                $game_version_id NULL for rows written before it was recorded, which were all Retail.
  * @property CombatLogSpellEventType $event_type
  * @property SpellProperty|null      $property
  * @property string|null             $combat_log_path
@@ -27,7 +29,7 @@ use Illuminate\Support\Carbon;
  */
 class CombatLogSpellEvent extends Model
 {
-    use RelatesToDefaultConnectionModels, SerializesDates;
+    use HasCombatLogGameVersion, RelatesToDefaultConnectionModels, SerializesDates;
 
     protected $connection = 'combatlog';
 
@@ -35,6 +37,7 @@ class CombatLogSpellEvent extends Model
 
     protected $fillable = [
         'spell_id',
+        'game_version_id',
         'event_type',
         'property',
         'combat_log_path',

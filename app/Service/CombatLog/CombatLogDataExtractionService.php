@@ -4,8 +4,11 @@ namespace App\Service\CombatLog;
 
 use App\Models\CombatLog\CombatLogAnalyze;
 use App\Models\CombatLog\CombatLogAnalyzeStatus;
+use App\Models\CombatLog\CombatLogNpcEvent;
+use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\CombatLog\ParsedCombatLog;
 use App\Models\Dungeon;
+use App\Models\GameVersion\GameVersion;
 use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
@@ -19,6 +22,7 @@ use Illuminate\Support\Collection;
 use Throwable;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatLogEntry;
+use Wotuu\WowCombatLog\CombatLogVersion;
 use Wotuu\WowCombatLog\SpecialEvents\Interfaces\HasCombatLogDungeonContextInterface;
 use Wotuu\WowCombatLog\SpecialEvents\ZoneChange;
 
@@ -70,7 +74,10 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
             return null;
         }
 
-        $currentDungeon = null;
+        $currentDungeon       = null;
+        $lastCombatLogVersion = null;
+        $npcEventIdBefore     = (int)CombatLogNpcEvent::query()->max('id');
+        $spellEventIdBefore   = (int)CombatLogSpellEvent::query()->max('id');
 
         $result = new ExtractedDataResult();
 
@@ -83,7 +90,7 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
             bool   $advancedLoggingEnabled,
             string $rawEvent,
             int    $lineNr,
-        ) use (&$result, &$currentDungeon, $onProcessLine, $runContext) {
+        ) use (&$result, &$currentDungeon, &$lastCombatLogVersion, $onProcessLine, $runContext) {
             // We don't care if there's no advanced logging enabled!
             if (!$advancedLoggingEnabled) {
                 return null;
@@ -94,6 +101,8 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
                 'rawEvent'         => trim($rawEvent),
                 'lineNr'           => $lineNr,
             ]);
+
+            $lastCombatLogVersion = $combatLogVersion;
 
             $combatLogEntry = (new CombatLogEntry($rawEvent));
 
@@ -141,9 +150,15 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
             $dataExtractor->afterExtract($result, $filePath);
         }
 
+        $gameVersionId = $currentDungeon === null ? null : $this->resolveGameVersionId($currentDungeon->dungeon, $lastCombatLogVersion);
+        if ($gameVersionId !== null) {
+            $this->recordEventGameVersion($filePath, $gameVersionId, $npcEventIdBefore, $spellEventIdBefore);
+        }
+
         if (!$force) {
             ParsedCombatLog::insert([
                 'combat_log_path' => $filePath,
+                'game_version_id' => $gameVersionId,
                 'extracted_data'  => true,
                 'created_at'      => now(),
                 'updated_at'      => now(),
@@ -151,6 +166,43 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
         }
 
         return $result;
+    }
+
+    /**
+     * A dungeon row can carry mapping versions of several game versions; only the log's own client tells them apart,
+     * and its combat log version only distinguishes Retail from the Classic family.
+     */
+    private function resolveGameVersionId(Dungeon $dungeon, ?int $combatLogVersion): ?int
+    {
+        $retailGameVersionId = GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL];
+        $gameVersionIds      = $dungeon->loadMappingVersions()->mappingVersions->pluck('game_version_id')->unique();
+
+        $isRetailLog = $combatLogVersion !== null && $combatLogVersion >= CombatLogVersion::RETAIL_10_1_0;
+        if ($isRetailLog && $gameVersionIds->contains($retailGameVersionId)) {
+            return $retailGameVersionId;
+        }
+
+        return $gameVersionIds->first(static fn(int $gameVersionId) => $gameVersionId !== $retailGameVersionId)
+            ?? $gameVersionIds->first();
+    }
+
+    /**
+     * Every event an extractor wrote for this log carries its path and an id above the highest one before the
+     * extraction started; events of other logs extracted at the same time carry a different path.
+     */
+    private function recordEventGameVersion(string $filePath, int $gameVersionId, int $npcEventIdBefore, int $spellEventIdBefore): void
+    {
+        CombatLogNpcEvent::query()
+            ->where('id', '>', $npcEventIdBefore)
+            ->where('combat_log_path', $filePath)
+            ->whereNull('game_version_id')
+            ->update(['game_version_id' => $gameVersionId]);
+
+        CombatLogSpellEvent::query()
+            ->where('id', '>', $spellEventIdBefore)
+            ->where('combat_log_path', $filePath)
+            ->whereNull('game_version_id')
+            ->update(['game_version_id' => $gameVersionId]);
     }
 
     private function extractDungeon(

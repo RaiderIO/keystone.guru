@@ -3,6 +3,7 @@
 namespace App\Models\CombatLog;
 
 use App\Models\Npc\Npc;
+use App\Models\Traits\HasCombatLogGameVersion;
 use App\Models\Traits\HasGenericModelRelation;
 use App\Models\Traits\RelatesToDefaultConnectionModels;
 use App\Models\Traits\SerializesDates;
@@ -14,6 +15,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int                   $id
  * @property int                   $npc_id
+ * @property int|null              $game_version_id NULL for rows written before it was recorded, which were all Retail.
  * @property CombatLogNpcEventType $event_type
  * @property class-string<Model>   $model_class
  * @property int                   $model_id
@@ -30,7 +32,7 @@ use Illuminate\Support\Carbon;
  */
 class CombatLogNpcEvent extends Model
 {
-    use HasGenericModelRelation, RelatesToDefaultConnectionModels, SerializesDates;
+    use HasCombatLogGameVersion, HasGenericModelRelation, RelatesToDefaultConnectionModels, SerializesDates;
 
     protected $connection = 'combatlog';
 
@@ -38,6 +40,7 @@ class CombatLogNpcEvent extends Model
 
     protected $fillable = [
         'npc_id',
+        'game_version_id',
         'event_type',
         'model_class',
         'model_id',

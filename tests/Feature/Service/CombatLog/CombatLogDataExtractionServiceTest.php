@@ -4,8 +4,14 @@ namespace Tests\Feature\Service\CombatLog;
 
 use App\Models\CombatLog\CombatLogAnalyze;
 use App\Models\CombatLog\CombatLogAnalyzeStatus;
+use App\Models\CombatLog\CombatLogNpcEvent;
+use App\Models\CombatLog\CombatLogNpcEventType;
+use App\Models\CombatLog\CombatLogSpellEvent;
+use App\Models\CombatLog\CombatLogSpellEventType;
 use App\Models\CombatLog\ParsedCombatLog;
 use App\Models\Dungeon;
+use App\Models\GameVersion\GameVersion;
+use App\Models\Spell\Spell;
 use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogDataExtractionService;
@@ -22,6 +28,7 @@ use App\Service\CombatLog\Logging\CombatLogDataExtractionServiceLoggingInterface
 use ArrayObject;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -206,15 +213,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
                 }
             };
 
-            /** @var Collection<int, DataExtractorInterface> $extractors */
-            $extractors = collect([$extractor]);
-            $service    = new CombatLogDataExtractionService(
-                app(CombatLogServiceInterface::class),
-                app(CombatLogAffixGroupResolver::class),
-                app(ParsedCombatLogRepositoryInterface::class),
-                $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
-                new FixedDataExtractorFactory($extractors),
-            );
+            $service = $this->createServiceWithExtractor($extractor);
 
             // Act
             $service->extractData($combatLogPath, true);
@@ -275,15 +274,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
                 }
             };
 
-            /** @var Collection<int, DataExtractorInterface> $extractors */
-            $extractors = collect([$extractor]);
-            $service    = new CombatLogDataExtractionService(
-                app(CombatLogServiceInterface::class),
-                app(CombatLogAffixGroupResolver::class),
-                app(ParsedCombatLogRepositoryInterface::class),
-                $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
-                new FixedDataExtractorFactory($extractors),
-            );
+            $service = $this->createServiceWithExtractor($extractor);
 
             // Act
             $service->extractData($combatLogPath, true, null, new CombatLogRunContext(14, [10, 9]));
@@ -300,6 +291,107 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
     /**
      * @throws Exception
      */
+    #[Test]
+    #[DataProvider('extractData_givenLogOfDungeon_recordsGameVersion_dataProvider')]
+    public function extractData_givenLogOfDungeon_recordsGameVersionOnItsEventsAndParsedCombatLog(
+        string $versionHeader,
+        string $dungeonKey,
+        string $expectedGameVersionKey,
+    ): void {
+        // Arrange
+        $combatLogPath   = tempnam(sys_get_temp_dir(), 'combatlog_test_');
+        $otherLogPath    = sprintf('%s-other', $combatLogPath);
+        /** @var ArrayObject<string, int> $createdEventIds */
+        $createdEventIds = new ArrayObject();
+
+        try {
+            $dungeon = Dungeon::query()->where('key', $dungeonKey)->firstOrFail();
+            file_put_contents($combatLogPath, implode(PHP_EOL, [
+                $versionHeader,
+                sprintf('5/13 16:22:53.381  ZONE_CHANGE,%d,"Dungeon",23', $dungeon->map_id),
+            ]) . PHP_EOL);
+
+            $extractor = new class($createdEventIds, $otherLogPath) implements DataExtractorInterface {
+                /**
+                 * @param ArrayObject<string, int> $createdEventIds
+                 */
+                public function __construct(private readonly ArrayObject $createdEventIds, private readonly string $otherLogPath)
+                {
+                }
+
+                public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
+                {
+                }
+
+                public function extractData(ExtractedDataResult $result, DataExtractionCurrentDungeon $currentDungeon, BaseEvent $parsedEvent): void
+                {
+                }
+
+                public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
+                {
+                    $this->createdEventIds['npc']      = $this->createNpcEvent($combatLogFilePath)->id;
+                    $this->createdEventIds['otherNpc'] = $this->createNpcEvent($this->otherLogPath)->id;
+                    $this->createdEventIds['spell']    = CombatLogSpellEvent::create([
+                        'spell_id'        => 1,
+                        'event_type'      => CombatLogSpellEventType::SpellCreated,
+                        'combat_log_path' => $combatLogFilePath,
+                    ])->id;
+                }
+
+                private function createNpcEvent(string $combatLogPath): CombatLogNpcEvent
+                {
+                    return CombatLogNpcEvent::create([
+                        'npc_id'          => 1,
+                        'event_type'      => CombatLogNpcEventType::SpellAssigned,
+                        'model_class'     => Spell::class,
+                        'model_id'        => 1,
+                        'combat_log_path' => $combatLogPath,
+                    ]);
+                }
+            };
+
+            $service = $this->createServiceWithExtractor($extractor);
+
+            // Act
+            $service->extractData($combatLogPath);
+
+            // Assert
+            $expectedGameVersionId = GameVersion::ALL[$expectedGameVersionKey];
+            $this->assertSame($expectedGameVersionId, CombatLogNpcEvent::findOrFail($createdEventIds['npc'])->game_version_id);
+            $this->assertSame($expectedGameVersionId, CombatLogSpellEvent::findOrFail($createdEventIds['spell'])->game_version_id);
+            $this->assertNull(CombatLogNpcEvent::findOrFail($createdEventIds['otherNpc'])->game_version_id);
+            $this->assertSame(
+                $expectedGameVersionId,
+                ParsedCombatLog::query()->where('combat_log_path', $combatLogPath)->firstOrFail()->game_version_id,
+            );
+        } finally {
+            CombatLogNpcEvent::query()->whereIn('combat_log_path', [$combatLogPath, $otherLogPath])->delete();
+            CombatLogSpellEvent::query()->where('combat_log_path', $combatLogPath)->delete();
+            ParsedCombatLog::query()->where('combat_log_path', $combatLogPath)->delete();
+            if (file_exists($combatLogPath)) {
+                unlink($combatLogPath);
+            }
+        }
+    }
+
+    /**
+     * @return array<string, array{string, string, string}>
+     */
+    public static function extractData_givenLogOfDungeon_recordsGameVersion_dataProvider(): array
+    {
+        $retailHeader  = '5/13 16:22:53.381  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.1.5,PROJECT_ID,1';
+        $classicHeader = '5/13 16:22:53.381  COMBAT_LOG_VERSION,9,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,1.15.7,PROJECT_ID,2';
+
+        return [
+            'retail log, dungeon in retail and mop'  => [$retailHeader, 'templeofthejadeserpent', GameVersion::GAME_VERSION_RETAIL],
+            'classic log, dungeon in retail and mop' => [$classicHeader, 'templeofthejadeserpent', GameVersion::GAME_VERSION_MOP],
+            'retail log, classic-only dungeon'       => [$retailHeader, 'blackfathom_deeps', GameVersion::GAME_VERSION_CLASSIC_ERA],
+        ];
+    }
+
+    /**
+     * @throws Exception
+     */
     private function createService(CombatLogServiceInterface $combatLogService): CombatLogDataExtractionService
     {
         $dataExtractorFactory = $this->createStubPublic(DataExtractorFactoryInterface::class);
@@ -311,6 +403,23 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
             app(ParsedCombatLogRepositoryInterface::class),
             $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
             $dataExtractorFactory,
+        );
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function createServiceWithExtractor(DataExtractorInterface $extractor): CombatLogDataExtractionService
+    {
+        /** @var Collection<int, DataExtractorInterface> $extractors */
+        $extractors = collect([$extractor]);
+
+        return new CombatLogDataExtractionService(
+            app(CombatLogServiceInterface::class),
+            app(CombatLogAffixGroupResolver::class),
+            app(ParsedCombatLogRepositoryInterface::class),
+            $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
+            new FixedDataExtractorFactory($extractors),
         );
     }
 }
