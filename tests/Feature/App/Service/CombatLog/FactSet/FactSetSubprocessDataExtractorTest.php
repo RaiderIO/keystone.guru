@@ -50,6 +50,7 @@ use App\Service\CombatLog\DataExtractors\EncounterMechanicDataExtractor;
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFacts;
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterObservationRow;
 use App\Service\CombatLog\DataExtractors\ImmunityBypassDataExtractor;
+use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityBypass;
 use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityBypassFacts;
 use App\Service\CombatLog\DataExtractors\Logging\CreateMissingNpcDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\Logging\ImmunityBypassDataExtractorLoggingInterface;
@@ -558,7 +559,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             $this->assertSame([['debuff_spell_ids' => [6], 'dungeon_id' => 1, 'kind' => 'abandoned_cast', 'npc_id' => 7, 'property' => 'counter_vanish', 'spell_id' => 5]], $facts->spellCounter->candidates);
             $this->assertSame([['property' => 'aura', 'spell_id' => 5]], $facts->spellData->spellProperties);
             $this->assertSame([['npc_id' => 7, 'spell_id' => 5]], $facts->npcCharacteristic->auraSightings);
-            $this->assertSame([['dungeon_id' => 1, 'npc_id' => 7, 'property' => 'bypass_ice_block', 'spell_id' => 5]], $facts->immunityBypass->bypasses);
+            $this->assertEquals([new ImmunityBypass(1, 7, 'bypass_ice_block', 5)], $facts->immunityBypass->bypasses);
             $this->assertEquals(new LastDungeon(1, 2), $facts->lastDungeon);
         } finally {
             unlink($binary);
@@ -864,7 +865,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             new WalkGraphFacts([]),
             new EncounterMechanicFacts([]),
             new CreateMissingNpcFacts([new NpcSighting($dungeonId, false, 'Sighted', self::SIGHTED_NPC_ID)]),
-            immunityBypass: new ImmunityBypassFacts([['dungeon_id' => $dungeonId, 'npc_id' => self::SIGHTED_NPC_ID, 'property' => SpellProperty::BypassDivineShield->value, 'spell_id' => self::KNOWN_SPELL_ID]]),
+            immunityBypass: new ImmunityBypassFacts([new ImmunityBypass($dungeonId, self::SIGHTED_NPC_ID, SpellProperty::BypassDivineShield->value, self::KNOWN_SPELL_ID)]),
         );
         $extractor             = $this->createExtractor($factSet, new ArrayObject());
         $observationBuffer     = new SpellPropertyObservationBuffer();

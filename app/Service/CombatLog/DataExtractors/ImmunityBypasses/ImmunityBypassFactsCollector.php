@@ -89,7 +89,7 @@ final class ImmunityBypassFactsCollector
      */
     private array $recentNpcCastSuccesses = [];
 
-    /** @var array<string, array{dungeon_id: int, npc_id: int, property: string, spell_id: int}> */
+    /** @var array<string, ImmunityBypass> */
     private array $bypasses = [];
 
     /**
@@ -380,12 +380,12 @@ final class ImmunityBypassFactsCollector
                 continue;
             }
 
-            $this->bypasses[sprintf('%d-%s', $candidate['spellId'], $property)] ??= [
-                'dungeon_id' => $candidate['dungeonId'],
-                'npc_id'     => $candidate['npcId'],
-                'property'   => $property,
-                'spell_id'   => $candidate['spellId'],
-            ];
+            $this->bypasses[sprintf('%d-%s', $candidate['spellId'], $property)] ??= new ImmunityBypass(
+                $candidate['dungeonId'],
+                $candidate['npcId'],
+                $property,
+                $candidate['spellId'],
+            );
         }
     }
 
