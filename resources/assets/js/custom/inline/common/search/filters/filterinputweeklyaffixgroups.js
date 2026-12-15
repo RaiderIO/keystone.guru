@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {SearchFilterInput} from './filterinput.js';
 
 export class SearchFilterWeeklyAffixGroups extends SearchFilterInput {
@@ -106,10 +105,10 @@ export class SearchFilterWeeklyAffixGroups extends SearchFilterInput {
     }
 
     /**
-     * @returns {{week: Number, period: Number, start: String}[]}
+     * @returns {{week: Number, period: Number}[]}
      * @private
      */
     _getSeasonWeeks() {
-        return getState().getMapContext().getSeasonWeeks();
+        return /** @type {MapContextDungeonExplore} */ (getState().getMapContext()).getSeasonWeeks();
     }
 }

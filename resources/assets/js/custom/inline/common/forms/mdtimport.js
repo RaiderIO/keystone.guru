@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {getHandlebarsDefaultVariables} from '../../../util.js';
 import {InlineCode} from '../../inlinecode.js';
 
@@ -43,11 +42,11 @@ export class CommonFormsMdtImport extends InlineCode {
         this.$resetBtn = this.$root.find('.import_mdt_string_reset_btn').unbind('click').bind('click', this._resetMdtModal.bind(this));
 
         let $temporaryRoute = $(this.options.temporaryRouteSelector);
-        $temporaryRoute.bind('change', function () {
+        $temporaryRoute.bind('change', () => {
             let $mdtImportTeamIdSelect = $(this.options.mdtImportTeamIdSelector);
 
             if ($temporaryRoute.is(':checked')) {
-                $mdtImportTeamIdSelect.attr('disabled', true);
+                $mdtImportTeamIdSelect.attr('disabled', 'true');
             } else {
                 $mdtImportTeamIdSelect.removeAttr('disabled');
             }

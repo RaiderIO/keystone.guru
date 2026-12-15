@@ -33,7 +33,7 @@ export class SearchFilter {
     }
 
     /**
-     * @returns {*}
+     * @returns {*} A string for most filters; an array for the multi-selects.
      */
     getValue() {
 

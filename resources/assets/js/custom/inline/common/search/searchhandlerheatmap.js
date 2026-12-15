@@ -1,11 +1,19 @@
-// @ts-nocheck
 import {getHandlebarsDefaultVariables} from '../../../util.js';
 import {SearchHandler} from './searchhandler.js';
 
+/** @typedef {import('./searchhandler.js').SearchHandlerOptions} SearchHandlerOptions */
+
 export class SearchHandlerHeatmap extends SearchHandler {
+    /**
+     * @param {SearchHandlerOptions} options
+     */
     constructor(options) {
         let currentSnackbarId = null;
         super($.extend({}, {
+            /**
+             * Called as a method of the merged options.
+             * @this {SearchHandlerOptions}
+             */
             loaderFn: function (isLoading, response, jqXHR = null) {
                 let state = getState();
 
@@ -13,6 +21,7 @@ export class SearchHandlerHeatmap extends SearchHandler {
 
                 // jQuery already parsed a successful response; parsing a large response again costs as much as the first time
                 let json = jqXHR?.responseJSON ?? JSON.parse(response);
+                /** @type {Object<string, *>} */
                 let data = $.extend({}, getHandlebarsDefaultVariables());
                 let template = null;
                 if (isLoading) {
