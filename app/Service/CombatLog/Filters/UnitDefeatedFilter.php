@@ -24,7 +24,7 @@ class UnitDefeatedFilter implements CombatLogParserInterface
     private const int NPC_ID_GUID_PART = 5;
 
     /** @var float[] The percentage (between 0 and 1) when certain enemies are considered defeated */
-    private const array DEFEATED_PERCENTAGE = [
+    public const array DEFEATED_PERCENTAGE = [
         // Grim Batol: Valiona is defeated at 50%
         40320 => 0.51,
 
@@ -121,8 +121,26 @@ class UnitDefeatedFilter implements CombatLogParserInterface
         259447 => 0.01,
     ];
 
-    /** @var array<int, list<int>>|null encounter id => the ids of the NPCs that take part in it, loaded once */
-    private ?array $encounterNpcIds = null;
+    /** @var array<int, float> */
+    private readonly array $defeatedPercentages;
+
+    /** @var list<int> */
+    private readonly array $charmSpellIds;
+
+    /**
+     * @param array<int, list<int>>|null $encounterNpcIds     encounter id => the ids of the NPCs that take part in it;
+     *                                                        null loads them from the database once
+     * @param array<int, float>|null     $defeatedPercentages {@see self::DEFEATED_PERCENTAGE} when null
+     * @param list<int>|null             $charmSpellIds       {@see KnownSpell::CHARM_SPELLS} when null
+     */
+    public function __construct(
+        private ?array $encounterNpcIds = null,
+        ?array         $defeatedPercentages = null,
+        ?array         $charmSpellIds = null,
+    ) {
+        $this->defeatedPercentages = $defeatedPercentages ?? self::DEFEATED_PERCENTAGE;
+        $this->charmSpellIds       = $charmSpellIds ?? KnownSpell::CHARM_SPELLS;
+    }
 
     public function parse(BaseEvent $combatLogEvent, int $lineNr): bool
     {
@@ -200,7 +218,7 @@ class UnitDefeatedFilter implements CombatLogParserInterface
             return false;
         }
 
-        return in_array($prefix->getSpellId(), KnownSpell::CHARM_SPELLS);
+        return in_array($prefix->getSpellId(), $this->charmSpellIds);
     }
 
     /**
@@ -214,7 +232,7 @@ class UnitDefeatedFilter implements CombatLogParserInterface
             return false;
         }
 
-        $defeatedPercentage = self::DEFEATED_PERCENTAGE[(int)(explode('-', $guid)[self::NPC_ID_GUID_PART] ?? 0)] ?? null;
+        $defeatedPercentage = $this->defeatedPercentages[(int)(explode('-', $guid)[self::NPC_ID_GUID_PART] ?? 0)] ?? null;
 
         return $defeatedPercentage !== null && ($currentHp / $maxHp) <= $defeatedPercentage;
     }

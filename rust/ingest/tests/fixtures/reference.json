@@ -1,0 +1,25 @@
+{
+    "blocked_spell_ids": [
+        600001
+    ],
+    "charm_spell_ids": [
+        1098
+    ],
+    "defeated_percentages": {
+        "700001": 0.05
+    },
+    "dungeon_ids_by_challenge_mode_id": {
+        "9001": 1,
+        "9002": 2
+    },
+    "dungeon_ids_by_map_id": {
+        "9101": 1,
+        "9102": 2
+    },
+    "encounter_npc_ids": {
+        "8001": [
+            800001,
+            800002
+        ]
+    }
+}

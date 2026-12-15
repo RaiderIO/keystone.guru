@@ -1,0 +1,66 @@
+name: Rust ingest
+
+# Builds and tests rust/ingest, whose tests hold the Rust facts of every synthetic fixture under
+# rust/ingest/tests/fixtures to the PHP facts committed next to it. DumpFactsTest (php-tests) holds
+# the PHP side to the same files, so a change to either side that breaks conformance fails one of
+# the two. Runs only when the crate or the NpcWorth PHP it mirrors changes.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'rust/**'
+      - 'app/Service/CombatLog/DataExtractors/NpcWorth/**'
+      - 'app/Service/CombatLog/DataExtractors/NpcWorthDataExtractor.php'
+      - 'app/Service/CombatLog/Filters/UnitDefeatedFilter.php'
+      - 'app/Service/CombatLog/NpcWorthFacts/**'
+      - 'app/Console/Commands/CombatLog/DumpFacts.php'
+      - '.github/workflows/rust-ingest.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-ingest-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-ingest:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Restore the cargo cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: rust-ingest-${{ hashFiles('rust/Cargo.lock') }}
+
+      - name: Toolchain
+        run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Test (includes the PHP conformance of the fixtures)
+        run: cargo test --locked
+
+      - name: Save the cargo cache
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: rust-ingest-${{ hashFiles('rust/Cargo.lock') }}

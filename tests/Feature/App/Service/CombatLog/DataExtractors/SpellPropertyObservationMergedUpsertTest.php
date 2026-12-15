@@ -23,6 +23,7 @@ use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
 use App\Service\CombatLog\DataExtractors\SpellCounters\VanishSpellCounterDefinition;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsPersister;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -89,7 +90,7 @@ final class SpellPropertyObservationMergedUpsertTest extends PublicTestCase
             'created_at'      => $earlierTimestamp,
             'updated_at'      => $earlierTimestamp,
         ]);
-        $extractors           = new DataExtractorFactory(new SpellRepositorySwoole(), new CombatLogWalkGraphContributionRepository(), new CombatLogEncounterObservationRepository(), new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository())->createExtractors();
+        $extractors           = new DataExtractorFactory(new SpellRepositorySwoole(), new CombatLogWalkGraphContributionRepository(), new CombatLogEncounterObservationRepository(), new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()))->createExtractors();
         $observationUpserts   = 0;
         $propertyWritesBefore = 0;
         DB::listen(function (QueryExecuted $query) use (&$observationUpserts, &$propertyWritesBefore): void {

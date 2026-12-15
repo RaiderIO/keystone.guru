@@ -2,22 +2,22 @@
 
 namespace App\Service\CombatLog\DataExtractors\NpcWorth;
 
-use JsonException;
-
 /**
  * One combat_log_npc_worth_observations row: one NPC id in one run.
  */
 final readonly class NpcWorthObservationRow
 {
     /**
-     * @param array<int, SpellCounts> $spells spell id => counts
+     * @param int                     $runIndex the run's position in the file, from 0
+     * @param list<int>|null          $affixIds
+     * @param array<int, SpellCounts> $spells   spell id => counts
      */
     public function __construct(
         public int           $dungeonId,
         public int           $npcId,
-        public RunIdentifier $run,
+        public int           $runIndex,
         public ?int          $keyLevel,
-        public ?int          $affixGroupId,
+        public ?array        $affixIds,
         public int           $unitsSeen,
         public int           $unitsSummoned,
         public NpcUnitTotals $unitTotals,
@@ -28,32 +28,33 @@ final readonly class NpcWorthObservationRow
     }
 
     /**
-     * @return array<string, mixed>
-     *
-     * @throws JsonException
+     * @return array<string, mixed> the row as a fact, see {@see NpcWorthFacts}
      */
-    public function toDatabaseRow(): array
+    public function toFacts(): array
     {
+        $spells = [];
+        foreach ($this->spells as $spellId => $spellCounts) {
+            $spells[$spellId] = $spellCounts->jsonSerialize();
+        }
+
         return [
+            'affix_ids'           => $this->affixIds,
+            'damage_done'         => $this->damageDone,
+            'damage_taken'        => $this->unitTotals->damageTaken,
             'dungeon_id'          => $this->dungeonId,
-            'npc_id'              => $this->npcId,
-            'run_key'             => $this->run->runKey,
-            'combat_log_path'     => $this->run->combatLogPath,
-            'run_index'           => $this->run->runIndex,
+            'engaged_ms'          => $this->unitTotals->engagedMs,
             'key_level'           => $this->keyLevel,
-            'affix_group_id'      => $this->affixGroupId,
-            'units_seen'          => $this->unitsSeen,
-            'units_summoned'      => $this->unitsSummoned,
+            'killed_damage_taken' => $this->unitTotals->killedDamageTaken,
+            'killed_max_hp'       => $this->unitTotals->killedMaxHp,
+            'max_hp'              => $this->unitTotals->maxHp,
+            'npc_id'              => $this->npcId,
+            'player_deaths'       => $this->playerDeaths,
+            'run_index'           => $this->runIndex,
+            'spells'              => $spells,
             'units_engaged'       => $this->unitTotals->engaged,
             'units_killed'        => $this->unitTotals->killed,
-            'max_hp'              => $this->unitTotals->maxHp,
-            'killed_max_hp'       => $this->unitTotals->killedMaxHp,
-            'engaged_ms'          => $this->unitTotals->engagedMs,
-            'damage_taken'        => $this->unitTotals->damageTaken,
-            'killed_damage_taken' => $this->unitTotals->killedDamageTaken,
-            'damage_done'         => $this->damageDone,
-            'player_deaths'       => $this->playerDeaths,
-            'spells'              => json_encode((object)$this->spells, JSON_THROW_ON_ERROR),
+            'units_seen'          => $this->unitsSeen,
+            'units_summoned'      => $this->unitsSummoned,
         ];
     }
 }

@@ -7,15 +7,18 @@ use App\Models\CombatLog\CombatLogAnalyzeStatus;
 use App\Models\CombatLog\ParsedCombatLog;
 use App\Models\Dungeon;
 use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
+use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogDataExtractionService;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
+use App\Service\CombatLog\DataExtractors\FileDataExtractorInterface;
 use App\Service\CombatLog\DataExtractors\FixedDataExtractorFactory;
+use App\Service\CombatLog\Dtos\CombatLogRunContext;
+use App\Service\CombatLog\Dtos\CombatLogRunContextInterface;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use App\Service\CombatLog\Logging\CombatLogDataExtractionServiceLoggingInterface;
-use App\Service\Season\SeasonServiceInterface;
 use ArrayObject;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
@@ -207,7 +210,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
             $extractors = collect([$extractor]);
             $service    = new CombatLogDataExtractionService(
                 app(CombatLogServiceInterface::class),
-                app(SeasonServiceInterface::class),
+                app(CombatLogAffixGroupResolver::class),
                 app(ParsedCombatLogRepositoryInterface::class),
                 $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
                 new FixedDataExtractorFactory($extractors),
@@ -228,6 +231,75 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
     /**
      * @throws Exception
      */
+    #[Test]
+    public function extractData_givenAFileDataExtractor_handsItTheFileAndRunContextInsteadOfTheLines(): void
+    {
+        // Arrange
+        $combatLogPath = tempnam(sys_get_temp_dir(), 'combatlog_test_');
+
+        try {
+            $dungeon = Dungeon::query()->where('challenge_mode_id', '>', 0)->firstOrFail();
+            file_put_contents($combatLogPath, implode(PHP_EOL, [
+                '11/25/2026 09:54:06.4591  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.1.5,PROJECT_ID,1',
+                sprintf('11/25/2026 09:54:06.4591  CHALLENGE_MODE_START,"Dungeon",%d,%d,12,[10,9,147]', $dungeon->map_id, $dungeon->challenge_mode_id),
+                sprintf('11/25/2026 09:59:51.1601  ENCOUNTER_START,3285,"Boss",8,5,%d', $dungeon->map_id),
+            ]) . PHP_EOL);
+
+            $calls     = new ArrayObject();
+            $extractor = new class($calls) implements DataExtractorInterface, FileDataExtractorInterface {
+                /**
+                 * @param ArrayObject<int, string> $calls
+                 */
+                public function __construct(private readonly ArrayObject $calls)
+                {
+                }
+
+                public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
+                {
+                    $this->calls->append('beforeExtract');
+                }
+
+                public function extractData(ExtractedDataResult $result, DataExtractionCurrentDungeon $currentDungeon, BaseEvent $parsedEvent): void
+                {
+                    $this->calls->append('extractData');
+                }
+
+                public function extractFile(ExtractedDataResult $result, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): void
+                {
+                    $this->calls->append(sprintf('extractFile %s %d', basename($combatLogFilePath), $runContext?->getKeyLevel()));
+                }
+
+                public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
+                {
+                    $this->calls->append('afterExtract');
+                }
+            };
+
+            /** @var Collection<int, DataExtractorInterface> $extractors */
+            $extractors = collect([$extractor]);
+            $service    = new CombatLogDataExtractionService(
+                app(CombatLogServiceInterface::class),
+                app(CombatLogAffixGroupResolver::class),
+                app(ParsedCombatLogRepositoryInterface::class),
+                $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
+                new FixedDataExtractorFactory($extractors),
+            );
+
+            // Act
+            $service->extractData($combatLogPath, true, null, new CombatLogRunContext(14, [10, 9]));
+
+            // Assert
+            $this->assertSame(['beforeExtract', sprintf('extractFile %s 14', basename($combatLogPath)), 'afterExtract'], $calls->getArrayCopy());
+        } finally {
+            if (file_exists($combatLogPath)) {
+                unlink($combatLogPath);
+            }
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
     private function createService(CombatLogServiceInterface $combatLogService): CombatLogDataExtractionService
     {
         $dataExtractorFactory = $this->createStubPublic(DataExtractorFactoryInterface::class);
@@ -235,7 +307,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
 
         return new CombatLogDataExtractionService(
             $combatLogService,
-            app(SeasonServiceInterface::class),
+            app(CombatLogAffixGroupResolver::class),
             app(ParsedCombatLogRepositoryInterface::class),
             $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
             $dataExtractorFactory,

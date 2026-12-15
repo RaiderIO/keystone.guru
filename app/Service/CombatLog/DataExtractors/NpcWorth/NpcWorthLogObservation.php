@@ -56,18 +56,24 @@ final class NpcWorthLogObservation
 
     private ?int $encounterId = null;
 
+    /**
+     * @param list<int>|null $affixIds
+     */
     public function __construct(
-        private int  $dungeonId,
-        private ?int $keyLevel,
-        private ?int $affixGroupId,
+        private int    $dungeonId,
+        private ?int   $keyLevel,
+        private ?array $affixIds,
     ) {
     }
 
-    public function setContext(int $dungeonId, ?int $keyLevel, ?int $affixGroupId): void
+    /**
+     * @param list<int>|null $affixIds
+     */
+    public function setContext(int $dungeonId, ?int $keyLevel, ?array $affixIds): void
     {
-        $this->dungeonId    = $dungeonId;
-        $this->keyLevel     = $keyLevel;
-        $this->affixGroupId = $affixGroupId;
+        $this->dungeonId = $dungeonId;
+        $this->keyLevel  = $keyLevel;
+        $this->affixIds  = $affixIds;
     }
 
     /**
@@ -279,7 +285,10 @@ final class NpcWorthLogObservation
         }
     }
 
-    public function finish(RunIdentifier $run): NpcWorthRunRows
+    /**
+     * @param int $runIndex the run's position in the file, from 0
+     */
+    public function finish(int $runIndex): NpcWorthRunRows
     {
         if ($this->pull !== null) {
             $this->closePull();
@@ -298,9 +307,9 @@ final class NpcWorthLogObservation
             $npcRows[] = new NpcWorthObservationRow(
                 $npc->dungeonId,
                 $npcId,
-                $run,
+                $runIndex,
                 $npc->keyLevel,
-                $npc->affixGroupId,
+                $npc->affixIds,
                 $npc->seen,
                 $npc->summoned,
                 $unitTotals[$npcId] ?? new NpcUnitTotals(),
@@ -315,7 +324,7 @@ final class NpcWorthLogObservation
 
         $pullRows = [];
         foreach ($this->closedPulls as $pullIndex => $pull) {
-            $pullRows[] = new PullObservationRow($run, $pullIndex, $pull, $partySpecIds);
+            $pullRows[] = new PullObservationRow($runIndex, $pullIndex, $pull, $partySpecIds);
         }
 
         return new NpcWorthRunRows($npcRows, $pullRows);
@@ -337,7 +346,7 @@ final class NpcWorthLogObservation
 
         if ($this->pull === null) {
             $this->pullIndex++;
-            $this->pull = new Pull($this->dungeonId, $this->keyLevel, $this->affixGroupId, $this->encounterId, $timestampMs);
+            $this->pull = new Pull($this->dungeonId, $this->keyLevel, $this->affixIds, $this->encounterId, $timestampMs);
         }
 
         if ($unit->pullIndex !== $this->pullIndex) {
@@ -368,7 +377,7 @@ final class NpcWorthLogObservation
 
     private function trackNpc(int $npcId): NpcTotals
     {
-        return $this->npcs[$npcId] ??= new NpcTotals($this->dungeonId, $this->keyLevel, $this->affixGroupId);
+        return $this->npcs[$npcId] ??= new NpcTotals($this->dungeonId, $this->keyLevel, $this->affixIds);
     }
 
     private function spellCounts(int $npcId, int $spellId): SpellCounts

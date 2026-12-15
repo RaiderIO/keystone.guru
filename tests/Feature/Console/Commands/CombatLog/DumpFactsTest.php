@@ -1,0 +1,73 @@
+<?php
+
+namespace Tests\Feature\Console\Commands\CombatLog;
+
+use Illuminate\Support\Facades\Artisan;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCases\PublicTestCase;
+
+/**
+ * The committed facts next to each synthetic fixture are what PHP writes; the Rust crate's own test holds its output
+ * to the same files, so together they keep PHP and Rust conformant.
+ */
+#[Group('CombatLog')]
+#[Group('NpcWorth')]
+final class DumpFactsTest extends PublicTestCase
+{
+    private const string FIXTURES = 'rust/ingest/tests/fixtures';
+
+    #[Test]
+    #[DataProvider('fixtureProvider')]
+    public function handle_givenASyntheticFixture_writesTheCommittedFacts(string $fixture): void
+    {
+        // Arrange
+        $expected = file_get_contents(base_path(sprintf('%s/%s.facts.json', self::FIXTURES, $fixture)));
+
+        // Act
+        $exitCode = Artisan::call('combatlog:dumpfacts', [
+            'files'       => [base_path(sprintf('%s/%s.txt', self::FIXTURES, $fixture))],
+            '--reference' => base_path(sprintf('%s/reference.json', self::FIXTURES)),
+        ]);
+
+        // Assert
+        $this->assertSame(0, $exitCode);
+        $this->assertSame($expected, Artisan::output());
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function fixtureProvider(): array
+    {
+        return [
+            'challenge mode'       => ['npcworth_challenge_mode'],
+            'zone change'          => ['npcworth_zone_change'],
+            'advanced logging off' => ['npcworth_advanced_logging_off'],
+        ];
+    }
+
+    #[Test]
+    public function handle_givenAChallengeModeTheReferenceDoesNotKnow_writesAnErrorLineAndFails(): void
+    {
+        // Arrange
+        $reference = tempnam(sys_get_temp_dir(), 'reference-');
+        $this->assertIsString($reference);
+        file_put_contents($reference, '{"blocked_spell_ids":[],"charm_spell_ids":[],"defeated_percentages":{},"dungeon_ids_by_challenge_mode_id":{},"dungeon_ids_by_map_id":{},"encounter_npc_ids":{}}');
+
+        try {
+            // Act
+            $exitCode = Artisan::call('combatlog:dumpfacts', [
+                'files'       => [base_path(sprintf('%s/npcworth_challenge_mode.txt', self::FIXTURES))],
+                '--reference' => $reference,
+            ]);
+
+            // Assert
+            $this->assertSame(1, $exitCode);
+            $this->assertSame("{\"error\":\"Line 4: No dungeon for challenge mode 9001\"}\n", Artisan::output());
+        } finally {
+            unlink($reference);
+        }
+    }
+}
