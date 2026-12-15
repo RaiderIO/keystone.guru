@@ -9,7 +9,7 @@ use JsonException;
  * The reference data the facts need besides the combat log, as plain data, so the PHP and the Rust extraction read
  * the same: which dungeon a challenge mode or zone is (per PROJECT_ID where dungeons share the id), which NPCs an encounter defeats, the spell and health lists of
  * {@see \App\Models\Spell\KnownSpell} and {@see \App\Service\CombatLog\Filters\UnitDefeatedFilter}, the ui maps
- * of each dungeon's floors and the walk graph settings.
+ * of each dungeon's floors, the walk graph settings and the NPCs summoned without a SUMMON event.
  */
 final readonly class FactSetReference
 {
@@ -26,6 +26,7 @@ final readonly class FactSetReference
      * @param array<int, float>           $defeatedPercentages                NPC id => the health share at which it is defeated
      * @param array<int, list<int>>       $uiMapIdsByDungeonId                dungeon id => the ui map ids of its floors, ascending
      * @param array<int, int>             $uiMapIdMapping                     ui map id => the ui map id its floor stores
+     * @param list<int>                   $summonedNpcIds                     NPCs that are summoned without a SUMMON event
      */
     public function __construct(
         public array             $dungeonIdsByChallengeModeId,
@@ -39,6 +40,7 @@ final readonly class FactSetReference
         public array             $uiMapIdsByDungeonId,
         public array             $uiMapIdMapping,
         public WalkGraphSettings $walkGraphSettings,
+        public array             $summonedNpcIds,
     ) {
     }
 
@@ -76,6 +78,7 @@ final readonly class FactSetReference
                 (float)$data['walk_graph']['max_step_distance'],
                 (float)$data['walk_graph']['max_speed'],
             ),
+            array_values(array_map(intval(...), $data['summoned_npc_ids'])),
         );
     }
 
@@ -99,6 +102,7 @@ final readonly class FactSetReference
             'encounter_npc_ids'                        => $object($this->encounterNpcIds),
             'project_dungeon_ids_by_challenge_mode_id' => $object(array_map($object, $this->projectDungeonIdsByChallengeModeId)),
             'project_dungeon_ids_by_map_id'            => $object(array_map($object, $this->projectDungeonIdsByMapId)),
+            'summoned_npc_ids'                         => $this->sortedList($this->summonedNpcIds),
             'ui_map_id_mapping'                        => $object($this->uiMapIdMapping),
             'ui_map_ids_by_dungeon_id'                 => $object($this->uiMapIdsByDungeonId),
             'walk_graph'                               => [

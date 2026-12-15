@@ -3,11 +3,15 @@
 namespace App\Service\CombatLog\FactSet;
 
 use App\Models\CombatLog\CombatLogEncounterObservation;
+use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Support\Facades\DB;
 use JsonException;
 
 /**
- * Persists every section of a combat log file's FactSet. A failure here retries the whole file, so the sections whose
+ * Persists every section of a combat log file's FactSet. The NPC sightings go first, on their own
+ * ({@see applyNpcSightings()}), since the extractors that still read lines need the NPCs they create.
+ *
+ * Of the other sections, a failure retries the whole file, so the sections whose
  * writes skip what an earlier attempt stored (NpcWorth's insertOrIgnore) go first, and the plain inserts of
  * EncounterMechanic and WalkGraph, which would store a retried file twice, go last, in one transaction on the
  * combatlog connection both tables live on. The sections share no rows, so the
@@ -20,10 +24,18 @@ class FactSetApplier
         private readonly WalkGraphFactsPersister         $walkGraphFactsPersister,
         private readonly EncounterMechanicFactsPersister $encounterMechanicFactsPersister,
         private readonly NpcWorthFactsPersister          $npcWorthFactsPersister,
+        private readonly CreateMissingNpcFactsPersister  $createMissingNpcFactsPersister,
     ) {
     }
 
+    public function applyNpcSightings(FactSet $factSet, ExtractedDataResult $result): void
+    {
+        $this->createMissingNpcFactsPersister->persist($factSet->createMissingNpc, $result);
+    }
+
     /**
+     * Every section but the NPC sightings.
+     *
      * @param callable(int, list<int>|null): ?int $resolveAffixGroupId dungeon id and affix ids => affix group id
      *
      * @throws JsonException

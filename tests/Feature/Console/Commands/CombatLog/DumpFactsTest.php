@@ -56,6 +56,7 @@ final class DumpFactsTest extends PublicTestCase
             'walk graph'                   => ['walkgraph_challenge_mode', []],
             'encounter attempts'           => ['encountermechanic_encounter_attempts', []],
             'encounter data float formats' => ['encountermechanic_float_formats', []],
+            'npc sightings'                => ['createmissingnpc_sightings', []],
         ];
     }
 
@@ -65,7 +66,7 @@ final class DumpFactsTest extends PublicTestCase
         // Arrange
         $reference = tempnam(sys_get_temp_dir(), 'reference-');
         $this->assertIsString($reference);
-        file_put_contents($reference, '{"blocked_spell_ids":[],"charm_spell_ids":[],"defeated_percentages":{},"dungeon_ids_by_challenge_mode_id":{},"dungeon_ids_by_map_id":{},"encounter_npc_ids":{},"project_dungeon_ids_by_challenge_mode_id":{},"project_dungeon_ids_by_map_id":{},"ui_map_id_mapping":{},"ui_map_ids_by_dungeon_id":{},"walk_graph":{"cell_size":3.0,"max_speed":14.0,"max_step_distance":15.0,"max_step_seconds":2.0}}');
+        file_put_contents($reference, '{"blocked_spell_ids":[],"charm_spell_ids":[],"defeated_percentages":{},"dungeon_ids_by_challenge_mode_id":{},"dungeon_ids_by_map_id":{},"encounter_npc_ids":{},"project_dungeon_ids_by_challenge_mode_id":{},"project_dungeon_ids_by_map_id":{},"summoned_npc_ids":[],"ui_map_id_mapping":{},"ui_map_ids_by_dungeon_id":{},"walk_graph":{"cell_size":3.0,"max_speed":14.0,"max_step_distance":15.0,"max_step_seconds":2.0}}');
 
         try {
             // Act

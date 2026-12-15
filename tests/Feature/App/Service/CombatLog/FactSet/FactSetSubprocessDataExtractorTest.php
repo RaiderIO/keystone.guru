@@ -10,15 +10,20 @@ use App\Models\CombatLog\CombatLogPullObservation;
 use App\Models\CombatLog\CombatLogWalkGraphContribution;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
+use App\Models\Npc\Npc;
+use App\Models\Npc\NpcDungeon;
 use App\Repositories\Database\CombatLog\CombatLogEncounterObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogWalkGraphContributionRepository;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
+use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFacts;
+use App\Service\CombatLog\DataExtractors\CreateMissingNpcDataExtractor;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
 use App\Service\CombatLog\DataExtractors\EncounterMechanicDataExtractor;
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFacts;
+use App\Service\CombatLog\DataExtractors\Logging\CreateMissingNpcDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFacts;
@@ -26,9 +31,11 @@ use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use App\Service\CombatLog\DataExtractors\WalkGraphDataExtractor;
 use App\Service\CombatLog\Dtos\CombatLogRunContext;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use App\Service\CombatLog\FactSet\CreateMissingNpcFactsPersister;
 use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
 use App\Service\CombatLog\FactSet\FactSet;
 use App\Service\CombatLog\FactSet\FactSetApplier;
+use App\Service\CombatLog\FactSet\FactSetCreateMissingNpcDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetProcess;
 use App\Service\CombatLog\FactSet\FactSetProcessException;
 use App\Service\CombatLog\FactSet\FactSetProcessInterface;
@@ -40,6 +47,8 @@ use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
 use App\Service\Season\SeasonServiceInterface;
 use ArrayObject;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
@@ -55,6 +64,10 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     private const string COMBAT_LOG_PATH = '/tmp/run_9995850_segment_1.txt';
 
     private const int AFFIX_GROUP_ID = 9_995_851;
+
+    private const int FALLBACK_NPC_ID = 995_852;
+
+    private const int SIGHTED_NPC_ID = 995_854;
 
     #[\Override]
     protected function setUp(): void
@@ -122,13 +135,18 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             'key_level'    => 12,
             'success'      => true,
         ]]);
-        $extractor = $this->createExtractor(new FactSet($facts, $walkGraphFacts, $encounterMechanicFacts), $calls);
+        $createMissingNpcFacts = new CreateMissingNpcFacts([['dungeon_id' => $dungeonId, 'has_owner' => false, 'name' => 'Sighted', 'npc_id' => self::SIGHTED_NPC_ID]]);
+        $extractor             = $this->createExtractor(new FactSet($facts, $walkGraphFacts, $encounterMechanicFacts, $createMissingNpcFacts), $calls);
+        $result                = new ExtractedDataResult();
 
         // Act
-        $extractor->extractFile(new ExtractedDataResult(), self::COMBAT_LOG_PATH, new CombatLogRunContext(12, [9, 10]));
-        $extractor->afterExtract(new ExtractedDataResult(), self::COMBAT_LOG_PATH);
+        $extractor->extractFile($result, self::COMBAT_LOG_PATH, new CombatLogRunContext(12, [9, 10]));
+        $extractor->afterExtract($result, self::COMBAT_LOG_PATH);
 
         // Assert
+        $this->assertSame('Sighted', Npc::query()->whereKey(self::SIGHTED_NPC_ID)->value('name'));
+        $this->assertSame([$dungeonId], NpcDungeon::query()->where('npc_id', self::SIGHTED_NPC_ID)->pluck('dungeon_id')->all());
+        $this->assertSame(1, $result->toArray()['createdNpcs']);
         $this->assertSame([
             sprintf('process %s 12 9,10', self::COMBAT_LOG_PATH),
             sprintf('resolve %d 9,10', $dungeonId),
@@ -158,6 +176,44 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $this->assertTrue($observation->success);
         $this->assertSame(61_000, $observation->duration_ms);
         $this->assertSame(['npcs' => [500_001 => ['min_hp_pct' => 12.5]], 'cast_counts' => []], $observation->data);
+    }
+
+    #[Test]
+    public function afterExtract_givenTheCreateMissingNpcStandIn_createsTheNpcsAheadOfTheOtherSectionsOnce(): void
+    {
+        // Arrange
+        $dungeonId = Dungeon::query()->orderBy('id')->firstOrFail()->id;
+        $factSet   = new FactSet(
+            new NpcWorthFacts([], []),
+            new WalkGraphFacts([['ui_map_id' => 9_995_853, 'edge_count' => 1, 'edges' => array_filter([WalkGrid::edgeKey(0, 0, 1, 0)])]]),
+            new EncounterMechanicFacts([]),
+            new CreateMissingNpcFacts([['dungeon_id' => $dungeonId, 'has_owner' => false, 'name' => 'Sighted', 'npc_id' => self::SIGHTED_NPC_ID]]),
+        );
+        $extractor = $this->createExtractor($factSet, new ArrayObject());
+        $standIn   = new FactSetCreateMissingNpcDataExtractor($extractor);
+        $result    = new ExtractedDataResult();
+        $extractor->beforeExtract($result, self::COMBAT_LOG_PATH);
+        $standIn->extractFile($result, self::COMBAT_LOG_PATH, null);
+        $extractor->extractFile($result, self::COMBAT_LOG_PATH, null);
+        $npcSelectCount = 0;
+        DB::listen(function (QueryExecuted $query) use (&$npcSelectCount): void {
+            if (str_starts_with($query->sql, 'select `id` from `npcs`')) {
+                $npcSelectCount++;
+            }
+        });
+
+        // Act
+        $standIn->afterExtract($result, self::COMBAT_LOG_PATH);
+        $npcExistedBeforeTheOtherSections    = Npc::query()->whereKey(self::SIGHTED_NPC_ID)->exists();
+        $contributionsBeforeTheOtherSections = CombatLogWalkGraphContribution::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count();
+        $extractor->afterExtract($result, self::COMBAT_LOG_PATH);
+
+        // Assert
+        $this->assertTrue($npcExistedBeforeTheOtherSections);
+        $this->assertSame(0, $contributionsBeforeTheOtherSections);
+        $this->assertSame(1, CombatLogWalkGraphContribution::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->count());
+        $this->assertSame(1, $npcSelectCount);
+        $this->assertSame(1, $result->toArray()['createdNpcs']);
     }
 
     #[Test]
@@ -211,12 +267,28 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
                     $this->calls->append(NpcWorthFacts::EXTRACTOR);
                 }
             },
+            new class($calls) extends CreateMissingNpcFactsPersister {
+                /**
+                 * @param ArrayObject<int, string> $calls
+                 */
+                public function __construct(private readonly ArrayObject $calls)
+                {
+                    parent::__construct(app(CreateMissingNpcDataExtractorLoggingInterface::class));
+                }
+
+                #[\Override]
+                public function persist(CreateMissingNpcFacts $facts, ExtractedDataResult $result): void
+                {
+                    $this->calls->append(CreateMissingNpcFacts::EXTRACTOR);
+                }
+            },
         );
 
         // Act
-        $applier->apply(new FactSet(new NpcWorthFacts([], []), new WalkGraphFacts([]), new EncounterMechanicFacts([])), self::COMBAT_LOG_PATH, static fn() => null);
+        $applier->apply(new FactSet(new NpcWorthFacts([], []), new WalkGraphFacts([]), new EncounterMechanicFacts([]), new CreateMissingNpcFacts([])), self::COMBAT_LOG_PATH, static fn() => null);
 
-        // Assert - NpcWorth's insertOrIgnore skips a retried file's rows, the plain inserts would store them twice
+        // Assert - NpcWorth's insertOrIgnore skips a retried file's rows, the plain inserts would store them twice; the
+        // NPC sightings are applied on their own, ahead of the extractors that read the NPCs
         $this->assertSame([NpcWorthFacts::EXTRACTOR, EncounterMechanicFacts::EXTRACTOR, WalkGraphFacts::EXTRACTOR], $calls->getArrayCopy());
     }
 
@@ -248,12 +320,14 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             },
             new EncounterMechanicFactsPersister(new CombatLogEncounterObservationRepository()),
             new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()),
+            app(CreateMissingNpcFactsPersister::class),
         );
         $attempt = ['affix_ids' => null, 'data' => '{}', 'dungeon_id' => $dungeonId, 'duration_ms' => 5, 'encounter_id' => 3_208, 'key_level' => null];
         $factSet = new FactSet(
             new NpcWorthFacts([], []),
             new WalkGraphFacts([['ui_map_id' => 9_995_853, 'edge_count' => 1, 'edges' => [8_796_097_216_512]]]),
             new EncounterMechanicFacts([$attempt + ['success' => false], $attempt + ['success' => true]]),
+            new CreateMissingNpcFacts([]),
         );
 
         // Act
@@ -284,6 +358,8 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $extractors = app(DataExtractorFactoryInterface::class)->createExtractors();
 
         // Assert
+        $this->assertInstanceOf(FactSetCreateMissingNpcDataExtractor::class, $extractors->first());
+        $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof CreateMissingNpcDataExtractor));
         $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof FactSetSubprocessDataExtractor));
         $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof NpcWorthDataExtractor));
         $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof WalkGraphDataExtractor));
@@ -300,6 +376,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $extractors = app(DataExtractorFactoryInterface::class)->createExtractors();
 
         // Assert
+        $this->assertInstanceOf(CreateMissingNpcDataExtractor::class, $extractors->first());
         $this->assertCount(0, $extractors->filter(static fn(object $extractor) => $extractor instanceof FactSetSubprocessDataExtractor));
         $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof NpcWorthDataExtractor));
         $this->assertCount(1, $extractors->filter(static fn(object $extractor) => $extractor instanceof WalkGraphDataExtractor));
@@ -311,7 +388,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     {
         // Arrange - a stand-in binary that writes its arguments as an NPC row's only spell
         $binary = $this->createBinary(<<<'SH'
-            printf '{"encountermechanic":{"encounter_observations":[{"affix_ids":null,"data":"{}","dungeon_id":1,"duration_ms":5,"encounter_id":8001,"key_level":null,"success":false}],"extractor":"encountermechanic"},"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
+            printf '{"createmissingnpc":{"extractor":"createmissingnpc","npc_sightings":[{"dungeon_id":1,"has_owner":true,"name":"N","npc_id":7}]},"encountermechanic":{"encounter_observations":[{"affix_ids":null,"data":"{}","dungeon_id":1,"duration_ms":5,"encounter_id":8001,"key_level":null,"success":false}],"extractor":"encountermechanic"},"npcworth":{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]},"version":1,"walkgraph":{"extractor":"walkgraph","walk_graph_contributions":[{"edge_count":1,"edges":[8796097216512],"ui_map_id":2096}]}}\n' "$1 $2 $4 $5"
             SH);
 
         try {
@@ -322,6 +399,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             $this->assertSame(['args' => 'facts /tmp/combat.txt --key-level=14 --affix-ids=9,152'], $facts->npcWorth->npcRows[0]['spells']);
             $this->assertSame([['ui_map_id' => 2096, 'edge_count' => 1, 'edges' => [8_796_097_216_512]]], $facts->walkGraph->contributions);
             $this->assertSame([['affix_ids' => null, 'data' => '{}', 'dungeon_id' => 1, 'duration_ms' => 5, 'encounter_id' => 8001, 'key_level' => null, 'success' => false]], $facts->encounterMechanic->observations);
+            $this->assertSame([['dungeon_id' => 1, 'has_owner' => true, 'name' => 'N', 'npc_id' => 7]], $facts->createMissingNpc->npcSightings);
         } finally {
             unlink($binary);
         }
@@ -462,7 +540,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             ->orderBy('dungeon_id')
             ->firstOrFail();
         $dungeon  = $floor->dungeon;
-        $unit     = 'Creature-0-1-2-3-995852-0000000001';
+        $unit     = sprintf('Creature-0-1-2-3-%d-0000000001', self::FALLBACK_NPC_ID);
         $walk     = '%s  SPELL_CAST_SUCCESS,Player-1-00000001,"P",0x511,0x80000000,0000000000000000,nil,0x80000000,0x80000000,900002,"Step",0x1,Player-1-00000001,0000000000000000,10000,10000,0,0,1470,0,0,0,0,9916,9916,0,1.50,%s,%d,0.1991,90';
         $logPath  = sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir());
         $advanced = sprintf('%s,0000000000000000,%%d,10000,0,0,1470,0,0,0,0,9916,9916,0,4593.88,-5211.15,2514,0.1991,90', $unit);
@@ -525,6 +603,8 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $this->assertSame(3_208, $observation->encounter_id);
         $this->assertSame(2_500, $observation->duration_ms);
         $this->assertSame([995_852], array_keys($observation->data['npcs']));
+        $this->assertSame('T', Npc::query()->whereKey(self::FALLBACK_NPC_ID)->value('name'));
+        $this->assertSame([$dungeon->id], NpcDungeon::query()->where('npc_id', self::FALLBACK_NPC_ID)->pluck('dungeon_id')->all());
     }
 
     /**
@@ -588,6 +668,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             new WalkGraphFactsPersister(new CombatLogWalkGraphContributionRepository()),
             new EncounterMechanicFactsPersister(new CombatLogEncounterObservationRepository()),
             new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()),
+            app(CreateMissingNpcFactsPersister::class),
         );
     }
 
@@ -603,7 +684,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
 
     private function emptyReference(): FactSetReference
     {
-        return new FactSetReference([], [], [], [], [], [], [], [], [], [], new WalkGraphSettings(3.0, 2.0, 15.0, 14.0));
+        return new FactSetReference([], [], [], [], [], [], [], [], [], [], new WalkGraphSettings(3.0, 2.0, 15.0, 14.0), []);
     }
 
     private function cleanUpTestData(): void
@@ -613,5 +694,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         CombatLogPullObservation::query()->whereIn('combat_log_path', $paths)->delete();
         CombatLogWalkGraphContribution::query()->whereIn('combat_log_path', $paths)->delete();
         CombatLogEncounterObservation::query()->whereIn('combat_log_path', $paths)->delete();
+        Npc::query()->whereKey([self::FALLBACK_NPC_ID, self::SIGHTED_NPC_ID])->get()->each(static fn(Npc $npc) => $npc->delete());
+        NpcDungeon::query()->whereIn('npc_id', [self::FALLBACK_NPC_ID, self::SIGHTED_NPC_ID])->delete();
     }
 }

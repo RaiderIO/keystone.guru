@@ -1,6 +1,7 @@
 //! The facts keystone.guru's PHP ingest persists, from a combat log: no database, no clock.
 
 pub mod context;
+pub mod create_missing_npc;
 pub mod defeated;
 pub mod encounter_mechanic;
 pub mod npc_worth;
@@ -34,6 +35,7 @@ pub fn facts(
         .map_err(|error| format!("Unable to read file {}: {error}", path.display()))?;
     let mut reader = BufReader::with_capacity(1 << 16, file);
 
+    let mut create_missing_npc = create_missing_npc::Collector::new(reference);
     let mut npc_worth = npc_worth::Collector::new(reference);
     let mut walk_graph = walk_graph::Collector::new(reference);
     let mut encounter_mechanic = encounter_mechanic::Collector::new(reference);
@@ -93,6 +95,9 @@ pub fn facts(
             .track(&event)
             .map_err(|error| format!("Line {line_nr}: {error}"))?;
         if let Some(context) = &contexts.current {
+            create_missing_npc
+                .extract(context.dungeon_id, &event)
+                .map_err(|error| format!("Line {line_nr}: {error}"))?;
             npc_worth.extract(context, &event);
             walk_graph.extract(context.dungeon_id, &event);
             encounter_mechanic
@@ -102,6 +107,7 @@ pub fn facts(
     }
 
     Ok(json!({
+        "createmissingnpc": create_missing_npc.finish(),
         "encountermechanic": encounter_mechanic.finish(),
         "npcworth": npc_worth.finish(),
         "version": FACT_SET_VERSION,
