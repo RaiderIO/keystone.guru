@@ -9,11 +9,16 @@ use App\Jobs\Logging\ProcessRouteFloorThumbnailLoggingInterface;
 use App\Logging\EventStructuredLoggingInterface;
 use App\Service\AffixGroup\Logging\AffixGroupEaseTierServiceLoggingInterface;
 use App\Service\Cache\Logging\CacheServiceLoggingInterface;
+use App\Service\ChallengeModeRunData\Logging\ChallengeModeRunDataServiceLoggingInterface;
+use App\Service\Cloudflare\Logging\CloudflareServiceLoggingInterface;
+use App\Service\CombatLogEvent\Logging\CombatLogEventServiceLoggingInterface;
+use App\Service\Dungeon\Logging\DungeonServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteSaveServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteSeasonContinuationServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteUpgradeDraftServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\ThumbnailServiceLoggingInterface;
+use App\Service\EnemyForces\Logging\EnemyForcesDb2ServiceLoggingInterface;
 use App\Service\LiveSession\Logging\LiveSessionBufferProcessingServiceLoggingInterface;
 use App\Service\LiveSession\Logging\LiveSessionStateServiceLoggingInterface;
 use App\Service\MDT\Logging\MDTImportStringServiceLoggingInterface;
@@ -21,13 +26,16 @@ use App\Service\MDT\Logging\MDTMappingExportServiceLoggingInterface;
 use App\Service\MDT\Logging\MDTMappingImportServiceLoggingInterface;
 use App\Service\MDT\Logging\MDTMappingVersionServiceLoggingInterface;
 use App\Service\Notification\Logging\NotificationServiceLoggingInterface;
+use App\Service\Npc\Logging\NpcEncounterMechanicServiceLoggingInterface;
 use App\Service\Spell\Cooldown\Logging\SpellCooldownImportServiceLoggingInterface;
 use App\Service\Spell\Description\Logging\SpellDamageCalibrationServiceLoggingInterface;
 use App\Service\Spell\Description\Logging\SpellDescriptionImportServiceLoggingInterface;
 use App\Service\Spell\Description\Logging\SpellDescriptionPatchCheckServiceLoggingInterface;
 use App\Service\Spell\Tuning\Logging\SpellTuningDiffServiceLoggingInterface;
+use App\Service\Telemetry\Logging\TelemetryServiceLoggingInterface;
 use App\Service\UrlThreat\Logging\UrlThreatServiceLoggingInterface;
 use App\Service\WagoTools\Logging\WagoToolsServiceLoggingInterface;
+use App\Service\WalkGraph\Logging\WalkGraphServiceLoggingInterface;
 use App\Service\Wowhead\Logging\WowheadServiceLoggingInterface;
 use App\Service\Wowhead\Logging\WowheadTranslationServiceLoggingInterface;
 use Monolog\Level;
@@ -382,6 +390,50 @@ class EventStructuredLoggingConvertedEventsTest extends PublicTestCase
             'ProcessRouteFloorThumbnailCustom::handleFinishedProcessing'                               => [ProcessRouteFloorThumbnailCustomLoggingInterface::class, 'handleFinishedProcessing', [], Level::Debug],
             'ProcessRouteFloorThumbnailCustom::handleMaxAttemptsReached'                               => [ProcessRouteFloorThumbnailCustomLoggingInterface::class, 'handleMaxAttemptsReached', [], Level::Warning],
             'ProcessRouteFloorThumbnailCustom::handleEnd'                                              => [ProcessRouteFloorThumbnailCustomLoggingInterface::class, 'handleEnd', [], Level::Info, ['handleStart', ['publicKey' => 'value', 'floorIndex' => 1, 'id' => 1, 'attempts' => 1, 'viewportWidth' => 1, 'viewportHeight' => 1, 'imageWidth' => 1, 'imageHeight' => 1, 'zoomLevel' => 1.5, 'quality' => 1]]],
+            'CombatLogEventService::getCombatLogEventsStart'                                           => [CombatLogEventServiceLoggingInterface::class, 'getCombatLogEventsStart', ['filters' => ['key' => 'value']], Level::Info],
+            'CombatLogEventService::getCombatLogEventsException'                                       => [CombatLogEventServiceLoggingInterface::class, 'getCombatLogEventsException', ['e' => new RuntimeException('failure')], Level::Error],
+            'CombatLogEventService::getCombatLogEventsEnd'                                             => [CombatLogEventServiceLoggingInterface::class, 'getCombatLogEventsEnd', [], Level::Info, ['getCombatLogEventsStart', ['filters' => ['key' => 'value']]]],
+            'CombatLogEventService::getGeotileGridAggregationStart'                                    => [CombatLogEventServiceLoggingInterface::class, 'getGeotileGridAggregationStart', ['filters' => ['key' => 'value']], Level::Info],
+            'CombatLogEventService::getGeotileGridAggregationException'                                => [CombatLogEventServiceLoggingInterface::class, 'getGeotileGridAggregationException', ['e' => new RuntimeException('failure')], Level::Error],
+            'CombatLogEventService::getGeotileGridAggregationEnd'                                      => [CombatLogEventServiceLoggingInterface::class, 'getGeotileGridAggregationEnd', [], Level::Info, ['getGeotileGridAggregationStart', ['filters' => ['key' => 'value']]]],
+            'CombatLogEventService::getRunCountResult'                                                 => [CombatLogEventServiceLoggingInterface::class, 'getRunCountResult', ['runCount' => 1], Level::Debug],
+            'CombatLogEventService::getRunCountException'                                              => [CombatLogEventServiceLoggingInterface::class, 'getRunCountException', ['e' => new RuntimeException('failure')], Level::Error],
+            'CombatLogEventService::getRunCountPerDungeonResult'                                       => [CombatLogEventServiceLoggingInterface::class, 'getRunCountPerDungeonResult', ['runCount' => ['key' => 'value']], Level::Debug],
+            'CombatLogEventService::getRunCountPerDungeonException'                                    => [CombatLogEventServiceLoggingInterface::class, 'getRunCountPerDungeonException', ['e' => new RuntimeException('failure')], Level::Error],
+            'CombatLogEventService::getAvailableDateRangeResult'                                       => [CombatLogEventServiceLoggingInterface::class, 'getAvailableDateRangeResult', ['start' => 1, 'end' => 1], Level::Debug],
+            'CombatLogEventService::getAvailableDateRangeException'                                    => [CombatLogEventServiceLoggingInterface::class, 'getAvailableDateRangeException', ['e' => new RuntimeException('failure')], Level::Error],
+            'EnemyForcesDb2Service::diffEnemyForcesStart'                                              => [EnemyForcesDb2ServiceLoggingInterface::class, 'diffEnemyForcesStart', ['product' => 'value', 'build' => 'value', 'gameVersionId' => 1], Level::Info],
+            'EnemyForcesDb2Service::diffEnemyForcesEnd'                                                => [EnemyForcesDb2ServiceLoggingInterface::class, 'diffEnemyForcesEnd', [], Level::Info, ['diffEnemyForcesStart', ['product' => 'value', 'build' => 'value', 'gameVersionId' => 1]]],
+            'EnemyForcesDb2Service::diffEnemyForcesUnknownBuild'                                       => [EnemyForcesDb2ServiceLoggingInterface::class, 'diffEnemyForcesUnknownBuild', ['product' => 'value'], Level::Error],
+            'EnemyForcesDb2Service::diffEnemyForcesNoDungeons'                                         => [EnemyForcesDb2ServiceLoggingInterface::class, 'diffEnemyForcesNoDungeons', ['gameVersionId' => 1], Level::Error],
+            'EnemyForcesDb2Service::diffEnemyForcesUnresolvedDungeon'                                  => [EnemyForcesDb2ServiceLoggingInterface::class, 'diffEnemyForcesUnresolvedDungeon', ['dungeonId' => 1, 'reason' => 'value'], Level::Warning],
+            'EnemyForcesDb2Service::writeEnemyForcesStart'                                             => [EnemyForcesDb2ServiceLoggingInterface::class, 'writeEnemyForcesStart', ['dungeonId' => 1, 'mappingVersionId' => 1], Level::Info],
+            'EnemyForcesDb2Service::writeEnemyForcesEnd'                                               => [EnemyForcesDb2ServiceLoggingInterface::class, 'writeEnemyForcesEnd', [], Level::Info, ['writeEnemyForcesStart', ['dungeonId' => 1, 'mappingVersionId' => 1]]],
+            'EnemyForcesDb2Service::writeEnemyForcesRequired'                                          => [EnemyForcesDb2ServiceLoggingInterface::class, 'writeEnemyForcesRequired', ['ourEnemyForcesRequired' => 1, 'db2EnemyForcesRequired' => 1], Level::Info],
+            'EnemyForcesDb2Service::writeEnemyForcesUpdateNpc'                                         => [EnemyForcesDb2ServiceLoggingInterface::class, 'writeEnemyForcesUpdateNpc', ['npcId' => 1, 'ourEnemyForces' => 1, 'db2EnemyForces' => 1], Level::Info],
+            'EnemyForcesDb2Service::writeEnemyForcesCreateNpc'                                         => [EnemyForcesDb2ServiceLoggingInterface::class, 'writeEnemyForcesCreateNpc', ['npcId' => 1, 'db2EnemyForces' => 1], Level::Info],
+            'DungeonService::importInstanceIdsFromCsvStart'                                            => [DungeonServiceLoggingInterface::class, 'importInstanceIdsFromCsvStart', ['filePath' => 'value'], Level::Info],
+            'DungeonService::importInstanceIdsFromCsvUnableToParseFile'                                => [DungeonServiceLoggingInterface::class, 'importInstanceIdsFromCsvUnableToParseFile', [], Level::Error],
+            'DungeonService::importInstanceIdsFromCsvInstanceIdEmpty'                                  => [DungeonServiceLoggingInterface::class, 'importInstanceIdsFromCsvInstanceIdEmpty', ['index' => 1], Level::Warning],
+            'DungeonService::importInstanceIdsFromCsvUpdatedZoneId'                                    => [DungeonServiceLoggingInterface::class, 'importInstanceIdsFromCsvUpdatedZoneId', ['dungeonKey' => 'value', 'instanceId' => 1], Level::Debug],
+            'DungeonService::importInstanceIdsFromCsvEnd'                                              => [DungeonServiceLoggingInterface::class, 'importInstanceIdsFromCsvEnd', [], Level::Info, ['importInstanceIdsFromCsvStart', ['filePath' => 'value']]],
+            'WalkGraphService::buildGraphNoRuns'                                                       => [WalkGraphServiceLoggingInterface::class, 'buildGraphNoRuns', ['uiMapId' => 1], Level::Debug],
+            'WalkGraphService::buildGraphKeptSeededGraph'                                              => [WalkGraphServiceLoggingInterface::class, 'buildGraphKeptSeededGraph', ['uiMapId' => 1, 'runCount' => 1, 'seededRunCount' => 1, 'minRuns' => 1, 'prunedContributionCount' => 1], Level::Info],
+            'WalkGraphService::buildGraphBuilt'                                                        => [WalkGraphServiceLoggingInterface::class, 'buildGraphBuilt', ['uiMapId' => 1, 'runCount' => 1, 'nodeCount' => 1, 'edgeCount' => 1, 'largestComponentNodeCount' => 1, 'prunedContributionCount' => 1], Level::Info],
+            'WalkGraphService::calculatePackWalkDistancesTooFewRuns'                                   => [WalkGraphServiceLoggingInterface::class, 'calculatePackWalkDistancesTooFewRuns', ['mappingVersionId' => 1, 'floorId' => 1, 'runCount' => 1, 'minRuns' => 1], Level::Debug],
+            'WalkGraphService::calculatePackWalkDistancesCalculated'                                   => [WalkGraphServiceLoggingInterface::class, 'calculatePackWalkDistancesCalculated', ['mappingVersionId' => 1, 'floorId' => 1, 'packCount' => 1, 'snappedPackCount' => 1, 'pairCount' => 1, 'walkedPairCount' => 1, 'markerCount' => 1, 'snappedMarkerCount' => 1, 'packMarkerCount' => 1, 'walkedPackMarkerCount' => 1, 'markerPairCount' => 1, 'walkedMarkerPairCount' => 1], Level::Info],
+            'ChallengeModeRunDataService::convertStart'                                                => [ChallengeModeRunDataServiceLoggingInterface::class, 'convertStart', [], Level::Info],
+            'ChallengeModeRunDataService::convertEnd'                                                  => [ChallengeModeRunDataServiceLoggingInterface::class, 'convertEnd', [], Level::Info, ['convertStart', []]],
+            'ChallengeModeRunDataService::convertChallengeModeRunDataStart'                            => [ChallengeModeRunDataServiceLoggingInterface::class, 'convertChallengeModeRunDataStart', ['challengeModeRunDataId' => 1], Level::Info],
+            'ChallengeModeRunDataService::convertChallengeModeRunDataNoChallengeModeIdSet'             => [ChallengeModeRunDataServiceLoggingInterface::class, 'convertChallengeModeRunDataNoChallengeModeIdSet', [], Level::Debug],
+            'ChallengeModeRunDataService::convertChallengeModeRunDataEnd'                              => [ChallengeModeRunDataServiceLoggingInterface::class, 'convertChallengeModeRunDataEnd', ['count' => 1], Level::Info, ['convertChallengeModeRunDataStart', ['challengeModeRunDataId' => 1]]],
+            'NpcEncounterMechanicService::buildEncounterTooFewRuns'                                    => [NpcEncounterMechanicServiceLoggingInterface::class, 'buildEncounterTooFewRuns', ['dungeonId' => 1, 'encounterId' => 1, 'runCount' => 1, 'minRuns' => 1], Level::Debug],
+            'NpcEncounterMechanicService::buildEncounterNoGameVersion'                                 => [NpcEncounterMechanicServiceLoggingInterface::class, 'buildEncounterNoGameVersion', ['dungeonId' => 1, 'encounterId' => 1], Level::Warning],
+            'NpcEncounterMechanicService::buildEncounterBuilt'                                         => [NpcEncounterMechanicServiceLoggingInterface::class, 'buildEncounterBuilt', ['dungeonId' => 1, 'encounterId' => 1, 'runCount' => 1, 'rowCount' => 1], Level::Info],
+            'TelemetryService::recordDataPointsFailed'                                                 => [TelemetryServiceLoggingInterface::class, 'recordDataPointsFailed', ['dataPointCount' => 1, 'exception' => 'value'], Level::Error],
+            'TelemetryService::checkCommandRunDurationSlowRun'                                         => [TelemetryServiceLoggingInterface::class, 'checkCommandRunDurationSlowRun', ['commandName' => 'value', 'elapsedMs' => 1.5, 'medianMs' => 1.5, 'runs' => 1, 'factor' => 1.5], Level::Error],
+            'TelemetryService::checkCommandRunDurationFailed'                                          => [TelemetryServiceLoggingInterface::class, 'checkCommandRunDurationFailed', ['commandName' => 'value', 'exception' => 'value'], Level::Error],
+            'CloudflareService::getIpRangesInvalidIpAddress'                                           => [CloudflareServiceLoggingInterface::class, 'getIpRangesInvalidIpAddress', ['ipAddress' => 'value'], Level::Warning],
         ];
     }
 }

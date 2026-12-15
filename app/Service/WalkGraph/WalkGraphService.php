@@ -103,7 +103,7 @@ class WalkGraphService implements WalkGraphServiceInterface
         );
 
         if ($latestContributionId === null || $runKeys->isEmpty()) {
-            $this->log->buildGraphNoRuns($uiMapId);
+            $this->log->buildGraphNoRuns(uiMapId: $uiMapId);
 
             return null;
         }
@@ -134,7 +134,7 @@ class WalkGraphService implements WalkGraphServiceInterface
                 $latestContributionId,
             );
 
-            $this->log->buildGraphKeptSeededGraph($uiMapId, $runCount, $existingGraph->run_count, $minRuns, $prunedContributionCount);
+            $this->log->buildGraphKeptSeededGraph(uiMapId: $uiMapId, runCount: $runCount, seededRunCount: $existingGraph->run_count, minRuns: $minRuns, prunedContributionCount: $prunedContributionCount);
 
             return null;
         }
@@ -160,12 +160,12 @@ class WalkGraphService implements WalkGraphServiceInterface
         );
 
         $this->log->buildGraphBuilt(
-            $uiMapId,
-            $walkGraph->run_count,
-            $walkGraph->node_count,
-            $walkGraph->edge_count,
-            $walkGraph->largest_component_node_count,
-            $prunedContributionCount,
+            uiMapId: $uiMapId,
+            runCount: $walkGraph->run_count,
+            nodeCount: $walkGraph->node_count,
+            edgeCount: $walkGraph->edge_count,
+            largestComponentNodeCount: $walkGraph->largest_component_node_count,
+            prunedContributionCount: $prunedContributionCount,
         );
 
         return $walkGraph;
@@ -369,7 +369,7 @@ class WalkGraphService implements WalkGraphServiceInterface
         $minRuns   = (int)config('keystoneguru.walk_graph.min_runs');
         $walkGraph = $floor->ui_map_id === null ? null : $this->walkGraphRepository->findByUiMapId($floor->ui_map_id);
         if ($walkGraph === null || $walkGraph->run_count < $minRuns) {
-            $this->log->calculatePackWalkDistancesTooFewRuns($mappingVersion->id, $floor->id, $walkGraph?->run_count, $minRuns);
+            $this->log->calculatePackWalkDistancesTooFewRuns(mappingVersionId: $mappingVersion->id, floorId: $floor->id, runCount: $walkGraph?->run_count, minRuns: $minRuns);
             $this->enemyPackWalkDistanceRepository->replaceForFloor($mappingVersion->id, $floor->id, []);
             $this->enemyPackFloorSwitchWalkDistanceRepository->replaceForFloor($mappingVersion->id, $floor->id, []);
             $this->floorSwitchMarkerWalkDistanceRepository->replaceForFloor($mappingVersion->id, $floor->id, []);
@@ -465,18 +465,18 @@ class WalkGraphService implements WalkGraphServiceInterface
         $this->floorSwitchMarkerWalkDistanceRepository->replaceForFloor($mappingVersion->id, $floor->id, $markerPairRows);
 
         $this->log->calculatePackWalkDistancesCalculated(
-            $mappingVersion->id,
-            $floor->id,
-            count($packs),
-            count(array_filter($packs, static fn(array $pack) => $pack['node'] !== null)),
-            count($packPairRows),
-            $walkedPackPairCount,
-            count($markers),
-            count(array_filter($markers, static fn(array $marker) => $marker['node'] !== null)),
-            count($packMarkerRows),
-            $walkedPackMarkerCount,
-            count($markerPairRows),
-            $walkedMarkerPairCount,
+            mappingVersionId: $mappingVersion->id,
+            floorId: $floor->id,
+            packCount: count($packs),
+            snappedPackCount: count(array_filter($packs, static fn(array $pack) => $pack['node'] !== null)),
+            pairCount: count($packPairRows),
+            walkedPairCount: $walkedPackPairCount,
+            markerCount: count($markers),
+            snappedMarkerCount: count(array_filter($markers, static fn(array $marker) => $marker['node'] !== null)),
+            packMarkerCount: count($packMarkerRows),
+            walkedPackMarkerCount: $walkedPackMarkerCount,
+            markerPairCount: count($markerPairRows),
+            walkedMarkerPairCount: $walkedMarkerPairCount,
         );
 
         return count($packPairRows);

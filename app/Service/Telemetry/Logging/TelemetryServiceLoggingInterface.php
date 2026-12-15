@@ -2,11 +2,18 @@
 
 namespace App\Service\Telemetry\Logging;
 
-interface TelemetryServiceLoggingInterface
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
+
+/**
+ * @method void recordDataPointsFailed(int $dataPointCount, string $exception)
+ * @method void checkCommandRunDurationSlowRun(string $commandName, float $elapsedMs, float $medianMs, int $runs, float $factor)
+ * @method void checkCommandRunDurationFailed(string $commandName, string $exception)
+ */
+#[LogEvent('recordDataPointsFailed', Level::Error)]
+#[LogEvent('checkCommandRunDurationSlowRun', Level::Error)]
+#[LogEvent('checkCommandRunDurationFailed', Level::Error)]
+interface TelemetryServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function recordDataPointsFailed(int $dataPointCount, string $exception): void;
-
-    public function checkCommandRunDurationSlowRun(string $commandName, float $elapsedMs, float $medianMs, int $runs, float $factor): void;
-
-    public function checkCommandRunDurationFailed(string $commandName, string $exception): void;
 }

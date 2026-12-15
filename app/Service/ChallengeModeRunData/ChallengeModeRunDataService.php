@@ -63,7 +63,7 @@ class ChallengeModeRunDataService implements ChallengeModeRunDataServiceInterfac
         $combatLogEventsAttributes = collect();
 
         try {
-            $this->log->convertChallengeModeRunDataStart($challengeModeRunData->id);
+            $this->log->convertChallengeModeRunDataStart(challengeModeRunDataId: $challengeModeRunData->id);
 
             $decoded = json_decode((string)$challengeModeRunData->post_body, true);
 
@@ -89,7 +89,7 @@ class ChallengeModeRunDataService implements ChallengeModeRunDataServiceInterfac
             $result = $this->combatLogEventRepository->insert($attributes)
                 && $challengeModeRunData->update(['processed' => true]);
         } finally {
-            $this->log->convertChallengeModeRunDataEnd($combatLogEventsAttributes->count());
+            $this->log->convertChallengeModeRunDataEnd(count: $combatLogEventsAttributes->count());
         }
 
         return $result;

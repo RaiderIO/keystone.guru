@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\Feature\Console\Commands\Scheduler\Fixtures\SchedulerCommandStub;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 use TypeError;
 
@@ -219,10 +220,8 @@ final class SchedulerCommandTest extends PublicTestCase
             ->willThrowException(new RuntimeException('Database is down'));
         $this->app->instance(TelemetryMetricRepositoryInterface::class, $telemetryMetricRepository);
 
-        $log = $this->createMockPublic(TelemetryServiceLoggingInterface::class);
-        $log->expects($this->once())
-            ->method('checkCommandRunDurationFailed')
-            ->with('test:schedulercommandstub', 'Database is down');
+        $log    = $this->createStubPublic(TelemetryServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         $this->app->instance(TelemetryServiceLoggingInterface::class, $log);
 
         SchedulerCommandStub::$callable = static fn(): int => Command::SUCCESS;
@@ -230,6 +229,10 @@ final class SchedulerCommandTest extends PublicTestCase
 
         // Act & Assert
         $this->artisan('test:schedulercommandstub')
-            ->assertExitCode(Command::SUCCESS);
+            ->assertExitCode(Command::SUCCESS)
+            ->run();
+
+        $this->assertSame(1, $events->count('checkCommandRunDurationFailed'));
+        $this->assertSame(['commandName' => 'test:schedulercommandstub', 'exception' => 'Database is down'], $events->context('checkCommandRunDurationFailed'));
     }
 }

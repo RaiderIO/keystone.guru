@@ -2,22 +2,8 @@
 
 namespace App\Service\Telemetry\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class TelemetryServiceLogging extends StructuredLogging implements TelemetryServiceLoggingInterface
+class TelemetryServiceLogging extends EventStructuredLogging implements TelemetryServiceLoggingInterface
 {
-    public function recordDataPointsFailed(int $dataPointCount, string $exception): void
-    {
-        $this->error(__METHOD__, get_defined_vars());
-    }
-
-    public function checkCommandRunDurationSlowRun(string $commandName, float $elapsedMs, float $medianMs, int $runs, float $factor): void
-    {
-        $this->error(__METHOD__, get_defined_vars());
-    }
-
-    public function checkCommandRunDurationFailed(string $commandName, string $exception): void
-    {
-        $this->error(__METHOD__, get_defined_vars());
-    }
 }

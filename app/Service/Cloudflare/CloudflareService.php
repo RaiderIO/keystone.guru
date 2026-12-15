@@ -89,7 +89,7 @@ class CloudflareService implements CloudflareServiceInterface
             if ($this->validateCidr($ipRange, $addressFamily)) {
                 $result[] = $ipRange;
             } else {
-                $this->log->getIpRangesInvalidIpAddress($ipRange);
+                $this->log->getIpRangesInvalidIpAddress(ipAddress: $ipRange);
             }
         }
 

@@ -111,8 +111,8 @@ class LoggingFixtures
      */
     public static function createCloudflareServiceLogging(
         PublicTestCase $testCase,
-    ): MockObject&CloudflareServiceLoggingInterface {
-        return $testCase->createMockPublic(CloudflareServiceLoggingInterface::class);
+    ): Stub&CloudflareServiceLoggingInterface {
+        return $testCase->createStubPublic(CloudflareServiceLoggingInterface::class);
     }
 
     /**

@@ -2,40 +2,37 @@
 
 namespace App\Service\CombatLogEvent\Logging;
 
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
 use Exception;
+use Monolog\Level;
 
-interface CombatLogEventServiceLoggingInterface
+/**
+ * @method void getCombatLogEventsStart(array<string, mixed> $filters)
+ * @method void getCombatLogEventsException(Exception $e)
+ * @method void getCombatLogEventsEnd()
+ * @method void getGeotileGridAggregationStart(array<string, mixed> $filters)
+ * @method void getGeotileGridAggregationException(Exception $e)
+ * @method void getGeotileGridAggregationEnd()
+ * @method void getRunCountResult(int $runCount)
+ * @method void getRunCountException(Exception $e)
+ * @method void getRunCountPerDungeonResult(array<int, int> $runCount)
+ * @method void getRunCountPerDungeonException(Exception $e)
+ * @method void getAvailableDateRangeResult(int $start, int $end)
+ * @method void getAvailableDateRangeException(Exception $e)
+ */
+#[LogEvent('getCombatLogEventsStart')]
+#[LogEvent('getCombatLogEventsException', Level::Error)]
+#[LogEvent('getCombatLogEventsEnd')]
+#[LogEvent('getGeotileGridAggregationStart')]
+#[LogEvent('getGeotileGridAggregationException', Level::Error)]
+#[LogEvent('getGeotileGridAggregationEnd')]
+#[LogEvent('getRunCountResult', Level::Debug)]
+#[LogEvent('getRunCountException', Level::Error)]
+#[LogEvent('getRunCountPerDungeonResult', Level::Debug)]
+#[LogEvent('getRunCountPerDungeonException', Level::Error)]
+#[LogEvent('getAvailableDateRangeResult', Level::Debug)]
+#[LogEvent('getAvailableDateRangeException', Level::Error)]
+interface CombatLogEventServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    /**
-     * @param array<string, mixed> $filters
-     */
-    public function getCombatLogEventsStart(array $filters): void;
-
-    public function getCombatLogEventsException(Exception $e): void;
-
-    public function getCombatLogEventsEnd(): void;
-
-    /**
-     * @param array<string, mixed> $filters
-     */
-    public function getGeotileGridAggregationStart(array $filters): void;
-
-    public function getGeotileGridAggregationException(Exception $e): void;
-
-    public function getGeotileGridAggregationEnd(): void;
-
-    public function getRunCountResult(int $runCount): void;
-
-    public function getRunCountException(Exception $e): void;
-
-    /**
-     * @param array<int, int> $runCount
-     */
-    public function getRunCountPerDungeonResult(array $runCount): void;
-
-    public function getRunCountPerDungeonException(Exception $e): void;
-
-    public function getAvailableDateRangeResult(int $start, int $end): void;
-
-    public function getAvailableDateRangeException(Exception $e): void;
 }
