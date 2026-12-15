@@ -54,9 +54,11 @@ fn run(arguments: &[String]) -> Result<bool, String> {
                 );
             }
             "affix-ids" => {
+                // An empty list is a run context without affixes, which is not the same as none at all
                 affix_ids = Some(
                     value
                         .split(',')
+                        .filter(|id| !value.is_empty() || !id.is_empty())
                         .map(|id| {
                             id.parse::<i64>()
                                 .map_err(|_| format!("Invalid affix id {id}"))

@@ -46,7 +46,7 @@ class DumpFacts extends Command
                 $this->line($extractor->extract(
                     $file,
                     $keyLevel === null ? null : (int)$keyLevel,
-                    $affixIds === null ? null : array_map(intval(...), explode(',', $affixIds)),
+                    $affixIds === null ? null : ($affixIds === '' ? [] : array_map(intval(...), explode(',', $affixIds))),
                 )->toJson());
             } catch (Throwable $exception) {
                 $this->line((string)json_encode(['error' => $exception->getMessage()]));
