@@ -1,15 +1,15 @@
-global.EnemyVisualIcon = class EnemyVisualIcon {
-    constructor(enemyvisual) {
-        this.enemyvisual = enemyvisual;
-        this.iconName = '';
-    }
-};
-global.$.extend = (target, ...sources) => Object.assign(target, ...sources);
-global.c = {map: {enemy: {teeming_display_zoom: 3}}};
+import {c} from '../../constants.js';
+import {EnemyVisualModifierTeeming} from './modifierteeming.js';
 
-const {EnemyVisualModifier} = require('./modifier');
-global.EnemyVisualModifier = EnemyVisualModifier;
-const {EnemyVisualModifierTeeming} = require('./modifierteeming');
+const originalTeemingDisplayZoom = c.map.enemy.teeming_display_zoom;
+
+beforeEach(() => {
+    c.map.enemy.teeming_display_zoom = 3;
+});
+
+afterEach(() => {
+    c.map.enemy.teeming_display_zoom = originalTeemingDisplayZoom;
+});
 
 function makeEnemyVisual(teeming) {
     return {

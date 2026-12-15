@@ -15,17 +15,13 @@ const {fakeEmitterOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 
 // The manager and Enemy reach these classes as bare globals.
-const originalMapState = global.MapState;
 const originalSelectKillZoneEnemySelectionOverpull = global.SelectKillZoneEnemySelectionOverpull;
 const originalLiveSessionKillZone = global.LiveSessionKillZone;
 
 afterAll(() => {
-    global.MapState = originalMapState;
     global.SelectKillZoneEnemySelectionOverpull = originalSelectKillZoneEnemySelectionOverpull;
     global.LiveSessionKillZone = originalLiveSessionKillZone;
 });
-
-global.MapState = require('../mapstate/mapstate').MapState;
 
 global.SelectKillZoneEnemySelectionOverpull = class SelectKillZoneEnemySelectionOverpull {
     constructor(hasChanges) {

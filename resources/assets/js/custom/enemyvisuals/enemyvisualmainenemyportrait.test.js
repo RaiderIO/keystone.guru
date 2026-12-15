@@ -1,15 +1,8 @@
-global.EnemyVisualIcon = class EnemyVisualIcon extends Signalable {
-};
-global.EnemyVisualMain = class EnemyVisualMain extends EnemyVisualIcon {
-    _getTextWidth(textLength = 1) {
-        return 10 + textLength;
-    }
-};
-
-const {EnemyVisualMainEnemyPortrait} = require('./enemyvisualmainenemyportrait');
+import {EnemyVisualMainEnemyPortrait} from './enemyvisualmainenemyportrait.js';
 
 function makePortrait({stateOverlay = null, npc = {enemy_portrait_url: 'images/enemyportraits/1.png'}} = {}) {
     const portrait = Object.create(EnemyVisualMainEnemyPortrait.prototype);
+    portrait._getTextWidth = (textLength = 1) => 10 + textLength;
     portrait.enemyvisual = {
         map: {options: {assetsBaseUrl: 'https://assets.example'}},
         enemy: {

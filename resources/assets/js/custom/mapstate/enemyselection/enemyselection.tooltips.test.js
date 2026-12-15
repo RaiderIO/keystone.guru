@@ -1,3 +1,9 @@
+import {EditKillZoneEnemySelection} from './editkillzoneenemyselection.js';
+import {EnemyForcesCheckpointEnemySelection} from './enemyforcescheckpointenemyselection.js';
+import {EnemyPatrolEnemySelection} from './enemypatrolenemyselection.js';
+import {EnemySelection} from './enemyselection.js';
+import {MDTEnemySelection} from './mdtenemyselection.js';
+
 // Enemy tooltip suppression must stay scoped to the selection flows that actually want it.
 //
 // `disablesTooltips()` used to live on the shared `EnemySelection` base, which silently also silenced
@@ -6,28 +12,7 @@
 // decide whether to click an enemy at all, so these tests pin the override down onto the admin-side
 // selection states only.
 //
-// Follows the global-script recipe from models/killzone.test.js: stub the collaborators the class
-// bodies touch at LOAD time, then require the sources.
-
-// Only `Signalable` is needed at load time (for `extends`); everything else these classes touch lives
-// inside constructors/methods that these tests never run.
-global.LeafletKillZoneIconEditMode = {};
-global.MDTEnemyIconSelected = {};
-
 // The real inheritance chain, so the default `disablesTooltips()` under test is the real one.
-const {MapState} = require('../mapstate');
-global.MapState = MapState;
-const {MapObjectMapState} = require('../mapobjectmapstate');
-global.MapObjectMapState = MapObjectMapState;
-
-const {EnemySelection} = require('./enemyselection');
-// The subclasses reference their base as a bare global (they are concatenated into one bundle).
-global.EnemySelection = EnemySelection;
-
-const {EnemyPatrolEnemySelection} = require('./enemypatrolenemyselection');
-const {MDTEnemySelection} = require('./mdtenemyselection');
-const {EnemyForcesCheckpointEnemySelection} = require('./enemyforcescheckpointenemyselection');
-const {EditKillZoneEnemySelection} = require('./editkillzoneenemyselection');
 
 /**
  * Calls `disablesTooltips()` off the prototype, so no constructor (and none of its Leaflet/DOM wiring)

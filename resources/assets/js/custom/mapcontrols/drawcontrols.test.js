@@ -1,4 +1,5 @@
 import {Arrow} from '../models/arrow.js';
+import './drawcontrols.js';
 
 // ---------------------------------------------------------------------------
 // Covers #3966: adding a new vertex to an existing line during edit.
@@ -14,14 +15,9 @@ import {Arrow} from '../models/arrow.js';
 // exercised through Leaflet.draw's own editing handler, not a stand-in.
 // ---------------------------------------------------------------------------
 
-// drawcontrols.js is a global-script file: `$.extend` and its MapControl base
-// class are all it touches at load time. The Vitest setup loads the real
-// Leaflet and leaflet-draw it patches.
+// The Vitest setup loads the real Leaflet and leaflet-draw, and drawcontrols.js
+// patches them when it loads.
 global.$ = require('jquery');
-global.MapControl = class MapControl {
-};
-
-require('./drawcontrols');
 
 /**
  * Builds a real Leaflet map on a sized jsdom container. jsdom reports every

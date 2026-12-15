@@ -1,4 +1,5 @@
-const {signalsOf} = require('../../test/signals');
+import {EnemyVisualMainEnemySkippable} from './enemyvisualmainenemyskippable.js';
+
 // Regression coverage for #4422: the enemy_skippable template rendered an element id ending in
 // `_enemy_forces` (copy-pasted from the enemy_forces template), while refreshSize() selects
 // `..._enemy_skippable`. The mismatch meant refreshSize() silently updated nothing. This test
@@ -11,18 +12,6 @@ global.$ = global.jQuery = require('jquery');
 const fs = require('fs');
 const path = require('path');
 const HandlebarsRuntime = require('handlebars');
-
-global.EnemyVisual = class EnemyVisual {
-    static SIGNALS = signalsOf('EnemyVisual');
-};
-global.EnemyVisualIcon = class EnemyVisualIcon extends Signalable {
-    refreshSize() {
-    }
-};
-global.EnemyVisualMain = class EnemyVisualMain extends EnemyVisualIcon {
-};
-
-const {EnemyVisualMainEnemySkippable} = require('./enemyvisualmainenemyskippable');
 
 const skippableTemplate = HandlebarsRuntime.compile(
     fs.readFileSync(

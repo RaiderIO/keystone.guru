@@ -63,12 +63,6 @@ global.lang = {
     get: (key, replacements = {}) => Object.keys(replacements).length > 0 ? `${key} ${JSON.stringify(replacements)}` : key,
 };
 
-global.MapState = require('../mapstate/mapstate').MapState;
-global.MapObjectMapState = require('../mapstate/mapobjectmapstate').MapObjectMapState;
-global.EnemySelection = require('../mapstate/enemyselection/enemyselection').EnemySelection;
-global.EnemyMultiEditEnemySelection =
-    require('../mapstate/enemyselection/enemymultieditenemyselection').EnemyMultiEditEnemySelection;
-
 const {AdminEnemyMultiEdit, ENEMY_MULTI_SELECT_DRAWN_EVENT} = require('./adminenemymultiedit');
 
 class TestEnemy extends MapObject {

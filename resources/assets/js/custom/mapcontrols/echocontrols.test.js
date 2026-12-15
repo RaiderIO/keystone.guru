@@ -1,23 +1,13 @@
 // A connected user's color arrives from the server (presence channel and user-color-changed
 // payloads) and is written into a <style> element and into the EchoUser that templates render.
 // Only #rgb / #rrggbb colors may reach those sinks; anything else is replaced by the fallback.
-import {sanitizeHexColor, isHexColor, isColorDark} from '../colorutil.js';
-import {Signalable} from '../signalable.js';
 import {EchoHandler} from '../echo/echohandler.js';
 import {EchoUser} from '../echo/echouser.js';
+import {EchoControls} from './echocontrols.js';
 
 const $ = require('jquery');
 
 globalThis.$ = $;
-globalThis.sanitizeHexColor = sanitizeHexColor;
-globalThis.isHexColor = isHexColor;
-// colorutil's isColorDark() throws on a non-hex color; tolerate one so a regression surfaces as a failed assertion
-globalThis.isColorDark = (hex) => isHexColor(hex) && isColorDark(hex);
-globalThis.Signalable = Signalable;
-globalThis.MapControl = class MapControl {
-};
-
-const EchoControls = require('./echocontrols');
 
 const FALLBACK_COLOR = '#000';
 const MARKUP_COLOR = 'red;}</style><script>window.injected = true;</script><img src="x">';

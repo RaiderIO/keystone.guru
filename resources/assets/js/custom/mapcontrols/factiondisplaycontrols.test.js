@@ -1,12 +1,7 @@
-// FactionDisplayControls is a global-script class extending MapControl (another global-script
-// class). Stub that at module-load time and exercise _buildFactionsData on a bare prototype
-// instance (Object.create), same recipe as enemyforcesmanager.test.js.
+import {FactionDisplayControls} from './factiondisplaycontrols.js';
 
-global.MapControl = class MapControl {
-    constructor(map) {
-        this.map = map;
-    }
-};
+// Exercises _buildFactionsData on a bare prototype instance (Object.create), same recipe as
+// enemyforcesmanager.test.js.
 
 // A non-en_US locale where the translated faction name does not match the faction key (in this
 // project's real de_DE/es_ES/ru_RU lang files these translations are currently empty strings).
@@ -17,7 +12,6 @@ global.lang = {
     }[key] ?? ''),
 };
 
-const FactionDisplayControls = require('./factiondisplaycontrols');
 
 function createControls() {
     return Object.create(FactionDisplayControls.prototype);

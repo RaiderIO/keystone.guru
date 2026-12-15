@@ -1,44 +1,41 @@
-const {signalsOf} = require('../../test/signals');
+import {AFFIX_SHROUDED, NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS, NPC_CLASSIFICATION_ID_NORMAL, NPC_CLASSIFICATION_ID_RARE, c} from '../constants.js';
+import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
+import {EnemyPatrol} from '../models/enemypatrol.js';
+import {EnemyVisualMain} from './enemyvisualmain.js';
+
 // Coverage for EnemyVisualMain#isSpeedrunRequiredNpc (#4406) - shared by the `required_npc`
 // border class in _getTemplateData() and by EnemyVisualMainEnemyForces, which needs the same
 // check to know when to show `1` instead of the enemy forces value.
 //
-// Follows the load-time-stub recipe from enemyvisual.test.js: the class hierarchy this file
-// extends is stubbed out globally, and the method under test is called off the prototype with a
-// fake `this` rather than going through the full constructor chain.
+// The method under test is called off the prototype with a fake `this` rather than going through
+// the full constructor chain.
 
-global.EnemyVisual = class EnemyVisual {
-    static SIGNALS = signalsOf('EnemyVisual');
-};
-global.EnemyVisualIcon = class EnemyVisualIcon extends Signalable {
-    constructor(enemyvisual) {
-        super();
-        this.enemyvisual = enemyvisual;
-    }
+const originalEnemySettings = {...c.map.enemy};
+const originalMaxZoom = c.map.leafletSettings.maxZoom;
 
-    _getTemplateData() {
-        return {};
-    }
-};
+beforeEach(() => {
+    Object.assign(c.map.enemy, {
+        calculateMargin:  () => 4,
+        calculateSize:    () => 20,
+        mdt_size_factor:  0.5,
+        boss_size_factor: 2,
+    });
+});
 
-const {EnemyVisualMain} = require('./enemyvisualmain');
+afterEach(() => {
+    Object.assign(c.map.enemy, originalEnemySettings);
+    c.map.leafletSettings.maxZoom = originalMaxZoom;
+});
 
-class FakeMapContextDungeonRoute {
-    constructor({difficulty = 'mythic_plus', requiredNpcs = []} = {}) {
-        this._difficulty = difficulty;
-        this._requiredNpcs = requiredNpcs;
-    }
-
-    getDungeonDifficulty() {
-        return this._difficulty;
-    }
-
-    getDungeonSpeedrunRequiredNpcs() {
-        return this._requiredNpcs;
-    }
+/**
+ * A MapContextDungeonRoute without its constructor's map context data.
+ */
+function makeMapContextDungeonRoute({difficulty = 'mythic_plus', requiredNpcs = []} = {}) {
+    return Object.assign(Object.create(MapContextDungeonRoute.prototype), {
+        getDungeonDifficulty:           () => difficulty,
+        getDungeonSpeedrunRequiredNpcs: () => requiredNpcs,
+    });
 }
-
-global.MapContextDungeonRoute = FakeMapContextDungeonRoute;
 
 function makeFakeThis({npc = {}, npcId = 123, mapContext} = {}) {
     global.getState = () => ({
@@ -56,7 +53,7 @@ function makeFakeThis({npc = {}, npcId = 123, mapContext} = {}) {
 }
 
 test('isSpeedrunRequiredNpc_givenNpcInRequiredList_returnsTrue', () => {
-    const mapContext = new FakeMapContextDungeonRoute({
+    const mapContext = makeMapContextDungeonRoute({
         requiredNpcs: [
             {dungeon_speedrun_required_npc_npcs: [{npc_id: 999}]},
             {dungeon_speedrun_required_npc_npcs: [{npc_id: 123}]},
@@ -68,7 +65,7 @@ test('isSpeedrunRequiredNpc_givenNpcInRequiredList_returnsTrue', () => {
 });
 
 test('isSpeedrunRequiredNpc_givenNpcNotInRequiredList_returnsFalse', () => {
-    const mapContext = new FakeMapContextDungeonRoute({
+    const mapContext = makeMapContextDungeonRoute({
         requiredNpcs: [
             {dungeon_speedrun_required_npc_npcs: [{npc_id: 999}]},
         ],
@@ -79,7 +76,7 @@ test('isSpeedrunRequiredNpc_givenNpcNotInRequiredList_returnsFalse', () => {
 });
 
 test('isSpeedrunRequiredNpc_givenNoNpc_returnsFalse', () => {
-    const mapContext = new FakeMapContextDungeonRoute({
+    const mapContext = makeMapContextDungeonRoute({
         requiredNpcs: [{dungeon_speedrun_required_npc_npcs: [{npc_id: 123}]}],
     });
     const fakeThis = makeFakeThis({npc: null, npcId: 123, mapContext});
@@ -94,7 +91,7 @@ test('isSpeedrunRequiredNpc_givenMapContextIsNotDungeonRoute_returnsFalse', () =
 });
 
 test('isSpeedrunRequiredNpc_givenNoDungeonDifficulty_returnsFalse', () => {
-    const mapContext = new FakeMapContextDungeonRoute({
+    const mapContext = makeMapContextDungeonRoute({
         difficulty: null,
         requiredNpcs: [{dungeon_speedrun_required_npc_npcs: [{npc_id: 123}]}],
     });
@@ -110,19 +107,6 @@ test('isSpeedrunRequiredNpc_givenNoDungeonDifficulty_returnsFalse', () => {
 // never hits during ordinary zooming and grows unbounded, one entry per distinct zoom level ever
 // visited (#4413).
 // ---------------------------------------------------------------------------
-
-global.c = {
-    map: {
-        enemy: {
-            calculateMargin: () => 4,
-            calculateSize: () => 20,
-            mdt_size_factor: 0.5,
-            boss_size_factor: 2,
-        },
-    },
-};
-global.NPC_CLASSIFICATION_ID_BOSS = 'boss';
-global.NPC_CLASSIFICATION_ID_FINAL_BOSS = 'final_boss';
 
 function makeFakeSizeThis(zoomLevel) {
     global.getState = () => ({
@@ -237,9 +221,6 @@ test('constructor_givenEnemySetNpcSignal_clearsSizeCache', () => {
     expect(refreshNpc).toHaveBeenCalledTimes(1);
 });
 
-global.EnemyPatrol = class EnemyPatrol {
-};
-
 function makeTemplateDataFakeThis({
     classificationId,
     dangerousBorder = true,
@@ -250,9 +231,6 @@ function makeTemplateDataFakeThis({
     enemyOverrides = {},
     isSpeedrunRequiredNpc = false,
 }) {
-    global.$.extend = Object.assign;
-    global.AFFIX_SHROUDED = 'shrouded';
-    global.NPC_CLASSIFICATION_ID_RARE = 'rare';
     global.getState = () => ({
         hasEnemyAggressivenessBorder: () => aggressivenessBorder,
         hasEnemyDangerousBorder: () => dangerousBorder,
@@ -290,7 +268,7 @@ function innerClasses(fakeThis) {
 }
 
 test('_getTemplateData_givenDangerousRareNpcWithDangerousBorder_addsDangerousAndRareClasses', () => {
-    const fakeThis = makeTemplateDataFakeThis({classificationId: 'rare', npcDangerous: true});
+    const fakeThis = makeTemplateDataFakeThis({classificationId: NPC_CLASSIFICATION_ID_RARE, npcDangerous: true});
 
     const classes = innerClasses(fakeThis);
 
@@ -298,7 +276,7 @@ test('_getTemplateData_givenDangerousRareNpcWithDangerousBorder_addsDangerousAnd
 });
 
 test('_getTemplateData_givenDangerousRareNpcWithoutDangerousBorder_stillAddsDangerousAndRareClasses', () => {
-    const fakeThis = makeTemplateDataFakeThis({classificationId: 'rare', npcDangerous: true, dangerousBorder: false});
+    const fakeThis = makeTemplateDataFakeThis({classificationId: NPC_CLASSIFICATION_ID_RARE, npcDangerous: true, dangerousBorder: false});
 
     const classes = innerClasses(fakeThis);
 
@@ -315,7 +293,7 @@ test('_getTemplateData_givenBossNpcWithoutDangerousBorder_stillAddsDangerousButN
 });
 
 test('_getTemplateData_givenDangerousNormalNpcWithDangerousBorder_addsDangerousClass', () => {
-    const fakeThis = makeTemplateDataFakeThis({classificationId: 'normal', npcDangerous: true});
+    const fakeThis = makeTemplateDataFakeThis({classificationId: NPC_CLASSIFICATION_ID_NORMAL, npcDangerous: true});
 
     const classes = innerClasses(fakeThis);
 
@@ -323,7 +301,7 @@ test('_getTemplateData_givenDangerousNormalNpcWithDangerousBorder_addsDangerousC
 });
 
 test('_getTemplateData_givenDangerousNormalNpcWithoutDangerousBorder_addsNoBorderClasses', () => {
-    const fakeThis = makeTemplateDataFakeThis({classificationId: 'normal', npcDangerous: true, dangerousBorder: false});
+    const fakeThis = makeTemplateDataFakeThis({classificationId: NPC_CLASSIFICATION_ID_NORMAL, npcDangerous: true, dangerousBorder: false});
 
     const classes = innerClasses(fakeThis);
 
@@ -332,7 +310,7 @@ test('_getTemplateData_givenDangerousNormalNpcWithoutDangerousBorder_addsNoBorde
 });
 
 test('_getTemplateData_givenPlainNpc_addsNoBorderClasses', () => {
-    const fakeThis = makeTemplateDataFakeThis({classificationId: 'normal'});
+    const fakeThis = makeTemplateDataFakeThis({classificationId: NPC_CLASSIFICATION_ID_NORMAL});
 
     const classes = innerClasses(fakeThis);
 
@@ -352,7 +330,7 @@ test.each([
     ['TormentedEnemy', {enemyOverrides: {isTormented: () => true}}, 'tormented'],
     ['EnemyRequiringActivation', {enemyOverrides: {isRequiresActivation: () => true}}, 'requires_activation'],
 ])('_getTemplateData_given%s_addsItsInnerClass', (label, options, expectedClass) => {
-    const fakeThis = makeTemplateDataFakeThis({classificationId: 'normal', ...options});
+    const fakeThis = makeTemplateDataFakeThis({classificationId: NPC_CLASSIFICATION_ID_NORMAL, ...options});
 
     const classes = innerClasses(fakeThis);
 
@@ -364,7 +342,7 @@ test.each([
     ['ZulGamuxWithoutShroudedAffix', {enemyOverrides: {isShroudedZulGamux: () => true}}, 'shrouded_zul_gamux'],
     ['NotShroudedEnemyForRegularUser', {enemyOverrides: {isNotShrouded: () => true}}, 'no_shrouded'],
 ])('_getTemplateData_given%s_leavesItsInnerClassOut', (label, options, absentClass) => {
-    const fakeThis = makeTemplateDataFakeThis({classificationId: 'normal', ...options});
+    const fakeThis = makeTemplateDataFakeThis({classificationId: NPC_CLASSIFICATION_ID_NORMAL, ...options});
 
     const classes = innerClasses(fakeThis);
 
@@ -372,7 +350,7 @@ test.each([
 });
 
 test('_getTemplateData_givenAggressivenessBorder_addsTheNpcAggressivenessAsOuterClass', () => {
-    const fakeThis = makeTemplateDataFakeThis({classificationId: 'normal', aggressivenessBorder: true});
+    const fakeThis = makeTemplateDataFakeThis({classificationId: NPC_CLASSIFICATION_ID_NORMAL, aggressivenessBorder: true});
     fakeThis.enemyvisual.enemy.npc.aggressiveness = 'aggressive';
 
     const data = EnemyVisualMain.prototype._getTemplateData.call(fakeThis);
@@ -381,7 +359,7 @@ test('_getTemplateData_givenAggressivenessBorder_addsTheNpcAggressivenessAsOuter
 });
 
 test('_getTemplateData_givenNoAggressivenessBorder_addsNoOuterClass', () => {
-    const fakeThis = makeTemplateDataFakeThis({classificationId: 'normal'});
+    const fakeThis = makeTemplateDataFakeThis({classificationId: NPC_CLASSIFICATION_ID_NORMAL});
     fakeThis.enemyvisual.enemy.npc.aggressiveness = 'aggressive';
 
     const data = EnemyVisualMain.prototype._getTemplateData.call(fakeThis);
@@ -390,7 +368,7 @@ test('_getTemplateData_givenNoAggressivenessBorder_addsNoOuterClass', () => {
 });
 
 test('_getTemplateData_givenNoNpc_returnsOnlyTheIconClasses', () => {
-    const fakeThis = makeTemplateDataFakeThis({classificationId: 'normal', dangerousBorder: false, isSpeedrunRequiredNpc: true});
+    const fakeThis = makeTemplateDataFakeThis({classificationId: NPC_CLASSIFICATION_ID_NORMAL, dangerousBorder: false, isSpeedrunRequiredNpc: true});
     fakeThis.enemyvisual.enemy.npc = null;
     fakeThis.iconName = 'melee';
 
@@ -400,8 +378,8 @@ test('_getTemplateData_givenNoNpc_returnsOnlyTheIconClasses', () => {
 });
 
 test('_getTemplateData_givenEnemyOnADrawnPatrol_coloursTheBorderLikeThePatrol', () => {
-    const enemyPatrol = Object.assign(new EnemyPatrol(), {polyline: {color: '#00ff00'}});
-    const fakeThis = makeTemplateDataFakeThis({classificationId: 'normal', enemyOverrides: {enemy_patrol_id: 7, enemyPatrol}});
+    const enemyPatrol = Object.assign(Object.create(EnemyPatrol.prototype), {polyline: {color: '#00ff00'}});
+    const fakeThis = makeTemplateDataFakeThis({classificationId: NPC_CLASSIFICATION_ID_NORMAL, enemyOverrides: {enemy_patrol_id: 7, enemyPatrol}});
 
     const data = EnemyVisualMain.prototype._getTemplateData.call(fakeThis);
 
@@ -410,12 +388,7 @@ test('_getTemplateData_givenEnemyOnADrawnPatrol_coloursTheBorderLikeThePatrol', 
 
 describe('_getTextWidth', () => {
     function makeTextWidthThis(stateOverlay) {
-        global.c = {
-            map: {
-                enemy:           {calculateMargin: () => 4},
-                leafletSettings: {maxZoom: 5},
-            },
-        };
+        c.map.leafletSettings.maxZoom = 5;
         global.getState = () => ({getMapZoomLevel: () => 5});
 
         return {

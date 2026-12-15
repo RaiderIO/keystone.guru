@@ -1,49 +1,18 @@
+import {EnemyCanvasLayerGroup} from './enemypath.js';
+
 /**
- * Leaflet is not loaded in the test runner: these stand-ins carry just enough of L.LayerGroup for
- * EnemyCanvasLayerGroup's own bookkeeping, and a map that records which layers are on it.
+ * A real marker whose Leaflet id (what L.LayerGroup#getLayerId() answers) is `id`.
  */
-function makeExtendable(base = function () {
-}) {
-    base.extend = (properties) => {
-        const Extended = function (...args) {
-            if (typeof this.initialize === 'function') {
-                this.initialize(...args);
-            }
-        };
-        Extended.prototype = Object.assign(Object.create(base.prototype), properties);
+function makeMarker(id) {
+    const marker = L.marker([0, 0]);
+    marker._leaflet_id = id;
 
-        return Extended;
-    };
-
-    return base;
+    return marker;
 }
 
-const LayerGroup = makeExtendable();
-LayerGroup.prototype.initialize = function () {
-    this._layers = {};
-};
-LayerGroup.prototype.getLayerId = (layer) => layer._leaflet_id;
-LayerGroup.prototype.hasLayer = function (layer) {
-    return this.getLayerId(layer) in this._layers;
-};
-
-class Marker {
-    constructor(id) {
-        this._leaflet_id = id;
-    }
-}
-
-global.L = {
-    CircleMarker: makeExtendable(),
-    Canvas: makeExtendable(),
-    LayerGroup: LayerGroup,
-    Marker: Marker,
-    point: (x, y) => ({x, y}),
-};
-global.EnemyCanvasSpriteCache = require('./enemycanvasspritecache').EnemyCanvasSpriteCache;
-
-const {EnemyCanvasLayerGroup} = require('./enemypath');
-
+/**
+ * A map that records which layers are on it.
+ */
 function makeMap() {
     const layers = new Set();
 
@@ -59,7 +28,7 @@ function makeMap() {
  * A group on a map holding one marker, drawn by its path.
  */
 function makeGroupWithMarker() {
-    const marker = new Marker(1);
+    const marker = makeMarker(1);
     const path = {name: 'path'};
     const map = makeMap();
     const group = new EnemyCanvasLayerGroup([], {resolvePath: () => path});
@@ -87,7 +56,7 @@ describe('EnemyCanvasLayerGroup DOM promotion', () => {
     test('promote_givenMarkerNotInTheGroup_returnsFalse', () => {
         // Arrange
         const {group, map} = makeGroupWithMarker();
-        const hiddenMarker = new Marker(2);
+        const hiddenMarker = makeMarker(2);
 
         // Act
         const promoted = group.promote(hiddenMarker);

@@ -1,14 +1,4 @@
-global.EnemyVisualIcon = class EnemyVisualIcon {
-    constructor(enemyvisual) {
-        this.enemyvisual = enemyvisual;
-        this.iconName = '';
-    }
-};
-global.$.extend = (target, ...sources) => Object.assign(target, ...sources);
-
-const {EnemyVisualModifier} = require('./modifier');
-global.EnemyVisualModifier = EnemyVisualModifier;
-const {EnemyVisualModifierRaidMarker} = require('./modifierraidmarker');
+import {EnemyVisualModifierRaidMarker} from './modifierraidmarker.js';
 
 function makeEnemyVisual(raidMarkerKey) {
     return {

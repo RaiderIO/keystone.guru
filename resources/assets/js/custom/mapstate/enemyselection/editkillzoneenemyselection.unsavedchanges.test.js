@@ -1,4 +1,8 @@
-const {signalsOf} = require('../../../test/signals');
+import {MapObjectMapState} from '../mapobjectmapstate.js';
+import {MapState} from '../mapstate.js';
+import {EditKillZoneEnemySelection} from './editkillzoneenemyselection.js';
+import {EnemySelection} from './enemyselection.js';
+
 // The "changes you made may not be saved" browser dialog used to fire for _any_ active MapState on an
 // editable map (#4365) - having a pull selected was enough, which is the normal state while shift+clicking
 // pulls together. Users concluded the editor had no save button and was throwing their work away.
@@ -7,34 +11,9 @@ const {signalsOf} = require('../../../test/signals');
 // warning by accident. `EditKillZoneEnemySelection` is the one state that knows better: it queues changed
 // pulls in `_changedKillZoneIds` and only flushes them to the server in `stop()`.
 //
-// Follows the global-script recipe from enemyselection.tooltips.test.js: stub the collaborators the class
-// bodies touch at LOAD time, then require the sources.
-
-// Only `Signalable` is needed at load time (for `extends`); everything else these classes touch lives
-// inside constructors/methods that these tests never run.
-global.LeafletKillZoneIconEditMode = {};
-global.MAP_OBJECT_GROUP_KILLZONE = 'killzone';
-// MapState's constructor asserts `map instanceof DungeonMap`; MapObjectMapState's asserts
-// `sourceMapObject instanceof MapObject`.
-global.DungeonMap = class DungeonMap {
-    static SIGNALS = signalsOf('DungeonMap');
-};
-global.MapObject = class MapObject {
-    static SIGNALS = signalsOf('MapObject');
-};
-
 // The real inheritance chain, so the inherited default under test is the real one.
-const {MapState} = require('../mapstate');
-global.MapState = MapState;
-const {MapObjectMapState} = require('../mapobjectmapstate');
-global.MapObjectMapState = MapObjectMapState;
 
-const {EnemySelection} = require('./enemyselection');
-// The subclasses reference their base as a bare global (they are concatenated into one bundle).
-global.EnemySelection = EnemySelection;
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
-
-const {EditKillZoneEnemySelection} = require('./editkillzoneenemyselection');
 
 /**
  * Calls `shouldWarnUnsavedChanges()` off the prototype against a hand-built `this`, so no constructor

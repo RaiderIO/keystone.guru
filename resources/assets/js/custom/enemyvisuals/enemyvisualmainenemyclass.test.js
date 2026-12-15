@@ -1,20 +1,7 @@
-const {signalsOf} = require('../../test/signals');
+import {NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_ELITE, NPC_CLASSIFICATION_ID_FINAL_BOSS, NPC_CLASSIFICATION_ID_NORMAL, NPC_CLASSIFICATION_ID_RARE} from '../constants.js';
+import {EnemyVisualMainEnemyClass} from './enemyvisualmainenemyclass.js';
+
 // A rare is not a boss: it keeps the icon of its NPC class, while boss and final boss share the boss icon.
-
-global.EnemyVisual = class EnemyVisual {
-    static SIGNALS = signalsOf('EnemyVisual');
-};
-global.EnemyVisualIcon = class EnemyVisualIcon extends Signalable {
-};
-global.EnemyVisualMain = class EnemyVisualMain extends EnemyVisualIcon {
-};
-global.NPC_CLASSIFICATION_ID_NORMAL = 1;
-global.NPC_CLASSIFICATION_ID_ELITE = 2;
-global.NPC_CLASSIFICATION_ID_BOSS = 3;
-global.NPC_CLASSIFICATION_ID_FINAL_BOSS = 4;
-global.NPC_CLASSIFICATION_ID_RARE = 5;
-
-const {EnemyVisualMainEnemyClass} = require('./enemyvisualmainenemyclass');
 
 function updateIconNameFor(classificationId, npcId = 1) {
     const fakeThis = {

@@ -1,6 +1,5 @@
-import {Signalable} from '../signalable.js';
+import {DrawControls} from './drawcontrols.js';
 
-const {signalsOf} = require('../../test/signals');
 // The draw toolbar is generated from the editor's tool list: these tests feed DrawControls a tool list of
 // Leaflet.draw's own handlers and check the Leaflet.draw control, the rail and the group flyouts it renders.
 const fs = require('fs');
@@ -36,21 +35,6 @@ global.Handlebars = {
     },
 };
 
-global.Signalable = Signalable;
-const {Hotkeys} = require('../hotkeys');
-global.Hotkeys = Hotkeys;
-
-global.MapControl = class MapControl {
-    cleanup() {
-    }
-};
-global.DungeonMap = class DungeonMap {
-    static SIGNALS = signalsOf('DungeonMap');
-};
-global.PatherMapState = class PatherMapState {
-};
-
-const {DrawControls} = require('./drawcontrols');
 const {sanitizeHtml, DefaultAllowlist} = require('bootstrap/js/dist/util/sanitizer');
 
 /** @type {DrawTool[]} */

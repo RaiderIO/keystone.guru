@@ -1,17 +1,18 @@
 // The truesight column reaches the browser as whatever the database driver and JSON serialization
 // produce (1, "1" or true); the icon must show for every truthy form, not only the integer 1.
 
-global.EnemyVisualModifier = class EnemyVisualModifier {
-    constructor(enemyvisual, index) {
-        this.enemyvisual = enemyvisual;
-        this.index = index;
-    }
-};
-
-const {EnemyVisualModifierTruesight} = require('./modifiertruesight');
+import {EnemyVisualModifierTruesight} from './modifiertruesight.js';
 
 function makeEnemyVisual(npc) {
-    return {enemy: {npc}};
+    return {
+        register: () => {
+        },
+        enemy: {
+            npc,
+            register: () => {
+            },
+        },
+    };
 }
 
 test.each([

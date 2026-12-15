@@ -1,4 +1,9 @@
-const {signalsOf} = require('../../test/signals');
+import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {RaidMarkerSelectMapState} from '../mapstate/raidmarkerselectmapstate.js';
+import {MapObject} from '../models/mapobject.js';
+import {EnemyVisual} from './enemyvisual.js';
+
 // Integration coverage for the raid marker circle menu's teardown (#3723).
 //
 // Unlike enemyvisual.test.js - which hands _cleanupCircleMenu() a hand-rolled jQuery stand-in to pin
@@ -27,25 +32,6 @@ const path = require('path');
 const HandlebarsRuntime = require('handlebars');
 
 
-// Stand-ins for the collaborators the map state constructors assert on. The fakes below are built as
-// instances of these so those assertions hold.
-global.DungeonMap = class DungeonMap {
-    static SIGNALS = signalsOf('DungeonMap');
-};
-global.MapObject = class MapObject {
-    static SIGNALS = signalsOf('MapObject');
-};
-
-// The real chain, so the map state the menu starts is the real one.
-const {MapState} = require('../mapstate/mapstate');
-global.MapState = MapState;
-const {MapObjectMapState} = require('../mapstate/mapobjectmapstate');
-global.MapObjectMapState = MapObjectMapState;
-const {RaidMarkerSelectMapState} = require('../mapstate/raidmarkerselectmapstate');
-global.RaidMarkerSelectMapState = RaidMarkerSelectMapState;
-
-const {EnemyVisual} = require('./enemyvisual');
-
 // The real radial markup, so the tooltip items the disposal loop looks for are the real ones.
 const radialTemplate = HandlebarsRuntime.compile(
     fs.readFileSync(
@@ -55,12 +41,11 @@ const radialTemplate = HandlebarsRuntime.compile(
 );
 
 global.Handlebars = {templates: {map_enemy_raid_marker_template: radialTemplate}};
-global.getHandlebarsDefaultVariables = () => ({});
+// getHandlebarsDefaultVariables() reads these sitescripts globals.
+global.isUserAdmin = false;
+global.csrfToken = 'csrf';
 global.refreshTooltips = () => {
 };
-global.removeStrayTooltips = () => {
-};
-global.c = {map: {enemy: {calculateMargin: () => 4}}};
 
 /**
  * Opens the circle menu on an enemy the way _openRaidMarkerMenu() does, without advancing any timers:
@@ -79,9 +64,9 @@ function makeOpenCircleMenu() {
 
     const self = Object.create(EnemyVisual.prototype);
     self._circleMenu = null;
-    self.enemy = Object.assign(new global.MapObject(), {id: id});
+    self.enemy = Object.assign(Object.create(MapObject.prototype), {id: id});
     self.mainVisual = {getSize: () => ({iconSize: [30, 30]})};
-    self.map = Object.assign(new global.DungeonMap(), {
+    self.map = Object.assign(Object.create(DungeonMap.prototype), {
         // Enemies drawn as DOM markers: there is nothing to promote
         mapObjectGroupManager: {getEnemyMapObjectGroup: () => ({promoteToDomMarker: () => false})},
         getMapState: () => mapState,
@@ -112,10 +97,13 @@ function makeOpenCircleMenu() {
 describe('EnemyVisual circle menu teardown (#3723)', () => {
     beforeEach(() => {
         vi.useFakeTimers();
+        // The real calculateMargin() depends on the enemy size settings, which these tests have no use for.
+        vi.spyOn(c.map.enemy, 'calculateMargin').mockReturnValue(4);
     });
 
     afterEach(() => {
         vi.useRealTimers();
+        vi.restoreAllMocks();
         document.body.innerHTML = '';
     });
 
