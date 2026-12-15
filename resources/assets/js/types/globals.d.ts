@@ -44,12 +44,6 @@ declare var lang: import('lang.js').default & {
     get(key: string, replacements?: Record<string, string | number>, locale?: string): string;
 };
 
-// Added by resources/assets/js/custom/inline/layouts/app.js
-interface JQuery<TElement = HTMLElement> {
-    refreshTooltips(): void;
-    toggleTooltips(enabled?: boolean): void;
-}
-
 // Google AdSense's command queue; an array until its script loads and replaces it
 interface Window {
     adsbygoogle?: object[];

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {DungeonSheet} from './dungeonsheet.js';
 
 /**
@@ -20,16 +19,16 @@ export class DungeonStrip {
      */
     constructor(element) {
         this.element = element;
-        this.readout = element.querySelector('.dungeon_strip_readout');
-        this.readoutImage = element.querySelector('.dungeon_strip_readout_image');
-        this.readoutName = element.querySelector('.dungeon_strip_readout_name');
-        this.readoutViews = element.querySelector('.dungeon_strip_readout_views');
-        this.groups = element.querySelector('.dungeon_strip_groups');
-        this.allButton = element.querySelector('.dungeon_strip_all');
-        this.searchButton = element.querySelector('.dungeon_strip_search');
-        this.filterInput = element.querySelector('.dungeon_strip_filter_input');
-        this.filterEmpty = element.querySelector('.dungeon_strip_filter_empty');
-        this.chips = [...element.querySelectorAll('.dungeon_strip_chip')];
+        this.readout = /** @type {HTMLElement} */ (element.querySelector('.dungeon_strip_readout'));
+        this.readoutImage = /** @type {HTMLImageElement} */ (element.querySelector('.dungeon_strip_readout_image'));
+        this.readoutName = /** @type {HTMLElement} */ (element.querySelector('.dungeon_strip_readout_name'));
+        this.readoutViews = /** @type {HTMLElement} */ (element.querySelector('.dungeon_strip_readout_views'));
+        this.groups = /** @type {HTMLElement} */ (element.querySelector('.dungeon_strip_groups'));
+        this.allButton = /** @type {HTMLElement} */ (element.querySelector('.dungeon_strip_all'));
+        this.searchButton = /** @type {HTMLElement|null} */ (element.querySelector('.dungeon_strip_search'));
+        this.filterInput = /** @type {HTMLInputElement|null} */ (element.querySelector('.dungeon_strip_filter_input'));
+        this.filterEmpty = /** @type {HTMLElement|null} */ (element.querySelector('.dungeon_strip_filter_empty'));
+        this.chips = /** @type {HTMLElement[]} */ ([...element.querySelectorAll('.dungeon_strip_chip')]);
         this.typeahead = '';
         this.typeaheadTimer = null;
         this.focusBeforeFilter = null;
@@ -228,7 +227,7 @@ export class DungeonStrip {
 
         // A click from Enter or Space has no pointer behind it
         if (this.isOpen() && event.detail === 0) {
-            (this.groups.querySelector('.dungeon_strip_chip[aria-current]') ?? this.groups.querySelector('.dungeon_strip_chip'))?.focus();
+            /** @type {HTMLElement|null} */ (this.groups.querySelector('.dungeon_strip_chip[aria-current]') ?? this.groups.querySelector('.dungeon_strip_chip'))?.focus();
         }
     }
 
@@ -285,7 +284,7 @@ export class DungeonStrip {
         this.setOpen(false);
 
         if (target === null) {
-            document.activeElement?.blur();
+            /** @type {HTMLElement|null} */ (document.activeElement)?.blur();
         } else {
             target.focus();
         }
@@ -471,7 +470,7 @@ export class DungeonStrip {
      * @returns {HTMLElement[]}
      */
     _chipGroups() {
-        const groups = [...this.groups.querySelectorAll('.dungeon_strip_group')];
+        const groups = /** @type {HTMLElement[]} */ ([...this.groups.querySelectorAll('.dungeon_strip_group')]);
 
         return groups.length > 0 ? groups : [this.groups];
     }
@@ -481,7 +480,7 @@ export class DungeonStrip {
      * @returns {HTMLElement}
      */
     _groupOf(chip) {
-        return chip.closest('.dungeon_strip_group') ?? this.groups;
+        return /** @type {HTMLElement|null} */ (chip.closest('.dungeon_strip_group')) ?? this.groups;
     }
 
     /**
@@ -489,7 +488,7 @@ export class DungeonStrip {
      * @returns {HTMLElement[]}
      */
     _chipsOf(group) {
-        return [...group.querySelectorAll('.dungeon_strip_chip')];
+        return /** @type {HTMLElement[]} */ ([...group.querySelectorAll('.dungeon_strip_chip')]);
     }
 
     /**

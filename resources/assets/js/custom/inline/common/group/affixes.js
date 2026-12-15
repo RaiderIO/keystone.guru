@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCode} from '../../inlinecode.js';
 
 /**
@@ -49,7 +48,7 @@ export class CommonGroupAffixes extends InlineCode {
      * @private
      */
     _dungeonChanged() {
-        let selectedDungeonId = parseInt($(`${this.options.dungeonSelector}`).val());
+        let selectedDungeonId = parseInt(/** @type {string} */ ($(`${this.options.dungeonSelector}`).val()));
         let expansionKeyOfDungeonAtRelease = this.options.dungeonExpansions[selectedDungeonId];
 
         // Don't mess with it if it's not working for whatever reason
@@ -110,7 +109,7 @@ export class CommonGroupAffixes extends InlineCode {
 
     /**
      * Checks if teeming is currently selected or not
-     * @returns {*|jQuery}
+     * @returns {*|JQuery}
      * @private
      */
     _isTeemingSelected() {
@@ -260,6 +259,8 @@ export class CommonGroupAffixes extends InlineCode {
         // Will stop if user manually changed it
         if (this._automaticSeasonalIndexChange) {
             let max = 0;
+            // Ends up holding a for..in key, which is a string
+            /** @type {*} */
             let maxIndex = -1;
             for (let index in selectedSeasonalIndices) {
                 if (selectedSeasonalIndices.hasOwnProperty(index)) {

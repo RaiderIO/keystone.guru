@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCode} from '../../inlinecode.js';
 
 /**
@@ -11,6 +10,21 @@ import {InlineCode} from '../../inlinecode.js';
  * @property {string} noDataText
  * @property {string} loadFailedText
  * @property {string} failuresLegend
+ */
+
+/**
+ * @typedef {Object} AdminToolsTelemetryDataset
+ * @property {string} label
+ * @property {(number|null)[]} average
+ * @property {(number|null)[]} maximum
+ */
+
+/**
+ * @typedef {Object} AdminToolsTelemetryResponse
+ * @property {string[]} labels
+ * @property {AdminToolsTelemetryDataset[]} datasets
+ * @property {boolean} rollup
+ * @property {string[]} failureLabels
  */
 
 /**
@@ -40,7 +54,7 @@ export class AdminToolsTelemetry extends InlineCode {
     }
 
     /**
-     * @param {jQuery} $canvas
+     * @param {JQuery} $canvas
      * @private
      */
     _loadChart($canvas) {
@@ -82,23 +96,23 @@ export class AdminToolsTelemetry extends InlineCode {
      * Replaces a chart that has nothing to draw with the reason why, so an empty or failing card explains itself
      * instead of leaving a blank rectangle behind.
      *
-     * @param {jQuery} $canvas
+     * @param {JQuery} $canvas
      * @param {string} message
      * @private
      */
     _replaceWithMessage($canvas, message) {
-        $canvas.parent().html($('<div/>')
+        $canvas.parent().html(/** @type {any} */ ($('<div/>')
             .addClass('text-muted text-center h-100 d-flex align-items-center justify-content-center')
-            .text(message));
+            .text(message)));
     }
 
     /**
-     * @param {jQuery} $canvas
-     * @param {Object} response
+     * @param {JQuery} $canvas
+     * @param {AdminToolsTelemetryResponse} response
      * @private
      */
     _renderChart($canvas, response) {
-        new Chart($canvas.get(0).getContext('2d'), {
+        new Chart(/** @type {HTMLCanvasElement} */ ($canvas.get(0)).getContext('2d'), {
             type: 'line',
             data: {
                 labels: response.labels,
@@ -122,7 +136,7 @@ export class AdminToolsTelemetry extends InlineCode {
     }
 
     /**
-     * @param {Object} response
+     * @param {AdminToolsTelemetryResponse} response
      * @returns {Object[]}
      * @private
      */
@@ -175,7 +189,7 @@ export class AdminToolsTelemetry extends InlineCode {
      * The marker takes the value of the run it belongs to rather than sitting on zero, so it stays inside the
      * y axis - which is not anchored to zero and often does not contain it at all.
      *
-     * @param {Object} response
+     * @param {AdminToolsTelemetryResponse} response
      * @returns {Object}
      * @private
      */

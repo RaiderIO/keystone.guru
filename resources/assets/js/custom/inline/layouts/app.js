@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {THEME_DARKLY, THEME_LUX, THEME_XALATATH, cookieDefaultAttributes} from '../../constants.js';
 import {InlineCode} from '../inlinecode.js';
 
@@ -69,7 +68,7 @@ export class LayoutsApp extends InlineCode {
                 Cookies.set('theme', theme, cookieDefaultAttributes);
 
                 // Refresh the deme route
-                let elem = document.getElementById('demo_routes_iframe');
+                let elem = /** @type {HTMLIFrameElement|null} */ (document.getElementById('demo_routes_iframe'));
                 if (elem !== null) {
                     elem.contentWindow.location.reload();
                 }
@@ -116,8 +115,11 @@ export class LayoutsApp extends InlineCode {
 
 /**
  * The default function that should be called when an ajax request fails (error handler)
+ * @param {JQuery.jqXHR} xhr
+ * @param {string} textStatus
+ * @param {string} [errorThrown]
  **/
-export function defaultAjaxErrorFn(xhr, textStatus/*, errorThrown*/) {
+export function defaultAjaxErrorFn(xhr, textStatus, errorThrown) {
     // We abort in-flight requests ourselves whenever they're superseded (see SearchHandler.search) - that is
     // not a failure the user needs to know about. It'd show up as a '0: ...' notification since an aborted
     // request never got a response, i.e. xhr.status is 0 (#3744).
@@ -172,14 +174,14 @@ export function defaultAjaxErrorFn(xhr, textStatus/*, errorThrown*/) {
  * many rows (e.g. a per-row delete button) guard each row independently instead of blocking every
  * other row while one request is in flight.
  *
- * @param {jQuery|Element|string} trigger The element (or selector) the click came from
+ * @param {JQuery|Element|string} trigger The element (or selector) the click came from
  * @param {Object} ajaxSettings Passed through to $.ajax(); its own `complete` callback(s) still
  * run, in `this`-context, same as they would without the guard - `complete` may be a function or
  * (per jQuery) an array of functions
- * @returns {jQuery.jqXHR|undefined} The jqXHR, or undefined if a request for this trigger was already in flight
+ * @returns {JQuery.jqXHR|undefined} The jqXHR, or undefined if a request for this trigger was already in flight
  */
 export function guardedAjaxClick(trigger, ajaxSettings) {
-    let $trigger = $(trigger);
+    let $trigger = $(/** @type {any} */ (trigger));
 
     if ($trigger.data('ajaxInFlight')) {
         return undefined;
@@ -283,7 +285,7 @@ $.fn.toggleTooltips = function (enabled = true) {
  *
  * @param {Boolean} condition
  * @param {Function} closure
- * @returns {$}
+ * @returns {JQuery}
  */
 $.fn.if = function (condition, closure) {
     if (condition) {
