@@ -7,7 +7,8 @@ use App\Logic\Utils\Statistics;
 /**
  * Everything one boss encounter attempt showed about its units, from ENCOUNTER_START to ENCOUNTER_END. Units are
  * tracked per GUID on raw strings only (no Guid objects, no models) and reduced to per-NPC facts in
- * {@see toData()}. Nothing here decides what a mechanic is: that is the aggregation's job.
+ * {@see toData()}. Nothing here decides what a mechanic is: that is the aggregation's job. The Rust `ingest facts`
+ * subprocess ports this class (rust/ingest/src/encounter_mechanic.rs); keep them in step.
  *
  * All times are milliseconds since ENCOUNTER_START, all HP percentages 0-100.
  *
@@ -132,12 +133,15 @@ class EncounterObservation
 
     private int $mostPlayerDamageEvents = 0;
 
+    /**
+     * @param list<int>|null $affixIds as the log or the run context gave them; the affix group is resolved on persist
+     */
     public function __construct(
-        public readonly int  $encounterId,
-        public readonly int  $dungeonId,
-        public readonly ?int $keyLevel,
-        public readonly ?int $affixGroupId,
-        public readonly int  $startMs,
+        public readonly int    $encounterId,
+        public readonly int    $dungeonId,
+        public readonly ?int   $keyLevel,
+        public readonly ?array $affixIds,
+        public readonly int    $startMs,
     ) {
     }
 

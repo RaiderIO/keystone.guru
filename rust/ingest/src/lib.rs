@@ -2,6 +2,7 @@
 
 pub mod context;
 pub mod defeated;
+pub mod encounter_mechanic;
 pub mod npc_worth;
 pub mod php;
 pub mod reference;
@@ -35,6 +36,7 @@ pub fn facts(
 
     let mut npc_worth = npc_worth::Collector::new(reference);
     let mut walk_graph = walk_graph::Collector::new(reference);
+    let mut encounter_mechanic = encounter_mechanic::Collector::new(reference);
     let mut contexts = ContextTracker::new(reference, run_key_level, run_affix_ids);
     let mut combat_log_version = CombatLogVersion::latest_retail();
     let mut advanced_logging_enabled = true;
@@ -93,10 +95,12 @@ pub fn facts(
         if let Some(context) = &contexts.current {
             npc_worth.extract(context, &event);
             walk_graph.extract(context.dungeon_id, &event);
+            encounter_mechanic.extract(context, &event);
         }
     }
 
     Ok(json!({
+        "encountermechanic": encounter_mechanic.finish(),
         "npcworth": npc_worth.finish(),
         "version": FACT_SET_VERSION,
         "walkgraph": walk_graph.finish(),

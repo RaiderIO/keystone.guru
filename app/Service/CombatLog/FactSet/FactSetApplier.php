@@ -5,14 +5,18 @@ namespace App\Service\CombatLog\FactSet;
 use JsonException;
 
 /**
- * Persists every section of a combat log file's FactSet, in the order the per-line extractors of
- * {@see \App\Service\CombatLog\DataExtractors\DataExtractorFactory} persist them: WalkGraph, then NpcWorth.
+ * Persists every section of a combat log file's FactSet. A failure here retries the whole file, so the sections whose
+ * writes skip what an earlier attempt stored (NpcWorth's insertOrIgnore) go first, and the plain inserts of
+ * EncounterMechanic and WalkGraph, which would store a retried file twice, go last. The sections share no rows, so the
+ * order only matters to a retry: the per-line extractors of
+ * {@see \App\Service\CombatLog\DataExtractors\DataExtractorFactory} persist WalkGraph, EncounterMechanic, NpcWorth.
  */
 class FactSetApplier
 {
     public function __construct(
-        private readonly WalkGraphFactsPersister $walkGraphFactsPersister,
-        private readonly NpcWorthFactsPersister  $npcWorthFactsPersister,
+        private readonly WalkGraphFactsPersister         $walkGraphFactsPersister,
+        private readonly EncounterMechanicFactsPersister $encounterMechanicFactsPersister,
+        private readonly NpcWorthFactsPersister          $npcWorthFactsPersister,
     ) {
     }
 
@@ -23,7 +27,8 @@ class FactSetApplier
      */
     public function apply(FactSet $factSet, string $combatLogFilePath, callable $resolveAffixGroupId): void
     {
-        $this->walkGraphFactsPersister->persist($factSet->walkGraph, $combatLogFilePath);
         $this->npcWorthFactsPersister->persist($factSet->npcWorth, $combatLogFilePath, $resolveAffixGroupId);
+        $this->encounterMechanicFactsPersister->persist($factSet->encounterMechanic, $combatLogFilePath, $resolveAffixGroupId);
+        $this->walkGraphFactsPersister->persist($factSet->walkGraph, $combatLogFilePath);
     }
 }

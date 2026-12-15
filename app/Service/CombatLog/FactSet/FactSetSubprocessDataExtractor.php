@@ -14,7 +14,7 @@ use App\Service\CombatLog\FactSet\Logging\FactSetSubprocessDataExtractorLoggingI
 use Wotuu\WowCombatLog\BaseEvent;
 
 /**
- * Every extractor the Rust `ingest facts` subprocess ports (WalkGraph, NpcWorth), with the file's FactSet taken from
+ * Every extractor the Rust `ingest facts` subprocess ports (WalkGraph, EncounterMechanic, NpcWorth), with the file's FactSet taken from
  * the subprocess instead of from every line, and persisted by {@see FactSetApplier} the way the per-line extractors
  * persist it. When the subprocess gives no usable facts, {@see FactSetFileExtractor} reads the file instead, for every
  * section at once, so the file's other extractors and its ParsedCombatLog marker never depend on the binary.

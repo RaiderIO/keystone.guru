@@ -2,8 +2,8 @@
 
 namespace App\Service\CombatLog\DataExtractors;
 
-use App\Repositories\Interfaces\CombatLog\CombatLogEncounterObservationRepositoryInterface;
 use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
+use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
 use App\Service\CombatLog\FactSet\FactSetSubprocessDataExtractor;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
@@ -17,10 +17,10 @@ class DataExtractorFactory implements DataExtractorFactoryInterface
      * worker - that is what makes extractor construction cheap after the first job (#4058).
      */
     public function __construct(
-        private readonly SpellRepositorySwooleInterface                   $spellRepository,
-        private readonly WalkGraphFactsPersister                          $walkGraphFactsPersister,
-        private readonly CombatLogEncounterObservationRepositoryInterface $combatLogEncounterObservationRepository,
-        private readonly NpcWorthFactsPersister                           $npcWorthFactsPersister,
+        private readonly SpellRepositorySwooleInterface  $spellRepository,
+        private readonly WalkGraphFactsPersister         $walkGraphFactsPersister,
+        private readonly EncounterMechanicFactsPersister $encounterMechanicFactsPersister,
+        private readonly NpcWorthFactsPersister          $npcWorthFactsPersister,
     ) {
     }
 
@@ -41,7 +41,7 @@ class DataExtractorFactory implements DataExtractorFactoryInterface
             $factsSubprocess ?
                 app(FactSetSubprocessDataExtractor::class) :
                 new WalkGraphDataExtractor($this->walkGraphFactsPersister),
-            new EncounterMechanicDataExtractor($this->combatLogEncounterObservationRepository),
+            $factsSubprocess ? null : new EncounterMechanicDataExtractor($this->encounterMechanicFactsPersister),
             $factsSubprocess ? null : new NpcWorthDataExtractor($this->npcWorthFactsPersister),
             new SpellPropertyObservationFlushDataExtractor($spellPropertyObservationBuffer),
         ])));
