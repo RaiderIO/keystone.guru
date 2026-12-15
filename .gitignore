@@ -60,6 +60,7 @@ docker-compose/mysql*-upgrade-bak/
 /sh/gh-bot.sh
 /sh/gh-write-guard.sh
 /sh/gh-write-guard-test.sh
+/sh/main-sync.sh
 /sh/release-watch.sh
 
 # Local scratch data that must never be staged (git add * is allowlisted for agents)
