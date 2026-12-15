@@ -14,59 +14,10 @@ export const customScripts = [
 
     // colorutil.js through signalable.js, the map plugins, the map object groups, the managers that
     // depend on them, the map contexts, statemanager.js, dungeonmap.js, the echo objects,
-    // messages and handlers, maptilelayer.js, hotkeys.js and the Models block (models/, the
-    // polyline, kill zone and icon visuals, routeoverlay/) are ES modules, bundled by
-    // scripts/build/modules.mjs into custom-modules-{version}.js; the layout loads that bundle first
-
-    'resources/assets/js/custom/input/usermousepositionplayer.js',
-    'resources/assets/js/custom/input/playerpositionplayer.js',
-
-    'resources/assets/js/custom/mapstate/mapstate.js',
-    'resources/assets/js/custom/mapstate/editmapstate.js',
-    'resources/assets/js/custom/mapstate/deletemapstate.js',
-    'resources/assets/js/custom/mapstate/pathermapstate.js',
-    'resources/assets/js/custom/mapstate/mapobjectmapstate.js',
-    'resources/assets/js/custom/mapstate/addkillzonemapstate.js',
-    'resources/assets/js/custom/mapstate/addawakenedobeliskgatewaymapstate.js',
-    'resources/assets/js/custom/mapstate/raidmarkerselectmapstate.js',
-    'resources/assets/js/custom/mapstate/enemyselection/enemyselection.js',
-    'resources/assets/js/custom/mapstate/enemyselection/dungeonroutesearchenemyselection.js',
-    'resources/assets/js/custom/mapstate/enemyselection/editkillzoneenemyselection.js',
-    'resources/assets/js/custom/mapstate/enemyselection/enemyforcescheckpointenemyselection.js',
-    'resources/assets/js/custom/mapstate/enemyselection/enemypatrolenemyselection.js',
-    'resources/assets/js/custom/mapstate/enemyselection/enemymultieditenemyselection.js',
-    'resources/assets/js/custom/mapstate/enemyselection/mdtenemyselection.js',
-    'resources/assets/js/custom/mapstate/enemyselection/selectkillzoneenemyselectionoverpull.js',
-    'resources/assets/js/custom/mapstate/enemyselection/viewkillzoneenemyselection.js',
-
-    // The canvas enemy renderer, used by EnemyVisual and EnemyMapObjectGroup when it is enabled
-    'resources/assets/js/custom/enemyvisuals/canvas/enemycanvasstyleprobe.js',
-    'resources/assets/js/custom/enemyvisuals/canvas/enemycanvasspritecache.js',
-    'resources/assets/js/custom/enemyvisuals/canvas/enemypath.js',
-    'resources/assets/js/custom/enemyvisuals/enemyvisual.js',
-    'resources/assets/js/custom/enemyvisuals/enemyvisualicon.js',
-    'resources/assets/js/custom/enemyvisuals/enemyvisualmain.js',
-    'resources/assets/js/custom/enemyvisuals/enemyvisualmainenemyclass.js',
-    'resources/assets/js/custom/enemyvisuals/enemyvisualmainenemyforces.js',
-    'resources/assets/js/custom/enemyvisuals/enemyvisualmainenemygroup.js',
-    'resources/assets/js/custom/enemyvisuals/enemyvisualmainenemyportrait.js',
-    'resources/assets/js/custom/enemyvisuals/enemyvisualmainenemyskippable.js',
-    'resources/assets/js/custom/enemyvisuals/enemyvisualmainmdt.js',
-    'resources/assets/js/custom/enemyvisuals/enemyvisualmainnpctype.js',
-
-    'resources/assets/js/custom/enemyvisuals/modifiers/modifier.js',
-    'resources/assets/js/custom/enemyvisuals/modifiers/modifierraidmarker.js',
-    'resources/assets/js/custom/enemyvisuals/modifiers/modifierteeming.js',
-    'resources/assets/js/custom/enemyvisuals/modifiers/modifiertruesight.js',
-
-    'resources/assets/js/custom/mapcontrols/mapcontrol.js',
-    'resources/assets/js/custom/mapcontrols/addisplaycontrols.js',
-    'resources/assets/js/custom/mapcontrols/drawcontrols.js',
-    'resources/assets/js/custom/mapcontrols/dungeonspeedrunrequirednpcscontrols.js',
-    'resources/assets/js/custom/mapcontrols/echocontrols.js',
-    'resources/assets/js/custom/mapcontrols/enemyforcescontrols.js',
-    'resources/assets/js/custom/mapcontrols/enemyvisualcontrols.js',
-    'resources/assets/js/custom/mapcontrols/factiondisplaycontrols.js',
+    // messages and handlers, maptilelayer.js, hotkeys.js, the Models block (models/, the
+    // polyline, kill zone and icon visuals, routeoverlay/), input/, mapstate/, the canvas enemy
+    // renderer, enemyvisuals/ and mapcontrols/ are ES modules, bundled by scripts/build/modules.mjs
+    // into custom-modules-{version}.js; the layout loads that bundle first
 
     'resources/assets/js/custom/admin/enemyattaching.js',
     // Shared by adminenemypatrol.js and adminenemyforcescheckpoint.js

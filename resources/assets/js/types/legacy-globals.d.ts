@@ -154,6 +154,50 @@ import type * as modelsPlayerposition from '../custom/models/playerposition.js';
 import type * as modelsMountablearea from '../custom/models/mountablearea.js';
 import type * as enemyvisualsEnemyforcescheckpointvisual from '../custom/enemyvisuals/enemyforcescheckpointvisual.js';
 import type * as modelsEnemyforcescheckpoint from '../custom/models/enemyforcescheckpoint.js';
+import type * as inputUsermousepositionplayer from '../custom/input/usermousepositionplayer.js';
+import type * as inputPlayerpositionplayer from '../custom/input/playerpositionplayer.js';
+import type * as mapstateMapstate from '../custom/mapstate/mapstate.js';
+import type * as mapstateEditmapstate from '../custom/mapstate/editmapstate.js';
+import type * as mapstateDeletemapstate from '../custom/mapstate/deletemapstate.js';
+import type * as mapstatePathermapstate from '../custom/mapstate/pathermapstate.js';
+import type * as mapstateMapobjectmapstate from '../custom/mapstate/mapobjectmapstate.js';
+import type * as mapstateAddkillzonemapstate from '../custom/mapstate/addkillzonemapstate.js';
+import type * as mapstateAddawakenedobeliskgatewaymapstate from '../custom/mapstate/addawakenedobeliskgatewaymapstate.js';
+import type * as mapstateRaidmarkerselectmapstate from '../custom/mapstate/raidmarkerselectmapstate.js';
+import type * as mapstateEnemyselectionEnemyselection from '../custom/mapstate/enemyselection/enemyselection.js';
+import type * as mapstateEnemyselectionDungeonroutesearchenemyselection from '../custom/mapstate/enemyselection/dungeonroutesearchenemyselection.js';
+import type * as mapstateEnemyselectionEditkillzoneenemyselection from '../custom/mapstate/enemyselection/editkillzoneenemyselection.js';
+import type * as mapstateEnemyselectionEnemyforcescheckpointenemyselection from '../custom/mapstate/enemyselection/enemyforcescheckpointenemyselection.js';
+import type * as mapstateEnemyselectionEnemypatrolenemyselection from '../custom/mapstate/enemyselection/enemypatrolenemyselection.js';
+import type * as mapstateEnemyselectionEnemymultieditenemyselection from '../custom/mapstate/enemyselection/enemymultieditenemyselection.js';
+import type * as mapstateEnemyselectionMdtenemyselection from '../custom/mapstate/enemyselection/mdtenemyselection.js';
+import type * as mapstateEnemyselectionSelectkillzoneenemyselectionoverpull from '../custom/mapstate/enemyselection/selectkillzoneenemyselectionoverpull.js';
+import type * as mapstateEnemyselectionViewkillzoneenemyselection from '../custom/mapstate/enemyselection/viewkillzoneenemyselection.js';
+import type * as enemyvisualsCanvasEnemycanvasstyleprobe from '../custom/enemyvisuals/canvas/enemycanvasstyleprobe.js';
+import type * as enemyvisualsCanvasEnemycanvasspritecache from '../custom/enemyvisuals/canvas/enemycanvasspritecache.js';
+import type * as enemyvisualsCanvasEnemypath from '../custom/enemyvisuals/canvas/enemypath.js';
+import type * as enemyvisualsEnemyvisual from '../custom/enemyvisuals/enemyvisual.js';
+import type * as enemyvisualsEnemyvisualicon from '../custom/enemyvisuals/enemyvisualicon.js';
+import type * as enemyvisualsEnemyvisualmain from '../custom/enemyvisuals/enemyvisualmain.js';
+import type * as enemyvisualsEnemyvisualmainenemyclass from '../custom/enemyvisuals/enemyvisualmainenemyclass.js';
+import type * as enemyvisualsEnemyvisualmainenemyforces from '../custom/enemyvisuals/enemyvisualmainenemyforces.js';
+import type * as enemyvisualsEnemyvisualmainenemygroup from '../custom/enemyvisuals/enemyvisualmainenemygroup.js';
+import type * as enemyvisualsEnemyvisualmainenemyportrait from '../custom/enemyvisuals/enemyvisualmainenemyportrait.js';
+import type * as enemyvisualsEnemyvisualmainenemyskippable from '../custom/enemyvisuals/enemyvisualmainenemyskippable.js';
+import type * as enemyvisualsEnemyvisualmainmdt from '../custom/enemyvisuals/enemyvisualmainmdt.js';
+import type * as enemyvisualsEnemyvisualmainnpctype from '../custom/enemyvisuals/enemyvisualmainnpctype.js';
+import type * as enemyvisualsModifiersModifier from '../custom/enemyvisuals/modifiers/modifier.js';
+import type * as enemyvisualsModifiersModifierraidmarker from '../custom/enemyvisuals/modifiers/modifierraidmarker.js';
+import type * as enemyvisualsModifiersModifierteeming from '../custom/enemyvisuals/modifiers/modifierteeming.js';
+import type * as enemyvisualsModifiersModifiertruesight from '../custom/enemyvisuals/modifiers/modifiertruesight.js';
+import type * as mapcontrolsMapcontrol from '../custom/mapcontrols/mapcontrol.js';
+import type * as mapcontrolsAddisplaycontrols from '../custom/mapcontrols/addisplaycontrols.js';
+import type * as mapcontrolsDrawcontrols from '../custom/mapcontrols/drawcontrols.js';
+import type * as mapcontrolsDungeonspeedrunrequirednpcscontrols from '../custom/mapcontrols/dungeonspeedrunrequirednpcscontrols.js';
+import type * as mapcontrolsEchocontrols from '../custom/mapcontrols/echocontrols.js';
+import type * as mapcontrolsEnemyforcescontrols from '../custom/mapcontrols/enemyforcescontrols.js';
+import type * as mapcontrolsEnemyvisualcontrols from '../custom/mapcontrols/enemyvisualcontrols.js';
+import type * as mapcontrolsFactiondisplaycontrols from '../custom/mapcontrols/factiondisplaycontrols.js';
 
 declare global {
     // colorutil.js
@@ -1061,4 +1105,186 @@ declare global {
     // models/enemyforcescheckpoint.js
     var EnemyForcesCheckpoint: typeof modelsEnemyforcescheckpoint.EnemyForcesCheckpoint;
     type EnemyForcesCheckpoint = modelsEnemyforcescheckpoint.EnemyForcesCheckpoint;
+
+    // input/usermousepositionplayer.js
+    var UserMousePositionPlayer: typeof inputUsermousepositionplayer.UserMousePositionPlayer;
+    type UserMousePositionPlayer = inputUsermousepositionplayer.UserMousePositionPlayer;
+
+    // input/playerpositionplayer.js
+    var PlayerPositionPlayer: typeof inputPlayerpositionplayer.PlayerPositionPlayer;
+    type PlayerPositionPlayer = inputPlayerpositionplayer.PlayerPositionPlayer;
+
+    // mapstate/mapstate.js
+    var MapState: typeof mapstateMapstate.MapState;
+    type MapState = mapstateMapstate.MapState;
+
+    // mapstate/editmapstate.js
+    var EditMapState: typeof mapstateEditmapstate.EditMapState;
+    type EditMapState = mapstateEditmapstate.EditMapState;
+
+    // mapstate/deletemapstate.js
+    var DeleteMapState: typeof mapstateDeletemapstate.DeleteMapState;
+    type DeleteMapState = mapstateDeletemapstate.DeleteMapState;
+
+    // mapstate/pathermapstate.js
+    var PatherMapState: typeof mapstatePathermapstate.PatherMapState;
+    type PatherMapState = mapstatePathermapstate.PatherMapState;
+
+    // mapstate/mapobjectmapstate.js
+    var MapObjectMapState: typeof mapstateMapobjectmapstate.MapObjectMapState;
+    type MapObjectMapState = mapstateMapobjectmapstate.MapObjectMapState;
+
+    // mapstate/addkillzonemapstate.js
+    var AddKillZoneMapState: typeof mapstateAddkillzonemapstate.AddKillZoneMapState;
+    type AddKillZoneMapState = mapstateAddkillzonemapstate.AddKillZoneMapState;
+
+    // mapstate/addawakenedobeliskgatewaymapstate.js
+    var AddAwakenedObeliskGatewayMapState: typeof mapstateAddawakenedobeliskgatewaymapstate.AddAwakenedObeliskGatewayMapState;
+    type AddAwakenedObeliskGatewayMapState = mapstateAddawakenedobeliskgatewaymapstate.AddAwakenedObeliskGatewayMapState;
+
+    // mapstate/raidmarkerselectmapstate.js
+    var RaidMarkerSelectMapState: typeof mapstateRaidmarkerselectmapstate.RaidMarkerSelectMapState;
+    type RaidMarkerSelectMapState = mapstateRaidmarkerselectmapstate.RaidMarkerSelectMapState;
+
+    // mapstate/enemyselection/enemyselection.js
+    var EnemySelection: typeof mapstateEnemyselectionEnemyselection.EnemySelection;
+    type EnemySelection = mapstateEnemyselectionEnemyselection.EnemySelection;
+
+    // mapstate/enemyselection/dungeonroutesearchenemyselection.js
+    var DungeonRouteSearchEnemySelection: typeof mapstateEnemyselectionDungeonroutesearchenemyselection.DungeonRouteSearchEnemySelection;
+    type DungeonRouteSearchEnemySelection = mapstateEnemyselectionDungeonroutesearchenemyselection.DungeonRouteSearchEnemySelection;
+
+    // mapstate/enemyselection/editkillzoneenemyselection.js
+    var EditKillZoneEnemySelection: typeof mapstateEnemyselectionEditkillzoneenemyselection.EditKillZoneEnemySelection;
+    type EditKillZoneEnemySelection = mapstateEnemyselectionEditkillzoneenemyselection.EditKillZoneEnemySelection;
+
+    // mapstate/enemyselection/enemyforcescheckpointenemyselection.js
+    var EnemyForcesCheckpointEnemySelection: typeof mapstateEnemyselectionEnemyforcescheckpointenemyselection.EnemyForcesCheckpointEnemySelection;
+    type EnemyForcesCheckpointEnemySelection = mapstateEnemyselectionEnemyforcescheckpointenemyselection.EnemyForcesCheckpointEnemySelection;
+
+    // mapstate/enemyselection/enemypatrolenemyselection.js
+    var EnemyPatrolEnemySelection: typeof mapstateEnemyselectionEnemypatrolenemyselection.EnemyPatrolEnemySelection;
+    type EnemyPatrolEnemySelection = mapstateEnemyselectionEnemypatrolenemyselection.EnemyPatrolEnemySelection;
+
+    // mapstate/enemyselection/enemymultieditenemyselection.js
+    var EnemyMultiEditEnemySelection: typeof mapstateEnemyselectionEnemymultieditenemyselection.EnemyMultiEditEnemySelection;
+    type EnemyMultiEditEnemySelection = mapstateEnemyselectionEnemymultieditenemyselection.EnemyMultiEditEnemySelection;
+
+    // mapstate/enemyselection/mdtenemyselection.js
+    var MDTEnemySelection: typeof mapstateEnemyselectionMdtenemyselection.MDTEnemySelection;
+    type MDTEnemySelection = mapstateEnemyselectionMdtenemyselection.MDTEnemySelection;
+
+    // mapstate/enemyselection/selectkillzoneenemyselectionoverpull.js
+    var SelectKillZoneEnemySelectionOverpull: typeof mapstateEnemyselectionSelectkillzoneenemyselectionoverpull.SelectKillZoneEnemySelectionOverpull;
+    type SelectKillZoneEnemySelectionOverpull = mapstateEnemyselectionSelectkillzoneenemyselectionoverpull.SelectKillZoneEnemySelectionOverpull;
+
+    // mapstate/enemyselection/viewkillzoneenemyselection.js
+    var ViewKillZoneEnemySelection: typeof mapstateEnemyselectionViewkillzoneenemyselection.ViewKillZoneEnemySelection;
+    type ViewKillZoneEnemySelection = mapstateEnemyselectionViewkillzoneenemyselection.ViewKillZoneEnemySelection;
+
+    // enemyvisuals/canvas/enemycanvasstyleprobe.js
+    var EnemyCanvasStyleProbe: typeof enemyvisualsCanvasEnemycanvasstyleprobe.EnemyCanvasStyleProbe;
+    type EnemyCanvasStyleProbe = enemyvisualsCanvasEnemycanvasstyleprobe.EnemyCanvasStyleProbe;
+
+    // enemyvisuals/canvas/enemycanvasspritecache.js
+    var EnemyCanvasSpriteCache: typeof enemyvisualsCanvasEnemycanvasspritecache.EnemyCanvasSpriteCache;
+    type EnemyCanvasSpriteCache = enemyvisualsCanvasEnemycanvasspritecache.EnemyCanvasSpriteCache;
+
+    // enemyvisuals/canvas/enemypath.js
+    var EnemyPath: typeof enemyvisualsCanvasEnemypath.EnemyPath;
+    var EnemyCanvasRenderer: typeof enemyvisualsCanvasEnemypath.EnemyCanvasRenderer;
+    var EnemyCanvasLayerGroup: typeof enemyvisualsCanvasEnemypath.EnemyCanvasLayerGroup;
+
+    // enemyvisuals/enemyvisual.js
+    var EnemyVisual: typeof enemyvisualsEnemyvisual.EnemyVisual;
+    type EnemyVisual = enemyvisualsEnemyvisual.EnemyVisual;
+
+    // enemyvisuals/enemyvisualicon.js
+    var EnemyVisualIcon: typeof enemyvisualsEnemyvisualicon.EnemyVisualIcon;
+    type EnemyVisualIcon = enemyvisualsEnemyvisualicon.EnemyVisualIcon;
+
+    // enemyvisuals/enemyvisualmain.js
+    var EnemyVisualMain: typeof enemyvisualsEnemyvisualmain.EnemyVisualMain;
+    type EnemyVisualMain = enemyvisualsEnemyvisualmain.EnemyVisualMain;
+
+    // enemyvisuals/enemyvisualmainenemyclass.js
+    var EnemyVisualMainEnemyClass: typeof enemyvisualsEnemyvisualmainenemyclass.EnemyVisualMainEnemyClass;
+    type EnemyVisualMainEnemyClass = enemyvisualsEnemyvisualmainenemyclass.EnemyVisualMainEnemyClass;
+
+    // enemyvisuals/enemyvisualmainenemyforces.js
+    var EnemyVisualMainEnemyForces: typeof enemyvisualsEnemyvisualmainenemyforces.EnemyVisualMainEnemyForces;
+    type EnemyVisualMainEnemyForces = enemyvisualsEnemyvisualmainenemyforces.EnemyVisualMainEnemyForces;
+
+    // enemyvisuals/enemyvisualmainenemygroup.js
+    var EnemyVisualMainEnemyGroup: typeof enemyvisualsEnemyvisualmainenemygroup.EnemyVisualMainEnemyGroup;
+    type EnemyVisualMainEnemyGroup = enemyvisualsEnemyvisualmainenemygroup.EnemyVisualMainEnemyGroup;
+
+    // enemyvisuals/enemyvisualmainenemyportrait.js
+    var EnemyVisualMainEnemyPortrait: typeof enemyvisualsEnemyvisualmainenemyportrait.EnemyVisualMainEnemyPortrait;
+    type EnemyVisualMainEnemyPortrait = enemyvisualsEnemyvisualmainenemyportrait.EnemyVisualMainEnemyPortrait;
+
+    // enemyvisuals/enemyvisualmainenemyskippable.js
+    var EnemyVisualMainEnemySkippable: typeof enemyvisualsEnemyvisualmainenemyskippable.EnemyVisualMainEnemySkippable;
+    type EnemyVisualMainEnemySkippable = enemyvisualsEnemyvisualmainenemyskippable.EnemyVisualMainEnemySkippable;
+
+    // enemyvisuals/enemyvisualmainmdt.js
+    var EnemyVisualMainMDT: typeof enemyvisualsEnemyvisualmainmdt.EnemyVisualMainMDT;
+    type EnemyVisualMainMDT = enemyvisualsEnemyvisualmainmdt.EnemyVisualMainMDT;
+
+    // enemyvisuals/enemyvisualmainnpctype.js
+    var EnemyVisualMainNpcType: typeof enemyvisualsEnemyvisualmainnpctype.EnemyVisualMainNpcType;
+    type EnemyVisualMainNpcType = enemyvisualsEnemyvisualmainnpctype.EnemyVisualMainNpcType;
+
+    // enemyvisuals/modifiers/modifier.js
+    var EnemyVisualModifier: typeof enemyvisualsModifiersModifier.EnemyVisualModifier;
+    type EnemyVisualModifier = enemyvisualsModifiersModifier.EnemyVisualModifier;
+
+    // enemyvisuals/modifiers/modifierraidmarker.js
+    var EnemyVisualModifierRaidMarker: typeof enemyvisualsModifiersModifierraidmarker.EnemyVisualModifierRaidMarker;
+    type EnemyVisualModifierRaidMarker = enemyvisualsModifiersModifierraidmarker.EnemyVisualModifierRaidMarker;
+
+    // enemyvisuals/modifiers/modifierteeming.js
+    var EnemyVisualModifierTeeming: typeof enemyvisualsModifiersModifierteeming.EnemyVisualModifierTeeming;
+    type EnemyVisualModifierTeeming = enemyvisualsModifiersModifierteeming.EnemyVisualModifierTeeming;
+
+    // enemyvisuals/modifiers/modifiertruesight.js
+    var EnemyVisualModifierTruesight: typeof enemyvisualsModifiersModifiertruesight.EnemyVisualModifierTruesight;
+    type EnemyVisualModifierTruesight = enemyvisualsModifiersModifiertruesight.EnemyVisualModifierTruesight;
+
+    // mapcontrols/mapcontrol.js
+    var MapControl: typeof mapcontrolsMapcontrol.MapControl;
+    type MapControl = mapcontrolsMapcontrol.MapControl;
+
+    // mapcontrols/addisplaycontrols.js
+    var AdDisplayControls: typeof mapcontrolsAddisplaycontrols.AdDisplayControls;
+    type AdDisplayControls = mapcontrolsAddisplaycontrols.AdDisplayControls;
+
+    // mapcontrols/drawcontrols.js
+    var _originalCreateMiddleMarker: typeof mapcontrolsDrawcontrols._originalCreateMiddleMarker;
+    var _originalCheckDisabled: typeof mapcontrolsDrawcontrols._originalCheckDisabled;
+    var _withActionIcons: typeof mapcontrolsDrawcontrols._withActionIcons;
+    var _originalDrawGetActions: typeof mapcontrolsDrawcontrols._originalDrawGetActions;
+    var _originalEditGetActions: typeof mapcontrolsDrawcontrols._originalEditGetActions;
+    var DrawControls: typeof mapcontrolsDrawcontrols.DrawControls;
+    type DrawControls = mapcontrolsDrawcontrols.DrawControls;
+
+    // mapcontrols/dungeonspeedrunrequirednpcscontrols.js
+    var DungeonSpeedrunRequiredNpcsControls: typeof mapcontrolsDungeonspeedrunrequirednpcscontrols.DungeonSpeedrunRequiredNpcsControls;
+    type DungeonSpeedrunRequiredNpcsControls = mapcontrolsDungeonspeedrunrequirednpcscontrols.DungeonSpeedrunRequiredNpcsControls;
+
+    // mapcontrols/echocontrols.js
+    var EchoControls: typeof mapcontrolsEchocontrols.EchoControls;
+    type EchoControls = mapcontrolsEchocontrols.EchoControls;
+
+    // mapcontrols/enemyforcescontrols.js
+    var EnemyForcesControls: typeof mapcontrolsEnemyforcescontrols.EnemyForcesControls;
+    type EnemyForcesControls = mapcontrolsEnemyforcescontrols.EnemyForcesControls;
+
+    // mapcontrols/enemyvisualcontrols.js
+    var EnemyVisualControls: typeof mapcontrolsEnemyvisualcontrols.EnemyVisualControls;
+    type EnemyVisualControls = mapcontrolsEnemyvisualcontrols.EnemyVisualControls;
+
+    // mapcontrols/factiondisplaycontrols.js
+    var FactionDisplayControls: typeof mapcontrolsFactiondisplaycontrols.FactionDisplayControls;
+    type FactionDisplayControls = mapcontrolsFactiondisplaycontrols.FactionDisplayControls;
 }

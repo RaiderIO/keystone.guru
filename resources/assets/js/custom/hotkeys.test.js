@@ -1,31 +1,11 @@
 import {Hotkeys} from './hotkeys.js';
-import {Signalable} from './signalable.js';
+import {DrawControls} from './mapcontrols/drawcontrols.js';
 
-const {signalsOf} = require('../test/signals');
 require('leaflet-draw');
 
 const jQuery = require('jquery');
 globalThis.$ = jQuery;
 
-globalThis.Signalable = Signalable;
-
-
-globalThis.MapControl = class MapControl {
-};
-globalThis.DungeonMap = class DungeonMap {
-    static SIGNALS = signalsOf('DungeonMap');
-};
-globalThis.c = {
-    map: {
-        polyline: {defaultColor: () => '#ffffff', defaultWeight: 3},
-        mountablearea: {color: 'green'},
-        floorunionarea: {color: 'blue'},
-        enemymultiselect: {color: 'yellow'},
-    },
-};
-
-const {DrawControls} = require('./mapcontrols/drawcontrols');
-globalThis.DrawControls = DrawControls;
 const {AdminDrawControls} = require('./admin/admindrawcontrols');
 
 /**

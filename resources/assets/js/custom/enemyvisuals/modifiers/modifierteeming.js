@@ -1,5 +1,8 @@
 // @ts-nocheck
-class EnemyVisualModifierTeeming extends EnemyVisualModifier {
+import {c} from '../../constants.js';
+import {EnemyVisualModifier} from './modifier.js';
+
+export class EnemyVisualModifierTeeming extends EnemyVisualModifier {
     constructor(enemyvisual, index) {
         super(enemyvisual, index);
         // If it's loaded already, set it now
@@ -55,8 +58,3 @@ class EnemyVisualModifierTeeming extends EnemyVisualModifier {
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyVisualModifierTeeming,
-    });
-}

@@ -13,9 +13,9 @@ describe('expandScriptList', () => {
         const files = expandScriptList(rootDir, customScripts);
 
         // Plain entries keep their hand-maintained position: precompiled handlebars first,
-        // then the input players
+        // then the admin classes
         expect(files[0]).toBe(path.join(rootDir, 'resources/assets/js/handlebars.js'));
-        expect(files[1]).toBe(path.join(rootDir, 'resources/assets/js/custom/input/usermousepositionplayer.js'));
+        expect(files[1]).toBe(path.join(rootDir, 'resources/assets/js/custom/admin/enemyattaching.js'));
 
         // The inline glob expands to actual files in its own position: after the explicit entries
         // before it, before the explicit entries after it

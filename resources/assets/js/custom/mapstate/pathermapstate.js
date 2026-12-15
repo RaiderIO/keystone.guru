@@ -1,4 +1,6 @@
-class PatherMapState extends MapState {
+import {MapState} from './mapstate.js';
+
+export class PatherMapState extends MapState {
     constructor(map) {
         super(map);
     }

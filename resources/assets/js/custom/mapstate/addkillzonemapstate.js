@@ -1,5 +1,8 @@
 // @ts-nocheck
-class AddKillZoneMapState extends MapObjectMapState {
+import {KillZone} from '../models/killzone.js';
+import {MapObjectMapState} from './mapobjectmapstate.js';
+
+export class AddKillZoneMapState extends MapObjectMapState {
     constructor(map, killZone) {
         super(map, killZone);
         console.assert(killZone instanceof KillZone, 'killZone is not a KillZone', killZone);

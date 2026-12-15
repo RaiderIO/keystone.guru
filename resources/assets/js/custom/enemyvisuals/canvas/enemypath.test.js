@@ -1,35 +1,4 @@
-// EnemyPath reaches RouteOverlayRing as a bare global, which the Vitest setup puts on globalThis.
-import '../../routeoverlay/routeoverlayring.js';
-
-/**
- * Leaflet is not loaded in the test runner; EnemyPath only needs extend() to build its class, and
- * its drawing is tested by calling _updatePath() on an instance wired to a recording context.
- */
-function makeExtendable() {
-    const Base = function () {
-    };
-    Base.extend = (properties) => {
-        const Extended = function () {
-        };
-        Extended.prototype = Object.assign(Object.create(Base.prototype), properties);
-
-        return Extended;
-    };
-
-    return Base;
-}
-
-global.L = {
-    CircleMarker: makeExtendable(),
-    LayerGroup: makeExtendable(),
-    Canvas: makeExtendable(),
-    Marker: class Marker {
-    },
-    point: (x, y) => ({x, y}),
-};
-global.EnemyCanvasSpriteCache = require('./enemycanvasspritecache').EnemyCanvasSpriteCache;
-
-const {EnemyPath, EnemyCanvasRenderer, EnemyCanvasLayerGroup} = require('./enemypath');
+import {EnemyCanvasLayerGroup, EnemyCanvasRenderer, EnemyPath} from './enemypath.js';
 
 function makeRecordingContext() {
     const calls = [];
@@ -400,35 +369,18 @@ describe('EnemyPath._project', () => {
 });
 
 describe('EnemyCanvasLayerGroup', () => {
-    // Stand-ins for the bookkeeping EnemyCanvasLayerGroup inherits from L.LayerGroup.
-    beforeEach(() => {
-        L.LayerGroup.prototype.initialize = function (layers) {
-            this._layers = {};
-            for (const layer of layers) {
-                this.addLayer(layer);
-            }
-        };
-        L.LayerGroup.prototype.getLayerId = (layer) => layer.id;
-        L.LayerGroup.prototype.eachLayer = function (callback, context) {
-            for (const id in this._layers) {
-                callback.call(context, this._layers[id]);
-            }
-        };
-    });
-
-    afterEach(() => {
-        delete L.LayerGroup.prototype.initialize;
-        delete L.LayerGroup.prototype.getLayerId;
-        delete L.LayerGroup.prototype.eachLayer;
-    });
-
+    /**
+     * A real marker whose Leaflet id (what L.LayerGroup#getLayerId() answers) is `id`.
+     */
     function makeMarker(id) {
-        return Object.assign(new L.Marker(), {id});
+        const marker = L.marker([0, 0]);
+        marker._leaflet_id = id;
+
+        return Object.assign(marker, {id});
     }
 
     function makeGroup(layers = []) {
-        const group = new EnemyCanvasLayerGroup();
-        group.initialize(layers, {resolvePath: (marker) => ({path: marker.id})});
+        const group = new EnemyCanvasLayerGroup(layers, {resolvePath: (marker) => ({path: marker.id})});
         const map = {added: [], removed: [], addLayer: (layer) => map.added.push(layer), removeLayer: (layer) => map.removed.push(layer)};
 
         return {group, map};

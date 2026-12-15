@@ -1,4 +1,7 @@
-class MapState extends Signalable {
+import {DungeonMap} from '../dungeonmap.js';
+import {Signalable} from '../signalable.js';
+
+export class MapState extends Signalable {
     constructor(map) {
         super();
         console.assert(map instanceof DungeonMap, 'map is not a Map', map);
@@ -95,8 +98,3 @@ class MapState extends Signalable {
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        MapState,
-    });
-}

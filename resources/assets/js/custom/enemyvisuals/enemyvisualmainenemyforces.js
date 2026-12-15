@@ -1,5 +1,9 @@
 // @ts-nocheck
-class EnemyVisualMainEnemyForces extends EnemyVisualMain {
+import {NUMBER_STYLE_ENEMY_FORCES} from '../constants.js';
+import {getFormattedPercentage, getHandlebarsDefaultVariables} from '../util.js';
+import {EnemyVisualMain} from './enemyvisualmain.js';
+
+export class EnemyVisualMainEnemyForces extends EnemyVisualMain {
 
     constructor(enemyvisual) {
         super(enemyvisual);
@@ -103,8 +107,3 @@ class EnemyVisualMainEnemyForces extends EnemyVisualMain {
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyVisualMainEnemyForces,
-    });
-}

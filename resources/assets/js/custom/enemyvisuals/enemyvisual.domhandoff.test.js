@@ -1,4 +1,9 @@
-const {signalsOf} = require('../../test/signals');
+import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {RaidMarkerSelectMapState} from '../mapstate/raidmarkerselectmapstate.js';
+import {Enemy} from '../models/enemy.js';
+import {EnemyVisual} from './enemyvisual.js';
+
 // The raid marker circle menu on a canvas-drawn enemy: the enemy is promoted to its DOM marker while
 // the menu is open, and demoted back to the canvas on every way the menu goes away.
 //
@@ -13,25 +18,6 @@ const fs = require('fs');
 const path = require('path');
 const HandlebarsRuntime = require('handlebars');
 
-global.DungeonMap = class DungeonMap {
-    static SIGNALS = signalsOf('DungeonMap');
-};
-global.MapObject = class MapObject {
-    static SIGNALS = signalsOf('MapObject');
-};
-global.Enemy = class Enemy extends global.MapObject {
-    static SIGNALS = signalsOf('Enemy');
-};
-
-const {MapState} = require('../mapstate/mapstate');
-global.MapState = MapState;
-const {MapObjectMapState} = require('../mapstate/mapobjectmapstate');
-global.MapObjectMapState = MapObjectMapState;
-const {RaidMarkerSelectMapState} = require('../mapstate/raidmarkerselectmapstate');
-global.RaidMarkerSelectMapState = RaidMarkerSelectMapState;
-
-const {EnemyVisual} = require('./enemyvisual');
-
 const radialTemplate = HandlebarsRuntime.compile(
     fs.readFileSync(
         path.join(__dirname, '../../handlebars/map_enemy_raid_marker_template.handlebars'),
@@ -40,16 +26,22 @@ const radialTemplate = HandlebarsRuntime.compile(
 );
 
 global.Handlebars = {templates: {map_enemy_raid_marker_template: radialTemplate}};
-global.getHandlebarsDefaultVariables = () => ({});
+// getHandlebarsDefaultVariables() reads these sitescripts globals.
+global.isUserAdmin = false;
+global.csrfToken = 'csrf';
 global.refreshTooltips = () => {
 };
-global.removeStrayTooltips = () => {
-};
 global.bootstrap = {Tooltip: {getInstance: () => null}};
-global.c = {map: {enemy: {calculateMargin: () => 4}}};
-global.getState = () => ({getEnemyDisplayType: () => 'npc_class'});
-global.L = {Layer: class Layer {
-}};
+global.getState = () => ({getEnemyDisplayType: () => 'npc_class', isMapAdmin: () => false});
+
+// The real calculateMargin() depends on the enemy size settings, which these tests have no use for.
+beforeEach(() => {
+    vi.spyOn(c.map.enemy, 'calculateMargin').mockReturnValue(4);
+});
+
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 const ENEMY_ID = 42;
 
@@ -60,7 +52,7 @@ const ENEMY_ID = 42;
  */
 function makeEnemyVisual(canvasRendered = true) {
     const handlers = {};
-    const enemy = Object.assign(new global.Enemy(), {
+    const enemy = Object.assign(Object.create(Enemy.prototype), {
         id: ENEMY_ID,
         register: (names, context, callback) => {
             for (const name of [].concat(names)) {
@@ -74,7 +66,7 @@ function makeEnemyVisual(canvasRendered = true) {
     markerElement.className = 'leaflet-marker-icon leaflet-div-icon';
     markerElement.innerHTML = `<div id="map_enemy_visual_${ENEMY_ID}"><div class="enemy_icon"></div></div>`;
 
-    const layer = Object.assign(new global.L.Layer(), {
+    const layer = Object.assign(new L.Layer(), {
         getElement: () => (document.contains(markerElement) ? markerElement : undefined),
     });
 
@@ -103,7 +95,7 @@ function makeEnemyVisual(canvasRendered = true) {
 
     const leafletHandlers = {};
     let mapState = null;
-    const map = Object.assign(new global.DungeonMap(), {
+    const map = Object.assign(Object.create(DungeonMap.prototype), {
         mapObjectGroupManager: {getEnemyMapObjectGroup: () => enemyMapObjectGroup},
         leafletMap: {
             on: (name, callback) => (leafletHandlers[name] = callback),

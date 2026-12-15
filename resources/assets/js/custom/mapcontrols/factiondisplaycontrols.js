@@ -1,5 +1,9 @@
 // @ts-nocheck
-class FactionDisplayControls extends MapControl {
+import {DungeonMap} from '../dungeonmap.js';
+import {getHandlebarsDefaultVariables} from '../util.js';
+import {MapControl} from './mapcontrol.js';
+
+export class FactionDisplayControls extends MapControl {
     constructor(map) {
         super(map);
 
@@ -132,8 +136,4 @@ class FactionDisplayControls extends MapControl {
 
         this.map.unregister(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this);
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: FactionDisplayControls});
 }

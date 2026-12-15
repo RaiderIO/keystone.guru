@@ -1,4 +1,8 @@
-class EnemyVisualMainEnemyClass extends EnemyVisualMain {
+import {NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS} from '../constants.js';
+import {Enemy} from '../models/enemy.js';
+import {EnemyVisualMain} from './enemyvisualmain.js';
+
+export class EnemyVisualMainEnemyClass extends EnemyVisualMain {
 
     constructor(enemyvisual) {
         super(enemyvisual);
@@ -108,8 +112,3 @@ class EnemyVisualMainEnemyClass extends EnemyVisualMain {
 
 // Exported for unit tests only. Guarded so it is inert in the browser, where `module` is undefined
 // and this file is concatenated into the bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyVisualMainEnemyClass,
-    });
-}

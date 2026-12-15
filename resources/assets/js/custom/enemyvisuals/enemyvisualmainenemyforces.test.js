@@ -1,25 +1,11 @@
-const {signalsOf} = require('../../test/signals');
+import {NUMBER_STYLE_ENEMY_FORCES} from '../constants.js';
+import {EnemyVisualMainEnemyForces} from './enemyvisualmainenemyforces.js';
+
 // Coverage for EnemyVisualMainEnemyForces#_getDisplayText (#4406): a speedrun-required NPC's
 // enemy forces value is meaningless for that enemy, so the icon shows `1` instead, regardless of
 // the selected number style. isSpeedrunRequiredNpc() itself (the shared check with the
 // `required_npc` border class) is covered in enemyvisualmain.test.js; here it is stubbed directly
 // on the fake `this`.
-
-global.EnemyVisual = class EnemyVisual {
-    static SIGNALS = signalsOf('EnemyVisual');
-};
-global.EnemyVisualIcon = class EnemyVisualIcon extends Signalable {
-};
-global.EnemyVisualMain = class EnemyVisualMain extends EnemyVisualIcon {
-    isSpeedrunRequiredNpc() {
-        return false;
-    }
-};
-
-const {EnemyVisualMainEnemyForces} = require('./enemyvisualmainenemyforces');
-
-global.NUMBER_STYLE_ENEMY_FORCES = 'enemy_forces';
-global.getFormattedPercentage = (value, required) => `${Math.round((value / required) * 100)}%`;
 
 function makeFakeThis({isSpeedrunRequiredNpc, numberStyle, enemyForces, enemyForcesRequired}) {
     global.getState = () => ({
@@ -44,7 +30,7 @@ function makeFakeThis({isSpeedrunRequiredNpc, numberStyle, enemyForces, enemyFor
 test('_getDisplayText_givenSpeedrunRequiredNpcAndRawNumberStyle_returnsOne', () => {
     const fakeThis = makeFakeThis({
         isSpeedrunRequiredNpc: true,
-        numberStyle: global.NUMBER_STYLE_ENEMY_FORCES,
+        numberStyle: NUMBER_STYLE_ENEMY_FORCES,
         enemyForces: 42,
         enemyForcesRequired: 100,
     });
@@ -66,7 +52,7 @@ test('_getDisplayText_givenSpeedrunRequiredNpcAndPercentageNumberStyle_returnsOn
 test('_getDisplayText_givenNotSpeedrunRequiredAndRawNumberStyle_returnsEnemyForces', () => {
     const fakeThis = makeFakeThis({
         isSpeedrunRequiredNpc: false,
-        numberStyle: global.NUMBER_STYLE_ENEMY_FORCES,
+        numberStyle: NUMBER_STYLE_ENEMY_FORCES,
         enemyForces: 42,
         enemyForcesRequired: 100,
     });
@@ -78,11 +64,11 @@ test('_getDisplayText_givenNotSpeedrunRequiredAndPercentageNumberStyle_returnsFo
     const fakeThis = makeFakeThis({
         isSpeedrunRequiredNpc: false,
         numberStyle: 'percentage',
-        enemyForces: 42,
-        enemyForcesRequired: 100,
+        enemyForces: 1,
+        enemyForcesRequired: 3,
     });
 
-    expect(EnemyVisualMainEnemyForces.prototype._getDisplayText.call(fakeThis)).toBe('42%');
+    expect(EnemyVisualMainEnemyForces.prototype._getDisplayText.call(fakeThis)).toBe('33.3');
 });
 
 test('getCanvasContent_givenEnemyForcesNumberStyle_returnsDisplayTextAtRefreshedFontSize', () => {

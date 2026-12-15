@@ -1,5 +1,10 @@
 // @ts-nocheck
-class EnemyForcesControls extends MapControl {
+import {EnemyForcesManager} from '../enemyforces/enemyforcesmanager.js';
+import {MapContext} from '../mapcontext/mapcontext.js';
+import {getHandlebarsDefaultVariables, getKillZoneMapObjectGroup} from '../util.js';
+import {MapControl} from './mapcontrol.js';
+
+export class EnemyForcesControls extends MapControl {
     constructor(map) {
         super(map);
         console.assert(this instanceof EnemyForcesControls, 'this is not EnemyForcesControls', this);

@@ -1,5 +1,8 @@
 // @ts-nocheck
-class EnemyVisualMainEnemyPortrait extends EnemyVisualMain {
+import {getHandlebarsDefaultVariables} from '../util.js';
+import {EnemyVisualMain} from './enemyvisualmain.js';
+
+export class EnemyVisualMainEnemyPortrait extends EnemyVisualMain {
 
     constructor(enemyvisual) {
         super(enemyvisual);
@@ -81,8 +84,3 @@ class EnemyVisualMainEnemyPortrait extends EnemyVisualMain {
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyVisualMainEnemyPortrait,
-    });
-}

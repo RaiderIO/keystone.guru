@@ -1,10 +1,14 @@
 import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
+import {EditMapState} from '../mapstate/editmapstate.js';
+import {EnemySelection} from '../mapstate/enemyselection/enemyselection.js';
+import {MapObjectMapState} from '../mapstate/mapobjectmapstate.js';
+import {RaidMarkerSelectMapState} from '../mapstate/raidmarkerselectmapstate.js';
 import {Enemy} from '../models/enemy.js';
 import {KillZone} from '../models/killzone.js';
 import {RouteOverlayRing} from '../routeoverlay/routeoverlayring.js';
+import {EnemyVisual} from './enemyvisual.js';
 
-const {signalsOf} = require('../../test/signals');
 // EnemyVisual#_cleanupCircleMenu is the only place that ends RaidMarkerSelectMapState, so it must run
 // even when the circle menu's DOM is already gone (#3703).
 //
@@ -28,16 +32,6 @@ const {signalsOf} = require('../../test/signals');
 // the real plugin in enemyvisual.circlemenu.test.js.
 
 
-// EnemyVisual reaches the map states as bare globals; restored once the file is done.
-const originalGlobals = Object.fromEntries(
-    ['MapState', 'MapObjectMapState', 'RaidMarkerSelectMapState', 'EditMapState', 'DeleteMapState', 'EnemySelection']
-        .map((name) => [name, global[name]])
-);
-
-afterAll(() => {
-    Object.assign(global, originalGlobals);
-});
-
 // The real calculateMargin() depends on the enemy size settings, which these tests have no use for.
 beforeEach(() => {
     vi.spyOn(c.map.enemy, 'calculateMargin').mockReturnValue(4);
@@ -47,20 +41,7 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-// The real chain, so the `instanceof RaidMarkerSelectMapState` guards are the real ones.
-const {MapState} = require('../mapstate/mapstate');
-global.MapState = MapState;
-const {MapObjectMapState} = require('../mapstate/mapobjectmapstate');
-global.MapObjectMapState = MapObjectMapState;
-const {RaidMarkerSelectMapState} = require('../mapstate/raidmarkerselectmapstate');
-global.RaidMarkerSelectMapState = RaidMarkerSelectMapState;
-
-const {EnemyVisual} = require('./enemyvisual');
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
-
-// Called at the top of _cleanupCircleMenu.
-global.removeStrayTooltips = () => {
-};
 
 /**
  * A stand-in for the jQuery set the circle menu plugin hands back. It always holds exactly one
@@ -220,18 +201,6 @@ describe('EnemyVisual#_cleanupCircleMenu (#3703)', () => {
 // marker selection the user never asked for (#3723).
 // ---------------------------------------------------------------------------
 
-global.EditMapState = class EditMapState extends MapState {
-};
-global.DeleteMapState = class DeleteMapState extends MapState {
-};
-global.EnemySelection = class EnemySelection extends MapState {
-    static SIGNALS = signalsOf('EnemySelection');
-
-    // Matching the real base, which the states that draw a selection border override.
-    drawsEnemyEditBorder() {
-        return false;
-    }
-};
 global.Handlebars = {templates: {map_enemy_visual_template: () => '<div></div>'}};
 global.getState = () => ({
     getEnemyDisplayType: () => 'enemy_forces',
@@ -309,7 +278,7 @@ describe('EnemyVisual#buildVisual circle menu re-open (#3723)', () => {
 
     test('buildVisual_givenTheUserStartedAnotherMapState_leavesTheCircleMenuClosed', () => {
         // Arrange: the menu was open when the user hit "Edit", which rebuilds every enemy visual
-        const {self, initCalls} = makeBuildVisualContext(new global.EditMapState());
+        const {self, initCalls} = makeBuildVisualContext(makeMapState(EditMapState));
 
         // Act
         EnemyVisual.prototype.buildVisual.call(self);
@@ -321,7 +290,7 @@ describe('EnemyVisual#buildVisual circle menu re-open (#3723)', () => {
     test('buildVisual_givenAPullIsBeingBuilt_leavesTheCircleMenuClosed', () => {
         // Arrange: the most common way to get here - attaching the enemy to a killzone rebuilds its
         // visual while the enemy selection for that pull is still running
-        const {self, initCalls} = makeBuildVisualContext(new global.EnemySelection());
+        const {self, initCalls} = makeBuildVisualContext(makeMapState(EnemySelection));
 
         // Act
         EnemyVisual.prototype.buildVisual.call(self);
@@ -440,24 +409,28 @@ describe('EnemyVisual shown/hidden handling (#3723)', () => {
 
 describe('EnemyVisual#_createModifiers', () => {
     beforeEach(() => {
-        global.EnemyVisualModifierRaidMarker = class {
+        vi.stubGlobal('EnemyVisualModifierRaidMarker', class {
             constructor(enemyvisual, index) {
                 this.name = 'raidmarker';
                 this.index = index;
             }
-        };
-        global.EnemyVisualModifierTruesight = class {
+        });
+        vi.stubGlobal('EnemyVisualModifierTruesight', class {
             constructor(enemyvisual, index) {
                 this.name = 'truesight';
                 this.index = index;
             }
-        };
-        global.EnemyVisualModifierTeeming = class {
+        });
+        vi.stubGlobal('EnemyVisualModifierTeeming', class {
             constructor(enemyvisual, index) {
                 this.name = 'teeming';
                 this.index = index;
             }
-        };
+        });
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
     });
 
     test('_createModifiers_givenEliteNpcWithTruesight_createsTruesightModifierOnly', () => {

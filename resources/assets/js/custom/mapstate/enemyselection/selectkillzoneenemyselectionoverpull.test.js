@@ -3,35 +3,20 @@ import {Signalable} from '../../signalable.js';
 import {MapContextLiveSession} from '../../mapcontext/mapcontextlivesession.js';
 import {LiveSessionEnemy} from '../../models/livesessionenemy.js';
 import {rawMapContext} from '../../../test/fixtures/rawMapContext.js';
+import {EnemySelection} from './enemyselection.js';
+import {SelectKillZoneEnemySelectionOverpull} from './selectkillzoneenemyselectionoverpull.js';
 
-const {signalsOf} = require('../../../test/signals');
-// Picking overpulled enemies in a live session. EnemySelection is stubbed down to the members the selection uses;
-// the enemies are the real LiveSessionEnemy, so their overpulled state behaves as in the app.
-
-// The selection extends EnemySelection as a bare global.
-const originalEnemySelection = global.EnemySelection;
-
-afterAll(() => {
-    global.EnemySelection = originalEnemySelection;
+// What the base selection does when it stops or is cleaned up (reverting what it did to every enemy) is not under test here.
+beforeEach(() => {
+    vi.spyOn(EnemySelection.prototype, 'stop').mockImplementation(() => {
+    });
+    vi.spyOn(EnemySelection.prototype, 'cleanup').mockImplementation(() => {
+    });
 });
 
-global.EnemySelection = class EnemySelection extends Signalable {
-    static SIGNALS = signalsOf('EnemySelection');
-
-    constructor(map, sourceMapObject) {
-        super();
-        this.map = map;
-        this.sourceMapObject = sourceMapObject;
-    }
-
-    stop() {
-    }
-
-    cleanup() {
-    }
-};
-
-const {SelectKillZoneEnemySelectionOverpull} = require('./selectkillzoneenemyselectionoverpull.js');
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 function makeEnemy(map, id, overpulledKillZoneId = null) {
     const enemy = new LiveSessionEnemy(map, null);

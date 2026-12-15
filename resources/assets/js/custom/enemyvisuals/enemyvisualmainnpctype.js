@@ -1,4 +1,7 @@
-class EnemyVisualMainNpcType extends EnemyVisualMain {
+import {Enemy} from '../models/enemy.js';
+import {EnemyVisualMain} from './enemyvisualmain.js';
+
+export class EnemyVisualMainNpcType extends EnemyVisualMain {
 
     constructor(enemyvisual) {
         super(enemyvisual);

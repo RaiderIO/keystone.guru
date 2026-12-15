@@ -1,4 +1,7 @@
 // @ts-nocheck
+import {RouteOverlayRing} from '../../routeoverlay/routeoverlayring.js';
+import {EnemyCanvasSpriteCache} from './enemycanvasspritecache.js';
+
 /**
  * @typedef {Object} EnemyPathAppearance
  * @property outerDiameter {Number} Diameter including the border, in CSS pixels.
@@ -23,7 +26,7 @@
  * and do not bubble to the map, as they do on an L.Marker, so listeners and popups cannot tell it
  * from a DOM enemy.
  */
-let EnemyPath = L.CircleMarker.extend({
+export let EnemyPath = L.CircleMarker.extend({
     options: {
         stroke: false,
         fill: false,
@@ -254,7 +257,7 @@ EnemyPath.getDrawnRadius = function (appearance) {
  * never passes a mouse event on to what lies underneath it. So the canvas only takes pointer events
  * while the mouse is over an enemy; everywhere else they fall through to the layers below.
  */
-let EnemyCanvasRenderer = L.Canvas.extend({
+export let EnemyCanvasRenderer = L.Canvas.extend({
     onAdd: function () {
         L.Canvas.prototype.onAdd.call(this);
 
@@ -446,7 +449,7 @@ let EnemyCanvasRenderer = L.Canvas.extend({
  * marker itself, so no enemy DOM is created - except for a marker promote()d to the DOM, which is
  * on the map in place of its path until it is demote()d again.
  */
-let EnemyCanvasLayerGroup = L.LayerGroup.extend({
+export let EnemyCanvasLayerGroup = L.LayerGroup.extend({
     /**
      * @param {L.Layer[]} layers
      * @param {Object} options
@@ -558,11 +561,3 @@ let EnemyCanvasLayerGroup = L.LayerGroup.extend({
         return this._resolvePath(layer);
     },
 });
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyPath,
-        EnemyCanvasRenderer,
-        EnemyCanvasLayerGroup,
-    });
-}

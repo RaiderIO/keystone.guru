@@ -1,4 +1,7 @@
-class DungeonRouteSearchEnemySelection extends EnemySelection {
+import {Enemy} from '../../models/enemy.js';
+import {EnemySelection} from './enemyselection.js';
+
+export class DungeonRouteSearchEnemySelection extends EnemySelection {
     constructor(map, sourceMapObject) {
         super(map, sourceMapObject);
     }

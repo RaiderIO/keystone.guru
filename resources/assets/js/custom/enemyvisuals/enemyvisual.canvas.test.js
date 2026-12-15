@@ -1,29 +1,39 @@
-const {signalsOf} = require('../../test/signals');
+import {c} from '../constants.js';
+import {DeleteMapState} from '../mapstate/deletemapstate.js';
+import {EditMapState} from '../mapstate/editmapstate.js';
+import {EnemySelection} from '../mapstate/enemyselection/enemyselection.js';
+import {KillZone} from '../models/killzone.js';
+import {EnemyVisual} from './enemyvisual.js';
+
 // What EnemyVisual hands its canvas path. Methods are called off the prototype with a fake `this`,
 // like enemyvisual.test.js does, since the constructor pulls in the whole EnemyVisualMain* hierarchy.
 
-global.KillZone = class KillZone {
-    static SIGNALS = signalsOf('KillZone');
+const originalCalculateMargin = c.map.enemy.calculateMargin;
+const originalRingWidth = c.map.routeOverlay.ringWidth;
 
-    constructor(color) {
-        this.color = color;
-    }
-};
-global.DeleteMapState = class DeleteMapState {
-};
-global.EditMapState = class EditMapState {
-};
-global.EnemySelection = class EnemySelection {
-    static SIGNALS = signalsOf('EnemySelection');
+beforeEach(() => {
+    c.map.enemy.calculateMargin = (size) => size / 10;
+    c.map.routeOverlay.ringWidth = 3;
+});
 
-    drawsEnemyEditBorder() {
-        return true;
-    }
-};
-global.c = {map: {enemy: {calculateMargin: (size) => size / 10}, routeOverlay: {ringWidth: 3}}};
-global.EnemyCanvasStyleProbe = require('./canvas/enemycanvasstyleprobe').EnemyCanvasStyleProbe;
+afterEach(() => {
+    c.map.enemy.calculateMargin = originalCalculateMargin;
+    c.map.routeOverlay.ringWidth = originalRingWidth;
+});
 
-const {EnemyVisual} = require('./enemyvisual');
+/**
+ * A pull with only a colour, without a constructor's map and layer.
+ */
+function makeKillZone(color) {
+    return Object.assign(Object.create(KillZone.prototype), {color});
+}
+
+/**
+ * A map state of the given class, without its constructor's map.
+ */
+function makeMapState(mapStateClass, members = {}) {
+    return Object.assign(Object.create(mapStateClass.prototype), members);
+}
 
 const BASE_STYLE = {
     outerBackgroundColor: null,
@@ -212,7 +222,7 @@ test('_refreshCanvasPath_givenModifiers_placesBadgesByOuterSize', () => {
 
 test('_refreshCanvasPath_givenSelectingMapState_addsHaloFourPixelsAroundEnemy', () => {
     // Arrange
-    const fakeThis = makeFakeThis({mapState: new EnemySelection()});
+    const fakeThis = makeFakeThis({mapState: makeMapState(EnemySelection, {drawsEnemyEditBorder: () => true})});
 
     // Act
     const appearance = refresh(fakeThis);
@@ -225,7 +235,7 @@ test('_refreshCanvasPath_givenSelectingMapState_addsHaloFourPixelsAroundEnemy', 
 
 test('_refreshCanvasPath_givenKillZone_drawsBorderInItsColourAtZoomWidth', () => {
     // Arrange
-    const fakeThis = makeFakeThis({killZone: new KillZone('#ff0000')});
+    const fakeThis = makeFakeThis({killZone: makeKillZone('#ff0000')});
 
     // Act
     const appearance = refresh(fakeThis);
@@ -239,7 +249,7 @@ test('_refreshCanvasPath_givenRoutesPullingTheEnemy_ringsItInTheirColours', () =
     // Arrange
     const arcs = [{color: '#56B4E9', opacity: 1}, {color: '#F0E442', opacity: 0.25}];
     const routeOverlayManager = {getEnemyRingArcs: (enemyId) => enemyId === 42 ? arcs : []};
-    const fakeThis = makeFakeThis({killZone: new KillZone('#ff0000'), enemyOverrides: {id: 42}, routeOverlayManager});
+    const fakeThis = makeFakeThis({killZone: makeKillZone('#ff0000'), enemyOverrides: {id: 42}, routeOverlayManager});
 
     // Act
     const appearance = refresh(fakeThis);
@@ -367,7 +377,7 @@ test('_refreshCanvasPath_givenTextWithoutColour_bakesNoText', () => {
 
 test('_refreshCanvasPath_givenDeleteMapStateOnDeletableEnemy_addsDeleteHalo', () => {
     // Arrange
-    const fakeThis = makeFakeThis({mapState: new DeleteMapState(), enemyOverrides: {isDeletable: () => true}});
+    const fakeThis = makeFakeThis({mapState: makeMapState(DeleteMapState), enemyOverrides: {isDeletable: () => true}});
 
     // Act
     const appearance = refresh(fakeThis);
@@ -379,7 +389,7 @@ test('_refreshCanvasPath_givenDeleteMapStateOnDeletableEnemy_addsDeleteHalo', ()
 
 test('_refreshCanvasPath_givenDeleteMapStateOnUndeletableEnemy_addsNoHalo', () => {
     // Arrange
-    const fakeThis = makeFakeThis({mapState: new DeleteMapState(), enemyOverrides: {isDeletable: () => false}});
+    const fakeThis = makeFakeThis({mapState: makeMapState(DeleteMapState), enemyOverrides: {isDeletable: () => false}});
 
     // Act
     const appearance = refresh(fakeThis);
@@ -391,7 +401,7 @@ test('_refreshCanvasPath_givenDeleteMapStateOnUndeletableEnemy_addsNoHalo', () =
 
 test('_refreshCanvasPath_givenEditMapStateOnEditableEnemy_addsHalo', () => {
     // Arrange
-    const fakeThis = makeFakeThis({mapState: new EditMapState(), enemyOverrides: {isEditable: () => true}});
+    const fakeThis = makeFakeThis({mapState: makeMapState(EditMapState), enemyOverrides: {isEditable: () => true}});
 
     // Act
     const appearance = refresh(fakeThis);
@@ -403,7 +413,7 @@ test('_refreshCanvasPath_givenEditMapStateOnEditableEnemy_addsHalo', () => {
 
 test('_refreshCanvasPath_givenSelectingMapStateWithoutEditBorder_addsNoHalo', () => {
     // Arrange
-    const mapState = new EnemySelection();
+    const mapState = makeMapState(EnemySelection, {drawsEnemyEditBorder: () => true});
     mapState.drawsEnemyEditBorder = () => false;
     const fakeThis = makeFakeThis({mapState});
 

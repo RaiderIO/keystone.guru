@@ -1,4 +1,7 @@
-class MapControl {
+import {DungeonMap} from '../dungeonmap.js';
+import {Signalable} from '../signalable.js';
+
+export class MapControl {
     constructor(map) {
         console.assert(this instanceof MapControl, 'this is not MapControls', this);
         console.assert(map instanceof DungeonMap, 'map is not DungeonMap', map);

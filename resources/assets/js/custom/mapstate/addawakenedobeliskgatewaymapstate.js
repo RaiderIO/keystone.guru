@@ -1,5 +1,9 @@
 // @ts-nocheck
-class AddAwakenedObeliskGatewayMapState extends MapObjectMapState {
+import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
+import {MapIcon} from '../models/mapicon.js';
+import {MapObjectMapState} from './mapobjectmapstate.js';
+
+export class AddAwakenedObeliskGatewayMapState extends MapObjectMapState {
     constructor(map, sourceMapObject) {
         super(map, sourceMapObject);
         console.assert(sourceMapObject instanceof MapIcon, 'sourceMapObject is not a MapIcon', sourceMapObject);

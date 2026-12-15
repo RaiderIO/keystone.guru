@@ -1,4 +1,13 @@
 // @ts-nocheck
+import {NUMBER_STYLE_ENEMY_FORCES} from '../../constants.js';
+import {DungeonMap} from '../../dungeonmap.js';
+import {Enemy} from '../../models/enemy.js';
+import {EnemyForcesCheckpoint} from '../../models/enemyforcescheckpoint.js';
+import {LeafletKillZoneIconEditMode} from '../../models/killzone.js';
+import {StateManager} from '../../statemanager.js';
+import {getFormattedPercentage, getHandlebarsDefaultVariables} from '../../util.js';
+import {EnemySelection} from './enemyselection.js';
+
 /**
  * Lets an admin click enemies to add them to (or remove them from) an enemy forces checkpoint.
  *
@@ -13,7 +22,7 @@
  *   reset(), which only the group's constructor calls), so their selectable flag and their
  *   `enemy:selected` registration survive.
  */
-class EnemyForcesCheckpointEnemySelection extends EnemySelection {
+export class EnemyForcesCheckpointEnemySelection extends EnemySelection {
     constructor(map, sourceMapObject) {
         super(map, sourceMapObject);
 
@@ -146,8 +155,3 @@ class EnemyForcesCheckpointEnemySelection extends EnemySelection {
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyForcesCheckpointEnemySelection,
-    });
-}

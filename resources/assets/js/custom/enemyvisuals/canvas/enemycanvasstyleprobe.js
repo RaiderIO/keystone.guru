@@ -5,7 +5,7 @@
  * style is read back once per distinct class combination. Badges and the selection halo are read
  * the same way from a standalone box element.
  */
-class EnemyCanvasStyleProbe {
+export class EnemyCanvasStyleProbe {
 
     /**
      * @param {HTMLElement|null} parentElement Where the hidden probe tree is attached; defaults to the body.
@@ -264,10 +264,4 @@ class EnemyCanvasStyleProbe {
         // Several background layers produce a comma separated list; the image is the first layer
         return cssBlendMode.split(',')[0].trim();
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyCanvasStyleProbe,
-    });
 }

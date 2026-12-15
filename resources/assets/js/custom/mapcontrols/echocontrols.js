@@ -1,5 +1,13 @@
 // @ts-nocheck
-class EchoControls extends MapControl {
+import {isColorDark, sanitizeHexColor} from '../colorutil.js';
+import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {ECHO_STATUS_CONNECTED, ECHO_STATUS_DISCONNECTED, EchoHandler} from '../echo/echohandler.js';
+import {StateManager} from '../statemanager.js';
+import {getHandlebarsDefaultVariables} from '../util.js';
+import {MapControl} from './mapcontrol.js';
+
+export class EchoControls extends MapControl {
     constructor(map) {
         super(map);
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
@@ -352,8 +360,4 @@ class EchoControls extends MapControl {
 
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: EchoControls});
 }

@@ -1,21 +1,13 @@
+import {MapObjectMapState} from './mapobjectmapstate.js';
+import {MapState} from './mapstate.js';
+import {RaidMarkerSelectMapState} from './raidmarkerselectmapstate.js';
+
 // The raid marker circle menu is drawn on top of the enemy it belongs to, so any enemy tooltip shown
 // while it is open covers the menu items the user is aiming at (#3703). Suppression is a property of
 // the map state (DungeonMap#setMapState() toggles the .map_enemy_tooltips_suppressed class off it),
 // so it is pinned here.
 //
-// Follows the load-time-stub recipe from enemyselection/enemyselection.tooltips.test.js: stub what the
-// class bodies touch when they are loaded, then require the sources.
-
-// Only `Signalable` is needed at load time (for `extends`); everything else lives inside constructors
-// and methods these tests never run.
-
 // The real inheritance chain, so an inherited default would be the real one.
-const {MapState} = require('./mapstate');
-global.MapState = MapState;
-const {MapObjectMapState} = require('./mapobjectmapstate');
-global.MapObjectMapState = MapObjectMapState;
-
-const {RaidMarkerSelectMapState} = require('./raidmarkerselectmapstate');
 
 /**
  * Calls `disablesTooltips()` off the prototype, so no constructor (and none of its Leaflet/DOM wiring)

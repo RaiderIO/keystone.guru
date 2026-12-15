@@ -82,7 +82,7 @@ export function createOffsetPolygon(vertices, offset, arcSegments, roundCornersO
             }
         } catch (error) {
             // Not particularly interesting to spam the console with
-            console.error('Unable to create offset for vertices', this.id, error, vertices, latLngs);
+            console.error('Unable to create offset for vertices', error, vertices, latLngs);
         }
     }
 

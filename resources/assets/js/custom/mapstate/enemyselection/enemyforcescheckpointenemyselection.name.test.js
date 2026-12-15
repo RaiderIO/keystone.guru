@@ -1,25 +1,10 @@
+import {NUMBER_STYLE_ENEMY_FORCES} from '../../constants.js';
+import {EnemyForcesCheckpointEnemySelection} from './enemyforcescheckpointenemyselection.js';
+
 // The snackbar shown while an admin assigns enemies to a checkpoint names which checkpoint is being
 // edited. That name is stored as a translation key (e.g. "mapping.checkpoints.df.ruby_life_pools.
 // ruby_overlook_name"), so it must be run through lang.get() before being written into the DOM -
 // otherwise the admin sees the raw key instead of the translated checkpoint name.
-//
-// Follows the global-script recipe from models/killzone.test.js: stub the collaborators the class
-// bodies touch at LOAD time, then require the source.
-
-global.LeafletKillZoneIconEditMode = {};
-global.NUMBER_STYLE_ENEMY_FORCES = 'enemy_forces';
-global.NUMBER_STYLE_PERCENTAGE = 'percentage';
-
-// The real inheritance chain - the subclass references its base as a bare global (they are
-// concatenated into one bundle).
-const {MapState} = require('../mapstate');
-global.MapState = MapState;
-const {MapObjectMapState} = require('../mapobjectmapstate');
-global.MapObjectMapState = MapObjectMapState;
-const {EnemySelection} = require('./enemyselection');
-global.EnemySelection = EnemySelection;
-
-const {EnemyForcesCheckpointEnemySelection} = require('./enemyforcescheckpointenemyselection');
 
 /**
  * Runs `_refreshSnackbar()` against a hand-rolled `this`, so no constructor (and none of its snackbar
@@ -43,7 +28,6 @@ function refreshSnackbar(name) {
 
     // Echo the key back so a test can tell whether lang.get() ran on it.
     global.lang = {get: (key, params = {}) => `translated:${key}:${JSON.stringify(params)}`};
-    global.getFormattedPercentage = (amount, total) => `${Math.round((amount / total) * 100)}%`;
     global.$ = (selector) => ({text: (text) => (writtenText[selector] = text)});
 
     EnemyForcesCheckpointEnemySelection.prototype._refreshSnackbar.call({

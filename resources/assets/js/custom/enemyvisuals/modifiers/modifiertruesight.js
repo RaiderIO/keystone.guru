@@ -1,5 +1,8 @@
 // @ts-nocheck
-class EnemyVisualModifierTruesight extends EnemyVisualModifier {
+import {c} from '../../constants.js';
+import {EnemyVisualModifier} from './modifier.js';
+
+export class EnemyVisualModifierTruesight extends EnemyVisualModifier {
     constructor(enemyvisual, index) {
         super(enemyvisual, index);
         // If it's loaded already, set it now
@@ -55,8 +58,3 @@ class EnemyVisualModifierTruesight extends EnemyVisualModifier {
 
 // Exported for unit tests only. Guarded so it is inert in the browser, where `module` is undefined
 // and this file is concatenated into the bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyVisualModifierTruesight,
-    });
-}

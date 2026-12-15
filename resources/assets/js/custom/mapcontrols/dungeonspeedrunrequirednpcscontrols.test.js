@@ -1,14 +1,7 @@
-// DungeonSpeedrunRequiredNpcsControls is a global-script class extending MapControl (another
-// global-script class). Stub that at module-load time and exercise _isOverflowNpc on a bare
-// prototype instance (Object.create), same recipe as factiondisplaycontrols.test.js.
+import {DungeonSpeedrunRequiredNpcsControls} from './dungeonspeedrunrequirednpcscontrols.js';
 
-global.MapControl = class MapControl {
-    constructor(map) {
-        this.map = map;
-    }
-};
-
-const DungeonSpeedrunRequiredNpcsControls = require('./dungeonspeedrunrequirednpcscontrols');
+// Exercises the methods on a bare prototype instance (Object.create), same recipe as
+// factiondisplaycontrols.test.js.
 
 function createControls() {
     return Object.create(DungeonSpeedrunRequiredNpcsControls.prototype);

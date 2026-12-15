@@ -1,5 +1,9 @@
 // @ts-nocheck
-class EnemyVisualControls extends MapControl {
+import {StateManager} from '../statemanager.js';
+import {getHandlebarsDefaultVariables} from '../util.js';
+import {MapControl} from './mapcontrol.js';
+
+export class EnemyVisualControls extends MapControl {
     constructor(map) {
         super(map);
 

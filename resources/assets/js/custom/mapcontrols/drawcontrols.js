@@ -1,4 +1,10 @@
 // @ts-nocheck
+import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {Hotkeys} from '../hotkeys.js';
+import {PatherMapState} from '../mapstate/pathermapstate.js';
+import {MapControl} from './mapcontrol.js';
+
 // The mode handlers are generated from the editor's tool list (DrawControls#_getTools()), passed in as `tools`.
 L.DrawToolbar.prototype.getModeHandlers = function (map) {
     return (this.options.tools ?? []).map((tool) => {
@@ -16,7 +22,7 @@ L.DrawToolbar.prototype.getModeHandlers = function (map) {
 // Prevent the creation of new vertices during edit for layers that opted out (arrows, which are
 // always exactly two vertices). Every other polyline keeps Leaflet.draw's middle markers - dragging
 // one is the only way to insert a vertex into an existing line (#3966).
-const _originalCreateMiddleMarker = L.Edit.PolyVerticesEdit.prototype._createMiddleMarker;
+export const _originalCreateMiddleMarker = L.Edit.PolyVerticesEdit.prototype._createMiddleMarker;
 L.Edit.PolyVerticesEdit.prototype._createMiddleMarker = function (marker1, marker2) {
     if (this._poly.options.allowVertexCreationDuringEdit === false) {
         return;
@@ -26,7 +32,7 @@ L.Edit.PolyVerticesEdit.prototype._createMiddleMarker = function (marker1, marke
 
 // Leaflet.draw re-sets a native title on Edit and Delete on every layer change, which shows on top of their
 // Bootstrap tooltip; it only marks them disabled with a class.
-const _originalCheckDisabled = L.EditToolbar.prototype._checkDisabled;
+export const _originalCheckDisabled = L.EditToolbar.prototype._checkDisabled;
 L.EditToolbar.prototype._checkDisabled = function () {
     _originalCheckDisabled.call(this);
     for (let mode of Object.values(this._modes)) {
@@ -43,7 +49,7 @@ L.EditToolbar.prototype._checkDisabled = function () {
  * @param {Map<Function, String>} iconsByCallback
  * @returns {Object[]}
  */
-function _withActionIcons(actions, iconsByCallback) {
+export function _withActionIcons(actions, iconsByCallback) {
     return actions.map((action) => {
         let icon = typeof action.callback === 'function' ? iconsByCallback.get(action.callback) : undefined;
 
@@ -54,7 +60,7 @@ function _withActionIcons(actions, iconsByCallback) {
     });
 }
 
-const _originalDrawGetActions = L.DrawToolbar.prototype.getActions;
+export const _originalDrawGetActions = L.DrawToolbar.prototype.getActions;
 L.DrawToolbar.prototype.getActions = function (handler) {
     return _withActionIcons(_originalDrawGetActions.call(this, handler), new Map([
         [handler.completeShape, 'fa-check'],
@@ -63,7 +69,7 @@ L.DrawToolbar.prototype.getActions = function (handler) {
     ]));
 };
 
-const _originalEditGetActions = L.EditToolbar.prototype.getActions;
+export const _originalEditGetActions = L.EditToolbar.prototype.getActions;
 L.EditToolbar.prototype.getActions = function (handler) {
     return _withActionIcons(_originalEditGetActions.call(this, handler), new Map([
         [this._save, 'fa-save'],
@@ -76,7 +82,7 @@ L.EditToolbar.prototype.getActions = function (handler) {
 // https://github.com/Leaflet/Leaflet.draw#customizing-language-and-text-in-leafletdraw
 L.drawLocal = $.extend(L.drawLocal, lang.messages[`${lang.locale}.leafletdraw`]);
 
-class DrawControls extends MapControl {
+export class DrawControls extends MapControl {
     constructor(map, editableItemsLayer) {
         super(map);
         console.assert(this instanceof DrawControls, 'this is not DrawControls', this);
@@ -814,8 +820,4 @@ class DrawControls extends MapControl {
 
         // this.map.leafletMap.off(L.Draw.Event.CREATED);
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {DrawControls});
 }

@@ -1,5 +1,19 @@
 // @ts-nocheck
-class EnemyVisual extends Signalable {
+import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {DeleteMapState} from '../mapstate/deletemapstate.js';
+import {EditMapState} from '../mapstate/editmapstate.js';
+import {EnemySelection} from '../mapstate/enemyselection/enemyselection.js';
+import {RaidMarkerSelectMapState} from '../mapstate/raidmarkerselectmapstate.js';
+import {Enemy} from '../models/enemy.js';
+import {KillZone} from '../models/killzone.js';
+import {MapObject} from '../models/mapobject.js';
+import {RouteOverlayRing} from '../routeoverlay/routeoverlayring.js';
+import {Signalable} from '../signalable.js';
+import {getDistanceSquared, getEnemyMapObjectGroup, getHandlebarsDefaultVariables, removeStrayTooltips} from '../util.js';
+import {EnemyCanvasStyleProbe} from './canvas/enemycanvasstyleprobe.js';
+
+export class EnemyVisual extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
         CIRCLEMENU_OPEN: 'circlemenu:open',
@@ -1119,8 +1133,3 @@ class EnemyVisual extends Signalable {
 
 // Guarded export for the test runner (Vitest). This is a no-op in the browser,
 // where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyVisual,
-    });
-}
