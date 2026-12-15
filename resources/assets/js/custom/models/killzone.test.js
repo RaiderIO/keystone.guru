@@ -1,3 +1,5 @@
+import {getFormattedPercentage} from '../util.js';
+
 const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // RECIPE: testing a global-script model class (reusable for the other ~25 models)
@@ -950,7 +952,7 @@ describe('KillZone as the owner of its visual', () => {
     beforeEach(() => {
         global.NUMBER_STYLE_PERCENTAGE = 'percentage';
         global.NUMBER_STYLE_ENEMY_FORCES = 'enemy_forces';
-        global.getFormattedPercentage = require('../util').getFormattedPercentage;
+        global.getFormattedPercentage = getFormattedPercentage;
         global.KillZoneGeometry = require('../killzonevisuals/killzonegeometry').KillZoneGeometry;
         global.$.extend = (target, ...sources) => Object.assign(target, ...sources);
         global.c = {

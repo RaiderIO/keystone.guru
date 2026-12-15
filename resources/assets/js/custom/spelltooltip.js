@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {HoverTooltip} from './hovertooltip.js';
+
 /**
  * Hover tooltips for spell links, rendered from the spell descriptions we import from the game
  * client's DB2 data (#3951) rather than from Wowhead's tooltip script.

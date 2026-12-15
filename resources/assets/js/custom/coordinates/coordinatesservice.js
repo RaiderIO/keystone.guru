@@ -1,4 +1,9 @@
 // @ts-nocheck
+import {getFloorUnionMapObjectGroup, getFloorUnionAreaMapObjectGroup} from '../util.js';
+import {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE} from '../constants.js';
+import {LatLng} from '../structs/latlng.js';
+import {IngameXY} from '../structs/ingamexy.js';
+
 /**
  * Converts between the four coordinate planes the site works in: facade map lat/lng, per-floor map
  * lat/lng, and in-game x/y.
@@ -13,7 +18,7 @@
  * The floor union lookups that live on MappingVersion in PHP are the private methods at the bottom
  * of this class.
  */
-class CoordinatesService {
+export class CoordinatesService {
     /**
      * @param {MapContext} mapContext
      */
@@ -521,8 +526,4 @@ class CoordinatesService {
         return JSON.parse(verticesJson).map(vertex => ({lat: Number(vertex.lat), lng: Number(vertex.lng)}));
     }
 
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: CoordinatesService});
 }

@@ -1,3 +1,5 @@
+import {Signalable} from './signalable.js';
+
 const {signalsOf} = require('../test/signals');
 // ---------------------------------------------------------------------------
 // Coverage for StateManager (#3674, target C): state transitions and subscriber
@@ -12,7 +14,6 @@ const {signalsOf} = require('../test/signals');
 // ---------------------------------------------------------------------------
 
 // 1a. The real event bus StateManager extends.
-const {Signalable} = require('./signalable');
 global.Signalable = Signalable;
 
 // 1b. Constants referenced as bare globals, with their real values from constants.js.

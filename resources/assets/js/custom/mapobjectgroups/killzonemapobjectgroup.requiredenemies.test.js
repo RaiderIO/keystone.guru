@@ -1,3 +1,5 @@
+import {MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
+
 const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // KillZoneMapObjectGroup.hasKilledAllRequiredEnemies() decides whether the route editor lets the user publish
@@ -7,7 +9,6 @@ const {signalsOf} = require('../../test/signals');
 // route teeming settings.
 // ---------------------------------------------------------------------------
 
-const {MAP_OBJECT_GROUP_ENEMY} = require('../constants');
 globalThis.MAP_OBJECT_GROUP_ENEMY = MAP_OBJECT_GROUP_ENEMY;
 
 globalThis.MapObjectGroup = class MapObjectGroup {

@@ -9,7 +9,7 @@ const INLINE_INCLUDE = /@include\(\s*(['"])common\.general\.inline\1/g;
 const PATH_KEY = /(['"])path\1\s*=>\s*/;
 const QUOTED_LITERAL = /^(['"])([A-Za-z0-9_/]+)\1/;
 const REGISTRY_ENTRY = /^\s*(['"])([^'"]+)\1\s*:\s*([A-Za-z_$][\w$]*)\s*,?\s*$/gm;
-const TOP_LEVEL_DECLARATION = /^(?:async\s+)?(class|function\*?|const|let|var)\s+([A-Za-z_$][\w$]*)/gm;
+const TOP_LEVEL_DECLARATION = /^(?:export\s+)?(?:async\s+)?(class|function\*?|const|let|var)\s+([A-Za-z_$][\w$]*)/gm;
 
 /**
  * Finds the `path` of every `@include('common.general.inline', [...])` in the given Blade sources.

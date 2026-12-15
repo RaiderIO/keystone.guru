@@ -1,3 +1,5 @@
+import {Signalable} from '../signalable.js';
+
 const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // PolylineMapObjectGroup builds the layer of every polyline owner. Most owners are open lines; an enemy pack is a
@@ -5,7 +7,6 @@ const {signalsOf} = require('../../test/signals');
 // PolygonMapObjectGroup.
 // ---------------------------------------------------------------------------
 
-const {Signalable} = require('../signalable');
 globalThis.Signalable = Signalable;
 globalThis.KillZone = class KillZone {
     static SIGNALS = signalsOf('KillZone');

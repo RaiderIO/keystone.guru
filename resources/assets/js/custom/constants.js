@@ -1,50 +1,53 @@
 // @ts-nocheck
+import {randomColor, isColorDark, hex2name} from './colorutil.js';
+import {filterHTML} from './util.js';
+
 // noinspection JSUnusedGlobalSymbols
 // Filled in by setCookieDefaultAttributes(); readers pass this object to every Cookies.set()
-const cookieDefaultAttributes = {};
+export const cookieDefaultAttributes = {};
 
 /**
  * @param {Object} attributes
  */
-function setCookieDefaultAttributes(attributes) {
+export function setCookieDefaultAttributes(attributes) {
     Object.assign(cookieDefaultAttributes, attributes);
 }
 
 // Environments
-const ENVIRONMENT_LOCAL = 'local';
+export const ENVIRONMENT_LOCAL = 'local';
 
 // Themes
-const THEME_LUX = 'lux';
-const THEME_DARKLY = 'darkly';
-const THEME_XALATATH = 'vapor';
+export const THEME_LUX = 'lux';
+export const THEME_DARKLY = 'darkly';
+export const THEME_XALATATH = 'vapor';
 
 // Map object groups
-const MAP_OBJECT_GROUP_USER_MOUSE_POSITION = 'mouseposition';
-const MAP_OBJECT_GROUP_BRUSHLINE = 'brushline';
-const MAP_OBJECT_GROUP_ENEMY = 'enemy';
-const MAP_OBJECT_GROUP_ENEMY_PATROL = 'enemypatrol';
-const MAP_OBJECT_GROUP_ENEMY_PACK = 'enemypack';
-const MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT = 'enemyforcescheckpoint';
-const MAP_OBJECT_GROUP_FLOOR_UNION = 'floorunion';
-const MAP_OBJECT_GROUP_FLOOR_UNION_AREA = 'floorunionarea';
-const MAP_OBJECT_GROUP_KILLZONE = 'killzone';
-const MAP_OBJECT_GROUP_KILLZONE_PATH = 'killzonepath';
-const MAP_OBJECT_GROUP_MAPICON = 'mapicon';
-const MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK = 'awakenedobeliskgatewaymapicon';
-const MAP_OBJECT_GROUP_MOUNTABLE_AREA = 'mountablearea';
-const MAP_OBJECT_GROUP_PATH = 'path';
-const MAP_OBJECT_GROUP_ARROW = 'arrow';
-const MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER = 'dungeonfloorswitchmarker';
-const MAP_OBJECT_GROUP_DUNGEON_START = 'dungeonstart';
-const MAP_OBJECT_GROUP_DUNGEON_TRANSPORT = 'dungeontransport';
-const MAP_OBJECT_GROUP_WALK_GRAPH = 'walkgraph';
+export const MAP_OBJECT_GROUP_USER_MOUSE_POSITION = 'mouseposition';
+export const MAP_OBJECT_GROUP_BRUSHLINE = 'brushline';
+export const MAP_OBJECT_GROUP_ENEMY = 'enemy';
+export const MAP_OBJECT_GROUP_ENEMY_PATROL = 'enemypatrol';
+export const MAP_OBJECT_GROUP_ENEMY_PACK = 'enemypack';
+export const MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT = 'enemyforcescheckpoint';
+export const MAP_OBJECT_GROUP_FLOOR_UNION = 'floorunion';
+export const MAP_OBJECT_GROUP_FLOOR_UNION_AREA = 'floorunionarea';
+export const MAP_OBJECT_GROUP_KILLZONE = 'killzone';
+export const MAP_OBJECT_GROUP_KILLZONE_PATH = 'killzonepath';
+export const MAP_OBJECT_GROUP_MAPICON = 'mapicon';
+export const MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK = 'awakenedobeliskgatewaymapicon';
+export const MAP_OBJECT_GROUP_MOUNTABLE_AREA = 'mountablearea';
+export const MAP_OBJECT_GROUP_PATH = 'path';
+export const MAP_OBJECT_GROUP_ARROW = 'arrow';
+export const MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER = 'dungeonfloorswitchmarker';
+export const MAP_OBJECT_GROUP_DUNGEON_START = 'dungeonstart';
+export const MAP_OBJECT_GROUP_DUNGEON_TRANSPORT = 'dungeontransport';
+export const MAP_OBJECT_GROUP_WALK_GRAPH = 'walkgraph';
 
-const WALK_GRAPH_LAYER_STYLE_SEGMENTS = 'segments';
-const WALK_GRAPH_LAYER_STYLE_AREA = 'area';
+export const WALK_GRAPH_LAYER_STYLE_SEGMENTS = 'segments';
+export const WALK_GRAPH_LAYER_STYLE_AREA = 'area';
 
-const MAP_OBJECT_GROUP_PLAYER_POSITION = 'playerposition';
+export const MAP_OBJECT_GROUP_PLAYER_POSITION = 'playerposition';
 
-const MAP_OBJECT_GROUP_NAMES = [
+export const MAP_OBJECT_GROUP_NAMES = [
     MAP_OBJECT_GROUP_USER_MOUSE_POSITION,
     MAP_OBJECT_GROUP_PLAYER_POSITION,
     MAP_OBJECT_GROUP_ENEMY_PATROL,
@@ -75,7 +78,7 @@ const MAP_OBJECT_GROUP_NAMES = [
  * The groups whose contents belong to a single dungeon route: every one of them has to be reset and
  * reloaded when the route shown on a map is swapped.
  */
-const MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE = [
+export const MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE = [
     MAP_OBJECT_GROUP_PATH,
     MAP_OBJECT_GROUP_BRUSHLINE,
     MAP_OBJECT_GROUP_ARROW,
@@ -85,26 +88,26 @@ const MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE = [
 ];
 
 // Map
-const MAP_FACADE_STYLE_SPLIT_FLOORS = 'split_floors';
-const MAP_FACADE_STYLE_FACADE = 'facade';
-const MAP_FACADE_STYLE_BOTH = 'both';
+export const MAP_FACADE_STYLE_SPLIT_FLOORS = 'split_floors';
+export const MAP_FACADE_STYLE_FACADE = 'facade';
+export const MAP_FACADE_STYLE_BOTH = 'both';
 
-const MAP_MAX_LAT = -256;
-const MAP_MAX_LNG = 384;
+export const MAP_MAX_LAT = -256;
+export const MAP_MAX_LNG = 384;
 // Must match CoordinatesService::MAP_SIZE / ::MAP_ASPECT_RATIO
-const MAP_SIZE = 256;
-const MAP_ASPECT_RATIO = 1.5;
+export const MAP_SIZE = 256;
+export const MAP_ASPECT_RATIO = 1.5;
 
 // Enemy display types - kept in lockstep with Enemy::DISPLAY_TYPE_ALL, which sanitizes the
 // enemy_display_type cookie before it reaches the map (EnemyDisplayTypeTest guards the parity)
-const DISPLAY_TYPE_ENEMY_PORTRAIT = 'enemy_portrait';
-const DISPLAY_TYPE_NPC_CLASS = 'npc_class';
-const DISPLAY_TYPE_NPC_TYPE = 'npc_type';
-const DISPLAY_TYPE_ENEMY_FORCES = 'enemy_forces';
-const DISPLAY_TYPE_ENEMY_GROUP = 'enemy_group';
-const DISPLAY_TYPE_ENEMY_SKIPPABLE = 'enemy_skippable';
-const DISPLAY_TYPE_DEFAULT = DISPLAY_TYPE_ENEMY_PORTRAIT;
-const DISPLAY_TYPE_ALL = [
+export const DISPLAY_TYPE_ENEMY_PORTRAIT = 'enemy_portrait';
+export const DISPLAY_TYPE_NPC_CLASS = 'npc_class';
+export const DISPLAY_TYPE_NPC_TYPE = 'npc_type';
+export const DISPLAY_TYPE_ENEMY_FORCES = 'enemy_forces';
+export const DISPLAY_TYPE_ENEMY_GROUP = 'enemy_group';
+export const DISPLAY_TYPE_ENEMY_SKIPPABLE = 'enemy_skippable';
+export const DISPLAY_TYPE_DEFAULT = DISPLAY_TYPE_ENEMY_PORTRAIT;
+export const DISPLAY_TYPE_ALL = [
     DISPLAY_TYPE_ENEMY_PORTRAIT,
     DISPLAY_TYPE_NPC_CLASS,
     DISPLAY_TYPE_NPC_TYPE,
@@ -114,68 +117,68 @@ const DISPLAY_TYPE_ALL = [
 ];
 
 // Map context
-const MAP_CONTEXT_TYPE_DUNGEON_ROUTE = 'dungeonroute';
-const MAP_CONTEXT_TYPE_LIVE_SESSION = 'livesession';
-const MAP_CONTEXT_TYPE_MAPPING_VERSION_EDIT = 'mappingVersionEdit';
-const MAP_CONTEXT_TYPE_DUNGEON_EXPLORE = 'dungeonExplore';
-const MAP_CONTEXT_TYPE_DUNGEON_ROUTE_SEARCH = 'dungeonRouteSearch';
-const MAP_CONTEXT_TYPE_DUNGEON_ROUTE_COMPARE = 'dungeonRouteCompare';
+export const MAP_CONTEXT_TYPE_DUNGEON_ROUTE = 'dungeonroute';
+export const MAP_CONTEXT_TYPE_LIVE_SESSION = 'livesession';
+export const MAP_CONTEXT_TYPE_MAPPING_VERSION_EDIT = 'mappingVersionEdit';
+export const MAP_CONTEXT_TYPE_DUNGEON_EXPLORE = 'dungeonExplore';
+export const MAP_CONTEXT_TYPE_DUNGEON_ROUTE_SEARCH = 'dungeonRouteSearch';
+export const MAP_CONTEXT_TYPE_DUNGEON_ROUTE_COMPARE = 'dungeonRouteCompare';
 
 // Dungeons
-const DUNGEON_SIEGE_OF_BORALUS = 'siegeofboralus';
-const DUNGEON_THE_NEXUS = 'thenexus';
-const DUNGEON_ALGETHAR_ACADEMY = 'dragonacademy'; // Dragonflight version!!
+export const DUNGEON_SIEGE_OF_BORALUS = 'siegeofboralus';
+export const DUNGEON_THE_NEXUS = 'thenexus';
+export const DUNGEON_ALGETHAR_ACADEMY = 'dragonacademy'; // Dragonflight version!!
 
 // Kill zones
-const NUMBER_STYLE_PERCENTAGE = 'percentage';
-const NUMBER_STYLE_ENEMY_FORCES = 'enemy_forces';
+export const NUMBER_STYLE_PERCENTAGE = 'percentage';
+export const NUMBER_STYLE_ENEMY_FORCES = 'enemy_forces';
 
 // Affixes
-const AFFIX_BOLSTERING = 'Bolstering';
-const AFFIX_BURSTING = 'Bursting';
-const AFFIX_EXPLOSIVE = 'Explosive';
-const AFFIX_FORTIFIED = 'Fortified';
-const AFFIX_GRIEVOUS = 'Grievous';
-const AFFIX_INFESTED = 'Infested';
-const AFFIX_NECROTIC = 'Necrotic';
-const AFFIX_QUAKING = 'Quaking';
-const AFFIX_RAGING = 'Raging';
-const AFFIX_RELENTLESS = 'Relentless';
-const AFFIX_SANGUINE = 'Sanguine';
-const AFFIX_SKITTISH = 'Skittish';
-const AFFIX_TEEMING = 'Teeming';
-const AFFIX_TYRANNICAL = 'Tyrannical';
-const AFFIX_VOLCANIC = 'Volcanic';
-const AFFIX_REAPING = 'Reaping';
-const AFFIX_BEGUILING = 'Beguiling';
-const AFFIX_AWAKENED = 'Awakened';
-const AFFIX_INSPIRING = 'Inspiring';
-const AFFIX_SPITEFUL = 'Spiteful';
-const AFFIX_STORMING = 'Storming';
-const AFFIX_PRIDEFUL = 'Prideful';
-const AFFIX_TORMENTED = 'Tormented';
-const AFFIX_UNKNOWN = 'Unknown';
-const AFFIX_INFERNAL = 'Infernal';
-const AFFIX_ENCRYPTED = 'Encrypted';
-const AFFIX_SHROUDED = 'Shrouded';
-const AFFIX_THUNDERING = 'Thundering';
-const AFFIX_AFFLICTED = 'Afflicted';
-const AFFIX_ENTANGLING = 'Entangling';
-const AFFIX_INCORPOREAL = 'Incorporeal';
-const AFFIX_XALATATHS_BARGAIN_ASCENDANT = 'Xal\'atath\'s Bargain: Ascendant';
-const AFFIX_XALATATHS_BARGAIN_DEVOUR = 'Xal\'atath\'s Bargain: Devour';
-const AFFIX_XALATATHS_BARGAIN_VOIDBOUND = 'Xal\'atath\'s Bargain: Voidbound';
-const AFFIX_XALATATHS_BARGAIN_OBLIVION = 'Xal\'atath\'s Bargain: Oblivion';
-const AFFIX_XALATATHS_BARGAIN_FRENZIED = 'Xal\'atath\'s Bargain: Frenzied';
-const AFFIX_XALATATHS_GUILE = 'Xal\'atath\'s Guile';
-const AFFIX_CHALLENGERS_PERIL = 'Challenger\'s Peril';
+export const AFFIX_BOLSTERING = 'Bolstering';
+export const AFFIX_BURSTING = 'Bursting';
+export const AFFIX_EXPLOSIVE = 'Explosive';
+export const AFFIX_FORTIFIED = 'Fortified';
+export const AFFIX_GRIEVOUS = 'Grievous';
+export const AFFIX_INFESTED = 'Infested';
+export const AFFIX_NECROTIC = 'Necrotic';
+export const AFFIX_QUAKING = 'Quaking';
+export const AFFIX_RAGING = 'Raging';
+export const AFFIX_RELENTLESS = 'Relentless';
+export const AFFIX_SANGUINE = 'Sanguine';
+export const AFFIX_SKITTISH = 'Skittish';
+export const AFFIX_TEEMING = 'Teeming';
+export const AFFIX_TYRANNICAL = 'Tyrannical';
+export const AFFIX_VOLCANIC = 'Volcanic';
+export const AFFIX_REAPING = 'Reaping';
+export const AFFIX_BEGUILING = 'Beguiling';
+export const AFFIX_AWAKENED = 'Awakened';
+export const AFFIX_INSPIRING = 'Inspiring';
+export const AFFIX_SPITEFUL = 'Spiteful';
+export const AFFIX_STORMING = 'Storming';
+export const AFFIX_PRIDEFUL = 'Prideful';
+export const AFFIX_TORMENTED = 'Tormented';
+export const AFFIX_UNKNOWN = 'Unknown';
+export const AFFIX_INFERNAL = 'Infernal';
+export const AFFIX_ENCRYPTED = 'Encrypted';
+export const AFFIX_SHROUDED = 'Shrouded';
+export const AFFIX_THUNDERING = 'Thundering';
+export const AFFIX_AFFLICTED = 'Afflicted';
+export const AFFIX_ENTANGLING = 'Entangling';
+export const AFFIX_INCORPOREAL = 'Incorporeal';
+export const AFFIX_XALATATHS_BARGAIN_ASCENDANT = 'Xal\'atath\'s Bargain: Ascendant';
+export const AFFIX_XALATATHS_BARGAIN_DEVOUR = 'Xal\'atath\'s Bargain: Devour';
+export const AFFIX_XALATATHS_BARGAIN_VOIDBOUND = 'Xal\'atath\'s Bargain: Voidbound';
+export const AFFIX_XALATATHS_BARGAIN_OBLIVION = 'Xal\'atath\'s Bargain: Oblivion';
+export const AFFIX_XALATATHS_BARGAIN_FRENZIED = 'Xal\'atath\'s Bargain: Frenzied';
+export const AFFIX_XALATATHS_GUILE = 'Xal\'atath\'s Guile';
+export const AFFIX_CHALLENGERS_PERIL = 'Challenger\'s Peril';
 
 // Dungeon Speedrun Required Npcs - mirrors App\Models\DungeonDifficulty
-const DUNGEON_DIFFICULTY_10_MAN = 1;
-const DUNGEON_DIFFICULTY_25_MAN = 2;
-const DUNGEON_DIFFICULTY_20_MAN = 3;
-const DUNGEON_DIFFICULTY_40_MAN = 4;
-const DUNGEON_DIFFICULTIES = [
+export const DUNGEON_DIFFICULTY_10_MAN = 1;
+export const DUNGEON_DIFFICULTY_25_MAN = 2;
+export const DUNGEON_DIFFICULTY_20_MAN = 3;
+export const DUNGEON_DIFFICULTY_40_MAN = 4;
+export const DUNGEON_DIFFICULTIES = [
     DUNGEON_DIFFICULTY_10_MAN,
     DUNGEON_DIFFICULTY_25_MAN,
     DUNGEON_DIFFICULTY_20_MAN,
@@ -183,89 +186,89 @@ const DUNGEON_DIFFICULTIES = [
 ];
 
 // NPC Classifications
-const NPC_CLASSIFICATION_ID_NORMAL = 1;
-const NPC_CLASSIFICATION_ID_ELITE = 2;
-const NPC_CLASSIFICATION_ID_BOSS = 3;
-const NPC_CLASSIFICATION_ID_FINAL_BOSS = 4;
-const NPC_CLASSIFICATION_ID_RARE = 5;
+export const NPC_CLASSIFICATION_ID_NORMAL = 1;
+export const NPC_CLASSIFICATION_ID_ELITE = 2;
+export const NPC_CLASSIFICATION_ID_BOSS = 3;
+export const NPC_CLASSIFICATION_ID_FINAL_BOSS = 4;
+export const NPC_CLASSIFICATION_ID_RARE = 5;
 
 // NPC Types
-const NPC_TYPE_ABERRATION = 1;
-const NPC_TYPE_BEAST = 2;
-const NPC_TYPE_CRITTER = 3;
-const NPC_TYPE_DEMON = 4;
-const NPC_TYPE_DRAGONKIN = 5;
-const NPC_TYPE_ELEMENTAL = 6;
-const NPC_TYPE_GIANT = 7;
-const NPC_TYPE_HUMANOID = 8;
-const NPC_TYPE_MECHANICAL = 9;
-const NPC_TYPE_UNDEAD = 10;
-const NPC_TYPE_UNCATEGORIZED = 11;
+export const NPC_TYPE_ABERRATION = 1;
+export const NPC_TYPE_BEAST = 2;
+export const NPC_TYPE_CRITTER = 3;
+export const NPC_TYPE_DEMON = 4;
+export const NPC_TYPE_DRAGONKIN = 5;
+export const NPC_TYPE_ELEMENTAL = 6;
+export const NPC_TYPE_GIANT = 7;
+export const NPC_TYPE_HUMANOID = 8;
+export const NPC_TYPE_MECHANICAL = 9;
+export const NPC_TYPE_UNDEAD = 10;
+export const NPC_TYPE_UNCATEGORIZED = 11;
 
 // Hard coded NPC IDs we need to add exceptions for
-const NPC_ID_NATHREZIM_INFILTRATOR = 189878;
-const NPC_ID_ZUL_GAMUX = 190128;
+export const NPC_ID_NATHREZIM_INFILTRATOR = 189878;
+export const NPC_ID_ZUL_GAMUX = 190128;
 
 // Seasonal types
-const ENEMY_SEASONAL_TYPE_BEGUILING = 'beguiling';
-const ENEMY_SEASONAL_TYPE_AWAKENED = 'awakened';
-const ENEMY_SEASONAL_TYPE_INSPIRING = 'inspiring';
-const ENEMY_SEASONAL_TYPE_TORMENTED = 'tormented';
-const ENEMY_SEASONAL_TYPE_ENCRYPTED = 'encrypted';
-const ENEMY_SEASONAL_TYPE_MDT_PLACEHOLDER = 'mdt_placeholder';
-const ENEMY_SEASONAL_TYPE_REQUIRES_ACTIVATION = 'requires_activation';
-const ENEMY_SEASONAL_TYPE_SHROUDED = 'shrouded';
-const ENEMY_SEASONAL_TYPE_SHROUDED_ZUL_GAMUX = 'shrouded_zul_gamux';
-const ENEMY_SEASONAL_TYPE_NO_SHROUDED = 'no_shrouded';
+export const ENEMY_SEASONAL_TYPE_BEGUILING = 'beguiling';
+export const ENEMY_SEASONAL_TYPE_AWAKENED = 'awakened';
+export const ENEMY_SEASONAL_TYPE_INSPIRING = 'inspiring';
+export const ENEMY_SEASONAL_TYPE_TORMENTED = 'tormented';
+export const ENEMY_SEASONAL_TYPE_ENCRYPTED = 'encrypted';
+export const ENEMY_SEASONAL_TYPE_MDT_PLACEHOLDER = 'mdt_placeholder';
+export const ENEMY_SEASONAL_TYPE_REQUIRES_ACTIVATION = 'requires_activation';
+export const ENEMY_SEASONAL_TYPE_SHROUDED = 'shrouded';
+export const ENEMY_SEASONAL_TYPE_SHROUDED_ZUL_GAMUX = 'shrouded_zul_gamux';
+export const ENEMY_SEASONAL_TYPE_NO_SHROUDED = 'no_shrouded';
 
 // Expansions
-const EXPANSION_CLASSIC = 'classic';
-const EXPANSION_TBC = 'tbc';
-const EXPANSION_WOTLK = 'wotlk';
-const EXPANSION_CATACLYSM = 'cata';
-const EXPANSION_MOP = 'mop';
-const EXPANSION_WOD = 'wod';
-const EXPANSION_LEGION = 'legion';
-const EXPANSION_BFA = 'bfa';
-const EXPANSION_SHADOWLANDS = 'sl';
-const EXPANSION_DRAGONFLIGHT = 'df';
-const EXPANSION_TWW = 'tww';
-const EXPANSION_MIDNIGHT = 'midnight';
-const EXPANSION_THE_LAST_TITAN = 'tlt';
+export const EXPANSION_CLASSIC = 'classic';
+export const EXPANSION_TBC = 'tbc';
+export const EXPANSION_WOTLK = 'wotlk';
+export const EXPANSION_CATACLYSM = 'cata';
+export const EXPANSION_MOP = 'mop';
+export const EXPANSION_WOD = 'wod';
+export const EXPANSION_LEGION = 'legion';
+export const EXPANSION_BFA = 'bfa';
+export const EXPANSION_SHADOWLANDS = 'sl';
+export const EXPANSION_DRAGONFLIGHT = 'df';
+export const EXPANSION_TWW = 'tww';
+export const EXPANSION_MIDNIGHT = 'midnight';
+export const EXPANSION_THE_LAST_TITAN = 'tlt';
 
 // Map icons
-const MAP_ICON_TYPE_SPELL_BLOODLUST = 'spell_bloodlust';
-const MAP_ICON_TYPE_SPELL_HEROISM = 'spell_heroism';
-const MAP_ICON_TYPE_DOT_YELLOW = 'dot_yellow';
+export const MAP_ICON_TYPE_SPELL_BLOODLUST = 'spell_bloodlust';
+export const MAP_ICON_TYPE_SPELL_HEROISM = 'spell_heroism';
+export const MAP_ICON_TYPE_DOT_YELLOW = 'dot_yellow';
 
 // Metrics
-const METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY = 1;
+export const METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY = 1;
 
-const METRIC_TAG_MDT_COPY_VIEW = 'view';
-const METRIC_TAG_MDT_COPY_EMBED = 'embed';
+export const METRIC_TAG_MDT_COPY_VIEW = 'view';
+export const METRIC_TAG_MDT_COPY_EMBED = 'embed';
 
 // Teeming states
-const TEEMING_VISIBLE = 'visible';
-const TEEMING_HIDDEN = 'hidden';
+export const TEEMING_VISIBLE = 'visible';
+export const TEEMING_HIDDEN = 'hidden';
 
 // Published states - must match App\Models\PublishedState
-const PUBLISHED_STATE_UNPUBLISHED = 'unpublished';
-const PUBLISHED_STATE_TEAM = 'team';
-const PUBLISHED_STATE_WORLD_WITH_LINK = 'world_with_link';
-const PUBLISHED_STATE_WORLD = 'world';
+export const PUBLISHED_STATE_UNPUBLISHED = 'unpublished';
+export const PUBLISHED_STATE_TEAM = 'team';
+export const PUBLISHED_STATE_WORLD_WITH_LINK = 'world_with_link';
+export const PUBLISHED_STATE_WORLD = 'world';
 
 // Game versions
-const GAME_VERSION_RETAIL = 'retail';
-const GAME_VERSION_CLASSIC_ERA = 'classic';
-const GAME_VERSION_WOTLK = 'wotlk';
-const GAME_VERSION_BETA = 'beta';
-const GAME_VERSION_CATA = 'cata';
-const GAME_VERSION_MOP = 'mop';
-const GAME_VERSION_TBC = 'tbc';
-const GAME_VERSION_SOD = 'sod';
+export const GAME_VERSION_RETAIL = 'retail';
+export const GAME_VERSION_CLASSIC_ERA = 'classic';
+export const GAME_VERSION_WOTLK = 'wotlk';
+export const GAME_VERSION_BETA = 'beta';
+export const GAME_VERSION_CATA = 'cata';
+export const GAME_VERSION_MOP = 'mop';
+export const GAME_VERSION_TBC = 'tbc';
+export const GAME_VERSION_SOD = 'sod';
 
 // Wowhead's page locale path per app locale - must match App\Service\WagoTools\GameLocale::wowheadPath()
-const WOWHEAD_LOCALE_PATHS = {
+export const WOWHEAD_LOCALE_PATHS = {
     de_DE: 'de',
     es_ES: 'es',
     es_MX: 'mx',
@@ -279,42 +282,42 @@ const WOWHEAD_LOCALE_PATHS = {
 };
 
 // Mountable Areas
-const MOVEMENT_SPEED_DEFAULT = 7;
-const MOVEMENT_SPEED_MOUNTED = 14;
+export const MOVEMENT_SPEED_DEFAULT = 7;
+export const MOVEMENT_SPEED_MOUNTED = 14;
 
 // Combat log
-const COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH = 'npc_death';
-const COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_DEATH = 'player_death';
-const COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_SPELL = 'player_spell';
+export const COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH = 'npc_death';
+export const COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_DEATH = 'player_death';
+export const COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_SPELL = 'player_spell';
 
-const COMBAT_LOG_EVENT_DATA_TYPE_PLAYER_POSITION = 'player_position';
-const COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_POSITION = 'enemy_position';
-const COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_FAILURE = 'enemy_failure';
+export const COMBAT_LOG_EVENT_DATA_TYPE_PLAYER_POSITION = 'player_position';
+export const COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_POSITION = 'enemy_position';
+export const COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_FAILURE = 'enemy_failure';
 
 /** How the heatmap renderer folds together points that share a screen space bucket - see HeatPlugin::setCombineMode */
-const HEAT_COMBINE_MODE_SUM = 'sum';
-const HEAT_COMBINE_MODE_MAX = 'max';
+export const HEAT_COMBINE_MODE_SUM = 'sum';
+export const HEAT_COMBINE_MODE_MAX = 'max';
 
 // User roles
-const USER_ROLE_ADMIN = 'admin';
-const USER_ROLE_INTERNAL_TEAM = 'internal_team';
-const USER_ROLE_USER = 'user';
+export const USER_ROLE_ADMIN = 'admin';
+export const USER_ROLE_INTERNAL_TEAM = 'internal_team';
+export const USER_ROLE_USER = 'user';
 
 // Leaflet constants
-const LEAFLET_PANE_MAP = 'mapPane';
-const LEAFLET_PANE_TILE = 'tilePane';
-const LEAFLET_PANE_OVERLAY = 'overlayPane';
-const LEAFLET_PANE_SHADOW = 'shadowPane';
-const LEAFLET_PANE_MARKER = 'markerPane';
-const LEAFLET_PANE_TOOLTIP = 'tooltipPane';
-const LEAFLET_PANE_POPUP = 'popupPane';
-const ENEMY_CANVAS_PANE = 'enemyCanvasPane';
+export const LEAFLET_PANE_MAP = 'mapPane';
+export const LEAFLET_PANE_TILE = 'tilePane';
+export const LEAFLET_PANE_OVERLAY = 'overlayPane';
+export const LEAFLET_PANE_SHADOW = 'shadowPane';
+export const LEAFLET_PANE_MARKER = 'markerPane';
+export const LEAFLET_PANE_TOOLTIP = 'tooltipPane';
+export const LEAFLET_PANE_POPUP = 'popupPane';
+export const ENEMY_CANVAS_PANE = 'enemyCanvasPane';
 
 /**
  * Returns a function which returns the polyline_default_color cookie value or a random color if none was set.
  * @returns {(function(): *)|(function(): string)|*}
  */
-function polylineDefaultColor() {
+export function polylineDefaultColor() {
     let defaultColor = Cookies.get('polyline_default_color');
     if (defaultColor === undefined || defaultColor === null || defaultColor === 'null') {
         // Return the random color function
@@ -324,7 +327,7 @@ function polylineDefaultColor() {
     }
 }
 
-const c = {
+export const c = {
     patreonbenefits: {
         ad_free: 'ad-free',
         unlimited_dungeonroutes: 'unlimited-dungeonroutes',
@@ -845,64 +848,3 @@ const c = {
         }
     }
 };
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        c,
-        cookieDefaultAttributes,
-        setCookieDefaultAttributes,
-        polylineDefaultColor,
-        DISPLAY_TYPE_ENEMY_PORTRAIT,
-        DISPLAY_TYPE_NPC_CLASS,
-        DISPLAY_TYPE_NPC_TYPE,
-        DISPLAY_TYPE_ENEMY_FORCES,
-        DISPLAY_TYPE_ENEMY_GROUP,
-        DISPLAY_TYPE_ENEMY_SKIPPABLE,
-        DISPLAY_TYPE_DEFAULT,
-        DISPLAY_TYPE_ALL,
-        AFFIX_FORTIFIED,
-        AFFIX_TYRANNICAL,
-        AFFIX_THUNDERING,
-        AFFIX_XALATATHS_GUILE,
-        DUNGEON_DIFFICULTIES,
-        COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH,
-        COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_DEATH,
-        COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_SPELL,
-        COMBAT_LOG_EVENT_DATA_TYPE_PLAYER_POSITION,
-        COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_POSITION,
-        USER_ROLE_ADMIN,
-        USER_ROLE_INTERNAL_TEAM,
-        MAP_MAX_LAT,
-        MAP_MAX_LNG,
-        MAP_SIZE,
-        MAP_ASPECT_RATIO,
-        MAP_FACADE_STYLE_SPLIT_FLOORS,
-        MAP_FACADE_STYLE_FACADE,
-        MAP_FACADE_STYLE_BOTH,
-        MAP_OBJECT_GROUP_NAMES,
-        MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE,
-        MAP_OBJECT_GROUP_USER_MOUSE_POSITION,
-        MAP_OBJECT_GROUP_BRUSHLINE,
-        MAP_OBJECT_GROUP_ENEMY,
-        MAP_OBJECT_GROUP_ENEMY_PATROL,
-        MAP_OBJECT_GROUP_ENEMY_PACK,
-        MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT,
-        MAP_OBJECT_GROUP_FLOOR_UNION,
-        MAP_OBJECT_GROUP_FLOOR_UNION_AREA,
-        MAP_OBJECT_GROUP_WALK_GRAPH,
-        WALK_GRAPH_LAYER_STYLE_AREA,
-        WALK_GRAPH_LAYER_STYLE_SEGMENTS,
-        MAP_OBJECT_GROUP_KILLZONE,
-        MAP_OBJECT_GROUP_KILLZONE_PATH,
-        MAP_OBJECT_GROUP_MAPICON,
-        MAP_OBJECT_GROUP_MOUNTABLE_AREA,
-        MAP_OBJECT_GROUP_PATH,
-        MAP_OBJECT_GROUP_ARROW,
-        MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER,
-        MAP_OBJECT_GROUP_DUNGEON_START,
-        MAP_OBJECT_GROUP_DUNGEON_TRANSPORT,
-        MAP_OBJECT_GROUP_PLAYER_POSITION,
-    });
-}

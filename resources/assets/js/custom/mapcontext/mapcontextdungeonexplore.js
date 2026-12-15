@@ -2,6 +2,7 @@ class MapContextDungeonExplore extends MapContextMappingVersion {
     constructor(options) {
         super(options);
 
+        /** @type {number} */
         this._dungeonDifficulty = DUNGEON_DIFFICULTY_10_MAN;
     }
 

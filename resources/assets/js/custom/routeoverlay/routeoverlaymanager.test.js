@@ -1,6 +1,8 @@
 // RouteOverlayManager over a stand-in RouteOverlay that records its slot, visibility and activity, and a map whose
 // enemies record when their ring is refreshed.
-global.Signalable = require('../signalable').Signalable;
+import {Signalable} from '../signalable.js';
+
+global.Signalable = Signalable;
 
 class FakeRouteOverlay {
     constructor(map, dungeonRoute, style, active) {

@@ -4,7 +4,7 @@
 //
 // The echo sources are global scripts: define the globals they touch at load time, then require() them in
 // dependency order.
-const {Signalable} = require('../../../signalable');
+import {Signalable} from '../../../signalable.js';
 
 global.Signalable = Signalable;
 global.Message = require('../../message/message');

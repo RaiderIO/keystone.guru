@@ -1,6 +1,7 @@
 // Renders the real compendium NPC template the way the compendium tables do - on top of
 // getHandlebarsDefaultVariables() - so the template's `t` helper is asserted to resolve its
 // translations from the visitor's locale without the caller passing them in.
+import {getHandlebarsDefaultVariables} from './util.js';
 
 global.$ = global.jQuery = require('jquery');
 globalThis.isUserAdmin = false;
@@ -32,9 +33,6 @@ describe('getHandlebarsDefaultVariables', () => {
     });
 
     it('getHandlebarsDefaultVariables_givenNpcTemplateForBoss_resolvesBossLabelInVisitorsLocale', () => {
-        // Arrange
-        const {getHandlebarsDefaultVariables} = require('./util');
-
         // Act
         document.body.innerHTML = npcTemplate($.extend({}, getHandlebarsDefaultVariables(), {
             compendium_url: 'https://keystone.guru/compendium/npc/1-boss',
@@ -48,9 +46,6 @@ describe('getHandlebarsDefaultVariables', () => {
     });
 
     it('getHandlebarsDefaultVariables_givenAnyLocale_returnsNoTranslationKeys', () => {
-        // Arrange
-        const {getHandlebarsDefaultVariables} = require('./util');
-
         // Act
         const defaults = getHandlebarsDefaultVariables();
 
@@ -62,7 +57,6 @@ describe('getHandlebarsDefaultVariables', () => {
 
     it('getHandlebarsDefaultVariables_givenAdminUser_returnsIsUserAdmin', () => {
         // Arrange
-        const {getHandlebarsDefaultVariables} = require('./util');
         globalThis.isUserAdmin = true;
 
         try {
@@ -78,7 +72,6 @@ describe('getHandlebarsDefaultVariables', () => {
 
     it('getHandlebarsDefaultVariables_givenStateInitialisedAfterFirstCall_returnsCurrentIsMapAdmin', () => {
         // Arrange
-        const {getHandlebarsDefaultVariables} = require('./util');
         globalThis.getState = () => false;
         const beforeState = getHandlebarsDefaultVariables();
         globalThis.getState = () => ({isMapAdmin: () => true});
@@ -92,9 +85,6 @@ describe('getHandlebarsDefaultVariables', () => {
     });
 
     it('getHandlebarsDefaultVariables_givenNonBoss_rendersNoBossIcon', () => {
-        // Arrange
-        const {getHandlebarsDefaultVariables} = require('./util');
-
         // Act
         document.body.innerHTML = npcTemplate($.extend({}, getHandlebarsDefaultVariables(), {
             compendium_url: 'https://keystone.guru/compendium/npc/2-trash',

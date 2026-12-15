@@ -2,8 +2,8 @@
 // The walk graph group fetches a floor's walk graph once, the first time it is shown on that floor, and draws it
 // either as one canvas polyline per shading band or as one canvas polygon outlining the walkable area.
 // ---------------------------------------------------------------------------
+import {Signalable} from '../signalable.js';
 
-const {Signalable} = require('../signalable');
 globalThis.Signalable = Signalable;
 
 const {MapObjectGroup} = require('./mapobjectgroup');

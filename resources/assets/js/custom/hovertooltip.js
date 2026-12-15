@@ -14,7 +14,7 @@
  * Handlers are bound on the document rather than on the links themselves - tooltip-carrying links
  * appear in Handlebars templates rendered long after page load, such as the compendium tables.
  */
-const HoverTooltip = (function () {
+export const HoverTooltip = (function () {
     const VIEWPORT_MARGIN = 8;
 
     let $tooltip = null;

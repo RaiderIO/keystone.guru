@@ -1,6 +1,7 @@
 // Follows the global-script model recipe documented at the top of models/killzone.test.js. AdminDungeonTransport
 // extends the real DungeonTransport here, which itself runs on a stub of Icon, so the pair path logic it relies on
 // is the production code.
+import {LatLng} from '../structs/latlng.js';
 
 const fs = require('fs');
 const path = require('path');
@@ -87,7 +88,7 @@ global.Attribute = class Attribute {
     }
 };
 global.showErrorNotification = vi.fn();
-global.LatLng = require('../structs/latlng');
+global.LatLng = LatLng;
 
 const FACADE_FLOOR = {id: 9, facade: true};
 const FLOOR_UNDER_THE_FACADE = {id: 2, facade: false};

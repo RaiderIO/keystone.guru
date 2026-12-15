@@ -1,4 +1,4 @@
-const {Signalable} = require('./signalable.js');
+import {Signalable} from './signalable.js';
 
 class TestEmitter extends Signalable {
     static SIGNALS = Object.freeze({

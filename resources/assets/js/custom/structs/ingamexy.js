@@ -1,9 +1,11 @@
+import {roundHalfAwayFromZero} from '../util.js';
+
 /**
  * An in-game world position, together with the floor it lives on.
  *
  * 1:1 port of app/Logic/Structs/IngameXY.php - keep the two in sync.
  */
-class IngameXY {
+export class IngameXY {
     /**
      * @param {Number} x
      * @param {Number} y
@@ -106,8 +108,4 @@ class IngameXY {
     static fromArray(ingameXY, floor = null) {
         return new IngameXY(ingameXY.x, ingameXY.y, floor);
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: IngameXY});
 }

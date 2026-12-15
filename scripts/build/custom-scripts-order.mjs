@@ -12,26 +12,8 @@ export const customScripts = [
     // Pre-compiled handlebars
     'resources/assets/js/handlebars.js',
 
-    // Doesn't depend on anything
-    'resources/assets/js/custom/colorutil.js',
-    'resources/assets/js/custom/util.js',
-    'resources/assets/js/custom/vanitykeyfield.js',
-    'resources/assets/js/custom/constants.js',
-    'resources/assets/js/custom/rafworkqueue.js',
-    // The shared tooltip card comes before the two kinds of tooltip that register into it
-    'resources/assets/js/custom/hovertooltip.js',
-    'resources/assets/js/custom/spelltooltip.js',
-    'resources/assets/js/custom/npctooltip.js',
-
-    // Coordinate conversion - the structs before the service that returns them, both after
-    // constants.js (MAP_MAX_LAT etc) and util.js (rotateLatLng, roundHalfAwayFromZero)
-    'resources/assets/js/custom/structs/latlng.js',
-    'resources/assets/js/custom/structs/ingamexy.js',
-    'resources/assets/js/custom/coordinates/coordinatesservice.js',
-
-    // Include in proper order
-    'resources/assets/js/custom/signaldispatchmonitor.js',
-    'resources/assets/js/custom/signalable.js',
+    // colorutil.js through signalable.js are ES modules, bundled by scripts/build/modules.mjs into
+    // custom-modules-{version}.js; the layout loads that bundle first
 
     // Map plugins
     'resources/assets/js/custom/mapplugins/mapplugin.js',

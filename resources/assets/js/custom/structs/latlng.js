@@ -1,10 +1,13 @@
+import {roundHalfAwayFromZero, rotateLatLng} from '../util.js';
+import {MAP_ASPECT_RATIO} from '../constants.js';
+
 /**
  * A point on a map plane, together with the floor that plane belongs to.
  *
  * 1:1 port of app/Logic/Structs/LatLng.php - keep the two in sync. Like the PHP version, scale()
  * and rotate() mutate this instance and return it; clone() first if you need the original.
  */
-class LatLng {
+export class LatLng {
     /**
      * @param {Number} lat
      * @param {Number} lng
@@ -145,8 +148,4 @@ class LatLng {
     static fromArray(latLng, floor = null) {
         return new LatLng(latLng.lat, latLng.lng, floor);
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: LatLng});
 }

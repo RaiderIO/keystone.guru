@@ -6,7 +6,7 @@
  * Signalable.signal() calls enter() before and exit() after delivering a signal to its listeners, and
  * listenerStart()/listenerEnd() around each listener while a trace is recording.
  */
-class SignalDispatchMonitor {
+export class SignalDispatchMonitor {
     /** Deep enough for any legitimate chain, shallow enough to stop well before the call stack overflows. */
     static MAX_DEPTH = 100;
     static SUMMARY_ROWS = 15;
@@ -398,7 +398,7 @@ class SignalDispatchMonitor {
     }
 }
 
-const signalDispatchMonitor = new SignalDispatchMonitor(typeof appDebug !== 'undefined' && appDebug === true);
+export const signalDispatchMonitor = new SignalDispatchMonitor(typeof appDebug !== 'undefined' && appDebug === true);
 
 if (typeof window !== 'undefined') {
     /** Console switch for the dispatch tracer: signalTrace.start(), do something, signalTrace.stop(). */
@@ -419,13 +419,4 @@ if (typeof window !== 'undefined') {
         lastRoots: null,
         lastSummary: null,
     };
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        SignalDispatchMonitor,
-        signalDispatchMonitor,
-    });
 }

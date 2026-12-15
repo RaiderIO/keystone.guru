@@ -1,9 +1,9 @@
+import * as MAP_OBJECT_GROUP_CONSTANTS from '../constants.js';
 
 const {MapObjectGroupManager} = require('./mapobjectgroupmanager');
 
 // The real constants, so the accessor tests assert against the values the site actually uses rather than
 // values the test invented - a mis-paired constant has to fail.
-const MAP_OBJECT_GROUP_CONSTANTS = require('../constants');
 
 // One row per named accessor: [method name, the MAP_OBJECT_GROUP_* name it must look up].
 const ACCESSORS = [

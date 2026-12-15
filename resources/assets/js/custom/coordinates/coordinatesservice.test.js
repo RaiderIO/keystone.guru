@@ -1,26 +1,9 @@
 // Every case outside 'live map objects' has a same-named test with the same fixtures and expectations
 // in tests/Unit/App/Service/Coordinates/CoordinatesServiceTest.php, the PHP service this is a port of.
-
-const {rotateLatLng, roundHalfAwayFromZero} = require('../util');
-global.rotateLatLng = rotateLatLng;
-global.roundHalfAwayFromZero = roundHalfAwayFromZero;
-
-const {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE, MAP_ASPECT_RATIO} = require('../constants');
-global.MAP_MAX_LAT = MAP_MAX_LAT;
-global.MAP_MAX_LNG = MAP_MAX_LNG;
-global.MAP_SIZE = MAP_SIZE;
-global.MAP_ASPECT_RATIO = MAP_ASPECT_RATIO;
-
-const LatLng = require('../structs/latlng');
-global.LatLng = LatLng;
-const IngameXY = require('../structs/ingamexy');
-global.IngameXY = IngameXY;
-
-// In the bundle these are globals from util.js; a plain map has no map object groups
-global.getFloorUnionMapObjectGroup = () => null;
-global.getFloorUnionAreaMapObjectGroup = () => null;
-
-const CoordinatesService = require('./coordinatesservice');
+import {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE} from '../constants.js';
+import {LatLng} from '../structs/latlng.js';
+import {IngameXY} from '../structs/ingamexy.js';
+import {CoordinatesService} from './coordinatesservice.js';
 
 const FACADE_FLOOR = {id: 1, name: 'floor.facade', facade: true};
 const TARGET_FLOOR = {
@@ -488,10 +471,21 @@ describe('CoordinatesService.convertMapLocationToFacadeMapLocation', () => {
 
 describe('CoordinatesService live map objects', () => {
     afterEach(() => {
-        global.getFloorUnionMapObjectGroup = () => null;
-        global.getFloorUnionAreaMapObjectGroup = () => null;
         global.getState = () => false;
     });
+
+    /**
+     * Puts a map in the mapping editor whose floor union groups hold these objects; util.js finds them through getState().
+     * @param {Object} unions Floor unions by id.
+     * @param {Object} areas Floor union areas by id.
+     */
+    function stubMappingEditorMap(unions, areas) {
+        const mapObjectGroupManager = {
+            getFloorUnionMapObjectGroup: () => ({objects: unions}),
+            getFloorUnionAreaMapObjectGroup: () => ({objects: areas}),
+        };
+        global.getState = () => ({isMapAdmin: () => true, getDungeonMap: () => ({mapObjectGroupManager})});
+    }
 
     test('convertFacadeMapLocationToMapLocation_givenTheMappingEditor_readsTheEditedGeometryRatherThanThePayload', () => {
         // Arrange - the payload is a snapshot taken at page load; in the editor the union has since
@@ -512,9 +506,7 @@ describe('CoordinatesService live map objects', () => {
             ]
         };
 
-        global.getFloorUnionMapObjectGroup = () => ({objects: {10: movedUnion}});
-        global.getFloorUnionAreaMapObjectGroup = () => ({objects: {100: movedArea}});
-        global.getState = () => ({isMapAdmin: () => true});
+        stubMappingEditorMap({10: movedUnion}, {100: movedArea});
 
         // Act
         let result = coordinatesService.convertFacadeMapLocationToMapLocation(new LatLng(-60, 100, FACADE_FLOOR));
@@ -531,9 +523,7 @@ describe('CoordinatesService live map objects', () => {
         let union = createFloorUnion();
         delete union.floor_union_areas;
 
-        global.getFloorUnionMapObjectGroup = () => ({objects: {10: union}});
-        global.getFloorUnionAreaMapObjectGroup = () => ({objects: {100: {id: 100, floor_union_id: 10, getVertices: () => []}}});
-        global.getState = () => ({isMapAdmin: () => true});
+        stubMappingEditorMap({10: union}, {100: {id: 100, floor_union_id: 10, getVertices: () => []}});
 
         // Act
         let result = coordinatesService.convertFacadeMapLocationToMapLocation(new LatLng(-64, 96, FACADE_FLOOR));

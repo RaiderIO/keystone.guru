@@ -1,3 +1,5 @@
+import {Signalable} from './signalable.js';
+
 const {signalsOf} = require('../test/signals');
 // hotkeys.js patches Leaflet's keyboard handler at load time, so real Leaflet replaces the setup.js stub first.
 global.L = require('leaflet');
@@ -7,7 +9,6 @@ require('leaflet-draw');
 const jQuery = require('jquery');
 globalThis.$ = jQuery;
 
-const {Signalable} = require('./signalable');
 globalThis.Signalable = Signalable;
 
 const {Hotkeys} = require('./hotkeys');

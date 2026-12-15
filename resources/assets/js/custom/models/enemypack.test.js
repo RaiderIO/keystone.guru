@@ -1,3 +1,5 @@
+import {getFormattedPercentage} from '../util.js';
+
 const {signalsOf} = require('../../test/signals');
 // Follows the global-script recipe from killzone.test.js: stub the collaborators the class body
 // touches at LOAD time, then require the source.
@@ -50,7 +52,7 @@ global.createOffsetPolygon = (vertices, margin) => {
     return vertices.map(vertex => [vertex.lat, vertex.lng]);
 };
 
-global.getFormattedPercentage = require('../util').getFormattedPercentage;
+global.getFormattedPercentage = getFormattedPercentage;
 
 global.c = {
     map: {

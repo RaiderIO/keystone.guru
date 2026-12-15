@@ -100,9 +100,9 @@ function parseSignals(className, file) {
  * @returns {Signalable}
  */
 function fakeEmitterOf(className) {
-    const {Signalable} = require('../custom/signalable');
+    // The instance setup.js put on globalThis: Signalable.register() checks listeners with instanceof against it
     const FakeEmitter = {
-        [className]: class extends Signalable {
+        [className]: class extends globalThis.Signalable {
             static SIGNALS = signalsOf(className);
         },
     }[className];
