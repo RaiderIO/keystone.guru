@@ -1,5 +1,5 @@
 // The pulls and the map are stubs; the pull selections are the real map states.
-import {CommonMapsKillzonessidebar} from './killzonessidebar.js';
+import {CommonMapsKillZonesSidebar} from './killzonessidebar.js';
 import {KillZone} from '../../../models/killzone.ts';
 import {MapContextLiveSession} from '../../../mapcontext/mapcontextlivesession.js';
 import {EditKillZoneEnemySelection} from '../../../mapstate/enemyselection/editkillzoneenemyselection.js';
