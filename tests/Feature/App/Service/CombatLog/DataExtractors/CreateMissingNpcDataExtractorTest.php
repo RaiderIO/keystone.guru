@@ -10,12 +10,15 @@ use App\Service\CombatLog\CombatLogDataExtractionService;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpcDataExtractor;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use App\Service\CombatLog\FactSet\CreateMissingNpcFactsPersister;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
+use RuntimeException;
 use Tests\TestCases\PublicTestCase;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatEvents\Advanced\AdvancedDataInterface;
@@ -66,7 +69,7 @@ final class CreateMissingNpcDataExtractorTest extends PublicTestCase
     public function extractData_givenANonCreatureInfoGuid_neverParsesInfoGuid(string $infoGuid): void
     {
         // Arrange
-        $extractor    = new CreateMissingNpcDataExtractor();
+        $extractor    = $this->createExtractor();
         $parsedEvent  = $this->parsedEvent(sprintf(self::RAW_EVENT_TEMPLATE, $infoGuid));
         $advancedData = $this->assertAdvancedEvent($parsedEvent);
 
@@ -96,7 +99,7 @@ final class CreateMissingNpcDataExtractorTest extends PublicTestCase
     public function extractData_givenACreatureMappedInfoGuid_parsesInfoGuid(string $infoGuid): void
     {
         // Arrange
-        $extractor    = new CreateMissingNpcDataExtractor();
+        $extractor    = $this->createExtractor();
         $parsedEvent  = $this->parsedEvent(sprintf(self::RAW_EVENT_TEMPLATE, $infoGuid));
         $advancedData = $this->assertAdvancedEvent($parsedEvent);
 
@@ -128,7 +131,7 @@ final class CreateMissingNpcDataExtractorTest extends PublicTestCase
         // Arrange
         $this->assertFalse(Npc::query()->whereKey(self::UNKNOWN_NPC_ID)->exists());
 
-        $extractor   = new CreateMissingNpcDataExtractor();
+        $extractor   = $this->createExtractor();
         $unknownGuid = sprintf('Creature-0-4237-1209-2796-%d-0000293D52', self::UNKNOWN_NPC_ID);
         $rawEvent    = str_replace('Creature-0-4237-1209-2796-76149-0000293D52', $unknownGuid, sprintf(self::RAW_EVENT_TEMPLATE, $unknownGuid));
 
@@ -158,7 +161,7 @@ final class CreateMissingNpcDataExtractorTest extends PublicTestCase
         // Arrange
         $this->assertFalse(Npc::query()->whereKey(self::UNKNOWN_NPC_ID)->exists());
 
-        $extractor   = new CreateMissingNpcDataExtractor();
+        $extractor   = $this->createExtractor();
         $unknownGuid = $this->unknownCreatureGuid();
         $summonEvent = $this->parsedEvent(sprintf(
             '8/2/2024 16:24:17.477-4  SPELL_SUMMON,Creature-0-4237-1209-2796-76149-0000293D52,"Dread Raven",0xa48,0x0,%s,"Dread Raven",0xa48,0x0,999603,"Summon Raven",0x1',
@@ -186,7 +189,7 @@ final class CreateMissingNpcDataExtractorTest extends PublicTestCase
         // Arrange
         $this->assertFalse(Npc::query()->whereKey(self::UNKNOWN_NPC_ID)->exists());
 
-        $extractor   = new CreateMissingNpcDataExtractor();
+        $extractor   = $this->createExtractor();
         $unknownGuid = $this->unknownCreatureGuid();
         $rawEvent    = str_replace(
             sprintf('%s,0000000000000000,', $unknownGuid),
@@ -214,7 +217,7 @@ final class CreateMissingNpcDataExtractorTest extends PublicTestCase
         // Arrange - the info GUID names a creature the line does not, so there is no name to give it
         $this->assertFalse(Npc::query()->whereKey(self::UNKNOWN_NPC_ID)->exists());
 
-        $extractor = new CreateMissingNpcDataExtractor();
+        $extractor = $this->createExtractor();
         $rawEvent  = sprintf(self::RAW_EVENT_TEMPLATE, $this->unknownCreatureGuid());
 
         try {
@@ -246,7 +249,7 @@ final class CreateMissingNpcDataExtractorTest extends PublicTestCase
             ->all();
         $this->assertCount(3, $knownNpcIds);
 
-        $extractor = new CreateMissingNpcDataExtractor();
+        $extractor = $this->createExtractor();
         $events    = array_map(
             fn(int $npcId) => $this->parsedEvent($this->creatureSourcedEvent(sprintf('Creature-0-4237-1209-2796-%d-0000293D52', $npcId))),
             $knownNpcIds,
@@ -279,10 +282,10 @@ final class CreateMissingNpcDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
-    public function afterExtract_givenACreatureSeenInAnEarlierFile_doesNotLoadItAgain(): void
+    public function afterExtract_givenACreatureSeenInAnEarlierFile_checksItAgain(): void
     {
         // Arrange
-        $extractor   = new CreateMissingNpcDataExtractor();
+        $extractor   = $this->createExtractor();
         $parsedEvent = $this->parsedEvent(sprintf(self::RAW_EVENT_TEMPLATE, 'Creature-0-4237-1209-2796-76149-0000293D52'));
 
         $extractor->beforeExtract($this->result, self::COMBAT_LOG_PATH);
@@ -301,8 +304,79 @@ final class CreateMissingNpcDataExtractorTest extends PublicTestCase
         $extractor->extractData($this->result, $this->currentDungeon, $parsedEvent);
         $extractor->afterExtract($this->result, self::COMBAT_LOG_PATH);
 
-        // Assert
-        $this->assertSame(0, $npcSelectCount);
+        // Assert - the facts of a file do not depend on the files before it
+        $this->assertSame(1, $npcSelectCount);
+    }
+
+    #[Test]
+    public function afterExtract_givenAnUnknownCreatureAnotherWorkerCreatesFirst_skipsItWithoutFailing(): void
+    {
+        // Arrange - the other worker's insert lands right after this one's existence check
+        $this->assertFalse(Npc::query()->whereKey(self::UNKNOWN_NPC_ID)->exists());
+
+        $extractor     = $this->createExtractor();
+        $otherInserted = false;
+        DB::listen(function (QueryExecuted $query) use (&$otherInserted): void {
+            if (!$otherInserted && str_starts_with($query->sql, 'select') && str_contains($query->sql, 'from `npcs`')) {
+                $otherInserted = true;
+                Npc::query()->insert(['id' => self::UNKNOWN_NPC_ID, 'name' => 'Other Worker', 'classification_id' => 1, 'npc_type_id' => 1, 'npc_class_id' => 1, 'dangerous' => 0, 'truesight' => 0]);
+            }
+        });
+
+        try {
+            // Act
+            $extractor->beforeExtract($this->result, self::COMBAT_LOG_PATH);
+            $extractor->extractData($this->result, $this->currentDungeon, $this->parsedEvent($this->unknownCreatureSourcedEvent($this->unknownCreatureGuid())));
+            $extractor->afterExtract($this->result, self::COMBAT_LOG_PATH);
+
+            // Assert
+            $this->assertTrue($otherInserted);
+            $this->assertSame('Other Worker', Npc::query()->findOrFail(self::UNKNOWN_NPC_ID)->name);
+            $this->assertFalse(NpcDungeon::query()->where('npc_id', self::UNKNOWN_NPC_ID)->exists());
+            $this->assertSame(0, $this->result->toArray()['createdNpcs']);
+        } finally {
+            Npc::query()->whereKey(self::UNKNOWN_NPC_ID)->first()?->delete();
+            NpcDungeon::query()->where('npc_id', self::UNKNOWN_NPC_ID)->delete();
+        }
+    }
+
+    #[Test]
+    public function afterExtract_givenAnNpcDungeonInsertThatFails_leavesNoNpcBehind(): void
+    {
+        // Arrange
+        $this->assertFalse(Npc::query()->whereKey(self::UNKNOWN_NPC_ID)->exists());
+
+        $extractor = $this->createExtractor();
+        $event     = sprintf('eloquent.creating: %s', NpcDungeon::class);
+        Event::listen($event, static function (): never {
+            throw new RuntimeException('npc_dungeons insert failed');
+        });
+        $thrown = null;
+
+        try {
+            // Act
+            $extractor->beforeExtract($this->result, self::COMBAT_LOG_PATH);
+            $extractor->extractData($this->result, $this->currentDungeon, $this->parsedEvent($this->unknownCreatureSourcedEvent($this->unknownCreatureGuid())));
+
+            try {
+                $extractor->afterExtract($this->result, self::COMBAT_LOG_PATH);
+            } catch (RuntimeException $exception) {
+                $thrown = $exception->getMessage();
+            }
+
+            // Assert
+            $this->assertSame('npc_dungeons insert failed', $thrown);
+            $this->assertFalse(Npc::query()->whereKey(self::UNKNOWN_NPC_ID)->exists());
+        } finally {
+            Event::forget($event);
+            Npc::query()->whereKey(self::UNKNOWN_NPC_ID)->first()?->delete();
+            NpcDungeon::query()->where('npc_id', self::UNKNOWN_NPC_ID)->delete();
+        }
+    }
+
+    private function createExtractor(): CreateMissingNpcDataExtractor
+    {
+        return new CreateMissingNpcDataExtractor(app(CreateMissingNpcFactsPersister::class));
     }
 
     private function unknownCreatureGuid(): string

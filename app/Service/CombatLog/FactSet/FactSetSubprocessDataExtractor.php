@@ -14,7 +14,7 @@ use App\Service\CombatLog\FactSet\Logging\FactSetSubprocessDataExtractorLoggingI
 use Wotuu\WowCombatLog\BaseEvent;
 
 /**
- * Every extractor the Rust `ingest facts` subprocess ports (WalkGraph, EncounterMechanic, NpcWorth), with the file's FactSet taken from
+ * Every extractor the Rust `ingest facts` subprocess ports (CreateMissingNpc, WalkGraph, EncounterMechanic, NpcWorth), with the file's FactSet taken from
  * the subprocess instead of from every line, and persisted by {@see FactSetApplier} the way the per-line extractors
  * persist it. When the subprocess gives no usable facts, {@see FactSetFileExtractor} reads the file instead, for every
  * section at once, so the file's other extractors and its ParsedCombatLog marker never depend on the binary.
@@ -22,6 +22,8 @@ use Wotuu\WowCombatLog\BaseEvent;
 class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileDataExtractorInterface
 {
     private ?FactSet $factSet = null;
+
+    private bool $npcSightingsApplied = false;
 
     public function __construct(
         private readonly FactSetProcessInterface                        $process,
@@ -35,7 +37,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 
     public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
-        $this->factSet = null;
+        $this->factSet             = null;
+        $this->npcSightingsApplied = false;
     }
 
     public function extractData(ExtractedDataResult $result, DataExtractionCurrentDungeon $currentDungeon, BaseEvent $parsedEvent): void
@@ -61,6 +64,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
             return;
         }
 
+        $this->applyNpcSightings($result);
+
         /** @var array<string, int|null> $affixGroupIds */
         $affixGroupIds = [];
         $this->applier->apply(
@@ -78,6 +83,20 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         );
 
         $this->factSet = null;
+    }
+
+    /**
+     * Creates the file's missing NPCs, once per file; {@see FactSetCreateMissingNpcDataExtractor} calls it ahead of
+     * the extractors that read them, afterExtract() otherwise.
+     */
+    public function applyNpcSightings(ExtractedDataResult $result): void
+    {
+        if ($this->factSet === null || $this->npcSightingsApplied) {
+            return;
+        }
+
+        $this->npcSightingsApplied = true;
+        $this->applier->applyNpcSightings($this->factSet, $result);
     }
 
     private function extractFacts(string $filePath, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): FactSet

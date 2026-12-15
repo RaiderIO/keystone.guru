@@ -15,6 +15,7 @@ struct RawReference {
     encounter_npc_ids: HashMap<String, Vec<i64>>,
     project_dungeon_ids_by_challenge_mode_id: HashMap<String, HashMap<String, i64>>,
     project_dungeon_ids_by_map_id: HashMap<String, HashMap<String, i64>>,
+    summoned_npc_ids: Vec<i64>,
     ui_map_id_mapping: HashMap<String, i64>,
     ui_map_ids_by_dungeon_id: HashMap<String, Vec<i64>>,
     walk_graph: WalkGraphSettings,
@@ -45,6 +46,8 @@ pub struct Reference {
     pub project_dungeon_ids_by_map_id: HashMap<i64, HashMap<i64, i64>>,
     /// Encounter id => the NPC ids it defeats.
     pub encounter_npc_ids: HashMap<i64, Vec<i64>>,
+    /// NPCs that are summoned without a SUMMON event.
+    pub summoned_npc_ids: Vec<i64>,
     /// Ui map id => the ui map id its floor stores.
     pub ui_map_id_mapping: HashMap<i64, i64>,
     /// Dungeon id => the ui map ids of its floors.
@@ -68,6 +71,7 @@ impl Reference {
                 raw.project_dungeon_ids_by_challenge_mode_id,
             )?,
             project_dungeon_ids_by_map_id: project_maps(raw.project_dungeon_ids_by_map_id)?,
+            summoned_npc_ids: raw.summoned_npc_ids,
             ui_map_id_mapping: int_keys(raw.ui_map_id_mapping)?,
             ui_map_ids_by_dungeon_id: int_keys(raw.ui_map_ids_by_dungeon_id)?
                 .into_iter()

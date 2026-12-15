@@ -6,19 +6,9 @@ use App\Logging\StructuredLogging;
 
 class CreateMissingNpcDataExtractorLogging extends StructuredLogging implements CreateMissingNpcDataExtractorLoggingInterface
 {
-    public function extractDataNpcNotFound(int $npcId): void
+    public function extractDataNpcNameNotFound(int $npcId): void
     {
         $this->warning(__METHOD__, get_defined_vars());
-    }
-
-    public function extractDataNpcNameNotFound(?string $sourceGuid, ?string $destGuid): void
-    {
-        $this->warning(__METHOD__, get_defined_vars());
-    }
-
-    public function extractDataNpcWasSummoned(int $npcId, string $name): void
-    {
-        $this->debug(__METHOD__, get_defined_vars());
     }
 
     public function extractDataNpcWasAPet(int $npcId, string $name): void
@@ -26,13 +16,13 @@ class CreateMissingNpcDataExtractorLogging extends StructuredLogging implements 
         $this->debug(__METHOD__, get_defined_vars());
     }
 
-    public function extractDataCreatedNpc(int $npcId, string $name, string $rawEvent): void
+    public function extractDataCreatedNpc(int $npcId, string $name, int $dungeonId): void
     {
         $this->info(__METHOD__, get_defined_vars());
     }
 
-    public function extractDataNpcNotCreated(int $npcId, string $name): void
+    public function extractDataNpcCreatedElsewhere(int $npcId, string $name): void
     {
-        $this->error(__METHOD__, get_defined_vars());
+        $this->info(__METHOD__, get_defined_vars());
     }
 }

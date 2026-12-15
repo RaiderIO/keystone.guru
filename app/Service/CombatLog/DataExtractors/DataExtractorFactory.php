@@ -3,7 +3,9 @@
 namespace App\Service\CombatLog\DataExtractors;
 
 use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
+use App\Service\CombatLog\FactSet\CreateMissingNpcFactsPersister;
 use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
+use App\Service\CombatLog\FactSet\FactSetCreateMissingNpcDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetSubprocessDataExtractor;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
@@ -21,6 +23,7 @@ class DataExtractorFactory implements DataExtractorFactoryInterface
         private readonly WalkGraphFactsPersister         $walkGraphFactsPersister,
         private readonly EncounterMechanicFactsPersister $encounterMechanicFactsPersister,
         private readonly NpcWorthFactsPersister          $npcWorthFactsPersister,
+        private readonly CreateMissingNpcFactsPersister  $createMissingNpcFactsPersister,
     ) {
     }
 
@@ -28,21 +31,22 @@ class DataExtractorFactory implements DataExtractorFactoryInterface
     {
         $spellPropertyObservationBuffer = new SpellPropertyObservationBuffer();
 
-        $factsSubprocess = (bool)config('keystoneguru.combat_log_facts_subprocess.enabled');
+        $factSetExtractor = config('keystoneguru.combat_log_facts_subprocess.enabled') ? app(FactSetSubprocessDataExtractor::class) : null;
 
-        // The subprocess extractor takes the place of every extractor it ports, at the first one's position
+        // The subprocess extractor takes the place of the extractors it ports, at WalkGraph's position; the NPCs it
+        // creates are created at CreateMissingNpc's
         /** @var Collection<int, DataExtractorInterface> $extractors */
         $extractors = collect(array_values(array_filter([
-            new CreateMissingNpcDataExtractor(),
+            $factSetExtractor === null ?
+                new CreateMissingNpcDataExtractor($this->createMissingNpcFactsPersister) :
+                new FactSetCreateMissingNpcDataExtractor($factSetExtractor),
             new SpellDataExtractor($this->spellRepository, $spellPropertyObservationBuffer),
             new NpcCharacteristicDataExtractor($this->spellRepository),
             new SpellCounterDataExtractor($this->spellRepository, $spellPropertyObservationBuffer),
             new ImmunityBypassDataExtractor($spellPropertyObservationBuffer),
-            $factsSubprocess ?
-                app(FactSetSubprocessDataExtractor::class) :
-                new WalkGraphDataExtractor($this->walkGraphFactsPersister),
-            $factsSubprocess ? null : new EncounterMechanicDataExtractor($this->encounterMechanicFactsPersister),
-            $factsSubprocess ? null : new NpcWorthDataExtractor($this->npcWorthFactsPersister),
+            $factSetExtractor ?? new WalkGraphDataExtractor($this->walkGraphFactsPersister),
+            $factSetExtractor === null ? new EncounterMechanicDataExtractor($this->encounterMechanicFactsPersister) : null,
+            $factSetExtractor === null ? new NpcWorthDataExtractor($this->npcWorthFactsPersister) : null,
             new SpellPropertyObservationFlushDataExtractor($spellPropertyObservationBuffer),
         ])));
 

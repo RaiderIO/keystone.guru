@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
+use App\Service\CombatLog\CombatLogDataExtractionService;
 use App\Service\CombatLog\CombatLogGameVersionResolver;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
@@ -64,6 +65,7 @@ class FactSetReferenceFactory
             array_map(array_values(...), $uiMapIdsByDungeonId),
             Floor::UI_MAP_ID_MAPPING,
             WalkGraphSettings::fromConfig(),
+            CombatLogDataExtractionService::SUMMONED_NPC_IDS,
         );
     }
 

@@ -4,15 +4,11 @@ namespace App\Service\CombatLog\DataExtractors\Logging;
 
 interface CreateMissingNpcDataExtractorLoggingInterface
 {
-    public function extractDataNpcNotFound(int $npcId): void;
-
-    public function extractDataNpcNameNotFound(?string $sourceGuid, ?string $destGuid): void;
-
-    public function extractDataNpcWasSummoned(int $npcId, string $name): void;
+    public function extractDataNpcNameNotFound(int $npcId): void;
 
     public function extractDataNpcWasAPet(int $npcId, string $name): void;
 
-    public function extractDataCreatedNpc(int $npcId, string $name, string $rawEvent): void;
+    public function extractDataCreatedNpc(int $npcId, string $name, int $dungeonId): void;
 
-    public function extractDataNpcNotCreated(int $npcId, string $name): void;
+    public function extractDataNpcCreatedElsewhere(int $npcId, string $name): void;
 }
