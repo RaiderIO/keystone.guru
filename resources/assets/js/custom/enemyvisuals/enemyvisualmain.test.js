@@ -85,7 +85,12 @@ test('isSpeedrunRequiredNpc_givenNoNpc_returnsFalse', () => {
 });
 
 test('isSpeedrunRequiredNpc_givenMapContextIsNotDungeonRoute_returnsFalse', () => {
-    const fakeThis = makeFakeThis({npcId: 123, mapContext: {}});
+    // Answers like a dungeon route that requires the npc, without being a MapContextDungeonRoute
+    const mapContext = {
+        getDungeonDifficulty:           () => 'mythic_plus',
+        getDungeonSpeedrunRequiredNpcs: () => [{dungeon_speedrun_required_npc_npcs: [{npc_id: 123}]}],
+    };
+    const fakeThis = makeFakeThis({npcId: 123, mapContext});
 
     expect(EnemyVisualMain.prototype.isSpeedrunRequiredNpc.call(fakeThis)).toBe(false);
 });
