@@ -1,5 +1,8 @@
 // @ts-nocheck
-class ArrowChangedHandler extends ModelChangedHandler {
+import {ArrowChangedMessage} from '../../../../message/listen/models/arrow/changed.js';
+import {ModelChangedHandler} from '../modelchangedhandler.js';
+
+export class ArrowChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {
         super(echo, ArrowChangedMessage.getName());

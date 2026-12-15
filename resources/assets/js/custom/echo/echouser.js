@@ -1,5 +1,8 @@
 // @ts-nocheck
-class EchoUser extends Signalable {
+import {Signalable} from '../signalable.js';
+import {sanitizeHexColor} from '../colorutil.js';
+
+export class EchoUser extends Signalable {
 
     /**
      *
@@ -180,8 +183,4 @@ class EchoUser extends Signalable {
         this.mapobject.localDelete();
         this.mapobject.cleanup();
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: EchoUser});
 }

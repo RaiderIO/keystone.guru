@@ -1,4 +1,7 @@
 // @ts-nocheck
+import {DungeonMap} from './dungeonmap.js';
+import {Signalable} from './signalable.js';
+
 // Leaflet's keyboard zoom-out also listens to keyCode 54, which is the `6` key - a draw tool hotkey.
 L.Map.Keyboard.prototype.keyCodes.zoomOut = L.Map.Keyboard.prototype.keyCodes.zoomOut.filter((keyCode) => keyCode !== 54);
 
@@ -17,7 +20,7 @@ L.Map.Keyboard.prototype.keyCodes.zoomOut = L.Map.Keyboard.prototype.keyCodes.zo
  * @property {Object} [options] Leaflet.draw handler options (draw tools only)
  */
 
-class Hotkeys extends Signalable {
+export class Hotkeys extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
         HOTKEY_PRESSED: 'hotkey:pressed',
@@ -154,8 +157,4 @@ class Hotkeys extends Signalable {
 
         return parts.join('+');
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {Hotkeys});
 }

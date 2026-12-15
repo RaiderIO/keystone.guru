@@ -1,5 +1,8 @@
 // @ts-nocheck
-class KillZoneChangedHandler extends ModelChangedHandler {
+import {KillZoneChangedMessage} from '../../../../message/listen/models/killzone/changed.js';
+import {ModelChangedHandler} from '../modelchangedhandler.js';
+
+export class KillZoneChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {
         super(echo, KillZoneChangedMessage.getName());

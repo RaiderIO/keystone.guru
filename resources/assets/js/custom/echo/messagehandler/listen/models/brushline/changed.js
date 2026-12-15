@@ -1,5 +1,8 @@
 // @ts-nocheck
-class BrushlineChangedHandler extends ModelChangedHandler {
+import {BrushlineChangedMessage} from '../../../../message/listen/models/brushline/changed.js';
+import {ModelChangedHandler} from '../modelchangedhandler.js';
+
+export class BrushlineChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {
         super(echo, BrushlineChangedMessage.getName());

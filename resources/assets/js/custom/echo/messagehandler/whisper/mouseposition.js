@@ -1,4 +1,10 @@
-class MousePositionHandler extends WhisperMessageHandler {
+import {DungeonMap} from '../../../dungeonmap.js';
+import {MessageHandler} from '../messagehandler.js';
+import {MousePositionMessage} from '../../message/whisper/mouseposition.js';
+import {WhisperMessageHandler} from './whispermessagehandler.js';
+import {c} from '../../../constants.js';
+
+export class MousePositionHandler extends WhisperMessageHandler {
 
     constructor(echo) {
         super(echo, MousePositionMessage.getName());
@@ -80,8 +86,4 @@ class MousePositionHandler extends WhisperMessageHandler {
 
         this.echo.onMousePositionReceived(mousePositionReceivedEvent);
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: MousePositionHandler});
 }

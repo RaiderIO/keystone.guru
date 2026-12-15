@@ -1,9 +1,12 @@
 // @ts-nocheck
+import {MessageFactory} from '../message/messagefactory.js';
+import {Signalable} from '../../signalable.js';
+
 /**
  * @property {EchoHandler} echo
  * @property {String} message
  */
-class MessageHandler extends Signalable {
+export class MessageHandler extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
         MESSAGE_RECEIVED: 'message:received',
@@ -65,8 +68,4 @@ class MessageHandler extends Signalable {
             this.signal(MessageHandler.SIGNALS.MESSAGE_RECEIVED, {message: message});
         }
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: MessageHandler});
 }

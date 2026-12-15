@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {Signalable} from '../../signalable.js';
+
 /**
  * @typedef {Object} MessageUser
  * @property {string} color
@@ -15,7 +17,7 @@
  * @property {Number} floor_id
  * @property {string} __name
  */
-class Message extends Signalable {
+export class Message extends Signalable {
 
     /**
      *
@@ -57,8 +59,4 @@ class Message extends Signalable {
 
         return result;
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: Message});
 }

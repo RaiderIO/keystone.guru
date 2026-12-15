@@ -1,9 +1,12 @@
 // @ts-nocheck
+import {LiveSessionStateMessage} from '../../../message/listen/livesession/state.js';
+import {MessageHandler} from '../../messagehandler.js';
+
 /**
  * Applies every live session state broadcast, including the ones this user's own actions caused: the state is the
  * server's, not an echo of a local change.
  */
-class LiveSessionStateHandler extends MessageHandler {
+export class LiveSessionStateHandler extends MessageHandler {
 
     constructor(echo) {
         super(echo, LiveSessionStateMessage.getName());
@@ -20,12 +23,4 @@ class LiveSessionStateHandler extends MessageHandler {
             liveSessionStateManager.setState(e.state);
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        LiveSessionStateHandler,
-    });
 }

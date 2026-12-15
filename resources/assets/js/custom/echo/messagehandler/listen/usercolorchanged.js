@@ -1,4 +1,6 @@
-class UserColorChangedHandler extends MessageHandler {
+import {MessageHandler} from '../messagehandler.js';
+
+export class UserColorChangedHandler extends MessageHandler {
 
     constructor(echo) {
         super(echo, '.user-color-changed');

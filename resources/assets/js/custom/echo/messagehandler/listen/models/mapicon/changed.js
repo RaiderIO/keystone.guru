@@ -1,5 +1,8 @@
 // @ts-nocheck
-class MapIconChangedHandler extends ModelChangedHandler {
+import {MapIconChangedMessage} from '../../../../message/listen/models/mapicon/changed.js';
+import {ModelChangedHandler} from '../modelchangedhandler.js';
+
+export class MapIconChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {
         super(echo, MapIconChangedMessage.getName());

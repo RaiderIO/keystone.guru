@@ -1,7 +1,9 @@
+import {Message} from '../../message.js';
+
 /**
  * @property {Object[]} invitees
  */
-class LiveSessionInviteMessage extends Message {
+export class LiveSessionInviteMessage extends Message {
     static getName() {
         return 'livesession-invite';
     }

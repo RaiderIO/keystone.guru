@@ -1,11 +1,35 @@
 // @ts-nocheck
-const ECHO_STATUS_CONNECTED = 'connected';
-const ECHO_STATUS_DISCONNECTED = 'connecting';
+import {ArrowChangedHandler} from './messagehandler/listen/models/arrow/changed.js';
+import {ArrowDeletedHandler} from './messagehandler/listen/models/arrow/deleted.js';
+import {BrushlineChangedHandler} from './messagehandler/listen/models/brushline/changed.js';
+import {BrushlineDeletedHandler} from './messagehandler/listen/models/brushline/deleted.js';
+import {DungeonMap} from '../dungeonmap.js';
+import {EchoUser} from './echouser.js';
+import {InviteHandler} from './messagehandler/listen/livesession/invite.js';
+import {KillZoneChangedHandler} from './messagehandler/listen/models/killzone/changed.js';
+import {KillZoneDeletedHandler} from './messagehandler/listen/models/killzone/deleted.js';
+import {LiveSessionStateHandler} from './messagehandler/listen/livesession/state.js';
+import {MapIconChangedHandler} from './messagehandler/listen/models/mapicon/changed.js';
+import {MapIconDeletedHandler} from './messagehandler/listen/models/mapicon/deleted.js';
+import {MousePositionHandler} from './messagehandler/whisper/mouseposition.js';
+import {NpcChangedHandler} from './messagehandler/listen/models/npc/changed.js';
+import {NpcDeletedHandler} from './messagehandler/listen/models/npc/deleted.js';
+import {PathChangedHandler} from './messagehandler/listen/models/path/changed.js';
+import {PathDeletedHandler} from './messagehandler/listen/models/path/deleted.js';
+import {RouteReplacedHandler} from './messagehandler/listen/livesession/routereplaced.js';
+import {Signalable} from '../signalable.js';
+import {StopHandler} from './messagehandler/listen/livesession/stop.js';
+import {UserColorChangedHandler} from './messagehandler/listen/usercolorchanged.js';
+import {ViewPortHandler} from './messagehandler/whisper/viewport.js';
+import {sanitizeHexColor} from '../colorutil.js';
+
+export const ECHO_STATUS_CONNECTED = 'connected';
+export const ECHO_STATUS_DISCONNECTED = 'connecting';
 
 /**
  * @property {DungeonMap} map
  */
-class EchoHandler extends Signalable {
+export class EchoHandler extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
         STATUS_CHANGED: 'status:changed',
@@ -317,8 +341,4 @@ class EchoHandler extends Signalable {
             }
         }
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: EchoHandler});
 }

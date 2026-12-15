@@ -1,5 +1,8 @@
 // @ts-nocheck
-class PathDeletedHandler extends ModelDeletedHandler {
+import {ModelDeletedHandler} from '../modeldeletedhandler.js';
+import {PathDeletedMessage} from '../../../../message/listen/models/path/deleted.js';
+
+export class PathDeletedHandler extends ModelDeletedHandler {
 
     constructor(echo) {
         super(echo, PathDeletedMessage.getName());

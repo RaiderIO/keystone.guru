@@ -1,5 +1,8 @@
 // @ts-nocheck
-class WhisperMessageHandler extends MessageHandler {
+import {MessageFactory} from '../../message/messagefactory.js';
+import {MessageHandler} from '../messagehandler.js';
+
+export class WhisperMessageHandler extends MessageHandler {
     static SIGNALS = Object.freeze({
         ...MessageHandler.SIGNALS,
         MESSAGE_SENT: 'message:sent',
@@ -78,8 +81,4 @@ class WhisperMessageHandler extends MessageHandler {
 
         return this.echo.getUserByPublicKey(member.info.public_key);
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: WhisperMessageHandler});
 }

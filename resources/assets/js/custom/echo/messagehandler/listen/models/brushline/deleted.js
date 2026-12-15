@@ -1,5 +1,8 @@
 // @ts-nocheck
-class BrushlineDeletedHandler extends ModelDeletedHandler {
+import {BrushlineDeletedMessage} from '../../../../message/listen/models/brushline/deleted.js';
+import {ModelDeletedHandler} from '../modeldeletedhandler.js';
+
+export class BrushlineDeletedHandler extends ModelDeletedHandler {
 
     constructor(echo) {
         super(echo, BrushlineDeletedMessage.getName());

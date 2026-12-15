@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {Message} from './message.js';
+
 /**
  * @typedef {Object} MessageCoordinate
  * @property {Number} lat
@@ -29,6 +31,6 @@
  * @property {Number} floor_id
  * @property {string} __name
  */
-class ModelMessage extends Message {
+export class ModelMessage extends Message {
 
 }

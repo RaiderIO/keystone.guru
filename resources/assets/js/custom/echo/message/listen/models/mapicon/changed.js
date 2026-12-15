@@ -1,3 +1,7 @@
+import {ModelMessage} from '../../../modelmessage.js';
+
+/** @typedef {import('../../../modelmessage.js').MessageCoordinates} MessageCoordinates */
+
 /**
  * @typedef {Object} MapIconChangedData
  * @property {MessageCoordinates} coordinates
@@ -8,7 +12,7 @@
  * @property {Object} model
  * @property {MapIconChangedData} model_data
  */
-class MapIconChangedMessage extends ModelMessage {
+export class MapIconChangedMessage extends ModelMessage {
     static getName() {
         return 'mapicon-changed';
     }

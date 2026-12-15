@@ -1,5 +1,10 @@
 // @ts-nocheck
-class ViewPortHandler extends WhisperMessageHandler {
+import {DungeonMap} from '../../../dungeonmap.js';
+import {MessageHandler} from '../messagehandler.js';
+import {ViewPortMessage} from '../../message/whisper/viewport.js';
+import {WhisperMessageHandler} from './whispermessagehandler.js';
+
+export class ViewPortHandler extends WhisperMessageHandler {
 
     constructor(echo) {
         super(echo, ViewPortMessage.getName());
@@ -51,8 +56,4 @@ class ViewPortHandler extends WhisperMessageHandler {
         this.echo.map.leafletMap.off('moveend', this._sendViewPort);
         this.echo.map.leafletMap.off('zoomlevelschange', this._sendViewPort);
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: ViewPortHandler});
 }

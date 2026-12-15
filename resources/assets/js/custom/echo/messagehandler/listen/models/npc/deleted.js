@@ -1,5 +1,8 @@
 // @ts-nocheck
-class NpcDeletedHandler extends MessageHandler {
+import {MessageHandler} from '../../../messagehandler.js';
+import {NpcDeletedMessage} from '../../../../message/listen/models/npc/deleted.js';
+
+export class NpcDeletedHandler extends MessageHandler {
 
     constructor(echo) {
         super(echo, NpcDeletedMessage.getName());
