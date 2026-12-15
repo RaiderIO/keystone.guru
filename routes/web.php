@@ -226,8 +226,10 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::get('/{characterClass:slug}', [ClassCompendiumController::class, 'show'])->name('compendium.class.show');
             });
         });
-    // Compendium URLs from before they carried a game version, all of which were Retail
-    Route::get('compendium/{path?}', [CompendiumController::class, 'redirectToRetail'])->where('path', '.*')
+    // Compendium URLs from before they carried a game version, all of which were Retail. A path that already starts
+    // with a game version key (in any case) is not one of them: redirecting it would prefix the key again, forever
+    Route::get('compendium/{path?}', [CompendiumController::class, 'redirectToRetail'])
+        ->where('path', sprintf('(?!(?i:%s)(?:/|$)).*', GameVersion::routeKeyPattern()))
         ->name('compendium.legacy');
 
     // Game version toggle

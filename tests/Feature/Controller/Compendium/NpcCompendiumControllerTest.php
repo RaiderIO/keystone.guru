@@ -143,14 +143,11 @@ final class NpcCompendiumControllerTest extends PublicTestCase
     #[Test]
     public function indexDungeon_givenDungeonNotOfferedByTheFilter_stillDrivesTheTableFromTheUrlDungeon(): void
     {
-        // Arrange - the dungeon filter only lists dungeons mapped for the visitor's game version, so
-        // a dungeon outside it is not among its options. The table must still show the URL's dungeon
-        $otherGameVersion = GameVersion::query()
-            ->where('id', '!=', GameVersion::getUserOrDefaultGameVersion(User::findOrFail(1))->id)
-            ->firstOrFail();
+        // Arrange - the dungeon filter only lists the current season's dungeons, so a Retail dungeon outside it is
+        // not among its options. The table must still show the URL's dungeon
         $dungeon = $this->createDungeon(
             ['active' => true],
-            mappingVersionAttributes: ['game_version_id' => $otherGameVersion->id],
+            mappingVersionAttributes: ['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL]],
         );
 
         // Act

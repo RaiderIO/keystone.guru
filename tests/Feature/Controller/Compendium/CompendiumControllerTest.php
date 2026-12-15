@@ -3,6 +3,7 @@
 namespace Tests\Feature\Controller\Compendium;
 
 use App\Models\Dungeon;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Spell\SpellTuningBuild;
 use App\Models\User;
 use Illuminate\Routing\Route as RoutingRoute;
@@ -98,6 +99,82 @@ final class CompendiumControllerTest extends PublicTestCase
             'dungeon activity'  => ['/compendium/dungeon/arcway/activity/2026-01-02', '/compendium/retail/dungeon/arcway/activity/2026-01-02'],
             'with query string' => ['/compendium/tuning?page=2&sort=name', '/compendium/retail/tuning?page=2&sort=name'],
         ];
+    }
+
+    #[Test]
+    #[DataProvider('redirectToRetail_givenPathStartingWithAGameVersionKey_dataProvider')]
+    public function redirectToRetail_givenPathStartingWithAGameVersionKey_returnsNotFound(string $path): void
+    {
+        // Act
+        $response = $this->get($path);
+
+        // Assert
+        $response->assertNotFound();
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function redirectToRetail_givenPathStartingWithAGameVersionKey_dataProvider(): array
+    {
+        return [
+            'unknown subpath of a versioned url' => ['/compendium/retail/nonsense'],
+            'upper case game version key'        => ['/compendium/RETAIL/npc'],
+            'mixed case game version key only'   => ['/compendium/Classic'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('dungeonPage_givenDungeonTheGameVersionDoesNotShow_dataProvider')]
+    public function dungeonPage_givenDungeonTheGameVersionDoesNotShow_returnsNotFound(string $retailDungeonPath, string $classicDungeonPath): void
+    {
+        // Act
+        $retailDungeonResponse  = $this->get($retailDungeonPath);
+        $classicDungeonResponse = $this->get($classicDungeonPath);
+
+        // Assert
+        $retailDungeonResponse->assertOk();
+        $classicDungeonResponse->assertNotFound();
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function dungeonPage_givenDungeonTheGameVersionDoesNotShow_dataProvider(): array
+    {
+        $paths = static fn(string $suffix): array => [
+            sprintf('/compendium/retail/dungeon/arcway/%s', $suffix),
+            sprintf('/compendium/retail/dungeon/blackfathom-deeps/%s', $suffix),
+        ];
+
+        return [
+            'npc'          => $paths('npc'),
+            'spell'        => $paths('spell'),
+            'tuning'       => $paths('tuning'),
+            'class'        => $paths('class/warrior'),
+            'activity day' => $paths('activity/2026-01-02'),
+        ];
+    }
+
+    #[Test]
+    public function index_givenVisitorOnAnotherGameVersion_linksToTheUrlsGameVersion(): void
+    {
+        // Arrange
+        $user = User::factory()->create(['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_CLASSIC_ERA]]);
+
+        try {
+            // Act
+            $response = $this->actingAs($user)->get('/compendium/retail');
+
+            // Assert
+            $response->assertOk();
+            $response->assertSee(__('view_common.layout.header.npc_compendium_description'), false);
+            $response->assertSee(url('/compendium/retail/class'), false);
+            $response->assertSee(url('/compendium/retail/tuning'), false);
+            $response->assertDontSee(url('/compendium/classic'), false);
+        } finally {
+            $user->delete();
+        }
     }
 
     #[Test]

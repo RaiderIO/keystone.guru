@@ -297,6 +297,15 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
         );
     }
 
+    /**
+     * Whether the game version shows this dungeon: through a mapping version of its own, or of the game version it
+     * inherits from.
+     */
+    public function isShownInGameVersion(GameVersion $gameVersion): bool
+    {
+        return $this->getCurrentMappingVersionForGameVersion($gameVersion) !== null;
+    }
+
     public function hasMappingVersionForGameVersion(GameVersion $gameVersion): bool
     {
         return $this->mappingVersions()->where('game_version_id', $gameVersion->id)->exists();

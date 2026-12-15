@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Compendium;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Compendium\CompendiumDungeonFormRequest;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
@@ -35,6 +36,7 @@ class SpellTuningCompendiumController extends Controller
     }
 
     public function indexDungeon(
+        CompendiumDungeonFormRequest         $request,
         GameVersion                          $gameVersion,
         Dungeon                              $dungeon,
         SpellTuningBuildRepositoryInterface  $spellTuningBuildRepository,

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Compendium;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Compendium\CompendiumDungeonFormRequest;
 use App\Models\CharacterClass;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
@@ -19,7 +20,6 @@ use App\Service\CombatLog\DataExtractors\SpellCounters\SpellCounterDefinitionInt
 use App\Service\CombatLog\DataExtractors\SpellCounters\SpellCounterDefinitions;
 use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
-use App\Service\View\RequestViewContextInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -27,6 +27,8 @@ use Illuminate\View\View;
 
 class ClassCompendiumController extends Controller
 {
+    use ResolvesCompendiumContextDungeon;
+
     /**
      * Classes that have a spell reflect ability, mapped to the icon shown in the section header.
      * Warrior's Spell Reflection is the only one that matters in Mythic+ - the Warlock's Nether Ward
@@ -51,11 +53,11 @@ class ClassCompendiumController extends Controller
      * Deliberately a 302: the target depends on the visitor's own context dungeon, so a permanent
      * redirect would get cached and pin one dungeon into every later visit.
      */
-    public function show(GameVersion $gameVersion, CharacterClass $characterClass): RedirectResponse
+    public function show(GameVersion $gameVersion, CharacterClass $characterClass, DungeonServiceInterface $dungeonService): RedirectResponse
     {
         return redirect()->route('compendium.class.show.dungeon', [
             'characterClass' => $characterClass,
-            'dungeon'        => app(RequestViewContextInterface::class)->getCurrentDungeonContext(),
+            'dungeon'        => $this->getContextDungeonForGameVersion($gameVersion, $dungeonService),
         ]);
     }
 
@@ -64,12 +66,13 @@ class ClassCompendiumController extends Controller
      * route registered with first-class callable syntax binds them positionally, not by name.
      */
     public function showDungeon(
-        GameVersion              $gameVersion,
-        Dungeon                  $dungeon,
-        CharacterClass           $characterClass,
-        DungeonServiceInterface  $dungeonService,
-        SpellRepositoryInterface $spellRepository,
-        NpcRepositoryInterface   $npcRepository,
+        CompendiumDungeonFormRequest $request,
+        GameVersion                  $gameVersion,
+        Dungeon                      $dungeon,
+        CharacterClass               $characterClass,
+        DungeonServiceInterface      $dungeonService,
+        SpellRepositoryInterface     $spellRepository,
+        NpcRepositoryInterface       $npcRepository,
     ): View {
         // The URL is the source of truth for which dungeon is being viewed - make it the context
         // dungeon as well, so the header's dungeon selection follows along (as on explore/heatmap)
