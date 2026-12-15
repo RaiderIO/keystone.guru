@@ -4,7 +4,6 @@ namespace App\Http\Requests\Compendium;
 
 use Exception;
 use Illuminate\Auth\Access\Response;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use LogicException;
 
@@ -12,19 +11,19 @@ use LogicException;
  * The compendium activity of one day, named by its Y-m-d date in the URL. A date that is not a real calendar day in
  * that exact format is not found.
  */
-class NpcCompendiumActivityDayFormRequest extends FormRequest
+class NpcCompendiumActivityDayFormRequest extends CompendiumDungeonFormRequest
 {
     private const string DATE_FORMAT = 'Y-m-d';
 
+    #[\Override]
     public function authorize(): Response
     {
-        return $this->findDate() === null ? Response::denyAsNotFound() : Response::allow();
-    }
+        $dungeonResponse = parent::authorize();
+        if ($dungeonResponse->denied()) {
+            return $dungeonResponse;
+        }
 
-    /** @return array<string, mixed> */
-    public function rules(): array
-    {
-        return [];
+        return $this->findDate() === null ? Response::denyAsNotFound() : Response::allow();
     }
 
     public function getDate(): Carbon

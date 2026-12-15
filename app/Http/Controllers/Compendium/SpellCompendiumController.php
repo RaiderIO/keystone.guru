@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Compendium;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Compendium\CompendiumDungeonFormRequest;
 use App\Http\Requests\Compendium\SpellCompendiumRequest;
 use App\Http\Requests\Compendium\SpellCompendiumShowFormRequest;
 use App\Logic\Datatables\ColumnHandler\Compendium\DungeonColumnHandler;
@@ -10,6 +11,7 @@ use App\Logic\Datatables\ColumnHandler\Spell\NameColumnHandler;
 use App\Logic\Datatables\SpellsDatatablesHandler;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
@@ -17,7 +19,6 @@ use App\Repositories\Interfaces\Spell\SpellTuningChangeRepositoryInterface;
 use App\Service\Compendium\SpellCompendiumServiceInterface;
 use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
-use App\Service\View\RequestViewContextInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\RedirectResponse;
@@ -26,6 +27,8 @@ use Illuminate\View\View;
 
 class SpellCompendiumController extends Controller
 {
+    use ResolvesCompendiumContextDungeon;
+
     /**
      * The spell index without a dungeon in the URL - bounces to the canonical URL of the visitor's
      * context dungeon.
@@ -33,14 +36,14 @@ class SpellCompendiumController extends Controller
      * Deliberately a 302: the target depends on the visitor's own context dungeon, so a permanent
      * redirect would get cached and pin one dungeon into every later visit.
      */
-    public function index(): RedirectResponse
+    public function index(GameVersion $gameVersion, DungeonServiceInterface $dungeonService): RedirectResponse
     {
         return redirect()->route('spell.compendium.index.dungeon', [
-            'dungeon' => app(RequestViewContextInterface::class)->getCurrentDungeonContext(),
+            'dungeon' => $this->getContextDungeonForGameVersion($gameVersion, $dungeonService),
         ]);
     }
 
-    public function indexDungeon(Dungeon $dungeon, DungeonServiceInterface $dungeonService): View
+    public function indexDungeon(CompendiumDungeonFormRequest $request, GameVersion $gameVersion, Dungeon $dungeon, DungeonServiceInterface $dungeonService): View
     {
         // The URL is the source of truth for which dungeon is being viewed - make it the context
         // dungeon as well, so the header's dungeon selection follows along (as on explore/heatmap)
@@ -50,7 +53,7 @@ class SpellCompendiumController extends Controller
             'contextDungeon' => $dungeon,
             // HeaderComposer only injects this into the header view itself - the dungeon context
             // links this page overrides are built in the view, so it needs its own copy
-            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), GameServerRegion::getUserOrDefaultRegion(Auth::user())),
+            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($gameVersion, GameServerRegion::getUserOrDefaultRegion(Auth::user())),
             // The dungeon filter's options are dungeon ids; navigating to another dungeon's page
             // needs their slugs
             'dungeonSlugsById' => Dungeon::query()->pluck('slug', 'id'),
@@ -59,6 +62,7 @@ class SpellCompendiumController extends Controller
 
     public function show(
         SpellCompendiumShowFormRequest       $request,
+        GameVersion                          $gameVersion,
         Spell                                $spell,
         SpellCompendiumServiceInterface      $spellCompendiumService,
         SpellTuningChangeRepositoryInterface $spellTuningChangeRepository,
@@ -77,7 +81,7 @@ class SpellCompendiumController extends Controller
         return view('compendium.spell.show', [
             'spell'     => $spell,
             'npcs'      => $npcs,
-            'eventFeed' => $spellCompendiumService->buildEventFeed($spell),
+            'eventFeed' => $spellCompendiumService->buildEventFeed($spell, $gameVersion),
             // Newest build first (the repository orders by build), values in description order within one
             'tuningChangesByBuild' => $spellTuningChangeRepository->getForSpell($spell->id)->groupBy('to_build'),
         ]);
@@ -86,10 +90,9 @@ class SpellCompendiumController extends Controller
     /**
      * @return array<string, mixed>
      */
-    public function get(SpellCompendiumRequest $request): array
+    public function get(SpellCompendiumRequest $request, GameVersion $gameVersion): array
     {
-        $dungeon     = $request->dungeon();
-        $gameVersion = app(RequestViewContextInterface::class)->getCurrentUserGameVersion();
+        $dungeon = $request->dungeon();
 
         $locale         = app()->getLocale();
         $fallbackLocale = config('app.fallback_locale');

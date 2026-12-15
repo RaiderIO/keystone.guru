@@ -10,6 +10,7 @@ use App\Models\User;
 use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 /**
@@ -21,6 +22,8 @@ use Tests\TestCases\PublicTestCase;
 #[Group('SiteHeader')]
 final class SiteHeaderTest extends PublicTestCase
 {
+    use GeneratesRetailCompendiumUrls;
+
     private const DESKTOP_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36';
 
     #[Test]

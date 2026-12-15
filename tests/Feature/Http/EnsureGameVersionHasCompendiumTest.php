@@ -13,14 +13,14 @@ use Tests\TestCases\PublicTestCase;
 final class EnsureGameVersionHasCompendiumTest extends PublicTestCase
 {
     #[Test]
-    public function handle_givenUserOnRetail_showsTheCompendium(): void
+    public function handle_givenRetailUrlForUserOnClassicEra_showsTheCompendium(): void
     {
         // Arrange
-        $user = User::factory()->create(['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL]]);
+        $user = User::factory()->create(['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_CLASSIC_ERA]]);
 
         try {
             // Act
-            $response = $this->actingAs($user)->get(route('compendium.index'));
+            $response = $this->actingAs($user)->get(route('compendium.index', ['gameVersion' => GameVersion::GAME_VERSION_RETAIL]));
 
             // Assert
             $response->assertOk();
@@ -30,14 +30,14 @@ final class EnsureGameVersionHasCompendiumTest extends PublicTestCase
     }
 
     #[Test]
-    public function handle_givenUserOnClassicEra_redirectsHomeWithWarning(): void
+    public function handle_givenClassicEraUrlForUserOnRetail_redirectsHomeWithWarning(): void
     {
         // Arrange
-        $user = User::factory()->create(['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_CLASSIC_ERA]]);
+        $user = User::factory()->create(['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL]]);
 
         try {
             // Act
-            $response = $this->actingAs($user)->get(route('npc.compendium.index'));
+            $response = $this->actingAs($user)->get(route('npc.compendium.index', ['gameVersion' => GameVersion::GAME_VERSION_CLASSIC_ERA]));
 
             // Assert
             $response->assertRedirect(route('home'));
@@ -48,16 +48,16 @@ final class EnsureGameVersionHasCompendiumTest extends PublicTestCase
     }
 
     #[Test]
-    public function handle_givenGuestWithClassicEraCookie_redirectsHome(): void
+    public function handle_givenGuestOnClassicEraUrlWithRetailCookie_redirectsHome(): void
     {
         // Arrange
         $this->actingAsGuest();
-        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
-        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_CLASSIC_ERA);
+        $this->withUnencryptedCookie('game_version', GameVersion::GAME_VERSION_RETAIL);
+        $this->app['request']->cookies->set('game_version', GameVersion::GAME_VERSION_RETAIL);
 
         try {
             // Act
-            $response = $this->get(route('compendium.class.index'));
+            $response = $this->get(route('compendium.class.index', ['gameVersion' => GameVersion::GAME_VERSION_CLASSIC_ERA]));
 
             // Assert
             $response->assertRedirect(route('home'));
@@ -67,14 +67,14 @@ final class EnsureGameVersionHasCompendiumTest extends PublicTestCase
     }
 
     #[Test]
-    public function handle_givenAjaxSearchOnRetail_reachesTheController(): void
+    public function handle_givenAjaxSearchOnRetailUrlForUserOnClassicEra_reachesTheController(): void
     {
         // Arrange
-        $user = User::factory()->create(['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL]]);
+        $user = User::factory()->create(['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_CLASSIC_ERA]]);
 
         try {
             // Act
-            $response = $this->actingAs($user)->call('GET', route('ajax.npc.compendium.search'), [], [], [], [
+            $response = $this->actingAs($user)->call('GET', route('ajax.npc.compendium.search', ['gameVersion' => GameVersion::GAME_VERSION_RETAIL]), [], [], [], [
                 'HTTP_X-Requested-With' => 'XMLHttpRequest',
             ]);
 
@@ -86,14 +86,14 @@ final class EnsureGameVersionHasCompendiumTest extends PublicTestCase
     }
 
     #[Test]
-    public function handle_givenAjaxSearchOnClassicEra_returnsNotFound(): void
+    public function handle_givenAjaxSearchOnClassicEraUrlForUserOnRetail_returnsNotFound(): void
     {
         // Arrange
-        $user = User::factory()->create(['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_CLASSIC_ERA]]);
+        $user = User::factory()->create(['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL]]);
 
         try {
             // Act
-            $response = $this->actingAs($user)->call('GET', route('ajax.npc.compendium.search'), [], [], [], [
+            $response = $this->actingAs($user)->call('GET', route('ajax.npc.compendium.search', ['gameVersion' => GameVersion::GAME_VERSION_CLASSIC_ERA]), [], [], [], [
                 'HTTP_X-Requested-With' => 'XMLHttpRequest',
             ]);
 

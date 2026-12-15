@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\Fixtures\Traits\CreatesSpell;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Controller')]
@@ -17,6 +18,8 @@ use Tests\TestCases\PublicTestCase;
 #[Group('EncounterMechanics')]
 final class NpcCompendiumControllerEncounterMechanicsTest extends PublicTestCase
 {
+    use GeneratesRetailCompendiumUrls;
+
     use CreatesNpc;
     use CreatesSpell;
 

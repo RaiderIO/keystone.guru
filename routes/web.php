@@ -124,6 +124,7 @@ use App\Http\Middleware\HandsAiManagedDungeonRouteOverToUser;
 use App\Http\Middleware\VerifyGithubWebhookSignature;
 use App\Http\Middleware\WowheadCors;
 use App\Models\DungeonDifficulty;
+use App\Models\GameVersion\GameVersion;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route as RoutingRoute;
 use Symfony\Component\HttpFoundation\Response;
@@ -192,37 +193,44 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
     });
 
     // Compendium
-    Route::prefix('compendium')->middleware('game_version_compendium')->group(static function () {
-        Route::get('/', [CompendiumController::class, 'index'])->name('compendium.index');
-        // Every page whose content is scoped to a dungeon lives under the dungeon it is about.
-        // The literal segment keeps the slug unambiguous, so no section here can ever be mistaken
-        // for a dungeon (or the other way around) no matter what a dungeon is called.
-        Route::prefix('dungeon/{dungeon}')->group(static function () {
-            Route::get('npc', [NpcCompendiumController::class, 'indexDungeon'])->name('npc.compendium.index.dungeon');
-            Route::get('spell', [SpellCompendiumController::class, 'indexDungeon'])->name('spell.compendium.index.dungeon');
-            Route::get('activity', [NpcCompendiumController::class, 'activity'])->name('compendium.activity');
-            Route::get('activity/{date}', [NpcCompendiumController::class, 'activityDay'])->name('compendium.activity.day');
-            Route::get('tuning', [SpellTuningCompendiumController::class, 'indexDungeon'])->name('compendium.tuning');
-            // withoutScopedBindings: a child binding with a custom key is scoped to its parent by
-            // default, which would have Laravel resolve the class through $dungeon->characterClasses()
-            Route::get('class/{characterClass:slug}', [ClassCompendiumController::class, 'showDungeon'])
-                ->withoutScopedBindings()->name('compendium.class.show.dungeon');
+    // withoutScopedBindings: {gameVersion} would otherwise become the scoping parent of every child binding
+    Route::prefix('compendium/{gameVersion}')->where(['gameVersion' => GameVersion::routeKeyPattern()])
+        ->middleware('game_version_compendium')->withoutScopedBindings()->group(static function () {
+            Route::get('/', [CompendiumController::class, 'index'])->name('compendium.index');
+            // Every page whose content is scoped to a dungeon lives under the dungeon it is about.
+            // The literal segment keeps the slug unambiguous, so no section here can ever be mistaken
+            // for a dungeon (or the other way around) no matter what a dungeon is called.
+            Route::prefix('dungeon/{dungeon}')->group(static function () {
+                Route::get('npc', [NpcCompendiumController::class, 'indexDungeon'])->name('npc.compendium.index.dungeon');
+                Route::get('spell', [SpellCompendiumController::class, 'indexDungeon'])->name('spell.compendium.index.dungeon');
+                Route::get('activity', [NpcCompendiumController::class, 'activity'])->name('compendium.activity');
+                Route::get('activity/{date}', [NpcCompendiumController::class, 'activityDay'])->name('compendium.activity.day');
+                Route::get('tuning', [SpellTuningCompendiumController::class, 'indexDungeon'])->name('compendium.tuning');
+                // withoutScopedBindings: a child binding with a custom key is scoped to its parent by
+                // default, which would have Laravel resolve the class through $dungeon->characterClasses()
+                Route::get('class/{characterClass:slug}', [ClassCompendiumController::class, 'showDungeon'])
+                    ->withoutScopedBindings()->name('compendium.class.show.dungeon');
+            });
+            Route::prefix('npc')->group(static function () {
+                Route::get('/', [NpcCompendiumController::class, 'index'])->name('npc.compendium.index');
+                Route::get('/{npc}', [NpcCompendiumController::class, 'show'])->name('npc.compendium.show');
+            });
+            Route::prefix('spell')->group(static function () {
+                Route::get('/', [SpellCompendiumController::class, 'index'])->name('spell.compendium.index');
+                Route::get('/{spell}', [SpellCompendiumController::class, 'show'])->name('spell.compendium.show');
+            });
+            Route::get('activity', [NpcCompendiumController::class, 'activityIndex'])->name('compendium.activity.index');
+            Route::get('tuning', [SpellTuningCompendiumController::class, 'index'])->name('compendium.tuning.index');
+            Route::prefix('class')->group(static function () {
+                Route::get('/', [ClassCompendiumController::class, 'index'])->name('compendium.class.index');
+                Route::get('/{characterClass:slug}', [ClassCompendiumController::class, 'show'])->name('compendium.class.show');
+            });
         });
-        Route::prefix('npc')->group(static function () {
-            Route::get('/', [NpcCompendiumController::class, 'index'])->name('npc.compendium.index');
-            Route::get('/{npc}', [NpcCompendiumController::class, 'show'])->name('npc.compendium.show');
-        });
-        Route::prefix('spell')->group(static function () {
-            Route::get('/', [SpellCompendiumController::class, 'index'])->name('spell.compendium.index');
-            Route::get('/{spell}', [SpellCompendiumController::class, 'show'])->name('spell.compendium.show');
-        });
-        Route::get('activity', [NpcCompendiumController::class, 'activityIndex'])->name('compendium.activity.index');
-        Route::get('tuning', [SpellTuningCompendiumController::class, 'index'])->name('compendium.tuning.index');
-        Route::prefix('class')->group(static function () {
-            Route::get('/', [ClassCompendiumController::class, 'index'])->name('compendium.class.index');
-            Route::get('/{characterClass:slug}', [ClassCompendiumController::class, 'show'])->name('compendium.class.show');
-        });
-    });
+    // Compendium URLs from before they carried a game version, all of which were Retail. A path that already starts
+    // with a game version key (in any case) is not one of them: redirecting it would prefix the key again, forever
+    Route::get('compendium/{path?}', [CompendiumController::class, 'redirectToRetail'])
+        ->where('path', sprintf('(?!(?i:%s)(?:/|$)).*', GameVersion::routeKeyPattern()))
+        ->name('compendium.legacy');
 
     // Game version toggle
     Route::prefix('gameversion')->group(static function () {
@@ -779,14 +787,15 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
         });
 
         // Compendium
-        Route::prefix('compendium')->middleware('game_version_compendium')->group(static function () {
-            Route::prefix('npc')->group(static function () {
-                Route::get('/', [NpcCompendiumController::class, 'get'])->name('ajax.npc.compendium.search');
+        Route::prefix('compendium/{gameVersion}')->where(['gameVersion' => GameVersion::routeKeyPattern()])
+            ->middleware('game_version_compendium')->group(static function () {
+                Route::prefix('npc')->group(static function () {
+                    Route::get('/', [NpcCompendiumController::class, 'get'])->name('ajax.npc.compendium.search');
+                });
+                Route::prefix('spell')->group(static function () {
+                    Route::get('/', [SpellCompendiumController::class, 'get'])->name('ajax.spell.compendium.search');
+                });
             });
-            Route::prefix('spell')->group(static function () {
-                Route::get('/', [SpellCompendiumController::class, 'get'])->name('ajax.spell.compendium.search');
-            });
-        });
 
         // Must be an admin to perform these actions
         Route::middleware(['auth', 'role:admin'])->group(static function () {

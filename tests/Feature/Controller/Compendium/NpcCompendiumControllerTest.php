@@ -28,12 +28,15 @@ use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Feature\Traits\ReadsDungeonSelect;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\CreatesNpc;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Controller')]
 #[Group('Compendium')]
 final class NpcCompendiumControllerTest extends PublicTestCase
 {
+    use GeneratesRetailCompendiumUrls;
+
     use CreatesDungeon;
     use CreatesNpc;
     use ProvidesDungeon;
@@ -140,14 +143,11 @@ final class NpcCompendiumControllerTest extends PublicTestCase
     #[Test]
     public function indexDungeon_givenDungeonNotOfferedByTheFilter_stillDrivesTheTableFromTheUrlDungeon(): void
     {
-        // Arrange - the dungeon filter only lists dungeons mapped for the visitor's game version, so
-        // a dungeon outside it is not among its options. The table must still show the URL's dungeon
-        $otherGameVersion = GameVersion::query()
-            ->where('id', '!=', GameVersion::getUserOrDefaultGameVersion(User::findOrFail(1))->id)
-            ->firstOrFail();
+        // Arrange - the dungeon filter only lists the current season's dungeons, so a Retail dungeon outside it is
+        // not among its options. The table must still show the URL's dungeon
         $dungeon = $this->createDungeon(
             ['active' => true],
-            mappingVersionAttributes: ['game_version_id' => $otherGameVersion->id],
+            mappingVersionAttributes: ['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL]],
         );
 
         // Act
@@ -163,7 +163,7 @@ final class NpcCompendiumControllerTest extends PublicTestCase
     public function indexDungeon_givenUnknownDungeonSlug_returnsNotFound(): void
     {
         // Act
-        $response = $this->get('/compendium/dungeon/not-a-dungeon/npc');
+        $response = $this->get('/compendium/retail/dungeon/not-a-dungeon/npc');
 
         // Assert
         $response->assertNotFound();
@@ -498,7 +498,7 @@ final class NpcCompendiumControllerTest extends PublicTestCase
         $this->assertNotNull($npc);
 
         // Act
-        $response = $this->get(sprintf('/compendium/npc/%d', $npc->id));
+        $response = $this->get(sprintf('/compendium/retail/npc/%d', $npc->id));
 
         // Assert
         $response->assertRedirect(route('npc.compendium.show', $npc));
@@ -513,7 +513,7 @@ final class NpcCompendiumControllerTest extends PublicTestCase
         $this->assertNotNull($npc);
 
         // Act
-        $response = $this->get(sprintf('/compendium/npc/%d-wrong-slug', $npc->id));
+        $response = $this->get(sprintf('/compendium/retail/npc/%d-wrong-slug', $npc->id));
 
         // Assert
         $response->assertRedirect(route('npc.compendium.show', $npc));

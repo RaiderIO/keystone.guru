@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Compendium;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Compendium\CompendiumDungeonFormRequest;
 use App\Models\CharacterClass;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
@@ -18,7 +20,6 @@ use App\Service\CombatLog\DataExtractors\SpellCounters\SpellCounterDefinitionInt
 use App\Service\CombatLog\DataExtractors\SpellCounters\SpellCounterDefinitions;
 use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
-use App\Service\View\RequestViewContextInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +27,8 @@ use Illuminate\View\View;
 
 class ClassCompendiumController extends Controller
 {
+    use ResolvesCompendiumContextDungeon;
+
     /**
      * Classes that have a spell reflect ability, mapped to the icon shown in the section header.
      * Warrior's Spell Reflection is the only one that matters in Mythic+ - the Warlock's Nether Ward
@@ -36,10 +39,14 @@ class ClassCompendiumController extends Controller
         CharacterClass::CHARACTER_CLASS_WARRIOR => 'ability_warrior_shieldreflection',
     ];
 
-    public function index(CharacterClassRepositoryInterface $characterClassRepository): View
-    {
+    public function index(
+        GameVersion                       $gameVersion,
+        CharacterClassRepositoryInterface $characterClassRepository,
+        DungeonServiceInterface           $dungeonService,
+    ): View {
         return view('compendium.class.index', [
             'characterClasses' => $characterClassRepository->getAllOrderedByName(),
+            'contextDungeon'   => $this->getContextDungeonForGameVersion($gameVersion, $dungeonService),
         ]);
     }
 
@@ -50,30 +57,32 @@ class ClassCompendiumController extends Controller
      * Deliberately a 302: the target depends on the visitor's own context dungeon, so a permanent
      * redirect would get cached and pin one dungeon into every later visit.
      */
-    public function show(CharacterClass $characterClass): RedirectResponse
+    public function show(GameVersion $gameVersion, CharacterClass $characterClass, DungeonServiceInterface $dungeonService): RedirectResponse
     {
         return redirect()->route('compendium.class.show.dungeon', [
             'characterClass' => $characterClass,
-            'dungeon'        => app(RequestViewContextInterface::class)->getCurrentDungeonContext(),
+            'dungeon'        => $this->getContextDungeonForGameVersion($gameVersion, $dungeonService),
         ]);
     }
 
     /**
-     * Parameters follow the URL's order (/compendium/dungeon/{dungeon}/class/{characterClass}) - a
+     * Parameters follow the URL's order (/compendium/{gameVersion}/dungeon/{dungeon}/class/{characterClass}) - a
      * route registered with first-class callable syntax binds them positionally, not by name.
      */
     public function showDungeon(
-        Dungeon                  $dungeon,
-        CharacterClass           $characterClass,
-        DungeonServiceInterface  $dungeonService,
-        SpellRepositoryInterface $spellRepository,
-        NpcRepositoryInterface   $npcRepository,
+        CompendiumDungeonFormRequest $request,
+        GameVersion                  $gameVersion,
+        Dungeon                      $dungeon,
+        CharacterClass               $characterClass,
+        DungeonServiceInterface      $dungeonService,
+        SpellRepositoryInterface     $spellRepository,
+        NpcRepositoryInterface       $npcRepository,
     ): View {
         // The URL is the source of truth for which dungeon is being viewed - make it the context
         // dungeon as well, so the header's dungeon selection follows along (as on explore/heatmap)
         $dungeonService->setDungeonContext($dungeon, Auth::user(), app(GuestContext::class));
 
-        $mappingVersion = $dungeon->getCurrentMappingVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), Auth::user());
+        $mappingVersion = $dungeon->getCurrentMappingVersion($gameVersion, Auth::user());
 
         // Alphabetically by the name the player actually reads: they look up the spell they are about
         // to press. Spell id - the order this arrives in otherwise - reshuffles the whole table every
@@ -105,7 +114,7 @@ class ClassCompendiumController extends Controller
             'reflectSection'                => $this->getReflectSection($characterClass, $dungeon, $mappingVersion, $spellRepository, $npcRepository),
             // HeaderComposer only injects this into the header view itself - the dungeon context
             // links this page overrides are built in the view, so it needs its own copy
-            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion(app(RequestViewContextInterface::class)->getCurrentUserGameVersion(), GameServerRegion::getUserOrDefaultRegion(Auth::user())),
+            'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($gameVersion, GameServerRegion::getUserOrDefaultRegion(Auth::user())),
         ]);
     }
 

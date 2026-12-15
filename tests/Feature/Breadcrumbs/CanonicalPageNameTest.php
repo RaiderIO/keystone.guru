@@ -6,11 +6,14 @@ use Diglactic\Breadcrumbs\Breadcrumbs;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Breadcrumbs')]
 final class CanonicalPageNameTest extends PublicTestCase
 {
+    use GeneratesRetailCompendiumUrls;
+
     #[Test]
     #[DataProvider('sitePageProvider')]
     public function breadcrumbGenerate_givenSitePage_returnsTheNameOfItsTitleAndHeader(

@@ -611,4 +611,103 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
             'fetched_data_at' => Carbon::today(),
         ]);
     }
+
+    #[Test]
+    public function buildEventFeed_givenNpcEventsOfTwoGameVersions_returnsOnlyThoseOfTheGivenGameVersion(): void
+    {
+        // Arrange
+        $npc      = $this->createTestNpc();
+        $eventIds = $this->createNpcEventPerGameVersion();
+
+        try {
+            $npc->load('npcSpells');
+
+            // Act
+            $retailFeedIds = $this->service->buildEventFeed($npc, GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail())->pluck('id')->sort()->values()->all();
+            $mopFeedIds    = $this->service->buildEventFeed($npc, GameVersion::query()->where('key', GameVersion::GAME_VERSION_MOP)->firstOrFail())->pluck('id')->all();
+
+            // Assert
+            $this->assertSame([$eventIds['unrecorded'], $eventIds['retail']], $retailFeedIds);
+            $this->assertSame([$eventIds['mop']], $mopFeedIds);
+        } finally {
+            CombatLogNpcEvent::query()->whereIn('id', $eventIds)->delete();
+            $npc->delete();
+        }
+    }
+
+    #[Test]
+    public function getEventsForDate_givenNpcEventsOfTwoGameVersions_returnsOnlyThoseOfTheGivenGameVersion(): void
+    {
+        // Arrange
+        $npc      = $this->createTestNpc();
+        $eventIds = $this->createNpcEventPerGameVersion();
+
+        try {
+            // Act
+            $mopEventIds = $this->service->getEventsForDate(
+                Carbon::parse('2000-01-02'),
+                null,
+                GameVersion::query()->where('key', GameVersion::GAME_VERSION_MOP)->firstOrFail(),
+            )->pluck('id')->all();
+
+            // Assert
+            $this->assertSame([$eventIds['mop']], $mopEventIds);
+        } finally {
+            CombatLogNpcEvent::query()->whereIn('id', $eventIds)->delete();
+            $npc->delete();
+        }
+    }
+
+    #[Test]
+    public function getActivityDates_givenDateWithOnlyAnotherGameVersionsEvents_omitsThatDate(): void
+    {
+        // Arrange
+        $npc   = $this->createTestNpc();
+        $event = CombatLogNpcEvent::create([
+            'npc_id'          => self::TEST_NPC_ID,
+            'game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_MOP],
+            'event_type'      => CombatLogNpcEventType::CharacteristicAdded->value,
+            'model_class'     => Characteristic::class,
+            'model_id'        => 1,
+        ]);
+        CombatLogNpcEvent::where('id', $event->id)->update(['created_at' => '2000-01-03 12:00:00']);
+
+        try {
+            // Act
+            $retailDates = collect($this->service->getActivityDates(PHP_INT_MAX, null, GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail())->items());
+            $mopDates    = collect($this->service->getActivityDates(PHP_INT_MAX, null, GameVersion::query()->where('key', GameVersion::GAME_VERSION_MOP)->firstOrFail())->items());
+
+            // Assert
+            $this->assertFalse($retailDates->contains('2000-01-03'));
+            $this->assertTrue($mopDates->contains('2000-01-03'));
+        } finally {
+            $event->delete();
+            $npc->delete();
+        }
+    }
+
+    /**
+     * @return array{unrecorded: int, retail: int, mop: int}
+     */
+    private function createNpcEventPerGameVersion(): array
+    {
+        $result = [];
+        foreach ([
+            'unrecorded' => null,
+            'retail'     => GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL],
+            'mop'        => GameVersion::ALL[GameVersion::GAME_VERSION_MOP],
+        ] as $name => $gameVersionId) {
+            $event = CombatLogNpcEvent::create([
+                'npc_id'          => self::TEST_NPC_ID,
+                'game_version_id' => $gameVersionId,
+                'event_type'      => CombatLogNpcEventType::CharacteristicAdded->value,
+                'model_class'     => Characteristic::class,
+                'model_id'        => 1,
+            ]);
+            CombatLogNpcEvent::where('id', $event->id)->update(['created_at' => '2000-01-02 12:00:00']);
+            $result[$name] = $event->id;
+        }
+
+        return $result;
+    }
 }

@@ -246,7 +246,7 @@ $getFloorSwitchFloors = static fn() => $floorSwitchFloors ?? ($isAdmin ? $dungeo
     'tilesBaseUrl' => $tilesBaseUrl,
     'parameters' => $parameters,
     'floorId' => $floor->id,
-    'npcCompendiumBaseUrl' => app(RequestViewContextInterface::class)->getCurrentUserGameVersion()->has_compendium ? url('/compendium/npc') : null,
+    'npcCompendiumBaseUrl' => app(RequestViewContextInterface::class)->getCurrentUserGameVersion()->has_compendium ? route('npc.compendium.index', ['gameVersion' => app(RequestViewContextInterface::class)->getCurrentUserGameVersion()]) : null,
     'canvasEnemyRenderer' => $canvasEnemyRenderer,
     'walkGraphLayerStyle' => $walkGraphLayerStyle,
 ], $adminOptions)])

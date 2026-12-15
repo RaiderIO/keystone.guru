@@ -7,6 +7,7 @@ use App\Models\PublishedState;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 /**
@@ -18,6 +19,8 @@ use Tests\TestCases\PublicTestCase;
 #[Group('DungeonRoute')]
 final class DungeonRouteViewNpcCompendiumOptionsTest extends PublicTestCase
 {
+    use GeneratesRetailCompendiumUrls;
+
     #[Test]
     public function view_givenPublishedRoute_exposesNpcCompendiumBaseUrlToMapJs(): void
     {
@@ -35,7 +38,7 @@ final class DungeonRouteViewNpcCompendiumOptionsTest extends PublicTestCase
             $response->assertOk();
             $response->assertDontSee('"npcCompendiumEnabled"', false);
             $response->assertSee(
-                '"npcCompendiumBaseUrl":"' . str_replace('/', '\/', url('/compendium/npc')),
+                '"npcCompendiumBaseUrl":"' . str_replace('/', '\/', url('/compendium/retail/npc')),
                 false,
             );
         } finally {

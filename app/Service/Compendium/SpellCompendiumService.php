@@ -4,14 +4,16 @@ namespace App\Service\Compendium;
 
 use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogSpellEvent;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 class SpellCompendiumService implements SpellCompendiumServiceInterface
 {
-    public function buildEventFeed(Spell $spell): Collection
+    public function buildEventFeed(Spell $spell, ?GameVersion $gameVersion = null): Collection
     {
         if (KnownSpell::isBlockedInCombatLogs($spell->id)) {
             return collect();
@@ -19,6 +21,7 @@ class SpellCompendiumService implements SpellCompendiumServiceInterface
 
         $spellEvents = CombatLogSpellEvent::query()
             ->where('spell_id', $spell->id)
+            ->when($gameVersion, static fn(Builder $builder, GameVersion $gameVersion) => $builder->forGameVersion($gameVersion))
             ->latest('created_at')
             ->limit(50)
             ->get();
@@ -29,6 +32,7 @@ class SpellCompendiumService implements SpellCompendiumServiceInterface
         $npcEvents = CombatLogNpcEvent::query()
             ->where('model_class', Spell::class)
             ->where('model_id', $spell->id)
+            ->when($gameVersion, static fn(Builder $builder, GameVersion $gameVersion) => $builder->forGameVersion($gameVersion))
             ->latest('created_at')
             ->limit(50)
             ->get();

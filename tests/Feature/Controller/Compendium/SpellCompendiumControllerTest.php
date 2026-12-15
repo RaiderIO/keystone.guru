@@ -23,12 +23,15 @@ use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Feature\Traits\ReadsDungeonSelect;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\CreatesSpell;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Controller')]
 #[Group('Compendium')]
 final class SpellCompendiumControllerTest extends PublicTestCase
 {
+    use GeneratesRetailCompendiumUrls;
+
     use CreatesDungeon;
     use CreatesSpell;
     use ProvidesDungeon;
@@ -132,14 +135,11 @@ final class SpellCompendiumControllerTest extends PublicTestCase
     #[Test]
     public function indexDungeon_givenDungeonNotOfferedByTheFilter_stillDrivesTheTableFromTheUrlDungeon(): void
     {
-        // Arrange - the dungeon filter only lists dungeons mapped for the visitor's game version, so
-        // a dungeon outside it is not among its options. The table must still show the URL's dungeon
-        $otherGameVersion = GameVersion::query()
-            ->where('id', '!=', GameVersion::getUserOrDefaultGameVersion(User::findOrFail(1))->id)
-            ->firstOrFail();
+        // Arrange - the dungeon filter only lists the current season's dungeons, so a Retail dungeon outside it is
+        // not among its options. The table must still show the URL's dungeon
         $dungeon = $this->createDungeon(
             ['active' => true],
-            mappingVersionAttributes: ['game_version_id' => $otherGameVersion->id],
+            mappingVersionAttributes: ['game_version_id' => GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL]],
         );
 
         // Act
@@ -155,7 +155,7 @@ final class SpellCompendiumControllerTest extends PublicTestCase
     public function indexDungeon_givenUnknownDungeonSlug_returnsNotFound(): void
     {
         // Act
-        $response = $this->get('/compendium/dungeon/not-a-dungeon/spell');
+        $response = $this->get('/compendium/retail/dungeon/not-a-dungeon/spell');
 
         // Assert
         $response->assertNotFound();
@@ -242,7 +242,7 @@ final class SpellCompendiumControllerTest extends PublicTestCase
         $this->assertNotNull($spell);
 
         // Act
-        $response = $this->get(sprintf('/compendium/spell/%d', $spell->id));
+        $response = $this->get(sprintf('/compendium/retail/spell/%d', $spell->id));
 
         // Assert
         $response->assertRedirect(route('spell.compendium.show', $spell));
@@ -257,7 +257,7 @@ final class SpellCompendiumControllerTest extends PublicTestCase
         $this->assertNotNull($spell);
 
         // Act
-        $response = $this->get(sprintf('/compendium/spell/%d-wrong-slug', $spell->id));
+        $response = $this->get(sprintf('/compendium/retail/spell/%d-wrong-slug', $spell->id));
 
         // Assert
         $response->assertRedirect(route('spell.compendium.show', $spell));
