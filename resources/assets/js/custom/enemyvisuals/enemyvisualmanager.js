@@ -1,10 +1,17 @@
 // @ts-nocheck
+import {RafWorkQueue} from '../rafworkqueue.js';
+import {Signalable} from '../signalable.js';
+import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
+import {EnemyPatrolMapObjectGroup} from '../mapobjectgroups/enemypatrolmapobjectgroup.js';
+import {EnemyForcesCheckpointMapObjectGroup} from '../mapobjectgroups/enemyforcescheckpointmapobjectgroup.js';
+import {EnemyMarkerCuller} from './enemymarkerculler.js';
+
 // Time budget (ms) for a single frame of the RafWorkQueue draining _visualRefreshQueue before it
 // re-queues itself for the next frame. Chosen to leave headroom in a 16.7ms (60fps) frame for
 // everything else the browser needs to do (layout, paint, input handling).
-const ENEMY_VISUAL_REFRESH_FRAME_BUDGET_MS = 8;
+export const ENEMY_VISUAL_REFRESH_FRAME_BUDGET_MS = 8;
 
-class EnemyVisualManager extends Signalable {
+export class EnemyVisualManager extends Signalable {
 
     constructor(map) {
         super();
@@ -513,8 +520,4 @@ class EnemyVisualManager extends Signalable {
 
         this._isMapBeingDragged = false;
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: EnemyVisualManager});
 }

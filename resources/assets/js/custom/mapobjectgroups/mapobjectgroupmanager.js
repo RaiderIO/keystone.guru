@@ -1,5 +1,28 @@
 // @ts-nocheck
-class MapObjectGroupManager extends Signalable {
+import {MAP_OBJECT_GROUP_ARROW, MAP_OBJECT_GROUP_BRUSHLINE, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER, MAP_OBJECT_GROUP_DUNGEON_START, MAP_OBJECT_GROUP_DUNGEON_TRANSPORT, MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT, MAP_OBJECT_GROUP_ENEMY_PACK, MAP_OBJECT_GROUP_ENEMY_PATROL, MAP_OBJECT_GROUP_FLOOR_UNION, MAP_OBJECT_GROUP_FLOOR_UNION_AREA, MAP_OBJECT_GROUP_KILLZONE, MAP_OBJECT_GROUP_KILLZONE_PATH, MAP_OBJECT_GROUP_MAPICON, MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK, MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_PATH, MAP_OBJECT_GROUP_PLAYER_POSITION, MAP_OBJECT_GROUP_USER_MOUSE_POSITION, MAP_OBJECT_GROUP_WALK_GRAPH} from '../constants.js';
+import {Signalable} from '../signalable.js';
+import {MapObjectGroup} from './mapobjectgroup.js';
+import {BrushlineMapObjectGroup} from './brushlinemapobjectgroup.js';
+import {ArrowMapObjectGroup} from './arrowmapobjectgroup.js';
+import {DungeonFloorSwitchMarkerMapObjectGroup} from './dungeonfloorswitchmarkermapobjectgroup.js';
+import {DungeonStartMapObjectGroup} from './dungeonstartmapobjectgroup.js';
+import {DungeonTransportMapObjectGroup} from './dungeontransportmapobjectgroup.js';
+import {EnemyMapObjectGroup} from './enemymapobjectgroup.js';
+import {EnemyPackMapObjectGroup} from './enemypackmapobjectgroup.js';
+import {EnemyPatrolMapObjectGroup} from './enemypatrolmapobjectgroup.js';
+import {KillZoneMapObjectGroup} from './killzonemapobjectgroup.js';
+import {KillZonePathMapObjectGroup} from './killzonepathmapobjectgroup.js';
+import {PathMapObjectGroup} from './pathmapobjectgroup.js';
+import {MapIconMapObjectGroup} from './mapiconmapobjectgroup.js';
+import {UserMousePositionMapObjectGroup} from './usermousepositionmapobjectgroup.js';
+import {PlayerPositionMapObjectGroup} from './playerpositionmapobjectgroup.js';
+import {MountableAreaMapObjectGroup} from './mountableareamapobjectgroup.js';
+import {EnemyForcesCheckpointMapObjectGroup} from './enemyforcescheckpointmapobjectgroup.js';
+import {FloorUnionMapObjectGroup} from './floorunionmapobjectgroup.js';
+import {FloorUnionAreaMapObjectGroup} from './floorunionareamapobjectgroup.js';
+import {WalkGraphMapObjectGroup} from './walkgraphmapobjectgroup.js';
+
+export class MapObjectGroupManager extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
         LOADED: 'loaded',
@@ -302,10 +325,4 @@ class MapObjectGroupManager extends Signalable {
 
         this.signal(MapObjectGroupManager.SIGNALS.UPDATED);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {MapObjectGroupManager});
 }

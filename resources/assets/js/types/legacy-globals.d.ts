@@ -39,6 +39,11 @@ import type * as enemyforcescheckpointmapobjectgroup from '../custom/mapobjectgr
 import type * as floorunionmapobjectgroup from '../custom/mapobjectgroups/floorunionmapobjectgroup.js';
 import type * as floorunionareamapobjectgroup from '../custom/mapobjectgroups/floorunionareamapobjectgroup.js';
 import type * as walkgraphmapobjectgroup from '../custom/mapobjectgroups/walkgraphmapobjectgroup.js';
+import type * as mapobjectgroupmanager from '../custom/mapobjectgroups/mapobjectgroupmanager.js';
+import type * as enemymarkerculler from '../custom/enemyvisuals/enemymarkerculler.js';
+import type * as enemyvisualmanager from '../custom/enemyvisuals/enemyvisualmanager.js';
+import type * as enemyforcesmanager from '../custom/enemyforces/enemyforcesmanager.js';
+import type * as livesessionenemyforcesmanager from '../custom/enemyforces/livesessionenemyforcesmanager.js';
 
 declare global {
     // colorutil.js
@@ -449,4 +454,28 @@ declare global {
     // mapobjectgroups/walkgraphmapobjectgroup.js
     var WalkGraphMapObjectGroup: typeof walkgraphmapobjectgroup.WalkGraphMapObjectGroup;
     type WalkGraphMapObjectGroup = walkgraphmapobjectgroup.WalkGraphMapObjectGroup;
+
+    // mapobjectgroups/mapobjectgroupmanager.js
+    var MapObjectGroupManager: typeof mapobjectgroupmanager.MapObjectGroupManager;
+    type MapObjectGroupManager = mapobjectgroupmanager.MapObjectGroupManager;
+
+    // enemyvisuals/enemymarkerculler.js
+    var ENEMY_CULL_CLASS: typeof enemymarkerculler.ENEMY_CULL_CLASS;
+    var ENEMY_CULL_BOUNDS_PADDING: typeof enemymarkerculler.ENEMY_CULL_BOUNDS_PADDING;
+    var ENEMY_CULL_MIN_ENEMIES: typeof enemymarkerculler.ENEMY_CULL_MIN_ENEMIES;
+    var EnemyMarkerCuller: typeof enemymarkerculler.EnemyMarkerCuller;
+    type EnemyMarkerCuller = enemymarkerculler.EnemyMarkerCuller;
+
+    // enemyvisuals/enemyvisualmanager.js
+    var ENEMY_VISUAL_REFRESH_FRAME_BUDGET_MS: typeof enemyvisualmanager.ENEMY_VISUAL_REFRESH_FRAME_BUDGET_MS;
+    var EnemyVisualManager: typeof enemyvisualmanager.EnemyVisualManager;
+    type EnemyVisualManager = enemyvisualmanager.EnemyVisualManager;
+
+    // enemyforces/enemyforcesmanager.js
+    var EnemyForcesManager: typeof enemyforcesmanager.EnemyForcesManager;
+    type EnemyForcesManager = enemyforcesmanager.EnemyForcesManager;
+
+    // enemyforces/livesessionenemyforcesmanager.js
+    var LiveSessionEnemyForcesManager: typeof livesessionenemyforcesmanager.LiveSessionEnemyForcesManager;
+    type LiveSessionEnemyForcesManager = livesessionenemyforcesmanager.LiveSessionEnemyForcesManager;
 }

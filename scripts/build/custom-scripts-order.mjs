@@ -12,15 +12,9 @@ export const customScripts = [
     // Pre-compiled handlebars
     'resources/assets/js/handlebars.js',
 
-    // colorutil.js through signalable.js, the map plugins and the map object groups are ES modules, bundled by
-    // scripts/build/modules.mjs into custom-modules-{version}.js; the layout loads that bundle first
-
-    // Depends on the above
-    'resources/assets/js/custom/mapobjectgroups/mapobjectgroupmanager.js',
-    'resources/assets/js/custom/enemyvisuals/enemymarkerculler.js',
-    'resources/assets/js/custom/enemyvisuals/enemyvisualmanager.js',
-    'resources/assets/js/custom/enemyforces/enemyforcesmanager.js',
-    'resources/assets/js/custom/enemyforces/livesessionenemyforcesmanager.js',
+    // colorutil.js through signalable.js, the map plugins, the map object groups and the managers that
+    // depend on them are ES modules, bundled by scripts/build/modules.mjs into custom-modules-{version}.js;
+    // the layout loads that bundle first
 
     // Map Context
     'resources/assets/js/custom/mapcontext/mapcontext.js',

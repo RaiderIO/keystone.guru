@@ -40,6 +40,11 @@ import * as enemyforcescheckpointmapobjectgroup from './mapobjectgroups/enemyfor
 import * as floorunionmapobjectgroup from './mapobjectgroups/floorunionmapobjectgroup.js';
 import * as floorunionareamapobjectgroup from './mapobjectgroups/floorunionareamapobjectgroup.js';
 import * as walkgraphmapobjectgroup from './mapobjectgroups/walkgraphmapobjectgroup.js';
+import * as mapobjectgroupmanager from './mapobjectgroups/mapobjectgroupmanager.js';
+import * as enemymarkerculler from './enemyvisuals/enemymarkerculler.js';
+import * as enemyvisualmanager from './enemyvisuals/enemyvisualmanager.js';
+import * as enemyforcesmanager from './enemyforces/enemyforcesmanager.js';
+import * as livesessionenemyforcesmanager from './enemyforces/livesessionenemyforcesmanager.js';
 
 Object.assign(
     globalThis,
@@ -79,4 +84,9 @@ Object.assign(
     floorunionmapobjectgroup,
     floorunionareamapobjectgroup,
     walkgraphmapobjectgroup,
+    mapobjectgroupmanager,
+    enemymarkerculler,
+    enemyvisualmanager,
+    enemyforcesmanager,
+    livesessionenemyforcesmanager,
 );
