@@ -117,7 +117,7 @@ describe('StateManager.setMapContext', () => {
 
         stateManager.setMapContext(raw);
 
-        expect(stateManager.getMapContext()).toBeInstanceOf(expectedClass);
+        expect(stateManager.getMapContext().constructor).toBe(expectedClass);
         expect(stateManager.getMapContext()._options).toBe(raw);
     });
 
