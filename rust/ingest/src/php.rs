@@ -88,10 +88,15 @@ pub fn round(value: f64, places: i32) -> f64 {
     }
 }
 
-/// A finite float as `json_encode()` writes it with `serialize_precision = -1`: the shortest
-/// digits that round-trip, without a fraction for an integral value (`5`, `-0`), in exponential
-/// form below 1e-4 or from 1e17 on (`1.0e-5`, `1.0e+17`).
-pub fn json_float(value: f64) -> String {
+/// A float as `json_encode()` writes it with `serialize_precision = -1`: the shortest digits that
+/// round-trip, without a fraction for an integral value (`5`, `-0`), in exponential form below
+/// 1e-4 or from 1e17 on (`1.0e-5`, `1.0e+17`). `None` for NaN and infinity, where `json_encode()`
+/// fails.
+pub fn json_float(value: f64) -> Option<String> {
+    if !value.is_finite() {
+        return None;
+    }
+
     // zend_dtoa breaks a tie between two shortest candidates to the even digit, Rust's shortest
     // form does not: the exact, correctly rounded form at the shortest length does
     let shortest = format!("{value:e}");
@@ -133,7 +138,13 @@ pub fn json_float(value: f64) -> String {
         }
     }
 
-    result
+    Some(result)
+}
+
+/// `$value ** 2`: PHP calls libm `pow()`, which differs from `value * value` in the last bit for
+/// about 0.1% of values. The opaque exponent keeps the compiler from folding it into a multiply.
+pub fn square(value: f64) -> f64 {
+    value.powf(std::hint::black_box(2.0))
 }
 
 /// `100 * $current / $max` on PHP ints: an exact quotient stays an int, so it is converted once.
@@ -186,26 +197,48 @@ mod tests {
 
     #[test]
     fn json_float_given_edge_cases_writes_them_as_php_does() {
-        assert_eq!(json_float(5.0), "5");
-        assert_eq!(json_float(-0.0), "-0");
-        assert_eq!(json_float(0.0), "0");
-        assert_eq!(json_float(12.5), "12.5");
-        assert_eq!(json_float(0.1 + 0.2), "0.30000000000000004");
-        assert_eq!(json_float(0.0001), "0.0001");
-        assert_eq!(json_float(0.00001), "1.0e-5");
-        assert_eq!(json_float(1e16), "10000000000000000");
-        assert_eq!(json_float(1e17), "1.0e+17");
-        assert_eq!(json_float(1e25), "1.0e+25");
+        assert_eq!(json_float(5.0).as_deref(), Some("5"));
+        assert_eq!(json_float(-0.0).as_deref(), Some("-0"));
+        assert_eq!(json_float(0.0).as_deref(), Some("0"));
+        assert_eq!(json_float(12.5).as_deref(), Some("12.5"));
         assert_eq!(
-            json_float(123_456_789_012_345_680.0),
-            "1.2345678901234568e+17"
+            json_float(0.1 + 0.2).as_deref(),
+            Some("0.30000000000000004")
         );
-        assert_eq!(json_float(-2.5e-7), "-2.5e-7");
+        assert_eq!(json_float(0.0001).as_deref(), Some("0.0001"));
+        assert_eq!(json_float(0.00001).as_deref(), Some("1.0e-5"));
+        assert_eq!(json_float(1e16).as_deref(), Some("10000000000000000"));
+        assert_eq!(json_float(1e17).as_deref(), Some("1.0e+17"));
+        assert_eq!(json_float(1e25).as_deref(), Some("1.0e+25"));
+        assert_eq!(
+            json_float(123_456_789_012_345_680.0).as_deref(),
+            Some("1.2345678901234568e+17")
+        );
+        assert_eq!(json_float(-2.5e-7).as_deref(), Some("-2.5e-7"));
         // Exactly half-way between ...996.2 and ...996.3: PHP takes the even digit
         assert_eq!(
-            json_float(f64::from_bits(0x430e_75e2_7d42_fae2)),
-            "1071733115739996.2"
+            json_float(f64::from_bits(0x430e_75e2_7d42_fae2)).as_deref(),
+            Some("1071733115739996.2")
         );
+    }
+
+    #[test]
+    fn json_float_given_a_non_finite_value_returns_none() {
+        assert_eq!(json_float(f64::NAN), None);
+        assert_eq!(json_float(f64::INFINITY), None);
+        assert_eq!(json_float(f64::NEG_INFINITY), None);
+    }
+
+    #[test]
+    fn square_given_values_where_pow_differs_from_a_multiply_returns_what_pow_returns() {
+        // PHP 8.4's `$value ** 2` in the app container, glibc's pow()
+        for (value, square) in [
+            (0xc043_83d7_0a3d_70a8_u64, 0x4097_cd5d_14e3_bcdd_u64),
+            (0xc041_5fff_ffff_ffe0, 0x4092_de3f_ffff_ffba),
+            (0x403a_c000_0000_0020, 0x4086_5c80_0000_0035),
+        ] {
+            assert_eq!(super::square(f64::from_bits(value)).to_bits(), square);
+        }
     }
 
     #[test]

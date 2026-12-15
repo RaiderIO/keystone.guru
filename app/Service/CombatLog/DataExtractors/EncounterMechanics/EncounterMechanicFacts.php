@@ -54,12 +54,12 @@ final readonly class EncounterMechanicFacts
                 !array_key_exists('key_level', $observation) ||
                 !($observation['key_level'] === null || is_int($observation['key_level'])) ||
                 !array_key_exists('affix_ids', $observation) ||
-                !($affixIds === null || (is_array($affixIds) && array_is_list($affixIds)))) {
+                !($affixIds === null || (is_array($affixIds) && array_is_list($affixIds) && array_all($affixIds, static fn(mixed $affixId) => is_int($affixId))))) {
                 throw new UnexpectedValueException(sprintf('encounter_observations row %d is malformed', $index));
             }
 
             $result[] = [
-                'affix_ids'    => $affixIds === null ? null : array_map(intval(...), $affixIds),
+                'affix_ids'    => $affixIds,
                 'data'         => $observation['data'],
                 'dungeon_id'   => $observation['dungeon_id'],
                 'duration_ms'  => $observation['duration_ms'],

@@ -314,6 +314,25 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
     }
 
     #[Test]
+    public function fromArray_givenAnAffixIdThatIsNotAnInt_throws(): void
+    {
+        // Assert
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('encounter_observations row 0 is malformed');
+
+        // Act
+        EncounterMechanicFacts::fromArray(['extractor' => EncounterMechanicFacts::EXTRACTOR, 'encounter_observations' => [[
+            'affix_ids'    => [9, '10'],
+            'data'         => '{}',
+            'dungeon_id'   => 1,
+            'duration_ms'  => 5,
+            'encounter_id' => 8001,
+            'key_level'    => 12,
+            'success'      => true,
+        ]]]);
+    }
+
+    #[Test]
     public function fromJson_givenARowWithoutARequiredKey_throws(): void
     {
         // Assert

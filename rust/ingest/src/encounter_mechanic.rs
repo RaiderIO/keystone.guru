@@ -2,6 +2,7 @@
 //! facts of one combat log file. `data` is written as the exact string PHP's `json_encode()`
 //! writes, key order and float formatting included.
 
+use std::cell::Cell;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write;
 
@@ -99,6 +100,8 @@ struct Observation {
     casts: Vec<Cast>,
     most_player_damaged: Option<usize>,
     most_player_damage_events: i64,
+    /// Set when `data` holds a float `json_encode()` cannot write.
+    non_finite: Cell<bool>,
 }
 
 fn parse_unit_flags(flags: &str) -> i64 {
@@ -130,6 +133,7 @@ impl Observation {
             casts: Vec::new(),
             most_player_damaged: None,
             most_player_damage_events: 0,
+            non_finite: Cell::new(false),
         }
     }
 
@@ -331,8 +335,8 @@ impl Observation {
         unit.died_ms.get_or_insert(timestamp_ms - start_ms);
     }
 
-    /// `json_encode($observation->toData())`.
-    fn to_data(&self) -> String {
+    /// `json_encode($observation->toData())`, or an error where PHP's `json_encode()` would fail.
+    fn to_data(&self) -> Result<String, String> {
         let mut units: Vec<usize> = (0..self.units.len())
             .filter(|&index| !self.units[index].player_owned)
             .collect();
@@ -354,7 +358,25 @@ impl Observation {
         });
         data.push('}');
 
-        data
+        if self.non_finite.get() {
+            return Err(format!(
+                "Encounter {} holds a non-finite float that json_encode cannot write",
+                self.encounter_id
+            ));
+        }
+
+        Ok(data)
+    }
+
+    fn float(&self, value: f64) -> String {
+        php::json_float(value).unwrap_or_else(|| {
+            self.non_finite.set(true);
+            "null".to_string()
+        })
+    }
+
+    fn optional_float(&self, value: Option<f64>) -> String {
+        value.map_or_else(|| "null".to_string(), |value| self.float(value))
     }
 
     fn write_npcs(&self, data: &mut String, units: &[usize]) {
@@ -428,13 +450,13 @@ impl Observation {
                 player_damage_events,
                 deaths,
                 optional_int(summoned_by_npc_id),
-                optional_float(round_pct(min_hp_pct)),
+                self.optional_float(round_pct(min_hp_pct)),
             );
             write_list(data, &waves, |data, &(t, count, boss_hp_pct)| {
                 let _ = write!(
                     data,
                     "{{\"t\":{t},\"count\":{count},\"boss_hp_pct\":{}}}",
-                    optional_float(boss_hp_pct)
+                    self.optional_float(boss_hp_pct)
                 );
             });
             data.push_str(",\"lifetimes_ms\":");
@@ -464,7 +486,7 @@ impl Observation {
                 "{{\"npc_id\":{npc_id},\"t\":{},\"duration_ms\":{},\"hp_pct\":{},\"aura_spell_ids\":",
                 window.t,
                 window.duration_ms,
-                optional_float(round_pct(window.hp_pct)),
+                self.optional_float(round_pct(window.hp_pct)),
             );
             write_ints(data, &window.aura_spell_ids);
             data.push('}');
@@ -583,7 +605,7 @@ impl Observation {
                 distances_by_second
                     .entry(second)
                     .or_default()
-                    .push((delta_x * delta_x + delta_y * delta_y).sqrt());
+                    .push((php::square(delta_x) + php::square(delta_y)).sqrt());
             }
         }
 
@@ -636,7 +658,7 @@ impl Observation {
                 "{{\"t\":{start_ms},\"duration_ms\":{},\"players\":{},\"median_distance\":{},\"cast_spell_ids\":",
                 (last + MOVEMENT_SPAN_SECONDS - first) * 1000,
                 distances.len(),
-                php::json_float(php::round(median, 1)),
+                self.float(php::round(median, 1)),
             );
             write_ints(data, &cast_spell_ids);
             data.push('}');
@@ -717,10 +739,6 @@ fn optional_int(value: Option<i64>) -> String {
     value.map_or_else(|| "null".to_string(), |value| value.to_string())
 }
 
-fn optional_float(value: Option<f64>) -> String {
-    value.map_or_else(|| "null".to_string(), php::json_float)
-}
-
 fn write_list<T>(data: &mut String, items: &[T], mut write_item: impl FnMut(&mut String, &T)) {
     data.push('[');
     for (index, item) in items.iter().enumerate() {
@@ -776,7 +794,7 @@ impl<'r> Collector<'r> {
         }
     }
 
-    pub fn extract(&mut self, context: &Context, event: &Event<'_>) {
+    pub fn extract(&mut self, context: &Context, event: &Event<'_>) -> Result<(), String> {
         if let Event::EncounterStart(start) = event {
             // A start without an end drops the attempt before it
             self.observation = Some(Observation::new(
@@ -784,10 +802,10 @@ impl<'r> Collector<'r> {
                 start.data.encounter_id,
                 timestamp_ms(start.base.timestamp()),
             ));
-            return;
+            return Ok(());
         }
         let Some(observation) = self.observation.as_mut() else {
-            return;
+            return Ok(());
         };
 
         match event {
@@ -818,7 +836,7 @@ impl<'r> Collector<'r> {
                 if end.data.encounter_id == observation.encounter_id {
                     self.rows.push(json!({
                         "affix_ids": observation.affix_ids,
-                        "data": observation.to_data(),
+                        "data": observation.to_data()?,
                         "dungeon_id": observation.dungeon_id,
                         "duration_ms": timestamp_ms(end.base.timestamp()) - observation.start_ms,
                         "encounter_id": observation.encounter_id,
@@ -829,6 +847,8 @@ impl<'r> Collector<'r> {
             }
             _ => {}
         }
+
+        Ok(())
     }
 
     /// `EncounterMechanicFacts::toArray()`.

@@ -95,7 +95,9 @@ pub fn facts(
         if let Some(context) = &contexts.current {
             npc_worth.extract(context, &event);
             walk_graph.extract(context.dungeon_id, &event);
-            encounter_mechanic.extract(context, &event);
+            encounter_mechanic
+                .extract(context, &event)
+                .map_err(|error| format!("Line {line_nr}: {error}"))?;
         }
     }
 
