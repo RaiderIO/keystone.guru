@@ -5,8 +5,6 @@ namespace App\Service\CombatLog\FactSet;
 /**
  * The dungeon of a combat log's last line that set one, with the PROJECT_ID in force on that line: the log's game
  * version resolves from it.
- *
- * @phpstan-type LastDungeonArray array{dungeon_id: int, project_id: int|null}
  */
 final readonly class LastDungeon
 {
@@ -17,7 +15,7 @@ final readonly class LastDungeon
     }
 
     /**
-     * @param LastDungeonArray $lastDungeon as the FactSet schema validated it
+     * @param array<string, mixed> $lastDungeon as the FactSet schema validated it
      */
     public static function fromArray(array $lastDungeon): self
     {
@@ -25,7 +23,7 @@ final readonly class LastDungeon
     }
 
     /**
-     * @return LastDungeonArray
+     * @return array<string, mixed> in key order
      */
     public function toArray(): array
     {
