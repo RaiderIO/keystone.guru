@@ -62,6 +62,8 @@ use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthObservation;
 use App\Service\CombatLog\DataExtractors\NpcWorth\PullObservation;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
+use App\Service\CombatLog\DataExtractors\SpellCounter\AbandonedCastCandidate;
+use App\Service\CombatLog\DataExtractors\SpellCounter\RemovalCandidate;
 use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFacts;
 use App\Service\CombatLog\DataExtractors\SpellCounterDataExtractor;
 use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFacts;
@@ -559,7 +561,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             $this->assertSame([['schools_mask' => 32, 'spell_id' => 5]], $facts->spellData->schoolsMaskRepairs);
             $this->assertSame([['dungeon_id' => 1, 'spell_id' => 5]], $facts->spellData->spellDungeonCandidates);
             $this->assertSame([['dungeon_id' => 1, 'npc_id' => 7, 'spell_id' => 5]], $facts->spellData->npcSpellCandidates);
-            $this->assertSame([['debuff_spell_ids' => [6], 'dungeon_id' => 1, 'kind' => 'abandoned_cast', 'npc_id' => 7, 'property' => 'counter_vanish', 'spell_id' => 5]], $facts->spellCounter->candidates);
+            $this->assertEquals([new AbandonedCastCandidate([6], 1, 7, 'counter_vanish', 5)], $facts->spellCounter->candidates);
             $this->assertSame([['property' => 'aura', 'spell_id' => 5]], $facts->spellData->spellProperties);
             $this->assertEquals([new AuraSighting(7, 5)], $facts->npcCharacteristic->auraSightings);
             $this->assertEquals([new ImmunityBypass(1, 7, 'bypass_ice_block', 5)], $facts->immunityBypass->bypasses);
@@ -1213,7 +1215,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             new EncounterMechanicFacts([]),
             new CreateMissingNpcFacts([new NpcSighting($dungeonId, false, 'Sighted', self::SIGHTED_NPC_ID)]),
             new SpellDataFacts([], [], [], [], [['property' => SpellProperty::Debuff->value, 'spell_id' => self::KNOWN_SPELL_ID]]),
-            spellCounter: new SpellCounterFacts([$this->removalCandidate($dungeonId, self::SIGHTED_NPC_ID, self::KNOWN_SPELL_ID, [SpellProperty::CounterVanish->value])]),
+            spellCounter: new SpellCounterFacts([RemovalCandidate::fromArray($this->removalCandidate($dungeonId, self::SIGHTED_NPC_ID, self::KNOWN_SPELL_ID, [SpellProperty::CounterVanish->value]))]),
         );
         $extractor           = $this->createExtractor($factSet, new ArrayObject());
         $observationBuffer   = new SpellPropertyObservationBuffer();
