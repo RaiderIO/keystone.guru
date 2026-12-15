@@ -1,4 +1,7 @@
-// @ts-nocheck
+/**
+ * @typedef {import('./enemycanvasstyleprobe.js').EnemyCanvasBoxStyle} EnemyCanvasBoxStyle
+ */
+
 /**
  * @typedef {Object} EnemyCanvasSprite What goes inside an enemy's border: background fills and an optional image.
  * @property backgroundColors {Array.<String|null>} Filled bottom to top; null entries are skipped. The first
@@ -22,12 +25,12 @@
 export class EnemyCanvasSpriteCache {
 
     /**
-     * @param {Object} options
-     * @param {Number} options.pixelRatio Device pixels per CSS pixel the sprites are rendered at. Defaults to
+     * @param {Object} [options]
+     * @param {Number} [options.pixelRatio] Device pixels per CSS pixel the sprites are rendered at. Defaults to
      *        what L.Canvas renders at: 2 on any screen above 1x, else 1.
-     * @param {function(String)} options.onImageLoaded Called with the url once an image finished loading.
-     * @param {function(Number, Number): HTMLCanvasElement} options.createCanvas
-     * @param {function(): HTMLImageElement} options.createImage
+     * @param {(url: String) => void} [options.onImageLoaded] Called with the url once an image finished loading.
+     * @param {(width: Number, height: Number) => HTMLCanvasElement} [options.createCanvas]
+     * @param {() => HTMLImageElement} [options.createImage]
      */
     constructor(options = {}) {
         this._pixelRatio = options.pixelRatio ?? (typeof L !== 'undefined' && L.Browser.retina ? 2 : 1);
@@ -109,7 +112,7 @@ export class EnemyCanvasSpriteCache {
      * Keys are looked up for every enemy on every frame, but the objects they are built from only
      * change when an enemy's appearance does.
      * @param {Object} object
-     * @param {function(Object): String} createKey
+     * @param {(object: Object) => String} createKey
      * @returns {String}
      * @private
      */
@@ -221,7 +224,7 @@ export class EnemyCanvasSpriteCache {
                 let width = imageWidth * scale;
                 let height = imageHeight * scale;
 
-                ctx.globalCompositeOperation = sprite.blendMode;
+                ctx.globalCompositeOperation = /** @type {GlobalCompositeOperation} */ (sprite.blendMode);
                 ctx.drawImage(image, (pixels - width) / 2, (pixels - height) / 2, width, height);
                 ctx.globalCompositeOperation = 'source-over';
             }

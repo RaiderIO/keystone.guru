@@ -1,13 +1,13 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {IconVisual} from './iconvisual.js';
 
+/** @type {{iconSize: L.PointTuple, tooltipAnchor: L.PointTuple, popupAnchor: L.PointTuple}} */
 export let defaultDungeonFloorSwitchIconSettings = {iconSize: [32, 32], tooltipAnchor: [0, -16], popupAnchor: [0, -16]};
-export let LeafletDungeonFloorSwitchIcon = new L.divIcon($.extend({className: 'door_icon'}, defaultDungeonFloorSwitchIconSettings));
-export let LeafletDungeonFloorSwitchIconUp = new L.divIcon($.extend({className: 'door_up_icon'}, defaultDungeonFloorSwitchIconSettings));
-export let LeafletDungeonFloorSwitchIconDown = new L.divIcon($.extend({className: 'door_down_icon'}, defaultDungeonFloorSwitchIconSettings));
-export let LeafletDungeonFloorSwitchIconLeft = new L.divIcon($.extend({className: 'door_left_icon'}, defaultDungeonFloorSwitchIconSettings));
-export let LeafletDungeonFloorSwitchIconRight = new L.divIcon($.extend({className: 'door_right_icon'}, defaultDungeonFloorSwitchIconSettings));
+export let LeafletDungeonFloorSwitchIcon = L.divIcon($.extend({className: 'door_icon'}, defaultDungeonFloorSwitchIconSettings));
+export let LeafletDungeonFloorSwitchIconUp = L.divIcon($.extend({className: 'door_up_icon'}, defaultDungeonFloorSwitchIconSettings));
+export let LeafletDungeonFloorSwitchIconDown = L.divIcon($.extend({className: 'door_down_icon'}, defaultDungeonFloorSwitchIconSettings));
+export let LeafletDungeonFloorSwitchIconLeft = L.divIcon($.extend({className: 'door_left_icon'}, defaultDungeonFloorSwitchIconSettings));
+export let LeafletDungeonFloorSwitchIconRight = L.divIcon($.extend({className: 'door_right_icon'}, defaultDungeonFloorSwitchIconSettings));
 
 export let LeafletDungeonFloorSwitchMarker = L.Marker.extend({
     options: {
@@ -38,9 +38,11 @@ export let LeafletDungeonFloorSwitchMarkerRight = L.Marker.extend({
 /**
  * What a {@see DungeonFloorSwitchMarkerVisual} asks of the marker it draws, on top of {@see IconVisualOwner}.
  *
- * @typedef {Object} DungeonFloorSwitchMarkerVisualOwner
- * @property {() => void} switchFloor Called when the marker is clicked
- * @property {(value: Boolean) => void} setMouseOver Called when the cursor enters or leaves the marker
+ * @typedef {import('./iconvisual.js').IconVisualOwner & {
+ *     switchFloor: () => void,
+ *     setMouseOver: (value: Boolean) => void,
+ * }} DungeonFloorSwitchMarkerVisualOwner switchFloor is called when the marker is clicked, setMouseOver when the
+ * cursor enters or leaves the marker
  */
 
 /**
@@ -69,11 +71,11 @@ export class DungeonFloorSwitchMarkerVisual extends IconVisual {
      */
     bindInteractions() {
         this.owner.getVisualLayer().on('click', () => {
-            this.owner.switchFloor();
+            /** @type {DungeonFloorSwitchMarkerVisualOwner} */ (this.owner).switchFloor();
         }).on('mouseover', () => {
-            this.owner.setMouseOver(true);
+            /** @type {DungeonFloorSwitchMarkerVisualOwner} */ (this.owner).setMouseOver(true);
         }).on('mouseout', () => {
-            this.owner.setMouseOver(false);
+            /** @type {DungeonFloorSwitchMarkerVisualOwner} */ (this.owner).setMouseOver(false);
         });
     }
 }
