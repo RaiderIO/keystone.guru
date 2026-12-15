@@ -1,0 +1,49 @@
+[
+    {
+        "drops_threat": true,
+        "property": "counter_vanish",
+        "trigger_aura_spell_ids": [],
+        "trigger_cast_spell_ids": [
+            1856
+        ]
+    },
+    {
+        "drops_threat": true,
+        "property": "counter_shadowmeld",
+        "trigger_aura_spell_ids": [],
+        "trigger_cast_spell_ids": [
+            58984
+        ]
+    },
+    {
+        "drops_threat": true,
+        "property": "counter_feign_death",
+        "trigger_aura_spell_ids": [],
+        "trigger_cast_spell_ids": [
+            5384
+        ]
+    },
+    {
+        "drops_threat": true,
+        "property": "counter_invisibility",
+        "trigger_aura_spell_ids": [
+            32612,
+            110960
+        ],
+        "trigger_cast_spell_ids": [
+            110959,
+            110960
+        ]
+    },
+    {
+        "drops_threat": false,
+        "property": "counter_cloak_of_shadows",
+        "trigger_aura_spell_ids": [
+            31224
+        ],
+        "trigger_cast_spell_ids": [
+            31224
+        ]
+    }
+]
+

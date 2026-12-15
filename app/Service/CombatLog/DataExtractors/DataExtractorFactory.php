@@ -7,6 +7,7 @@ use App\Service\CombatLog\FactSet\CreateMissingNpcFactsPersister;
 use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
 use App\Service\CombatLog\FactSet\FactSetCreateMissingNpcDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetNpcCharacteristicDataExtractor;
+use App\Service\CombatLog\FactSet\FactSetSpellCounterDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetSpellDataDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetSubprocessDataExtractor;
 use App\Service\CombatLog\FactSet\NpcCharacteristicFactsPersister;
@@ -51,7 +52,9 @@ class DataExtractorFactory implements DataExtractorFactoryInterface
             $factSetExtractor === null ?
                 new NpcCharacteristicDataExtractor($this->spellRepository) :
                 new FactSetNpcCharacteristicDataExtractor($factSetExtractor, $this->spellRepository, app(NpcCharacteristicFactsPersister::class)),
-            new SpellCounterDataExtractor($this->spellRepository, $spellPropertyObservationBuffer),
+            $factSetExtractor === null ?
+                new SpellCounterDataExtractor($spellPropertyObservationBuffer) :
+                new FactSetSpellCounterDataExtractor($factSetExtractor, $spellPropertyObservationBuffer),
             new ImmunityBypassDataExtractor($spellPropertyObservationBuffer),
             $factSetExtractor ?? new WalkGraphDataExtractor($this->walkGraphFactsPersister),
             $factSetExtractor === null ? new EncounterMechanicDataExtractor($this->encounterMechanicFactsPersister) : null,

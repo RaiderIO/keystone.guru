@@ -17,7 +17,6 @@ use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCategory;
 use App\Models\Spell\SpellDungeon;
 use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
-use App\Repositories\Swoole\SpellRepositorySwoole;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogDataExtractionService;
 use App\Service\CombatLog\CombatLogServiceInterface;
@@ -173,7 +172,7 @@ final class SpellDataFlagEquivalenceTest extends PublicTestCase
             $extractors = [
                 new FactSetCreateMissingNpcDataExtractor($factSetExtractor),
                 new FactSetSpellDataDataExtractor($factSetExtractor, $observationBuffer),
-                new SpellCounterDataExtractor(new SpellRepositorySwoole(), $observationBuffer),
+                new SpellCounterDataExtractor($observationBuffer),
                 new ImmunityBypassDataExtractor($observationBuffer),
                 $factSetExtractor,
             ];
@@ -181,7 +180,7 @@ final class SpellDataFlagEquivalenceTest extends PublicTestCase
             $extractors = [
                 new CreateMissingNpcDataExtractor(app(CreateMissingNpcFactsPersister::class), $reference),
                 new SpellDataExtractor(app(SpellDataFactsPersister::class), $observationBuffer, $reference),
-                new SpellCounterDataExtractor(new SpellRepositorySwoole(), $observationBuffer),
+                new SpellCounterDataExtractor($observationBuffer),
                 new ImmunityBypassDataExtractor($observationBuffer),
             ];
         }

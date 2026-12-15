@@ -32,6 +32,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 
     private bool $npcCharacteristicApplied = false;
 
+    private bool $spellCounterApplied = false;
+
     public function __construct(
         private readonly FactSetProcessInterface                        $process,
         private readonly FactSetReferenceFactory                        $referenceFactory,
@@ -49,6 +51,7 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         $this->spellDataApplied    = false;
 
         $this->npcCharacteristicApplied = false;
+        $this->spellCounterApplied      = false;
     }
 
     public function extractData(ExtractedDataResult $result, DataExtractionCurrentDungeon $currentDungeon, BaseEvent $parsedEvent): void
@@ -78,6 +81,7 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         $observationBuffer = new SpellPropertyObservationBuffer();
         $this->applySpellData($result, $combatLogFilePath, $observationBuffer);
         $this->applyNpcCharacteristic($result, $combatLogFilePath, null);
+        $this->applySpellCounter($result, $combatLogFilePath, $observationBuffer);
         $observationBuffer->flush();
 
         /** @var array<string, int|null> $affixGroupIds */
@@ -144,6 +148,21 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         $this->applyNpcSightings($result);
         $this->npcCharacteristicApplied = true;
         $this->applier->applyNpcCharacteristic($this->factSet, $result, $combatLogFilePath, $conclusiveSpells);
+    }
+
+    /**
+     * Applies the file's spell counters, once per file, with their observations on the given buffer after the spell
+     * data's; {@see FactSetSpellCounterDataExtractor} calls it at SpellCounter's place, afterExtract() otherwise.
+     */
+    public function applySpellCounter(ExtractedDataResult $result, string $combatLogFilePath, SpellPropertyObservationBuffer $observationBuffer): void
+    {
+        if ($this->factSet === null || $this->spellCounterApplied) {
+            return;
+        }
+
+        $this->applySpellData($result, $combatLogFilePath, $observationBuffer);
+        $this->spellCounterApplied = true;
+        $this->applier->applySpellCounter($this->factSet, $result, $combatLogFilePath, $observationBuffer);
     }
 
     private function extractFacts(string $filePath, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): FactSet

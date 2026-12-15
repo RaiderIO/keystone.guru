@@ -26,6 +26,8 @@ use JsonException;
  */
 class FactSetApplier
 {
+    private readonly SpellCounterFactsPersister $spellCounterFactsPersister;
+
     public function __construct(
         private readonly WalkGraphFactsPersister         $walkGraphFactsPersister,
         private readonly EncounterMechanicFactsPersister $encounterMechanicFactsPersister,
@@ -33,7 +35,9 @@ class FactSetApplier
         private readonly CreateMissingNpcFactsPersister  $createMissingNpcFactsPersister,
         private readonly SpellDataFactsPersister         $spellDataFactsPersister,
         private readonly NpcCharacteristicFactsPersister $npcCharacteristicFactsPersister,
+        ?SpellCounterFactsPersister                      $spellCounterFactsPersister = null,
     ) {
+        $this->spellCounterFactsPersister = $spellCounterFactsPersister ?? app(SpellCounterFactsPersister::class);
     }
 
     public function applyNpcSightings(FactSet $factSet, ExtractedDataResult $result): void
@@ -78,5 +82,13 @@ class FactSetApplier
             $this->encounterMechanicFactsPersister->persist($factSet->encounterMechanic, $combatLogFilePath, $resolveAffixGroupId);
             $this->walkGraphFactsPersister->persist($factSet->walkGraph, $combatLogFilePath);
         });
+    }
+
+    /**
+     * Queues the counter observations on the buffer, after the spell data's; whoever flushes it applies the counters.
+     */
+    public function applySpellCounter(FactSet $factSet, ExtractedDataResult $result, string $combatLogFilePath, SpellPropertyObservationBuffer $observationBuffer): void
+    {
+        $this->spellCounterFactsPersister->persist($factSet->spellCounter, $result, $combatLogFilePath, $observationBuffer);
     }
 }
