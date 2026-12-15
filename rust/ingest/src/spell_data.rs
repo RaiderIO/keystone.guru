@@ -2,25 +2,76 @@
 
 use std::collections::{HashMap, HashSet};
 
-use serde_json::{Value, json};
+use schemars::JsonSchema;
+use serde::Serialize;
 use wow_combat_log::suffix::Aura;
 use wow_combat_log::{Creature, Event, Guid, PrefixData, SuffixData};
 
 use crate::reference::Reference;
 
+/// `SpellDataFacts::toArray()`.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct SpellDataFacts {
+    pub extractor: SpellDataExtractor,
+    pub npc_spell_candidates: Vec<NpcSpellCandidate>,
+    pub schools_mask_repairs: Vec<SchoolsMaskRepair>,
+    pub spell_dungeon_candidates: Vec<SpellDungeonCandidate>,
+    pub spell_properties: Vec<SpellPropertyRow>,
+    pub spells: Vec<SpellRow>,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub enum SpellDataExtractor {
+    #[serde(rename = "spelldata")]
+    SpellData,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct SpellRow {
+    pub name: String,
+    pub schools_mask: i64,
+    pub spell_id: i64,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct SchoolsMaskRepair {
+    pub schools_mask: i64,
+    pub spell_id: i64,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct SpellDungeonCandidate {
+    pub dungeon_id: i64,
+    pub spell_id: i64,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct NpcSpellCandidate {
+    pub dungeon_id: i64,
+    pub npc_id: i64,
+    pub spell_id: i64,
+}
+
+/// A `SpellProperty` value; PHP checks it is a case of that enum.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct SpellPropertyRow {
+    pub property: &'static str,
+    pub spell_id: i64,
+}
+
 pub struct Collector {
     blocked_spell_ids: HashSet<i64>,
     /// NPC ids a SUMMON named in this file so far.
     summoned_npc_ids: HashSet<i64>,
-    spells: Vec<Value>,
+    spells: Vec<SpellRow>,
     spell_ids: HashSet<i64>,
-    schools_mask_repairs: Vec<Value>,
+    schools_mask_repairs: Vec<SchoolsMaskRepair>,
     repaired_spell_ids: HashSet<i64>,
-    spell_dungeon_candidates: Vec<Value>,
+    spell_dungeon_candidates: Vec<SpellDungeonCandidate>,
     spell_dungeon_keys: HashSet<(i64, i64)>,
-    npc_spell_candidates: Vec<Value>,
+    npc_spell_candidates: Vec<NpcSpellCandidate>,
     npc_spell_keys: HashSet<(i64, i64)>,
-    spell_properties: Vec<Value>,
+    spell_properties: Vec<SpellPropertyRow>,
     spell_property_keys: HashMap<i64, HashSet<&'static str>>,
 }
 
@@ -127,18 +178,18 @@ impl Collector {
             }
 
             if self.spell_dungeon_keys.insert((dungeon_id, spell_id)) {
-                self.spell_dungeon_candidates.push(json!({
-                    "dungeon_id": dungeon_id,
-                    "spell_id": spell_id,
-                }));
+                self.spell_dungeon_candidates.push(SpellDungeonCandidate {
+                    dungeon_id,
+                    spell_id,
+                });
             }
 
             if self.npc_spell_keys.insert((npc_id, spell_id)) {
-                self.npc_spell_candidates.push(json!({
-                    "dungeon_id": dungeon_id,
-                    "npc_id": npc_id,
-                    "spell_id": spell_id,
-                }));
+                self.npc_spell_candidates.push(NpcSpellCandidate {
+                    dungeon_id,
+                    npc_id,
+                    spell_id,
+                });
             }
         }
 
@@ -164,33 +215,33 @@ impl Collector {
         Ok(())
     }
 
-    pub fn finish(self) -> Value {
-        json!({
-            "extractor": "spelldata",
-            "npc_spell_candidates": self.npc_spell_candidates,
-            "schools_mask_repairs": self.schools_mask_repairs,
-            "spell_dungeon_candidates": self.spell_dungeon_candidates,
-            "spell_properties": self.spell_properties,
-            "spells": self.spells,
-        })
+    pub fn finish(self) -> SpellDataFacts {
+        SpellDataFacts {
+            extractor: SpellDataExtractor::SpellData,
+            npc_spell_candidates: self.npc_spell_candidates,
+            schools_mask_repairs: self.schools_mask_repairs,
+            spell_dungeon_candidates: self.spell_dungeon_candidates,
+            spell_properties: self.spell_properties,
+            spells: self.spells,
+        }
     }
 
     fn sight_spell(&mut self, spell_id: i64, name: &str, schools_mask: i64) {
         if self.spell_ids.insert(spell_id) {
-            self.spells.push(json!({
-                "name": name,
-                "schools_mask": schools_mask,
-                "spell_id": spell_id,
-            }));
+            self.spells.push(SpellRow {
+                name: name.to_string(),
+                schools_mask,
+                spell_id,
+            });
         }
 
         // Spells that legitimately have no school log 0x0; any other school repairs one the
         // database lacks
         if schools_mask != 0 && self.repaired_spell_ids.insert(spell_id) {
-            self.schools_mask_repairs.push(json!({
-                "schools_mask": schools_mask,
-                "spell_id": spell_id,
-            }));
+            self.schools_mask_repairs.push(SchoolsMaskRepair {
+                schools_mask,
+                spell_id,
+            });
         }
     }
 
@@ -201,10 +252,8 @@ impl Collector {
             .or_default()
             .insert(property)
         {
-            self.spell_properties.push(json!({
-                "property": property,
-                "spell_id": spell_id,
-            }));
+            self.spell_properties
+                .push(SpellPropertyRow { property, spell_id });
         }
     }
 }

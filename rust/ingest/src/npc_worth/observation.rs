@@ -2,7 +2,8 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use serde_json::{Map, Value, json};
+use schemars::JsonSchema;
+use serde::Serialize;
 
 use crate::php;
 
@@ -18,7 +19,53 @@ const UNIT_FLAG_CONTROL_PLAYER: i64 = 0x100;
 
 const NPC_ID_GUID_PART: usize = 5;
 
-#[derive(Debug, Default, Clone)]
+/// One NPC id of one run: see `NpcWorthObservationRow::toFacts()`.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct NpcWorthObservationRow {
+    pub affix_ids: Option<Vec<i64>>,
+    pub damage_done: i64,
+    pub damage_taken: i64,
+    pub dungeon_id: i64,
+    pub engaged_ms: i64,
+    pub key_level: Option<i64>,
+    pub killed_damage_taken: i64,
+    pub killed_max_hp: i64,
+    pub max_hp: i64,
+    pub npc_id: i64,
+    pub player_deaths: i64,
+    pub run_index: i64,
+    /// Spell id => its counts.
+    pub spells: BTreeMap<String, SpellCounts>,
+    pub units_engaged: i64,
+    pub units_killed: i64,
+    pub units_seen: i64,
+    pub units_summoned: i64,
+}
+
+/// One pull of one run: see `PullObservationRow::toFacts()`.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct PullObservationRow {
+    pub affix_ids: Option<Vec<i64>>,
+    pub dungeon_id: i64,
+    pub duration_ms: i64,
+    pub encounter_id: Option<i64>,
+    pub key_level: Option<i64>,
+    pub killed_max_hp: i64,
+    /// NPC id => how many of its units the pull engaged and killed.
+    pub npcs: BTreeMap<String, PullNpcCounts>,
+    pub party_spec_ids: Vec<i64>,
+    pub player_deaths: i64,
+    pub pull_index: usize,
+    pub run_index: i64,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct PullNpcCounts {
+    pub engaged: i64,
+    pub killed: i64,
+}
+
+#[derive(Debug, Default, Clone, Serialize, JsonSchema)]
 pub struct SpellCounts {
     casts_started: i64,
     casts_interrupted: i64,
@@ -27,20 +74,6 @@ pub struct SpellCounts {
     dispelled: i64,
     purged: i64,
     healing: i64,
-}
-
-impl SpellCounts {
-    fn to_json(&self) -> Value {
-        json!({
-            "casts_completed": self.casts_completed,
-            "casts_interrupted": self.casts_interrupted,
-            "casts_started": self.casts_started,
-            "debuffs_applied": self.debuffs_applied,
-            "dispelled": self.dispelled,
-            "healing": self.healing,
-            "purged": self.purged,
-        })
-    }
 }
 
 #[derive(Debug)]
@@ -369,7 +402,10 @@ impl Observation {
     }
 
     /// The run's NPC rows and pull rows, as facts.
-    pub fn finish(mut self, run_index: i64) -> (Vec<Value>, Vec<Value>) {
+    pub fn finish(
+        mut self,
+        run_index: i64,
+    ) -> (Vec<NpcWorthObservationRow>, Vec<PullObservationRow>) {
         self.close_pull();
 
         let mut unit_totals: HashMap<i64, NpcUnitTotals> = HashMap::new();
@@ -386,30 +422,31 @@ impl Observation {
             .map(|npc_id| {
                 let npc = &self.npcs[&npc_id];
                 let totals = unit_totals.remove(&npc_id).unwrap_or_default();
-                let mut spells = Map::new();
-                for (spell_id, counts) in &npc.spells {
-                    spells.insert(spell_id.to_string(), counts.to_json());
-                }
+                let spells = npc
+                    .spells
+                    .iter()
+                    .map(|(spell_id, counts)| (spell_id.to_string(), counts.clone()))
+                    .collect();
 
-                json!({
-                    "affix_ids": npc.affix_ids,
-                    "damage_done": npc.damage_done,
-                    "damage_taken": totals.damage_taken,
-                    "dungeon_id": npc.dungeon_id,
-                    "engaged_ms": totals.engaged_ms,
-                    "key_level": npc.key_level,
-                    "killed_damage_taken": totals.killed_damage_taken,
-                    "killed_max_hp": totals.killed_max_hp,
-                    "max_hp": totals.max_hp,
-                    "npc_id": npc_id,
-                    "player_deaths": npc.player_deaths,
-                    "run_index": run_index,
-                    "spells": spells,
-                    "units_engaged": totals.engaged,
-                    "units_killed": totals.killed,
-                    "units_seen": npc.seen,
-                    "units_summoned": npc.summoned,
-                })
+                NpcWorthObservationRow {
+                    affix_ids: npc.affix_ids.clone(),
+                    damage_done: npc.damage_done,
+                    damage_taken: totals.damage_taken,
+                    dungeon_id: npc.dungeon_id,
+                    engaged_ms: totals.engaged_ms,
+                    key_level: npc.key_level,
+                    killed_damage_taken: totals.killed_damage_taken,
+                    killed_max_hp: totals.killed_max_hp,
+                    max_hp: totals.max_hp,
+                    npc_id,
+                    player_deaths: npc.player_deaths,
+                    run_index,
+                    spells,
+                    units_engaged: totals.engaged,
+                    units_killed: totals.killed,
+                    units_seen: npc.seen,
+                    units_summoned: npc.summoned,
+                }
             })
             .collect();
 
@@ -421,27 +458,27 @@ impl Observation {
             .iter()
             .enumerate()
             .map(|(pull_index, pull)| {
-                let mut npcs = Map::new();
-                for (npc_id, (engaged, killed)) in &pull.npcs {
-                    npcs.insert(
-                        npc_id.to_string(),
-                        json!({"engaged": engaged, "killed": killed}),
-                    );
-                }
+                let npcs = pull
+                    .npcs
+                    .iter()
+                    .map(|(npc_id, &(engaged, killed))| {
+                        (npc_id.to_string(), PullNpcCounts { engaged, killed })
+                    })
+                    .collect();
 
-                json!({
-                    "affix_ids": pull.affix_ids,
-                    "dungeon_id": pull.dungeon_id,
-                    "duration_ms": pull.last_ms - pull.start_ms,
-                    "encounter_id": pull.encounter_id,
-                    "key_level": pull.key_level,
-                    "killed_max_hp": pull.killed_max_hp,
-                    "npcs": npcs,
-                    "party_spec_ids": party_spec_ids,
-                    "player_deaths": pull.player_deaths,
-                    "pull_index": pull_index,
-                    "run_index": run_index,
-                })
+                PullObservationRow {
+                    affix_ids: pull.affix_ids.clone(),
+                    dungeon_id: pull.dungeon_id,
+                    duration_ms: pull.last_ms - pull.start_ms,
+                    encounter_id: pull.encounter_id,
+                    key_level: pull.key_level,
+                    killed_max_hp: pull.killed_max_hp,
+                    npcs,
+                    party_spec_ids: party_spec_ids.clone(),
+                    player_deaths: pull.player_deaths,
+                    pull_index,
+                    run_index,
+                }
             })
             .collect();
 

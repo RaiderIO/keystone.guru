@@ -2,15 +2,39 @@
 
 use std::collections::HashSet;
 
-use serde_json::{Value, json};
+use schemars::JsonSchema;
+use serde::Serialize;
 use wow_combat_log::{Event, Guid, SuffixData};
 
 use crate::reference::Reference;
 
+/// `CreateMissingNpcFacts::toArray()`.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct CreateMissingNpcFacts {
+    pub extractor: CreateMissingNpcExtractor,
+    pub npc_sightings: Vec<NpcSighting>,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub enum CreateMissingNpcExtractor {
+    #[serde(rename = "createmissingnpc")]
+    CreateMissingNpc,
+}
+
+/// The first sighting of a creature; `name` is null when the line names it neither as its source
+/// nor as its destination.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct NpcSighting {
+    pub dungeon_id: i64,
+    pub has_owner: bool,
+    pub name: Option<String>,
+    pub npc_id: i64,
+}
+
 pub struct Collector {
     /// NPC ids already sighted or summoned in this file.
     checked_npc_ids: HashSet<i64>,
-    npc_sightings: Vec<Value>,
+    npc_sightings: Vec<NpcSighting>,
 }
 
 impl Collector {
@@ -70,21 +94,21 @@ impl Collector {
             None => false,
         };
 
-        self.npc_sightings.push(json!({
-            "dungeon_id": dungeon_id,
-            "has_owner": has_owner,
-            "name": name,
-            "npc_id": creature.id(),
-        }));
+        self.npc_sightings.push(NpcSighting {
+            dungeon_id,
+            has_owner,
+            name: name.map(str::to_string),
+            npc_id: creature.id(),
+        });
 
         Ok(())
     }
 
-    pub fn finish(self) -> Value {
-        json!({
-            "extractor": "createmissingnpc",
-            "npc_sightings": self.npc_sightings,
-        })
+    pub fn finish(self) -> CreateMissingNpcFacts {
+        CreateMissingNpcFacts {
+            extractor: CreateMissingNpcExtractor::CreateMissingNpc,
+            npc_sightings: self.npc_sightings,
+        }
     }
 }
 

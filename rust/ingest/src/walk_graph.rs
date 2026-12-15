@@ -3,7 +3,8 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use serde_json::{Value, json};
+use schemars::JsonSchema;
+use serde::Serialize;
 use wow_combat_log::Event;
 
 use crate::reference::{Reference, WalkGraphSettings};
@@ -18,6 +19,28 @@ const MIN_SPEED_CHECK_DISTANCE: f64 = 3.0;
 const CELL_OFFSET: i64 = 1 << 20;
 
 const AXIS_BITS: i64 = 21;
+
+/// `WalkGraphFacts::toArray()`.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct WalkGraphFacts {
+    pub extractor: WalkGraphExtractor,
+    pub walk_graph_contributions: Vec<WalkGraphContribution>,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub enum WalkGraphExtractor {
+    #[serde(rename = "walkgraph")]
+    WalkGraph,
+}
+
+/// The edge keys of one ui map, in the order first walked; `edge_count` is their count, which
+/// PHP checks.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct WalkGraphContribution {
+    pub edge_count: usize,
+    pub edges: Vec<i64>,
+    pub ui_map_id: i64,
+}
 
 struct Sample {
     timestamp: f64,
@@ -143,23 +166,21 @@ impl<'r> Collector<'r> {
     }
 
     /// `WalkGraphFacts::toArray()`: contributions in ui map id order.
-    pub fn finish(self) -> Value {
-        let contributions: Vec<Value> = self
+    pub fn finish(self) -> WalkGraphFacts {
+        let walk_graph_contributions = self
             .edges
             .into_iter()
-            .map(|(ui_map_id, edges)| {
-                json!({
-                    "edge_count": edges.keys.len(),
-                    "edges": edges.keys,
-                    "ui_map_id": ui_map_id,
-                })
+            .map(|(ui_map_id, edges)| WalkGraphContribution {
+                edge_count: edges.keys.len(),
+                edges: edges.keys,
+                ui_map_id,
             })
             .collect();
 
-        json!({
-            "extractor": "walkgraph",
-            "walk_graph_contributions": contributions,
-        })
+        WalkGraphFacts {
+            extractor: WalkGraphExtractor::WalkGraph,
+            walk_graph_contributions,
+        }
     }
 }
 

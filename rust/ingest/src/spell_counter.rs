@@ -3,17 +3,79 @@
 
 use std::collections::{HashMap, HashSet, VecDeque};
 
+use schemars::JsonSchema;
 use serde::Serialize;
-use serde_json::{Value, json};
 use wow_combat_log::{Creature, Event, Guid, SuffixData};
 
 use crate::reference::Reference;
 use crate::timestamp_ms;
 
+/// The `SpellProperty` of a counter: one per definition.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum CounterProperty {
+    CounterVanish,
+    CounterShadowmeld,
+    CounterFeignDeath,
+    CounterInvisibility,
+    CounterCloakOfShadows,
+}
+
+/// `SpellCounterFacts::toArray()`.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct SpellCounterFacts {
+    pub candidates: Vec<SpellCounterCandidate>,
+    pub extractor: SpellCounterExtractor,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub enum SpellCounterExtractor {
+    #[serde(rename = "spellcounter")]
+    SpellCounter,
+}
+
+/// Signature A attributes a removal to the NPC's cast, signature B to the debuff itself.
+#[derive(Debug, Serialize, JsonSchema)]
+pub enum Signature {
+    A,
+    B,
+}
+
+/// One candidate, by `kind`; see `SpellCounterFacts`. A `later_counter`'s `removal` is the index
+/// of an earlier `removal` candidate, which PHP checks.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum SpellCounterCandidate {
+    Removal {
+        attributed_spell_id: i64,
+        blocked: bool,
+        dungeon_id: i64,
+        lifetime_ms: i64,
+        npc_id: Option<i64>,
+        properties: Vec<CounterProperty>,
+        removed_spell_id: i64,
+        signature: Signature,
+        ts: i64,
+    },
+    LaterCounter {
+        dungeon_id: i64,
+        property: CounterProperty,
+        removal: usize,
+        ts: i64,
+    },
+    AbandonedCast {
+        debuff_spell_ids: Vec<i64>,
+        dungeon_id: i64,
+        npc_id: i64,
+        property: CounterProperty,
+        spell_id: i64,
+    },
+}
+
 #[derive(Debug, PartialEq, Serialize)]
 pub struct Definition {
     pub drops_threat: bool,
-    pub property: &'static str,
+    pub property: CounterProperty,
     pub trigger_aura_spell_ids: &'static [i64],
     pub trigger_cast_spell_ids: &'static [i64],
 }
@@ -23,31 +85,31 @@ pub struct Definition {
 pub const DEFINITIONS: &[Definition] = &[
     Definition {
         drops_threat: true,
-        property: "counter_vanish",
+        property: CounterProperty::CounterVanish,
         trigger_aura_spell_ids: &[],
         trigger_cast_spell_ids: &[1856],
     },
     Definition {
         drops_threat: true,
-        property: "counter_shadowmeld",
+        property: CounterProperty::CounterShadowmeld,
         trigger_aura_spell_ids: &[],
         trigger_cast_spell_ids: &[58984],
     },
     Definition {
         drops_threat: true,
-        property: "counter_feign_death",
+        property: CounterProperty::CounterFeignDeath,
         trigger_aura_spell_ids: &[],
         trigger_cast_spell_ids: &[5384],
     },
     Definition {
         drops_threat: true,
-        property: "counter_invisibility",
+        property: CounterProperty::CounterInvisibility,
         trigger_aura_spell_ids: &[32612, 110960],
         trigger_cast_spell_ids: &[110959, 110960],
     },
     Definition {
         drops_threat: false,
-        property: "counter_cloak_of_shadows",
+        property: CounterProperty::CounterCloakOfShadows,
         trigger_aura_spell_ids: &[31224],
         trigger_cast_spell_ids: &[31224],
     },
@@ -105,7 +167,7 @@ pub struct Collector {
     pending_npc_casts: HashMap<String, PendingCast>,
     recent_counter_casts: VecDeque<CounterCast>,
     recent_debuff_removals: VecDeque<DebuffRemoval>,
-    candidates: Vec<Value>,
+    candidates: Vec<SpellCounterCandidate>,
 }
 
 impl Collector {
@@ -268,11 +330,11 @@ impl Collector {
         Ok(())
     }
 
-    pub fn finish(self) -> Value {
-        json!({
-            "candidates": self.candidates,
-            "extractor": "spellcounter",
-        })
+    pub fn finish(self) -> SpellCounterFacts {
+        SpellCounterFacts {
+            candidates: self.candidates,
+            extractor: SpellCounterExtractor::SpellCounter,
+        }
     }
 
     /// Signature C: resolve the previous, unresolved cast of this caster before recording the new
@@ -339,14 +401,13 @@ impl Collector {
             && !self.blocked_spell_ids.contains(&pending_cast.spell_id)
         {
             // The loss-of-control debuffs among these veto it in PHP
-            self.candidates.push(json!({
-                "debuff_spell_ids": pending_cast.debuff_spell_ids,
-                "dungeon_id": dungeon_id,
-                "kind": "abandoned_cast",
-                "npc_id": pending_cast.npc_id,
-                "property": DEFINITIONS[counter_cast.definition].property,
-                "spell_id": pending_cast.spell_id,
-            }));
+            self.candidates.push(SpellCounterCandidate::AbandonedCast {
+                debuff_spell_ids: pending_cast.debuff_spell_ids.clone(),
+                dungeon_id,
+                npc_id: pending_cast.npc_id,
+                property: DEFINITIONS[counter_cast.definition].property,
+                spell_id: pending_cast.spell_id,
+            });
         }
     }
 
@@ -378,13 +439,12 @@ impl Collector {
 
         for removal in &self.recent_debuff_removals {
             if removal.player_guid == player_guid && (timestamp - removal.ts).abs() <= EPSILON_MS {
-                self.candidates.push(json!({
-                    "dungeon_id": dungeon_id,
-                    "kind": "later_counter",
-                    "property": DEFINITIONS[definition].property,
-                    "removal": removal.candidate,
-                    "ts": timestamp,
-                }));
+                self.candidates.push(SpellCounterCandidate::LaterCounter {
+                    dungeon_id,
+                    property: DEFINITIONS[definition].property,
+                    removal: removal.candidate,
+                    ts: timestamp,
+                });
             }
         }
     }
@@ -455,7 +515,7 @@ impl Collector {
             return;
         };
 
-        let properties: Vec<&str> = self
+        let properties: Vec<CounterProperty> = self
             .recent_counter_casts
             .iter()
             .rev()
@@ -468,18 +528,21 @@ impl Collector {
 
         // Signature A attributes the fact to the NPC's cast, signature B to the debuff itself
         let attributed_spell_id = active_debuff.linked_npc_cast_spell_id.unwrap_or(spell_id);
-        self.candidates.push(json!({
-            "attributed_spell_id": attributed_spell_id,
-            "blocked": self.blocked_spell_ids.contains(&attributed_spell_id),
-            "dungeon_id": dungeon_id,
-            "kind": "removal",
-            "lifetime_ms": timestamp - active_debuff.applied_at,
-            "npc_id": active_debuff.npc_id,
-            "properties": properties,
-            "removed_spell_id": spell_id,
-            "signature": if active_debuff.linked_npc_cast_spell_id.is_none() { "B" } else { "A" },
-            "ts": timestamp,
-        }));
+        self.candidates.push(SpellCounterCandidate::Removal {
+            attributed_spell_id,
+            blocked: self.blocked_spell_ids.contains(&attributed_spell_id),
+            dungeon_id,
+            lifetime_ms: timestamp - active_debuff.applied_at,
+            npc_id: active_debuff.npc_id,
+            properties,
+            removed_spell_id: spell_id,
+            signature: if active_debuff.linked_npc_cast_spell_id.is_none() {
+                Signature::B
+            } else {
+                Signature::A
+            },
+            ts: timestamp,
+        });
 
         self.recent_debuff_removals.push_back(DebuffRemoval {
             ts: timestamp,

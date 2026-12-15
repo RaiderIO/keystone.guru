@@ -3,7 +3,8 @@
 
 use std::collections::{HashMap, HashSet, VecDeque};
 
-use serde_json::{Value, json};
+use schemars::JsonSchema;
+use serde::Serialize;
 use wow_combat_log::suffix::Aura;
 use wow_combat_log::{Creature, Event, Guid, PrefixData, SuffixData};
 
@@ -18,6 +19,29 @@ const CAST_PROVENANCE_MAX_AGE_MS: i64 = 15_000;
 
 /// `ImmunityBypassFactsCollector::CAST_PROVENANCE_MAX_PER_ABILITY`.
 const CAST_PROVENANCE_MAX_PER_ABILITY: usize = 8;
+
+/// `ImmunityBypassFacts::toArray()`.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct ImmunityBypassFacts {
+    pub bypasses: Vec<Bypass>,
+    pub extractor: ImmunityBypassExtractor,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub enum ImmunityBypassExtractor {
+    #[serde(rename = "immunitybypass")]
+    ImmunityBypass,
+}
+
+/// A (spell, property) pair an NPC ability landed through an immunity with; PHP checks the
+/// property is one of its immunity definitions'.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct Bypass {
+    pub dungeon_id: i64,
+    pub npc_id: i64,
+    pub property: String,
+    pub spell_id: i64,
+}
 
 struct Candidate {
     spell_id: i64,
@@ -53,7 +77,7 @@ pub struct Collector {
     /// the map's is a stale position of a key that was touched again.
     provenance_order: VecDeque<(u64, String)>,
     next_seq: u64,
-    bypasses: Vec<Value>,
+    bypasses: Vec<Bypass>,
     bypass_keys: HashSet<(i64, String)>,
 }
 
@@ -189,13 +213,13 @@ impl Collector {
         Ok(())
     }
 
-    pub fn finish(mut self) -> Value {
+    pub fn finish(mut self) -> ImmunityBypassFacts {
         self.close_all_immunity_windows();
 
-        json!({
-            "bypasses": self.bypasses,
-            "extractor": "immunitybypass",
-        })
+        ImmunityBypassFacts {
+            bypasses: self.bypasses,
+            extractor: ImmunityBypassExtractor::ImmunityBypass,
+        }
     }
 
     fn windows_index(&self, player_guid: &str) -> Option<usize> {
@@ -358,12 +382,12 @@ impl Collector {
                 .bypass_keys
                 .insert((candidate.spell_id, property.clone()))
             {
-                self.bypasses.push(json!({
-                    "dungeon_id": candidate.dungeon_id,
-                    "npc_id": candidate.npc_id,
-                    "property": property,
-                    "spell_id": candidate.spell_id,
-                }));
+                self.bypasses.push(Bypass {
+                    dungeon_id: candidate.dungeon_id,
+                    npc_id: candidate.npc_id,
+                    property: property.clone(),
+                    spell_id: candidate.spell_id,
+                });
             }
         }
     }
