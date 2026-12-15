@@ -1,33 +1,10 @@
 // Cursor and viewport whispers travel over the map's presence channel. Reverb stamps the sending connection's
 // presence member id onto each client event as user_id, which pusher-js hands to the bound callback as
 // metadata.user_id; the handlers resolve the sender from that member and never from the payload.
-//
-// The echo sources are global scripts: define the globals they touch at load time, then require() them in
-// dependency order.
-import {Signalable} from '../../../signalable.js';
 
-global.Signalable = Signalable;
-global.Message = require('../../message/message');
-global.MousePositionMessage = require('../../message/whisper/mouseposition');
-global.ViewPortMessage = require('../../message/whisper/viewport');
-global.MessageHandler = require('../messagehandler');
-
-// The real MessageFactory switches over every message class in the bundle; only the whisper messages matter here.
-global.MessageFactory = class MessageFactory {
-    create(name, props) {
-        if (name === MousePositionMessage.getName()) {
-            return new MousePositionMessage(props);
-        } else if (name === ViewPortMessage.getName()) {
-            return new ViewPortMessage(props);
-        }
-
-        return null;
-    }
-};
-
-global.WhisperMessageHandler = require('./whispermessagehandler');
-const MousePositionHandler = require('./mouseposition');
-const ViewPortHandler = require('./viewport');
+import {MousePositionHandler} from './mouseposition.js';
+import {ViewPortHandler} from './viewport.js';
+import {MousePositionMessage} from '../../message/whisper/mouseposition.js';
 
 const OWN_PUBLIC_KEY = 'own-key';
 const ALICE_PUBLIC_KEY = 'alice-key';

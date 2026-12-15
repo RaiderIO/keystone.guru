@@ -1,13 +1,10 @@
 // The "changed by"/"deleted by" notifications are rendered as HTML (Noty sets them through innerHTML),
 // while the user name and the object's text come from another user.
 
-global.BaseModelHandler = class BaseModelHandler {
-};
+import {ModelChangedHandler} from './modelchangedhandler.js';
+import {ModelDeletedHandler} from './modeldeletedhandler.js';
 
 global.Handlebars = require('handlebars');
-
-const {ModelChangedHandler} = require('./modelchangedhandler');
-const {ModelDeletedHandler} = require('./modeldeletedhandler');
 
 const MESSAGES = {
     'js.echo_object_changed_notification': ':object was changed by :user',
@@ -15,8 +12,8 @@ const MESSAGES = {
 };
 
 describe.each([
-    ['ModelChangedHandler._showChangedFromEchoNotification', () => new ModelChangedHandler(), '_showChangedFromEchoNotification', 'changed'],
-    ['ModelDeletedHandler._showDeletedFromEcho', () => new ModelDeletedHandler(), '_showDeletedFromEcho', 'deleted'],
+    ['ModelChangedHandler._showChangedFromEchoNotification', () => new ModelChangedHandler({}, 'model-changed'), '_showChangedFromEchoNotification', 'changed'],
+    ['ModelDeletedHandler._showDeletedFromEcho', () => new ModelDeletedHandler({}, 'model-deleted'), '_showDeletedFromEcho', 'deleted'],
 ])('%s', (_, makeHandler, method, verb) => {
     let originalLang;
     let originalGetState;

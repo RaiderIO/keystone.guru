@@ -1,43 +1,43 @@
-const {signalsOf} = require('../../../../../test/signals');
-// The base MessageHandler is stubbed: what is under test is that a viewer of the live session is told to reload once
-// an upgrade draft replaced the route the page loaded.
+import {RouteReplacedHandler} from './routereplaced.js';
 
-global.MessageHandler = class MessageHandler {
-    static SIGNALS = signalsOf('MessageHandler');
+// What is under test is that a viewer of the live session is told to reload once an upgrade draft replaced the route
+// the page loaded.
 
-    constructor(echo, message) {
-        this.echo = echo;
-        this.message = message;
-    }
-
-    onReceive(e) {
-    }
-};
-global.LiveSessionRouteReplacedMessage = class LiveSessionRouteReplacedMessage {
-    static getName() {
-        return 'livesession-routereplaced';
-    }
-};
-
-const {RouteReplacedHandler} = require('./routereplaced.js');
+/**
+ * @returns {Object} The EchoHandler surface MessageHandler.onReceive uses.
+ */
+function makeEcho() {
+    return {map: {}, getUserByPublicKey: () => null};
+}
 
 describe('RouteReplacedHandler', () => {
+    let originalGetState;
+
+    beforeEach(() => {
+        originalGetState = global.getState;
+        global.getState = () => ({
+            getUser: () => ({public_key: 'me'}),
+            getCurrentFloor: () => ({id: 1}),
+        });
+    });
+
     afterEach(() => {
+        global.getState = originalGetState;
         delete global.showWarningNotification;
     });
 
     test('constructor_givenAnEcho_listensForTheRouteReplacedBroadcast', () => {
         // Act
-        const handler = new RouteReplacedHandler({});
+        const handler = new RouteReplacedHandler(makeEcho());
 
         // Assert
-        expect(handler.message).toBe('livesession-routereplaced');
+        expect(handler.getMessage()).toBe('.livesession-routereplaced');
     });
 
     test('onReceive_givenARouteReplacedBroadcast_showsAStickyReloadNotice', () => {
         // Arrange
         global.showWarningNotification = vi.fn();
-        const handler = new RouteReplacedHandler({});
+        const handler = new RouteReplacedHandler(makeEcho());
 
         // Act
         handler.onReceive({__name: 'livesession-routereplaced', user: {public_key: 'someone'}});

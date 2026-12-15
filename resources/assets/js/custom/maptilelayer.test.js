@@ -1,7 +1,4 @@
-global.L = require('leaflet');
-global.window.L = global.L;
-
-const {MapTileLayer} = require('./maptilelayer');
+import {MapTileLayer} from './maptilelayer.js';
 
 /**
  * jsdom has no 3D transform support, so Leaflet would position everything with top/left. Forcing
