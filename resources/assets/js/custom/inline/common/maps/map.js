@@ -131,7 +131,7 @@ export class CommonMapsMap extends InlineCode {
             this._setupFacadeToggle();
 
             // Sharing
-            if (/** @type {{mdt_supported?: boolean}} */ (getState().getMapContext().getDungeon()).mdt_supported) {
+            if (getState().getMapContext().getDungeon().mdt_supported) {
                 $('#share_modal').on('show.bs.modal', this._fetchMdtExportString.bind(this));
             }
 

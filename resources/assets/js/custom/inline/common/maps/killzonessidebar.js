@@ -420,7 +420,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
                     // NaN check, there's a mirror created and inserted in the container, this filters it out
                     if (id === id && !$killZoneRow.attr('class').includes('draggable-mirror') && !$killZoneRow.attr('class').includes('draggable--original')) {
-                        let killZone = /** @type {KillZone} */ (killZoneMapObjectGroup.findMapObjectById(id));
+                        let killZone = killZoneMapObjectGroup.findMapObjectById(id);
                         console.assert(killZone instanceof KillZone, 'Unable to find killZone!', $killZoneRow);
 
                         // Re-set the indices

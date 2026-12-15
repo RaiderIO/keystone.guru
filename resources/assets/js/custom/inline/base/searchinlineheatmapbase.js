@@ -251,7 +251,7 @@ export class SearchInlineHeatmapBase extends SearchInlineBase {
                 }
             },
         }, {
-            dungeonId: /** @type {{id: number}} */ (getState().getMapContext().getDungeon()).id
+            dungeonId: getState().getMapContext().getDungeon().id
         }, ['dungeonId']);
     }
 

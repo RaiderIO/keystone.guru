@@ -293,7 +293,7 @@ export class RouteOverlay extends Signalable {
         for (let i = 0; i < killZones.length; i++) {
             let pull = new RouteOverlayPull(this, killZones[i]);
             // KillZoneVisualOwner types the id as a Number; the pull's String id never matches a selected pull
-            let visual = new KillZoneVisual(this.map, /** @type {KillZoneVisualOwner} */ (/** @type {unknown} */ (pull)), {
+            let visual = new KillZoneVisual(this.map, pull, {
                 selectable: false,
                 labelTemplate: 'map_route_overlay_pull_chip',
                 labelTooltipOptions: pull.getLabelTooltipOptions(),

@@ -52,7 +52,7 @@ export class Signalable {
     /**
      * Registers for listening to a signal sent by this Signalable.
      * @param {string|array} name The name of the event you want to listen for, one of this class' SIGNALS.
-     * @param {object} listener Who are you? Pass this.
+     * @param {object|string} listener Who are you? Pass this.
      * @param {(data: any) => void} fn The function that should be triggered.
      */
     register(name, listener, fn) {
@@ -87,7 +87,7 @@ export class Signalable {
     /**
      * Stop listening to a signal.
      * @param {string|array} name The name of the event you want to stop listening to.
-     * @param {object} listener The listener object given to register().
+     * @param {object|string} listener The listener object given to register().
      * @param {Function|null} fn The function you wish to unregister. Null to remove everything.
      */
     unregister(name, listener, fn = null) {

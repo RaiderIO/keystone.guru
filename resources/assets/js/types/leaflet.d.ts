@@ -1,5 +1,5 @@
 /**
- * Additions to @types/leaflet: the Leaflet internals the custom/ modules patch or extend.
+ * Additions to @types/leaflet: the Leaflet internals the custom/ modules patch, extend or call.
  */
 import 'leaflet';
 
@@ -28,5 +28,28 @@ declare module 'leaflet' {
 
     interface Tooltip {
         _content: Content | ((layer: Layer) => Content);
+    }
+
+    namespace DomEvent {
+        function on(el: Window, types: string, fn: EventHandlerFn, context?: any): typeof DomEvent;
+        function off(el: Window, types: string, fn: EventHandlerFn, context?: any): typeof DomEvent;
+    }
+
+    interface Marker {
+        /** The marker's icon element while the marker is on a map. */
+        _icon?: HTMLElement | null;
+    }
+
+    interface CircleMarker {
+        initialize(latlng: LatLngExpression, options?: CircleMarkerOptions): void;
+        _project(): void;
+    }
+
+    interface Polyline {
+        _projectLatlngs(latlngs: LatLng[] | LatLng[][], result: Point[][], projectedBounds: Bounds): void;
+    }
+
+    interface LayerGroup {
+        initialize(layers?: Layer[], options?: LayerOptions): void;
     }
 }

@@ -10,7 +10,7 @@ import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.js';
  * and dash pattern, no fill, pushed further out the higher the route's slot so that routes pulling the same pack
  * draw nested outlines, and a chip with the pull number.
  *
- * @implements {Omit<KillZoneVisualOwner, 'id'>}
+ * @implements {KillZoneVisualOwner}
  */
 export class RouteOverlayPull {
     /**

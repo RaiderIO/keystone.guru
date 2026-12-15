@@ -31,11 +31,10 @@ export class EnemyVisualManager extends Signalable {
         // in a single 116.7ms frame on the Black Temple facade otherwise). Keyed by enemy so a
         // rapid run of zoom events (fast scroll wheel) updates the enemy's already-queued task in
         // place instead of piling up one task per event.
-        // RafWorkQueue's constructor docblock types its destructured options as the `run` callback alone
-        this._visualRefreshQueue = new RafWorkQueue(/** @type {any} */ ({
+        this._visualRefreshQueue = new RafWorkQueue({
             run: this._runVisualRefreshTask.bind(this),
             frameBudgetMs: ENEMY_VISUAL_REFRESH_FRAME_BUDGET_MS,
-        }));
+        });
         this._enemyMarkerCuller = new EnemyMarkerCuller(this.map, this._allEnemies, () => self._hoveredEnemy);
         /** @type Enemy|null */
         this._hoveredEnemy = null;
