@@ -1,7 +1,9 @@
-// @ts-nocheck
 import {MAP_OBJECT_GROUP_ARROW} from '../constants.js';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
 
+/**
+ * @extends {PolylineMapObjectGroup<Arrow>}
+ */
 export class ArrowMapObjectGroup extends PolylineMapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_ARROW, editable);
@@ -13,7 +15,7 @@ export class ArrowMapObjectGroup extends PolylineMapObjectGroup {
      * @inheritDoc
      **/
     _getRawObjects() {
-        return getState().getMapContext().getArrows();
+        return /** @type {MapContextDungeonRoute|MapContextDungeonRouteSearch} */ (getState().getMapContext()).getArrows();
     }
 
     _createMapObject(layer, options = {}) {

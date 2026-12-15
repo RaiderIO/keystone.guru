@@ -1,7 +1,9 @@
-// @ts-nocheck
 import {MAP_OBJECT_GROUP_BRUSHLINE} from '../constants.js';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
 
+/**
+ * @extends {PolylineMapObjectGroup<Brushline>}
+ */
 export class BrushlineMapObjectGroup extends PolylineMapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_BRUSHLINE, editable);
@@ -13,7 +15,7 @@ export class BrushlineMapObjectGroup extends PolylineMapObjectGroup {
      * @inheritDoc
      **/
     _getRawObjects() {
-        return getState().getMapContext().getBrushlines();
+        return /** @type {MapContextDungeonRoute|MapContextDungeonRouteSearch} */ (getState().getMapContext()).getBrushlines();
     }
 
     _createMapObject(layer, options = {}) {

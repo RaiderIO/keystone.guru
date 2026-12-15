@@ -1,8 +1,14 @@
-// @ts-nocheck
 import {AFFIX_AWAKENED, ENEMY_CANVAS_PANE, MAP_OBJECT_GROUP_ENEMY, NPC_CLASSIFICATION_ID_FINAL_BOSS} from '../constants.js';
 import {MapObjectGroup} from './mapobjectgroup.js';
 import {EnemyPatrolMapObjectGroup} from './enemypatrolmapobjectgroup.js';
 
+/** @typedef {import('../../types/enemy-canvas.d.ts').EnemyCanvasMarker} EnemyCanvasMarker */
+/** @typedef {import('../../types/enemy-canvas.d.ts').EnemyPathInstance} EnemyPathInstance */
+/** @typedef {import('../../types/enemy-canvas.d.ts').EnemyCanvasLayerGroupInstance} EnemyCanvasLayerGroupInstance */
+
+/**
+ * @extends {MapObjectGroup<Enemy>}
+ */
 export class EnemyMapObjectGroup extends MapObjectGroup {
     static SIGNALS = Object.freeze({
         ...MapObjectGroup.SIGNALS,
@@ -39,19 +45,19 @@ export class EnemyMapObjectGroup extends MapObjectGroup {
             return super._createLayerGroup();
         }
 
-        return new EnemyCanvasLayerGroup([], {
+        return new (/** @type {import('../../types/enemy-canvas.d.ts').EnemyCanvasLayerGroupConstructor} */ (EnemyCanvasLayerGroup))([], {
             resolvePath: this.getCanvasPath.bind(this),
         });
     }
 
     /**
      * The canvas path that draws the enemy owning this marker, created on first use.
-     * @param {L.Marker} marker
-     * @returns {EnemyPath}
+     * @param {EnemyCanvasMarker} marker
+     * @returns {EnemyPathInstance}
      */
     getCanvasPath(marker) {
         if (!(marker._enemyCanvasPath instanceof EnemyPath)) {
-            marker._enemyCanvasPath = new EnemyPath(marker.getLatLng(), {
+            marker._enemyCanvasPath = new (/** @type {import('../../types/enemy-canvas.d.ts').EnemyPathConstructor} */ (EnemyPath))(marker.getLatLng(), {
                 renderer: this._getCanvasRenderer(),
                 spriteCache: this._getCanvasSpriteCache(),
             });
@@ -66,7 +72,7 @@ export class EnemyMapObjectGroup extends MapObjectGroup {
      * @returns {Boolean} False when enemies are not canvas-rendered, or the marker was not promoted.
      */
     promoteToDomMarker(marker) {
-        return this.layerGroup instanceof EnemyCanvasLayerGroup && this.layerGroup.promote(marker);
+        return this.layerGroup instanceof EnemyCanvasLayerGroup && /** @type {EnemyCanvasLayerGroupInstance} */ (this.layerGroup).promote(marker);
     }
 
     /**
@@ -74,7 +80,7 @@ export class EnemyMapObjectGroup extends MapObjectGroup {
      * @returns {Boolean} False when the marker was not promoted.
      */
     demoteToCanvas(marker) {
-        return this.layerGroup instanceof EnemyCanvasLayerGroup && this.layerGroup.demote(marker);
+        return this.layerGroup instanceof EnemyCanvasLayerGroup && /** @type {EnemyCanvasLayerGroupInstance} */ (this.layerGroup).demote(marker);
     }
 
     /**
@@ -101,11 +107,11 @@ export class EnemyMapObjectGroup extends MapObjectGroup {
                 // canvas renderer never passes a click on to the layers underneath, so the map-sized canvas
                 // only takes pointer events while the mouse is over an enemy - see EnemyCanvasRenderer.
                 let pane = leafletMap.createPane(ENEMY_CANVAS_PANE);
-                pane.style.zIndex = 590;
+                pane.style.zIndex = '590';
                 pane.style.pointerEvents = 'none';
             }
 
-            this._canvasRenderer = new EnemyCanvasRenderer({pane: ENEMY_CANVAS_PANE});
+            this._canvasRenderer = new (/** @type {import('../../types/enemy-canvas.d.ts').EnemyCanvasRendererConstructor} */ (EnemyCanvasRenderer))({pane: ENEMY_CANVAS_PANE});
         }
 
         return this._canvasRenderer;
@@ -118,7 +124,7 @@ export class EnemyMapObjectGroup extends MapObjectGroup {
     _getCanvasSpriteCache() {
         if (!(this._canvasSpriteCache instanceof EnemyCanvasSpriteCache)) {
             let self = this;
-            this._canvasSpriteCache = new EnemyCanvasSpriteCache({
+            this._canvasSpriteCache = new (/** @type {import('../../types/enemy-canvas.d.ts').EnemyCanvasSpriteCacheConstructor} */ (EnemyCanvasSpriteCache))({
                 onImageLoaded: function () {
                     self._redrawCanvasPaths();
                 },
@@ -142,7 +148,7 @@ export class EnemyMapObjectGroup extends MapObjectGroup {
      */
     _redrawCanvasPaths() {
         for (let key in this.objects) {
-            let layer = this.objects[key].layer;
+            let layer = /** @type {EnemyCanvasMarker|null} */ (this.objects[key].layer);
             if (layer !== null && layer._enemyCanvasPath instanceof EnemyPath) {
                 layer._enemyCanvasPath.redraw();
             }
@@ -221,9 +227,9 @@ export class EnemyMapObjectGroup extends MapObjectGroup {
     /**
      *
      * @param {Object} remoteMapObject
-     * @param {Enemy|MapObject} mapObject
+     * @param {Enemy} mapObject
      * @param {Object} options
-     * @returns {MapObject}
+     * @returns {Enemy}
      * @protected
      */
     _updateMapObject(remoteMapObject, mapObject, options = {}) {
@@ -307,7 +313,7 @@ export class EnemyMapObjectGroup extends MapObjectGroup {
         if (getState().isMapAdmin()) {
             // After adding all the enemies, redraw the connections to all enemies in the patrols
             for (let key in enemyPatrolMapObjectGroup.objects) {
-                enemyPatrolMapObjectGroup.objects[key].redrawConnectionsToEnemies();
+                /** @type {AdminEnemyPatrol} */ (enemyPatrolMapObjectGroup.objects[key]).redrawConnectionsToEnemies();
             }
         }
     }

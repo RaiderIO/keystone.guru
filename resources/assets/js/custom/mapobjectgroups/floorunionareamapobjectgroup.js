@@ -1,6 +1,9 @@
 import {MAP_OBJECT_GROUP_FLOOR_UNION_AREA, c} from '../constants.js';
 import {PolygonMapObjectGroup} from './polygonmapobjectgroup.js';
 
+/**
+ * @extends {PolygonMapObjectGroup<FloorUnionArea>}
+ */
 export class FloorUnionAreaMapObjectGroup extends PolygonMapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_FLOOR_UNION_AREA, editable);
