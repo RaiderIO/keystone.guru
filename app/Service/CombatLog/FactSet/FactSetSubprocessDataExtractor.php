@@ -203,12 +203,12 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
             return;
         }
 
-        $dungeon = Dungeon::query()->find($factSet->lastDungeon['dungeon_id']);
+        $dungeon = Dungeon::query()->find($factSet->lastDungeon->dungeonId);
         if ($dungeon === null) {
             return;
         }
 
-        $result->setGameVersionId($this->gameVersionResolver->resolveGameVersionId($dungeon, $factSet->lastDungeon['project_id']));
+        $result->setGameVersionId($this->gameVersionResolver->resolveGameVersionId($dungeon, $factSet->lastDungeon->projectId));
     }
 
     private function extractFacts(string $filePath, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): FactSet

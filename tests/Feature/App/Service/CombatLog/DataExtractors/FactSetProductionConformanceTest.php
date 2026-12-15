@@ -45,6 +45,7 @@ use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
 use App\Service\CombatLog\FactSet\FactSet;
 use App\Service\CombatLog\FactSet\FactSetReference;
 use App\Service\CombatLog\FactSet\ImmunityBypassFactsPersister;
+use App\Service\CombatLog\FactSet\LastDungeon;
 use App\Service\CombatLog\FactSet\NpcCharacteristicFactsPersister;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use App\Service\CombatLog\FactSet\SpellCounterFactsPersister;
@@ -202,7 +203,7 @@ final class FactSetProductionConformanceTest extends PublicTestCase
                 $npcCharacteristic,
                 new SpellCounterFacts($counterRows),
                 new ImmunityBypassFacts($bypasses),
-                $lastDungeon,
+                $lastDungeon === null ? null : LastDungeon::fromArray($lastDungeon),
             )->toJson() . "\n",
         );
     }

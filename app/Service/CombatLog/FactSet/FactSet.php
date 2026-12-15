@@ -27,12 +27,13 @@ use UnexpectedValueException;
  * @phpstan-import-type SpellCounterFactsArray from SpellCounterFacts
  * @phpstan-import-type SpellDataFactsArray from SpellDataFacts
  * @phpstan-import-type WalkGraphFactsArray from WalkGraphFacts
+ * @phpstan-import-type LastDungeonArray from LastDungeon
  *
  * @phpstan-type FactSetArray array{
  *     createmissingnpc: CreateMissingNpcFactsArray,
  *     encountermechanic: EncounterMechanicFactsArray,
  *     immunitybypass: ImmunityBypassFactsArray,
- *     last_dungeon: array{dungeon_id: int, project_id: int|null}|null,
+ *     last_dungeon: LastDungeonArray|null,
  *     npccharacteristic: NpcCharacteristicFactsArray,
  *     npcworth: NpcWorthFactsArray,
  *     spellcounter: SpellCounterFactsArray,
@@ -53,10 +54,7 @@ final readonly class FactSet
         JSON_UNESCAPED_LINE_TERMINATORS | JSON_PRESERVE_ZERO_FRACTION;
 
     /**
-     * @param array{dungeon_id: int, project_id: int|null}|null $lastDungeon the dungeon of the log's last line that set
-     *                                                                       one, with the PROJECT_ID in force on it: the
-     *                                                                       log's game version resolves from it; null
-     *                                                                       when no line named a dungeon
+     * @param LastDungeon|null $lastDungeon null when no line named a dungeon
      */
     public function __construct(
         public NpcWorthFacts          $npcWorth,
@@ -67,7 +65,7 @@ final readonly class FactSet
         public NpcCharacteristicFacts $npcCharacteristic = new NpcCharacteristicFacts(),
         public SpellCounterFacts      $spellCounter = new SpellCounterFacts(),
         public ImmunityBypassFacts    $immunityBypass = new ImmunityBypassFacts(),
-        public ?array                 $lastDungeon = null,
+        public ?LastDungeon           $lastDungeon = null,
     ) {
     }
 
@@ -103,10 +101,7 @@ final readonly class FactSet
             NpcCharacteristicFacts::fromArray($facts[NpcCharacteristicFacts::EXTRACTOR]),
             SpellCounterFacts::fromArray($facts[SpellCounterFacts::EXTRACTOR]),
             ImmunityBypassFacts::fromArray($facts[ImmunityBypassFacts::EXTRACTOR]),
-            $facts['last_dungeon'] === null ? null : [
-                'dungeon_id' => $facts['last_dungeon']['dungeon_id'],
-                'project_id' => $facts['last_dungeon']['project_id'],
-            ],
+            $facts['last_dungeon'] === null ? null : LastDungeon::fromArray($facts['last_dungeon']),
         );
     }
 
@@ -120,7 +115,7 @@ final readonly class FactSet
             CreateMissingNpcFacts::EXTRACTOR  => $this->createMissingNpc->toArray(),
             EncounterMechanicFacts::EXTRACTOR => $this->encounterMechanic->toArray(),
             ImmunityBypassFacts::EXTRACTOR    => $this->immunityBypass->toArray(),
-            'last_dungeon'                    => $this->lastDungeon,
+            'last_dungeon'                    => $this->lastDungeon?->toArray(),
             NpcCharacteristicFacts::EXTRACTOR => $this->npcCharacteristic->toArray(),
             NpcWorthFacts::EXTRACTOR          => $this->npcWorth->toArray(),
             SpellCounterFacts::EXTRACTOR      => $this->spellCounter->toArray(),

@@ -102,7 +102,7 @@ final readonly class FactSetFileExtractor
                 $newContext = $this->extractContext($context, $parsedEvent, $projectId, $runKeyLevel, $runAffixIds);
                 if ($newContext !== null) {
                     $context     = $newContext;
-                    $lastDungeon = ['dungeon_id' => $context->dungeonId, 'project_id' => $projectId];
+                    $lastDungeon = new LastDungeon($context->dungeonId, $projectId);
                 }
 
                 if ($context !== null) {

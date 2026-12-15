@@ -77,6 +77,7 @@ use App\Service\CombatLog\FactSet\FactSetSpellCounterDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetSpellDataDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetSubprocessDataExtractor;
 use App\Service\CombatLog\FactSet\ImmunityBypassFactsPersister;
+use App\Service\CombatLog\FactSet\LastDungeon;
 use App\Service\CombatLog\FactSet\Logging\FactSetSubprocessDataExtractorLoggingInterface;
 use App\Service\CombatLog\FactSet\NpcCharacteristicFactsPersister;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
@@ -546,7 +547,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             $this->assertSame([['property' => 'aura', 'spell_id' => 5]], $facts->spellData->spellProperties);
             $this->assertSame([['npc_id' => 7, 'spell_id' => 5]], $facts->npcCharacteristic->auraSightings);
             $this->assertSame([['dungeon_id' => 1, 'npc_id' => 7, 'property' => 'bypass_ice_block', 'spell_id' => 5]], $facts->immunityBypass->bypasses);
-            $this->assertSame(['dungeon_id' => 1, 'project_id' => 2], $facts->lastDungeon);
+            $this->assertEquals(new LastDungeon(1, 2), $facts->lastDungeon);
         } finally {
             unlink($binary);
         }
@@ -648,16 +649,22 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         // Arrange
         $paths = glob(base_path('rust/ingest/tests/fixtures/*.facts.json')) ?: [];
         $this->assertGreaterThanOrEqual(5, count($paths));
+        $lastDungeons = [];
 
         foreach ($paths as $path) {
             $json = (string)file_get_contents($path);
 
             // Act
-            $facts = FactSet::fromJson($json);
+            $facts          = FactSet::fromJson($json);
+            $lastDungeons[] = $facts->lastDungeon;
 
             // Assert - the committed fixtures are canonical, so a FactSet that maps every section back gives the same bytes
             $this->assertSame($json, $facts->toJson() . "\n", basename($path));
         }
+
+        // Assert - both a log that names no dungeon and one that does went through the round trip
+        $this->assertContains(null, $lastDungeons);
+        $this->assertNotEmpty(array_filter($lastDungeons, static fn(?LastDungeon $lastDungeon) => $lastDungeon instanceof LastDungeon));
     }
 
     #[Test]
