@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {TEEMING_HIDDEN, TEEMING_VISIBLE, c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {DeleteMapState} from '../mapstate/deletemapstate.js';
@@ -6,6 +5,7 @@ import {EnemyForcesCheckpointEnemySelection} from '../mapstate/enemyselection/en
 import {EnemyPatrolEnemySelection} from '../mapstate/enemyselection/enemypatrolenemyselection.js';
 import {EnemySelection} from '../mapstate/enemyselection/enemyselection.js';
 import {MDTEnemySelection} from '../mapstate/enemyselection/mdtenemyselection.js';
+import {MapObjectMapState} from '../mapstate/mapobjectmapstate.js';
 import {Enemy} from '../models/enemy.ts';
 import {MapObject} from '../models/mapobject.ts';
 import {StateManager} from '../statemanager.js';
@@ -138,11 +138,6 @@ export class AdminEnemy extends Enemy {
     getConnectedMDTEnemy() {
         console.assert(this instanceof AdminEnemy, 'this was not an AdminEnemy', this);
 
-        // Facade enemies can be ignored for MDT purposes
-        if (this.facade) {
-            return null;
-        }
-
         let result = null;
 
         if (this._connectedEnemy === null) {
@@ -152,7 +147,7 @@ export class AdminEnemy extends Enemy {
             // We're an enemy, we need to find an MDT enemy instead
             if (!this.is_mdt && this.mdt_id !== null) {
                 let foundMDTEnemy = false;
-                $.each(enemyMapObjectGroup.objects, function (i, mdtEnemy) {
+                $.each(enemyMapObjectGroup.objects, function (i, /** @type {AdminEnemy} */ mdtEnemy) {
                     // Keep track of if we even have MDT enemies on this dungeon (a lot of dungeons moved to legacy MDT)
                     foundMDTEnemy = foundMDTEnemy || mdtEnemy.is_mdt;
 
@@ -172,7 +167,7 @@ export class AdminEnemy extends Enemy {
             }
             // We're an MDT enemy and we're looking for our enemy
             else if (this.is_mdt && this.enemy_id > 0) {
-                $.each(enemyMapObjectGroup.objects, function (i, enemy) {
+                $.each(enemyMapObjectGroup.objects, function (i, /** @type {AdminEnemy} */ enemy) {
                     // Only normal enemies, the MDT enemy has a direct ID link to the enemy
                     if (!enemy.is_mdt && self.enemy_id === enemy.id) {
                         result = enemy;
@@ -267,8 +262,7 @@ export class AdminEnemy extends Enemy {
         // Unset any previously connected enemy; detach them from this MDT enemy, it no longer wants you (sorry :c)
         if (this._previousConnectedEnemyId > 0) {
             let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
-            /** @type AdminEnemy */
-            let previousEnemy = enemyMapObjectGroup.findMapObjectById(this._previousConnectedEnemyId);
+            let previousEnemy = /** @type {AdminEnemy} */ (enemyMapObjectGroup.findMapObjectById(this._previousConnectedEnemyId));
             previousEnemy.detachConnectedEnemy();
             // Remove its visual connection, probably better served using events but that'd add too much complexity for now
             previousEnemy.redrawConnectionsToEnemies();
@@ -388,15 +382,14 @@ export class AdminEnemy extends Enemy {
                     self.map.setMapState(mdtEnemySelection);
                 }
                 // User clicks the object again to cancel the procedure
-                else if (currentMapState.getMapObject() === self) {
+                else if (currentMapState instanceof MapObjectMapState && currentMapState.getMapObject() === self) {
                     // Do not unregister enemyselectionmodechanged here; it may be changed externally as well
                     self.map.setMapState(null);
                 }
             }
 
             if (currentMapState instanceof EnemyForcesCheckpointEnemySelection) {
-                /** @type {AdminEnemyForcesCheckpoint} */
-                let enemyForcesCheckpoint = currentMapState.getMapObject();
+                let enemyForcesCheckpoint = /** @type {AdminEnemyForcesCheckpoint} */ (currentMapState.getMapObject());
                 // Clicking an enemy that is already in the checkpoint removes it again
                 let newCheckpoint = enemyForcesCheckpoint.id === self.enemy_forces_checkpoint_id ? null : enemyForcesCheckpoint;
 
@@ -422,8 +415,7 @@ export class AdminEnemy extends Enemy {
 
             if (currentMapState instanceof EnemyPatrolEnemySelection) {
                 // We just got assigned an enemy patrol!
-                /** @type {AdminEnemyPatrol} */
-                let enemyPatrol = currentMapState.getMapObject();
+                let enemyPatrol = /** @type {AdminEnemyPatrol} */ (currentMapState.getMapObject());
                 // If we've assigned the patrol, clicking it again will unassign the enemy patrol
                 self.setEnemyPatrol(enemyPatrol.id === self.enemy_patrol_id ? null : enemyPatrol)
                 self.save();
@@ -453,8 +445,7 @@ export class AdminEnemy extends Enemy {
                 connectedMDTEnemy.redrawConnectionsToEnemies();
             }
 
-            /** @type AdminEnemy */
-            let connectedExclusiveEnemy = self.getExclusiveEnemy();
+            let connectedExclusiveEnemy = /** @type {AdminEnemy|null} */ (self.getExclusiveEnemy());
             if (connectedExclusiveEnemy !== null) {
                 connectedExclusiveEnemy.redrawConnectionsToEnemies();
             }
@@ -466,6 +457,7 @@ export class AdminEnemy extends Enemy {
         let template = Handlebars.templates['map_enemy_tooltip_template'];
 
         // Determine what to show for enemy forces based on override or not
+        /** @type {Number|String} */
         let enemyForces = this.enemy_forces;
 
         // Admin maps have 0 enemy forces
@@ -475,7 +467,7 @@ export class AdminEnemy extends Enemy {
                 enemyForces = '<s>' + enemyForces + '</s> ' +
                     '<span style="color: orange;">' + this.enemy_forces_override + '</span> ' + this._getPercentageString(this.enemy_forces_override);
             } else if (enemyForces >= 1) {
-                enemyForces += ' ' + this._getPercentageString(enemyForces);
+                enemyForces = enemyForces + ' ' + this._getPercentageString(enemyForces);
             }
         } else if (enemyForces === -1) {
             enemyForces = 'unknown';

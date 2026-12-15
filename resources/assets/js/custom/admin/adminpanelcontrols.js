@@ -1,9 +1,10 @@
-// @ts-nocheck
 import {MAP_MAX_LAT, MAP_MAX_LNG} from '../constants.js';
 import {CoordinatesService} from '../coordinates/coordinatesservice.ts';
 import {MapControl} from '../mapcontrols/mapcontrol.js';
 import {LatLng} from '../structs/latlng.ts';
 import {getHandlebarsDefaultVariables, roundHalfAwayFromZero} from '../util.js';
+
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 
 /**
  * Decimals shown for every coordinate in the readout.
@@ -17,15 +18,15 @@ export class AdminPanelControls extends MapControl {
         let self = this;
 
         this.map = map;
+        /** @type {HTMLElement|null} */
+        this.domElement = null;
 
         this.mapControlOptions = {
             onAdd: function (leafletMap) {
                 let template = Handlebars.templates['map_admin_panel_template'];
 
                 // Build the status bar from the template
-                self.domElement = $(template($.extend({}, getHandlebarsDefaultVariables())));
-
-                self.domElement = self.domElement[0];
+                self.domElement = $(template($.extend({}, getHandlebarsDefaultVariables())))[0];
 
                 return self.domElement;
             }
@@ -61,7 +62,7 @@ export class AdminPanelControls extends MapControl {
         }
 
         // The state has no floor while the map is still switching floors
-        let currentFloor = getState().getCurrentFloor();
+        let currentFloor = /** @type {Floor|false} */ (getState().getCurrentFloor());
         if (currentFloor === false) {
             return;
         }
@@ -230,7 +231,7 @@ export class AdminPanelControls extends MapControl {
     _getIngameXForLng() {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
 
-        let floor = getState().getCurrentFloor()
+        let floor = /** @type {Floor} */ (getState().getCurrentFloor())
         let ingameMapSizeX = floor.ingame_max_x - floor.ingame_min_x;
 
         return ingameMapSizeX / MAP_MAX_LNG;
@@ -239,7 +240,7 @@ export class AdminPanelControls extends MapControl {
     _getIngameYForLat() {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
 
-        let floor = getState().getCurrentFloor()
+        let floor = /** @type {Floor} */ (getState().getCurrentFloor())
         let ingameMapSizeY = floor.ingame_max_y - floor.ingame_min_y;
 
         return ingameMapSizeY / MAP_MAX_LAT;
@@ -396,7 +397,7 @@ export class AdminPanelControls extends MapControl {
     }
 
     _logCorrectedBounds() {
-        let currentFloor = getState().getCurrentFloor();
+        let currentFloor = /** @type {Floor} */ (getState().getCurrentFloor());
 
         let correctedIngameMinX = currentFloor.ingame_min_x;
         let correctedIngameMaxX = currentFloor.ingame_max_x;

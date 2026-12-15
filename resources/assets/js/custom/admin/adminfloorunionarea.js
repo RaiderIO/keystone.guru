@@ -1,6 +1,8 @@
-// @ts-nocheck
 import {Attribute} from '../models/attribute.ts';
 import {VersionableMapObject} from '../models/versionablemapobject.ts';
+
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
+/** @typedef {import('../../types/mapping.d.ts').Vertex} Vertex */
 
 // $(function () {
 L.Draw.FloorUnionArea = L.Draw.Polygon.extend({
@@ -44,7 +46,7 @@ export class FloorUnionArea extends VersionableMapObject {
                 name: 'floor_id',
                 type: 'int',
                 edit: false, // Not directly changeable by user
-                default: getState().getCurrentFloor().id
+                default: /** @type {Floor} */ (getState().getCurrentFloor()).id
             }),
             new Attribute({
                 name: 'floor_union_id',
@@ -68,12 +70,12 @@ export class FloorUnionArea extends VersionableMapObject {
 
     /**
      *
-     * @returns {[]}
+     * @returns {Vertex[]}
      */
     getVertices() {
         console.assert(this instanceof FloorUnionArea, 'this is not an FloorUnionArea', this);
 
-        let coordinates = this.layer.toGeoJSON().geometry.coordinates[0];
+        let coordinates = /** @type {L.Polygon} */ (this.layer).toGeoJSON().geometry.coordinates[0];
         let result = [];
         for (let i = 0; i < coordinates.length - 1; i++) {
             result.push({lat: coordinates[i][1], lng: coordinates[i][0]});
