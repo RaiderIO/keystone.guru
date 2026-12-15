@@ -431,7 +431,7 @@ MDT.mapPOIs[dungeonIndex] = {};
         foreach ($enemiesByNpcId as $npcId => $enemies) {
             /** @var Collection<int, Enemy> $enemies */
             if (empty($npcId)) {
-                $this->log->getDungeonEnemiesEnemiesWithoutNpcIdFound($enemies->pluck('id')->toArray());
+                $this->log->getDungeonEnemiesEnemiesWithoutNpcIdFound(enemyIds: $enemies->pluck('id')->toArray());
 
                 continue;
             }

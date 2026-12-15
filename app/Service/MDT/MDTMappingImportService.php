@@ -86,14 +86,14 @@ class MDTMappingImportService implements MDTMappingImportServiceInterface
         /** @var MappingVersion|null $currentMappingVersion */
         $currentMappingVersion = $dungeon->reloadMappingVersions()->mappingVersions()->where('game_version_id', $gameVersion->id)->first();
         if ($forceImport || $currentMappingVersion === null || $currentMappingVersion->mdt_mapping_hash !== $latestMdtMappingHash) {
-            $this->log->importMappingVersionFromMDTMappingChanged($currentMappingVersion?->mdt_mapping_hash, $latestMdtMappingHash);
+            $this->log->importMappingVersionFromMDTMappingChanged(mdtMappingHash: $currentMappingVersion?->mdt_mapping_hash, latestMdtMappingHash: $latestMdtMappingHash);
 
             // The current mapping version is one of our own corrections awaiting MDT acceptance, and MDT's
             // mapping has changed - most likely because they accepted it. Creating a new mapping version here
             // would bump v7 (MDT) -> v8 (ours) -> v9 (MDT, identical to v8) and invalidate every route on v8
             // for no actual mapping change, so accepting onto v8 is left to mdt:acceptmapping (#4281).
             if (!$forceImport && ($currentMappingVersion?->mdt_changes_pending ?? false)) { // @phpstan-ignore nullsafe.neverNull
-                $this->log->importMappingVersionFromMDTPendingAcceptance($dungeon->key, $currentMappingVersion->version);
+                $this->log->importMappingVersionFromMDTPendingAcceptance(key: $dungeon->key, version: $currentMappingVersion->version);
 
                 throw new MDTMappingPendingAcceptanceException($dungeon->key, $currentMappingVersion->version);
             }
@@ -104,7 +104,7 @@ class MDTMappingImportService implements MDTMappingImportServiceInterface
             $this->assertMDTNpcSetIsPlausible($dungeon, $currentMappingVersion, $forceImport);
 
             $newMappingVersion = $mappingService->createNewMappingVersionFromMDTMapping($dungeon, $gameVersion, $currentMappingVersion);
-            $this->log->importMappingVersionFromMDTCreateMappingVersion($newMappingVersion->version, $newMappingVersion->id);
+            $this->log->importMappingVersionFromMDTCreateMappingVersion(version: $newMappingVersion->version, id: $newMappingVersion->id);
 
             $mdtDungeon = new MDTDungeon($this->cacheService, $this->coordinatesService, $dungeon);
 
@@ -113,7 +113,7 @@ class MDTMappingImportService implements MDTMappingImportServiceInterface
             $importFailures = [];
 
             try {
-                $this->log->importMappingVersionFromMDTStart($dungeon->id);
+                $this->log->importMappingVersionFromMDTStart(dungeonId: $dungeon->id);
 
                 // Enemies are re-created from MDT below, so their checkpoint membership has to be re-linked by
                 // hand - which is why the checkpoints are cloned here rather than as part of the mapping
@@ -154,7 +154,7 @@ class MDTMappingImportService implements MDTMappingImportServiceInterface
                 // The partially-imported mapping version is not safe to leave behind as the dungeon's
                 // current one - cascading delete removes whatever enemies/packs/etc. made it in before the
                 // failure, and the next run retries against the still-null hash instead of silently no-oping.
-                $this->log->importMappingVersionFromMDTDeletePartialMappingVersion($newMappingVersion->version, $newMappingVersion->id, $throwable);
+                $this->log->importMappingVersionFromMDTDeletePartialMappingVersion(version: $newMappingVersion->version, id: $newMappingVersion->id, throwable: $throwable);
 
                 $newMappingVersion->delete();
 
@@ -165,7 +165,7 @@ class MDTMappingImportService implements MDTMappingImportServiceInterface
 
             return $newMappingVersion;
         } else {
-            $this->log->importDungeonMappingVersionFromMDTNoChangeDetected($dungeon->key, $latestMdtMappingHash);
+            $this->log->importDungeonMappingVersionFromMDTNoChangeDetected(key: $dungeon->key, latestMdtMappingHash: $latestMdtMappingHash);
 
             return $currentMappingVersion;
         }
@@ -216,10 +216,10 @@ class MDTMappingImportService implements MDTMappingImportServiceInterface
         }
 
         $this->log->acceptMDTMappingForPendingMappingVersion(
-            $dungeon->key,
-            $currentMappingVersion->version,
-            $currentMappingVersion->mdt_mapping_hash,
-            $latestMdtMappingHash,
+            key: $dungeon->key,
+            version: $currentMappingVersion->version,
+            mdtMappingHash: $currentMappingVersion->mdt_mapping_hash,
+            latestMdtMappingHash: $latestMdtMappingHash,
         );
 
         // Note that MDT's mapping is deliberately NOT re-imported into it: the whole point is that the two
@@ -306,7 +306,7 @@ class MDTMappingImportService implements MDTMappingImportServiceInterface
         try {
             $this->log->importDungeonStart();
             $totalCount = $mdtDungeon->getDungeonTotalCount();
-            $this->log->importDungeonTotalCounts($mdtDungeon->getMDTDungeonID(), $totalCount['normal'], $totalCount['teeming']);
+            $this->log->importDungeonTotalCounts(mdtDungeonID: $mdtDungeon->getMDTDungeonID(), normal: $totalCount['normal'], teeming: $totalCount['teeming']);
 
             if ($dungeon->update([
                 'mdt_id' => $mdtDungeon->getMDTDungeonID(),
@@ -378,11 +378,11 @@ class MDTMappingImportService implements MDTMappingImportServiceInterface
         }
 
         $this->log->importMappingVersionFromMDTNpcSetReplaced(
-            $dungeon->key,
-            count($previousNpcIds),
-            count($incomingNpcIds),
-            $keptPercentage,
-            $forceImport,
+            dungeonKey: $dungeon->key,
+            previousNpcCount: count($previousNpcIds),
+            incomingNpcCount: count($incomingNpcIds),
+            keptPercentage: $keptPercentage,
+            forceImport: $forceImport,
         );
 
         if (!$forceImport) {

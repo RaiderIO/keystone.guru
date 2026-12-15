@@ -65,14 +65,14 @@ class EnemyImporter
 
             foreach ($enemies as $mdtEnemy) {
                 if (in_array($mdtEnemy->npc_id, self::IGNORE_ENEMY_NPC_IDS)) {
-                    $this->log->importEnemiesSkipIgnoredByNpcEnemy($mdtEnemy->getUniqueKey());
+                    $this->log->importEnemiesSkipIgnoredByNpcEnemy(uniqueKey: $mdtEnemy->getUniqueKey());
 
                     continue;
                 }
 
                 // Skip teeming enemies - the Teeming affix is retired
                 if ($mdtEnemy->teeming !== null) {
-                    $this->log->importEnemiesSkipTeemingEnemy($mdtEnemy->getUniqueKey());
+                    $this->log->importEnemiesSkipTeemingEnemy(uniqueKey: $mdtEnemy->getUniqueKey());
 
                     continue;
                 }
@@ -112,7 +112,7 @@ class EnemyImporter
                                 $this->coordinatesService->calculateIngameLocationForMapLocation($existingEnemy->getLatLng()),
                                 $this->coordinatesService->calculateIngameLocationForMapLocation($mdtEnemy->getLatLng()),
                             )) > 150) {
-                            $this->log->importEnemiesDistanceTooLargeNotTransferringExistingEnemyLatLng($mdtEnemy->getUniqueKey(), $distance);
+                            $this->log->importEnemiesDistanceTooLargeNotTransferringExistingEnemyLatLng(mdtUniqueKey: $mdtEnemy->getUniqueKey(), distance: $distance);
                         } else {
                             // Ok, copy over lat/lng
                             $fields = array_merge($fields, [
@@ -146,8 +146,8 @@ class EnemyImporter
 
                         if ($newEnemyForcesCheckpointId === null) {
                             $this->log->importEnemiesCannotRecoverEnemyForcesCheckpoint(
-                                $mdtEnemy->getUniqueKey(),
-                                $existingEnemy->enemy_forces_checkpoint_id,
+                                uniqueKey: $mdtEnemy->getUniqueKey(),
+                                enemyForcesCheckpointId: $existingEnemy->enemy_forces_checkpoint_id,
                             );
                         } else {
                             $mdtEnemy->enemy_forces_checkpoint_id        = $newEnemyForcesCheckpointId;
@@ -165,19 +165,19 @@ class EnemyImporter
                         }
                     }
 
-                    $this->log->importEnemiesRecoverPropertiesFromExistingEnemy($mdtEnemy->getUniqueKey(), $updatedFields);
+                    $this->log->importEnemiesRecoverPropertiesFromExistingEnemy(uniqueKey: $mdtEnemy->getUniqueKey(), updatedFields: $updatedFields);
                 } else {
-                    $this->log->importEnemiesCannotRecoverPropertiesFromExistingEnemy($mdtEnemy->getUniqueKey());
+                    $this->log->importEnemiesCannotRecoverPropertiesFromExistingEnemy(uniqueKey: $mdtEnemy->getUniqueKey());
                 }
 
                 try {
                     if ($mdtEnemy->save()) {
-                        $this->log->importEnemiesSaveNewEnemy($mdtEnemy->id);
+                        $this->log->importEnemiesSaveNewEnemy(enemyId: $mdtEnemy->id);
                     } else {
                         throw new Exception(sprintf('Unable to save enemy %d!', $mdtEnemy->id));
                     }
                 } catch (Exception $exception) {
-                    $this->log->importEnemiesSaveNewEnemyException($exception);
+                    $this->log->importEnemiesSaveNewEnemyException(exception: $exception);
                     $failures[] = $exception;
                 }
             }
@@ -244,16 +244,16 @@ class EnemyImporter
 
         foreach ($enemyForcesCheckpointsToPrune as $emptyEnemyForcesCheckpoint) {
             $this->log->importEnemiesDeleteEmptyEnemyForcesCheckpoint(
-                $emptyEnemyForcesCheckpoint->id,
-                $emptyEnemyForcesCheckpoint->name,
+                enemyForcesCheckpointId: $emptyEnemyForcesCheckpoint->id,
+                name: $emptyEnemyForcesCheckpoint->name,
             );
         }
         // The per-checkpoint line above stays at warning, but the aggregate is worth paging on: after the fix
         // above, this only fires when a checkpoint that DID have members in the source could not be carried
         // over - which is exactly the silent whole-dungeon wipe this guards against.
         $this->log->importEnemiesPrunedEmptyEnemyForcesCheckpoints(
-            $newMappingVersion->dungeon_id,
-            $enemyForcesCheckpointsToPrune->count(),
+            dungeonId: $newMappingVersion->dungeon_id,
+            count: $enemyForcesCheckpointsToPrune->count(),
         );
 
         // A bulk query builder delete rather than looping model deletes: it skips per-model events, including

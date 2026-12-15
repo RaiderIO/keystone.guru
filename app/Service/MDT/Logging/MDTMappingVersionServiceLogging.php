@@ -2,12 +2,8 @@
 
 namespace App\Service\MDT\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class MDTMappingVersionServiceLogging extends StructuredLogging implements MDTMappingVersionServiceLoggingInterface
+class MDTMappingVersionServiceLogging extends EventStructuredLogging implements MDTMappingVersionServiceLoggingInterface
 {
-    public function getFloorAccuracyNoCloneFound(int $mdtNpcId, int $cloneIndex): void
-    {
-        $this->warning(__METHOD__, get_defined_vars());
-    }
 }

@@ -11,6 +11,7 @@ use App\Service\MDT\Logging\MDTImportStringServiceLoggingInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\LoggingFixtures;
 
 #[Group('UsesLua')]
 #[Group('MDTImportStringService')]
@@ -238,10 +239,8 @@ class MDTImportStringServicePullsTest extends MDTImportStringServiceTestBase
             $npcEnemyForcesAttributes = $npcEnemyForces->getAttributes();
             $npcEnemyForces->delete();
 
-            $log = $this->createMock(MDTImportStringServiceLoggingInterface::class);
-            $log->expects($this->once())
-                ->method('parseMdtNpcClonesInPullEnemyForcesNotFound')
-                ->with($enemy->npc_id);
+            $log    = $this->createStub(MDTImportStringServiceLoggingInterface::class);
+            $events = LoggingFixtures::recordEvents($log);
             $this->app->instance(MDTImportStringServiceLoggingInterface::class, $log);
 
             // Act
@@ -251,6 +250,8 @@ class MDTImportStringServicePullsTest extends MDTImportStringServiceTestBase
             // Assert
             $this->assertCount(1, $importedRoute->killZones->firstOrFail()->killZoneEnemies);
             $this->assertSame(0, $importedRoute->enemy_forces);
+            $this->assertSame(1, $events->count('parseMdtNpcClonesInPullEnemyForcesNotFound'));
+            $this->assertSame(['npcId' => $enemy->npc_id], $events->context('parseMdtNpcClonesInPullEnemyForcesNotFound'));
         } finally {
             if ($npcEnemyForcesAttributes !== null) {
                 NpcEnemyForces::query()->insert($npcEnemyForcesAttributes);

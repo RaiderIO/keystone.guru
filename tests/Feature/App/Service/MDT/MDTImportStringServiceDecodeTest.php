@@ -2,9 +2,7 @@
 
 namespace Tests\Feature\App\Service\MDT;
 
-use App\Service\MDT\Logging\MDTImportStringServiceLoggingInterface;
 use App\Service\MDT\MDTImportStringServiceInterface;
-use Mockery;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -62,11 +60,9 @@ class MDTImportStringServiceDecodeTest extends MDTImportStringServiceTestBase
     #[Group('MDTImportStringServiceDecode')]
     public function getDecoded_givenStringThatDoesNotPlausiblyClaimToBeMdt_logsDecodeInvalidStringFailed(): void
     {
-        // Arrange - a spy (rather than a strict mock) on the structured logging seam only observes
-        // calls, without failing the test over any OTHER log event raised along the way. It must be
-        // bound before the service is resolved, since the service receives it through its constructor
-        $logSpy = Mockery::spy(MDTImportStringServiceLoggingInterface::class);
-        $this->app->instance(MDTImportStringServiceLoggingInterface::class, $logSpy);
+        // Arrange - the recorder only observes the decode events, without failing the test over any OTHER log
+        // event raised along the way
+        $decodeEvents = $this->bindDecodeEventRecorder();
 
         // Act
         $decoded = app()->make(MDTImportStringServiceInterface::class)
@@ -75,8 +71,8 @@ class MDTImportStringServiceDecodeTest extends MDTImportStringServiceTestBase
 
         // Assert - the levels these two events map onto are asserted by MDTBaseServiceLoggingTest
         $this->assertNull($decoded);
-        $logSpy->shouldHaveReceived('decodeInvalidStringFailed');
-        $logSpy->shouldNotHaveReceived('decodeFailed');
+        $this->assertDecodeEventLogged($decodeEvents, 'decodeInvalidStringFailed');
+        $this->assertArrayNotHasKey('decodeFailed', $decodeEvents);
     }
 
     /**
@@ -89,9 +85,8 @@ class MDTImportStringServiceDecodeTest extends MDTImportStringServiceTestBase
     #[Group('MDTImportStringServiceDecode')]
     public function getDecoded_givenLegacyShapedStringThatFailsToDecode_logsDecodeFailed(): void
     {
-        // Arrange - see the comment on the sibling test above for why the spy is bound up front
-        $logSpy = Mockery::spy(MDTImportStringServiceLoggingInterface::class);
-        $this->app->instance(MDTImportStringServiceLoggingInterface::class, $logSpy);
+        // Arrange
+        $decodeEvents = $this->bindDecodeEventRecorder();
 
         // Act - `!`-prefixed and otherwise matches LegacyMDTCodec::appliesTo()'s character class,
         // but isn't valid compressed data underneath
@@ -101,7 +96,7 @@ class MDTImportStringServiceDecodeTest extends MDTImportStringServiceTestBase
 
         // Assert - the levels these two events map onto are asserted by MDTBaseServiceLoggingTest
         $this->assertNull($decoded);
-        $logSpy->shouldHaveReceived('decodeFailed');
-        $logSpy->shouldNotHaveReceived('decodeInvalidStringFailed');
+        $this->assertDecodeEventLogged($decodeEvents, 'decodeFailed');
+        $this->assertArrayNotHasKey('decodeInvalidStringFailed', $decodeEvents);
     }
 }

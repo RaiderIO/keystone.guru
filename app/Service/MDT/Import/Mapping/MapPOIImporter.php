@@ -74,7 +74,7 @@ class MapPOIImporter
 
                     if ($mdtMapPOI->getType() === MDTMapPOIType::DungeonEntrance) {
                         if ($newMappingVersionHasDungeonStart) {
-                            $this->log->importMapPOIsHaveExistingDungeonStart($latLng->toArray());
+                            $this->log->importMapPOIsHaveExistingDungeonStart(latLng: $latLng->toArray());
 
                             continue;
                         }
@@ -104,7 +104,7 @@ class MapPOIImporter
 
                                 if (__($translationKey) === $translationKey) {
                                     // No translation found, fallback to the raw name
-                                    $this->log->importMapPOIsMissingTranslation($translationKey);
+                                    $this->log->importMapPOIsMissingTranslation(translationKey: $translationKey);
                                 }
                             }
 
@@ -115,15 +115,15 @@ class MapPOIImporter
                             ]), $latLng->toArrayWithFloor()));
 
                             $this->log->importMapPOIsCreatedNewMapIcon(
-                                $mapIcon->id,
-                                $mapIcon->floor_id,
-                                $mapIcon->map_icon_type_id,
+                                mapIconId: $mapIcon->id,
+                                floorId: $mapIcon->floor_id,
+                                mapIconTypeId: $mapIcon->map_icon_type_id,
                             );
                         } else {
                             $this->log->importMapPOIsMapIconAlreadyExists(
-                                $existingMapIcon->id,
-                                $latLng->toArray(),
-                                $mdtMapPOI->getType()->value,
+                                mapIconId: $existingMapIcon->id,
+                                latLng: $latLng->toArray(),
+                                mdtMapPOIName: $mdtMapPOI->getType()->value,
                             );
                         }
                     } elseif ($mdtMapPOI->getType() === MDTMapPOIType::MapLink) {
@@ -151,22 +151,22 @@ class MapPOIImporter
                                 'target_floor_id'    => $this->findFloorByMdtSubLevel($dungeon, $newMappingVersion, $mdtMapPOI->getTarget() ?? throw new InvalidArgumentException('Floor switch marker has no target'))->id,
                             ], $latLng->toArray()));
                             $this->log->importMapPOIsNewDungeonFloorSwitchMarkerOK(
-                                $dungeonFloorSwitchMarker->id,
-                                $dungeonFloorSwitchMarker->floor_id,
-                                $dungeonFloorSwitchMarker->target_floor_id,
+                                dungeonFloorSwitchMarkerId: $dungeonFloorSwitchMarker->id,
+                                floorId: $dungeonFloorSwitchMarker->floor_id,
+                                targetFloorId: $dungeonFloorSwitchMarker->target_floor_id,
                             );
                         } else {
                             $this->log->importMapPOIsHaveExistingFloorSwitchMarkers(
-                                $newMappingVersion->dungeonFloorSwitchMarkers()->count(),
+                                count: $newMappingVersion->dungeonFloorSwitchMarkers()->count(),
                             );
                         }
                     } elseif (Conversion::isMDTMapPOIUnhandled($mdtMapPOI)) {
                         // MDT draws something we have no map icon type for - our map will be missing it.
                         $this->log->importMapPOIsUnhandledMapPOI(
-                            $mdtMapPOI->getType()->value,
-                            $mdtMapPOI->getSpellId(),
-                            $mdtMapPOI->getTextureFileDataId(),
-                            $mdtMapPOI->getSubLevel(),
+                            mdtMapPOIType: $mdtMapPOI->getType()->value,
+                            spellId: $mdtMapPOI->getSpellId(),
+                            textureFileDataId: $mdtMapPOI->getTextureFileDataId(),
+                            subLevel: $mdtMapPOI->getSubLevel(),
                         );
                     }
                 }
@@ -218,7 +218,7 @@ class MapPOIImporter
             ->delete();
 
         if ($deletedCount > 0) {
-            $this->log->importMapPOIsDeletedClonedGenericItemMapIcons($deletedCount);
+            $this->log->importMapPOIsDeletedClonedGenericItemMapIcons(deletedCount: $deletedCount);
         }
     }
 

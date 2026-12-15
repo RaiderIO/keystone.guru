@@ -256,8 +256,11 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
 
         /** @var MDTMappingImportServiceLoggingInterface&MockObject $mockLog */
         $mockLog = $this->createStubPublic(MDTMappingImportServiceLoggingInterface::class);
-        $mockLog->method('importNpcsUpdateExistingNpc')
-            ->willThrowException(new RuntimeException($forcedFailureMessage));
+        $mockLog->method('__call')->willReturnCallback(static function (string $name) use ($forcedFailureMessage): void {
+            if ($name === 'importNpcsUpdateExistingNpc') {
+                throw new RuntimeException($forcedFailureMessage);
+            }
+        });
 
         $mappingImportService = $this->getStubBuilderPublic(MDTMappingImportService::class)
             ->setConstructorArgs([

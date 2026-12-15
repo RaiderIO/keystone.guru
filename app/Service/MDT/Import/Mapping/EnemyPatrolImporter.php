@@ -70,15 +70,15 @@ class EnemyPatrolImporter
                     try {
                         $savedEnemy = $this->findSavedEnemyFromCloneEnemy($savedEnemies, $mdtNPC->getId(), $mdtCloneIndex);
                     } catch (Exception $exception) {
-                        $this->log->importEnemyPatrolsUnableToFindAttachedEnemy($mdtCloneIndex, $mdtNpcClone, $mdtNPC->getId(), $mdtCloneIndex);
+                        $this->log->importEnemyPatrolsUnableToFindAttachedEnemy(mdtCloneIndex: $mdtCloneIndex, mdtNpcClone: $mdtNpcClone, npcId: $mdtNPC->getId(), mdtId: $mdtCloneIndex);
 
                         throw $exception;
                     }
 
-                    $this->log->importEnemyPatrolsEnemyHasPatrol($savedEnemy->getUniqueKey());
+                    $this->log->importEnemyPatrolsEnemyHasPatrol(uniqueKey: $savedEnemy->getUniqueKey());
 
                     if (empty($mdtNpcClone['patrol'])) {
-                        $this->log->importEnemyPatrolsFoundPatrolIsEmpty($savedEnemy->getUniqueKey());
+                        $this->log->importEnemyPatrolsFoundPatrolIsEmpty(uniqueKey: $savedEnemy->getUniqueKey());
 
                         continue;
                     }
@@ -99,7 +99,7 @@ class EnemyPatrolImporter
                         // attached to the patrol, but that would be a lot of work)
                         if ($existingEnemyPatrolCandidate->mdtPolyline?->vertices_json === $mdtPolylineVerticesJson) {
                             $existingEnemyPatrol = $existingEnemyPatrolCandidate;
-                            $this->log->importEnemyPatrolsFoundExistingEnemyPatrol($existingEnemyPatrol->id);
+                            $this->log->importEnemyPatrolsFoundExistingEnemyPatrol(enemyPatrolId: $existingEnemyPatrol->id);
                             break;
                         }
                     }
@@ -131,7 +131,7 @@ class EnemyPatrolImporter
                         // But make sure that the polyline is not attached to any model yet
                         'model_id' => -1,
                     ]));
-                    $this->log->importEnemyPatrolsSaveNewPolyline($polyLine->id);
+                    $this->log->importEnemyPatrolsSaveNewPolyline(polylineId: $polyLine->id);
 
                     // MDT Polyline
                     $mdtPolyLine = Polyline::create([
@@ -144,7 +144,7 @@ class EnemyPatrolImporter
                         // This polyline is not meant to be used for display, but rather to be used for MDT
                         'vertices_json' => $mdtPolylineVerticesJson,
                     ]);
-                    $this->log->importEnemyPatrolsSaveNewMdtPolyline($mdtPolyLine->id);
+                    $this->log->importEnemyPatrolsSaveNewMdtPolyline(polylineId: $mdtPolyLine->id);
 
                     // Enemy patrols
                     $enemyPatrol = EnemyPatrol::create([
@@ -157,19 +157,19 @@ class EnemyPatrolImporter
                         'teeming'            => null,
                         'faction'            => MapObjectFaction::Any,
                     ]);
-                    $this->log->importEnemyPatrolsSaveNewEnemyPatrol($enemyPatrol->id);
+                    $this->log->importEnemyPatrolsSaveNewEnemyPatrol(enemyPatrolId: $enemyPatrol->id);
 
                     // Couple polyline to enemy patrol
                     $polyLineSaveResult = $polyLine->update(['model_id' => $enemyPatrol->id]);
                     if ($polyLineSaveResult) {
-                        $this->log->importEnemyPatrolsCoupleEnemyPatrolToPolyline($enemyPatrol->id, $polyLine->id);
+                        $this->log->importEnemyPatrolsCoupleEnemyPatrolToPolyline(enemyPatrolId: $enemyPatrol->id, polylineId: $polyLine->id);
                     } else {
                         throw new Exception('Unable to save polyline!');
                     }
                     // Couple mdt polyline to enemy patrol
                     $mdtPolyLineSaveResult = $mdtPolyLine->update(['model_id' => $enemyPatrol->id]);
                     if ($mdtPolyLineSaveResult) {
-                        $this->log->importEnemyPatrolsCoupleEnemyPatrolToPolyline($enemyPatrol->id, $polyLine->id);
+                        $this->log->importEnemyPatrolsCoupleEnemyPatrolToPolyline(enemyPatrolId: $enemyPatrol->id, polylineId: $polyLine->id);
                     } else {
                         throw new Exception('Unable to save polyline!');
                     }
@@ -183,7 +183,7 @@ class EnemyPatrolImporter
                     }
 
                     if ($enemyUpdateResult) {
-                        $this->log->importEnemyPatrolsCoupleEnemiesToEnemyPatrol($enemyPatrol->id);
+                        $this->log->importEnemyPatrolsCoupleEnemiesToEnemyPatrol(enemyPatrolId: $enemyPatrol->id);
                     } else {
                         throw new Exception('Unable to update enemy to have attached patrol!');
                     }
@@ -205,7 +205,7 @@ class EnemyPatrolImporter
                             $newMappingVersion,
                         );
 
-                        $this->log->importEnemyPatrolsClonedPatrolWithoutMdtPolyline(isset($enemyPatrol) ? $enemyPatrol->id : null);
+                        $this->log->importEnemyPatrolsClonedPatrolWithoutMdtPolyline(newEnemyPatrolId: isset($enemyPatrol) ? $enemyPatrol->id : null);
                     }
                 }
             }

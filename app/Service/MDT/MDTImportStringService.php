@@ -228,7 +228,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
         ]);
 
         try {
-            $this->log->getDungeonRouteStart($sandbox, $save, $importAsThisWeek);
+            $this->log->getDungeonRouteStart(sandbox: $sandbox, save: $save, importAsThisWeek: $importAsThisWeek);
 
             try {
                 $decoded = $this->decode($this->encodedString);
@@ -417,7 +417,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
     {
         $this->encodedString = $encodedString;
 
-        $this->log->setEncodedStringEncodedString($encodedString);
+        $this->log->setEncodedStringEncodedString(encodedString: $encodedString);
 
         return $this;
     }

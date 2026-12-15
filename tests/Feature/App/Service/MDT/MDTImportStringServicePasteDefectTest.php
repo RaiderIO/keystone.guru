@@ -9,12 +9,9 @@ use App\Logic\MDT\Exception\MDTStringPastedTwiceException;
 use App\Logic\MDT\Exception\MDTStringTruncatedException;
 use App\Logic\MDT\IO\MDT2Codec;
 use App\Models\GameServerRegion;
-use App\Service\MDT\Logging\MDTImportStringServiceLoggingInterface;
 use App\Service\MDT\MDTBaseService;
 use App\Service\MDT\MDTImportStringServiceInterface;
 use Illuminate\Support\Collection;
-use Mockery;
-use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
@@ -30,8 +27,8 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
     public function getDecoded_givenTruncatedMdt2String_throwsTruncatedException(): void
     {
         // Arrange
-        $logSpy  = $this->bindLogSpy();
-        $service = app()->make(MDTImportStringServiceInterface::class)
+        $decodeEvents = $this->bindDecodeEventRecorder();
+        $service      = app()->make(MDTImportStringServiceInterface::class)
             ->setEncodedString(MDTPasteFixtures::truncatedMdt2String(1000));
 
         // Act
@@ -40,16 +37,16 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
         // Assert - the levels these events map onto are asserted by MDTBaseServiceLoggingTest
         $this->assertInstanceOf(MDTStringTruncatedException::class, $exception);
         $this->assertSame(__('exceptions.mdt.mdt_string_truncated'), $exception->getMessage());
-        $logSpy->shouldHaveReceived('decodePasteDefectFailed')->with(Mockery::any(), MDT2DecodeException::class, Mockery::any(), 'truncated');
-        $logSpy->shouldNotHaveReceived('decodeFailed');
+        $this->assertDecodeEventLogged($decodeEvents, 'decodePasteDefectFailed', [1 => MDT2DecodeException::class, 3 => 'truncated']);
+        $this->assertArrayNotHasKey('decodeFailed', $decodeEvents);
     }
 
     #[Test]
     public function getDecoded_givenMdt2StringPastedIntoItself_throwsPastedTwiceException(): void
     {
         // Arrange
-        $logSpy  = $this->bindLogSpy();
-        $service = app()->make(MDTImportStringServiceInterface::class)
+        $decodeEvents = $this->bindDecodeEventRecorder();
+        $service      = app()->make(MDTImportStringServiceInterface::class)
             ->setEncodedString(MDTPasteFixtures::mdt2StringPastedIntoItself());
 
         // Act
@@ -58,15 +55,15 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
         // Assert
         $this->assertInstanceOf(MDTStringPastedTwiceException::class, $exception);
         $this->assertSame(__('exceptions.mdt.mdt_string_pasted_twice'), $exception->getMessage());
-        $logSpy->shouldHaveReceived('decodePasteDefectFailed')->with(Mockery::any(), MDT2DecodeException::class, Mockery::any(), 'pasted_twice');
-        $logSpy->shouldNotHaveReceived('decodeFailed');
+        $this->assertDecodeEventLogged($decodeEvents, 'decodePasteDefectFailed', [1 => MDT2DecodeException::class, 3 => 'pasted_twice']);
+        $this->assertArrayNotHasKey('decodeFailed', $decodeEvents);
     }
 
     #[Test]
     public function getDecoded_givenMdt2StringPastedTwiceInARow_decodesTheFirstExport(): void
     {
         // Arrange
-        $logSpy = $this->bindLogSpy();
+        $decodeEvents = $this->bindDecodeEventRecorder();
 
         // Act
         $decoded = app()->make(MDTImportStringServiceInterface::class)
@@ -78,7 +75,7 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
             app()->make(MDTImportStringServiceInterface::class)->setEncodedString(MDTPasteFixtures::validMdt2String())->getDecoded(),
             $decoded,
         );
-        $logSpy->shouldNotHaveReceived('decodePasteDefectFailed');
+        $this->assertArrayNotHasKey('decodePasteDefectFailed', $decodeEvents);
     }
 
     #[Test]
@@ -137,7 +134,7 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
     public function getDecoded_givenMdt2PrefixWithGarbagePayload_returnsNullAndLogsDecodeFailed(): void
     {
         // Arrange
-        $logSpy = $this->bindLogSpy();
+        $decodeEvents = $this->bindDecodeEventRecorder();
 
         // Act
         $decoded = app()->make(MDTImportStringServiceInterface::class)
@@ -146,9 +143,9 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
 
         // Assert
         $this->assertNull($decoded);
-        $logSpy->shouldHaveReceived('decodeFailed')->with(Mockery::any(), MDT2DecodeException::class, Mockery::any());
-        $logSpy->shouldNotHaveReceived('decodePasteDefectFailed');
-        $logSpy->shouldNotHaveReceived('decodeUnexpectedExceptionFailed');
+        $this->assertDecodeEventLogged($decodeEvents, 'decodeFailed', [1 => MDT2DecodeException::class]);
+        $this->assertArrayNotHasKey('decodePasteDefectFailed', $decodeEvents);
+        $this->assertArrayNotHasKey('decodeUnexpectedExceptionFailed', $decodeEvents);
     }
 
     #[Test]
@@ -156,7 +153,7 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
     {
         // Arrange - no input makes the codecs throw anything but their own decode exceptions, so the
         // failure handler is called with one directly
-        $logSpy              = $this->bindLogSpy();
+        $decodeEvents        = $this->bindDecodeEventRecorder();
         $service             = app()->make(MDTImportStringServiceInterface::class);
         $handleDecodeFailure = new ReflectionMethod(MDTBaseService::class, 'handleDecodeFailure');
 
@@ -164,22 +161,9 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
         $handleDecodeFailure->invoke($service, MDTPasteFixtures::mdt2StringWithGarbagePayload(), new RuntimeException('Codec bug'));
 
         // Assert
-        $logSpy->shouldHaveReceived('decodeUnexpectedExceptionFailed')->with(Mockery::any(), RuntimeException::class, 'Codec bug');
-        $logSpy->shouldNotHaveReceived('decodeFailed');
-        $logSpy->shouldNotHaveReceived('decodePasteDefectFailed');
-    }
-
-    /**
-     * A spy (rather than a strict mock) only observes calls, without failing the test over any other log
-     * event raised along the way. It must be bound before the service is resolved, since the service
-     * receives it through its constructor.
-     */
-    private function bindLogSpy(): MockInterface
-    {
-        $logSpy = Mockery::spy(MDTImportStringServiceLoggingInterface::class);
-        $this->app->instance(MDTImportStringServiceLoggingInterface::class, $logSpy);
-
-        return $logSpy;
+        $this->assertDecodeEventLogged($decodeEvents, 'decodeUnexpectedExceptionFailed', [1 => RuntimeException::class, 2 => 'Codec bug']);
+        $this->assertArrayNotHasKey('decodeFailed', $decodeEvents);
+        $this->assertArrayNotHasKey('decodePasteDefectFailed', $decodeEvents);
     }
 
     /**

@@ -2,10 +2,14 @@
 
 namespace App\Service\MDT\Logging;
 
-interface MDTMappingExportServiceLoggingInterface
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
+
+/**
+ * @method void getDungeonEnemiesEnemiesWithoutNpcIdFound(array<int, int> $enemyIds)
+ */
+#[LogEvent('getDungeonEnemiesEnemiesWithoutNpcIdFound', Level::Warning)]
+interface MDTMappingExportServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    /**
-     * @param array<int, int> $enemyIds
-     */
-    public function getDungeonEnemiesEnemiesWithoutNpcIdFound(array $enemyIds): void;
 }

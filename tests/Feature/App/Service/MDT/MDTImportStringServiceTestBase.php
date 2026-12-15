@@ -8,14 +8,50 @@ use App\Models\Brushline;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
 use App\Models\Polyline;
+use App\Service\MDT\Logging\MDTImportStringServiceLoggingInterface;
 use App\Service\MDT\MDTExportStringServiceInterface;
 use App\Service\MDT\MDTImportStringServiceInterface;
+use ArrayObject;
 use Illuminate\Support\Collection;
 use Tests\Feature\Traits\GeneratesDungeonRoutes;
 
 abstract class MDTImportStringServiceTestBase extends MDTExportStringServiceTestBase
 {
     use GeneratesDungeonRoutes;
+
+    /**
+     * Binds a logging stub that records the decode events with their arguments and ignores every other log event.
+     * It must be bound before the service is resolved, since the service receives it through its constructor.
+     *
+     * @return ArrayObject<string, list<array<int, mixed>>> Arguments per call, by decode event name
+     */
+    protected function bindDecodeEventRecorder(): ArrayObject
+    {
+        /** @var ArrayObject<string, list<array<int, mixed>>> $decodeEvents */
+        $decodeEvents = new ArrayObject();
+        $log          = $this->createStub(MDTImportStringServiceLoggingInterface::class);
+        foreach (['decodeFailed', 'decodePasteDefectFailed', 'decodeUnexpectedExceptionFailed', 'decodeInvalidStringFailed'] as $decodeEvent) {
+            $log->method($decodeEvent)->willReturnCallback(static function (mixed ...$arguments) use ($decodeEvents, $decodeEvent): void {
+                $decodeEvents[$decodeEvent] = [...($decodeEvents[$decodeEvent] ?? []), array_values($arguments)];
+            });
+        }
+
+        $this->app->instance(MDTImportStringServiceLoggingInterface::class, $log);
+
+        return $decodeEvents;
+    }
+
+    /**
+     * @param ArrayObject<string, list<array<int, mixed>>> $decodeEvents
+     * @param array<int, mixed>                            $expectedArguments Expected values by argument position
+     */
+    protected function assertDecodeEventLogged(ArrayObject $decodeEvents, string $decodeEvent, array $expectedArguments = []): void
+    {
+        $this->assertArrayHasKey($decodeEvent, $decodeEvents);
+        foreach ($expectedArguments as $position => $expectedArgument) {
+            $this->assertSame($expectedArgument, $decodeEvents[$decodeEvent][0][$position] ?? null);
+        }
+    }
 
     /**
      * @param Collection<int, ImportWarning>|null $warnings

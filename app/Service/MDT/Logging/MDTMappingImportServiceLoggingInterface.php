@@ -2,207 +2,153 @@
 
 namespace App\Service\MDT\Logging;
 
-use Exception;
-use Throwable;
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
 
-interface MDTMappingImportServiceLoggingInterface
+/**
+ * @method void importMappingVersionFromMDTMappingChanged(?string $mdtMappingHash, string $latestMdtMappingHash)
+ * @method void importMappingVersionFromMDTCreateMappingVersion(int $version, int $id)
+ * @method void importMappingVersionFromMDTStart(int $dungeonId)
+ * @method void importMappingVersionFromMDTDeletePartialMappingVersion(int $version, int $id, \Throwable $throwable)
+ * @method void importMappingVersionFromMDTEnd()
+ * @method void importMappingVersionFromMDTPendingAcceptance(string $key, int $version)
+ * @method void acceptMDTMappingForPendingMappingVersion(string $key, int $version, ?string $mdtMappingHash, string $latestMdtMappingHash)
+ * @method void importDungeonMappingVersionFromMDTNoChangeDetected(string $key, ?string $latestMdtMappingHash)
+ * @method void importDungeonStart()
+ * @method void importDungeonTotalCounts(int $mdtDungeonID, int $normal, int $teeming)
+ * @method void importDungeonOK()
+ * @method void importDungeonFailed()
+ * @method void importDungeonEnd()
+ * @method void importNpcsDataFromMDTStart(string $key)
+ * @method void importNpcsDataFromMDTIgnoreNpc(int $npcId)
+ * @method void importNpcsDataFromMDTNpcNotMarkedForAllDungeons(int $npcId)
+ * @method void importNpcsDataFromMDTSaveNpcException(\Exception $exception)
+ * @method void importNpcsDataFromMDTNpcsUpdate(int $npcsUpdated, int $npcsInserted, int $npcDungeonsInserted)
+ * @method void importNpcsDataFromMDTEnd()
+ * @method void importNpcsStart()
+ * @method void importNpcsDataFromMDTSaveNewNpc(int $npcId)
+ * @method void importNpcsUnableToFindNpc(int $npcId)
+ * @method void importNpcsUpdateExistingNpc(int $npcId)
+ * @method void importNpcsEnd()
+ * @method void importEnemiesStart()
+ * @method void importEnemiesSkipIgnoredByNpcEnemy(string $uniqueKey)
+ * @method void importEnemiesSkipTeemingEnemy(string $uniqueKey)
+ * @method void importEnemiesDistanceTooLargeNotTransferringExistingEnemyLatLng(string $mdtUniqueKey, float $distance)
+ * @method void importEnemiesRecoverPropertiesFromExistingEnemy(string $uniqueKey, array<string, mixed> $updatedFields)
+ * @method void importEnemiesCannotRecoverPropertiesFromExistingEnemy(string $uniqueKey)
+ * @method void importEnemiesCannotRecoverEnemyForcesCheckpoint(string $uniqueKey, int $enemyForcesCheckpointId)
+ * @method void importEnemiesDeleteEmptyEnemyForcesCheckpoint(int $enemyForcesCheckpointId, ?string $name)
+ * @method void importEnemiesPrunedEmptyEnemyForcesCheckpoints(int $dungeonId, int $count)
+ * @method void importEnemiesSaveNewEnemy(int $enemyId)
+ * @method void importEnemiesSaveNewEnemyException(\Exception $exception)
+ * @method void importEnemiesEnd()
+ * @method void importEnemyPacksStart()
+ * @method void importEnemyPacksSaveNewEnemyPackOK(int $enemyPackId, int $count)
+ * @method void importEnemyPacksCoupleEnemyToPackStart(int $enemyPackId)
+ * @method void importEnemyPacksCoupleEnemyToEnemyPack(int $enemyId)
+ * @method void importEnemyPacksCoupleEnemyToPackEnd()
+ * @method void importEnemyPacksEnd()
+ * @method void importEnemyPatrolsStart()
+ * @method void importEnemyPatrolsUnableToFindAttachedEnemy(int $mdtCloneIndex, array<int, mixed> $mdtNpcClone, int $npcId, int $mdtId)
+ * @method void importEnemyPatrolsEnemyHasPatrol(string $uniqueKey)
+ * @method void importEnemyPatrolsFoundPatrolIsEmpty(string $uniqueKey)
+ * @method void importEnemyPatrolsFoundExistingEnemyPatrol(int $enemyPatrolId)
+ * @method void importEnemyPatrolsSaveNewPolyline(int $polylineId)
+ * @method void importEnemyPatrolsSaveNewMdtPolyline(int $polylineId)
+ * @method void importEnemyPatrolsSaveNewEnemyPatrol(int $enemyPatrolId)
+ * @method void importEnemyPatrolsCoupleEnemyPatrolToPolyline(int $enemyPatrolId, int $polylineId)
+ * @method void importEnemyPatrolsCoupleEnemyPatrolToMdtPolyline(int $enemyPatrolId, int $polylineId)
+ * @method void importEnemyPatrolsCoupleEnemiesToEnemyPatrol(int $enemyPatrolId)
+ * @method void importEnemyPatrolsClonedPatrolWithoutMdtPolyline(?int $newEnemyPatrolId)
+ * @method void importEnemyPatrolsEnd()
+ * @method void importMappingVersionFromMDTNpcSetReplaced(string $dungeonKey, int $previousNpcCount, int $incomingNpcCount, int $keptPercentage, bool $forceImport)
+ * @method void importMapPOIsStart()
+ * @method void importMapPOIsMDTHasMapPOIs()
+ * @method void importMapPOIsMissingTranslation(string $translationKey)
+ * @method void importMapPOIsDeletedClonedGenericItemMapIcons(int $deletedCount)
+ * @method void importMapPOIsUnhandledMapPOI(string $mdtMapPOIType, ?int $spellId, ?int $textureFileDataId, int $subLevel)
+ * @method void importMapPOIsCreatedNewMapIcon(int $mapIconId, int $floorId, int $mapIconTypeId)
+ * @method void importMapPOIsMapIconAlreadyExists(int $mapIconId, array<string, mixed> $latLng, string $mdtMapPOIName)
+ * @method void importMapPOIsNewDungeonFloorSwitchMarkerOK(int $dungeonFloorSwitchMarkerId, int $floorId, int $targetFloorId)
+ * @method void importMapPOIsHaveExistingFloorSwitchMarkers(int $count)
+ * @method void importMapPOIsHaveExistingDungeonStart(array<string, float> $latLng)
+ * @method void importMapPOIsEnd()
+ */
+#[LogEvent('importMappingVersionFromMDTMappingChanged', Level::Info)]
+#[LogEvent('importMappingVersionFromMDTCreateMappingVersion', Level::Info)]
+#[LogEvent('importMappingVersionFromMDTStart')]
+// The mapping version is not safe to leave behind half-built, so it is deleted before the exception is
+// rethrown - see the catch block in importMappingVersionFromMDT().
+#[LogEvent('importMappingVersionFromMDTDeletePartialMappingVersion', Level::Error)]
+#[LogEvent('importMappingVersionFromMDTEnd')]
+// The import refused to create a new mapping version because the current one is awaiting MDT acceptance
+// of our own changes - see MDTMappingPendingAcceptanceException.
+#[LogEvent('importMappingVersionFromMDTPendingAcceptance', Level::Warning)]
+#[LogEvent('acceptMDTMappingForPendingMappingVersion', Level::Info)]
+#[LogEvent('importDungeonMappingVersionFromMDTNoChangeDetected', Level::Warning)]
+#[LogEvent('importDungeonStart')]
+#[LogEvent('importDungeonTotalCounts', Level::Info)]
+#[LogEvent('importDungeonOK', Level::Debug)]
+#[LogEvent('importDungeonFailed', Level::Error)]
+#[LogEvent('importDungeonEnd')]
+#[LogEvent('importNpcsDataFromMDTStart')]
+#[LogEvent('importNpcsDataFromMDTIgnoreNpc', Level::Info)]
+#[LogEvent('importNpcsDataFromMDTNpcNotMarkedForAllDungeons', Level::Error)]
+#[LogEvent('importNpcsDataFromMDTSaveNpcException', Level::Error)]
+#[LogEvent('importNpcsDataFromMDTNpcsUpdate', Level::Debug)]
+#[LogEvent('importNpcsDataFromMDTEnd')]
+#[LogEvent('importNpcsStart')]
+#[LogEvent('importNpcsDataFromMDTSaveNewNpc', Level::Debug)]
+#[LogEvent('importNpcsUnableToFindNpc', Level::Warning)]
+#[LogEvent('importNpcsUpdateExistingNpc', Level::Debug)]
+#[LogEvent('importNpcsEnd')]
+#[LogEvent('importEnemiesStart')]
+#[LogEvent('importEnemiesSkipIgnoredByNpcEnemy', Level::Debug)]
+#[LogEvent('importEnemiesSkipTeemingEnemy', Level::Debug)]
+#[LogEvent('importEnemiesDistanceTooLargeNotTransferringExistingEnemyLatLng', Level::Warning)]
+#[LogEvent('importEnemiesRecoverPropertiesFromExistingEnemy', Level::Debug)]
+#[LogEvent('importEnemiesCannotRecoverPropertiesFromExistingEnemy', Level::Error)]
+#[LogEvent('importEnemiesCannotRecoverEnemyForcesCheckpoint', Level::Warning)]
+#[LogEvent('importEnemiesDeleteEmptyEnemyForcesCheckpoint', Level::Warning)]
+// A dungeon-wide summary of the deletions above, logged at a level that reaches Discord: this only fires
+// for checkpoints that genuinely had members in the source mapping version, so it is worth a human's attention.
+#[LogEvent('importEnemiesPrunedEmptyEnemyForcesCheckpoints', Level::Error)]
+#[LogEvent('importEnemiesSaveNewEnemy', Level::Debug)]
+#[LogEvent('importEnemiesSaveNewEnemyException', Level::Error)]
+#[LogEvent('importEnemiesEnd')]
+#[LogEvent('importEnemyPacksStart')]
+#[LogEvent('importEnemyPacksSaveNewEnemyPackOK', Level::Debug)]
+#[LogEvent('importEnemyPacksCoupleEnemyToPackStart')]
+#[LogEvent('importEnemyPacksCoupleEnemyToEnemyPack', Level::Debug)]
+#[LogEvent('importEnemyPacksCoupleEnemyToPackEnd')]
+#[LogEvent('importEnemyPacksEnd')]
+#[LogEvent('importEnemyPatrolsStart')]
+#[LogEvent('importEnemyPatrolsUnableToFindAttachedEnemy', Level::Error)]
+#[LogEvent('importEnemyPatrolsEnemyHasPatrol', Level::Debug)]
+#[LogEvent('importEnemyPatrolsFoundPatrolIsEmpty', Level::Warning)]
+#[LogEvent('importEnemyPatrolsFoundExistingEnemyPatrol', Level::Info)]
+#[LogEvent('importEnemyPatrolsSaveNewPolyline', Level::Debug)]
+#[LogEvent('importEnemyPatrolsSaveNewMdtPolyline', Level::Debug)]
+#[LogEvent('importEnemyPatrolsSaveNewEnemyPatrol', Level::Debug)]
+#[LogEvent('importEnemyPatrolsCoupleEnemyPatrolToPolyline', Level::Debug)]
+#[LogEvent('importEnemyPatrolsCoupleEnemyPatrolToMdtPolyline', Level::Debug)]
+#[LogEvent('importEnemyPatrolsCoupleEnemiesToEnemyPatrol', Level::Debug)]
+#[LogEvent('importEnemyPatrolsClonedPatrolWithoutMdtPolyline', Level::Info)]
+#[LogEvent('importEnemyPatrolsEnd')]
+#[LogEvent('importMappingVersionFromMDTNpcSetReplaced', Level::Error)]
+#[LogEvent('importMapPOIsStart')]
+#[LogEvent('importMapPOIsMDTHasMapPOIs', Level::Debug)]
+#[LogEvent('importMapPOIsMissingTranslation', Level::Error)]
+#[LogEvent('importMapPOIsDeletedClonedGenericItemMapIcons', Level::Info)]
+#[LogEvent('importMapPOIsUnhandledMapPOI', Level::Error)]
+#[LogEvent('importMapPOIsCreatedNewMapIcon', Level::Debug)]
+#[LogEvent('importMapPOIsMapIconAlreadyExists', Level::Info)]
+#[LogEvent('importMapPOIsNewDungeonFloorSwitchMarkerOK', Level::Debug)]
+#[LogEvent('importMapPOIsHaveExistingFloorSwitchMarkers', Level::Info)]
+#[LogEvent('importMapPOIsHaveExistingDungeonStart', Level::Info)]
+#[LogEvent('importMapPOIsEnd')]
+interface MDTMappingImportServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function importMappingVersionFromMDTMappingChanged(
-        ?string $mdtMappingHash,
-        string  $latestMdtMappingHash,
-    ): void;
-
-    public function importMappingVersionFromMDTCreateMappingVersion(int $version, int $id): void;
-
-    public function importMappingVersionFromMDTStart(int $dungeonId): void;
-
-    /**
-     * The mapping version is not safe to leave behind half-built, so it is deleted before the exception is
-     * rethrown - see the catch block in importMappingVersionFromMDT() (#3737).
-     */
-    public function importMappingVersionFromMDTDeletePartialMappingVersion(int $version, int $id, Throwable $throwable): void;
-
-    public function importMappingVersionFromMDTEnd(): void;
-
-    /**
-     * The import refused to create a new mapping version because the current one is awaiting MDT acceptance
-     * of our own changes - see MDTMappingPendingAcceptanceException (#4281).
-     */
-    public function importMappingVersionFromMDTPendingAcceptance(string $key, int $version): void;
-
-    public function acceptMDTMappingForPendingMappingVersion(
-        string  $key,
-        int     $version,
-        ?string $mdtMappingHash,
-        string  $latestMdtMappingHash,
-    ): void;
-
-    public function importDungeonMappingVersionFromMDTNoChangeDetected(
-        string  $key,
-        ?string $latestMdtMappingHash,
-    ): void;
-
-    public function importDungeonStart(): void;
-
-    public function importDungeonTotalCounts(int $mdtDungeonID, int $normal, int $teeming): void;
-
-    public function importDungeonOK(): void;
-
-    public function importDungeonFailed(): void;
-
-    public function importDungeonEnd(): void;
-
-    public function importNpcsDataFromMDTStart(string $key): void;
-
-    public function importNpcsDataFromMDTIgnoreNpc(int $npcId): void;
-
-    public function importNpcsDataFromMDTNpcsUpdate(
-        int $npcsUpdated,
-        int $npcsInserted,
-        int $npcDungeonsInserted,
-    ): void;
-
-    public function importNpcsDataFromMDTNpcNotMarkedForAllDungeons(int $npcId): void;
-
-    public function importNpcsDataFromMDTSaveNpcException(Exception $exception): void;
-
-    public function importNpcsDataFromMDTEnd(): void;
-
-    public function importNpcsStart(): void;
-
-    public function importNpcsDataFromMDTSaveNewNpc(int $npcId): void;
-
-    public function importNpcsUnableToFindNpc(int $npcId): void;
-
-    public function importNpcsUpdateExistingNpc(int $npcId): void;
-
-    public function importNpcsEnd(): void;
-
-    public function importEnemiesStart(): void;
-
-    public function importEnemiesSkipIgnoredByNpcEnemy(string $uniqueKey): void;
-
-    public function importEnemiesSkipTeemingEnemy(string $uniqueKey): void;
-
-    public function importEnemiesDistanceTooLargeNotTransferringExistingEnemyLatLng(
-        string $mdtUniqueKey,
-        float  $distance,
-    ): void;
-
-    /**
-     * @param array<string, mixed> $updatedFields
-     */
-    public function importEnemiesRecoverPropertiesFromExistingEnemy(string $uniqueKey, array $updatedFields): void;
-
-    public function importEnemiesCannotRecoverPropertiesFromExistingEnemy(string $uniqueKey): void;
-
-    public function importEnemiesCannotRecoverEnemyForcesCheckpoint(string $uniqueKey, int $enemyForcesCheckpointId): void;
-
-    public function importEnemiesDeleteEmptyEnemyForcesCheckpoint(int $enemyForcesCheckpointId, ?string $name): void;
-
-    /**
-     * A dungeon-wide summary of the deletions above, logged at a level that reaches Discord: post-#3702 this
-     * only fires for checkpoints that genuinely had members in the source mapping version, so it is worth a
-     * human's attention.
-     */
-    public function importEnemiesPrunedEmptyEnemyForcesCheckpoints(int $dungeonId, int $count): void;
-
-    public function importEnemiesSaveNewEnemy(int $enemyId): void;
-
-    public function importEnemiesSaveNewEnemyException(Exception $exception): void;
-
-    public function importEnemiesEnd(): void;
-
-    public function importEnemyPacksStart(): void;
-
-    public function importEnemyPacksSaveNewEnemyPackOK(int $enemyPackId, int $count): void;
-
-    public function importEnemyPacksCoupleEnemyToPackStart(int $enemyPackId): void;
-
-    public function importEnemyPacksCoupleEnemyToEnemyPack(int $enemyId): void;
-
-    public function importEnemyPacksCoupleEnemyToPackEnd(): void;
-
-    public function importEnemyPacksEnd(): void;
-
-    public function importEnemyPatrolsStart(): void;
-
-    /**
-     * @param array<int, mixed> $mdtNpcClone
-     */
-    public function importEnemyPatrolsUnableToFindAttachedEnemy(
-        int   $mdtCloneIndex,
-        array $mdtNpcClone,
-        int   $npcId,
-        int   $mdtId,
-    ): void;
-
-    public function importEnemyPatrolsEnemyHasPatrol(string $uniqueKey): void;
-
-    public function importEnemyPatrolsFoundPatrolIsEmpty(string $uniqueKey): void;
-
-    public function importEnemyPatrolsFoundExistingEnemyPatrol(int $enemyPatrolId): void;
-
-    public function importEnemyPatrolsSaveNewPolyline(int $polylineId): void;
-
-    public function importEnemyPatrolsSaveNewMdtPolyline(int $polylineId): void;
-
-    public function importEnemyPatrolsSaveNewEnemyPatrol(int $enemyPatrolId): void;
-
-    public function importEnemyPatrolsCoupleEnemyPatrolToPolyline(int $enemyPatrolId, int $polylineId): void;
-
-    public function importEnemyPatrolsCoupleEnemyPatrolToMdtPolyline(int $enemyPatrolId, int $polylineId): void;
-
-    public function importEnemyPatrolsCoupleEnemiesToEnemyPatrol(int $enemyPatrolId): void;
-
-    public function importEnemyPatrolsClonedPatrolWithoutMdtPolyline(?int $newEnemyPatrolId): void;
-
-    public function importEnemyPatrolsEnd(): void;
-
-    public function importMappingVersionFromMDTNpcSetReplaced(
-        string $dungeonKey,
-        int    $previousNpcCount,
-        int    $incomingNpcCount,
-        int    $keptPercentage,
-        bool   $forceImport,
-    ): void;
-
-    public function importMapPOIsStart(): void;
-
-    public function importMapPOIsMDTHasMapPOIs(): void;
-
-    public function importMapPOIsMissingTranslation(string $translationKey): void;
-
-    public function importMapPOIsDeletedClonedGenericItemMapIcons(int $deletedCount): void;
-
-    public function importMapPOIsUnhandledMapPOI(
-        string $mdtMapPOIType,
-        ?int   $spellId,
-        ?int   $textureFileDataId,
-        int    $subLevel,
-    ): void;
-
-    public function importMapPOIsCreatedNewMapIcon(int $mapIconId, int $floorId, int $mapIconTypeId): void;
-
     public function importMapPOIsCreatedNewDungeonStart(int $dungeonStartId, int $floorId): void;
-
-    /**
-     * @param array<string, mixed> $latLng
-     */
-    public function importMapPOIsMapIconAlreadyExists(int $mapIconId, array $latLng, string $mdtMapPOIName): void;
-
-    public function importMapPOIsNewDungeonFloorSwitchMarkerOK(
-        int $dungeonFloorSwitchMarkerId,
-        int $floorId,
-        int $targetFloorId,
-    ): void;
-
-    public function importMapPOIsHaveExistingFloorSwitchMarkers(int $count): void;
-
-    /**
-     * @param array<string, float> $latLng
-     */
-    public function importMapPOIsHaveExistingDungeonStart(array $latLng): void;
-
-    public function importMapPOIsEnd(): void;
 }
