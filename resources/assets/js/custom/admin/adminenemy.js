@@ -494,8 +494,13 @@ export class AdminEnemy extends Enemy {
             }.bind(this));
         }
 
+        let worthScore = this.npc === null ? null : mapContext.getNpcWorthScore(this.npc.id);
+        let worthScoreInfo = worthScore === null ? null : this._getWorthScoreInfo(worthScore);
+
         let data = $.extend({}, getHandlebarsDefaultVariables(), {
             npc_name: this.npc === null ? lang.get('js.no_npc_found_label') : lang.get(this.npc.name),
+            worth_score_label: worthScoreInfo === null ? null : worthScoreInfo.key,
+            worth_score: worthScoreInfo === null ? null : worthScoreInfo.value,
             enemy_forces: enemyForces,
             healths: healths,
             teeming: (this.teeming === TEEMING_VISIBLE ? 'yes' : (this.teeming === TEEMING_HIDDEN ? TEEMING_HIDDEN : 'no')),

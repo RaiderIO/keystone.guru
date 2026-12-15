@@ -7,7 +7,9 @@ use App\Models\CombatLog\CombatLogPullObservation;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcWorthMetric;
 use App\Service\Npc\NpcWorthMetricServiceInterface;
+use App\Service\Npc\NpcWorthScoreServiceInterface;
 use Illuminate\Support\Collection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesNpc;
@@ -286,6 +288,33 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
 
         // Assert
         $this->assertSame([self::NPC_ID], $this->getRows()->pluck('npc_id')->all());
+    }
+
+    #[Test]
+    #[DataProvider('dungeonWithAndWithoutRunsProvider')]
+    public function buildDungeon_givenADungeon_dropsItsCachedMapContextScores(bool $withRun): void
+    {
+        // Arrange
+        if ($withRun) {
+            $this->observeRun(10, [self::NPC_ID => []]);
+        }
+        $npcWorthScoreService = $this->createMock(NpcWorthScoreServiceInterface::class);
+        $npcWorthScoreService->expects($this->once())->method('forgetMapContextScores')->with(self::DUNGEON_ID);
+        $this->app->instance(NpcWorthScoreServiceInterface::class, $npcWorthScoreService);
+
+        // Act
+        $this->getService()->buildDungeon(self::DUNGEON_ID);
+    }
+
+    /**
+     * @return array<string, array{bool}>
+     */
+    public static function dungeonWithAndWithoutRunsProvider(): array
+    {
+        return [
+            'with runs'    => [true],
+            'without runs' => [false],
+        ];
     }
 
     private function getRow(int $npcId): NpcWorthMetric

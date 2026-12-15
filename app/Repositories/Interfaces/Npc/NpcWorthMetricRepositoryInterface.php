@@ -41,4 +41,11 @@ interface NpcWorthMetricRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, NpcWorthMetric>
      */
     public function getForNpc(int $npcId, int $minRunCount): Collection;
+
+    /**
+     * Every NPC's rows of the dungeon in the brackets with at least $minRunCount runs, ordered by bracket and NPC id.
+     *
+     * @return Collection<int, NpcWorthMetric>
+     */
+    public function getForDungeon(int $dungeonId, int $minRunCount): Collection;
 }

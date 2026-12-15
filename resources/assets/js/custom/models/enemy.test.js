@@ -1,5 +1,7 @@
-import {MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
+import {MAP_OBJECT_GROUP_ENEMY, c} from '../constants.js';
+import {AdminEnemy as RealAdminEnemy} from '../admin/adminenemy.js';
 import {DungeonMap} from '../dungeonmap.js';
+import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
 import {Enemy} from './enemy.ts';
 
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
@@ -763,6 +765,7 @@ describe('Enemy#getVisualData bolstering whitelist', () => {
         global.getState = () => makeFakeState({
             getNpcHealth: () => 1000,
             getNpcHealthPercentage: () => 100,
+            getNpcWorthScore: () => null,
             getMappingVersion: () => ({id: 1, game_version: {key: 'classic'}}),
         });
         const enemy = new Enemy(makeFakeMap(), null);
@@ -782,5 +785,205 @@ describe('Enemy#getVisualData bolstering whitelist', () => {
         // Assert
         expect(visualData.custom).toHaveLength(1);
         expect(visualData.custom[0].html).toContain('First whitelisted npc<br>Second whitelisted npc');
+    });
+});
+
+describe('Enemy#_getWorthScoreInfo', () => {
+    const originalGet = globalThis.lang.get;
+
+    beforeEach(() => {
+        globalThis.lang.get = (key, params = {}) => Object.entries(params)
+            .reduce((text, [name, value]) => text.replace(`:${name}`, value), key);
+    });
+
+    afterEach(() => {
+        globalThis.lang.get = originalGet;
+    });
+
+    /**
+     * @param {Object} worthScore
+     */
+    function getWorthScoreInfo(worthScore) {
+        const enemy = new Enemy(makeFakeMap(), makeFakeLayer());
+
+        return enemy._getWorthScoreInfo(Object.assign({
+            key_level_min: 7,
+            key_level_max: 11,
+            score: null,
+            kill_rate: null,
+            wipe_rate: null,
+        }, worthScore));
+    }
+
+    test('getWorthScoreInfo_givenAScoreAndKillRate_showsTheSignedScoreBesideTheKillRate', () => {
+        // Arrange
+        const worthScore = {score: 1.26, kill_rate: 0.85};
+
+        // Act
+        const info = getWorthScoreInfo(worthScore);
+
+        // Assert
+        expect(info.key).toBe('js.sidebar_enemy_worth_score_label');
+        expect(info.value).toContain('text-success');
+        expect(info.value).toContain('+1.3</span>');
+        expect(info.value).toContain('js.sidebar_enemy_worth_score_killed_label');
+    });
+
+    test('getWorthScoreInfo_givenNoScore_showsADashBesideTheKillRate', () => {
+        // Arrange
+        const worthScore = {score: null, kill_rate: 0.1};
+
+        // Act
+        const info = getWorthScoreInfo(worthScore);
+
+        // Assert
+        expect(info.value).toBe('- &middot; js.sidebar_enemy_worth_score_killed_label');
+    });
+
+    test('getWorthScoreInfo_givenANegativeScore_marksItAsPoorValue', () => {
+        // Arrange
+        const worthScore = {score: -0.84, kill_rate: 0.5};
+
+        // Act
+        const info = getWorthScoreInfo(worthScore);
+
+        // Assert
+        expect(info.value).toContain('text-danger');
+        expect(info.value).toContain('-0.8</span>');
+    });
+
+    test('getWorthScoreInfo_givenABossWipeRate_showsItInsteadOfTheKillRate', () => {
+        // Arrange
+        const worthScore = {kill_rate: 1, wipe_rate: 0.25};
+
+        // Act
+        const info = getWorthScoreInfo(worthScore);
+
+        // Assert
+        expect(info.value).toContain('js.sidebar_enemy_worth_score_wipes_label');
+        expect(info.value).not.toContain('js.sidebar_enemy_worth_score_killed_label');
+    });
+});
+
+describe('Enemy#getVisualData worth score', () => {
+    /**
+     * @param {Object} mapContext
+     */
+    function getVisualDataFor(mapContext) {
+        vi.stubGlobal('getState', () => ({...makeFakeState(), getMapContext: () => mapContext}));
+        const enemy = new Enemy(makeFakeMap(), null);
+        enemy.getPackGroup = () => null;
+        enemy.npc = {id: 42, name: 'Scored npc'};
+
+        return enemy.getVisualData();
+    }
+
+    /**
+     * @param {Array} calls Receives the arguments of every getNpcWorthScore() call
+     * @param {Object|null} worthScore
+     * @param {Object} mapContext The object to add the members to
+     */
+    function makeMapContext(calls, worthScore, mapContext = {}) {
+        return Object.assign(mapContext, {
+            register: () => {},
+            getNpcHealth: () => 1000,
+            getNpcHealthPercentage: () => 100,
+            getMappingVersion: () => ({id: 1, game_version: {key: 'classic'}}),
+            getNpcWorthScore: (...args) => {
+                calls.push(args);
+
+                return worthScore;
+            },
+        });
+    }
+
+    test('getVisualData_givenAWorthScoreOutsideARoute_addsItsRowForTheBracketWithTheMostRuns', () => {
+        // Arrange
+        const calls = [];
+        const mapContext = makeMapContext(calls, {key_level_min: 7, key_level_max: 11, run_count: 3, score: 1.2, kill_rate: 0.8, wipe_rate: null});
+
+        // Act
+        const visualData = getVisualDataFor(mapContext);
+
+        // Assert
+        expect(calls).toEqual([[42, null]]);
+        expect(visualData.info.map((info) => info.key)).toContain('js.sidebar_enemy_worth_score_label');
+    });
+
+    test('getVisualData_givenARouteMapContext_asksForTheBracketOfTheRoutesKeyLevel', () => {
+        // Arrange
+        const calls = [];
+        const mapContext = makeMapContext(calls, null, Object.create(MapContextDungeonRoute.prototype));
+        Object.assign(mapContext, {
+            getLevelMin: () => 12,
+            hasAffix: () => false,
+        });
+
+        // Act
+        const visualData = getVisualDataFor(mapContext);
+
+        // Assert
+        expect(calls).toEqual([[42, 12]]);
+        expect(visualData.info.map((info) => info.key)).not.toContain('js.sidebar_enemy_worth_score_label');
+    });
+});
+
+describe('AdminEnemy#bindTooltip worth score', () => {
+    beforeEach(() => {
+        vi.spyOn(c.map.enemy, 'calculateSize').mockReturnValue(1);
+        global.Handlebars.templates.map_enemy_tooltip_template = (data) => JSON.stringify({
+            worth_score_label: data.worth_score_label,
+            worth_score: data.worth_score,
+        });
+    });
+
+    /**
+     * Runs the real AdminEnemy#bindTooltip() on a bare admin enemy and returns what it handed the template.
+     * @param {Object|null} worthScore What the map context answers for the enemy's npc
+     */
+    function bindAdminTooltip(worthScore) {
+        vi.stubGlobal('getState', () => makeFakeState({
+            getNpcHealth: () => 1000,
+            getNpcsMinHealth: () => 1,
+            getNpcsMaxHealth: () => 2,
+            getGameVersionById: () => ({name: 'retail'}),
+            getNpcWorthScore: () => worthScore,
+        }));
+        const layer = makeFakeLayer();
+        const adminEnemy = Object.create(RealAdminEnemy.prototype);
+        Object.assign(adminEnemy, {
+            layer: layer,
+            npc: {id: 42, name: 'Scored npc', npc_healths: []},
+            enemy_forces: 0,
+            enemy_forces_override: null,
+            enemy_pack_id: null,
+            enemy_patrol_id: null,
+            visual: null,
+            unbindTooltip: () => {},
+        });
+
+        adminEnemy.bindTooltip();
+
+        return JSON.parse(layer.getTooltip().text);
+    }
+
+    test('bindTooltip_givenAWorthScore_passesItsRowToTheTemplate', () => {
+        // Arrange
+        const worthScore = {key_level_min: 7, key_level_max: 11, score: 1.2, kill_rate: 0.8, wipe_rate: null};
+
+        // Act
+        const data = bindAdminTooltip(worthScore);
+
+        // Assert
+        expect(data.worth_score_label).toBe('js.sidebar_enemy_worth_score_label');
+        expect(data.worth_score).toContain('+1.2</span>');
+    });
+
+    test('bindTooltip_givenNoWorthScore_passesNoRow', () => {
+        // Act
+        const data = bindAdminTooltip(null);
+
+        // Assert
+        expect(data.worth_score).toBeNull();
     });
 });

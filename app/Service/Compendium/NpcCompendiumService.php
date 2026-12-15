@@ -16,9 +16,9 @@ use App\Repositories\Interfaces\Npc\NpcDungeonRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcEncounterMechanicRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcSpellRepositoryInterface;
-use App\Repositories\Interfaces\Npc\NpcWorthMetricRepositoryInterface;
 use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\Compendium\Dtos\NpcEncounterMechanics;
+use App\Service\Npc\NpcWorthScoreServiceInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -43,7 +43,7 @@ class NpcCompendiumService implements NpcCompendiumServiceInterface
         private readonly NpcSpellRepositoryInterface             $npcSpellRepository,
         private readonly SpellRepositoryInterface                $spellRepository,
         private readonly NpcEncounterMechanicRepositoryInterface $npcEncounterMechanicRepository,
-        private readonly NpcWorthMetricRepositoryInterface       $npcWorthMetricRepository,
+        private readonly NpcWorthScoreServiceInterface           $npcWorthScoreService,
     ) {
     }
 
@@ -121,12 +121,9 @@ class NpcCompendiumService implements NpcCompendiumServiceInterface
         );
     }
 
-    public function getWorthMetrics(Npc $npc): Collection
+    public function getWorthScores(Npc $npc): Collection
     {
-        return $this->npcWorthMetricRepository->getForNpc(
-            $npc->id,
-            (int)config('keystoneguru.combat_log_worth_observations.metrics.min_runs'),
-        );
+        return $this->npcWorthScoreService->getScoresForNpc($npc);
     }
 
     /**

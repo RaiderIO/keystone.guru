@@ -8,6 +8,7 @@ use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\Npc\NpcWorthScoreServiceInterface;
 use Illuminate\Contracts\Support\Arrayable;
 
 /**
@@ -51,6 +52,7 @@ abstract class MapContextBase implements Arrayable
             'enemies'         => $this->getEnemies(),
             'echoChannelName' => $this->getEchoChannelName(),
             'visibleFloors'   => $this->getVisibleFloors(),
+            'npcWorthScores'  => app(NpcWorthScoreServiceInterface::class)->getMapContextScores($this->dungeon, $this->mappingVersion),
         ]);
     }
 }

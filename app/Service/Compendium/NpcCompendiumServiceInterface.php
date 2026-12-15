@@ -6,8 +6,8 @@ use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\Dungeon;
 use App\Models\Npc\Npc;
-use App\Models\Npc\NpcWorthMetric;
 use App\Service\Compendium\Dtos\NpcEncounterMechanics;
+use App\Service\Npc\Dtos\NpcWorthScore;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -29,12 +29,13 @@ interface NpcCompendiumServiceInterface
     public function getEncounterMechanics(Npc $npc): NpcEncounterMechanics;
 
     /**
-     * The combat-log metrics of killing the NPC per dungeon and key level bracket, for the brackets with at least
-     * keystoneguru.combat_log_worth_observations.metrics.min_runs runs, ordered by dungeon and bracket.
+     * The worth score of the NPC and the combat-log metrics it was built from, per dungeon and key level bracket, for
+     * the brackets with at least keystoneguru.combat_log_worth_observations.metrics.min_runs runs, ordered by dungeon
+     * and bracket.
      *
-     * @return Collection<int, NpcWorthMetric>
+     * @return Collection<int, NpcWorthScore>
      */
-    public function getWorthMetrics(Npc $npc): Collection;
+    public function getWorthScores(Npc $npc): Collection;
 
     /**
      * Get paginated list of distinct dates that have activity events for the given dungeon, sorted descending.

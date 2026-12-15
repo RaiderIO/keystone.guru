@@ -46,6 +46,15 @@ export interface EnemyVisualDataEntry {
     info?: string | false;
 }
 
+export interface NpcWorthScore {
+    key_level_min: number;
+    key_level_max: number | null;
+    run_count: number;
+    score: number | null;
+    kill_rate: number | null;
+    wipe_rate: number | null;
+}
+
 export interface EnemyVisualData {
     info: EnemyVisualDataEntry[];
     custom: {html: string}[];
@@ -580,6 +589,14 @@ export class Enemy extends VersionableMapObject {
                 })
             });
 
+            let worthScore = mapContext.getNpcWorthScore(
+                this.npc.id,
+                mapContext instanceof MapContextDungeonRoute ? mapContext.getLevelMin() : null
+            );
+            if (worthScore !== null) {
+                result.info.push(this._getWorthScoreInfo(worthScore));
+            }
+
             // Defined in sitescripts
             // noinspection JSUnresolvedReference
             if (isUserAdmin) {
@@ -886,6 +903,35 @@ export class Enemy extends VersionableMapObject {
         }
 
         return result;
+    }
+
+    /**
+     * The tooltip row of the NPC's combat-log worth score, with its kill rate (or a boss's wipe rate) next to it.
+     */
+    _getWorthScoreInfo(worthScore: NpcWorthScore): EnemyVisualDataEntry {
+        let range = worthScore.key_level_max === null ?
+            lang.get('js.sidebar_enemy_worth_score_key_level_open', {min: String(worthScore.key_level_min)}) :
+            lang.get('js.sidebar_enemy_worth_score_key_level_range', {min: String(worthScore.key_level_min), max: String(worthScore.key_level_max)});
+
+        let parts: string[] = [];
+        if (worthScore.score === null) {
+            parts.push('-');
+        } else {
+            let scoreClass = worthScore.score >= 0.5 ? 'text-success' : (worthScore.score <= -0.5 ? 'text-danger' : '');
+            let sign = worthScore.score > 0 ? '+' : '';
+            parts.push(`<span class="fw-bold ${scoreClass}">${sign}${worthScore.score.toFixed(1)}</span>`);
+        }
+
+        if (worthScore.wipe_rate !== null) {
+            parts.push(lang.get('js.sidebar_enemy_worth_score_wipes_label', {percentage: String(Math.round(worthScore.wipe_rate * 100))}));
+        } else if (worthScore.kill_rate !== null) {
+            parts.push(lang.get('js.sidebar_enemy_worth_score_killed_label', {percentage: String(Math.round(worthScore.kill_rate * 100))}));
+        }
+
+        return {
+            key: lang.get('js.sidebar_enemy_worth_score_label', {range: range}),
+            value: parts.join(' &middot; '),
+        };
     }
 
     bindTooltip(): void {

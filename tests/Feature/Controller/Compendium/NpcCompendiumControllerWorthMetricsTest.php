@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Controller\Compendium;
 
+use App\Models\Dungeon;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
+use App\Models\Npc\NpcEnemyForces;
 use App\Models\Npc\NpcWorthMetric;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesNpc;
@@ -19,12 +22,18 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
 
     private const int DUNGEON_ID = 999_999_801;
 
+    /** @var list<int> */
+    private array $createdNpcIds = [];
+
     #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
 
-        config(['keystoneguru.combat_log_worth_observations.metrics.min_runs' => 5]);
+        config([
+            'keystoneguru.combat_log_worth_observations.metrics.min_runs'              => 5,
+            'keystoneguru.combat_log_worth_observations.metrics.score.min_runs_killed' => 3,
+        ]);
     }
 
     #[\Override]
@@ -32,6 +41,8 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
     {
         try {
             NpcWorthMetric::query()->where('dungeon_id', self::DUNGEON_ID)->delete();
+            NpcWorthMetric::query()->whereIn('npc_id', $this->createdNpcIds)->delete();
+            NpcEnemyForces::query()->whereIn('npc_id', $this->createdNpcIds)->delete();
         } finally {
             parent::tearDown();
         }
@@ -68,8 +79,14 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
         $response->assertSeeText(__('view_compendium.npc.sections.worth_metrics.title'));
         $response->assertSeeTextInOrder([
             '+2 to +6',
-            '8',
             '75% (6 of 8)',
+            '8',
+            '+20 and up',
+            '20% (1 of 5)',
+            '5',
+            __('view_compendium.npc.sections.worth_metrics.components_toggle_show'),
+            '+2 to +6',
+            '8',
             '2.28x',
             '50.0k/s',
             '3',
@@ -77,12 +94,77 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
             '2.0/min',
             '+20 and up',
             '5',
-            '20% (1 of 5)',
         ]);
         $response->assertDontSeeText(__('view_compendium.npc.sections.worth_metrics.header_wipes'));
         // No row has purges or healing, so their columns are left out
         $response->assertDontSeeText(__('view_compendium.npc.sections.worth_metrics.header_purges'));
         $response->assertDontSeeText(__('view_compendium.npc.sections.worth_metrics.header_healing'));
+    }
+
+    #[Test]
+    public function show_givenAScoredNpc_showsItsScoreAndRatingBesideItsKillRateAndTheComponentsBehindAToggle(): void
+    {
+        // Arrange
+        $dungeon = Dungeon::query()
+            ->where('active', true)
+            ->get()
+            ->first(static fn(Dungeon $dungeon) => $dungeon->getCurrentMappingVersionOrDefault(null) !== null);
+        $this->assertNotNull($dungeon);
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrDefault(null);
+        $this->assertNotNull($mappingVersion);
+        // 1M effective health per unit: 50k per force for the scored NPC, 100k for the other, so the median is 75k
+        $npc      = $this->createNpcWithEnemyForces('Test Bribed Guard', $mappingVersion->id, 20);
+        $otherNpc = $this->createNpcWithEnemyForces('Test Demon Fly', $mappingVersion->id, 10);
+        foreach ([$npc, $otherNpc] as $metricNpc) {
+            NpcWorthMetric::factory()->create([
+                'dungeon_id' => $dungeon->id,
+                'npc_id'     => $metricNpc->id,
+                // A bracket no real row uses, so the test owns its median
+                'key_level_min'       => 97,
+                'key_level_max'       => 98,
+                'run_count'           => 10,
+                'runs_seen'           => 10,
+                'runs_killed'         => 8,
+                'units_engaged'       => 10,
+                'units_killed'        => 10,
+                'killed_damage_taken' => 10_000_000,
+                'damage_done'         => 0,
+                'casts_interrupted'   => 0,
+                'dispelled'           => 0,
+                'purged'              => 0,
+                'player_deaths'       => 0,
+            ]);
+        }
+
+        // Act
+        $response = $this->get(route('npc.compendium.show', $npc));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSeeTextInOrder([
+            __('view_compendium.npc.sections.worth_metrics.header_score'),
+            __('view_compendium.npc.sections.worth_metrics.header_killed'),
+            '+97 to +98',
+            '+0.6',
+            __('view_compendium.npc.sections.worth_metrics.rating_good'),
+            '80% (8 of 10)',
+            __('view_compendium.npc.sections.worth_metrics.score_explanation'),
+            __('view_compendium.npc.sections.worth_metrics.components_toggle_show'),
+            __('view_compendium.npc.sections.worth_metrics.components_toggle_hide'),
+            __('view_compendium.npc.sections.worth_metrics.components_value'),
+            __('view_compendium.npc.sections.worth_metrics.components_formula'),
+            __('view_compendium.npc.sections.worth_metrics.header_value'),
+            '+97 to +98',
+            '1.50x (50.0k per force)',
+            '1.00x',
+        ]);
+        $response->assertSee(sprintf('data-bs-target="#worth_components_%d"', $dungeon->id), false);
+        $response->assertSee(sprintf('id="worth_components_%d" class="collapse"', $dungeon->id), false);
+        // The info icon is bound to the last word of its header, so it never wraps onto a line of its own
+        $response->assertSee(sprintf(
+            '<span class="text-nowrap">%s&nbsp;<i class="fas fa-info-circle"',
+            Str::afterLast(__('view_compendium.npc.sections.worth_metrics.header_score'), ' '),
+        ), false);
     }
 
     #[Test]
@@ -129,5 +211,19 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
             'dungeon_id' => self::DUNGEON_ID,
             'npc_id'     => $npc->id,
         ], $attributes));
+    }
+
+    private function createNpcWithEnemyForces(string $name, int $mappingVersionId, int $enemyForces): Npc
+    {
+        $npc                   = $this->createNpcInDatabase(['name' => $name]);
+        $this->createdNpcIds[] = $npc->id;
+
+        NpcEnemyForces::query()->create([
+            'mapping_version_id' => $mappingVersionId,
+            'npc_id'             => $npc->id,
+            'enemy_forces'       => $enemyForces,
+        ]);
+
+        return $npc;
     }
 }
