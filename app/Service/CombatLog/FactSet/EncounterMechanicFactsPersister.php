@@ -28,15 +28,15 @@ class EncounterMechanicFactsPersister
         $records = [];
         foreach ($facts->observations as $observation) {
             $records[] = [
-                'dungeon_id'      => $observation['dungeon_id'],
-                'encounter_id'    => $observation['encounter_id'],
+                'dungeon_id'      => $observation->dungeonId,
+                'encounter_id'    => $observation->encounterId,
                 'run_key'         => $runKey,
                 'combat_log_path' => $combatLogFilePath,
-                'key_level'       => $observation['key_level'],
-                'affix_group_id'  => $resolveAffixGroupId($observation['dungeon_id'], $observation['affix_ids']),
-                'success'         => $observation['success'],
-                'duration_ms'     => $observation['duration_ms'],
-                'data'            => $observation['data'],
+                'key_level'       => $observation->keyLevel,
+                'affix_group_id'  => $resolveAffixGroupId($observation->dungeonId, $observation->affixIds),
+                'success'         => $observation->success,
+                'duration_ms'     => $observation->durationMs,
+                'data'            => $observation->data,
                 'created_at'      => $now,
                 'updated_at'      => $now,
             ];
