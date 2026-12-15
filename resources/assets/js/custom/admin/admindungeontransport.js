@@ -1,10 +1,11 @@
-// @ts-nocheck
 import {CoordinatesService} from '../coordinates/coordinatesservice.ts';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {Attribute} from '../models/attribute.ts';
 import {DungeonTransport} from '../models/dungeontransport.ts';
 import {StateManager} from '../statemanager.js';
 import {LatLng} from '../structs/latlng.ts';
+
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 
 export class AdminDungeonTransport extends DungeonTransport {
     constructor(map, layer) {
@@ -58,7 +59,7 @@ export class AdminDungeonTransport extends DungeonTransport {
      * @returns {Boolean}
      */
     canEditPath() {
-        let currentFloor = getState().getCurrentFloor();
+        let currentFloor = /** @type {Floor} */ (getState().getCurrentFloor());
 
         return !!currentFloor.facade || this.getPairPathVertices().every(vertex => vertex.floor_id === currentFloor.id);
     }
@@ -107,8 +108,8 @@ export class AdminDungeonTransport extends DungeonTransport {
     /**
      * The draw toolbar's actions for a polyline, which a path drawn from the popup has no toolbar to show.
      *
-     * @param {L.Draw.DungeonTransportPath} drawPathHandler
-     * @returns {jQuery}
+     * @param {InstanceType<typeof L.Draw.DungeonTransportPath>} drawPathHandler
+     * @returns {JQuery}
      * @private
      */
     _getDrawPathActions(drawPathHandler) {
@@ -146,7 +147,7 @@ export class AdminDungeonTransport extends DungeonTransport {
         let firstDistance = leafletMap.latLngToLayerPoint(latLngs[0]).distanceTo(transportPoint);
         let lastDistance = leafletMap.latLngToLayerPoint(latLngs[latLngs.length - 1]).distanceTo(transportPoint);
 
-        let floorId = getState().getCurrentFloor().id;
+        let floorId = /** @type {Floor} */ (getState().getCurrentFloor()).id;
         let pathVertices = latLngs.map(latLng => ({lat: latLng.lat, lng: latLng.lng, floor_id: floorId}));
         if (lastDistance < firstDistance) {
             pathVertices.reverse();
@@ -229,7 +230,7 @@ export class AdminDungeonTransport extends DungeonTransport {
             return;
         }
 
-        let currentFloor = getState().getCurrentFloor();
+        let currentFloor = /** @type {Floor} */ (getState().getCurrentFloor());
         let facadeLatLng = currentFloor.facade && currentFloor.id !== this.floor_id ? this.getFacadeLatLng() : null;
 
         let wasLayerOnFacade = this._layerOnFacade;
@@ -264,7 +265,7 @@ export class AdminDungeonTransport extends DungeonTransport {
         }
 
         let coordinatesService = this._getCoordinatesService();
-        let movedLatLng = new LatLng(latLng.lat, latLng.lng, getState().getCurrentFloor());
+        let movedLatLng = new LatLng(latLng.lat, latLng.lng, /** @type {Floor} */ (getState().getCurrentFloor()));
         let floorLatLng = coordinatesService.convertFacadeMapLocationToMapLocation(movedLatLng);
 
         // A harbour often lies outside its floor's union areas; the transport stays on its floor unless moved onto another

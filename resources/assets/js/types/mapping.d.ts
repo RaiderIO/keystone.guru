@@ -3,6 +3,11 @@
  * the typed custom/ modules read them.
  */
 
+export interface Dungeon {
+    id: number;
+    key: string;
+}
+
 export interface Floor {
     id: number;
     name?: string;
@@ -48,6 +53,12 @@ export interface NpcEnemyForces {
     enemy_forces_teeming: number | null;
 }
 
+export interface NpcHealth {
+    game_version_id: number;
+    health: number;
+    percentage: number | null;
+}
+
 export interface Npc {
     id: number;
     name: string;
@@ -62,4 +73,5 @@ export interface Npc {
     enemy_forces: NpcEnemyForces | null;
     npc_bolstering_whitelists?: {whitelist_npc: {name: string}}[];
     spell_ids?: number[];
+    npc_healths?: NpcHealth[];
 }

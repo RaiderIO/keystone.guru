@@ -1,14 +1,6 @@
 # Files still excluded from tsc --noEmit with // @ts-nocheck. This list may only shrink.
 # Checked by scripts/ci/ts-nocheck-baseline.mjs.
 resources/assets/js/bootstrap.js
-resources/assets/js/custom/admin/admindungeonmap.js
-resources/assets/js/custom/admin/admindungeontransport.js
-resources/assets/js/custom/admin/adminenemy.js
-resources/assets/js/custom/admin/adminenemymultiedit.js
-resources/assets/js/custom/admin/adminfloorunionarea.js
-resources/assets/js/custom/admin/adminfloorunion.js
-resources/assets/js/custom/admin/adminpanelcontrols.js
-resources/assets/js/custom/admin/enemyattaching.js
 resources/assets/js/custom/colorutil.js
 resources/assets/js/custom/constants.js
 resources/assets/js/custom/dungeonmap.js
