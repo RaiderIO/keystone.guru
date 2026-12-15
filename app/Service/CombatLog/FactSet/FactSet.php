@@ -4,6 +4,7 @@ namespace App\Service\CombatLog\FactSet;
 
 use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFacts;
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFacts;
+use App\Service\CombatLog\DataExtractors\NpcCharacteristic\NpcCharacteristicFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
 use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFacts;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFacts;
@@ -25,6 +26,7 @@ final readonly class FactSet
         public EncounterMechanicFacts $encounterMechanic,
         public CreateMissingNpcFacts  $createMissingNpc,
         public SpellDataFacts         $spellData = new SpellDataFacts(),
+        public NpcCharacteristicFacts $npcCharacteristic = new NpcCharacteristicFacts(),
     ) {
     }
 
@@ -45,12 +47,17 @@ final readonly class FactSet
             }
         }
 
+        if (!is_array($facts[NpcCharacteristicFacts::EXTRACTOR] ?? null)) {
+            throw new UnexpectedValueException(sprintf('The FactSet lacks the %s section', NpcCharacteristicFacts::EXTRACTOR));
+        }
+
         return new self(
             NpcWorthFacts::fromArray($facts[NpcWorthFacts::EXTRACTOR]),
             WalkGraphFacts::fromArray($facts[WalkGraphFacts::EXTRACTOR]),
             EncounterMechanicFacts::fromArray($facts[EncounterMechanicFacts::EXTRACTOR]),
             CreateMissingNpcFacts::fromArray($facts[CreateMissingNpcFacts::EXTRACTOR]),
             SpellDataFacts::fromArray($facts[SpellDataFacts::EXTRACTOR]),
+            NpcCharacteristicFacts::fromArray($facts[NpcCharacteristicFacts::EXTRACTOR]),
         );
     }
 
@@ -60,11 +67,13 @@ final readonly class FactSet
     public function toJson(): string
     {
         return sprintf(
-            '{"%s":%s,"%s":%s,"%s":%s,"%s":%s,"version":%d,"%s":%s}',
+            '{"%s":%s,"%s":%s,"%s":%s,"%s":%s,"%s":%s,"version":%d,"%s":%s}',
             CreateMissingNpcFacts::EXTRACTOR,
             $this->createMissingNpc->toJson(),
             EncounterMechanicFacts::EXTRACTOR,
             json_encode($this->encounterMechanic->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
+            NpcCharacteristicFacts::EXTRACTOR,
+            $this->npcCharacteristic->toJson(),
             NpcWorthFacts::EXTRACTOR,
             $this->npcWorth->toJson(),
             SpellDataFacts::EXTRACTOR,

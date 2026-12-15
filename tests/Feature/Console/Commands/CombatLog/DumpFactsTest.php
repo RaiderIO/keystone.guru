@@ -58,6 +58,7 @@ final class DumpFactsTest extends PublicTestCase
             'encounter data float formats' => ['encountermechanic_float_formats', []],
             'npc sightings'                => ['createmissingnpc_sightings', []],
             'npc spells'                   => ['spelldata_npc_spells', []],
+            'npc aura sightings'           => ['npccharacteristic_aura_sightings', []],
         ];
     }
 

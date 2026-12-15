@@ -10,6 +10,8 @@ pub mod reference;
 pub mod spell_data;
 pub mod walk_graph;
 
+pub mod npc_characteristic;
+
 use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
@@ -41,6 +43,7 @@ pub fn facts(
     let mut npc_worth = npc_worth::Collector::new(reference);
     let mut walk_graph = walk_graph::Collector::new(reference);
     let mut encounter_mechanic = encounter_mechanic::Collector::new(reference);
+    let mut npc_characteristic = npc_characteristic::Collector::new();
     let mut contexts = ContextTracker::new(reference, run_key_level, run_affix_ids);
     let mut combat_log_version = CombatLogVersion::latest_retail();
     let mut advanced_logging_enabled = true;
@@ -108,6 +111,10 @@ pub fn facts(
             encounter_mechanic
                 .extract(context, &event)
                 .map_err(|error| format!("Line {line_nr}: {error}"))?;
+
+            npc_characteristic
+                .extract(&event)
+                .map_err(|error| format!("Line {line_nr}: {error}"))?;
         }
     }
 
@@ -118,6 +125,8 @@ pub fn facts(
         "spelldata": spell_data.finish(),
         "version": FACT_SET_VERSION,
         "walkgraph": walk_graph.finish(),
+        // serde_json sorts the keys, so the section lands in FactSet::toJson()'s place
+        "npccharacteristic": npc_characteristic.finish(),
     }))
 }
 

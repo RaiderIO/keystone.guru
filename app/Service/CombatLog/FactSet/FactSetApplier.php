@@ -3,8 +3,11 @@
 namespace App\Service\CombatLog\FactSet;
 
 use App\Models\CombatLog\CombatLogEncounterObservation;
+use App\Models\Spell\Spell as SpellModel;
+use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use JsonException;
 
@@ -29,6 +32,7 @@ class FactSetApplier
         private readonly NpcWorthFactsPersister          $npcWorthFactsPersister,
         private readonly CreateMissingNpcFactsPersister  $createMissingNpcFactsPersister,
         private readonly SpellDataFactsPersister         $spellDataFactsPersister,
+        private readonly NpcCharacteristicFactsPersister $npcCharacteristicFactsPersister,
     ) {
     }
 
@@ -43,6 +47,21 @@ class FactSetApplier
     public function applySpellData(FactSet $factSet, ExtractedDataResult $result, string $combatLogFilePath, SpellPropertyObservationBuffer $observationBuffer): void
     {
         $this->spellDataFactsPersister->persist($factSet->spellData, $result, $combatLogFilePath, $observationBuffer);
+    }
+
+    /**
+     * The NPC characteristics, at NpcCharacteristic's place: after the NPC sightings, which create the NPCs it reads.
+     *
+     * @param Collection<int, SpellModel>|null $conclusiveSpells the conclusive characteristic spells; null reads them now
+     */
+    public function applyNpcCharacteristic(FactSet $factSet, ExtractedDataResult $result, string $combatLogFilePath, ?Collection $conclusiveSpells): void
+    {
+        $this->npcCharacteristicFactsPersister->persist(
+            $factSet->npcCharacteristic,
+            $conclusiveSpells ?? $this->npcCharacteristicFactsPersister->loadConclusiveSpells(app(SpellRepositorySwooleInterface::class)),
+            $result,
+            $combatLogFilePath,
+        );
     }
 
     /**

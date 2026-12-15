@@ -6,8 +6,10 @@ use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\FactSet\CreateMissingNpcFactsPersister;
 use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
 use App\Service\CombatLog\FactSet\FactSetCreateMissingNpcDataExtractor;
+use App\Service\CombatLog\FactSet\FactSetNpcCharacteristicDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetSpellDataDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetSubprocessDataExtractor;
+use App\Service\CombatLog\FactSet\NpcCharacteristicFactsPersister;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use App\Service\CombatLog\FactSet\SpellDataFactsPersister;
 use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
@@ -46,7 +48,9 @@ class DataExtractorFactory implements DataExtractorFactoryInterface
             $factSetExtractor === null ?
                 new SpellDataExtractor($this->spellDataFactsPersister, $spellPropertyObservationBuffer) :
                 new FactSetSpellDataDataExtractor($factSetExtractor, $spellPropertyObservationBuffer),
-            new NpcCharacteristicDataExtractor($this->spellRepository),
+            $factSetExtractor === null ?
+                new NpcCharacteristicDataExtractor($this->spellRepository) :
+                new FactSetNpcCharacteristicDataExtractor($factSetExtractor, $this->spellRepository, app(NpcCharacteristicFactsPersister::class)),
             new SpellCounterDataExtractor($this->spellRepository, $spellPropertyObservationBuffer),
             new ImmunityBypassDataExtractor($spellPropertyObservationBuffer),
             $factSetExtractor ?? new WalkGraphDataExtractor($this->walkGraphFactsPersister),
