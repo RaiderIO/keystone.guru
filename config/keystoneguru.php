@@ -1042,6 +1042,17 @@ return [
 
             /** The runs of the dungeon a bracket needs before the NPC Compendium shows its numbers. */
             'min_runs' => (int)env('COMBAT_LOG_WORTH_METRICS_MIN_RUNS', 5),
+
+            'score' => [
+                /** The runs of a bracket that must have killed the NPC before it gets a score there. */
+                'min_runs_killed' => (int)env('COMBAT_LOG_WORTH_SCORE_MIN_RUNS_KILLED', 3),
+
+                /**
+                 * The runs of a bracket that must have met the NPC before its player deaths count towards its score.
+                 * Deaths are sparse: 24 researched runs held at most 6 for any NPC, all from one run.
+                 */
+                'min_runs_seen_for_deaths' => (int)env('COMBAT_LOG_WORTH_SCORE_MIN_RUNS_SEEN_FOR_DEATHS', 20),
+            ],
         ],
     ],
 
