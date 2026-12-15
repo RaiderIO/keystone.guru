@@ -1,4 +1,5 @@
 import {c} from '../constants.js';
+import {DungeonMap} from '../dungeonmap.js';
 import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
 import {MapObject} from './mapobject.ts';
 import {Polyline} from './polyline.ts';
@@ -225,5 +226,33 @@ describe('Polyline._onMapBeforeRefresh', () => {
         // Assert
         expect(mapObjectBeforeRefresh).toHaveBeenCalledExactlyOnceWith(mapBeforeRefreshEvent);
         expect(polyline.visual.setAnimatedLayerVisibility).toHaveBeenCalledExactlyOnceWith(false);
+    });
+});
+
+describe('Polyline constructor', () => {
+    const originalGetState = global.getState;
+
+    afterEach(() => {
+        global.getState = originalGetState;
+    });
+
+    it('constructor_givenAttributeDefaults_keepsTheDefaultsTheMapObjectConstructorSet', () => {
+        // Arrange
+        global.getState = () => ({
+            getMapContext: () => ({getMappingVersion: () => ({id: 7})}),
+            getCurrentFloor: () => ({id: 3}),
+            hasPatreonBenefit: () => false,
+        });
+        const map = Object.create(DungeonMap.prototype);
+        map.options = {factions: [], teemingOptions: []};
+        map.register = vi.fn();
+
+        // Act
+        const polyline = new Polyline(map, null, {name: 'path'});
+
+        // Assert
+        expect(polyline.floor_id).toBe(3);
+        expect(polyline.mapping_version_id).toBe(7);
+        expect(polyline.polyline).toMatchObject({color_animated: null, weight: c.map.polyline.defaultWeight});
     });
 });
