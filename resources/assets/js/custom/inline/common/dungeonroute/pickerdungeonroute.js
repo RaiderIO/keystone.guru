@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {isColorDark} from '../../../colorutil.js';
 import {abbreviateNumber} from '../../../util.js';
 

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {getQueryParams} from '../../util.js';
 import {InlineCode} from '../inlinecode.js';
 
@@ -13,6 +12,7 @@ export class SearchInlineBase extends InlineCode {
         this._previousSearchParams = null;
         // Every query param name we've written into the URL ourselves - see _updateUrl()
         this._writtenUrlParamNames = [];
+        /** @type {Object<string, SearchFilter>} */
         this.filters = {};
     }
 
@@ -105,7 +105,7 @@ export class SearchInlineBase extends InlineCode {
                     continue;
                 }
 
-                let value = filter.getValue();
+                let value = /** @type {any} */ (filter.getValue());
 
                 if (value !== null &&
                     value !== '' &&
@@ -219,7 +219,7 @@ export class SearchInlineBase extends InlineCode {
     _search(options = {}, queryParameters = {}, queryParametersUrlBlacklist = []) {
         console.assert(this instanceof SearchInlineBase, 'this is not a SearchInlineBase!', this);
 
-        let searchParams = new SearchParams(this.filters, queryParameters);
+        let searchParams = new SearchParams(/** @type {any} */ (this.filters), queryParameters);
 
         this._updateFilters();
         if (this._syncsWithUrl()) {

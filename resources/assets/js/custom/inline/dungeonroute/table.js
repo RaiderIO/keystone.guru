@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {isColorDark} from '../../colorutil.js';
 import {AFFIX_ENCRYPTED, AFFIX_SHROUDED, EXPANSION_SHADOWLANDS, METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED, METRIC_TAG_MDT_COPY_VIEW, cookieDefaultAttributes} from '../../constants.js';
 import {abbreviateNumber, getHandlebarsDefaultVariables} from '../../util.js';
@@ -37,7 +36,7 @@ export class DungeonRouteTable extends InlineCode {
         this._viewMode = 'biglist';
         this._dt = null;
 
-        /** @type TableView */
+        /** @type {import('./tableview.js').AnyTableView} */
         this._tableView = null;
         this._routeData = [];
         // Handles the displaying of tags inside the table
@@ -134,6 +133,7 @@ export class DungeonRouteTable extends InlineCode {
 
     /**
      * Gets the view that is handling the display of the table.
+     * @returns {import('./tableview.js').AnyTableView}
      */
     getTableView() {
         return this._tableView;
@@ -205,7 +205,7 @@ export class DungeonRouteTable extends InlineCode {
             $element.empty();
         }
 
-        self._dt = $element.DataTable({
+        self._dt = $element.DataTable(/** @type {any} */ ({
             'processing': true,
             'serverSide': true,
             'responsive': true,
@@ -248,7 +248,7 @@ export class DungeonRouteTable extends InlineCode {
             'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {
                 'emptyTable': lang.get('js.datatable_no_routes_in_table')
             })
-        });
+        }));
 
         self._dt.on('draw.dt', function (e, settings, json, xhr) {
             refreshTooltips();
@@ -695,6 +695,7 @@ export class DungeonRouteTable extends InlineCode {
         result = `${published} ${Handlebars.escapeExpression(row.title)}`;
 
         let template = Handlebars.templates['dungeonroute_table_title'];
+        /** @type {Object<string, *>} */
         let templateData = $.extend({}, getHandlebarsDefaultVariables(), {
             title: result,
             description: showDescription ? row.description : null,
@@ -796,7 +797,7 @@ export class DungeonRouteTable extends InlineCode {
             .attr('target', '_blank')
             .append($('<input>').attr('type', 'hidden').attr('name', '_token').val(csrfToken))
             .appendTo('body');
-        $form[0].submit();
+        /** @type {HTMLFormElement} */ ($form[0]).submit();
         $form.remove();
 
         // Prevent clicking clone from opening the route after it returns
@@ -807,7 +808,6 @@ export class DungeonRouteTable extends InlineCode {
     /**
      * Clones a dungeon route to a specific team.
      * @param clickEvent
-     * @returns {boolean}
      * @private
      */
     _promptCloneToTeamClicked(clickEvent) {
@@ -843,7 +843,6 @@ export class DungeonRouteTable extends InlineCode {
     /**
      *
      * @param clickEvent
-     * @returns {boolean}
      * @private
      */
     _migrateToEncryptedClicked(clickEvent) {
@@ -853,7 +852,6 @@ export class DungeonRouteTable extends InlineCode {
     /**
      *
      * @param clickEvent
-     * @returns {boolean}
      * @private
      */
     _migrateToShroudedClicked(clickEvent) {
@@ -953,8 +951,8 @@ export class DungeonRouteTable extends InlineCode {
 
     /**
      *
-     * @param publicKey
-     * @returns {null}
+     * @param {string} publicKey
+     * @returns {Object|null}
      */
     getRouteDataByPublicKey(publicKey) {
         let result = null;

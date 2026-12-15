@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {getHandlebarsDefaultVariables} from '../../../util.js';
 import {InlineCode} from '../../inlinecode.js';
 
@@ -47,7 +46,7 @@ export class CommonModalMdtImportOverwrite extends InlineCode {
 
         $(this.options.modalSelector).on('hidden.bs.modal', this._reset.bind(this));
         $(this.options.importStringTextAreaSelector).unbind('paste').bind('paste', function (pasteEvent) {
-            self._importStringPasted(pasteEvent.originalEvent.clipboardData.getData('text'));
+            self._importStringPasted(/** @type {ClipboardEvent} */ (pasteEvent.originalEvent).clipboardData.getData('text'));
         });
         $(this.options.resetSelector).unbind('click').bind('click', this._reset.bind(this));
         $(this.options.discardExistingDraftSelector).unbind('change').bind('change', this._refreshSubmit.bind(this));

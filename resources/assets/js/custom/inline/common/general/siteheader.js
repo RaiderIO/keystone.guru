@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCode} from '../../inlinecode.js';
 import {DungeonSheet} from './dungeonsheet.js';
 import {DungeonStrip} from './dungeonstrip.js';
@@ -78,7 +77,7 @@ export function installHeaderImageFallback(root) {
     }, true);
 
     // An image above the fold can fail ahead of the listener above being attached
-    root.querySelectorAll('img[data-image-fallback]').forEach((image) => {
+    root.querySelectorAll('img[data-image-fallback]').forEach((/** @type {HTMLImageElement} */ image) => {
         if (image.complete && image.naturalWidth === 0 && image.getAttribute('src')) {
             useFallback(image);
         }
@@ -139,7 +138,7 @@ export class CommonGeneralSiteHeader extends InlineCode {
         this._initNavbarCollapse();
         this._initDungeonStrip();
         this._initDungeonSheet();
-        const skipLink = document.querySelector('a.skip_link');
+        const skipLink = /** @type {HTMLAnchorElement|null} */ (document.querySelector('a.skip_link'));
         if (skipLink !== null) {
             installSkipLink(skipLink);
         }
@@ -188,7 +187,7 @@ export class CommonGeneralSiteHeader extends InlineCode {
     }
 
     _initDungeonStrip() {
-        const element = this.header.querySelector('.dungeon_strip');
+        const element = /** @type {HTMLElement|null} */ (this.header.querySelector('.dungeon_strip'));
         this.dungeonStrip = element === null ? null : this._createDungeonStrip(element);
     }
 

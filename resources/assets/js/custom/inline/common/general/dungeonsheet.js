@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * The mobile dungeon sheet in the header: the filter narrows the rows and hides the sections it empties, Enter
  * follows the first row left, and opening the sheet brings the selected dungeon into view. Switching game version
@@ -23,11 +22,11 @@ export class DungeonSheet {
      */
     constructor(element) {
         this.element = element;
-        this.body = element.querySelector('.dungeon_sheet_body');
-        this.input = element.querySelector('.dungeon_sheet_filter_input');
-        this.rows = [...element.querySelectorAll('.dungeon_sheet_row')];
-        this.groups = [...element.querySelectorAll('.dungeon_sheet_group')];
-        this.empty = element.querySelector('.dungeon_sheet_empty');
+        this.body = /** @type {HTMLElement} */ (element.querySelector('.dungeon_sheet_body'));
+        this.input = /** @type {HTMLInputElement} */ (element.querySelector('.dungeon_sheet_filter_input'));
+        this.rows = /** @type {HTMLAnchorElement[]} */ ([...element.querySelectorAll('.dungeon_sheet_row')]);
+        this.groups = /** @type {HTMLElement[]} */ ([...element.querySelectorAll('.dungeon_sheet_group')]);
+        this.empty = /** @type {HTMLElement} */ (element.querySelector('.dungeon_sheet_empty'));
         this.desktopMediaQuery = window.matchMedia(DungeonSheet.DESKTOP_MEDIA_QUERY);
 
         // The sticky header is a stacking context below Bootstrap's body-level backdrop
@@ -79,7 +78,7 @@ export class DungeonSheet {
             return;
         }
 
-        const segment = event.currentTarget;
+        const segment = /** @type {HTMLElement} */ (event.currentTarget);
         if (segment.hasAttribute('aria-current')) {
             return;
         }
@@ -99,7 +98,7 @@ export class DungeonSheet {
     _endGameVersionSwitch() {
         this.element.classList.remove('is-switching');
         this.body.removeAttribute('aria-busy');
-        this.element.querySelectorAll('.game_version_segment').forEach(segment => {
+        this.element.querySelectorAll('.game_version_segment').forEach((/** @type {HTMLElement} */ segment) => {
             const isCurrent = segment.dataset.current === 'true';
             segment.classList.toggle('border-accent', isCurrent);
             if (isCurrent) {
