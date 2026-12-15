@@ -7,6 +7,7 @@ pub mod encounter_mechanic;
 pub mod npc_worth;
 pub mod php;
 pub mod reference;
+pub mod spell_data;
 pub mod walk_graph;
 
 use std::fs::File;
@@ -36,6 +37,7 @@ pub fn facts(
     let mut reader = BufReader::with_capacity(1 << 16, file);
 
     let mut create_missing_npc = create_missing_npc::Collector::new(reference);
+    let mut spell_data = spell_data::Collector::new(reference);
     let mut npc_worth = npc_worth::Collector::new(reference);
     let mut walk_graph = walk_graph::Collector::new(reference);
     let mut encounter_mechanic = encounter_mechanic::Collector::new(reference);
@@ -98,6 +100,9 @@ pub fn facts(
             create_missing_npc
                 .extract(context.dungeon_id, &event)
                 .map_err(|error| format!("Line {line_nr}: {error}"))?;
+            spell_data
+                .extract(context.dungeon_id, &event)
+                .map_err(|error| format!("Line {line_nr}: {error}"))?;
             npc_worth.extract(context, &event);
             walk_graph.extract(context.dungeon_id, &event);
             encounter_mechanic
@@ -110,6 +115,7 @@ pub fn facts(
         "createmissingnpc": create_missing_npc.finish(),
         "encountermechanic": encounter_mechanic.finish(),
         "npcworth": npc_worth.finish(),
+        "spelldata": spell_data.finish(),
         "version": FACT_SET_VERSION,
         "walkgraph": walk_graph.finish(),
     }))

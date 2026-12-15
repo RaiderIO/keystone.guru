@@ -150,9 +150,7 @@ impl Collector {
             if matches!(source_guid, Some(Guid::Player(_)))
                 && let Some(dest_npc_id) = dest_npc_id
                 && !self.summoned_npc_ids.contains(&dest_npc_id)
-                && !self
-                    .blocked_spell_ids
-                    .contains(&extra_spell.extra_spell_id)
+                && !self.blocked_spell_ids.contains(&extra_spell.extra_spell_id)
             {
                 self.sight_spell(
                     extra_spell.extra_spell_id,
