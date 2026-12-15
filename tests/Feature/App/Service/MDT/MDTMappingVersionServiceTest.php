@@ -10,6 +10,7 @@ use App\Service\MDT\MDTMappingVersionService;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\GeneratesDungeonRoutes;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('MDTMappingVersionService')]
@@ -36,13 +37,8 @@ final class MDTMappingVersionServiceTest extends PublicTestCase
             Enemy::query()->whereKey($enemy->id)->update(['mdt_id' => self::MISSING_MDT_CLONE_INDEX]);
 
             // Seeded enemies elsewhere on the floor can miss their MDT clone too, so record every call
-            $loggedMissingClones = [];
-            $log                 = $this->createStub(MDTMappingVersionServiceLoggingInterface::class);
-            $log->method('getFloorAccuracyNoCloneFound')->willReturnCallback(
-                static function (int $mdtNpcId, int $cloneIndex) use (&$loggedMissingClones): void {
-                    $loggedMissingClones[] = [$mdtNpcId, $cloneIndex];
-                },
-            );
+            $log    = $this->createStub(MDTMappingVersionServiceLoggingInterface::class);
+            $events = LoggingFixtures::recordEvents($log);
 
             $service = new MDTMappingVersionService(
                 app(CacheServiceInterface::class),
@@ -55,7 +51,12 @@ final class MDTMappingVersionServiceTest extends PublicTestCase
             $service->getFloorAccuracy($dungeonRoute->mappingVersion, $enemy->floor);
 
             // Assert
-            $this->assertContains([$enemy->getMdtNpcId(), self::MISSING_MDT_CLONE_INDEX], $loggedMissingClones);
+            $loggedMissingClones = [];
+            for ($occurrence = 0; $occurrence < $events->count('getFloorAccuracyNoCloneFound'); $occurrence++) {
+                $loggedMissingClones[] = $events->context('getFloorAccuracyNoCloneFound', $occurrence);
+            }
+
+            $this->assertContains(['mdtNpcId' => $enemy->getMdtNpcId(), 'cloneIndex' => self::MISSING_MDT_CLONE_INDEX], $loggedMissingClones);
         } finally {
             if ($enemy !== null && $originalMdtId !== null) {
                 Enemy::query()->whereKey($enemy->id)->update(['mdt_id' => $originalMdtId]);

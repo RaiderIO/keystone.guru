@@ -2,9 +2,9 @@
 
 namespace App\Service\MDT\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class MDTBaseServiceLogging extends StructuredLogging implements MDTBaseServiceLoggingInterface
+class MDTBaseServiceLogging extends EventStructuredLogging implements MDTBaseServiceLoggingInterface
 {
     /**
      * The string at least plausibly claims to be an MDT export (one of the codecs' appliesTo() matched),

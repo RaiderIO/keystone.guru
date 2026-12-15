@@ -29,7 +29,7 @@ class NpcImporter
     public function importNpcsDataFromMDT(MDTDungeon $mdtDungeon, Dungeon $dungeon, GameVersion $gameVersion, array &$failures = []): void
     {
         try {
-            $this->log->importNpcsDataFromMDTStart($dungeon->key);
+            $this->log->importNpcsDataFromMDTStart(key: $dungeon->key);
 
             // Get a list of NPCs and update/save them. npcHealths must be eager loaded here - it is read
             // per NPC below, which would otherwise be an N+1 that hard-fails
@@ -41,7 +41,7 @@ class NpcImporter
 
             foreach ($mdtDungeon->getMDTNPCs() as $mdtNpc) {
                 if (in_array($mdtNpc->getId(), Npc::getCuratedDataNpcIds(), true)) {
-                    $this->log->importNpcsDataFromMDTIgnoreNpc($mdtNpc->getId());
+                    $this->log->importNpcsDataFromMDTIgnoreNpc(npcId: $mdtNpc->getId());
                     continue;
                 }
 
@@ -112,7 +112,7 @@ class NpcImporter
                     if (!$saveResult) {
                         throw new Exception(sprintf('Unable to save npc %d!', $npc->id));
                     } elseif ($newlyCreated) {
-                        $this->log->importNpcsDataFromMDTSaveNewNpc($npc->id);
+                        $this->log->importNpcsDataFromMDTSaveNewNpc(npcId: $npc->id);
                     }
 
                     if ($mdtNpc->getCount() > 0 && $newlyCreated) {
@@ -124,9 +124,9 @@ class NpcImporter
                     // is not linked to this dungeon yet, so the dungeon-scoped lookup above missed it and we
                     // attempted an insert on an existing primary key - the npc_dungeons link is written below,
                     // so the next run takes the update path.
-                    $this->log->importNpcsDataFromMDTNpcNotMarkedForAllDungeons($npc->id);
+                    $this->log->importNpcsDataFromMDTNpcNotMarkedForAllDungeons(npcId: $npc->id);
                 } catch (Exception $exception) {
-                    $this->log->importNpcsDataFromMDTSaveNpcException($exception);
+                    $this->log->importNpcsDataFromMDTSaveNpcException(exception: $exception);
                     $failures[] = $exception;
                 }
             }
@@ -135,9 +135,9 @@ class NpcImporter
             NpcDungeon::insert($npcDungeonsAttributes);
 
             $this->log->importNpcsDataFromMDTNpcsUpdate(
-                $npcsUpdated,
-                $npcsInserted,
-                count($npcDungeonsAttributes),
+                npcsUpdated: $npcsUpdated,
+                npcsInserted: $npcsInserted,
+                npcDungeonsInserted: count($npcDungeonsAttributes),
             );
         } finally {
             $this->log->importNpcsDataFromMDTEnd();
@@ -166,7 +166,7 @@ class NpcImporter
             $npc = $npcs->get($mdtNpc->getId());
 
             if ($npc === null) {
-                $this->log->importNpcsUnableToFindNpc($mdtNpc->getId());
+                $this->log->importNpcsUnableToFindNpc(npcId: $mdtNpc->getId());
 
                 continue;
             }
@@ -181,7 +181,7 @@ class NpcImporter
                         'enemy_forces_teeming' => null,
                     ]);
 
-                    $this->log->importNpcsUpdateExistingNpc($npc->id);
+                    $this->log->importNpcsUpdateExistingNpc(npcId: $npc->id);
                 }
 
                 // If shrouded (zul'gamux) update the mapping version to account for that
@@ -195,7 +195,7 @@ class NpcImporter
                     ]);
                 }
             } catch (Exception $exception) {
-                $this->log->importNpcsDataFromMDTSaveNpcException($exception);
+                $this->log->importNpcsDataFromMDTSaveNpcException(exception: $exception);
                 $failures[] = $exception;
             }
         }

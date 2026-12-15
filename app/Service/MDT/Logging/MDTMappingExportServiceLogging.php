@@ -2,15 +2,8 @@
 
 namespace App\Service\MDT\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class MDTMappingExportServiceLogging extends StructuredLogging implements MDTMappingExportServiceLoggingInterface
+class MDTMappingExportServiceLogging extends EventStructuredLogging implements MDTMappingExportServiceLoggingInterface
 {
-    /**
-     * @param array<int, int> $enemyIds
-     */
-    public function getDungeonEnemiesEnemiesWithoutNpcIdFound(array $enemyIds): void
-    {
-        $this->warning(__METHOD__, get_defined_vars());
-    }
 }

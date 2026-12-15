@@ -5,8 +5,12 @@ namespace Tests\Unit\App\Service\MDT\Logging;
 use App\Logic\MDT\Exception\LegacyMDTDecodeException;
 use App\Logic\MDT\Exception\MDT2DecodeException;
 use App\Service\MDT\Logging\MDTBaseServiceLogging;
+use App\Service\MDT\Logging\MDTBaseServiceLoggingInterface;
+use App\Service\MDT\Logging\MDTExportStringServiceLogging;
+use App\Service\MDT\Logging\MDTImportStringServiceLogging;
 use Illuminate\Support\Facades\Log;
 use Monolog\Level;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -141,5 +145,46 @@ class MDTBaseServiceLoggingTest extends PublicTestCase
 
         // Assert
         // Already checked by the mock expectation
+    }
+
+    /**
+     * The decode events fingerprint their Sentry issues by message, and that message must not follow the subclass
+     * that happens to log it: a generated #[LogEvent] would log MDTImportStringServiceLogging::... instead.
+     *
+     * @param class-string<MDTBaseServiceLoggingInterface> $class
+     *
+     * @throws Exception
+     */
+    #[Test]
+    #[DataProvider('decodeUnexpectedExceptionFailed_givenSubclass_logsTheBaseClassMessage_Provider')]
+    public function decodeUnexpectedExceptionFailed_givenSubclass_logsTheBaseClassMessage(string $class): void
+    {
+        // Arrange
+        config(['app.log_level' => 'debug', 'app.type' => 'production']);
+
+        $logManager = LoggingFixtures::createLogManagerStub($this);
+        $messages   = [];
+        $logManager->method('log')->willReturnCallback(static function (string $level, string $message) use (&$messages): void {
+            $messages[] = $message;
+        });
+        Log::swap($logManager);
+        $log = new $class();
+
+        // Act
+        $log->decodeUnexpectedExceptionFailed('!abc', 'RuntimeException', 'Failed to decompress data');
+
+        // Assert
+        $this->assertSame(['MDTBaseServiceLogging::decodeUnexpectedExceptionFailed'], $messages);
+    }
+
+    /**
+     * @return array<string, array{class-string<MDTBaseServiceLoggingInterface>}>
+     */
+    public static function decodeUnexpectedExceptionFailed_givenSubclass_logsTheBaseClassMessage_Provider(): array
+    {
+        return [
+            'import' => [MDTImportStringServiceLogging::class],
+            'export' => [MDTExportStringServiceLogging::class],
+        ];
     }
 }

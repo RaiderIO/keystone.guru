@@ -305,7 +305,7 @@ class ObjectImporter
             return false;
         }
 
-        $this->log->parseObjectAfterConversionFloorStillOnFacade($latLng->toArrayWithFloor());
+        $this->log->parseObjectAfterConversionFloorStillOnFacade(latLngWithFloor: $latLng->toArrayWithFloor());
 
         $importStringObjects->getWarnings()->push(
             new ImportWarning(

@@ -292,7 +292,7 @@ class PullImporter
                             $npcEnemyForces->enemy_forces,
                     );
                 } else {
-                    $this->log->parseMdtNpcClonesInPullEnemyForcesNotFound($enemy->npc?->id);
+                    $this->log->parseMdtNpcClonesInPullEnemyForcesNotFound(npcId: $enemy->npc?->id);
                 }
             }
 

@@ -2,9 +2,9 @@
 
 namespace App\Service\MDT\Logging;
 
-use App\Logging\StructuredLoggingInterface;
+use App\Logging\EventStructuredLoggingInterface;
 
-interface MDTBaseServiceLoggingInterface extends StructuredLoggingInterface
+interface MDTBaseServiceLoggingInterface extends EventStructuredLoggingInterface
 {
     public function decodeFailed(string $string, string $exceptionClass, string $message): void;
 

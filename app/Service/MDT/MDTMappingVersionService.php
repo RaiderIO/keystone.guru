@@ -99,7 +99,7 @@ class MDTMappingVersionService implements MDTMappingVersionServiceInterface
             foreach ($mdtNpcs as $mdtNpc) {
                 if ($mdtNpc->getId() === (int)$npcId) {
                     if (!isset($mdtNpc->getClones()[$index])) {
-                        $this->log->getFloorAccuracyNoCloneFound($mdtNpc->getId(), (int)$index);
+                        $this->log->getFloorAccuracyNoCloneFound(mdtNpcId: $mdtNpc->getId(), cloneIndex: (int)$index);
                         continue;
                     }
                     $clone = $mdtNpc->getClones()[$index];

@@ -95,10 +95,10 @@ class EnemyPackImporter
                     'vertices_json' => json_encode($this->getVerticesBoundingBoxFromEnemies($boundingBoxEnemies)),
                 ]);
                 $enemyPack->update(['polyline_id' => $enemyPackPolyline->id]);
-                $this->log->importEnemyPacksSaveNewEnemyPackOK($enemyPack->id, $mdtEnemiesWithGroupsByEnemyPack->count());
+                $this->log->importEnemyPacksSaveNewEnemyPackOK(enemyPackId: $enemyPack->id, count: $mdtEnemiesWithGroupsByEnemyPack->count());
 
                 try {
-                    $this->log->importEnemyPacksCoupleEnemyToPackStart($enemyPack->id);
+                    $this->log->importEnemyPacksCoupleEnemyToPackStart(enemyPackId: $enemyPack->id);
 
                     foreach ($mdtEnemiesWithGroupsByEnemyPack as $enemyWithGroup) {
                         if ($enemyWithGroup->npc_id === null || $enemyWithGroup->mdt_id === null) {
@@ -110,7 +110,7 @@ class EnemyPackImporter
                         $savedEnemy = $this->findSavedEnemyFromCloneEnemy($savedEnemies, $enemyWithGroup->npc_id, $enemyWithGroup->mdt_id);
 
                         if ($savedEnemy->update(['enemy_pack_id' => $enemyPack->id])) {
-                            $this->log->importEnemyPacksCoupleEnemyToEnemyPack($savedEnemy->id);
+                            $this->log->importEnemyPacksCoupleEnemyToEnemyPack(enemyId: $savedEnemy->id);
                         } else {
                             throw new Exception('Unable to update enemy with enemy pack!');
                         }
