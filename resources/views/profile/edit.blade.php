@@ -18,8 +18,6 @@ use Illuminate\Support\Collection;
  * @var array<int, int>                   $pinnedDungeonRouteIds
  * @var Collection<int, DungeonRouteCollection> $ownDungeonRouteCollections
  * @var array<int, int>                   $pinnedDungeonRouteCollectionIds
- * @var bool                              $apiTokensActive
- * @var bool                              $apiTokensTabVisible
  * @var bool                              $notificationsActive
  * @var array<string, array<string, bool>> $notificationPreferences
  * @var array<int, NotificationChannel>   $availableNotificationChannels
@@ -45,9 +43,7 @@ if ($creatorProfileActive) {
     $menuItems[] = ['icon' => 'fa-user-check', 'text' => __('view_profile.edit.subscriptions'), 'target' => '#subscriptions'];
 }
 
-if ($apiTokensTabVisible) {
-    $menuItems[] = ['icon' => 'fa-plug', 'text' => __('view_profile.edit.api_tokens'), 'target' => '#api-tokens'];
-}
+$menuItems[] = ['icon' => 'fa-plug', 'text' => __('view_profile.edit.api_tokens'), 'target' => '#api-tokens'];
 
 if ($notificationsActive) {
     $menuItems[] = ['icon' => 'fa-bell', 'text' => __('view_profile.edit.notifications'), 'target' => '#notifications'];
@@ -122,13 +118,10 @@ $headerTitle = sprintf(__('view_profile.edit.menu_title'), $user->name);
             @include('profile.edittabs.changepassword', ['user' => $user])
         @endif
 
-        @if($apiTokensTabVisible)
-            @include('profile.edittabs.apitokens', [
-                'apiTokensActive' => $apiTokensActive,
-                'apiTokens' => $apiTokens,
-                'selectableApiTokenScopes' => $selectableApiTokenScopes,
-            ])
-        @endif
+        @include('profile.edittabs.apitokens', [
+            'apiTokens' => $apiTokens,
+            'selectableApiTokenScopes' => $selectableApiTokenScopes,
+        ])
 
         @if($notificationsActive)
             @include('profile.edittabs.notifications', [

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Email\EmailChangedEmail;
 use App\Email\PasswordChangedEmail;
 use App\Events\UserColorChangedEvent;
-use App\Features\ApiTokens;
 use App\Features\CreatorProfiles;
 use App\Features\Notifications;
 use App\Http\Requests\CreatorProfileFormRequest;
@@ -525,14 +524,10 @@ class ProfileController extends Controller
     }
 
     /**
-     * The feature only gates creating tokens: a user who holds live tokens always sees them, so they can revoke them.
-     *
-     * @return array{apiTokensActive: bool, apiTokensTabVisible: bool, apiTokens: Collection<int, Token>, selectableApiTokenScopes: array<int, string>}
+     * @return array{apiTokens: Collection<int, Token>, selectableApiTokenScopes: array<int, string>}
      */
     private function apiTokensEditViewData(): array
     {
-        $apiTokensActive = Feature::active(ApiTokens::class);
-
         /** @var User $user */
         $user = Auth::user();
 
@@ -552,8 +547,6 @@ class ProfileController extends Controller
             ->get();
 
         return [
-            'apiTokensActive'          => $apiTokensActive,
-            'apiTokensTabVisible'      => $apiTokensActive || $apiTokens->isNotEmpty(),
             'apiTokens'                => $apiTokens,
             'selectableApiTokenScopes' => ProfileApiTokenFormRequest::selectableScopes($user),
         ];

@@ -11,7 +11,6 @@
 |
 */
 
-use App\Features\ApiTokens;
 use App\Features\CreatorProfiles;
 use App\Features\DungeonRouteCompare;
 use App\Features\Notifications;
@@ -423,9 +422,8 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::post('tag', [ProfileController::class, 'createTag'])->name('profile.tag.create');
             });
             Route::prefix('apitoken')->group(static function () {
-                Route::middleware([sprintf('feature_active:%s', ApiTokens::class), 'throttle:create-api-token'])
+                Route::middleware('throttle:create-api-token')
                     ->post('/', [ProfileApiTokenController::class, 'store'])->name('profile.apitoken.store');
-                // Not feature-gated: switching the feature off must never leave a live grant unrevocable
                 Route::delete('{tokenId}', [ProfileApiTokenController::class, 'destroy'])->name('profile.apitoken.destroy');
             });
         });
