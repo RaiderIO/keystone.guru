@@ -75,6 +75,7 @@ use App\Service\CombatLog\DataExtractors\SpellData\SpellSighting;
 use App\Service\CombatLog\DataExtractors\SpellDataExtractor;
 use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
 use App\Service\CombatLog\DataExtractors\SpellPropertyObservationFlushDataExtractor;
+use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphContribution;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFacts;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use App\Service\CombatLog\DataExtractors\WalkGraphDataExtractor;
@@ -197,7 +198,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             'run_index'      => 1,
         ])]);
         $edgeKeys               = array_values(array_filter([WalkGrid::edgeKey(0, 0, 1, 0), WalkGrid::edgeKey(1, 0, 2, 0)]));
-        $walkGraphFacts         = new WalkGraphFacts([['ui_map_id' => 9_995_853, 'edge_count' => 2, 'edges' => $edgeKeys]]);
+        $walkGraphFacts         = new WalkGraphFacts([new WalkGraphContribution(9_995_853, 2, $edgeKeys)]);
         $encounterMechanicFacts = new EncounterMechanicFacts([new EncounterObservationRow(
             [9, 10],
             '{"npcs":{"500001":{"min_hp_pct":12.5}},"cast_counts":[]}',
@@ -257,7 +258,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $dungeonId = Dungeon::query()->orderBy('id')->firstOrFail()->id;
         $factSet   = new FactSet(
             new NpcWorthFacts([], []),
-            new WalkGraphFacts([['ui_map_id' => 9_995_853, 'edge_count' => 1, 'edges' => array_filter([WalkGrid::edgeKey(0, 0, 1, 0)])]]),
+            new WalkGraphFacts([new WalkGraphContribution(9_995_853, 1, array_filter([WalkGrid::edgeKey(0, 0, 1, 0)]))]),
             new EncounterMechanicFacts([]),
             new CreateMissingNpcFacts([new NpcSighting($dungeonId, false, 'Sighted', self::SIGHTED_NPC_ID)]),
         );
@@ -479,7 +480,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $attempt = static fn(bool $success) => new EncounterObservationRow(null, '{}', $dungeonId, 5, 3_208, null, $success);
         $factSet = new FactSet(
             new NpcWorthFacts([], []),
-            new WalkGraphFacts([['ui_map_id' => 9_995_853, 'edge_count' => 1, 'edges' => [8_796_097_216_512]]]),
+            new WalkGraphFacts([new WalkGraphContribution(9_995_853, 1, [8_796_097_216_512])]),
             new EncounterMechanicFacts([$attempt(false), $attempt(true)]),
             new CreateMissingNpcFacts([]),
         );
@@ -559,7 +560,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             $facts = new FactSetProcess($binary, 10)->extract('/tmp/combat.txt', $this->emptyReference(), 14, [9, 152]);
 
             // Assert
-            $this->assertSame([['ui_map_id' => 2096, 'edge_count' => 1, 'edges' => [8_796_097_216_512]]], $facts->walkGraph->contributions);
+            $this->assertEquals([new WalkGraphContribution(2096, 1, [8_796_097_216_512])], $facts->walkGraph->contributions);
             $this->assertEquals([new EncounterObservationRow(null, 'facts /tmp/combat.txt --key-level=14 --affix-ids=9,152', 1, 5, 8001, null, false)], $facts->encounterMechanic->observations);
             $this->assertEquals([new NpcSighting(1, true, 'N', 7)], $facts->createMissingNpc->npcSightings);
             $this->assertEquals([new SpellSighting('S', 32, 5)], $facts->spellData->spells);
