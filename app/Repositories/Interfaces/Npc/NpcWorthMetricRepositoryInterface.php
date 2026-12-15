@@ -27,6 +27,14 @@ interface NpcWorthMetricRepositoryInterface extends BaseRepositoryInterface
     public function replaceForDungeon(int $dungeonId, array $rows): void;
 
     /**
+     * Deletes the rows of every dungeon not in the list.
+     *
+     * @param  Collection<int, int> $dungeonIds
+     * @return int                  the number of deleted rows
+     */
+    public function deleteForDungeonsNotIn(Collection $dungeonIds): int;
+
+    /**
      * The NPC's rows of every dungeon with at least $minRunCount runs in their bracket, with their dungeon loaded,
      * ordered by dungeon and bracket.
      *

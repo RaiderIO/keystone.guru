@@ -30,9 +30,16 @@ class NpcWorthMetricService implements NpcWorthMetricServiceInterface
     {
         $dungeonIds = $dungeon === null ? $this->combatLogNpcWorthObservationRepository->getDungeonIds() : collect([$dungeon->id]);
 
-        return $dungeonIds
+        $results = $dungeonIds
             ->map(fn(int $dungeonId) => $this->buildDungeon($dungeonId))
             ->values();
+
+        if ($dungeon === null) {
+            $prunedRowCount = $this->npcWorthMetricRepository->deleteForDungeonsNotIn($dungeonIds);
+            $this->log->buildAllPruned($prunedRowCount);
+        }
+
+        return $results;
     }
 
     public function buildDungeon(int $dungeonId): NpcWorthMetricBuildResult
@@ -47,8 +54,9 @@ class NpcWorthMetricService implements NpcWorthMetricServiceInterface
 
         if ($aggregator->getRunCount() === 0) {
             $this->log->buildDungeonNoRuns($dungeonId);
+            $this->npcWorthMetricRepository->replaceForDungeon($dungeonId, []);
 
-            return new NpcWorthMetricBuildResult($dungeonId, 0, null);
+            return new NpcWorthMetricBuildResult($dungeonId, 0, 0);
         }
 
         $bossNpcIds = array_fill_keys(

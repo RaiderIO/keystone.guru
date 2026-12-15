@@ -37,6 +37,14 @@ class NpcWorthMetricRepository extends DatabaseRepository implements NpcWorthMet
         }, 3);
     }
 
+    public function deleteForDungeonsNotIn(Collection $dungeonIds): int
+    {
+        return NpcWorthMetric::query()
+            ->whereNotIn('dungeon_id', $dungeonIds->all())
+            ->toBase()
+            ->delete();
+    }
+
     public function getForNpc(int $npcId, int $minRunCount): Collection
     {
         return NpcWorthMetric::query()

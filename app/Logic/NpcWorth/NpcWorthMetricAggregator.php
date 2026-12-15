@@ -10,7 +10,8 @@ use App\Models\CombatLog\CombatLogPullObservation;
  *
  * A Raider.IO run arrives as run_<id>_segment_<n> files that each hold a part of the run and share its run_key; their
  * rows are added up as one run. A full_run_<id> file holds the whole run, so when one exists it replaces the run's
- * segments. A file ingested twice under another directory is used once. Call {@see setRunFiles()} before adding
+ * segments, and the same segment file ingested from two directories is used once. Any other file has a run key of
+ * its own path, so it is told apart by path and run index alone. Call {@see setRunFiles()} before adding
  * observations: rows of a file it did not list are ignored.
  */
 class NpcWorthMetricAggregator
@@ -37,7 +38,7 @@ class NpcWorthMetricAggregator
         'player_deaths',
     ];
 
-    /** @var array<string, string> combat log path => run identity, for the files whose rows are used */
+    /** @var array<string, array<string, true>> combat log path => run identities, for the files and runs whose rows are used */
     private array $acceptedPaths = [];
 
     /** @var array<string, int> run identity => bracket min, for the runs in a bracket */
@@ -130,7 +131,7 @@ class NpcWorthMetricAggregator
 
             $paths = isset($pathsByKind['full']) ? array_slice($pathsByKind['full'], 0, 1) : $pathsByKind['segment'];
             foreach ($paths as $path) {
-                $this->acceptedPaths[$path] = $identity;
+                $this->acceptedPaths[$path][$identity] = true;
             }
 
             $this->runBrackets[$identity]                = $bracketMin;
@@ -246,9 +247,9 @@ class NpcWorthMetricAggregator
      */
     private function getAcceptedRunIdentity(string $runKey, int $runIndex, string $combatLogPath): ?string
     {
-        $identity = $this->acceptedPaths[$combatLogPath] ?? null;
+        $identity = self::getRunIdentity($runKey, $runIndex);
 
-        return $identity === self::getRunIdentity($runKey, $runIndex) ? $identity : null;
+        return isset($this->acceptedPaths[$combatLogPath][$identity]) ? $identity : null;
     }
 
     /**

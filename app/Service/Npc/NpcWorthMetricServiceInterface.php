@@ -9,7 +9,8 @@ use Illuminate\Support\Collection;
 interface NpcWorthMetricServiceInterface
 {
     /**
-     * Rebuilds the metrics of every dungeon with worth observations, or of the given dungeon only.
+     * Rebuilds the metrics of every dungeon with worth observations and deletes those of every other dungeon, or rebuilds
+     * the given dungeon only.
      *
      * @return Collection<int, NpcWorthMetricBuildResult>
      */
@@ -17,7 +18,7 @@ interface NpcWorthMetricServiceInterface
 
     /**
      * Replaces the dungeon's npc_worth_metrics rows with the sums of its worth observations, one row per NPC id and
-     * key level bracket. A dungeon without observations in any bracket keeps its rows.
+     * key level bracket. A dungeon without observations in any bracket ends up with no rows.
      */
     public function buildDungeon(int $dungeonId): NpcWorthMetricBuildResult;
 }

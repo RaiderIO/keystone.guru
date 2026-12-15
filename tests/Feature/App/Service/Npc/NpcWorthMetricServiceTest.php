@@ -25,6 +25,8 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
 
     private const int OTHER_NPC_ID = 999_999_602;
 
+    private const int EMPTY_DUNGEON_ID = 999_999_502;
+
     private int $runId = 0;
 
     #[\Override]
@@ -41,7 +43,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
         try {
             CombatLogNpcWorthObservation::query()->where('dungeon_id', self::DUNGEON_ID)->delete();
             CombatLogPullObservation::query()->where('dungeon_id', self::DUNGEON_ID)->delete();
-            NpcWorthMetric::query()->where('dungeon_id', self::DUNGEON_ID)->delete();
+            NpcWorthMetric::query()->whereIn('dungeon_id', [self::DUNGEON_ID, self::EMPTY_DUNGEON_ID])->delete();
         } finally {
             parent::tearDown();
         }
@@ -220,7 +222,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
     }
 
     #[Test]
-    public function buildDungeon_givenNoObservationsInAnyBracket_keepsTheDungeonsRows(): void
+    public function buildDungeon_givenNoObservationsInAnyBracket_deletesTheDungeonsRows(): void
     {
         // Arrange
         NpcWorthMetric::factory()->create(['dungeon_id' => self::DUNGEON_ID, 'npc_id' => self::NPC_ID]);
@@ -231,8 +233,45 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
 
         // Assert
         $this->assertSame(0, $result->runCount);
-        $this->assertNull($result->rowCount);
+        $this->assertSame(0, $result->rowCount);
+        $this->assertCount(0, $this->getRows());
+    }
+
+    #[Test]
+    public function buildAll_givenRowsOfADungeonWithoutObservations_deletesThem(): void
+    {
+        // Arrange
+        NpcWorthMetric::factory()->create(['dungeon_id' => self::EMPTY_DUNGEON_ID, 'npc_id' => self::NPC_ID]);
+        $this->observeRun(10, [self::NPC_ID => []]);
+
+        // Act
+        $this->getService()->buildAll();
+
+        // Assert
+        $this->assertSame(0, NpcWorthMetric::query()->where('dungeon_id', self::EMPTY_DUNGEON_ID)->count());
         $this->assertCount(1, $this->getRows());
+    }
+
+    #[Test]
+    public function buildDungeon_givenOneFileHoldingTwoRuns_countsBothRuns(): void
+    {
+        // Arrange
+        $runKey = 'file:test_two_runs';
+        $path   = 'raw_upload_two_runs.txt';
+        $this->observeFile($runKey, $path, 10, [self::NPC_ID => ['player_deaths' => 1]], 0);
+        $this->observeFile($runKey, $path, 11, [self::NPC_ID => ['player_deaths' => 1]], 1);
+        $this->observeFile($runKey, $path, 13, [self::NPC_ID => ['player_deaths' => 1]], 2);
+
+        // Act
+        $result = $this->getService()->buildDungeon(self::DUNGEON_ID);
+
+        // Assert
+        $this->assertSame(3, $result->runCount);
+        $rows = $this->getRows();
+        $this->assertSame(
+            [[7, 2, 2, 2], [12, 1, 1, 1]],
+            $rows->map(static fn(NpcWorthMetric $row) => [$row->key_level_min, $row->run_count, $row->runs_killed, $row->player_deaths])->all(),
+        );
     }
 
     #[Test]
@@ -297,7 +336,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
     /**
      * @param array<int, array<string, mixed>> $attributesByNpcId
      */
-    private function observeFile(string $runKey, string $fileName, ?int $keyLevel, array $attributesByNpcId): void
+    private function observeFile(string $runKey, string $fileName, ?int $keyLevel, array $attributesByNpcId, int $runIndex = 0): void
     {
         foreach ($attributesByNpcId as $npcId => $attributes) {
             CombatLogNpcWorthObservation::factory()->create(array_merge([
@@ -305,6 +344,7 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
                 'npc_id'          => $npcId,
                 'run_key'         => $runKey,
                 'combat_log_path' => sprintf('/tmp/%s', $fileName),
+                'run_index'       => $runIndex,
                 'key_level'       => $keyLevel,
             ], $attributes));
         }

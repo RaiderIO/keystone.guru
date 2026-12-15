@@ -43,12 +43,6 @@ class BuildNpcWorthMetrics extends SchedulerCommand
             foreach ($results as $result) {
                 /** @var NpcWorthMetricBuildResult $result */
                 $dungeonName = $dungeonKeys->get($result->dungeonId, (string)$result->dungeonId);
-                if ($result->rowCount === null) {
-                    $this->comment(sprintf('%s: no runs in any key level bracket - kept its rows', $dungeonName));
-
-                    continue;
-                }
-
                 $this->info(sprintf('%s: %d run(s), %d row(s)', $dungeonName, $result->runCount, $result->rowCount));
             }
         });
