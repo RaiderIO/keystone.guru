@@ -1,37 +1,12 @@
 // Global stubs ($, L, getState) come from the shared Vitest setup file
-// (resources/assets/js/test/setup.js). HeatPlugin additionally needs its base class and a
-// handful of globals it references at construction time, so those are defined before requiring
-// the source. Anything test-specific (heatLayer factory, state) is overridden per test below.
-import {MAP_MAX_LAT, MAP_MAX_LNG} from '../constants.js';
-
-global.MapPlugin = class MapPlugin {
-    constructor(map) {
-        this.map = map;
-    }
-
-    addToMap() {
-    }
-
-    removeFromMap() {
-    }
-
-    toggle() {
-    }
-};
+// (resources/assets/js/test/setup.js). Anything test-specific (heatLayer factory, state) is
+// overridden per test below.
+import {HeatPlugin} from './heatplugin.js';
 
 global.MapContextDungeonExplore = class MapContextDungeonExplore {
 };
 
-global.COMBAT_LOG_EVENT_DATA_TYPE_PLAYER_POSITION = 'player_position';
-global.COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_POSITION = 'enemy_position';
-global.COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_FAILURE = 'enemy_failure';
-global.HEAT_COMBINE_MODE_SUM = 'sum';
-global.HEAT_COMBINE_MODE_MAX = 'max';
 global.isMobile = () => true;
-global.MAP_MAX_LAT = MAP_MAX_LAT;
-global.MAP_MAX_LNG = MAP_MAX_LNG;
-
-const HeatPlugin = require('./heatplugin');
 
 /**
  * Builds a HeatPlugin backed by mock Leaflet/state objects. The map-level size gate lives in
@@ -125,11 +100,6 @@ describe('HeatPlugin.addToMap', () => {
 });
 
 describe('HeatPlugin.setRawLatLngsPerFloor', () => {
-    beforeEach(() => {
-        global.MAP_MAX_LAT = -256;
-        global.MAP_MAX_LNG = 384;
-    });
-
     /**
      * @param {Object<Number, Number[]>} floorWeights The weights of the lat/lngs to put on each floor, keyed by floor id
      * @returns {Object[]}
@@ -314,11 +284,6 @@ describe('HeatPlugin.setRawLatLngsPerFloor', () => {
 });
 
 describe('HeatPlugin grid per floor', () => {
-    beforeEach(() => {
-        global.MAP_MAX_LAT = -256;
-        global.MAP_MAX_LNG = 384;
-    });
-
     it('setRawLatLngsPerFloor_givenFloorWithItsOwnGridSize_placesItsCellsOnThatGrid', () => {
         // Arrange
         const {plugin} = createHeatPlugin();

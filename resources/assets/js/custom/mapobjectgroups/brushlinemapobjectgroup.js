@@ -1,5 +1,8 @@
 // @ts-nocheck
-class BrushlineMapObjectGroup extends PolylineMapObjectGroup {
+import {MAP_OBJECT_GROUP_BRUSHLINE} from '../constants.js';
+import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
+
+export class BrushlineMapObjectGroup extends PolylineMapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_BRUSHLINE, editable);
 

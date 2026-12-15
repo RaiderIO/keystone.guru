@@ -1,5 +1,10 @@
 // @ts-nocheck
-class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
+import {pickHexFromHandlers} from '../colorutil.js';
+import {LEAFLET_PANE_OVERLAY, LEAFLET_PANE_TOOLTIP, MAP_OBJECT_GROUP_KILLZONE_PATH, c} from '../constants.js';
+import {MapObjectGroup} from './mapobjectgroup.js';
+import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
+
+export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     static SIGNALS = Object.freeze({
         ...PolylineMapObjectGroup.SIGNALS,
         KILLZONEPATH_NEW: 'killzonepath:new',
@@ -298,10 +303,4 @@ class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
         this.signal(KillZonePathMapObjectGroup.SIGNALS.KILLZONEPATH_NEW, {newPath: path});
         return path;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {KillZonePathMapObjectGroup});
 }

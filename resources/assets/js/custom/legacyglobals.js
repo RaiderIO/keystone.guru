@@ -14,6 +14,37 @@ import * as ingamexy from './structs/ingamexy.js';
 import * as coordinatesservice from './coordinates/coordinatesservice.js';
 import * as signaldispatchmonitor from './signaldispatchmonitor.js';
 import * as signalable from './signalable.js';
+import * as mapplugin from './mapplugins/mapplugin.js';
+import * as patherplugin from './mapplugins/patherplugin.js';
+import * as heatplugin from './mapplugins/heatplugin.js';
+import * as facadefloornavigationplugin from './mapplugins/facadefloornavigationplugin.js';
+import * as mapobjectgroup from './mapobjectgroups/mapobjectgroup.js';
+import * as polygonmapobjectgroup from './mapobjectgroups/polygonmapobjectgroup.js';
+import * as polylinemapobjectgroup from './mapobjectgroups/polylinemapobjectgroup.js';
+import * as brushlinemapobjectgroup from './mapobjectgroups/brushlinemapobjectgroup.js';
+import * as arrowmapobjectgroup from './mapobjectgroups/arrowmapobjectgroup.js';
+import * as dungeonfloorswitchmarkermapobjectgroup from './mapobjectgroups/dungeonfloorswitchmarkermapobjectgroup.js';
+import * as dungeonstartmapobjectgroup from './mapobjectgroups/dungeonstartmapobjectgroup.js';
+import * as dungeontransportmapobjectgroup from './mapobjectgroups/dungeontransportmapobjectgroup.js';
+import * as enemymapobjectgroup from './mapobjectgroups/enemymapobjectgroup.js';
+import * as enemypackmapobjectgroup from './mapobjectgroups/enemypackmapobjectgroup.js';
+import * as enemypatrolmapobjectgroup from './mapobjectgroups/enemypatrolmapobjectgroup.js';
+import * as killzonemapobjectgroup from './mapobjectgroups/killzonemapobjectgroup.js';
+import * as killzonepathmapobjectgroup from './mapobjectgroups/killzonepathmapobjectgroup.js';
+import * as pathmapobjectgroup from './mapobjectgroups/pathmapobjectgroup.js';
+import * as mapiconmapobjectgroup from './mapobjectgroups/mapiconmapobjectgroup.js';
+import * as usermousepositionmapobjectgroup from './mapobjectgroups/usermousepositionmapobjectgroup.js';
+import * as playerpositionmapobjectgroup from './mapobjectgroups/playerpositionmapobjectgroup.js';
+import * as mountableareamapobjectgroup from './mapobjectgroups/mountableareamapobjectgroup.js';
+import * as enemyforcescheckpointmapobjectgroup from './mapobjectgroups/enemyforcescheckpointmapobjectgroup.js';
+import * as floorunionmapobjectgroup from './mapobjectgroups/floorunionmapobjectgroup.js';
+import * as floorunionareamapobjectgroup from './mapobjectgroups/floorunionareamapobjectgroup.js';
+import * as walkgraphmapobjectgroup from './mapobjectgroups/walkgraphmapobjectgroup.js';
+import * as mapobjectgroupmanager from './mapobjectgroups/mapobjectgroupmanager.js';
+import * as enemymarkerculler from './enemyvisuals/enemymarkerculler.js';
+import * as enemyvisualmanager from './enemyvisuals/enemyvisualmanager.js';
+import * as enemyforcesmanager from './enemyforces/enemyforcesmanager.js';
+import * as livesessionenemyforcesmanager from './enemyforces/livesessionenemyforcesmanager.js';
 
 Object.assign(
     globalThis,
@@ -27,4 +58,35 @@ Object.assign(
     coordinatesservice,
     signaldispatchmonitor,
     signalable,
+    mapplugin,
+    patherplugin,
+    heatplugin,
+    facadefloornavigationplugin,
+    mapobjectgroup,
+    polygonmapobjectgroup,
+    polylinemapobjectgroup,
+    brushlinemapobjectgroup,
+    arrowmapobjectgroup,
+    dungeonfloorswitchmarkermapobjectgroup,
+    dungeonstartmapobjectgroup,
+    dungeontransportmapobjectgroup,
+    enemymapobjectgroup,
+    enemypackmapobjectgroup,
+    enemypatrolmapobjectgroup,
+    killzonemapobjectgroup,
+    killzonepathmapobjectgroup,
+    pathmapobjectgroup,
+    mapiconmapobjectgroup,
+    usermousepositionmapobjectgroup,
+    playerpositionmapobjectgroup,
+    mountableareamapobjectgroup,
+    enemyforcescheckpointmapobjectgroup,
+    floorunionmapobjectgroup,
+    floorunionareamapobjectgroup,
+    walkgraphmapobjectgroup,
+    mapobjectgroupmanager,
+    enemymarkerculler,
+    enemyvisualmanager,
+    enemyforcesmanager,
+    livesessionenemyforcesmanager,
 );

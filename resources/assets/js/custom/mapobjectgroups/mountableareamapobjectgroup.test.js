@@ -1,4 +1,5 @@
-import {Signalable} from '../signalable.js';
+import {c} from '../constants.js';
+import {MountableAreaMapObjectGroup} from './mountableareamapobjectgroup.js';
 
 const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
@@ -6,20 +7,10 @@ const {signalsOf} = require('../../test/signals');
 // nested polyline's vertices.
 // ---------------------------------------------------------------------------
 
-globalThis.Signalable = Signalable;
 globalThis.KillZone = class KillZone {
     static SIGNALS = signalsOf('KillZone');
 };
 globalThis.Handlebars = require('handlebars');
-globalThis.isColorDark = () => true;
-
-const {MapObjectGroup} = require('./mapobjectgroup');
-globalThis.MapObjectGroup = MapObjectGroup;
-const {PolylineMapObjectGroup} = require('./polylinemapobjectgroup');
-globalThis.PolylineMapObjectGroup = PolylineMapObjectGroup;
-globalThis.c = {map: {mountablearea: {color: '#eb4934'}}};
-
-const {MountableAreaMapObjectGroup} = require('./mountableareamapobjectgroup');
 
 describe('MountableAreaMapObjectGroup._createLayer', () => {
     let originalL;
@@ -47,7 +38,7 @@ describe('MountableAreaMapObjectGroup._createLayer', () => {
         // Assert
         expect(layer.type).toBe('polygon');
         expect(layer.points).toEqual([[-1, 2], [-3, 4], [-5, 6]]);
-        expect(layer.options).toEqual({color: '#eb4934'});
+        expect(layer.options).toEqual({color: c.map.mountablearea.color});
     });
 
     it('createLayer_givenMountableAreaWithoutPolyline_returnsNull', () => {

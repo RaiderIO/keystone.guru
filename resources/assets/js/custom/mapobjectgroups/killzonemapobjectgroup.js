@@ -1,8 +1,12 @@
 // @ts-nocheck
+import {pickHexFromHandlers} from '../colorutil.js';
+import {MAP_OBJECT_GROUP_KILLZONE, c} from '../constants.js';
+import {MapObjectGroup} from './mapobjectgroup.js';
+
 /**
  * @property objects {KillZone[]}
  */
-class KillZoneMapObjectGroup extends MapObjectGroup {
+export class KillZoneMapObjectGroup extends MapObjectGroup {
     static SIGNALS = Object.freeze({
         ...MapObjectGroup.SIGNALS,
         KILLZONE_ENEMYREMOVED: 'killzone:enemyremoved',
@@ -466,10 +470,4 @@ class KillZoneMapObjectGroup extends MapObjectGroup {
     //         this.setVisibility(true);
     //     }
     // }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {KillZoneMapObjectGroup});
 }

@@ -1,10 +1,6 @@
-// EnemyForcesManager is a global-script class in the concatenated bundle; the only thing it needs at
-// module-load time is its base class `Signalable` (for `extends`). Stubbing that lets us require the
-// source. We exercise `getEnemyForcesForEnemies` on a bare prototype instance (Object.create) so none
-// of the heavy constructor (killzone wiring) has to run.
-
-
-const EnemyForcesManager = require('./enemyforcesmanager');
+// We exercise `getEnemyForcesForEnemies` on a bare prototype instance (Object.create) so none of the
+// heavy constructor (killzone wiring) has to run.
+import {EnemyForcesManager} from './enemyforcesmanager.js';
 
 /**
  * Builds a fake Enemy exposing only what getEnemyForcesForEnemies touches.

@@ -1,4 +1,4 @@
-import {Signalable} from '../signalable.js';
+import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
 
 const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
@@ -7,20 +7,13 @@ const {signalsOf} = require('../../test/signals');
 // PolygonMapObjectGroup.
 // ---------------------------------------------------------------------------
 
-globalThis.Signalable = Signalable;
 globalThis.KillZone = class KillZone {
     static SIGNALS = signalsOf('KillZone');
 };
 globalThis.Handlebars = require('handlebars');
-globalThis.isColorDark = () => true;
 globalThis.MapObject = class MapObject {
     static SIGNALS = signalsOf('MapObject');
 };
-
-const {MapObjectGroup} = require('./mapobjectgroup');
-globalThis.MapObjectGroup = MapObjectGroup;
-
-const {PolylineMapObjectGroup} = require('./polylinemapobjectgroup');
 
 const VERTICES_JSON = JSON.stringify([{lat: -1, lng: 2}, {lat: -3, lng: 4}, {lat: -5, lng: 6}]);
 

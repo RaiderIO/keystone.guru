@@ -1,17 +1,20 @@
-const {signalsOf} = require('../../test/signals');
 // Every live session state carries every player, so createOrUpdatePlayerPosition() is called for players that did
-// not move. The MapObjectGroup base is stubbed down to what the method touches.
+// not move.
+import {PlayerPositionMapObjectGroup} from './playerpositionmapobjectgroup.js';
 
-global.MAP_OBJECT_GROUP_PLAYER_POSITION = 'playerposition';
-global.MapObjectGroup = class MapObjectGroup {
-    static SIGNALS = signalsOf('MapObjectGroup');
-
-    constructor(manager) {
-        this.manager = manager;
-        this.objects = {};
-    }
-
-    loadMapObject(data) {
+/**
+ * A group with the state its constructor sets up, bypassing the MapObjectGroup constructor chain (which wants a real
+ * MapObjectGroupManager and map). Loading a map object hands back a spy-backed player position instead of building a
+ * Leaflet marker.
+ *
+ * @returns {PlayerPositionMapObjectGroup}
+ */
+function makeGroup() {
+    const group = Object.create(PlayerPositionMapObjectGroup.prototype);
+    group.objects = {};
+    group._playerPositionsByGuid = {};
+    group._lastAppliedByGuid = {};
+    group.loadMapObject = (data) => {
         const playerPosition = {
             id: data.id,
             player_guid: data.id,
@@ -19,21 +22,19 @@ global.MapObjectGroup = class MapObjectGroup {
             setClassSpecialization: vi.fn(),
             shouldBeVisible: () => true,
         };
-        this.objects[data.id] = playerPosition;
+        group.objects[data.id] = playerPosition;
 
         return playerPosition;
-    }
+    };
+    group.setMapObjectVisibility = vi.fn();
 
-    setMapObjectVisibility() {
-    }
-};
-
-const {PlayerPositionMapObjectGroup} = require('./playerpositionmapobjectgroup.js');
+    return group;
+}
 
 describe('PlayerPositionMapObjectGroup', () => {
     test('createOrUpdatePlayerPosition_givenAPlayerThatDidNotMove_leavesItsMarkerAlone', () => {
         // Arrange
-        const group = new PlayerPositionMapObjectGroup({}, false);
+        const group = makeGroup();
         group.createOrUpdatePlayerPosition('Player-1-A', 'Herochar', -10, 20, 3, 7, 262, 'icon.png');
         const playerPosition = group.objects['Player-1-A'];
 
@@ -47,7 +48,7 @@ describe('PlayerPositionMapObjectGroup', () => {
 
     test('createOrUpdatePlayerPosition_givenAPlayerThatMoved_movesItsMarker', () => {
         // Arrange
-        const group = new PlayerPositionMapObjectGroup({}, false);
+        const group = makeGroup();
         group.createOrUpdatePlayerPosition('Player-1-A', 'Herochar', -10, 20, 3, 7, 262, 'icon.png');
         const playerPosition = group.objects['Player-1-A'];
 
@@ -62,7 +63,7 @@ describe('PlayerPositionMapObjectGroup', () => {
 
     test('getRawObjects_givenAnyMapContext_leavesThePlayersToTheLiveSessionState', () => {
         // Arrange
-        const group = new PlayerPositionMapObjectGroup({}, false);
+        const group = makeGroup();
 
         // Act
         const rawObjects = group._getRawObjects();

@@ -8,16 +8,12 @@
 // cancelled when an enemy is removed, and that a queued task actually calls buildVisual() vs
 // refreshSize() as expected.
 //
-// EnemyVisualManager is a global-script class with a heavy constructor (wires up mapObjectGroup
+// EnemyVisualManager has a heavy constructor (wires up mapObjectGroup
 // listeners, leaflet event handlers, etc.), so tests build a bare `Object.create(prototype)`
 // instance instead - the same recipe used by dungeonmap.test.js - and seed only the fields the
 // method under test reads.
 import {RafWorkQueue} from '../rafworkqueue.js';
-
-
-global.RafWorkQueue = RafWorkQueue;
-
-const EnemyVisualManager = require('./enemyvisualmanager');
+import {EnemyVisualManager} from './enemyvisualmanager.js';
 
 function createManager() {
     const manager = Object.create(EnemyVisualManager.prototype);
@@ -34,11 +30,6 @@ function createManager() {
  * handlers registered on it.
  */
 function constructManager() {
-    global.EnemyMarkerCuller = require('./enemymarkerculler').EnemyMarkerCuller;
-    global.EnemyPatrolMapObjectGroup = class EnemyPatrolMapObjectGroup {
-    };
-    global.EnemyForcesCheckpointMapObjectGroup = class EnemyForcesCheckpointMapObjectGroup {
-    };
     global.getState = () => ({
         register: () => {
         },

@@ -1,10 +1,15 @@
 // @ts-nocheck
+import {c} from '../constants.js';
+import {LatLng} from '../structs/latlng.js';
+import {CoordinatesService} from '../coordinates/coordinatesservice.js';
+import {MapPlugin} from './mapplugin.js';
+
 /**
  * On a facade floor with facade_navigation enabled, highlights the floor union under the mouse and opens the floor
  * behind it on click. Hit testing runs on the map's own mouse events rather than on the polygons, because the
  * heatmap canvas may be layered on top of them and would swallow their events.
  */
-class FacadeFloorNavigationPlugin extends MapPlugin {
+export class FacadeFloorNavigationPlugin extends MapPlugin {
     constructor(map) {
         super(map);
 
@@ -186,10 +191,4 @@ class FacadeFloorNavigationPlugin extends MapPlugin {
 
         getState().setFloorId(floorUnion.target_floor_id);
     }
-}
-
-// Allow the class to be required in tests. In the browser bundle this file is concatenated as a plain script,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: FacadeFloorNavigationPlugin});
 }

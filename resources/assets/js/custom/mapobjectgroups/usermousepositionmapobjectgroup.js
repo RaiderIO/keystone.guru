@@ -1,5 +1,8 @@
 // @ts-nocheck
-class UserMousePositionMapObjectGroup extends MapObjectGroup {
+import {MAP_OBJECT_GROUP_USER_MOUSE_POSITION} from '../constants.js';
+import {MapObjectGroup} from './mapobjectgroup.js';
+
+export class UserMousePositionMapObjectGroup extends MapObjectGroup {
     static SIGNALS = Object.freeze({
         ...MapObjectGroup.SIGNALS,
         USERMOUSEPOSITION_NEW: 'usermouseposition:new',
@@ -66,10 +69,4 @@ class UserMousePositionMapObjectGroup extends MapObjectGroup {
         this.signal(UserMousePositionMapObjectGroup.SIGNALS.USERMOUSEPOSITION_NEW, {newUserMousePosition: userMousePosition});
         return userMousePosition;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {UserMousePositionMapObjectGroup});
 }

@@ -11,12 +11,12 @@
 // nothing else, so no DungeonMap/Leaflet stand-in is required for these tests.
 // ---------------------------------------------------------------------------
 
-const {
+import {
     EnemyMarkerCuller,
     ENEMY_CULL_CLASS,
     ENEMY_CULL_BOUNDS_PADDING,
     ENEMY_CULL_MIN_ENEMIES
-} = require('./enemymarkerculler');
+} from './enemymarkerculler.js';
 
 /**
  * A stand-in for L.LatLngBounds covering only the latitude axis, which is all the cull reads.

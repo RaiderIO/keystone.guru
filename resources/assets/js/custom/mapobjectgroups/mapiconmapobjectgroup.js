@@ -1,4 +1,7 @@
-class MapIconMapObjectGroup extends MapObjectGroup {
+import {MAP_OBJECT_GROUP_MAPICON, MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK} from '../constants.js';
+import {MapObjectGroup} from './mapobjectgroup.js';
+
+export class MapIconMapObjectGroup extends MapObjectGroup {
     constructor(manager, editable) {
         super(manager, [MAP_OBJECT_GROUP_MAPICON, MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK], editable);
 

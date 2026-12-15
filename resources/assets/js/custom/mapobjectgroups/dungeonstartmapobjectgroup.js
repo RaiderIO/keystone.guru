@@ -1,4 +1,7 @@
-class DungeonStartMapObjectGroup extends MapObjectGroup {
+import {MAP_OBJECT_GROUP_DUNGEON_START} from '../constants.js';
+import {MapObjectGroup} from './mapobjectgroup.js';
+
+export class DungeonStartMapObjectGroup extends MapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_DUNGEON_START, editable);
 

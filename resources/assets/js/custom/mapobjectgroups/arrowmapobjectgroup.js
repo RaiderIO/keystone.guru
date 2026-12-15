@@ -1,5 +1,8 @@
 // @ts-nocheck
-class ArrowMapObjectGroup extends PolylineMapObjectGroup {
+import {MAP_OBJECT_GROUP_ARROW} from '../constants.js';
+import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
+
+export class ArrowMapObjectGroup extends PolylineMapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_ARROW, editable);
 

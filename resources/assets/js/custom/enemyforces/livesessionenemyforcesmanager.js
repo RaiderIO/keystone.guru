@@ -1,4 +1,8 @@
-class LiveSessionEnemyForcesManager extends EnemyForcesManager {
+import {MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
+import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
+import {EnemyForcesManager} from './enemyforcesmanager.js';
+
+export class LiveSessionEnemyForcesManager extends EnemyForcesManager {
     constructor(map) {
         super(map);
 
@@ -78,10 +82,4 @@ class LiveSessionEnemyForcesManager extends EnemyForcesManager {
             }
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: LiveSessionEnemyForcesManager});
 }

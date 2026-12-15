@@ -5,26 +5,26 @@
  * Marker#_removeIcon() nulls its icon element, so re-adding the layer rebuilds that DOM from the
  * divIcon's html and drops every handler and cached selector bound into it.
  */
-const ENEMY_CULL_CLASS = 'map_enemy_visual_culled';
+export const ENEMY_CULL_CLASS = 'map_enemy_visual_culled';
 /**
  * How much of the viewport is kept populated beyond each edge, as a fraction of its size. The
  * visibility pass is throttled to 50ms and a single wheel step grows the bounds by roughly 40%,
  * so an enemy must be kept rendered well past the edge to not visibly pop in.
  */
-const ENEMY_CULL_BOUNDS_PADDING = 0.4;
+export const ENEMY_CULL_BOUNDS_PADDING = 0.4;
 /**
  * Below this many enemies on a floor the layout being avoided is not measurable, so the map is
  * left to behave exactly as it did before. Regular dungeon floors sit well under it; raids and
  * facade floors (which draw every floor's enemies at once) are what carry the cost.
  */
-const ENEMY_CULL_MIN_ENEMIES = 150;
+export const ENEMY_CULL_MIN_ENEMIES = 150;
 
 /**
  * Takes the DOM of enemies that are far outside the viewport out of layout and paint, and puts it
  * back as they approach it again. On a facade floor the large majority of enemies are off screen
  * at any time, and the browser was laying out and painting all of them on every zoom.
  */
-class EnemyMarkerCuller {
+export class EnemyMarkerCuller {
 
     /**
      * @param {DungeonMap} map
@@ -124,13 +124,4 @@ class EnemyMarkerCuller {
             enemy.visual._circleMenu !== null ||
             enemy.visual.isHighlighted();
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        EnemyMarkerCuller,
-        ENEMY_CULL_CLASS,
-        ENEMY_CULL_BOUNDS_PADDING,
-        ENEMY_CULL_MIN_ENEMIES,
-    });
 }

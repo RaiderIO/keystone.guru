@@ -1,4 +1,7 @@
 // @ts-nocheck
+import {LEAFLET_PANE_OVERLAY, MAP_OBJECT_GROUP_WALK_GRAPH, WALK_GRAPH_LAYER_STYLE_AREA, c} from '../constants.js';
+import {MapObjectGroup} from './mapobjectgroup.js';
+
 /**
  * @typedef {Object} WalkGraphFloorResponse
  * @property {Number} run_count
@@ -19,7 +22,7 @@
  * is fetched the first time the group is shown on that floor, and drawn on a single canvas in one of two styles:
  * every walked segment as one polyline per shading band, or the outline of the walkable area as one polygon.
  */
-class WalkGraphMapObjectGroup extends MapObjectGroup {
+export class WalkGraphMapObjectGroup extends MapObjectGroup {
     /**
      * @param {MapObjectGroupManager} manager
      * @param {String} style WALK_GRAPH_LAYER_STYLE_SEGMENTS or WALK_GRAPH_LAYER_STYLE_AREA
@@ -262,10 +265,4 @@ class WalkGraphMapObjectGroup extends MapObjectGroup {
 
         return this._canvasRenderer;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {WalkGraphMapObjectGroup});
 }

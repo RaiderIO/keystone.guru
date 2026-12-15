@@ -12,45 +12,9 @@ export const customScripts = [
     // Pre-compiled handlebars
     'resources/assets/js/handlebars.js',
 
-    // colorutil.js through signalable.js are ES modules, bundled by scripts/build/modules.mjs into
-    // custom-modules-{version}.js; the layout loads that bundle first
-
-    // Map plugins
-    'resources/assets/js/custom/mapplugins/mapplugin.js',
-    'resources/assets/js/custom/mapplugins/patherplugin.js',
-    'resources/assets/js/custom/mapplugins/heatplugin.js',
-    'resources/assets/js/custom/mapplugins/facadefloornavigationplugin.js',
-
-    // Map object groups
-    'resources/assets/js/custom/mapobjectgroups/mapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/polygonmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/polylinemapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/brushlinemapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/arrowmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/dungeonfloorswitchmarkermapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/dungeonstartmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/dungeontransportmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/enemymapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/enemypackmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/enemypatrolmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/killzonemapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/killzonepathmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/pathmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/mapiconmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/usermousepositionmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/playerpositionmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/mountableareamapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/enemyforcescheckpointmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/floorunionmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/floorunionareamapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/walkgraphmapobjectgroup.js',
-
-    // Depends on the above
-    'resources/assets/js/custom/mapobjectgroups/mapobjectgroupmanager.js',
-    'resources/assets/js/custom/enemyvisuals/enemymarkerculler.js',
-    'resources/assets/js/custom/enemyvisuals/enemyvisualmanager.js',
-    'resources/assets/js/custom/enemyforces/enemyforcesmanager.js',
-    'resources/assets/js/custom/enemyforces/livesessionenemyforcesmanager.js',
+    // colorutil.js through signalable.js, the map plugins, the map object groups and the managers that
+    // depend on them are ES modules, bundled by scripts/build/modules.mjs into custom-modules-{version}.js;
+    // the layout loads that bundle first
 
     // Map Context
     'resources/assets/js/custom/mapcontext/mapcontext.js',

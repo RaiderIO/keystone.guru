@@ -1,4 +1,8 @@
-class EnemyForcesManager extends Signalable {
+import {Signalable} from '../signalable.js';
+import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
+import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.js';
+
+export class EnemyForcesManager extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
         ENEMYFORCES_CHANGED: 'enemyforces:changed',
@@ -165,10 +169,4 @@ class EnemyForcesManager extends Signalable {
         killzoneMapObjectGroup.unregister(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYADDED, this);
         killzoneMapObjectGroup.unregister(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMIESCHANGED, this);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: EnemyForcesManager});
 }

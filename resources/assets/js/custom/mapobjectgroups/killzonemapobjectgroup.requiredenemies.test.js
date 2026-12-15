@@ -1,6 +1,5 @@
 import {MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
-
-const {signalsOf} = require('../../test/signals');
+import {KillZoneMapObjectGroup} from './killzonemapobjectgroup.js';
 // ---------------------------------------------------------------------------
 // KillZoneMapObjectGroup.hasKilledAllRequiredEnemies() decides whether the route editor lets the user publish
 // (#3666). Its teeming branch checked `enemy.teeming === 'invisible'`, but that column only ever holds null,
@@ -8,12 +7,6 @@ const {signalsOf} = require('../../test/signals');
 // teeming route, and the branch meant to excuse it was dead. These tests pin all three teeming values against both
 // route teeming settings.
 // ---------------------------------------------------------------------------
-
-globalThis.MAP_OBJECT_GROUP_ENEMY = MAP_OBJECT_GROUP_ENEMY;
-
-globalThis.MapObjectGroup = class MapObjectGroup {
-    static SIGNALS = signalsOf('MapObjectGroup');
-};
 
 // Overpulled enemies live on LiveSessionKillZone, not on the base KillZone, so isEnemyKilled() reaches them behind an
 // instanceof guard - a plain-object pull can never satisfy it.
@@ -28,7 +21,6 @@ globalThis.LiveSessionKillZone = class LiveSessionKillZone {
     }
 };
 
-const {KillZoneMapObjectGroup} = require('./killzonemapobjectgroup');
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
 
 /**

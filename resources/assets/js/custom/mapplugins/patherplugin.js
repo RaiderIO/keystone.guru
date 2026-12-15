@@ -1,5 +1,8 @@
 // @ts-nocheck
-class PatherPlugin extends MapPlugin {
+import {c} from '../constants.js';
+import {MapPlugin} from './mapplugin.js';
+
+export class PatherPlugin extends MapPlugin {
     constructor(map) {
         super(map);
 

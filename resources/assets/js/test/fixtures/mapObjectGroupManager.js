@@ -6,9 +6,6 @@
 // (getEnemyMapObjectGroup(), getKillZoneMapObjectGroup(), ...) are the production ones; only
 // getByName() - the single lookup they all go through - is replaced by the test's resolver. That keeps
 // each test in charge of which groups exist without having to stub every accessor by hand.
-//
-// The accessors read the MAP_OBJECT_GROUP_* constants as bare globals, so a test must install the
-// ones its code under test asks for, exactly as it had to before.
 // ---------------------------------------------------------------------------
 
 /**
@@ -17,12 +14,8 @@
  * @returns {MapObjectGroupManager}
  */
 function fakeMapObjectGroupManager(resolveGroup) {
-    // Required lazily so a test file's own globals (Signalable in particular) are in place first
-    globalThis.Signalable ??= class Signalable {
-    };
-    const {MapObjectGroupManager} = require('../../custom/mapobjectgroups/mapobjectgroupmanager');
-
-    const manager = Object.create(MapObjectGroupManager.prototype);
+    // The Vitest setup file puts the real class on globalThis, the way the browser bundle puts it on window
+    const manager = Object.create(globalThis.MapObjectGroupManager.prototype);
     manager.getByName = (name) => resolveGroup(name) ?? null;
 
     return manager;

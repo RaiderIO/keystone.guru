@@ -1,4 +1,4 @@
-class MapPlugin {
+export class MapPlugin {
     constructor(map) {
         this.map = map;
     }

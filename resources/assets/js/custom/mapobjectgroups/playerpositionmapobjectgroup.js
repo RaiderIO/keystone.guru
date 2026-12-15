@@ -1,5 +1,8 @@
 // @ts-nocheck
-class PlayerPositionMapObjectGroup extends MapObjectGroup {
+import {MAP_OBJECT_GROUP_PLAYER_POSITION} from '../constants.js';
+import {MapObjectGroup} from './mapobjectgroup.js';
+
+export class PlayerPositionMapObjectGroup extends MapObjectGroup {
     constructor(manager, editable) {
         super(manager, [MAP_OBJECT_GROUP_PLAYER_POSITION], editable);
 
@@ -106,12 +109,4 @@ class PlayerPositionMapObjectGroup extends MapObjectGroup {
 
         this.setMapObjectVisibility(obj, obj.shouldBeVisible());
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        PlayerPositionMapObjectGroup,
-    });
 }
