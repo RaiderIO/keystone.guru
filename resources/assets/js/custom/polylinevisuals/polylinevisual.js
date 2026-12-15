@@ -1,11 +1,10 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 
 /**
  * What a {@see PolylineVisual} asks of the polyline it draws.
  *
  * @typedef {Object} PolylineVisualOwner
- * @property {() => L.Path} getVisualLayer The layer of the polyline, restyled in place and followed by the
+ * @property {() => L.Polyline} getVisualLayer The layer of the polyline, restyled in place and followed by the
  * decorator
  * @property {() => Array} getVisualVertices The points the animated layer follows
  * @property {(layer: L.Layer) => void} bindVisualPopup Gives a layer the visual draws the popup of the polyline
@@ -38,7 +37,7 @@ export class PolylineVisual {
         this.map = map;
         /** @type {PolylineVisualOwner} */
         this.owner = owner;
-        /** @type {L.Polyline|null} Separate layer which represents the animated state of the line, if any */
+        /** @type {import('leaflet').AntPath|null} Separate layer which represents the animated state of the line, if any */
         this.layerAnimated = null;
         /** @type {PolylineVisualDecorator|null} */
         this._decorator = options.decorator ?? null;
@@ -128,7 +127,7 @@ export class PolylineVisual {
 
     /**
      * @param {String} color Colour of the arrow heads
-     * @returns {L.PolylineDecorator|null} The arrow heads along the layer, or null when the line has none
+     * @returns {import('leaflet').PolylineDecorator|null} The arrow heads along the layer, or null when the line has none
      */
     createDecorator(color) {
         if (this._decorator === null) {

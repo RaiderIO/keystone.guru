@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {EnemyVisualModifier} from './modifier.js';
 
 export class EnemyVisualModifierRaidMarker extends EnemyVisualModifier {

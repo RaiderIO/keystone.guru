@@ -36,7 +36,10 @@ declare var AntPath: any;
 declare var Grapick: any;
 declare var simplebar: any;
 declare var Draggable: typeof import('@shopify/draggable');
-declare var lang: import('lang.js').default;
+// lang.js turns a number replacement into text too, as long as its placeholder is not capitalised
+declare var lang: import('lang.js').default & {
+    get(key: string, replacements?: Record<string, string | number>, locale?: string): string;
+};
 
 // Copied to public/js/lib by scripts/build/copy.mjs and loaded with a <script> tag
 declare var Chart: typeof import('chart.js').Chart;
