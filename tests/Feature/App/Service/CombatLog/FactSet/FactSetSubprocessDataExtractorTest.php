@@ -252,7 +252,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $attempt = ['affix_ids' => null, 'data' => '{}', 'dungeon_id' => $dungeonId, 'duration_ms' => 5, 'encounter_id' => 3_208, 'key_level' => null];
         $factSet = new FactSet(
             new NpcWorthFacts([], []),
-            new WalkGraphFacts([['ui_map_id' => 9_995_853, 'edge_count' => 1, 'edges' => [WalkGrid::edgeKey(0, 0, 1, 0)]]]),
+            new WalkGraphFacts([['ui_map_id' => 9_995_853, 'edge_count' => 1, 'edges' => [8_796_097_216_512]]]),
             new EncounterMechanicFacts([$attempt + ['success' => false], $attempt + ['success' => true]]),
         );
 
