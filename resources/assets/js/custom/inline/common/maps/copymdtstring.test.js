@@ -1,9 +1,9 @@
 import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW} from '../../../constants.js';
-import {CommonMapsCopymdtstring} from './copymdtstring.js';
+import {CommonMapsCopyMdtString} from './copymdtstring.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-describe('CommonMapsCopymdtstring', () => {
+describe('CommonMapsCopyMdtString', () => {
     const cachedUrl = '/ajax/abc123/mdtExport?useCache=1&signature=cached';
     const uncachedUrl = '/ajax/abc123/mdtExport?useCache=0&signature=uncached';
 

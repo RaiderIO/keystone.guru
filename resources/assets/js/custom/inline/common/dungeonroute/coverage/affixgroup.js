@@ -13,7 +13,7 @@ import {InlineCode} from '../../../inlinecode.js';
 /**
  * @property {CommonDungeonRouteCoverageAffixGroupOptions} options
  */
-export class CommonDungeonrouteCoverageAffixgroup extends InlineCode {
+export class CommonDungeonRouteCoverageAffixGroup extends InlineCode {
     activate() {
         super.activate();
 

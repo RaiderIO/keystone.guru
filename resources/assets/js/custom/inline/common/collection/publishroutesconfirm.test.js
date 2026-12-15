@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // `$.ajax`, the Bootstrap modal and the notifications are replaced per test.
 // ---------------------------------------------------------------------------
-import {CommonCollectionPublishroutesconfirm} from './publishroutesconfirm.js';
+import {CommonCollectionPublishRoutesConfirm} from './publishroutesconfirm.js';
 
 const jQuery = require('jquery');
 const Lang   = require('lang.js');

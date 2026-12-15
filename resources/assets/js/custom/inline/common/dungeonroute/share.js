@@ -27,7 +27,7 @@ import {InlineCode} from '../../inlinecode.js';
 /**
  * @property {DungeonRouteShareOptions} options
  */
-export class CommonDungeonrouteShare extends InlineCode {
+export class CommonDungeonRouteShare extends InlineCode {
     /**
      *
      */

@@ -16,7 +16,7 @@ import {InlineCode} from '../../inlinecode.js';
  *
  * @property {CommonFormsAuthFormOptions} options
  */
-export class CommonFormsAuthform extends InlineCode {
+export class CommonFormsAuthForm extends InlineCode {
 
     activate() {
         super.activate();

@@ -13,7 +13,7 @@ import {InlineCode} from '../../inlinecode.js';
 /**
  * @property {CommonFormsCreateBaseOptions} options
  */
-export class CommonFormsCreatebase extends InlineCode {
+export class CommonFormsCreateBase extends InlineCode {
     activate() {
         super.activate();
 

@@ -395,10 +395,10 @@ function activateCreateRouteForm(form, options) {
     // The inline classes as the test setup puts them on globalThis (legacyglobals.js). A require() here would load a
     // second copy of every module they import.
     const {
-        CommonFormsCreateroute,
-        CommonFormsCreateroutetemporary,
-        CommonDungeonrouteCreateDungeondifficultyselect,
-        CommonDungeonrouteCreateDungeonstartselect,
+        CommonFormsCreateRoute,
+        CommonFormsCreateRouteTemporary,
+        CommonDungeonRouteCreateDungeonDifficultySelect,
+        CommonDungeonRouteCreateDungeonStartSelect,
         CommonGroupAffixes,
         CommonGroupComposition,
     } = globalThis;

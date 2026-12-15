@@ -18,7 +18,7 @@ import {InlineCode} from '../../inlinecode.js';
  *
  * @property {CommonCollectionAddToCollectionOptions} options
  */
-export class CommonCollectionAddtocollection extends InlineCode {
+export class CommonCollectionAddToCollection extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);

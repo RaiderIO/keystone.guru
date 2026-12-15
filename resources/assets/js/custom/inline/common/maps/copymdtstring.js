@@ -14,7 +14,7 @@ import {InlineCode} from '../../inlinecode.js';
  *
  * @property {CommonMapsCopyMdtStringOptions} options
  */
-export class CommonMapsCopymdtstring extends InlineCode {
+export class CommonMapsCopyMdtString extends InlineCode {
     constructor(id, bladePath, options = {}) {
         super(id, bladePath, options);
 

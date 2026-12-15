@@ -13,7 +13,7 @@ import {InlineCode} from '../../inlinecode.js';
  *
  * @property {CommonFormsPasswordInputOptions} options
  */
-export class CommonFormsPasswordinput extends InlineCode {
+export class CommonFormsPasswordInput extends InlineCode {
 
     activate() {
         super.activate();

@@ -6,7 +6,7 @@
 // call and restores them afterwards.
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../inlinecode.js';
-import {CommonFormsModalswap} from './modalswap.js';
+import {CommonFormsModalSwap} from './modalswap.js';
 
 const OPTIONS = {
     linkSelector: '#modal-login_register_link',

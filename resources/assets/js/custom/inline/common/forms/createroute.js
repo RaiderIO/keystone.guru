@@ -1,5 +1,5 @@
-import {CommonFormsCreatebase} from './createbase.js';
+import {CommonFormsCreateBase} from './createbase.js';
 
-export class CommonFormsCreateroute extends CommonFormsCreatebase {
+export class CommonFormsCreateRoute extends CommonFormsCreateBase {
 
 }

@@ -13,7 +13,7 @@ import {InlineCode} from '../../inlinecode.js';
 /**
  * @property {SimulateOptions} options
  */
-export class CommonDungeonrouteSimulate extends InlineCode {
+export class CommonDungeonRouteSimulate extends InlineCode {
     /**
      *
      */

@@ -3,7 +3,7 @@
 // INLINE_CODE_CLASSES from inlineregistry.js. To exercise InlineManager in isolation, each manager gets a registry of
 // minimal stub classes.
 // ---------------------------------------------------------------------------
-import {CommonFormsPasswordinput} from './common/forms/passwordinput.js';
+import {CommonFormsPasswordInput} from './common/forms/passwordinput.js';
 import {InlineCode} from './inlinecode.js';
 import {InlineManager} from './inlinemanager.js';
 import {INLINE_CODE_CLASSES} from './inlineregistry.js';
@@ -89,7 +89,7 @@ describe('InlineManager.init', () => {
 
         // Assert
         expect(manager._registry).toBe(INLINE_CODE_CLASSES);
-        expect(result).toBeInstanceOf(CommonFormsPasswordinput);
+        expect(result).toBeInstanceOf(CommonFormsPasswordInput);
     });
 });
 

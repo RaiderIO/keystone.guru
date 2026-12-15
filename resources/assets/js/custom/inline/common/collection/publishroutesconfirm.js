@@ -15,7 +15,7 @@ import {InlineCode} from '../../inlinecode.js';
  *
  * @property {CommonCollectionPublishRoutesConfirmOptions} options
  */
-export class CommonCollectionPublishroutesconfirm extends InlineCode {
+export class CommonCollectionPublishRoutesConfirm extends InlineCode {
 
     activate() {
         super.activate();

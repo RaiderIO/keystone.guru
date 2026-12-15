@@ -10,7 +10,7 @@ import {InlineCode} from '../../inlinecode.js';
 /**
  * @property {CommonDungeonRouteReportOptions} options
  */
-export class CommonDungeonrouteReport extends InlineCode {
+export class CommonDungeonRouteReport extends InlineCode {
     activate() {
         super.activate();
         let self = this;

@@ -13,7 +13,7 @@ import {InlineCode} from '../../inlinecode.js';
 /**
  * @property {CommonMapsEmbedTopBarOptions} options
  */
-export class CommonMapsEmbedtopbar extends InlineCode {
+export class CommonMapsEmbedTopBar extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);

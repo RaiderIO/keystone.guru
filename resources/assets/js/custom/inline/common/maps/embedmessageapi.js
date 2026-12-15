@@ -26,7 +26,7 @@ import {InlineCode} from '../../inlinecode.js';
  *
  * @property {CommonMapsEmbedMessageApiOptions} options
  */
-export class CommonMapsEmbedmessageapi extends InlineCode {
+export class CommonMapsEmbedMessageApi extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);

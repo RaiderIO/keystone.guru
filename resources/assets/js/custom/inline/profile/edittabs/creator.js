@@ -16,7 +16,7 @@ import {InlineCode} from '../../inlinecode.js';
  *
  * @property {ProfileEditTabsCreatorOptions} options
  */
-export class ProfileEdittabsCreator extends InlineCode {
+export class ProfileEditTabsCreator extends InlineCode {
 
     activate() {
         super.activate();

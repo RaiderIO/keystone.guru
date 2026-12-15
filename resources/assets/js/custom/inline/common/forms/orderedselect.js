@@ -32,7 +32,7 @@ import {InlineCode} from '../../inlinecode.js';
  *
  * @property {CommonFormsOrderedSelectOptions} options
  */
-export class CommonFormsOrderedselect extends InlineCode {
+export class CommonFormsOrderedSelect extends InlineCode {
 
     activate() {
         super.activate();

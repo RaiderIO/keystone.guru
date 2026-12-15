@@ -1,6 +1,6 @@
 // A real jQuery over a jsdom body stands in for the import form markup.
 import {InlineCode} from '../../inlinecode.js';
-import {CommonFormsMdtimport} from './mdtimport.js';
+import {CommonFormsMdtImport} from './mdtimport.js';
 
 global.$ = global.jQuery = require('jquery');
 

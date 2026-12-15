@@ -48,7 +48,7 @@ import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocesso
 /**
  * @property {AdminToolsDatabaseOrphanAuditOptions} options
  */
-export class AdminToolsDatabaseOrphanaudit extends InlineCodeAjaxBatchProcessor {
+export class AdminToolsDatabaseOrphanAudit extends InlineCodeAjaxBatchProcessor {
 
     activate() {
         /** @type {OrphanAuditRelation[]} */

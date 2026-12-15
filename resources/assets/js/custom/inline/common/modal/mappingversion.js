@@ -19,7 +19,7 @@ import {InlineCode} from '../../inlinecode.js';
 /**
  * @property {CommonModalMappingVersionOptions} options
  */
-export class CommonModalMappingversion extends InlineCode {
+export class CommonModalMappingVersion extends InlineCode {
 
     activate() {
         // Save settings in the modal

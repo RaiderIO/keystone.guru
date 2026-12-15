@@ -20,7 +20,7 @@ import {InlineCode} from '../../inlinecode.js';
  *
  * @property {CommonMapsRouteLegendOptions} options
  */
-export class CommonMapsRoutelegend extends InlineCode {
+export class CommonMapsRouteLegend extends InlineCode {
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
 

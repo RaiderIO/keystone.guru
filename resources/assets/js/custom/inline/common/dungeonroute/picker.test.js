@@ -4,7 +4,7 @@
 // `bootstrap.Offcanvas` is stubbed, since jsdom has neither a server nor Bootstrap.
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../inlinecode.js';
-import {CommonDungeonroutePicker} from './picker.js';
+import {CommonDungeonRoutePicker} from './picker.js';
 
 const fs         = require('node:fs');
 const path       = require('node:path');

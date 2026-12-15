@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
-// The ordered lists are the real CommonFormsOrderedselect over jsdom markup, reached through a stubbed
+// The ordered lists are the real CommonFormsOrderedSelect over jsdom markup, reached through a stubbed
 // `_inlineManager`; `$.ajax`, the route picker, Noty and the notifications are
 // replaced per test.
 // ---------------------------------------------------------------------------
-import {CommonFormsOrderedselect} from '../forms/orderedselect.js';
+import {CommonFormsOrderedSelect} from '../forms/orderedselect.js';
 import {CommonCollectionRoutes} from './routes.js';
 import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.js';
 

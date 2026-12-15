@@ -16,7 +16,7 @@ import {InlineCode} from '../../inlinecode.js';
  *
  * @property {CommonFormsModalSwapOptions} options
  */
-export class CommonFormsModalswap extends InlineCode {
+export class CommonFormsModalSwap extends InlineCode {
 
     activate() {
         super.activate();

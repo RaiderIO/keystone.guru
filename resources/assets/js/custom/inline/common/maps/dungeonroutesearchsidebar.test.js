@@ -1,5 +1,5 @@
 import {SearchInlineBase} from '../../base/searchinlinebase.js';
-import {CommonMapsDungeonroutesearchsidebar} from './dungeonroutesearchsidebar.js';
+import {CommonMapsDungeonRouteSearchSidebar} from './dungeonroutesearchsidebar.js';
 import {cookieDefaultAttributes} from '../../../constants.js';
 import {Enemy} from '../../../models/enemy.js';
 const {signalsOf} = require('../../../../test/signals');
@@ -540,7 +540,7 @@ describe('CommonMapsDungeonRouteSearchSidebar', () => {
         let warnings;
 
         beforeEach(() => {
-            vi.spyOn(CommonMapsDungeonroutesearchsidebar.prototype, '_createRouteOverlayManager')
+            vi.spyOn(CommonMapsDungeonRouteSearchSidebar.prototype, '_createRouteOverlayManager')
                 .mockImplementation((map, maxRoutes) => new FakeRouteOverlayManager(map, maxRoutes));
             warnings = [];
             globalThis.showWarningNotification = (message) => warnings.push(message);

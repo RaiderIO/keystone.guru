@@ -30,7 +30,7 @@ import {ThumbnailRefresh} from './discover/thumbnailrefresh.js';
 /**
  * @property {DungeonRouteTableOptions} options
  */
-export class DungeonrouteTable extends InlineCode {
+export class DungeonRouteTable extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);

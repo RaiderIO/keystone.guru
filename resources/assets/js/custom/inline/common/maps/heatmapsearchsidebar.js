@@ -42,7 +42,7 @@ import {SearchInlineHeatmapBase} from '../../base/searchinlineheatmapbase.js';
  *
  * @property {HeatmapSearchOptions} options
  */
-export class CommonMapsHeatmapsearchsidebar extends SearchInlineHeatmapBase {
+export class CommonMapsHeatmapSearchSidebar extends SearchInlineHeatmapBase {
 
     /**
      * @returns {Object<string, SearchFilter>}

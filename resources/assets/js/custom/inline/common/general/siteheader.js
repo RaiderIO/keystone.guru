@@ -103,7 +103,7 @@ export function installSkipLink(skipLink) {
     });
 }
 
-export class CommonGeneralSiteheader extends InlineCode {
+export class CommonGeneralSiteHeader extends InlineCode {
     /**
      * Never start shrinking when the page barely scrolls - the height change itself would make up
      * most of the scrollable distance. Only checked while the header is at full size: shrinking

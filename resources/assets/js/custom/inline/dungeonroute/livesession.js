@@ -11,7 +11,7 @@ import {InlineCode} from '../inlinecode.js';
 /**
  * @property {DungeonRouteLiveSessionOptions} options
  */
-export class DungeonrouteLivesession extends InlineCode {
+export class DungeonRouteLiveSession extends InlineCode {
 
     activate() {
 

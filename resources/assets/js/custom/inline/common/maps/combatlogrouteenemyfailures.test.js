@@ -7,13 +7,13 @@
 // ---------------------------------------------------------------------------
 import {getQueryParams} from '../../../util.js';
 import {SearchFilterPassThrough} from '../search/filters/filterpassthrough.js';
-import {CommonMapsCombatlogrouteenemyfailures} from './combatlogrouteenemyfailures.js';
+import {CommonMapsCombatLogRouteEnemyFailures} from './combatlogrouteenemyfailures.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
 globalThis.getQueryParams = getQueryParams;
 
-describe('CommonMapsCombatlogrouteenemyfailures', () => {
+describe('CommonMapsCombatLogRouteEnemyFailures', () => {
     let dungeonMapStub;
 
     beforeEach(() => {

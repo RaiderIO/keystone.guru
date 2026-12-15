@@ -1,6 +1,6 @@
 // A real jQuery over a jsdom body stands in for the modal markup.
 import {InlineCode} from '../../inlinecode.js';
-import {CommonModalMdtimportoverwrite} from './mdtimportoverwrite.js';
+import {CommonModalMdtImportOverwrite} from './mdtimportoverwrite.js';
 
 global.$ = global.jQuery = require('jquery');
 

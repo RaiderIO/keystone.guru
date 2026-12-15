@@ -6,7 +6,7 @@
 // jQuery's per-element data store and toggles the `disabled` property.
 // ---------------------------------------------------------------------------
 import {guardedAjaxClick} from '../../layouts/app.js';
-import {CommonDungeonrouteSimulate} from './simulate.js';
+import {CommonDungeonRouteSimulate} from './simulate.js';
 import {cookieDefaultAttributes} from '../../../constants.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
@@ -14,7 +14,7 @@ globalThis.$ = globalThis.jQuery = require('jquery');
 globalThis.getState = () => ({getMapContext: () => ({getPublicKey: () => 'abc'})});
 globalThis.Cookies = {get: () => null, set: () => undefined};
 
-describe('CommonDungeonrouteSimulate', () => {
+describe('CommonDungeonRouteSimulate', () => {
     let $button;
     let $raidBuffs;
     let $loader;

@@ -62,7 +62,7 @@ import {DrawerDialog} from '../drawer/drawerdialog.js';
  *
  * @property {CommonDungeonRoutePickerOptions} options
  */
-export class CommonDungeonroutePicker extends SearchInlineBase {
+export class CommonDungeonRoutePicker extends SearchInlineBase {
 
     constructor(id, bladePath, options) {
         super(new SearchHandlerDungeonRoutePicker(options), id, bladePath, options);

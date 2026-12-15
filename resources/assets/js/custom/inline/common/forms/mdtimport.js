@@ -11,7 +11,7 @@ import {InlineCode} from '../../inlinecode.js';
 /**
  * @property {FormsMdtImportOptions} options
  */
-export class CommonFormsMdtimport extends InlineCode {
+export class CommonFormsMdtImport extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);

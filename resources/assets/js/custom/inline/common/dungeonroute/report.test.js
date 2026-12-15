@@ -1,7 +1,7 @@
-import {CommonDungeonrouteReport} from './report.js';
+import {CommonDungeonRouteReport} from './report.js';
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-describe('CommonDungeonrouteReport._submitDungeonRouteUserReport', () => {
+describe('CommonDungeonRouteReport._submitDungeonRouteUserReport', () => {
     let ajaxSpy;
 
     beforeEach(() => {

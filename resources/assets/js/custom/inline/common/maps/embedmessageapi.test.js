@@ -1,9 +1,9 @@
 import {InlineCode} from '../../inlinecode.js';
-import {CommonMapsEmbedmessageapi} from './embedmessageapi.js';
+import {CommonMapsEmbedMessageApi} from './embedmessageapi.js';
 import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED} from '../../../constants.js';
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-describe('CommonMapsEmbedmessageapi', () => {
+describe('CommonMapsEmbedMessageApi', () => {
     let mdtExportUrl;
     let sendMetricForDungeonRoute;
     let heatmapSearchSidebar;

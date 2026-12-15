@@ -34,7 +34,7 @@ import {PullWorkBench} from './editsidebar/pullworkbench.js';
 /**
  * @property {CommonMapsKillZonesSidebarOptions} options
  */
-export class CommonMapsKillzonessidebar extends InlineCode {
+export class CommonMapsKillZonesSidebar extends InlineCode {
 
 
     constructor(id, bladePath, options) {

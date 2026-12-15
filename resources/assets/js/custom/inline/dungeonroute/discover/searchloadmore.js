@@ -16,7 +16,7 @@ import {InlineCode} from '../../inlinecode.js';
 /**
  * @property {DungeonRouteDiscoverSearchLoadMoreOptions} options
  */
-export class DungeonrouteDiscoverSearchloadmore extends InlineCode {
+export class DungeonRouteDiscoverSearchLoadMore extends InlineCode {
 
     activate() {
         let self = this;

@@ -21,7 +21,7 @@ import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocesso
 /**
  * @property {AdminToolsCombatLogRunDataOptions} options
  */
-export class AdminToolsCombatlogRundata extends InlineCodeAjaxBatchProcessor {
+export class AdminToolsCombatLogRunData extends InlineCodeAjaxBatchProcessor {
 
     activate() {
         this._chunks       = [];

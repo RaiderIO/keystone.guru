@@ -16,7 +16,7 @@ import {InlineCode} from '../../inlinecode.js';
 /**
  * @property {AdminNpcHealthEditOptions} options
  */
-export class AdminNpchealthEdit extends InlineCode {
+export class AdminNpcHealthEdit extends InlineCode {
 
     activate() {
         let self = this;

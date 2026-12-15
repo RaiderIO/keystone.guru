@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonDungeonrouteCreateDungeondifficultyselect uses `$`/`jQuery`, `lang.get` (stubbed by test/setup.js to return the
+// CommonDungeonRouteCreateDungeonDifficultySelect uses `$`/`jQuery`, `lang.get` (stubbed by test/setup.js to return the
 // translation key) and `refreshSelectPickers` (stubbed here with a spy - the real Tom Select
 // integration is exercised by the full-form integration suite at
 // custom/inline/common/forms/createroute.serialization.test.js) at runtime.
@@ -10,7 +10,7 @@
 // 25-man enabled).
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../../inlinecode.js';
-import {CommonDungeonrouteCreateDungeondifficultyselect} from './dungeondifficultyselect.js';
+import {CommonDungeonRouteCreateDungeonDifficultySelect} from './dungeondifficultyselect.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

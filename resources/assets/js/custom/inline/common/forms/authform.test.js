@@ -4,7 +4,7 @@
 // run install their own `$` stub for the duration of the call.
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../inlinecode.js';
-import {CommonFormsAuthform} from './authform.js';
+import {CommonFormsAuthForm} from './authform.js';
 
 /**
  * @param {Object} options

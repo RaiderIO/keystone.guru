@@ -1,6 +1,6 @@
 import {SearchFilterInput} from '../search/filters/filterinput.js';
 import {SearchInlineBase} from '../../base/searchinlinebase.js';
-import {CommonMapsCombatlogrouteenemyresolutions} from './combatlogrouteenemyresolutions.js';
+import {CommonMapsCombatLogRouteEnemyResolutions} from './combatlogrouteenemyresolutions.js';
 globalThis.$ = globalThis.jQuery = require('jquery');
 
 const Lang = require('lang.js');
@@ -211,7 +211,7 @@ describe('CommonMapsCombatLogRouteEnemyResolutions', () => {
     });
 
     test('activate_givenNpcIdsInTheUrl_restoresTheSelection', () => {
-        const search = vi.spyOn(CommonMapsCombatlogrouteenemyresolutions.prototype, '_search').mockImplementation(() => {});
+        const search = vi.spyOn(CommonMapsCombatLogRouteEnemyResolutions.prototype, '_search').mockImplementation(() => {});
         window.history.replaceState({}, '', '/?npc_id=123,456');
         $('#filter_npc_id').append('<option value="123"></option><option value="456"></option><option value="789"></option>');
 
@@ -222,7 +222,7 @@ describe('CommonMapsCombatLogRouteEnemyResolutions', () => {
     });
 
     test('activate_givenMetricAndMinDistanceInTheUrl_restoresBothControls', () => {
-        const search = vi.spyOn(CommonMapsCombatlogrouteenemyresolutions.prototype, '_search').mockImplementation(() => {});
+        const search = vi.spyOn(CommonMapsCombatLogRouteEnemyResolutions.prototype, '_search').mockImplementation(() => {});
         window.history.replaceState({}, '', '/?metric=max&min_distance=75');
 
         createInstance().activate();

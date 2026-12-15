@@ -14,7 +14,7 @@ import {COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYE
 import {getQueryParams} from '../../../util.js';
 import {SearchFilter} from '../../common/search/filters/filter.js';
 import {SearchInlineBase} from '../../base/searchinlinebase.js';
-import {CommonMapsHeatmapsearchsidebar} from './heatmapsearchsidebar.js';
+import {CommonMapsHeatmapSearchSidebar} from './heatmapsearchsidebar.js';
 import {SearchParams} from '../../common/search/searchparams.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');

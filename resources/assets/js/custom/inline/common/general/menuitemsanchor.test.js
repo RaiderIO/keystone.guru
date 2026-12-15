@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonGeneralMenuitemsanchor uses `$` (jQuery) and `bootstrap` at runtime. To
+// CommonGeneralMenuItemsAnchor uses `$` (jQuery) and `bootstrap` at runtime. To
 // exercise activate() in isolation:
 //
 //   1. Use REAL jQuery (the shared test/setup.js stub is a no-op object that
@@ -7,7 +7,7 @@
 //   2. Stub `bootstrap.Tab` so the on-load anchor block does not throw.
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../inlinecode.js';
-import {CommonGeneralMenuitemsanchor} from './menuitemsanchor.js';
+import {CommonGeneralMenuItemsAnchor} from './menuitemsanchor.js';
 
 globalThis.$ = require('jquery');
 

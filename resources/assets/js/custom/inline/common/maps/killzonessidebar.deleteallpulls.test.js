@@ -1,5 +1,5 @@
 // The map is a stub.
-import {CommonMapsKillzonessidebar} from './killzonessidebar.js';
+import {CommonMapsKillZonesSidebar} from './killzonessidebar.js';
 
 describe('CommonMapsKillZonesSidebar._confirmDeleteAllPulls', () => {
     let previousShowConfirmYesCancel;

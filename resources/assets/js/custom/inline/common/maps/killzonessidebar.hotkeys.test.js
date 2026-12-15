@@ -1,5 +1,5 @@
 // The pulls and the map are stubs; the pull selections are the real map states.
-import {CommonMapsKillzonessidebar} from './killzonessidebar.js';
+import {CommonMapsKillZonesSidebar} from './killzonessidebar.js';
 import {KillZone} from '../../../models/killzone.js';
 import {MapContextLiveSession} from '../../../mapcontext/mapcontextlivesession.js';
 import {EditKillZoneEnemySelection} from '../../../mapstate/enemyselection/editkillzoneenemyselection.js';
@@ -18,7 +18,7 @@ function killZone(id, index) {
     return Object.assign(Object.create(KillZone.prototype), {id: id, index: index});
 }
 
-describe('CommonMapsKillzonessidebar hotkeys', () => {
+describe('CommonMapsKillZonesSidebar hotkeys', () => {
     let previousJquery;
     let previousLodash;
     let previousGetState;

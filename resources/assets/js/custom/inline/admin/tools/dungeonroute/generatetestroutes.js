@@ -26,7 +26,7 @@ import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocesso
 /**
  * @property {AdminToolsDungeonRouteGenerateTestRoutesOptions} options
  */
-export class AdminToolsDungeonrouteGeneratetestroutes extends InlineCodeAjaxBatchProcessor {
+export class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatchProcessor {
 
     activate() {
         /** @type {'generate'|'delete'} */

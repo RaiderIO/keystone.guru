@@ -1,6 +1,6 @@
 import {InlineCode} from '../../inlinecode.js';
 
-export class CommonGeneralMenuitemsanchor extends InlineCode {
+export class CommonGeneralMenuItemsAnchor extends InlineCode {
     activate() {
         super.activate();
 

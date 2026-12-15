@@ -5,7 +5,7 @@
 // needs real pointer events, and the up/down buttons cover the same reorder.
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../inlinecode.js';
-import {CommonFormsOrderedselect} from './orderedselect.js';
+import {CommonFormsOrderedSelect} from './orderedselect.js';
 
 const jQuery = require('jquery');
 const Lang   = require('lang.js');

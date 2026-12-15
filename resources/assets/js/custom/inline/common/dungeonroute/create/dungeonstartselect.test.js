@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// CommonDungeonrouteCreateDungeonstartselect uses `$`/`jQuery` and `refreshSelectPickers` (stubbed here with a spy - the
+// CommonDungeonRouteCreateDungeonStartSelect uses `$`/`jQuery` and `refreshSelectPickers` (stubbed here with a spy - the
 // real Tom Select integration is exercised by the full-form integration suite at
 // custom/inline/common/forms/createroute.serialization.test.js) at runtime.
 //
@@ -9,7 +9,7 @@
 // untouched), RETAIL_DUNGEON_BETA_ID has three (exercises the rebuild-and-show branch).
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../../inlinecode.js';
-import {CommonDungeonrouteCreateDungeonstartselect} from './dungeonstartselect.js';
+import {CommonDungeonRouteCreateDungeonStartSelect} from './dungeonstartselect.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

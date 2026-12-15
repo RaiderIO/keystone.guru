@@ -9,7 +9,7 @@ import {ViewKillZoneEnemySelection} from '../../../../mapstate/enemyselection/vi
 import {KillZone} from '../../../../models/killzone.js';
 import {LiveSessionEnemy} from '../../../../models/livesessionenemy.js';
 import {getFormattedPercentage, getHandlebarsDefaultVariables, isElementFullyVisible} from '../../../../util.js';
-import {CommonMapsKillzonessidebar} from '../killzonessidebar.js';
+import {CommonMapsKillZonesSidebar} from '../killzonessidebar.js';
 import {RowElement} from './rowelement.js';
 
 export class RowElementKillZone extends RowElement {

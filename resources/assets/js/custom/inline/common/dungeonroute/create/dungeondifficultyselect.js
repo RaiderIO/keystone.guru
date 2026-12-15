@@ -12,7 +12,7 @@ import {InlineCode} from '../../../inlinecode.js';
 /**
  * @property {CommonDungeonrouteCreateDungeondifficultySelectOptions} options
  */
-export class CommonDungeonrouteCreateDungeondifficultyselect extends InlineCode {
+export class CommonDungeonRouteCreateDungeonDifficultySelect extends InlineCode {
 
     activate() {
         super.activate();

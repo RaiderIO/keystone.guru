@@ -9,7 +9,7 @@ import {InlineCode} from '../../inlinecode.js';
 /**
  * @property {CommonMapsAdminEditSidebarOptions} options
  */
-export class CommonMapsAdmineditsidebar extends InlineCode {
+export class CommonMapsAdminEditSidebar extends InlineCode {
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
 

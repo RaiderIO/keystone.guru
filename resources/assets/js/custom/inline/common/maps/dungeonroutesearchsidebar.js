@@ -7,7 +7,7 @@ import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.js'
 import {getEnemyMapObjectGroup, getHandlebarsDefaultVariables} from '../../../util.js';
 import {SearchInlineBase} from '../../base/searchinlinebase.js';
 import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.js';
-import {CommonMapsDungeonroutecompare} from './dungeonroutecompare.js';
+import {CommonMapsDungeonRouteCompare} from './dungeonroutecompare.js';
 
 /**
  * @typedef {Object} DungeonRouteSearchOptions
@@ -58,7 +58,7 @@ import {CommonMapsDungeonroutecompare} from './dungeonroutecompare.js';
 /**
  * @property {DungeonRouteSearchOptions} options
  */
-export class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
+export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
     constructor(id, bladePath, options) {
         super(new SearchHandlerDungeonRouteSearch(options), id, bladePath, options);
 

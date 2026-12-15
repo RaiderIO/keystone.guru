@@ -12,7 +12,7 @@ import {InlineCode} from '../inlinecode.js';
 /**
  * @property {DungeonRouteEditOptions} options
  */
-export class DungeonrouteEdit extends InlineCode {
+export class DungeonRouteEdit extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);

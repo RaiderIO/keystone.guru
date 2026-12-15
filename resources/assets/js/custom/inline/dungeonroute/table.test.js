@@ -10,7 +10,7 @@
 // ---------------------------------------------------------------------------
 import {AFFIX_ENCRYPTED, AFFIX_SHROUDED, EXPANSION_DRAGONFLIGHT, EXPANSION_SHADOWLANDS, METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED, METRIC_TAG_MDT_COPY_VIEW} from '../../constants.js';
 import {InlineCode} from '../inlinecode.js';
-import {DungeonrouteTable} from './table.js';
+import {DungeonRouteTable} from './table.js';
 
 const fs = require('node:fs');
 const path = require('node:path');

@@ -32,7 +32,7 @@ import {SearchInlineBase} from '../../base/searchinlinebase.js';
 /**
  * @property {CommonMapsCombatLogRouteEnemyResolutionsOptions} options
  */
-export class CommonMapsCombatlogrouteenemyresolutions extends SearchInlineBase {
+export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
     constructor(id, bladePath, options) {
         super(new SearchHandlerCombatLogRouteEnemyResolutions(options), id, bladePath, options);
 

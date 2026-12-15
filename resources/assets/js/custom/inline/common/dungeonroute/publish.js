@@ -13,7 +13,7 @@ import {InlineCode} from '../../inlinecode.js';
 /**
  * @property {CommonDungeonRoutePublishOptions} options
  */
-export class CommonDungeonroutePublish extends InlineCode {
+export class CommonDungeonRoutePublish extends InlineCode {
     activate() {
         super.activate();
 

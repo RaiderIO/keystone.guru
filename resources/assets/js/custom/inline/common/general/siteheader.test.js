@@ -4,7 +4,7 @@
 // the scroll-anchoring suppression needs one, but only a class on an element.
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../inlinecode.js';
-import {CommonGeneralSiteheader, shouldShrinkHeader, calculateNavbarCollapseMaxHeight, installHeaderImageFallback, installSkipLink, HEADER_IMAGE_FALLBACK_SRC} from './siteheader.js';
+import {CommonGeneralSiteHeader, shouldShrinkHeader, calculateNavbarCollapseMaxHeight, installHeaderImageFallback, installSkipLink, HEADER_IMAGE_FALLBACK_SRC} from './siteheader.js';
 
 describe('shouldShrinkHeader', () => {
     it('shouldShrinkHeader_givenTopOfPageNotShrunk_returnsFalse', () => {
@@ -329,7 +329,7 @@ describe('CommonGeneralSiteHeader.activate', () => {
                 this.observed.push(element);
             }
         };
-        vi.spyOn(CommonGeneralSiteheader.prototype, '_createDungeonStrip').mockImplementation((element) => {
+        vi.spyOn(CommonGeneralSiteHeader.prototype, '_createDungeonStrip').mockImplementation((element) => {
             const strip = {
                 element:     element,
                 layoutCount: 0,
@@ -341,7 +341,7 @@ describe('CommonGeneralSiteHeader.activate', () => {
 
             return strip;
         });
-        vi.spyOn(CommonGeneralSiteheader.prototype, '_createDungeonSheet').mockImplementation((element) => {
+        vi.spyOn(CommonGeneralSiteHeader.prototype, '_createDungeonSheet').mockImplementation((element) => {
             const sheet = {element: element};
             builtSheets.push(sheet);
 

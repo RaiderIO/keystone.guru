@@ -25,7 +25,7 @@ import {InlineCode} from '../../inlinecode.js';
  *
  * @property {CommonModalMdtImportOverwriteOptions} options
  */
-export class CommonModalMdtimportoverwrite extends InlineCode {
+export class CommonModalMdtImportOverwrite extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);

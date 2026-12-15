@@ -17,7 +17,7 @@ import {InlineCode} from '../../inlinecode.js';
  *
  * @property {CommonMapsDungeonRouteCompareOptions} options
  */
-export class CommonMapsDungeonroutecompare extends InlineCode {
+export class CommonMapsDungeonRouteCompare extends InlineCode {
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
 
