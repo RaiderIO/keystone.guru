@@ -1,5 +1,9 @@
 // @ts-nocheck
-class EnemyMapObjectGroup extends MapObjectGroup {
+import {AFFIX_AWAKENED, ENEMY_CANVAS_PANE, MAP_OBJECT_GROUP_ENEMY, NPC_CLASSIFICATION_ID_FINAL_BOSS} from '../constants.js';
+import {MapObjectGroup} from './mapobjectgroup.js';
+import {EnemyPatrolMapObjectGroup} from './enemypatrolmapobjectgroup.js';
+
+export class EnemyMapObjectGroup extends MapObjectGroup {
     static SIGNALS = Object.freeze({
         ...MapObjectGroup.SIGNALS,
         FOCUSEDENEMY_CHANGED: 'focusedenemy:changed',
@@ -335,10 +339,4 @@ class EnemyMapObjectGroup extends MapObjectGroup {
 
         return finalBoss;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {EnemyMapObjectGroup});
 }

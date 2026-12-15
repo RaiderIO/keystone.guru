@@ -1,8 +1,12 @@
 // @ts-nocheck
+import {isColorDark} from '../colorutil.js';
+import {ENEMY_SEASONAL_TYPE_AWAKENED, LEAFLET_PANE_MARKER, c} from '../constants.js';
+import {Signalable} from '../signalable.js';
+
 /**
  * @property objects {MapObject[]}
  */
-class MapObjectGroup extends Signalable {
+export class MapObjectGroup extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
         OBJECT_ADD: 'object:add',
@@ -30,6 +34,8 @@ class MapObjectGroup extends Signalable {
         if (typeof names === 'string') {
             names = [names];
         }
+        // MapObjectGroupManager resolves through window: importing it here would close an import cycle that
+        // evaluates every subclass's `extends MapObjectGroup` while MapObjectGroup is still uninitialised.
         console.assert(manager instanceof MapObjectGroupManager, 'this is not a MapObjectGroupManager', this);
         console.assert(typeof names === 'object', 'name is not an object', this);
         console.assert(typeof editable === 'boolean', 'editable is not a boolean', this);
@@ -728,10 +734,4 @@ class MapObjectGroup extends Signalable {
 
         return this;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {MapObjectGroup});
 }

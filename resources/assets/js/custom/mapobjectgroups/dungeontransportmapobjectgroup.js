@@ -1,5 +1,8 @@
 // @ts-nocheck
-class DungeonTransportMapObjectGroup extends MapObjectGroup {
+import {MAP_OBJECT_GROUP_DUNGEON_TRANSPORT} from '../constants.js';
+import {MapObjectGroup} from './mapobjectgroup.js';
+
+export class DungeonTransportMapObjectGroup extends MapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_DUNGEON_TRANSPORT, editable);
 

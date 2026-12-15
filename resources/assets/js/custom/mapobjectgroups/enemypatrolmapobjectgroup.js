@@ -1,4 +1,7 @@
-class EnemyPatrolMapObjectGroup extends PolylineMapObjectGroup {
+import {MAP_OBJECT_GROUP_ENEMY_PATROL, c} from '../constants.js';
+import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
+
+export class EnemyPatrolMapObjectGroup extends PolylineMapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_ENEMY_PATROL, editable);
 

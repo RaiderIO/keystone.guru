@@ -1,5 +1,9 @@
 // @ts-nocheck
-class DungeonFloorSwitchMarkerMapObjectGroup extends MapObjectGroup {
+import {getLatLngDistance} from '../util.js';
+import {MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER} from '../constants.js';
+import {MapObjectGroup} from './mapobjectgroup.js';
+
+export class DungeonFloorSwitchMarkerMapObjectGroup extends MapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER, editable);
 

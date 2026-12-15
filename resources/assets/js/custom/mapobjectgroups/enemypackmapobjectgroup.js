@@ -1,5 +1,8 @@
 // @ts-nocheck
-class EnemyPackMapObjectGroup extends PolylineMapObjectGroup {
+import {MAP_OBJECT_GROUP_ENEMY_PACK} from '../constants.js';
+import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
+
+export class EnemyPackMapObjectGroup extends PolylineMapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_ENEMY_PACK, editable);
 

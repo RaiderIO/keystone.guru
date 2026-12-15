@@ -1,5 +1,7 @@
 // @ts-nocheck
-class PolylineMapObjectGroup extends MapObjectGroup {
+import {MapObjectGroup} from './mapobjectgroup.js';
+
+export class PolylineMapObjectGroup extends MapObjectGroup {
     constructor(manager, names, editable) {
         super(manager, names, editable);
     }
@@ -49,10 +51,4 @@ class PolylineMapObjectGroup extends MapObjectGroup {
 
         return mapObject;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {PolylineMapObjectGroup});
 }

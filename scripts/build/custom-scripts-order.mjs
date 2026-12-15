@@ -12,32 +12,8 @@ export const customScripts = [
     // Pre-compiled handlebars
     'resources/assets/js/handlebars.js',
 
-    // colorutil.js through signalable.js and the map plugins are ES modules, bundled by scripts/build/modules.mjs
-    // into custom-modules-{version}.js; the layout loads that bundle first
-
-    // Map object groups
-    'resources/assets/js/custom/mapobjectgroups/mapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/polygonmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/polylinemapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/brushlinemapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/arrowmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/dungeonfloorswitchmarkermapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/dungeonstartmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/dungeontransportmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/enemymapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/enemypackmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/enemypatrolmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/killzonemapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/killzonepathmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/pathmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/mapiconmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/usermousepositionmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/playerpositionmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/mountableareamapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/enemyforcescheckpointmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/floorunionmapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/floorunionareamapobjectgroup.js',
-    'resources/assets/js/custom/mapobjectgroups/walkgraphmapobjectgroup.js',
+    // colorutil.js through signalable.js, the map plugins and the map object groups are ES modules, bundled by
+    // scripts/build/modules.mjs into custom-modules-{version}.js; the layout loads that bundle first
 
     // Depends on the above
     'resources/assets/js/custom/mapobjectgroups/mapobjectgroupmanager.js',

@@ -1,5 +1,8 @@
 // @ts-nocheck
-class PathMapObjectGroup extends PolylineMapObjectGroup {
+import {MAP_OBJECT_GROUP_PATH, c} from '../constants.js';
+import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
+
+export class PathMapObjectGroup extends PolylineMapObjectGroup {
     static SIGNALS = Object.freeze({
         ...PolylineMapObjectGroup.SIGNALS,
         PATH_NEW: 'path:new',
@@ -48,10 +51,4 @@ class PathMapObjectGroup extends PolylineMapObjectGroup {
         this.signal(PathMapObjectGroup.SIGNALS.PATH_NEW, {newPath: path});
         return path;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {PathMapObjectGroup});
 }
