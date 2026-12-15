@@ -1,4 +1,6 @@
-class ModelDeletedHandler extends BaseModelHandler {
+import {BaseModelHandler} from './basemodelhandler.js';
+
+export class ModelDeletedHandler extends BaseModelHandler {
 
     /**
      * Checks if a received _deleted_ event is applicable to this map object group.
@@ -43,12 +45,4 @@ class ModelDeletedHandler extends BaseModelHandler {
 
         return this._shouldHandleDeletedEchoEvent(e);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        ModelDeletedHandler,
-    });
 }

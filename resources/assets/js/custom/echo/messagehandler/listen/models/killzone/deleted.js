@@ -1,5 +1,8 @@
 // @ts-nocheck
-class KillZoneDeletedHandler extends ModelDeletedHandler {
+import {KillZoneDeletedMessage} from '../../../../message/listen/models/killzone/deleted.js';
+import {ModelDeletedHandler} from '../modeldeletedhandler.js';
+
+export class KillZoneDeletedHandler extends ModelDeletedHandler {
 
     constructor(echo) {
         super(echo, KillZoneDeletedMessage.getName());

@@ -16,8 +16,10 @@ globalThis.$ = globalThis.$ ?? {
     inArray: (value, array) => (Array.isArray(array) ? array.indexOf(value) : -1),
 };
 
-// Leaflet.
-globalThis.L = globalThis.L ?? {};
+// Leaflet. maptilelayer.js and hotkeys.js extend and patch it while the converted modules load, so DOM tests get
+// the real library; it cannot load without a window.
+const hasWindow = typeof window !== 'undefined';
+globalThis.L = globalThis.L ?? (hasWindow ? require('leaflet') : {});
 
 // Translation helper, mirroring the shape used by the source (see util.js).
 globalThis.lang = globalThis.lang ?? {
@@ -38,19 +40,22 @@ globalThis.Cookies = globalThis.Cookies ?? {get: () => undefined};
 // compile the real .handlebars sources. Resolves through whichever `lang` is current at render time.
 require('../handlebars-translation-helper').registerTranslationHelper(require('handlebars'));
 
-// The converted custom/ modules, put on globalThis the way the browser bundle puts them on window: the global-script
-// files still reach them by bare name. Imported after the stubs above, which util.js and constants.js read on load.
-await import('../custom/legacyglobals.js');
+// The node-environment tests (scripts/) have no window to load the converted modules into.
+if (hasWindow) {
+    // The converted custom/ modules, put on globalThis the way the browser bundle puts them on window: the global-script
+    // files still reach them by bare name. Imported after the stubs above, which util.js and constants.js read on load.
+    await import('../custom/legacyglobals.js');
 
-// Signalable's debug checks on, so an undeclared or misspelled signal fails the test.
-globalThis.appDebug = true;
-globalThis.Signalable.debug = true;
+    // Signalable's debug checks on, so an undeclared or misspelled signal fails the test.
+    globalThis.appDebug = true;
+    globalThis.Signalable.debug = true;
 
-// Signal constants live on the emitting classes, which the sources reach as bare globals. Give every one a stand-in
-// carrying the real SIGNALS until a test installs the class itself (or its own stub, with `signalsOf()`).
-const {signalsOf, SIGNAL_SOURCES} = require('./signals');
-for (const className of Object.keys(SIGNAL_SOURCES)) {
-    globalThis[className] = globalThis[className] ?? {[className]: class {
-        static SIGNALS = signalsOf(className);
-    }}[className];
+    // Signal constants live on the emitting classes, which the sources reach as bare globals. Give every one a stand-in
+    // carrying the real SIGNALS until a test installs the class itself (or its own stub, with `signalsOf()`).
+    const {signalsOf, SIGNAL_SOURCES} = require('./signals');
+    for (const className of Object.keys(SIGNAL_SOURCES)) {
+        globalThis[className] = globalThis[className] ?? {[className]: class {
+            static SIGNALS = signalsOf(className);
+        }}[className];
+    }
 }

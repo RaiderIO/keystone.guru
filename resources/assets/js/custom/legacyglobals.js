@@ -57,6 +57,56 @@ import * as mapcontextdungeonroutesearch from './mapcontext/mapcontextdungeonrou
 import * as mapcontextdungeonroutecompare from './mapcontext/mapcontextdungeonroutecompare.js';
 import * as statemanager from './statemanager.js';
 import * as dungeonmap from './dungeonmap.js';
+import * as echoEchouser from './echo/echouser.js';
+import * as echoEchohandler from './echo/echohandler.js';
+import * as echoMessageMessage from './echo/message/message.js';
+import * as echoMessageModelmessage from './echo/message/modelmessage.js';
+import * as echoMessageLivesessionInvite from './echo/message/listen/livesession/invite.js';
+import * as echoMessageLivesessionRoutereplaced from './echo/message/listen/livesession/routereplaced.js';
+import * as echoMessageLivesessionState from './echo/message/listen/livesession/state.js';
+import * as echoMessageLivesessionStop from './echo/message/listen/livesession/stop.js';
+import * as echoMessageBrushlineChanged from './echo/message/listen/models/brushline/changed.js';
+import * as echoMessageBrushlineDeleted from './echo/message/listen/models/brushline/deleted.js';
+import * as echoMessageArrowChanged from './echo/message/listen/models/arrow/changed.js';
+import * as echoMessageArrowDeleted from './echo/message/listen/models/arrow/deleted.js';
+import * as echoMessageKillzoneChanged from './echo/message/listen/models/killzone/changed.js';
+import * as echoMessageKillzoneDeleted from './echo/message/listen/models/killzone/deleted.js';
+import * as echoMessageMapiconChanged from './echo/message/listen/models/mapicon/changed.js';
+import * as echoMessageMapiconDeleted from './echo/message/listen/models/mapicon/deleted.js';
+import * as echoMessageNpcChanged from './echo/message/listen/models/npc/changed.js';
+import * as echoMessageNpcDeleted from './echo/message/listen/models/npc/deleted.js';
+import * as echoMessagePathChanged from './echo/message/listen/models/path/changed.js';
+import * as echoMessagePathDeleted from './echo/message/listen/models/path/deleted.js';
+import * as echoMessageUsercolorchanged from './echo/message/listen/usercolorchanged.js';
+import * as echoMessageWhisperViewport from './echo/message/whisper/viewport.js';
+import * as echoMessageWhisperMouseposition from './echo/message/whisper/mouseposition.js';
+import * as echoMessageMessagefactory from './echo/message/messagefactory.js';
+import * as echoMessagehandlerMessagehandler from './echo/messagehandler/messagehandler.js';
+import * as echoMessagehandlerLivesessionInvite from './echo/messagehandler/listen/livesession/invite.js';
+import * as echoMessagehandlerLivesessionRoutereplaced from './echo/messagehandler/listen/livesession/routereplaced.js';
+import * as echoMessagehandlerLivesessionState from './echo/messagehandler/listen/livesession/state.js';
+import * as echoMessagehandlerLivesessionStop from './echo/messagehandler/listen/livesession/stop.js';
+import * as echoMessagehandlerBasemodelhandler from './echo/messagehandler/listen/models/basemodelhandler.js';
+import * as echoMessagehandlerModelchangedhandler from './echo/messagehandler/listen/models/modelchangedhandler.js';
+import * as echoMessagehandlerModeldeletedhandler from './echo/messagehandler/listen/models/modeldeletedhandler.js';
+import * as echoMessagehandlerBrushlineChanged from './echo/messagehandler/listen/models/brushline/changed.js';
+import * as echoMessagehandlerBrushlineDeleted from './echo/messagehandler/listen/models/brushline/deleted.js';
+import * as echoMessagehandlerArrowChanged from './echo/messagehandler/listen/models/arrow/changed.js';
+import * as echoMessagehandlerArrowDeleted from './echo/messagehandler/listen/models/arrow/deleted.js';
+import * as echoMessagehandlerKillzoneChanged from './echo/messagehandler/listen/models/killzone/changed.js';
+import * as echoMessagehandlerKillzoneDeleted from './echo/messagehandler/listen/models/killzone/deleted.js';
+import * as echoMessagehandlerMapiconChanged from './echo/messagehandler/listen/models/mapicon/changed.js';
+import * as echoMessagehandlerMapiconDeleted from './echo/messagehandler/listen/models/mapicon/deleted.js';
+import * as echoMessagehandlerNpcChanged from './echo/messagehandler/listen/models/npc/changed.js';
+import * as echoMessagehandlerNpcDeleted from './echo/messagehandler/listen/models/npc/deleted.js';
+import * as echoMessagehandlerPathChanged from './echo/messagehandler/listen/models/path/changed.js';
+import * as echoMessagehandlerPathDeleted from './echo/messagehandler/listen/models/path/deleted.js';
+import * as echoMessagehandlerUsercolorchanged from './echo/messagehandler/listen/usercolorchanged.js';
+import * as echoMessagehandlerWhisperWhispermessagehandler from './echo/messagehandler/whisper/whispermessagehandler.js';
+import * as echoMessagehandlerWhisperViewport from './echo/messagehandler/whisper/viewport.js';
+import * as echoMessagehandlerWhisperMouseposition from './echo/messagehandler/whisper/mouseposition.js';
+import * as maptilelayer from './maptilelayer.js';
+import * as hotkeys from './hotkeys.js';
 
 Object.assign(
     globalThis,
@@ -113,4 +163,54 @@ Object.assign(
     mapcontextdungeonroutecompare,
     statemanager,
     dungeonmap,
+    echoEchouser,
+    echoEchohandler,
+    echoMessageMessage,
+    echoMessageModelmessage,
+    echoMessageLivesessionInvite,
+    echoMessageLivesessionRoutereplaced,
+    echoMessageLivesessionState,
+    echoMessageLivesessionStop,
+    echoMessageBrushlineChanged,
+    echoMessageBrushlineDeleted,
+    echoMessageArrowChanged,
+    echoMessageArrowDeleted,
+    echoMessageKillzoneChanged,
+    echoMessageKillzoneDeleted,
+    echoMessageMapiconChanged,
+    echoMessageMapiconDeleted,
+    echoMessageNpcChanged,
+    echoMessageNpcDeleted,
+    echoMessagePathChanged,
+    echoMessagePathDeleted,
+    echoMessageUsercolorchanged,
+    echoMessageWhisperViewport,
+    echoMessageWhisperMouseposition,
+    echoMessageMessagefactory,
+    echoMessagehandlerMessagehandler,
+    echoMessagehandlerLivesessionInvite,
+    echoMessagehandlerLivesessionRoutereplaced,
+    echoMessagehandlerLivesessionState,
+    echoMessagehandlerLivesessionStop,
+    echoMessagehandlerBasemodelhandler,
+    echoMessagehandlerModelchangedhandler,
+    echoMessagehandlerModeldeletedhandler,
+    echoMessagehandlerBrushlineChanged,
+    echoMessagehandlerBrushlineDeleted,
+    echoMessagehandlerArrowChanged,
+    echoMessagehandlerArrowDeleted,
+    echoMessagehandlerKillzoneChanged,
+    echoMessagehandlerKillzoneDeleted,
+    echoMessagehandlerMapiconChanged,
+    echoMessagehandlerMapiconDeleted,
+    echoMessagehandlerNpcChanged,
+    echoMessagehandlerNpcDeleted,
+    echoMessagehandlerPathChanged,
+    echoMessagehandlerPathDeleted,
+    echoMessagehandlerUsercolorchanged,
+    echoMessagehandlerWhisperWhispermessagehandler,
+    echoMessagehandlerWhisperViewport,
+    echoMessagehandlerWhisperMouseposition,
+    maptilelayer,
+    hotkeys,
 );

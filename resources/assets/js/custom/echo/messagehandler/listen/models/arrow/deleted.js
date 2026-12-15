@@ -1,5 +1,8 @@
 // @ts-nocheck
-class ArrowDeletedHandler extends ModelDeletedHandler {
+import {ArrowDeletedMessage} from '../../../../message/listen/models/arrow/deleted.js';
+import {ModelDeletedHandler} from '../modeldeletedhandler.js';
+
+export class ArrowDeletedHandler extends ModelDeletedHandler {
 
     constructor(echo) {
         super(echo, ArrowDeletedMessage.getName());

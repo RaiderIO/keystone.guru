@@ -3,6 +3,8 @@
 // Only #rgb / #rrggbb colors may reach those sinks; anything else is replaced by the fallback.
 import {sanitizeHexColor, isHexColor, isColorDark} from '../colorutil.js';
 import {Signalable} from '../signalable.js';
+import {EchoHandler} from '../echo/echohandler.js';
+import {EchoUser} from '../echo/echouser.js';
 
 const $ = require('jquery');
 
@@ -16,8 +18,6 @@ globalThis.MapControl = class MapControl {
 };
 
 const EchoControls = require('./echocontrols');
-const EchoHandler = require('../echo/echohandler');
-const EchoUser = require('../echo/echouser');
 
 const FALLBACK_COLOR = '#000';
 const MARKUP_COLOR = 'red;}</style><script>window.injected = true;</script><img src="x">';

@@ -1,5 +1,8 @@
 // @ts-nocheck
-class MapIconDeletedHandler extends ModelDeletedHandler {
+import {MapIconDeletedMessage} from '../../../../message/listen/models/mapicon/deleted.js';
+import {ModelDeletedHandler} from '../modeldeletedhandler.js';
+
+export class MapIconDeletedHandler extends ModelDeletedHandler {
 
     constructor(echo) {
         super(echo, MapIconDeletedMessage.getName());

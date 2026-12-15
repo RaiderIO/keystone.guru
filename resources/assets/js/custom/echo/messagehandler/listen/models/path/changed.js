@@ -1,5 +1,8 @@
 // @ts-nocheck
-class PathChangedHandler extends ModelChangedHandler {
+import {ModelChangedHandler} from '../modelchangedhandler.js';
+import {PathChangedMessage} from '../../../../message/listen/models/path/changed.js';
+
+export class PathChangedHandler extends ModelChangedHandler {
 
     constructor(echo) {
         super(echo, PathChangedMessage.getName());

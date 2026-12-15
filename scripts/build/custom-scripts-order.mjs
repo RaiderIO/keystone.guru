@@ -13,66 +13,9 @@ export const customScripts = [
     'resources/assets/js/handlebars.js',
 
     // colorutil.js through signalable.js, the map plugins, the map object groups, the managers that
-    // depend on them, the map contexts and statemanager.js are ES modules, bundled by
+    // depend on them, the map contexts, statemanager.js, dungeonmap.js, the echo objects,
+    // messages and handlers, maptilelayer.js and hotkeys.js are ES modules, bundled by
     // scripts/build/modules.mjs into custom-modules-{version}.js; the layout loads that bundle first
-
-    // Echo objects
-    'resources/assets/js/custom/echo/echouser.js',
-    'resources/assets/js/custom/echo/echohandler.js',
-
-    // Echo messages
-    'resources/assets/js/custom/echo/message/message.js',
-    'resources/assets/js/custom/echo/message/modelmessage.js',
-    'resources/assets/js/custom/echo/message/listen/livesession/invite.js',
-    'resources/assets/js/custom/echo/message/listen/livesession/routereplaced.js',
-    'resources/assets/js/custom/echo/message/listen/livesession/state.js',
-    'resources/assets/js/custom/echo/message/listen/livesession/stop.js',
-    'resources/assets/js/custom/echo/message/listen/models/brushline/changed.js',
-    'resources/assets/js/custom/echo/message/listen/models/brushline/deleted.js',
-    'resources/assets/js/custom/echo/message/listen/models/arrow/changed.js',
-    'resources/assets/js/custom/echo/message/listen/models/arrow/deleted.js',
-    'resources/assets/js/custom/echo/message/listen/models/killzone/changed.js',
-    'resources/assets/js/custom/echo/message/listen/models/killzone/deleted.js',
-    'resources/assets/js/custom/echo/message/listen/models/mapicon/changed.js',
-    'resources/assets/js/custom/echo/message/listen/models/mapicon/deleted.js',
-    'resources/assets/js/custom/echo/message/listen/models/npc/changed.js',
-    'resources/assets/js/custom/echo/message/listen/models/npc/deleted.js',
-    'resources/assets/js/custom/echo/message/listen/models/path/changed.js',
-    'resources/assets/js/custom/echo/message/listen/models/path/deleted.js',
-    'resources/assets/js/custom/echo/message/listen/usercolorchanged.js',
-    'resources/assets/js/custom/echo/message/whisper/viewport.js',
-    'resources/assets/js/custom/echo/message/whisper/mouseposition.js',
-    'resources/assets/js/custom/echo/message/messagefactory.js',
-
-    // Echo message handlers
-    'resources/assets/js/custom/echo/messagehandler/messagehandler.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/livesession/invite.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/livesession/routereplaced.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/livesession/state.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/livesession/stop.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/basemodelhandler.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/modelchangedhandler.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/modeldeletedhandler.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/brushline/changed.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/brushline/deleted.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/arrow/changed.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/arrow/deleted.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/killzone/changed.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/killzone/deleted.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/mapicon/changed.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/mapicon/deleted.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/npc/changed.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/npc/deleted.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/path/changed.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/models/path/deleted.js',
-    'resources/assets/js/custom/echo/messagehandler/listen/usercolorchanged.js',
-    'resources/assets/js/custom/echo/messagehandler/whisper/whispermessagehandler.js',
-    'resources/assets/js/custom/echo/messagehandler/whisper/viewport.js',
-    'resources/assets/js/custom/echo/messagehandler/whisper/mouseposition.js',
-
-    // Depends on EchoHandler
-    'resources/assets/js/custom/maptilelayer.js',
-    'resources/assets/js/custom/hotkeys.js',
 
     // Models
     'resources/assets/js/custom/models/static/mapicontype.js',

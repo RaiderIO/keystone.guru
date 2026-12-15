@@ -1,4 +1,6 @@
-class BaseModelHandler extends MessageHandler {
+import {MessageHandler} from '../../messagehandler.js';
+
+export class BaseModelHandler extends MessageHandler {
 
     /**
      * @protected

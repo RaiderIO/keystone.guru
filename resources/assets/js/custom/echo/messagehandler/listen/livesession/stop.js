@@ -1,5 +1,8 @@
 // @ts-nocheck
-class StopHandler extends MessageHandler {
+import {LiveSessionStopMessage} from '../../../message/listen/livesession/stop.js';
+import {MessageHandler} from '../../messagehandler.js';
+
+export class StopHandler extends MessageHandler {
 
     constructor(echo) {
         super(echo, LiveSessionStopMessage.getName());

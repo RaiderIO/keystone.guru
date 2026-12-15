@@ -1,6 +1,6 @@
 class AdminDrawControls extends DrawControls {
     /**
-     * @returns {DrawTool[]}
+     * @returns {import('../hotkeys.js').DrawTool[]}
      * @protected
      */
     _getTools() {

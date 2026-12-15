@@ -1,5 +1,9 @@
 // @ts-nocheck
-class InviteHandler extends MessageHandler {
+import {LiveSessionInviteMessage} from '../../../message/listen/livesession/invite.js';
+import {MessageHandler} from '../../messagehandler.js';
+import {getHandlebarsDefaultVariables} from '../../../../util.js';
+
+export class InviteHandler extends MessageHandler {
 
     constructor(echo) {
         super(echo, LiveSessionInviteMessage.getName());

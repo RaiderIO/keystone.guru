@@ -1,5 +1,8 @@
 // @ts-nocheck
-class NpcChangedHandler extends MessageHandler {
+import {MessageHandler} from '../../../messagehandler.js';
+import {NpcChangedMessage} from '../../../../message/listen/models/npc/changed.js';
+
+export class NpcChangedHandler extends MessageHandler {
 
     constructor(echo) {
         super(echo, NpcChangedMessage.getName());
@@ -56,12 +59,4 @@ class NpcChangedHandler extends MessageHandler {
             enemy.setSynced(true);
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        NpcChangedHandler,
-    });
 }
