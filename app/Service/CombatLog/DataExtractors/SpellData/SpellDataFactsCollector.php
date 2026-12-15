@@ -2,7 +2,6 @@
 
 namespace App\Service\CombatLog\DataExtractors\SpellData;
 
-use App\Logic\Utils\Utf8;
 use App\Models\CombatLog\SpellProperty;
 use App\Models\Spell\SpellMissType;
 use Wotuu\WowCombatLog\BaseEvent;
@@ -173,7 +172,7 @@ final class SpellDataFactsCollector
     private function sightSpell(int $spellId, string $name, int $schoolsMask): void
     {
         $this->spells[$spellId] ??= [
-            'name'         => Utf8::toValidUtf8($name),
+            'name'         => $name,
             'schools_mask' => $schoolsMask,
             'spell_id'     => $spellId,
         ];

@@ -3,6 +3,7 @@
 namespace App\Service\CombatLog;
 
 use App\Logic\Structs\MapBounds;
+use App\Logic\Utils\Utf8;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
@@ -463,6 +464,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
             $combatLogVersion         = CombatLogVersion::getLatestRetail();
             $isAdvancedLoggingEnabled = true;
             while (($rawEvent = fgets($handle)) !== false) {
+                $rawEvent    = Utf8::toValidUtf8($rawEvent);
                 $parsedEvent = $callback($combatLogVersion, $isAdvancedLoggingEnabled, $rawEvent, ++$lineNr);
                 if ($parsedEvent instanceof HasCombatLogVersionInterface) {
                     $combatLogVersion         = $parsedEvent->getVersionLong();
@@ -515,6 +517,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
                 if (!str_contains($rawEvent, '_LOG_VERSION,')) {
                     continue;
                 }
+                $rawEvent = Utf8::toValidUtf8($rawEvent);
 
                 $parsedEvent = new CombatLogEntry($rawEvent)->parseEvent([
                     SpecialEvent::SPECIAL_EVENT_COMBAT_LOG_VERSION,

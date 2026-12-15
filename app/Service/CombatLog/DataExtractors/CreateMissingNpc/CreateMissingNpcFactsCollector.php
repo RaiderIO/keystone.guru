@@ -2,7 +2,6 @@
 
 namespace App\Service\CombatLog\DataExtractors\CreateMissingNpc;
 
-use App\Logic\Utils\Utf8;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
 use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
@@ -61,9 +60,9 @@ final class CreateMissingNpcFactsCollector
 
         $genericData = $parsedEvent->getGenericData();
         if ($genericData->getSourceGuidRaw() === $guid->getGuid()) {
-            $name = Utf8::toValidUtf8($genericData->getSourceName());
+            $name = $genericData->getSourceName();
         } elseif ($genericData->getDestGuidRaw() === $guid->getGuid()) {
-            $name = Utf8::toValidUtf8($genericData->getDestName());
+            $name = $genericData->getDestName();
         } else {
             $name = null;
         }
