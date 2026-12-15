@@ -10,6 +10,7 @@ readonly class CombatLogRunContext implements CombatLogRunContextInterface
     public function __construct(
         public int   $keyLevel,
         public array $affixIds,
+        public ?int  $seasonId = null,
     ) {
     }
 
@@ -24,5 +25,11 @@ readonly class CombatLogRunContext implements CombatLogRunContextInterface
     public function getAffixIds(): array
     {
         return $this->affixIds;
+    }
+
+    public function getSeasonId(): ?int
+    {
+        // Jobs queued before the property existed unserialize without it
+        return $this->seasonId ?? null;
     }
 }

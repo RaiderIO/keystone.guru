@@ -430,6 +430,33 @@ final class NpcWorthMetricServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function buildDungeon_givenAPreviousSeasonRunIngestedAfterTheNextSeasonStarted_keepsItInItsStoredSeason(): void
+    {
+        // Arrange
+        $tww3Start = Season::query()->findOrFail(Season::SEASON_TWW_S3)->start(GameServerRegion::getDefaultRegion());
+        CombatLogNpcWorthObservation::factory()->create([
+            'dungeon_id'      => self::RECYCLED_DUNGEON_ID,
+            'npc_id'          => self::NPC_ID,
+            'run_key'         => sprintf('%slate_ingest', self::RECYCLED_RUN_KEY_PREFIX),
+            'combat_log_path' => sprintf('/tmp/%slate_ingest_segment_1.txt', self::RECYCLED_RUN_KEY_PREFIX),
+            'key_level'       => 10,
+            'affix_group_id'  => null,
+            'season_id'       => Season::SEASON_TWW_S2,
+            'created_at'      => Carbon::instance($tww3Start)->addDays(7),
+        ]);
+
+        // Act
+        $result = $this->getService()->buildDungeon(self::RECYCLED_DUNGEON_ID);
+
+        // Assert
+        $this->assertSame(1, $result->runCount);
+        $this->assertSame(
+            [Season::SEASON_TWW_S2],
+            NpcWorthMetric::query()->where('dungeon_id', self::RECYCLED_DUNGEON_ID)->where('npc_id', self::NPC_ID)->pluck('season_id')->all(),
+        );
+    }
+
+    #[Test]
     public function buildDungeon_givenARunOfNoKnownSeason_leavesItOut(): void
     {
         // Arrange

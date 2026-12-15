@@ -24,6 +24,7 @@ class CombatLogPullObservationFactory extends Factory
             'pull_index'      => 0,
             'key_level'       => $this->faker->numberBetween(2, 20),
             'affix_group_id'  => null,
+            'season_id'       => null,
             'encounter_id'    => null,
             'duration_ms'     => $this->faker->numberBetween(10_000, 90_000),
             'npcs'            => [],

@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property int                                          $pull_index      The pull's position in its run, from 0
  * @property int|null                                     $key_level
  * @property int|null                                     $affix_group_id
+ * @property int|null                                     $season_id       The season the ingest knew the run was played in
  * @property int|null                                     $encounter_id    The ENCOUNTER_START id the pull started in, not the journal id
  * @property int                                          $duration_ms
  * @property array<int, array{engaged: int, killed: int}> $npcs            Unit counts keyed by NPC id
@@ -47,6 +48,7 @@ class CombatLogPullObservation extends Model
         'pull_index',
         'key_level',
         'affix_group_id',
+        'season_id',
         'encounter_id',
         'duration_ms',
         'npcs',
@@ -63,6 +65,7 @@ class CombatLogPullObservation extends Model
             'pull_index'     => 'integer',
             'key_level'      => 'integer',
             'affix_group_id' => 'integer',
+            'season_id'      => 'integer',
             'encounter_id'   => 'integer',
             'duration_ms'    => 'integer',
             'npcs'           => 'array',

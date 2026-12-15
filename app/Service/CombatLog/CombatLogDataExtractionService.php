@@ -202,7 +202,7 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
             $affixIds   = $affixIds === null ? null : array_values(array_map(intval(...), $affixIds));
             $affixGroup = $this->affixGroupResolver->resolve($dungeon, $affixIds);
 
-            $result = new DataExtractionCurrentDungeon($dungeon, $keyLevel, $affixGroup, $affixIds);
+            $result = new DataExtractionCurrentDungeon($dungeon, $keyLevel, $affixGroup, $affixIds, $runContext?->getSeasonId());
 
             $this->log->extractDataSetDungeon(
                 __($dungeon->name, [], 'en_US'),

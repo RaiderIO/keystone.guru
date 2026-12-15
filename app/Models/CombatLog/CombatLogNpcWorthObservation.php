@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property int      $run_index           The run's position in the file, from 0; a file holds one run unless it is a raw multi-run log
  * @property int|null $key_level
  * @property int|null $affix_group_id
+ * @property int|null $season_id           The season the ingest knew the run was played in
  * @property int      $units_seen
  * @property int      $units_summoned      Units that were the target of an NPC's SPELL_SUMMON
  * @property int      $units_engaged
@@ -62,6 +63,7 @@ class CombatLogNpcWorthObservation extends Model
         'run_index',
         'key_level',
         'affix_group_id',
+        'season_id',
         'units_seen',
         'units_summoned',
         'units_engaged',
@@ -84,6 +86,7 @@ class CombatLogNpcWorthObservation extends Model
             'run_index'           => 'integer',
             'key_level'           => 'integer',
             'affix_group_id'      => 'integer',
+            'season_id'           => 'integer',
             'units_seen'          => 'integer',
             'units_summoned'      => 'integer',
             'units_engaged'       => 'integer',

@@ -445,7 +445,7 @@ class PollCombatLogRunsCommand extends Command
                 $season,
                 $run->id,
                 $combatLogVersion,
-                new CombatLogRunContext($run->mythicLevel, $run->affixes),
+                new CombatLogRunContext($run->mythicLevel, $run->affixes, $season->id),
                 $criteria,
                 $criteriaDate,
                 $isFirstAttempt,

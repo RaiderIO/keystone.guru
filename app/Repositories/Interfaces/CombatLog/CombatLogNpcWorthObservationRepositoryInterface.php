@@ -44,10 +44,10 @@ interface CombatLogNpcWorthObservationRepositoryInterface extends BaseRepository
     public function getDungeonIds(): Collection;
 
     /**
-     * One entry per combat log file and run index of the dungeon, with the highest key level and affix group its rows
-     * recorded and when its first row was stored.
+     * One entry per combat log file and run index of the dungeon, with the highest key level, affix group and season its
+     * rows recorded and when its first row was stored.
      *
-     * @return Collection<int, array{run_key: string, combat_log_path: string, run_index: int, key_level: int|null, affix_group_id: int|null, created_at: Carbon}>
+     * @return Collection<int, array{run_key: string, combat_log_path: string, run_index: int, key_level: int|null, affix_group_id: int|null, season_id: int|null, created_at: Carbon}>
      */
     public function getRunFiles(int $dungeonId): Collection;
 
