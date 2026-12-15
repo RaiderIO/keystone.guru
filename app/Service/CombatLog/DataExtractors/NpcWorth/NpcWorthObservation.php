@@ -10,29 +10,26 @@ final readonly class NpcWorthObservation
 {
     /**
      * @param list<int>|null                 $affixIds
-     * @param int|float                      $damageTaken       a whole number; the schema's integer admits one written as
-     *                                                          a float, which toArray() writes back as it came
-     * @param int|float                      $killedDamageTaken as $damageTaken
-     * @param array<int, array<string, int>> $spells            spell id => its counts, see {@see SpellCounts}
+     * @param array<int, array<string, int>> $spells   spell id => its counts, see {@see SpellCounts}
      */
     public function __construct(
-        public ?array    $affixIds,
-        public int       $damageDone,
-        public int|float $damageTaken,
-        public int       $dungeonId,
-        public int       $engagedMs,
-        public ?int      $keyLevel,
-        public int|float $killedDamageTaken,
-        public int       $killedMaxHp,
-        public int       $maxHp,
-        public int       $npcId,
-        public int       $playerDeaths,
-        public int       $runIndex,
-        public array     $spells,
-        public int       $unitsEngaged,
-        public int       $unitsKilled,
-        public int       $unitsSeen,
-        public int       $unitsSummoned,
+        public ?array $affixIds,
+        public int    $damageDone,
+        public int    $damageTaken,
+        public int    $dungeonId,
+        public int    $engagedMs,
+        public ?int   $keyLevel,
+        public int    $killedDamageTaken,
+        public int    $killedMaxHp,
+        public int    $maxHp,
+        public int    $npcId,
+        public int    $playerDeaths,
+        public int    $runIndex,
+        public array  $spells,
+        public int    $unitsEngaged,
+        public int    $unitsKilled,
+        public int    $unitsSeen,
+        public int    $unitsSummoned,
     ) {
     }
 
