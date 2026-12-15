@@ -299,8 +299,8 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
         string $expectedGameVersionKey,
     ): void {
         // Arrange
-        $combatLogPath   = tempnam(sys_get_temp_dir(), 'combatlog_test_');
-        $otherLogPath    = sprintf('%s-other', $combatLogPath);
+        $combatLogPath = tempnam(sys_get_temp_dir(), 'combatlog_test_');
+        $otherLogPath  = sprintf('%s-other', $combatLogPath);
         /** @var ArrayObject<string, int> $createdEventIds */
         $createdEventIds = new ArrayObject();
 
