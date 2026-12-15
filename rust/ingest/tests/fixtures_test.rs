@@ -119,3 +119,18 @@ fn facts_given_a_changed_immunity_definition_in_the_reference_follows_it() {
     assert!(!bypasses.iter().any(|row| row["spell_id"] == 940_102));
     assert!(bypasses.iter().any(|row| row["spell_id"] == 940_101));
 }
+
+#[test]
+fn facts_given_the_canonical_encoding_fixture_serde_json_writes_it_byte_for_byte() {
+    // Arrange - `/`, non-ASCII text, U+2028/U+2029, a control character, whole-number and
+    // negative-zero floats, an empty map and a map keyed "0"; FactSetCanonicalEncodingTest holds
+    // PHP's FactSet::toJson() to the same bytes
+    let expected = fs::read_to_string(fixtures().join("canonical_encoding.factset.json")).unwrap();
+    let facts: serde_json::Value = serde_json::from_str(&expected).unwrap();
+
+    // Act
+    let actual = format!("{facts}\n");
+
+    // Assert
+    assert_eq!(actual, expected);
+}

@@ -2,7 +2,6 @@
 
 namespace App\Service\CombatLog\DataExtractors\ImmunityBypasses;
 
-use JsonException;
 use UnexpectedValueException;
 
 /**
@@ -17,9 +16,6 @@ use UnexpectedValueException;
 final readonly class ImmunityBypassFacts
 {
     public const string EXTRACTOR = 'immunitybypass';
-
-    private const int JSON_FLAGS = JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE |
-        JSON_UNESCAPED_LINE_TERMINATORS;
 
     private const array KEYS = ['dungeon_id', 'npc_id', 'property', 'spell_id'];
 
@@ -75,11 +71,11 @@ final readonly class ImmunityBypassFacts
     }
 
     /**
-     * @throws JsonException
+     * @return array{bypasses: list<BypassRow>, extractor: string}
      */
-    public function toJson(): string
+    public function toArray(): array
     {
-        return json_encode([
+        return [
             'bypasses' => array_map(static fn(array $row) => [
                 'dungeon_id' => $row['dungeon_id'],
                 'npc_id'     => $row['npc_id'],
@@ -87,6 +83,6 @@ final readonly class ImmunityBypassFacts
                 'spell_id'   => $row['spell_id'],
             ], $this->bypasses),
             'extractor' => self::EXTRACTOR,
-        ], self::JSON_FLAGS);
+        ];
     }
 }

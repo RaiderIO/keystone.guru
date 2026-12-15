@@ -16,11 +16,18 @@ use UnexpectedValueException;
 /**
  * The facts of one combat log file: a section per extractor the Rust `ingest facts` subprocess ports, under a version
  * that changes whenever a section's shape does. {@see toJson()} is the canonical form both sides emit byte for byte:
- * sections in key order, each section exactly its own toJson().
+ * every object's keys in sorted order, each section exactly its own toArray().
  */
 final readonly class FactSet
 {
     public const int VERSION = 1;
+
+    /**
+     * What Rust's serde_json writes: UTF-8 with only quotes, backslashes and control characters escaped (U+2028 and
+     * U+2029 included as-is), and a float that is a whole number keeps its `.0`.
+     */
+    public const int JSON_FLAGS = JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE |
+        JSON_UNESCAPED_LINE_TERMINATORS | JSON_PRESERVE_ZERO_FRACTION;
 
     /**
      * @param array{dungeon_id: int, project_id: int|null}|null $lastDungeon the dungeon of the log's last line that set
@@ -84,27 +91,21 @@ final readonly class FactSet
      */
     public function toJson(): string
     {
-        return sprintf(
-            '{"%s":%s,"%s":%s,"%s":%s,"last_dungeon":%s,"%s":%s,"%s":%s,"%s":%s,"%s":%s,"version":%d,"%s":%s}',
-            CreateMissingNpcFacts::EXTRACTOR,
-            $this->createMissingNpc->toJson(),
-            EncounterMechanicFacts::EXTRACTOR,
-            json_encode($this->encounterMechanic->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
-            ImmunityBypassFacts::EXTRACTOR,
-            $this->immunityBypass->toJson(),
-            json_encode($this->lastDungeon, JSON_THROW_ON_ERROR),
-            NpcCharacteristicFacts::EXTRACTOR,
-            $this->npcCharacteristic->toJson(),
-            NpcWorthFacts::EXTRACTOR,
-            $this->npcWorth->toJson(),
-            SpellCounterFacts::EXTRACTOR,
-            $this->spellCounter->toJson(),
-            SpellDataFacts::EXTRACTOR,
-            $this->spellData->toJson(),
-            self::VERSION,
-            WalkGraphFacts::EXTRACTOR,
-            json_encode($this->walkGraph->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
-        );
+        $facts = [
+            'version'                         => self::VERSION,
+            CreateMissingNpcFacts::EXTRACTOR  => $this->createMissingNpc->toArray(),
+            EncounterMechanicFacts::EXTRACTOR => $this->encounterMechanic->toArray(),
+            ImmunityBypassFacts::EXTRACTOR    => $this->immunityBypass->toArray(),
+            'last_dungeon'                    => $this->lastDungeon,
+            NpcCharacteristicFacts::EXTRACTOR => $this->npcCharacteristic->toArray(),
+            NpcWorthFacts::EXTRACTOR          => $this->npcWorth->toArray(),
+            SpellCounterFacts::EXTRACTOR      => $this->spellCounter->toArray(),
+            SpellDataFacts::EXTRACTOR         => $this->spellData->toArray(),
+            WalkGraphFacts::EXTRACTOR         => $this->walkGraph->toArray(),
+        ];
+        ksort($facts, SORT_STRING);
+
+        return json_encode($facts, self::JSON_FLAGS);
     }
 
     /**

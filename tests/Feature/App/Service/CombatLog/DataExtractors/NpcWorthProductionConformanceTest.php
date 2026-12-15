@@ -101,8 +101,8 @@ final class NpcWorthProductionConformanceTest extends PublicTestCase
         $toSynthetic         = static fn(array $row) => ['dungeon_id' => $syntheticDungeonIds[$row['dungeon_id']] ?? -1] + $row;
         $facts               = $captured->getArrayCopy()[0];
         $this->assertSame(
-            FactSet::fromJson((string)file_get_contents(base_path(sprintf('%s/npcworth_challenge_mode.facts.json', self::FIXTURES))))->npcWorth->toJson(),
-            new NpcWorthFacts(array_map($toSynthetic, $facts->npcRows), array_map($toSynthetic, $facts->pullRows))->toJson(),
+            json_encode(FactSet::fromJson((string)file_get_contents(base_path(sprintf('%s/npcworth_challenge_mode.facts.json', self::FIXTURES))))->npcWorth->toArray(), FactSet::JSON_FLAGS),
+            json_encode(new NpcWorthFacts(array_map($toSynthetic, $facts->npcRows), array_map($toSynthetic, $facts->pullRows))->toArray(), FactSet::JSON_FLAGS),
         );
     }
 }
