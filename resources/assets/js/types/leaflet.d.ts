@@ -20,4 +20,13 @@ declare module 'leaflet' {
     interface TileLayer {
         _addTile(coords: Coords, container: HTMLElement): void;
     }
+
+    interface Layer {
+        /** Set by L.Util.stamp() once the layer is added to a map or group */
+        _leaflet_id?: number;
+    }
+
+    interface Tooltip {
+        _content: Content | ((layer: Layer) => Content);
+    }
 }

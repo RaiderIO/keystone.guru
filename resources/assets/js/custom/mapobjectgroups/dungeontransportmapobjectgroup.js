@@ -1,7 +1,11 @@
-// @ts-nocheck
 import {MAP_OBJECT_GROUP_DUNGEON_TRANSPORT} from '../constants.js';
 import {MapObjectGroup} from './mapobjectgroup.js';
 
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
+
+/**
+ * @extends {MapObjectGroup<DungeonTransport>}
+ */
 export class DungeonTransportMapObjectGroup extends MapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_DUNGEON_TRANSPORT, editable);
@@ -31,8 +35,8 @@ export class DungeonTransportMapObjectGroup extends MapObjectGroup {
             return;
         }
 
-        let latLng = dungeonTransport.layer.getLatLng();
-        if (dungeonTransport.isOnFloor(state.getCurrentFloor())) {
+        let latLng = /** @type {L.Marker} */ (dungeonTransport.layer).getLatLng();
+        if (dungeonTransport.isOnFloor(/** @type {Floor} */ (state.getCurrentFloor()))) {
             this.manager.map.leafletMap.panTo(latLng);
         } else {
             state.setFloorId(dungeonTransport.floor_id, [latLng.lat, latLng.lng]);
