@@ -136,7 +136,7 @@ export const hex2name = hex => [hex2rgb, rgb2hsv, hsv2name].reduce((a, v) => v(.
  * Handlers is an array in the form of [[<0-100>, 'hex'], ....]
  * @param handlers
  * @param weight
- * @returns {[number, number, number]}
+ * @returns {string}
  */
 export function pickHexFromHandlers(handlers, weight) {
     console.assert(handlers.length > 1, 'Handlers.length <= 1!', handlers);

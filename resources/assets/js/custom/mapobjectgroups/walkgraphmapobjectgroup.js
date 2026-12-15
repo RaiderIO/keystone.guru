@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {LEAFLET_PANE_OVERLAY, MAP_OBJECT_GROUP_WALK_GRAPH, WALK_GRAPH_LAYER_STYLE_AREA, c} from '../constants.js';
 import {MapObjectGroup} from './mapobjectgroup.js';
+
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 
 /**
  * @typedef {Object} WalkGraphFloorResponse
@@ -14,7 +15,7 @@ import {MapObjectGroup} from './mapobjectgroup.js';
  * @typedef {Object} WalkGraphFloorAreaResponse
  * @property {Number} run_count
  * @property {Number} min_runs
- * @property {Array<Array<Array<Number>>>} rings Closed rings of [lat, lng]; a ring winding against the one around it is a hole in it
+ * @property {L.LatLngTuple[][]} rings Closed rings of [lat, lng]; a ring winding against the one around it is a hole in it
  */
 
 /**
@@ -101,7 +102,7 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
      * @private
      */
     _showCurrentFloor() {
-        let floorId = getState().getCurrentFloor().id;
+        let floorId = /** @type {Floor} */ (getState().getCurrentFloor()).id;
 
         if (this._responsesByFloorId.hasOwnProperty(floorId)) {
             this._draw(floorId, this._responsesByFloorId[floorId]);
@@ -135,7 +136,7 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
                 this._notifyWhenIncomplete(response);
 
                 // The user may have moved on to another floor, or hidden the group, while this was loading
-                if (this._visible && getState().getCurrentFloor().id === floorId) {
+                if (this._visible && /** @type {Floor} */ (getState().getCurrentFloor()).id === floorId) {
                     this._draw(floorId, response);
                 }
             },
@@ -153,8 +154,8 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
     _notifyWhenIncomplete(response) {
         if (response.run_count > 0 && response.run_count < response.min_runs) {
             showInfoNotification(lang.get('js.walkgraph_incomplete', {
-                runCount: response.run_count,
-                minRuns: response.min_runs,
+                runCount: String(response.run_count),
+                minRuns: String(response.min_runs),
             }));
         }
     }
@@ -173,9 +174,9 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
         this.layerGroup.clearLayers();
 
         if (this._style === WALK_GRAPH_LAYER_STYLE_AREA) {
-            this._drawArea(response);
+            this._drawArea(/** @type {WalkGraphFloorAreaResponse} */ (response));
         } else {
-            this._drawSegments(response);
+            this._drawSegments(/** @type {WalkGraphFloorResponse} */ (response));
         }
 
         this._drawnLayerGroup = this.layerGroup;
@@ -234,7 +235,7 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
      *
      * @param {WalkGraphFloorResponse} response
      * @param {Number} bandCount
-     * @returns {Array<Array<Array<Array<Number>>>>} Per band, the [[fromLat, fromLng], [toLat, toLng]] of its segments
+     * @returns {L.LatLngTuple[][][]} Per band, the [[fromLat, fromLng], [toLat, toLng]] of its segments
      * @private
      */
     _getSegmentsByBand(response, bandCount) {

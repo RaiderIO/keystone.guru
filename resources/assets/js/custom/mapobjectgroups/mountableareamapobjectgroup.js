@@ -1,6 +1,9 @@
 import {MAP_OBJECT_GROUP_MOUNTABLE_AREA, c} from '../constants.js';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
 
+/**
+ * @extends {PolylineMapObjectGroup<MountableArea>}
+ */
 export class MountableAreaMapObjectGroup extends PolylineMapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_MOUNTABLE_AREA, editable);

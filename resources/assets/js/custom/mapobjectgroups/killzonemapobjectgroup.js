@@ -1,10 +1,9 @@
-// @ts-nocheck
 import {pickHexFromHandlers} from '../colorutil.js';
 import {MAP_OBJECT_GROUP_KILLZONE, c} from '../constants.js';
 import {MapObjectGroup} from './mapobjectgroup.js';
 
 /**
- * @property objects {KillZone[]}
+ * @extends {MapObjectGroup<KillZone>}
  */
 export class KillZoneMapObjectGroup extends MapObjectGroup {
     static SIGNALS = Object.freeze({
@@ -29,11 +28,10 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
      * @inheritDoc
      **/
     _getRawObjects() {
-        return getState().getMapContext().getKillZones();
+        return /** @type {MapContextDungeonRoute|MapContextDungeonRouteSearch} */ (getState().getMapContext()).getKillZones();
     }
 
     loadMapObject(remoteMapObject, layer = null, user = null) {
-        /** @type {KillZone} */
         let mapObject = super.loadMapObject(remoteMapObject, layer, user);
 
         // If this was received from Echo..
@@ -98,8 +96,8 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
         return new KillZone(this.manager.map, layer);
     }
 
-    _createNewMapObject(layer, options) {
-        let mapObject = super._createNewMapObject(layer, options);
+    _createNewMapObject(id, layer, options) {
+        let mapObject = super._createNewMapObject(id, layer, options);
 
         mapObject.register(KillZone.SIGNALS.KILLZONE_ENEMYREMOVED, this, this._onKillZoneEnemyRemoved.bind(this));
         mapObject.register(KillZone.SIGNALS.KILLZONE_ENEMYADDED, this, this._onKillZoneEnemyAdded.bind(this));
@@ -193,7 +191,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
      * Finds a KillZone in this map object group by its index.
      *
      * @param {Number} index
-     * @returns {KillZone}
+     * @returns {KillZone|null}
      */
     findKillZoneByIndex(index) {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
@@ -218,7 +216,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
      * Creates a whole new pull.
      * @param {Array} enemyIds Any enemies that must be in the pull from the start
      * @param {Number} afterIndex Insert the pull after this pull's index. Null to insert as the last pull
-     * @returns {KillZone}
+     * @returns {KillZone|null}
      */
     createNewPull(enemyIds = [], afterIndex = null) {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
@@ -256,7 +254,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
         });
 
         // Change the color as necessary - but don't save if we will do it later on
-        if (getState().getMapContext().getPullGradientApplyAlways()) {
+        if (/** @type {MapContextDungeonRoute} */ (getState().getMapContext()).getPullGradientApplyAlways()) {
             // Also save the index we just changed up above
             this.applyPullGradient(afterIndex === null, null);
         }
@@ -305,7 +303,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
      * Saves all KillZones using the mass update endpoint.
      * @param {String|Array} fields
      * @param {function|null} onComplete Called when massSave completed
-     * @param {array} killZones
+     * @param {KillZone[]|Object<string, KillZone>} killZones
      */
     massSave(fields = '*', onComplete = null, killZones = []) {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);

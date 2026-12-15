@@ -178,7 +178,7 @@ export class MapContextDungeonRoute extends MapContext {
 
     /**
      * "enemyRaidMarkers":[{"enemy_id":6891,"raid_marker_key":"skull"}]
-     * @returns {[]}
+     * @returns {{enemy_id: number, raid_marker_key: string}[]}
      */
     getEnemyRaidMarkers() {
         return this._options.enemyRaidMarkers;

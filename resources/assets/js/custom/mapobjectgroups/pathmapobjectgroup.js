@@ -1,7 +1,9 @@
-// @ts-nocheck
 import {MAP_OBJECT_GROUP_PATH, c} from '../constants.js';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
 
+/**
+ * @extends {PolylineMapObjectGroup<Path>}
+ */
 export class PathMapObjectGroup extends PolylineMapObjectGroup {
     static SIGNALS = Object.freeze({
         ...PolylineMapObjectGroup.SIGNALS,
@@ -18,7 +20,7 @@ export class PathMapObjectGroup extends PolylineMapObjectGroup {
      * @inheritDoc
      **/
     _getRawObjects() {
-        return getState().getMapContext().getPaths();
+        return /** @type {MapContextDungeonRoute|MapContextDungeonRouteSearch} */ (getState().getMapContext()).getPaths();
     }
 
     /**

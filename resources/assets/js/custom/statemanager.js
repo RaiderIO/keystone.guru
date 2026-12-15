@@ -821,7 +821,6 @@ export class StateManager extends Signalable {
     /**
      * Fetches a handler structure from a cookie
      * @returns {[]}
-     * @private
      */
     getPullGradientHandlers() {
         let result = [];

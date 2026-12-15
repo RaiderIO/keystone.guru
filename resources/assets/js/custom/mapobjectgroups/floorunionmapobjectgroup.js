@@ -1,6 +1,9 @@
 import {MAP_OBJECT_GROUP_FLOOR_UNION} from '../constants.js';
 import {MapObjectGroup} from './mapobjectgroup.js';
 
+/**
+ * @extends {MapObjectGroup<FloorUnion>}
+ */
 export class FloorUnionMapObjectGroup extends MapObjectGroup {
     constructor(manager, editable) {
         super(manager, [MAP_OBJECT_GROUP_FLOOR_UNION], editable);

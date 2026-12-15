@@ -1,9 +1,13 @@
-// @ts-nocheck
 import {pickHexFromHandlers} from '../colorutil.js';
 import {LEAFLET_PANE_OVERLAY, LEAFLET_PANE_TOOLTIP, MAP_OBJECT_GROUP_KILLZONE_PATH, c} from '../constants.js';
 import {MapObjectGroup} from './mapobjectgroup.js';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
 
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
+
+/**
+ * @extends {PolylineMapObjectGroup<KillZonePath>}
+ */
 export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     static SIGNALS = Object.freeze({
         ...PolylineMapObjectGroup.SIGNALS,
@@ -40,7 +44,7 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
      * @inheritDoc
      **/
     _getRawObjects() {
-        return getState().getMapContext().getPaths();
+        return /** @type {MapContextDungeonRoute|MapContextDungeonRouteSearch} */ (getState().getMapContext()).getPaths();
     }
 
     /**
@@ -123,7 +127,7 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
         }
 
         this.clear();
-        this.objects = [];
+        this.objects = {};
         this.currentId = 1;
 
         this._renderedSegments = segments.map((segment) => this._createSegment(segment));
@@ -137,7 +141,7 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
      * @private
      */
     _buildSegments() {
-        let currentFloorId = getState().getCurrentFloor().id;
+        let currentFloorId = /** @type {Floor} */ (getState().getCurrentFloor()).id;
         let totalSegments = this._killZonePaths.length;
         let segments = [];
 
@@ -242,7 +246,7 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     load() {
         console.assert(this instanceof KillZonePathMapObjectGroup, 'this is not a KillZonePathMapObjectGroup', this);
 
-        this._killZonePaths = getState().getMapContext().getKillZonePaths();
+        this._killZonePaths = /** @type {MapContextDungeonRoute|MapContextDungeonRouteSearch} */ (getState().getMapContext()).getKillZonePaths();
 
         let killZoneMapObjectGroup = this.manager.getKillZoneMapObjectGroup();
         // let killZoneChangedFn = (event) => this.refresh(event.data.object.killzone_paths !== undefined ? event.data.object.killzone_paths : null)
@@ -277,7 +281,7 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
      * Creates a new Path based on some vertices and save it to the server.
      * @param {Object} vertices
      * @param {Object} options
-     * @returns {Path}
+     * @returns {KillZonePath}
      */
     createNewPath(vertices, options) {
         console.assert(this instanceof KillZonePathMapObjectGroup, 'this is not a KillZonePathMapObjectGroup', this);
