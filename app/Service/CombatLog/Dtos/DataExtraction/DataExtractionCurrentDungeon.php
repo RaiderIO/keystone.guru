@@ -11,6 +11,8 @@ readonly class DataExtractionCurrentDungeon
         public Dungeon     $dungeon,
         public ?int        $keyLevel = null,
         public ?AffixGroup $affixGroup = null,
+        /** @var list<int>|null as the log or the run context gave them */
+        public ?array      $affixIds = null,
     ) {
     }
 }

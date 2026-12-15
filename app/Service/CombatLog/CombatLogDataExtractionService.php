@@ -2,20 +2,18 @@
 
 namespace App\Service\CombatLog;
 
-use App\Models\AffixGroup\AffixGroup;
 use App\Models\CombatLog\CombatLogAnalyze;
 use App\Models\CombatLog\CombatLogAnalyzeStatus;
 use App\Models\CombatLog\ParsedCombatLog;
 use App\Models\Dungeon;
-use App\Models\GameServerRegion;
 use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
+use App\Service\CombatLog\DataExtractors\FileDataExtractorInterface;
 use App\Service\CombatLog\Dtos\CombatLogRunContextInterface;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use App\Service\CombatLog\Logging\CombatLogDataExtractionServiceLoggingInterface;
-use App\Service\Season\SeasonServiceInterface;
 use Exception;
 use Illuminate\Support\Collection;
 use Throwable;
@@ -40,14 +38,24 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
     /** @var Collection<int, DataExtractorInterface> */
     private readonly Collection $dataExtractors;
 
+    /** @var Collection<int, DataExtractorInterface> the extractors that are handed every line */
+    private readonly Collection $lineDataExtractors;
+
+    /** @var Collection<int, FileDataExtractorInterface> */
+    private readonly Collection $fileDataExtractors;
+
     public function __construct(
         private readonly CombatLogServiceInterface                      $combatLogService,
-        private readonly SeasonServiceInterface                         $seasonService,
+        private readonly CombatLogAffixGroupResolver                    $affixGroupResolver,
         private readonly ParsedCombatLogRepositoryInterface             $parsedCombatLogRepository,
         private readonly CombatLogDataExtractionServiceLoggingInterface $log,
         DataExtractorFactoryInterface                                   $dataExtractorFactory,
     ) {
-        $this->dataExtractors = $dataExtractorFactory->createExtractors();
+        $this->dataExtractors     = $dataExtractorFactory->createExtractors();
+        $this->lineDataExtractors = $this->dataExtractors->reject(static fn(DataExtractorInterface $dataExtractor) => $dataExtractor instanceof FileDataExtractorInterface)->values();
+        /** @var Collection<int, FileDataExtractorInterface> $fileDataExtractors */
+        $fileDataExtractors       = $this->dataExtractors->filter(static fn(DataExtractorInterface $dataExtractor) => $dataExtractor instanceof FileDataExtractorInterface)->values();
+        $this->fileDataExtractors = $fileDataExtractors;
     }
 
     public function extractData(
@@ -115,7 +123,7 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
                 return $parsedEvent;
             }
 
-            foreach ($this->dataExtractors as $dataExtractor) {
+            foreach ($this->lineDataExtractors as $dataExtractor) {
                 $dataExtractor->extractData($result, $currentDungeon, $parsedEvent);
             }
 
@@ -124,6 +132,10 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
 
         // Remove the lineNr context since we stopped parsing lines, don't let the last line linger in the context
         $this->log->removeContext('lineNr');
+
+        foreach ($this->fileDataExtractors as $fileDataExtractor) {
+            $fileDataExtractor->extractFile($result, $filePath, $runContext);
+        }
 
         foreach ($this->dataExtractors as $dataExtractor) {
             $dataExtractor->afterExtract($result, $filePath);
@@ -159,14 +171,10 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
                 return $currentDungeon;
             }
 
-            $affixGroup = null;
-            $season     = $this->seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getDefaultRegion());
-            if ($season !== null && $affixIds !== null) {
-                /** @var AffixGroup|null $affixGroup */
-                $affixGroup = AffixGroup::findMatchingAffixGroupsForAffixIds($season, collect($affixIds)->values())->first();
-            }
+            $affixIds   = $affixIds === null ? null : array_values(array_map(intval(...), $affixIds));
+            $affixGroup = $this->affixGroupResolver->resolve($dungeon, $affixIds);
 
-            $result = new DataExtractionCurrentDungeon($dungeon, $keyLevel, $affixGroup);
+            $result = new DataExtractionCurrentDungeon($dungeon, $keyLevel, $affixGroup, $affixIds);
 
             $this->log->extractDataSetDungeon(
                 __($dungeon->name, [], 'en_US'),

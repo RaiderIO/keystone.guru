@@ -20,11 +20,12 @@ final class Pull
     public int $playerDeaths = 0;
 
     public function __construct(
-        public readonly int  $dungeonId,
-        public readonly ?int $keyLevel,
-        public readonly ?int $affixGroupId,
-        public ?int          $encounterId,
-        public readonly int  $startMs,
+        public readonly int    $dungeonId,
+        public readonly ?int   $keyLevel,
+        /** @var list<int>|null */
+        public readonly ?array $affixIds,
+        public ?int            $encounterId,
+        public readonly int    $startMs,
     ) {
         $this->lastMs = $startMs;
     }

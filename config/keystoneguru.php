@@ -1018,6 +1018,16 @@ return [
          * cannot be recreated without re-ingesting the log.
          */
         'retention_days' => (int)env('COMBAT_LOG_WORTH_OBSERVATIONS_RETENTION_DAYS', 60),
+
+        /**
+         * Take the NpcWorth facts from the Rust `ingest facts` subprocess (rust/ingest) instead of from the PHP
+         * extractor per line. The app image does not ship the binary; rust/build-musl.sh builds it.
+         */
+        'facts_subprocess' => [
+            'enabled'         => (bool)env('COMBAT_LOG_NPC_WORTH_FACTS_SUBPROCESS', false),
+            'binary_path'     => env('COMBAT_LOG_INGEST_BINARY_PATH') ?: base_path('rust/target/x86_64-unknown-linux-musl/release/ingest'),
+            'timeout_seconds' => (int)env('COMBAT_LOG_INGEST_TIMEOUT_SECONDS', 300),
+        ],
     ],
 
     'combat_log_encounter_observations' => [

@@ -21,9 +21,10 @@ final class NpcTotals
     public array $spells = [];
 
     public function __construct(
-        public readonly int  $dungeonId,
-        public readonly ?int $keyLevel,
-        public readonly ?int $affixGroupId,
+        public readonly int    $dungeonId,
+        public readonly ?int   $keyLevel,
+        /** @var list<int>|null */
+        public readonly ?array $affixIds,
     ) {
     }
 

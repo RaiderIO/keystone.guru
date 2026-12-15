@@ -13,6 +13,7 @@ use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsPersister;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -566,7 +567,7 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
                 throw new RuntimeException('Simulated failure');
             }
         };
-        $failedAttempt  = new NpcWorthDataExtractor(new CombatLogNpcWorthObservationRepository(), $failingPulls);
+        $failedAttempt  = new NpcWorthDataExtractor(new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), $failingPulls));
         $failureMessage = null;
 
         try {
@@ -655,7 +656,7 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
 
     private function createExtractor(): NpcWorthDataExtractor
     {
-        return new NpcWorthDataExtractor(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository());
+        return new NpcWorthDataExtractor(new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()));
     }
 
     private function creatureGuid(int $npcId, int $spawn): string

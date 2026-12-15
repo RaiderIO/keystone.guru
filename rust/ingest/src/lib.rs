@@ -1,0 +1,129 @@
+//! The facts keystone.guru's PHP ingest persists, from a combat log: no database, no clock.
+
+pub mod context;
+pub mod defeated;
+pub mod npc_worth;
+pub mod php;
+pub mod reference;
+
+use std::fs::File;
+use std::io::{BufRead, BufReader};
+use std::path::Path;
+
+use serde_json::Value;
+use wow_combat_log::{CombatLogEntry, CombatLogVersion, Event, Timestamp};
+
+use context::ContextTracker;
+use npc_worth::Collector;
+use reference::Reference;
+
+/// The NpcWorth facts of one uncompressed combat log file. Reads the lines the way
+/// `CombatLogService::parseCombatLog()` and `CombatLogDataExtractionService::extractData()` do.
+pub fn npc_worth_facts(
+    path: &Path,
+    reference: &Reference,
+    run_key_level: Option<i64>,
+    run_affix_ids: Option<Vec<i64>>,
+) -> Result<Value, String> {
+    let file = File::open(path)
+        .map_err(|error| format!("Unable to read file {}: {error}", path.display()))?;
+    let mut reader = BufReader::with_capacity(1 << 16, file);
+
+    let mut collector = Collector::new(reference);
+    let mut contexts = ContextTracker::new(reference, run_key_level, run_affix_ids);
+    let mut combat_log_version = CombatLogVersion::latest_retail();
+    let mut advanced_logging_enabled = true;
+    let mut line_nr = 0u64;
+    let mut bytes = Vec::new();
+
+    loop {
+        bytes.clear();
+        let read = reader
+            .read_until(b'\n', &mut bytes)
+            .map_err(|error| format!("Unable to read file {}: {error}", path.display()))?;
+        if read == 0 {
+            break;
+        }
+        line_nr += 1;
+        if !advanced_logging_enabled {
+            continue;
+        }
+
+        let mut line = bytes.as_slice();
+        line = line.strip_suffix(b"\n").unwrap_or(line);
+        line = line.strip_suffix(b"\r").unwrap_or(line);
+        let line = String::from_utf8_lossy(line);
+
+        let mut entry = CombatLogEntry::new(&line);
+        match entry.parse_event(&[], Some(combat_log_version)) {
+            Err(error) => return Err(format!("Line {line_nr}: {error}")),
+            Ok(None) => continue,
+            Ok(Some(_)) => {}
+        }
+        if entry.parsed_timestamp().is_none() {
+            continue;
+        }
+        let event = entry
+            .into_parsed_event()
+            .expect("the line parsed into an event");
+
+        match &event {
+            Event::CombatLogVersion(version) => {
+                combat_log_version = version.data.version_long;
+                advanced_logging_enabled = version.data.advanced_log_enabled;
+            }
+            Event::RioLogVersion(header) => {
+                combat_log_version = header
+                    .data
+                    .version_long()
+                    .map_err(|error| format!("Line {line_nr}: {error}"))?;
+                advanced_logging_enabled = header.data.advanced_log_enabled;
+            }
+            _ => {}
+        }
+
+        contexts
+            .track(&event)
+            .map_err(|error| format!("Line {line_nr}: {error}"))?;
+        if let Some(context) = &contexts.current {
+            collector.extract(context, &event);
+        }
+    }
+
+    Ok(collector.finish())
+}
+
+/// `Carbon::getTimestampMs()` of a line's timestamp, in UTC.
+pub fn timestamp_ms(timestamp: &Timestamp<'_>) -> i64 {
+    let days = days_from_civil(timestamp.year(), timestamp.month(), timestamp.day());
+    days * 86_400_000
+        + i64::from(timestamp.hour()) * 3_600_000
+        + i64::from(timestamp.minute()) * 60_000
+        + i64::from(timestamp.second()) * 1_000
+        + i64::from(timestamp.millisecond())
+}
+
+/// Days since 1970-01-01 of a proleptic Gregorian date.
+fn days_from_civil(year: i64, month: u32, day: u32) -> i64 {
+    let year = if month <= 2 { year - 1 } else { year };
+    let era = year.div_euclid(400);
+    let year_of_era = year - era * 400;
+    let month = i64::from(month);
+    let day_of_year =
+        (153 * (if month > 2 { month - 3 } else { month + 9 }) + 2) / 5 + i64::from(day) - 1;
+    let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
+
+    era * 146_097 + day_of_era - 719_468
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn days_from_civil_given_known_dates_returns_days_since_epoch() {
+        assert_eq!(days_from_civil(1970, 1, 1), 0);
+        assert_eq!(days_from_civil(2000, 3, 1), 11_017);
+        assert_eq!(days_from_civil(2026, 11, 21), 20_778);
+    }
+}
