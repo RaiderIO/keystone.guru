@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {HEAT_COMBINE_MODE_MAX} from '../../../constants.js';
 import {StateManager} from '../../../statemanager.js';
 import {getQueryParams} from '../../../util.js';
@@ -212,7 +211,7 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
             return;
         }
 
-        let currentFloor = getState().getCurrentFloor();
+        let currentFloor = /** @type {{id: Number}|false} */ (getState().getCurrentFloor());
         if (!currentFloor) {
             return;
         }
@@ -224,8 +223,8 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
 
             let color   = this.options.verdictColors[group.verdict] ?? '#ffffff';
             let opacity = group.low_volume ? 0.3 : 0.9;
-            let mapped  = [group.mapped_centroid.lat, group.mapped_centroid.lng];
-            let engaged = [group.engaged_centroid.lat, group.engaged_centroid.lng];
+            let mapped  = /** @type {L.LatLngTuple} */ ([group.mapped_centroid.lat, group.mapped_centroid.lng]);
+            let engaged = /** @type {L.LatLngTuple} */ ([group.engaged_centroid.lat, group.engaged_centroid.lng]);
             let popup   = this._getGroupPopupHtml(group);
 
             L.polyline([mapped, engaged], {color: color, weight: 3, opacity: opacity, dashArray: '6 4'})
@@ -255,8 +254,8 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
             `<div><strong>${escape(title)}</strong> ` +
             `<span class="badge" style="background-color: ${color}">${escape(lang.get(`js.enemy_resolution_group_verdict_${group.verdict}`))}</span></div>`,
             `<div>${escape(group.npc_names)}</div>`,
-            `<div>${escape(lang.get('js.enemy_resolution_group_resolutions', {count: group.count, routes: group.route_count, share: Math.round(group.route_share * 100)}))}</div>`,
-            `<div>${escape(lang.get('js.enemy_resolution_group_displacement', {distance: Math.round(group.displacement)}))}</div>`,
+            `<div>${escape(lang.get('js.enemy_resolution_group_resolutions', {count: group.count, routes: group.route_count, share: String(Math.round(group.route_share * 100))}))}</div>`,
+            `<div>${escape(lang.get('js.enemy_resolution_group_displacement', {distance: String(Math.round(group.displacement))}))}</div>`,
             `<div class="text-muted small">${escape(lang.get('js.enemy_resolution_group_consistency', {consistency: group.direction_consistency, ratio: group.shape_ratio ?? '-'}))}</div>`,
             `<div class="text-muted small">${escape(lang.get('js.enemy_resolution_group_seen', {first: (group.first_seen ?? '').substring(0, 10), last: (group.last_seen ?? '').substring(0, 10)}))}</div>`,
         ];
@@ -296,7 +295,7 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
             return;
         }
 
-        let currentFloor = getState().getCurrentFloor();
+        let currentFloor = /** @type {{id: Number}|false} */ (getState().getCurrentFloor());
         if (!currentFloor) {
             return;
         }

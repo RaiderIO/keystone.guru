@@ -1,10 +1,12 @@
-// @ts-nocheck
 import {COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_SPELL} from '../../../constants.js';
 import {SearchInlineHeatmapBase} from '../../base/searchinlineheatmapbase.js';
 
 /**
- * @typedef {HeatmapSearchBaseOptions} HeatmapSearchOptions
- *
+ * @typedef {import('../../base/searchinlineheatmapbase.js').HeatmapSearchBaseOptions & HeatmapSearchOwnOptions} HeatmapSearchOptions
+ */
+
+/**
+ * @typedef {Object} HeatmapSearchOwnOptions
  * @property {String} keyLevelSelector
  * @property {Number} keyLevelMin
  * @property {Number} keyLevelMax

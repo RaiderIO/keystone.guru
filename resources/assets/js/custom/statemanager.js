@@ -821,7 +821,6 @@ export class StateManager extends Signalable {
     /**
      * Fetches a handler structure from a cookie
      * @returns {[]}
-     * @private
      */
     getPullGradientHandlers() {
         let result = [];
@@ -989,7 +988,7 @@ export class StateManager extends Signalable {
      * Sends a metric for one route of a page that shows several.
      *
      * @param {String} publicKey
-     * @param {String} category
+     * @param {Number} category
      * @param {String} tag
      * @param {Number} value
      */

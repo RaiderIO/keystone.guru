@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {MapContextDungeonRoute} from '../../../../mapcontext/mapcontextdungeonroute.js';
 import {RowElement} from './rowelement.js';
 
@@ -39,7 +38,7 @@ export class RowElementFloorSwitch extends RowElement {
     _floorSwitchRowClicked() {
         let targetFloorId = parseInt($(this).data('id'));
         let state = getState();
-        if (!state.isCurrentDungeonFacadeEnabled() && state.getCurrentFloor().id !== targetFloorId) {
+        if (!state.isCurrentDungeonFacadeEnabled() && /** @type {{id: Number}} */ (state.getCurrentFloor()).id !== targetFloorId) {
             state.setFloorId(targetFloorId);
         }
     }

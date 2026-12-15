@@ -1,4 +1,3 @@
-// @ts-nocheck
 export class HeatOptionMaxZoomHandler {
     constructor(min, max) {
         this.min = min;

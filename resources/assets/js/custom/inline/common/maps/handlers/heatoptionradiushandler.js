@@ -1,4 +1,3 @@
-// @ts-nocheck
 export class HeatOptionRadiusHandler {
     constructor(min, max) {
         this.min = min;

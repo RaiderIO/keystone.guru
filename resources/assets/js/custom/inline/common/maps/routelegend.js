@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.js';
 import {InlineCode} from '../../inlinecode.js';
+
+/** @typedef {import('../../../routeoverlay/routeoverlaymanager.js').RouteOverlayLegendEntry} RouteOverlayLegendEntry */
 
 /**
  * @typedef {Object} CommonMapsRouteLegendOptions
@@ -121,7 +122,7 @@ export class CommonMapsRouteLegend extends InlineCode {
                     }
                 })
                 .on('focusout', (event) => {
-                    if (!this.contains(event.relatedTarget)) {
+                    if (!this.contains(/** @type {Node|null} */ (event.relatedTarget))) {
                         self._setFocused(null);
                     }
                 });
@@ -156,12 +157,12 @@ export class CommonMapsRouteLegend extends InlineCode {
             author: entry.authorName === null ? null : lang.get('js.route_legend_author', {name: entry.authorName}),
             pulls: entry.pullCount === 1 ?
                 lang.get('js.dungeonroute_picker_pulls_one') :
-                lang.get('js.dungeonroute_picker_pulls_many', {count: entry.pullCount}),
+                lang.get('js.dungeonroute_picker_pulls_many', {count: String(entry.pullCount)}),
             forces: enemyForcesRequired > 0 ?
                 `${(entry.enemyForces / enemyForcesRequired * 100).toFixed(1)}%` :
                 `${entry.enemyForces}`,
             forces_title: enemyForcesRequired > 0 ?
-                lang.get('js.dungeonroute_picker_enemy_forces', {count: entry.enemyForces, required: enemyForcesRequired}) :
+                lang.get('js.dungeonroute_picker_enemy_forces', {count: String(entry.enemyForces), required: String(enemyForcesRequired)}) :
                 null,
             only_here_title: lang.get('js.route_legend_only_here_title'),
             url: entry.url,
@@ -187,7 +188,7 @@ export class CommonMapsRouteLegend extends InlineCode {
         $onlyHere.prop('hidden', entry.onlyHereCount === null)
             .toggleClass('route_legend_only_here_some', entry.onlyHereCount > 0);
         if (entry.onlyHereCount !== null) {
-            $onlyHere.text(lang.get('js.route_legend_only_here', {count: entry.onlyHereCount}));
+            $onlyHere.text(lang.get('js.route_legend_only_here', {count: String(entry.onlyHereCount)}));
         }
     }
 

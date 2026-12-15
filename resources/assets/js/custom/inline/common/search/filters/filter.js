@@ -32,10 +32,16 @@ export class SearchFilter {
         });
     }
 
+    /**
+     * @returns {*}
+     */
     getValue() {
 
     }
 
+    /**
+     * @returns {*}
+     */
     getDefaultValue() {
         return '';
     }

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.js';
 import {InlineCode} from '../../inlinecode.js';
 
@@ -32,7 +31,7 @@ export class CommonMapsDungeonRouteCompare extends InlineCode {
         this.routeOverlayManager = this._createRouteOverlayManager(map, this.options.maxRoutes);
         map.routeOverlayManager = this.routeOverlayManager;
 
-        let dungeonRoutes = getState().getMapContext().getDungeonRoutes();
+        let dungeonRoutes = /** @type {MapContextDungeonRouteCompare} */ (getState().getMapContext()).getDungeonRoutes();
         for (let i = 0; i < dungeonRoutes.length; i++) {
             this.routeOverlayManager.add(dungeonRoutes[i]);
         }

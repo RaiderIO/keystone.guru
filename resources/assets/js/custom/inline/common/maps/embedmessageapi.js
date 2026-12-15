@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED} from '../../../constants.js';
 import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.js';
 import {InlineCode} from '../../inlinecode.js';
@@ -21,6 +20,13 @@ import {InlineCode} from '../../inlinecode.js';
  */
 
 /**
+ * @callback EmbedMessageApiReply
+ * @param {string} functionName
+ * @param {Object} data
+ * @returns {void}
+ */
+
+/**
  * The postMessage API through which the page embedding us drives the embed. Documented in
  * docs/developer/embed.md and docs/developer/embed_heatmap.md.
  *
@@ -37,7 +43,7 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
             'raider.io',
             'raiderio.dev',
         ];
-        /** @type {Object<string, function(Object, function(string, Object))>} */
+        /** @type {Object<string, (data: Object, reply: EmbedMessageApiReply) => void>} */
         this.handlers = {
             getMdtString: this._getMdtString.bind(this),
             setFilters: this._setFilters.bind(this),
@@ -101,7 +107,7 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
 
         let requestId = event.data.requestId;
         let reply = function (functionName, data) {
-            event.source.postMessage({function: functionName, requestId: requestId, ...data}, event.origin);
+            /** @type {Window} */ (event.source).postMessage({function: functionName, requestId: requestId, ...data}, event.origin);
         };
 
         if (!this.handlers.hasOwnProperty(event.data.function)) {
@@ -141,7 +147,7 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
      * Replies { mdtString }, or { mdtString: null, error } when no string could be made.
      *
      * @param {Object} data
-     * @param {function(string, Object)} reply
+     * @param {EmbedMessageApiReply} reply
      * @private
      */
     _getMdtString(data, reply) {
@@ -162,7 +168,7 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
             mdtExportUrl = this.options.mdtStringCopyEnabled ? dungeonRoute.mdtExportUrl : null;
         } else if (this.options.mdtStringCopyEnabled) {
             // The explore and heatmap embeds have a map context without a dungeon route, hence no signed export url
-            mdtExportUrl = getState().getMapContext().getMdtExportUrl?.();
+            mdtExportUrl = /** @type {Partial<MapContextDungeonRoute>} */ (getState().getMapContext()).getMdtExportUrl?.();
         }
 
         if (!mdtExportUrl) {
@@ -196,7 +202,7 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
      * Replies {routes, differences, emphasis}: every route on the map with its state.
      *
      * @param {Object} data
-     * @param {function(string, Object)} reply
+     * @param {EmbedMessageApiReply} reply
      * @private
      */
     _getRoutes(data, reply) {
@@ -207,7 +213,7 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
      * Switches the route {publicKey} on or off as {visible} says, then replies as getRoutes does.
      *
      * @param {Object} data
-     * @param {function(string, Object)} reply
+     * @param {EmbedMessageApiReply} reply
      * @private
      */
     _setRouteVisibility(data, reply) {
@@ -229,7 +235,7 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
      * Emphasises the route {publicKey}, or none when it is null, then replies as getRoutes does.
      *
      * @param {Object} data
-     * @param {function(string, Object)} reply
+     * @param {EmbedMessageApiReply} reply
      * @private
      */
     _setRouteEmphasis(data, reply) {
@@ -247,7 +253,7 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
      * Shows the differences between the routes or not, as {enabled} says, then replies as getRoutes does.
      *
      * @param {Object} data
-     * @param {function(string, Object)} reply
+     * @param {EmbedMessageApiReply} reply
      * @private
      */
     _setDifferences(data, reply) {
@@ -261,7 +267,7 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
     }
 
     /**
-     * @param {function(string, Object)} reply
+     * @param {EmbedMessageApiReply} reply
      * @private
      */
     _replyRoutes(reply) {
@@ -307,7 +313,7 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
      * @private
      */
     _findDungeonRoute(publicKey) {
-        let dungeonRoutes = getState().getMapContext().getDungeonRoutes?.() ?? [];
+        let dungeonRoutes = /** @type {Partial<MapContextDungeonRouteCompare>} */ (getState().getMapContext()).getDungeonRoutes?.() ?? [];
 
         return dungeonRoutes.find(dungeonRoute => dungeonRoute.publicKey === publicKey) ?? null;
     }
@@ -364,8 +370,7 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
      * @private
      */
     _setFilters(data) {
-        /** @type CommonMapsHeatmapSearchSidebar|InlineCode[] */
-        let heatmapSearchSidebar = _inlineManager.getInlineCode('common/maps/heatmapsearchsidebar');
+        let heatmapSearchSidebar = /** @type {CommonMapsHeatmapSearchSidebar|InlineCode[]} */ (_inlineManager.getInlineCode('common/maps/heatmapsearchsidebar'));
         if (!(heatmapSearchSidebar instanceof InlineCode)) {
             console.error('Unable to find sidebar!');
             return;
