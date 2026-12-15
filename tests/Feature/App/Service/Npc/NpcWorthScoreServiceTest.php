@@ -207,6 +207,24 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function getScoresForNpc_givenOnlyMetricsOfAnotherSeason_scoresNoDungeon(): void
+    {
+        // Arrange
+        $metric = NpcWorthMetric::factory()->make(['season_id' => $this->getOtherSeasonId(), 'dungeon_id' => $this->dungeon->id]);
+        $metric->setRelation('dungeon', $this->dungeon);
+        $repository = $this->createMock(NpcWorthMetricRepositoryInterface::class);
+        $repository->method('getForNpc')->willReturn(collect([$metric]));
+        $repository->expects($this->never())->method('getForDungeon');
+        $service = new NpcWorthScoreService($repository, app(CacheServiceInterface::class), app(SeasonServiceInterface::class), app(NpcWorthScoreServiceLoggingInterface::class));
+
+        // Act
+        $scores = $service->getScoresForNpc(new Npc(['id' => $metric->npc_id]));
+
+        // Assert
+        $this->assertCount(0, $scores);
+    }
+
+    #[Test]
     public function getScoresForDungeon_givenAnOlderMappingVersion_usesItsEnemyForces(): void
     {
         // Arrange

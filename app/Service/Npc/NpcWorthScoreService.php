@@ -33,16 +33,8 @@ class NpcWorthScoreService implements NpcWorthScoreServiceInterface
     public function getScoresForDungeon(Dungeon $dungeon, ?MappingVersion $mappingVersion = null): Collection
     {
         $season = $this->getSeasonForDungeon($dungeon);
-        if ($season === null) {
-            return collect();
-        }
 
-        $metrics = $this->npcWorthMetricRepository->getForDungeon($dungeon->id, $season->id, $this->getMinRuns())
-            ->each(static fn(NpcWorthMetric $metric) => $metric->setRelation('season', $season));
-
-        return $metrics->isEmpty()
-            ? collect()
-            : $this->createCalculator($mappingVersion ?? $dungeon->getCurrentMappingVersionOrDefault(null))->calculate($metrics);
+        return $season === null ? collect() : $this->getScoresForDungeonSeason($dungeon, $season, $mappingVersion);
     }
 
     public function getScoresForNpc(Npc $npc): Collection
@@ -58,7 +50,12 @@ class NpcWorthScoreService implements NpcWorthScoreServiceInterface
                     return collect();
                 }
 
-                return $this->getScoresForDungeon($dungeon)
+                $season = $this->getSeasonForDungeon($dungeon);
+                if ($season === null || !$dungeonMetrics->contains(static fn(NpcWorthMetric $metric) => $metric->season_id === $season->id)) {
+                    return collect();
+                }
+
+                return $this->getScoresForDungeonSeason($dungeon, $season, null)
                     ->filter(static fn(NpcWorthScore $score) => $score->metric->npc_id === $npc->id)
                     ->each(static fn(NpcWorthScore $score) => $score->metric->setRelation('dungeon', $dungeon));
             })
@@ -95,6 +92,19 @@ class NpcWorthScoreService implements NpcWorthScoreServiceInterface
     public function forgetMapContextScores(int $dungeonId): void
     {
         $this->cacheService->dropHashCache($this->getMapContextScoresHashKey($dungeonId));
+    }
+
+    /**
+     * @return Collection<int, NpcWorthScore>
+     */
+    private function getScoresForDungeonSeason(Dungeon $dungeon, Season $season, ?MappingVersion $mappingVersion): Collection
+    {
+        $metrics = $this->npcWorthMetricRepository->getForDungeon($dungeon->id, $season->id, $this->getMinRuns())
+            ->each(static fn(NpcWorthMetric $metric) => $metric->setRelation('season', $season));
+
+        return $metrics->isEmpty()
+            ? collect()
+            : $this->createCalculator($mappingVersion ?? $dungeon->getCurrentMappingVersionOrDefault(null))->calculate($metrics);
     }
 
     private function getMapContextScoresHashKey(int $dungeonId): string

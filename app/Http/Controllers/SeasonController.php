@@ -6,6 +6,8 @@ use App\Http\Requests\SeasonFormRequest;
 use App\Models\Affix;
 use App\Models\Expansion;
 use App\Models\Season;
+use App\Models\SeasonNpcWorthSetting;
+use App\Repositories\Interfaces\SeasonNpcWorthSettingRepositoryInterface;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +18,11 @@ use Session;
 
 class SeasonController extends Controller
 {
+    public function __construct(
+        private readonly SeasonNpcWorthSettingRepositoryInterface $seasonNpcWorthSettingRepository,
+    ) {
+    }
+
     /**
      * @throws Exception
      */
@@ -32,7 +39,7 @@ class SeasonController extends Controller
             $validated['seasonal_affix_id'] = null;
         }
 
-        $validated['npc_worth_key_level_brackets'] = $request->getNpcWorthKeyLevelBrackets();
+        unset($validated['npc_worth_key_level_brackets']);
 
         $dungeonIds = $validated['dungeon_ids'] ?? [];
         unset($validated['dungeon_ids']);
@@ -61,6 +68,7 @@ class SeasonController extends Controller
         }
 
         $season->syncDungeons($dungeonIds);
+        $this->seasonNpcWorthSettingRepository->setKeyLevelBrackets($season->id, $request->getNpcWorthKeyLevelBrackets());
 
         return $season;
     }
@@ -76,6 +84,7 @@ class SeasonController extends Controller
             'seasonalAffixSelect'             => $this->getSeasonalAffixSelect(),
             'selectedDungeonIds'              => [],
             'defaultNpcWorthKeyLevelBrackets' => $this->getDefaultNpcWorthKeyLevelBrackets(),
+            'npcWorthKeyLevelBrackets'        => '',
         ]);
     }
 
@@ -90,6 +99,7 @@ class SeasonController extends Controller
             'selectedDungeonIds'              => $season->seasonDungeons()->pluck('dungeon_id')->toArray(),
             'season'                          => $season,
             'defaultNpcWorthKeyLevelBrackets' => $this->getDefaultNpcWorthKeyLevelBrackets(),
+            'npcWorthKeyLevelBrackets'        => implode(', ', $this->seasonNpcWorthSettingRepository->getKeyLevelBrackets($season->id) ?? []),
         ]);
     }
 
@@ -138,7 +148,7 @@ class SeasonController extends Controller
 
     private function getDefaultNpcWorthKeyLevelBrackets(): string
     {
-        return implode(', ', Season::normalizeKeyLevelBrackets(config('keystoneguru.combat_log_worth_observations.metrics.key_level_brackets')));
+        return implode(', ', SeasonNpcWorthSetting::resolveKeyLevelBrackets(null));
     }
 
     /**

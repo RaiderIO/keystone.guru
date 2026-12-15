@@ -7,7 +7,9 @@ use App\Models\Dungeon;
 use App\Models\Expansion;
 use App\Models\Laratrust\Role;
 use App\Models\Season;
+use App\Models\SeasonNpcWorthSetting;
 use App\Models\User;
+use App\Repositories\Interfaces\SeasonNpcWorthSettingRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -477,9 +479,10 @@ final class AdminSeasonControllerTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertSame([2, 10, 17], self::freshModel($season)->npc_worth_key_level_brackets);
+            $this->assertSame([2, 10, 17], app(SeasonNpcWorthSettingRepositoryInterface::class)->getKeyLevelBrackets($season->id));
             $response->assertSee('value="2, 10, 17"', false);
         } finally {
+            SeasonNpcWorthSetting::query()->where('season_id', $season->id)->delete();
             $season->delete();
         }
     }
@@ -496,8 +499,9 @@ final class AdminSeasonControllerTest extends PublicTestCase
 
             // Assert
             $response->assertOk();
-            $this->assertNull(self::freshModel($season)->npc_worth_key_level_brackets);
+            $this->assertNull(app(SeasonNpcWorthSettingRepositoryInterface::class)->getKeyLevelBrackets($season->id));
         } finally {
+            SeasonNpcWorthSetting::query()->where('season_id', $season->id)->delete();
             $season->delete();
         }
     }
@@ -514,8 +518,9 @@ final class AdminSeasonControllerTest extends PublicTestCase
 
             // Assert
             $response->assertSessionHasErrors('npc_worth_key_level_brackets');
-            $this->assertSame([2, 5], self::freshModel($season)->npc_worth_key_level_brackets);
+            $this->assertSame([2, 5], app(SeasonNpcWorthSettingRepositoryInterface::class)->getKeyLevelBrackets($season->id));
         } finally {
+            SeasonNpcWorthSetting::query()->where('season_id', $season->id)->delete();
             $season->delete();
         }
     }
@@ -572,18 +577,20 @@ final class AdminSeasonControllerTest extends PublicTestCase
      */
     private function createSeasonForBrackets(int $index, ?array $brackets): Season
     {
-        return Season::create([
-            'expansion_id'                 => Expansion::query()->firstOrFail()->id,
-            'index'                        => $index,
-            'start'                        => '2026-01-01 00:00:00',
-            'active'                       => false,
-            'presets'                      => 0,
-            'affix_group_count'            => 4,
-            'start_affix_group_index'      => 0,
-            'key_level_min'                => 2,
-            'key_level_max'                => 30,
-            'npc_worth_key_level_brackets' => $brackets,
+        $season = Season::create([
+            'expansion_id'            => Expansion::query()->firstOrFail()->id,
+            'index'                   => $index,
+            'start'                   => '2026-01-01 00:00:00',
+            'active'                  => false,
+            'presets'                 => 0,
+            'affix_group_count'       => 4,
+            'start_affix_group_index' => 0,
+            'key_level_min'           => 2,
+            'key_level_max'           => 30,
         ]);
+        app(SeasonNpcWorthSettingRepositoryInterface::class)->setKeyLevelBrackets($season->id, $brackets);
+
+        return $season;
     }
 
     /**

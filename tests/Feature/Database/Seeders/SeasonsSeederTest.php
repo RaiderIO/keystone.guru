@@ -3,6 +3,7 @@
 namespace Tests\Feature\Database\Seeders;
 
 use App\Models\Season;
+use App\Repositories\Interfaces\SeasonNpcWorthSettingRepositoryInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -15,6 +16,25 @@ use Tests\TestCases\PublicTestCase;
 #[Group('SeasonsSeeder')]
 final class SeasonsSeederTest extends PublicTestCase
 {
+    #[Test]
+    public function run_givenAdminSetNpcWorthKeyLevelBrackets_leavesThemIntact(): void
+    {
+        // Arrange
+        $repository = app(SeasonNpcWorthSettingRepositoryInterface::class);
+        $original   = $repository->getKeyLevelBrackets(Season::SEASON_MIDNIGHT_S1);
+        $repository->setKeyLevelBrackets(Season::SEASON_MIDNIGHT_S1, [2, 11, 18]);
+
+        try {
+            // Act
+            $this->artisan('db:seedone', ['className' => 'SeasonsSeeder'])->assertSuccessful();
+
+            // Assert
+            $this->assertSame([2, 11, 18], $repository->getKeyLevelBrackets(Season::SEASON_MIDNIGHT_S1));
+        } finally {
+            $repository->setKeyLevelBrackets(Season::SEASON_MIDNIGHT_S1, $original);
+        }
+    }
+
     #[Test]
     public function run_givenSeededDatabase_mirrorsTheAllSeasonsConstant(): void
     {

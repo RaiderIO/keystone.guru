@@ -7,6 +7,7 @@ use App\Models\Dungeon;
 use App\Models\Expansion;
 use App\Models\Laratrust\Role;
 use App\Models\Season;
+use App\Models\SeasonNpcWorthSetting;
 use Auth;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -64,7 +65,7 @@ class SeasonFormRequest extends FormRequest
             return null;
         }
 
-        return Season::normalizeKeyLevelBrackets(explode(',', $brackets));
+        return SeasonNpcWorthSetting::normalizeKeyLevelBrackets(explode(',', $brackets));
     }
 
     /**

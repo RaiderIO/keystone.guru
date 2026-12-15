@@ -12,8 +12,7 @@
         "key_level_min": 2,
         "key_level_max": 25,
         "item_level_min": null,
-        "item_level_max": null,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": null
     },
     {
         "id": 2,
@@ -28,8 +27,7 @@
         "key_level_min": 2,
         "key_level_max": 25,
         "item_level_min": null,
-        "item_level_max": null,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": null
     },
     {
         "id": 3,
@@ -44,8 +42,7 @@
         "key_level_min": 2,
         "key_level_max": 25,
         "item_level_min": null,
-        "item_level_max": null,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": null
     },
     {
         "id": 4,
@@ -60,8 +57,7 @@
         "key_level_min": 2,
         "key_level_max": 25,
         "item_level_min": null,
-        "item_level_max": null,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": null
     },
     {
         "id": 5,
@@ -76,8 +72,7 @@
         "key_level_min": 2,
         "key_level_max": 30,
         "item_level_min": null,
-        "item_level_max": null,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": null
     },
     {
         "id": 6,
@@ -92,8 +87,7 @@
         "key_level_min": 2,
         "key_level_max": 30,
         "item_level_min": null,
-        "item_level_max": null,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": null
     },
     {
         "id": 7,
@@ -108,8 +102,7 @@
         "key_level_min": 2,
         "key_level_max": 30,
         "item_level_min": null,
-        "item_level_max": null,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": null
     },
     {
         "id": 8,
@@ -124,8 +117,7 @@
         "key_level_min": 2,
         "key_level_max": 30,
         "item_level_min": null,
-        "item_level_max": null,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": null
     },
     {
         "id": 9,
@@ -140,8 +132,7 @@
         "key_level_min": 2,
         "key_level_max": 30,
         "item_level_min": null,
-        "item_level_max": null,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": null
     },
     {
         "id": 10,
@@ -156,8 +147,7 @@
         "key_level_min": 2,
         "key_level_max": 30,
         "item_level_min": null,
-        "item_level_max": null,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": null
     },
     {
         "id": 11,
@@ -172,8 +162,7 @@
         "key_level_min": 2,
         "key_level_max": 30,
         "item_level_min": null,
-        "item_level_max": null,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": null
     },
     {
         "id": 12,
@@ -188,8 +177,7 @@
         "key_level_min": 2,
         "key_level_max": 30,
         "item_level_min": null,
-        "item_level_max": null,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": null
     },
     {
         "id": 13,
@@ -204,8 +192,7 @@
         "key_level_min": 2,
         "key_level_max": 22,
         "item_level_min": null,
-        "item_level_max": null,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": null
     },
     {
         "id": 14,
@@ -220,8 +207,7 @@
         "key_level_min": 2,
         "key_level_max": 25,
         "item_level_min": 580,
-        "item_level_max": 640,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": 640
     },
     {
         "id": 15,
@@ -236,8 +222,7 @@
         "key_level_min": 2,
         "key_level_max": 25,
         "item_level_min": 620,
-        "item_level_max": 680,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": 680
     },
     {
         "id": 16,
@@ -252,8 +237,7 @@
         "key_level_min": 2,
         "key_level_max": 25,
         "item_level_min": 680,
-        "item_level_max": 740,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": 740
     },
     {
         "id": 17,
@@ -268,8 +252,7 @@
         "key_level_min": 2,
         "key_level_max": 25,
         "item_level_min": 240,
-        "item_level_max": 300,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": 300
     },
     {
         "id": 18,
@@ -284,7 +267,6 @@
         "key_level_min": 2,
         "key_level_max": 25,
         "item_level_min": 280,
-        "item_level_max": 360,
-        "npc_worth_key_level_brackets": null
+        "item_level_max": 360
     }
 ]

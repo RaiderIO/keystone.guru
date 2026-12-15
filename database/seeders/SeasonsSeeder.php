@@ -37,17 +37,14 @@ class SeasonsSeeder extends Seeder implements TableSeederInterface
                 'start'             => $seasonData['start'],
                 // Defaults to true for entries exported before 'active' existed, so existing
                 // seasons.json rows don't need a hand-edit to keep seeding successfully.
-                'active'                       => $seasonData['active'] ?? true,
-                'presets'                      => $seasonData['presets'],
-                'affix_group_count'            => $seasonData['affix_group_count'],
-                'start_affix_group_index'      => $seasonData['start_affix_group_index'],
-                'key_level_min'                => $seasonData['key_level_min'],
-                'key_level_max'                => $seasonData['key_level_max'],
-                'item_level_min'               => $seasonData['item_level_min'],
-                'item_level_max'               => $seasonData['item_level_max'],
-                'npc_worth_key_level_brackets' => isset($seasonData['npc_worth_key_level_brackets'])
-                    ? json_encode($seasonData['npc_worth_key_level_brackets'], JSON_THROW_ON_ERROR)
-                    : null,
+                'active'                  => $seasonData['active'] ?? true,
+                'presets'                 => $seasonData['presets'],
+                'affix_group_count'       => $seasonData['affix_group_count'],
+                'start_affix_group_index' => $seasonData['start_affix_group_index'],
+                'key_level_min'           => $seasonData['key_level_min'],
+                'key_level_max'           => $seasonData['key_level_max'],
+                'item_level_min'          => $seasonData['item_level_min'],
+                'item_level_max'          => $seasonData['item_level_max'],
             ];
         }
 

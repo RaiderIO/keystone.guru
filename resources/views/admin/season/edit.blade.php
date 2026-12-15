@@ -10,6 +10,7 @@ use Illuminate\Support\Collection;
  * @var Collection<int, string> $availableSeasonIds Only present when creating a new season.
  * @var array<int, int>         $selectedDungeonIds
  * @var string                  $defaultNpcWorthKeyLevelBrackets
+ * @var string                  $npcWorthKeyLevelBrackets
  */
 ?>
 
@@ -136,7 +137,7 @@ use Illuminate\Support\Collection;
 
         <div class="mb-3{{ $errors->has('npc_worth_key_level_brackets') ? ' has-error' : '' }}">
             {{ html()->label(__('view_admin.season.edit.npc_worth_key_level_brackets'), 'npc_worth_key_level_brackets') }}
-            {{ html()->text('npc_worth_key_level_brackets', old('npc_worth_key_level_brackets', implode(', ', ($season ?? null)?->npc_worth_key_level_brackets ?? [])))->class('form-control') }}
+            {{ html()->text('npc_worth_key_level_brackets', old('npc_worth_key_level_brackets', $npcWorthKeyLevelBrackets))->class('form-control') }}
             <small class="text-muted d-block">{{ __('view_admin.season.edit.npc_worth_key_level_brackets_help', ['default' => $defaultNpcWorthKeyLevelBrackets]) }}</small>
             @include('common.forms.form-error', ['key' => 'npc_worth_key_level_brackets'])
         </div>
