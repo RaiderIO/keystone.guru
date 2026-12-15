@@ -36,6 +36,40 @@ declare module 'leaflet' {
         let UserMousePosition: ProjectDrawHandler;
     }
 
+    /** Leaflet.draw internals that custom/mapcontrols/drawcontrols.js patches or calls. */
+    interface Toolbar {
+        options: any;
+        _modes: Record<string, {handler: Handler; button: HTMLElement}>;
+
+        disable(): void;
+    }
+
+    interface EditToolbar {
+        _checkDisabled(): void;
+
+        _save(): void;
+
+        _clearAllLayers(): void;
+    }
+
+    namespace Draw {
+        interface Feature {
+            type: string;
+
+            completeShape?(): void;
+
+            deleteLastVertex?(): void;
+        }
+    }
+
+    namespace Edit {
+        interface PolyVerticesEdit {
+            _poly: Polyline & {options: PolylineOptions & {allowVertexCreationDuringEdit?: boolean}};
+
+            _createMiddleMarker(marker1: Marker, marker2: Marker): void;
+        }
+    }
+
     namespace Localization {
         /** Filled from lang/{locale}/leafletdraw.php. */
         interface DrawHandlers {

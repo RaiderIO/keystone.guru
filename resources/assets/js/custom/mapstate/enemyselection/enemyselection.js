@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {Enemy} from '../../models/enemy.ts';
 import {MapObjectMapState} from '../mapobjectmapstate.js';
 
@@ -106,7 +105,7 @@ export class EnemySelection extends MapObjectMapState {
 
         // Revert all things we did to enemies
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
-        $.each(enemyMapObjectGroup.objects, function (i, enemy) {
+        $.each(enemyMapObjectGroup.objects, function (i, /** @type {Enemy} */ enemy) {
             // Enemies no longer present themselves as selectable
             if (enemy.isSelectable()) {
                 enemy.setSelectable(false);

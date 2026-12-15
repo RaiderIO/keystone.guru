@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {DungeonMap} from '../dungeonmap.js';
 import {getHandlebarsDefaultVariables} from '../util.js';
 import {MapControl} from './mapcontrol.js';
@@ -10,6 +9,8 @@ export class FactionDisplayControls extends MapControl {
         let self = this;
 
         this.map = map;
+        /** @type {HTMLElement|null} */
+        this.domElement = null;
 
         this.mapControlOptions = {
             onAdd: function (leafletMap) {
@@ -21,9 +22,9 @@ export class FactionDisplayControls extends MapControl {
                 let data = $.extend({}, getHandlebarsDefaultVariables(), {factions: factionsData});
 
                 // Build the status bar from the template
-                self.domElement = $(template(data));
+                let $domElement = $(template(data));
 
-                self.domElement.find('.map_faction_display_control').unbind('click').bind('click', function (e) {
+                $domElement.find('.map_faction_display_control').unbind('click').bind('click', function (e) {
                     let root = $(e.currentTarget);
                     let allRadios = $('#map_faction_display_controls .radiobutton');
                     let checkbox = root.find('.radiobutton');
@@ -48,7 +49,7 @@ export class FactionDisplayControls extends MapControl {
                     return false;
                 });
 
-                self.domElement = self.domElement[0];
+                self.domElement = $domElement[0];
 
                 return self.domElement;
             }

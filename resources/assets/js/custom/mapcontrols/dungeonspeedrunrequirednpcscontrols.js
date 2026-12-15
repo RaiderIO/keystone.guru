@@ -1,7 +1,8 @@
-// @ts-nocheck
 import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.js';
 import {StateManager} from '../statemanager.js';
 import {MapControl} from './mapcontrol.js';
+
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 
 export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
     constructor(map) {
@@ -12,6 +13,8 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
 
         this.loaded = false;
         this.map = map;
+        /** @type {HTMLElement|null} */
+        this.statusbar = null;
 
         // On route load, this will also fill the enemy forces to the value they should be as the route is loaded
         let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
@@ -37,9 +40,7 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
                 let template = Handlebars.templates['map_dungeon_speedrun_required_npcs_template'];
 
                 // Build the status bar from the template
-                self.statusbar = $(template({}));
-
-                self.statusbar = self.statusbar[0];
+                self.statusbar = $(template({}))[0];
 
                 self.refreshUI();
 
@@ -122,7 +123,7 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
         let $dungeonSpeedrunRequiredNpcsOverflow = $('#edit_route_dungeon_speedrun_required_npcs_container_overflow');
         $dungeonSpeedrunRequiredNpcsOverflow.empty();
 
-        let currentFloor = getState().getCurrentFloor();
+        let currentFloor = /** @type {Floor} */ (getState().getCurrentFloor());
         let currentFloorId = currentFloor.id;
         // The facade floor is a synthetic, combined view - required npcs are only ever assigned
         // to real floors, so a floor_id comparison would always send every npc to the overflow
@@ -131,7 +132,7 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
 
         $('#edit_route_dungeon_speedrun_required_npcs_toggle_container').toggle(!isFacadeFloor);
 
-        let mapContext = getState().getMapContext();
+        let mapContext = /** @type {MapContextDungeonRoute} */ (getState().getMapContext());
         let requiredNpcs = mapContext.getDungeonSpeedrunRequiredNpcs(mapContext.getDungeonDifficulty());
         for (let index in requiredNpcs) {
             let $targetContainer = $dungeonSpeedrunRequiredNpcs;

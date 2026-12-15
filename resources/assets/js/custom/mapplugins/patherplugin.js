@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {MapPlugin} from './mapplugin.js';
 
@@ -15,7 +14,7 @@ export class PatherPlugin extends MapPlugin {
         let self = this;
 
         this.pather = new L.Pather();
-        this.pather.on('created', function (patherEvent) {
+        this.pather.on('created', /** @param {import('leaflet').PatherCreatedEvent} patherEvent */ function (patherEvent) {
             // Add the newly created polyline to our system
             let mapObjectGroup = self.map.mapObjectGroupManager.getBrushlineMapObjectGroup();
 

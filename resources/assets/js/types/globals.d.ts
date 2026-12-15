@@ -36,10 +36,24 @@ declare var AntPath: any;
 declare var Grapick: any;
 declare var simplebar: any;
 declare var Draggable: typeof import('@shopify/draggable');
-// lang.js turns a number replacement into text too, as long as its placeholder is not capitalised
+// lang.js keeps its messages and locale as public fields, which its own typings leave out.
+// It also turns a number replacement into text, as long as its placeholder is not capitalised.
 declare var lang: import('lang.js').default & {
+    messages: Record<string, any>;
+    locale: string;
     get(key: string, replacements?: Record<string, string | number>, locale?: string): string;
 };
+
+// Added by resources/assets/js/custom/inline/layouts/app.js
+interface JQuery<TElement = HTMLElement> {
+    refreshTooltips(): void;
+    toggleTooltips(enabled?: boolean): void;
+}
+
+// Google AdSense's command queue; an array until its script loads and replaces it
+interface Window {
+    adsbygoogle?: object[];
+}
 
 // Copied to public/js/lib by scripts/build/copy.mjs and loaded with a <script> tag
 declare var Chart: typeof import('chart.js').Chart;

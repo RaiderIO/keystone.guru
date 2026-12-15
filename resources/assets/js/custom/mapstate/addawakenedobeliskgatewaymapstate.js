@@ -1,7 +1,8 @@
-// @ts-nocheck
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {MapIcon} from '../models/mapicon.ts';
 import {MapObjectMapState} from './mapobjectmapstate.js';
+
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 
 export class AddAwakenedObeliskGatewayMapState extends MapObjectMapState {
     constructor(map, sourceMapObject) {
@@ -30,7 +31,7 @@ export class AddAwakenedObeliskGatewayMapState extends MapObjectMapState {
         console.assert(this instanceof AddAwakenedObeliskGatewayMapState, 'this is not a AddAwakenedObeliskGatewayMapState', this);
         super.stop();
 
-        this.sourceMapObject.floor_id = getState().getCurrentFloor().id;
+        this.sourceMapObject.floor_id = /** @type {Floor} */ (getState().getCurrentFloor()).id;
 
         let mapIconManager = this.map.mapObjectGroupManager.getMapIconMapObjectGroup();
         mapIconManager.unregister(MapObjectGroup.SIGNALS.SAVE_SUCCESS, this);

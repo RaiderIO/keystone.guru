@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {KillZone} from '../models/killzone.ts';
 import {MapObjectMapState} from './mapobjectmapstate.js';
+
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 
 export class AddKillZoneMapState extends MapObjectMapState {
     constructor(map, killZone) {
@@ -22,7 +23,7 @@ export class AddKillZoneMapState extends MapObjectMapState {
 
     stop() {
         console.assert(this instanceof AddKillZoneMapState, 'this is not a AddKillZoneMapState', this);
-        this.sourceMapObject.floor_id = getState().getCurrentFloor().id;
+        this.sourceMapObject.floor_id = /** @type {Floor} */ (getState().getCurrentFloor()).id;
 
         super.stop();
     }
