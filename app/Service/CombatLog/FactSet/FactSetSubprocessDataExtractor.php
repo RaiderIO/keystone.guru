@@ -17,10 +17,12 @@ use Illuminate\Support\Collection;
 use Wotuu\WowCombatLog\BaseEvent;
 
 /**
- * Every extractor the Rust `ingest facts` subprocess ports (CreateMissingNpc, SpellData, WalkGraph, EncounterMechanic, NpcWorth), with the file's FactSet taken from
- * the subprocess instead of from every line, and persisted by {@see FactSetApplier} the way the per-line extractors
- * persist it. When the subprocess gives no usable facts, {@see FactSetFileExtractor} reads the file instead, for every
- * section at once, so the file's other extractors and its ParsedCombatLog marker never depend on the binary.
+ * Every extractor the Rust `ingest facts` subprocess ports (NpcWorth, WalkGraph, EncounterMechanic, CreateMissingNpc,
+ * SpellData, NpcCharacteristic, SpellCounter, ImmunityBypass), with the file's FactSet taken from the subprocess instead
+ * of from every line, and persisted by {@see FactSetApplier} the way the per-line extractors persist it. When the
+ * subprocess gives no usable facts, {@see FactSetFileExtractor} reads the file instead, for every section at once, so
+ * the file's other extractors and its ParsedCombatLog marker never depend on the binary. A missing binary is reported
+ * for the first file of a process only.
  */
 class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileDataExtractorInterface
 {
@@ -193,7 +195,9 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         try {
             return $this->process->extract($filePath, $reference, $runKeyLevel, $runAffixIds);
         } catch (FactSetProcessException $exception) {
-            $this->log->extractFileSubprocessFailedFallingBack($combatLogFilePath, $exception->getMessage());
+            if (!$exception instanceof FactSetBinaryMissingException || !$exception->alreadyReported) {
+                $this->log->extractFileSubprocessFailedFallingBack($combatLogFilePath, $exception->getMessage());
+            }
 
             return new FactSetFileExtractor($reference)->extract($filePath, $runKeyLevel, $runAffixIds);
         }

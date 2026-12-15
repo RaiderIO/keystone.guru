@@ -524,7 +524,8 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         // Depends on CombatLogService, SeasonService, WowheadService
         $this->app->bind(DataExtractorFactoryInterface::class, DataExtractorFactory::class);
         $this->app->bind(CombatLogDataExtractionServiceInterface::class, CombatLogDataExtractionService::class);
-        $this->app->bind(FactSetProcessInterface::class, static fn() => new FactSetProcess(
+        // A singleton so a missing binary is reported once per process, not once per file
+        $this->app->singleton(FactSetProcessInterface::class, static fn() => new FactSetProcess(
             (string)config('keystoneguru.combat_log_facts_subprocess.binary_path'),
             (int)config('keystoneguru.combat_log_facts_subprocess.timeout_seconds'),
         ));

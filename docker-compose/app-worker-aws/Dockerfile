@@ -1,5 +1,17 @@
 ARG STAGE=staging
 
+# Builds rust/ingest from the same ref the image checks out, static (musl), with the toolchain
+# rust/rust-toolchain.toml pins. Only the binary reaches the final image.
+FROM rust:1.100.1-bookworm AS ingest-builder
+ARG STAGE
+ARG GIT_REF
+WORKDIR /src
+RUN BRANCH=$([ "${STAGE}" = "production" ] && echo "master" || echo "development") && \
+    git clone --depth 1 --branch "${GIT_REF:-$BRANCH}" https://github.com/RaiderIO/keystone.guru.git .
+WORKDIR /src/rust
+RUN rustup target add x86_64-unknown-linux-musl && \
+    cargo build --release --locked --target x86_64-unknown-linux-musl
+
 FROM keystone.guru-worker
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -24,6 +36,9 @@ RUN git config --global --add safe.directory /var/www/html && \
     printf '%s' "${GIT_REF:-$(git rev-list HEAD -1)}" > version && \
     cat version; \
     rm -rf .git
+
+# The path keystoneguru.combat_log_facts_subprocess.binary_path defaults to
+COPY --from=ingest-builder /src/rust/target/x86_64-unknown-linux-musl/release/ingest ./rust/target/x86_64-unknown-linux-musl/release/ingest
 
 # Install composer packages (token is already configured in main image)
 RUN composer install --no-dev --optimize-autoloader && \

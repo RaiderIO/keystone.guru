@@ -26,6 +26,8 @@ on:
       - 'app/Models/Spell/KnownSpell.php'
       - 'app/Models/Spell/SpellSchool.php'
       - '.github/workflows/rust-ingest.yml'
+      - 'docker-compose/app-aws/Dockerfile'
+      - 'docker-compose/app-worker-aws/Dockerfile'
   workflow_dispatch:
 
 permissions:
@@ -77,3 +79,29 @@ jobs:
             ~/.cargo/git
             rust/target
           key: rust-ingest-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
+
+  # Each image that ships the binary: build its ingest-builder stage at the head ref and run the binary on a
+  # synthetic fixture. The release build runs the same check inside the finished image.
+  image-ingest-stage:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        dockerfile: [docker-compose/app-aws/Dockerfile, docker-compose/app-worker-aws/Dockerfile]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the ingest-builder stage
+        run: |
+          docker build --target ingest-builder \
+            --build-arg GIT_REF="${{ github.head_ref || github.ref_name }}" \
+            -t ingest-builder -f ${{ matrix.dockerfile }} "$(dirname ${{ matrix.dockerfile }})"
+
+      - name: Smoke-test the static binary
+        run: |
+          docker run --rm ingest-builder sh -c 'file target/x86_64-unknown-linux-musl/release/ingest' | grep -q 'static'
+          docker run --rm ingest-builder ./target/x86_64-unknown-linux-musl/release/ingest facts \
+            --reference=ingest/tests/fixtures/reference.json \
+            ingest/tests/fixtures/npcworth_challenge_mode.txt > ingest-facts.json
+          diff <(jq -S . ingest-facts.json) <(jq -S . rust/ingest/tests/fixtures/npcworth_challenge_mode.facts.json)
