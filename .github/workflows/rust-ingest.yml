@@ -80,7 +80,7 @@ jobs:
             rust/target
           key: rust-ingest-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
 
-  # Each image that ships the binary: build its ingest-builder stage at the head ref and run the binary on a
+  # Each image that ships the binary: build its ingest-builder stage at the head commit and run the binary on a
   # synthetic fixture. The release build runs the same check inside the finished image.
   image-ingest-stage:
     runs-on: ubuntu-26.04
@@ -93,10 +93,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build the ingest-builder stage
+        env:
+          GIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          DOCKERFILE: ${{ matrix.dockerfile }}
         run: |
           docker build --target ingest-builder \
-            --build-arg GIT_REF="${{ github.head_ref || github.ref_name }}" \
-            -t ingest-builder -f ${{ matrix.dockerfile }} "$(dirname ${{ matrix.dockerfile }})"
+            --build-arg GIT_SHA="${GIT_SHA}" \
+            -t ingest-builder -f "${DOCKERFILE}" "$(dirname "${DOCKERFILE}")"
 
       - name: Smoke-test the static binary
         run: |

@@ -8,6 +8,8 @@ use App\Logging\StructuredLogging;
 use App\Models\CombatLog\CombatLogAnalyze;
 use App\Models\CombatLog\CombatLogAnalyzeStatus;
 use App\Models\CombatLog\ParsedCombatLog;
+use App\Models\Npc\Npc;
+use App\Models\Npc\NpcDungeon;
 use App\Models\Season;
 use App\Service\CombatLog\CombatLogDataExtractionServiceInterface;
 use App\Service\CombatLog\CombatLogPollingHealthServiceInterface;
@@ -174,7 +176,7 @@ final class FactSetSubprocessRolloutTest extends PublicTestCase
     }
 
     #[Test]
-    public function extractFile_givenAMissingBinaryAcrossJobs_reportsItForTheFirstFileOnly(): void
+    public function extractFile_givenAMissingBinaryAcrossJobs_reportsAnErrorForTheFirstFileOnlyAndFallsBackForEach(): void
     {
         // Arrange
         config(['keystoneguru.combat_log_facts_subprocess.binary_path' => '/nonexistent/ingest']);
@@ -189,21 +191,35 @@ final class FactSetSubprocessRolloutTest extends PublicTestCase
 
             public function extractFileSubprocessFailedFallingBack(string $combatLogFilePath, string $cause): void
             {
-                $this->log->append(sprintf('%s: %s', basename($combatLogFilePath), $cause));
+                $this->log->append(sprintf('warning %s: %s', basename($combatLogFilePath), $cause));
+            }
+
+            public function extractFileBinaryMissingFallingBack(string $combatLogFilePath, string $cause): void
+            {
+                $this->log->append(sprintf('error %s: %s', basename($combatLogFilePath), $cause));
             }
         });
-        $firstLogPath  = $this->createCombatLog();
-        $secondLogPath = $this->createCombatLog();
+        $npcIds   = [900_000_000 + random_int(1, 49_999_999), 950_000_000 + random_int(1, 49_999_999)];
+        $logPaths = array_map($this->createCombatLogWithMissingNpc(...), $npcIds);
 
-        // Act - each job resolves its own extractor
-        app(FactSetSubprocessDataExtractor::class)->extractFile(new ExtractedDataResult(), $firstLogPath, null);
-        app(FactSetSubprocessDataExtractor::class)->extractFile(new ExtractedDataResult(), $secondLogPath, null);
+        try {
+            // Act - each job resolves its own extractor
+            foreach ($logPaths as $logPath) {
+                $extractor = app(FactSetSubprocessDataExtractor::class);
+                $extractor->extractFile(new ExtractedDataResult(), $logPath, null);
+                $extractor->afterExtract(new ExtractedDataResult(), $logPath);
+            }
 
-        // Assert
-        $this->assertSame(
-            [sprintf('%s: ingest binary /nonexistent/ingest is missing or not executable', basename($firstLogPath))],
-            $log->getArrayCopy(),
-        );
+            // Assert - the PHP fallback created each file's missing NPC
+            $this->assertSame(
+                [sprintf('error %s: ingest binary /nonexistent/ingest is missing or not executable', basename($logPaths[0]))],
+                $log->getArrayCopy(),
+            );
+            $this->assertEqualsCanonicalizing($npcIds, Npc::query()->whereIn('id', $npcIds)->pluck('id')->all());
+        } finally {
+            NpcDungeon::query()->whereIn('npc_id', $npcIds)->delete();
+            Npc::query()->whereIn('id', $npcIds)->delete();
+        }
     }
 
     /**
@@ -219,6 +235,22 @@ final class FactSetSubprocessRolloutTest extends PublicTestCase
             static fn(string $line) => (string)preg_replace('/ --reference=\S+/', '', $line),
             file($this->markerPath, FILE_IGNORE_NEW_LINES) ?: [],
         );
+    }
+
+    /**
+     * A Freehold run in which an NPC that does not exist yet swings at a player.
+     */
+    private function createCombatLogWithMissingNpc(int $npcId): string
+    {
+        $path = $this->temporaryFile('combatlog-');
+        file_put_contents($path, implode(PHP_EOL, [
+            '5/9 21:32:30.034  COMBAT_LOG_VERSION,20,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,10.1.0,PROJECT_ID,1',
+            '5/9 21:32:30.034  ZONE_CHANGE,1754,"Freehold",23',
+            '5/9 21:34:59.959  CHALLENGE_MODE_START,"Freehold",1754,245,7,[9,124]',
+            sprintf('5/9 21:35:10.000  SWING_DAMAGE,Creature-0-3878-1754-5338-%1$d-0001DB1EF3,"Rollout Test Npc",0xa48,0x0,Player-3684-0DE448BF,"Bunten-Mal\'Ganis",0x511,0x8,Creature-0-3878-1754-5338-%1$d-0001DB1EF3,0000000000000000,2094042,2323788,0,0,5043,0,1,0,0,0,-1608.11,-993.17,936,3.2247,71,63183,137687,-1,1,0,0,0,nil,nil,nil', $npcId),
+        ]) . PHP_EOL);
+
+        return $path;
     }
 
     private function createCombatLog(): string

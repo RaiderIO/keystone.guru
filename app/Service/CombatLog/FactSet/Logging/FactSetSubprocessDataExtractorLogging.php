@@ -10,4 +10,9 @@ class FactSetSubprocessDataExtractorLogging extends StructuredLogging implements
     {
         $this->warning(__METHOD__, get_defined_vars());
     }
+
+    public function extractFileBinaryMissingFallingBack(string $combatLogFilePath, string $cause): void
+    {
+        $this->error(__METHOD__, get_defined_vars());
+    }
 }
