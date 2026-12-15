@@ -1,6 +1,6 @@
 // Global stubs ($, L, lang, getState) are provided by the shared Vitest setup
 // file (resources/assets/js/test/setup.js), so util.js can be required directly.
-import {convertToSlug, slugify, trimEnd, getFormattedPercentage, abbreviateNumber, isNumeric, isPolygonClockwise, getDistance, getDistanceSquared, getLatLngDistance, getLatLngDistanceSquared, rotateLatLng, getCenteroid, filterHTML, getQueryParams, isElementFullyVisible, getMapObjectGroup, getUserMousePositionMapObjectGroup, getEnemyPatrolMapObjectGroup, getEnemyMapObjectGroup, getEnemyPackMapObjectGroup, getEnemyForcesCheckpointMapObjectGroup, getPathMapObjectGroup, getDungeonFloorSwitchMarkerMapObjectGroup, getDungeonStartMapObjectGroup, getDungeonTransportMapObjectGroup, getBrushlineMapObjectGroup, getArrowMapObjectGroup, getMapIconMapObjectGroup, getKillZoneMapObjectGroup, getKillZonePathMapObjectGroup, getMountableAreaMapObjectGroup, getPlayerPositionMapObjectGroup, getFloorUnionMapObjectGroup, getFloorUnionAreaMapObjectGroup, getWalkGraphMapObjectGroup, getKillZones} from './util.js';
+import {convertToSlug, createOffsetPolygon, slugify, trimEnd, getFormattedPercentage, abbreviateNumber, isNumeric, isPolygonClockwise, getDistance, getDistanceSquared, getLatLngDistance, getLatLngDistanceSquared, rotateLatLng, getCenteroid, filterHTML, getQueryParams, isElementFullyVisible, getMapObjectGroup, getUserMousePositionMapObjectGroup, getEnemyPatrolMapObjectGroup, getEnemyMapObjectGroup, getEnemyPackMapObjectGroup, getEnemyForcesCheckpointMapObjectGroup, getPathMapObjectGroup, getDungeonFloorSwitchMarkerMapObjectGroup, getDungeonStartMapObjectGroup, getDungeonTransportMapObjectGroup, getBrushlineMapObjectGroup, getArrowMapObjectGroup, getMapIconMapObjectGroup, getKillZoneMapObjectGroup, getKillZonePathMapObjectGroup, getMountableAreaMapObjectGroup, getPlayerPositionMapObjectGroup, getFloorUnionMapObjectGroup, getFloorUnionAreaMapObjectGroup, getWalkGraphMapObjectGroup, getKillZones} from './util.js';
 import * as MAP_OBJECT_GROUP_CONSTANTS from './constants.js';
 
 // The real constants, so the accessor tests below assert against the values the site actually uses
@@ -18,6 +18,29 @@ describe('convertToSlug', () => {
 
     it('collapses multiple spaces into a single dash', () => {
         expect(convertToSlug('a    b')).toBe('a-b');
+    });
+});
+
+describe('createOffsetPolygon', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+    });
+
+    test('createOffsetPolygon_givenOffsetPolygonThrows_returnsTheVerticesWithoutAnOffset', () => {
+        // Arrange
+        vi.stubGlobal('offsetPolygon', () => {
+            throw new Error('Degenerate polygon');
+        });
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {
+        });
+
+        // Act
+        const result = createOffsetPolygon([{lat: -10, lng: 10}, {lat: -20, lng: 20}, {lat: -10, lng: 30}], 2, 5);
+
+        // Assert
+        expect(result).toEqual([[-10, 10], [-20, 20], [-10, 30]]);
+        expect(consoleError).toHaveBeenCalledTimes(1);
     });
 });
 
