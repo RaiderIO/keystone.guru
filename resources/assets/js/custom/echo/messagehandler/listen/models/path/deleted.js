@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {ModelDeletedHandler} from '../modeldeletedhandler.js';
 import {PathDeletedMessage} from '../../../../message/listen/models/path/deleted.js';
+
+/** @typedef {import('../../../../../../types/echo.d.ts').ModelDeletedPayload} ModelDeletedPayload */
 
 export class PathDeletedHandler extends ModelDeletedHandler {
 
@@ -10,7 +11,7 @@ export class PathDeletedHandler extends ModelDeletedHandler {
 
     /**
      *
-     * @param {PathDeletedMessage} e
+     * @param {ModelDeletedPayload} e
      */
     onReceive(e) {
         let shouldHandle = super.onReceive(e);

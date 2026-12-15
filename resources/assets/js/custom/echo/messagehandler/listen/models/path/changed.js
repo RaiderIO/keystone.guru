@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {ModelChangedHandler} from '../modelchangedhandler.js';
 import {PathChangedMessage} from '../../../../message/listen/models/path/changed.js';
+
+/** @typedef {import('../../../../../../types/echo.d.ts').PolylineChangedPayload} PolylineChangedPayload */
 
 export class PathChangedHandler extends ModelChangedHandler {
 
@@ -16,7 +17,7 @@ export class PathChangedHandler extends ModelChangedHandler {
 
     /**
      *
-     * @param {PathChangedMessage} e
+     * @param {PolylineChangedPayload} e
      * @return boolean
      */
     onReceive(e) {
@@ -47,7 +48,6 @@ export class PathChangedHandler extends ModelChangedHandler {
                     e.model_data = json.model_data;
 
                     // Apply the correct coordinates for our choice of facade
-                    /** @type {MessageCoordinate[]} */
                     let coordinates = self._getCorrectLatLngFromEvent(e);
                     if (coordinates !== false) {
                         if (coordinates.length > 0) {
