@@ -4,6 +4,8 @@ namespace Tests\Unit\App\Logging;
 
 use App\Http\Middleware\Api\Logging\ApiAuthenticationLoggingInterface;
 use App\Http\Middleware\Logging\DebugInfoContextLoggerLoggingInterface;
+use App\Jobs\Logging\ProcessRouteFloorThumbnailCustomLoggingInterface;
+use App\Jobs\Logging\ProcessRouteFloorThumbnailLoggingInterface;
 use App\Logging\EventStructuredLoggingInterface;
 use App\Service\AffixGroup\Logging\AffixGroupEaseTierServiceLoggingInterface;
 use App\Service\Cache\Logging\CacheServiceLoggingInterface;
@@ -12,6 +14,8 @@ use App\Service\DungeonRoute\Logging\DungeonRouteSeasonContinuationServiceLoggin
 use App\Service\DungeonRoute\Logging\DungeonRouteServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteUpgradeDraftServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\ThumbnailServiceLoggingInterface;
+use App\Service\LiveSession\Logging\LiveSessionBufferProcessingServiceLoggingInterface;
+use App\Service\LiveSession\Logging\LiveSessionStateServiceLoggingInterface;
 use App\Service\MDT\Logging\MDTImportStringServiceLoggingInterface;
 use App\Service\MDT\Logging\MDTMappingExportServiceLoggingInterface;
 use App\Service\MDT\Logging\MDTMappingImportServiceLoggingInterface;
@@ -343,6 +347,41 @@ class EventStructuredLoggingConvertedEventsTest extends PublicTestCase
             'MDTMappingImportService::importMapPOIsEnd'                                                => [MDTMappingImportServiceLoggingInterface::class, 'importMapPOIsEnd', [], Level::Info, ['importMapPOIsStart', []]],
             'MDTMappingVersionService::getFloorAccuracyNoCloneFound'                                   => [MDTMappingVersionServiceLoggingInterface::class, 'getFloorAccuracyNoCloneFound', ['mdtNpcId' => 1, 'cloneIndex' => 1], Level::Warning],
             'MDTMappingExportService::getDungeonEnemiesEnemiesWithoutNpcIdFound'                       => [MDTMappingExportServiceLoggingInterface::class, 'getDungeonEnemiesEnemiesWithoutNpcIdFound', ['enemyIds' => ['key' => 'value']], Level::Warning],
+            'LiveSessionBufferProcessingService::processBufferStart'                                   => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'processBufferStart', ['id' => 1, 'publicKey' => 'value'], Level::Info],
+            'LiveSessionBufferProcessingService::processBufferNoPendingBatches'                        => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'processBufferNoPendingBatches', [], Level::Debug],
+            'LiveSessionBufferProcessingService::processBufferPendingBatches'                          => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'processBufferPendingBatches', ['count' => 1, 'highestSequence' => 1], Level::Debug],
+            'LiveSessionBufferProcessingService::processBufferNoConsumableBatches'                     => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'processBufferNoConsumableBatches', ['heldUntil' => 'value'], Level::Debug],
+            'LiveSessionBufferProcessingService::processBufferUnableToWrite'                           => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'processBufferUnableToWrite', [], Level::Error],
+            'LiveSessionBufferProcessingService::processBufferCombatSighting'                          => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'processBufferCombatSighting', ['eventTimestamp' => 'value', 'guid' => 'value', 'id' => 1], Level::Info],
+            'LiveSessionBufferProcessingService::processBufferSkippedUnparsableLines'                  => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'processBufferSkippedUnparsableLines', ['count' => 1, 'firstLineNr' => 1, 'firstLine' => 'value', 'firstMessage' => 'value'], Level::Warning],
+            'LiveSessionBufferProcessingService::processBufferEnd'                                     => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'processBufferEnd', [], Level::Info, ['processBufferStart', ['id' => 1, 'publicKey' => 'value']]],
+            'LiveSessionBufferProcessingService::writeCombatLogUnableToDecompressCheckpoint'           => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'writeCombatLogUnableToDecompressCheckpoint', [], Level::Error],
+            'LiveSessionBufferProcessingService::writeCombatLogUnableToDecompressBatch'                => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'writeCombatLogUnableToDecompressBatch', ['batchId' => 1], Level::Error],
+            'LiveSessionBufferProcessingService::saveCheckpointUnableToCompress'                       => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'saveCheckpointUnableToCompress', [], Level::Error],
+            'LiveSessionBufferProcessingService::selectConsumableBatchesHeldBack'                      => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'selectConsumableBatchesHeldBack', ['expectedSequence' => 1, 'nextSequence' => 1, 'heldCount' => 1, 'heldUntil' => 'value'], Level::Info],
+            'LiveSessionBufferProcessingService::selectConsumableBatchesSkippedGap'                    => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'selectConsumableBatchesSkippedGap', ['expectedSequence' => 1, 'nextSequence' => 1, 'heldCount' => 1], Level::Warning],
+            'LiveSessionBufferProcessingService::processPlayerPositionsNoLastKnownPlayerPositions'     => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'processPlayerPositionsNoLastKnownPlayerPositions', [], Level::Debug],
+            'LiveSessionBufferProcessingService::processPlayerPositionsSavedPlayerPosition'            => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'processPlayerPositionsSavedPlayerPosition', ['id' => 1, 'playerGuid' => 'value', 'characterName' => 'value'], Level::Debug],
+            'LiveSessionBufferProcessingService::processEnemiesBuildFailed'                            => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'processEnemiesBuildFailed', ['throwable' => new RuntimeException('failure')], Level::Error],
+            'LiveSessionBufferProcessingService::filterRecentlySeenEnemiesStart'                       => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'filterRecentlySeenEnemiesStart', ['count' => 1, 'newestEventTimestamp' => 'value'], Level::Info],
+            'LiveSessionBufferProcessingService::filterRecentlySeenEnemiesNewestEventTimestampNull'    => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'filterRecentlySeenEnemiesNewestEventTimestampNull', [], Level::Warning],
+            'LiveSessionBufferProcessingService::filterRecentlySeenEnemiesTimedOut'                    => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'filterRecentlySeenEnemiesTimedOut', ['guid' => 'value', 'lastSeenAt' => 'value'], Level::Info],
+            'LiveSessionBufferProcessingService::filterRecentlySeenEnemiesEnd'                         => [LiveSessionBufferProcessingServiceLoggingInterface::class, 'filterRecentlySeenEnemiesEnd', ['count' => 1], Level::Info, ['filterRecentlySeenEnemiesStart', ['count' => 1, 'newestEventTimestamp' => 'value']]],
+            'LiveSessionStateService::broadcastStateIfChangedUnchanged'                                => [LiveSessionStateServiceLoggingInterface::class, 'broadcastStateIfChangedUnchanged', ['liveSessionId' => 1, 'hash' => 'value'], Level::Debug],
+            'LiveSessionStateService::broadcastSent'                                                   => [LiveSessionStateServiceLoggingInterface::class, 'broadcastSent', ['liveSessionId' => 1, 'hash' => 'value'], Level::Debug],
+            'LiveSessionStateService::broadcastFailed'                                                 => [LiveSessionStateServiceLoggingInterface::class, 'broadcastFailed', ['liveSessionId' => 1, 'throwable' => new RuntimeException('failure')], Level::Warning],
+            'LiveSessionStateService::withBroadcastLockTimedOut'                                       => [LiveSessionStateServiceLoggingInterface::class, 'withBroadcastLockTimedOut', ['liveSessionId' => 1, 'waitSeconds' => 1], Level::Warning],
+            'ProcessRouteFloorThumbnail::handleStart'                                                  => [ProcessRouteFloorThumbnailLoggingInterface::class, 'handleStart', ['publicKey' => 'value', 'dungeonRouteId' => 1, 'mappingVersionId' => 1, 'floorIndex' => 1, 'attempts' => 1], Level::Info],
+            'ProcessRouteFloorThumbnail::handleThumbnailGenerationPaused'                              => [ProcessRouteFloorThumbnailLoggingInterface::class, 'handleThumbnailGenerationPaused', [], Level::Info],
+            'ProcessRouteFloorThumbnail::handleCreateThumbnailError'                                   => [ProcessRouteFloorThumbnailLoggingInterface::class, 'handleCreateThumbnailError', [], Level::Warning],
+            'ProcessRouteFloorThumbnail::handleThumbnailAlreadyUpToDate'                               => [ProcessRouteFloorThumbnailLoggingInterface::class, 'handleThumbnailAlreadyUpToDate', [], Level::Info],
+            'ProcessRouteFloorThumbnail::handleMaxAttemptsReached'                                     => [ProcessRouteFloorThumbnailLoggingInterface::class, 'handleMaxAttemptsReached', [], Level::Warning],
+            'ProcessRouteFloorThumbnail::handleEnd'                                                    => [ProcessRouteFloorThumbnailLoggingInterface::class, 'handleEnd', ['result' => true], Level::Info, ['handleStart', ['publicKey' => 'value', 'dungeonRouteId' => 1, 'mappingVersionId' => 1, 'floorIndex' => 1, 'attempts' => 1]]],
+            'ProcessRouteFloorThumbnailCustom::handleStart'                                            => [ProcessRouteFloorThumbnailCustomLoggingInterface::class, 'handleStart', ['publicKey' => 'value', 'floorIndex' => 1, 'id' => 1, 'attempts' => 1, 'viewportWidth' => 1, 'viewportHeight' => 1, 'imageWidth' => 1, 'imageHeight' => 1, 'zoomLevel' => 1.5, 'quality' => 1], Level::Info],
+            'ProcessRouteFloorThumbnailCustom::handleCreateCustomThumbnailError'                       => [ProcessRouteFloorThumbnailCustomLoggingInterface::class, 'handleCreateCustomThumbnailError', [], Level::Error],
+            'ProcessRouteFloorThumbnailCustom::handleFinishedProcessing'                               => [ProcessRouteFloorThumbnailCustomLoggingInterface::class, 'handleFinishedProcessing', [], Level::Debug],
+            'ProcessRouteFloorThumbnailCustom::handleMaxAttemptsReached'                               => [ProcessRouteFloorThumbnailCustomLoggingInterface::class, 'handleMaxAttemptsReached', [], Level::Warning],
+            'ProcessRouteFloorThumbnailCustom::handleEnd'                                              => [ProcessRouteFloorThumbnailCustomLoggingInterface::class, 'handleEnd', [], Level::Info, ['handleStart', ['publicKey' => 'value', 'floorIndex' => 1, 'id' => 1, 'attempts' => 1, 'viewportWidth' => 1, 'viewportHeight' => 1, 'imageWidth' => 1, 'imageHeight' => 1, 'zoomLevel' => 1.5, 'quality' => 1]]],
         ];
     }
 }

@@ -46,16 +46,16 @@ class ProcessRouteFloorThumbnailCustom implements ShouldQueue
 
         try {
             $log->handleStart(
-                $this->dungeonRoute->public_key,
-                $this->floorIndex,
-                $this->dungeonRoute->id,
-                $this->attempts,
-                $this->dungeonRouteThumbnailJob->viewport_width,
-                $this->dungeonRouteThumbnailJob->viewport_height,
-                $this->dungeonRouteThumbnailJob->image_width,
-                $this->dungeonRouteThumbnailJob->image_height,
-                $this->dungeonRouteThumbnailJob->zoom_level,
-                $this->dungeonRouteThumbnailJob->quality,
+                publicKey: $this->dungeonRoute->public_key,
+                floorIndex: $this->floorIndex,
+                id: $this->dungeonRoute->id,
+                attempts: $this->attempts,
+                viewportWidth: $this->dungeonRouteThumbnailJob->viewport_width,
+                viewportHeight: $this->dungeonRouteThumbnailJob->viewport_height,
+                imageWidth: $this->dungeonRouteThumbnailJob->image_width,
+                imageHeight: $this->dungeonRouteThumbnailJob->image_height,
+                zoomLevel: $this->dungeonRouteThumbnailJob->zoom_level,
+                quality: $this->dungeonRouteThumbnailJob->quality,
             );
 
             if ((int)config('keystoneguru.thumbnail.max_attempts') > $this->attempts) {

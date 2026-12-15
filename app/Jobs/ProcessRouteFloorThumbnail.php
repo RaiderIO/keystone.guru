@@ -83,11 +83,11 @@ class ProcessRouteFloorThumbnail implements ShouldQueue
 
         try {
             $log->handleStart(
-                $this->dungeonRoute->public_key,
-                $this->dungeonRoute->id,
-                $this->dungeonRoute->mapping_version_id,
-                $this->floorIndex,
-                $this->attempts(),
+                publicKey: $this->dungeonRoute->public_key,
+                dungeonRouteId: $this->dungeonRoute->id,
+                mappingVersionId: $this->dungeonRoute->mapping_version_id,
+                floorIndex: $this->floorIndex,
+                attempts: $this->attempts(),
             );
 
             // Give some additional space since we're refreshing ALL floors - the first floor may get processed,
@@ -122,7 +122,7 @@ class ProcessRouteFloorThumbnail implements ShouldQueue
                 $log->handleThumbnailAlreadyUpToDate();
             }
         } finally {
-            $log->handleEnd($result !== null);
+            $log->handleEnd(result: $result !== null);
         }
     }
 

@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Jobs')]
@@ -182,13 +183,16 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
         // Arrange
         $dungeonRoute = $this->createDungeonRouteDueForThumbnail();
 
-        $log = $this->createMockPublic(ProcessRouteFloorThumbnailLoggingInterface::class);
-        $log->expects($this->once())->method('handleMaxAttemptsReached');
+        $log    = $this->createStubPublic(ProcessRouteFloorThumbnailLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         app()->instance(ProcessRouteFloorThumbnailLoggingInterface::class, $log);
 
         try {
             // Act
             new ProcessRouteFloorThumbnail($dungeonRoute, 1, true)->failed(new Exception('render failed'));
+
+            // Assert
+            $this->assertSame(1, $events->count('handleMaxAttemptsReached'));
         } finally {
             $dungeonRoute->delete();
         }
@@ -216,8 +220,8 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
         $toggleService->method('isPaused')->willReturn(true);
         app()->instance(ThumbnailGenerationToggleServiceInterface::class, $toggleService);
 
-        $log = $this->createMockPublic(ProcessRouteFloorThumbnailLoggingInterface::class);
-        $log->expects($this->once())->method('handleThumbnailGenerationPaused');
+        $log    = $this->createStubPublic(ProcessRouteFloorThumbnailLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         app()->instance(ProcessRouteFloorThumbnailLoggingInterface::class, $log);
 
         try {
@@ -226,6 +230,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
 
             // Assert - no exception, so $tries is untouched and the job simply completes
             Queue::assertNotPushed(ProcessRouteFloorThumbnail::class);
+            $this->assertSame(1, $events->count('handleThumbnailGenerationPaused'));
         } finally {
             $dungeonRoute->delete();
         }
@@ -315,15 +320,16 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
         $thumbnailService->expects($this->never())->method('createThumbnail');
         app()->instance(ThumbnailServiceInterface::class, $thumbnailService);
 
-        $log = $this->createMockPublic(ProcessRouteFloorThumbnailLoggingInterface::class);
-        $log->expects($this->once())->method('handleThumbnailAlreadyUpToDate');
+        $log    = $this->createStubPublic(ProcessRouteFloorThumbnailLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         app()->instance(ProcessRouteFloorThumbnailLoggingInterface::class, $log);
 
         try {
             // Act
             new ProcessRouteFloorThumbnail($dungeonRoute, 1)->handle();
 
-            // Assert - the expectations set on the mocks above
+            // Assert - also the expectation set on the thumbnail service mock above
+            $this->assertSame(1, $events->count('handleThumbnailAlreadyUpToDate'));
         } finally {
             $dungeonRoute->delete();
         }
@@ -344,16 +350,18 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
             ->willReturn($dungeonRoute->dungeonRouteThumbnails()->make());
         app()->instance(ThumbnailServiceInterface::class, $thumbnailService);
 
-        $log = $this->createMockPublic(ProcessRouteFloorThumbnailLoggingInterface::class);
-        $log->expects($this->never())->method('handleThumbnailAlreadyUpToDate');
-        $log->expects($this->once())->method('handleEnd')->with(true);
+        $log    = $this->createStubPublic(ProcessRouteFloorThumbnailLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         app()->instance(ProcessRouteFloorThumbnailLoggingInterface::class, $log);
 
         try {
             // Act
             new ProcessRouteFloorThumbnail($dungeonRoute, 1)->handle();
 
-            // Assert - the expectations set on the mocks above
+            // Assert - also the expectation set on the thumbnail service mock above
+            $this->assertSame(0, $events->count('handleThumbnailAlreadyUpToDate'));
+            $this->assertSame(1, $events->count('handleEnd'));
+            $this->assertSame(['result' => true], $events->context('handleEnd'));
         } finally {
             $dungeonRoute->delete();
         }

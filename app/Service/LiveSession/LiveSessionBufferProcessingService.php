@@ -74,7 +74,7 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
      */
     public function processBuffer(LiveSession $liveSession): LiveSessionBufferProcessingResult
     {
-        $this->log->processBufferStart($liveSession->id, $liveSession->public_key);
+        $this->log->processBufferStart(id: $liveSession->id, publicKey: $liveSession->public_key);
 
         try {
             $pendingBatches = $this->liveSessionCombatLogBatchRepository->getPendingBatches($liveSession);
@@ -84,14 +84,14 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
                 return new LiveSessionBufferProcessingResult(null, $this->isBroadcastFailed($liveSession));
             }
 
-            $this->log->processBufferPendingBatches($pendingBatches->count(), $pendingBatches->max('sequence'));
+            $this->log->processBufferPendingBatches(count: $pendingBatches->count(), highestSequence: $pendingBatches->max('sequence'));
 
             ['batches' => $consumableBatches, 'heldUntil' => $heldUntil] = $this->selectConsumableBatches(
                 $pendingBatches,
                 $this->liveSessionCombatLogBatchRepository->getHighestConsumedSequence($liveSession),
             );
             if ($consumableBatches->isEmpty()) {
-                $this->log->processBufferNoConsumableBatches($heldUntil?->toDateTimeString());
+                $this->log->processBufferNoConsumableBatches(heldUntil: $heldUntil?->toDateTimeString());
 
                 return new LiveSessionBufferProcessingResult($heldUntil, $this->isBroadcastFailed($liveSession));
             }
@@ -177,7 +177,7 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
                             $infoGuid = $advancedData->getInfoGuid();
                             if ($infoGuid instanceof Creature && $validNpcIds->contains($infoGuid->getId())) {
                                 if (!$lastSeenAtByGuid->has($infoGuid->getGuid())) {
-                                    $this->log->processBufferCombatSighting($eventTimestamp->toString(), $infoGuid->getGuid(), $infoGuid->getId());
+                                    $this->log->processBufferCombatSighting(eventTimestamp: $eventTimestamp->toString(), guid: $infoGuid->getGuid(), id: $infoGuid->getId());
                                 }
 
                                 $lastSeenAtByGuid->put($infoGuid->getGuid(), $eventTimestamp);
@@ -227,10 +227,10 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
 
                 if ($firstUnparsableLine !== null) {
                     $this->log->processBufferSkippedUnparsableLines(
-                        $unparsableLineCount,
-                        $firstUnparsableLine['lineNr'],
-                        $firstUnparsableLine['line'],
-                        $firstUnparsableLine['message'],
+                        count: $unparsableLineCount,
+                        firstLineNr: $firstUnparsableLine['lineNr'],
+                        firstLine: $firstUnparsableLine['line'],
+                        firstMessage: $firstUnparsableLine['message'],
                     );
                 }
 
@@ -300,12 +300,12 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
                 $heldUntil    = $oldestHeldAt?->copy()->addSeconds((int)config('keystoneguru.live_sessions.combat_log.sequence_gap_grace_seconds'));
 
                 if ($heldUntil?->isFuture()) {
-                    $this->log->selectConsumableBatchesHeldBack($expectedSequence, $batch->sequence, $heldBatches->count(), $heldUntil->toDateTimeString());
+                    $this->log->selectConsumableBatchesHeldBack(expectedSequence: $expectedSequence, nextSequence: $batch->sequence, heldCount: $heldBatches->count(), heldUntil: $heldUntil->toDateTimeString());
 
                     return ['batches' => $consumableBatches, 'heldUntil' => $heldUntil];
                 }
 
-                $this->log->selectConsumableBatchesSkippedGap($expectedSequence, $batch->sequence, $heldBatches->count());
+                $this->log->selectConsumableBatchesSkippedGap(expectedSequence: $expectedSequence, nextSequence: $batch->sequence, heldCount: $heldBatches->count());
             }
 
             $consumableBatches->push($batch);
@@ -363,7 +363,7 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
             foreach ($pendingBatches as $batch) {
                 $decompressed = $batch->lines === null ? false : gzdecode($batch->lines);
                 if ($decompressed === false) {
-                    $this->log->writeCombatLogUnableToDecompressBatch($batch->id);
+                    $this->log->writeCombatLogUnableToDecompressBatch(batchId: $batch->id);
                 } elseif (!$writePart($decompressed)) {
                     return null;
                 }
@@ -508,9 +508,9 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
             );
 
             $this->log->processPlayerPositionsSavedPlayerPosition(
-                $playerPosition->id,
-                $playerPosition->player_guid,
-                $playerPosition->character_name,
+                id: $playerPosition->id,
+                playerGuid: $playerPosition->player_guid,
+                characterName: $playerPosition->character_name,
             );
         }
     }
@@ -547,7 +547,7 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
         try {
             $builder->build();
         } catch (Throwable $throwable) {
-            $this->log->processEnemiesBuildFailed($throwable);
+            $this->log->processEnemiesBuildFailed(throwable: $throwable);
 
             return;
         }
@@ -605,7 +605,7 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
         Collection $lastSeenAtByGuid,
         ?Carbon    $newestEventTimestamp,
     ): Collection {
-        $this->log->filterRecentlySeenEnemiesStart($engagedEnemies->count(), $newestEventTimestamp?->toString());
+        $this->log->filterRecentlySeenEnemiesStart(count: $engagedEnemies->count(), newestEventTimestamp: $newestEventTimestamp?->toString());
 
         /** @var Collection<string, AdvancedCombatLogEvent> $recentlySeenEnemies */
         $recentlySeenEnemies = collect();
@@ -622,7 +622,7 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
             foreach ($engagedEnemies as $guid => $engagedEvent) {
                 $lastSeenAt = $lastSeenAtByGuid->get($guid);
                 if ($lastSeenAt === null || $lastSeenAt->lessThan($cutoff)) {
-                    $this->log->filterRecentlySeenEnemiesTimedOut($guid, $lastSeenAt?->toString());
+                    $this->log->filterRecentlySeenEnemiesTimedOut(guid: $guid, lastSeenAt: $lastSeenAt?->toString());
 
                     continue;
                 }
@@ -632,7 +632,7 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
 
             return $recentlySeenEnemies;
         } finally {
-            $this->log->filterRecentlySeenEnemiesEnd($recentlySeenEnemies->count());
+            $this->log->filterRecentlySeenEnemiesEnd(count: $recentlySeenEnemies->count());
         }
     }
 
