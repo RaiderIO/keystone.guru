@@ -4,6 +4,7 @@ namespace App\Service\CombatLog\FactSet;
 
 use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFacts;
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFacts;
+use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityBypassFacts;
 use App\Service\CombatLog\DataExtractors\NpcCharacteristic\NpcCharacteristicFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
 use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFacts;
@@ -29,6 +30,7 @@ final readonly class FactSet
         public SpellDataFacts         $spellData = new SpellDataFacts(),
         public NpcCharacteristicFacts $npcCharacteristic = new NpcCharacteristicFacts(),
         public SpellCounterFacts      $spellCounter = new SpellCounterFacts(),
+        public ImmunityBypassFacts    $immunityBypass = new ImmunityBypassFacts(),
     ) {
     }
 
@@ -53,6 +55,10 @@ final readonly class FactSet
             throw new UnexpectedValueException(sprintf('The FactSet lacks the %s section', NpcCharacteristicFacts::EXTRACTOR));
         }
 
+        if (!is_array($facts[ImmunityBypassFacts::EXTRACTOR] ?? null)) {
+            throw new UnexpectedValueException(sprintf('The FactSet lacks the %s section', ImmunityBypassFacts::EXTRACTOR));
+        }
+
         return new self(
             NpcWorthFacts::fromArray($facts[NpcWorthFacts::EXTRACTOR]),
             WalkGraphFacts::fromArray($facts[WalkGraphFacts::EXTRACTOR]),
@@ -61,6 +67,7 @@ final readonly class FactSet
             SpellDataFacts::fromArray($facts[SpellDataFacts::EXTRACTOR]),
             NpcCharacteristicFacts::fromArray($facts[NpcCharacteristicFacts::EXTRACTOR]),
             self::spellCounterFromArray($facts),
+            immunityBypass: ImmunityBypassFacts::fromArray($facts[ImmunityBypassFacts::EXTRACTOR]),
         );
     }
 
@@ -70,11 +77,13 @@ final readonly class FactSet
     public function toJson(): string
     {
         return sprintf(
-            '{"%s":%s,"%s":%s,"%s":%s,"%s":%s,"%s":%s,"%s":%s,"version":%d,"%s":%s}',
+            '{"%s":%s,"%s":%s,"%s":%s,"%s":%s,"%s":%s,"%s":%s,"%s":%s,"version":%d,"%s":%s}',
             CreateMissingNpcFacts::EXTRACTOR,
             $this->createMissingNpc->toJson(),
             EncounterMechanicFacts::EXTRACTOR,
             json_encode($this->encounterMechanic->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
+            ImmunityBypassFacts::EXTRACTOR,
+            $this->immunityBypass->toJson(),
             NpcCharacteristicFacts::EXTRACTOR,
             $this->npcCharacteristic->toJson(),
             NpcWorthFacts::EXTRACTOR,

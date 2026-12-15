@@ -4,6 +4,7 @@ pub mod context;
 pub mod create_missing_npc;
 pub mod defeated;
 pub mod encounter_mechanic;
+pub mod immunity_bypass;
 pub mod npc_worth;
 pub mod php;
 pub mod reference;
@@ -46,6 +47,7 @@ pub fn facts(
     let mut encounter_mechanic = encounter_mechanic::Collector::new(reference);
     let mut npc_characteristic = npc_characteristic::Collector::new();
     let mut spell_counter = spell_counter::Collector::new(reference);
+    let mut immunity_bypass = immunity_bypass::Collector::new(reference);
     let mut contexts = ContextTracker::new(reference, run_key_level, run_affix_ids);
     let mut combat_log_version = CombatLogVersion::latest_retail();
     let mut advanced_logging_enabled = true;
@@ -120,12 +122,16 @@ pub fn facts(
             spell_counter
                 .extract(context.dungeon_id, &event)
                 .map_err(|error| format!("Line {line_nr}: {error}"))?;
+            immunity_bypass
+                .extract(context.dungeon_id, &event)
+                .map_err(|error| format!("Line {line_nr}: {error}"))?;
         }
     }
 
     Ok(json!({
         "createmissingnpc": create_missing_npc.finish(),
         "encountermechanic": encounter_mechanic.finish(),
+        "immunitybypass": immunity_bypass.finish(),
         "npcworth": npc_worth.finish(),
         "spellcounter": spell_counter.finish(),
         "spelldata": spell_data.finish(),

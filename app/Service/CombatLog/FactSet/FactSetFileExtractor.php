@@ -4,6 +4,7 @@ namespace App\Service\CombatLog\FactSet;
 
 use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFactsCollector;
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFactsCollector;
+use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityBypassFactsCollector;
 use App\Service\CombatLog\DataExtractors\NpcCharacteristic\NpcCharacteristicFactsCollector;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthContext;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsCollector;
@@ -61,6 +62,7 @@ final readonly class FactSetFileExtractor
         $createMissingNpcCollector  = new CreateMissingNpcFactsCollector($this->reference->summonedNpcIds);
         $spellDataCollector         = new SpellDataFactsCollector($this->reference->blockedSpellIds);
         $spellCounterCollector      = new SpellCounterFactsCollector($this->reference->blockedSpellIds);
+        $immunityBypassCollector    = new ImmunityBypassFactsCollector($this->reference->blockedSpellIds);
 
         $npcCharacteristicCollector = new NpcCharacteristicFactsCollector();
 
@@ -102,6 +104,7 @@ final readonly class FactSetFileExtractor
 
                     $npcCharacteristicCollector->extract($parsedEvent);
                     $spellCounterCollector->extract($context->dungeonId, $parsedEvent);
+                    $immunityBypassCollector->extract($context->dungeonId, $parsedEvent);
                 }
             }
         } catch (Exception $exception) {
@@ -118,6 +121,7 @@ final readonly class FactSetFileExtractor
             $spellDataCollector->finish(),
             $npcCharacteristicCollector->finish(),
             $spellCounterCollector->finish(),
+            immunityBypass: $immunityBypassCollector->finish(),
         );
     }
 

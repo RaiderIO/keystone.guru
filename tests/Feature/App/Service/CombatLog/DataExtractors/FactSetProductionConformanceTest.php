@@ -19,7 +19,10 @@ use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
 use App\Service\CombatLog\DataExtractors\EncounterMechanicDataExtractor;
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFacts;
 use App\Service\CombatLog\DataExtractors\FixedDataExtractorFactory;
+use App\Service\CombatLog\DataExtractors\ImmunityBypassDataExtractor;
+use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityBypassFacts;
 use App\Service\CombatLog\DataExtractors\Logging\CreateMissingNpcDataExtractorLoggingInterface;
+use App\Service\CombatLog\DataExtractors\Logging\ImmunityBypassDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\Logging\NpcCharacteristicDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\Logging\SpellCounterDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterface;
@@ -39,6 +42,7 @@ use App\Service\CombatLog\FactSet\CreateMissingNpcFactsPersister;
 use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
 use App\Service\CombatLog\FactSet\FactSet;
 use App\Service\CombatLog\FactSet\FactSetReference;
+use App\Service\CombatLog\FactSet\ImmunityBypassFactsPersister;
 use App\Service\CombatLog\FactSet\NpcCharacteristicFactsPersister;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use App\Service\CombatLog\FactSet\SpellCounterFactsPersister;
@@ -92,14 +96,17 @@ final class FactSetProductionConformanceTest extends PublicTestCase
         copy(base_path(sprintf('%s/%s.txt', self::FIXTURES, $fixture)), $logPath);
 
         /** @var ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts|NpcCharacteristicFacts|SpellCounterFacts> $captured */
-        $captured  = new ArrayObject();
-        $reference = FactSetReference::fromJson((string)file_get_contents(base_path(sprintf('%s/reference.json', self::FIXTURES))));
+        $captured = new ArrayObject();
+        /** @var ArrayObject<int, ImmunityBypassFacts> $capturedImmunityBypass */
+        $capturedImmunityBypass = new ArrayObject();
+        $reference              = FactSetReference::fromJson((string)file_get_contents(base_path(sprintf('%s/reference.json', self::FIXTURES))));
         /** @var Collection<int, DataExtractorInterface> $extractors */
         $extractors = collect([
             new CreateMissingNpcDataExtractor($this->createCreateMissingNpcPersister($captured), $reference),
             new SpellDataExtractor($this->createSpellDataPersister($captured), null, $reference),
             new NpcCharacteristicDataExtractor(app(SpellRepositorySwooleInterface::class), $this->createNpcCharacteristicPersister($captured)),
             new SpellCounterDataExtractor(null, $reference->blockedSpellIds, $this->createSpellCounterPersister($captured)),
+            new ImmunityBypassDataExtractor(null, $reference, $this->createImmunityBypassPersister($capturedImmunityBypass)),
             new WalkGraphDataExtractor($this->createWalkGraphPersister($captured)),
             new EncounterMechanicDataExtractor($this->createEncounterMechanicPersister($captured), $reference),
             new NpcWorthDataExtractor($this->createNpcWorthPersister($captured), $reference),
@@ -153,6 +160,13 @@ final class FactSetProductionConformanceTest extends PublicTestCase
         foreach ($npcSpellCandidates as $index => $row) {
             $npcSpellCandidates[$index]['dungeon_id'] = $syntheticDungeonIds[$row['dungeon_id']] ?? -1;
         }
+        $this->assertCount(1, $capturedImmunityBypass);
+        $immunityBypass = $capturedImmunityBypass->getArrayCopy()[0] ?? null;
+        $this->assertInstanceOf(ImmunityBypassFacts::class, $immunityBypass);
+        $bypasses = $immunityBypass->bypasses;
+        foreach ($bypasses as $index => $row) {
+            $bypasses[$index]['dungeon_id'] = $syntheticDungeonIds[$row['dungeon_id']] ?? -1;
+        }
         $npcSightings = $createMissingNpc->npcSightings;
         foreach ($npcSightings as $index => $row) {
             $npcSightings[$index]['dungeon_id'] = $syntheticDungeonIds[$row['dungeon_id']] ?? -1;
@@ -173,6 +187,7 @@ final class FactSetProductionConformanceTest extends PublicTestCase
                 ),
                 $npcCharacteristic,
                 new SpellCounterFacts($counterRows),
+                immunityBypass: new ImmunityBypassFacts($bypasses),
             )->toJson() . "\n",
         );
     }
@@ -191,6 +206,7 @@ final class FactSetProductionConformanceTest extends PublicTestCase
             'npc spells'                   => ['spelldata_npc_spells'],
             'npc aura sightings'           => ['npccharacteristic_aura_sightings'],
             'spell counters'               => ['spellcounter_counters'],
+            'immunity bypass windows'      => ['immunitybypass_windows'],
         ];
     }
 
@@ -256,6 +272,28 @@ final class FactSetProductionConformanceTest extends PublicTestCase
             public function persist(NpcCharacteristicFacts $facts, Collection $conclusiveSpells, ExtractedDataResult $result, string $combatLogFilePath): void
             {
                 $this->captured[NpcCharacteristicFacts::EXTRACTOR] = $facts;
+            }
+        };
+    }
+
+    /**
+     * @param ArrayObject<int, ImmunityBypassFacts> $captured
+     */
+    private function createImmunityBypassPersister(ArrayObject $captured): ImmunityBypassFactsPersister
+    {
+        return new class($captured) extends ImmunityBypassFactsPersister {
+            /**
+             * @param ArrayObject<int, ImmunityBypassFacts> $captured
+             */
+            public function __construct(private readonly ArrayObject $captured)
+            {
+                parent::__construct(app(ImmunityBypassDataExtractorLoggingInterface::class), app(CombatLogActivityEventServiceInterface::class));
+            }
+
+            #[\Override]
+            public function persist(ImmunityBypassFacts $facts, ExtractedDataResult $result, string $combatLogFilePath, SpellPropertyObservationBuffer $observationBuffer): void
+            {
+                $this->captured->append($facts);
             }
         };
     }

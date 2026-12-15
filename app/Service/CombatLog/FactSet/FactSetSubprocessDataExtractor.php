@@ -34,6 +34,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 
     private bool $spellCounterApplied = false;
 
+    private bool $immunityBypassApplied = false;
+
     public function __construct(
         private readonly FactSetProcessInterface                        $process,
         private readonly FactSetReferenceFactory                        $referenceFactory,
@@ -46,12 +48,12 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 
     public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
-        $this->factSet             = null;
-        $this->npcSightingsApplied = false;
-        $this->spellDataApplied    = false;
-
+        $this->factSet                  = null;
+        $this->npcSightingsApplied      = false;
+        $this->spellDataApplied         = false;
         $this->npcCharacteristicApplied = false;
         $this->spellCounterApplied      = false;
+        $this->immunityBypassApplied    = false;
     }
 
     public function extractData(ExtractedDataResult $result, DataExtractionCurrentDungeon $currentDungeon, BaseEvent $parsedEvent): void
@@ -82,6 +84,7 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         $this->applySpellData($result, $combatLogFilePath, $observationBuffer);
         $this->applyNpcCharacteristic($result, $combatLogFilePath, null);
         $this->applySpellCounter($result, $combatLogFilePath, $observationBuffer);
+        $this->applyImmunityBypass($result, $combatLogFilePath, $observationBuffer);
         $observationBuffer->flush();
 
         /** @var array<string, int|null> $affixGroupIds */
@@ -163,6 +166,22 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         $this->applySpellData($result, $combatLogFilePath, $observationBuffer);
         $this->spellCounterApplied = true;
         $this->applier->applySpellCounter($this->factSet, $result, $combatLogFilePath, $observationBuffer);
+    }
+
+    /**
+     * Applies the file's immunity bypasses, once per file, with their property observations on the given buffer;
+     * {@see FactSetImmunityBypassDataExtractor} calls it at ImmunityBypass's place, afterExtract() otherwise, with a
+     * buffer it flushes itself.
+     */
+    public function applyImmunityBypass(ExtractedDataResult $result, string $combatLogFilePath, SpellPropertyObservationBuffer $observationBuffer): void
+    {
+        if ($this->factSet === null || $this->immunityBypassApplied) {
+            return;
+        }
+
+        $this->applySpellData($result, $combatLogFilePath, $observationBuffer);
+        $this->immunityBypassApplied = true;
+        $this->applier->applyImmunityBypass($this->factSet, $result, $combatLogFilePath, $observationBuffer);
     }
 
     private function extractFacts(string $filePath, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): FactSet

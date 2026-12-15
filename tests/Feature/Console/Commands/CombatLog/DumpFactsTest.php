@@ -60,6 +60,7 @@ final class DumpFactsTest extends PublicTestCase
             'npc spells'                   => ['spelldata_npc_spells', []],
             'npc aura sightings'           => ['npccharacteristic_aura_sightings', []],
             'spell counters'               => ['spellcounter_counters', []],
+            'immunity bypass windows'      => ['immunitybypass_windows', []],
         ];
     }
 

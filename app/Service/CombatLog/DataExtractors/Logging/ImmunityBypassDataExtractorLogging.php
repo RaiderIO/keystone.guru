@@ -6,29 +6,9 @@ use App\Logging\StructuredLogging;
 
 class ImmunityBypassDataExtractorLogging extends StructuredLogging implements ImmunityBypassDataExtractorLoggingInterface
 {
-    public function extractDataOpenedImmunityWindow(string $playerGuid, int $buffSpellId, string $property): void
-    {
-        $this->debug(__METHOD__, get_defined_vars());
-    }
-
-    public function extractDataDetectedImmunityBypass(string $kind, int $spellId, string $property, string $playerGuid, int $windowOffsetMs): void
+    public function afterExtractDetectedImmunityBypass(int $spellId, string $property, int $npcId, int $dungeonId): void
     {
         $this->info(__METHOD__, get_defined_vars());
-    }
-
-    public function extractDataCandidateRejectedAtWindowEnd(int $spellId, string $property, int $offsetToRemovalMs): void
-    {
-        $this->debug(__METHOD__, get_defined_vars());
-    }
-
-    public function extractDataCandidateResolvedBeforeWindow(int $spellId, string $property, int $windowOffsetMs): void
-    {
-        $this->debug(__METHOD__, get_defined_vars());
-    }
-
-    public function extractDataBypassAlreadyQueued(int $spellId, string $property): void
-    {
-        $this->debug(__METHOD__, get_defined_vars());
     }
 
     public function afterExtractSpellNotFound(int $spellId, string $property): void

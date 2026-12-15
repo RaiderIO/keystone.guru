@@ -16,6 +16,7 @@ use App\Models\Spell\SpellDungeon;
 use App\Models\Spell\SpellImmunity;
 use App\Models\Spell\SpellSchool;
 use App\Service\CombatLog\DataExtractors\ImmunityBypassDataExtractor;
+use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityBypassFactsCollector;
 use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityDefinitionInterface;
 use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityDefinitions;
 use App\Service\CombatLog\DataExtractors\Logging\ImmunityBypassDataExtractorLoggingInterface;
@@ -250,7 +251,7 @@ final class ImmunityBypassDataExtractorTest extends PublicTestCase
         // Act
         $this->runExtract([
             $this->immunityApplied(0, KnownSpell::DivineShield->value, 'Divine Shield'),
-            $this->npcDamage(ImmunityBypassDataExtractor::EPSILON_MS - 1, $spellId, 'Unstoppable Force'),
+            $this->npcDamage(ImmunityBypassFactsCollector::EPSILON_MS - 1, $spellId, 'Unstoppable Force'),
             $this->immunityRemoved(8000, KnownSpell::DivineShield->value, 'Divine Shield'),
         ]);
 
@@ -269,7 +270,7 @@ final class ImmunityBypassDataExtractorTest extends PublicTestCase
         // Act
         $this->runExtract([
             $this->immunityApplied(0, KnownSpell::DivineShield->value, 'Divine Shield'),
-            $this->npcDamage(8000 - (ImmunityBypassDataExtractor::EPSILON_MS - 1), $spellId, 'Unstoppable Force'),
+            $this->npcDamage(8000 - (ImmunityBypassFactsCollector::EPSILON_MS - 1), $spellId, 'Unstoppable Force'),
             $this->immunityRemoved(8000, KnownSpell::DivineShield->value, 'Divine Shield'),
         ]);
 
@@ -525,11 +526,11 @@ final class ImmunityBypassDataExtractorTest extends PublicTestCase
         $this->runExtract([
             $this->npcCastSuccess(0, $spellId, 'Unstoppable Force'),
             $this->immunityApplied(
-                ImmunityBypassDataExtractor::CAST_PROVENANCE_MAX_AGE_MS,
+                ImmunityBypassFactsCollector::CAST_PROVENANCE_MAX_AGE_MS,
                 KnownSpell::DivineShield->value,
                 'Divine Shield',
             ),
-            $this->npcDamage(ImmunityBypassDataExtractor::CAST_PROVENANCE_MAX_AGE_MS + 2000, $spellId, 'Unstoppable Force'),
+            $this->npcDamage(ImmunityBypassFactsCollector::CAST_PROVENANCE_MAX_AGE_MS + 2000, $spellId, 'Unstoppable Force'),
         ]);
 
         // Assert
@@ -714,7 +715,7 @@ final class ImmunityBypassDataExtractorTest extends PublicTestCase
 
         // Assert - only the casts within CAST_PROVENANCE_MAX_AGE_MS of the most recent one are still remembered
         $this->assertSame(
-            intdiv(ImmunityBypassDataExtractor::CAST_PROVENANCE_MAX_AGE_MS, $stepMs) + 1,
+            intdiv(ImmunityBypassFactsCollector::CAST_PROVENANCE_MAX_AGE_MS, $stepMs) + 1,
             count($this->rememberedNpcCastSuccesses()),
         );
 
@@ -757,7 +758,7 @@ final class ImmunityBypassDataExtractorTest extends PublicTestCase
         // Act
         $this->runExtract([
             $this->immunityApplied(0, KnownSpell::DivineShield->value, 'Divine Shield'),
-            $this->npcDamage($expiryMs - (ImmunityBypassDataExtractor::EPSILON_MS - 1), $spellId, 'Unstoppable Force'),
+            $this->npcDamage($expiryMs - (ImmunityBypassFactsCollector::EPSILON_MS - 1), $spellId, 'Unstoppable Force'),
             $this->npcDamage($expiryMs + 5000, 9991028, 'Unrelated'),
         ]);
 
@@ -898,9 +899,11 @@ final class ImmunityBypassDataExtractorTest extends PublicTestCase
      */
     private function rememberedNpcCastSuccesses(): array
     {
+        $collector = new ReflectionProperty(ImmunityBypassDataExtractor::class, 'collector')->getValue($this->extractor);
+
         /** @var array<string, array<int, int>> $remembered */
-        $remembered = new ReflectionProperty(ImmunityBypassDataExtractor::class, 'recentNpcCastSuccesses')
-            ->getValue($this->extractor);
+        $remembered = new ReflectionProperty(ImmunityBypassFactsCollector::class, 'recentNpcCastSuccesses')
+            ->getValue($collector);
 
         return $remembered;
     }
