@@ -1,3 +1,5 @@
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} CommonFormsCreateBaseOptions
  * @property {string} levelSelector
@@ -11,7 +13,7 @@
 /**
  * @property {CommonFormsCreateBaseOptions} options
  */
-class CommonFormsCreateBase extends InlineCode {
+export class CommonFormsCreatebase extends InlineCode {
     activate() {
         super.activate();
 
@@ -65,10 +67,4 @@ class CommonFormsCreateBase extends InlineCode {
 
         return result;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonFormsCreateBase});
 }

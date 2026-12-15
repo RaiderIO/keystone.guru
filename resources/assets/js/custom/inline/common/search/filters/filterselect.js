@@ -1,5 +1,7 @@
 // @ts-nocheck
-class SearchFilterSelect extends SearchFilterInput {
+import {SearchFilterInput} from './filterinput.js';
+
+export class SearchFilterSelect extends SearchFilterInput {
     /**
      *
      * @returns {Array}
@@ -26,10 +28,4 @@ class SearchFilterSelect extends SearchFilterInput {
             $(this.selector).val(split);
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {SearchFilterSelect});
 }

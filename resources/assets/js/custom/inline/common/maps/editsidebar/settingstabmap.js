@@ -1,5 +1,8 @@
 // @ts-nocheck
-class SettingsTabMap extends SettingsTab {
+import {c, cookieDefaultAttributes} from '../../../../constants.js';
+import {SettingsTab} from './settingstab.js';
+
+export class SettingsTabMap extends SettingsTab {
 
     constructor(options) {
         super(options);

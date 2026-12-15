@@ -1,4 +1,7 @@
-class SearchFilterItemLevel extends SearchFilterInput {
+import {ItemLevelHandler} from '../../dungeonroute/handlers/itemlevelhandler.js';
+import {SearchFilterInput} from './filterinput.js';
+
+export class SearchFilterItemLevel extends SearchFilterInput {
     /**
      * @param {String} selector
      * @param {Function} onChange
@@ -106,10 +109,4 @@ class SearchFilterItemLevel extends SearchFilterInput {
 
         return result;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {SearchFilterItemLevel});
 }

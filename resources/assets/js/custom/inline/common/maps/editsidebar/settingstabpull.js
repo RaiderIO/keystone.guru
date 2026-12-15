@@ -1,5 +1,10 @@
 // @ts-nocheck
-class SettingsTabPull extends SettingsTab {
+import {parseRgba, rgbToHex} from '../../../../colorutil.js';
+import {c} from '../../../../constants.js';
+import {getKillZoneMapObjectGroup} from '../../../../util.js';
+import {SettingsTab} from './settingstab.js';
+
+export class SettingsTabPull extends SettingsTab {
 
     constructor(options) {
         super(options);
@@ -150,10 +155,4 @@ class SettingsTabPull extends SettingsTab {
             }
         });
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        SettingsTabPull,
-    });
 }

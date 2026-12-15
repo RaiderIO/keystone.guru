@@ -1,4 +1,7 @@
 // @ts-nocheck
+import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.js';
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} CommonMapsDungeonRouteCompareOptions
  * @property {Number} maxRoutes
@@ -14,7 +17,7 @@
  *
  * @property {CommonMapsDungeonRouteCompareOptions} options
  */
-class CommonMapsDungeonRouteCompare extends InlineCode {
+export class CommonMapsDungeonroutecompare extends InlineCode {
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
 
@@ -26,7 +29,7 @@ class CommonMapsDungeonRouteCompare extends InlineCode {
         super.activate();
 
         let map = getState().getDungeonMap();
-        this.routeOverlayManager = new RouteOverlayManager(map, this.options.maxRoutes);
+        this.routeOverlayManager = this._createRouteOverlayManager(map, this.options.maxRoutes);
         map.routeOverlayManager = this.routeOverlayManager;
 
         let dungeonRoutes = getState().getMapContext().getDungeonRoutes();
@@ -46,6 +49,16 @@ class CommonMapsDungeonRouteCompare extends InlineCode {
         if (this.options.hiddenQueryParameter !== null) {
             this.routeOverlayManager.register(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, this, this._onRouteOverlaysChanged.bind(this));
         }
+    }
+
+    /**
+     * @param {DungeonMap} map
+     * @param {Number} maxRoutes
+     * @returns {RouteOverlayManager}
+     * @protected
+     */
+    _createRouteOverlayManager(map, maxRoutes) {
+        return new RouteOverlayManager(map, maxRoutes);
     }
 
     /**
@@ -99,10 +112,4 @@ class CommonMapsDungeonRouteCompare extends InlineCode {
 
         return result.toString();
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsDungeonRouteCompare});
 }

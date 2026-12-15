@@ -216,6 +216,143 @@ import * as adminAdmindungeontransport from './admin/admindungeontransport.js';
 import * as adminAdminmapicon from './admin/adminmapicon.js';
 import * as adminAdminmountablearea from './admin/adminmountablearea.js';
 import * as adminAdminenemyforcescheckpoint from './admin/adminenemyforcescheckpoint.js';
+import * as inlineInlinecode from './inline/inlinecode.js';
+import * as inlineInlinecodeajaxbatchprocessor from './inline/inlinecodeajaxbatchprocessor.js';
+import * as inlineAdminNpchealthEdit from './inline/admin/npchealth/edit.js';
+import * as inlineAdminToolsCombatlogRundata from './inline/admin/tools/combatlog/rundata.js';
+import * as inlineAdminToolsDatabaseOrphanaudit from './inline/admin/tools/database/orphanaudit.js';
+import * as inlineAdminToolsDungeonrouteGeneratetestroutes from './inline/admin/tools/dungeonroute/generatetestroutes.js';
+import * as inlineAdminToolsNotificationsList from './inline/admin/tools/notifications/list.js';
+import * as inlineAdminToolsTelemetry from './inline/admin/tools/telemetry.js';
+import * as inlineBaseSearchinlinebase from './inline/base/searchinlinebase.js';
+import * as inlineBaseSearchinlineheatmapbase from './inline/base/searchinlineheatmapbase.js';
+import * as inlineCollectionView from './inline/collection/view.js';
+import * as inlineCommonCollectionAddtocollection from './inline/common/collection/addtocollection.js';
+import * as inlineCommonCollectionAddtocollectionrow from './inline/common/collection/addtocollectionrow.js';
+import * as inlineCommonCollectionDetails from './inline/common/collection/details.js';
+import * as inlineCommonCollectionPublishroutesconfirm from './inline/common/collection/publishroutesconfirm.js';
+import * as inlineCommonCollectionRoutes from './inline/common/collection/routes.js';
+import * as inlineCommonDrawerDrawerdialog from './inline/common/drawer/drawerdialog.js';
+import * as inlineCommonDungeonrouteCoverageAffixgroup from './inline/common/dungeonroute/coverage/affixgroup.js';
+import * as inlineCommonDungeonrouteCreateDungeondifficultyselect from './inline/common/dungeonroute/create/dungeondifficultyselect.js';
+import * as inlineCommonDungeonrouteCreateDungeonstartselect from './inline/common/dungeonroute/create/dungeonstartselect.js';
+import * as inlineCommonDungeonrouteHandlersCarouselhandler from './inline/common/dungeonroute/handlers/carouselhandler.js';
+import * as inlineCommonDungeonrouteHandlersItemlevelhandler from './inline/common/dungeonroute/handlers/itemlevelhandler.js';
+import * as inlineCommonDungeonrouteHandlersKeylevelhandler from './inline/common/dungeonroute/handlers/keylevelhandler.js';
+import * as inlineCommonDungeonrouteHandlersMinsamplesrequiredhandler from './inline/common/dungeonroute/handlers/minsamplesrequiredhandler.js';
+import * as inlineCommonDungeonrouteHandlersPlayerdeathshandler from './inline/common/dungeonroute/handlers/playerdeathshandler.js';
+import * as inlineCommonDungeonroutePicker from './inline/common/dungeonroute/picker.js';
+import * as inlineCommonDungeonroutePickerdungeonroute from './inline/common/dungeonroute/pickerdungeonroute.js';
+import * as inlineCommonDungeonroutePublish from './inline/common/dungeonroute/publish.js';
+import * as inlineCommonDungeonrouteReport from './inline/common/dungeonroute/report.js';
+import * as inlineCommonDungeonrouteShare from './inline/common/dungeonroute/share.js';
+import * as inlineCommonDungeonrouteSimulate from './inline/common/dungeonroute/simulate.js';
+import * as inlineCommonFormsAuthform from './inline/common/forms/authform.js';
+import * as inlineCommonFormsCreatebase from './inline/common/forms/createbase.js';
+import * as inlineCommonFormsCreateroute from './inline/common/forms/createroute.js';
+import * as inlineCommonFormsCreateroutetemporary from './inline/common/forms/createroutetemporary.js';
+import * as inlineCommonFormsMdtimport from './inline/common/forms/mdtimport.js';
+import * as inlineCommonFormsModalswap from './inline/common/forms/modalswap.js';
+import * as inlineCommonFormsOrderedselect from './inline/common/forms/orderedselect.js';
+import * as inlineCommonFormsPasswordinput from './inline/common/forms/passwordinput.js';
+import * as inlineCommonFormsSharedLevelSliderInitializer from './inline/common/forms/shared/levelSliderInitializer.js';
+import * as inlineCommonGeneralDungeonsheet from './inline/common/general/dungeonsheet.js';
+import * as inlineCommonGeneralDungeonstrip from './inline/common/general/dungeonstrip.js';
+import * as inlineCommonGeneralMenuitemsanchor from './inline/common/general/menuitemsanchor.js';
+import * as inlineCommonGeneralSiteheader from './inline/common/general/siteheader.js';
+import * as inlineCommonGroupAffixes from './inline/common/group/affixes.js';
+import * as inlineCommonGroupComposition from './inline/common/group/composition.js';
+import * as inlineCommonMapsAdmineditsidebar from './inline/common/maps/admineditsidebar.js';
+import * as inlineCommonMapsCombatlogrouteenemyfailures from './inline/common/maps/combatlogrouteenemyfailures.js';
+import * as inlineCommonMapsCombatlogrouteenemyresolutions from './inline/common/maps/combatlogrouteenemyresolutions.js';
+import * as inlineCommonMapsCopymdtstring from './inline/common/maps/copymdtstring.js';
+import * as inlineCommonMapsDungeonroutecompare from './inline/common/maps/dungeonroutecompare.js';
+import * as inlineCommonMapsDungeonroutesearchsidebar from './inline/common/maps/dungeonroutesearchsidebar.js';
+import * as inlineCommonMapsEditsidebarPullworkbench from './inline/common/maps/editsidebar/pullworkbench.js';
+import * as inlineCommonMapsEditsidebarSettingstab from './inline/common/maps/editsidebar/settingstab.js';
+import * as inlineCommonMapsEditsidebarSettingstabmap from './inline/common/maps/editsidebar/settingstabmap.js';
+import * as inlineCommonMapsEditsidebarSettingstabpull from './inline/common/maps/editsidebar/settingstabpull.js';
+import * as inlineCommonMapsEditsidebarSettingstabroute from './inline/common/maps/editsidebar/settingstabroute.js';
+import * as inlineCommonMapsEmbedmessageapi from './inline/common/maps/embedmessageapi.js';
+import * as inlineCommonMapsEmbedtopbar from './inline/common/maps/embedtopbar.js';
+import * as inlineCommonMapsHandlersHeatoptionblurhandler from './inline/common/maps/handlers/heatoptionblurhandler.js';
+import * as inlineCommonMapsHandlersHeatoptionmaxhandler from './inline/common/maps/handlers/heatoptionmaxhandler.js';
+import * as inlineCommonMapsHandlersHeatoptionmaxzoomhandler from './inline/common/maps/handlers/heatoptionmaxzoomhandler.js';
+import * as inlineCommonMapsHandlersHeatoptionminopacityhandler from './inline/common/maps/handlers/heatoptionminopacityhandler.js';
+import * as inlineCommonMapsHandlersHeatoptionradiushandler from './inline/common/maps/handlers/heatoptionradiushandler.js';
+import * as inlineCommonMapsHeatmapsearchsidebar from './inline/common/maps/heatmapsearchsidebar.js';
+import * as inlineCommonMapsKillzonessidebar from './inline/common/maps/killzonessidebar.js';
+import * as inlineCommonMapsKillzonessidebarRowelement from './inline/common/maps/killzonessidebar/rowelement.js';
+import * as inlineCommonMapsKillzonessidebarRowelementfloorswitch from './inline/common/maps/killzonessidebar/rowelementfloorswitch.js';
+import * as inlineCommonMapsKillzonessidebarRowelementkillzone from './inline/common/maps/killzonessidebar/rowelementkillzone.js';
+import * as inlineCommonMapsMap from './inline/common/maps/map.js';
+import * as inlineCommonMapsRoutelegend from './inline/common/maps/routelegend.js';
+import * as inlineCommonMapsSidebar from './inline/common/maps/sidebar.js';
+import * as inlineCommonMapsSidebarnavigation from './inline/common/maps/sidebarnavigation.js';
+import * as inlineCommonModalMappingversion from './inline/common/modal/mappingversion.js';
+import * as inlineCommonModalMdtimportoverwrite from './inline/common/modal/mdtimportoverwrite.js';
+import * as inlineCommonSearchFiltersFilter from './inline/common/search/filters/filter.js';
+import * as inlineCommonSearchFiltersFilterexcludedenemies from './inline/common/search/filters/filterexcludedenemies.js';
+import * as inlineCommonSearchFiltersFilterimageselect from './inline/common/search/filters/filterimageselect.js';
+import * as inlineCommonSearchFiltersFilterimageselectaffixes from './inline/common/search/filters/filterimageselectaffixes.js';
+import * as inlineCommonSearchFiltersFilterincludedenemies from './inline/common/search/filters/filterincludedenemies.js';
+import * as inlineCommonSearchFiltersFilterinput from './inline/common/search/filters/filterinput.js';
+import * as inlineCommonSearchFiltersFilterinputchange from './inline/common/search/filters/filterinputchange.js';
+import * as inlineCommonSearchFiltersFilterinputduration from './inline/common/search/filters/filterinputduration.js';
+import * as inlineCommonSearchFiltersFilterinputitemlevel from './inline/common/search/filters/filterinputitemlevel.js';
+import * as inlineCommonSearchFiltersFilterinputkeylevel from './inline/common/search/filters/filterinputkeylevel.js';
+import * as inlineCommonSearchFiltersFilterinputminsamplesrequired from './inline/common/search/filters/filterinputminsamplesrequired.js';
+import * as inlineCommonSearchFiltersFilterinputmythiclevel from './inline/common/search/filters/filterinputmythiclevel.js';
+import * as inlineCommonSearchFiltersFilterinputplayerdeaths from './inline/common/search/filters/filterinputplayerdeaths.js';
+import * as inlineCommonSearchFiltersFilterinputtext from './inline/common/search/filters/filterinputtext.js';
+import * as inlineCommonSearchFiltersFilterinputtexttitle from './inline/common/search/filters/filterinputtexttitle.js';
+import * as inlineCommonSearchFiltersFilterinputtextuser from './inline/common/search/filters/filterinputtextuser.js';
+import * as inlineCommonSearchFiltersFilterinputweeklyaffixgroups from './inline/common/search/filters/filterinputweeklyaffixgroups.js';
+import * as inlineCommonSearchFiltersFilterpassthrough from './inline/common/search/filters/filterpassthrough.js';
+import * as inlineCommonSearchFiltersFilterradio from './inline/common/search/filters/filterradio.js';
+import * as inlineCommonSearchFiltersFilterradiodatatype from './inline/common/search/filters/filterradiodatatype.js';
+import * as inlineCommonSearchFiltersFilterradioeventtype from './inline/common/search/filters/filterradioeventtype.js';
+import * as inlineCommonSearchFiltersFilterradioregion from './inline/common/search/filters/filterradioregion.js';
+import * as inlineCommonSearchFiltersFilterselect from './inline/common/search/filters/filterselect.js';
+import * as inlineCommonSearchFiltersFilterselectclasses from './inline/common/search/filters/filterselectclasses.js';
+import * as inlineCommonSearchFiltersFilterselectclassesplayerdeaths from './inline/common/search/filters/filterselectclassesplayerdeaths.js';
+import * as inlineCommonSearchFiltersFilterselectplayerspells from './inline/common/search/filters/filterselectplayerspells.js';
+import * as inlineCommonSearchFiltersFilterselectspecializations from './inline/common/search/filters/filterselectspecializations.js';
+import * as inlineCommonSearchFiltersFilterselectspecializationsplayerdeaths from './inline/common/search/filters/filterselectspecializationsplayerdeaths.js';
+import * as inlineCommonSearchFiltersHandlersDurationhandler from './inline/common/search/filters/handlers/durationhandler.js';
+import * as inlineCommonSearchSearchhandler from './inline/common/search/searchhandler.js';
+import * as inlineCommonSearchSearchhandlercombatlogrouteenemyfailures from './inline/common/search/searchhandlercombatlogrouteenemyfailures.js';
+import * as inlineCommonSearchSearchhandlercombatlogrouteenemyresolutions from './inline/common/search/searchhandlercombatlogrouteenemyresolutions.js';
+import * as inlineCommonSearchSearchhandlerdungeonroute from './inline/common/search/searchhandlerdungeonroute.js';
+import * as inlineCommonSearchSearchhandlerdungeonroutecategory from './inline/common/search/searchhandlerdungeonroutecategory.js';
+import * as inlineCommonSearchSearchhandlerdungeonroutepicker from './inline/common/search/searchhandlerdungeonroutepicker.js';
+import * as inlineCommonSearchSearchhandlerdungeonroutesearch from './inline/common/search/searchhandlerdungeonroutesearch.js';
+import * as inlineCommonSearchSearchhandlerheatmap from './inline/common/search/searchhandlerheatmap.js';
+import * as inlineCommonSearchSearchparams from './inline/common/search/searchparams.js';
+import * as inlineCommonTagTagmanager from './inline/common/tag/tagmanager.js';
+import * as inlineDungeonrouteDiscoverDiscover from './inline/dungeonroute/discover/discover.js';
+import * as inlineDungeonrouteDiscoverSearchloadmore from './inline/dungeonroute/discover/searchloadmore.js';
+import * as inlineDungeonrouteDiscoverThumbnailrefresh from './inline/dungeonroute/discover/thumbnailrefresh.js';
+import * as inlineDungeonrouteEdit from './inline/dungeonroute/edit.js';
+import * as inlineDungeonrouteLivesession from './inline/dungeonroute/livesession.js';
+import * as inlineDungeonrouteTable from './inline/dungeonroute/table.js';
+import * as inlineDungeonrouteTabletags from './inline/dungeonroute/tabletags.js';
+import * as inlineDungeonrouteTableteam from './inline/dungeonroute/tableteam.js';
+import * as inlineDungeonrouteTableview from './inline/dungeonroute/tableview.js';
+import * as inlineHomeLayout from './inline/home/layout.js';
+import * as inlineLayoutsApp from './inline/layouts/app.js';
+import * as inlineLayoutsMdtStringnotices from './inline/layouts/mdt/stringnotices.js';
+import * as inlineLayoutsMdtStringnoticeserrors from './inline/layouts/mdt/stringnoticeserrors.js';
+import * as inlineLayoutsMdtStringnoticeswarnings from './inline/layouts/mdt/stringnoticeswarnings.js';
+import * as inlineModalActive from './inline/modal/active.js';
+import * as inlineModalLazy from './inline/modal/lazy.js';
+import * as inlineProfileEdit from './inline/profile/edit.js';
+import * as inlineProfileEdittabsCreator from './inline/profile/edittabs/creator.js';
+import * as inlineProfileView from './inline/profile/view.js';
+import * as inlineTeamEdit from './inline/team/edit.js';
+import * as inlineTeamList from './inline/team/list.js';
+import * as inlineInlineregistry from './inline/inlineregistry.js';
+import * as inlineInlinemanager from './inline/inlinemanager.js';
 
 Object.assign(
     globalThis,
@@ -431,4 +568,141 @@ Object.assign(
     adminAdminmapicon,
     adminAdminmountablearea,
     adminAdminenemyforcescheckpoint,
+    inlineInlinecode,
+    inlineInlinecodeajaxbatchprocessor,
+    inlineAdminNpchealthEdit,
+    inlineAdminToolsCombatlogRundata,
+    inlineAdminToolsDatabaseOrphanaudit,
+    inlineAdminToolsDungeonrouteGeneratetestroutes,
+    inlineAdminToolsNotificationsList,
+    inlineAdminToolsTelemetry,
+    inlineBaseSearchinlinebase,
+    inlineBaseSearchinlineheatmapbase,
+    inlineCollectionView,
+    inlineCommonCollectionAddtocollection,
+    inlineCommonCollectionAddtocollectionrow,
+    inlineCommonCollectionDetails,
+    inlineCommonCollectionPublishroutesconfirm,
+    inlineCommonCollectionRoutes,
+    inlineCommonDrawerDrawerdialog,
+    inlineCommonDungeonrouteCoverageAffixgroup,
+    inlineCommonDungeonrouteCreateDungeondifficultyselect,
+    inlineCommonDungeonrouteCreateDungeonstartselect,
+    inlineCommonDungeonrouteHandlersCarouselhandler,
+    inlineCommonDungeonrouteHandlersItemlevelhandler,
+    inlineCommonDungeonrouteHandlersKeylevelhandler,
+    inlineCommonDungeonrouteHandlersMinsamplesrequiredhandler,
+    inlineCommonDungeonrouteHandlersPlayerdeathshandler,
+    inlineCommonDungeonroutePicker,
+    inlineCommonDungeonroutePickerdungeonroute,
+    inlineCommonDungeonroutePublish,
+    inlineCommonDungeonrouteReport,
+    inlineCommonDungeonrouteShare,
+    inlineCommonDungeonrouteSimulate,
+    inlineCommonFormsAuthform,
+    inlineCommonFormsCreatebase,
+    inlineCommonFormsCreateroute,
+    inlineCommonFormsCreateroutetemporary,
+    inlineCommonFormsMdtimport,
+    inlineCommonFormsModalswap,
+    inlineCommonFormsOrderedselect,
+    inlineCommonFormsPasswordinput,
+    inlineCommonFormsSharedLevelSliderInitializer,
+    inlineCommonGeneralDungeonsheet,
+    inlineCommonGeneralDungeonstrip,
+    inlineCommonGeneralMenuitemsanchor,
+    inlineCommonGeneralSiteheader,
+    inlineCommonGroupAffixes,
+    inlineCommonGroupComposition,
+    inlineCommonMapsAdmineditsidebar,
+    inlineCommonMapsCombatlogrouteenemyfailures,
+    inlineCommonMapsCombatlogrouteenemyresolutions,
+    inlineCommonMapsCopymdtstring,
+    inlineCommonMapsDungeonroutecompare,
+    inlineCommonMapsDungeonroutesearchsidebar,
+    inlineCommonMapsEditsidebarPullworkbench,
+    inlineCommonMapsEditsidebarSettingstab,
+    inlineCommonMapsEditsidebarSettingstabmap,
+    inlineCommonMapsEditsidebarSettingstabpull,
+    inlineCommonMapsEditsidebarSettingstabroute,
+    inlineCommonMapsEmbedmessageapi,
+    inlineCommonMapsEmbedtopbar,
+    inlineCommonMapsHandlersHeatoptionblurhandler,
+    inlineCommonMapsHandlersHeatoptionmaxhandler,
+    inlineCommonMapsHandlersHeatoptionmaxzoomhandler,
+    inlineCommonMapsHandlersHeatoptionminopacityhandler,
+    inlineCommonMapsHandlersHeatoptionradiushandler,
+    inlineCommonMapsHeatmapsearchsidebar,
+    inlineCommonMapsKillzonessidebar,
+    inlineCommonMapsKillzonessidebarRowelement,
+    inlineCommonMapsKillzonessidebarRowelementfloorswitch,
+    inlineCommonMapsKillzonessidebarRowelementkillzone,
+    inlineCommonMapsMap,
+    inlineCommonMapsRoutelegend,
+    inlineCommonMapsSidebar,
+    inlineCommonMapsSidebarnavigation,
+    inlineCommonModalMappingversion,
+    inlineCommonModalMdtimportoverwrite,
+    inlineCommonSearchFiltersFilter,
+    inlineCommonSearchFiltersFilterexcludedenemies,
+    inlineCommonSearchFiltersFilterimageselect,
+    inlineCommonSearchFiltersFilterimageselectaffixes,
+    inlineCommonSearchFiltersFilterincludedenemies,
+    inlineCommonSearchFiltersFilterinput,
+    inlineCommonSearchFiltersFilterinputchange,
+    inlineCommonSearchFiltersFilterinputduration,
+    inlineCommonSearchFiltersFilterinputitemlevel,
+    inlineCommonSearchFiltersFilterinputkeylevel,
+    inlineCommonSearchFiltersFilterinputminsamplesrequired,
+    inlineCommonSearchFiltersFilterinputmythiclevel,
+    inlineCommonSearchFiltersFilterinputplayerdeaths,
+    inlineCommonSearchFiltersFilterinputtext,
+    inlineCommonSearchFiltersFilterinputtexttitle,
+    inlineCommonSearchFiltersFilterinputtextuser,
+    inlineCommonSearchFiltersFilterinputweeklyaffixgroups,
+    inlineCommonSearchFiltersFilterpassthrough,
+    inlineCommonSearchFiltersFilterradio,
+    inlineCommonSearchFiltersFilterradiodatatype,
+    inlineCommonSearchFiltersFilterradioeventtype,
+    inlineCommonSearchFiltersFilterradioregion,
+    inlineCommonSearchFiltersFilterselect,
+    inlineCommonSearchFiltersFilterselectclasses,
+    inlineCommonSearchFiltersFilterselectclassesplayerdeaths,
+    inlineCommonSearchFiltersFilterselectplayerspells,
+    inlineCommonSearchFiltersFilterselectspecializations,
+    inlineCommonSearchFiltersFilterselectspecializationsplayerdeaths,
+    inlineCommonSearchFiltersHandlersDurationhandler,
+    inlineCommonSearchSearchhandler,
+    inlineCommonSearchSearchhandlercombatlogrouteenemyfailures,
+    inlineCommonSearchSearchhandlercombatlogrouteenemyresolutions,
+    inlineCommonSearchSearchhandlerdungeonroute,
+    inlineCommonSearchSearchhandlerdungeonroutecategory,
+    inlineCommonSearchSearchhandlerdungeonroutepicker,
+    inlineCommonSearchSearchhandlerdungeonroutesearch,
+    inlineCommonSearchSearchhandlerheatmap,
+    inlineCommonSearchSearchparams,
+    inlineCommonTagTagmanager,
+    inlineDungeonrouteDiscoverDiscover,
+    inlineDungeonrouteDiscoverSearchloadmore,
+    inlineDungeonrouteDiscoverThumbnailrefresh,
+    inlineDungeonrouteEdit,
+    inlineDungeonrouteLivesession,
+    inlineDungeonrouteTable,
+    inlineDungeonrouteTabletags,
+    inlineDungeonrouteTableteam,
+    inlineDungeonrouteTableview,
+    inlineHomeLayout,
+    inlineLayoutsApp,
+    inlineLayoutsMdtStringnotices,
+    inlineLayoutsMdtStringnoticeserrors,
+    inlineLayoutsMdtStringnoticeswarnings,
+    inlineModalActive,
+    inlineModalLazy,
+    inlineProfileEdit,
+    inlineProfileEdittabsCreator,
+    inlineProfileView,
+    inlineTeamEdit,
+    inlineTeamList,
+    inlineInlineregistry,
+    inlineInlinemanager,
 );

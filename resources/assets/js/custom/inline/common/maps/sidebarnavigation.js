@@ -1,4 +1,7 @@
-class SidebarNavigation extends Sidebar {
+import {DungeonMap} from '../../../dungeonmap.js';
+import {Sidebar} from './sidebar.js';
+
+export class SidebarNavigation extends Sidebar {
 
     constructor(options) {
         super(options);

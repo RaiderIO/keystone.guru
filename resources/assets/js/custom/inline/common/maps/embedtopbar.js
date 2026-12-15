@@ -1,4 +1,8 @@
 // @ts-nocheck
+import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED} from '../../../constants.js';
+import {copyToClipboard} from '../../../util.js';
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} CommonMapsEmbedTopBarOptions
  * @property {string} switchDungeonFloorSelect
@@ -9,7 +13,7 @@
 /**
  * @property {CommonMapsEmbedTopBarOptions} options
  */
-class CommonMapsEmbedTopBar extends InlineCode {
+export class CommonMapsEmbedtopbar extends InlineCode {
 
     constructor(id, bladePath, options) {
         super(id, bladePath, options);

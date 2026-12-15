@@ -1,4 +1,8 @@
 // @ts-nocheck
+import {copyToClipboard} from '../../util.js';
+import {InlineCode} from '../inlinecode.js';
+import {defaultAjaxErrorFn, showSuccessNotification} from '../layouts/app.js';
+
 /**
  * @typedef {Object} ProfileEditOptions
  * @property {string} userReportsTableSelector
@@ -16,7 +20,7 @@
 /**
  * @property {ProfileEditOptions} options
  */
-class ProfileEdit extends InlineCode {
+export class ProfileEdit extends InlineCode {
 
     activate() {
         super.activate();
@@ -101,10 +105,4 @@ class ProfileEdit extends InlineCode {
             });
         });
     }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        ProfileEdit,
-    });
 }

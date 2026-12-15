@@ -1,5 +1,8 @@
 // @ts-nocheck
-class InlineManager {
+import {InlineCode} from './inlinecode.js';
+import {INLINE_CODE_CLASSES} from './inlineregistry.js';
+
+export class InlineManager {
 
     /**
      * @param {Readonly<Record<string, typeof InlineCode>>} registry Blade path => inline code class
@@ -214,10 +217,4 @@ class InlineManager {
             console.warn(`Not loading ${code.bladePath}, dependencies not loaded`, this._dependencies, this._dependenciesById);
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {InlineManager});
 }

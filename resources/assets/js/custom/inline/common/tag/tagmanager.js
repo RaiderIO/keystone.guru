@@ -1,4 +1,6 @@
-class CommonTagTagManager extends InlineCode {
+import {InlineCode} from '../../inlinecode.js';
+
+export class CommonTagTagmanager extends InlineCode {
 
     constructor(options) {
         super(options);

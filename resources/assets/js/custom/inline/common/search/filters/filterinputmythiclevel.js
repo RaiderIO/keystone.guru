@@ -1,4 +1,6 @@
-class SearchFilterMythicLevel extends SearchFilterKeyLevel {
+import {SearchFilterKeyLevel} from './filterinputkeylevel.js';
+
+export class SearchFilterMythicLevel extends SearchFilterKeyLevel {
     getParamsOverride() {
         let split = this.getValue().split(';');
         return {
@@ -32,10 +34,4 @@ class SearchFilterMythicLevel extends SearchFilterKeyLevel {
 
         return result;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {SearchFilterMythicLevel});
 }

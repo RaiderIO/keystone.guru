@@ -1,5 +1,5 @@
 // @ts-nocheck
-class KeyLevelHandler {
+export class KeyLevelHandler {
     constructor(min, max) {
         this.min = min;
         this.max = max;

@@ -1,4 +1,6 @@
-class CommonGeneralMenuItemsAnchor extends InlineCode {
+import {InlineCode} from '../../inlinecode.js';
+
+export class CommonGeneralMenuitemsanchor extends InlineCode {
     activate() {
         super.activate();
 
@@ -15,10 +17,4 @@ class CommonGeneralMenuItemsAnchor extends InlineCode {
             history.replaceState(undefined, undefined, $(this).attr('href'));
         });
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonGeneralMenuItemsAnchor});
 }

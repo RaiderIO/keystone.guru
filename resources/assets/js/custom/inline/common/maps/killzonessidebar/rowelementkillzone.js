@@ -1,5 +1,18 @@
 // @ts-nocheck
-class RowElementKillZone extends RowElement {
+import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE, c} from '../../../../constants.js';
+import {DungeonMap} from '../../../../dungeonmap.js';
+import {MapContextLiveSession} from '../../../../mapcontext/mapcontextlivesession.js';
+import {EditKillZoneEnemySelection} from '../../../../mapstate/enemyselection/editkillzoneenemyselection.js';
+import {EnemySelection} from '../../../../mapstate/enemyselection/enemyselection.js';
+import {SelectKillZoneEnemySelectionOverpull} from '../../../../mapstate/enemyselection/selectkillzoneenemyselectionoverpull.js';
+import {ViewKillZoneEnemySelection} from '../../../../mapstate/enemyselection/viewkillzoneenemyselection.js';
+import {KillZone} from '../../../../models/killzone.js';
+import {LiveSessionEnemy} from '../../../../models/livesessionenemy.js';
+import {getFormattedPercentage, getHandlebarsDefaultVariables, isElementFullyVisible} from '../../../../util.js';
+import {CommonMapsKillzonessidebar} from '../killzonessidebar.js';
+import {RowElement} from './rowelement.js';
+
+export class RowElementKillZone extends RowElement {
 
     /**
      *

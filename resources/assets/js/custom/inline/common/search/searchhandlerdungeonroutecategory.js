@@ -1,4 +1,6 @@
-class SearchHandlerDungeonRouteCategory extends SearchHandlerDungeonRoute {
+import {SearchHandlerDungeonRoute} from './searchhandlerdungeonroute.js';
+
+export class SearchHandlerDungeonRouteCategory extends SearchHandlerDungeonRoute {
     constructor(targetContainerSelector, loadMoreSelector, category, options) {
         super(targetContainerSelector, loadMoreSelector, options);
 

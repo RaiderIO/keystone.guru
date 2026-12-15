@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  @typedef {Object} CommonFormsOrderedSelectOptions
  @property {string} listSelector      The <ol> holding the chosen items, in posting order.
@@ -30,7 +32,7 @@
  *
  * @property {CommonFormsOrderedSelectOptions} options
  */
-class CommonFormsOrderedSelect extends InlineCode {
+export class CommonFormsOrderedselect extends InlineCode {
 
     activate() {
         super.activate();
@@ -370,10 +372,4 @@ class CommonFormsOrderedSelect extends InlineCode {
     _announce(key, name, position) {
         $(this.options.statusSelector).text(lang.get(key, {name: name, position: position}));
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonFormsOrderedSelect});
 }

@@ -1,4 +1,14 @@
 // @ts-nocheck
+import {c, cookieDefaultAttributes} from '../../../constants.js';
+import {DungeonRouteSearchEnemySelection} from '../../../mapstate/enemyselection/dungeonroutesearchenemyselection.js';
+import {EnemySelection} from '../../../mapstate/enemyselection/enemyselection.js';
+import {Enemy} from '../../../models/enemy.js';
+import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.js';
+import {getEnemyMapObjectGroup, getHandlebarsDefaultVariables} from '../../../util.js';
+import {SearchInlineBase} from '../../base/searchinlinebase.js';
+import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.js';
+import {CommonMapsDungeonroutecompare} from './dungeonroutecompare.js';
+
 /**
  * @typedef {Object} DungeonRouteSearchOptions
  * @property {String} stateCookie
@@ -48,7 +58,7 @@
 /**
  * @property {DungeonRouteSearchOptions} options
  */
-class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
+export class CommonMapsDungeonroutesearchsidebar extends SearchInlineBase {
     constructor(id, bladePath, options) {
         super(new SearchHandlerDungeonRouteSearch(options), id, bladePath, options);
 
@@ -127,7 +137,7 @@ class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
         this.map = getState().getDungeonMap();
 
         if (this.routeCompare !== null) {
-            this.routeOverlayManager = new RouteOverlayManager(this.map, this.routeCompare.maxRoutes);
+            this.routeOverlayManager = this._createRouteOverlayManager(this.map, this.routeCompare.maxRoutes);
             this.map.routeOverlayManager = this.routeOverlayManager;
             this.routeOverlayManager.register(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, this, this._refreshCompareLink.bind(this));
         }
@@ -156,6 +166,16 @@ class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
             this.enemySelectionMapState
         );
         this.enemySelectionMapState.register(EnemySelection.SIGNALS.ENEMYSELECTION_ENEMYSELECTED, this, this._enemySelected.bind(this));
+    }
+
+    /**
+     * @param {DungeonMap} map
+     * @param {Number} maxRoutes
+     * @returns {RouteOverlayManager}
+     * @protected
+     */
+    _createRouteOverlayManager(map, maxRoutes) {
+        return new RouteOverlayManager(map, maxRoutes);
     }
 
     searchWithFilters(filters) {
@@ -587,10 +607,4 @@ class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
             }
         });
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsDungeonRouteSearchSidebar});
 }

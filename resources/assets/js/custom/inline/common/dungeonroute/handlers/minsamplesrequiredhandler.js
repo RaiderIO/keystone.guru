@@ -1,5 +1,5 @@
 // @ts-nocheck
-class MinSamplesRequiredHandler {
+export class MinSamplesRequiredHandler {
     constructor(min, max) {
         this.min = min;
         this.max = max;

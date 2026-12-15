@@ -1,5 +1,8 @@
 // @ts-nocheck
-class SearchFilterKeyLevel extends SearchFilterInput {
+import {KeyLevelHandler} from '../../dungeonroute/handlers/keylevelhandler.js';
+import {SearchFilterInput} from './filterinput.js';
+
+export class SearchFilterKeyLevel extends SearchFilterInput {
     constructor(selector, onChange, levelMin, levelMax) {
         super(selector, onChange);
 
@@ -61,10 +64,4 @@ class SearchFilterKeyLevel extends SearchFilterInput {
             this.keyLevelHandler.update(min, max);
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {SearchFilterKeyLevel});
 }

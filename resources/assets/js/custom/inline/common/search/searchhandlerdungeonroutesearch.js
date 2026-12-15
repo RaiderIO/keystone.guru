@@ -1,4 +1,7 @@
-class SearchHandlerDungeonRouteSearch extends SearchHandler {
+import {getHandlebarsDefaultVariables} from '../../../util.js';
+import {SearchHandler} from './searchhandler.js';
+
+export class SearchHandlerDungeonRouteSearch extends SearchHandler {
     constructor(options) {
         let currentSnackbarId = null;
         super($.extend({}, {
@@ -35,10 +38,4 @@ class SearchHandlerDungeonRouteSearch extends SearchHandler {
             dataType: 'json'
         };
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {SearchHandlerDungeonRouteSearch});
 }

@@ -1,4 +1,7 @@
 // @ts-nocheck
+import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.js';
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} CommonMapsRouteLegendOptions
  * @property {String} legendSelector The legend, which stays hidden while its manager draws no routes
@@ -17,7 +20,7 @@
  *
  * @property {CommonMapsRouteLegendOptions} options
  */
-class CommonMapsRouteLegend extends InlineCode {
+export class CommonMapsRoutelegend extends InlineCode {
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
 
@@ -229,10 +232,4 @@ class CommonMapsRouteLegend extends InlineCode {
             return true;
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsRouteLegend});
 }

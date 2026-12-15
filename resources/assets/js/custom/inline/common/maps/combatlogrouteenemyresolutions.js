@@ -1,4 +1,9 @@
 // @ts-nocheck
+import {HEAT_COMBINE_MODE_MAX} from '../../../constants.js';
+import {StateManager} from '../../../statemanager.js';
+import {getQueryParams} from '../../../util.js';
+import {SearchInlineBase} from '../../base/searchinlinebase.js';
+
 /**
  * @typedef {Object} CommonMapsCombatLogRouteEnemyResolutionsOptions
  * @property {Number}   dungeonId
@@ -27,7 +32,7 @@
 /**
  * @property {CommonMapsCombatLogRouteEnemyResolutionsOptions} options
  */
-class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
+export class CommonMapsCombatlogrouteenemyresolutions extends SearchInlineBase {
     constructor(id, bladePath, options) {
         super(new SearchHandlerCombatLogRouteEnemyResolutions(options), id, bladePath, options);
 
@@ -405,10 +410,4 @@ class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
             : [];
     }
 
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsCombatLogRouteEnemyResolutions});
 }

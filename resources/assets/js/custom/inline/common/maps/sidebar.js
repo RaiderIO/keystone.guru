@@ -1,4 +1,4 @@
-class Sidebar {
+export class Sidebar {
 
 
     constructor(options) {

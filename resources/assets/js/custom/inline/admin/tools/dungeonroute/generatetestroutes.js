@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocessor.js';
+
 /**
  * @typedef {Object} AdminToolsDungeonRouteGenerateTestRoutesOptions
  * @property {string} generateBatchUrl
@@ -24,7 +26,7 @@
 /**
  * @property {AdminToolsDungeonRouteGenerateTestRoutesOptions} options
  */
-class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatchProcessor {
+export class AdminToolsDungeonrouteGeneratetestroutes extends InlineCodeAjaxBatchProcessor {
 
     activate() {
         /** @type {'generate'|'delete'} */

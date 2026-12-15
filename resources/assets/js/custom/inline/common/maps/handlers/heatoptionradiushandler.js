@@ -1,5 +1,5 @@
 // @ts-nocheck
-class HeatOptionRadiusHandler {
+export class HeatOptionRadiusHandler {
     constructor(min, max) {
         this.min = min;
         this.max = max;

@@ -1,5 +1,5 @@
 // @ts-nocheck
-class PlayerDeathsHandler {
+export class PlayerDeathsHandler {
     constructor(min, max) {
         this.min = min;
         this.max = max;

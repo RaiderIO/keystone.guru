@@ -1,5 +1,5 @@
 // @ts-nocheck
-class ItemLevelHandler {
+export class ItemLevelHandler {
     /**
      * @param {Number} from
      * @param {Number} to

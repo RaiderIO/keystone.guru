@@ -1,5 +1,5 @@
 // @ts-nocheck
-class DurationHandler {
+export class DurationHandler {
     constructor(min, max) {
         this.min = min;
         this.max = max;

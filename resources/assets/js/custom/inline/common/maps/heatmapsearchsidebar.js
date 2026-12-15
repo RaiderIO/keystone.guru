@@ -1,4 +1,7 @@
 // @ts-nocheck
+import {COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_SPELL} from '../../../constants.js';
+import {SearchInlineHeatmapBase} from '../../base/searchinlineheatmapbase.js';
+
 /**
  * @typedef {HeatmapSearchBaseOptions} HeatmapSearchOptions
  *
@@ -39,7 +42,7 @@
  *
  * @property {HeatmapSearchOptions} options
  */
-class CommonMapsHeatmapSearchSidebar extends SearchInlineHeatmapBase {
+export class CommonMapsHeatmapsearchsidebar extends SearchInlineHeatmapBase {
 
     /**
      * @returns {Object<string, SearchFilter>}
@@ -125,10 +128,4 @@ class CommonMapsHeatmapSearchSidebar extends SearchInlineHeatmapBase {
         $(this.options.filterPlayerSpellsContainerSelector).toggle(isPlayerSpell);
         this.filters['includePlayerSpellIds'].toggle(isPlayerSpell);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonMapsHeatmapSearchSidebar});
 }

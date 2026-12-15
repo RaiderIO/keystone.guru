@@ -1,4 +1,8 @@
 // @ts-nocheck
+import {getHandlebarsDefaultVariables} from '../../../util.js';
+import {SearchInlineBase} from '../../base/searchinlinebase.js';
+import {DrawerDialog} from '../drawer/drawerdialog.js';
+
 /**
  @typedef {Object} CommonDungeonRoutePickerOptions
  @property {string} drawerSelector            The .offcanvas element of the drawer.
@@ -58,7 +62,7 @@
  *
  * @property {CommonDungeonRoutePickerOptions} options
  */
-class CommonDungeonRoutePicker extends SearchInlineBase {
+export class CommonDungeonroutePicker extends SearchInlineBase {
 
     constructor(id, bladePath, options) {
         super(new SearchHandlerDungeonRoutePicker(options), id, bladePath, options);
@@ -759,10 +763,4 @@ class CommonDungeonRoutePicker extends SearchInlineBase {
         this.dialog.trigger('dungeonroutepicker:confirmed', [result]);
         this._onConfirmedCallbacks.forEach(callback => callback(result));
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonDungeonRoutePicker});
 }

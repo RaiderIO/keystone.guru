@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCode} from '../inlinecode.js';
+
 /**
  * @typedef {Object} DungeonRouteLiveSessionOptions
  * @property {string} stopLiveSessionSelector
@@ -9,7 +11,7 @@
 /**
  * @property {DungeonRouteLiveSessionOptions} options
  */
-class DungeonRouteLiveSession extends InlineCode {
+export class DungeonrouteLivesession extends InlineCode {
 
     activate() {
 

@@ -1,3 +1,5 @@
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} CommonMapsAdminEditSidebarOptions
  * @property {string} switchDungeonFloorSelect
@@ -7,7 +9,7 @@
 /**
  * @property {CommonMapsAdminEditSidebarOptions} options
  */
-class CommonMapsAdminEditSidebar extends InlineCode {
+export class CommonMapsAdmineditsidebar extends InlineCode {
     constructor(id, bladePath, options) {
         super(id, bladePath, options);
 

@@ -1,4 +1,6 @@
 // @ts-nocheck
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  @typedef {Object} CommonFormsAuthFormOptions
  @property {string} formSelector
@@ -14,7 +16,7 @@
  *
  * @property {CommonFormsAuthFormOptions} options
  */
-class CommonFormsAuthForm extends InlineCode {
+export class CommonFormsAuthform extends InlineCode {
 
     activate() {
         super.activate();
@@ -144,10 +146,4 @@ class CommonFormsAuthForm extends InlineCode {
         $form.find('.is-invalid').removeClass('is-invalid').removeAttr('aria-invalid');
         $form.find('.invalid-feedback').remove();
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonFormsAuthForm});
 }

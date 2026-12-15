@@ -215,6 +215,143 @@ import type * as adminAdmindungeontransport from '../custom/admin/admindungeontr
 import type * as adminAdminmapicon from '../custom/admin/adminmapicon.js';
 import type * as adminAdminmountablearea from '../custom/admin/adminmountablearea.js';
 import type * as adminAdminenemyforcescheckpoint from '../custom/admin/adminenemyforcescheckpoint.js';
+import type * as inlineInlinecode from '../custom/inline/inlinecode.js';
+import type * as inlineInlinecodeajaxbatchprocessor from '../custom/inline/inlinecodeajaxbatchprocessor.js';
+import type * as inlineAdminNpchealthEdit from '../custom/inline/admin/npchealth/edit.js';
+import type * as inlineAdminToolsCombatlogRundata from '../custom/inline/admin/tools/combatlog/rundata.js';
+import type * as inlineAdminToolsDatabaseOrphanaudit from '../custom/inline/admin/tools/database/orphanaudit.js';
+import type * as inlineAdminToolsDungeonrouteGeneratetestroutes from '../custom/inline/admin/tools/dungeonroute/generatetestroutes.js';
+import type * as inlineAdminToolsNotificationsList from '../custom/inline/admin/tools/notifications/list.js';
+import type * as inlineAdminToolsTelemetry from '../custom/inline/admin/tools/telemetry.js';
+import type * as inlineBaseSearchinlinebase from '../custom/inline/base/searchinlinebase.js';
+import type * as inlineBaseSearchinlineheatmapbase from '../custom/inline/base/searchinlineheatmapbase.js';
+import type * as inlineCollectionView from '../custom/inline/collection/view.js';
+import type * as inlineCommonCollectionAddtocollection from '../custom/inline/common/collection/addtocollection.js';
+import type * as inlineCommonCollectionAddtocollectionrow from '../custom/inline/common/collection/addtocollectionrow.js';
+import type * as inlineCommonCollectionDetails from '../custom/inline/common/collection/details.js';
+import type * as inlineCommonCollectionPublishroutesconfirm from '../custom/inline/common/collection/publishroutesconfirm.js';
+import type * as inlineCommonCollectionRoutes from '../custom/inline/common/collection/routes.js';
+import type * as inlineCommonDrawerDrawerdialog from '../custom/inline/common/drawer/drawerdialog.js';
+import type * as inlineCommonDungeonrouteCoverageAffixgroup from '../custom/inline/common/dungeonroute/coverage/affixgroup.js';
+import type * as inlineCommonDungeonrouteCreateDungeondifficultyselect from '../custom/inline/common/dungeonroute/create/dungeondifficultyselect.js';
+import type * as inlineCommonDungeonrouteCreateDungeonstartselect from '../custom/inline/common/dungeonroute/create/dungeonstartselect.js';
+import type * as inlineCommonDungeonrouteHandlersCarouselhandler from '../custom/inline/common/dungeonroute/handlers/carouselhandler.js';
+import type * as inlineCommonDungeonrouteHandlersItemlevelhandler from '../custom/inline/common/dungeonroute/handlers/itemlevelhandler.js';
+import type * as inlineCommonDungeonrouteHandlersKeylevelhandler from '../custom/inline/common/dungeonroute/handlers/keylevelhandler.js';
+import type * as inlineCommonDungeonrouteHandlersMinsamplesrequiredhandler from '../custom/inline/common/dungeonroute/handlers/minsamplesrequiredhandler.js';
+import type * as inlineCommonDungeonrouteHandlersPlayerdeathshandler from '../custom/inline/common/dungeonroute/handlers/playerdeathshandler.js';
+import type * as inlineCommonDungeonroutePicker from '../custom/inline/common/dungeonroute/picker.js';
+import type * as inlineCommonDungeonroutePickerdungeonroute from '../custom/inline/common/dungeonroute/pickerdungeonroute.js';
+import type * as inlineCommonDungeonroutePublish from '../custom/inline/common/dungeonroute/publish.js';
+import type * as inlineCommonDungeonrouteReport from '../custom/inline/common/dungeonroute/report.js';
+import type * as inlineCommonDungeonrouteShare from '../custom/inline/common/dungeonroute/share.js';
+import type * as inlineCommonDungeonrouteSimulate from '../custom/inline/common/dungeonroute/simulate.js';
+import type * as inlineCommonFormsAuthform from '../custom/inline/common/forms/authform.js';
+import type * as inlineCommonFormsCreatebase from '../custom/inline/common/forms/createbase.js';
+import type * as inlineCommonFormsCreateroute from '../custom/inline/common/forms/createroute.js';
+import type * as inlineCommonFormsCreateroutetemporary from '../custom/inline/common/forms/createroutetemporary.js';
+import type * as inlineCommonFormsMdtimport from '../custom/inline/common/forms/mdtimport.js';
+import type * as inlineCommonFormsModalswap from '../custom/inline/common/forms/modalswap.js';
+import type * as inlineCommonFormsOrderedselect from '../custom/inline/common/forms/orderedselect.js';
+import type * as inlineCommonFormsPasswordinput from '../custom/inline/common/forms/passwordinput.js';
+import type * as inlineCommonFormsSharedLevelSliderInitializer from '../custom/inline/common/forms/shared/levelSliderInitializer.js';
+import type * as inlineCommonGeneralDungeonsheet from '../custom/inline/common/general/dungeonsheet.js';
+import type * as inlineCommonGeneralDungeonstrip from '../custom/inline/common/general/dungeonstrip.js';
+import type * as inlineCommonGeneralMenuitemsanchor from '../custom/inline/common/general/menuitemsanchor.js';
+import type * as inlineCommonGeneralSiteheader from '../custom/inline/common/general/siteheader.js';
+import type * as inlineCommonGroupAffixes from '../custom/inline/common/group/affixes.js';
+import type * as inlineCommonGroupComposition from '../custom/inline/common/group/composition.js';
+import type * as inlineCommonMapsAdmineditsidebar from '../custom/inline/common/maps/admineditsidebar.js';
+import type * as inlineCommonMapsCombatlogrouteenemyfailures from '../custom/inline/common/maps/combatlogrouteenemyfailures.js';
+import type * as inlineCommonMapsCombatlogrouteenemyresolutions from '../custom/inline/common/maps/combatlogrouteenemyresolutions.js';
+import type * as inlineCommonMapsCopymdtstring from '../custom/inline/common/maps/copymdtstring.js';
+import type * as inlineCommonMapsDungeonroutecompare from '../custom/inline/common/maps/dungeonroutecompare.js';
+import type * as inlineCommonMapsDungeonroutesearchsidebar from '../custom/inline/common/maps/dungeonroutesearchsidebar.js';
+import type * as inlineCommonMapsEditsidebarPullworkbench from '../custom/inline/common/maps/editsidebar/pullworkbench.js';
+import type * as inlineCommonMapsEditsidebarSettingstab from '../custom/inline/common/maps/editsidebar/settingstab.js';
+import type * as inlineCommonMapsEditsidebarSettingstabmap from '../custom/inline/common/maps/editsidebar/settingstabmap.js';
+import type * as inlineCommonMapsEditsidebarSettingstabpull from '../custom/inline/common/maps/editsidebar/settingstabpull.js';
+import type * as inlineCommonMapsEditsidebarSettingstabroute from '../custom/inline/common/maps/editsidebar/settingstabroute.js';
+import type * as inlineCommonMapsEmbedmessageapi from '../custom/inline/common/maps/embedmessageapi.js';
+import type * as inlineCommonMapsEmbedtopbar from '../custom/inline/common/maps/embedtopbar.js';
+import type * as inlineCommonMapsHandlersHeatoptionblurhandler from '../custom/inline/common/maps/handlers/heatoptionblurhandler.js';
+import type * as inlineCommonMapsHandlersHeatoptionmaxhandler from '../custom/inline/common/maps/handlers/heatoptionmaxhandler.js';
+import type * as inlineCommonMapsHandlersHeatoptionmaxzoomhandler from '../custom/inline/common/maps/handlers/heatoptionmaxzoomhandler.js';
+import type * as inlineCommonMapsHandlersHeatoptionminopacityhandler from '../custom/inline/common/maps/handlers/heatoptionminopacityhandler.js';
+import type * as inlineCommonMapsHandlersHeatoptionradiushandler from '../custom/inline/common/maps/handlers/heatoptionradiushandler.js';
+import type * as inlineCommonMapsHeatmapsearchsidebar from '../custom/inline/common/maps/heatmapsearchsidebar.js';
+import type * as inlineCommonMapsKillzonessidebar from '../custom/inline/common/maps/killzonessidebar.js';
+import type * as inlineCommonMapsKillzonessidebarRowelement from '../custom/inline/common/maps/killzonessidebar/rowelement.js';
+import type * as inlineCommonMapsKillzonessidebarRowelementfloorswitch from '../custom/inline/common/maps/killzonessidebar/rowelementfloorswitch.js';
+import type * as inlineCommonMapsKillzonessidebarRowelementkillzone from '../custom/inline/common/maps/killzonessidebar/rowelementkillzone.js';
+import type * as inlineCommonMapsMap from '../custom/inline/common/maps/map.js';
+import type * as inlineCommonMapsRoutelegend from '../custom/inline/common/maps/routelegend.js';
+import type * as inlineCommonMapsSidebar from '../custom/inline/common/maps/sidebar.js';
+import type * as inlineCommonMapsSidebarnavigation from '../custom/inline/common/maps/sidebarnavigation.js';
+import type * as inlineCommonModalMappingversion from '../custom/inline/common/modal/mappingversion.js';
+import type * as inlineCommonModalMdtimportoverwrite from '../custom/inline/common/modal/mdtimportoverwrite.js';
+import type * as inlineCommonSearchFiltersFilter from '../custom/inline/common/search/filters/filter.js';
+import type * as inlineCommonSearchFiltersFilterexcludedenemies from '../custom/inline/common/search/filters/filterexcludedenemies.js';
+import type * as inlineCommonSearchFiltersFilterimageselect from '../custom/inline/common/search/filters/filterimageselect.js';
+import type * as inlineCommonSearchFiltersFilterimageselectaffixes from '../custom/inline/common/search/filters/filterimageselectaffixes.js';
+import type * as inlineCommonSearchFiltersFilterincludedenemies from '../custom/inline/common/search/filters/filterincludedenemies.js';
+import type * as inlineCommonSearchFiltersFilterinput from '../custom/inline/common/search/filters/filterinput.js';
+import type * as inlineCommonSearchFiltersFilterinputchange from '../custom/inline/common/search/filters/filterinputchange.js';
+import type * as inlineCommonSearchFiltersFilterinputduration from '../custom/inline/common/search/filters/filterinputduration.js';
+import type * as inlineCommonSearchFiltersFilterinputitemlevel from '../custom/inline/common/search/filters/filterinputitemlevel.js';
+import type * as inlineCommonSearchFiltersFilterinputkeylevel from '../custom/inline/common/search/filters/filterinputkeylevel.js';
+import type * as inlineCommonSearchFiltersFilterinputminsamplesrequired from '../custom/inline/common/search/filters/filterinputminsamplesrequired.js';
+import type * as inlineCommonSearchFiltersFilterinputmythiclevel from '../custom/inline/common/search/filters/filterinputmythiclevel.js';
+import type * as inlineCommonSearchFiltersFilterinputplayerdeaths from '../custom/inline/common/search/filters/filterinputplayerdeaths.js';
+import type * as inlineCommonSearchFiltersFilterinputtext from '../custom/inline/common/search/filters/filterinputtext.js';
+import type * as inlineCommonSearchFiltersFilterinputtexttitle from '../custom/inline/common/search/filters/filterinputtexttitle.js';
+import type * as inlineCommonSearchFiltersFilterinputtextuser from '../custom/inline/common/search/filters/filterinputtextuser.js';
+import type * as inlineCommonSearchFiltersFilterinputweeklyaffixgroups from '../custom/inline/common/search/filters/filterinputweeklyaffixgroups.js';
+import type * as inlineCommonSearchFiltersFilterpassthrough from '../custom/inline/common/search/filters/filterpassthrough.js';
+import type * as inlineCommonSearchFiltersFilterradio from '../custom/inline/common/search/filters/filterradio.js';
+import type * as inlineCommonSearchFiltersFilterradiodatatype from '../custom/inline/common/search/filters/filterradiodatatype.js';
+import type * as inlineCommonSearchFiltersFilterradioeventtype from '../custom/inline/common/search/filters/filterradioeventtype.js';
+import type * as inlineCommonSearchFiltersFilterradioregion from '../custom/inline/common/search/filters/filterradioregion.js';
+import type * as inlineCommonSearchFiltersFilterselect from '../custom/inline/common/search/filters/filterselect.js';
+import type * as inlineCommonSearchFiltersFilterselectclasses from '../custom/inline/common/search/filters/filterselectclasses.js';
+import type * as inlineCommonSearchFiltersFilterselectclassesplayerdeaths from '../custom/inline/common/search/filters/filterselectclassesplayerdeaths.js';
+import type * as inlineCommonSearchFiltersFilterselectplayerspells from '../custom/inline/common/search/filters/filterselectplayerspells.js';
+import type * as inlineCommonSearchFiltersFilterselectspecializations from '../custom/inline/common/search/filters/filterselectspecializations.js';
+import type * as inlineCommonSearchFiltersFilterselectspecializationsplayerdeaths from '../custom/inline/common/search/filters/filterselectspecializationsplayerdeaths.js';
+import type * as inlineCommonSearchFiltersHandlersDurationhandler from '../custom/inline/common/search/filters/handlers/durationhandler.js';
+import type * as inlineCommonSearchSearchhandler from '../custom/inline/common/search/searchhandler.js';
+import type * as inlineCommonSearchSearchhandlercombatlogrouteenemyfailures from '../custom/inline/common/search/searchhandlercombatlogrouteenemyfailures.js';
+import type * as inlineCommonSearchSearchhandlercombatlogrouteenemyresolutions from '../custom/inline/common/search/searchhandlercombatlogrouteenemyresolutions.js';
+import type * as inlineCommonSearchSearchhandlerdungeonroute from '../custom/inline/common/search/searchhandlerdungeonroute.js';
+import type * as inlineCommonSearchSearchhandlerdungeonroutecategory from '../custom/inline/common/search/searchhandlerdungeonroutecategory.js';
+import type * as inlineCommonSearchSearchhandlerdungeonroutepicker from '../custom/inline/common/search/searchhandlerdungeonroutepicker.js';
+import type * as inlineCommonSearchSearchhandlerdungeonroutesearch from '../custom/inline/common/search/searchhandlerdungeonroutesearch.js';
+import type * as inlineCommonSearchSearchhandlerheatmap from '../custom/inline/common/search/searchhandlerheatmap.js';
+import type * as inlineCommonSearchSearchparams from '../custom/inline/common/search/searchparams.js';
+import type * as inlineCommonTagTagmanager from '../custom/inline/common/tag/tagmanager.js';
+import type * as inlineDungeonrouteDiscoverDiscover from '../custom/inline/dungeonroute/discover/discover.js';
+import type * as inlineDungeonrouteDiscoverSearchloadmore from '../custom/inline/dungeonroute/discover/searchloadmore.js';
+import type * as inlineDungeonrouteDiscoverThumbnailrefresh from '../custom/inline/dungeonroute/discover/thumbnailrefresh.js';
+import type * as inlineDungeonrouteEdit from '../custom/inline/dungeonroute/edit.js';
+import type * as inlineDungeonrouteLivesession from '../custom/inline/dungeonroute/livesession.js';
+import type * as inlineDungeonrouteTable from '../custom/inline/dungeonroute/table.js';
+import type * as inlineDungeonrouteTabletags from '../custom/inline/dungeonroute/tabletags.js';
+import type * as inlineDungeonrouteTableteam from '../custom/inline/dungeonroute/tableteam.js';
+import type * as inlineDungeonrouteTableview from '../custom/inline/dungeonroute/tableview.js';
+import type * as inlineHomeLayout from '../custom/inline/home/layout.js';
+import type * as inlineLayoutsApp from '../custom/inline/layouts/app.js';
+import type * as inlineLayoutsMdtStringnotices from '../custom/inline/layouts/mdt/stringnotices.js';
+import type * as inlineLayoutsMdtStringnoticeserrors from '../custom/inline/layouts/mdt/stringnoticeserrors.js';
+import type * as inlineLayoutsMdtStringnoticeswarnings from '../custom/inline/layouts/mdt/stringnoticeswarnings.js';
+import type * as inlineModalActive from '../custom/inline/modal/active.js';
+import type * as inlineModalLazy from '../custom/inline/modal/lazy.js';
+import type * as inlineProfileEdit from '../custom/inline/profile/edit.js';
+import type * as inlineProfileEdittabsCreator from '../custom/inline/profile/edittabs/creator.js';
+import type * as inlineProfileView from '../custom/inline/profile/view.js';
+import type * as inlineTeamEdit from '../custom/inline/team/edit.js';
+import type * as inlineTeamList from '../custom/inline/team/list.js';
+import type * as inlineInlineregistry from '../custom/inline/inlineregistry.js';
+import type * as inlineInlinemanager from '../custom/inline/inlinemanager.js';
 
 declare global {
     // colorutil.js
@@ -1376,4 +1513,582 @@ declare global {
     // admin/adminenemyforcescheckpoint.js
     var AdminEnemyForcesCheckpoint: typeof adminAdminenemyforcescheckpoint.AdminEnemyForcesCheckpoint;
     type AdminEnemyForcesCheckpoint = adminAdminenemyforcescheckpoint.AdminEnemyForcesCheckpoint;
+
+    // inline/inlinecode.js
+    var InlineCode: typeof inlineInlinecode.InlineCode;
+    type InlineCode = inlineInlinecode.InlineCode;
+
+    // inline/inlinecodeajaxbatchprocessor.js
+    var InlineCodeAjaxBatchProcessor: typeof inlineInlinecodeajaxbatchprocessor.InlineCodeAjaxBatchProcessor;
+    type InlineCodeAjaxBatchProcessor = inlineInlinecodeajaxbatchprocessor.InlineCodeAjaxBatchProcessor;
+
+    // inline/admin/npchealth/edit.js
+    var AdminNpchealthEdit: typeof inlineAdminNpchealthEdit.AdminNpchealthEdit;
+    type AdminNpchealthEdit = inlineAdminNpchealthEdit.AdminNpchealthEdit;
+
+    // inline/admin/tools/combatlog/rundata.js
+    var AdminToolsCombatlogRundata: typeof inlineAdminToolsCombatlogRundata.AdminToolsCombatlogRundata;
+    type AdminToolsCombatlogRundata = inlineAdminToolsCombatlogRundata.AdminToolsCombatlogRundata;
+
+    // inline/admin/tools/database/orphanaudit.js
+    var AdminToolsDatabaseOrphanaudit: typeof inlineAdminToolsDatabaseOrphanaudit.AdminToolsDatabaseOrphanaudit;
+    type AdminToolsDatabaseOrphanaudit = inlineAdminToolsDatabaseOrphanaudit.AdminToolsDatabaseOrphanaudit;
+
+    // inline/admin/tools/dungeonroute/generatetestroutes.js
+    var AdminToolsDungeonrouteGeneratetestroutes: typeof inlineAdminToolsDungeonrouteGeneratetestroutes.AdminToolsDungeonrouteGeneratetestroutes;
+    type AdminToolsDungeonrouteGeneratetestroutes = inlineAdminToolsDungeonrouteGeneratetestroutes.AdminToolsDungeonrouteGeneratetestroutes;
+
+    // inline/admin/tools/notifications/list.js
+    var AdminToolsNotificationsList: typeof inlineAdminToolsNotificationsList.AdminToolsNotificationsList;
+    type AdminToolsNotificationsList = inlineAdminToolsNotificationsList.AdminToolsNotificationsList;
+
+    // inline/admin/tools/telemetry.js
+    var AdminToolsTelemetry: typeof inlineAdminToolsTelemetry.AdminToolsTelemetry;
+    type AdminToolsTelemetry = inlineAdminToolsTelemetry.AdminToolsTelemetry;
+
+    // inline/base/searchinlinebase.js
+    var SearchInlineBase: typeof inlineBaseSearchinlinebase.SearchInlineBase;
+    type SearchInlineBase = inlineBaseSearchinlinebase.SearchInlineBase;
+
+    // inline/base/searchinlineheatmapbase.js
+    var SearchInlineHeatmapBase: typeof inlineBaseSearchinlineheatmapbase.SearchInlineHeatmapBase;
+    type SearchInlineHeatmapBase = inlineBaseSearchinlineheatmapbase.SearchInlineHeatmapBase;
+
+    // inline/collection/view.js
+    var CollectionView: typeof inlineCollectionView.CollectionView;
+    type CollectionView = inlineCollectionView.CollectionView;
+
+    // inline/common/collection/addtocollection.js
+    var CommonCollectionAddtocollection: typeof inlineCommonCollectionAddtocollection.CommonCollectionAddtocollection;
+    type CommonCollectionAddtocollection = inlineCommonCollectionAddtocollection.CommonCollectionAddtocollection;
+
+    // inline/common/collection/addtocollectionrow.js
+    var AddToCollectionRow: typeof inlineCommonCollectionAddtocollectionrow.AddToCollectionRow;
+    type AddToCollectionRow = inlineCommonCollectionAddtocollectionrow.AddToCollectionRow;
+
+    // inline/common/collection/details.js
+    var CommonCollectionDetails: typeof inlineCommonCollectionDetails.CommonCollectionDetails;
+    type CommonCollectionDetails = inlineCommonCollectionDetails.CommonCollectionDetails;
+
+    // inline/common/collection/publishroutesconfirm.js
+    var CommonCollectionPublishroutesconfirm: typeof inlineCommonCollectionPublishroutesconfirm.CommonCollectionPublishroutesconfirm;
+    type CommonCollectionPublishroutesconfirm = inlineCommonCollectionPublishroutesconfirm.CommonCollectionPublishroutesconfirm;
+
+    // inline/common/collection/routes.js
+    var CommonCollectionRoutes: typeof inlineCommonCollectionRoutes.CommonCollectionRoutes;
+    type CommonCollectionRoutes = inlineCommonCollectionRoutes.CommonCollectionRoutes;
+
+    // inline/common/drawer/drawerdialog.js
+    var DrawerDialog: typeof inlineCommonDrawerDrawerdialog.DrawerDialog;
+    type DrawerDialog = inlineCommonDrawerDrawerdialog.DrawerDialog;
+
+    // inline/common/dungeonroute/coverage/affixgroup.js
+    var CommonDungeonrouteCoverageAffixgroup: typeof inlineCommonDungeonrouteCoverageAffixgroup.CommonDungeonrouteCoverageAffixgroup;
+    type CommonDungeonrouteCoverageAffixgroup = inlineCommonDungeonrouteCoverageAffixgroup.CommonDungeonrouteCoverageAffixgroup;
+
+    // inline/common/dungeonroute/create/dungeondifficultyselect.js
+    var CommonDungeonrouteCreateDungeondifficultyselect: typeof inlineCommonDungeonrouteCreateDungeondifficultyselect.CommonDungeonrouteCreateDungeondifficultyselect;
+    type CommonDungeonrouteCreateDungeondifficultyselect = inlineCommonDungeonrouteCreateDungeondifficultyselect.CommonDungeonrouteCreateDungeondifficultyselect;
+
+    // inline/common/dungeonroute/create/dungeonstartselect.js
+    var CommonDungeonrouteCreateDungeonstartselect: typeof inlineCommonDungeonrouteCreateDungeonstartselect.CommonDungeonrouteCreateDungeonstartselect;
+    type CommonDungeonrouteCreateDungeonstartselect = inlineCommonDungeonrouteCreateDungeonstartselect.CommonDungeonrouteCreateDungeonstartselect;
+
+    // inline/common/dungeonroute/handlers/carouselhandler.js
+    var CarouselHandler: typeof inlineCommonDungeonrouteHandlersCarouselhandler.CarouselHandler;
+    type CarouselHandler = inlineCommonDungeonrouteHandlersCarouselhandler.CarouselHandler;
+
+    // inline/common/dungeonroute/handlers/itemlevelhandler.js
+    var ItemLevelHandler: typeof inlineCommonDungeonrouteHandlersItemlevelhandler.ItemLevelHandler;
+    type ItemLevelHandler = inlineCommonDungeonrouteHandlersItemlevelhandler.ItemLevelHandler;
+
+    // inline/common/dungeonroute/handlers/keylevelhandler.js
+    var KeyLevelHandler: typeof inlineCommonDungeonrouteHandlersKeylevelhandler.KeyLevelHandler;
+    type KeyLevelHandler = inlineCommonDungeonrouteHandlersKeylevelhandler.KeyLevelHandler;
+
+    // inline/common/dungeonroute/handlers/minsamplesrequiredhandler.js
+    var MinSamplesRequiredHandler: typeof inlineCommonDungeonrouteHandlersMinsamplesrequiredhandler.MinSamplesRequiredHandler;
+    type MinSamplesRequiredHandler = inlineCommonDungeonrouteHandlersMinsamplesrequiredhandler.MinSamplesRequiredHandler;
+
+    // inline/common/dungeonroute/handlers/playerdeathshandler.js
+    var PlayerDeathsHandler: typeof inlineCommonDungeonrouteHandlersPlayerdeathshandler.PlayerDeathsHandler;
+    type PlayerDeathsHandler = inlineCommonDungeonrouteHandlersPlayerdeathshandler.PlayerDeathsHandler;
+
+    // inline/common/dungeonroute/picker.js
+    var CommonDungeonroutePicker: typeof inlineCommonDungeonroutePicker.CommonDungeonroutePicker;
+    type CommonDungeonroutePicker = inlineCommonDungeonroutePicker.CommonDungeonroutePicker;
+
+    // inline/common/dungeonroute/pickerdungeonroute.js
+    var PickerDungeonRoute: typeof inlineCommonDungeonroutePickerdungeonroute.PickerDungeonRoute;
+    type PickerDungeonRoute = inlineCommonDungeonroutePickerdungeonroute.PickerDungeonRoute;
+
+    // inline/common/dungeonroute/publish.js
+    var CommonDungeonroutePublish: typeof inlineCommonDungeonroutePublish.CommonDungeonroutePublish;
+    type CommonDungeonroutePublish = inlineCommonDungeonroutePublish.CommonDungeonroutePublish;
+
+    // inline/common/dungeonroute/report.js
+    var CommonDungeonrouteReport: typeof inlineCommonDungeonrouteReport.CommonDungeonrouteReport;
+    type CommonDungeonrouteReport = inlineCommonDungeonrouteReport.CommonDungeonrouteReport;
+
+    // inline/common/dungeonroute/share.js
+    var CommonDungeonrouteShare: typeof inlineCommonDungeonrouteShare.CommonDungeonrouteShare;
+    type CommonDungeonrouteShare = inlineCommonDungeonrouteShare.CommonDungeonrouteShare;
+
+    // inline/common/dungeonroute/simulate.js
+    var CommonDungeonrouteSimulate: typeof inlineCommonDungeonrouteSimulate.CommonDungeonrouteSimulate;
+    type CommonDungeonrouteSimulate = inlineCommonDungeonrouteSimulate.CommonDungeonrouteSimulate;
+
+    // inline/common/forms/authform.js
+    var CommonFormsAuthform: typeof inlineCommonFormsAuthform.CommonFormsAuthform;
+    type CommonFormsAuthform = inlineCommonFormsAuthform.CommonFormsAuthform;
+
+    // inline/common/forms/createbase.js
+    var CommonFormsCreatebase: typeof inlineCommonFormsCreatebase.CommonFormsCreatebase;
+    type CommonFormsCreatebase = inlineCommonFormsCreatebase.CommonFormsCreatebase;
+
+    // inline/common/forms/createroute.js
+    var CommonFormsCreateroute: typeof inlineCommonFormsCreateroute.CommonFormsCreateroute;
+    type CommonFormsCreateroute = inlineCommonFormsCreateroute.CommonFormsCreateroute;
+
+    // inline/common/forms/createroutetemporary.js
+    var CommonFormsCreateroutetemporary: typeof inlineCommonFormsCreateroutetemporary.CommonFormsCreateroutetemporary;
+    type CommonFormsCreateroutetemporary = inlineCommonFormsCreateroutetemporary.CommonFormsCreateroutetemporary;
+
+    // inline/common/forms/mdtimport.js
+    var CommonFormsMdtimport: typeof inlineCommonFormsMdtimport.CommonFormsMdtimport;
+    type CommonFormsMdtimport = inlineCommonFormsMdtimport.CommonFormsMdtimport;
+
+    // inline/common/forms/modalswap.js
+    var CommonFormsModalswap: typeof inlineCommonFormsModalswap.CommonFormsModalswap;
+    type CommonFormsModalswap = inlineCommonFormsModalswap.CommonFormsModalswap;
+
+    // inline/common/forms/orderedselect.js
+    var CommonFormsOrderedselect: typeof inlineCommonFormsOrderedselect.CommonFormsOrderedselect;
+    type CommonFormsOrderedselect = inlineCommonFormsOrderedselect.CommonFormsOrderedselect;
+
+    // inline/common/forms/passwordinput.js
+    var CommonFormsPasswordinput: typeof inlineCommonFormsPasswordinput.CommonFormsPasswordinput;
+    type CommonFormsPasswordinput = inlineCommonFormsPasswordinput.CommonFormsPasswordinput;
+
+    // inline/common/forms/shared/levelSliderInitializer.js
+    var LevelSliderInitializer: typeof inlineCommonFormsSharedLevelSliderInitializer.LevelSliderInitializer;
+    type LevelSliderInitializer = inlineCommonFormsSharedLevelSliderInitializer.LevelSliderInitializer;
+
+    // inline/common/general/dungeonsheet.js
+    var DungeonSheet: typeof inlineCommonGeneralDungeonsheet.DungeonSheet;
+    type DungeonSheet = inlineCommonGeneralDungeonsheet.DungeonSheet;
+
+    // inline/common/general/dungeonstrip.js
+    var DungeonStrip: typeof inlineCommonGeneralDungeonstrip.DungeonStrip;
+    type DungeonStrip = inlineCommonGeneralDungeonstrip.DungeonStrip;
+
+    // inline/common/general/menuitemsanchor.js
+    var CommonGeneralMenuitemsanchor: typeof inlineCommonGeneralMenuitemsanchor.CommonGeneralMenuitemsanchor;
+    type CommonGeneralMenuitemsanchor = inlineCommonGeneralMenuitemsanchor.CommonGeneralMenuitemsanchor;
+
+    // inline/common/general/siteheader.js
+    var shouldShrinkHeader: typeof inlineCommonGeneralSiteheader.shouldShrinkHeader;
+    var calculateNavbarCollapseMaxHeight: typeof inlineCommonGeneralSiteheader.calculateNavbarCollapseMaxHeight;
+    var HEADER_IMAGE_FALLBACK_SRC: typeof inlineCommonGeneralSiteheader.HEADER_IMAGE_FALLBACK_SRC;
+    var installHeaderImageFallback: typeof inlineCommonGeneralSiteheader.installHeaderImageFallback;
+    var installSkipLink: typeof inlineCommonGeneralSiteheader.installSkipLink;
+    var CommonGeneralSiteheader: typeof inlineCommonGeneralSiteheader.CommonGeneralSiteheader;
+    type CommonGeneralSiteheader = inlineCommonGeneralSiteheader.CommonGeneralSiteheader;
+
+    // inline/common/group/affixes.js
+    var CommonGroupAffixes: typeof inlineCommonGroupAffixes.CommonGroupAffixes;
+    type CommonGroupAffixes = inlineCommonGroupAffixes.CommonGroupAffixes;
+
+    // inline/common/group/composition.js
+    var CommonGroupComposition: typeof inlineCommonGroupComposition.CommonGroupComposition;
+    type CommonGroupComposition = inlineCommonGroupComposition.CommonGroupComposition;
+
+    // inline/common/maps/admineditsidebar.js
+    var CommonMapsAdmineditsidebar: typeof inlineCommonMapsAdmineditsidebar.CommonMapsAdmineditsidebar;
+    type CommonMapsAdmineditsidebar = inlineCommonMapsAdmineditsidebar.CommonMapsAdmineditsidebar;
+
+    // inline/common/maps/combatlogrouteenemyfailures.js
+    var CommonMapsCombatlogrouteenemyfailures: typeof inlineCommonMapsCombatlogrouteenemyfailures.CommonMapsCombatlogrouteenemyfailures;
+    type CommonMapsCombatlogrouteenemyfailures = inlineCommonMapsCombatlogrouteenemyfailures.CommonMapsCombatlogrouteenemyfailures;
+
+    // inline/common/maps/combatlogrouteenemyresolutions.js
+    var CommonMapsCombatlogrouteenemyresolutions: typeof inlineCommonMapsCombatlogrouteenemyresolutions.CommonMapsCombatlogrouteenemyresolutions;
+    type CommonMapsCombatlogrouteenemyresolutions = inlineCommonMapsCombatlogrouteenemyresolutions.CommonMapsCombatlogrouteenemyresolutions;
+
+    // inline/common/maps/copymdtstring.js
+    var CommonMapsCopymdtstring: typeof inlineCommonMapsCopymdtstring.CommonMapsCopymdtstring;
+    type CommonMapsCopymdtstring = inlineCommonMapsCopymdtstring.CommonMapsCopymdtstring;
+
+    // inline/common/maps/dungeonroutecompare.js
+    var CommonMapsDungeonroutecompare: typeof inlineCommonMapsDungeonroutecompare.CommonMapsDungeonroutecompare;
+    type CommonMapsDungeonroutecompare = inlineCommonMapsDungeonroutecompare.CommonMapsDungeonroutecompare;
+
+    // inline/common/maps/dungeonroutesearchsidebar.js
+    var CommonMapsDungeonroutesearchsidebar: typeof inlineCommonMapsDungeonroutesearchsidebar.CommonMapsDungeonroutesearchsidebar;
+    type CommonMapsDungeonroutesearchsidebar = inlineCommonMapsDungeonroutesearchsidebar.CommonMapsDungeonroutesearchsidebar;
+
+    // inline/common/maps/editsidebar/pullworkbench.js
+    var PullWorkBench: typeof inlineCommonMapsEditsidebarPullworkbench.PullWorkBench;
+    type PullWorkBench = inlineCommonMapsEditsidebarPullworkbench.PullWorkBench;
+
+    // inline/common/maps/editsidebar/settingstab.js
+    var SettingsTab: typeof inlineCommonMapsEditsidebarSettingstab.SettingsTab;
+    type SettingsTab = inlineCommonMapsEditsidebarSettingstab.SettingsTab;
+
+    // inline/common/maps/editsidebar/settingstabmap.js
+    var SettingsTabMap: typeof inlineCommonMapsEditsidebarSettingstabmap.SettingsTabMap;
+    type SettingsTabMap = inlineCommonMapsEditsidebarSettingstabmap.SettingsTabMap;
+
+    // inline/common/maps/editsidebar/settingstabpull.js
+    var SettingsTabPull: typeof inlineCommonMapsEditsidebarSettingstabpull.SettingsTabPull;
+    type SettingsTabPull = inlineCommonMapsEditsidebarSettingstabpull.SettingsTabPull;
+
+    // inline/common/maps/editsidebar/settingstabroute.js
+    var SettingsTabRoute: typeof inlineCommonMapsEditsidebarSettingstabroute.SettingsTabRoute;
+    type SettingsTabRoute = inlineCommonMapsEditsidebarSettingstabroute.SettingsTabRoute;
+
+    // inline/common/maps/embedmessageapi.js
+    var CommonMapsEmbedmessageapi: typeof inlineCommonMapsEmbedmessageapi.CommonMapsEmbedmessageapi;
+    type CommonMapsEmbedmessageapi = inlineCommonMapsEmbedmessageapi.CommonMapsEmbedmessageapi;
+
+    // inline/common/maps/embedtopbar.js
+    var CommonMapsEmbedtopbar: typeof inlineCommonMapsEmbedtopbar.CommonMapsEmbedtopbar;
+    type CommonMapsEmbedtopbar = inlineCommonMapsEmbedtopbar.CommonMapsEmbedtopbar;
+
+    // inline/common/maps/handlers/heatoptionblurhandler.js
+    var HeatOptionBlurHandler: typeof inlineCommonMapsHandlersHeatoptionblurhandler.HeatOptionBlurHandler;
+    type HeatOptionBlurHandler = inlineCommonMapsHandlersHeatoptionblurhandler.HeatOptionBlurHandler;
+
+    // inline/common/maps/handlers/heatoptionmaxhandler.js
+    var HeatOptionMaxHandler: typeof inlineCommonMapsHandlersHeatoptionmaxhandler.HeatOptionMaxHandler;
+    type HeatOptionMaxHandler = inlineCommonMapsHandlersHeatoptionmaxhandler.HeatOptionMaxHandler;
+
+    // inline/common/maps/handlers/heatoptionmaxzoomhandler.js
+    var HeatOptionMaxZoomHandler: typeof inlineCommonMapsHandlersHeatoptionmaxzoomhandler.HeatOptionMaxZoomHandler;
+    type HeatOptionMaxZoomHandler = inlineCommonMapsHandlersHeatoptionmaxzoomhandler.HeatOptionMaxZoomHandler;
+
+    // inline/common/maps/handlers/heatoptionminopacityhandler.js
+    var HeatOptionMinOpacityHandler: typeof inlineCommonMapsHandlersHeatoptionminopacityhandler.HeatOptionMinOpacityHandler;
+    type HeatOptionMinOpacityHandler = inlineCommonMapsHandlersHeatoptionminopacityhandler.HeatOptionMinOpacityHandler;
+
+    // inline/common/maps/handlers/heatoptionradiushandler.js
+    var HeatOptionRadiusHandler: typeof inlineCommonMapsHandlersHeatoptionradiushandler.HeatOptionRadiusHandler;
+    type HeatOptionRadiusHandler = inlineCommonMapsHandlersHeatoptionradiushandler.HeatOptionRadiusHandler;
+
+    // inline/common/maps/heatmapsearchsidebar.js
+    var CommonMapsHeatmapsearchsidebar: typeof inlineCommonMapsHeatmapsearchsidebar.CommonMapsHeatmapsearchsidebar;
+    type CommonMapsHeatmapsearchsidebar = inlineCommonMapsHeatmapsearchsidebar.CommonMapsHeatmapsearchsidebar;
+
+    // inline/common/maps/killzonessidebar.js
+    var CommonMapsKillzonessidebar: typeof inlineCommonMapsKillzonessidebar.CommonMapsKillzonessidebar;
+    type CommonMapsKillzonessidebar = inlineCommonMapsKillzonessidebar.CommonMapsKillzonessidebar;
+
+    // inline/common/maps/killzonessidebar/rowelement.js
+    var RowElement: typeof inlineCommonMapsKillzonessidebarRowelement.RowElement;
+    type RowElement = inlineCommonMapsKillzonessidebarRowelement.RowElement;
+
+    // inline/common/maps/killzonessidebar/rowelementfloorswitch.js
+    var RowElementFloorSwitch: typeof inlineCommonMapsKillzonessidebarRowelementfloorswitch.RowElementFloorSwitch;
+    type RowElementFloorSwitch = inlineCommonMapsKillzonessidebarRowelementfloorswitch.RowElementFloorSwitch;
+
+    // inline/common/maps/killzonessidebar/rowelementkillzone.js
+    var RowElementKillZone: typeof inlineCommonMapsKillzonessidebarRowelementkillzone.RowElementKillZone;
+    type RowElementKillZone = inlineCommonMapsKillzonessidebarRowelementkillzone.RowElementKillZone;
+
+    // inline/common/maps/map.js
+    var CommonMapsMap: typeof inlineCommonMapsMap.CommonMapsMap;
+    type CommonMapsMap = inlineCommonMapsMap.CommonMapsMap;
+
+    // inline/common/maps/routelegend.js
+    var CommonMapsRoutelegend: typeof inlineCommonMapsRoutelegend.CommonMapsRoutelegend;
+    type CommonMapsRoutelegend = inlineCommonMapsRoutelegend.CommonMapsRoutelegend;
+
+    // inline/common/maps/sidebar.js
+    var Sidebar: typeof inlineCommonMapsSidebar.Sidebar;
+    type Sidebar = inlineCommonMapsSidebar.Sidebar;
+
+    // inline/common/maps/sidebarnavigation.js
+    var SidebarNavigation: typeof inlineCommonMapsSidebarnavigation.SidebarNavigation;
+    type SidebarNavigation = inlineCommonMapsSidebarnavigation.SidebarNavigation;
+
+    // inline/common/modal/mappingversion.js
+    var CommonModalMappingversion: typeof inlineCommonModalMappingversion.CommonModalMappingversion;
+    type CommonModalMappingversion = inlineCommonModalMappingversion.CommonModalMappingversion;
+
+    // inline/common/modal/mdtimportoverwrite.js
+    var CommonModalMdtimportoverwrite: typeof inlineCommonModalMdtimportoverwrite.CommonModalMdtimportoverwrite;
+    type CommonModalMdtimportoverwrite = inlineCommonModalMdtimportoverwrite.CommonModalMdtimportoverwrite;
+
+    // inline/common/search/filters/filter.js
+    var SearchFilter: typeof inlineCommonSearchFiltersFilter.SearchFilter;
+    type SearchFilter = inlineCommonSearchFiltersFilter.SearchFilter;
+
+    // inline/common/search/filters/filterexcludedenemies.js
+    var SearchFilterExcludedEnemies: typeof inlineCommonSearchFiltersFilterexcludedenemies.SearchFilterExcludedEnemies;
+    type SearchFilterExcludedEnemies = inlineCommonSearchFiltersFilterexcludedenemies.SearchFilterExcludedEnemies;
+
+    // inline/common/search/filters/filterimageselect.js
+    var SearchFilterImageSelect: typeof inlineCommonSearchFiltersFilterimageselect.SearchFilterImageSelect;
+    type SearchFilterImageSelect = inlineCommonSearchFiltersFilterimageselect.SearchFilterImageSelect;
+
+    // inline/common/search/filters/filterimageselectaffixes.js
+    var SearchFilterAffixes: typeof inlineCommonSearchFiltersFilterimageselectaffixes.SearchFilterAffixes;
+    type SearchFilterAffixes = inlineCommonSearchFiltersFilterimageselectaffixes.SearchFilterAffixes;
+
+    // inline/common/search/filters/filterincludedenemies.js
+    var SearchFilterIncludedEnemies: typeof inlineCommonSearchFiltersFilterincludedenemies.SearchFilterIncludedEnemies;
+    type SearchFilterIncludedEnemies = inlineCommonSearchFiltersFilterincludedenemies.SearchFilterIncludedEnemies;
+
+    // inline/common/search/filters/filterinput.js
+    var SearchFilterInput: typeof inlineCommonSearchFiltersFilterinput.SearchFilterInput;
+    type SearchFilterInput = inlineCommonSearchFiltersFilterinput.SearchFilterInput;
+
+    // inline/common/search/filters/filterinputchange.js
+    var SearchFilterInputChange: typeof inlineCommonSearchFiltersFilterinputchange.SearchFilterInputChange;
+    type SearchFilterInputChange = inlineCommonSearchFiltersFilterinputchange.SearchFilterInputChange;
+
+    // inline/common/search/filters/filterinputduration.js
+    var SearchFilterDuration: typeof inlineCommonSearchFiltersFilterinputduration.SearchFilterDuration;
+    type SearchFilterDuration = inlineCommonSearchFiltersFilterinputduration.SearchFilterDuration;
+
+    // inline/common/search/filters/filterinputitemlevel.js
+    var SearchFilterItemLevel: typeof inlineCommonSearchFiltersFilterinputitemlevel.SearchFilterItemLevel;
+    type SearchFilterItemLevel = inlineCommonSearchFiltersFilterinputitemlevel.SearchFilterItemLevel;
+
+    // inline/common/search/filters/filterinputkeylevel.js
+    var SearchFilterKeyLevel: typeof inlineCommonSearchFiltersFilterinputkeylevel.SearchFilterKeyLevel;
+    type SearchFilterKeyLevel = inlineCommonSearchFiltersFilterinputkeylevel.SearchFilterKeyLevel;
+
+    // inline/common/search/filters/filterinputminsamplesrequired.js
+    var SearchFilterMinSamplesRequired: typeof inlineCommonSearchFiltersFilterinputminsamplesrequired.SearchFilterMinSamplesRequired;
+    type SearchFilterMinSamplesRequired = inlineCommonSearchFiltersFilterinputminsamplesrequired.SearchFilterMinSamplesRequired;
+
+    // inline/common/search/filters/filterinputmythiclevel.js
+    var SearchFilterMythicLevel: typeof inlineCommonSearchFiltersFilterinputmythiclevel.SearchFilterMythicLevel;
+    type SearchFilterMythicLevel = inlineCommonSearchFiltersFilterinputmythiclevel.SearchFilterMythicLevel;
+
+    // inline/common/search/filters/filterinputplayerdeaths.js
+    var SearchFilterPlayerDeaths: typeof inlineCommonSearchFiltersFilterinputplayerdeaths.SearchFilterPlayerDeaths;
+    type SearchFilterPlayerDeaths = inlineCommonSearchFiltersFilterinputplayerdeaths.SearchFilterPlayerDeaths;
+
+    // inline/common/search/filters/filterinputtext.js
+    var SearchFilterInputText: typeof inlineCommonSearchFiltersFilterinputtext.SearchFilterInputText;
+    type SearchFilterInputText = inlineCommonSearchFiltersFilterinputtext.SearchFilterInputText;
+
+    // inline/common/search/filters/filterinputtexttitle.js
+    var SearchFilterTitle: typeof inlineCommonSearchFiltersFilterinputtexttitle.SearchFilterTitle;
+    type SearchFilterTitle = inlineCommonSearchFiltersFilterinputtexttitle.SearchFilterTitle;
+
+    // inline/common/search/filters/filterinputtextuser.js
+    var SearchFilterUser: typeof inlineCommonSearchFiltersFilterinputtextuser.SearchFilterUser;
+    type SearchFilterUser = inlineCommonSearchFiltersFilterinputtextuser.SearchFilterUser;
+
+    // inline/common/search/filters/filterinputweeklyaffixgroups.js
+    var SearchFilterWeeklyAffixGroups: typeof inlineCommonSearchFiltersFilterinputweeklyaffixgroups.SearchFilterWeeklyAffixGroups;
+    type SearchFilterWeeklyAffixGroups = inlineCommonSearchFiltersFilterinputweeklyaffixgroups.SearchFilterWeeklyAffixGroups;
+
+    // inline/common/search/filters/filterpassthrough.js
+    var SearchFilterPassThrough: typeof inlineCommonSearchFiltersFilterpassthrough.SearchFilterPassThrough;
+    type SearchFilterPassThrough = inlineCommonSearchFiltersFilterpassthrough.SearchFilterPassThrough;
+
+    // inline/common/search/filters/filterradio.js
+    var SearchFilterRadio: typeof inlineCommonSearchFiltersFilterradio.SearchFilterRadio;
+    type SearchFilterRadio = inlineCommonSearchFiltersFilterradio.SearchFilterRadio;
+
+    // inline/common/search/filters/filterradiodatatype.js
+    var SearchFilterRadioDataType: typeof inlineCommonSearchFiltersFilterradiodatatype.SearchFilterRadioDataType;
+    type SearchFilterRadioDataType = inlineCommonSearchFiltersFilterradiodatatype.SearchFilterRadioDataType;
+
+    // inline/common/search/filters/filterradioeventtype.js
+    var SearchFilterRadioEventType: typeof inlineCommonSearchFiltersFilterradioeventtype.SearchFilterRadioEventType;
+    type SearchFilterRadioEventType = inlineCommonSearchFiltersFilterradioeventtype.SearchFilterRadioEventType;
+
+    // inline/common/search/filters/filterradioregion.js
+    var SearchFilterRadioRegion: typeof inlineCommonSearchFiltersFilterradioregion.SearchFilterRadioRegion;
+    type SearchFilterRadioRegion = inlineCommonSearchFiltersFilterradioregion.SearchFilterRadioRegion;
+
+    // inline/common/search/filters/filterselect.js
+    var SearchFilterSelect: typeof inlineCommonSearchFiltersFilterselect.SearchFilterSelect;
+    type SearchFilterSelect = inlineCommonSearchFiltersFilterselect.SearchFilterSelect;
+
+    // inline/common/search/filters/filterselectclasses.js
+    var SearchFilterClasses: typeof inlineCommonSearchFiltersFilterselectclasses.SearchFilterClasses;
+    type SearchFilterClasses = inlineCommonSearchFiltersFilterselectclasses.SearchFilterClasses;
+
+    // inline/common/search/filters/filterselectclassesplayerdeaths.js
+    var SearchFilterClassesPlayerDeaths: typeof inlineCommonSearchFiltersFilterselectclassesplayerdeaths.SearchFilterClassesPlayerDeaths;
+    type SearchFilterClassesPlayerDeaths = inlineCommonSearchFiltersFilterselectclassesplayerdeaths.SearchFilterClassesPlayerDeaths;
+
+    // inline/common/search/filters/filterselectplayerspells.js
+    var SearchFilterPlayerSpells: typeof inlineCommonSearchFiltersFilterselectplayerspells.SearchFilterPlayerSpells;
+    type SearchFilterPlayerSpells = inlineCommonSearchFiltersFilterselectplayerspells.SearchFilterPlayerSpells;
+
+    // inline/common/search/filters/filterselectspecializations.js
+    var SearchFilterSpecializations: typeof inlineCommonSearchFiltersFilterselectspecializations.SearchFilterSpecializations;
+    type SearchFilterSpecializations = inlineCommonSearchFiltersFilterselectspecializations.SearchFilterSpecializations;
+
+    // inline/common/search/filters/filterselectspecializationsplayerdeaths.js
+    var SearchFilterSpecializationsPlayerDeaths: typeof inlineCommonSearchFiltersFilterselectspecializationsplayerdeaths.SearchFilterSpecializationsPlayerDeaths;
+    type SearchFilterSpecializationsPlayerDeaths = inlineCommonSearchFiltersFilterselectspecializationsplayerdeaths.SearchFilterSpecializationsPlayerDeaths;
+
+    // inline/common/search/filters/handlers/durationhandler.js
+    var DurationHandler: typeof inlineCommonSearchFiltersHandlersDurationhandler.DurationHandler;
+    type DurationHandler = inlineCommonSearchFiltersHandlersDurationhandler.DurationHandler;
+
+    // inline/common/search/searchhandler.js
+    var SearchHandler: typeof inlineCommonSearchSearchhandler.SearchHandler;
+    type SearchHandler = inlineCommonSearchSearchhandler.SearchHandler;
+
+    // inline/common/search/searchhandlercombatlogrouteenemyfailures.js
+    var SearchHandlerCombatLogRouteEnemyFailures: typeof inlineCommonSearchSearchhandlercombatlogrouteenemyfailures.SearchHandlerCombatLogRouteEnemyFailures;
+    type SearchHandlerCombatLogRouteEnemyFailures = inlineCommonSearchSearchhandlercombatlogrouteenemyfailures.SearchHandlerCombatLogRouteEnemyFailures;
+
+    // inline/common/search/searchhandlercombatlogrouteenemyresolutions.js
+    var SearchHandlerCombatLogRouteEnemyResolutions: typeof inlineCommonSearchSearchhandlercombatlogrouteenemyresolutions.SearchHandlerCombatLogRouteEnemyResolutions;
+    type SearchHandlerCombatLogRouteEnemyResolutions = inlineCommonSearchSearchhandlercombatlogrouteenemyresolutions.SearchHandlerCombatLogRouteEnemyResolutions;
+
+    // inline/common/search/searchhandlerdungeonroute.js
+    var SearchHandlerDungeonRoute: typeof inlineCommonSearchSearchhandlerdungeonroute.SearchHandlerDungeonRoute;
+    type SearchHandlerDungeonRoute = inlineCommonSearchSearchhandlerdungeonroute.SearchHandlerDungeonRoute;
+
+    // inline/common/search/searchhandlerdungeonroutecategory.js
+    var SearchHandlerDungeonRouteCategory: typeof inlineCommonSearchSearchhandlerdungeonroutecategory.SearchHandlerDungeonRouteCategory;
+    type SearchHandlerDungeonRouteCategory = inlineCommonSearchSearchhandlerdungeonroutecategory.SearchHandlerDungeonRouteCategory;
+
+    // inline/common/search/searchhandlerdungeonroutepicker.js
+    var SearchHandlerDungeonRoutePicker: typeof inlineCommonSearchSearchhandlerdungeonroutepicker.SearchHandlerDungeonRoutePicker;
+    type SearchHandlerDungeonRoutePicker = inlineCommonSearchSearchhandlerdungeonroutepicker.SearchHandlerDungeonRoutePicker;
+
+    // inline/common/search/searchhandlerdungeonroutesearch.js
+    var SearchHandlerDungeonRouteSearch: typeof inlineCommonSearchSearchhandlerdungeonroutesearch.SearchHandlerDungeonRouteSearch;
+    type SearchHandlerDungeonRouteSearch = inlineCommonSearchSearchhandlerdungeonroutesearch.SearchHandlerDungeonRouteSearch;
+
+    // inline/common/search/searchhandlerheatmap.js
+    var SearchHandlerHeatmap: typeof inlineCommonSearchSearchhandlerheatmap.SearchHandlerHeatmap;
+    type SearchHandlerHeatmap = inlineCommonSearchSearchhandlerheatmap.SearchHandlerHeatmap;
+
+    // inline/common/search/searchparams.js
+    var SearchParams: typeof inlineCommonSearchSearchparams.SearchParams;
+    type SearchParams = inlineCommonSearchSearchparams.SearchParams;
+
+    // inline/common/tag/tagmanager.js
+    var CommonTagTagmanager: typeof inlineCommonTagTagmanager.CommonTagTagmanager;
+    type CommonTagTagmanager = inlineCommonTagTagmanager.CommonTagTagmanager;
+
+    // inline/dungeonroute/discover/discover.js
+    var DungeonrouteDiscoverDiscover: typeof inlineDungeonrouteDiscoverDiscover.DungeonrouteDiscoverDiscover;
+    type DungeonrouteDiscoverDiscover = inlineDungeonrouteDiscoverDiscover.DungeonrouteDiscoverDiscover;
+
+    // inline/dungeonroute/discover/searchloadmore.js
+    var DungeonrouteDiscoverSearchloadmore: typeof inlineDungeonrouteDiscoverSearchloadmore.DungeonrouteDiscoverSearchloadmore;
+    type DungeonrouteDiscoverSearchloadmore = inlineDungeonrouteDiscoverSearchloadmore.DungeonrouteDiscoverSearchloadmore;
+
+    // inline/dungeonroute/discover/thumbnailrefresh.js
+    var ThumbnailRefresh: typeof inlineDungeonrouteDiscoverThumbnailrefresh.ThumbnailRefresh;
+    type ThumbnailRefresh = inlineDungeonrouteDiscoverThumbnailrefresh.ThumbnailRefresh;
+
+    // inline/dungeonroute/edit.js
+    var DungeonrouteEdit: typeof inlineDungeonrouteEdit.DungeonrouteEdit;
+    type DungeonrouteEdit = inlineDungeonrouteEdit.DungeonrouteEdit;
+
+    // inline/dungeonroute/livesession.js
+    var DungeonrouteLivesession: typeof inlineDungeonrouteLivesession.DungeonrouteLivesession;
+    type DungeonrouteLivesession = inlineDungeonrouteLivesession.DungeonrouteLivesession;
+
+    // inline/dungeonroute/table.js
+    var DungeonrouteTable: typeof inlineDungeonrouteTable.DungeonrouteTable;
+    type DungeonrouteTable = inlineDungeonrouteTable.DungeonrouteTable;
+
+    // inline/dungeonroute/tabletags.js
+    var DungeonRouteTableTagsHandler: typeof inlineDungeonrouteTabletags.DungeonRouteTableTagsHandler;
+    type DungeonRouteTableTagsHandler = inlineDungeonrouteTabletags.DungeonRouteTableTagsHandler;
+
+    // inline/dungeonroute/tableteam.js
+    var DungeonRouteTableTeam: typeof inlineDungeonrouteTableteam.DungeonRouteTableTeam;
+    type DungeonRouteTableTeam = inlineDungeonrouteTableteam.DungeonRouteTableTeam;
+
+    // inline/dungeonroute/tableview.js
+    var TableView: typeof inlineDungeonrouteTableview.TableView;
+    type TableView = inlineDungeonrouteTableview.TableView;
+    var RoutesTableView: typeof inlineDungeonrouteTableview.RoutesTableView;
+    type RoutesTableView = inlineDungeonrouteTableview.RoutesTableView;
+    var ProfileTableView: typeof inlineDungeonrouteTableview.ProfileTableView;
+    type ProfileTableView = inlineDungeonrouteTableview.ProfileTableView;
+    var UserProfileTableView: typeof inlineDungeonrouteTableview.UserProfileTableView;
+    type UserProfileTableView = inlineDungeonrouteTableview.UserProfileTableView;
+    var FavoritesTableView: typeof inlineDungeonrouteTableview.FavoritesTableView;
+    type FavoritesTableView = inlineDungeonrouteTableview.FavoritesTableView;
+    var TeamTableView: typeof inlineDungeonrouteTableview.TeamTableView;
+    type TeamTableView = inlineDungeonrouteTableview.TeamTableView;
+    var TeamRoutePublishingTableView: typeof inlineDungeonrouteTableview.TeamRoutePublishingTableView;
+    type TeamRoutePublishingTableView = inlineDungeonrouteTableview.TeamRoutePublishingTableView;
+
+    // inline/home/layout.js
+    var HomeLayout: typeof inlineHomeLayout.HomeLayout;
+    type HomeLayout = inlineHomeLayout.HomeLayout;
+
+    // inline/layouts/app.js
+    var LayoutsApp: typeof inlineLayoutsApp.LayoutsApp;
+    type LayoutsApp = inlineLayoutsApp.LayoutsApp;
+    var defaultAjaxErrorFn: typeof inlineLayoutsApp.defaultAjaxErrorFn;
+    var guardedAjaxClick: typeof inlineLayoutsApp.guardedAjaxClick;
+    var _hideTooltips: typeof inlineLayoutsApp._hideTooltips;
+    var refreshTooltips: typeof inlineLayoutsApp.refreshTooltips;
+    var toggleTooltips: typeof inlineLayoutsApp.toggleTooltips;
+    var _showNotification: typeof inlineLayoutsApp._showNotification;
+    var _showConfirm: typeof inlineLayoutsApp._showConfirm;
+    var showConfirmYesCancel: typeof inlineLayoutsApp.showConfirmYesCancel;
+    var showConfirmFinished: typeof inlineLayoutsApp.showConfirmFinished;
+    var showSuccessNotification: typeof inlineLayoutsApp.showSuccessNotification;
+    var showInfoNotification: typeof inlineLayoutsApp.showInfoNotification;
+    var mdtExportAjaxErrorFn: typeof inlineLayoutsApp.mdtExportAjaxErrorFn;
+    var showWarningNotification: typeof inlineLayoutsApp.showWarningNotification;
+    var showErrorNotification: typeof inlineLayoutsApp.showErrorNotification;
+
+    // inline/layouts/mdt/stringnotices.js
+    var MdtStringNotices: typeof inlineLayoutsMdtStringnotices.MdtStringNotices;
+    type MdtStringNotices = inlineLayoutsMdtStringnotices.MdtStringNotices;
+
+    // inline/layouts/mdt/stringnoticeserrors.js
+    var MdtStringNoticesErrors: typeof inlineLayoutsMdtStringnoticeserrors.MdtStringNoticesErrors;
+    type MdtStringNoticesErrors = inlineLayoutsMdtStringnoticeserrors.MdtStringNoticesErrors;
+
+    // inline/layouts/mdt/stringnoticeswarnings.js
+    var MdtStringNoticesWarnings: typeof inlineLayoutsMdtStringnoticeswarnings.MdtStringNoticesWarnings;
+    type MdtStringNoticesWarnings = inlineLayoutsMdtStringnoticeswarnings.MdtStringNoticesWarnings;
+
+    // inline/modal/active.js
+    var ModalActive: typeof inlineModalActive.ModalActive;
+    type ModalActive = inlineModalActive.ModalActive;
+
+    // inline/modal/lazy.js
+    var ModalLazy: typeof inlineModalLazy.ModalLazy;
+    type ModalLazy = inlineModalLazy.ModalLazy;
+
+    // inline/profile/edit.js
+    var ProfileEdit: typeof inlineProfileEdit.ProfileEdit;
+    type ProfileEdit = inlineProfileEdit.ProfileEdit;
+
+    // inline/profile/edittabs/creator.js
+    var ProfileEdittabsCreator: typeof inlineProfileEdittabsCreator.ProfileEdittabsCreator;
+    type ProfileEdittabsCreator = inlineProfileEdittabsCreator.ProfileEdittabsCreator;
+
+    // inline/profile/view.js
+    var ProfileView: typeof inlineProfileView.ProfileView;
+    type ProfileView = inlineProfileView.ProfileView;
+
+    // inline/team/edit.js
+    var TeamEdit: typeof inlineTeamEdit.TeamEdit;
+    type TeamEdit = inlineTeamEdit.TeamEdit;
+
+    // inline/team/list.js
+    var TeamList: typeof inlineTeamList.TeamList;
+    type TeamList = inlineTeamList.TeamList;
+
+    // inline/inlineregistry.js
+    var INLINE_CODE_CLASSES: typeof inlineInlineregistry.INLINE_CODE_CLASSES;
+
+    // inline/inlinemanager.js
+    var InlineManager: typeof inlineInlinemanager.InlineManager;
+    type InlineManager = inlineInlinemanager.InlineManager;
 }

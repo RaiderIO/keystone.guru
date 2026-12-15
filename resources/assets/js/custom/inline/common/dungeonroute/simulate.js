@@ -1,4 +1,8 @@
 // @ts-nocheck
+import {cookieDefaultAttributes} from '../../../constants.js';
+import {copyToClipboard, getKillZoneMapObjectGroup} from '../../../util.js';
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef {Object} SimulateOptions
  * @property {String} keyLevelSelector
@@ -9,7 +13,7 @@
 /**
  * @property {SimulateOptions} options
  */
-class CommonDungeonRouteSimulate extends InlineCode {
+export class CommonDungeonrouteSimulate extends InlineCode {
     /**
      *
      */
@@ -206,10 +210,4 @@ class CommonDungeonRouteSimulate extends InlineCode {
             }
         });
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonDungeonRouteSimulate});
 }

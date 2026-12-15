@@ -1,3 +1,6 @@
+import {copyToClipboard} from '../../util.js';
+import {InlineCode} from '../inlinecode.js';
+
 /**
  * @typedef {Object} CollectionViewOptions
  * @property {string} copyLinkButtonSelector
@@ -6,7 +9,7 @@
 /**
  * @property {CollectionViewOptions} options
  */
-class CollectionView extends InlineCode {
+export class CollectionView extends InlineCode {
 
     activate() {
         super.activate();

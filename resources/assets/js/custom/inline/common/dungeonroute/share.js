@@ -1,4 +1,8 @@
 // @ts-nocheck
+import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW} from '../../../constants.js';
+import {copyToClipboard} from '../../../util.js';
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  * @typedef DungeonRouteShareOptions
  * @property {String} mapShareableLinkSelector
@@ -23,7 +27,7 @@
 /**
  * @property {DungeonRouteShareOptions} options
  */
-class CommonDungeonRouteShare extends InlineCode {
+export class CommonDungeonrouteShare extends InlineCode {
     /**
      *
      */

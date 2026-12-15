@@ -1,5 +1,8 @@
 // @ts-nocheck
-class DungeonRouteTableTagsHandler {
+import {isColorDark} from '../../colorutil.js';
+import {getHandlebarsDefaultVariables} from '../../util.js';
+
+export class DungeonRouteTableTagsHandler {
     constructor(dungeonrouteTable) {
         /** @type DungeonRouteTable */
         this._dungeonrouteTable = dungeonrouteTable;

@@ -1,4 +1,6 @@
-class SearchFilterSpecializationsPlayerDeaths extends SearchFilterSpecializations {
+import {SearchFilterSpecializations} from './filterselectspecializations.js';
+
+export class SearchFilterSpecializationsPlayerDeaths extends SearchFilterSpecializations {
     constructor(selector, onChange, options = {}) {
         super(selector, onChange, options);
     }

@@ -9,39 +9,34 @@ import {customScripts} from './custom-scripts-order.mjs';
 const rootDir = path.resolve(import.meta.dirname, '..', '..');
 
 describe('expandScriptList', () => {
-    it('expandScriptList_givenCustomScripts_preservesHandOrderAndExpandsInlineGlob', () => {
+    it('expandScriptList_givenCustomScripts_loadsPrecompiledHandlebarsFirstAndWindowExportsLast', () => {
+        // Act
         const files = expandScriptList(rootDir, customScripts);
 
-        // Plain entries keep their hand-maintained position: precompiled handlebars first,
-        // then the inline manager
-        expect(files[0]).toBe(path.join(rootDir, 'resources/assets/js/handlebars.js'));
-        expect(files[1]).toBe(path.join(rootDir, 'resources/assets/js/custom/inline/inlinemanager.js'));
-
-        // The inline glob expands to actual files in its own position: after the explicit entries
-        // before it, before the explicit entries after it
-        const globIndex = customScripts.findIndex(entry => entry.includes('*'));
-        const entriesAfterGlob = customScripts.length - globIndex - 1;
-        const inlineFiles = files.slice(globIndex, files.length - entriesAfterGlob);
-        expect(files.slice(files.length - entriesAfterGlob))
-            .toEqual(customScripts.slice(globIndex + 1).map(entry => path.join(rootDir, entry)));
-        expect(inlineFiles.length).toBeGreaterThan(100);
-        expect(inlineFiles.every(file => /custom[\/\\]inline[\/\\].+[\/\\].+\.js$/.test(file))).toBe(true);
-        // The colocated vitest files must stay out of the bundle - they call describe() at load time
-        expect(inlineFiles.filter(file => file.endsWith('.test.js'))).toEqual([]);
-
-        // Deterministic (sorted) glob expansion so builds are reproducible
-        expect(inlineFiles).toEqual([...inlineFiles].sort());
+        // Assert
+        expect(files).toEqual([
+            path.join(rootDir, 'resources/assets/js/handlebars.js'),
+            path.join(rootDir, 'resources/assets/js/custom/windowexports.js'),
+        ]);
     });
 
-    it('expandScriptList_givenCustomScripts_loadsInlineRegistryAfterEveryInlineClassAndWindowExportsLast', () => {
-        const files = expandScriptList(rootDir, customScripts);
+    it('expandScriptList_givenAGlob_expandsItSortedInItsOwnPosition', () => {
+        // Arrange
+        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'concat-test-'));
+        try {
+            fs.mkdirSync(path.join(tmpDir, 'lib'));
+            for (const name of ['b.js', 'a.js', 'c.test.js']) {
+                fs.writeFileSync(path.join(tmpDir, 'lib', name), '');
+            }
 
-        const registryIndex = files.indexOf(path.join(rootDir, 'resources/assets/js/custom/inline/inlineregistry.js'));
-        const lastInlineClassIndex = files.findLastIndex(file => /custom[\/\\]inline[\/\\].+[\/\\].+\.js$/.test(file));
+            // Act
+            const files = expandScriptList(tmpDir, ['first.js', 'lib/!(*.test).js', 'last.js']);
 
-        expect(lastInlineClassIndex).toBeGreaterThan(0);
-        expect(registryIndex).toBeGreaterThan(lastInlineClassIndex);
-        expect(files.at(-1)).toBe(path.join(rootDir, 'resources/assets/js/custom/windowexports.js'));
+            // Assert
+            expect(files).toEqual(['first.js', 'lib/a.js', 'lib/b.js', 'last.js'].map(file => path.join(tmpDir, file)));
+        } finally {
+            fs.rmSync(tmpDir, {recursive: true, force: true});
+        }
     });
 
     it('expandScriptList_givenCustomScripts_everyCheckedInFileExistsOnDisk', () => {

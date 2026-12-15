@@ -1,3 +1,5 @@
+import {InlineCode} from '../../inlinecode.js';
+
 /**
  @typedef {Object} CommonFormsPasswordInputOptions
  @property {string} inputSelector  The password input whose contents are revealed.
@@ -11,7 +13,7 @@
  *
  * @property {CommonFormsPasswordInputOptions} options
  */
-class CommonFormsPasswordInput extends InlineCode {
+export class CommonFormsPasswordinput extends InlineCode {
 
     activate() {
         super.activate();
@@ -39,10 +41,4 @@ class CommonFormsPasswordInput extends InlineCode {
             .toggleClass('fa-eye', !revealed)
             .toggleClass('fa-eye-slash', revealed);
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {CommonFormsPasswordInput});
 }

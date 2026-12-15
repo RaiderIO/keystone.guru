@@ -1,4 +1,4 @@
-class ThumbnailRefresh {
+export class ThumbnailRefresh {
 
     constructor(selector = '.refresh_thumbnail') {
         this.selector = selector;
