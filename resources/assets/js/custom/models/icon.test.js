@@ -1,5 +1,6 @@
+import {DungeonMap} from '../dungeonmap.js';
 import {IconVisual} from '../iconvisuals/iconvisual.js';
-import {Icon} from './icon.js';
+import {Icon} from './icon.ts';
 
 // ---------------------------------------------------------------------------
 // Icon holds a map icon's state and hands its drawing to an IconVisual; these tests pin what it tells the visual.
@@ -102,5 +103,38 @@ describe('Icon._createVisual', () => {
         expect(visual).toBeInstanceOf(IconVisual);
         expect(visual.owner).toBe(icon);
         expect(visual.map).toBe(map);
+    });
+});
+
+describe('Icon constructor', () => {
+    const originalGetState = global.getState;
+
+    afterEach(() => {
+        global.getState = originalGetState;
+    });
+
+    it('constructor_givenAttributeDefaults_keepsTheDefaultsTheMapObjectConstructorSet', () => {
+        // Arrange
+        const unknownMapIconType = {id: 1, name: 'Unknown', isEditable: () => false};
+        global.getState = () => ({
+            getMapContext: () => ({
+                getMappingVersion: () => ({id: 7}),
+                getStaticMapIconTypes: () => [],
+                getUnknownMapIconType: () => unknownMapIconType,
+            }),
+            getCurrentFloor: () => ({id: 3}),
+            register: vi.fn(),
+        });
+        const map = Object.create(DungeonMap.prototype);
+        map.options = {factions: [], teemingOptions: []};
+        map.register = vi.fn();
+
+        // Act
+        const icon = new Icon(map, null, {name: 'mapicon'});
+
+        // Assert
+        expect(icon.floor_id).toBe(3);
+        expect(icon.comment).toBe('');
+        expect(icon.map_icon_type).toBe(unknownMapIconType);
     });
 });

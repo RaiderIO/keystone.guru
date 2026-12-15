@@ -2,7 +2,7 @@
 import {PlayerPositionVisual} from '../iconvisuals/playerpositionvisual.js';
 import {StateManager} from '../statemanager.js';
 import {Attribute} from './attribute.ts';
-import {MapObject} from './mapobject.js';
+import {MapObject} from './mapobject.ts';
 
 export class PlayerPosition extends MapObject {
     constructor(map, layer) {

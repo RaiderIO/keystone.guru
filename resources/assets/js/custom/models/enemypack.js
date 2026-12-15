@@ -6,7 +6,7 @@ import {StateManager} from '../statemanager.js';
 import {getFormattedPercentage} from '../util.js';
 import {Attribute} from './attribute.ts';
 import {HullPolyline} from './hullpolyline.js';
-import {MapObject} from './mapobject.js';
+import {MapObject} from './mapobject.ts';
 
 // $(function () {
 L.Draw.EnemyPack = L.Draw.Polygon.extend({

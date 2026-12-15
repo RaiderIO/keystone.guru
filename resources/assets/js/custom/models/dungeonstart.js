@@ -4,8 +4,8 @@ import {DungeonStartVisual, LeafletDungeonStartIcon} from '../iconvisuals/dungeo
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {StateManager} from '../statemanager.js';
 import {Attribute} from './attribute.ts';
-import {MapObject} from './mapobject.js';
-import {VersionableMapObject} from './versionablemapobject.js';
+import {MapObject} from './mapobject.ts';
+import {VersionableMapObject} from './versionablemapobject.ts';
 
 L.Draw.DungeonStart = L.Draw.Marker.extend({
     statics: {

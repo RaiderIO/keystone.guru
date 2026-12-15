@@ -1,5 +1,5 @@
 import {c} from '../constants.js';
-import {Polyline} from './polyline.js';
+import {Polyline} from './polyline.ts';
 
 L.Draw.KillZonePath = L.Draw.Polyline.extend({
     statics: {
@@ -53,7 +53,6 @@ export class KillZonePath extends Polyline {
     /**
      *
      * @returns {String}
-     * @protected
      */
     _getPolylineColorDefault() {
         return c.map.polyline.killzonepath.color;

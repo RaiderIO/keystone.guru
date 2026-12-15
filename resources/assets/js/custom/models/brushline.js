@@ -1,4 +1,4 @@
-import {Polyline} from './polyline.js';
+import {Polyline} from './polyline.ts';
 
 L.Draw.Brushline = L.Draw.Polyline.extend({
     statics: {

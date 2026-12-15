@@ -87,11 +87,11 @@ export class AdminEnemyForcesCheckpoint extends EnemyForcesCheckpoint {
             let enemy = enemies[index];
 
             if (enemy.shouldBeVisible() && enemy.layer !== null) {
-                latLngs.push(enemy.layer.getLatLng());
+                latLngs.push(/** @type {L.Marker} */ (enemy.layer).getLatLng());
             }
         }
 
-        this.enemyConnections.draw(this.map.leafletMap, this.layer.getLatLng(), latLngs);
+        this.enemyConnections.draw(this.map.leafletMap, /** @type {L.Marker} */ (this.layer).getLatLng(), latLngs);
     }
 
     /**

@@ -16,6 +16,8 @@ export class MapIconType {
     height: number;
     admin_only: boolean;
     icon_url: string;
+    // Rendered by Icon the first time an editable type is listed in its select
+    declare html?: string;
 
     constructor(remoteObject: MapIconTypeRemoteObject) {
         console.assert(remoteObject instanceof Object, 'Passed remoteObject is not an Object!', remoteObject);

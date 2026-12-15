@@ -1,7 +1,7 @@
 // @ts-nocheck
 import {LeafletIconUnknown} from '../iconvisuals/iconvisual.js';
 import {Attribute} from './attribute.ts';
-import {Icon} from './icon.js';
+import {Icon} from './icon.ts';
 
 // $(function () {
 L.Draw.MapIcon = L.Draw.Marker.extend({

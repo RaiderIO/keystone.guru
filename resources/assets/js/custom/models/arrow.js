@@ -1,6 +1,6 @@
 import {c} from '../constants.js';
 import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
-import {Polyline} from './polyline.js';
+import {Polyline} from './polyline.ts';
 
 L.Draw.Arrow = L.Draw.Polyline.extend({
     statics: {
@@ -57,7 +57,7 @@ export class Arrow extends Polyline {
         // Leaflet.draw uses to insert new ones. MapObjectGroup#setLayerToMapObject() hands the map
         // object a brand new layer on every rebuild (floor switch, live session update), so this
         // must be (re)applied per layer rather than once in the constructor (#3966).
-        this.layer.options.allowVertexCreationDuringEdit = false;
+        /** @type {Record<string, any>} */ (this.layer.options).allowVertexCreationDuringEdit = false;
     }
 
     /**

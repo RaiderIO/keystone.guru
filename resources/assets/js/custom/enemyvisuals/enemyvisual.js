@@ -7,7 +7,7 @@ import {EnemySelection} from '../mapstate/enemyselection/enemyselection.js';
 import {RaidMarkerSelectMapState} from '../mapstate/raidmarkerselectmapstate.js';
 import {Enemy} from '../models/enemy.js';
 import {KillZone} from '../models/killzone.js';
-import {MapObject} from '../models/mapobject.js';
+import {MapObject} from '../models/mapobject.ts';
 import {RouteOverlayRing} from '../routeoverlay/routeoverlayring.js';
 import {Signalable} from '../signalable.js';
 import {getDistanceSquared, getEnemyMapObjectGroup, getHandlebarsDefaultVariables, removeStrayTooltips} from '../util.js';

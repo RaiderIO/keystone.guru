@@ -1,7 +1,7 @@
 // @ts-nocheck
 import {c} from '../constants.js';
 import {Attribute} from '../models/attribute.ts';
-import {Icon} from '../models/icon.js';
+import {Icon} from '../models/icon.ts';
 import {rotateLatLng} from '../util.js';
 
 export let LeafletIconFloorUnion = L.divIcon({

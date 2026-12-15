@@ -1,6 +1,6 @@
 import {EnemyPatrolVisual} from '../polylinevisuals/enemypatrolvisual.js';
 import {EnemyPatrol} from './enemypatrol.js';
-import {Polyline} from './polyline.js';
+import {Polyline} from './polyline.ts';
 
 afterEach(() => {
     vi.restoreAllMocks();

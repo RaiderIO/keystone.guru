@@ -1,27 +1,26 @@
-// @ts-nocheck
 import {DungeonMap} from '../dungeonmap.js';
 import {IconVisual} from '../iconvisuals/iconvisual.js';
 import {StateManager} from '../statemanager.js';
 import {Attribute} from './attribute.ts';
-import {MapObject} from './mapobject.js';
+import {MapObject, type MapObjectOptions} from './mapobject.ts';
 import {MapIconType} from './static/mapicontype.ts';
-import {VersionableMapObject} from './versionablemapobject.js';
+import {VersionableMapObject} from './versionablemapobject.ts';
+import type {Floor} from '../../types/mapping.d.ts';
 
-/**
- * @property {Number} floor_id
- * @property {Number} map_icon_type_id
- * @property {Number} lat
- * @property {Number} lng
- * @property {Number} permanent_tooltip
- * @property {String} comment
- */
 export class Icon extends VersionableMapObject {
-    constructor(map, layer, options) {
+    declare visual: IconVisual;
+    declare layer: L.Marker | null;
+    declare floor_id: number;
+    declare map_icon_type_id: number | string | null;
+    declare map_icon_type: MapIconType;
+    declare permanent_tooltip: number;
+    declare comment: string | null;
+
+    constructor(map: DungeonMap, layer: L.Marker | null, options: MapObjectOptions) {
         super(map, layer, options);
 
         let self = this;
 
-        /** @type {IconVisual} */
         this.visual = this._createVisual(map);
 
         this.setMapIconType(getState().getMapContext().getUnknownMapIconType(), false);
@@ -29,7 +28,7 @@ export class Icon extends VersionableMapObject {
 
         this.setSynced(false);
         this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, this._onObjectChanged.bind(this));
-        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent) {
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent: {data: {previousMapState: unknown, newMapState: unknown}}) {
             if (mapStateChangedEvent.data.previousMapState instanceof EditMapState ||
                 mapStateChangedEvent.data.previousMapState instanceof EnemySelection ||
                 mapStateChangedEvent.data.newMapState instanceof EditMapState ||
@@ -47,17 +46,15 @@ export class Icon extends VersionableMapObject {
 
     /**
      * Called when the floor changes. Subclasses extend this rather than registering for the signal again.
-     * @param {object} floorIdChangedEvent
-     * @protected
      */
-    _onFloorIdChanged(floorIdChangedEvent) {
+    _onFloorIdChanged(floorIdChangedEvent: unknown): void {
         this._refreshVisual();
     }
 
     /**
      * @inheritDoc
      */
-    _getAttributes(force) {
+    _getAttributes(force: boolean = false): Attribute[] {
         console.assert(this instanceof Icon, 'this is not an Icon', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -65,9 +62,9 @@ export class Icon extends VersionableMapObject {
         }
 
         let self = this;
-        let mapIconTypes = getState().getMapContext().getStaticMapIconTypes();
+        let mapIconTypes: MapIconType[] = getState().getMapContext().getStaticMapIconTypes();
 
-        let editableMapIconTypes = [];
+        let editableMapIconTypes: MapIconType[] = [];
         for (let i in mapIconTypes) {
             // Only editable types!
             if (mapIconTypes.hasOwnProperty(i)) {
@@ -92,7 +89,7 @@ export class Icon extends VersionableMapObject {
                 name: 'floor_id',
                 type: 'int',
                 edit: false, // Not directly changeable by user
-                default: getState().getCurrentFloor().id
+                default: (getState().getCurrentFloor() as Floor).id
             }),
             new Attribute({
                 name: 'map_icon_type_id',
@@ -112,7 +109,7 @@ export class Icon extends VersionableMapObject {
                 type: 'float',
                 edit: false,
                 getter: function () {
-                    return self.layer.getLatLng().lat;
+                    return self.layer!.getLatLng().lat;
                 }
             }),
             new Attribute({
@@ -120,13 +117,13 @@ export class Icon extends VersionableMapObject {
                 type: 'float',
                 edit: false,
                 getter: function () {
-                    return self.layer.getLatLng().lng;
+                    return self.layer!.getLatLng().lng;
                 }
             })
         ]);
     }
 
-    _onObjectChanged() {
+    _onObjectChanged(): void {
         console.assert(this instanceof Icon, 'this is not an Icon', this);
 
         // Recreate the tooltip
@@ -134,20 +131,14 @@ export class Icon extends VersionableMapObject {
         this._refreshVisual();
     }
 
-    /**
-     *
-     * @protected
-     */
-    _refreshVisual() {
+    _refreshVisual(): void {
         this.visual.refresh();
     }
 
     /**
      * Sets the map icon type ID and refreshes the layer for it.
-     * @param {MapIconType} mapIconType
-     * @param {boolean} refreshVisual
      */
-    setMapIconType(mapIconType, refreshVisual = true) {
+    setMapIconType(mapIconType: MapIconType, refreshVisual: boolean = true): void {
         console.assert(this instanceof Icon, 'this is not an Icon', this);
         this.map_icon_type_id = mapIconType.id;
         // Set the icon and refresh the visual
@@ -160,21 +151,17 @@ export class Icon extends VersionableMapObject {
 
     /**
      * Sets the map icon type ID and refreshes the layer for it.
-     * @param mapIconTypeId
      */
-    setMapIconTypeId(mapIconTypeId) {
+    setMapIconTypeId(mapIconTypeId: number | string | null): void {
         console.assert(this instanceof Icon, 'this is not an Icon', this);
         this.map_icon_type_id = mapIconTypeId;
 
         // Set the icon and refresh the visual
-        this.map_icon_type = getState().getMapContext().getMapIconType(parseInt(this.map_icon_type_id));
+        this.map_icon_type = getState().getMapContext().getMapIconType(parseInt(this.map_icon_type_id as string));
         this._refreshVisual();
     }
 
-    /**
-     * @returns {MapIconType}
-     */
-    getMapIconType() {
+    getMapIconType(): MapIconType {
         console.assert(this instanceof Icon, 'this is not a Icon', this);
         console.assert(this.map_icon_type instanceof MapIconType, 'mapIconType is not a MapIconType', this.map_icon_type);
         return this.map_icon_type;
@@ -182,9 +169,8 @@ export class Icon extends VersionableMapObject {
 
     /**
      * Return the text that is displayed on the label of this Map Icon.
-     * @returns {string}
      */
-    getDisplayText() {
+    getDisplayText(): string {
         console.assert(this instanceof Icon, 'this is not an Icon', this);
 
         return this.comment !== null && this.comment.length > 0 ? this.comment : this.map_icon_type.name;
@@ -193,7 +179,7 @@ export class Icon extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    isEditable() {
+    isEditable(): boolean {
         console.assert(this instanceof Icon, 'this is not an Icon', this);
         return this.map_icon_type.isEditable();
     }
@@ -201,14 +187,14 @@ export class Icon extends VersionableMapObject {
     /**
      * @inheritDoc
      */
-    isDeletable() {
+    isDeletable(): boolean {
         return this.isEditable();
     }
 
     /**
      * @inheritDoc
      */
-    bindTooltip() {
+    bindTooltip(): void {
         console.assert(this instanceof Icon, 'this is not an Icon', this);
 
         this.unbindTooltip();
@@ -216,33 +202,23 @@ export class Icon extends VersionableMapObject {
         this.visual.bindTooltip();
     }
 
-    /**
-     * @param {DungeonMap} map
-     * @returns {IconVisual}
-     * @protected
-     */
-    _createVisual(map) {
-        return new IconVisual(map, this);
+    _createVisual(map: DungeonMap): IconVisual {
+        // tsc reads IconVisualOwner's JSDoc typedef as a single property named '', which nothing satisfies
+        return new IconVisual(map, this as unknown as ConstructorParameters<typeof IconVisual>[1]);
     }
 
-    /**
-     * @returns {L.Marker|null}
-     */
-    getVisualLayer() {
+    getVisualLayer(): L.Marker | null {
         return this.layer;
     }
 
-    /**
-     * @returns {MapIconType}
-     */
-    getVisualMapIconType() {
+    getVisualMapIconType(): MapIconType {
         return this.map_icon_type;
     }
 
     /**
-     * @returns {String|null} The translated text of the tooltip, or null when the icon has none
+     * @returns The translated text of the tooltip, or null when the icon has none
      */
-    getVisualTooltipText() {
+    getVisualTooltipText(): string | null {
         if ((this.comment !== null && this.comment.length > 0) ||
             (this.map_icon_type !== null && this.map_icon_type.name.length > 0)) {
             return lang.get(this.getDisplayText());
@@ -251,15 +227,15 @@ export class Icon extends VersionableMapObject {
         return null;
     }
 
-    getTooltipOptions() {
+    getTooltipOptions(): L.TooltipOptions {
         return {};
     }
 
-    toString() {
+    toString(): string {
         return `Icon (${this.comment === null ? '' : this.comment.substring(0, 25)})`;
     }
 
-    cleanup() {
+    cleanup(): void {
         super.cleanup();
 
         getState().unregister([StateManager.SIGNALS.FLOORID_CHANGED, StateManager.SIGNALS.MAPZOOMLEVEL_CHANGED], this);

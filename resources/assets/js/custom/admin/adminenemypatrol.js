@@ -1,6 +1,6 @@
 import {c} from '../constants.js';
 import {EnemyPatrol} from '../models/enemypatrol.js';
-import {MapObject} from '../models/mapobject.js';
+import {MapObject} from '../models/mapobject.ts';
 import {StateManager} from '../statemanager.js';
 import {AdminEnemyConnections} from './adminenemyconnections.js';
 

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import {MapObject} from '../../models/mapobject.js';
+import {MapObject} from '../../models/mapobject.ts';
 import {EnemyVisual} from '../enemyvisual.js';
 import {EnemyVisualIcon} from '../enemyvisualicon.js';
 

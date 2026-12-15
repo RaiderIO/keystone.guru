@@ -1,7 +1,7 @@
 // @ts-nocheck
 import {DungeonMap} from '../dungeonmap.js';
 import {EnemyMultiEditEnemySelection} from '../mapstate/enemyselection/enemymultieditenemyselection.js';
-import {MapObject} from '../models/mapobject.js';
+import {MapObject} from '../models/mapobject.ts';
 
 export const ENEMY_MULTI_SELECT_DRAWN_EVENT = 'enemymultiselect:drawn';
 export const ENEMY_MULTI_EDIT_POPUP_ID = 'multi';

@@ -1,7 +1,7 @@
 import {getHandlebarsDefaultVariables} from '../util.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {Attribute} from '../models/attribute.ts';
-import {MapObject} from '../models/mapobject.js';
+import {MapObject} from '../models/mapobject.ts';
 import {Signalable} from '../signalable.js';
 import {AdminEnemyMultiEdit, ENEMY_MULTI_SELECT_DRAWN_EVENT} from './adminenemymultiedit.js';
 

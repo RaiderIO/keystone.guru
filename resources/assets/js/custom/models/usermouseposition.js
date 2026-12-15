@@ -3,7 +3,7 @@ import {MAP_OBJECT_GROUP_USER_MOUSE_POSITION} from '../constants.js';
 import {LeafletIconUserMousePositionUnknown, UserMousePositionVisual} from '../iconvisuals/usermousepositionvisual.js';
 import {StateManager} from '../statemanager.js';
 import {Attribute} from './attribute.ts';
-import {MapObject} from './mapobject.js';
+import {MapObject} from './mapobject.ts';
 
 L.Draw.UserMousePosition = L.Draw.Marker.extend({
     statics: {

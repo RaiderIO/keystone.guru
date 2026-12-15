@@ -1,3 +1,5 @@
+import type PickrModule from '@simonwep/pickr';
+
 export interface AttributeOptions {
     name: string;
     type: string;
@@ -44,6 +46,10 @@ export class Attribute {
     declare setter?: (value: any) => void;
     declare getter?: () => any;
     declare attributes?: Attribute[];
+
+    // Set by MapObject while its popup is open on a color attribute
+    declare _pickr?: PickrModule;
+    declare _tempPickrColor?: string | null;
 
     constructor(options: AttributeOptions) {
         this.options = options;

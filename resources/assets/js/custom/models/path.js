@@ -1,7 +1,7 @@
 import {c} from '../constants.js';
 import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
 import {Attribute} from './attribute.ts';
-import {Polyline} from './polyline.js';
+import {Polyline} from './polyline.ts';
 
 L.Draw.Path = L.Draw.Polyline.extend({
     statics: {
@@ -77,8 +77,7 @@ export class Path extends Polyline {
 
     /**
      *
-     * @returns {function}
-     * @protected
+     * @returns {typeof import('../constants.js').polylineDefaultColor}
      */
     _getPolylineColorDefault() {
         return c.map.path.defaultColor;

@@ -2,8 +2,8 @@ import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {DungeonTransportVisual} from '../iconvisuals/dungeontransportvisual.js';
 import {DungeonTransport} from './dungeontransport.js';
-import {Icon} from './icon.js';
-import {MapObject} from './mapobject.js';
+import {Icon} from './icon.ts';
+import {MapObject} from './mapobject.ts';
 
 // DungeonTransport is built through its real Icon constructor chain on a bare DungeonMap and a fake state. Leaflet
 // is real; the leaflet-polylinedecorator plugin is a recording stand-in.

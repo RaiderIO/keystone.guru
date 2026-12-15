@@ -1,5 +1,5 @@
 import {HullPolylineVisual} from '../polylinevisuals/hullpolylinevisual.js';
-import {Polyline} from './polyline.js';
+import {Polyline} from './polyline.ts';
 
 /**
  * A closed polyline that, outside the mapping editor, is drawn as the concave hull of a set of points pushed

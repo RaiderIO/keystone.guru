@@ -5,7 +5,7 @@ import {MapContext} from '../mapcontext/mapcontext.js';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {StateManager} from '../statemanager.js';
 import {Attribute} from './attribute.ts';
-import {VersionableMapObject} from './versionablemapobject.js';
+import {VersionableMapObject} from './versionablemapobject.ts';
 
 L.Draw.EnemyForcesCheckpoint = L.Draw.Marker.extend({
     statics: {

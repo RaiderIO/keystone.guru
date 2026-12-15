@@ -9,7 +9,7 @@ import {StateManager} from '../statemanager.js';
 import {getCenteroid, getFormattedPercentage} from '../util.js';
 import {Attribute} from './attribute.ts';
 import {Enemy} from './enemy.js';
-import {MapObject} from './mapobject.js';
+import {MapObject} from './mapobject.ts';
 
 export let LeafletKillZoneIcon = L.divIcon({
     html: '<i class="fas fa-bullseye"></i>',

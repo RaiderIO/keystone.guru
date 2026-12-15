@@ -8,7 +8,7 @@ import {EditKillZoneEnemySelection} from '../../../mapstate/enemyselection/editk
 import {EnemySelection} from '../../../mapstate/enemyselection/enemyselection.js';
 import {ViewKillZoneEnemySelection} from '../../../mapstate/enemyselection/viewkillzoneenemyselection.js';
 import {KillZone} from '../../../models/killzone.js';
-import {MapObject} from '../../../models/mapobject.js';
+import {MapObject} from '../../../models/mapobject.ts';
 import {StateManager} from '../../../statemanager.js';
 import {InlineCode} from '../../inlinecode.js';
 import {PullWorkBench} from './editsidebar/pullworkbench.js';

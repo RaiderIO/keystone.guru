@@ -1,11 +1,11 @@
+import type {DungeonMap} from '../dungeonmap.js';
 import {Attribute} from './attribute.ts';
-import {MapObject} from './mapobject.js';
+import {MapObject, type MapObjectOptions} from './mapobject.ts';
 
-/**
- * @property {Number} mapping_version_id
- */
 export class VersionableMapObject extends MapObject {
-    constructor(map, layer, options) {
+    declare mapping_version_id: number | null;
+
+    constructor(map: DungeonMap, layer: L.Layer | null, options: MapObjectOptions) {
         let existingRouteSuffix = typeof options.route_suffix !== 'undefined' ? options.route_suffix : options.name;
         let mappingVersionId = getState().getMapContext().getMappingVersion().id;
 
@@ -18,7 +18,7 @@ export class VersionableMapObject extends MapObject {
     }
 
 
-    _getAttributes(force = false) {
+    _getAttributes(force: boolean = false): Attribute[] {
         return super._getAttributes(force).concat([
             new Attribute({
                 name: 'mapping_version_id',

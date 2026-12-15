@@ -1,7 +1,7 @@
 import {MAP_OBJECT_GROUP_MOUNTABLE_AREA, MOVEMENT_SPEED_MOUNTED, c} from '../constants.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {HullPolylineVisual} from '../polylinevisuals/hullpolylinevisual.js';
-import {MapObject} from './mapobject.js';
+import {MapObject} from './mapobject.ts';
 import {MountableArea} from './mountablearea.js';
 
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
