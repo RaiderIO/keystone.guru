@@ -1,6 +1,6 @@
 <?php
 
-use App\Features\WalkGraphLayer;
+use App\Models\WalkGraph\WalkGraphLayerStyle;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
 
@@ -53,7 +53,7 @@ if (count($affixes) == 0) {
             'dungeonroute' => $dungeonroute,
             'edit' => false,
             'canvasEnemyRendererAllowed' => true,
-            'walkGraphLayerStyle' => WalkGraphLayer::STYLE_AREA,
+            'walkGraphLayerStyle' => WalkGraphLayerStyle::Area->value,
             'floorId' => $floor->id,
             'noUI' => (bool)$dungeonroute->demo,
             'gestureHandling' => (bool)$dungeonroute->demo,
