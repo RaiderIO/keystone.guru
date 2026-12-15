@@ -51,6 +51,7 @@ class BannedIpAddressService implements BannedIpAddressServiceInterface
      */
     public function isBanned(string $ipAddress): bool
     {
+        /** @var mixed $entries */
         $entries = $this->cacheService->remember(self::CACHE_KEY, fn() => $this->buildCacheEntries(), '5 minutes');
 
         // This is checked on every request by the global enforcement middleware, so a cache that

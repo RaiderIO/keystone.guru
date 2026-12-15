@@ -6,6 +6,7 @@ use App\Logic\Utils\Counter;
 use App\Logic\Utils\Stopwatch;
 use App\Service\Cache\Logging\CacheServiceLoggingInterface;
 use App\Service\Cache\Redis\RedisServiceInterface;
+use Closure;
 use Override;
 use Psr\SimpleCache\InvalidArgumentException;
 
@@ -30,7 +31,10 @@ class DevCacheService extends CacheService
     }
 
     /**
-     * @param Closure|mixed $value
+     * @template T
+     *
+     * @param  (Closure(): T)|T $value
+     * @return T
      *
      * @throws InvalidArgumentException
      */
@@ -47,7 +51,10 @@ class DevCacheService extends CacheService
     }
 
     /**
-     * @param Closure|mixed $value
+     * @template T
+     *
+     * @param  (Closure(): T)|T $value
+     * @return T
      */
     #[Override]
     public function remember(string $key, mixed $value, mixed $ttl = null): mixed

@@ -90,9 +90,10 @@ class CacheService implements CacheServiceInterface
     /**
      * Remembers a value with a specific key if a condition is met
      *
-     * @param  Closure|mixed      $value
-     * @return Closure|mixed|null
+     * @template T
      *
+     * @param  (Closure(): T)|T $value
+     * @return T
      */
     public function rememberWhen(bool $condition, string $key, mixed $value, mixed $ttl = null): mixed
     {
@@ -106,8 +107,10 @@ class CacheService implements CacheServiceInterface
     }
 
     /**
-     * @param  Closure|mixed $value
-     * @return mixed
+     * @template T
+     *
+     * @param  (Closure(): T)|T $value
+     * @return T
      */
     public function remember(string $key, mixed $value, mixed $ttl = null): mixed
     {
@@ -155,9 +158,11 @@ class CacheService implements CacheServiceInterface
     }
 
     /**
-     * @param  Closure|mixed                 $value
+     * @template T
+     *
+     * @param  (Closure(): T)|T              $value
      * @param  bool|array<int, class-string> $allowedClasses
-     * @return mixed
+     * @return T
      */
     public function rememberInHash(string $hashKey, string $field, mixed $value, mixed $ttl = null, bool|array $allowedClasses = false): mixed
     {
