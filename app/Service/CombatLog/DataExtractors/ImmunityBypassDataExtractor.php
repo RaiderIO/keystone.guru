@@ -46,7 +46,7 @@ class ImmunityBypassDataExtractor implements DataExtractorInterface
         ?ImmunityBypassFactsPersister   $persister = null,
     ) {
         $this->collector = $reference === null ?
-            new ImmunityBypassFactsCollector(KnownSpell::combatLogBlockedSpellIds(), ImmunityDefinitions::toRows()) :
+            new ImmunityBypassFactsCollector(KnownSpell::combatLogBlockedSpellIds(), ImmunityDefinitions::toReferences()) :
             new ImmunityBypassFactsCollector($reference->blockedSpellIds, $reference->immunityDefinitions);
         $this->persister                = $persister ?? app(ImmunityBypassFactsPersister::class);
         $this->observationBuffer        = $sharedObservationBuffer ?? new SpellPropertyObservationBuffer();

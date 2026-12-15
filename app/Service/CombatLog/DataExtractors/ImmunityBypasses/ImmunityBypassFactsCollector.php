@@ -38,9 +38,7 @@ use Wotuu\WowCombatLog\SpecialEvents\ZoneChange;
  * (SPELL_DAMAGE, a harmful SPELL_AURA_APPLIED) are ever considered.
  *
  * File-scoped and from plain data alone: every timestamp is the log's own, in epoch milliseconds, and the immunities
- * are the reference's rows of {@see ImmunityDefinitions::toRows()}.
- *
- * @phpstan-import-type ImmunityDefinitionRow from ImmunityDefinitions
+ * are the reference's {@see ImmunityDefinitions::toReferences()}.
  */
 final class ImmunityBypassFactsCollector
 {
@@ -63,14 +61,14 @@ final class ImmunityBypassFactsCollector
     /** @var array<int, true> */
     private readonly array $blockedSpellIds;
 
-    /** @var array<int, ImmunityDefinitionRow> Keyed by immunity buff spell id. */
+    /** @var array<int, ImmunityDefinitionReference> Keyed by immunity buff spell id. */
     private readonly array $definitionsByBuffSpellId;
 
     /**
      * Immunity windows currently open, keyed by the player guid they belong to. A player can hold several at once
      * (Blessing of Protection layered under Divine Shield), and a hit is judged against each of them separately.
      *
-     * @var array<string, list<array{definition: ImmunityDefinitionRow, buffSpellId: int, appliedAtMs: int, candidates: list<array{spellId: int, npcId: int, dungeonId: int, tsMs: int}>}>>
+     * @var array<string, list<array{definition: ImmunityDefinitionReference, buffSpellId: int, appliedAtMs: int, candidates: list<array{spellId: int, npcId: int, dungeonId: int, tsMs: int}>}>>
      */
     private array $activeImmunityWindows = [];
 
@@ -94,7 +92,7 @@ final class ImmunityBypassFactsCollector
 
     /**
      * @param list<int>                   $blockedSpellIds     spells whose bypasses are left out
-     * @param list<ImmunityDefinitionRow> $immunityDefinitions the immunities whose bypasses are detected
+     * @param list<ImmunityDefinitionReference> $immunityDefinitions the immunities whose bypasses are detected
      *
      * @throws InvalidArgumentException without immunity definitions
      */
@@ -108,7 +106,7 @@ final class ImmunityBypassFactsCollector
 
         $definitionsByBuffSpellId = [];
         foreach ($immunityDefinitions as $definition) {
-            foreach ($definition['buff_spell_ids'] as $buffSpellId) {
+            foreach ($definition->buffSpellIds as $buffSpellId) {
                 $definitionsByBuffSpellId[$buffSpellId] = $definition;
             }
         }
@@ -314,8 +312,8 @@ final class ImmunityBypassFactsCollector
             // late-window bypass to be missed, never a false "bypasses immunity" claim, which matches the conservative
             // design of this whole extractor. Where the removal was never logged, this is also where that expiry
             // fell, known exactly, so the trailing epsilon applies just as it does to a logged removal
-            if ($windowAgeMs > $definition['max_duration_ms']) {
-                $this->flushWindowCandidates($window, $window['appliedAtMs'] + $definition['max_duration_ms']);
+            if ($windowAgeMs > $definition->maxDurationMs) {
+                $this->flushWindowCandidates($window, $window['appliedAtMs'] + $definition->maxDurationMs);
                 unset($windows[$index]);
 
                 continue;
@@ -334,12 +332,12 @@ final class ImmunityBypassFactsCollector
                 continue;
             }
 
-            if ($isDamage ? !$definition['blocks_damage'] : !$definition['blocks_harmful_auras']) {
+            if ($isDamage ? !$definition->blocksDamage : !$definition->blocksHarmfulAuras) {
                 continue;
             }
 
             // Damage of a school the immunity never covered is expected behaviour, not a bypass
-            if (($schoolMask & $definition['protected_schools_mask']) === 0) {
+            if (($schoolMask & $definition->protectedSchoolsMask) === 0) {
                 continue;
             }
 
@@ -365,11 +363,11 @@ final class ImmunityBypassFactsCollector
      * Confirms a closed window's candidates. Anything within EPSILON_MS of the removal is dropped: the log orders
      * same-tick lines arbitrarily, so a hit that close to the end could equally have landed after the immunity fell.
      *
-     * @param array{definition: ImmunityDefinitionRow, buffSpellId: int, appliedAtMs: int, candidates: list<array{spellId: int, npcId: int, dungeonId: int, tsMs: int}>} $window
+     * @param array{definition: ImmunityDefinitionReference, buffSpellId: int, appliedAtMs: int, candidates: list<array{spellId: int, npcId: int, dungeonId: int, tsMs: int}>} $window
      */
     private function flushWindowCandidates(array $window, ?int $removedAtMs): void
     {
-        $property = $window['definition']['property'];
+        $property = $window['definition']->property;
 
         foreach ($window['candidates'] as $candidate) {
             if ($removedAtMs !== null && $removedAtMs - $candidate['tsMs'] < self::EPSILON_MS) {

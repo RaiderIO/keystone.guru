@@ -3,7 +3,7 @@
 namespace App\Service\CombatLog\FactSet;
 
 use App\Models\CombatLog\SpellProperty;
-use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityDefinitions;
+use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityDefinitionReference;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use JsonException;
 use UnexpectedValueException;
@@ -16,24 +16,6 @@ use UnexpectedValueException;
  *
  * The immunity definitions are required: a reference without them is not one the facts can be read with. Its
  * shape is `rust/ingest/schema/reference.schema.json`, which {@see fromJson()} validates against.
- *
- * @phpstan-import-type ImmunityDefinitionRow from ImmunityDefinitions
- *
- * @phpstan-type ReferenceArray array{
- *     blocked_spell_ids: list<int>,
- *     charm_spell_ids: list<int>,
- *     defeated_percentages: array<int|string, float|int>,
- *     dungeon_ids_by_challenge_mode_id: array<int|string, int>,
- *     dungeon_ids_by_map_id: array<int|string, int>,
- *     encounter_npc_ids: array<int|string, list<int>>,
- *     immunity_definitions: list<ImmunityDefinitionRow>,
- *     project_dungeon_ids_by_challenge_mode_id: array<int|string, array<int|string, int>>,
- *     project_dungeon_ids_by_map_id: array<int|string, array<int|string, int>>,
- *     summoned_npc_ids: list<int>,
- *     ui_map_id_mapping: array<int|string, int>,
- *     ui_map_ids_by_dungeon_id: array<int|string, list<int>>,
- *     walk_graph: array{cell_size: float|int, max_speed: float|int, max_step_distance: float|int, max_step_seconds: float|int},
- * }
  */
 final readonly class FactSetReference
 {
@@ -51,7 +33,7 @@ final readonly class FactSetReference
      * @param array<int, list<int>>       $uiMapIdsByDungeonId                dungeon id => the ui map ids of its floors, ascending
      * @param array<int, int>             $uiMapIdMapping                     ui map id => the ui map id its floor stores
      * @param list<int>                   $summonedNpcIds                     NPCs that are summoned without a SUMMON event
-     * @param list<ImmunityDefinitionRow> $immunityDefinitions                the immunities whose bypasses are detected
+     * @param list<ImmunityDefinitionReference> $immunityDefinitions                the immunities whose bypasses are detected
      */
     public function __construct(
         public array             $dungeonIdsByChallengeModeId,
@@ -79,7 +61,7 @@ final readonly class FactSetReference
     {
         FactSetSchema::validate($json, FactSetSchema::REFERENCE);
 
-        /** @var ReferenceArray $data */
+        /** @var array<string, mixed> $data */
         $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
 
         $intMap = static function (array $map): array {
@@ -131,7 +113,7 @@ final readonly class FactSetReference
             'dungeon_ids_by_challenge_mode_id'         => $object($this->dungeonIdsByChallengeModeId),
             'dungeon_ids_by_map_id'                    => $object($this->dungeonIdsByMapId),
             'encounter_npc_ids'                        => $object($this->encounterNpcIds),
-            'immunity_definitions'                     => $this->immunityDefinitions,
+            'immunity_definitions'                     => array_map(static fn(ImmunityDefinitionReference $definition) => $definition->toArray(), $this->immunityDefinitions),
             'project_dungeon_ids_by_challenge_mode_id' => $object(array_map($object, $this->projectDungeonIdsByChallengeModeId)),
             'project_dungeon_ids_by_map_id'            => $object(array_map($object, $this->projectDungeonIdsByMapId)),
             'summoned_npc_ids'                         => $this->sortedList($this->summonedNpcIds),
@@ -181,8 +163,8 @@ final readonly class FactSetReference
     }
 
     /**
-     * @param  list<ImmunityDefinitionRow> $rows
-     * @return list<ImmunityDefinitionRow>
+     * @param  list<array<string, mixed>>       $rows
+     * @return list<ImmunityDefinitionReference>
      *
      * @throws UnexpectedValueException when a definition's property is not an immunity bypass
      */
@@ -194,14 +176,7 @@ final readonly class FactSetReference
                 throw new UnexpectedValueException(sprintf('Immunity definition %d is malformed', $index));
             }
 
-            $definitions[] = [
-                'blocks_damage'          => $row['blocks_damage'],
-                'blocks_harmful_auras'   => $row['blocks_harmful_auras'],
-                'buff_spell_ids'         => $row['buff_spell_ids'],
-                'max_duration_ms'        => $row['max_duration_ms'],
-                'property'               => $row['property'],
-                'protected_schools_mask' => $row['protected_schools_mask'],
-            ];
+            $definitions[] = ImmunityDefinitionReference::fromArray($row);
         }
 
         return $definitions;

@@ -15,8 +15,6 @@ use Illuminate\Support\Collection;
  * Not included, and why:
  * - Cloak of Shadows, Nether Ward: their coverage of damage versus harmful effects is version-dependent.
  * - Dispersion, Evasion, Die by the Sword: damage *reduction* or avoidance chance, never immunity.
- *
- * @phpstan-type ImmunityDefinitionRow array{blocks_damage: bool, blocks_harmful_auras: bool, buff_spell_ids: list<int>, max_duration_ms: int, property: string, protected_schools_mask: int}
  */
 final class ImmunityDefinitions
 {
@@ -102,19 +100,12 @@ final class ImmunityDefinitions
     }
 
     /**
-     * Every definition as plain data, in {@see all()}'s order: what the facts need of it, for the FactSet reference.
+     * Every definition as the FactSet reference carries it, in {@see all()}'s order.
      *
-     * @return list<ImmunityDefinitionRow>
+     * @return list<ImmunityDefinitionReference>
      */
-    public static function toRows(): array
+    public static function toReferences(): array
     {
-        return array_values(self::all()->map(static fn(ImmunityDefinitionInterface $definition) => [
-            'blocks_damage'          => $definition->blocksDamage(),
-            'blocks_harmful_auras'   => $definition->blocksHarmfulAuras(),
-            'buff_spell_ids'         => array_values($definition->getBuffSpellIds()),
-            'max_duration_ms'        => $definition->getMaxDurationMs(),
-            'property'               => $definition->getProperty()->value,
-            'protected_schools_mask' => $definition->getProtectedSchoolsMask(),
-        ])->values()->all());
+        return array_values(self::all()->map(ImmunityDefinitionReference::fromDefinition(...))->values()->all());
     }
 }
