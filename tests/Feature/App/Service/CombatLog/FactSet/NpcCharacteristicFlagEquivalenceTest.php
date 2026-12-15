@@ -12,6 +12,7 @@ use App\Models\CombatLog\CombatLogPullObservation;
 use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\CombatLogWalkGraphContribution;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcCharacteristic;
@@ -51,6 +52,7 @@ use App\Service\CombatLog\FactSet\SpellDataFactsPersister;
 use App\Service\CombatLog\Logging\CombatLogDataExtractionServiceLoggingInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
@@ -145,12 +147,13 @@ final class NpcCharacteristicFlagEquivalenceTest extends PublicTestCase
     }
 
     #[Test]
-    public function extractData_givenTheSameLogWithTheFlagOffAndOn_writesTheSameRows(): void
+    #[DataProvider('gameVersionProvider')]
+    public function extractData_givenTheSameLogWithTheFlagOffAndOn_writesTheSameRows(bool $withMappingVersion, ?string $expectedGameVersionKey): void
     {
         // Arrange - the fixture's synthetic dungeon 1
         $dungeonIds = [
-            1 => $this->createDungeon(['challenge_mode_id' => 9001, 'map_id' => 9101, 'zone_id' => 9101], withMappingVersion: false)->id,
-            2 => $this->createDungeon(['challenge_mode_id' => 9002, 'map_id' => 9102, 'zone_id' => 9102], withMappingVersion: false)->id,
+            1 => $this->createDungeon(['challenge_mode_id' => 9001, 'map_id' => 9101, 'zone_id' => 9101], withMappingVersion: $withMappingVersion)->id,
+            2 => $this->createDungeon(['challenge_mode_id' => 9002, 'map_id' => 9102, 'zone_id' => 9102], withMappingVersion: $withMappingVersion)->id,
         ];
         Carbon::setTestNow('2026-12-15 12:00:00');
 
@@ -174,9 +177,27 @@ final class NpcCharacteristicFlagEquivalenceTest extends PublicTestCase
             [...$created, [self::STUNNED_NPC_ID, Characteristic::ALL[Characteristic::CHARACTERISTIC_STUN]]],
             array_map(static fn(array $row) => [$row['npc_id'], $row['characteristic_id']], $flagOn['observations']),
         );
-        $this->assertSame(array_column($created, 0), array_column(array_filter($flagOn['npc_events'], static fn(array $row) => $row['event_type'] === CombatLogNpcEventType::CharacteristicAdded->value), 'npc_id'));
+        $characteristicEvents = array_values(array_filter($flagOn['npc_events'], static fn(array $row) => $row['event_type'] === CombatLogNpcEventType::CharacteristicAdded->value));
+        $this->assertSame(array_column($created, 0), array_column($characteristicEvents, 'npc_id'));
+        $this->assertSame(
+            array_fill(0, count($created), $expectedGameVersionKey === null ? null : GameVersion::ALL[$expectedGameVersionKey]),
+            array_column($characteristicEvents, 'game_version_id'),
+        );
         $this->assertSame(24, $flagOn['result']['createdNpcCharacteristics']);
         $this->assertNotContains(self::UNKNOWN_NPC_ID, array_column($flagOn['npcs'], 'id'));
+    }
+
+    /**
+     * @return array<string, array{bool, string|null}>
+     */
+    public static function gameVersionProvider(): array
+    {
+        return [
+            // The default game version is Retail, the one candidate of the fixture's Retail project that maps them
+            'dungeons mapped in Retail' => [true, GameVersion::GAME_VERSION_RETAIL],
+            // Nothing tells the Retail project's candidates apart
+            'dungeons mapped in no game version' => [false, null],
+        ];
     }
 
     /**
@@ -227,7 +248,7 @@ final class NpcCharacteristicFlagEquivalenceTest extends PublicTestCase
             'result'              => $result->toArray(),
             'npc_characteristics' => $this->rows(NpcCharacteristic::query()->toBase()->whereBetween('npc_id', self::NPC_ID_RANGE)->orderBy('npc_id')->orderBy('characteristic_id')->get(['npc_id', 'characteristic_id'])),
             'observations'        => $this->rows(CombatLogNpcCharacteristicObservation::query()->toBase()->whereBetween('npc_id', self::NPC_ID_RANGE)->orderBy('npc_id')->orderBy('characteristic_id')->get(['npc_id', 'characteristic_id', 'observed_on', 'combat_log_path', 'created_at', 'updated_at'])),
-            'npc_events'          => $this->rows(CombatLogNpcEvent::query()->toBase()->where('combat_log_path', $this->logPath)->orderBy('npc_id')->orderBy('model_id')->get(['npc_id', 'event_type', 'model_class', 'model_id'])),
+            'npc_events'          => $this->rows(CombatLogNpcEvent::query()->toBase()->where('combat_log_path', $this->logPath)->orderBy('npc_id')->orderBy('model_id')->get(['npc_id', 'event_type', 'model_class', 'model_id', 'game_version_id'])),
             'npcs'                => $this->rows(Npc::query()->toBase()->whereBetween('id', self::NPC_ID_RANGE)->orderBy('id')->get(['id', 'classification_id'])),
         ];
     }

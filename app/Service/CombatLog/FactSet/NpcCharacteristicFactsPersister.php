@@ -100,6 +100,7 @@ class NpcCharacteristicFactsPersister
                     $pending['npc_id'],
                     $pending['characteristic_id'],
                     $combatLogFilePath,
+                    $result->getGameVersionId(),
                     $observedOn,
                 );
 
