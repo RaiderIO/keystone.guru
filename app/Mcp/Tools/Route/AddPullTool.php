@@ -2,7 +2,6 @@
 
 namespace App\Mcp\Tools\Route;
 
-use App\Features\WalkGraphAggroReachability;
 use App\Http\Requests\KillZone\APIKillZoneFormRequest;
 use App\Logic\Structs\IngameXY;
 use App\Logic\Structs\LatLng;
@@ -30,9 +29,8 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
-use Laravel\Pennant\Feature;
 
-#[Description('Adds a pull to the end of one of your routes, killing every enemy of the given packs plus the given individual enemies (ids from get_dungeon_packs). pack_ids is a shorthand for all enemies of a pack; to kill only part of a pack, list those enemies in enemy_ids instead. The pull is stored and returned as its enemies only. An enemy can only be in one pull: enemies already pulled elsewhere are refused. Returns the new pull and the route\'s enemy forces, and where aggro_aware is on, reachable_packs: the nearest packs on the pull\'s floor that can be walked to from it without coming within aggro range of any enemy or patrol the route has not killed yet, with the detour_ratio of a walk around them.')]
+#[Description('Adds a pull to the end of one of your routes, killing every enemy of the given packs plus the given individual enemies (ids from get_dungeon_packs). pack_ids is a shorthand for all enemies of a pack; to kill only part of a pack, list those enemies in enemy_ids instead. The pull is stored and returned as its enemies only. An enemy can only be in one pull: enemies already pulled elsewhere are refused. Returns the new pull, the route\'s enemy forces and reachable_packs: the nearest packs on the pull\'s floor that can be walked to from it without coming within aggro range of any enemy or patrol the route has not killed yet, with the detour_ratio of a walk around them.')]
 class AddPullTool extends McpTool
 {
     use ResolvesPullEnemies;
@@ -113,18 +111,13 @@ class AddPullTool extends McpTool
         }, 3);
         $killZone->load(['killZoneEnemies', 'spells', 'floor']);
 
-        $output = [
+        return Response::structured([
             'pull'                  => $this->dungeonRouteFormatter->formatPull($killZone),
             'route_enemy_forces'    => $dungeonRoute->getEnemyForces(),
             'enemy_forces_required' => $dungeonRoute->getMappingVersionOrFail()->enemy_forces_required,
-        ];
-
-        if (Feature::for($user)->active(WalkGraphAggroReachability::class)) {
-            $output['aggro_aware']     = true;
-            $output['reachable_packs'] = $this->getReachablePacks($dungeonRoute, $enemyIds);
-        }
-
-        return Response::structured($output);
+            'aggro_aware'           => true,
+            'reachable_packs'       => $this->getReachablePacks($dungeonRoute, $enemyIds),
+        ]);
     }
 
     /**
