@@ -6,16 +6,14 @@ namespace App\Service\CombatLog\DataExtractors\NpcWorth;
  * The NpcWorth facts of one combat log file: the observation rows before the file's identity (run key, path), the
  * affix group and the timestamps are added. {@see toArray()} is the canonical form that the Rust `ingest facts`
  * subprocess emits byte for byte: sorted keys, rows in (run_index, npc_id) and (run_index, pull_index) order.
- *
- * @phpstan-type NpcWorthFactsArray array{extractor: string, npc_worth_observations: list<array<string, mixed>>, pull_observations: list<array<string, mixed>>}
  */
 final readonly class NpcWorthFacts
 {
     public const string EXTRACTOR = 'npcworth';
 
     /**
-     * @param list<array<string, mixed>> $npcRows  see {@see NpcWorthObservationRow::toFacts()}
-     * @param list<array<string, mixed>> $pullRows see {@see PullObservationRow::toFacts()}
+     * @param list<NpcWorthObservation> $npcRows
+     * @param list<PullObservation>     $pullRows
      */
     public function __construct(
         public array $npcRows,
@@ -40,40 +38,42 @@ final readonly class NpcWorthFacts
             }
         }
 
-        usort($npcRows, static fn(array $a, array $b) => [$a['run_index'], $a['npc_id']] <=> [$b['run_index'], $b['npc_id']]);
-        usort($pullRows, static fn(array $a, array $b) => [$a['run_index'], $a['pull_index']] <=> [$b['run_index'], $b['pull_index']]);
+        usort($npcRows, static fn(NpcWorthObservation $a, NpcWorthObservation $b) => [$a->runIndex, $a->npcId] <=> [$b->runIndex, $b->npcId]);
+        usort($pullRows, static fn(PullObservation $a, PullObservation $b) => [$a->runIndex, $a->pullIndex] <=> [$b->runIndex, $b->pullIndex]);
 
         return new self($npcRows, $pullRows);
     }
 
     /**
-     * @param NpcWorthFactsArray $facts as the FactSet schema validated it
+     * @param array<string, mixed> $facts as the FactSet schema validated it
      */
     public static function fromArray(array $facts): self
     {
-        return new self($facts['npc_worth_observations'], $facts['pull_observations']);
+        return new self(
+            array_map(NpcWorthObservation::fromArray(...), $facts['npc_worth_observations']),
+            array_map(PullObservation::fromArray(...), $facts['pull_observations']),
+        );
     }
 
     /**
-     * @return array{extractor: string, npc_worth_observations: list<array<string, mixed>>, pull_observations: list<array<string, mixed>>}
+     * @return array<string, mixed>
      */
     public function toArray(): array
     {
         return [
             'extractor'              => self::EXTRACTOR,
-            'npc_worth_observations' => array_map(static fn(array $row) => self::canonicalRow($row, 'spells'), $this->npcRows),
-            'pull_observations'      => array_map(static fn(array $row) => self::canonicalRow($row, 'npcs'), $this->pullRows),
+            'npc_worth_observations' => array_map(static fn(NpcWorthObservation $row) => $row->toArray(), $this->npcRows),
+            'pull_observations'      => array_map(static fn(PullObservation $row) => $row->toArray(), $this->pullRows),
         ];
     }
 
     /**
-     * @param  array<string, mixed> $row
-     * @return array<string, mixed>
+     * A row's id => counts map as the JSON object it is written as, keys in order at both levels.
+     *
+     * @param array<int, array<string, int>> $map
      */
-    private static function canonicalRow(array $row, string $mapKey): array
+    public static function canonicalMap(array $map): object
     {
-        /** @var array<int, array<string, int>> $map */
-        $map    = $row[$mapKey];
         $sorted = [];
         foreach ($map as $id => $counts) {
             ksort($counts, SORT_STRING);
@@ -82,9 +82,7 @@ final readonly class NpcWorthFacts
 
         // A JSON object sorts its keys as strings: spell 100 before spell 99
         ksort($sorted, SORT_STRING);
-        $row[$mapKey] = (object)$sorted;
-        ksort($row, SORT_STRING);
 
-        return $row;
+        return (object)$sorted;
     }
 }

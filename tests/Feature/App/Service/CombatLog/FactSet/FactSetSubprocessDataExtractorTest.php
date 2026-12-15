@@ -59,6 +59,8 @@ use App\Service\CombatLog\DataExtractors\NpcCharacteristic\AuraSighting;
 use App\Service\CombatLog\DataExtractors\NpcCharacteristic\NpcCharacteristicFacts;
 use App\Service\CombatLog\DataExtractors\NpcCharacteristicDataExtractor;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
+use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthObservation;
+use App\Service\CombatLog\DataExtractors\NpcWorth\PullObservation;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
 use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFacts;
 use App\Service\CombatLog\DataExtractors\SpellCounterDataExtractor;
@@ -156,7 +158,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         // Arrange
         $dungeonId = Dungeon::query()->orderBy('id')->firstOrFail()->id;
         $calls     = new ArrayObject();
-        $facts     = new NpcWorthFacts([[
+        $facts     = new NpcWorthFacts([NpcWorthObservation::fromArray([
             'affix_ids'           => [9, 10],
             'damage_done'         => 1_550,
             'damage_taken'        => 11_250,
@@ -174,7 +176,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             'units_killed'        => 1,
             'units_seen'          => 3,
             'units_summoned'      => 0,
-        ]], [[
+        ])], [PullObservation::fromArray([
             'affix_ids'      => null,
             'dungeon_id'     => $dungeonId,
             'duration_ms'    => 7_800,
@@ -186,7 +188,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             'player_deaths'  => 1,
             'pull_index'     => 0,
             'run_index'      => 1,
-        ]]);
+        ])]);
         $edgeKeys               = array_values(array_filter([WalkGrid::edgeKey(0, 0, 1, 0), WalkGrid::edgeKey(1, 0, 2, 0)]));
         $walkGraphFacts         = new WalkGraphFacts([['ui_map_id' => 9_995_853, 'edge_count' => 2, 'edges' => $edgeKeys]]);
         $encounterMechanicFacts = new EncounterMechanicFacts([new EncounterObservationRow(
