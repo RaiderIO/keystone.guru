@@ -3,6 +3,7 @@
 namespace App\Service\CombatLog\FactSet;
 
 use App\Models\Dungeon;
+use App\Models\Spell\Spell as SpellModel;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
@@ -12,6 +13,7 @@ use App\Service\CombatLog\Dtos\CombatLogRunContextInterface;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use App\Service\CombatLog\FactSet\Logging\FactSetSubprocessDataExtractorLoggingInterface;
+use Illuminate\Support\Collection;
 use Wotuu\WowCombatLog\BaseEvent;
 
 /**
@@ -28,6 +30,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 
     private bool $spellDataApplied = false;
 
+    private bool $npcCharacteristicApplied = false;
+
     public function __construct(
         private readonly FactSetProcessInterface                        $process,
         private readonly FactSetReferenceFactory                        $referenceFactory,
@@ -43,6 +47,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         $this->factSet             = null;
         $this->npcSightingsApplied = false;
         $this->spellDataApplied    = false;
+
+        $this->npcCharacteristicApplied = false;
     }
 
     public function extractData(ExtractedDataResult $result, DataExtractionCurrentDungeon $currentDungeon, BaseEvent $parsedEvent): void
@@ -71,6 +77,7 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         $this->applyNpcSightings($result);
         $observationBuffer = new SpellPropertyObservationBuffer();
         $this->applySpellData($result, $combatLogFilePath, $observationBuffer);
+        $this->applyNpcCharacteristic($result, $combatLogFilePath, null);
         $observationBuffer->flush();
 
         /** @var array<string, int|null> $affixGroupIds */
@@ -120,6 +127,23 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         $this->applyNpcSightings($result);
         $this->spellDataApplied = true;
         $this->applier->applySpellData($this->factSet, $result, $combatLogFilePath, $observationBuffer);
+    }
+
+    /**
+     * Applies the file's NPC characteristics, once per file, after its spell data;
+     * {@see FactSetNpcCharacteristicDataExtractor} calls it at NpcCharacteristic's place, afterExtract() otherwise.
+     *
+     * @param Collection<int, SpellModel>|null $conclusiveSpells the conclusive characteristic spells; null reads them now
+     */
+    public function applyNpcCharacteristic(ExtractedDataResult $result, string $combatLogFilePath, ?Collection $conclusiveSpells): void
+    {
+        if ($this->factSet === null || $this->npcCharacteristicApplied) {
+            return;
+        }
+
+        $this->applyNpcSightings($result);
+        $this->npcCharacteristicApplied = true;
+        $this->applier->applyNpcCharacteristic($this->factSet, $result, $combatLogFilePath, $conclusiveSpells);
     }
 
     private function extractFacts(string $filePath, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): FactSet

@@ -20,7 +20,10 @@ use App\Service\CombatLog\DataExtractors\EncounterMechanicDataExtractor;
 use App\Service\CombatLog\DataExtractors\EncounterMechanics\EncounterMechanicFacts;
 use App\Service\CombatLog\DataExtractors\FixedDataExtractorFactory;
 use App\Service\CombatLog\DataExtractors\Logging\CreateMissingNpcDataExtractorLoggingInterface;
+use App\Service\CombatLog\DataExtractors\Logging\NpcCharacteristicDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterface;
+use App\Service\CombatLog\DataExtractors\NpcCharacteristic\NpcCharacteristicFacts;
+use App\Service\CombatLog\DataExtractors\NpcCharacteristicDataExtractor;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
 use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFacts;
@@ -33,6 +36,7 @@ use App\Service\CombatLog\FactSet\CreateMissingNpcFactsPersister;
 use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
 use App\Service\CombatLog\FactSet\FactSet;
 use App\Service\CombatLog\FactSet\FactSetReference;
+use App\Service\CombatLog\FactSet\NpcCharacteristicFactsPersister;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use App\Service\CombatLog\FactSet\SpellDataFactsPersister;
 use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
@@ -83,13 +87,14 @@ final class FactSetProductionConformanceTest extends PublicTestCase
         $this->assertIsString($logPath);
         copy(base_path(sprintf('%s/%s.txt', self::FIXTURES, $fixture)), $logPath);
 
-        /** @var ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts> $captured */
+        /** @var ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts|NpcCharacteristicFacts> $captured */
         $captured  = new ArrayObject();
         $reference = FactSetReference::fromJson((string)file_get_contents(base_path(sprintf('%s/reference.json', self::FIXTURES))));
         /** @var Collection<int, DataExtractorInterface> $extractors */
         $extractors = collect([
             new CreateMissingNpcDataExtractor($this->createCreateMissingNpcPersister($captured), $reference),
             new SpellDataExtractor($this->createSpellDataPersister($captured), null, $reference),
+            new NpcCharacteristicDataExtractor(app(SpellRepositorySwooleInterface::class), $this->createNpcCharacteristicPersister($captured)),
             new WalkGraphDataExtractor($this->createWalkGraphPersister($captured)),
             new EncounterMechanicDataExtractor($this->createEncounterMechanicPersister($captured), $reference),
             new NpcWorthDataExtractor($this->createNpcWorthPersister($captured), $reference),
@@ -110,7 +115,7 @@ final class FactSetProductionConformanceTest extends PublicTestCase
         }
 
         // Assert
-        $this->assertSame([CreateMissingNpcFacts::EXTRACTOR, SpellDataFacts::EXTRACTOR, WalkGraphFacts::EXTRACTOR, EncounterMechanicFacts::EXTRACTOR, NpcWorthFacts::EXTRACTOR], array_keys($captured->getArrayCopy()));
+        $this->assertSame([CreateMissingNpcFacts::EXTRACTOR, SpellDataFacts::EXTRACTOR, NpcCharacteristicFacts::EXTRACTOR, WalkGraphFacts::EXTRACTOR, EncounterMechanicFacts::EXTRACTOR, NpcWorthFacts::EXTRACTOR], array_keys($captured->getArrayCopy()));
         $createMissingNpc = $captured[CreateMissingNpcFacts::EXTRACTOR];
         $this->assertInstanceOf(CreateMissingNpcFacts::class, $createMissingNpc);
         $npcWorth = $captured[NpcWorthFacts::EXTRACTOR];
@@ -119,7 +124,9 @@ final class FactSetProductionConformanceTest extends PublicTestCase
         $this->assertInstanceOf(WalkGraphFacts::class, $walkGraph);
         $encounterMechanic = $captured[EncounterMechanicFacts::EXTRACTOR];
         $this->assertInstanceOf(EncounterMechanicFacts::class, $encounterMechanic);
-        $spellData = $captured[SpellDataFacts::EXTRACTOR];
+        $spellData         = $captured[SpellDataFacts::EXTRACTOR];
+        $npcCharacteristic = $captured[NpcCharacteristicFacts::EXTRACTOR];
+        $this->assertInstanceOf(NpcCharacteristicFacts::class, $npcCharacteristic);
         $this->assertInstanceOf(SpellDataFacts::class, $spellData);
         $syntheticDungeonIds = [$first->id => 1, $second->id => 2, $retail->id => 3, $classic->id => 4];
         $toSynthetic         = static fn(array $row) => ['dungeon_id' => $syntheticDungeonIds[$row['dungeon_id']] ?? -1] + $row;
@@ -153,6 +160,7 @@ final class FactSetProductionConformanceTest extends PublicTestCase
                     $npcSpellCandidates,
                     $spellData->spellProperties,
                 ),
+                $npcCharacteristic,
             )->toJson() . "\n",
         );
     }
@@ -169,17 +177,18 @@ final class FactSetProductionConformanceTest extends PublicTestCase
             'encounter data float formats' => ['encountermechanic_float_formats'],
             'npc sightings'                => ['createmissingnpc_sightings'],
             'npc spells'                   => ['spelldata_npc_spells'],
+            'npc aura sightings'           => ['npccharacteristic_aura_sightings'],
         ];
     }
 
     /**
-     * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts> $captured
+     * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts|NpcCharacteristicFacts> $captured
      */
     private function createCreateMissingNpcPersister(ArrayObject $captured): CreateMissingNpcFactsPersister
     {
         return new class($captured) extends CreateMissingNpcFactsPersister {
             /**
-             * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts> $captured
+             * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts|NpcCharacteristicFacts> $captured
              */
             public function __construct(private readonly ArrayObject $captured)
             {
@@ -195,13 +204,13 @@ final class FactSetProductionConformanceTest extends PublicTestCase
     }
 
     /**
-     * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts> $captured
+     * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts|NpcCharacteristicFacts> $captured
      */
     private function createSpellDataPersister(ArrayObject $captured): SpellDataFactsPersister
     {
         return new class($captured) extends SpellDataFactsPersister {
             /**
-             * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts> $captured
+             * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts|NpcCharacteristicFacts> $captured
              */
             public function __construct(private readonly ArrayObject $captured)
             {
@@ -217,13 +226,35 @@ final class FactSetProductionConformanceTest extends PublicTestCase
     }
 
     /**
-     * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts> $captured
+     * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts|NpcCharacteristicFacts> $captured
+     */
+    private function createNpcCharacteristicPersister(ArrayObject $captured): NpcCharacteristicFactsPersister
+    {
+        return new class($captured) extends NpcCharacteristicFactsPersister {
+            /**
+             * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts|NpcCharacteristicFacts> $captured
+             */
+            public function __construct(private readonly ArrayObject $captured)
+            {
+                parent::__construct(app(NpcCharacteristicDataExtractorLoggingInterface::class), app(CombatLogActivityEventServiceInterface::class));
+            }
+
+            #[\Override]
+            public function persist(NpcCharacteristicFacts $facts, Collection $conclusiveSpells, ExtractedDataResult $result, string $combatLogFilePath): void
+            {
+                $this->captured[NpcCharacteristicFacts::EXTRACTOR] = $facts;
+            }
+        };
+    }
+
+    /**
+     * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts|NpcCharacteristicFacts> $captured
      */
     private function createWalkGraphPersister(ArrayObject $captured): WalkGraphFactsPersister
     {
         return new class($captured) extends WalkGraphFactsPersister {
             /**
-             * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts> $captured
+             * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts|NpcCharacteristicFacts> $captured
              */
             public function __construct(private readonly ArrayObject $captured)
             {
@@ -239,13 +270,13 @@ final class FactSetProductionConformanceTest extends PublicTestCase
     }
 
     /**
-     * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts> $captured
+     * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts|NpcCharacteristicFacts> $captured
      */
     private function createEncounterMechanicPersister(ArrayObject $captured): EncounterMechanicFactsPersister
     {
         return new class($captured) extends EncounterMechanicFactsPersister {
             /**
-             * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts> $captured
+             * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts|NpcCharacteristicFacts> $captured
              */
             public function __construct(private readonly ArrayObject $captured)
             {
@@ -261,13 +292,13 @@ final class FactSetProductionConformanceTest extends PublicTestCase
     }
 
     /**
-     * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts> $captured
+     * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts|NpcCharacteristicFacts> $captured
      */
     private function createNpcWorthPersister(ArrayObject $captured): NpcWorthFactsPersister
     {
         return new class($captured) extends NpcWorthFactsPersister {
             /**
-             * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts> $captured
+             * @param ArrayObject<string, CreateMissingNpcFacts|EncounterMechanicFacts|NpcWorthFacts|WalkGraphFacts|SpellDataFacts|NpcCharacteristicFacts> $captured
              */
             public function __construct(private readonly ArrayObject $captured)
             {

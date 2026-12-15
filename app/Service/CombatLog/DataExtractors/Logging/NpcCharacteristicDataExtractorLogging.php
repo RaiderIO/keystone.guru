@@ -11,7 +11,7 @@ class NpcCharacteristicDataExtractorLogging extends StructuredLogging implements
         $this->debug(__METHOD__, get_defined_vars());
     }
 
-    public function extractDataAssignedCharacteristicToNpc(int $npcId, string $characteristicKey, string $rawEvent): void
+    public function extractDataAssignedCharacteristicToNpc(int $npcId, string $characteristicKey, int $spellId): void
     {
         $this->info(__METHOD__, get_defined_vars());
     }
