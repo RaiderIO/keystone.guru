@@ -21,7 +21,14 @@ export function buildConcatBundles(rootDir, version, production) {
     const outDir = path.join(rootDir, 'public', 'js');
     fs.mkdirSync(outDir, {recursive: true});
 
-    writeBundle(rootDir, expandScriptList(rootDir, customScripts), path.join(outDir, `custom-${version}.js`), production);
+    const customFiles = expandScriptList(rootDir, customScripts);
+    const moduleFiles = findModuleFiles(customFiles);
+    if (moduleFiles.length > 0) {
+        throw new Error(`ES modules belong in the module bundle (scripts/build/modules.mjs), not in custom-scripts-order.mjs:\n  ${
+            moduleFiles.map(file => path.relative(rootDir, file)).join('\n  ')}`);
+    }
+
+    writeBundle(rootDir, customFiles, path.join(outDir, `custom-${version}.js`), production);
     writeBundle(rootDir, expandScriptList(rootDir, [libScriptsGlob]), path.join(outDir, `lib-${version}.js`), production);
 }
 
@@ -44,6 +51,17 @@ export function expandScriptList(rootDir, entries) {
     }
 
     return files;
+}
+
+/**
+ * A top-level import or export is a syntax error in a global-scope script, so its presence marks
+ * an ES module.
+ *
+ * @param {string[]} files Absolute file paths; missing files are skipped.
+ * @returns {string[]} The files that are ES modules.
+ */
+export function findModuleFiles(files) {
+    return files.filter(file => fs.existsSync(file) && /^(?:import|export)\b/m.test(fs.readFileSync(file, 'utf8')));
 }
 
 /**

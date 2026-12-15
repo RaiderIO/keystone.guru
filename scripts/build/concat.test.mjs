@@ -1,8 +1,9 @@
 // @vitest-environment node
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {describe, expect, it} from 'vitest';
-import {expandScriptList} from './concat.mjs';
+import {expandScriptList, findModuleFiles} from './concat.mjs';
 import {customScripts} from './custom-scripts-order.mjs';
 
 const rootDir = path.resolve(import.meta.dirname, '..', '..');
@@ -56,5 +57,36 @@ describe('expandScriptList', () => {
         const files = expandScriptList(rootDir, ['b.js', 'a.js']);
 
         expect(files).toEqual([path.join(rootDir, 'b.js'), path.join(rootDir, 'a.js')]);
+    });
+});
+
+describe('findModuleFiles', () => {
+    it('findModuleFiles_givenScriptsAndModules_returnsOnlyTheModules', () => {
+        // Arrange
+        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'concat-test-'));
+        try {
+            const script = path.join(tmpDir, 'script.js');
+            const exporting = path.join(tmpDir, 'exporting.js');
+            const importing = path.join(tmpDir, 'importing.js');
+            fs.writeFileSync(script, 'function exportData() {\n    // export later\n    return import(\'./x.js\');\n}\n');
+            fs.writeFileSync(exporting, 'export function a() {}\n');
+            fs.writeFileSync(importing, 'import {a} from \'./exporting.js\';\na();\n');
+
+            // Act
+            const result = findModuleFiles([script, exporting, importing, path.join(tmpDir, 'missing.js')]);
+
+            // Assert
+            expect(result).toEqual([exporting, importing]);
+        } finally {
+            fs.rmSync(tmpDir, {recursive: true, force: true});
+        }
+    });
+
+    it('findModuleFiles_givenCustomScripts_returnsNone', () => {
+        // Act
+        const result = findModuleFiles(expandScriptList(rootDir, customScripts));
+
+        // Assert
+        expect(result.map(file => path.relative(rootDir, file))).toEqual([]);
     });
 });
