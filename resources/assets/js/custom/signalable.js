@@ -1,5 +1,7 @@
 // @ts-nocheck
-class Signalable {
+import {signalDispatchMonitor} from './signaldispatchmonitor.js';
+
+export class Signalable {
     /**
      * The signals instances of this class may send, as {KEY: 'event:name'}. A subclass spreads its parent's
      * SIGNALS into its own, so every constant is reachable through the most specific class.
@@ -346,12 +348,4 @@ class Signalable {
             subscriptions.delete(this);
         }
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        Signalable,
-    });
 }

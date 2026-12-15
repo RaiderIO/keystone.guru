@@ -1,3 +1,6 @@
+import {Signalable} from '../signalable.js';
+import {isNumeric} from '../util.js';
+
 const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // Coverage for the MapObject base class - the visibility/filter chain that every
@@ -33,7 +36,7 @@ global.Attribute = class Attribute {
 // 1c. The real Signalable, recording what it emits on `_emittedSignals` so tests can assert on it. MapObject
 // registers on its own signals from the constructor and emits 'shown'/'hidden' from setVisible(), so those paths
 // run for real.
-global.Signalable = class RecordingSignalable extends require('../signalable').Signalable {
+global.Signalable = class RecordingSignalable extends Signalable {
     constructor() {
         super();
         this._emittedSignals = [];
@@ -54,7 +57,7 @@ global.DungeonMap = class DungeonMap {
 
 // 1e. loadRemoteMapObject() converts numeric strings through util.js' isNumeric(), and save()'s error
 // path checks the map context against MapContextDungeonRoute before falling back to defaultAjaxErrorFn().
-global.isNumeric = require('../util').isNumeric;
+global.isNumeric = isNumeric;
 global.MapContextDungeonRoute = class MapContextDungeonRoute {
     static SIGNALS = signalsOf('MapContextDungeonRoute');
 };

@@ -1,3 +1,5 @@
+import {c, MAP_OBJECT_GROUP_USER_MOUSE_POSITION} from '../constants.js';
+
 const {signalsOf} = require('../../test/signals');
 // Follows the global-script recipe from dungeonfloorswitchmarker.test.js: define the globals
 // usermouseposition.js touches at load time, then require() it. The real Handlebars template is
@@ -40,7 +42,6 @@ global.Handlebars = {
     },
 };
 
-const {c, MAP_OBJECT_GROUP_USER_MOUSE_POSITION} = require('../constants');
 
 global.c = c;
 global.MAP_OBJECT_GROUP_USER_MOUSE_POSITION = MAP_OBJECT_GROUP_USER_MOUSE_POSITION;

@@ -66,6 +66,16 @@ describe('parseInlineRegistry', () => {
     });
 });
 
+describe('findTopLevelDeclarations', () => {
+    it('findTopLevelDeclarations_givenScriptAndModuleDeclarations_returnsBoth', () => {
+        const result = findTopLevelDeclarations([
+            `function scriptHelper() {}\nexport function moduleHelper() {}\nexport const MODULE_CONSTANT = 1;\n    export class Indented {}`,
+        ]);
+
+        expect(Object.fromEntries(result)).toEqual({scriptHelper: 'function', moduleHelper: 'function', MODULE_CONSTANT: 'const'});
+    });
+});
+
 describe('compareInlineRegistry', () => {
     const declarations = findTopLevelDeclarations([
         `class SomePage extends InlineCode {}\nfunction helper() {}\n    class Indented {}`,

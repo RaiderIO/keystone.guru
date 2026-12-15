@@ -1,15 +1,33 @@
 // Global stubs ($, L, lang, getState) are provided by the shared Vitest setup
-// file (resources/assets/js/test/setup.js), so constants.js can be required
+// file (resources/assets/js/test/setup.js), so constants.js can be imported
 // directly. The key-scaling helpers below are pure: they only read the static
 // `c.gameData` factors and the affix constants.
-const {
-    c,
-    polylineDefaultColor,
-    AFFIX_FORTIFIED,
-    AFFIX_TYRANNICAL,
-    AFFIX_THUNDERING,
-    AFFIX_XALATATHS_GUILE,
-} = require('./constants');
+import {c, cookieDefaultAttributes, setCookieDefaultAttributes, polylineDefaultColor, AFFIX_FORTIFIED, AFFIX_TYRANNICAL, AFFIX_THUNDERING, AFFIX_XALATATHS_GUILE} from './constants.js';
+
+/**
+ * Makes colorutil's randomColor() hand out these colors, in order: it builds each one from three Math.random() bytes.
+ * @param {string[]} colors
+ * @returns {import('vitest').MockInstance} The Math.random spy, called three times per color.
+ */
+function stubRandomColors(colors) {
+    const bytes = colors.flatMap(color => [1, 3, 5].map(index => parseInt(color.slice(index, index + 2), 16)));
+
+    return vi.spyOn(Math, 'random').mockImplementation(() => (bytes.shift() + 0.5) / 256);
+}
+
+describe('setCookieDefaultAttributes', () => {
+    it('setCookieDefaultAttributes_givenAttributes_updatesTheSharedDefaultsObjectInPlace', () => {
+        // Arrange
+        const shared = cookieDefaultAttributes;
+
+        // Act
+        setCookieDefaultAttributes({path: '/', secure: true});
+
+        // Assert
+        expect(cookieDefaultAttributes).toBe(shared);
+        expect(shared).toEqual({path: '/', secure: true});
+    });
+});
 
 describe('c.map.enemy.getKeyScalingFactor', () => {
     it('returns 1 at the lowest key level with no affixes', () => {
@@ -60,7 +78,6 @@ describe('c.map.enemy.calculateHealthForKey / calculateBaseHealthForKey', () => 
 describe('polylineDefaultColor', () => {
     afterEach(() => {
         delete global.Cookies;
-        delete global.randomColor;
     });
 
     it('returns the stored cookie color when one is set', () => {
@@ -70,14 +87,14 @@ describe('polylineDefaultColor', () => {
 
     it('falls back to a random color when the cookie is the string "null"', () => {
         global.Cookies = {get: () => 'null'};
-        global.randomColor = () => '#123456';
+        stubRandomColors(['#123456']);
         expect(polylineDefaultColor()).toBe('#123456');
     });
 
     it('falls back to a random color when the cookie reader answers null', () => {
         // js-cookie 3 answers undefined for a missing cookie, not null; this pins the null comparison only
         global.Cookies = {get: () => null};
-        global.randomColor = () => '#123456';
+        stubRandomColors(['#123456']);
         expect(polylineDefaultColor()).toBe('#123456');
     });
 
@@ -85,7 +102,7 @@ describe('polylineDefaultColor', () => {
         // Arrange
         global.Cookies = require('js-cookie');
         global.Cookies.remove('polyline_default_color');
-        global.randomColor = () => '#123456';
+        stubRandomColors(['#123456']);
 
         // Act
         const color = polylineDefaultColor();
@@ -97,59 +114,39 @@ describe('polylineDefaultColor', () => {
 });
 
 describe('c.map.killzone.polygonOptions.color', () => {
-    const {isColorDark, hex2name} = require('./colorutil');
-
-    /**
-     * @param {string[]} colors The colors randomColor() hands out, in order.
-     */
-    function stubRandomColors(colors) {
-        global.randomColor = vi.fn(() => colors.shift());
-    }
-
-    beforeEach(() => {
-        global.isColorDark = isColorDark;
-        global.hex2name = hex2name;
-    });
-
-    afterEach(() => {
-        delete global.randomColor;
-        delete global.isColorDark;
-        delete global.hex2name;
-    });
-
     it('returns a light color after a dark pull, skipping orange', () => {
         // Arrange
-        stubRandomColors(['#101010', '#ffa500', '#ffffff']);
+        const random = stubRandomColors(['#101010', '#ffa500', '#ffffff']);
 
         // Act
         const color = c.map.killzone.polygonOptions.color('#000000');
 
         // Assert
         expect(color).toBe('#ffffff');
-        expect(global.randomColor).toHaveBeenCalledTimes(3);
+        expect(random).toHaveBeenCalledTimes(3 * 3);
     });
 
     it('returns a dark color for the first pull, skipping brown', () => {
         // Arrange
-        stubRandomColors(['#ffffff', '#8b4513', '#000080']);
+        const random = stubRandomColors(['#ffffff', '#8b4513', '#000080']);
 
         // Act
         const color = c.map.killzone.polygonOptions.color(null);
 
         // Assert
         expect(color).toBe('#000080');
-        expect(global.randomColor).toHaveBeenCalledTimes(3);
+        expect(random).toHaveBeenCalledTimes(3 * 3);
     });
 
     it('returns a dark color for the first pull, skipping vermilion', () => {
         // Arrange
-        stubRandomColors(['#ff4000', '#000080']);
+        const random = stubRandomColors(['#ff4000', '#000080']);
 
         // Act
         const color = c.map.killzone.polygonOptions.color(null);
 
         // Assert
         expect(color).toBe('#000080');
-        expect(global.randomColor).toHaveBeenCalledTimes(2);
+        expect(random).toHaveBeenCalledTimes(2 * 3);
     });
 });

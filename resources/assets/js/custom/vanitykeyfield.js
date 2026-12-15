@@ -8,7 +8,7 @@
  * - data-vanity-key-reserved: JSON array of keys a static route shadows
  * Its error message goes into the `.invalid-feedback` sibling that follows it.
  */
-class VanityKeyField {
+export class VanityKeyField {
     static PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
     /**
@@ -131,12 +131,4 @@ class VanityKeyField {
 
         return error === null;
     }
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module.exports, {
-        VanityKeyField,
-    });
 }

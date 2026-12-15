@@ -2,6 +2,7 @@
 // (resources/assets/js/test/setup.js). HeatPlugin additionally needs its base class and a
 // handful of globals it references at construction time, so those are defined before requiring
 // the source. Anything test-specific (heatLayer factory, state) is overridden per test below.
+import {MAP_MAX_LAT, MAP_MAX_LNG} from '../constants.js';
 
 global.MapPlugin = class MapPlugin {
     constructor(map) {
@@ -27,7 +28,6 @@ global.COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_FAILURE = 'enemy_failure';
 global.HEAT_COMBINE_MODE_SUM = 'sum';
 global.HEAT_COMBINE_MODE_MAX = 'max';
 global.isMobile = () => true;
-const {MAP_MAX_LAT, MAP_MAX_LNG} = require('../constants');
 global.MAP_MAX_LAT = MAP_MAX_LAT;
 global.MAP_MAX_LNG = MAP_MAX_LNG;
 

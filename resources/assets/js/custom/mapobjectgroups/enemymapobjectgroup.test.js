@@ -1,3 +1,5 @@
+import {Signalable} from '../signalable.js';
+
 const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // Coverage for EnemyMapObjectGroup.setFocusedEnemy/getFocusedEnemy (#3946). This state used to live
@@ -11,7 +13,6 @@ const {signalsOf} = require('../../test/signals');
 // they receive - a stub would only prove the stub works.
 // ---------------------------------------------------------------------------
 
-const {Signalable} = require('../signalable');
 global.MapObjectGroup = class MapObjectGroup extends Signalable {
     static SIGNALS = signalsOf('MapObjectGroup');
 };

@@ -1,3 +1,5 @@
+import {Signalable} from '../signalable.js';
+
 const {signalsOf, fakeEmitterOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // LiveSessionStateManager applies the live session state to the map, on page load, for every broadcast and for the
@@ -6,7 +8,6 @@ const {signalsOf, fakeEmitterOf} = require('../../test/signals');
 // zones, the echo handler and $.ajax.
 // ---------------------------------------------------------------------------
 
-const {Signalable} = require('../signalable.js');
 global.Signalable = Signalable;
 
 global.MAP_OBJECT_GROUP_ENEMY = 'enemy';

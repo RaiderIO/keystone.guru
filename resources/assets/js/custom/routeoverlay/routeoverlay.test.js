@@ -1,3 +1,5 @@
+import {Signalable} from '../signalable.js';
+
 const {fakeEmitterOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // RouteOverlay draws one route from its map context JSON. Leaflet is a set of recording stand-ins, the pull visual
@@ -57,7 +59,7 @@ global.L = {
     marker: (latLng, options) => new FakeLayer('marker', latLng, options),
 };
 
-global.Signalable = require('../signalable').Signalable;
+global.Signalable = Signalable;
 
 class FakeKillZoneVisual {
     constructor(map, owner, options) {

@@ -9,6 +9,7 @@
 // context that inherits from the real prototype, without constructing a real instance (which
 // would otherwise need jQuery/Handlebars/DataTables globals).
 // ---------------------------------------------------------------------------
+import {isColorDark} from '../../colorutil.js';
 
 globalThis.AFFIX_ENCRYPTED = 'Encrypted';
 globalThis.AFFIX_SHROUDED = 'Shrouded';
@@ -795,7 +796,7 @@ describe('DungeonRouteTable._renderTitle tags', () => {
             )),
             tag_render_template: tagTemplate,
         };
-        globalThis.isColorDark = require('../../colorutil').isColorDark;
+        globalThis.isColorDark = isColorDark;
 
         return buildTableContext(1);
     }

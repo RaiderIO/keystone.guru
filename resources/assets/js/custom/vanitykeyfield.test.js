@@ -1,5 +1,5 @@
 // The shared Vitest setup stubs `lang.get` to return the key, so an error reads as its js.* key.
-const {VanityKeyField} = require('./vanitykeyfield');
+import {VanityKeyField} from './vanitykeyfield.js';
 
 const MIN_LENGTH = 3;
 const MAX_LENGTH = 48;

@@ -1,5 +1,5 @@
-const {SignalDispatchMonitor} = require('./signaldispatchmonitor.js');
-const {Signalable} = require('./signalable.js');
+import {SignalDispatchMonitor, signalDispatchMonitor} from './signaldispatchmonitor.js';
+import {Signalable} from './signalable.js';
 
 class KillZone extends Signalable {
     static SIGNALS = Object.freeze({
@@ -18,20 +18,23 @@ class Enemy extends Signalable {
 class EnemyListener {
 }
 
+/**
+ * Signalable reports to the one monitor its module imports: give that monitor the state of a fresh one.
+ * @param {boolean} debug
+ * @returns {SignalDispatchMonitor}
+ */
+function freshMonitor(debug) {
+    return Object.assign(signalDispatchMonitor, new SignalDispatchMonitor(debug));
+}
+
 describe('SignalDispatchMonitor', () => {
-    let originalMonitor;
-
-    beforeEach(() => {
-        originalMonitor = globalThis.signalDispatchMonitor;
-    });
-
     afterEach(() => {
-        globalThis.signalDispatchMonitor = originalMonitor;
+        freshMonitor(false);
     });
 
     test('signal_givenSameInstanceReentersItsOwnEvent_returnsLoopWarning', () => {
         // Arrange
-        globalThis.signalDispatchMonitor = new SignalDispatchMonitor(true);
+        freshMonitor(true);
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {
         });
         const killZone = new KillZone();
@@ -54,7 +57,7 @@ describe('SignalDispatchMonitor', () => {
 
     test('signal_givenOtherInstanceSignalsTheSameEvent_returnsNoLoopWarning', () => {
         // Arrange
-        globalThis.signalDispatchMonitor = new SignalDispatchMonitor(true);
+        freshMonitor(true);
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {
         });
         const first = new KillZone();
@@ -76,7 +79,7 @@ describe('SignalDispatchMonitor', () => {
 
     test('signal_givenChainDeeperThanTheCap_returnsDispatchStoppedAtTheCap', () => {
         // Arrange
-        globalThis.signalDispatchMonitor = new SignalDispatchMonitor(false);
+        freshMonitor(false);
         const error = vi.spyOn(console, 'error').mockImplementation(() => {
         });
         const killZone = new KillZone();
@@ -99,8 +102,7 @@ describe('SignalDispatchMonitor', () => {
 
     test('signal_givenListenerThrows_returnsDepthReleasedForTheNextDispatch', () => {
         // Arrange
-        const monitor = new SignalDispatchMonitor(false);
-        globalThis.signalDispatchMonitor = monitor;
+        const monitor = freshMonitor(false);
         const killZone = new KillZone();
         killZone.register('killzone:changed', {}, () => {
             throw new Error('listener failed');
@@ -115,8 +117,7 @@ describe('SignalDispatchMonitor', () => {
 
     test('stopTrace_givenNestedDispatches_returnsTreeOfDispatchesAndListeners', () => {
         // Arrange
-        const monitor = new SignalDispatchMonitor(false);
-        globalThis.signalDispatchMonitor = monitor;
+        const monitor = freshMonitor(false);
         const outer = new KillZone();
         const inner = new Enemy();
         inner.register('enemy:selected', new EnemyListener(), () => {
@@ -162,8 +163,7 @@ describe('SignalDispatchMonitor', () => {
 
     test('signal_givenTraceStoppedInsideAListener_returnsRemainingListenersCalled', () => {
         // Arrange
-        const monitor = new SignalDispatchMonitor(false);
-        globalThis.signalDispatchMonitor = monitor;
+        const monitor = freshMonitor(false);
         const killZone = new KillZone();
         const calls = [];
         killZone.register('killzone:changed', {}, () => {
@@ -184,8 +184,7 @@ describe('SignalDispatchMonitor', () => {
 
     test('stopTrace_givenStoppedInsideNestedListeners_returnsOpenDispatchesClosed', () => {
         // Arrange
-        const monitor = new SignalDispatchMonitor(false);
-        globalThis.signalDispatchMonitor = monitor;
+        const monitor = freshMonitor(false);
         const outer = new KillZone();
         const inner = new Enemy();
         let roots = null;
@@ -213,8 +212,7 @@ describe('SignalDispatchMonitor', () => {
 
     test('stopTrace_givenTracingWasNeverStarted_returnsNoDispatches', () => {
         // Arrange
-        const monitor = new SignalDispatchMonitor(false);
-        globalThis.signalDispatchMonitor = monitor;
+        const monitor = freshMonitor(false);
         const killZone = new KillZone();
         let calls = 0;
         killZone.register('killzone:changed', {}, () => calls++);
@@ -230,8 +228,7 @@ describe('SignalDispatchMonitor', () => {
 
     test('summarize_givenRecordedChains_returnsCallCountsAndDeepestChain', () => {
         // Arrange
-        const monitor = new SignalDispatchMonitor(false);
-        globalThis.signalDispatchMonitor = monitor;
+        const monitor = freshMonitor(false);
         const outer = new KillZone();
         const inner = new Enemy();
         inner.register('enemy:selected', {}, () => {

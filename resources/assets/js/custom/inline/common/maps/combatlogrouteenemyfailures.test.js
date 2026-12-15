@@ -5,13 +5,13 @@
 // dungeon_id fine, via a SearchFilterPassThrough filter wired into _search(), but the clear
 // button's DELETE call bypassed that entirely.
 // ---------------------------------------------------------------------------
+import {getQueryParams} from '../../../util.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
 const {InlineCode} = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
-const {getQueryParams} = require('../../../util');
 globalThis.getQueryParams = getQueryParams;
 
 const {SearchFilter} = require('../search/filters/filter');

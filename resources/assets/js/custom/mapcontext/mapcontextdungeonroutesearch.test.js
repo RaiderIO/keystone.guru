@@ -1,4 +1,4 @@
-const constants = require('../constants');
+import * as constants from '../constants.js';
 
 global.MapContextDungeonExplore = class MapContextDungeonExplore {
     constructor(options) {

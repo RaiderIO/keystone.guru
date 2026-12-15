@@ -1,6 +1,6 @@
 // Shared Vitest setup for the global-script style `custom/` source files.
 //
-// These files are not modules: they reference browser globals like `$` (jQuery),
+// Most of these files are not modules: they reference browser globals like `$` (jQuery),
 // `L` (Leaflet), `lang`, `getState`, and the `c` constants object both at load
 // time and inside their function bodies. This file attaches minimal stand-ins to
 // `globalThis` so the source can be `require`d in tests without a real browser.
@@ -38,15 +38,13 @@ globalThis.Cookies = globalThis.Cookies ?? {get: () => undefined};
 // compile the real .handlebars sources. Resolves through whichever `lang` is current at render time.
 require('../handlebars-translation-helper').registerTranslationHelper(require('handlebars'));
 
-// util.js's abbreviateNumber is a bundle global that the route picker and route table call bare.
-globalThis.abbreviateNumber = require('../custom/util').abbreviateNumber;
+// The converted custom/ modules, put on globalThis the way the browser bundle puts them on window: the global-script
+// files still reach them by bare name. Imported after the stubs above, which util.js and constants.js read on load.
+await import('../custom/legacyglobals.js');
 
-// The dispatch monitor every Signalable.signal() reports to; a bundle global like the rest.
-globalThis.signalDispatchMonitor = require('../custom/signaldispatchmonitor').signalDispatchMonitor;
-
-// The real Signalable, with its debug checks on so an undeclared or misspelled signal fails the test.
+// Signalable's debug checks on, so an undeclared or misspelled signal fails the test.
 globalThis.appDebug = true;
-globalThis.Signalable = require('../custom/signalable').Signalable;
+globalThis.Signalable.debug = true;
 
 // Signal constants live on the emitting classes, which the sources reach as bare globals. Give every one a stand-in
 // carrying the real SIGNALS until a test installs the class itself (or its own stub, with `signalsOf()`).

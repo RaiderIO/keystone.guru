@@ -1,4 +1,5 @@
-const {Signalable} = require('../signalable');
+import {Signalable} from '../signalable.js';
+
 const {signalsOf} = require('../../test/signals');
 
 globalThis.DUNGEON_DIFFICULTY_10_MAN = 1;

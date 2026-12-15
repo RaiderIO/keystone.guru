@@ -1,8 +1,9 @@
+import {Signalable} from '../signalable.js';
+
 const {signalsOf, fakeEmitterOf} = require('../../test/signals');
 // Toggling teeming re-decides which map objects show: enemies that only exist with (or without)
 // teeming hide or show, every other object keeps its own verdict.
 
-const {Signalable} = require('../signalable');
 globalThis.Signalable = Signalable;
 globalThis.MapObjectGroupManager = class MapObjectGroupManager {
     static SIGNALS = signalsOf('MapObjectGroupManager');

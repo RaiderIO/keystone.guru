@@ -1,9 +1,10 @@
+import {getQueryParams} from '../../../util.js';
+
 globalThis.$ = globalThis.jQuery = require('jquery');
 
 const {InlineCode} = require('../../inlinecode');
 globalThis.InlineCode = InlineCode;
 
-const {getQueryParams} = require('../../../util');
 globalThis.getQueryParams = getQueryParams;
 
 const {SearchFilter} = require('../search/filters/filter');

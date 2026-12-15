@@ -12,9 +12,9 @@
 // listeners, leaflet event handlers, etc.), so tests build a bare `Object.create(prototype)`
 // instance instead - the same recipe used by dungeonmap.test.js - and seed only the fields the
 // method under test reads.
+import {RafWorkQueue} from '../rafworkqueue.js';
 
 
-const {RafWorkQueue} = require('../rafworkqueue');
 global.RafWorkQueue = RafWorkQueue;
 
 const EnemyVisualManager = require('./enemyvisualmanager');

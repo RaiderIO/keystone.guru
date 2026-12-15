@@ -1,3 +1,5 @@
+import {isNumeric} from '../util.js';
+
 const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // KillZone.save() round trips against the real MapObject.save(), with $.ajax captured so each
@@ -12,7 +14,7 @@ global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
 global.MAP_OBJECT_GROUP_KILLZONE = 'killzone';
 
 global._ = require('lodash');
-global.isNumeric = require('../util').isNumeric;
+global.isNumeric = isNumeric;
 
 global.Attribute = class Attribute {
     constructor(options) {

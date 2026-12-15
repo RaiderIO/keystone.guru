@@ -32,6 +32,7 @@ describe('CommonMapsMap._initDefaults cookie cache handling', () => {
         invalidateCookieCache = vi.fn();
 
         globalThis.cookieDefaultAttributes = undefined;
+        globalThis.setCookieDefaultAttributes = vi.fn();
         globalThis.Cookies = {
             get: (key) => cookieJar.get(key),
             set: (key, value) => cookieJar.set(key, `${value}`),
@@ -68,6 +69,14 @@ describe('CommonMapsMap._initDefaults cookie cache handling', () => {
 
         expect(invalidateCookieCache).toHaveBeenCalledTimes(1);
         expect(cookieAtInvalidation).toBe('0');
+    });
+
+    test('_initDefaults_givenALocalEnvironment_setsInsecureLaxCookieDefaults', () => {
+        // Act
+        initDefaults();
+
+        // Assert
+        expect(setCookieDefaultAttributes).toHaveBeenCalledWith({path: '/', sameSite: '', secure: false});
     });
 
     test('_initDefaults_givenAFreshPage_writesTheSameDefaultsAsTheMapSettingsForm', () => {

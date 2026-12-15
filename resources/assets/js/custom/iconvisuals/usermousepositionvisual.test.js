@@ -5,6 +5,8 @@
 // Follows the global-script recipe from dungeonfloorswitchmarker.test.js: define the globals
 // usermousepositionvisual.js touches at load time, then require() it. The real Handlebars template is
 // compiled here so the assertions cover the markup as it ships.
+import {c} from '../constants.js';
+
 const fs = require('fs');
 const path = require('path');
 const Handlebars = require('handlebars');
@@ -40,7 +42,6 @@ global.Handlebars = {
     },
 };
 
-const {c} = require('../constants');
 
 global.c = c;
 

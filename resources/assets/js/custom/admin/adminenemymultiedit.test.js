@@ -1,3 +1,6 @@
+import {getHandlebarsDefaultVariables} from '../util.js';
+import {Signalable} from '../signalable.js';
+
 const {signalsOf} = require('../../test/signals');
 // Box-selecting enemies on the mapping page and editing them through one popup. The enemies are real MapObjects,
 // so the popup is the one MapObject#_getPopupHtml() renders from the real .handlebars sources, and the map state is
@@ -46,7 +49,7 @@ global.Handlebars = {
 
 global.isUserAdmin = true;
 global.csrfToken = 'token';
-global.getHandlebarsDefaultVariables = require('../util').getHandlebarsDefaultVariables;
+global.getHandlebarsDefaultVariables = getHandlebarsDefaultVariables;
 global.refreshSelectPickers = () => {
 };
 global.showInfoNotification = vi.fn();
@@ -57,7 +60,7 @@ global.lang = {
     get: (key, replacements = {}) => Object.keys(replacements).length > 0 ? `${key} ${JSON.stringify(replacements)}` : key,
 };
 
-global.Signalable = require('../signalable').Signalable;
+global.Signalable = Signalable;
 global.DungeonMap = class DungeonMap extends global.Signalable {
     static SIGNALS = signalsOf('DungeonMap');
 };

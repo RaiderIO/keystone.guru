@@ -1,8 +1,9 @@
+import {Signalable} from '../signalable.js';
+
 const {signalsOf} = require('../../test/signals');
 // MapObjectGroup._showReceivedFromEcho() labels the changed map object with the name of the user who
 // changed it. Leaflet renders string tooltip content as HTML, and that name is another user's text.
 
-const {Signalable} = require('../signalable');
 globalThis.Signalable = Signalable;
 globalThis.KillZone = class KillZone {
     static SIGNALS = signalsOf('KillZone');

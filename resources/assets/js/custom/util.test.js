@@ -1,48 +1,10 @@
 // Global stubs ($, L, lang, getState) are provided by the shared Vitest setup
 // file (resources/assets/js/test/setup.js), so util.js can be required directly.
-const {
-    convertToSlug,
-    slugify,
-    trimEnd,
-    getFormattedPercentage,
-    abbreviateNumber,
-    isNumeric,
-    isPolygonClockwise,
-    getDistance,
-    getDistanceSquared,
-    getLatLngDistance,
-    getLatLngDistanceSquared,
-    rotateLatLng,
-    getCenteroid,
-    filterHTML,
-    getQueryParams,
-    isElementFullyVisible,
-    getMapObjectGroup,
-    getUserMousePositionMapObjectGroup,
-    getEnemyPatrolMapObjectGroup,
-    getEnemyMapObjectGroup,
-    getEnemyPackMapObjectGroup,
-    getEnemyForcesCheckpointMapObjectGroup,
-    getPathMapObjectGroup,
-    getDungeonFloorSwitchMarkerMapObjectGroup,
-    getDungeonStartMapObjectGroup,
-    getDungeonTransportMapObjectGroup,
-    getBrushlineMapObjectGroup,
-    getArrowMapObjectGroup,
-    getMapIconMapObjectGroup,
-    getKillZoneMapObjectGroup,
-    getKillZonePathMapObjectGroup,
-    getMountableAreaMapObjectGroup,
-    getPlayerPositionMapObjectGroup,
-    getFloorUnionMapObjectGroup,
-    getFloorUnionAreaMapObjectGroup,
-    getWalkGraphMapObjectGroup,
-    getKillZones,
-} = require('./util');
+import {convertToSlug, slugify, trimEnd, getFormattedPercentage, abbreviateNumber, isNumeric, isPolygonClockwise, getDistance, getDistanceSquared, getLatLngDistance, getLatLngDistanceSquared, rotateLatLng, getCenteroid, filterHTML, getQueryParams, isElementFullyVisible, getMapObjectGroup, getUserMousePositionMapObjectGroup, getEnemyPatrolMapObjectGroup, getEnemyMapObjectGroup, getEnemyPackMapObjectGroup, getEnemyForcesCheckpointMapObjectGroup, getPathMapObjectGroup, getDungeonFloorSwitchMarkerMapObjectGroup, getDungeonStartMapObjectGroup, getDungeonTransportMapObjectGroup, getBrushlineMapObjectGroup, getArrowMapObjectGroup, getMapIconMapObjectGroup, getKillZoneMapObjectGroup, getKillZonePathMapObjectGroup, getMountableAreaMapObjectGroup, getPlayerPositionMapObjectGroup, getFloorUnionMapObjectGroup, getFloorUnionAreaMapObjectGroup, getWalkGraphMapObjectGroup, getKillZones} from './util.js';
+import * as MAP_OBJECT_GROUP_CONSTANTS from './constants.js';
 
 // The real constants, so the accessor tests below assert against the values the site actually uses
 // rather than values the test invented - a mis-paired constant has to fail.
-const MAP_OBJECT_GROUP_CONSTANTS = require('./constants');
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
 
 describe('convertToSlug', () => {

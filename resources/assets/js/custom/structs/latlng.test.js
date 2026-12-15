@@ -1,17 +1,7 @@
 // The expected values are lifted verbatim from tests/Unit/App/Logic/Structs/LatLngTest.php, the
 // PHP class this is a port of - a divergence between the two implementations has to fail here.
-
-const {rotateLatLng, roundHalfAwayFromZero} = require('../util');
-global.rotateLatLng = rotateLatLng;
-global.roundHalfAwayFromZero = roundHalfAwayFromZero;
-
-const {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE, MAP_ASPECT_RATIO} = require('../constants');
-global.MAP_MAX_LAT = MAP_MAX_LAT;
-global.MAP_MAX_LNG = MAP_MAX_LNG;
-global.MAP_SIZE = MAP_SIZE;
-global.MAP_ASPECT_RATIO = MAP_ASPECT_RATIO;
-
-const LatLng = require('./latlng');
+import {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE} from '../constants.js';
+import {LatLng} from './latlng.js';
 
 describe('LatLng.scale', () => {
     test.each([

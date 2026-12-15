@@ -189,7 +189,7 @@ class CommonMapsMap extends InlineCode {
         let state = getState();
 
         let isLocal = state.getMapContext().getEnvironment() === ENVIRONMENT_LOCAL;
-        cookieDefaultAttributes = {path: '/', sameSite: isLocal ? '' : 'None', secure: !isLocal};
+        setCookieDefaultAttributes({path: '/', sameSite: isLocal ? '' : 'None', secure: !isLocal});
         Cookies.withAttributes(cookieDefaultAttributes);
 
         let defaultHiddenMapObjectGroups = [MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_WALK_GRAPH];

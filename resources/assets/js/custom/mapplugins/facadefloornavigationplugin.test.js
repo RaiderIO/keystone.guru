@@ -1,23 +1,26 @@
 // Global stubs ($, L, lang, getState) come from the shared Vitest setup file (resources/assets/js/test/setup.js).
 // The plugin resolves floors through the real CoordinatesService, so its dependencies are loaded as well.
+import {rotateLatLng, roundHalfAwayFromZero} from '../util.js';
+import {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE, MAP_ASPECT_RATIO} from '../constants.js';
+import {LatLng} from '../structs/latlng.js';
+import {IngameXY} from '../structs/ingamexy.js';
+import {CoordinatesService} from '../coordinates/coordinatesservice.js';
 
-const {rotateLatLng, roundHalfAwayFromZero} = require('../util');
 global.rotateLatLng = rotateLatLng;
 global.roundHalfAwayFromZero = roundHalfAwayFromZero;
 
-const {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE, MAP_ASPECT_RATIO} = require('../constants');
 global.MAP_MAX_LAT = MAP_MAX_LAT;
 global.MAP_MAX_LNG = MAP_MAX_LNG;
 global.MAP_SIZE = MAP_SIZE;
 global.MAP_ASPECT_RATIO = MAP_ASPECT_RATIO;
 
-global.LatLng = require('../structs/latlng');
-global.IngameXY = require('../structs/ingamexy');
+global.LatLng = LatLng;
+global.IngameXY = IngameXY;
 
 global.getFloorUnionMapObjectGroup = () => null;
 global.getFloorUnionAreaMapObjectGroup = () => null;
 
-global.CoordinatesService = require('../coordinates/coordinatesservice');
+global.CoordinatesService = CoordinatesService;
 
 global.MapPlugin = class MapPlugin {
     constructor(map) {

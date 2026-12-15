@@ -1,3 +1,5 @@
+import {DUNGEON_DIFFICULTIES} from '../constants.js';
+
 const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------
 // Regression coverage for #3670, following the global-script model recipe
@@ -134,7 +136,7 @@ global.Attribute = class Attribute {
 ].forEach((name) => {
     global[name] = name.toLowerCase();
 });
-global.DUNGEON_DIFFICULTIES = require('../constants').DUNGEON_DIFFICULTIES;
+global.DUNGEON_DIFFICULTIES = DUNGEON_DIFFICULTIES;
 
 /**
  * A fake Leaflet layer mirroring Leaflet's own tooltip semantics: getTooltip() is undefined before

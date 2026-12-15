@@ -3,6 +3,7 @@
 // killzone.test.js: install the globals the class touches, then require it. The map is a fake whose
 // map object groups resolve fake enemies and floor switch markers.
 // ---------------------------------------------------------------------------
+import {getCenteroid} from '../util.js';
 
 global.MAP_OBJECT_GROUP_ENEMY = 'enemy';
 global.MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER = 'dungeonfloorswitchmarker';
@@ -10,7 +11,7 @@ global.DungeonFloorSwitchMarker = class DungeonFloorSwitchMarker {
 };
 // getCenteroid() builds its result through L.latLng()
 global.L = {latLng: (lat, lng) => ({lat: lat, lng: lng})};
-global.getCenteroid = require('../util').getCenteroid;
+global.getCenteroid = getCenteroid;
 
 const {KillZoneGeometry} = require('./killzonegeometry');
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');

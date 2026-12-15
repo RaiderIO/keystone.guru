@@ -1,10 +1,10 @@
 // A connected user's color arrives from the server (presence channel and user-color-changed
 // payloads) and is written into a <style> element and into the EchoUser that templates render.
 // Only #rgb / #rrggbb colors may reach those sinks; anything else is replaced by the fallback.
+import {sanitizeHexColor, isHexColor, isColorDark} from '../colorutil.js';
+import {Signalable} from '../signalable.js';
 
 const $ = require('jquery');
-const {sanitizeHexColor, isHexColor, isColorDark} = require('../colorutil');
-const {Signalable} = require('../signalable');
 
 globalThis.$ = $;
 globalThis.sanitizeHexColor = sanitizeHexColor;
