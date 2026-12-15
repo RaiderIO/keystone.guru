@@ -12,14 +12,8 @@ export const customScripts = [
     // Pre-compiled handlebars
     'resources/assets/js/handlebars.js',
 
-    // colorutil.js through signalable.js are ES modules, bundled by scripts/build/modules.mjs into
-    // custom-modules-{version}.js; the layout loads that bundle first
-
-    // Map plugins
-    'resources/assets/js/custom/mapplugins/mapplugin.js',
-    'resources/assets/js/custom/mapplugins/patherplugin.js',
-    'resources/assets/js/custom/mapplugins/heatplugin.js',
-    'resources/assets/js/custom/mapplugins/facadefloornavigationplugin.js',
+    // colorutil.js through signalable.js and the map plugins are ES modules, bundled by scripts/build/modules.mjs
+    // into custom-modules-{version}.js; the layout loads that bundle first
 
     // Map object groups
     'resources/assets/js/custom/mapobjectgroups/mapobjectgroup.js',

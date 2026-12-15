@@ -14,6 +14,10 @@ import * as ingamexy from './structs/ingamexy.js';
 import * as coordinatesservice from './coordinates/coordinatesservice.js';
 import * as signaldispatchmonitor from './signaldispatchmonitor.js';
 import * as signalable from './signalable.js';
+import * as mapplugin from './mapplugins/mapplugin.js';
+import * as patherplugin from './mapplugins/patherplugin.js';
+import * as heatplugin from './mapplugins/heatplugin.js';
+import * as facadefloornavigationplugin from './mapplugins/facadefloornavigationplugin.js';
 
 Object.assign(
     globalThis,
@@ -27,4 +31,8 @@ Object.assign(
     coordinatesservice,
     signaldispatchmonitor,
     signalable,
+    mapplugin,
+    patherplugin,
+    heatplugin,
+    facadefloornavigationplugin,
 );

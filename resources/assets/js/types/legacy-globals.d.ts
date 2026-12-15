@@ -13,6 +13,10 @@ import type * as ingamexy from '../custom/structs/ingamexy.js';
 import type * as coordinatesservice from '../custom/coordinates/coordinatesservice.js';
 import type * as signaldispatchmonitor from '../custom/signaldispatchmonitor.js';
 import type * as signalable from '../custom/signalable.js';
+import type * as mapplugin from '../custom/mapplugins/mapplugin.js';
+import type * as patherplugin from '../custom/mapplugins/patherplugin.js';
+import type * as heatplugin from '../custom/mapplugins/heatplugin.js';
+import type * as facadefloornavigationplugin from '../custom/mapplugins/facadefloornavigationplugin.js';
 
 declare global {
     // colorutil.js
@@ -318,4 +322,21 @@ declare global {
     // signalable.js
     var Signalable: typeof signalable.Signalable;
     type Signalable = signalable.Signalable;
+
+    // mapplugins/mapplugin.js
+    var MapPlugin: typeof mapplugin.MapPlugin;
+    type MapPlugin = mapplugin.MapPlugin;
+
+    // mapplugins/patherplugin.js
+    var PatherPlugin: typeof patherplugin.PatherPlugin;
+    type PatherPlugin = patherplugin.PatherPlugin;
+
+    // mapplugins/heatplugin.js
+    var HeatPlugin: typeof heatplugin.HeatPlugin;
+    type HeatPlugin = heatplugin.HeatPlugin;
+    var heatLayerRedrawCombiningByMax: typeof heatplugin.heatLayerRedrawCombiningByMax;
+
+    // mapplugins/facadefloornavigationplugin.js
+    var FacadeFloorNavigationPlugin: typeof facadefloornavigationplugin.FacadeFloorNavigationPlugin;
+    type FacadeFloorNavigationPlugin = facadefloornavigationplugin.FacadeFloorNavigationPlugin;
 }

@@ -1,5 +1,8 @@
 // @ts-nocheck
-class HeatPlugin extends MapPlugin {
+import {COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_FAILURE, COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_POSITION, COMBAT_LOG_EVENT_DATA_TYPE_PLAYER_POSITION, HEAT_COMBINE_MODE_MAX, HEAT_COMBINE_MODE_SUM, MAP_MAX_LAT, MAP_MAX_LNG, c} from '../constants.js';
+import {MapPlugin} from './mapplugin.js';
+
+export class HeatPlugin extends MapPlugin {
     constructor(map) {
         super(map);
 
@@ -396,7 +399,7 @@ class HeatPlugin extends MapPlugin {
  * of the geometry - bucket size, the two cell offset, the bounds check - matches the vendored implementation, which
  * this must stay in step with.
  */
-function heatLayerRedrawCombiningByMax() {
+export function heatLayerRedrawCombiningByMax() {
     if (!this._map) {
         return;
     }
@@ -455,11 +458,4 @@ function heatLayerRedrawCombiningByMax() {
     this._heat.max(max);
     this._heat.data(data).draw(this.options.minOpacity);
     this._frame = null;
-}
-
-// Guarded export for the test runner (Vitest). This is a no-op in the browser,
-// where `module` is undefined, so it does not affect the concatenated bundle.
-if (typeof module !== 'undefined' && module.exports) {
-    Object.assign(module, {exports: HeatPlugin});
-    Object.assign(module.exports, {heatLayerRedrawCombiningByMax});
 }
