@@ -494,6 +494,41 @@ readonly class CombatLogService implements CombatLogServiceInterface
         }
     }
 
+    public function reportUnregisteredCombatLogVersions(string $filePath): void
+    {
+        $extractedFilePath = $this->extractCombatLog($filePath);
+
+        $targetFilePath = $extractedFilePath ?? $filePath;
+
+        $handle = fopen($targetFilePath, 'r');
+        if (!$handle) {
+            throw new InvalidArgumentException(sprintf('Unable to read file %s', $targetFilePath));
+        }
+
+        try {
+            while (($rawEvent = fgets($handle)) !== false) {
+                // Both COMBAT_LOG_VERSION and RIO_LOG_VERSION; the substring test keeps this pass at ~1% of a full parse
+                if (!str_contains($rawEvent, '_LOG_VERSION,')) {
+                    continue;
+                }
+
+                $parsedEvent = new CombatLogEntry($rawEvent)->parseEvent([
+                    SpecialEvent::SPECIAL_EVENT_COMBAT_LOG_VERSION,
+                    SpecialEvent::SPECIAL_EVENT_RIO_LOG_VERSION,
+                ]);
+                if ($parsedEvent instanceof HasCombatLogVersionInterface) {
+                    $this->reportUnregisteredCombatLogVersion($parsedEvent->getVersionLong());
+                }
+            }
+        } finally {
+            fclose($handle);
+
+            if ($extractedFilePath !== null && file_exists($extractedFilePath)) {
+                unlink($extractedFilePath);
+            }
+        }
+    }
+
     /**
      * @param Collection<int, string> $rawEvents
      */

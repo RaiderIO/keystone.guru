@@ -6,8 +6,9 @@ use App\Service\CombatLog\Dtos\CombatLogRunContextInterface;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 
 /**
- * An extractor that reads the whole file at once instead of being handed every line: it gets no extractData() calls,
- * and extractFile() runs after the lines were read, before afterExtract().
+ * An extractor that is not handed every line - it reads the whole file at once, or needs no lines at all: it gets no
+ * extractData() calls, and extractFile() runs after the lines were read, before afterExtract(). When every extractor
+ * is one, the lines are not read.
  */
 interface FileDataExtractorInterface
 {

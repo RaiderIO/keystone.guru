@@ -30,6 +30,7 @@ use App\Repositories\Database\CombatLog\CombatLogWalkGraphContributionRepository
 use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
+use App\Service\CombatLog\CombatLogDataExtractionServiceInterface;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFacts;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpcDataExtractor;
@@ -56,11 +57,13 @@ use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphSettings;
 use App\Service\CombatLog\DataExtractors\WalkGraphDataExtractor;
 use App\Service\CombatLog\Dtos\CombatLogRunContext;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use App\Service\CombatLog\Exceptions\CombatLogParseException;
 use App\Service\CombatLog\FactSet\CreateMissingNpcFactsPersister;
 use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
 use App\Service\CombatLog\FactSet\FactSet;
 use App\Service\CombatLog\FactSet\FactSetApplier;
 use App\Service\CombatLog\FactSet\FactSetCreateMissingNpcDataExtractor;
+use App\Service\CombatLog\FactSet\FactSetFileExtractor;
 use App\Service\CombatLog\FactSet\FactSetImmunityBypassDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetNpcCharacteristicDataExtractor;
 use App\Service\CombatLog\FactSet\FactSetProcess;
@@ -85,6 +88,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
+use Tests\Fixtures\Traits\CreatesParseCountingCombatLogService;
 use Tests\TestCases\PublicTestCase;
 use UnexpectedValueException;
 
@@ -94,6 +98,8 @@ use UnexpectedValueException;
 #[Group('WalkGraph')]
 final class FactSetSubprocessDataExtractorTest extends PublicTestCase
 {
+    use CreatesParseCountingCombatLogService;
+
     private const string COMBAT_LOG_PATH = '/tmp/run_9995850_segment_1.txt';
 
     private const int AFFIX_GROUP_ID = 9_995_851;
@@ -1128,6 +1134,83 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         $this->assertSame(SpellCounter::Vanish->value, Spell::query()->whereKey(self::FALLBACK_SPELL_ID)->value('counters_mask'));
         $this->assertTrue(CombatLogSpellPropertyObservation::query()->where('combat_log_path', $logPath)->where('spell_id', self::FALLBACK_SPELL_ID)->where('property', SpellProperty::CounterVanish->value)->exists());
         $this->assertSame(1, $result->toArray()['addedSpellCounters']);
+    }
+
+    /**
+     * @param array<string, int> $expectedParsedFileCounts
+     */
+    #[Test]
+    #[DataProvider('extractDataFlagProvider')]
+    public function extractData_givenTheFactsSubprocessFlagAndAFailingBinary_parsesTheLinesOnlyWithTheFlagOff(bool $flag, array $expectedParsedFileCounts): void
+    {
+        // Arrange - an NPC's debuff on a player falls off at the player's Vanish
+        config(['keystoneguru.combat_log_staleness.event_density_gate_enabled' => false]);
+        $dungeon = Dungeon::query()->where('challenge_mode_id', '>', 0)->orderBy('id')->firstOrFail();
+        $unit    = sprintf('Creature-0-1-2-3-%d-0000000001', self::FALLBACK_NPC_ID);
+        $logPath = sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir());
+        file_put_contents($logPath, implode(PHP_EOL, [
+            '11/25/2026 09:54:06.0002  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.0.5,PROJECT_ID,1',
+            sprintf('11/25/2026 09:54:06.1002  CHALLENGE_MODE_START,"Dungeon",%d,%d,12,[9,10]', $dungeon->map_id, $dungeon->challenge_mode_id),
+            sprintf('11/25/2026 09:54:06.9002  SPELL_AURA_APPLIED,%s,"T",0xa48,0x0,Player-1-00000001,"P",0x511,0x0,%d,"Fallback Hex",0x20,DEBUFF', $unit, self::FALLBACK_SPELL_ID),
+            '11/25/2026 09:54:08.0002  SPELL_CAST_SUCCESS,Player-1-00000001,"P",0x511,0x80000000,0000000000000000,nil,0x80000000,0x80000000,1856,"Vanish",0x1,Player-1-00000001,0000000000000000,10000,10000,0,0,1470,0,0,0,0,9916,9916,0,1.50,-1.50,0,0.1991,90',
+            sprintf('11/25/2026 09:54:08.0002  SPELL_AURA_REMOVED,%s,"T",0xa48,0x0,Player-1-00000001,"P",0x511,0x0,%d,"Fallback Hex",0x20,DEBUFF', $unit, self::FALLBACK_SPELL_ID),
+        ]) . PHP_EOL);
+        $binary = $this->createBinary("echo '{\"error\":\"Line 1: boom\"}'\nexit 1");
+        config([
+            'keystoneguru.combat_log_facts_subprocess.enabled'     => $flag,
+            'keystoneguru.combat_log_facts_subprocess.binary_path' => $binary,
+        ]);
+        $parsedFilePaths = new ArrayObject();
+        $this->app->instance(CombatLogServiceInterface::class, $this->createParseCountingCombatLogService($parsedFilePaths));
+
+        try {
+            // Act
+            $result = $this->app->make(CombatLogDataExtractionServiceInterface::class)->extractData($logPath, true);
+        } finally {
+            unlink($logPath);
+            unlink($binary);
+        }
+
+        // Assert
+        $this->assertSame($expectedParsedFileCounts, array_count_values($parsedFilePaths->getArrayCopy()));
+        $this->assertSame(SpellCounter::Vanish->value, Spell::query()->whereKey(self::FALLBACK_SPELL_ID)->value('counters_mask'));
+        $this->assertSame(1, $result?->toArray()['addedSpellCounters']);
+    }
+
+    /**
+     * @return array<string, array{bool, array<string, int>}>
+     */
+    public static function extractDataFlagProvider(): array
+    {
+        $logPath = sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir());
+
+        return [
+            'flag off' => [false, [$logPath => 1]],
+            'flag on'  => [true, []],
+        ];
+    }
+
+    #[Test]
+    public function extract_givenAnUnknownChallengeMode_throwsACombatLogParseExceptionWithTheLine(): void
+    {
+        // Arrange
+        $logPath = sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir());
+        file_put_contents($logPath, implode(PHP_EOL, [
+            '11/25/2026 09:54:06.0002  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.0.5,PROJECT_ID,1',
+            '11/25/2026 09:54:06.1002  CHALLENGE_MODE_START,"Dungeon",1,9001,12,[9,10]',
+        ]) . PHP_EOL);
+
+        try {
+            // Act
+            new FactSetFileExtractor(new FactSetReferenceFactory()->create())->extract($logPath);
+            $this->fail('An unknown challenge mode should not extract');
+        } catch (CombatLogParseException $exception) {
+            // Assert
+            $this->assertSame(2, $exception->lineNumber);
+            $this->assertSame('Line 2: No dungeon for challenge mode 9001', $exception->getMessage());
+        } finally {
+            unlink($logPath);
+        }
     }
 
     #[Test]

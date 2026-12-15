@@ -11,6 +11,7 @@ use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsCollector;
 use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFactsCollector;
 use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFactsCollector;
 use App\Service\CombatLog\DataExtractors\WalkGraph\WalkGraphFactsCollector;
+use App\Service\CombatLog\Exceptions\CombatLogParseException;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
 use Exception;
 use InvalidArgumentException;
@@ -40,7 +41,7 @@ final readonly class FactSetFileExtractor
      * @param int|null       $runKeyLevel the key level of the run context, for a log whose header has none
      * @param list<int>|null $runAffixIds the affixes of the run context, for a log whose header has none
      *
-     * @throws RuntimeException when a line does not parse, or names a challenge mode the reference does not know
+     * @throws CombatLogParseException when a line does not parse, or names a challenge mode the reference does not know
      */
     public function extract(string $filePath, ?int $runKeyLevel = null, ?array $runAffixIds = null): FactSet
     {
@@ -71,6 +72,7 @@ final readonly class FactSetFileExtractor
         $context                  = null;
         $projectId                = null;
         $lineNr                   = 0;
+        $rawEvent                 = '';
 
         try {
             while (($rawEvent = fgets($handle)) !== false) {
@@ -108,7 +110,7 @@ final readonly class FactSetFileExtractor
                 }
             }
         } catch (Exception $exception) {
-            throw new RuntimeException(sprintf('Line %d: %s', $lineNr, $exception->getMessage()), 0, $exception);
+            throw new CombatLogParseException($lineNr, trim($rawEvent), sprintf('Line %d: %s', $lineNr, $exception->getMessage()), $exception);
         } finally {
             fclose($handle);
         }

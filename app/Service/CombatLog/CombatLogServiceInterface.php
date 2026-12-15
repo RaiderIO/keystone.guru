@@ -72,6 +72,12 @@ interface CombatLogServiceInterface
     public function parseCombatLog(string $filePath, callable $callback): void;
 
     /**
+     * Reports the combat log versions in the file that are not registered, the way parseCombatLog() does, without
+     * parsing any other line.
+     */
+    public function reportUnregisteredCombatLogVersions(string $filePath): void;
+
+    /**
      * @param Collection<int, string> $rawEvents
      */
     public function saveCombatLogToFile(Collection $rawEvents, string $filePath): bool;

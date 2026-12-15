@@ -274,6 +274,37 @@ final class CombatLogServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function reportUnregisteredCombatLogVersions_givenAnUnregisteredBuildAfterOtherLines_reportsTheBuild(): void
+    {
+        // Arrange
+        $unregisteredCombatLogVersion = 22_012_009_008;
+        $filePath                     = sprintf('%s/keystone_test_combatlog_%d.txt', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
+        file_put_contents($filePath, implode(PHP_EOL, [
+            '10/11/2026 21:00:00.0000  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.1.0,PROJECT_ID,1',
+            self::PARSABLE_LINE,
+            '10/11/2026 21:00:01.0000  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.9.8,PROJECT_ID,1',
+        ]) . PHP_EOL);
+
+        $log = LoggingFixtures::createCombatLogServiceLogging($this);
+        $log->expects($this->once())
+            ->method('parseCombatLogUnregisteredCombatLogVersion')
+            ->with($unregisteredCombatLogVersion);
+
+        try {
+            /** @var CombatLogServiceInterface $combatLogService */
+            $combatLogService = app()->make(CombatLogService::class, ['log' => $log]);
+
+            // Act
+            $combatLogService->reportUnregisteredCombatLogVersions($filePath);
+        } finally {
+            Cache::forget(sprintf('combatlog:unregistered_combat_log_version:%d', $unregisteredCombatLogVersion));
+            if (file_exists($filePath)) {
+                unlink($filePath);
+            }
+        }
+    }
+
+    #[Test]
     public function parseCombatLog_givenARegisteredBuild_doesNotReportIt(): void
     {
         // Arrange

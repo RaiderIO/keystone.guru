@@ -379,6 +379,62 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
         ];
     }
 
+    #[Test]
+    public function extractData_givenOnlyFileDataExtractors_reportsTheVersionsWithoutParsingTheLines(): void
+    {
+        // Arrange
+        $combatLogPath = '/tmp/only-file-data-extractors.txt';
+        $calls         = new ArrayObject();
+        $extractor     = new class($calls) implements DataExtractorInterface, FileDataExtractorInterface {
+            /**
+             * @param ArrayObject<int, string> $calls
+             */
+            public function __construct(private readonly ArrayObject $calls)
+            {
+            }
+
+            public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
+            {
+            }
+
+            public function extractData(ExtractedDataResult $result, DataExtractionCurrentDungeon $currentDungeon, BaseEvent $parsedEvent): void
+            {
+            }
+
+            public function extractFile(ExtractedDataResult $result, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): void
+            {
+                $this->calls->append('extractFile');
+            }
+
+            public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
+            {
+            }
+        };
+
+        $combatLogService = $this->createMockPublic(CombatLogServiceInterface::class);
+        $combatLogService->expects($this->never())
+            ->method('parseCombatLog');
+        $combatLogService->expects($this->once())
+            ->method('reportUnregisteredCombatLogVersions')
+            ->with($combatLogPath);
+
+        /** @var Collection<int, DataExtractorInterface> $extractors */
+        $extractors = collect([$extractor]);
+        $service    = new CombatLogDataExtractionService(
+            $combatLogService,
+            app(CombatLogAffixGroupResolver::class),
+            app(ParsedCombatLogRepositoryInterface::class),
+            $this->createStubPublic(CombatLogDataExtractionServiceLoggingInterface::class),
+            new FixedDataExtractorFactory($extractors),
+        );
+
+        // Act
+        $service->extractData($combatLogPath, true);
+
+        // Assert
+        $this->assertSame(['extractFile'], $calls->getArrayCopy());
+    }
+
     /**
      * @throws Exception
      */
