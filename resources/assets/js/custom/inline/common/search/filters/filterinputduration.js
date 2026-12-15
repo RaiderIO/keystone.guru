@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {SearchFilterInput} from './filterinput.js';
 
 export class SearchFilterDuration extends SearchFilterInput {
@@ -59,8 +58,8 @@ export class SearchFilterDuration extends SearchFilterInput {
 
         let timer = getState().getMapContext().getMappingVersion().timer_max_seconds;
         if (timer > 0) {
-            minTimerFraction = (split[0] * 60) / timer;
-            maxTimerFraction = (split[1] * 60) / timer;
+            minTimerFraction = (Number(split[0]) * 60) / timer;
+            maxTimerFraction = (Number(split[1]) * 60) / timer;
         }
 
         return {

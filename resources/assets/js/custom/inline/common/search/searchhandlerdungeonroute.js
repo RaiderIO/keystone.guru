@@ -1,8 +1,15 @@
-// @ts-nocheck
 import {CarouselHandler} from '../dungeonroute/handlers/carouselhandler.js';
 import {SearchHandler} from './searchhandler.js';
 
+/** @typedef {import('./searchhandler.js').SearchHandlerOptions} SearchHandlerOptions */
+/** @typedef {import('./searchhandler.js').SearchHandlerSearchOptions} SearchHandlerSearchOptions */
+
 export class SearchHandlerDungeonRoute extends SearchHandler {
+    /**
+     * @param {string} targetContainerSelector
+     * @param {string} loadMoreSelector
+     * @param {SearchHandlerOptions} options
+     */
     constructor(targetContainerSelector, loadMoreSelector, options) {
         super(options);
 
@@ -29,12 +36,13 @@ export class SearchHandlerDungeonRoute extends SearchHandler {
 
     /**
      * @param {SearchParams} searchParams
-     * @param {{}} options
+     * @param {SearchHandlerSearchOptions} options
      */
     search(searchParams, options = {}) {
         console.assert(this instanceof SearchHandlerDungeonRoute, 'this is not a SearchHandlerDungeonRoute', this);
         let self = this;
 
+        /** @type {SearchHandlerSearchOptions} */
         let extendedOptions = $.extend({}, options, {
             success: function (html, textStatus, xhr) {
                 self.applySearchResultToContainer(searchParams, html);

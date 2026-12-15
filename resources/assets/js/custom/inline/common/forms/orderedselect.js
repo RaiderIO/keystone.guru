@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCode} from '../../inlinecode.js';
 
 /**
@@ -47,11 +46,12 @@ export class CommonFormsOrderedSelect extends InlineCode {
         $list.on('click', '.ordered_select_remove', this._onRemoveClicked.bind(this));
 
         if (typeof Draggable !== 'undefined') {
-            this._sortable = new Draggable.Sortable($list[0], {
+            // Draggable emits drag:stopped, but its typings leave it out of the event names a Sortable listens to
+            this._sortable = /** @type {import('@shopify/draggable').Sortable<import('@shopify/draggable').SortableEventNames|'drag:stopped'>} */ (new Draggable.Sortable($list[0], {
                 draggable: '.ordered_select_item',
                 handle: '.ordered_select_handle',
                 mirror: {constrainDimensions: true},
-            });
+            }));
             // drag:stopped fires once the original item is back in the DOM at its new position
             this._sortable.on('drag:stopped', this._onDragStopped.bind(this));
         }
@@ -135,7 +135,7 @@ export class CommonFormsOrderedSelect extends InlineCode {
 
     /**
      * @param {string|Number} id
-     * @returns {jQuery}
+     * @returns {JQuery}
      * @private
      */
     _findItem(id) {
@@ -194,7 +194,7 @@ export class CommonFormsOrderedSelect extends InlineCode {
     /**
      * Shows the option's secondary text next to its label, flagged when it is a warning.
      *
-     * @param {jQuery} $item
+     * @param {JQuery} $item
      * @param {string|undefined} detail
      * @param {boolean} isWarning
      * @private
@@ -345,7 +345,7 @@ export class CommonFormsOrderedSelect extends InlineCode {
     /**
      * Items only - Draggable inserts a mirror and keeps the original hidden while a drag is running.
      *
-     * @returns {jQuery}
+     * @returns {JQuery}
      * @private
      */
     _getItems() {
@@ -355,7 +355,7 @@ export class CommonFormsOrderedSelect extends InlineCode {
     }
 
     /**
-     * @param {jQuery} $item
+     * @param {JQuery} $item
      * @returns {string}
      * @private
      */

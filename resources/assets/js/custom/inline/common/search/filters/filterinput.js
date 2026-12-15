@@ -12,12 +12,15 @@ export class SearchFilterInput extends SearchFilter {
 
     /**
      *
-     * @returns {string}
+     * @returns {*}
      */
     getValue() {
         return this.passThrough ? this.getPassThroughValue() : $(this.selector).val();
     }
 
+    /**
+     * @returns {*}
+     */
     getPassThroughValue() {
         return this.passThroughValue;
     }

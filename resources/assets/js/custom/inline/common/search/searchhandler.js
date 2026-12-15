@@ -1,5 +1,29 @@
-// @ts-nocheck
+/**
+ * Subclasses read further keys of their own.
+ * @typedef {{
+ *     loaderFn?: (isLoading: boolean, response: any, jqXHR?: any) => void,
+ *     loaderSelector?: string,
+ *     data?: Object,
+ *     offset?: Number,
+ *     limit?: Number,
+ *     showDataSourceSnackbar?: boolean,
+ *     [key: string]: any,
+ * }} SearchHandlerOptions
+ */
+
+/**
+ @typedef {Object} SearchHandlerSearchOptions
+ @property {() => void} [beforeSend]
+ @property {(html: any, textStatus: string, xhr: any) => void} [success]
+ @property {(xhr: any, textStatus: string) => void} [error]
+ @property {() => void} [complete]
+ @property {boolean} [resetOffset]
+ */
+
 export class SearchHandler {
+    /**
+     * @param {SearchHandlerOptions} options
+     */
     constructor(options) {
         this.options = options;
 
@@ -35,7 +59,7 @@ export class SearchHandler {
     /**
      *
      * @param {SearchParams} searchParams
-     * @param {{}} options
+     * @param {SearchHandlerSearchOptions} options
      */
     search(searchParams, options = {}) {
         console.assert(this instanceof SearchHandler, 'this was not a SearchHandler', this);
