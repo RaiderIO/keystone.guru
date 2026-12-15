@@ -23,13 +23,20 @@ fn npc_worth_facts_given_every_fixture_matches_the_php_facts() {
         .filter(|path| path.extension().is_some_and(|extension| extension == "txt"))
         .collect();
     logs.sort();
-    assert!(logs.len() >= 3, "the fixtures are missing");
+    assert!(logs.len() >= 4, "the fixtures are missing");
 
     for log in logs {
         let expected = fs::read_to_string(log.with_extension("facts.json")).unwrap();
+        // The run context the queue job passes; DumpFactsTest passes the same
+        let (run_key_level, run_affix_ids) = if log.ends_with("npcworth_run_context.txt") {
+            (Some(14), Some(vec![9, 152]))
+        } else {
+            (None, None)
+        };
 
         // Act
-        let facts = ingest::npc_worth_facts(&log, &reference, None, None).unwrap();
+        let facts =
+            ingest::npc_worth_facts(&log, &reference, run_key_level, run_affix_ids).unwrap();
 
         // Assert
         assert_eq!(format!("{facts}\n"), expected, "{}", log.display());

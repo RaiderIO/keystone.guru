@@ -4,7 +4,6 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Turns a combat log into the facts keystone.guru's PHP ingest persists."
-license = "MIT"
 publish = false
 
 [dependencies]

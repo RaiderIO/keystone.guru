@@ -5,8 +5,7 @@ namespace App\Service\CombatLog\NpcWorthFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsReference;
 use Illuminate\Support\Facades\Process;
-use JsonException;
-use RuntimeException;
+use Throwable;
 
 class NpcWorthFactsProcess implements NpcWorthFactsProcessInterface
 {
@@ -18,9 +17,13 @@ class NpcWorthFactsProcess implements NpcWorthFactsProcessInterface
 
     public function extract(string $filePath, NpcWorthFactsReference $reference, ?int $runKeyLevel, ?array $runAffixIds): NpcWorthFacts
     {
+        if (!is_file($this->binaryPath) || !is_executable($this->binaryPath)) {
+            throw new NpcWorthFactsProcessException(sprintf('ingest binary %s is missing or not executable', $this->binaryPath));
+        }
+
         $referencePath = tempnam(sys_get_temp_dir(), 'npcworth-reference-');
         if ($referencePath === false) {
-            throw new RuntimeException('Unable to create the NpcWorth reference file');
+            throw new NpcWorthFactsProcessException('Unable to create the NpcWorth reference file');
         }
 
         try {
@@ -37,14 +40,29 @@ class NpcWorthFactsProcess implements NpcWorthFactsProcessInterface
 
             $result = Process::timeout($this->timeoutSeconds)->run($command);
             if (!$result->successful()) {
-                throw new RuntimeException(sprintf('ingest facts exited with %d: %s', $result->exitCode(), trim($result->errorOutput())));
+                throw new NpcWorthFactsProcessException(sprintf('ingest facts exited with %d: %s', $result->exitCode(), self::failureCause($result->output(), $result->errorOutput())));
             }
 
             return NpcWorthFacts::fromJson($result->output());
-        } catch (JsonException $exception) {
-            throw new RuntimeException(sprintf('ingest facts wrote output that does not decode: %s', $exception->getMessage()), 0, $exception);
+        } catch (NpcWorthFactsProcessException $exception) {
+            throw $exception;
+        } catch (Throwable $exception) {
+            throw new NpcWorthFactsProcessException(sprintf('ingest facts gave no usable facts: %s', $exception->getMessage()), 0, $exception);
         } finally {
             unlink($referencePath);
         }
+    }
+
+    /**
+     * The binary writes a failed file as an {"error": ...} line on stdout, and the same message on stderr.
+     */
+    private static function failureCause(string $output, string $errorOutput): string
+    {
+        $line = json_decode(strtok($output, "\n") ?: '', true);
+        if (is_array($line) && is_string($line['error'] ?? null)) {
+            return $line['error'];
+        }
+
+        return trim($errorOutput);
     }
 }

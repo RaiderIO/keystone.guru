@@ -4,7 +4,6 @@ namespace App\Service\CombatLog\NpcWorthFacts;
 
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsReference;
-use RuntimeException;
 
 /**
  * The NpcWorth facts of a combat log file, from the Rust `ingest facts` subprocess.
@@ -16,7 +15,7 @@ interface NpcWorthFactsProcessInterface
      * @param int|null       $runKeyLevel the key level of the run context, for a log whose header has none
      * @param list<int>|null $runAffixIds the affixes of the run context, for a log whose header has none
      *
-     * @throws RuntimeException when the subprocess fails or its output does not decode
+     * @throws NpcWorthFactsProcessException when the subprocess gives no usable facts
      */
     public function extract(string $filePath, NpcWorthFactsReference $reference, ?int $runKeyLevel, ?array $runAffixIds): NpcWorthFacts;
 }

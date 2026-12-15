@@ -7,23 +7,29 @@ use App\Service\CombatLog\CombatLogAffixGroupResolver;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorInterface;
 use App\Service\CombatLog\DataExtractors\FileDataExtractorInterface;
+use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFacts;
+use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsFileExtractor;
 use App\Service\CombatLog\Dtos\CombatLogRunContextInterface;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use App\Service\CombatLog\NpcWorthFacts\Logging\NpcWorthSubprocessDataExtractorLoggingInterface;
 use Wotuu\WowCombatLog\BaseEvent;
 
 /**
  * The NpcWorth extraction with the facts taken from the Rust `ingest facts` subprocess instead of from every line,
- * persisted the same way {@see \App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor} does.
+ * persisted the same way {@see \App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor} does. When the
+ * subprocess gives no usable facts, the PHP collector reads the file instead, so the file's other extractors and its
+ * ParsedCombatLog marker never depend on the binary.
  */
 class NpcWorthSubprocessDataExtractor implements DataExtractorInterface, FileDataExtractorInterface
 {
     public function __construct(
-        private readonly NpcWorthFactsProcessInterface $process,
-        private readonly NpcWorthFactsReferenceFactory $referenceFactory,
-        private readonly NpcWorthFactsPersister        $persister,
-        private readonly CombatLogAffixGroupResolver   $affixGroupResolver,
-        private readonly CombatLogServiceInterface     $combatLogService,
+        private readonly NpcWorthFactsProcessInterface                   $process,
+        private readonly NpcWorthFactsReferenceFactory                   $referenceFactory,
+        private readonly NpcWorthFactsPersister                          $persister,
+        private readonly CombatLogAffixGroupResolver                     $affixGroupResolver,
+        private readonly CombatLogServiceInterface                       $combatLogService,
+        private readonly NpcWorthSubprocessDataExtractorLoggingInterface $log,
     ) {
     }
 
@@ -40,12 +46,7 @@ class NpcWorthSubprocessDataExtractor implements DataExtractorInterface, FileDat
         $extractedFilePath = $this->combatLogService->extractCombatLog($combatLogFilePath);
 
         try {
-            $facts = $this->process->extract(
-                $extractedFilePath ?? $combatLogFilePath,
-                $this->referenceFactory->create(),
-                $runContext?->getKeyLevel(),
-                $runContext === null ? null : array_values(array_map(intval(...), $runContext->getAffixIds())),
-            );
+            $facts = $this->extractFacts($extractedFilePath ?? $combatLogFilePath, $combatLogFilePath, $runContext);
         } finally {
             if ($extractedFilePath !== null && file_exists($extractedFilePath)) {
                 unlink($extractedFilePath);
@@ -71,5 +72,20 @@ class NpcWorthSubprocessDataExtractor implements DataExtractorInterface, FileDat
 
     public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
+    }
+
+    private function extractFacts(string $filePath, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): NpcWorthFacts
+    {
+        $reference   = $this->referenceFactory->create();
+        $runKeyLevel = $runContext?->getKeyLevel();
+        $runAffixIds = $runContext === null ? null : array_values(array_map(intval(...), $runContext->getAffixIds()));
+
+        try {
+            return $this->process->extract($filePath, $reference, $runKeyLevel, $runAffixIds);
+        } catch (NpcWorthFactsProcessException $exception) {
+            $this->log->extractFileSubprocessFailedFallingBack($combatLogFilePath, $exception->getMessage());
+
+            return new NpcWorthFactsFileExtractor($reference)->extract($filePath, $runKeyLevel, $runAffixIds);
+        }
     }
 }

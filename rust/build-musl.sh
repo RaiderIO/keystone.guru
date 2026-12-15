@@ -11,5 +11,5 @@ docker run --rm \
     -e CARGO_HOME=/w/target/.cargo \
     -v "${rust_dir}:/w" \
     -w /w \
-    rust:1 \
+    rust:1.100.1 \
     sh -c 'rustup target add x86_64-unknown-linux-musl >/dev/null 2>&1 || true; cargo build --release --locked --target x86_64-unknown-linux-musl'

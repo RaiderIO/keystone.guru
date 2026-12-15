@@ -16,8 +16,10 @@ use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsReference;
 use App\Service\CombatLog\DataExtractors\NpcWorthDataExtractor;
 use App\Service\CombatLog\Dtos\CombatLogRunContext;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use App\Service\CombatLog\NpcWorthFacts\Logging\NpcWorthSubprocessDataExtractorLoggingInterface;
 use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsPersister;
 use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsProcess;
+use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsProcessException;
 use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsProcessInterface;
 use App\Service\CombatLog\NpcWorthFacts\NpcWorthFactsReferenceFactory;
 use App\Service\CombatLog\NpcWorthFacts\NpcWorthSubprocessDataExtractor;
@@ -25,8 +27,8 @@ use App\Service\Season\SeasonServiceInterface;
 use ArrayObject;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use UnexpectedValueException;
 
 #[Group('CombatLog')]
 #[Group('NpcWorth')]
@@ -146,9 +148,9 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
     #[Test]
     public function extract_givenABinaryThatSucceeds_passesTheRunContextAndDecodesItsFacts(): void
     {
-        // Arrange - a stand-in binary that writes its arguments as the facts' only pull row
+        // Arrange - a stand-in binary that writes its arguments as an NPC row's only spell
         $binary = $this->createBinary(<<<'SH'
-            printf '{"extractor":"npcworth","npc_worth_observations":[],"pull_observations":[{"args":"%s"}]}\n' "$1 $2 $4 $5"
+            printf '{"extractor":"npcworth","npc_worth_observations":[{"affix_ids":null,"damage_done":0,"damage_taken":0,"dungeon_id":1,"engaged_ms":0,"key_level":null,"killed_damage_taken":0,"killed_max_hp":0,"max_hp":0,"npc_id":1,"player_deaths":0,"run_index":0,"spells":{"args":"%s"},"units_engaged":0,"units_killed":0,"units_seen":1,"units_summoned":0}],"pull_observations":[]}\n' "$1 $2 $4 $5"
             SH);
 
         try {
@@ -156,7 +158,7 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
             $facts = new NpcWorthFactsProcess($binary, 10)->extract('/tmp/combat.txt', $this->emptyReference(), 14, [9, 152]);
 
             // Assert
-            $this->assertSame([['args' => 'facts /tmp/combat.txt --key-level=14 --affix-ids=9,152']], $facts->pullRows);
+            $this->assertSame(['args' => 'facts /tmp/combat.txt --key-level=14 --affix-ids=9,152'], $facts->npcRows[0]['spells']);
         } finally {
             unlink($binary);
         }
@@ -167,17 +169,69 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
     {
         // Arrange
         $binary = $this->createBinary(<<<'SH'
-            echo 'Line 4: No dungeon for challenge mode 9001' >&2
+            echo '{"error":"Line 4: No dungeon for challenge mode 9001"}'
             exit 1
             SH);
 
         try {
             // Assert
-            $this->expectException(RuntimeException::class);
+            $this->expectException(NpcWorthFactsProcessException::class);
             $this->expectExceptionMessage('ingest facts exited with 1: Line 4: No dungeon for challenge mode 9001');
 
             // Act
             new NpcWorthFactsProcess($binary, 10)->extract('/tmp/combat.txt', $this->emptyReference(), null, null);
+        } finally {
+            unlink($binary);
+        }
+    }
+
+    #[Test]
+    public function extract_givenABinaryThatWritesOtherFacts_throwsAProcessException(): void
+    {
+        // Arrange
+        $binary = $this->createBinary(<<<'SH'
+            echo '{"extractor":"walkgraph","npc_worth_observations":[],"pull_observations":[]}'
+            SH);
+
+        try {
+            // Assert
+            $this->expectException(NpcWorthFactsProcessException::class);
+            $this->expectExceptionMessage('ingest facts gave no usable facts: Not npcworth facts');
+
+            // Act
+            new NpcWorthFactsProcess($binary, 10)->extract('/tmp/combat.txt', $this->emptyReference(), null, null);
+        } finally {
+            unlink($binary);
+        }
+    }
+
+    #[Test]
+    public function fromJson_givenARowWithoutARequiredKey_throws(): void
+    {
+        // Assert
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('pull_observations row 0 lacks a required key');
+
+        // Act
+        NpcWorthFacts::fromJson('{"extractor":"npcworth","npc_worth_observations":[],"pull_observations":[{"npcs":{}}]}');
+    }
+
+    #[Test]
+    public function extractFile_givenAMissingBinary_fallsBackToThePhpCollectorAndLogsWhy(): void
+    {
+        $this->assertFallsBack('/nonexistent/ingest', 'ingest binary /nonexistent/ingest is missing or not executable');
+    }
+
+    #[Test]
+    public function extractFile_givenAFailingBinary_fallsBackToThePhpCollectorAndLogsWhy(): void
+    {
+        $binary = $this->createBinary(<<<'SH'
+            echo '{"error":"Line 1: boom"}'
+            exit 1
+            SH);
+
+        try {
+            $this->assertFallsBack($binary, 'ingest facts exited with 1: Line 1: boom');
         } finally {
             unlink($binary);
         }
@@ -195,6 +249,60 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
         // Assert
         $this->assertSame($dungeon->id, $reference->dungeonIdsByChallengeModeId[(int)$dungeon->challenge_mode_id] ?? null);
         $this->assertSame($reference->toJson(), NpcWorthFactsReference::fromJson($reference->toJson())->toJson());
+    }
+
+    private function assertFallsBack(string $binary, string $expectedCause): void
+    {
+        // Arrange
+        $dungeon  = Dungeon::query()->where('challenge_mode_id', '>', 0)->orderBy('id')->firstOrFail();
+        $unit     = 'Creature-0-1-2-3-995852-0000000001';
+        $logPath  = sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir());
+        $advanced = sprintf('%s,0000000000000000,%%d,10000,0,0,1470,0,0,0,0,9916,9916,0,4593.88,-5211.15,2514,0.1991,90', $unit);
+        file_put_contents($logPath, implode(PHP_EOL, [
+            '11/25/2026 09:54:06.0002  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.0.5,PROJECT_ID,1',
+            sprintf('11/25/2026 09:54:06.1002  CHALLENGE_MODE_START,"Dungeon",%d,%d,12,[9,10]', $dungeon->map_id, $dungeon->challenge_mode_id),
+            sprintf('11/25/2026 09:54:07.0002  SPELL_DAMAGE,Player-1-00000001,"S",0x511,0x80000000,%s,"T",0xa48,0x80000000,900001,"Strike",0x8,%s,100,100,-1,8,0,0,0,nil,nil,nil,AOE', $unit, sprintf($advanced, 10000)),
+            sprintf('11/25/2026 09:54:08.0002  UNIT_DIED,0000000000000000,nil,0x80000000,0x80000000,%s,"T",0xa48,0x80000000,0', $unit),
+        ]) . PHP_EOL);
+
+        $log     = new ArrayObject();
+        $logging = new class($log) implements NpcWorthSubprocessDataExtractorLoggingInterface {
+            /**
+             * @param ArrayObject<int, string> $log
+             */
+            public function __construct(private readonly ArrayObject $log)
+            {
+            }
+
+            public function extractFileSubprocessFailedFallingBack(string $combatLogFilePath, string $cause): void
+            {
+                $this->log->append(sprintf('%s: %s', basename($combatLogFilePath), $cause));
+            }
+        };
+        $extractor = new NpcWorthSubprocessDataExtractor(
+            new NpcWorthFactsProcess($binary, 10),
+            new NpcWorthFactsReferenceFactory(),
+            new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()),
+            app(CombatLogAffixGroupResolver::class),
+            app(CombatLogServiceInterface::class),
+            $logging,
+        );
+
+        try {
+            // Act
+            $extractor->extractFile(new ExtractedDataResult(), $logPath, null);
+        } finally {
+            unlink($logPath);
+        }
+
+        // Assert
+        $this->assertSame([sprintf('run_9995850_segment_1.txt: %s', $expectedCause)], $log->getArrayCopy());
+        $this->assertSame(1, CombatLogNpcWorthObservation::query()->where('combat_log_path', $logPath)->count());
+        $row = CombatLogNpcWorthObservation::query()->where('combat_log_path', $logPath)->sole();
+        $this->assertSame(995_852, $row->npc_id);
+        $this->assertSame($dungeon->id, $row->dungeon_id);
+        $this->assertSame(1, $row->units_killed);
+        $this->assertSame(12, $row->key_level);
     }
 
     /**
@@ -248,6 +356,7 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
             new NpcWorthFactsPersister(new CombatLogNpcWorthObservationRepository(), new CombatLogPullObservationRepository()),
             $affixGroupResolver,
             app(CombatLogServiceInterface::class),
+            $this->createStubPublic(NpcWorthSubprocessDataExtractorLoggingInterface::class),
         );
     }
 
@@ -268,7 +377,8 @@ final class NpcWorthSubprocessDataExtractorTest extends PublicTestCase
 
     private function cleanUpTestData(): void
     {
-        CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->delete();
-        CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->delete();
+        $paths = [self::COMBAT_LOG_PATH, sprintf('%s/run_9995850_segment_1.txt', sys_get_temp_dir())];
+        CombatLogNpcWorthObservation::query()->whereIn('combat_log_path', $paths)->delete();
+        CombatLogPullObservation::query()->whereIn('combat_log_path', $paths)->delete();
     }
 }

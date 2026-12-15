@@ -35,16 +35,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Restore the cargo cache
+        id: cargo-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             rust/target
-          key: rust-ingest-${{ hashFiles('rust/Cargo.lock') }}
+          key: rust-ingest-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
 
+      # Installs the version rust/rust-toolchain.toml pins
       - name: Toolchain
-        run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+        run: rustup toolchain install && rustup component add clippy rustfmt
 
       - name: Format
         run: cargo fmt --check
@@ -56,11 +58,11 @@ jobs:
         run: cargo test --locked
 
       - name: Save the cargo cache
-        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master'
+        if: steps.cargo-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             rust/target
-          key: rust-ingest-${{ hashFiles('rust/Cargo.lock') }}
+          key: rust-ingest-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}

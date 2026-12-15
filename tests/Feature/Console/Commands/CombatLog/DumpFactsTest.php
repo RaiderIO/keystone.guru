@@ -18,9 +18,12 @@ final class DumpFactsTest extends PublicTestCase
 {
     private const string FIXTURES = 'rust/ingest/tests/fixtures';
 
+    /**
+     * @param array<string, string> $runContext
+     */
     #[Test]
     #[DataProvider('fixtureProvider')]
-    public function handle_givenASyntheticFixture_writesTheCommittedFacts(string $fixture): void
+    public function handle_givenASyntheticFixture_writesTheCommittedFacts(string $fixture, array $runContext): void
     {
         // Arrange
         $expected = file_get_contents(base_path(sprintf('%s/%s.facts.json', self::FIXTURES, $fixture)));
@@ -29,6 +32,7 @@ final class DumpFactsTest extends PublicTestCase
         $exitCode = Artisan::call('combatlog:dumpfacts', [
             'files'       => [base_path(sprintf('%s/%s.txt', self::FIXTURES, $fixture))],
             '--reference' => base_path(sprintf('%s/reference.json', self::FIXTURES)),
+            ...$runContext,
         ]);
 
         // Assert
@@ -37,14 +41,16 @@ final class DumpFactsTest extends PublicTestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{string, array<string, string>}>
      */
     public static function fixtureProvider(): array
     {
         return [
-            'challenge mode'       => ['npcworth_challenge_mode'],
-            'zone change'          => ['npcworth_zone_change'],
-            'advanced logging off' => ['npcworth_advanced_logging_off'],
+            'challenge mode'       => ['npcworth_challenge_mode', []],
+            'zone change'          => ['npcworth_zone_change', []],
+            'advanced logging off' => ['npcworth_advanced_logging_off', []],
+            // The run context the Rust fixtures test passes too
+            'run context' => ['npcworth_run_context', ['--key-level' => '14', '--affix-ids' => '9,152']],
         ];
     }
 

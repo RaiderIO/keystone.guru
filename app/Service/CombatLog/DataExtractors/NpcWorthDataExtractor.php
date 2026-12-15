@@ -5,6 +5,7 @@ namespace App\Service\CombatLog\DataExtractors;
 use App\Models\Spell\KnownSpell;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthContext;
 use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsCollector;
+use App\Service\CombatLog\DataExtractors\NpcWorth\NpcWorthFactsReference;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use App\Service\CombatLog\Filters\UnitDefeatedFilter;
@@ -30,9 +31,20 @@ class NpcWorthDataExtractor implements DataExtractorInterface
     /** @var array<string, int|null> "<dungeon id>|<affix ids>" => the affix group id of the dungeon seen with them */
     private array $affixGroupIds = [];
 
-    public function __construct(private readonly NpcWorthFactsPersister $persister)
-    {
-        $this->collector = new NpcWorthFactsCollector(new UnitDefeatedFilter(), KnownSpell::combatLogBlockedSpellIds());
+    /**
+     * @param NpcWorthFactsReference|null $reference the encounter NPCs and spell and health lists to use instead of the
+     *                                               database's and the code's
+     */
+    public function __construct(
+        private readonly NpcWorthFactsPersister $persister,
+        ?NpcWorthFactsReference                 $reference = null,
+    ) {
+        $this->collector = $reference === null ?
+            new NpcWorthFactsCollector(new UnitDefeatedFilter(), KnownSpell::combatLogBlockedSpellIds()) :
+            new NpcWorthFactsCollector(
+                new UnitDefeatedFilter($reference->encounterNpcIds, $reference->defeatedPercentages, $reference->charmSpellIds),
+                $reference->blockedSpellIds,
+            );
     }
 
     public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void

@@ -3,6 +3,7 @@
 namespace App\Service\CombatLog\DataExtractors\NpcWorth;
 
 use JsonException;
+use UnexpectedValueException;
 
 /**
  * The NpcWorth facts of one combat log file: the observation rows before the file's identity (run key, path), the
@@ -12,6 +13,17 @@ use JsonException;
 final readonly class NpcWorthFacts
 {
     public const string EXTRACTOR = 'npcworth';
+
+    private const array NPC_ROW_KEYS = [
+        'affix_ids', 'damage_done', 'damage_taken', 'dungeon_id', 'engaged_ms', 'key_level', 'killed_damage_taken',
+        'killed_max_hp', 'max_hp', 'npc_id', 'player_deaths', 'run_index', 'spells', 'units_engaged', 'units_killed',
+        'units_seen', 'units_summoned',
+    ];
+
+    private const array PULL_ROW_KEYS = [
+        'affix_ids', 'dungeon_id', 'duration_ms', 'encounter_id', 'key_level', 'killed_max_hp', 'npcs',
+        'party_spec_ids', 'player_deaths', 'pull_index', 'run_index',
+    ];
 
     /**
      * @param list<array<string, mixed>> $npcRows  see {@see NpcWorthObservationRow::toFacts()}
@@ -47,14 +59,20 @@ final readonly class NpcWorthFacts
     }
 
     /**
-     * @throws JsonException
+     * @throws JsonException            when the JSON does not decode
+     * @throws UnexpectedValueException when it decodes into something other than NpcWorth facts
      */
     public static function fromJson(string $json): self
     {
-        /** @var array{npc_worth_observations: list<array<string, mixed>>, pull_observations: list<array<string, mixed>>} $facts */
         $facts = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        if (!is_array($facts) || ($facts['extractor'] ?? null) !== self::EXTRACTOR) {
+            throw new UnexpectedValueException(sprintf('Not %s facts', self::EXTRACTOR));
+        }
 
-        return new self($facts['npc_worth_observations'], $facts['pull_observations']);
+        return new self(
+            self::validRows($facts, 'npc_worth_observations', self::NPC_ROW_KEYS, 'spells'),
+            self::validRows($facts, 'pull_observations', self::PULL_ROW_KEYS, 'npcs'),
+        );
     }
 
     /**
@@ -67,6 +85,30 @@ final readonly class NpcWorthFacts
             'npc_worth_observations' => array_map(static fn(array $row) => self::canonicalRow($row, 'spells'), $this->npcRows),
             'pull_observations'      => array_map(static fn(array $row) => self::canonicalRow($row, 'npcs'), $this->pullRows),
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+    }
+
+    /**
+     * @param  array<mixed>               $facts
+     * @param  list<string>               $keys
+     * @return list<array<string, mixed>>
+     *
+     * @throws UnexpectedValueException
+     */
+    private static function validRows(array $facts, string $name, array $keys, string $mapKey): array
+    {
+        $rows = $facts[$name] ?? null;
+        if (!is_array($rows) || !array_is_list($rows)) {
+            throw new UnexpectedValueException(sprintf('%s is not a list', $name));
+        }
+
+        foreach ($rows as $index => $row) {
+            if (!is_array($row) || array_diff($keys, array_keys($row)) !== [] || !is_array($row[$mapKey])) {
+                throw new UnexpectedValueException(sprintf('%s row %d lacks a required key', $name, $index));
+            }
+        }
+
+        /** @var list<array<string, mixed>> $rows */
+        return $rows;
     }
 
     /**

@@ -1,7 +1,8 @@
 //! `ingest facts [--extractor=npcworth] --reference=<file> [--key-level=N] [--affix-ids=a,b] <file>...`
 //!
 //! Writes the facts of each file as one line of canonical JSON, or an `{"error": ...}` line when a
-//! file fails, exactly as `php artisan combatlog:dumpfacts` does. Exits with 1 when any file failed.
+//! file fails (the message also goes to stderr), exactly as `php artisan combatlog:dumpfacts` does.
+//! Exits with 1 when any file failed.
 
 use std::io::{self, Write};
 use std::path::Path;
@@ -90,6 +91,7 @@ fn run(arguments: &[String]) -> Result<bool, String> {
             Ok(facts) => facts.to_string(),
             Err(message) => {
                 succeeded = false;
+                eprintln!("{message}");
                 serde_json::json!({ "error": message }).to_string()
             }
         };
