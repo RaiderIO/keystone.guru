@@ -2,27 +2,8 @@
 
 namespace App\Service\DungeonRoute\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class DungeonRouteSeasonContinuationServiceLogging extends StructuredLogging implements DungeonRouteSeasonContinuationServiceLoggingInterface
+class DungeonRouteSeasonContinuationServiceLogging extends EventStructuredLogging implements DungeonRouteSeasonContinuationServiceLoggingInterface
 {
-    public function continueInNewerSeasonStart(int $sourceDungeonRouteId): void
-    {
-        $this->start(__METHOD__, get_defined_vars());
-    }
-
-    public function continueInNewerSeasonNoContinuationSeason(int $sourceDungeonRouteId): void
-    {
-        $this->info(__METHOD__, get_defined_vars());
-    }
-
-    public function continueInNewerSeasonFailed(int $sourceDungeonRouteId, int $continuationDungeonRouteId): void
-    {
-        $this->error(__METHOD__, get_defined_vars());
-    }
-
-    public function continueInNewerSeasonEnd(int $continuationDungeonRouteId, int $seasonId): void
-    {
-        $this->end(__METHOD__, get_defined_vars());
-    }
 }

@@ -2,43 +2,48 @@
 
 namespace App\Service\DungeonRoute\Logging;
 
-use Exception;
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
 
-interface DungeonRouteServiceLoggingInterface
+/**
+ * @method void updatePopularityStart()
+ * @method void updatePopularityEnd(int $updatedRouteCount)
+ * @method void updateRatingStart()
+ * @method void updateRatingEnd(int $updatedRouteCount)
+ * @method void refreshOutdatedThumbnailsStart()
+ * @method void refreshOutdatedThumbnailsEnd(int $queuedRouteCount, bool $sendResult)
+ * @method void deleteOutdatedDungeonRoutesStart()
+ * @method void deleteOutdatedDungeonRouteException(int $dungeonRouteId, \Exception $ex)
+ * @method void deleteOutdatedDungeonRoutesEnd(int $deletedRouteCount)
+ * @method void touchRoutesForTeamStart(int $teamId)
+ * @method void touchRoutesForTeamEnd(int $teamId, int $updatedRouteCount)
+ * @method void publishScheduledDungeonRoutesStart()
+ * @method void publishScheduledDungeonRoutesEnd(int $publishedCount)
+ * @method void publishScheduledDungeonRouteSkippedSchedulerNotAllowed(int $dungeonRouteId, int $scheduledPublishId, ?int $userId)
+ * @method void publishScheduledDungeonRouteSkippedNoPatreon(int $dungeonRouteId, int $scheduledPublishId)
+ * @method void publishScheduledDungeonRouteSkippedInactiveDungeon(int $dungeonRouteId, int $dungeonId, int $scheduledPublishId)
+ * @method void publishScheduledDungeonRouteSkippedUpgradeDraft(int $dungeonRouteId, int $scheduledPublishId)
+ * @method void publishScheduledDungeonRouteSkippedRequiredEnemiesNotKilled(int $dungeonRouteId, int $scheduledPublishId)
+ */
+#[LogEvent('updatePopularityStart')]
+#[LogEvent('updatePopularityEnd')]
+#[LogEvent('updateRatingStart')]
+#[LogEvent('updateRatingEnd')]
+#[LogEvent('refreshOutdatedThumbnailsStart')]
+#[LogEvent('refreshOutdatedThumbnailsEnd')]
+#[LogEvent('deleteOutdatedDungeonRoutesStart')]
+#[LogEvent('deleteOutdatedDungeonRouteException', Level::Error)]
+#[LogEvent('deleteOutdatedDungeonRoutesEnd')]
+#[LogEvent('touchRoutesForTeamStart')]
+#[LogEvent('touchRoutesForTeamEnd')]
+#[LogEvent('publishScheduledDungeonRoutesStart')]
+#[LogEvent('publishScheduledDungeonRoutesEnd')]
+#[LogEvent('publishScheduledDungeonRouteSkippedSchedulerNotAllowed', Level::Warning)]
+#[LogEvent('publishScheduledDungeonRouteSkippedNoPatreon', Level::Error)]
+#[LogEvent('publishScheduledDungeonRouteSkippedInactiveDungeon', Level::Error)]
+#[LogEvent('publishScheduledDungeonRouteSkippedUpgradeDraft', Level::Warning)]
+#[LogEvent('publishScheduledDungeonRouteSkippedRequiredEnemiesNotKilled', Level::Error)]
+interface DungeonRouteServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function updatePopularityStart(): void;
-
-    public function updatePopularityEnd(int $updatedRouteCount): void;
-
-    public function updateRatingStart(): void;
-
-    public function updateRatingEnd(int $updatedRouteCount): void;
-
-    public function refreshOutdatedThumbnailsStart(): void;
-
-    public function refreshOutdatedThumbnailsEnd(int $queuedRouteCount, bool $sendResult): void;
-
-    public function deleteOutdatedDungeonRoutesStart(): void;
-
-    public function deleteOutdatedDungeonRouteException(int $dungeonRouteId, Exception $ex): void;
-
-    public function deleteOutdatedDungeonRoutesEnd(int $deletedRouteCount): void;
-
-    public function touchRoutesForTeamStart(int $teamId): void;
-
-    public function touchRoutesForTeamEnd(int $teamId, int $updatedRouteCount): void;
-
-    public function publishScheduledDungeonRoutesStart(): void;
-
-    public function publishScheduledDungeonRoutesEnd(int $publishedCount): void;
-
-    public function publishScheduledDungeonRouteSkippedSchedulerNotAllowed(int $dungeonRouteId, int $scheduledPublishId, ?int $userId): void;
-
-    public function publishScheduledDungeonRouteSkippedNoPatreon(int $dungeonRouteId, int $scheduledPublishId): void;
-
-    public function publishScheduledDungeonRouteSkippedInactiveDungeon(int $dungeonRouteId, int $dungeonId, int $scheduledPublishId): void;
-
-    public function publishScheduledDungeonRouteSkippedUpgradeDraft(int $dungeonRouteId, int $scheduledPublishId): void;
-
-    public function publishScheduledDungeonRouteSkippedRequiredEnemiesNotKilled(int $dungeonRouteId, int $scheduledPublishId): void;
 }
