@@ -218,7 +218,7 @@ describe('AdminEnemyMultiEdit', () => {
         expect(map.getMapState()).toBeInstanceOf(EnemyMultiEditEnemySelection);
         expect(inside.isSelectable()).toBe(true);
         expect(outside.isSelectable()).toBe(false);
-        expect(document.body.textContent).toContain('js.enemy_multi_edit_title {"count":1}');
+        expect(document.body.textContent).toContain('js.enemy_multi_edit_title {"count":"1"}');
     });
 
     test('select_givenNoEnemies_showsANotificationInsteadOfAPopup', () => {

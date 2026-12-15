@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {Attribute} from '../models/attribute.ts';
 import {Icon} from '../models/icon.ts';
@@ -127,8 +126,7 @@ export class FloorUnion extends Icon {
     }
 
     /**
-     *
-     * @private
+     * @inheritDoc
      */
     _refreshVisual() {
         console.assert(this instanceof Icon, 'this is not an Icon', this);

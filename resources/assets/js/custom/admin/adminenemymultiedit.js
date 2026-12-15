@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {DungeonMap} from '../dungeonmap.js';
 import {EnemyMultiEditEnemySelection} from '../mapstate/enemyselection/enemymultieditenemyselection.js';
 import {MapObject} from '../models/mapobject.ts';
@@ -72,7 +71,7 @@ export class AdminEnemyMultiEdit {
     }
 
     /**
-     * @param {{bounds: L.LatLngBounds}} drawnEvent
+     * @param {L.LeafletEvent & {bounds: L.LatLngBounds}} drawnEvent
      * @private
      */
     _onSelectionDrawn(drawnEvent) {
@@ -129,7 +128,7 @@ export class AdminEnemyMultiEdit {
 
         let html = templateEnemy._getPopupHtml(null, {
             id: ENEMY_MULTI_EDIT_POPUP_ID,
-            title: lang.get('js.enemy_multi_edit_title', {count: this.enemies.length}),
+            title: lang.get('js.enemy_multi_edit_title', {count: String(this.enemies.length)}),
             isAttributeIncluded: function (attribute) {
                 return self._attributes.includes(attribute);
             },
@@ -155,7 +154,7 @@ export class AdminEnemyMultiEdit {
             maxWidth: 400,
             minWidth: 300,
             className: 'popupCustom',
-        }).setLatLng(latLng).setContent(html);
+        }).setLatLng(latLng).setContent(/** @type {string} */ (html));
 
         this._popup.on('remove', function () {
             self._popup = null;
@@ -203,7 +202,7 @@ export class AdminEnemyMultiEdit {
 
     /**
      * @param {Attribute} attribute
-     * @returns {jQuery}
+     * @returns {JQuery}
      * @private
      */
     _getElement(attribute) {

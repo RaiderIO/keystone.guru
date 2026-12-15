@@ -732,7 +732,7 @@ export class DungeonMap extends Signalable {
      * Create instances of all controls that will be added to the map (UI on the map itself)
      * @param editableLayers
      * @returns {*[]}
-     * @private
+     * @protected
      */
     _getMapControls(editableLayers) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);

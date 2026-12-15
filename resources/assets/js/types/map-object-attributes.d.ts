@@ -17,3 +17,11 @@ declare module '../custom/models/icon.js' {
         lng: number;
     }
 }
+
+declare module '../custom/admin/adminfloorunion.js' {
+    interface FloorUnion {
+        target_floor_id: number;
+        size: number;
+        rotation: number;
+    }
+}
