@@ -77,14 +77,14 @@ $worthScoresByDungeon = $worthScores->groupBy(static fn(NpcWorthScore $score) =>
                 <tr>
                     <td>{{ $keyLevelLabel($worthScore) }}</td>
                     <td>
-                        @if($worthScore->score === null)
+                        @if($worthScore->getRoundedScore() === null)
                             {{ $none }}
                         @else
                             <span @class([
                                 'fw-bold',
-                                'text-success' => $worthScore->score >= 0.5,
-                                'text-danger'  => $worthScore->score <= -0.5,
-                            ])>{{ sprintf('%+.1f', $worthScore->score) }}</span>
+                                'text-success' => $worthScore->getRoundedScore() >= 0.5,
+                                'text-danger'  => $worthScore->getRoundedScore() <= -0.5,
+                            ])>{{ $worthScore->getFormattedScore() }}</span>
                         @endif
                     </td>
                     <td>

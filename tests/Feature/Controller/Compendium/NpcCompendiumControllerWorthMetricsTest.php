@@ -116,10 +116,11 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
         $otherNpc = $this->createNpcWithEnemyForces('Test Demon Fly', $mappingVersion->id, 10);
         foreach ([$npc, $otherNpc] as $metricNpc) {
             NpcWorthMetric::factory()->create([
-                'dungeon_id'          => $dungeon->id,
-                'npc_id'              => $metricNpc->id,
-                'key_level_min'       => 7,
-                'key_level_max'       => 11,
+                'dungeon_id' => $dungeon->id,
+                'npc_id'     => $metricNpc->id,
+                // A bracket no real row uses, so the test owns its median
+                'key_level_min'       => 97,
+                'key_level_max'       => 98,
                 'run_count'           => 10,
                 'runs_seen'           => 10,
                 'runs_killed'         => 8,
@@ -142,12 +143,12 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
         $response->assertSeeTextInOrder([
             __('view_compendium.npc.sections.worth_metrics.header_score'),
             __('view_compendium.npc.sections.worth_metrics.header_killed'),
-            '+7 to +11',
+            '+97 to +98',
             '+0.6',
             '80% (8 of 10)',
             __('view_compendium.npc.sections.worth_metrics.components_toggle'),
             __('view_compendium.npc.sections.worth_metrics.header_value'),
-            '+7 to +11',
+            '+97 to +98',
             '1.50x (50.0k per force)',
             '1.00x',
         ]);

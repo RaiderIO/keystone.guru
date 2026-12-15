@@ -5,27 +5,33 @@ namespace App\Service\Npc;
 use App\Logic\NpcWorth\NpcWorthScoreCalculator;
 use App\Models\Dungeon;
 use App\Models\Enemy;
+use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcEnemyForces;
 use App\Models\Npc\NpcWorthMetric;
 use App\Repositories\Interfaces\Npc\NpcWorthMetricRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Npc\Dtos\NpcWorthScore;
+use App\Service\Npc\Logging\NpcWorthScoreServiceLoggingInterface;
 use Illuminate\Support\Collection;
+use Throwable;
 
 class NpcWorthScoreService implements NpcWorthScoreServiceInterface
 {
     public function __construct(
-        private readonly NpcWorthMetricRepositoryInterface $npcWorthMetricRepository,
-        private readonly CacheServiceInterface             $cacheService,
+        private readonly NpcWorthMetricRepositoryInterface    $npcWorthMetricRepository,
+        private readonly CacheServiceInterface                $cacheService,
+        private readonly NpcWorthScoreServiceLoggingInterface $log,
     ) {
     }
 
-    public function getScoresForDungeon(Dungeon $dungeon): Collection
+    public function getScoresForDungeon(Dungeon $dungeon, ?MappingVersion $mappingVersion = null): Collection
     {
         $metrics = $this->npcWorthMetricRepository->getForDungeon($dungeon->id, $this->getMinRuns());
 
-        return $metrics->isEmpty() ? collect() : $this->createCalculator($dungeon)->calculate($metrics);
+        return $metrics->isEmpty()
+            ? collect()
+            : $this->createCalculator($mappingVersion ?? $dungeon->getCurrentMappingVersionOrDefault(null))->calculate($metrics);
     }
 
     public function getScoresForNpc(Npc $npc): Collection
@@ -48,27 +54,43 @@ class NpcWorthScoreService implements NpcWorthScoreServiceInterface
             ->values();
     }
 
-    public function getMapContextScores(Dungeon $dungeon): array
+    public function getMapContextScores(Dungeon $dungeon, MappingVersion $mappingVersion): array
     {
-        return $this->cacheService->remember(
-            sprintf('npc_worth_scores_%d', $dungeon->id),
-            fn() => $this->getScoresForDungeon($dungeon)
-                ->groupBy(static fn(NpcWorthScore $score) => $score->metric->npc_id)
-                ->map(static fn(Collection $scores) => $scores
-                    ->map(static fn(NpcWorthScore $score) => $score->toMapContextArray())
-                    ->values()
-                    ->all())
-                ->all(),
-            '1 hour',
-        );
+        try {
+            return $this->cacheService->rememberInHash(
+                $this->getMapContextScoresHashKey($dungeon->id),
+                (string)$mappingVersion->id,
+                fn() => $this->getScoresForDungeon($dungeon, $mappingVersion)
+                    ->groupBy(static fn(NpcWorthScore $score) => $score->metric->npc_id)
+                    ->map(static fn(Collection $scores) => $scores
+                        ->map(static fn(NpcWorthScore $score) => $score->toMapContextArray())
+                        ->values()
+                        ->all())
+                    ->all(),
+                '1 hour',
+            );
+        } catch (Throwable $e) {
+            $this->log->getMapContextScoresFailed($dungeon->id, $mappingVersion->id, $e);
+
+            return [];
+        }
     }
 
-    private function createCalculator(?Dungeon $dungeon): NpcWorthScoreCalculator
+    public function forgetMapContextScores(int $dungeonId): void
+    {
+        $this->cacheService->dropHashCache($this->getMapContextScoresHashKey($dungeonId));
+    }
+
+    private function getMapContextScoresHashKey(int $dungeonId): string
+    {
+        return sprintf('npc_worth_scores_%d', $dungeonId);
+    }
+
+    private function createCalculator(?MappingVersion $mappingVersion): NpcWorthScoreCalculator
     {
         $enemyForcesByNpcId = [];
         $aoeFactorByNpcId   = [];
 
-        $mappingVersion = $dungeon?->getCurrentMappingVersionOrDefault(null);
         if ($mappingVersion !== null) {
             $enemyForcesByNpcId = NpcEnemyForces::query()
                 ->where('mapping_version_id', $mappingVersion->id)

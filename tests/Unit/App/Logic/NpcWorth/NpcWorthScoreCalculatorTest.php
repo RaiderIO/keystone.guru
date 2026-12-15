@@ -147,6 +147,24 @@ final class NpcWorthScoreCalculatorTest extends TestCase
     }
 
     #[Test]
+    public function calculate_givenLessThanAUnitMinuteInCombat_leavesTheAnnoyanceOut(): void
+    {
+        // Arrange
+        $calculator = $this->createCalculator();
+        // 10 kicks in 30 unit-seconds would read as 20 per unit-minute
+        $metrics = $this->createDungeonMetrics([
+            self::MEDIAN_NPC_ID => ['engaged_ms' => 30_000, 'casts_interrupted' => 10],
+        ]);
+
+        // Act
+        $scores = $calculator->calculate($metrics);
+
+        // Assert
+        $this->assertNull($this->findScore($scores, self::MEDIAN_NPC_ID)->annoyance);
+        $this->assertScores([self::MEDIAN_NPC_ID => 0.0], $scores);
+    }
+
+    #[Test]
     public function calculate_givenPlayerDeathsWithEnoughRuns_subtractsTheDeathsPerRun(): void
     {
         // Arrange

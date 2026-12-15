@@ -37,6 +37,27 @@ readonly class NpcWorthScore
     }
 
     /**
+     * The score as shown: one decimal, never negative zero.
+     */
+    public function getRoundedScore(): ?float
+    {
+        return $this->score === null ? null : round($this->score, 1) + 0.0;
+    }
+
+    /**
+     * The rounded score with a sign when positive: "+1.2", "0.0", "-0.8".
+     */
+    public function getFormattedScore(): ?string
+    {
+        $roundedScore = $this->getRoundedScore();
+        if ($roundedScore === null) {
+            return null;
+        }
+
+        return sprintf($roundedScore > 0 ? '+%.1f' : '%.1f', $roundedScore);
+    }
+
+    /**
      * The compact form the enemy map tooltip reads.
      *
      * @return array{key_level_min: int, key_level_max: int|null, run_count: int, score: float|null, kill_rate: float|null, wipe_rate: float|null}
@@ -50,7 +71,7 @@ readonly class NpcWorthScore
             'key_level_min' => $this->metric->key_level_min,
             'key_level_max' => $this->metric->key_level_max,
             'run_count'     => $this->metric->run_count,
-            'score'         => $this->score === null ? null : round($this->score, 1),
+            'score'         => $this->getRoundedScore(),
             'kill_rate'     => $killRate === null ? null : round($killRate, 2),
             'wipe_rate'     => $wipeRate === null ? null : round($wipeRate, 2),
         ];

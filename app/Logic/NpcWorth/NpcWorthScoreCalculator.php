@@ -24,6 +24,9 @@ class NpcWorthScoreCalculator
     /** Keeps one NPC that barely hits, or hits very hard, from outweighing every other component */
     public const float MAX_ABS_LOG2_DANGER = 2.0;
 
+    /** Below one unit-minute in combat, a handful of kicks reads as an absurd rate per minute */
+    public const int MIN_ENGAGED_MS_FOR_ANNOYANCE = 60_000;
+
     public const float AOE_FACTOR_ALONE = 0.7;
     public const float AOE_FACTOR_PAIR  = 0.85;
     public const float AOE_FACTOR_PACK  = 1.0;
@@ -86,7 +89,7 @@ class NpcWorthScoreCalculator
             ? $damagePerForce / $medianDamagePerForce
             : null;
 
-        $annoyance = $metric->engaged_ms > 0
+        $annoyance = $metric->engaged_ms >= self::MIN_ENGAGED_MS_FOR_ANNOYANCE
             ? ($metric->casts_interrupted + $metric->dispelled + $metric->purged) / ($metric->engaged_ms / 60_000)
             : null;
 

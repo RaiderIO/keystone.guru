@@ -52,7 +52,7 @@ abstract class MapContextBase implements Arrayable
             'enemies'         => $this->getEnemies(),
             'echoChannelName' => $this->getEchoChannelName(),
             'visibleFloors'   => $this->getVisibleFloors(),
-            'npcWorthScores'  => app(NpcWorthScoreServiceInterface::class)->getMapContextScores($this->dungeon),
+            'npcWorthScores'  => app(NpcWorthScoreServiceInterface::class)->getMapContextScores($this->dungeon, $this->mappingVersion),
         ]);
     }
 }

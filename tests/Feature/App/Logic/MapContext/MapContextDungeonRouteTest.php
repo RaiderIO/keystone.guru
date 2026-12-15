@@ -3,6 +3,7 @@
 namespace Tests\Feature\App\Logic\MapContext;
 
 use App\Logic\MapContext\Map\MapContextDungeonRoute;
+use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteEnemyRaidMarker;
 use App\Models\Enemy;
@@ -238,14 +239,26 @@ final class MapContextDungeonRouteTest extends PublicTestCase
     public function toArray_givenWorthScoresOfTheDungeon_emitsThemForTheEnemyTooltip(): void
     {
         // Arrange
-        $dungeonRoute   = $this->createDungeonRoute();
+        // A route on an older mapping version, so the scores must follow the route's version and not the current one
+        $dungeon             = Dungeon::query()->where('active', true)->has('mappingVersions', '>', 1)->firstOrFail();
+        $olderMappingVersion = $dungeon->mappingVersions()
+            ->whereKeyNot($dungeon->getCurrentMappingVersionOrDefault(null)?->id)
+            ->firstOrFail();
+        $dungeonRoute = DungeonRoute::factory()->create([
+            'expires_at'         => null,
+            'dungeon_id'         => $dungeon->id,
+            'mapping_version_id' => $olderMappingVersion->id,
+        ]);
         $npcWorthScores = [
             123 => [['key_level_min' => 7, 'key_level_max' => 11, 'run_count' => 10, 'score' => 1.2, 'kill_rate' => 0.8, 'wipe_rate' => null]],
         ];
         $npcWorthScoreService = $this->createMock(NpcWorthScoreServiceInterface::class);
         $npcWorthScoreService->expects($this->once())
             ->method('getMapContextScores')
-            ->with($this->callback(static fn($dungeon) => $dungeon->id === $dungeonRoute->dungeon_id))
+            ->with(
+                $this->callback(static fn($dungeon) => $dungeon->id === $dungeonRoute->dungeon_id),
+                $this->callback(static fn($mappingVersion) => $mappingVersion->id === $dungeonRoute->mapping_version_id),
+            )
             ->willReturn($npcWorthScores);
         $this->app->instance(NpcWorthScoreServiceInterface::class, $npcWorthScoreService);
 
@@ -257,6 +270,29 @@ final class MapContextDungeonRouteTest extends PublicTestCase
 
             // Assert
             $this->assertSame($npcWorthScores, $mapContext['npcWorthScores'] ?? null);
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function toArray_givenNoWorthScores_leavesTheKeyOut(): void
+    {
+        // Arrange
+        $dungeonRoute         = $this->createDungeonRoute();
+        $npcWorthScoreService = $this->createMock(NpcWorthScoreServiceInterface::class);
+        $npcWorthScoreService->method('getMapContextScores')->willReturn([]);
+        $this->app->instance(NpcWorthScoreServiceInterface::class, $npcWorthScoreService);
+
+        try {
+            // Act
+            $mapContext = app(MapContextServiceInterface::class)
+                ->createMapContextDungeonRoute($dungeonRoute, MapFacadeStyle::SplitFloors, false)
+                ->toArray();
+
+            // Assert
+            $this->assertArrayHasKey('visibleFloors', $mapContext);
+            $this->assertArrayNotHasKey('npcWorthScores', $mapContext);
         } finally {
             $dungeonRoute->delete();
         }

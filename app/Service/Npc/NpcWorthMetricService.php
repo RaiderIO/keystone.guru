@@ -22,6 +22,7 @@ class NpcWorthMetricService implements NpcWorthMetricServiceInterface
         private readonly CombatLogPullObservationRepositoryInterface     $combatLogPullObservationRepository,
         private readonly NpcWorthMetricRepositoryInterface               $npcWorthMetricRepository,
         private readonly NpcRepositoryInterface                          $npcRepository,
+        private readonly NpcWorthScoreServiceInterface                   $npcWorthScoreService,
         private readonly NpcWorthMetricServiceLoggingInterface           $log,
     ) {
     }
@@ -55,6 +56,7 @@ class NpcWorthMetricService implements NpcWorthMetricServiceInterface
         if ($aggregator->getRunCount() === 0) {
             $this->log->buildDungeonNoRuns($dungeonId);
             $this->npcWorthMetricRepository->replaceForDungeon($dungeonId, []);
+            $this->npcWorthScoreService->forgetMapContextScores($dungeonId);
 
             return new NpcWorthMetricBuildResult($dungeonId, 0, 0);
         }
@@ -74,6 +76,7 @@ class NpcWorthMetricService implements NpcWorthMetricServiceInterface
 
         $rows = $aggregator->getRows($bossNpcIds);
         $this->npcWorthMetricRepository->replaceForDungeon($dungeonId, $rows);
+        $this->npcWorthScoreService->forgetMapContextScores($dungeonId);
 
         $this->log->buildDungeonBuilt($dungeonId, $aggregator->getRunCount(), count($rows));
 

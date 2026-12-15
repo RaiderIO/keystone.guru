@@ -12,6 +12,7 @@ use App\Models\Npc\NpcWorthMetric;
 use App\Repositories\Interfaces\Npc\NpcWorthMetricRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Npc\Dtos\NpcWorthScore;
+use App\Service\Npc\Logging\NpcWorthScoreServiceLoggingInterface;
 use App\Service\Npc\NpcWorthScoreService;
 use App\Service\Npc\NpcWorthScoreServiceInterface;
 use Illuminate\Support\Collection;
@@ -27,9 +28,16 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
 
     private const int ENEMY_PACK_ID_BASE = 999_999_900;
 
+    /** A bracket no real npc_worth_metrics row uses, so the tests own its median */
+    private const int KEY_LEVEL_MIN = 97;
+
+    private const int KEY_LEVEL_MAX = 98;
+
     private Dungeon $dungeon;
 
     private MappingVersion $mappingVersion;
+
+    private MappingVersion $olderMappingVersion;
 
     /** @var list<int> */
     private array $npcIds = [];
@@ -47,13 +55,17 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
 
         $dungeon = Dungeon::query()
             ->where('active', true)
+            ->has('mappingVersions', '>', 1)
             ->get()
             ->first(static fn(Dungeon $dungeon) => $dungeon->getCurrentMappingVersionOrDefault(null) !== null);
-        $this->assertNotNull($dungeon, 'The seeded test database holds no active dungeon with a mapping version');
+        $this->assertNotNull($dungeon, 'The seeded test database holds no active dungeon with two mapping versions');
         $mappingVersion = $dungeon->getCurrentMappingVersionOrDefault(null);
         $this->assertNotNull($mappingVersion);
-        $this->dungeon        = $dungeon;
-        $this->mappingVersion = $mappingVersion;
+        $olderMappingVersion = $dungeon->mappingVersions()->whereKeyNot($mappingVersion->id)->first();
+        $this->assertNotNull($olderMappingVersion);
+        $this->dungeon             = $dungeon;
+        $this->mappingVersion      = $mappingVersion;
+        $this->olderMappingVersion = $olderMappingVersion;
     }
 
     #[\Override]
@@ -135,23 +147,93 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function getScoresForDungeon_givenAnOlderMappingVersion_usesItsEnemyForces(): void
+    {
+        // Arrange
+        $npc = $this->createScoredNpc(20, [3], [], $this->olderMappingVersion);
+
+        // Act
+        $currentScores = $this->getOwnScores(app(NpcWorthScoreServiceInterface::class)->getScoresForDungeon($this->dungeon));
+        $olderScores   = $this->getOwnScores(app(NpcWorthScoreServiceInterface::class)->getScoresForDungeon($this->dungeon, $this->olderMappingVersion));
+
+        // Assert
+        $this->assertNull($currentScores[$npc->id]->score);
+        $this->assertNotNull($olderScores[$npc->id]->score);
+        $this->assertEqualsWithDelta(50_000, $olderScores[$npc->id]->effectiveHealthPerForce, 0.0001);
+    }
+
+    #[Test]
+    public function getMapContextScores_givenAMappingVersion_cachesItsScoresPerDungeonAndMappingVersion(): void
+    {
+        // Arrange
+        $npc          = $this->createScoredNpc(20, [3], [], $this->olderMappingVersion);
+        $cacheService = $this->createMock(CacheServiceInterface::class);
+        $cacheService->expects($this->once())
+            ->method('rememberInHash')
+            ->with(sprintf('npc_worth_scores_%d', $this->dungeon->id), (string)$this->olderMappingVersion->id)
+            ->willReturnCallback(static fn(string $hashKey, string $field, \Closure $value) => $value());
+        $service = $this->createService($cacheService);
+
+        // Act
+        $mapContextScores = $service->getMapContextScores($this->dungeon, $this->olderMappingVersion);
+
+        // Assert
+        $this->assertNotNull($mapContextScores[$npc->id][0]['score'] ?? null);
+    }
+
+    #[Test]
+    public function getMapContextScores_givenTheScoresFailToBuild_logsAndReturnsNoScores(): void
+    {
+        // Arrange
+        $repository = $this->createMock(NpcWorthMetricRepositoryInterface::class);
+        $repository->method('getForDungeon')->willThrowException(new \RuntimeException('no such table'));
+        $cacheService = $this->createMock(CacheServiceInterface::class);
+        $cacheService->method('rememberInHash')
+            ->willReturnCallback(static fn(string $hashKey, string $field, \Closure $value) => $value());
+        $log = $this->createMock(NpcWorthScoreServiceLoggingInterface::class);
+        $log->expects($this->once())->method('getMapContextScoresFailed');
+        $service = new NpcWorthScoreService($repository, $cacheService, $log);
+
+        // Act
+        $mapContextScores = $service->getMapContextScores($this->dungeon, $this->mappingVersion);
+
+        // Assert
+        $this->assertSame([], $mapContextScores);
+    }
+
+    #[Test]
+    public function forgetMapContextScores_givenADungeon_dropsItsHash(): void
+    {
+        // Arrange
+        $cacheService = $this->createMock(CacheServiceInterface::class);
+        $cacheService->expects($this->once())
+            ->method('dropHashCache')
+            ->with(sprintf('npc_worth_scores_%d', $this->dungeon->id));
+        $service = $this->createService($cacheService);
+
+        // Act
+        $service->forgetMapContextScores($this->dungeon->id);
+    }
+
+    #[Test]
     public function getMapContextScores_givenScores_returnsTheCompactFormKeyedByNpcId(): void
     {
         // Arrange
         $npc = $this->createScoredNpc(20, [3], ['run_count' => 10, 'runs_killed' => 8]);
         $this->createScoredNpc(10, [3]);
         $cacheService = $this->createMock(CacheServiceInterface::class);
-        $cacheService->method('remember')->willReturnCallback(static fn(string $key, \Closure $value) => $value());
-        $service = new NpcWorthScoreService(app(NpcWorthMetricRepositoryInterface::class), $cacheService);
+        $cacheService->method('rememberInHash')
+            ->willReturnCallback(static fn(string $hashKey, string $field, \Closure $value) => $value());
+        $service = $this->createService($cacheService);
 
         // Act
-        $mapContextScores = $service->getMapContextScores($this->dungeon);
+        $mapContextScores = $service->getMapContextScores($this->dungeon, $this->mappingVersion);
 
         // Assert
         $this->assertSame([
             [
-                'key_level_min' => 7,
-                'key_level_max' => 11,
+                'key_level_min' => self::KEY_LEVEL_MIN,
+                'key_level_max' => self::KEY_LEVEL_MAX,
                 'run_count'     => 10,
                 'score'         => 0.6,
                 'kill_rate'     => 0.8,
@@ -162,18 +244,24 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
 
     /**
      * Creates an NPC with enemy forces in the current mapping, one placement per pack size, and one metric killing 10
-     * units for 1M damage each in the +7 to +11 bracket.
+     * units for 1M damage each in a bracket of the test's own.
      *
      * @param list<int>            $packSizes
      * @param array<string, mixed> $metricAttributes
+     * @param MappingVersion|null  $mappingVersion   The current one when null
      */
-    private function createScoredNpc(int $enemyForces, array $packSizes, array $metricAttributes = []): Npc
-    {
+    private function createScoredNpc(
+        int             $enemyForces,
+        array           $packSizes,
+        array           $metricAttributes = [],
+        ?MappingVersion $mappingVersion = null,
+    ): Npc {
+        $mappingVersion ??= $this->mappingVersion;
         $npc            = $this->createNpcInDatabase(['name' => 'Test Worth Score Npc']);
         $this->npcIds[] = $npc->id;
 
         NpcEnemyForces::query()->create([
-            'mapping_version_id' => $this->mappingVersion->id,
+            'mapping_version_id' => $mappingVersion->id,
             'npc_id'             => $npc->id,
             'enemy_forces'       => $enemyForces,
         ]);
@@ -182,7 +270,7 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
             $enemyPackId = $packSize === 1 ? null : self::ENEMY_PACK_ID_BASE - count($this->npcIds) * 10 - $index;
             for ($i = 0; $i < ($packSize === 1 ? 1 : $packSize); $i++) {
                 Enemy::factory()->create([
-                    'mapping_version_id' => $this->mappingVersion->id,
+                    'mapping_version_id' => $mappingVersion->id,
                     'npc_id'             => $npc->id,
                     'enemy_pack_id'      => $enemyPackId,
                 ]);
@@ -192,8 +280,8 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
         NpcWorthMetric::factory()->create(array_merge([
             'dungeon_id'          => $this->dungeon->id,
             'npc_id'              => $npc->id,
-            'key_level_min'       => 7,
-            'key_level_max'       => 11,
+            'key_level_min'       => self::KEY_LEVEL_MIN,
+            'key_level_max'       => self::KEY_LEVEL_MAX,
             'run_count'           => 10,
             'runs_seen'           => 10,
             'runs_killed'         => 10,
@@ -208,6 +296,15 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
         ], $metricAttributes));
 
         return $npc;
+    }
+
+    private function createService(CacheServiceInterface $cacheService): NpcWorthScoreService
+    {
+        return new NpcWorthScoreService(
+            app(NpcWorthMetricRepositoryInterface::class),
+            $cacheService,
+            app(NpcWorthScoreServiceLoggingInterface::class),
+        );
     }
 
     /**
