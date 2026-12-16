@@ -140,8 +140,8 @@ class NpcController extends Controller
 
             // Spells, if set
             $spells = $validated['spells'] ?? [];
-            // Clear current spells
-            $npc->npcSpells()->delete();
+            // Deleting every row would reset hidden_for_npc on the spells that stay selected
+            $npc->npcSpells()->whereNotIn('spell_id', $spells)->delete();
             $npcSpellAttributes = [];
             foreach ($spells as $spellId) {
                 $npcSpellAttributes[] = [

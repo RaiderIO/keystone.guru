@@ -10,6 +10,7 @@ use App\Models\Mapping\MappingChangeLog;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcEnemyForces;
+use App\Models\Npc\NpcSpell;
 use App\Models\User;
 use Exception;
 use Illuminate\Database\Events\QueryExecuted;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
+use Tests\Fixtures\Traits\CreatesSameNameNpcSpells;
 use Tests\Fixtures\Traits\CreatesSpell;
 use Tests\TestCases\PublicTestCase;
 
@@ -25,6 +27,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Npc')]
 final class NpcControllerTest extends PublicTestCase
 {
+    use CreatesSameNameNpcSpells;
     use CreatesSpell;
     use ProvidesDungeon;
 
@@ -453,5 +456,49 @@ final class NpcControllerTest extends PublicTestCase
         $this->assertStringNotContainsString(sprintf("width='24px'/> %s (%d)", e($spellName), $spell->id), $html);
         $this->assertStringContainsString(sprintf("<img src='%s'", e(e($spell->icon_url))), $html);
         $this->assertStringContainsString(sprintf('>%s (%d)</option>', e($spellName), $spell->id), $html);
+    }
+
+    #[Test]
+    public function update_givenSpellsKeptAndRemoved_keepsThePerNpcVisibilityOfTheKeptSpells(): void
+    {
+        // Arrange
+        $this->createSameNameSpells();
+
+        try {
+            $npc = $this->createNpcWithSpells([self::SPARSE_SPELL_ID, self::RICH_SPELL_ID]);
+            NpcSpell::query()
+                ->where('npc_id', $npc->id)
+                ->where('spell_id', self::RICH_SPELL_ID)
+                ->update(['hidden_for_npc' => true, 'hidden_manually_set_at' => now()]);
+            $this->be(User::findOrFail(self::ADMIN_USER_ID));
+
+            // Act
+            $this->patch(route('admin.npc.update', ['npc' => $npc->id]), [
+                'id'                        => $npc->id,
+                'name'                      => $npc->name,
+                'game_version_id'           => $npc->game_version_id,
+                'classification_id'         => $npc->classification_id,
+                'npc_type_id'               => $npc->npc_type_id,
+                'npc_class_id'              => $npc->npc_class_id,
+                'aggressiveness'            => $npc->aggressiveness->value,
+                'level'                     => $npc->level,
+                'dungeon_ids'               => [Dungeon::query()->firstOrFail()->id],
+                'bolstering_whitelist_npcs' => [],
+                'spells'                    => [self::RICH_SPELL_ID, self::MIDDLE_SPELL_ID],
+                'submit'                    => 'Submit',
+            ])->assertOk();
+
+            // Assert
+            $richNpcSpell = $this->findNpcSpell($npc, self::RICH_SPELL_ID);
+            $this->assertTrue($richNpcSpell->hidden_for_npc);
+            $this->assertNotNull($richNpcSpell->hidden_manually_set_at);
+            $this->assertFalse($this->findNpcSpell($npc, self::MIDDLE_SPELL_ID)->hidden_for_npc);
+            $this->assertFalse(NpcSpell::query()->where('npc_id', $npc->id)->where('spell_id', self::SPARSE_SPELL_ID)->exists());
+        } finally {
+            NpcEnemyForces::query()->where('npc_id', $npc->id ?? 0)->delete();
+            NpcDungeon::query()->where('npc_id', $npc->id ?? 0)->delete();
+            MappingChangeLog::query()->where('model_id', $npc->id ?? 0)->where('model_class', Npc::class)->delete();
+            $this->deleteSameNameSpells();
+        }
     }
 }

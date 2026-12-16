@@ -30,7 +30,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
     enemy forces there, and a key level (with affix keys) for its scaled health. For users with the NPC Compendium
     Patreon benefit it also returns the NPC's characteristics (e.g. stunnable, incorporeal) and the spells it has been
     seen casting (name, description, school, dispel type, mechanic, cast time and duration in milliseconds;
-    hidden_on_map marks spells the site does not show on the map).
+    hidden_on_map marks spells the site does not show on the map for any NPC, hidden_for_npc the ones it does not
+    show for this NPC because another of its spells shares the name).
     TEXT)]
 #[IsReadOnly]
 #[IsIdempotent]
@@ -107,6 +108,7 @@ class GetNpcTool extends McpTool
             $result['spells'] = $npc->spells(false)->with(SpellFormatter::RELATIONS)->get()->map(fn(Spell $spell) => array_merge(
                 $this->spellFormatter->format($spell),
                 $spell->hidden_on_map ? ['hidden_on_map' => true] : [],
+                $spell->getRelation('pivot')->getAttribute('hidden_for_npc') ? ['hidden_for_npc' => true] : [],
             ))->values()->all();
         }
 

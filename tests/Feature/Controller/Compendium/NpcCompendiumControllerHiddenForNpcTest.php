@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSameNameNpcSpells;
+use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Controller')]
@@ -19,6 +20,7 @@ use Tests\TestCases\PublicTestCase;
 final class NpcCompendiumControllerHiddenForNpcTest extends PublicTestCase
 {
     use CreatesSameNameNpcSpells;
+    use GeneratesRetailCompendiumUrls;
 
     #[Test]
     public function show_givenSpellHiddenForThatNpc_leavesItOutOfTheSpellsAndTheEventFeed(): void
