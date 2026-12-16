@@ -27,6 +27,7 @@ use App\Service\MDT\Logging\MDTMappingImportServiceLoggingInterface;
 use App\Service\MDT\Logging\MDTMappingVersionServiceLoggingInterface;
 use App\Service\Notification\Logging\NotificationServiceLoggingInterface;
 use App\Service\Npc\Logging\NpcEncounterMechanicServiceLoggingInterface;
+use App\Service\RaiderIO\Logging\RaiderIOApiServiceLoggingInterface;
 use App\Service\Spell\Cooldown\Logging\SpellCooldownImportServiceLoggingInterface;
 use App\Service\Spell\Description\Logging\SpellDamageCalibrationServiceLoggingInterface;
 use App\Service\Spell\Description\Logging\SpellDescriptionImportServiceLoggingInterface;
@@ -434,6 +435,18 @@ class EventStructuredLoggingConvertedEventsTest extends PublicTestCase
             'TelemetryService::checkCommandRunDurationSlowRun'                                         => [TelemetryServiceLoggingInterface::class, 'checkCommandRunDurationSlowRun', ['commandName' => 'value', 'elapsedMs' => 1.5, 'medianMs' => 1.5, 'runs' => 1, 'factor' => 1.5], Level::Error],
             'TelemetryService::checkCommandRunDurationFailed'                                          => [TelemetryServiceLoggingInterface::class, 'checkCommandRunDurationFailed', ['commandName' => 'value', 'exception' => 'value'], Level::Error],
             'CloudflareService::getIpRangesInvalidIpAddress'                                           => [CloudflareServiceLoggingInterface::class, 'getIpRangesInvalidIpAddress', ['ipAddress' => 'value'], Level::Warning],
+            'RaiderIOApiService::getHeatmapDataStart'                                                  => [RaiderIOApiServiceLoggingInterface::class, 'getHeatmapDataStart', ['url' => 'value'], Level::Info],
+            'RaiderIOApiService::getHeatmapDataInvalidResponse'                                        => [RaiderIOApiServiceLoggingInterface::class, 'getHeatmapDataInvalidResponse', ['dungeonName' => 'value', 'url' => 'value', 'response' => 'value'], Level::Debug],
+            'RaiderIOApiService::getHeatmapDataEnd'                                                    => [RaiderIOApiServiceLoggingInterface::class, 'getHeatmapDataEnd', [], Level::Info, ['getHeatmapDataStart', ['url' => 'value']]],
+            'RaiderIOApiService::searchAdvancedRunsStart'                                              => [RaiderIOApiServiceLoggingInterface::class, 'searchAdvancedRunsStart', ['url' => 'value'], Level::Info],
+            'RaiderIOApiService::searchAdvancedRunsInvalidResponse'                                    => [RaiderIOApiServiceLoggingInterface::class, 'searchAdvancedRunsInvalidResponse', ['url' => 'value', 'response' => 'value'], Level::Warning],
+            'RaiderIOApiService::searchAdvancedRunsEnd'                                                => [RaiderIOApiServiceLoggingInterface::class, 'searchAdvancedRunsEnd', ['count' => 1], Level::Info, ['searchAdvancedRunsStart', ['url' => 'value']]],
+            'RaiderIOApiService::getCombatLogSegmentsForRunStart'                                      => [RaiderIOApiServiceLoggingInterface::class, 'getCombatLogSegmentsForRunStart', ['runId' => 1], Level::Info],
+            'RaiderIOApiService::getCombatLogSegmentsForRunInvalidResponse'                            => [RaiderIOApiServiceLoggingInterface::class, 'getCombatLogSegmentsForRunInvalidResponse', ['runId' => 1, 'url' => 'value', 'httpCode' => 1, 'curlErrorNumber' => 1, 'response' => 'value'], Level::Warning],
+            'RaiderIOApiService::getCombatLogSegmentsForRunAccessDenied'                               => [RaiderIOApiServiceLoggingInterface::class, 'getCombatLogSegmentsForRunAccessDenied', ['runId' => 1, 'url' => 'value', 'httpCode' => 1, 'response' => 'value'], Level::Warning],
+            'RaiderIOApiService::getCombatLogSegmentsForRunEmptySegments'                              => [RaiderIOApiServiceLoggingInterface::class, 'getCombatLogSegmentsForRunEmptySegments', ['runId' => 1, 'sourceUserId' => 1], Level::Info],
+            'RaiderIOApiService::getCombatLogSegmentsForRunNotYetAvailable'                            => [RaiderIOApiServiceLoggingInterface::class, 'getCombatLogSegmentsForRunNotYetAvailable', ['runId' => 1, 'url' => 'value', 'httpCode' => 1, 'response' => 'value'], Level::Info],
+            'RaiderIOApiService::getCombatLogSegmentsForRunEnd'                                        => [RaiderIOApiServiceLoggingInterface::class, 'getCombatLogSegmentsForRunEnd', ['runId' => 1], Level::Info, ['getCombatLogSegmentsForRunStart', ['runId' => 1]]],
         ];
     }
 }

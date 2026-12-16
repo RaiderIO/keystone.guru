@@ -30,6 +30,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use RuntimeException;
 use Teapot\StatusCode\Http;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('RaiderIO')]
@@ -43,8 +44,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     private const string HEATMAP_TOKEN  = 'eyJtYXhUaW1lckZyYWN0aW9uIjo5OTl9';
     private const string GRID_URL       = 'https://raider.test/heatmaps/grid';
 
-    /** @var MockObject&RaiderIOApiServiceLoggingInterface */
-    private MockObject $log;
+    private Stub&RaiderIOApiServiceLoggingInterface $log;
 
     /**
      * @throws Exception
@@ -56,7 +56,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
 
         config(['keystoneguru.raiderio.api_key' => self::ACCESS_KEY]);
 
-        $this->log = $this->createMockPublic(RaiderIOApiServiceLoggingInterface::class);
+        $this->log = $this->createStubPublic(RaiderIOApiServiceLoggingInterface::class);
     }
 
     /**
@@ -126,14 +126,15 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     public function getCombatLogSegmentsForRun_givenInvalidResponse_returnsUpstreamError(): void
     {
         // Arrange
-        $this->log->expects($this->once())->method('getCombatLogSegmentsForRunInvalidResponse');
-        $this->log->expects($this->never())->method('getCombatLogSegmentsForRunNotYetAvailable');
+        $events  = LoggingFixtures::recordEvents($this->log);
         $service = $this->makeService(fn(): string => 'not json');
 
         // Act
         $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
 
         // Assert
+        $this->assertSame(1, $events->count('getCombatLogSegmentsForRunInvalidResponse'));
+        $this->assertSame(0, $events->count('getCombatLogSegmentsForRunNotYetAvailable'));
         $this->assertNull($result->response);
         $this->assertSame(CombatLogSegmentsUnavailableReason::UpstreamError, $result->unavailableReason);
     }
@@ -149,8 +150,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     public function getCombatLogSegmentsForRun_givenSegmentsNotYetAvailable_logsDistinctlyFromInvalidResponse(): void
     {
         // Arrange
-        $this->log->expects($this->once())->method('getCombatLogSegmentsForRunNotYetAvailable');
-        $this->log->expects($this->never())->method('getCombatLogSegmentsForRunInvalidResponse');
+        $events  = LoggingFixtures::recordEvents($this->log);
         $service = $this->makeService(fn(): string => json_encode([
             'statusCode' => Http::NOT_FOUND,
             'error'      => 'Not Found',
@@ -161,6 +161,8 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
 
         // Assert
+        $this->assertSame(1, $events->count('getCombatLogSegmentsForRunNotYetAvailable'));
+        $this->assertSame(0, $events->count('getCombatLogSegmentsForRunInvalidResponse'));
         $this->assertSame(CombatLogSegmentsUnavailableReason::NotUploadedYet, $result->unavailableReason);
     }
 
@@ -171,12 +173,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     public function getCombatLogSegmentsForRun_givenSegmentsNotYetAvailable_logsTheUrlWithoutTheAccessKey(): void
     {
         // Arrange
-        $loggedUrl = null;
-        $this->log->expects($this->once())
-            ->method('getCombatLogSegmentsForRunNotYetAvailable')
-            ->willReturnCallback(static function (int $runId, string $url) use (&$loggedUrl): void {
-                $loggedUrl = $url;
-            });
+        $events  = LoggingFixtures::recordEvents($this->log);
         $service = $this->makeService(fn(): string => json_encode([
             'statusCode' => Http::NOT_FOUND,
             'error'      => 'Not Found',
@@ -187,6 +184,8 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
 
         // Assert
+        $this->assertSame(1, $events->count('getCombatLogSegmentsForRunNotYetAvailable'));
+        $loggedUrl = $events->context('getCombatLogSegmentsForRunNotYetAvailable')['url'];
         $this->assertIsString($loggedUrl);
         $this->assertStringNotContainsString(self::ACCESS_KEY, $loggedUrl);
         $this->assertStringContainsString(sprintf('keystone_run_id=%d', self::RUN_ID), $loggedUrl);
@@ -200,18 +199,15 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     public function getCombatLogSegmentsForRun_givenInvalidResponse_logsTheUrlWithoutTheAccessKey(): void
     {
         // Arrange
-        $loggedUrl = null;
-        $this->log->expects($this->once())
-            ->method('getCombatLogSegmentsForRunInvalidResponse')
-            ->willReturnCallback(static function (int $runId, string $url) use (&$loggedUrl): void {
-                $loggedUrl = $url;
-            });
+        $events  = LoggingFixtures::recordEvents($this->log);
         $service = $this->makeService(fn(): string => 'not json');
 
         // Act
         $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
 
         // Assert
+        $this->assertSame(1, $events->count('getCombatLogSegmentsForRunInvalidResponse'));
+        $loggedUrl = $events->context('getCombatLogSegmentsForRunInvalidResponse')['url'];
         $this->assertIsString($loggedUrl);
         $this->assertStringNotContainsString(self::ACCESS_KEY, $loggedUrl);
         $this->assertStringContainsString('access_key=[Filtered]', $loggedUrl);
@@ -229,8 +225,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     public function getCombatLogSegmentsForRun_givenGenericNotFoundResponse_logsAsInvalidResponse(): void
     {
         // Arrange
-        $this->log->expects($this->once())->method('getCombatLogSegmentsForRunInvalidResponse');
-        $this->log->expects($this->never())->method('getCombatLogSegmentsForRunNotYetAvailable');
+        $events  = LoggingFixtures::recordEvents($this->log);
         $service = $this->makeService(fn(): string => json_encode([
             'statusCode' => Http::NOT_FOUND,
             'error'      => 'Not Found',
@@ -241,6 +236,8 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
 
         // Assert
+        $this->assertSame(1, $events->count('getCombatLogSegmentsForRunInvalidResponse'));
+        $this->assertSame(0, $events->count('getCombatLogSegmentsForRunNotYetAvailable'));
         $this->assertSame(CombatLogSegmentsUnavailableReason::UpstreamError, $result->unavailableReason);
     }
 
@@ -273,7 +270,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     public function getCombatLogSegmentsForRun_givenNoLoggedRun404_returnsNotUploadedYet(): void
     {
         // Arrange
-        $this->log->expects($this->once())->method('getCombatLogSegmentsForRunNotYetAvailable');
+        $events  = LoggingFixtures::recordEvents($this->log);
         $service = $this->makeService(fn(): array => [
             'body' => json_encode([
                 'statusCode' => Http::NOT_FOUND,
@@ -287,6 +284,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
 
         // Assert
+        $this->assertSame(1, $events->count('getCombatLogSegmentsForRunNotYetAvailable'));
         $this->assertSame(CombatLogSegmentsUnavailableReason::NotUploadedYet, $result->unavailableReason);
     }
 
@@ -320,12 +318,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     public function getCombatLogSegmentsForRun_given500HtmlBody_returnsUpstreamError(): void
     {
         // Arrange
-        $loggedHttpCode = null;
-        $this->log->expects($this->once())
-            ->method('getCombatLogSegmentsForRunInvalidResponse')
-            ->willReturnCallback(static function (int $runId, string $url, int $httpCode) use (&$loggedHttpCode): void {
-                $loggedHttpCode = $httpCode;
-            });
+        $events  = LoggingFixtures::recordEvents($this->log);
         $service = $this->makeService(fn(): array => [
             'body'     => '<html><body><h1>500 Internal Server Error</h1></body></html>',
             'httpCode' => Http::INTERNAL_SERVER_ERROR,
@@ -336,7 +329,8 @@ final class RaiderIOApiServiceTest extends PublicTestCase
 
         // Assert
         $this->assertSame(CombatLogSegmentsUnavailableReason::UpstreamError, $result->unavailableReason);
-        $this->assertSame(Http::INTERNAL_SERVER_ERROR, $loggedHttpCode);
+        $this->assertSame(1, $events->count('getCombatLogSegmentsForRunInvalidResponse'));
+        $this->assertSame(Http::INTERNAL_SERVER_ERROR, $events->context('getCombatLogSegmentsForRunInvalidResponse')['httpCode']);
     }
 
     /**
@@ -346,7 +340,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     public function getCombatLogSegmentsForRun_given403_returnsAccessDenied(): void
     {
         // Arrange
-        $this->log->expects($this->once())->method('getCombatLogSegmentsForRunAccessDenied');
+        $events  = LoggingFixtures::recordEvents($this->log);
         $service = $this->makeService(fn(): array => [
             'body' => json_encode([
                 'statusCode' => Http::FORBIDDEN,
@@ -360,6 +354,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
 
         // Assert
+        $this->assertSame(1, $events->count('getCombatLogSegmentsForRunAccessDenied'));
         $this->assertSame(CombatLogSegmentsUnavailableReason::AccessDenied, $result->unavailableReason);
     }
 
@@ -373,7 +368,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     public function getCombatLogSegmentsForRun_givenAllErrorSegments_returnsEmptySegments(): void
     {
         // Arrange
-        $this->log->expects($this->once())->method('getCombatLogSegmentsForRunEmptySegments');
+        $events  = LoggingFixtures::recordEvents($this->log);
         $service = $this->makeService(fn(): string => json_encode([
             'sourceUserId' => 1348248,
             'segments'     => [],
@@ -383,6 +378,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), self::RUN_ID);
 
         // Assert
+        $this->assertSame(1, $events->count('getCombatLogSegmentsForRunEmptySegments'));
         $this->assertNull($result->response);
         $this->assertSame(CombatLogSegmentsUnavailableReason::EmptySegments, $result->unavailableReason);
     }
@@ -642,12 +638,13 @@ final class RaiderIOApiServiceTest extends PublicTestCase
             return json_encode(['total' => 0, 'matches' => []], JSON_THROW_ON_ERROR);
         });
 
-        $this->log->expects($this->never())->method('searchAdvancedRunsInvalidResponse');
+        $events = LoggingFixtures::recordEvents($this->log);
 
         // Act
         $result = $service->searchAdvancedRuns($this->makeSearchFilter(2, 6));
 
         // Assert
+        $this->assertSame(0, $events->count('searchAdvancedRunsInvalidResponse'));
         $this->assertSame(2, $attempt);
         $this->assertSame(0, $result->total);
     }
@@ -671,12 +668,13 @@ final class RaiderIOApiServiceTest extends PublicTestCase
             return '<html>504 Gateway Timeout</html>';
         });
 
-        $this->log->expects($this->once())->method('searchAdvancedRunsInvalidResponse');
+        $events = LoggingFixtures::recordEvents($this->log);
 
         // Act
         $result = $service->searchAdvancedRuns($this->makeSearchFilter(2, 6));
 
         // Assert
+        $this->assertSame(1, $events->count('searchAdvancedRunsInvalidResponse'));
         $this->assertSame(3, $attempts);
         $this->assertNull($result->total);
         $this->assertEmpty($result->runs);

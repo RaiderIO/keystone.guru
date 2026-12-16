@@ -71,7 +71,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         );
 
         try {
-            $this->log->getHeatmapDataStart($url);
+            $this->log->getHeatmapDataStart(url: $url);
 
             $response = $this->curlGet($url);
 
@@ -79,9 +79,9 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
 
             if (!is_array($json) || !isset($json['gridsByFloor'], $json['numRuns'])) {
                 $this->log->getHeatmapDataInvalidResponse(
-                    __($heatmapDataFilter->getDungeon()->name, [], 'en_US'),
-                    $url,
-                    $response,
+                    dungeonName: __($heatmapDataFilter->getDungeon()->name, [], 'en_US'),
+                    url: $url,
+                    response: $response,
                 );
 
                 throw new InvalidApiResponseException('Invalid response from Raider.IO API', $url, $response);
@@ -156,7 +156,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         $url = sprintf('%s?%s', self::SEARCH_ADVANCED_URL, http_build_query($params));
 
         try {
-            $this->log->searchAdvancedRunsStart($url);
+            $this->log->searchAdvancedRunsStart(url: $url);
 
             $response = '';
 
@@ -175,7 +175,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
                     return $json;
                 }, static fn(int $attempt) => $attempt * 500);
             } catch (InvalidApiResponseException) {
-                $this->log->searchAdvancedRunsInvalidResponse($url, $response);
+                $this->log->searchAdvancedRunsInvalidResponse(url: $url, response: $response);
 
                 // A null total is what tells a caller this was an error rather than a genuinely empty
                 // result set - a valid response always carries one. combatlog:pollruns counts it from
@@ -200,13 +200,13 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
 
             return new SearchAdvancedRunsResponse($runs, $total);
         } finally {
-            $this->log->searchAdvancedRunsEnd(count($runs ?? []));
+            $this->log->searchAdvancedRunsEnd(count: count($runs ?? []));
         }
     }
 
     public function getCombatLogSegmentsForRun(Season $season, int $runId, ?string $seasonSlug = null): CombatLogSegmentsResult
     {
-        $this->log->getCombatLogSegmentsForRunStart($runId);
+        $this->log->getCombatLogSegmentsForRunStart(runId: $runId);
 
         $url = sprintf('%s?%s', self::SEGMENTS_URL, http_build_query([
             'season'          => $seasonSlug ?? RaiderIOSeasonSlug::forSeason($season),
@@ -236,16 +236,16 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
                 $scrubbedUrl = SensitiveDataRedactor::scrubString($url);
 
                 match ($reason) {
-                    CombatLogSegmentsUnavailableReason::NotUploadedYet => $this->log->getCombatLogSegmentsForRunNotYetAvailable($runId, $scrubbedUrl, $httpCode, $response),
-                    CombatLogSegmentsUnavailableReason::AccessDenied   => $this->log->getCombatLogSegmentsForRunAccessDenied($runId, $scrubbedUrl, $httpCode, $response),
-                    default                                            => $this->log->getCombatLogSegmentsForRunInvalidResponse($runId, $scrubbedUrl, $httpCode, $curlResponse['errorNumber'], $response),
+                    CombatLogSegmentsUnavailableReason::NotUploadedYet => $this->log->getCombatLogSegmentsForRunNotYetAvailable(runId: $runId, url: $scrubbedUrl, httpCode: $httpCode, response: $response),
+                    CombatLogSegmentsUnavailableReason::AccessDenied   => $this->log->getCombatLogSegmentsForRunAccessDenied(runId: $runId, url: $scrubbedUrl, httpCode: $httpCode, response: $response),
+                    default                                            => $this->log->getCombatLogSegmentsForRunInvalidResponse(runId: $runId, url: $scrubbedUrl, httpCode: $httpCode, curlErrorNumber: $curlResponse['errorNumber'], response: $response),
                 };
 
                 return CombatLogSegmentsResult::unavailable($reason);
             }
 
             if ($json['segments'] === []) {
-                $this->log->getCombatLogSegmentsForRunEmptySegments($runId, (int)$json['sourceUserId']);
+                $this->log->getCombatLogSegmentsForRunEmptySegments(runId: $runId, sourceUserId: (int)$json['sourceUserId']);
 
                 return CombatLogSegmentsResult::unavailable(CombatLogSegmentsUnavailableReason::EmptySegments);
             }
@@ -264,7 +264,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
                 segments:     $segments,
             ));
         } finally {
-            $this->log->getCombatLogSegmentsForRunEnd($runId);
+            $this->log->getCombatLogSegmentsForRunEnd(runId: $runId);
         }
     }
 
