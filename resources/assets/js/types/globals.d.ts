@@ -25,7 +25,7 @@ declare var Handlebars: typeof import('handlebars');
 declare var polylinedecorator: any;
 declare var introjs: any;
 declare var Cookies: any;
-declare var hull: any;
+declare var concaveman: (points: [number, number][], concavity?: number, lengthThreshold?: number) => [number, number][];
 declare var Lang: typeof import('lang.js').default;
 declare var d3: any;
 declare var Pather: any;

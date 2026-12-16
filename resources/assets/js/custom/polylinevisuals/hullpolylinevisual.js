@@ -1,3 +1,4 @@
+import {ConcaveHull} from '../concavehull.js';
 import {createOffsetPolygon} from '../util.js';
 import {PolylineVisual} from './polylinevisual.js';
 
@@ -16,7 +17,7 @@ export class HullPolylineVisual extends PolylineVisual {
         let result = null;
 
         if (points.length > 1) {
-            let hullPoints = hull(points, 100);
+            let hullPoints = ConcaveHull.getHull(points);
 
             // Only if we can actually make an offset
             if (hullPoints.length > 1) {

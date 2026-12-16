@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------------------
 import offsetPolygon from 'offset-polygon';
 import {fakeMapObjectGroupManager} from '#test/fixtures/mapObjectGroupManager';
+import {ConcaveHull} from '../concavehull.js';
 import {c, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER, MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
 import {DungeonFloorSwitchMarker} from '../models/dungeonfloorswitchmarker.ts';
 import {createOffsetPolygon} from '../util.js';
@@ -212,21 +213,18 @@ describe('KillZoneGeometry.getPoints', () => {
 });
 
 describe('KillZoneGeometry.getOutline', () => {
-    let originalHull;
     let originalOffsetPolygon;
 
     beforeEach(() => {
-        originalHull = globalThis.hull;
         originalOffsetPolygon = globalThis.offsetPolygon;
 
-        globalThis.hull = vi.fn((points) => points);
+        vi.spyOn(ConcaveHull, 'getHull').mockImplementation((points) => points);
         globalThis.offsetPolygon = offsetPolygon;
         // The real one reads the zoom level of the map
         vi.spyOn(c.map.killzone, 'arcSegments').mockImplementation(() => 7);
     });
 
     afterEach(() => {
-        globalThis.hull = originalHull;
         globalThis.offsetPolygon = originalOffsetPolygon;
         vi.restoreAllMocks();
     });
@@ -239,7 +237,7 @@ describe('KillZoneGeometry.getOutline', () => {
         const result = KillZoneGeometry.getOutline(latLngs, 3);
 
         // Assert
-        expect(globalThis.hull).toHaveBeenCalledWith(latLngs, 100);
+        expect(ConcaveHull.getHull).toHaveBeenCalledWith(latLngs);
         expect(c.map.killzone.arcSegments).toHaveBeenCalledWith(3);
         expect(result).toEqual(
             createOffsetPolygon([{lat: -10, lng: 10}, {lat: -20, lng: 20}, {lat: -10, lng: 30}], 3, 7)
@@ -256,12 +254,12 @@ describe('KillZoneGeometry.getOutline', () => {
 
         // Assert
         expect(result).toBeNull();
-        expect(globalThis.hull).not.toHaveBeenCalled();
+        expect(ConcaveHull.getHull).not.toHaveBeenCalled();
     });
 
     it('getOutline_givenHullOfOnePoint_returnsNull', () => {
         // Arrange
-        globalThis.hull = vi.fn(() => [[-10, 10]]);
+        vi.mocked(ConcaveHull.getHull).mockImplementation(() => [[-10, 10]]);
 
         // Act
         const result = KillZoneGeometry.getOutline([[-10, 10], [-10, 10]], 3);
