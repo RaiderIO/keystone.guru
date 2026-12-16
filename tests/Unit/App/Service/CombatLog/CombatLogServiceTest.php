@@ -4,8 +4,8 @@ namespace Tests\Unit\App\Service\CombatLog;
 
 use App\Service\CombatLog\CombatLogService;
 use App\Service\CombatLog\CombatLogServiceInterface;
-use App\Service\CombatLog\Logging\CombatLogServiceLoggingInterface;
 use App\Service\CombatLog\Exceptions\CombatLogParseException;
+use App\Service\CombatLog\Logging\CombatLogServiceLoggingInterface;
 use Illuminate\Support\Facades\Cache;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
