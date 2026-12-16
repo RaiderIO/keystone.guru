@@ -63,6 +63,7 @@ use App\Http\Controllers\Ajax\AjaxMappingVersionController;
 use App\Http\Controllers\Ajax\AjaxMetricController;
 use App\Http\Controllers\Ajax\AjaxMountableAreaController;
 use App\Http\Controllers\Ajax\AjaxNpcController;
+use App\Http\Controllers\Ajax\AjaxNpcSpellController;
 use App\Http\Controllers\Ajax\AjaxOverpulledEnemyController;
 use App\Http\Controllers\Ajax\AjaxPathController;
 use App\Http\Controllers\Ajax\AjaxProfileController;
@@ -806,6 +807,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::post('/thumbnail/{dungeonroute}/refresh', [AjaxDungeonRouteController::class, 'refreshThumbnail']);
 
                 Route::put('/spell/{spell}', [AjaxSpellController::class, 'update']);
+                Route::put('/npcspell/{npcSpell}/visibility', [AjaxNpcSpellController::class, 'updateVisibility'])->name('ajax.admin.npcspell.visibility.update');
 
                 Route::prefix('mappingVersion/{mappingVersion}')->scopeBindings()->group(static function () {
                     Route::patch('/', [AjaxMappingVersionController::class, 'store']);

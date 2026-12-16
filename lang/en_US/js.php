@@ -750,6 +750,8 @@ return [
     'patreon_benefits_manually_granted_label'       => 'All benefits manually granted',
     'toggle_spell_visibility_success'               => 'Spell visibility toggled successfully',
     'toggle_spell_visibility_error'                 => 'Spell visibility toggle failed',
+    'toggle_npc_spell_visibility_success'           => 'Spell visibility for this NPC toggled successfully',
+    'toggle_npc_spell_visibility_error'             => 'Spell visibility for this NPC toggle failed',
     'change_spell_game_version_success'             => 'Spell game version changed successfully',
     'change_spell_game_version_error'               => 'Spell game version changed failed',
     'refresh_thumbnails_label'                      => 'Refresh thumbnails',

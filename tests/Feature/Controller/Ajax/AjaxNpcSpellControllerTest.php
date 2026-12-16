@@ -6,11 +6,11 @@ use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSameNameNpcSpells;
-use Tests\TestCases\PublicTestCase;
+use Tests\TestCases\AjaxPublicTestCase;
 
 #[Group('Controller')]
 #[Group('Npc')]
-final class AjaxNpcSpellControllerTest extends PublicTestCase
+final class AjaxNpcSpellControllerTest extends AjaxPublicTestCase
 {
     use CreatesSameNameNpcSpells;
 
