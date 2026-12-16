@@ -117,7 +117,7 @@ abstract class BaseCombatFilter implements CombatLogParserInterface
                         $this->lastKnownPlayerPositions->get($playerGuid->getGuid()),
                     ),
                 );
-                $this->log->parsePlayerDeath($lineNr, $playerGuid);
+                $this->log->parsePlayerDeath(lineNr: $lineNr, playerGuid: $playerGuid);
 
                 return true;
             }
@@ -129,12 +129,12 @@ abstract class BaseCombatFilter implements CombatLogParserInterface
 
             $destGuid = Guid::createFromGuidString((string)$this->unitDefeatedFilter->getDefeatedUnitGuid($combatLogEvent));
             if (!($destGuid instanceof Creature)) {
-                $this->log->parseInvalidCombatLogEvent($lineNr);
+                $this->log->parseInvalidCombatLogEvent(lineNr: $lineNr);
 
                 return false;
             }
 
-            $this->log->parseUnitDied($lineNr, $destGuid->getGuid());
+            $this->log->parseUnitDied(lineNr: $lineNr, guid: $destGuid->getGuid());
 
             return $this->killEnemy($combatLogEvent, $destGuid, $lineNr);
         }
@@ -152,11 +152,11 @@ abstract class BaseCombatFilter implements CombatLogParserInterface
             if ($combatLogEvent->getSuffix() instanceof Summon) {
                 $destGuid = $combatLogEvent->getGenericData()->getDestGuid();
                 if ($destGuid instanceof Creature && in_array($destGuid->getId(), self::SUMMONED_NPC_ID_WHITELIST)) {
-                    $this->log->parseUnitSummonedInWhitelist($lineNr, $destGuid->getGuid());
+                    $this->log->parseUnitSummonedInWhitelist(lineNr: $lineNr, guid: $destGuid->getGuid());
                 } elseif ($destGuid !== null) {
                     // Specially handle summoned enemies
                     $this->summonedEnemies->push($destGuid->getGuid());
-                    $this->log->parseUnitSummoned($lineNr, $destGuid->getGuid());
+                    $this->log->parseUnitSummoned(lineNr: $lineNr, guid: $destGuid->getGuid());
 
                     return false;
                 }
@@ -171,7 +171,7 @@ abstract class BaseCombatFilter implements CombatLogParserInterface
             if ($newEnemyGuid !== null) {
                 // If it does, we want to keep this event
                 $this->accurateEnemySightings->put($newEnemyGuid, $combatLogEvent);
-                $this->log->parseUnitAddedToCurrentPull($lineNr, $newEnemyGuid);
+                $this->log->parseUnitAddedToCurrentPull(lineNr: $lineNr, newEnemyGuid: $newEnemyGuid);
 
                 return true;
             }
@@ -187,7 +187,7 @@ abstract class BaseCombatFilter implements CombatLogParserInterface
     {
         $npcIds = $this->unitDefeatedFilter->getEncounterNpcIds($encounterEnd->getEncounterId());
         if ($npcIds === []) {
-            $this->log->parseEncounterEndNoNpc($lineNr);
+            $this->log->parseEncounterEndNoNpc(lineNr: $lineNr);
 
             return false;
         }
@@ -198,14 +198,14 @@ abstract class BaseCombatFilter implements CombatLogParserInterface
             ->map(static fn(string $guid) => Guid::createFromGuidString($guid))
             ->filter(static fn(?Guid $guid) => $guid instanceof Creature && isset($npcIdLookup[$guid->getId()]));
         if ($bossGuids->isEmpty()) {
-            $this->log->parseEncounterEndNpcNotInCombat($lineNr, $npcIds[0]);
+            $this->log->parseEncounterEndNpcNotInCombat(lineNr: $lineNr, npcId: $npcIds[0]);
 
             return false;
         }
 
         $killed = false;
         foreach ($bossGuids as $bossGuid) {
-            $this->log->parseEncounterEndBossFoundAndKilled($lineNr, $bossGuid->getGuid());
+            $this->log->parseEncounterEndBossFoundAndKilled(lineNr: $lineNr, bossGuid: $bossGuid->getGuid());
             $killed = $this->killEnemy($encounterEnd, $bossGuid, $lineNr) || $killed;
         }
 
@@ -216,32 +216,32 @@ abstract class BaseCombatFilter implements CombatLogParserInterface
     {
         // And it's part of our current pull (it usually will be but doesn't have to be), and it also should not be killed already, AND also not summoned
         if (!$this->accurateEnemySightings->has($destGuid->getGuid())) {
-            $this->log->parseEnemyWasNotPartOfCurrentPull($lineNr, $destGuid->getGuid());
+            $this->log->parseEnemyWasNotPartOfCurrentPull(lineNr: $lineNr, guid: $destGuid->getGuid());
 
             return false;
         }
 
         if ($this->killedEnemies->search($destGuid->getGuid()) !== false) {
-            $this->log->parseEnemyWasAlreadyKilled($lineNr, $destGuid->getGuid());
+            $this->log->parseEnemyWasAlreadyKilled(lineNr: $lineNr, guid: $destGuid->getGuid());
 
             return false;
         }
 
         if ($this->summonedEnemies->search($destGuid->getGuid()) !== false) {
-            $this->log->parseEnemyWasSummoned($lineNr, $destGuid->getGuid());
+            $this->log->parseEnemyWasSummoned(lineNr: $lineNr, guid: $destGuid->getGuid());
 
             return false;
         }
 
         if ($this->validNpcIds->isNotEmpty() && $this->validNpcIds->search($destGuid->getId()) === false) {
-            $this->log->parseInvalidNpcId($lineNr, $destGuid->getGuid());
+            $this->log->parseInvalidNpcId(lineNr: $lineNr, guid: $destGuid->getGuid());
 
             return false;
         }
 
         $enemyEngagedEvent = $this->accurateEnemySightings->get($destGuid->getGuid());
         if ($enemyEngagedEvent === null) {
-            $this->log->parseEnemyWasNotEngaged($lineNr, $destGuid->getGuid());
+            $this->log->parseEnemyWasNotEngaged(lineNr: $lineNr, guid: $destGuid->getGuid());
 
             return false;
         }
@@ -259,7 +259,7 @@ abstract class BaseCombatFilter implements CombatLogParserInterface
         // We have officially killed this enemy
         $this->killedEnemies->push($destGuid);
 
-        $this->log->parseUnitInCurrentPullKilled($lineNr, $destGuid->getGuid());
+        $this->log->parseUnitInCurrentPullKilled(lineNr: $lineNr, guid: $destGuid->getGuid());
 
         return true;
     }

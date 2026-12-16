@@ -183,11 +183,11 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
                     if ($this->currentFloor === null) {
                         $this->currentFloor = $this->floorRepository->getDefaultFloorForDungeon($this->dungeonRoute->dungeon_id);
 
-                        $this->log->buildKillZonesFloorAssigningDefaultFloor($this->currentFloor?->id);
+                        $this->log->buildKillZonesFloorAssigningDefaultFloor(currentFloorId: $this->currentFloor?->id);
                     }
                 } else {
                     $this->currentFloor = $newFloor;
-                    $this->log->buildKillZonesNewCurrentFloor($this->currentFloor->id, $this->currentFloor->ui_map_id);
+                    $this->log->buildKillZonesNewCurrentFloor(floorId: $this->currentFloor->id, uiMapId: $this->currentFloor->ui_map_id);
                 }
             }
 
@@ -210,7 +210,7 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
                 elseif (($activePullAverageHPPercent = $activePull->getAverageHPPercentAt($event['npc']->getEngagedAt()))
                     <= self::CHAIN_PULL_DETECTION_HP_PERCENT) {
                     $activePull = $this->activePullCollection->addNewPull();
-                    $this->log->buildKillZonesCreateNewActiveChainPull($activePullAverageHPPercent, self::CHAIN_PULL_DETECTION_HP_PERCENT);
+                    $this->log->buildKillZonesCreateNewActiveChainPull(activePullAverageHPPercent: $activePullAverageHPPercent, chainPullDetectionHPPercent: self::CHAIN_PULL_DETECTION_HP_PERCENT);
                 }
 
                 $activePullEnemy = $this->createActivePullEnemy($event['npc']);
@@ -221,7 +221,7 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
                 $resolvedEnemy = $closestEnemy->getEnemy();
 
                 if ($resolvedEnemy === null) {
-                    $this->log->buildKillZonesUnableToFindEnemyForNpc($uniqueUid);
+                    $this->log->buildKillZonesUnableToFindEnemyForNpc(uniqueUid: $uniqueUid);
 
                     continue;
                 }
@@ -241,7 +241,7 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
                     $event['npc']->getCoord()->uiMapId = $resolvedEnemy->floor->ui_map_id;
                 }
 
-                $this->log->buildKillZonesEnemyEngaged($uniqueUid, $event['npc']->getEngagedAt()->toDateTimeString());
+                $this->log->buildKillZonesEnemyEngaged(uniqueUid: $uniqueUid, timestamp: $event['npc']->getEngagedAt()->toDateTimeString());
                 $activePull->enemyEngaged($activePullEnemy);
             } elseif ($event['type'] === 'died') {
                 // Find the pull that this enemy is part of
@@ -251,7 +251,7 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
                     if ($activePull->isEnemyInCombat($uniqueUid)) {
                         $this->killEnemyInPull($activePull, $event['npc']->getUniqueId());
                         $diedInActivePull = $activePull;
-                        $this->log->buildKillZonesEnemyKilled($uniqueUid, $event['npc']->getDiedAt()->toDateTimeString());
+                        $this->log->buildKillZonesEnemyKilled(uniqueUid: $uniqueUid, timestamp: $event['npc']->getDiedAt()->toDateTimeString());
                     }
                 }
 
@@ -299,14 +299,14 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
 
         // Handle spells and the actual creation of pulls for all remaining active pulls
         foreach ($this->activePullCollection as $activePull) {
-            $this->log->buildKillZonesCreateNewFinalPull($activePull->getEnemiesKilled()->keys()->toArray());
+            $this->log->buildKillZonesCreateNewFinalPull(guids: $activePull->getEnemiesKilled()->keys()->toArray());
 
             $totalSpellsAssigned += $this->assignSpellsCastBetweenToActivePull($activePull);
             $this->createPull($activePull);
         }
 
         if ($totalSpellsAssigned !== $this->combatLogRoute->getSpells()->count()) {
-            $this->log->buildKillZonesNotAllSpellsAssigned($totalSpellsAssigned, $this->combatLogRoute->getSpells()->count());
+            $this->log->buildKillZonesNotAllSpellsAssigned(totalAssignedSpells: $totalSpellsAssigned, totalSpells: $this->combatLogRoute->getSpells()->count());
         }
     }
 
@@ -344,7 +344,7 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
         }
 
         $this->currentFloor = $resolvedFloor;
-        $this->log->buildKillZonesNewCurrentFloorFromResolvedEnemy($resolvedEnemy->id, $resolvedFloor->id, $resolvedFloor->ui_map_id);
+        $this->log->buildKillZonesNewCurrentFloorFromResolvedEnemy(enemyId: $resolvedEnemy->id, floorId: $resolvedFloor->id, uiMapId: $resolvedFloor->ui_map_id);
     }
 
     /**
@@ -366,7 +366,7 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
             if ($lastDiedAt !== null) {
                 if ($spell->getCastAt()->between($firstEngagedAt ?? Carbon::now(), $lastDiedAt)) {
                     if (!$this->validSpellsById->has($spell->getSpellId())) {
-                        $this->log->determineSpellsCastBetweenInvalidSpellIdBetween($spell->getSpellId());
+                        $this->log->determineSpellsCastBetweenInvalidSpellIdBetween(spellId: $spell->getSpellId());
 
                         continue;
                     }
@@ -375,7 +375,7 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
                 }
             } elseif ($firstEngagedAt !== null && $spell->getCastAt()->isAfter($firstEngagedAt)) {
                 if (!$this->validSpellsById->has($spell->getSpellId())) {
-                    $this->log->determineSpellsCastBetweenInvalidSpellIdAfter($spell->getSpellId());
+                    $this->log->determineSpellsCastBetweenInvalidSpellIdAfter(spellId: $spell->getSpellId());
 
                     continue;
                 }

@@ -99,7 +99,7 @@ class KingsRestDespawningEnemiesRule extends AbstractDungeonRouteBuilderRule
         $awardedNpcIds = $this->awardUnaccountedNpcIds($npcIds);
 
         if ($awardedNpcIds !== []) {
-            $this->log->kingsRestDespawningEnemiesRuleEnemyKillsAwarded($triggerNpcId, $awardedNpcIds);
+            $this->log->kingsRestDespawningEnemiesRuleEnemyKillsAwarded(triggerNpcId: $triggerNpcId, awardedNpcIds: $awardedNpcIds);
         }
 
         return $awardedNpcIds;

@@ -31,7 +31,7 @@ class CombatFilter extends BaseCombatFilter implements CombatLogParserInterface
     {
         // First, we wait for the challenge mode to start
         if ($combatLogEvent instanceof ChallengeModeStart) {
-            $this->log->parseChallengeModeStartFound($lineNr);
+            $this->log->parseChallengeModeStartFound(lineNr: $lineNr);
             $this->challengeModeStarted = true;
 
             return false;

@@ -76,8 +76,8 @@ class ResultEventDungeonRouteBuilder extends DungeonRouteBuilder
             try {
                 $baseEvent = $resultEvent->getBaseEvent();
                 $this->log->buildStart(
-                    $baseEvent->getTimestamp()->toDateTimeString(),
-                    $baseEvent->getEventName(),
+                    toDateTimeString: $baseEvent->getTimestamp()->toDateTimeString(),
+                    eventName: $baseEvent->getEventName(),
                 );
 
                 if ($resultEvent instanceof ChallengeModeEnd) {
@@ -113,7 +113,7 @@ class ResultEventDungeonRouteBuilder extends DungeonRouteBuilder
                             <= self::CHAIN_PULL_DETECTION_HP_PERCENT) {
                             $activePull = $this->activePullCollection->addNewPull();
 
-                            $this->log->buildCreateNewActiveChainPull($activePullAverageHPPercent, self::CHAIN_PULL_DETECTION_HP_PERCENT);
+                            $this->log->buildCreateNewActiveChainPull(activePullAverageHPPercent: $activePullAverageHPPercent, chainPullDetectionHPPercent: self::CHAIN_PULL_DETECTION_HP_PERCENT);
                         }
 
                         $activePullEnemy = $this->createActivePullEnemy($resultEvent);
@@ -127,7 +127,7 @@ class ResultEventDungeonRouteBuilder extends DungeonRouteBuilder
                         )->getEnemy();
 
                         if ($resolvedEnemy === null) {
-                            $this->log->buildUnableToFindEnemyForNpc($resultEvent->getGuid()->getGuid());
+                            $this->log->buildUnableToFindEnemyForNpc(guid: $resultEvent->getGuid()->getGuid());
 
                             continue;
                         }
@@ -139,9 +139,9 @@ class ResultEventDungeonRouteBuilder extends DungeonRouteBuilder
                         // We are in combat with this enemy now
                         $activePull->enemyEngaged($activePullEnemy);
 
-                        $this->log->buildInCombatWithEnemy($resultEvent->getGuid()->getGuid());
+                        $this->log->buildInCombatWithEnemy(guid: $resultEvent->getGuid()->getGuid());
                     } else {
-                        $this->log->buildEnemyNotInValidNpcIds($resultEvent->getGuid()->getGuid());
+                        $this->log->buildEnemyNotInValidNpcIds(guid: $resultEvent->getGuid()->getGuid());
                     }
                 } elseif ($resultEvent instanceof EnemyKilled) {
                     if ($this->validNpcIds->search($resultEvent->getGuid()->getId()) === false) {
@@ -165,7 +165,7 @@ class ResultEventDungeonRouteBuilder extends DungeonRouteBuilder
                             $diedActivePullEnemy = $activePull->getEnemiesInCombat()->get($guid);
                             $this->killEnemyInPull($activePull, $guid);
                             $diedInActivePull = $activePull;
-                            $this->log->buildEnemyKilled($guid, $resultEvent->getBaseEvent()->getTimestamp()->toDateTimeString());
+                            $this->log->buildEnemyKilled(guid: $guid, timestamp: $resultEvent->getBaseEvent()->getTimestamp()->toDateTimeString());
                         }
                     }
 
@@ -191,7 +191,7 @@ class ResultEventDungeonRouteBuilder extends DungeonRouteBuilder
                             // resolve the award against, and a rule considers what it returned accounted for, so
                             // these npcs are lost for the rest of the build. Loud rather than silent because it
                             // means a boss missing from the route.
-                            $this->log->buildAwardedEnemyKillsDroppedWithoutTrigger($guid, $awardedNpcIds->all());
+                            $this->log->buildAwardedEnemyKillsDroppedWithoutTrigger(guid: $guid, awardedNpcIds: $awardedNpcIds->all());
                         } else {
                             $this->awardEnemyKills(
                                 $awardedNpcIds,
@@ -225,9 +225,9 @@ class ResultEventDungeonRouteBuilder extends DungeonRouteBuilder
 
                     $this->log->buildSpellCast(
                         // We use the owner guid if available (in case a pet cast this), otherwise we use the info guid (which is the owner/caster)
-                        $resultEvent->getAdvancedCombatLogEvent()->getAdvancedData()->getOwnerGuid()?->getGuid() ??
+                        guid: $resultEvent->getAdvancedCombatLogEvent()->getAdvancedData()->getOwnerGuid()?->getGuid() ??
                         $resultEvent->getAdvancedCombatLogEvent()->getAdvancedData()->getInfoGuid()?->getGuid(),
-                        $resultEvent->getSpellId(),
+                        spellId: $resultEvent->getSpellId(),
                     );
                 }
             } finally {
@@ -242,7 +242,7 @@ class ResultEventDungeonRouteBuilder extends DungeonRouteBuilder
         // Handle spells and the actual creation of pulls for all remaining active pulls
         foreach ($this->activePullCollection as $activePull) {
             if ($activePull->getEnemiesInCombat()->isEmpty()) {
-                $this->log->buildCreateNewFinalPull($activePull->getEnemiesKilled()->keys()->toArray());
+                $this->log->buildCreateNewFinalPull(guids: $activePull->getEnemiesKilled()->keys()->toArray());
 
                 $this->createPull($activePull);
             }

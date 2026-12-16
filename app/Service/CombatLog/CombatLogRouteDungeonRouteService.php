@@ -153,7 +153,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
             // discarding it (#4297).
             $abandonedDraft = $existingDungeonRoute->upgradeDraft()->first();
             if ($abandonedDraft !== null) {
-                $this->log->convertCombatLogRouteToDungeonRouteDiscardingAbandonedDraft($existingDungeonRoute->id, $abandonedDraft->id);
+                $this->log->convertCombatLogRouteToDungeonRouteDiscardingAbandonedDraft(dungeonRouteId: $existingDungeonRoute->id, draftDungeonRouteId: $abandonedDraft->id);
                 $abandonedDraft->delete();
             }
         }
@@ -212,7 +212,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
         } catch (Throwable $throwable) {
             // The builder's constructor already created the new route - don't leave a half-built one behind
             $newDungeonRoute = $builder->getDungeonRoute();
-            $this->log->convertCombatLogRouteToDungeonRouteBuildFailedDeletingNewRoute($newDungeonRoute->id, $throwable->getMessage());
+            $this->log->convertCombatLogRouteToDungeonRouteBuildFailedDeletingNewRoute(dungeonRouteId: $newDungeonRoute->id, exception: $throwable->getMessage());
             $newDungeonRoute->delete();
 
             throw $throwable;
@@ -291,7 +291,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
             // Another regeneration of the same route took this draft over while this one was still building. Its
             // row is already gone, but delete() still fires DungeonRoute::deleting, which cleans up the kill zones
             // and map icons this build wrote against that id.
-            $this->log->applyRegeneratedDungeonRouteDraftTakenOver($existingDungeonRoute->public_key, $existingDungeonRoute->id, $draftId);
+            $this->log->applyRegeneratedDungeonRouteDraftTakenOver(publicKey: $existingDungeonRoute->public_key, dungeonRouteId: $existingDungeonRoute->id, draftDungeonRouteId: $draftId);
             $draft->delete();
 
             throw new CombatLogRouteRegeneratedConcurrentlyException(
@@ -306,7 +306,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
 
         $this->combatLogRouteEnemyRecordingsBuilder->replace($dungeonRoute, $enemyRecordings);
 
-        $this->log->applyRegeneratedDungeonRouteApplied($dungeonRoute->public_key, $dungeonRoute->id, $draftId);
+        $this->log->applyRegeneratedDungeonRouteApplied(publicKey: $dungeonRoute->public_key, dungeonRouteId: $dungeonRoute->id, draftDungeonRouteId: $draftId);
 
         return $dungeonRoute;
     }
@@ -395,7 +395,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
         ini_set('max_execution_time', 1800);
 
         try {
-            $this->log->getCombatLogRouteStart($combatLogFilePath);
+            $this->log->getCombatLogRouteStart(combatLogFilePath: $combatLogFilePath);
             $dungeonRoute = null;
 
             if ($dungeonOrRaid) {
@@ -499,7 +499,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
                 } elseif ($resultEvent instanceof EnemyEngagedResultEvent) {
                     $guid = $resultEvent->getGuid();
                     if ($validNpcIds->search($guid->getId()) === false) {
-                        $this->log->getCombatLogRouteEnemyEngagedInvalidNpcId($guid->getId());
+                        $this->log->getCombatLogRouteEnemyEngagedInvalidNpcId(npcId: $guid->getId());
 
                         continue;
                     }
@@ -508,7 +508,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
                 } elseif ($resultEvent instanceof EnemyKilledResultEvent) {
                     $guid = $resultEvent->getGuid();
                     if ($validNpcIds->search($guid->getId()) === false) {
-                        $this->log->getCombatLogRouteEnemyKilledInvalidNpcId($guid->getId());
+                        $this->log->getCombatLogRouteEnemyKilledInvalidNpcId(npcId: $guid->getId());
 
                         continue;
                     }
@@ -551,7 +551,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
                     /** @var CombatantInfoResultEvent|null $combatantInfo */
                     $combatantInfo = $mostRecentCombatantInfo->get($resultEvent->getGuid()->getGuid());
                     if ($combatantInfo === null) {
-                        $this->log->getCombatLogRoutePlayerDiedUnableToFindCombatantInfo($resultEvent->getGuid()->getGuid());
+                        $this->log->getCombatLogRoutePlayerDiedUnableToFindCombatantInfo(playerGuid: $resultEvent->getGuid()->getGuid());
 
                         continue;
                     }
@@ -713,7 +713,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
             $currentFloor = $combatLogRouteNpc->getResolvedEnemy()?->floor ?? $previousFloor; // @phpstan-ignore nullsafe.neverNull
 
             if ($currentFloor === null) {
-                $this->log->generateMapIconsUnableToFindFloor($combatLogRouteNpc->getUniqueId());
+                $this->log->generateMapIconsUnableToFindFloor(uniqueId: $combatLogRouteNpc->getUniqueId());
 
                 continue;
             }
@@ -729,7 +729,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
                     ),
                 );
             } catch (InvalidArgumentException) {
-                $this->log->generateMapIconsUnableToCalculateMapLocation($combatLogRouteNpc->getUniqueId(), $currentFloor->id);
+                $this->log->generateMapIconsUnableToCalculateMapLocation(uniqueId: $combatLogRouteNpc->getUniqueId(), floorId: $currentFloor->id);
 
                 continue;
             }
