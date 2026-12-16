@@ -8,10 +8,12 @@ use App\Jobs\Logging\ProcessRouteFloorThumbnailCustomLoggingInterface;
 use App\Jobs\Logging\ProcessRouteFloorThumbnailLoggingInterface;
 use App\Logging\EventStructuredLoggingInterface;
 use App\Service\AffixGroup\Logging\AffixGroupEaseTierServiceLoggingInterface;
+use App\Service\Aws\Logging\AwsMetricsServiceLoggingInterface;
 use App\Service\Cache\Logging\CacheServiceLoggingInterface;
 use App\Service\ChallengeModeRunData\Logging\ChallengeModeRunDataServiceLoggingInterface;
 use App\Service\Cloudflare\Logging\CloudflareServiceLoggingInterface;
 use App\Service\CombatLogEvent\Logging\CombatLogEventServiceLoggingInterface;
+use App\Service\Database\Logging\OrphanAuditServiceLoggingInterface;
 use App\Service\Dungeon\Logging\DungeonServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteSaveServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteSeasonContinuationServiceLoggingInterface;
@@ -509,6 +511,21 @@ class EventStructuredLoggingConvertedEventsTest extends PublicTestCase
             'PatreonService::grantAllBenefits'                                                         => [PatreonServiceLoggingInterface::class, 'grantAllBenefits', ['userId' => 1, 'grantedByUserId' => 1, 'reason' => 'value'], Level::Info],
             'PatreonService::revokeManualGrant'                                                        => [PatreonServiceLoggingInterface::class, 'revokeManualGrant', ['userId' => 1, 'revokedByUserId' => 1, 'revokedGrants' => 1], Level::Info],
             'PatreonService::revokeManualGrantDeletedFabricatedLink'                                   => [PatreonServiceLoggingInterface::class, 'revokeManualGrantDeletedFabricatedLink', ['userId' => 1, 'revokedByUserId' => 1], Level::Info],
+            'AwsMetricsService::getEcsServiceTaskCountsNotConfigured'                                  => [AwsMetricsServiceLoggingInterface::class, 'getEcsServiceTaskCountsNotConfigured', [], Level::Info],
+            'AwsMetricsService::getEcsServiceTaskCountsStart'                                          => [AwsMetricsServiceLoggingInterface::class, 'getEcsServiceTaskCountsStart', ['cluster' => 'value', 'serviceCount' => 1], Level::Info],
+            'AwsMetricsService::getEcsServiceTaskCountsServiceFailed'                                  => [AwsMetricsServiceLoggingInterface::class, 'getEcsServiceTaskCountsServiceFailed', ['arn' => 'value', 'reason' => 'value'], Level::Warning],
+            'AwsMetricsService::getEcsServiceTaskCountsFailed'                                         => [AwsMetricsServiceLoggingInterface::class, 'getEcsServiceTaskCountsFailed', ['errorCode' => 'value', 'exception' => 'value'], Level::Warning],
+            'AwsMetricsService::getEcsServiceTaskCountsEnd'                                            => [AwsMetricsServiceLoggingInterface::class, 'getEcsServiceTaskCountsEnd', [], Level::Info, ['getEcsServiceTaskCountsStart', ['cluster' => 'value', 'serviceCount' => 1]]],
+            'AwsMetricsService::getUserUploadsStorageNotConfigured'                                    => [AwsMetricsServiceLoggingInterface::class, 'getUserUploadsStorageNotConfigured', [], Level::Info],
+            'AwsMetricsService::getUserUploadsStorageStart'                                            => [AwsMetricsServiceLoggingInterface::class, 'getUserUploadsStorageStart', ['bucketName' => 'value'], Level::Info],
+            'AwsMetricsService::getUserUploadsStorageNoDataPoints'                                     => [AwsMetricsServiceLoggingInterface::class, 'getUserUploadsStorageNoDataPoints', [], Level::Warning],
+            'AwsMetricsService::getUserUploadsStorageFailed'                                           => [AwsMetricsServiceLoggingInterface::class, 'getUserUploadsStorageFailed', ['errorCode' => 'value', 'exception' => 'value'], Level::Warning],
+            'AwsMetricsService::getUserUploadsStorageEnd'                                              => [AwsMetricsServiceLoggingInterface::class, 'getUserUploadsStorageEnd', [], Level::Info, ['getUserUploadsStorageStart', ['bucketName' => 'value']]],
+            'OrphanAuditService::discoverRelationsInvokeFailed'                                        => [OrphanAuditServiceLoggingInterface::class, 'discoverRelationsInvokeFailed', ['modelClass' => 'value', 'method' => 'value', 'message' => 'value'], Level::Debug],
+            'OrphanAuditService::auditRelationStart'                                                   => [OrphanAuditServiceLoggingInterface::class, 'auditRelationStart', ['relationKey' => 'value', 'timeoutSeconds' => 1], Level::Info],
+            'OrphanAuditService::auditRelationTimedOut'                                                => [OrphanAuditServiceLoggingInterface::class, 'auditRelationTimedOut', ['relationKey' => 'value'], Level::Warning],
+            'OrphanAuditService::auditRelationFailed'                                                  => [OrphanAuditServiceLoggingInterface::class, 'auditRelationFailed', ['relationKey' => 'value', 'message' => 'value'], Level::Warning],
+            'OrphanAuditService::auditRelationEnd'                                                     => [OrphanAuditServiceLoggingInterface::class, 'auditRelationEnd', ['status' => 'value', 'orphanCount' => 1, 'durationMs' => 1], Level::Info, ['auditRelationStart', ['relationKey' => 'value', 'timeoutSeconds' => 1]]],
         ];
     }
 }
