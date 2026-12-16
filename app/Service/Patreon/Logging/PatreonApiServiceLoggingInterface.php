@@ -2,38 +2,34 @@
 
 namespace App\Service\Patreon\Logging;
 
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
 use App\Service\Patreon\Dtos\PatreonPagedResponse;
+use Monolog\Level;
 
-interface PatreonApiServiceLoggingInterface
+/**
+ * @method void getIdentityStart()
+ * @method void getIdentityIncludedNotFound()
+ * @method void getIdentityUpdatedEmailAddress(string $email)
+ * @method void getIdentityEnd(array<string, mixed> $identityResponse)
+ * @method void getCampaignTiersAndBenefitsStart()
+ * @method void getCampaignMembersStart()
+ * @method void getAllPagesPageNr(int $count)
+ * @method void getAllPagesUnknownResponse(mixed $response)
+ * @method void getAllPagesError(array<int, mixed> $errors)
+ */
+#[LogEvent('getIdentityStart')]
+#[LogEvent('getIdentityIncludedNotFound', Level::Info)]
+#[LogEvent('getIdentityUpdatedEmailAddress', Level::Debug)]
+#[LogEvent('getIdentityEnd')]
+#[LogEvent('getCampaignTiersAndBenefitsStart')]
+#[LogEvent('getCampaignMembersStart')]
+#[LogEvent('getAllPagesPageNr', Level::Debug)]
+#[LogEvent('getAllPagesUnknownResponse', Level::Error)]
+#[LogEvent('getAllPagesError', Level::Error)]
+interface PatreonApiServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function getIdentityStart(): void;
-
-    public function getIdentityIncludedNotFound(): void;
-
-    public function getIdentityUpdatedEmailAddress(string $email): void;
-
-    /**
-     * @param array<string, mixed> $identityResponse
-     */
-    public function getIdentityEnd(array $identityResponse): void;
-
-    public function getCampaignTiersAndBenefitsStart(): void;
-
     public function getCampaignTiersAndBenefitsEnd(?PatreonPagedResponse $result): void;
 
-    public function getCampaignMembersStart(): void;
-
     public function getCampaignMembersEnd(?PatreonPagedResponse $result): void;
-
-    public function getAllPagesPageNr(int $count): void;
-
-    /**
-     * @param mixed $response
-     */
-    public function getAllPagesUnknownResponse($response): void;
-
-    /**
-     * @param array<int, mixed> $errors
-     */
-    public function getAllPagesError(array $errors): void;
 }

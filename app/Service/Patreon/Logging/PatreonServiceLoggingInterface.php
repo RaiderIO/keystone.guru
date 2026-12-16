@@ -2,155 +2,121 @@
 
 namespace App\Service\Patreon\Logging;
 
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
 use App\Service\Patreon\Dtos\LinkToUserIdResult;
-use Exception;
+use Monolog\Level;
 
-interface PatreonServiceLoggingInterface
+/**
+ * @method void loadCampaignBenefitsAdminUserNull()
+ * @method void loadCampaignBenefitsStart()
+ * @method void loadCampaignBenefitsRetrieveTiersErrors(array<string, mixed> $tiersAndBenefitsResponse)
+ * @method void loadCampaignBenefitsRetrieveTiersIncludedNotSet(array<string, mixed> $tiersAndBenefitsResponse)
+ * @method void loadCampaignBenefitsEnd()
+ * @method void loadCampaignTiersAdminUserNull()
+ * @method void loadCampaignTiersStart()
+ * @method void loadCampaignTiersRetrieveTiersAndBenefitsErrors(array<string, mixed> $tiersAndBenefitsResponse)
+ * @method void loadCampaignTiersRetrieveMembersIncludedNotSet(array<string, mixed> $tiersAndBenefitsResponse)
+ * @method void loadCampaignTiersEnd()
+ * @method void loadCampaignMembersAdminUserNull()
+ * @method void loadCampaignMembersStart()
+ * @method void loadCampaignTiersRetrieveMembersErrors(array<string, mixed> $membersResponse)
+ * @method void loadCampaignTiersRetrieveMembersDataNotSet(array<string, mixed> $membersResponse)
+ * @method void loadCampaignMembersEnd()
+ * @method void applyPaidBenefitsForMemberEmptyMemberEmail()
+ * @method void applyPaidBenefitsForMemberStart(string $memberId)
+ * @method void applyPaidBenefitsForMemberCannotFindPatreonData()
+ * @method void applyPaidBenefitsForMemberCannotFindUserForPatreonUserLink()
+ * @method void applyPaidBenefitsForMemberUserManuallyAssignedAllBenefits()
+ * @method void applyPaidBenefitsForMemberRemovedAllBenefits()
+ * @method void applyPaidBenefitsAddedPatreonBenefit(string $benefit, ?string $email)
+ * @method void applyPaidBenefitsRevokedPatreonBenefit(string $removedBenefit, ?string $email)
+ * @method void applyPaidBenefitsForMemberUnknownPatreonBenefits(array<int, string> $benefits, ?string $email)
+ * @method void applyPaidBenefitsForMemberUnknownPatreonTiers(array<int, string> $tierIds, string $email)
+ * @method void applyPaidBenefitsForMemberEnd()
+ * @method void linkToUserAccountStart(int $id, string $redirectUri)
+ * @method void linkToUserAccountAdminUser()
+ * @method void linkToUserAccountIdentityResponse(array<string, mixed>|null $identityResponse)
+ * @method void linkToUserAccountIdentityError(array<int, mixed> $errors)
+ * @method void linkToUserAccountIdentityEmailNotSet()
+ * @method void linkToUserAccountNotAMemberOfCampaign()
+ * @method void linkToUserAccountSessionExpired()
+ * @method void linkToUserAccountException(\Exception $e)
+ * @method void linkToUserAccountEnd(LinkToUserIdResult $result)
+ * @method void loadAdminUserIsCached(int $id)
+ * @method void loadAdminUserStart()
+ * @method void loadAdminUserAdminUserNotFound()
+ * @method void loadAdminUserPatreonUserLinkNotSet()
+ * @method void loadAdminUserTokenExpired()
+ * @method void loadAdminUserTokenRefreshError(array<string, mixed> $errors)
+ * @method void loadAdminUserAccessTokenNotSet(array<string, mixed> $tokens)
+ * @method void loadAdminUserRefreshTokenNotSet(array<string, mixed> $tokens)
+ * @method void loadAdminUserExpiresInNotSet(array<string, mixed> $tokens)
+ * @method void loadAdminUserUpdatedTokenSuccessfully(string $expiresAt)
+ * @method void loadAdminUserEnd()
+ * @method void createPatreonUserLinkSuccessful(int $userId, int $patreonUserLinkId)
+ * @method void grantAllBenefits(int $userId, int $grantedByUserId, string $reason)
+ * @method void revokeManualGrant(int $userId, int $revokedByUserId, int $revokedGrants)
+ * @method void revokeManualGrantDeletedFabricatedLink(int $userId, int $revokedByUserId)
+ */
+#[LogEvent('loadCampaignBenefitsAdminUserNull', Level::Error)]
+#[LogEvent('loadCampaignBenefitsStart')]
+#[LogEvent('loadCampaignBenefitsRetrieveTiersErrors', Level::Error)]
+#[LogEvent('loadCampaignBenefitsRetrieveTiersIncludedNotSet', Level::Error)]
+#[LogEvent('loadCampaignBenefitsEnd')]
+#[LogEvent('loadCampaignTiersAdminUserNull', Level::Error)]
+#[LogEvent('loadCampaignTiersStart')]
+#[LogEvent('loadCampaignTiersRetrieveTiersAndBenefitsErrors', Level::Error)]
+#[LogEvent('loadCampaignTiersRetrieveMembersIncludedNotSet', Level::Error)]
+#[LogEvent('loadCampaignTiersEnd')]
+#[LogEvent('loadCampaignMembersAdminUserNull', Level::Error)]
+#[LogEvent('loadCampaignMembersStart')]
+#[LogEvent('loadCampaignTiersRetrieveMembersErrors', Level::Error)]
+#[LogEvent('loadCampaignTiersRetrieveMembersDataNotSet', Level::Error)]
+#[LogEvent('loadCampaignMembersEnd')]
+#[LogEvent('applyPaidBenefitsForMemberEmptyMemberEmail', Level::Info)]
+#[LogEvent('applyPaidBenefitsForMemberStart')]
+#[LogEvent('applyPaidBenefitsForMemberCannotFindPatreonData', Level::Debug)]
+#[LogEvent('applyPaidBenefitsForMemberCannotFindUserForPatreonUserLink', Level::Error)]
+#[LogEvent('applyPaidBenefitsForMemberUserManuallyAssignedAllBenefits', Level::Debug)]
+#[LogEvent('applyPaidBenefitsForMemberRemovedAllBenefits', Level::Info)]
+#[LogEvent('applyPaidBenefitsAddedPatreonBenefit', Level::Info)]
+#[LogEvent('applyPaidBenefitsRevokedPatreonBenefit', Level::Info)]
+// Below error on purpose: a perk added on patreon.com before the site knows it is expected, and error would
+// page through Discord and Sentry for every member on every hourly sync.
+#[LogEvent('applyPaidBenefitsForMemberUnknownPatreonBenefits', Level::Notice)]
+// Error level on purpose: the member is skipped entirely, and error is the only level that reaches
+// Discord and Sentry.
+#[LogEvent('applyPaidBenefitsForMemberUnknownPatreonTiers', Level::Error)]
+#[LogEvent('applyPaidBenefitsForMemberEnd')]
+#[LogEvent('linkToUserAccountStart')]
+#[LogEvent('linkToUserAccountAdminUser', Level::Debug)]
+#[LogEvent('linkToUserAccountIdentityResponse', Level::Debug)]
+#[LogEvent('linkToUserAccountIdentityError', Level::Error)]
+#[LogEvent('linkToUserAccountIdentityEmailNotSet', Level::Error)]
+#[LogEvent('linkToUserAccountNotAMemberOfCampaign', Level::Info)]
+#[LogEvent('linkToUserAccountSessionExpired', Level::Info)]
+#[LogEvent('linkToUserAccountException', Level::Error)]
+#[LogEvent('linkToUserAccountEnd')]
+#[LogEvent('loadAdminUserIsCached', Level::Debug)]
+#[LogEvent('loadAdminUserStart')]
+#[LogEvent('loadAdminUserAdminUserNotFound', Level::Error)]
+#[LogEvent('loadAdminUserPatreonUserLinkNotSet', Level::Error)]
+#[LogEvent('loadAdminUserTokenExpired', Level::Debug)]
+#[LogEvent('loadAdminUserTokenRefreshError', Level::Error)]
+#[LogEvent('loadAdminUserAccessTokenNotSet', Level::Error)]
+#[LogEvent('loadAdminUserRefreshTokenNotSet', Level::Error)]
+#[LogEvent('loadAdminUserExpiresInNotSet', Level::Error)]
+#[LogEvent('loadAdminUserUpdatedTokenSuccessfully', Level::Debug)]
+#[LogEvent('loadAdminUserEnd')]
+#[LogEvent('createPatreonUserLinkSuccessful', Level::Info)]
+#[LogEvent('grantAllBenefits', Level::Info)]
+#[LogEvent('revokeManualGrant', Level::Info)]
+#[LogEvent('revokeManualGrantDeletedFabricatedLink', Level::Info)]
+interface PatreonServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function loadCampaignBenefitsAdminUserNull(): void;
-
-    public function loadCampaignBenefitsStart(): void;
-
-    /**
-     * @param array<string, mixed> $tiersAndBenefitsResponse
-     */
-    public function loadCampaignBenefitsRetrieveTiersErrors(array $tiersAndBenefitsResponse): void;
-
-    /**
-     * @param array<string, mixed> $tiersAndBenefitsResponse
-     */
-    public function loadCampaignBenefitsRetrieveTiersIncludedNotSet(array $tiersAndBenefitsResponse): void;
-
-    public function loadCampaignBenefitsEnd(): void;
-
-    public function loadCampaignTiersAdminUserNull(): void;
-
-    public function loadCampaignTiersStart(): void;
-
-    /**
-     * @param array<string, mixed> $tiersAndBenefitsResponse
-     */
-    public function loadCampaignTiersRetrieveTiersAndBenefitsErrors(array $tiersAndBenefitsResponse): void;
-
-    /**
-     * @param array<string, mixed> $tiersAndBenefitsResponse
-     */
-    public function loadCampaignTiersRetrieveMembersIncludedNotSet(array $tiersAndBenefitsResponse): void;
-
-    public function loadCampaignTiersEnd(): void;
-
-    public function loadCampaignMembersAdminUserNull(): void;
-
-    public function loadCampaignMembersStart(): void;
-
-    /**
-     * @param array<string, mixed> $membersResponse
-     */
-    public function loadCampaignTiersRetrieveMembersErrors(array $membersResponse): void;
-
-    /**
-     * @param array<string, mixed> $membersResponse
-     */
-    public function loadCampaignTiersRetrieveMembersDataNotSet(array $membersResponse): void;
-
-    public function loadCampaignMembersEnd(): void;
-
-    public function applyPaidBenefitsForMemberEmptyMemberEmail(): void;
-
-    public function applyPaidBenefitsForMemberStart(string $memberId): void;
-
-    public function applyPaidBenefitsForMemberCannotFindPatreonData(): void;
-
-    public function applyPaidBenefitsForMemberCannotFindUserForPatreonUserLink(): void;
-
-    public function applyPaidBenefitsForMemberUserManuallyAssignedAllBenefits(): void;
-
-    public function applyPaidBenefitsForMemberRemovedAllBenefits(): void;
-
-    public function applyPaidBenefitsAddedPatreonBenefit(string $benefit, ?string $email): void;
-
-    public function applyPaidBenefitsRevokedPatreonBenefit(string $removedBenefit, ?string $email): void;
-
-    /**
-     * @param array<int, string> $benefits
-     */
-    public function applyPaidBenefitsForMemberUnknownPatreonBenefits(array $benefits, ?string $email): void;
-
-    /**
-     * @param array<int, string> $tierIds
-     */
-    public function applyPaidBenefitsForMemberUnknownPatreonTiers(array $tierIds, string $email): void;
-
-    public function applyPaidBenefitsForMemberEnd(): void;
-
-    public function linkToUserAccountStart(int $id, string $redirectUri): void;
-
     /**
      * @param array<string, mixed> $tokens
      */
     public function linkToUserAccountTokens(array $tokens): void;
-
-    public function linkToUserAccountAdminUser(): void;
-
-    /**
-     * @param array<string, mixed>|null $identityResponse
-     */
-    public function linkToUserAccountIdentityResponse(?array $identityResponse): void;
-
-    /**
-     * @param array<int, mixed> $errors
-     */
-    public function linkToUserAccountIdentityError(array $errors): void;
-
-    public function linkToUserAccountIdentityEmailNotSet(): void;
-
-    public function linkToUserAccountNotAMemberOfCampaign(): void;
-
-    public function linkToUserAccountSessionExpired(): void;
-
-    public function linkToUserAccountException(Exception $e): void;
-
-    public function linkToUserAccountEnd(LinkToUserIdResult $result): void;
-
-    public function loadAdminUserIsCached(int $id): void;
-
-    public function loadAdminUserStart(): void;
-
-    public function loadAdminUserAdminUserNotFound(): void;
-
-    public function loadAdminUserPatreonUserLinkNotSet(): void;
-
-    public function loadAdminUserTokenExpired(): void;
-
-    /**
-     * @param array<string, mixed> $errors
-     */
-    public function loadAdminUserTokenRefreshError(array $errors): void;
-
-    /**
-     * @param array<string, mixed> $tokens
-     */
-    public function loadAdminUserAccessTokenNotSet(array $tokens): void;
-
-    /**
-     * @param array<string, mixed> $tokens
-     */
-    public function loadAdminUserRefreshTokenNotSet(array $tokens): void;
-
-    /**
-     * @param array<string, mixed> $tokens
-     */
-    public function loadAdminUserExpiresInNotSet(array $tokens): void;
-
-    public function loadAdminUserUpdatedTokenSuccessfully(string $expiresAt): void;
-
-    public function loadAdminUserEnd(): void;
-
-    public function createPatreonUserLinkSuccessful(int $userId, int $patreonUserLinkId): void;
-
-    public function grantAllBenefits(int $userId, int $grantedByUserId, string $reason): void;
-
-    public function revokeManualGrant(int $userId, int $revokedByUserId, int $revokedGrants): void;
-
-    public function revokeManualGrantDeletedFabricatedLink(int $userId, int $revokedByUserId): void;
 }

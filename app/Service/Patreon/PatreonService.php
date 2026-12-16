@@ -48,13 +48,13 @@ class PatreonService implements PatreonServiceInterface
             // Fetch the tiers and benefits of a campaign
             $tiersAndBenefitsResponse = $this->patreonApiService->getCampaignTiersAndBenefits($this->getAdminAccessToken($adminUser))->response;
             if (isset($tiersAndBenefitsResponse['errors'])) {
-                $this->log->loadCampaignBenefitsRetrieveTiersErrors($tiersAndBenefitsResponse);
+                $this->log->loadCampaignBenefitsRetrieveTiersErrors(tiersAndBenefitsResponse: $tiersAndBenefitsResponse);
 
                 return null;
             }
 
             if (!isset($tiersAndBenefitsResponse['included'])) {
-                $this->log->loadCampaignBenefitsRetrieveTiersIncludedNotSet($tiersAndBenefitsResponse);
+                $this->log->loadCampaignBenefitsRetrieveTiersIncludedNotSet(tiersAndBenefitsResponse: $tiersAndBenefitsResponse);
 
                 return null;
             }
@@ -87,13 +87,13 @@ class PatreonService implements PatreonServiceInterface
             // Fetch the tiers and benefits of a campaign
             $tiersAndBenefitsResponse = $this->patreonApiService->getCampaignTiersAndBenefits($this->getAdminAccessToken($adminUser))->response;
             if (isset($tiersAndBenefitsResponse['errors'])) {
-                $this->log->loadCampaignTiersRetrieveTiersAndBenefitsErrors($tiersAndBenefitsResponse);
+                $this->log->loadCampaignTiersRetrieveTiersAndBenefitsErrors(tiersAndBenefitsResponse: $tiersAndBenefitsResponse);
 
                 return null;
             }
 
             if (!isset($tiersAndBenefitsResponse['included'])) {
-                $this->log->loadCampaignTiersRetrieveMembersIncludedNotSet($tiersAndBenefitsResponse);
+                $this->log->loadCampaignTiersRetrieveMembersIncludedNotSet(tiersAndBenefitsResponse: $tiersAndBenefitsResponse);
 
                 return null;
             }
@@ -127,13 +127,13 @@ class PatreonService implements PatreonServiceInterface
             // A truncated fetch comes back memberless rather than as null, so the caller can still record
             // how far it got - a failure on page 5 is not the same as one on page 1
             if (isset($membersResponse['errors'])) {
-                $this->log->loadCampaignTiersRetrieveMembersErrors($membersResponse);
+                $this->log->loadCampaignTiersRetrieveMembersErrors(membersResponse: $membersResponse);
 
                 return new PatreonCampaignMembers([], $pagedResponse->pageCount, $pagedResponse->rowCount, truncated: true);
             }
 
             if (!isset($membersResponse['data'])) {
-                $this->log->loadCampaignTiersRetrieveMembersDataNotSet($membersResponse);
+                $this->log->loadCampaignTiersRetrieveMembersDataNotSet(membersResponse: $membersResponse);
 
                 return new PatreonCampaignMembers([], $pagedResponse->pageCount, $pagedResponse->rowCount, truncated: true);
             }
@@ -160,7 +160,7 @@ class PatreonService implements PatreonServiceInterface
     public function applyPaidBenefitsForMember(array $campaignBenefits, array $campaignTiers, array $member): ApplyPaidBenefitsForMemberResult
     {
         try {
-            $this->log->applyPaidBenefitsForMemberStart($member['id']);
+            $this->log->applyPaidBenefitsForMemberStart(memberId: $member['id']);
 
             $plan = $this->planPaidBenefitsForMember($campaignBenefits, $campaignTiers, $member);
 
@@ -197,7 +197,7 @@ class PatreonService implements PatreonServiceInterface
                         'patreon_user_link_id' => $patreonUserLink->id,
                         'patreon_benefit_id'   => PatreonBenefit::ALL[$benefit],
                     ]);
-                    $this->log->applyPaidBenefitsAddedPatreonBenefit($benefit, $user?->email);
+                    $this->log->applyPaidBenefitsAddedPatreonBenefit(benefit: $benefit, email: $user?->email);
                 }
 
                 foreach ($plan->benefitsToRevoke as $removedBenefit) {
@@ -205,7 +205,7 @@ class PatreonService implements PatreonServiceInterface
                     // (PatreonBenefit::ALL is the source of truth) has no id to delete by. Defensive only - every
                     // key currently seeded into patreon_benefits is present in PatreonBenefit::ALL
                     if (!isset(PatreonBenefit::ALL[$removedBenefit])) {
-                        $this->log->applyPaidBenefitsForMemberUnknownPatreonBenefits([$removedBenefit], $user?->email);
+                        $this->log->applyPaidBenefitsForMemberUnknownPatreonBenefits(benefits: [$removedBenefit], email: $user?->email);
 
                         continue;
                     }
@@ -214,7 +214,7 @@ class PatreonService implements PatreonServiceInterface
                         ->where('patreon_benefit_id', PatreonBenefit::ALL[$removedBenefit])
                         ->delete();
 
-                    $this->log->applyPaidBenefitsRevokedPatreonBenefit($removedBenefit, $user?->email);
+                    $this->log->applyPaidBenefitsRevokedPatreonBenefit(removedBenefit: $removedBenefit, email: $user?->email);
                 }
             }
         } finally {
@@ -318,7 +318,7 @@ class PatreonService implements PatreonServiceInterface
         // A tier the campaign response does not describe leaves an incomplete benefit set behind: with every
         // tier unresolved it computes to empty, which reads as "unsubscribed" below and revokes everything
         if ($unresolvedTierIds !== []) {
-            $this->log->applyPaidBenefitsForMemberUnknownPatreonTiers($unresolvedTierIds, $user->email);
+            $this->log->applyPaidBenefitsForMemberUnknownPatreonTiers(tierIds: $unresolvedTierIds, email: $user->email);
 
             return new PatreonMemberSyncPlan(
                 memberId: $memberId,
@@ -344,7 +344,7 @@ class PatreonService implements PatreonServiceInterface
         $knownBenefits   = $resolvedBenefits->filter(static fn(string $benefit) => isset(PatreonBenefit::ALL[$benefit]))->values();
         $unknownBenefits = $resolvedBenefits->diff($knownBenefits)->values();
         if ($unknownBenefits->isNotEmpty()) {
-            $this->log->applyPaidBenefitsForMemberUnknownPatreonBenefits($unknownBenefits->all(), $user->email);
+            $this->log->applyPaidBenefitsForMemberUnknownPatreonBenefits(benefits: $unknownBenefits->all(), email: $user->email);
         }
 
         return new PatreonMemberSyncPlan(
@@ -368,7 +368,7 @@ class PatreonService implements PatreonServiceInterface
         $result = LinkToUserIdResult::LinkSuccessful;
 
         try {
-            $this->log->linkToUserAccountStart($user->id, $redirectUri);
+            $this->log->linkToUserAccountStart(id: $user->id, redirectUri: $redirectUri);
 
             $tokens = $this->patreonApiService->getAccessTokenFromCode($code, $redirectUri);
             $this->log->linkToUserAccountTokens($tokens);
@@ -396,14 +396,14 @@ class PatreonService implements PatreonServiceInterface
                     $campaignTiers    = $this->loadCampaignTiers();
 
                     $identityResponse = $this->patreonApiService->getIdentity($tokens['access_token']);
-                    $this->log->linkToUserAccountIdentityResponse($identityResponse);
+                    $this->log->linkToUserAccountIdentityResponse(identityResponse: $identityResponse);
                     if (isset($identityResponse['errors'])) {
                         $result = LinkToUserIdResult::PatreonErrorOccurred;
                         // Not sure if this is an array - make it so
                         if (!is_array($identityResponse['errors'])) {
                             $identityResponse['errors'] = [$identityResponse['errors']];
                         }
-                        $this->log->linkToUserAccountIdentityError($identityResponse['errors']);
+                        $this->log->linkToUserAccountIdentityError(errors: $identityResponse['errors']);
                     } elseif (!isset($identityResponse['data']['attributes']['email'])) {
                         $result = LinkToUserIdResult::InternalErrorOccurred;
                         $this->log->linkToUserAccountIdentityEmailNotSet();
@@ -437,9 +437,9 @@ class PatreonService implements PatreonServiceInterface
         } catch (Exception $e) {
             $result = LinkToUserIdResult::InternalErrorOccurred;
 
-            $this->log->linkToUserAccountException($e);
+            $this->log->linkToUserAccountException(e: $e);
         } finally {
-            $this->log->linkToUserAccountEnd($result);
+            $this->log->linkToUserAccountEnd(result: $result);
         }
 
         return $result;
@@ -493,7 +493,7 @@ class PatreonService implements PatreonServiceInterface
                 'reason'             => $reason,
             ]);
 
-            $this->log->grantAllBenefits($user->id, $grantedBy->id, $reason);
+            $this->log->grantAllBenefits(userId: $user->id, grantedByUserId: $grantedBy->id, reason: $reason);
 
             return $grant;
         });
@@ -518,14 +518,14 @@ class PatreonService implements PatreonServiceInterface
                 $user->patreon_user_link_id = null;
                 $user->unsetRelation('patreonUserLink');
 
-                $this->log->revokeManualGrantDeletedFabricatedLink($user->id, $revokedBy->id);
+                $this->log->revokeManualGrantDeletedFabricatedLink(userId: $user->id, revokedByUserId: $revokedBy->id);
 
                 return true;
             }
 
             $patreonUserLink?->patreonUserBenefits()->delete();
 
-            $this->log->revokeManualGrant($user->id, $revokedBy->id, $revokedGrants);
+            $this->log->revokeManualGrant(userId: $user->id, revokedByUserId: $revokedBy->id, revokedGrants: $revokedGrants);
 
             return $revokedGrants > 0 || $patreonUserLink !== null;
         });
@@ -596,7 +596,7 @@ class PatreonService implements PatreonServiceInterface
     private function loadAdminUser(): ?User
     {
         if (isset($this->cachedAdminUser)) {
-            $this->log->loadAdminUserIsCached($this->cachedAdminUser->id);
+            $this->log->loadAdminUserIsCached(id: $this->cachedAdminUser->id);
 
             return $this->cachedAdminUser;
         }
@@ -627,19 +627,19 @@ class PatreonService implements PatreonServiceInterface
                 $tokens = $this->patreonApiService->getAccessTokenFromRefreshToken($adminUser->patreonUserLink->refresh_token);
 
                 if (isset($tokens['errors'])) {
-                    $this->log->loadAdminUserTokenRefreshError($tokens);
+                    $this->log->loadAdminUserTokenRefreshError(errors: $tokens);
 
                     return null;
                 } elseif (!isset($tokens['access_token'])) {
-                    $this->log->loadAdminUserAccessTokenNotSet($tokens);
+                    $this->log->loadAdminUserAccessTokenNotSet(tokens: $tokens);
 
                     return null;
                 } elseif (!isset($tokens['refresh_token'])) {
-                    $this->log->loadAdminUserRefreshTokenNotSet($tokens);
+                    $this->log->loadAdminUserRefreshTokenNotSet(tokens: $tokens);
 
                     return null;
                 } elseif (!isset($tokens['expires_in'])) {
-                    $this->log->loadAdminUserExpiresInNotSet($tokens);
+                    $this->log->loadAdminUserExpiresInNotSet(tokens: $tokens);
 
                     return null;
                 } else {
@@ -649,7 +649,7 @@ class PatreonService implements PatreonServiceInterface
                         'expires_at'    => date('Y-m-d H:i:s', time() + $tokens['expires_in']),
                     ]);
 
-                    $this->log->loadAdminUserUpdatedTokenSuccessfully(date('Y-m-d H:i:s', time() + $tokens['expires_in']));
+                    $this->log->loadAdminUserUpdatedTokenSuccessfully(expiresAt: date('Y-m-d H:i:s', time() + $tokens['expires_in']));
                 }
             }
 
@@ -772,7 +772,7 @@ class PatreonService implements PatreonServiceInterface
         ]);
         $user->patreonUserLink = $patreonUserLink;
 
-        $this->log->createPatreonUserLinkSuccessful($user->id, $patreonUserLink->id);
+        $this->log->createPatreonUserLinkSuccessful(userId: $user->id, patreonUserLinkId: $patreonUserLink->id);
 
         return $patreonUserLink;
     }
