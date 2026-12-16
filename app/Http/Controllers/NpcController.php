@@ -138,6 +138,10 @@ class NpcController extends Controller
             }
             $npcBolsteringWhitelistRepository->insert($bolsteringWhitelistNpcAttributes);
 
+            if ($oldId !== null && $oldId !== $npc->id) {
+                $npcSpellRepository->updateNpcId($oldId, $npc->id);
+            }
+
             // Spells, if set
             $spells = $validated['spells'] ?? [];
             // Deleting every row would reset hidden_for_npc on the spells that stay selected

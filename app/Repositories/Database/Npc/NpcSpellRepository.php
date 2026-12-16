@@ -101,4 +101,16 @@ class NpcSpellRepository extends DatabaseRepository implements NpcSpellRepositor
                 'hidden_manually_set_at' => Carbon::now(),
             ]);
     }
+
+    public function updateNpcId(int $oldNpcId, int $newNpcId): int
+    {
+        $spellIdsOfNewNpc = NpcSpell::query()->where('npc_id', $newNpcId)->pluck('spell_id');
+
+        NpcSpell::query()
+            ->where('npc_id', $oldNpcId)
+            ->whereIn('spell_id', $spellIdsOfNewNpc)
+            ->delete();
+
+        return NpcSpell::query()->where('npc_id', $oldNpcId)->update(['npc_id' => $newNpcId]);
+    }
 }

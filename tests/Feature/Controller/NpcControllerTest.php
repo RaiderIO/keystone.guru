@@ -12,6 +12,7 @@ use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcEnemyForces;
 use App\Models\Npc\NpcSpell;
 use App\Models\User;
+use App\Repositories\Interfaces\Npc\NpcSpellRepositoryInterface;
 use Exception;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
@@ -498,6 +499,75 @@ final class NpcControllerTest extends PublicTestCase
             NpcEnemyForces::query()->where('npc_id', $npc->id ?? 0)->delete();
             NpcDungeon::query()->where('npc_id', $npc->id ?? 0)->delete();
             MappingChangeLog::query()->where('model_id', $npc->id ?? 0)->where('model_class', Npc::class)->delete();
+            $this->deleteSameNameSpells();
+        }
+    }
+
+    #[Test]
+    public function update_givenNpcIdChanged_keepsThePerNpcVisibilityOfItsSpells(): void
+    {
+        // Arrange
+        $this->createSameNameSpells();
+        $npc      = $this->createNpcWithSpells([self::SPARSE_SPELL_ID, self::RICH_SPELL_ID]);
+        $oldNpcId = $npc->id;
+        $newNpcId = $oldNpcId + 1;
+        NpcSpell::query()
+            ->where('npc_id', $oldNpcId)
+            ->where('spell_id', self::SPARSE_SPELL_ID)
+            ->update(['hidden_for_npc' => true, 'hidden_manually_set_at' => now()]);
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+
+        try {
+            // Act
+            $this->patch(route('admin.npc.update', ['npc' => $oldNpcId]), [
+                'id'                        => $newNpcId,
+                'name'                      => $npc->name,
+                'game_version_id'           => $npc->game_version_id,
+                'classification_id'         => $npc->classification_id,
+                'npc_type_id'               => $npc->npc_type_id,
+                'npc_class_id'              => $npc->npc_class_id,
+                'aggressiveness'            => $npc->aggressiveness->value,
+                'level'                     => $npc->level,
+                'dungeon_ids'               => [Dungeon::query()->firstOrFail()->id],
+                'bolstering_whitelist_npcs' => [],
+                'spells'                    => [self::SPARSE_SPELL_ID, self::RICH_SPELL_ID],
+                'submit'                    => 'Submit',
+            ])->assertOk();
+
+            // Assert
+            $sparseNpcSpell = NpcSpell::query()->where('npc_id', $newNpcId)->where('spell_id', self::SPARSE_SPELL_ID)->firstOrFail();
+            $this->assertTrue($sparseNpcSpell->hidden_for_npc);
+            $this->assertNotNull($sparseNpcSpell->hidden_manually_set_at);
+            $this->assertFalse(NpcSpell::query()->where('npc_id', $oldNpcId)->exists());
+        } finally {
+            NpcEnemyForces::query()->whereIn('npc_id', [$oldNpcId, $newNpcId])->delete();
+            NpcDungeon::query()->whereIn('npc_id', [$oldNpcId, $newNpcId])->delete();
+            MappingChangeLog::query()->whereIn('model_id', [$oldNpcId, $newNpcId])->where('model_class', Npc::class)->delete();
+            Npc::query()->whereKey([$oldNpcId, $newNpcId])->delete();
+            $this->deleteSameNameSpells();
+        }
+    }
+
+    #[Test]
+    public function updateNpcId_givenNewIdAlreadyHasTheSpell_keepsTheNewIdsRowAndMovesTheRest(): void
+    {
+        // Arrange
+        $this->createSameNameSpells();
+
+        try {
+            $oldNpc = $this->createNpcWithSpells([self::SPARSE_SPELL_ID, self::RICH_SPELL_ID]);
+            $newNpc = $this->createNpcWithSpells([self::SPARSE_SPELL_ID]);
+            NpcSpell::query()->where('npc_id', $newNpc->id)->update(['hidden_for_npc' => true]);
+
+            // Act
+            $moved = $this->app->make(NpcSpellRepositoryInterface::class)->updateNpcId($oldNpc->id, $newNpc->id);
+
+            // Assert
+            $this->assertSame(1, $moved);
+            $this->assertSame(2, NpcSpell::query()->where('npc_id', $newNpc->id)->count());
+            $this->assertTrue($this->findNpcSpell($newNpc, self::SPARSE_SPELL_ID)->hidden_for_npc);
+            $this->assertFalse(NpcSpell::query()->where('npc_id', $oldNpc->id)->exists());
+        } finally {
             $this->deleteSameNameSpells();
         }
     }

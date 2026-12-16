@@ -56,4 +56,12 @@ interface NpcSpellRepositoryInterface extends BaseRepositoryInterface
      * Sets `hidden_for_npc` as an admin decision, which npc:hideduplicatespells never overrides.
      */
     public function setHiddenForNpcManually(NpcSpell $npcSpell, bool $hiddenForNpc): void;
+
+    /**
+     * Moves the old NPC id's rows, with their visibility flags, to the new id. Where the new id already has a row for
+     * the same spell, that row stays and the old one is deleted.
+     *
+     * @return int The number of rows moved
+     */
+    public function updateNpcId(int $oldNpcId, int $newNpcId): int;
 }
