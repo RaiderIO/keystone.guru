@@ -14,7 +14,7 @@ class HideDuplicateSpells extends Command
      * @var string
      */
     protected $signature = 'npc:hideduplicatespells
-        {--npc= : Only this NPC id}
+        {--npc=* : Only these NPC ids}
         {--dry-run : Print what would change without writing it}';
 
     /**
@@ -26,10 +26,10 @@ class HideDuplicateSpells extends Command
 
     public function handle(NpcSpellVisibilityServiceInterface $npcSpellVisibilityService): int
     {
-        $npcId  = $this->option('npc');
+        $npcIds = array_map(intval(...), (array)$this->option('npc'));
         $dryRun = (bool)$this->option('dry-run');
 
-        $changes = $npcSpellVisibilityService->hideDuplicateSpells($npcId === null ? null : (int)$npcId, $dryRun);
+        $changes = $npcSpellVisibilityService->hideDuplicateSpells(array_values($npcIds), $dryRun);
 
         $changes->each(function (NpcSpellVisibilityChange $change) use ($dryRun): void {
             $this->line(sprintf(

@@ -11,6 +11,23 @@ use Illuminate\Support\Collection;
 
 class NpcSpellRepository extends DatabaseRepository implements NpcSpellRepositoryInterface
 {
+    private const array DETECTION_SPELL_COLUMNS = [
+        'id',
+        'name',
+        'hidden_on_map',
+        'cast_time',
+        'duration',
+        'cooldown_ms',
+        'description_template',
+        'dispel_type',
+        'mechanic',
+        'schools_mask',
+        'miss_types_mask',
+        'counters_mask',
+        'bypasses_immunities_mask',
+        'fetched_data_at',
+    ];
+
     public function __construct()
     {
         parent::__construct(NpcSpell::class);
@@ -38,16 +55,25 @@ class NpcSpellRepository extends DatabaseRepository implements NpcSpellRepositor
     }
 
     /**
-     * @return Collection<int, NpcSpell>
+     * @param array<int, int>                           $npcIds
+     * @param callable(Collection<int, NpcSpell>): void $callback
      */
-    public function getAllWithSpell(?int $npcId = null): Collection
+    public function eachNpcChunkWithSpell(array $npcIds, int $npcsPerChunk, callable $callback): void
     {
-        return NpcSpell::query()
-            ->with('spell')
-            ->when($npcId !== null, static fn(Builder $query) => $query->where('npc_id', $npcId))
+        NpcSpell::query()
+            ->when($npcIds !== [], static fn(Builder $query) => $query->whereIn('npc_id', $npcIds))
+            ->distinct()
             ->orderBy('npc_id')
-            ->orderBy('spell_id')
-            ->get();
+            ->pluck('npc_id')
+            ->chunk($npcsPerChunk)
+            ->each(static function (Collection $npcIdChunk) use ($callback): void {
+                $callback(NpcSpell::query()
+                    ->with(['spell' => static fn($query) => $query->select(self::DETECTION_SPELL_COLUMNS)])
+                    ->whereIn('npc_id', $npcIdChunk->values())
+                    ->orderBy('npc_id')
+                    ->orderBy('spell_id')
+                    ->get());
+            });
     }
 
     /**
@@ -74,16 +100,5 @@ class NpcSpellRepository extends DatabaseRepository implements NpcSpellRepositor
                 'hidden_for_npc'         => $hiddenForNpc,
                 'hidden_manually_set_at' => Carbon::now(),
             ]);
-    }
-
-    /**
-     * @return Collection<int, int>
-     */
-    public function getHiddenForNpcSpellIds(int $npcId): Collection
-    {
-        return NpcSpell::query()
-            ->where('npc_id', $npcId)
-            ->where('hidden_for_npc', true)
-            ->pluck('spell_id');
     }
 }

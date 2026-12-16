@@ -25,7 +25,7 @@ final class HideDuplicateSpellsTest extends PublicTestCase
             $npc = $this->createNpcWithSpells([self::SPARSE_SPELL_ID, self::RICH_SPELL_ID, self::MIDDLE_SPELL_ID, self::UNIQUE_SPELL_ID]);
 
             // Act
-            $this->artisan('npc:hideduplicatespells', ['--npc' => $npc->id])
+            $this->artisan('npc:hideduplicatespells', ['--npc' => [$npc->id]])
                 ->expectsOutput('1 NPCs affected, 2 rows hidden, 0 rows shown again')
                 ->assertExitCode(0);
 
@@ -51,7 +51,7 @@ final class HideDuplicateSpellsTest extends PublicTestCase
             $otherNpc = $this->createNpcWithSpells([self::SPARSE_SPELL_ID]);
 
             // Act
-            $this->artisan('npc:hideduplicatespells')->assertExitCode(0);
+            $this->artisan('npc:hideduplicatespells', ['--npc' => [$npc->id, $otherNpc->id]])->assertExitCode(0);
 
             // Assert
             $this->assertTrue($this->findNpcSpell($npc, self::SPARSE_SPELL_ID)->hidden_for_npc);
@@ -69,10 +69,10 @@ final class HideDuplicateSpellsTest extends PublicTestCase
 
         try {
             $npc = $this->createNpcWithSpells([self::SPARSE_SPELL_ID, self::RICH_SPELL_ID, self::MIDDLE_SPELL_ID]);
-            $this->artisan('npc:hideduplicatespells', ['--npc' => $npc->id])->assertExitCode(0);
+            $this->artisan('npc:hideduplicatespells', ['--npc' => [$npc->id]])->assertExitCode(0);
 
             // Act
-            $changes = $this->app->make(NpcSpellVisibilityServiceInterface::class)->hideDuplicateSpells($npc->id);
+            $changes = $this->app->make(NpcSpellVisibilityServiceInterface::class)->hideDuplicateSpells([$npc->id]);
 
             // Assert
             $this->assertCount(0, $changes);
@@ -91,12 +91,12 @@ final class HideDuplicateSpellsTest extends PublicTestCase
 
         try {
             $npc = $this->createNpcWithSpells([self::SPARSE_SPELL_ID, self::RICH_SPELL_ID]);
-            $this->artisan('npc:hideduplicatespells', ['--npc' => $npc->id])->assertExitCode(0);
+            $this->artisan('npc:hideduplicatespells', ['--npc' => [$npc->id]])->assertExitCode(0);
             $this->app->make(NpcSpellVisibilityServiceInterface::class)
                 ->setHiddenForNpcManually($this->findNpcSpell($npc, self::SPARSE_SPELL_ID), false);
 
             // Act
-            $this->artisan('npc:hideduplicatespells', ['--npc' => $npc->id])->assertExitCode(0);
+            $this->artisan('npc:hideduplicatespells', ['--npc' => [$npc->id]])->assertExitCode(0);
 
             // Assert
             $sparseNpcSpell = $this->findNpcSpell($npc, self::SPARSE_SPELL_ID);
@@ -115,12 +115,12 @@ final class HideDuplicateSpellsTest extends PublicTestCase
 
         try {
             $npc = $this->createNpcWithSpells([self::SPARSE_SPELL_ID, self::RICH_SPELL_ID, self::MIDDLE_SPELL_ID]);
-            $this->artisan('npc:hideduplicatespells', ['--npc' => $npc->id])->assertExitCode(0);
+            $this->artisan('npc:hideduplicatespells', ['--npc' => [$npc->id]])->assertExitCode(0);
             $this->app->make(NpcSpellVisibilityServiceInterface::class)
                 ->setHiddenForNpcManually($this->findNpcSpell($npc, self::RICH_SPELL_ID), true);
 
             // Act
-            $this->artisan('npc:hideduplicatespells', ['--npc' => $npc->id])
+            $this->artisan('npc:hideduplicatespells', ['--npc' => [$npc->id]])
                 ->expectsOutput('1 NPCs affected, 0 rows hidden, 1 rows shown again')
                 ->assertExitCode(0);
 
@@ -143,8 +143,31 @@ final class HideDuplicateSpellsTest extends PublicTestCase
             $npc = $this->createNpcWithSpells([self::SPARSE_SPELL_ID, self::RICH_SPELL_ID]);
 
             // Act
-            $this->artisan('npc:hideduplicatespells', ['--npc' => $npc->id, '--dry-run' => true])
+            $this->artisan('npc:hideduplicatespells', ['--npc' => [$npc->id], '--dry-run' => true])
                 ->expectsOutput('Dry run: 1 NPCs affected, 1 rows hidden, 0 rows shown again')
+                ->assertExitCode(0);
+
+            // Assert
+            $this->assertFalse($this->findNpcSpell($npc, self::SPARSE_SPELL_ID)->hidden_for_npc);
+        } finally {
+            $this->deleteSameNameSpells();
+        }
+    }
+
+    #[Test]
+    public function handle_givenKeptSpellLeftTheNpc_returnsSuccessShowingTheSpellItHidAgain(): void
+    {
+        // Arrange
+        $this->createSameNameSpells();
+
+        try {
+            $npc = $this->createNpcWithSpells([self::SPARSE_SPELL_ID, self::RICH_SPELL_ID]);
+            $this->artisan('npc:hideduplicatespells', ['--npc' => [$npc->id]])->assertExitCode(0);
+            $this->findNpcSpell($npc, self::RICH_SPELL_ID)->delete();
+
+            // Act
+            $this->artisan('npc:hideduplicatespells', ['--npc' => [$npc->id]])
+                ->expectsOutput('1 NPCs affected, 0 rows hidden, 1 rows shown again')
                 ->assertExitCode(0);
 
             // Assert

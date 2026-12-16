@@ -13,11 +13,11 @@ interface NpcSpellVisibilityServiceInterface
      * Per NPC, groups its spells by English name and keeps only the most informative spell of each group visible for
      * that NPC. Never changes a row an admin set by hand, `spells.hidden_on_map`, or another NPC's rows.
      *
-     * @param  int|null                                  $npcId  Only this NPC; every NPC when null
+     * @param  array<int, int>                           $npcIds Only these NPCs; every NPC when empty
      * @param  bool                                      $dryRun Report the changes without writing them
      * @return Collection<int, NpcSpellVisibilityChange>
      */
-    public function hideDuplicateSpells(?int $npcId = null, bool $dryRun = false): Collection;
+    public function hideDuplicateSpells(array $npcIds = [], bool $dryRun = false): Collection;
 
     /**
      * Sets whether the NPC hides the spell, as an admin decision the duplicate detection keeps from then on.

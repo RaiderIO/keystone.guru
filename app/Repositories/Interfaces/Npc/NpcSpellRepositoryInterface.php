@@ -36,11 +36,13 @@ interface NpcSpellRepositoryInterface extends BaseRepositoryInterface
     public function insertOrIgnore(array $rows): int;
 
     /**
-     * Every NPC spell row with its spell, ordered by NPC, optionally for one NPC only.
+     * Calls the callback with the NPC spell rows of up to $npcsPerChunk NPCs at a time, each row with the spell
+     * columns the duplicate detection reads.
      *
-     * @return Collection<int, NpcSpell>
+     * @param array<int, int>                           $npcIds   Only these NPCs; every NPC when empty
+     * @param callable(Collection<int, NpcSpell>): void $callback
      */
-    public function getAllWithSpell(?int $npcId = null): Collection;
+    public function eachNpcChunkWithSpell(array $npcIds, int $npcsPerChunk, callable $callback): void;
 
     /**
      * Sets `hidden_for_npc` on the given rows, skipping every row an admin set by hand.
@@ -54,11 +56,4 @@ interface NpcSpellRepositoryInterface extends BaseRepositoryInterface
      * Sets `hidden_for_npc` as an admin decision, which npc:hideduplicatespells never overrides.
      */
     public function setHiddenForNpcManually(NpcSpell $npcSpell, bool $hiddenForNpc): void;
-
-    /**
-     * The ids of the spells the NPC hides for itself.
-     *
-     * @return Collection<int, int>
-     */
-    public function getHiddenForNpcSpellIds(int $npcId): Collection;
 }

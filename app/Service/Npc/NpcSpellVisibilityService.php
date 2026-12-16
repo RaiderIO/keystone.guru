@@ -12,25 +12,27 @@ class NpcSpellVisibilityService implements NpcSpellVisibilityServiceInterface
 {
     private const string NAME_LOCALE = 'en_US';
 
+    private const int NPCS_PER_CHUNK = 500;
+
     public function __construct(
         private readonly NpcSpellRepositoryInterface $npcSpellRepository,
     ) {
     }
 
-    public function hideDuplicateSpells(?int $npcId = null, bool $dryRun = false): Collection
+    public function hideDuplicateSpells(array $npcIds = [], bool $dryRun = false): Collection
     {
         /** @var Collection<int, NpcSpellVisibilityChange> $changes */
         $changes = collect();
 
-        $this->npcSpellRepository->getAllWithSpell($npcId)
-            ->groupBy('npc_id')
-            ->each(function (Collection $npcSpells) use ($changes): void {
-                $this->getSameNameGroups($npcSpells)->each(function (Collection $group, string $spellName) use ($changes): void {
+        $this->npcSpellRepository->eachNpcChunkWithSpell($npcIds, self::NPCS_PER_CHUNK, function (Collection $chunk) use ($changes): void {
+            $chunk->groupBy('npc_id')->each(function (Collection $npcSpells) use ($changes): void {
+                $this->getNameGroups($npcSpells)->each(function (Collection $group, string $spellName) use ($changes): void {
                     foreach ($this->getChangesForGroup($group, $spellName) as $change) {
                         $changes->push($change);
                     }
                 });
             });
+        });
 
         if (!$dryRun) {
             foreach ([true, false] as $hiddenForNpc) {
@@ -65,18 +67,19 @@ class NpcSpellVisibilityService implements NpcSpellVisibilityServiceInterface
     }
 
     /**
-     * The NPC's spells keyed by lowercased English name, only the names more than one of its spells share. A spell
-     * hidden on the map for every NPC does not count, so the NPC keeps a visible spell of that name.
+     * The NPC's spells keyed by lowercased English name. A spell hidden on the map for every NPC does not count, so
+     * the NPC keeps a visible spell of that name. A name with one spell left still counts: that spell may be one the
+     * detection hid while a since-removed spell of the name was the one kept.
      *
      * @param  Collection<int, NpcSpell>                     $npcSpells
      * @return Collection<string, Collection<int, NpcSpell>>
      */
-    private function getSameNameGroups(Collection $npcSpells): Collection
+    private function getNameGroups(Collection $npcSpells): Collection
     {
         return $npcSpells
             ->filter(static fn(NpcSpell $npcSpell) => $npcSpell->spell !== null && !$npcSpell->spell->hidden_on_map)
             ->groupBy(fn(NpcSpell $npcSpell) => $this->getGroupName($npcSpell->spell))
-            ->filter(static fn(Collection $group, string $spellName) => $spellName !== '' && $group->count() > 1);
+            ->filter(static fn(Collection $group, string $spellName) => $spellName !== '');
     }
 
     /**
