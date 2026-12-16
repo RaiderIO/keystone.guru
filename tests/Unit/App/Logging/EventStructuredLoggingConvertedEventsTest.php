@@ -38,6 +38,7 @@ use App\Service\Spell\Description\Logging\SpellDamageCalibrationServiceLoggingIn
 use App\Service\Spell\Description\Logging\SpellDescriptionImportServiceLoggingInterface;
 use App\Service\Spell\Description\Logging\SpellDescriptionPatchCheckServiceLoggingInterface;
 use App\Service\Spell\Tuning\Logging\SpellTuningDiffServiceLoggingInterface;
+use App\Service\StructuredLogging\Logging\StructuredLoggingServiceLoggingInterface;
 use App\Service\Telemetry\Logging\TelemetryServiceLoggingInterface;
 use App\Service\UrlThreat\Logging\UrlThreatServiceLoggingInterface;
 use App\Service\WagoTools\Logging\WagoToolsServiceLoggingInterface;
@@ -526,6 +527,14 @@ class EventStructuredLoggingConvertedEventsTest extends PublicTestCase
             'OrphanAuditService::auditRelationTimedOut'                                                => [OrphanAuditServiceLoggingInterface::class, 'auditRelationTimedOut', ['relationKey' => 'value'], Level::Warning],
             'OrphanAuditService::auditRelationFailed'                                                  => [OrphanAuditServiceLoggingInterface::class, 'auditRelationFailed', ['relationKey' => 'value', 'message' => 'value'], Level::Warning],
             'OrphanAuditService::auditRelationEnd'                                                     => [OrphanAuditServiceLoggingInterface::class, 'auditRelationEnd', ['status' => 'value', 'orphanCount' => 1, 'durationMs' => 1], Level::Info, ['auditRelationStart', ['relationKey' => 'value', 'timeoutSeconds' => 1]]],
+            'StructuredLoggingService::debugLog'                                                       => [StructuredLoggingServiceLoggingInterface::class, 'debugLog', [], Level::Debug],
+            'StructuredLoggingService::infoLog'                                                        => [StructuredLoggingServiceLoggingInterface::class, 'infoLog', [], Level::Info],
+            'StructuredLoggingService::noticeLog'                                                      => [StructuredLoggingServiceLoggingInterface::class, 'noticeLog', [], Level::Notice],
+            'StructuredLoggingService::warningLog'                                                     => [StructuredLoggingServiceLoggingInterface::class, 'warningLog', [], Level::Warning],
+            'StructuredLoggingService::errorLog'                                                       => [StructuredLoggingServiceLoggingInterface::class, 'errorLog', [], Level::Error],
+            'StructuredLoggingService::criticalLog'                                                    => [StructuredLoggingServiceLoggingInterface::class, 'criticalLog', [], Level::Critical],
+            'StructuredLoggingService::alertLog'                                                       => [StructuredLoggingServiceLoggingInterface::class, 'alertLog', [], Level::Alert],
+            'StructuredLoggingService::emergencyLog'                                                   => [StructuredLoggingServiceLoggingInterface::class, 'emergencyLog', [], Level::Emergency],
         ];
     }
 }
