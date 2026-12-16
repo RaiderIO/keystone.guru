@@ -919,6 +919,7 @@
 .enemy_icon_npc_enemy_group,
 .enemy_icon_npc_enemy_portrait,
 .enemy_icon_npc_enemy_skippable,
+.enemy_icon_npc_enemy_worth,
 .enemy_icon_npc_class,
 .enemy_icon_npc_type {
     border: black 2px solid;
@@ -969,8 +970,29 @@
     background-color: #dc3c3c !important;
 }
 
+/** Green to red by NpcWorthScore::getRating(); enemies without a score stay a muted grey that reads as "no data" */
+.enemy_icon_npc_enemy_worth .worth_great {
+    background-color: #15c415 !important;
+}
+.enemy_icon_npc_enemy_worth .worth_good {
+    background-color: #9bd334 !important;
+}
+.enemy_icon_npc_enemy_worth .worth_average {
+    background-color: #e6cf2e !important;
+}
+.enemy_icon_npc_enemy_worth .worth_poor {
+    background-color: #ff8c1a !important;
+}
+.enemy_icon_npc_enemy_worth .worth_bad {
+    background-color: #dc3c3c !important;
+}
+.enemy_icon_npc_enemy_worth .worth_none {
+    background-color: #6c727a !important;
+}
+
 .enemy_icon_npc_enemy_group_inner,
 .enemy_icon_npc_enemy_skippable_inner,
+.enemy_icon_npc_enemy_worth_inner,
 .enemy_icon_npc_enemy_forces_inner {
     display: flex;
     width: 100%;
@@ -981,6 +1003,7 @@
 /** Centres the capitals and digits themselves, not the line box, whose descender space leaves them high */
 .enemy_icon_npc_enemy_group_inner > div,
 .enemy_icon_npc_enemy_skippable_inner > div,
+.enemy_icon_npc_enemy_worth_inner > div,
 .enemy_icon_npc_enemy_forces_inner > div {
     text-box: trim-both cap alphabetic;
 }

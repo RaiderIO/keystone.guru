@@ -107,6 +107,7 @@ export const DISPLAY_TYPE_NPC_TYPE = 'npc_type';
 export const DISPLAY_TYPE_ENEMY_FORCES = 'enemy_forces';
 export const DISPLAY_TYPE_ENEMY_GROUP = 'enemy_group';
 export const DISPLAY_TYPE_ENEMY_SKIPPABLE = 'enemy_skippable';
+export const DISPLAY_TYPE_ENEMY_WORTH = 'enemy_worth';
 export const DISPLAY_TYPE_DEFAULT = DISPLAY_TYPE_ENEMY_PORTRAIT;
 export const DISPLAY_TYPE_ALL = [
     DISPLAY_TYPE_ENEMY_PORTRAIT,
@@ -115,6 +116,7 @@ export const DISPLAY_TYPE_ALL = [
     DISPLAY_TYPE_ENEMY_FORCES,
     DISPLAY_TYPE_ENEMY_GROUP,
     DISPLAY_TYPE_ENEMY_SKIPPABLE,
+    DISPLAY_TYPE_ENEMY_WORTH,
 ];
 
 // Map context
