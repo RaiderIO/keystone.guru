@@ -34,4 +34,31 @@ interface NpcSpellRepositoryInterface extends BaseRepositoryInterface
      * @return int                                           The number of rows inserted
      */
     public function insertOrIgnore(array $rows): int;
+
+    /**
+     * Every NPC spell row with its spell, ordered by NPC, optionally for one NPC only.
+     *
+     * @return Collection<int, NpcSpell>
+     */
+    public function getAllWithSpell(?int $npcId = null): Collection;
+
+    /**
+     * Sets `hidden_for_npc` on the given rows, skipping every row an admin set by hand.
+     *
+     * @param  Collection<int, int> $npcSpellIds
+     * @return int                  The number of rows changed
+     */
+    public function setHiddenForNpcUnlessManual(Collection $npcSpellIds, bool $hiddenForNpc): int;
+
+    /**
+     * Sets `hidden_for_npc` as an admin decision, which npc:hideduplicatespells never overrides.
+     */
+    public function setHiddenForNpcManually(NpcSpell $npcSpell, bool $hiddenForNpc): void;
+
+    /**
+     * The ids of the spells the NPC hides for itself.
+     *
+     * @return Collection<int, int>
+     */
+    public function getHiddenForNpcSpellIds(int $npcId): Collection;
 }
