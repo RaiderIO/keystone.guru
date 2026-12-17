@@ -26,4 +26,12 @@ interface NpcSpellRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, int>
      */
     public function getSpellIdsByNpcIds(Collection $npcIds): Collection;
+
+    /**
+     * Inserts the rows, skipping every (npc_id, spell_id) pair that already exists.
+     *
+     * @param  array<int, array{npc_id: int, spell_id: int}> $rows
+     * @return int                                           The number of rows inserted
+     */
+    public function insertOrIgnore(array $rows): int;
 }

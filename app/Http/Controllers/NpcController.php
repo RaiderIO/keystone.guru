@@ -149,7 +149,7 @@ class NpcController extends Controller
                     'spell_id' => $spellId,
                 ];
             }
-            $npcSpellRepository->insert($npcSpellAttributes);
+            $npcSpellRepository->insertOrIgnore($npcSpellAttributes);
 
             $existingEnemyForces = 0;
             // Now create new enemy forces. Default to 0, but can be set if we just changed the dungeon
