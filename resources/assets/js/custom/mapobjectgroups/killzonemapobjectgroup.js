@@ -313,12 +313,14 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
             killZones = this.objects;
         }
 
+        let savedKillZones = [];
         let killZonesData = [];
         for (let key in killZones) {
             let killZone = killZones[key];
 
-            // Only those that can be saved
-            if (killZone.id > 0) {
+            // Only those that can be saved, and not one whose delete may already have removed it server-side
+            if (killZone.id > 0 && !killZone._deleted && !killZone._isDeleteInFlight) {
+                savedKillZones.push(killZone);
                 killZonesData.push(killZone.getSaveData(fields));
             }
         }
@@ -331,9 +333,9 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
                 killzones: killZonesData
             },
             success: function (json) {
-                for (let key in killZones) {
-                    killZones[key].setSynced(true, true);
-                    killZones[key].onSaveSuccess(json, true);
+                for (let killZone of savedKillZones) {
+                    killZone.setSynced(true, true);
+                    killZone.onSaveSuccess(json, true);
                 }
             },
             complete: function () {
