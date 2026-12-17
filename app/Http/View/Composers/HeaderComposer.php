@@ -134,7 +134,10 @@ readonly class HeaderComposer implements ViewComposerInterface
                 /** @var Collection<int, Collection<int, AffixGroupEaseTier>> $grouped */
                 $grouped = $this->affixGroupEaseTierService->getTiersByAffixGroups(collect([$currentAffixGroup]));
 
-                return $grouped->map(fn(Collection $tiers) => $tiers->pluck('tier', 'dungeon_id'));
+                /** @var Collection<int, Collection<int, string>> $tiersByDungeon */
+                $tiersByDungeon = $grouped->map(fn(Collection $tiers) => $tiers->pluck('tier', 'dungeon_id'));
+
+                return $tiersByDungeon;
             },
             config('keystoneguru.cache.displayed_affix_groups.ttl'),
         );
