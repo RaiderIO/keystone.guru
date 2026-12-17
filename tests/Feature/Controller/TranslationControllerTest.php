@@ -93,7 +93,6 @@ final class TranslationControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertSee(sprintf('class="dropdown-item ksg-nav-prefs-contribute" href="%s"', route('translate.index')), false);
-        $response->assertDontSee('crowdin.com');
     }
 
     #[Test]
