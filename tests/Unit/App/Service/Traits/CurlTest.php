@@ -14,9 +14,15 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Curl')]
 final class CurlTest extends PublicTestCase
 {
-    private const string URL          = 'https://s3.example.com/02_boss.txt.gz?X-Amz-Signature=abc';
-    private const string ERROR_BODY   = '<?xml version="1.0" encoding="UTF-8"?><Error><Code>AccessDenied</Code></Error>';
-    private const string SUCCESS_BODY = "8/2/2026 20:15:01.123-4  SPELL_CAST_SUCCESS,Player-1084-0B4087DE\n";
+    private const string URL           = 'https://s3.example.com/02_boss.txt.gz?X-Amz-Signature=abc';
+    private const string ERROR_BODY    = '<?xml version="1.0" encoding="UTF-8"?><Error><Code>AccessDenied</Code></Error>';
+    private const string SUCCESS_BODY  = "8/2/2026 20:15:01.123-4  SPELL_CAST_SUCCESS,Player-1084-0B4087DE\n";
+    private const string PRESIGNED_URL = 'https://s3.example.com/01_segment.txt.gz?X-Amz-Algorithm=AWS4-HMAC-SHA256'
+        . '&X-Amz-Credential=ASIAEXAMPLEKEYID0001%2F20261214%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261214T120000Z'
+        . '&X-Amz-Expires=300&X-Amz-Security-Token=FwoGZXIvYXdzEXAMPLE&X-Amz-SignedHeaders=host&X-Amz-Signature=deadbeefcafe';
+    private const string S3_DENIED_BODY = '<?xml version="1.0" encoding="UTF-8"?><Error><Code>InvalidToken</Code>'
+        . '<Message>The provided token is malformed or otherwise invalid.</Message><Token-0>FwoGZXIvYXdzEXAMPLE</Token-0>'
+        . '<RequestId>ABC123</RequestId><HostId>host-id</HostId></Error>';
 
     /**
      * @throws Exception
@@ -136,6 +142,132 @@ final class CurlTest extends PublicTestCase
                 unlink($filePath);
             }
         }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function curlDownloadToFile_given403WithS3ErrorXml_returnsS3Code(): void
+    {
+        // Arrange
+        $filePath = $this->getTempFilePath();
+        $consumer = $this->getConsumerWithResponse(self::S3_DENIED_BODY, 403, CURLE_OK);
+
+        try {
+            // Act
+            $result = $consumer->curlDownloadToFile(self::PRESIGNED_URL, $filePath);
+
+            // Assert
+            $this->assertFalse($result->succeeded);
+            $this->assertSame('InvalidToken', $result->s3ErrorCode);
+            $this->assertSame('The provided token is malformed or otherwise invalid.', $result->s3ErrorMessage);
+            $this->assertNotNull($result->urlSigning);
+            $this->assertSame('20261214T120000Z', $result->urlSigning->signedAt);
+            $this->assertSame(300, $result->urlSigning->expiresSeconds);
+            $this->assertTrue($result->urlSigning->hasSecurityToken);
+            $this->assertSame('20261214', $result->urlSigning->scopeDate);
+            $this->assertSame('us-east-1', $result->urlSigning->scopeRegion);
+            $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/', (string)$result->requestedAt);
+            $this->assertFileDoesNotExist($filePath);
+        } finally {
+            if (is_file($filePath)) {
+                unlink($filePath);
+            }
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function curlDownloadToFile_given403WithHtmlBody_returnsNullS3Code(): void
+    {
+        // Arrange
+        $filePath = $this->getTempFilePath();
+        $consumer = $this->getConsumerWithResponse('<html><body><h1>403 Forbidden</h1><p>Code</p></body></html>', 403, CURLE_OK);
+
+        try {
+            // Act
+            $result = $consumer->curlDownloadToFile(self::PRESIGNED_URL, $filePath);
+
+            // Assert
+            $this->assertFalse($result->succeeded);
+            $this->assertSame(403, $result->httpCode);
+            $this->assertNull($result->s3ErrorCode);
+            $this->assertNull($result->s3ErrorMessage);
+            $this->assertFileDoesNotExist($filePath);
+        } finally {
+            if (is_file($filePath)) {
+                unlink($filePath);
+            }
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function curlDownloadToFile_givenSuccessfulXmlBody_returnsNoS3Code(): void
+    {
+        // Arrange
+        $filePath = $this->getTempFilePath();
+        $consumer = $this->getConsumerWithResponse(self::S3_DENIED_BODY, 200, CURLE_OK);
+
+        try {
+            // Act
+            $result = $consumer->curlDownloadToFile(self::PRESIGNED_URL, $filePath);
+
+            // Assert
+            $this->assertTrue($result->succeeded);
+            $this->assertNull($result->s3ErrorCode);
+            $this->assertNull($result->urlSigning);
+            $this->assertSame(self::S3_DENIED_BODY, file_get_contents($filePath));
+        } finally {
+            if (is_file($filePath)) {
+                unlink($filePath);
+            }
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function curlSaveToFile_given403WithS3ErrorXml_writesNothingAndReturnsFalse(): void
+    {
+        // Arrange
+        $filePath = $this->getTempFilePath();
+        $consumer = $this->getConsumerWithResponse(self::S3_DENIED_BODY, 403, CURLE_OK);
+
+        try {
+            // Act
+            $result = $consumer->curlSaveToFile(self::PRESIGNED_URL, $filePath);
+
+            // Assert
+            $this->assertFalse($result);
+            $this->assertFileDoesNotExist($filePath);
+        } finally {
+            if (is_file($filePath)) {
+                unlink($filePath);
+            }
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function curlGet_given403WithS3ErrorXml_returnsTheWholeBody(): void
+    {
+        // Arrange
+        $consumer = $this->getConsumerWithResponse(self::S3_DENIED_BODY, 403, CURLE_OK);
+
+        // Act
+        $result = $consumer->curlGet(self::PRESIGNED_URL);
+
+        // Assert
+        $this->assertSame(self::S3_DENIED_BODY, $result);
     }
 
     #[Test]

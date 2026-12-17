@@ -15,11 +15,15 @@ readonly class CurlDownloadResult
     private const array RETRYABLE_CLIENT_ERROR_HTTP_CODES = [403, 408, 429];
 
     public function __construct(
-        public bool   $succeeded,
-        public int    $httpCode,
-        public int    $errorNumber,
-        public string $errorMessage,
-        public float  $durationSeconds,
+        public bool                 $succeeded,
+        public int                  $httpCode,
+        public int                  $errorNumber,
+        public string               $errorMessage,
+        public float                $durationSeconds,
+        public ?string              $s3ErrorCode = null,
+        public ?string              $s3ErrorMessage = null,
+        public ?PresignedUrlSigning $urlSigning = null,
+        public ?string              $requestedAt = null,
     ) {
     }
 

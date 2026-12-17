@@ -97,6 +97,14 @@ final class ProcessCombatLogSegmentsLoggingTest extends PublicTestCase
             '',
             0.4,
             'logs.raiderio.net',
+            'AccessDenied',
+            'Access Denied',
+            '20261214T120000Z',
+            300,
+            true,
+            '20261214',
+            'us-east-1',
+            '2026-12-14T12:00:01.000Z',
         );
     }
 
