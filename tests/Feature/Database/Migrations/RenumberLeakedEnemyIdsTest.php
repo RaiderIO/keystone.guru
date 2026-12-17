@@ -91,9 +91,20 @@ final class RenumberLeakedEnemyIdsTest extends PublicTestCase
         }
     }
 
+    /**
+     * The migration predates the drop of `overpulled_enemies` and still shifts its rows, so the table is recreated
+     * around the run.
+     */
     private function runMigration(): void
     {
-        (require base_path('database/migrations/2026_10_27_000000_renumber_leaked_enemy_ids.php'))->up();
+        $dropOverpulledEnemies = require base_path('database/migrations/2026_12_14_200000_drop_overpulled_enemies_table.php');
+
+        try {
+            $dropOverpulledEnemies->down();
+            (require base_path('database/migrations/2026_10_27_000000_renumber_leaked_enemy_ids.php'))->up();
+        } finally {
+            $dropOverpulledEnemies->up();
+        }
     }
 
     private function insertUserReport(string $modelClass, int $modelId): int
