@@ -9,6 +9,7 @@ $enemyDisplayTypes = [
     Enemy::DISPLAY_TYPE_ENEMY_FORCES    => __('view_common.maps.controls.elements.enemydisplaytype.enemy_forces'),
     Enemy::DISPLAY_TYPE_ENEMY_GROUP     => __('view_common.maps.controls.elements.enemydisplaytype.enemy_group'),
     Enemy::DISPLAY_TYPE_ENEMY_SKIPPABLE => __('view_common.maps.controls.elements.enemydisplaytype.enemy_skippable'),
+    Enemy::DISPLAY_TYPE_ENEMY_WORTH     => __('view_common.maps.controls.elements.enemydisplaytype.enemy_worth'),
 ];
 ?>
 <div class="row g-0">

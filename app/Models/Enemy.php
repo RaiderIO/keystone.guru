@@ -150,6 +150,7 @@ class Enemy extends Model implements MappingModelCloneableInterface, MappingMode
     public const DISPLAY_TYPE_ENEMY_FORCES    = 'enemy_forces';
     public const DISPLAY_TYPE_ENEMY_GROUP     = 'enemy_group';
     public const DISPLAY_TYPE_ENEMY_SKIPPABLE = 'enemy_skippable';
+    public const DISPLAY_TYPE_ENEMY_WORTH     = 'enemy_worth';
 
     public const DISPLAY_TYPE_DEFAULT = self::DISPLAY_TYPE_ENEMY_PORTRAIT;
 
@@ -160,6 +161,7 @@ class Enemy extends Model implements MappingModelCloneableInterface, MappingMode
         self::DISPLAY_TYPE_ENEMY_FORCES,
         self::DISPLAY_TYPE_ENEMY_GROUP,
         self::DISPLAY_TYPE_ENEMY_SKIPPABLE,
+        self::DISPLAY_TYPE_ENEMY_WORTH,
     ];
 
     /**

@@ -519,6 +519,7 @@ return [
                     'enemy_display_type'       => 'Visuals',
                     'enemy_display_type_title' => 'Visuals',
                     'enemy_skippable'          => 'Skippable',
+                    'enemy_worth'              => 'Worth score',
                     'enemy_group'              => 'Group',
                 ],
                 'floor_switch' => [

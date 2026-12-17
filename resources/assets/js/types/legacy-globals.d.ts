@@ -184,6 +184,7 @@ import type * as enemyvisualsEnemyvisualmainenemyforces from '../custom/enemyvis
 import type * as enemyvisualsEnemyvisualmainenemygroup from '../custom/enemyvisuals/enemyvisualmainenemygroup.js';
 import type * as enemyvisualsEnemyvisualmainenemyportrait from '../custom/enemyvisuals/enemyvisualmainenemyportrait.js';
 import type * as enemyvisualsEnemyvisualmainenemyskippable from '../custom/enemyvisuals/enemyvisualmainenemyskippable.js';
+import type * as enemyvisualsEnemyvisualmainenemyworth from '../custom/enemyvisuals/enemyvisualmainenemyworth.js';
 import type * as enemyvisualsEnemyvisualmainmdt from '../custom/enemyvisuals/enemyvisualmainmdt.js';
 import type * as enemyvisualsEnemyvisualmainnpctype from '../custom/enemyvisuals/enemyvisualmainnpctype.js';
 import type * as enemyvisualsModifiersModifier from '../custom/enemyvisuals/modifiers/modifier.js';
@@ -491,6 +492,7 @@ declare global {
     var DISPLAY_TYPE_ENEMY_FORCES: typeof constants.DISPLAY_TYPE_ENEMY_FORCES;
     var DISPLAY_TYPE_ENEMY_GROUP: typeof constants.DISPLAY_TYPE_ENEMY_GROUP;
     var DISPLAY_TYPE_ENEMY_SKIPPABLE: typeof constants.DISPLAY_TYPE_ENEMY_SKIPPABLE;
+    var DISPLAY_TYPE_ENEMY_WORTH: typeof constants.DISPLAY_TYPE_ENEMY_WORTH;
     var DISPLAY_TYPE_DEFAULT: typeof constants.DISPLAY_TYPE_DEFAULT;
     var DISPLAY_TYPE_ALL: typeof constants.DISPLAY_TYPE_ALL;
     var MAP_CONTEXT_TYPE_DUNGEON_ROUTE: typeof constants.MAP_CONTEXT_TYPE_DUNGEON_ROUTE;
@@ -1380,6 +1382,10 @@ declare global {
     // enemyvisuals/enemyvisualmainenemyskippable.js
     var EnemyVisualMainEnemySkippable: typeof enemyvisualsEnemyvisualmainenemyskippable.EnemyVisualMainEnemySkippable;
     type EnemyVisualMainEnemySkippable = enemyvisualsEnemyvisualmainenemyskippable.EnemyVisualMainEnemySkippable;
+
+    // enemyvisuals/enemyvisualmainenemyworth.js
+    var EnemyVisualMainEnemyWorth: typeof enemyvisualsEnemyvisualmainenemyworth.EnemyVisualMainEnemyWorth;
+    type EnemyVisualMainEnemyWorth = enemyvisualsEnemyvisualmainenemyworth.EnemyVisualMainEnemyWorth;
 
     // enemyvisuals/enemyvisualmainmdt.js
     var EnemyVisualMainMDT: typeof enemyvisualsEnemyvisualmainmdt.EnemyVisualMainMDT;
