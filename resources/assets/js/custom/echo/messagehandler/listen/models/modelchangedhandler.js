@@ -1,7 +1,10 @@
 import {BaseModelHandler} from './basemodelhandler.js';
 import {MAP_FACADE_STYLE_FACADE} from '../../../../constants.js';
 
-/** @typedef {import('../../../message/modelmessage.js').MessageCoordinate} MessageCoordinate */
+/**
+ * @template T
+ * @typedef {import('../../../../../types/echo.d.ts').MessageCoordinates<T>} MessageCoordinates
+ */
 
 export class ModelChangedHandler extends BaseModelHandler {
     // /**
@@ -40,10 +43,10 @@ export class ModelChangedHandler extends BaseModelHandler {
     // }
 
     /**
-     *
-     * @param e
+     * @template T
+     * @param {{model_data?: {coordinates?: MessageCoordinates<T>}}} e
      * @param {boolean} expectsCoordinates
-     * @returns {MessageCoordinate|MessageCoordinate[]}
+     * @returns {T|false}
      * @protected
      */
     _getCorrectLatLngFromEvent(e, expectsCoordinates = true) {

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {MapContext} from './mapcontext.js';
 
 export class MapContextMappingVersion extends MapContext {
@@ -17,7 +16,7 @@ export class MapContextMappingVersion extends MapContext {
 
     /**
      * Adds a new raw NPC to the map context
-     * @param {object} model
+     * @param {Object} model
      */
     addRawNpc(model) {
         console.assert(this instanceof MapContextMappingVersionEdit, 'this is not a MapContextMappingVersionEdit', this);

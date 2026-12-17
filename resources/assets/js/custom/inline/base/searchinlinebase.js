@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {getQueryParams} from '../../util.js';
 import {InlineCode} from '../inlinecode.js';
 
@@ -13,6 +12,7 @@ export class SearchInlineBase extends InlineCode {
         this._previousSearchParams = null;
         // Every query param name we've written into the URL ourselves - see _updateUrl()
         this._writtenUrlParamNames = [];
+        /** @type {Object<string, SearchFilter>} */
         this.filters = {};
     }
 

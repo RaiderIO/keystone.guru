@@ -5,6 +5,7 @@ export class MapContextDungeonRoute extends MapContext {
         ...MapContext.SIGNALS,
         PULLGRADIENT_CHANGED: 'pullgradient:changed',
         PULLGRADIENTAPPLYALWAYS_CHANGED: 'pullgradientapplyalways:changed',
+        LEVELMIN_CHANGED: 'levelmin:changed',
     });
 
     constructor(options) {
@@ -141,7 +142,7 @@ export class MapContextDungeonRoute extends MapContext {
     }
 
     /**
-     * @returns {[]}
+     * @returns {Object[]}
      */
     getMapIcons() {
         // https://stackoverflow.com/a/1584377/771270
@@ -178,7 +179,7 @@ export class MapContextDungeonRoute extends MapContext {
 
     /**
      * "enemyRaidMarkers":[{"enemy_id":6891,"raid_marker_key":"skull"}]
-     * @returns {[]}
+     * @returns {{enemy_id: number, raid_marker_key: string}[]}
      */
     getEnemyRaidMarkers() {
         return this._options.enemyRaidMarkers;
@@ -195,7 +196,13 @@ export class MapContextDungeonRoute extends MapContext {
      * @param {Number} levelMin
      */
     setLevelMin(levelMin) {
+        if (this._options.levelMin === levelMin) {
+            return;
+        }
+
         this._options.levelMin = levelMin;
+
+        this.signal(MapContextDungeonRoute.SIGNALS.LEVELMIN_CHANGED, {levelMin: levelMin});
     }
 
     /**

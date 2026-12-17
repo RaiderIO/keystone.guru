@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {KillZoneDeletedMessage} from '../../../../message/listen/models/killzone/deleted.js';
 import {ModelDeletedHandler} from '../modeldeletedhandler.js';
+
+/** @typedef {import('../../../../../../types/echo.d.ts').ModelDeletedPayload} ModelDeletedPayload */
 
 export class KillZoneDeletedHandler extends ModelDeletedHandler {
 
@@ -10,7 +11,7 @@ export class KillZoneDeletedHandler extends ModelDeletedHandler {
 
     /**
      *
-     * @param {KillZoneDeletedMessage} e
+     * @param {ModelDeletedPayload} e
      */
     onReceive(e) {
         let shouldHandle = super.onReceive(e);

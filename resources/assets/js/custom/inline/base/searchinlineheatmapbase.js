@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {USER_ROLE_ADMIN, USER_ROLE_INTERNAL_TEAM, cookieDefaultAttributes} from '../../constants.js';
 import {SearchInlineBase} from './searchinlinebase.js';
 
@@ -63,8 +62,8 @@ export class SearchInlineHeatmapBase extends SearchInlineBase {
         if (this.options.passThroughEverything) {
             for (let key in this.filters) {
                 // If the filter uses the DOM, tell it to not to and just pass through everything - save values internally
-                if (typeof this.filters[key].setPassThrough === 'function') {
-                    this.filters[key].setPassThrough(true);
+                if (typeof /** @type {any} */ (this.filters[key]).setPassThrough === 'function') {
+                    /** @type {any} */ (this.filters[key]).setPassThrough(true);
                 }
             }
         }
@@ -166,7 +165,7 @@ export class SearchInlineHeatmapBase extends SearchInlineBase {
      */
     _selectWeeksInBetween(selector) {
         let $select = $(selector);
-        let val = $select.val();
+        let val = /** @type {string[]} */ ($select.val());
         let min = parseInt(val[0]), max = parseInt(val[val.length - 1]);
         let weeks = [];
         for (let i = min; i <= max; i++) {

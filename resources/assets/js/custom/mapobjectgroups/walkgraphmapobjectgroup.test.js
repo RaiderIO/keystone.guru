@@ -296,7 +296,7 @@ describe('WalkGraphMapObjectGroup', () => {
         respond(ajaxCalls[0], {run_count: 4, min_runs: 15, max_run_count: 1, segments: [[1, -10, 20, -11, 21]]});
 
         // Assert
-        expect(lang.get).toHaveBeenCalledWith('js.walkgraph_incomplete', {runCount: 4, minRuns: 15});
+        expect(lang.get).toHaveBeenCalledWith('js.walkgraph_incomplete', {runCount: '4', minRuns: '15'});
         expect(showInfoNotification).toHaveBeenCalledTimes(1);
     });
 

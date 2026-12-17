@@ -4,6 +4,16 @@ import {Enemy} from '../models/enemy.ts';
 import {EnemyPatrol} from '../models/enemypatrol.ts';
 import {EnemyVisualIcon} from './enemyvisualicon.js';
 
+/**
+ * @typedef {Object} EnemyVisualMainTemplateData
+ * @property {Number} id
+ * @property {String} main_visual_outer_classes
+ * @property {String} main_visual_inner_classes
+ * @property {String} main_visual_inner_style
+ * @property {Array} selection_classes
+ * @property {String} [main_visual_html] The markup inside the inner circle, for visuals that show more than an icon
+ */
+
 export class EnemyVisualMain extends EnemyVisualIcon {
     constructor(enemyvisual) {
         super(enemyvisual);
@@ -20,6 +30,12 @@ export class EnemyVisualMain extends EnemyVisualIcon {
         this._sizeCache = [];
     }
 
+    /**
+     * @param {Number} [width]
+     * @param {Number} [height]
+     * @param {Number} [margin]
+     * @returns {EnemyVisualMainTemplateData}
+     */
     _getTemplateData(width, height, margin) {
         let data = super._getTemplateData(width, height, margin);
 

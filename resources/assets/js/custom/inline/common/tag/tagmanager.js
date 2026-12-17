@@ -17,6 +17,7 @@ export class CommonTagTagManager extends InlineCode {
     }
 
     /**
+     * @this {HTMLElement}
      * @private
      */
     _onTagSaveClicked() {
@@ -37,6 +38,7 @@ export class CommonTagTagManager extends InlineCode {
     }
 
     /**
+     * @this {HTMLElement}
      * @private
      */
     _onTagDeleteClicked() {

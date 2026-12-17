@@ -1,8 +1,7 @@
-// @ts-nocheck
 export class SearchParams {
     /**
      *
-     * @param {SearchFilter[]} filters
+     * @param {Object<string, SearchFilter>|SearchFilter[]} filters Keyed by filter name
      * @param {{}} queryParameters
      */
     constructor(filters, queryParameters = {}) {

@@ -1,0 +1,131 @@
+import {KillZoneMapObjectGroup} from './killzonemapobjectgroup.js';
+
+globalThis._ = require('lodash');
+
+/**
+ * @param {Number} id
+ * @param {Number} index
+ * @returns {Object}
+ */
+function buildKillZone(id, index) {
+    return {
+        id: id,
+        index: index,
+        layer: null,
+        _deleted: false,
+        _isDeleteInFlight: false,
+        getIndex() {
+            return this.index;
+        },
+        setIndex(newIndex) {
+            this.index = newIndex;
+        },
+        getSaveData() {
+            return {id: this.id, index: this.index};
+        },
+        setSynced: vi.fn(),
+        onSaveSuccess: vi.fn(),
+        register: vi.fn(),
+        unregister: vi.fn(),
+    };
+}
+
+/**
+ * A group that bypasses the MapObjectGroup constructor chain, which wants a real map manager.
+ *
+ * @param {Object[]} killZones
+ * @returns {KillZoneMapObjectGroup}
+ */
+function buildGroup(killZones) {
+    const group = Object.create(KillZoneMapObjectGroup.prototype);
+    group.names = ['killzone'];
+    group.objects = Object.fromEntries(killZones.map(killZone => [`killzone-${killZone.id}`, killZone]));
+    group.signal = vi.fn();
+
+    return group;
+}
+
+/**
+ * Deletes the kill zone the way MapObject.delete()'s success handler does.
+ *
+ * @param {KillZoneMapObjectGroup} group
+ * @param {Object} killZone
+ */
+function completeDelete(group, killZone) {
+    killZone._deleted = true;
+    group._onObjectDeleted({context: killZone, data: {}});
+}
+
+describe('KillZoneMapObjectGroup massSave', () => {
+    let originalGetState;
+    let originalJquery;
+    let ajaxCalls;
+
+    beforeEach(() => {
+        originalGetState = globalThis.getState;
+        originalJquery = globalThis.$;
+        ajaxCalls = [];
+        globalThis.getState = () => ({
+            getMapContext: () => ({getPublicKey: () => 'abc123'}),
+        });
+        globalThis.$ = {ajax: vi.fn((options) => ajaxCalls.push(options))};
+    });
+
+    afterEach(() => {
+        globalThis.getState = originalGetState;
+        globalThis.$ = originalJquery;
+    });
+
+    it('massSave_givenAKillZoneWhoseDeleteIsInFlight_leavesItOutOfThePayload', () => {
+        // Arrange
+        const kept = buildKillZone(1, 1);
+        const deleting = buildKillZone(2, 2);
+        deleting._isDeleteInFlight = true;
+        const group = buildGroup([kept, deleting]);
+
+        // Act
+        group.massSave(['index']);
+
+        // Assert
+        expect(ajaxCalls).toHaveLength(1);
+        expect(ajaxCalls[0].data.killzones).toEqual([{id: 1, index: 1}]);
+    });
+
+    it('massSave_givenAKillZoneWhoseDeleteIsInFlight_doesNotMarkItSynced', () => {
+        // Arrange
+        const kept = buildKillZone(1, 1);
+        const deleting = buildKillZone(2, 2);
+        deleting._isDeleteInFlight = true;
+        const group = buildGroup([kept, deleting]);
+        group.massSave(['index']);
+
+        // Act
+        ajaxCalls[0].success({enemy_forces: 0});
+
+        // Assert
+        expect(kept.setSynced).toHaveBeenCalled();
+        expect(deleting.setSynced).not.toHaveBeenCalled();
+    });
+
+    it('onObjectDeleted_givenTwoPullsDeletedInQuickSuccession_neverSavesAPullBeingDeletedAndEndsContiguous', () => {
+        // Arrange
+        const first = buildKillZone(1, 1);
+        const deletedFirst = buildKillZone(2, 2);
+        const deletedSecond = buildKillZone(3, 3);
+        const fourth = buildKillZone(4, 4);
+        const fifth = buildKillZone(5, 5);
+        const group = buildGroup([first, deletedFirst, deletedSecond, fourth, fifth]);
+        deletedFirst._isDeleteInFlight = true;
+        deletedSecond._isDeleteInFlight = true;
+
+        // Act
+        completeDelete(group, deletedFirst);
+        completeDelete(group, deletedSecond);
+
+        // Assert
+        expect(ajaxCalls).toHaveLength(2);
+        expect(ajaxCalls[0].data.killzones).toEqual([{id: 4, index: 3}, {id: 5, index: 4}]);
+        expect(ajaxCalls[1].data.killzones).toEqual([{id: 4, index: 2}, {id: 5, index: 3}]);
+        expect([first, fourth, fifth].map(killZone => killZone.getIndex())).toEqual([1, 2, 3]);
+    });
+});

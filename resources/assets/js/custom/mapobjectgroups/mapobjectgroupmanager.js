@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {MAP_OBJECT_GROUP_ARROW, MAP_OBJECT_GROUP_BRUSHLINE, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER, MAP_OBJECT_GROUP_DUNGEON_START, MAP_OBJECT_GROUP_DUNGEON_TRANSPORT, MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT, MAP_OBJECT_GROUP_ENEMY_PACK, MAP_OBJECT_GROUP_ENEMY_PATROL, MAP_OBJECT_GROUP_FLOOR_UNION, MAP_OBJECT_GROUP_FLOOR_UNION_AREA, MAP_OBJECT_GROUP_KILLZONE, MAP_OBJECT_GROUP_KILLZONE_PATH, MAP_OBJECT_GROUP_MAPICON, MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK, MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_PATH, MAP_OBJECT_GROUP_PLAYER_POSITION, MAP_OBJECT_GROUP_USER_MOUSE_POSITION, MAP_OBJECT_GROUP_WALK_GRAPH} from '../constants.js';
 import {Signalable} from '../signalable.js';
 import {MapObjectGroup} from './mapobjectgroup.js';
@@ -157,133 +156,133 @@ export class MapObjectGroupManager extends Signalable {
      * @returns {UserMousePositionMapObjectGroup|null}
      */
     getUserMousePositionMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_USER_MOUSE_POSITION);
+        return /** @type {UserMousePositionMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_USER_MOUSE_POSITION));
     }
 
     /**
      * @returns {EnemyPatrolMapObjectGroup|null}
      */
     getEnemyPatrolMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_ENEMY_PATROL);
+        return /** @type {EnemyPatrolMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_ENEMY_PATROL));
     }
 
     /**
      * @returns {EnemyMapObjectGroup|null}
      */
     getEnemyMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_ENEMY);
+        return /** @type {EnemyMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_ENEMY));
     }
 
     /**
      * @returns {EnemyPackMapObjectGroup|null}
      */
     getEnemyPackMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_ENEMY_PACK);
+        return /** @type {EnemyPackMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_ENEMY_PACK));
     }
 
     /**
      * @returns {EnemyForcesCheckpointMapObjectGroup|null}
      */
     getEnemyForcesCheckpointMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT);
+        return /** @type {EnemyForcesCheckpointMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT));
     }
 
     /**
      * @returns {PathMapObjectGroup|null}
      */
     getPathMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_PATH);
+        return /** @type {PathMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_PATH));
     }
 
     /**
      * @returns {DungeonFloorSwitchMarkerMapObjectGroup|null}
      */
     getDungeonFloorSwitchMarkerMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER);
+        return /** @type {DungeonFloorSwitchMarkerMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER));
     }
 
     /**
      * @returns {DungeonStartMapObjectGroup|null}
      */
     getDungeonStartMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_DUNGEON_START);
+        return /** @type {DungeonStartMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_DUNGEON_START));
     }
 
     /**
      * @returns {DungeonTransportMapObjectGroup|null}
      */
     getDungeonTransportMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_DUNGEON_TRANSPORT);
+        return /** @type {DungeonTransportMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_DUNGEON_TRANSPORT));
     }
 
     /**
      * @returns {BrushlineMapObjectGroup|null}
      */
     getBrushlineMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_BRUSHLINE);
+        return /** @type {BrushlineMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_BRUSHLINE));
     }
 
     /**
      * @returns {ArrowMapObjectGroup|null}
      */
     getArrowMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_ARROW);
+        return /** @type {ArrowMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_ARROW));
     }
 
     /**
      * @returns {MapIconMapObjectGroup|null}
      */
     getMapIconMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_MAPICON);
+        return /** @type {MapIconMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_MAPICON));
     }
 
     /**
      * @returns {KillZoneMapObjectGroup|null}
      */
     getKillZoneMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_KILLZONE);
+        return /** @type {KillZoneMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_KILLZONE));
     }
 
     /**
      * @returns {KillZonePathMapObjectGroup|null}
      */
     getKillZonePathMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_KILLZONE_PATH);
+        return /** @type {KillZonePathMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_KILLZONE_PATH));
     }
 
     /**
      * @returns {MountableAreaMapObjectGroup|null}
      */
     getMountableAreaMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_MOUNTABLE_AREA);
+        return /** @type {MountableAreaMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_MOUNTABLE_AREA));
     }
 
     /**
      * @returns {FloorUnionMapObjectGroup|null}
      */
     getFloorUnionMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_FLOOR_UNION);
+        return /** @type {FloorUnionMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_FLOOR_UNION));
     }
 
     /**
      * @returns {FloorUnionAreaMapObjectGroup|null}
      */
     getFloorUnionAreaMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_FLOOR_UNION_AREA);
+        return /** @type {FloorUnionAreaMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_FLOOR_UNION_AREA));
     }
 
     /**
      * @returns {WalkGraphMapObjectGroup|null}
      */
     getWalkGraphMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_WALK_GRAPH);
+        return /** @type {WalkGraphMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_WALK_GRAPH));
     }
 
     /**
      * @returns {PlayerPositionMapObjectGroup|null}
      */
     getPlayerPositionMapObjectGroup() {
-        return this.getByName(MAP_OBJECT_GROUP_PLAYER_POSITION);
+        return /** @type {PlayerPositionMapObjectGroup|null} */ (this.getByName(MAP_OBJECT_GROUP_PLAYER_POSITION));
     }
 
     /**

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {NUMBER_STYLE_ENEMY_FORCES} from '../constants.js';
 import {getFormattedPercentage, getHandlebarsDefaultVariables} from '../util.js';
 import {EnemyVisualMain} from './enemyvisualmain.js';

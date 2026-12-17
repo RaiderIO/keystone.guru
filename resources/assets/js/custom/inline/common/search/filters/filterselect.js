@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {SearchFilterInput} from './filterinput.js';
 
 export class SearchFilterSelect extends SearchFilterInput {

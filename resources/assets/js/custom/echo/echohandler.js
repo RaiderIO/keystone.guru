@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {ArrowChangedHandler} from './messagehandler/listen/models/arrow/changed.js';
 import {ArrowDeletedHandler} from './messagehandler/listen/models/arrow/deleted.js';
 import {BrushlineChangedHandler} from './messagehandler/listen/models/brushline/changed.js';
@@ -22,6 +21,9 @@ import {StopHandler} from './messagehandler/listen/livesession/stop.js';
 import {UserColorChangedHandler} from './messagehandler/listen/usercolorchanged.js';
 import {ViewPortHandler} from './messagehandler/whisper/viewport.js';
 import {sanitizeHexColor} from '../colorutil.js';
+
+/** @typedef {import('../../types/echo.d.ts').EchoMember} EchoMember */
+/** @typedef {import('../../types/echo.d.ts').EchoPresenceChannel} EchoPresenceChannel */
 
 export const ECHO_STATUS_CONNECTED = 'connected';
 export const ECHO_STATUS_DISCONNECTED = 'connecting';
@@ -114,7 +116,7 @@ export class EchoHandler extends Signalable {
         });
 
         // Keep track of the current users in this channel
-        /** @type Channel */
+        /** @type {EchoPresenceChannel} */
         let presenceChannel = window.LaravelEcho.join(getState().getMapContext().getEchoChannelName())
             .here(rawUsers => {
                 // Join any existing users already
@@ -307,7 +309,7 @@ export class EchoHandler extends Signalable {
 
     /**
      * Adds a user to the internal list
-     * @param {object} rawUser
+     * @param {EchoMember} rawUser
      * @private
      */
     _addUser(rawUser) {
@@ -324,7 +326,7 @@ export class EchoHandler extends Signalable {
 
     /**
      * Removes a user from the internal list
-     * @param {object} rawUser
+     * @param {EchoMember} rawUser
      * @private
      */
     _removeUser(rawUser) {

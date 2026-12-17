@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {cookieDefaultAttributes} from '../../../../constants.js';
 import {InlineCode} from '../../../inlinecode.js';
 
@@ -22,7 +21,7 @@ export class CommonDungeonRouteCoverageAffixGroup extends InlineCode {
         // Both inline codes are looked up on click: the route table's is initialized after this one, and the
         // affixes' only exists once the create route modal has lazily loaded its form
         $(this.options.coverageFilterButtonSelector).on('click', function () {
-            _inlineManager.getInlineCode('dungeonroute/table')
+            /** @type {DungeonRouteTable} */ (_inlineManager.getInlineCode('dungeonroute/table'))
                 .overrideSelection($(this).data('dungeon-id'), [$(this).data('affix-group-id')]);
 
             refreshSelectPickers();
@@ -50,7 +49,7 @@ export class CommonDungeonRouteCoverageAffixGroup extends InlineCode {
      * @private
      */
     _overrideCreateRouteSelection(dungeonId, affixGroupId) {
-        let groupAffixesInlineCode = _inlineManager.getInlineCode('common/group/affixes');
+        let groupAffixesInlineCode = /** @type {Partial<CommonGroupAffixes>} */ (_inlineManager.getInlineCode('common/group/affixes'));
 
         if (typeof groupAffixesInlineCode.overrideSelection === 'function') {
             groupAffixesInlineCode.overrideSelection(dungeonId, [affixGroupId]);

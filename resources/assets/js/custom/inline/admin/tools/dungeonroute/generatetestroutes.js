@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocessor.js';
 
 /**
@@ -150,8 +149,8 @@ export class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatc
 
     /**
      * @param {Object} ajaxOptions
-     * @param {function(Object)} onSuccess
-     * @param {function(Object)} onError
+     * @param {(response: Object) => void} onSuccess
+     * @param {(response: Object) => void} onError
      * @private
      */
     _request(ajaxOptions, onSuccess, onError) {

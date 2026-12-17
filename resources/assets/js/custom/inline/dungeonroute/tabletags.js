@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {isColorDark} from '../../colorutil.js';
 import {getHandlebarsDefaultVariables} from '../../util.js';
 
@@ -187,7 +186,7 @@ export class DungeonRouteTableTagsHandler {
             let $this = $(this);
 
             // Enter
-            if (keyEvent.keyCode === 13 && $this.val() !== null && $this.val().length > 0) {
+            if (keyEvent.keyCode === 13 && $this.val() !== null && /** @type {string} */ ($this.val()).length > 0) {
                 let $activeSuggestion = $('#new_tag_autocomplete .dropdown-item.active');
                 if ($activeSuggestion.length > 0) {
                     // Adopt the highlighted suggestion; the next enter press creates it
@@ -217,7 +216,7 @@ export class DungeonRouteTableTagsHandler {
         // Save button should work
         $('#new_tag_submit').unbind('click').bind('click', function () {
             let $newTagInput = $('#new_tag_input');
-            let value = $newTagInput.val();
+            let value = /** @type {string} */ ($newTagInput.val());
 
             if (value !== null && value.length > 0) {
                 self._createTag(value, publicKey, function () {

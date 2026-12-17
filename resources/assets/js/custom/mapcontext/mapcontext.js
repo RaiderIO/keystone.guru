@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {Signalable} from '../signalable.js';
 
@@ -69,7 +68,7 @@ export class MapContext extends Signalable {
 
     /**
      *
-     * @returns {[]}
+     * @returns {MapIconType[]}
      */
     getStaticMapIconTypes() {
         return this.mapIconTypes;
@@ -165,7 +164,7 @@ export class MapContext extends Signalable {
 
     /**
      *
-     * @returns {[]}
+     * @returns {import('../../types/mapping.d.ts').RaidMarker[]}
      */
     getStaticRaidMarkers() {
         return this._options.static.raidMarkers;
@@ -355,7 +354,7 @@ export class MapContext extends Signalable {
 
     /**
      *
-     * @returns {{}}
+     * @returns {import('../../types/mapping.d.ts').Dungeon}
      */
     getDungeon() {
         return this._options.dungeon;
@@ -395,7 +394,7 @@ export class MapContext extends Signalable {
 
     /**
      *
-     * @returns {[]}
+     * @returns {Object[]}
      */
     getMapIcons() {
         return this._options.dungeon.mapIcons;
@@ -676,7 +675,7 @@ export class MapContext extends Signalable {
 
     /**
      *
-     * @returns {id: Number, dungeon_id: Number, version: Number, facade_enabled: Boolean}
+     * @returns {{id: Number, dungeon_id: Number, version: Number, facade_enabled: Boolean}}
      */
     getDungeonLatestMappingVersion() {
         return this._options.dungeon.latestMappingVersion;
@@ -684,7 +683,7 @@ export class MapContext extends Signalable {
 
     /**
      *
-     * @returns {id: Number, dungeon_id: Number, version: Number, facade_enabled: Boolean}
+     * @returns {import('../../types/mapping.d.ts').MappingVersion}
      */
     getMappingVersion() {
         return this._options.mappingVersion;

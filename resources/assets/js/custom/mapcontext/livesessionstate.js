@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @typedef {Object} LiveSessionStatePlayer
  * @property {String} guid
@@ -25,7 +24,7 @@
  */
 export class LiveSessionState {
     /**
-     * @param {LiveSessionStateData|null|undefined} data
+     * @param {Partial<LiveSessionStateData>|null|undefined} data
      */
     constructor(data) {
         data = data ?? {};

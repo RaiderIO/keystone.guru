@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {SearchFilterSelect} from './filterselect.js';
 
 export class SearchFilterPlayerSpells extends SearchFilterSelect {

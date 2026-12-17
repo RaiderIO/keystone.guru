@@ -1,12 +1,7 @@
-// @ts-nocheck
 import {Signalable} from '../../signalable.js';
 
-/**
- * @typedef {Object} MessageUser
- * @property {string} color
- * @property {string} name
- * @property {string} public_key
- */
+/** @typedef {import('../../../types/echo.d.ts').MessageUser} MessageUser */
+/** @typedef {import('../../../types/mapping.d.ts').Floor} Floor */
 
 /**
  * @property {MessageUser} user
@@ -31,10 +26,10 @@ export class Message extends Signalable {
         this.user = {
             public_key: state.getUser().public_key
         };
-        this.floor_id = state.getCurrentFloor().id;
+        this.floor_id = /** @type {Floor} */ (state.getCurrentFloor()).id;
 
         // This calls the implementing class' static getName() function
-        this.__name = this.constructor.getName();
+        this.__name = /** @type {{getName(): string}} */ (/** @type {unknown} */ (this.constructor)).getName();
 
         // Assign the properties to the current object
         for (let index in props) {
@@ -48,6 +43,7 @@ export class Message extends Signalable {
      * @returns {Object}
      */
     toObject() {
+        /** @type {Object<string, *>} */
         let result = {};
 
         for (let index in this) {

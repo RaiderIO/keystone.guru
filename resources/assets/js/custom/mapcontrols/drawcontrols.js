@@ -1,9 +1,10 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {Hotkeys} from '../hotkeys.js';
 import {PatherMapState} from '../mapstate/pathermapstate.js';
 import {MapControl} from './mapcontrol.js';
+
+/** @typedef {import('../hotkeys.js').DrawTool} DrawTool */
 
 // The mode handlers are generated from the editor's tool list (DrawControls#_getTools()), passed in as `tools`.
 L.DrawToolbar.prototype.getModeHandlers = function (map) {
@@ -80,7 +81,7 @@ L.EditToolbar.prototype.getActions = function (handler) {
 
 // Add some new strings to the draw controls
 // https://github.com/Leaflet/Leaflet.draw#customizing-language-and-text-in-leafletdraw
-L.drawLocal = $.extend(L.drawLocal, lang.messages[`${lang.locale}.leafletdraw`]);
+$.extend(L.drawLocal, lang.messages[`${lang.locale}.leafletdraw`]);
 
 export class DrawControls extends MapControl {
     constructor(map, editableItemsLayer) {
@@ -437,7 +438,7 @@ export class DrawControls extends MapControl {
     }
 
     /**
-     * @returns {jQuery} The button that toggles Pather, which is not a Leaflet.draw tool
+     * @returns {JQuery} The button that toggles Pather, which is not a Leaflet.draw tool
      * @private
      */
     _createBrushlineButton() {
@@ -510,9 +511,9 @@ export class DrawControls extends MapControl {
     }
 
     /**
-     * @param {jQuery} $container
+     * @param {JQuery} $container
      * @param {DrawTool} tool
-     * @returns {jQuery}
+     * @returns {JQuery}
      * @private
      */
     _findToolButton($container, tool) {
@@ -531,7 +532,7 @@ export class DrawControls extends MapControl {
     /**
      * @param {String} group
      * @param {DrawTool} firstTool
-     * @returns {jQuery}
+     * @returns {JQuery}
      * @private
      */
     _createToolGroup(group, firstTool) {
@@ -606,8 +607,8 @@ export class DrawControls extends MapControl {
     }
 
     /**
-     * @param {jQuery} $group
-     * @returns {jQuery} The tool buttons in the group's flyout
+     * @param {JQuery} $group
+     * @returns {JQuery} The tool buttons in the group's flyout
      * @private
      */
     _getToolGroupItems($group) {
@@ -615,7 +616,7 @@ export class DrawControls extends MapControl {
     }
 
     /**
-     * @param {jQuery} $group
+     * @param {JQuery} $group
      * @param {Boolean} focusTool Move focus to the active tool of the group, or its first one
      * @private
      */

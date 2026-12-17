@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {isColorDark, sanitizeHexColor} from '../colorutil.js';
 import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';

@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {randomColor, isColorDark, hex2name} from './colorutil.js';
 import {filterHTML} from './util.js';
+
+/** @typedef {import('../types/mapping.d.ts').Floor} Floor */
 
 // noinspection JSUnusedGlobalSymbols
 // Filled in by setCookieDefaultAttributes(); readers pass this object to every Cookies.set()
@@ -106,6 +107,7 @@ export const DISPLAY_TYPE_NPC_TYPE = 'npc_type';
 export const DISPLAY_TYPE_ENEMY_FORCES = 'enemy_forces';
 export const DISPLAY_TYPE_ENEMY_GROUP = 'enemy_group';
 export const DISPLAY_TYPE_ENEMY_SKIPPABLE = 'enemy_skippable';
+export const DISPLAY_TYPE_ENEMY_WORTH = 'enemy_worth';
 export const DISPLAY_TYPE_DEFAULT = DISPLAY_TYPE_ENEMY_PORTRAIT;
 export const DISPLAY_TYPE_ALL = [
     DISPLAY_TYPE_ENEMY_PORTRAIT,
@@ -114,6 +116,7 @@ export const DISPLAY_TYPE_ALL = [
     DISPLAY_TYPE_ENEMY_FORCES,
     DISPLAY_TYPE_ENEMY_GROUP,
     DISPLAY_TYPE_ENEMY_SKIPPABLE,
+    DISPLAY_TYPE_ENEMY_WORTH,
 ];
 
 // Map context
@@ -399,7 +402,7 @@ export const c = {
             minSize: function () {
                 let result = getState().getMapContext().getMinEnemySizeDefault();
 
-                let currentFloor = getState().getCurrentFloor();
+                let currentFloor = /** @type {Floor} */ (getState().getCurrentFloor());
 
                 if (currentFloor.min_enemy_size !== null) {
                     result = currentFloor.min_enemy_size;
@@ -410,7 +413,7 @@ export const c = {
             maxSize: function () {
                 let result = getState().getMapContext().getMaxEnemySizeDefault();
 
-                let currentFloor = getState().getCurrentFloor();
+                let currentFloor = /** @type {Floor} */ (getState().getCurrentFloor());
 
                 if (currentFloor.max_enemy_size !== null) {
                     result = currentFloor.max_enemy_size;
@@ -631,7 +634,7 @@ export const c = {
             },
             percentage_display_zoom_default: 3,
             getCurrentFloorPercentageDisplayZoom: function () {
-                return getState().getCurrentFloor().percentage_display_zoom ?? c.map.killzone.percentage_display_zoom_default;
+                return /** @type {Floor} */ (getState().getCurrentFloor()).percentage_display_zoom ?? c.map.killzone.percentage_display_zoom_default;
             },
             colors: {
                 unsavedBorder: '#E25D5D',

@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {MapIconDeletedMessage} from '../../../../message/listen/models/mapicon/deleted.js';
 import {ModelDeletedHandler} from '../modeldeletedhandler.js';
+
+/** @typedef {import('../../../../../../types/echo.d.ts').ModelDeletedPayload} ModelDeletedPayload */
 
 export class MapIconDeletedHandler extends ModelDeletedHandler {
 
@@ -10,7 +11,7 @@ export class MapIconDeletedHandler extends ModelDeletedHandler {
 
     /**
      *
-     * @param {MapIconDeletedMessage} e
+     * @param {ModelDeletedPayload} e
      */
     onReceive(e) {
         let shouldHandle = super.onReceive(e);

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {Enemy} from '../../../../models/enemy.ts';
 import {SearchFilter} from './filter.js';
 
@@ -42,8 +41,7 @@ export class SearchFilterIncludedEnemies extends SearchFilter {
         let includedEnemies = [];
 
         for (let index in this.enemyMapObjectGroup.objects) {
-            /** @type {SearchEnemy} */
-            let enemy = this.enemyMapObjectGroup.objects[index];
+            let enemy = /** @type {SearchEnemy} */ (this.enemyMapObjectGroup.objects[index]);
 
             if (enemy.isIncluded()) {
                 includedEnemies.push(`${enemy.npc_id};${enemy.mdt_id}`);
@@ -60,7 +58,7 @@ export class SearchFilterIncludedEnemies extends SearchFilter {
     setValue(value) {
         let enemies = value.split(',').map(item => item.split(';'));
         for (let index in enemies) {
-            let enemy = this.enemyMapObjectGroup.getEnemyByNpcIdAndMdtId(parseInt(enemies[index][0]), parseInt(enemies[index][1]));
+            let enemy = /** @type {SearchEnemy|null} */ (this.enemyMapObjectGroup.getEnemyByNpcIdAndMdtId(parseInt(enemies[index][0]), parseInt(enemies[index][1])));
             if (enemy !== null) {
                 enemy.setIncluded(true);
             }
@@ -68,6 +66,6 @@ export class SearchFilterIncludedEnemies extends SearchFilter {
     }
 
     getFilterHeaderText() {
-        return lang.get('js.filter_input_included_enemies_header').replace(':value', this.getValue()?.length ?? 0);
+        return lang.get('js.filter_input_included_enemies_header').replace(':value', `${this.getValue()?.length ?? 0}`);
     }
 }

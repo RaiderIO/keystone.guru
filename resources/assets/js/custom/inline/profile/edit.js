@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {copyToClipboard} from '../../util.js';
 import {InlineCode} from '../inlinecode.js';
 import {defaultAjaxErrorFn, showSuccessNotification} from '../layouts/app.js';

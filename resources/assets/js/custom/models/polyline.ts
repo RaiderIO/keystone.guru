@@ -252,7 +252,7 @@ export class Polyline extends VersionableMapObject {
         return result;
     }
 
-    getVisualLayer(): L.Path {
+    getVisualLayer(): L.Polyline {
         return this.layer as L.Polyline;
     }
 

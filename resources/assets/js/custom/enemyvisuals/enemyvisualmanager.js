@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {RafWorkQueue} from '../rafworkqueue.js';
 import {Signalable} from '../signalable.js';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
@@ -58,7 +57,7 @@ export class EnemyVisualManager extends Signalable {
             if ((addedEnemy.id > 0 || isMdt) && !self._enemyVisibilityMap.hasOwnProperty(addedEnemy.id)) {
                 self._enemyVisibilityMap[addedEnemy.id] = {
                     wasVisible: objectAddEvent.data.object.isVisibleOnScreen(),
-                    lastRefreshedZoomLevel: parseInt(getState().getMapZoomLevel())
+                    lastRefreshedZoomLevel: parseInt(String(getState().getMapZoomLevel()))
                 };
                 self._allEnemies.push(addedEnemy);
             }
@@ -466,7 +465,7 @@ export class EnemyVisualManager extends Signalable {
     _onLeafletMapMove(mouseMoveEvent) {
         console.assert(this instanceof EnemyVisualManager, 'this is not an EnemyVisualManager!', this);
 
-        let currentZoomLevel = parseInt(getState().getMapZoomLevel());
+        let currentZoomLevel = parseInt(String(getState().getMapZoomLevel()));
         let isMdtMappingModeEnabled = getState().getMdtMappingModeEnabled();
 
         let currTime = (new Date()).getTime();

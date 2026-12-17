@@ -1,8 +1,9 @@
-// @ts-nocheck
 import {DungeonMap} from '../../../dungeonmap.js';
 import {MessageHandler} from '../messagehandler.js';
 import {ViewPortMessage} from '../../message/whisper/viewport.js';
 import {WhisperMessageHandler} from './whispermessagehandler.js';
+
+/** @typedef {import('../../../../types/echo.d.ts').ViewPortWhisper} ViewPortWhisper */
 
 export class ViewPortHandler extends WhisperMessageHandler {
 
@@ -35,7 +36,7 @@ export class ViewPortHandler extends WhisperMessageHandler {
      * @private
      */
     _onReceive(viewPortReceivedEvent) {
-        /** @type ViewPortMessage */
+        /** @type {ViewPortMessage & ViewPortWhisper} */
         let message = viewPortReceivedEvent.data.message;
         /** @type EchoUser */
         let echoUser = viewPortReceivedEvent.data.echoUser;

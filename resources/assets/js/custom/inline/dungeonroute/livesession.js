@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCode} from '../inlinecode.js';
 
 /**
@@ -17,7 +16,7 @@ export class DungeonRouteLiveSession extends InlineCode {
 
         this.stopLiveSessionInterval = null;
 
-        let mapContext = getState().getMapContext();
+        let mapContext = /** @type {MapContextLiveSession} */ (getState().getMapContext());
 
         // If this session is soon expiring..
         if (mapContext.getExpiresInSeconds() !== null) {
@@ -41,14 +40,14 @@ export class DungeonRouteLiveSession extends InlineCode {
 
         let self = this;
         let tick = function () {
-            let minutesRemaining = Math.floor(getState().getMapContext().getExpiresInSeconds() / 60);
+            let minutesRemaining = Math.floor(/** @type {MapContextLiveSession} */ (getState().getMapContext()).getExpiresInSeconds() / 60);
 
             $(self.options.countdownSelector).html(
                 `Expires in ${minutesRemaining === 0 ? '<1' : minutesRemaining}m`
             );
 
             // Subtract a second
-            getState().getMapContext().setExpiresInSeconds(getState().getMapContext().getExpiresInSeconds() - 1);
+            /** @type {MapContextLiveSession} */ (getState().getMapContext()).setExpiresInSeconds(/** @type {MapContextLiveSession} */ (getState().getMapContext()).getExpiresInSeconds() - 1);
         };
 
         tick();
@@ -60,14 +59,14 @@ export class DungeonRouteLiveSession extends InlineCode {
      */
     _stopLiveSession() {
         let self = this;
-        let mapContext = getState().getMapContext();
+        let mapContext = /** @type {MapContextLiveSession} */ (getState().getMapContext());
 
         $.ajax({
             type: 'DELETE',
             url: `/ajax/${mapContext.getPublicKey()}/live/${mapContext.getLiveSessionPublicKey()}`,
             dataType: 'json',
             success: function (json) {
-                getState().getMapContext().setExpiresInSeconds(parseInt(json.expires_in));
+                /** @type {MapContextLiveSession} */ (getState().getMapContext()).setExpiresInSeconds(parseInt(json.expires_in));
                 self.startExpiresCountdown();
             }
         });

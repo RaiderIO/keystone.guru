@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCode} from './inlinecode.js';
 import {INLINE_CODE_CLASSES} from './inlineregistry.js';
 
@@ -114,7 +113,7 @@ export class InlineManager {
      *
      * @param {string} id
      * @param {string} bladePath
-     * @param {object} options
+     * @param {{dependencies?: string[], dependenciesById?: string[]} & Object<string, any>} options
      */
     init(id, bladePath, options) {
         console.log(id, bladePath, options);

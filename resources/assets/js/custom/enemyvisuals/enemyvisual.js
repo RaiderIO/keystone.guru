@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {DeleteMapState} from '../mapstate/deletemapstate.js';
@@ -61,7 +60,7 @@ export class EnemyVisual extends Signalable {
         this._circleMenuClosing = false;
         // True while a canvas-drawn enemy is shown as its DOM marker for the circle menu
         this._promotedToDom = false;
-        /** @type {{keydown: Function, pointerdown: Function, zoomstart: Function}|null} */
+        /** @type {{keydown: (event: KeyboardEvent) => void, pointerdown: (event: PointerEvent) => void, zoomstart: () => void}|null} */
         this._circleMenuDismissals = null;
 
         // Can be set to force the building of a visual when it's shown again
@@ -149,6 +148,7 @@ export class EnemyVisual extends Signalable {
     _mouseOver() {
         console.assert(this instanceof EnemyVisual, 'this is not an EnemyVisual', this);
         if (this._managedBy === this.enemy.id && !this.isHighlighted()) {
+            /** @type {EnemyVisual[]} */
             let visuals = [this];
 
             // If the enemy is part of a patrol, only highlight the other enemies assigned to that same
@@ -181,13 +181,14 @@ export class EnemyVisual extends Signalable {
     }
 
     /**
-     * @protected
+     * Ends the mouse over of the enemy and of the enemies highlighted along with it.
      */
     _mouseOut() {
         console.assert(this instanceof EnemyVisual, 'this is not an EnemyVisual', this);
         // Only actually when we're highlighted do we want to undo ourselves of it
         if (this._highlighted && this._managedBy === this.enemy.id) {
             if (this._circleMenu === null) {
+                /** @type {EnemyVisual[]} */
                 let visuals = [this];
 
                 // If the enemy is part of a patrol, only unhighlight the other enemies assigned to that same
@@ -221,9 +222,9 @@ export class EnemyVisual extends Signalable {
 
     /**
      * Refreshes the modifier's visibility based on current map zoom level.
-     * @param {float} width
-     * @param {float} height
-     * @param {float} margin
+     * @param {number} width
+     * @param {number} height
+     * @param {number} margin
      * @private
      */
     _refreshModifierVisibility(width, height, margin) {
@@ -661,7 +662,7 @@ export class EnemyVisual extends Signalable {
             }
 
             // Create a new div icon (the entire structure)
-            this._divIcon = new L.divIcon({
+            this._divIcon = L.divIcon({
                 html: template(data),
                 iconSize: [width + (margin * 2), height + (margin * 2)],
                 tooltipAnchor: [0, ((height * -.5) - margin)],
@@ -830,6 +831,7 @@ export class EnemyVisual extends Signalable {
             getState().getMapZoomLevel() : 1;
         this._$mainVisualOuter[0].style.borderWidth = `${outerBorderWidth}px`;
         if (this._hasRouteOverlayRing) {
+            /** @type {HTMLElement|null} */
             let ring = this._$mainVisualOuter[0].querySelector('.route_overlay_ring');
             if (ring !== null) {
                 ring.style.inset = RouteOverlayRing.getDomInset(c.map.routeOverlay.ringWidth, outerBorderWidth);
@@ -868,7 +870,7 @@ export class EnemyVisual extends Signalable {
     }
 
     /**
-     * @returns {EnemyPath|null} The path drawing this enemy, or null when enemies are DOM markers.
+     * @returns {import('./canvas/enemypath.js').EnemyPath|null} The path drawing this enemy, or null when enemies are DOM markers.
      */
     getCanvasPath() {
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
@@ -895,7 +897,7 @@ export class EnemyVisual extends Signalable {
     /**
      * Hands the enemy's current size, borders, opacity, image, text, badges and selection halo to its
      * canvas path.
-     * @param {EnemyPath} canvasPath
+     * @param {import('./canvas/enemypath.js').EnemyPath} canvasPath
      * @private
      */
     _refreshCanvasPath(canvasPath) {
@@ -994,7 +996,7 @@ export class EnemyVisual extends Signalable {
     }
 
     /**
-     * @returns {RouteOverlayRingArc[]} The arcs of the route overlays on the map that pull this enemy
+     * @returns {import('../routeoverlay/routeoverlayring.js').RouteOverlayRingArc[]} The arcs of the route overlays on the map that pull this enemy
      * @private
      */
     _getRouteOverlayRingArcs() {
@@ -1089,6 +1091,9 @@ export class EnemyVisual extends Signalable {
                         break;
                     case 'enemy_skippable':
                         this.mainVisual = new EnemyVisualMainEnemySkippable(this);
+                        break;
+                    case 'enemy_worth':
+                        this.mainVisual = new EnemyVisualMainEnemyWorth(this);
                         break;
                     default:
                         this.mainVisual = new EnemyVisualMainEnemyClass(this);

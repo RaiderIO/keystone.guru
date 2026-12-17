@@ -1,9 +1,8 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 
 export const DUNGEON_START_ICON_SIZE = 24;
 
-export let LeafletDungeonStartIcon = new L.divIcon({
+export let LeafletDungeonStartIcon = L.divIcon({
     iconSize: [DUNGEON_START_ICON_SIZE, DUNGEON_START_ICON_SIZE],
     className: 'dungeon_start_icon',
 });

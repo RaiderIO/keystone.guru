@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {copyToClipboard, getHandlebarsDefaultVariables} from '../../util.js';
 import {VanityKeyField} from '../../vanitykeyfield.js';
 import {InlineCode} from '../inlinecode.js';
@@ -26,6 +25,13 @@ import {guardedAjaxClick, showConfirmYesCancel, showErrorNotification, showInfoN
  * @property {string} teamMembersTableSelector
  * @property {string} detailsMethodInputSelector
  * @property {string} detailsFormSelector
+ */
+
+/**
+ * @typedef {Object} TeamRoleIcon
+ * @property {string} name
+ * @property {string} icon
+ * @property {string} label
  */
 
 /**
@@ -59,7 +65,7 @@ export class TeamEdit extends InlineCode {
         });
 
         if (this.options.routePickerInlineId) {
-            this._activateRoutePicker(_inlineManager.getInlineCodeById(this.options.routePickerInlineId));
+            this._activateRoutePicker(/** @type {CommonDungeonRoutePicker} */ (_inlineManager.getInlineCodeById(this.options.routePickerInlineId)));
         }
 
         $(this.options.deleteTeamSelector).unbind('click').bind('click', function (clickEvent) {
@@ -234,7 +240,7 @@ export class TeamEdit extends InlineCode {
     /**
      * Gets icon data for a role.
      * @param {string} roleName The name of the role you want icon data for.
-     * @returns {boolean}
+     * @returns {TeamRoleIcon|false}
      * @private
      */
     _getIcon(roleName) {
@@ -257,6 +263,7 @@ export class TeamEdit extends InlineCode {
             label: lang.get('js.team_admin')
         }];
 
+        /** @type {TeamRoleIcon|false} */
         let result = false;
 
         // For each role there exists
@@ -360,6 +367,7 @@ export class TeamEdit extends InlineCode {
             $table.empty();
         }
 
+        /** @type {Object[]} */
         let columns = [{
             'data': 'name',
             'title': lang.get('js.name_label'),
@@ -399,7 +407,8 @@ export class TeamEdit extends InlineCode {
 
                     let result;
                     if (roles.length === 0) {
-                        let icon = self._getIcon(data);
+                        // Every role a member can have has an icon
+                        let icon = /** @type {TeamRoleIcon} */ (self._getIcon(data));
 
                         // Handlebars the entire thing
                         let template = Handlebars.templates['team_member_table_permissions_self_template'];
@@ -472,7 +481,7 @@ export class TeamEdit extends InlineCode {
             }
         });
 
-        this._dt = $table.DataTable({
+        this._dt = $table.DataTable(/** @type {any} */ ({
             'data': this.options.data,
             'searching': false,
             'bLengthChange': false,
@@ -480,7 +489,7 @@ export class TeamEdit extends InlineCode {
             'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {
                 'emptyTable': lang.get('js.datatable_no_members_in_table')
             })
-        });
+        }));
 
         $('.ad_free_giveaway_add').unbind('click').bind('click', function (e) {
             self._grantAdFreeGiveaway(parseInt($(this).data('userid')), true, this);
@@ -559,7 +568,7 @@ export class TeamEdit extends InlineCode {
     /**
      *
      * @param {number} userId
-     * @returns {Array|null}
+     * @returns {Object|null}
      */
     getDataByUserId(userId) {
         let result = null;

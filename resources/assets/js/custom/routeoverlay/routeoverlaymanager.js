@@ -1,7 +1,9 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {Signalable} from '../signalable.js';
 import {RouteOverlay} from './routeoverlay.js';
+
+/** @typedef {import('./routeoverlay.js').RouteOverlayStyle} RouteOverlayStyle */
+/** @typedef {import('./routeoverlayring.js').RouteOverlayRingArc} RouteOverlayRingArc */
 
 /**
  * @typedef {Object} RouteOverlaySlot

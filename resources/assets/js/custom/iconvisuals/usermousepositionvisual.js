@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 
 export let LeafletIconUserMousePositionUnknown = L.divIcon({

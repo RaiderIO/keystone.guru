@@ -25,7 +25,7 @@ declare var Handlebars: typeof import('handlebars');
 declare var polylinedecorator: any;
 declare var introjs: any;
 declare var Cookies: any;
-declare var hull: any;
+declare var concaveman: (points: [number, number][], concavity?: number, lengthThreshold?: number) => [number, number][];
 declare var Lang: typeof import('lang.js').default;
 declare var d3: any;
 declare var Pather: any;
@@ -36,7 +36,18 @@ declare var AntPath: any;
 declare var Grapick: any;
 declare var simplebar: any;
 declare var Draggable: typeof import('@shopify/draggable');
-declare var lang: import('lang.js').default;
+// lang.js keeps its messages and locale as public fields, which its own typings leave out.
+// It also turns a number replacement into text, as long as its placeholder is not capitalised.
+declare var lang: import('lang.js').default & {
+    messages: Record<string, any>;
+    locale: string;
+    get(key: string, replacements?: Record<string, string | number>, locale?: string): string;
+};
+
+// Google AdSense's command queue; an array until its script loads and replaces it
+interface Window {
+    adsbygoogle?: object[];
+}
 
 // Copied to public/js/lib by scripts/build/copy.mjs and loaded with a <script> tag
 declare var Chart: typeof import('chart.js').Chart;
@@ -55,6 +66,26 @@ declare function handlebarsBiglistFeaturesParse(data: any): any;
 declare function handlebarsGroupSetupParse(data: any): any;
 declare function handlebarsRouteAttributesParse(data: any): any;
 declare function handlebarsThumbnailCarouselParse(data: any): any;
+
+// Added by resources/assets/js/custom/util.js
+interface ObjectConstructor {
+    id(o: object): number;
+}
+
+interface JQuery<TElement = HTMLElement> {
+    insertIndex(i: number): this;
+    isInViewport(): boolean;
+}
+
+// Added by resources/assets/js/custom/signaldispatchmonitor.js, for use from the browser console
+interface Window {
+    signalTrace: {
+        start(): void;
+        stop(): object;
+        lastRoots: object[] | null;
+        lastSummary: object | null;
+    };
+}
 
 // The guarded Vitest export footers check for a CommonJS `module`; undefined in the browser
 declare var module: {exports: any} | undefined;

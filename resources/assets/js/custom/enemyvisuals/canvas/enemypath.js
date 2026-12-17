@@ -1,6 +1,11 @@
-// @ts-nocheck
 import {RouteOverlayRing} from '../../routeoverlay/routeoverlayring.js';
 import {EnemyCanvasSpriteCache} from './enemycanvasspritecache.js';
+
+/**
+ * @typedef {import('./enemycanvasspritecache.js').EnemyCanvasSprite} EnemyCanvasSprite
+ * @typedef {import('./enemycanvasstyleprobe.js').EnemyCanvasBoxStyle} EnemyCanvasBoxStyle
+ * @typedef {import('../../routeoverlay/routeoverlayring.js').RouteOverlayRingArc} RouteOverlayRingArc
+ */
 
 /**
  * @typedef {Object} EnemyPathAppearance
@@ -18,6 +23,14 @@ import {EnemyCanvasSpriteCache} from './enemycanvasspritecache.js';
  */
 
 /**
+ * @typedef {L.CircleMarker & {
+ *     options: L.CircleMarkerOptions & {spriteCache: EnemyCanvasSpriteCache},
+ *     setAppearance(appearance: EnemyPathAppearance): void,
+ *     setProjectedCallback(callback: ((layerPoint: L.Point, radius: Number) => void)|null): void,
+ * }} EnemyPath
+ */
+
+/**
  * One enemy drawn on the shared enemy L.Canvas: the aggressiveness ring, the pre-rendered image
  * layer from the sprite cache (with the state border and text), the border, the selection halo and
  * badges. None of them overlap except the badges, so the enemy's opacity reads as one layer's. A
@@ -26,7 +39,10 @@ import {EnemyCanvasSpriteCache} from './enemycanvasspritecache.js';
  * and do not bubble to the map, as they do on an L.Marker, so listeners and popups cannot tell it
  * from a DOM enemy.
  */
-export let EnemyPath = L.CircleMarker.extend({
+export let EnemyPath = /** @type {typeof L.Class & {
+    new (latLng: L.LatLngExpression, options: L.CircleMarkerOptions & {spriteCache: EnemyCanvasSpriteCache}): EnemyPath,
+    getDrawnRadius(appearance: EnemyPathAppearance): Number,
+}} */ (L.CircleMarker.extend({
     options: {
         stroke: false,
         fill: false,
@@ -44,7 +60,7 @@ export let EnemyPath = L.CircleMarker.extend({
 
         /** @type {EnemyPathAppearance|null} */
         this._appearance = null;
-        /** @type {function(L.Point, Number)|null} */
+        /** @type {((layerPoint: L.Point, radius: Number) => void)|null} */
         this._onProjected = null;
     },
 
@@ -63,7 +79,7 @@ export let EnemyPath = L.CircleMarker.extend({
     },
 
     /**
-     * @param {function(L.Point, Number)|null} callback Receives the layer point and radius each time the path is projected.
+     * @param {((layerPoint: L.Point, radius: Number) => void)|null} callback Receives the layer point and radius each time the path is projected.
      */
     setProjectedCallback: function (callback) {
         this._onProjected = callback;
@@ -217,7 +233,7 @@ export let EnemyPath = L.CircleMarker.extend({
 
         ctx.globalAlpha = 1;
     },
-});
+}));
 
 /**
  * Leaflet only redraws and culls the part of the canvas inside a path's radius, so badges that hang
@@ -385,7 +401,7 @@ export let EnemyCanvasRenderer = L.Canvas.extend({
             return true;
         }
 
-        let child = element;
+        let child = /** @type {Node} */ (element);
         while (child && child.parentNode !== mapPane) {
             if (child === container) {
                 return false;
@@ -394,7 +410,7 @@ export let EnemyCanvasRenderer = L.Canvas.extend({
         }
 
         return !!child && child !== this.getPane() &&
-            (parseInt(getComputedStyle(child).zIndex, 10) || 0) < (parseInt(getComputedStyle(this.getPane()).zIndex, 10) || 0);
+            (parseInt(getComputedStyle(/** @type {Element} */ (child)).zIndex, 10) || 0) < (parseInt(getComputedStyle(this.getPane()).zIndex, 10) || 0);
     },
 
     /**
@@ -453,7 +469,7 @@ export let EnemyCanvasLayerGroup = L.LayerGroup.extend({
     /**
      * @param {L.Layer[]} layers
      * @param {Object} options
-     * @param {function(L.Marker): EnemyPath} options.resolvePath
+     * @param {(marker: L.Marker) => EnemyPath} options.resolvePath
      */
     initialize: function (layers, options) {
         this._resolvePath = options.resolvePath;

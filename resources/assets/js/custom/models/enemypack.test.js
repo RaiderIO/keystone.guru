@@ -1,3 +1,4 @@
+import {ConcaveHull} from '../concavehull.js';
 import {MAP_OBJECT_GROUP_ENEMY, c} from '../constants.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {EnemyPackVisual} from '../polylinevisuals/enemypackvisual.js';
@@ -7,19 +8,12 @@ import {MapObject} from './mapobject.ts';
 
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
 
-// hull.js and offset-polygon, which the bundle puts on window.
-let lastHullPoints = null;
-const originalHull = globalThis.hull;
+// offset-polygon, which the bundle puts on window.
 const originalOffsetPolygon = globalThis.offsetPolygon;
 const originalGetState = globalThis.getState;
 
 beforeEach(() => {
-    lastHullPoints = null;
-    globalThis.hull = (points) => {
-        lastHullPoints = points;
-
-        return points;
-    };
+    vi.spyOn(ConcaveHull, 'getHull').mockImplementation((points) => points);
     globalThis.offsetPolygon = require('offset-polygon').default;
     // The base class' remote load needs a fully built map object; these tests cover what EnemyPack adds.
     vi.spyOn(MapObject.prototype, 'loadRemoteMapObject').mockImplementation(() => {
@@ -28,7 +22,6 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.restoreAllMocks();
-    globalThis.hull = originalHull;
     globalThis.offsetPolygon = originalOffsetPolygon;
     globalThis.getState = originalGetState;
 });
@@ -149,7 +142,7 @@ describe('EnemyPack polyline seams', () => {
         enemyPack._updateHullLayer();
 
         // Assert
-        expect(lastHullPoints).toEqual([[1, 1], [2, 2]]);
+        expect(ConcaveHull.getHull).toHaveBeenLastCalledWith([[1, 1], [2, 2]]);
     });
 
     it('getHullPoints_givenHiddenMissingAndLayerlessEnemies_returnsOnlyTheVisibleOnes', () => {
