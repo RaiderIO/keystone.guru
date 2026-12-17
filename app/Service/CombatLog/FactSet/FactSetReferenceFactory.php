@@ -66,7 +66,7 @@ class FactSetReferenceFactory
             Floor::UI_MAP_ID_MAPPING,
             WalkGraphSettings::fromConfig(),
             CombatLogDataExtractionService::SUMMONED_NPC_IDS,
-            ImmunityDefinitions::toRows(),
+            ImmunityDefinitions::toReferences(),
         );
     }
 

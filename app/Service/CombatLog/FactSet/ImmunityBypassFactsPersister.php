@@ -11,6 +11,7 @@ use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCategory;
 use App\Models\Spell\SpellDungeon;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
+use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityBypass;
 use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityBypassFacts;
 use App\Service\CombatLog\DataExtractors\Logging\ImmunityBypassDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
@@ -44,11 +45,11 @@ class ImmunityBypassFactsPersister
             return;
         }
 
-        $observations = array_map(static fn(array $bypass) => [
-            'spell_id'   => $bypass['spell_id'],
-            'property'   => SpellProperty::from($bypass['property']),
-            'npc_id'     => $bypass['npc_id'],
-            'dungeon_id' => $bypass['dungeon_id'],
+        $observations = array_map(static fn(ImmunityBypass $bypass) => [
+            'spell_id'   => $bypass->spellId,
+            'property'   => SpellProperty::from($bypass->property),
+            'npc_id'     => $bypass->npcId,
+            'dungeon_id' => $bypass->dungeonId,
         ], $facts->bypasses);
 
         foreach ($observations as $observation) {

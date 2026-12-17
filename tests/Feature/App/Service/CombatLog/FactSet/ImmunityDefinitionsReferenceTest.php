@@ -29,8 +29,8 @@ final class ImmunityDefinitionsReferenceTest extends PublicTestCase
 
         // Assert
         $this->assertCount(ImmunityDefinitions::all()->count(), $reference->immunityDefinitions);
-        $this->assertSame(ImmunityDefinitions::toRows(), $reference->immunityDefinitions);
-        $this->assertSame(ImmunityDefinitions::toRows(), FactSetReference::fromJson($reference->toJson())->immunityDefinitions);
+        $this->assertEquals(ImmunityDefinitions::toReferences(), $reference->immunityDefinitions);
+        $this->assertEquals(ImmunityDefinitions::toReferences(), FactSetReference::fromJson($reference->toJson())->immunityDefinitions);
     }
 
     #[Test]
@@ -43,7 +43,7 @@ final class ImmunityDefinitionsReferenceTest extends PublicTestCase
         $reference = FactSetReference::fromJson($json);
 
         // Assert
-        $this->assertSame(ImmunityDefinitions::toRows(), $reference->immunityDefinitions);
+        $this->assertEquals(ImmunityDefinitions::toReferences(), $reference->immunityDefinitions);
     }
 
     /**

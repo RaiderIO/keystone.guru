@@ -25,11 +25,11 @@ class WalkGraphFactsPersister
         $records = [];
         foreach ($facts->contributions as $contribution) {
             $records[] = [
-                'ui_map_id'       => $contribution['ui_map_id'],
+                'ui_map_id'       => $contribution->uiMapId,
                 'run_key'         => $runKey,
                 'combat_log_path' => $combatLogFilePath,
-                'edge_count'      => $contribution['edge_count'],
-                'edges'           => WalkGrid::encodeEdgeKeys($contribution['edges']),
+                'edge_count'      => $contribution->edgeCount,
+                'edges'           => WalkGrid::encodeEdgeKeys($contribution->edges),
                 'created_at'      => $now,
                 'updated_at'      => $now,
             ];
