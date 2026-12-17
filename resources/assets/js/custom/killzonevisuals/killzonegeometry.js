@@ -1,3 +1,4 @@
+import {ConcaveHull} from '../concavehull.js';
 import {c} from '../constants.js';
 import {createOffsetPolygon, getCenteroid} from '../util.js';
 
@@ -83,7 +84,7 @@ export class KillZoneGeometry {
             return null;
         }
 
-        let points = hull(latLngs, 100);
+        let points = ConcaveHull.getHull(latLngs);
         if (points.length <= 1) {
             return null;
         }

@@ -112,7 +112,7 @@ window.introjs = require('intro.js');
 // Self-owned password-strength widget (#3597); replaces the unmaintained password-strength-meter plugin
 require('./password-strength');
 window.Cookies = require('js-cookie');
-window.hull = require('hull.js'); // Find the 'hull' of a random set of points
+window.concaveman = require('concaveman').default; // Concave hull around a set of points
 const offsetPolygon = require("offset-polygon");
 window.Lang = require('lang.js'); // Javascript translations
 window.d3 = require('d3'); // v3.5.14 since Pather uses an out-of-date version
