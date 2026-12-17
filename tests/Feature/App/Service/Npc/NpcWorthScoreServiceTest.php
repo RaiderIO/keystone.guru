@@ -185,9 +185,9 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
     public function getMapContextScores_givenTheScoresFailToBuild_logsAndReturnsNoScores(): void
     {
         // Arrange
-        $repository = $this->createMock(NpcWorthMetricRepositoryInterface::class);
+        $repository = $this->createStub(NpcWorthMetricRepositoryInterface::class);
         $repository->method('getForDungeon')->willThrowException(new \RuntimeException('no such table'));
-        $cacheService = $this->createMock(CacheServiceInterface::class);
+        $cacheService = $this->createStub(CacheServiceInterface::class);
         $cacheService->method('rememberInHash')
             ->willReturnCallback(static fn(string $hashKey, string $field, \Closure $value) => $value());
         $log = $this->createMock(NpcWorthScoreServiceLoggingInterface::class);
@@ -221,7 +221,7 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
         // Arrange
         $npc = $this->createScoredNpc(20, [3], ['run_count' => 10, 'runs_killed' => 8]);
         $this->createScoredNpc(10, [3]);
-        $cacheService = $this->createMock(CacheServiceInterface::class);
+        $cacheService = $this->createStub(CacheServiceInterface::class);
         $cacheService->method('rememberInHash')
             ->willReturnCallback(static fn(string $hashKey, string $field, \Closure $value) => $value());
         $service = $this->createService($cacheService);

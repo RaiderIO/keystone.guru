@@ -160,7 +160,7 @@ final class NpcImporterTest extends PublicTestCase
 
     private function createMdtDungeon(int $npcId, int $count): MDTDungeon
     {
-        $mdtDungeon = $this->createMock(MDTDungeon::class);
+        $mdtDungeon = $this->createStub(MDTDungeon::class);
         $mdtDungeon->method('getMDTNPCs')->willReturn(collect([
             new MDTNpc(1, [
                 'id'     => $npcId,

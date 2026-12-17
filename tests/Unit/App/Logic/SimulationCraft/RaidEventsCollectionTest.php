@@ -231,11 +231,11 @@ final class RaidEventsCollectionTest extends TestCase
 
     private function makeRaidEventsCollection(SimulationCraftRaidEventsOptions $options): RaidEventsCollection
     {
-        $killZonePathService = $this->createMock(KillZonePathServiceInterface::class);
+        $killZonePathService = $this->createStub(KillZonePathServiceInterface::class);
         $killZonePathService->method('findPathsToKillZones')->willReturn([]);
 
         return new RaidEventsCollection(
-            $this->createMock(CoordinatesServiceInterface::class),
+            $this->createStub(CoordinatesServiceInterface::class),
             $killZonePathService,
             $options,
         );

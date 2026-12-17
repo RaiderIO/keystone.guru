@@ -93,10 +93,10 @@ final class FactSetSubprocessRolloutTest extends PublicTestCase
         app()->instance(CombatLogPollingHealthServiceInterface::class, $this->createStubPublic(CombatLogPollingHealthServiceInterface::class));
         app()->instance(ProcessCombatLogSegmentsLoggingInterface::class, $this->createStubPublic(ProcessCombatLogSegmentsLoggingInterface::class));
 
-        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+        $job = $this->getStubBuilder(ProcessCombatLogSegments::class)
             ->setConstructorArgs([new Season(), self::RUN_ID, 20, new CombatLogRunContext(keyLevel: 14, affixIds: [9, 152])])
             ->onlyMethods(['curlDownloadToFile'])
-            ->getMock();
+            ->getStub();
         $job->method('curlDownloadToFile')->willReturnCallback(static function (string $url, string $tempPath): CurlDownloadResult {
             file_put_contents($tempPath, self::HEADER . PHP_EOL);
 

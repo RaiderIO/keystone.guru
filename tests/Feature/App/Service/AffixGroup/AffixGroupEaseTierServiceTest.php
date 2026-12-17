@@ -94,7 +94,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $europe     = GameServerRegion::where('key', GameServerRegion::EUROPE)->firstOrFail();
         $response   = $this->getJsonData('response');
 
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             null,
             LoggingFixtures::createAffixGroupEaseTierServiceLogging($this),
@@ -467,7 +467,7 @@ final class AffixGroupEaseTierServiceTest extends PublicTestCase
         $seasonAffixGroupService->method('getCurrentAffixGroup')
             ->willReturnCallback(static fn(Season $season, GameServerRegion $region): AffixGroup => $region->key === GameServerRegion::EUROPE ? $europeCurrentAffixGroup : $otherCurrentAffixGroup);
 
-        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceMock(
+        $affixGroupEaseTierService = ServiceFixtures::getAffixGroupEaseTierServiceStub(
             $this,
             $seasonService,
             LoggingFixtures::createAffixGroupEaseTierServiceLogging($this),

@@ -280,7 +280,7 @@ final class MapContextDungeonRouteTest extends PublicTestCase
     {
         // Arrange
         $dungeonRoute         = $this->createDungeonRoute();
-        $npcWorthScoreService = $this->createMock(NpcWorthScoreServiceInterface::class);
+        $npcWorthScoreService = $this->createStub(NpcWorthScoreServiceInterface::class);
         $npcWorthScoreService->method('getMapContextScores')->willReturn([]);
         $this->app->instance(NpcWorthScoreServiceInterface::class, $npcWorthScoreService);
 

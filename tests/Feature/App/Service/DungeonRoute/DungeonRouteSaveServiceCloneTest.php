@@ -299,7 +299,7 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
         $source        = DungeonRoute::factory()->create(['author_id' => 1]);
         Auth::login($authenticated);
 
-        $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+        $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
         $thumbnailService->method('copyThumbnails')->willReturn(null);
 
         $service = $this->buildService(thumbnailService: $thumbnailService);
