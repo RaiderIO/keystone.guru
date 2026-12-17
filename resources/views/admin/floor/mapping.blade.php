@@ -1,7 +1,7 @@
 <?php
 
 use App\Service\View\RequestViewContextInterface;
-use App\Features\WalkGraphLayer;
+use App\Models\WalkGraph\WalkGraphLayerStyle;
 use App\Logic\MapContext\Map\MapContextMappingVersion;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
@@ -59,7 +59,7 @@ $mappingFacadeToggleUrl = $facadeToggleAvailable ? route('admin.floor.edit.mappi
             'mappingFacadeToggleUrl' => $mappingFacadeToggleUrl,
             'floorSwitchFloors' => $floorSwitchFloors,
             'floor' => $floor,
-            'walkGraphLayerStyle' => WalkGraphLayer::STYLE_SEGMENTS,
+            'walkGraphLayerStyle' => WalkGraphLayerStyle::Segments->value,
             'hiddenMapObjectGroups' => [
                 'arrow',
                 'brushline',

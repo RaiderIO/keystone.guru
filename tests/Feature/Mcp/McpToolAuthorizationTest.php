@@ -5,21 +5,19 @@ namespace Tests\Feature\Mcp;
 use App\Mcp\Servers\KeystoneGuruServer;
 use App\Mcp\Tools\GameData\ListDungeonsTool;
 use App\Mcp\Tools\Route\CreateRouteTool;
-use App\Models\Laratrust\Role;
 use App\Service\User\ApiTokenScope;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
- * Every tool checks the caller before it does anything: the Mcp feature must be active for them and their access
- * token must carry the tool's scope.
+ * Every tool checks the caller before it does anything: their access token must carry the tool's scope.
  */
 #[Group('Mcp')]
 #[Group('McpToolAuthorization')]
 final class McpToolAuthorizationTest extends McpTestCase
 {
     #[Test]
-    public function handle_givenUserWithFeatureAndReadScope_runsReadTool(): void
+    public function handle_givenPlainUserWithReadScope_runsReadTool(): void
     {
         // Arrange
         $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
@@ -30,19 +28,6 @@ final class McpToolAuthorizationTest extends McpTestCase
         // Assert
         $response->assertHasNoErrors();
         $this->assertNotEmpty($this->structuredContent($response)['dungeons']);
-    }
-
-    #[Test]
-    public function handle_givenFeatureInactiveForUser_returnsFeatureInactiveError(): void
-    {
-        // Arrange
-        $this->actingAsMcpUser($this->createUser(Role::ROLE_USER, false), [ApiTokenScope::RoutesWrite]);
-
-        // Act
-        $response = KeystoneGuruServer::tool(ListDungeonsTool::class);
-
-        // Assert
-        $response->assertHasErrors([__('mcp.error.feature_inactive')]);
     }
 
     #[Test]

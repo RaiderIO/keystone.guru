@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Mcp;
 
-use App\Models\Laratrust\Role;
 use App\Service\User\ApiTokenScope;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
@@ -39,7 +38,7 @@ final class McpEndpointTest extends McpTestCase
     }
 
     #[Test]
-    public function mcp_givenValidTokenAndActiveFeature_listsTools(): void
+    public function mcp_givenPlainUserWithValidToken_listsTools(): void
     {
         // Arrange
         $user  = $this->createUser();
@@ -53,20 +52,6 @@ final class McpEndpointTest extends McpTestCase
         $toolNames = array_column($response->json('result.tools') ?? [], 'name');
         $this->assertContains('get_dungeon_packs', $toolNames);
         $this->assertContains('create_route', $toolNames);
-    }
-
-    #[Test]
-    public function mcp_givenValidTokenAndInactiveFeature_returnsNotFound(): void
-    {
-        // Arrange
-        $user  = $this->createUser(Role::ROLE_USER, false);
-        $token = $user->createToken('mcp', [ApiTokenScope::RoutesRead->value])->accessToken;
-
-        // Act
-        $response = $this->postMcp($this->toolsListBody(), ['Authorization' => sprintf('Bearer %s', $token)]);
-
-        // Assert
-        $response->assertStatus(StatusCode::NOT_FOUND);
     }
 
     #[Test]
