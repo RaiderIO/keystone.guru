@@ -42,14 +42,14 @@ class PatreonApiService implements PatreonApiServiceInterface
                     foreach ($identityResponse['included'] as &$included) {
                         if ($included['type'] === 'member') {
                             $included['attributes']['email'] = $identityResponse['data']['attributes']['email'];
-                            $this->log->getIdentityUpdatedEmailAddress($included['attributes']['email']);
+                            $this->log->getIdentityUpdatedEmailAddress(email: $included['attributes']['email']);
                         }
                     }
                     unset($included);
                 }
             }
         } finally {
-            $this->log->getIdentityEnd($identityResponse);
+            $this->log->getIdentityEnd(identityResponse: $identityResponse);
         }
 
         return $identityResponse;
@@ -143,7 +143,7 @@ class PatreonApiService implements PatreonApiServiceInterface
         $next  = $suffix;
         $count = 0;
         do {
-            $this->log->getAllPagesPageNr($count);
+            $this->log->getAllPagesPageNr(count: $count);
             $pageResult       = $apiClient->get_data($next);
             $originalResponse = $pageResult;
             // Insane workaround if you get a 4xx error it won't do json_decode
@@ -157,7 +157,7 @@ class PatreonApiService implements PatreonApiServiceInterface
                 $next      = null;
                 $truncated = true;
                 $errors[]  = ['detail' => sprintf('Page %d of "%s" could not be decoded', $count, $suffix)];
-                $this->log->getAllPagesUnknownResponse($originalResponse);
+                $this->log->getAllPagesUnknownResponse(response: $originalResponse);
             } elseif (!isset($pageResult['errors'])) {
                 $requestResult = $pageResult;
 
@@ -188,7 +188,7 @@ class PatreonApiService implements PatreonApiServiceInterface
                 /** @var array<int, mixed> $pageErrors */
                 $pageErrors = is_array($pageResult['errors']) ? $pageResult['errors'] : [$pageResult['errors']];
                 $errors     = array_merge($errors, $pageErrors);
-                $this->log->getAllPagesError($pageErrors);
+                $this->log->getAllPagesError(errors: $pageErrors);
             }
         } while ($next !== null);
 

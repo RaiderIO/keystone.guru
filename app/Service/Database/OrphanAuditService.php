@@ -66,7 +66,7 @@ class OrphanAuditService implements OrphanAuditServiceInterface
         $start = hrtime(true);
 
         try {
-            $this->log->auditRelationStart($relation->getKey(), $timeoutSeconds);
+            $this->log->auditRelationStart(relationKey: $relation->getKey(), timeoutSeconds: $timeoutSeconds);
 
             if (!$this->canJoin($relation)) {
                 $result = $this->createResult(
@@ -92,7 +92,7 @@ class OrphanAuditService implements OrphanAuditServiceInterface
                     );
                 } catch (QueryException $ex) {
                     if ((int)($ex->errorInfo[1] ?? 0) === self::MYSQL_ERROR_QUERY_TIMEOUT) {
-                        $this->log->auditRelationTimedOut($relation->getKey());
+                        $this->log->auditRelationTimedOut(relationKey: $relation->getKey());
 
                         $result = $this->createResult(
                             $relation,
@@ -103,7 +103,7 @@ class OrphanAuditService implements OrphanAuditServiceInterface
                         );
                     } else {
                         $message = $ex->getPrevious()?->getMessage() ?? $ex->getMessage();
-                        $this->log->auditRelationFailed($relation->getKey(), $message);
+                        $this->log->auditRelationFailed(relationKey: $relation->getKey(), message: $message);
 
                         $result = $this->createResult(
                             $relation,
@@ -118,9 +118,9 @@ class OrphanAuditService implements OrphanAuditServiceInterface
             }
         } finally {
             $this->log->auditRelationEnd(
-                isset($result) ? $result->status : OrphanAuditResult::STATUS_ERROR,
-                isset($result) ? $result->orphanCount : null,
-                $this->elapsedMs($start),
+                status: isset($result) ? $result->status : OrphanAuditResult::STATUS_ERROR,
+                orphanCount: isset($result) ? $result->orphanCount : null,
+                durationMs: $this->elapsedMs($start),
             );
         }
 
@@ -335,7 +335,7 @@ class OrphanAuditService implements OrphanAuditServiceInterface
             /** @var Model $model */
             $model = new $modelClass();
         } catch (Throwable $ex) {
-            $this->log->discoverRelationsInvokeFailed($modelClass, '__construct', $ex->getMessage());
+            $this->log->discoverRelationsInvokeFailed(modelClass: $modelClass, method: '__construct', message: $ex->getMessage());
 
             return [];
         }
@@ -358,7 +358,7 @@ class OrphanAuditService implements OrphanAuditServiceInterface
             try {
                 $relation = $model->{$method->getName()}();
             } catch (Throwable $ex) {
-                $this->log->discoverRelationsInvokeFailed($modelClass, $method->getName(), $ex->getMessage());
+                $this->log->discoverRelationsInvokeFailed(modelClass: $modelClass, method: $method->getName(), message: $ex->getMessage());
 
                 continue;
             }

@@ -14,7 +14,8 @@ use Mockery;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Console')]
@@ -101,15 +102,15 @@ final class EcsWorkerCountTest extends PublicTestCase
                 new Command('DescribeServices'),
                 ['code' => 'AccessDeniedException'],
             ));
-        $log = $this->bindLogging();
-        $log->expects($this->once())
-            ->method('getEcsServiceTaskCountsFailed')
-            ->with('AccessDeniedException', $this->stringContains('not authorized'));
+        $events = LoggingFixtures::recordEvents($this->bindLogging());
 
         // Act
         $dataPoints = (new EcsWorkerCount())->getDataPoints();
 
         // Assert
+        $this->assertSame(1, $events->count('getEcsServiceTaskCountsFailed'));
+        $this->assertSame('AccessDeniedException', $events->context('getEcsServiceTaskCountsFailed')['errorCode']);
+        $this->assertStringContainsString('not authorized', $events->context('getEcsServiceTaskCountsFailed')['exception']);
         $this->assertSame([], $dataPoints);
     }
 
@@ -123,13 +124,13 @@ final class EcsWorkerCountTest extends PublicTestCase
         ]);
         $ecsClient = $this->bindEcsClient();
         $ecsClient->shouldNotReceive('describeServices');
-        $log = $this->bindLogging();
-        $log->expects($this->once())->method('getEcsServiceTaskCountsNotConfigured');
+        $events = LoggingFixtures::recordEvents($this->bindLogging());
 
         // Act
         $dataPoints = (new EcsWorkerCount())->getDataPoints();
 
         // Assert
+        $this->assertSame(1, $events->count('getEcsServiceTaskCountsNotConfigured'));
         $this->assertSame([], $dataPoints);
     }
 
@@ -142,9 +143,9 @@ final class EcsWorkerCountTest extends PublicTestCase
         return $ecsClient;
     }
 
-    private function bindLogging(): MockObject&AwsMetricsServiceLoggingInterface
+    private function bindLogging(): Stub&AwsMetricsServiceLoggingInterface
     {
-        $log = $this->createMockPublic(AwsMetricsServiceLoggingInterface::class);
+        $log = $this->createStubPublic(AwsMetricsServiceLoggingInterface::class);
         app()->instance(AwsMetricsServiceLoggingInterface::class, $log);
 
         return $log;
