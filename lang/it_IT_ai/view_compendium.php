@@ -197,7 +197,7 @@ return [
                 'header_dispels'            => 'Dissoluzioni',
                 'header_dispels_tooltip'    => 'Dissoluzioni dei suoi debuff da parte dei giocatori al minuto, per unità in combattimento.',
                 'header_purges'             => 'Epurazioni',
-                'header_purges_tooltip'     => 'Epurazioni e calmanti dei giocatori su di lui al minuto, per unità in combattimento.',
+                'header_purges_tooltip'     => 'Epurazioni ed effetti calmanti applicati dai giocatori a questo NPC al minuto, per unità in combattimento.',
                 'header_healing'            => 'Cura',
                 'header_healing_tooltip'    => 'Cure agli altri nemici al secondo, per unità in combattimento.',
                 'killed'                    => ':percentage% (:count su :total)',

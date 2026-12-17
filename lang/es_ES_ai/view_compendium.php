@@ -216,7 +216,7 @@ return [
                 'components_danger'         => 'Peligro: el daño que hace a tu grupo por las fuerzas que da, comparado con el enemigo medio. Cuenta la mitad que el valor, y como mucho un punto en cada sentido, para que un único número extremo no pueda decidir la puntuación.',
                 'components_annoyance'      => 'Molestia: las interrupciones, disipaciones y purgas que exige. Cada una por minuto cuesta 0.05 puntos.',
                 'components_deaths'         => 'Muertes de jugadores: las muertes que causa por partida, un punto entero cada una. Solo cuenta cuando :runs partidas se lo han encontrado, porque unas pocas partidas con mala suerte dirían poco.',
-                'components_formula'        => 'La fórmula: rentabilidad = log2(valor × AoE) - 0.5 × log2(peligro) - 0.05 × molestia - muertes de jugadores por partida. Lo que los registros no pudieron medir cuenta como medio.',
+                'components_formula'        => 'La fórmula: rentabilidad = log2(valor × AoE) - 0.5 × log2(peligro) - 0.05 × molestia - muertes de jugadores por partida. Lo que los registros no pudieron medir se considera un valor promedio.',
                 'none'                      => '-',
             ],
         ],
