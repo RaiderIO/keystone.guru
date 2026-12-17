@@ -25,6 +25,8 @@ class CombatLogNpcWorthObservationFactory extends Factory
             'run_index'           => 0,
             'key_level'           => $this->faker->numberBetween(2, 20),
             'affix_group_id'      => null,
+            'season_id'           => null,
+            'run_at'              => null,
             'units_seen'          => 1,
             'units_summoned'      => 0,
             'units_engaged'       => 1,

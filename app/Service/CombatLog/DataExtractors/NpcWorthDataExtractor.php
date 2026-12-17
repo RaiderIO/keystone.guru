@@ -31,6 +31,8 @@ class NpcWorthDataExtractor implements DataExtractorInterface
     /** @var array<string, int|null> "<dungeon id>|<affix ids>" => the affix group id of the dungeon seen with them */
     private array $affixGroupIds = [];
 
+    private ?int $seasonId = null;
+
     /**
      * @param FactSetReference|null $reference the encounter NPCs and spell and health lists to use instead of the
      *                                         database's and the code's
@@ -53,6 +55,7 @@ class NpcWorthDataExtractor implements DataExtractorInterface
         $this->currentDungeon = null;
         $this->context        = null;
         $this->affixGroupIds  = [];
+        $this->seasonId       = null;
     }
 
     public function extractData(
@@ -65,6 +68,7 @@ class NpcWorthDataExtractor implements DataExtractorInterface
             $this->context        = new NpcWorthContext($currentDungeon->dungeon->id, $currentDungeon->keyLevel, $currentDungeon->affixIds);
 
             $this->affixGroupIds[self::affixGroupKey($this->context->dungeonId, $this->context->affixIds)] = $currentDungeon->affixGroup?->id;
+            $this->seasonId ??= $currentDungeon->runSeasonId;
         }
 
         $this->collector->extract($this->context, $parsedEvent);
@@ -73,10 +77,13 @@ class NpcWorthDataExtractor implements DataExtractorInterface
     public function afterExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
         $affixGroupIds = $this->affixGroupIds;
+        $facts         = $this->collector->finish();
         $this->persister->persist(
-            $this->collector->finish(),
+            $facts,
             $combatLogFilePath,
             static fn(int $dungeonId, ?array $affixIds) => $affixGroupIds[self::affixGroupKey($dungeonId, $affixIds)] ?? null,
+            $this->seasonId,
+            $this->collector->getFinishedRunAtByRunIndex(),
         );
 
         $this->currentDungeon = null;

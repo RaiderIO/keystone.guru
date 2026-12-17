@@ -7,6 +7,7 @@ use App\Models\Spell\Spell as SpellModel;
 use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use JsonException;
@@ -81,12 +82,14 @@ class FactSetApplier
      * Every section but the NPC sightings, the spell data and the immunity bypasses.
      *
      * @param callable(int, list<int>|null): ?int $resolveAffixGroupId dungeon id and affix ids => affix group id
+     * @param int|null                            $seasonId            the season the run context says the run was played in
+     * @param array<int, Carbon|null>             $runAtByRunIndex     run index => when the log says that run was played
      *
      * @throws JsonException
      */
-    public function apply(FactSet $factSet, string $combatLogFilePath, callable $resolveAffixGroupId): void
+    public function apply(FactSet $factSet, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null, array $runAtByRunIndex = []): void
     {
-        $this->npcWorthFactsPersister->persist($factSet->npcWorth, $combatLogFilePath, $resolveAffixGroupId);
+        $this->npcWorthFactsPersister->persist($factSet->npcWorth, $combatLogFilePath, $resolveAffixGroupId, $seasonId, $runAtByRunIndex);
         DB::connection((new CombatLogEncounterObservation())->getConnectionName())->transaction(function () use ($factSet, $combatLogFilePath, $resolveAffixGroupId): void {
             $this->encounterMechanicFactsPersister->persist($factSet->encounterMechanic, $combatLogFilePath, $resolveAffixGroupId);
             $this->walkGraphFactsPersister->persist($factSet->walkGraph, $combatLogFilePath);

@@ -7,6 +7,8 @@ use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcEnemyForces;
 use App\Models\Npc\NpcWorthMetric;
+use App\Models\Season;
+use App\Service\Npc\NpcWorthScoreServiceInterface;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -23,7 +25,9 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
 
     use CreatesNpc;
 
-    private const int DUNGEON_ID = 999_999_801;
+    private Dungeon $dungeon;
+
+    private Season $season;
 
     /** @var list<int> */
     private array $createdNpcIds = [];
@@ -37,13 +41,24 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
             'keystoneguru.combat_log_worth_observations.metrics.min_runs'              => 5,
             'keystoneguru.combat_log_worth_observations.metrics.score.min_runs_killed' => 3,
         ]);
+
+        $npcWorthScoreService = app(NpcWorthScoreServiceInterface::class);
+        $dungeon              = Dungeon::query()
+            ->where('active', true)
+            ->get()
+            ->first(static fn(Dungeon $dungeon) => $dungeon->getCurrentMappingVersionOrDefault(null) !== null
+                && $npcWorthScoreService->getSeasonForDungeon($dungeon) !== null);
+        $this->assertNotNull($dungeon, 'The seeded test database holds no active dungeon of a season');
+        $season = $npcWorthScoreService->getSeasonForDungeon($dungeon);
+        $this->assertNotNull($season);
+        $this->dungeon = $dungeon;
+        $this->season  = $season;
     }
 
     #[\Override]
     protected function tearDown(): void
     {
         try {
-            NpcWorthMetric::query()->where('dungeon_id', self::DUNGEON_ID)->delete();
             NpcWorthMetric::query()->whereIn('npc_id', $this->createdNpcIds)->delete();
             NpcEnemyForces::query()->whereIn('npc_id', $this->createdNpcIds)->delete();
         } finally {
@@ -81,6 +96,7 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
         $response->assertOk();
         $response->assertSeeText(__('view_compendium.npc.sections.worth_metrics.title'));
         $response->assertSeeTextInOrder([
+            __('view_compendium.npc.sections.worth_metrics.season', ['season' => $this->season->name_long]),
             '+2 to +6',
             '75% (6 of 8)',
             '8',
@@ -108,11 +124,7 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
     public function show_givenAScoredNpc_showsItsScoreAndRatingBesideItsKillRateAndTheComponentsBehindAToggle(): void
     {
         // Arrange
-        $dungeon = Dungeon::query()
-            ->where('active', true)
-            ->get()
-            ->first(static fn(Dungeon $dungeon) => $dungeon->getCurrentMappingVersionOrDefault(null) !== null);
-        $this->assertNotNull($dungeon);
+        $dungeon        = $this->dungeon;
         $mappingVersion = $dungeon->getCurrentMappingVersionOrDefault(null);
         $this->assertNotNull($mappingVersion);
         // 1M effective health per unit: 50k per force for the scored NPC, 100k for the other, so the median is 75k
@@ -120,6 +132,7 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
         $otherNpc = $this->createNpcWithEnemyForces('Test Demon Fly', $mappingVersion->id, 10);
         foreach ([$npc, $otherNpc] as $metricNpc) {
             NpcWorthMetric::factory()->create([
+                'season_id'  => $this->season->id,
                 'dungeon_id' => $dungeon->id,
                 'npc_id'     => $metricNpc->id,
                 // A bracket no real row uses, so the test owns its median
@@ -210,8 +223,11 @@ final class NpcCompendiumControllerWorthMetricsTest extends PublicTestCase
      */
     private function createMetric(Npc $npc, array $attributes): void
     {
+        $this->createdNpcIds[] = $npc->id;
+
         NpcWorthMetric::factory()->create(array_merge([
-            'dungeon_id' => self::DUNGEON_ID,
+            'season_id'  => $this->season->id,
+            'dungeon_id' => $this->dungeon->id,
             'npc_id'     => $npc->id,
         ], $attributes));
     }

@@ -202,7 +202,7 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
             $affixIds   = $affixIds === null ? null : array_values(array_map(intval(...), $affixIds));
             $affixGroup = $this->affixGroupResolver->resolve($dungeon, $affixIds);
 
-            $result = new DataExtractionCurrentDungeon($dungeon, $keyLevel, $affixGroup, $affixIds);
+            $result = new DataExtractionCurrentDungeon($dungeon, $keyLevel, $affixGroup, $affixIds, $runContext?->getSeasonId());
 
             $this->log->extractDataSetDungeon(
                 __($dungeon->name, [], 'en_US'),
@@ -218,7 +218,7 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
                 if ($dungeon === null) {
                     $this->log->extractDataZoneChangeDungeonNotFound($parsedEvent->getZoneId(), $parsedEvent->getZoneName());
                 } else {
-                    $result = new DataExtractionCurrentDungeon($dungeon);
+                    $result = new DataExtractionCurrentDungeon($dungeon, runSeasonId: $runContext?->getSeasonId());
 
                     $this->log->extractDataZoneChangeSetZone(__($dungeon->name, [], 'en_US'));
                 }

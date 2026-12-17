@@ -2,6 +2,7 @@
 
 namespace App\Service\CombatLog\FactSet;
 
+use App\Logic\CombatLog\CombatLogRunDate;
 use App\Models\Dungeon;
 use App\Models\Spell\Spell as SpellModel;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
@@ -14,6 +15,7 @@ use App\Service\CombatLog\Dtos\CombatLogRunContextInterface;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use App\Service\CombatLog\FactSet\Logging\FactSetSubprocessDataExtractorLoggingInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Wotuu\WowCombatLog\BaseEvent;
 
@@ -28,6 +30,11 @@ use Wotuu\WowCombatLog\BaseEvent;
 class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileDataExtractorInterface
 {
     private ?FactSet $factSet = null;
+
+    private ?int $runSeasonId = null;
+
+    /** @var array<int, Carbon|null> run index => when the log says that run was played */
+    private array $runAtByRunIndex = [];
 
     private bool $npcSightingsApplied = false;
 
@@ -53,6 +60,8 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
     public function beforeExtract(ExtractedDataResult $result, string $combatLogFilePath): void
     {
         $this->factSet                  = null;
+        $this->runSeasonId              = null;
+        $this->runAtByRunIndex          = [];
         $this->npcSightingsApplied      = false;
         $this->spellDataApplied         = false;
         $this->npcCharacteristicApplied = false;
@@ -66,10 +75,12 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 
     public function extractFile(ExtractedDataResult $result, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): void
     {
+        $this->runSeasonId = $runContext?->getSeasonId();
         $extractedFilePath = $this->combatLogService->extractCombatLog($combatLogFilePath);
 
         try {
-            $this->factSet = $this->extractFacts($extractedFilePath ?? $combatLogFilePath, $combatLogFilePath, $runContext);
+            $this->factSet         = $this->extractFacts($extractedFilePath ?? $combatLogFilePath, $combatLogFilePath, $runContext);
+            $this->runAtByRunIndex = $this->getRunAtByRunIndex($extractedFilePath ?? $combatLogFilePath, $this->factSet, $runContext);
         } finally {
             if ($extractedFilePath !== null && file_exists($extractedFilePath)) {
                 unlink($extractedFilePath);
@@ -107,9 +118,13 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 
                 return $affixGroupIds[$key];
             },
+            $this->runSeasonId,
+            $this->runAtByRunIndex,
         );
 
-        $this->factSet = null;
+        $this->factSet         = null;
+        $this->runSeasonId     = null;
+        $this->runAtByRunIndex = [];
     }
 
     /**
@@ -206,6 +221,28 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
         }
 
         $result->setGameVersionId($this->gameVersionResolver->resolveGameVersionId($dungeon, $factSet->lastDungeon->projectId));
+    }
+
+    /**
+     * A file of one run is dated by its first line; only a file of several runs is read again to date each one.
+     *
+     * @return array<int, Carbon|null> run index => run date
+     */
+    private function getRunAtByRunIndex(string $filePath, FactSet $factSet, ?CombatLogRunContextInterface $runContext): array
+    {
+        $runIndices = array_merge(
+            array_column($factSet->npcWorth->npcRows, 'run_index'),
+            array_column($factSet->npcWorth->pullRows, 'run_index'),
+        );
+        if ($runIndices === []) {
+            return [];
+        }
+
+        if (max($runIndices) === 0) {
+            return [0 => CombatLogRunDate::fromFile($filePath)];
+        }
+
+        return new NpcWorthRunDateScanner($this->combatLogService, $this->gameVersionResolver)->scan($filePath, $runContext);
     }
 
     private function extractFacts(string $filePath, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): FactSet

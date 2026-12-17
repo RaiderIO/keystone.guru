@@ -62,9 +62,17 @@ $headerLabel = static function (string $header) use ($translationKey): array {
 $worthScoresByDungeon = $worthScores->groupBy(static fn(NpcWorthScore $score) => $score->metric->dungeon_id);
 ?>
 @foreach($worthScoresByDungeon as $dungeonId => $dungeonWorthScores)
-    @if($worthScoresByDungeon->count() > 1)
-        <div class="fw-bold mb-1">{{ __($dungeonWorthScores->first()->metric->dungeon?->name ?? '') }}</div>
-    @endif
+    <?php
+    $firstMetric = $dungeonWorthScores->first()->metric;
+    ?>
+    <div class="mb-1">
+        @if($worthScoresByDungeon->count() > 1)
+            <span class="fw-bold">{{ __($firstMetric->dungeon?->name ?? '') }}</span>
+        @endif
+        @if($firstMetric->season !== null)
+            <small class="text-muted compendium_worth_scores_season">{{ __(sprintf('%s.season', $translationKey), ['season' => $firstMetric->season->name_long]) }}</small>
+        @endif
+    </div>
     <div class="table-responsive">
         <table class="compendium_table compendium_worth_scores">
             <thead>

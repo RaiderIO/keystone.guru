@@ -6,7 +6,8 @@ use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\CombatLog\CombatLogPullObservation;
 
 /**
- * Sums the worth observations of one dungeon into one npc_worth_metrics row per NPC id and key level bracket.
+ * Sums the worth observations of one dungeon in one season into one npc_worth_metrics row per NPC id and key level
+ * bracket.
  *
  * A Raider.IO run arrives as run_<id>_segment_<n> files that each hold a part of the run and share its run_key; their
  * rows are added up as one run. A full_run_<id> file holds the whole run, so when one exists it replaces the run's
@@ -54,18 +55,10 @@ class NpcWorthMetricAggregator
     private array $sums = [];
 
     /**
-     * @param list<int> $bracketMins the lowest key level of every bracket, ascending
+     * @param list<int> $bracketMins the lowest key level of every bracket, ascending and unique
      */
     public function __construct(private readonly array $bracketMins)
     {
-    }
-
-    public static function fromConfig(): self
-    {
-        $bracketMins = array_map(intval(...), config('keystoneguru.combat_log_worth_observations.metrics.key_level_brackets'));
-        sort($bracketMins);
-
-        return new self(array_values(array_unique($bracketMins)));
     }
 
     /**
@@ -105,7 +98,7 @@ class NpcWorthMetricAggregator
      * Decides which files' rows count, and the key level of each run: the highest any of its files recorded, since a
      * later segment may lack the CHALLENGE_MODE_START that carries it.
      *
-     * @param iterable<array{run_key: string, combat_log_path: string, run_index: int, key_level: int|null}> $runFiles one entry per file and run index
+     * @param iterable<array{run_key: string, combat_log_path: string, run_index: int, key_level: int|null, ...}> $runFiles one entry per file and run index
      */
     public function setRunFiles(iterable $runFiles): void
     {
@@ -271,7 +264,7 @@ class NpcWorthMetricAggregator
      * The segments of a Raider.IO run each start their run index at 0, so a run:<id> key is the run on its own; any
      * other file can hold several runs, told apart by their index.
      */
-    private static function getRunIdentity(string $runKey, int $runIndex): string
+    public static function getRunIdentity(string $runKey, int $runIndex): string
     {
         return str_starts_with($runKey, 'run:') ? $runKey : sprintf('%s#%d', $runKey, $runIndex);
     }

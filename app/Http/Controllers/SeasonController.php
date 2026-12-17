@@ -6,6 +6,8 @@ use App\Http\Requests\SeasonFormRequest;
 use App\Models\Affix;
 use App\Models\Expansion;
 use App\Models\Season;
+use App\Models\SeasonNpcWorthSetting;
+use App\Repositories\Interfaces\SeasonNpcWorthSettingRepositoryInterface;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +18,11 @@ use Session;
 
 class SeasonController extends Controller
 {
+    public function __construct(
+        private readonly SeasonNpcWorthSettingRepositoryInterface $seasonNpcWorthSettingRepository,
+    ) {
+    }
+
     /**
      * @throws Exception
      */
@@ -31,6 +38,8 @@ class SeasonController extends Controller
         if ((int)$validated['seasonal_affix_id'] === -1) {
             $validated['seasonal_affix_id'] = null;
         }
+
+        unset($validated['npc_worth_key_level_brackets']);
 
         $dungeonIds = $validated['dungeon_ids'] ?? [];
         unset($validated['dungeon_ids']);
@@ -59,6 +68,7 @@ class SeasonController extends Controller
         }
 
         $season->syncDungeons($dungeonIds);
+        $this->seasonNpcWorthSettingRepository->setKeyLevelBrackets($season->id, $request->getNpcWorthKeyLevelBrackets());
 
         return $season;
     }
@@ -69,10 +79,12 @@ class SeasonController extends Controller
     public function create(): View
     {
         return view('admin.season.edit', [
-            'availableSeasonIds'  => $this->getAvailableSeasonIdsSelect(),
-            'expansions'          => $this->getExpansionsSelect(),
-            'seasonalAffixSelect' => $this->getSeasonalAffixSelect(),
-            'selectedDungeonIds'  => [],
+            'availableSeasonIds'              => $this->getAvailableSeasonIdsSelect(),
+            'expansions'                      => $this->getExpansionsSelect(),
+            'seasonalAffixSelect'             => $this->getSeasonalAffixSelect(),
+            'selectedDungeonIds'              => [],
+            'defaultNpcWorthKeyLevelBrackets' => $this->getDefaultNpcWorthKeyLevelBrackets(),
+            'npcWorthKeyLevelBrackets'        => '',
         ]);
     }
 
@@ -82,10 +94,12 @@ class SeasonController extends Controller
     public function edit(Request $request, Season $season): View
     {
         return view('admin.season.edit', [
-            'expansions'          => $this->getExpansionsSelect(),
-            'seasonalAffixSelect' => $this->getSeasonalAffixSelect(),
-            'selectedDungeonIds'  => $season->seasonDungeons()->pluck('dungeon_id')->toArray(),
-            'season'              => $season,
+            'expansions'                      => $this->getExpansionsSelect(),
+            'seasonalAffixSelect'             => $this->getSeasonalAffixSelect(),
+            'selectedDungeonIds'              => $season->seasonDungeons()->pluck('dungeon_id')->toArray(),
+            'season'                          => $season,
+            'defaultNpcWorthKeyLevelBrackets' => $this->getDefaultNpcWorthKeyLevelBrackets(),
+            'npcWorthKeyLevelBrackets'        => implode(', ', $this->seasonNpcWorthSettingRepository->getKeyLevelBrackets($season->id) ?? []),
         ]);
     }
 
@@ -130,6 +144,11 @@ class SeasonController extends Controller
         return view('admin.season.list', [
             'models' => Season::with(['expansion'])->orderByDesc('id')->get(),
         ]);
+    }
+
+    private function getDefaultNpcWorthKeyLevelBrackets(): string
+    {
+        return implode(', ', SeasonNpcWorthSetting::resolveKeyLevelBrackets(null));
     }
 
     /**

@@ -11,6 +11,11 @@ class NpcWorthMetricServiceLogging extends StructuredLogging implements NpcWorth
         $this->debug(__METHOD__, get_defined_vars());
     }
 
+    public function buildDungeonUnattributedRuns(int $dungeonId, int $runCount): void
+    {
+        $this->info(__METHOD__, get_defined_vars());
+    }
+
     public function buildAllPruned(int $rowCount): void
     {
         $this->info(__METHOD__, get_defined_vars());

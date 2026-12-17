@@ -6,6 +6,7 @@ use App\Console\Commands\CombatLog\BuildNpcWorthMetrics;
 use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\Dungeon;
 use App\Models\Npc\NpcWorthMetric;
+use App\Models\Season;
 use App\Models\Telemetry\TelemetryMetric;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -85,6 +86,7 @@ final class BuildNpcWorthMetricsTest extends PublicTestCase
             'dungeon_id' => $dungeon->id,
             'npc_id'     => self::NPC_ID,
             'key_level'  => $keyLevel,
+            'season_id'  => Season::SEASON_TWW_S3,
         ]);
     }
 }
