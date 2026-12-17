@@ -19,6 +19,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcType;
 use App\Models\PublishedState;
 use App\Models\User;
+use App\Service\Npc\NpcWorthScoreServiceInterface;
 use App\Service\User\ApiTokenScope;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,6 +27,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Laravel\Mcp\Server\Testing\TestResponse;
 use Laravel\Passport\Client;
 use Laravel\Passport\Passport;
+use Mockery\MockInterface;
 use Override;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Feature\Traits\UsesPassportKeys;
@@ -91,6 +93,38 @@ abstract class McpTestCase extends PublicTestCase
         Passport::actingAs($user, array_map(static fn(ApiTokenScope $scope) => $scope->value, $scopes), 'api', $client);
 
         return $user;
+    }
+
+    /**
+     * The worth score service returns the scores for this dungeon and mapping version, and none for any other.
+     *
+     * @param array<int, list<array<string, int|float|null>>> $scores npc id => worth per key level bracket
+     */
+    protected function mockNpcWorthScores(Dungeon $dungeon, MappingVersion $mappingVersion, array $scores): void
+    {
+        $this->mock(NpcWorthScoreServiceInterface::class, static function (MockInterface $mock) use ($dungeon, $mappingVersion, $scores) {
+            $mock->shouldReceive('getMapContextScores')->andReturnUsing(
+                static fn(Dungeon $requestedDungeon, MappingVersion $requestedMappingVersion) => $requestedDungeon->id === $dungeon->id &&
+                    $requestedMappingVersion->id === $mappingVersion->id ? $scores : [],
+            );
+        });
+    }
+
+    /**
+     * A worth bracket as getMapContextScores() returns it, with no wipe rate.
+     *
+     * @return array<string, int|float|null>
+     */
+    protected function createWorthBracket(int $keyLevelMin, ?int $keyLevelMax, float $score): array
+    {
+        return [
+            'key_level_min' => $keyLevelMin,
+            'key_level_max' => $keyLevelMax,
+            'run_count'     => 42,
+            'score'         => $score,
+            'kill_rate'     => 0.97,
+            'wipe_rate'     => null,
+        ];
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Mcp\Tools\GameData;
 
 use App\Mcp\Exceptions\McpToolException;
 use App\Mcp\Support\NpcFormatter;
+use App\Mcp\Support\NpcWorthFormatter;
 use App\Mcp\Tools\McpTool;
 use App\Models\Affix;
 use App\Models\Npc\Npc;
@@ -28,7 +29,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
     given a key level (and affix keys from list_affixes), the health at that key level, plus combat flags and how
     many of it the dungeon holds. For users with the NPC Compendium Patreon benefit also each NPC's characteristics
     (e.g. stunnable, incorporeal); get_npc then has its spells. Paginated.
-    TEXT)]
+    TEXT . "\n" . NpcWorthFormatter::DESCRIPTION)]
 #[IsReadOnly]
 #[IsIdempotent]
 class ListDungeonNpcsTool extends McpTool
@@ -39,6 +40,7 @@ class ListDungeonNpcsTool extends McpTool
         private readonly NpcFormatter                      $npcFormatter,
         private readonly NpcRepositoryInterface            $npcRepository,
         private readonly NpcEnemyForcesRepositoryInterface $npcEnemyForcesRepository,
+        private readonly NpcWorthFormatter                 $npcWorthFormatter,
         DungeonRouteRepositoryInterface                    $dungeonRouteRepository,
         DungeonRepositoryInterface                         $dungeonRepository,
     ) {
@@ -100,6 +102,8 @@ class ListDungeonNpcsTool extends McpTool
 
         $npcEnemyForces = $this->npcEnemyForcesRepository->getByMappingVersionKeyedByNpcId($mappingVersion, $npcs->pluck('id'));
 
+        $npcWorth = $this->npcWorthFormatter->formatForMappingVersion($dungeon, $mappingVersion);
+
         $keyLevel = $validated['key_level'] ?? null;
         $affixes  = $validated['affixes'] ?? [];
 
@@ -118,6 +122,7 @@ class ListDungeonNpcsTool extends McpTool
                     $includeCompendiumData,
                 ),
                 ['enemy_count' => (int)$enemyCountsByNpcId->get($npc->id)],
+                isset($npcWorth[$npc->id]) ? ['worth' => $npcWorth[$npc->id]] : [],
             ))->values()->all(),
         ]);
     }
