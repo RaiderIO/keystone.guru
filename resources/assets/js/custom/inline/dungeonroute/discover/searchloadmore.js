@@ -9,8 +9,8 @@ import {InlineCode} from '../../inlinecode.js';
  * @property {string} category
  * @property {number} loadMoreOffset
  * @property {number} loadMoreCount
- * @property {Object} gameVersion
- * @property {Object} dungeon
+ * @property {{id: number}} gameVersion
+ * @property {{id: number}|null} dungeon Null on discover pages that are not scoped to a dungeon.
  */
 
 /**
@@ -29,9 +29,8 @@ export class DungeonRouteDiscoverSearchLoadMore extends InlineCode {
                 offset: this.options.loadMoreOffset,
                 limit: this.options.loadMoreCount,
                 data: {
-                    test: 'test',
                     gameVersion: this.options.gameVersion.id,
-                    dungeon: this.options.dungeon.id,
+                    dungeon: this.options.dungeon?.id ?? null,
                 },
                 beforeSend: function () {
                     $(self.options.loaderSelector).show();
