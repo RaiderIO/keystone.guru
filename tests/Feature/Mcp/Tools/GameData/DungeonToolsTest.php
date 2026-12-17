@@ -443,6 +443,38 @@ final class DungeonToolsTest extends McpTestCase
     }
 
     #[Test]
+    public function getDungeonPacks_givenNpcWithWorthScores_returnsItsWorthWithoutUnsetFields(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
+        [$pack]        = $this->getPacksWithEnemies($mappingVersion, 1);
+        $scoredNpcId   = (int)$pack->enemies->firstOrFail()->npc_id;
+        $unscoredNpcId = (int)$mappingVersion->enemies()
+            ->whereNotNull('enemy_pack_id')
+            ->whereNull('seasonal_type')
+            ->where('npc_id', '<>', $scoredNpcId)
+            ->value('npc_id');
+        $this->assertNotSame(0, $unscoredNpcId, 'The dungeon has no packed NPC other than the scored one');
+        $this->mockNpcWorthScores($dungeon, $mappingVersion, [
+            $scoredNpcId => [$this->createWorthBracket(2, 9, 1.3), $this->createWorthBracket(10, null, -0.4)],
+        ]);
+
+        // Act
+        $response = KeystoneGuruServer::tool(GetDungeonPacksTool::class, ['dungeon' => $dungeon->key]);
+
+        // Assert
+        $response->assertHasNoErrors();
+        $npcs = $this->structuredContent($response)['npcs'];
+        $this->assertSame([
+            ['key_level_min' => 2, 'key_level_max' => 9, 'run_count' => 42, 'score' => 1.3, 'kill_rate' => 0.97],
+            ['key_level_min' => 10, 'run_count' => 42, 'score' => -0.4, 'kill_rate' => 0.97],
+        ], $npcs[(string)$scoredNpcId]['worth'] ?? null);
+        $this->assertArrayHasKey((string)$unscoredNpcId, $npcs);
+        $this->assertArrayNotHasKey('worth', $npcs[(string)$unscoredNpcId]);
+    }
+
+    #[Test]
     public function getDungeonPacks_givenFloorOfAnotherDungeon_returnsUnknownDungeonFloor(): void
     {
         // Arrange
