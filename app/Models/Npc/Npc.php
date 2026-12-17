@@ -327,7 +327,8 @@ class Npc extends Model implements MappingModelInterface
     {
         /** @var BelongsToMany<Spell, $this> $query */
         $query = $this->belongsToMany(Spell::class, 'npc_spells')
-            ->when($onlyVisibleOnMap, static fn($query) => $query->where('hidden_on_map', false))
+            ->withPivot(['hidden_for_npc'])
+            ->when($onlyVisibleOnMap, static fn($query) => $query->where('spells.hidden_on_map', false)->where('npc_spells.hidden_for_npc', false))
             ->orderBy('spells.id');
 
         return $query;

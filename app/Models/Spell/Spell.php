@@ -57,7 +57,7 @@ use Str;
  * @property bool                     $hidden_on_map
  * @property int|null                 $characteristic_id
  * @property bool                     $is_pvp_talent
- * @property Carbon                   $fetched_data_at
+ * @property Carbon|null              $fetched_data_at
  *
  * @property string $icon_url
  * @property string $wowhead_tooltip_data

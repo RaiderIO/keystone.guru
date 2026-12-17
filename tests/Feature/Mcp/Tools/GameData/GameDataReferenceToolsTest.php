@@ -354,6 +354,7 @@ final class GameDataReferenceToolsTest extends McpTestCase
         $npcId                      = $npcEnemyForces->npc_id;
         $visibleSpell               = $this->createSpell();
         $hiddenSpell                = $this->createSpell(['hidden_on_map' => true]);
+        $hiddenForNpcSpell          = $this->createSpell();
         $characteristic             = Characteristic::query()->orderBy('id')->firstOrFail();
         $this->actingAsMcpUser($this->createPatreonUser([PatreonBenefit::NPC_COMPENDIUM_MCP]), [ApiTokenScope::RoutesRead]);
         $npcSpells         = [];
@@ -363,6 +364,7 @@ final class GameDataReferenceToolsTest extends McpTestCase
             foreach ([$visibleSpell, $hiddenSpell] as $spell) {
                 $npcSpells[] = NpcSpell::create(['npc_id' => $npcId, 'spell_id' => $spell->id]);
             }
+            $npcSpells[]       = NpcSpell::create(['npc_id' => $npcId, 'spell_id' => $hiddenForNpcSpell->id, 'hidden_for_npc' => true]);
             $npcCharacteristic = NpcCharacteristic::create(['npc_id' => $npcId, 'characteristic_id' => $characteristic->id]);
 
             // Act
@@ -377,6 +379,8 @@ final class GameDataReferenceToolsTest extends McpTestCase
             $this->assertArrayHasKey('spells', $content);
             $this->assertArrayNotHasKey('hidden_on_map', $this->findSpell($response, $visibleSpell->id));
             $this->assertTrue($this->findSpell($response, $hiddenSpell->id)['hidden_on_map'] ?? false);
+            $this->assertArrayNotHasKey('hidden_for_npc', $this->findSpell($response, $visibleSpell->id));
+            $this->assertTrue($this->findSpell($response, $hiddenForNpcSpell->id)['hidden_for_npc'] ?? false);
         } finally {
             foreach ($npcSpells as $npcSpell) {
                 $npcSpell->delete();

@@ -43,6 +43,28 @@ use Illuminate\Support\Collection;
                     }
                 });
             });
+
+            $('.npc_spell').bind('change', function () {
+                let $checkbox = $(this);
+                let shownForNpc = $checkbox.is(':checked');
+                $.ajax({
+                    type: 'PUT',
+                    url: `/ajax/admin/npcspell/${$checkbox.data('id')}/visibility`,
+                    data: {
+                        hidden_for_npc: shownForNpc ? 0 : 1
+                    },
+                    success: function () {
+                        showSuccessNotification(lang.get('js.toggle_npc_spell_visibility_success'));
+
+                        $checkbox.closest('.row').find('.npc_spell_manually_set').removeClass('d-none');
+                    },
+                    error: function () {
+                        showErrorNotification(lang.get('js.toggle_npc_spell_visibility_error'));
+
+                        $checkbox.prop('checked', !shownForNpc);
+                    }
+                });
+            });
         });
     </script>
 @endsection
@@ -72,11 +94,26 @@ use Illuminate\Support\Collection;
             <h4>
                 {{ __($npc->name) }} ({{ __($npc->id) }})
             </h4>
+            <div class="row fw-bold">
+                <div class="col-1">
+                    {{ __('view_admin.tools.npc.managespellvisibility.header_all_npcs') }}
+                    <i class="fas fa-info-circle" data-bs-toggle="tooltip"
+                       title="{{ __('view_admin.tools.npc.managespellvisibility.header_all_npcs_tooltip') }}"></i>
+                </div>
+                <div class="col-1">
+                    {{ __('view_admin.tools.npc.managespellvisibility.header_this_npc') }}
+                    <i class="fas fa-info-circle" data-bs-toggle="tooltip"
+                       title="{{ __('view_admin.tools.npc.managespellvisibility.header_this_npc_tooltip') }}"></i>
+                </div>
+                <div class="col">
+                    {{ __('view_admin.tools.npc.managespellvisibility.header_spell') }}
+                </div>
+            </div>
             <?php
                 $sortedNpcSpells = $npc->npcSpells->sortBy(function(NpcSpell $npcSpell) use($spells) {
-                    /** @var Spell $spell */
+                    /** @var Spell|null $spell */
                     $spell = $spells->get($npcSpell->spell_id);
-                    return __($spell->name);
+                    return $spell === null ? (string)$npcSpell->spell_id : __($spell->name);
                 })->values();
                 ?>
             @foreach($sortedNpcSpells as $npcSpell)
@@ -93,13 +130,22 @@ use Illuminate\Support\Collection;
                             </div>
                         </div>
                     @else
-                        <div class="col-auto">
+                        <div class="col-1">
                             <div class="form-check">
                                 <input type="checkbox"
                                        class="form-check-input spell spell-{{ $npcSpell->spell_id }}"
                                        name="spell-{{ $npcSpell->spell_id }}"
                                        data-id="{{ $npcSpell->spell_id }}"
                                        value="{{ $npcSpell->spell_id }}" {{ $spell->hidden_on_map ? '' : 'checked' }}>
+                            </div>
+                        </div>
+                        <div class="col-1">
+                            <div class="form-check">
+                                <input type="checkbox"
+                                       class="form-check-input npc_spell"
+                                       name="npc_spell-{{ $npcSpell->id }}"
+                                       data-id="{{ $npcSpell->id }}"
+                                       value="{{ $npcSpell->id }}" {{ $npcSpell->hidden_for_npc ? '' : 'checked' }}>
                             </div>
                         </div>
                         <div class="col">
@@ -110,6 +156,10 @@ use Illuminate\Support\Collection;
                                 >
                                     {{ __($spell->name) }}
                                 </a>
+                                ({{ $spell->id }})
+                                <span class="badge bg-secondary npc_spell_manually_set {{ $npcSpell->hidden_manually_set_at === null ? 'd-none' : '' }}">
+                                    {{ __('view_admin.tools.npc.managespellvisibility.manually_set') }}
+                                </span>
                             </div>
                         </div>
                     @endif

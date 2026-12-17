@@ -50,7 +50,10 @@ class NpcCompendiumService implements NpcCompendiumServiceInterface
 
     public function buildEventFeed(Npc $npc, ?GameVersion $gameVersion = null): Collection
     {
-        $hiddenSpellIds = $this->getHiddenSpellIds();
+        $hiddenSpellIds = $this->getHiddenSpellIds()
+            ->merge($npc->npcSpells->where('hidden_for_npc', true)->pluck('spell_id'))
+            ->unique()
+            ->values();
 
         $npcEvents = $this->combatLogNpcEventRepository->getLatestByNpcId($npc->id, $hiddenSpellIds, self::FEED_LIMIT, $gameVersion);
         $this->hydrateModelRelation($npcEvents);
