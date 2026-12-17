@@ -43,10 +43,10 @@ class CombatLogPollingBandService implements CombatLogPollingBandServiceInterfac
             $lastKnown = Cache::get($this->getMaxKeyLevelLastKnownCacheKey($season));
 
             $this->log->getMaxKeyLevelProbeFailed(
-                $season->id,
-                is_int($lastKnown) ? $lastKnown : null,
-                $throwable::class,
-                $throwable->getMessage(),
+                seasonId: $season->id,
+                lastKnown: is_int($lastKnown) ? $lastKnown : null,
+                exceptionClass: $throwable::class,
+                message: $throwable->getMessage(),
             );
 
             // Fail closed: without a probe result the top band collapses to the probe ceiling,
@@ -56,7 +56,7 @@ class CombatLogPollingBandService implements CombatLogPollingBandServiceInterfac
 
         $cacheMinutes = $this->getMaxKeyLevelCacheMinutes();
 
-        $this->log->getMaxKeyLevelProbed($season->id, $maxKeyLevel, $cacheMinutes);
+        $this->log->getMaxKeyLevelProbed(seasonId: $season->id, maxKeyLevel: $maxKeyLevel, cacheMinutes: $cacheMinutes);
 
         Cache::put($this->getMaxKeyLevelCacheKey($season), $maxKeyLevel, Carbon::now()->addMinutes($cacheMinutes));
         Cache::put(

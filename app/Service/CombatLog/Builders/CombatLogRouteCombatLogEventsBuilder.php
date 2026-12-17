@@ -81,7 +81,7 @@ class CombatLogRouteCombatLogEventsBuilder extends CombatLogRouteCorrectionBuild
         $result = collect();
 
         try {
-            $this->log->getCombatLogEventsStart($this->combatLogRoute->getMetadata()->runId);
+            $this->log->getCombatLogEventsStart(runId: $this->combatLogRoute->getMetadata()->runId);
 
             $correctedCombatLogRoute = $this->getCombatLogRoute();
 

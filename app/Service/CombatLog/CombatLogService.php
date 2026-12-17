@@ -68,7 +68,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
             if ($parsedEvent !== null) {
                 $events->push($parsedEvent);
             } else {
-                $this->log->parseCombatLogToEventsUnableToParseRawEvent(trim($rawEvent));
+                $this->log->parseCombatLogToEventsUnableToParseRawEvent(rawEvent: trim($rawEvent));
             }
 
             return $parsedEvent;
@@ -105,7 +105,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
             if ($parsedEvent !== null) {
                 $callable($parsedEvent, $lineNr);
             } else {
-                $this->log->parseCombatLogToEventsUnableToParseRawEvent(trim($rawEvent));
+                $this->log->parseCombatLogToEventsUnableToParseRawEvent(rawEvent: trim($rawEvent));
             }
 
             return $parsedEvent;
@@ -290,7 +290,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
         ?DungeonRoute & $dungeonRoute = null,
     ): Collection {
         try {
-            $this->log->getResultEventsForChallengeModeStart($combatLogFilePath);
+            $this->log->getResultEventsForChallengeModeStart(combatLogFilePath: $combatLogFilePath);
             $dungeonRouteFilter          = (new DungeonRouteFilter($this->seasonService, $this->seasonAffixGroupService));
             $combatLogDungeonRouteFilter = new CombatLogDungeonRouteFilter();
 
@@ -311,14 +311,14 @@ readonly class CombatLogService implements CombatLogServiceInterface
                         try {
                             $combatLogDungeonRouteFilter->parse($baseEvent, $lineNr);
                         } catch (Throwable $throwable) {
-                            $this->log->getResultEventsForChallengeModeFilterParseError($baseEvent->getRawEvent(), $lineNr, $throwable);
+                            $this->log->getResultEventsForChallengeModeFilterParseError(rawEvent: $baseEvent->getRawEvent(), lineNr: $lineNr, throwable: $throwable);
 
                             throw $throwable;
                         }
                     },
                 );
             } catch (AdvancedLogNotEnabledException $e) {
-                $this->log->getResultEventsForChallengeModeAdvancedLogNotEnabled($e->getMessage());
+                $this->log->getResultEventsForChallengeModeAdvancedLogNotEnabled(message: $e->getMessage());
             }
 
             // Output the dungeon route as well
@@ -338,7 +338,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
         ?DungeonRoute & $dungeonRoute = null,
     ): Collection {
         try {
-            $this->log->getResultEventsForDungeonOrRaidStart($combatLogFilePath);
+            $this->log->getResultEventsForDungeonOrRaidStart(combatLogFilePath: $combatLogFilePath);
             $dungeonRouteFilter           = (new DungeonRouteFilter($this->seasonService, $this->seasonAffixGroupService));
             $combatLogDungeonOrRaidFilter = new CombatLogDungeonOrRaidFilter();
 
@@ -398,7 +398,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
             $zip->extractTo($storageDestinationPath);
 
             $extractedFilePath = sprintf('%s/%s', $storageDestinationPath, $entryName);
-            $this->log->extractCombatLogExtractedArchive($extractedFilePath);
+            $this->log->extractCombatLogExtractedArchive(extractedFilePath: $extractedFilePath);
         } finally {
             $zip->close();
             $this->log->extractCombatLogExtractingArchiveEnd();
@@ -432,7 +432,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
 
             $zip->addFile($filePathToTxt, basename($filePathToTxt));
 
-            $this->log->compressCombatLogCompressedArchive($targetFilePath);
+            $this->log->compressCombatLogCompressedArchive(targetFilePath: $targetFilePath);
         } finally {
             $zip->close();
             $this->log->compressCombatLogCompressingArchiveEnd();
@@ -469,7 +469,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
                 if ($parsedEvent instanceof HasCombatLogVersionInterface) {
                     $combatLogVersion         = $parsedEvent->getVersionLong();
                     $isAdvancedLoggingEnabled = $parsedEvent->isAdvancedLogEnabled();
-                    $this->log->parseCombatLogParseEventsChangedCombatLogVersion($combatLogVersion, $isAdvancedLoggingEnabled);
+                    $this->log->parseCombatLogParseEventsChangedCombatLogVersion(combatLogVersion: $combatLogVersion, advancedLoggingEnabled: $isAdvancedLoggingEnabled);
 
                     $this->reportUnregisteredCombatLogVersion($combatLogVersion);
                 }
@@ -481,7 +481,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
             // being reported as a permanent parse failure.
             throw $exception;
         } catch (Exception $exception) {
-            $this->log->parseCombatLogParseEventsException(sprintf('%d: %s', $lineNr, $rawEvent), $exception);
+            $this->log->parseCombatLogParseEventsException(rawEvent: sprintf('%d: %s', $lineNr, $rawEvent), exception: $exception);
 
             throw new CombatLogParseException($lineNr, trim($rawEvent), $exception->getMessage(), $exception);
         } finally {
@@ -577,7 +577,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
         }
 
         if (Cache::add(sprintf('combatlog:unregistered_combat_log_version:%d', $combatLogVersion), true, Carbon::now()->addDay())) {
-            $this->log->parseCombatLogUnregisteredCombatLogVersion($combatLogVersion);
+            $this->log->parseCombatLogUnregisteredCombatLogVersion(combatLogVersion: $combatLogVersion);
         }
     }
 }

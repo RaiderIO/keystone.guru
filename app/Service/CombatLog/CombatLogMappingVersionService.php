@@ -52,7 +52,7 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
         string      $filePath,
         GameVersion $gameVersion,
     ): ?MappingVersion {
-        $this->log->createMappingVersionFromChallengeModeStart($filePath);
+        $this->log->createMappingVersionFromChallengeModeStart(filePath: $filePath);
 
         try {
             /** @var Collection<int, ChallengeMode> $challengeModes */
@@ -74,7 +74,7 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
             if ($challengeModes->count() <= 0) {
                 $this->log->createMappingVersionFromChallengeModeNoChallengeModesFound();
             } elseif ($challengeModes->count() > 1) {
-                $this->log->createMappingVersionFromChallengeModeMultipleChallengeModesFound($challengeModes->count());
+                $this->log->createMappingVersionFromChallengeModeMultipleChallengeModesFound(challengeModeCount: $challengeModes->count());
             }
         } finally {
             $this->log->createMappingVersionFromChallengeModeEnd();
@@ -196,7 +196,7 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
                 } else {
                     if ($hasExistingMappingVersion) {
                         $dungeon = $mappingVersion->dungeon;
-                        $this->log->createMappingVersionFromCombatLogDungeonFromExistingMappingVersion($dungeon->id);
+                        $this->log->createMappingVersionFromCombatLogDungeonFromExistingMappingVersion(dungeonId: $dungeon->id);
                     } else {
                         foreach ($dungeon->floors as $floor) {
                             if ($floor->ingame_min_x === null || $floor->ingame_min_y === null || $floor->ingame_max_x === null || $floor->ingame_max_y === null) {
@@ -248,7 +248,7 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
                     // Assign the default floor in case there's no MapChange event coming (Ara-Kara is one such?)
                     /** @var Floor $currentFloor */
                     $currentFloor = $dungeon->floors()->firstWhere('default', true);
-                    $this->log->createMappingVersionFromCombatLogCurrentFloorDefaultFloor($dungeon->id, $currentFloor->id);
+                    $this->log->createMappingVersionFromCombatLogCurrentFloorDefaultFloor(dungeonId: $dungeon->id, defaultFloorId: $currentFloor->id);
                 }
 
                 return $parsedEvent;
@@ -258,12 +258,12 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
             if ($parsedEvent instanceof MapChange) {
                 $currentFloor = $this->floorRepository->findByUiMapId($parsedEvent->getUiMapID(), $dungeon->id);
                 if ($currentFloor === null) {
-                    $this->log->createMappingVersionFromCombatLogSkipEntryMapChangeFloorNotFound($parsedEvent->getUiMapID(), $dungeon->id);
+                    $this->log->createMappingVersionFromCombatLogSkipEntryMapChangeFloorNotFound(uiMapId: $parsedEvent->getUiMapID(), dungeonId: $dungeon->id);
 
                     return $parsedEvent;
                 }
 
-                $this->log->createMappingVersionFromCombatLogCurrentFloorFromMapChange($parsedEvent->getUiMapID(), $currentFloor->id);
+                $this->log->createMappingVersionFromCombatLogCurrentFloorFromMapChange(uiMapId: $parsedEvent->getUiMapID(), id: $currentFloor->id);
             } elseif ($currentFloor === null) {
                 $this->log->createMappingVersionFromCombatLogSkipEntryNoFloor();
 
@@ -275,7 +275,7 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
 
                 if ($guid instanceof Creature) {
                     if (!$npcs->has($guid->getId())) {
-                        $this->log->createMappingVersionFromCombatLogUnableToFindNpc($currentFloor->id, $guid->getId());
+                        $this->log->createMappingVersionFromCombatLogUnableToFindNpc(floorId: $currentFloor->id, npcId: $guid->getId());
 
                         return $parsedEvent;
                     }
@@ -283,7 +283,7 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
                     /** @var Npc $npc */
                     $npc = $npcs->get($guid->getId());
                     if ($npc->npc_type_id === NpcType::CRITTER) {
-                        $this->log->createMappingVersionFromCombatLogSkipEnemyIsCritter($currentFloor->id, $guid->getId());
+                        $this->log->createMappingVersionFromCombatLogSkipEnemyIsCritter(floorId: $currentFloor->id, npcId: $guid->getId());
 
                         return $parsedEvent;
                     }
@@ -325,7 +325,7 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
 
                     $previousEnemyLatLng = $latLng;
 
-                    $this->log->createMappingVersionFromCombatLogNewEnemy($currentFloor->id, $guid->getId());
+                    $this->log->createMappingVersionFromCombatLogNewEnemy(floorId: $currentFloor->id, npcId: $guid->getId());
                 }
             }
 

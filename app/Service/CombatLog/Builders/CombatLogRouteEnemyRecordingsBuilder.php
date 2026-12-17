@@ -144,7 +144,7 @@ readonly class CombatLogRouteEnemyRecordingsBuilder
                 },
             );
         } catch (Throwable $throwable) {
-            $this->log->replaceFailed($dungeonRoute->id, $throwable->getMessage());
+            $this->log->replaceFailed(dungeonRouteId: $dungeonRoute->id, exception: $throwable->getMessage());
         }
     }
 
@@ -171,7 +171,7 @@ readonly class CombatLogRouteEnemyRecordingsBuilder
         if ($combatLogRouteNpc->npcId !== null &&
             $nonZeroEnemyForcesNpcIds !== [] &&
             !isset($nonZeroEnemyForcesNpcIds[$combatLogRouteNpc->npcId])) {
-            $this->log->buildSkippingNpcWithoutEnemyForces($dungeonRouteId, $combatLogRouteNpc->npcId);
+            $this->log->buildSkippingNpcWithoutEnemyForces(dungeonRouteId: $dungeonRouteId, npcId: $combatLogRouteNpc->npcId);
 
             return null;
         }
@@ -287,7 +287,7 @@ readonly class CombatLogRouteEnemyRecordingsBuilder
                 ),
             );
         } catch (InvalidArgumentException) {
-            $this->log->buildUnableToCalculateMapLocation($dungeonRouteId, $combatLogRouteNpc->npcId, $currentFloor->id);
+            $this->log->buildUnableToCalculateMapLocation(dungeonRouteId: $dungeonRouteId, npcId: $combatLogRouteNpc->npcId, floorId: $currentFloor->id);
 
             return null;
         }

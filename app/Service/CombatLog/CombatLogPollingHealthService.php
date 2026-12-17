@@ -126,26 +126,26 @@ class CombatLogPollingHealthService implements CombatLogPollingHealthServiceInte
         // the most valuable runs of the season, but every individual poll of it succeeded, so it is
         // not a failure and must not decide whether the window counts as degraded.
         if ($idleThreshold > 0 && $summary->topBandConsecutiveIdlePolls >= $idleThreshold) {
-            $this->log->reportTopBandIdle($summary->hour, $summary->topBandConsecutiveIdlePolls, $idleThreshold);
+            $this->log->reportTopBandIdle(hour: $summary->hour, consecutiveIdlePolls: $summary->topBandConsecutiveIdlePolls, thresholdPolls: $idleThreshold);
         }
 
         if ($degraded) {
             $this->log->reportSummaryDegraded(
-                $summary->hour,
-                $summary->dispatched,
-                $summary->succeeded,
-                $summary->getTotalFailures(),
-                $summary->getFailureRate(),
-                $summary->failuresByReason,
+                hour: $summary->hour,
+                dispatched: $summary->dispatched,
+                succeeded: $summary->succeeded,
+                failures: $summary->getTotalFailures(),
+                failureRate: $summary->getFailureRate(),
+                failuresByReason: $summary->failuresByReason,
             );
         } else {
             $this->log->reportSummaryHealthy(
-                $summary->hour,
-                $summary->dispatched,
-                $summary->succeeded,
-                $summary->getTotalFailures(),
-                $summary->getFailureRate(),
-                $summary->failuresByReason,
+                hour: $summary->hour,
+                dispatched: $summary->dispatched,
+                succeeded: $summary->succeeded,
+                failures: $summary->getTotalFailures(),
+                failureRate: $summary->getFailureRate(),
+                failuresByReason: $summary->failuresByReason,
             );
         }
 

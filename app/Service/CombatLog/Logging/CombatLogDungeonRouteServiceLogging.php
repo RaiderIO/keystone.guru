@@ -2,17 +2,8 @@
 
 namespace App\Service\CombatLog\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class CombatLogDungeonRouteServiceLogging extends StructuredLogging implements CombatLogDungeonRouteServiceLoggingInterface
+class CombatLogDungeonRouteServiceLogging extends EventStructuredLogging implements CombatLogDungeonRouteServiceLoggingInterface
 {
-    public function convertCombatLogToDungeonRoutesStart(string $combatLogFilePath): void
-    {
-        $this->start(__METHOD__, get_defined_vars());
-    }
-
-    public function convertCombatLogToDungeonRoutesEnd(): void
-    {
-        $this->end(__METHOD__);
-    }
 }

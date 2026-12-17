@@ -2,9 +2,16 @@
 
 namespace App\Service\CombatLog\Logging;
 
-interface CombatLogPollingBandServiceLoggingInterface
-{
-    public function getMaxKeyLevelProbeFailed(int $seasonId, ?int $lastKnown, string $exceptionClass, string $message): void;
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
 
-    public function getMaxKeyLevelProbed(int $seasonId, int $maxKeyLevel, int $cacheMinutes): void;
+/**
+ * @method void getMaxKeyLevelProbeFailed(int $seasonId, ?int $lastKnown, string $exceptionClass, string $message)
+ * @method void getMaxKeyLevelProbed(int $seasonId, int $maxKeyLevel, int $cacheMinutes)
+ */
+#[LogEvent('getMaxKeyLevelProbeFailed', Level::Warning)]
+#[LogEvent('getMaxKeyLevelProbed', Level::Debug)]
+interface CombatLogPollingBandServiceLoggingInterface extends EventStructuredLoggingInterface
+{
 }

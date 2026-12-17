@@ -13,6 +13,8 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
+use Tests\Fixtures\LoggedEvents;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('CombatLog')]
@@ -21,6 +23,8 @@ use Tests\TestCases\PublicTestCase;
 final class CombatLogPollingHealthServiceTest extends PublicTestCase
 {
     private CombatLogPollingHealthServiceLoggingInterface&MockObject $log;
+
+    private LoggedEvents $events;
 
     private CombatLogPollingHealthServiceInterface $service;
 
@@ -35,6 +39,7 @@ final class CombatLogPollingHealthServiceTest extends PublicTestCase
         Cache::flush();
 
         $this->log     = $this->createMockPublic(CombatLogPollingHealthServiceLoggingInterface::class);
+        $this->events  = LoggingFixtures::recordEvents($this->log);
         $this->service = new CombatLogPollingHealthService($this->log);
     }
 
@@ -121,14 +126,13 @@ final class CombatLogPollingHealthServiceTest extends PublicTestCase
             $this->service->recordFailure(CombatLogPollingFailureReason::SegmentsNotUploadedYet);
         }
 
-        $this->log->expects($this->once())->method('reportSummaryDegraded');
-        $this->log->expects($this->never())->method('reportSummaryHealthy');
-
         // Act
         $degraded = $this->service->reportSummary($this->service->getSummary(Carbon::now(), windowHours: 1));
 
         // Assert
         $this->assertTrue($degraded);
+        $this->assertSame(1, $this->events->count('reportSummaryDegraded'));
+        $this->assertSame(0, $this->events->count('reportSummaryHealthy'));
     }
 
     #[Test]
@@ -149,24 +153,12 @@ final class CombatLogPollingHealthServiceTest extends PublicTestCase
         $this->service->recordFailure(CombatLogPollingFailureReason::SegmentsNotUploadedYet);
         $this->service->recordFailure(CombatLogPollingFailureReason::SegmentsAccessDenied);
 
-        $failuresByReason = null;
-        $this->log->expects($this->once())
-            ->method('reportSummaryDegraded')
-            ->willReturnCallback(static function (
-                string $hour,
-                int    $dispatched,
-                int    $succeeded,
-                int    $failures,
-                float  $failureRate,
-                array  $reasons,
-            ) use (&$failuresByReason): void {
-                $failuresByReason = $reasons;
-            });
-
         // Act
         $this->service->reportSummary($this->service->getSummary(Carbon::now(), windowHours: 1));
 
         // Assert
+        $this->assertSame(1, $this->events->count('reportSummaryDegraded'));
+        $failuresByReason = $this->events->context('reportSummaryDegraded')['failuresByReason'];
         $this->assertSame(4, $failuresByReason[CombatLogPollingFailureReason::SegmentsUpstreamError->value] ?? null);
         $this->assertSame(1, $failuresByReason[CombatLogPollingFailureReason::SegmentsNotUploadedYet->value] ?? null);
         $this->assertSame(1, $failuresByReason[CombatLogPollingFailureReason::SegmentsAccessDenied->value] ?? null);
@@ -187,14 +179,13 @@ final class CombatLogPollingHealthServiceTest extends PublicTestCase
         $this->service->recordFailure(CombatLogPollingFailureReason::SegmentsNotUploadedYet);
         $this->service->recordFailure(CombatLogPollingFailureReason::SegmentsNotUploadedYet);
 
-        $this->log->expects($this->once())->method('reportSummaryHealthy');
-        $this->log->expects($this->never())->method('reportSummaryDegraded');
-
         // Act
         $degraded = $this->service->reportSummary($this->service->getSummary(Carbon::now(), windowHours: 1));
 
         // Assert
         $this->assertFalse($degraded);
+        $this->assertSame(1, $this->events->count('reportSummaryHealthy'));
+        $this->assertSame(0, $this->events->count('reportSummaryDegraded'));
     }
 
     #[Test]
@@ -213,14 +204,13 @@ final class CombatLogPollingHealthServiceTest extends PublicTestCase
             $this->service->recordFailure(CombatLogPollingFailureReason::ParseFailed);
         }
 
-        $this->log->expects($this->once())->method('reportSummaryHealthy');
-        $this->log->expects($this->never())->method('reportSummaryDegraded');
-
         // Act
         $degraded = $this->service->reportSummary($this->service->getSummary(Carbon::now(), windowHours: 1));
 
         // Assert
         $this->assertFalse($degraded);
+        $this->assertSame(1, $this->events->count('reportSummaryHealthy'));
+        $this->assertSame(0, $this->events->count('reportSummaryDegraded'));
     }
 
     #[Test]
@@ -311,13 +301,16 @@ final class CombatLogPollingHealthServiceTest extends PublicTestCase
             $this->service->recordTopBandPoll(available: 2279, dispatched: 0);
         }
 
-        $this->log->expects($this->once())->method('reportTopBandIdle')->with('2026-08-20-14', 3, 3);
-
         // Act
         $degraded = $this->service->reportSummary($this->service->getSummary(Carbon::now(), windowHours: 1));
 
         // Assert - an idle top band is its own signal and does not make the window degraded
         $this->assertFalse($degraded);
+        $this->assertSame(1, $this->events->count('reportTopBandIdle'));
+        $this->assertSame(
+            ['hour' => '2026-08-20-14', 'consecutiveIdlePolls' => 3, 'thresholdPolls' => 3],
+            $this->events->context('reportTopBandIdle'),
+        );
     }
 
     #[Test]
@@ -330,10 +323,12 @@ final class CombatLogPollingHealthServiceTest extends PublicTestCase
             $this->service->recordTopBandPoll(available: 2279, dispatched: 0);
         }
 
-        $this->log->expects($this->never())->method('reportTopBandIdle');
-
-        // Act + Assert
+        // Act
         $this->service->reportSummary($this->service->getSummary(Carbon::now(), windowHours: 1));
+
+        // Assert
+        $this->assertSame(0, $this->events->count('reportTopBandIdle'));
+        $this->assertContains('reportSummaryHealthy', $this->events->names());
     }
 
     #[Test]
@@ -346,13 +341,13 @@ final class CombatLogPollingHealthServiceTest extends PublicTestCase
             $this->service->recordTopBandPoll(available: 2279, dispatched: 0);
         }
 
-        $this->log->expects($this->never())->method('reportTopBandIdle');
-
         // Act
         $degraded = $this->service->reportSummary($this->service->getSummary(Carbon::now(), windowHours: 1));
 
         // Assert
         $this->assertFalse($degraded);
+        $this->assertSame(0, $this->events->count('reportTopBandIdle'));
+        $this->assertContains('reportSummaryHealthy', $this->events->names());
     }
 
     #[Test]

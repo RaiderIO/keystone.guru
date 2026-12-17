@@ -2,7 +2,14 @@
 
 namespace App\Service\CombatLog\Filters\Logging;
 
-interface DungeonRouteCombatFilterLoggingInterface
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
+
+/**
+ * @method void parseChallengeModeStartFound(int $lineNr)
+ */
+#[LogEvent('parseChallengeModeStartFound', Level::Debug)]
+interface DungeonRouteCombatFilterLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function parseChallengeModeStartFound(int $lineNr): void;
 }

@@ -52,10 +52,10 @@ class BossKillFloorCutoffRule extends AbstractDungeonRouteBuilderRule
         $this->minimumFloorIndex = $resolvedEnemy->floor->index;
 
         $this->log->applyBossKillFloorCutoffMinimumFloorIndexRaised(
-            $resolvedEnemy->id,
-            $resolvedEnemy->npc_id,
-            $resolvedEnemy->floor_id,
-            $this->minimumFloorIndex,
+            enemyId: $resolvedEnemy->id,
+            npcId: $resolvedEnemy->npc_id,
+            floorId: $resolvedEnemy->floor_id,
+            minimumFloorIndex: $this->minimumFloorIndex,
         );
 
         return [];

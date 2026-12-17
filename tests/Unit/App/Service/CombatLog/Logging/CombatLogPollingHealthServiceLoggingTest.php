@@ -46,7 +46,7 @@ final class CombatLogPollingHealthServiceLoggingTest extends PublicTestCase
         $log = app(CombatLogPollingHealthServiceLoggingInterface::class);
 
         // Act
-        $log->reportSummaryDegraded('2026-08-20-14', 40, 5, 35, 0.875, ['parse_failed' => 35]);
+        $log->reportSummaryDegraded(hour: '2026-08-20-14', dispatched: 40, succeeded: 5, failures: 35, failureRate: 0.875, failuresByReason: ['parse_failed' => 35]);
     }
 
     /**
@@ -65,7 +65,7 @@ final class CombatLogPollingHealthServiceLoggingTest extends PublicTestCase
         $log = app(CombatLogPollingHealthServiceLoggingInterface::class);
 
         // Act
-        $log->reportSummaryHealthy('2026-08-20-14', 40, 38, 2, 0.05, ['parse_failed' => 2]);
+        $log->reportSummaryHealthy(hour: '2026-08-20-14', dispatched: 40, succeeded: 38, failures: 2, failureRate: 0.05, failuresByReason: ['parse_failed' => 2]);
     }
 
     /**
@@ -84,6 +84,6 @@ final class CombatLogPollingHealthServiceLoggingTest extends PublicTestCase
         $log = app(CombatLogPollingHealthServiceLoggingInterface::class);
 
         // Act
-        $log->reportTopBandIdle('2026-08-20-14', 24, 12);
+        $log->reportTopBandIdle(hour: '2026-08-20-14', consecutiveIdlePolls: 24, thresholdPolls: 12);
     }
 }

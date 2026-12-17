@@ -2,17 +2,23 @@
 
 namespace App\Service\CombatLog\Builders\Logging;
 
+use App\Logging\Attributes\LogEvent;
+use Monolog\Level;
+
+/**
+ * @method void getCombatLogEventsStart(?string $runId)
+ * @method void getCombatLogEventsEnemyNotFound(int $npcId, int $mdtId)
+ * @method void getCombatLogEventsEnemyCouldNotBeResolved(int $npcId, string $spawnUid)
+ * @method void getCombatLogEventsSpellFloorCouldNotBeResolved(?int $uiMapId)
+ * @method void getCombatLogEventsPlayerDeathFloorCouldNotBeResolved(?int $uiMapId)
+ * @method void getCombatLogEventsEnd()
+ */
+#[LogEvent('getCombatLogEventsStart')]
+#[LogEvent('getCombatLogEventsEnemyNotFound', Level::Warning)]
+#[LogEvent('getCombatLogEventsEnemyCouldNotBeResolved', Level::Warning)]
+#[LogEvent('getCombatLogEventsSpellFloorCouldNotBeResolved', Level::Warning)]
+#[LogEvent('getCombatLogEventsPlayerDeathFloorCouldNotBeResolved', Level::Warning)]
+#[LogEvent('getCombatLogEventsEnd')]
 interface CombatLogRouteCombatLogEventsBuilderLoggingInterface extends CombatLogRouteDungeonRouteBuilderLoggingInterface
 {
-    public function getCombatLogEventsStart(?string $runId): void;
-
-    public function getCombatLogEventsEnemyNotFound(int $npcId, int $mdtId): void;
-
-    public function getCombatLogEventsEnemyCouldNotBeResolved(int $npcId, string $spawnUid): void;
-
-    public function getCombatLogEventsSpellFloorCouldNotBeResolved(?int $uiMapId): void;
-
-    public function getCombatLogEventsPlayerDeathFloorCouldNotBeResolved(?int $uiMapId): void;
-
-    public function getCombatLogEventsEnd(): void;
 }
