@@ -4,6 +4,7 @@ import {EnemyVisualMainEnemyForces} from './enemyvisualmainenemyforces.js';
 import {EnemyVisualMainEnemyGroup} from './enemyvisualmainenemygroup.js';
 import {EnemyVisualMainEnemyPortrait} from './enemyvisualmainenemyportrait.js';
 import {EnemyVisualMainEnemySkippable} from './enemyvisualmainenemyskippable.js';
+import {EnemyVisualMainEnemyWorth} from './enemyvisualmainenemyworth.js';
 import {EnemyVisualMainMDT} from './enemyvisualmainmdt.js';
 import {EnemyVisualMainNpcType} from './enemyvisualmainnpctype.js';
 import {EnemyVisualModifierRaidMarker} from './modifiers/modifierraidmarker.js';
@@ -63,6 +64,23 @@ describe('EnemyVisual#setVisualType', () => {
         // Assert
         expect(globalThis[expectedClass.name]).toBe(expectedClass);
         expect(enemyVisual.mainVisual.constructor).toBe(expectedClass);
+    });
+
+    test('setVisualType_givenEnemyWorth_buildsItsMainVisual', () => {
+        // Arrange
+        const enemyVisual = makeEnemyVisual();
+        globalThis.getState = () => ({getMapContext: () => ({getNpcWorthScore: () => null})});
+
+        try {
+            // Act
+            enemyVisual.setVisualType('enemy_worth');
+        } finally {
+            globalThis.getState = () => false;
+        }
+
+        // Assert
+        expect(globalThis.EnemyVisualMainEnemyWorth).toBe(EnemyVisualMainEnemyWorth);
+        expect(enemyVisual.mainVisual.constructor).toBe(EnemyVisualMainEnemyWorth);
     });
 
     test('setVisualType_givenMdtEnemy_buildsTheMdtMainVisual', () => {

@@ -5,6 +5,7 @@ export class MapContextDungeonRoute extends MapContext {
         ...MapContext.SIGNALS,
         PULLGRADIENT_CHANGED: 'pullgradient:changed',
         PULLGRADIENTAPPLYALWAYS_CHANGED: 'pullgradientapplyalways:changed',
+        LEVELMIN_CHANGED: 'levelmin:changed',
     });
 
     constructor(options) {
@@ -195,7 +196,13 @@ export class MapContextDungeonRoute extends MapContext {
      * @param {Number} levelMin
      */
     setLevelMin(levelMin) {
+        if (this._options.levelMin === levelMin) {
+            return;
+        }
+
         this._options.levelMin = levelMin;
+
+        this.signal(MapContextDungeonRoute.SIGNALS.LEVELMIN_CHANGED, {levelMin: levelMin});
     }
 
     /**

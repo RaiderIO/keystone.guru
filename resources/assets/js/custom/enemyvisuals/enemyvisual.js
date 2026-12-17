@@ -1092,6 +1092,9 @@ export class EnemyVisual extends Signalable {
                     case 'enemy_skippable':
                         this.mainVisual = new EnemyVisualMainEnemySkippable(this);
                         break;
+                    case 'enemy_worth':
+                        this.mainVisual = new EnemyVisualMainEnemyWorth(this);
+                        break;
                     default:
                         this.mainVisual = new EnemyVisualMainEnemyClass(this);
                         break;
