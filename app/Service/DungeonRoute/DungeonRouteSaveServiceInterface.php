@@ -20,7 +20,8 @@ interface DungeonRouteSaveServiceInterface
     public function saveTemporary(DungeonRoute $dungeonRoute, array $validated, ?User $user, GameVersion $gameVersion): bool;
 
     /**
-     * @param User $author The user the copy belongs to.
+     * @param User $author      The user the copy belongs to.
+     * @param bool $unpublished False gives the copy the published state of the source, up to and including TEAM.
      */
     public function cloneRoute(DungeonRoute $source, User $author, bool $unpublished = true): DungeonRoute;
 }

@@ -13,6 +13,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use Illuminate\Support\Facades\Auth;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -62,11 +63,12 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
     }
 
     #[Test]
-    public function cloneRoute_givenUnpublishedTrue_setsUnpublishedPublishedState(): void
+    #[DataProvider('publishedStateProvider')]
+    public function cloneRoute_givenNoUnpublishedArgument_returnsUnpublishedClone(string $sourcePublishedState): void
     {
         // Arrange
         $source = DungeonRoute::factory()->create([
-            'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
+            'published_state_id' => PublishedState::ALL[$sourcePublishedState],
         ]);
 
         $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
@@ -77,13 +79,13 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
 
         try {
             // Act
-            $clone = $service->cloneRoute($source, User::findOrFail(1), true);
+            $clone = $service->cloneRoute($source, User::findOrFail(1));
 
             // Assert
             $this->assertEquals(
                 PublishedState::ALL[PublishedState::UNPUBLISHED],
                 $clone->published_state_id,
-                'Cloning with unpublished=true must set published_state_id to UNPUBLISHED',
+                'An ordinary clone must be unpublished whatever the state of its source',
             );
         } finally {
             if ($clone?->id !== null) {
@@ -91,6 +93,17 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             }
             $this->cleanupRoute($source);
         }
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function publishedStateProvider(): array
+    {
+        return array_map(static fn(string $publishedState): array => [$publishedState], array_combine(
+            PublishedState::VISIBILITY_ORDER,
+            PublishedState::VISIBILITY_ORDER,
+        ));
     }
 
     #[Test]
@@ -157,11 +170,11 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
     }
 
     #[Test]
-    public function cloneRoute_givenUnpublishedFalse_copiesSourcePublishedState(): void
+    public function cloneRoute_givenUnpublishedFalseAndTeamSource_copiesSourcePublishedState(): void
     {
         // Arrange
         $source = DungeonRoute::factory()->create([
-            'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
+            'published_state_id' => PublishedState::ALL[PublishedState::TEAM],
         ]);
 
         $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
@@ -176,11 +189,11 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
 
             // Assert
             $this->assertEquals(
-                PublishedState::ALL[PublishedState::WORLD],
+                PublishedState::ALL[PublishedState::TEAM],
                 $clone->published_state_id,
                 sprintf(
                     'Cloning with unpublished=false must copy published_state_id from source (%d)',
-                    PublishedState::ALL[PublishedState::WORLD],
+                    PublishedState::ALL[PublishedState::TEAM],
                 ),
             );
         } finally {

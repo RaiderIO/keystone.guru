@@ -103,7 +103,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
                 'mapping_version_id' => $source->mapping_version_id,
                 'season_id'          => $source->season_id,
                 'faction_id'         => $source->faction_id,
-                'published_state_id' => $unpublished ? PublishedState::ALL[PublishedState::UNPUBLISHED] : $source->published_state_id,
+                'published_state_id' => PublishedState::ALL[$this->resolveClonePublishedState($source, $unpublished)],
                 // Clone keeps the source's mapping version, so the start id stays valid
                 'dungeon_start_id' => $source->dungeon_start_id,
 
@@ -146,6 +146,15 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         $this->log->cloneRouteEnd(newDungeonRouteId: $clone->id, thumbnailsCopied: $thumbnailsCopied);
 
         return $clone;
+    }
+
+    private function resolveClonePublishedState(DungeonRoute $source, bool $unpublished): string
+    {
+        if ($unpublished) {
+            return PublishedState::UNPUBLISHED;
+        }
+
+        return PublishedState::isMoreVisibleThan($source->published, PublishedState::TEAM) ? PublishedState::TEAM : $source->published;
     }
 
     /**

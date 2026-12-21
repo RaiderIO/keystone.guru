@@ -12,6 +12,7 @@ use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
@@ -69,6 +70,42 @@ final class AjaxDungeonRouteCloneToTeamTest extends DungeonRouteTestBase
 
         $this->assertNotNull($clone);
         $this->assertSame($this->team->id, $clone->team_id);
+    }
+
+    #[Test]
+    #[DataProvider('sourcePublishedStateProvider')]
+    public function cloneToTeam_givenSourcePublishedState_returnsCloneInExpectedState(
+        string $sourcePublishedState,
+        string $expectedPublishedState,
+    ): void {
+        // Arrange
+        $this->dungeonRoute->update(['published_state_id' => PublishedState::ALL[$sourcePublishedState]]);
+
+        // Act
+        $response = $this->post($this->cloneToTeamUrl());
+
+        // Assert
+        $response->assertNoContent();
+
+        /** @var DungeonRoute $clone */
+        $clone = DungeonRoute::query()->where('clone_of', $this->dungeonRoute->public_key)->firstOrFail();
+        $this->assertSame($expectedPublishedState, $clone->published);
+        $this->assertSame($this->team->id, $clone->team_id);
+        $this->assertSame(0, $clone->published_at->getTimestamp(), 'A clone that was never public has no publish date');
+        $this->assertSame($sourcePublishedState, $this->dungeonRoute->refresh()->published);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function sourcePublishedStateProvider(): array
+    {
+        return [
+            'unpublished stays unpublished'     => [PublishedState::UNPUBLISHED, PublishedState::UNPUBLISHED],
+            'team stays team'                   => [PublishedState::TEAM, PublishedState::TEAM],
+            'unlisted is shared with the team'  => [PublishedState::WORLD_WITH_LINK, PublishedState::TEAM],
+            'published is shared with the team' => [PublishedState::WORLD, PublishedState::TEAM],
+        ];
     }
 
     #[Test]
