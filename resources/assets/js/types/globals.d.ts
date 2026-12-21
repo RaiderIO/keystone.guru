@@ -44,6 +44,18 @@ declare var lang: import('lang.js').default & {
     get(key: string, replacements?: Record<string, string | number>, locale?: string): string;
 };
 
+// @types/jquery and noty's typings declare these without putting them on window
+interface Window {
+    $: JQueryStatic;
+    jQuery: JQueryStatic;
+    Noty: typeof import('noty');
+}
+
+// The Tom Select instance on a select that resources/assets/js/selectpicker.js initialised
+interface HTMLSelectElement {
+    tomselect?: any;
+}
+
 // Google AdSense's command queue; an array until its script loads and replaces it
 interface Window {
     adsbygoogle?: object[];

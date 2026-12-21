@@ -1,4 +1,3 @@
-// @ts-nocheck
 // ---------------------------------------------------------------------------
 // $.fn.starRating (#3593)
 //
@@ -20,14 +19,14 @@ const $ = require('jquery');
 /**
  * Turns each matched <select> into a clickable star-rating widget.
  *
- * @param {{onSelect?: function(string): void}} [options]
- * @returns {jQuery}
+ * @param {{onSelect?: (value: string) => void}} [options]
+ * @returns {JQuery}
  */
 $.fn.starRating = function (options) {
     const settings = $.extend({onSelect: function () {}}, options);
 
     return this.each(function () {
-        const select = this;
+        const select = /** @type {HTMLSelectElement} */ (this);
 
         // Only <select> elements, and never initialise the same one twice.
         if (select.tagName !== 'SELECT' || select.dataset.starRating === 'true') {

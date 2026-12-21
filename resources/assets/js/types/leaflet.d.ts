@@ -17,6 +17,14 @@ declare module 'leaflet' {
         }
     }
 
+    interface Map {
+        /** The control corners by position, such as 'topleft'; DungeonMap adds its own */
+        _controlCorners: Record<string, HTMLElement>;
+        _controlContainer: HTMLElement;
+        /** Leaflet 1.9 has no such handler: it only has tapHold */
+        tap?: Handler;
+    }
+
     interface TileLayer {
         _addTile(coords: Coords, container: HTMLElement): void;
     }

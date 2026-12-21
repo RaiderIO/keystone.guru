@@ -1,4 +1,3 @@
-// @ts-nocheck
 // ---------------------------------------------------------------------------
 // $.fn.passwordStrength (#3597)
 //
@@ -115,7 +114,7 @@ function scorePassword(password) {
  * Turns each matched password <input> into a strength meter.
  *
  * @param {{shortPass?: string, badPass?: string, goodPass?: string, strongPass?: string, minimumLength?: number}} [options]
- * @returns {jQuery}
+ * @returns {JQuery}
  */
 $.fn.passwordStrength = function (options) {
     const settings = $.extend({
@@ -163,7 +162,7 @@ $.fn.passwordStrength = function (options) {
 
         // 'input' (not just 'keyup') so paste and autofill also update the meter.
         $input.on('input change', function () {
-            const password = $input.val();
+            const password = /** @type {string} */ ($input.val());
 
             if (!password.length) {
                 setBar(0);

@@ -1,4 +1,3 @@
-// @ts-nocheck
 // ---------------------------------------------------------------------------
 // Leaving-page links
 //
@@ -24,6 +23,7 @@ function openLeavingPage(event) {
         return;
     }
 
+    /** @type {HTMLElement|null} */
     const link = event.target instanceof Element ? event.target.closest('a[data-leaving-href]') : null;
     if (link === null) {
         return;

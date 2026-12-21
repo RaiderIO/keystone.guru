@@ -1,4 +1,3 @@
-// @ts-nocheck
 // ---------------------------------------------------------------------------
 // $.fn.thumbnailCarousel (#3595)
 //
@@ -45,7 +44,7 @@ const defaults = {
  * @param {HTMLElement} slide
  */
 function loadSlideImages(slide) {
-    slide.querySelectorAll('img[data-src]').forEach(function (img) {
+    slide.querySelectorAll('img[data-src]').forEach(function (/** @type {HTMLImageElement} */ img) {
         img.setAttribute('src', img.dataset.src);
         img.removeAttribute('data-src');
     });
@@ -55,8 +54,8 @@ function loadSlideImages(slide) {
  * Turns each matched <ul> of <li> slides into a 1-up carousel with prev/next arrows,
  * pointer/touch dragging and lazy-loaded off-screen images.
  *
- * @param {{loop?: boolean, swipeThreshold?: number, prevLabel?: string, nextLabel?: string, onAfterSlide?: ?function(number, number): void}} [options]
- * @returns {jQuery}
+ * @param {{loop?: boolean, swipeThreshold?: number, prevLabel?: string, nextLabel?: string, onAfterSlide?: ((index: number, slideCount: number) => void)|null}} [options]
+ * @returns {JQuery}
  */
 $.fn.thumbnailCarousel = function (options) {
     const settings = $.extend({}, defaults, options);
@@ -70,7 +69,7 @@ $.fn.thumbnailCarousel = function (options) {
             return;
         }
 
-        const slides = Array.from(track.children).filter(function (child) {
+        const slides = /** @type {HTMLElement[]} */ (Array.from(track.children)).filter(function (child) {
             return child.tagName === 'LI';
         });
 
@@ -114,8 +113,8 @@ $.fn.thumbnailCarousel = function (options) {
         // `i + 1` is real slide `i`, `slideCount + 1` is the end clone.
         loadSlideImages(slides[0]);
         loadSlideImages(slides[slideCount - 1]);
-        const startClone = slides[slideCount - 1].cloneNode(true);
-        const endClone = slides[0].cloneNode(true);
+        const startClone = /** @type {HTMLElement} */ (slides[slideCount - 1].cloneNode(true));
+        const endClone = /** @type {HTMLElement} */ (slides[0].cloneNode(true));
         [startClone, endClone].forEach(function (clone) {
             // Decorative only - screen readers should see exactly `slideCount` slides.
             clone.setAttribute('aria-hidden', 'true');

@@ -1,4 +1,3 @@
-// @ts-nocheck
 // ---------------------------------------------------------------------------
 // $.fn.rangeSlider (#3596)
 //
@@ -46,7 +45,7 @@ const noUiSlider = require('nouislider');
  * `$input.val()`, tooltip text, and visible filter-header text.
  *
  * @param {number} step
- * @returns {{to: function(number): string, from: function(string): number}}
+ * @returns {{to: (value: number) => string, from: (value: string) => number}}
  */
 function formatterForStep(step) {
     const decimals = (String(step).split('.')[1] || '').length;
@@ -103,7 +102,7 @@ function toNumberOrUndefined(value) {
 }
 
 /**
- * @param {jQuery} $input
+ * @param {JQuery} $input
  * @param {boolean} isDouble
  * @param {Array} values
  */
@@ -119,7 +118,7 @@ function syncInputValue($input, isDouble, values) {
  * @param {{type?: 'single'|'double', min: number, max: number, from?: number,
  *          to?: number, step?: number, grid?: boolean, grid_snap?: boolean,
  *          extra_classes?: string, onFinish?: function}} options
- * @returns {jQuery}
+ * @returns {JQuery}
  */
 $.fn.rangeSlider = function (options) {
     const settings = $.extend({type: 'single', step: 1}, options);
@@ -177,7 +176,7 @@ $.fn.rangeSlider = function (options) {
             // `.irs-grid-pol.small { height: 0; }` rule's effect of suppressing
             // that sub-grid clutter.
             pips: settings.grid ? {
-                mode: 'positions',
+                mode: /** @type {import('nouislider').PipsMode.Positions} */ ('positions'),
                 values: [0, 25, 50, 75, 100],
                 format: formatter,
                 filter: (value, type) => type === 1 ? 1 : -1,

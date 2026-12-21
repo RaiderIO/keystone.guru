@@ -6,11 +6,14 @@
 export interface Dungeon {
     id: number;
     key: string;
+    expansion?: {key: string};
     mdt_supported?: boolean;
 }
 
 export interface Floor {
     id: number;
+    index?: number;
+    zoom_max?: number | null;
     name?: string;
     facade?: boolean;
     facade_navigation?: boolean;

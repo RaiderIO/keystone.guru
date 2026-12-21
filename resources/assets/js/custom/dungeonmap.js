@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {c, DUNGEON_ALGETHAR_ACADEMY, DUNGEON_THE_NEXUS, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH} from './constants.js';
 import {EnemyForcesManager} from './enemyforces/enemyforcesmanager.js';
 import {LiveSessionEnemyForcesManager} from './enemyforces/livesessionenemyforcesmanager.js';
@@ -105,7 +104,7 @@ export class DungeonMap extends Signalable {
 
                 state.addSnackbar(template(data));
 
-                this._bindUpgradeDraftSnackbarHandlers(mapContext);
+                this._bindUpgradeDraftSnackbarHandlers(/** @type {MapContextDungeonRoute} */ (mapContext));
             } else if (this.options.edit && mapContext.getMappingVersion().version < mapContext.getDungeonLatestMappingVersion().version) {
                 let template = Handlebars.templates['map_controls_snackbar_mapping_version_upgrade'];
 
@@ -206,7 +205,7 @@ export class DungeonMap extends Signalable {
                         let mapObject = self.mapObjects[index];
                         if (mapObject === object) {
                             // Remove it from the list of tracked map objects
-                            self.mapObjects.splice(index, 1);
+                            self.mapObjects.splice(Number(index), 1);
                         }
                     }
                 }
@@ -278,7 +277,7 @@ export class DungeonMap extends Signalable {
 
         // Create the map object
         this.leafletMap = L.map(mapid, $.extend({
-            center: [0, 0],
+            center: /** @type {[number, number]} */ ([0, 0]),
             // We use a custom draw control, so don't use this
             // drawControl: true,
             // Simple 1:1 coordinates to meters, don't use Mercator or anything like that
@@ -302,10 +301,10 @@ export class DungeonMap extends Signalable {
             refreshTooltips();
         });
         // Set all edited layers to no longer be synced.
-        this.leafletMap.on(L.Draw.Event.EDITED, function (e) {
+        this.leafletMap.on(L.Draw.Event.EDITED, function (/** @type {import('leaflet').DrawEvents.Edited} */ e) {
             let layers = e.layers;
             layers.eachLayer(function (layer) {
-                let mapObject = self.findMapObjectByLayer(layer);
+                let mapObject = /** @type {MapObject} */ (self.findMapObjectByLayer(layer));
                 console.assert(mapObject instanceof MapObject, 'mapObject is not a MapObject', mapObject);
 
                 // No longer synced
@@ -314,7 +313,7 @@ export class DungeonMap extends Signalable {
             });
         });
 
-        this.leafletMap.on(L.Draw.Event.DELETED, function (e) {
+        this.leafletMap.on(L.Draw.Event.DELETED, function (/** @type {import('leaflet').DrawEvents.Deleted} */ e) {
             let layers = e.layers;
             let layersDeleted = 0;
             let layersLength = 0; // No default function for this
@@ -327,7 +326,7 @@ export class DungeonMap extends Signalable {
             };
 
             layers.eachLayer(function (layer) {
-                let mapObject = self.findMapObjectByLayer(layer);
+                let mapObject = /** @type {MapObject} */ (self.findMapObjectByLayer(layer));
                 console.assert(mapObject instanceof MapObject, 'mapObject is not a MapObject', mapObject);
 
                 if (typeof mapObject.delete === 'function') {
@@ -348,14 +347,6 @@ export class DungeonMap extends Signalable {
             refreshTooltips();
         });
 
-        this.leafletMap.on(L.Draw.Event.TOOLBAROPENED, function () {
-            self.toolbarActive = true;
-            // If we were doing anything, we're no longer doing it
-            // self.setMapState(null);
-        });
-        this.leafletMap.on(L.Draw.Event.TOOLBARCLOSED, function () {
-            self.toolbarActive = false;
-        });
         this.leafletMap.on(L.Draw.Event.DELETESTART, function () {
             self.setMapState(new DeleteMapState(self));
         });
@@ -375,14 +366,14 @@ export class DungeonMap extends Signalable {
         });
 
         // If we created something
-        this.leafletMap.on(L.Draw.Event.CREATED, function (event) {
+        this.leafletMap.on(L.Draw.Event.CREATED, function (/** @type {import('leaflet').DrawEvents.Created} */ event) {
             // Find the corresponding map object group
             let mapObjectGroup = self.mapObjectGroupManager.getByName(event.layerType);
             if (mapObjectGroup !== null) {
                 let mapObject;
                 // Catch creating a KillZone - we want to add a layer to an existing KillZone, not create a new KillZone object
                 if (mapObjectGroup instanceof KillZoneMapObjectGroup) {
-                    let mapState = self.getMapState();
+                    let mapState = /** @type {AddKillZoneMapState} */ (self.getMapState());
                     console.assert(mapState instanceof AddKillZoneMapState, 'MapState was not in AddKillZoneMapState!', mapState);
 
                     // Get the killzone that we should add this layer to
@@ -630,7 +621,7 @@ export class DungeonMap extends Signalable {
                 }
 
                 // Create a new pull; all UI will update based on the events fired here.
-                let selectedKillZoneIndex = currentMapState instanceof EditKillZoneEnemySelection ? currentMapState.getMapObject().index : null;
+                let selectedKillZoneIndex = currentMapState instanceof EditKillZoneEnemySelection ? /** @type {KillZone} */ (currentMapState.getMapObject()).index : null;
                 let newKillZone = killZoneMapObjectGroup.createNewPull(enemyIds, selectedKillZoneIndex);
                 if (newKillZone === null) {
                     return;
@@ -857,10 +848,11 @@ export class DungeonMap extends Signalable {
     /**
      * Finds a floor by id.
      * @param floorId
-     * @returns {*}|bool
+     * @returns {import('../types/mapping.d.ts').Floor|false}
      */
     getFloorById(floorId) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
+        /** @type {import('../types/mapping.d.ts').Floor|false} */
         let result = false;
 
         let floors = getState().getMapContext().getVisibleFloors();
@@ -877,12 +869,13 @@ export class DungeonMap extends Signalable {
 
     /**
      * Finds a map object by means of a Leaflet layer.
-     * @param layer object The layer you want the map object for.
-     * @return {MapObject|bool}
+     * @param {L.Layer} layer The layer you want the map object for.
+     * @returns {MapObject|false}
      */
     findMapObjectByLayer(layer) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
+        /** @type {MapObject|false} */
         let result = false;
         for (let i = 0; i < this.mapObjects.length; i++) {
             let mapObject = this.mapObjects[i];
@@ -897,8 +890,8 @@ export class DungeonMap extends Signalable {
     /**
      * Refreshes the leaflet map
      * @param {Boolean} clearMapState
-     * @param {Array} center
-     * @param {Number} zoom
+     * @param {L.LatLngExpression|null} center
+     * @param {Number|null} zoom
      */
     refreshLeafletMap(clearMapState = true, center = null, zoom = null) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
@@ -918,7 +911,7 @@ export class DungeonMap extends Signalable {
         this.leafletMap.setView(center ?? [-128, 192], zoom ?? this.options.defaultZoom);
 
         let tileSize = L.point(c.map.settings.tileWidth, c.map.settings.tileHeight);
-        let currentFloor = getState().getCurrentFloor();
+        let currentFloor = /** @type {import('../types/mapping.d.ts').Floor} */ (getState().getCurrentFloor());
         let floorMaxZoomLevel = currentFloor.zoom_max ?? this.options.defaultZoomMax;
         let zoomSizeFactor = Math.pow(2, floorMaxZoomLevel);
         let southWest = this.leafletMap.unproject([0, tileSize.y * zoomSizeFactor], floorMaxZoomLevel);
@@ -1086,7 +1079,7 @@ export class DungeonMap extends Signalable {
         let floorIds = killZone.getFloorIds();
 
         let animate = c.map.killzone.selectionSetViewOptions.animate;
-        if (floorIds.length > 0 && !floorIds.includes(getState().getCurrentFloor().id)) {
+        if (floorIds.length > 0 && !floorIds.includes(/** @type {import('../types/mapping.d.ts').Floor} */ (getState().getCurrentFloor()).id)) {
             getState().setFloorId(floorIds[0]);
             // Don't animate when we switch floors - we're already disoriented so may as well make it quick
             animate = false;

@@ -1,4 +1,3 @@
-// @ts-nocheck
 window._ = require('lodash');
 
 /**
@@ -43,7 +42,7 @@ function startLaravelEcho() {
         return window.LaravelEcho;
     }
 
-    if (getState() === false) {
+    if (/** @type {StateManager|false} */ (getState()) === false) {
         console.error(`Unable to start Laravel Echo outside of map context!`);
         return null;
     }
@@ -52,7 +51,7 @@ function startLaravelEcho() {
         broadcaster: 'reverb',
         key: getState().getLaravelEchoAppKey(),
         wsHost: window.location.hostname,
-        wsPort: window.location.protocol === 'https:' ? null : (window.location.port ?? 80),
+        wsPort: window.location.protocol === 'https:' ? null : /** @type {any} */ (window.location.port ?? 80),
         wssPort: 443,
         forceTLS: window.location.protocol === 'https:',
         wsPath: '/reverb',
@@ -83,7 +82,7 @@ window.stopLaravelEcho = stopLaravelEcho;
  * CSRF token as a header based on the value of the "XSRF" token cookie.
  */
 
-window.axios = require('axios');
+window.axios = /** @type {any} */ (require('axios'));
 
 window.datatables = require('datatables.net');
 window.leaflet = require('leaflet');
@@ -114,7 +113,7 @@ require('./password-strength');
 window.Cookies = require('js-cookie');
 window.concaveman = require('concaveman').default; // Concave hull around a set of points
 const offsetPolygon = require("offset-polygon");
-window.Lang = require('lang.js'); // Javascript translations
+window.Lang = /** @type {any} */ (require('lang.js')); // Javascript translations
 window.d3 = require('d3'); // v3.5.14 since Pather uses an out-of-date version
 window.Pather = require('leaflet-pather');
 window.circleMenu = require('zikes-circlemenu');
@@ -137,7 +136,7 @@ window.axios.defaults.headers.common = {
 };
 // Initialize with empty messages; language bundles (public/js/lang-<locale>-<version>.js)
 // will populate messages at runtime via window.lang.setMessages(...)
-window.lang = new Lang({messages: {}});
+window.lang = /** @type {typeof lang} */ (new Lang({messages: {}}));
 
 require('./handlebars-translation-helper').registerTranslationHelper(window.Handlebars);
 

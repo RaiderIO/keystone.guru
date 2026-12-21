@@ -1,4 +1,3 @@
-// @ts-nocheck
 // ---------------------------------------------------------------------------
 // Header notification bell
 //
@@ -50,6 +49,7 @@ function showNotificationBellError(list) {
  * @returns {Promise<void>}
  */
 async function loadNotificationBell(toggle) {
+    /** @type {HTMLElement|null} */
     const list = toggle.parentElement?.querySelector('[data-notification-bell-list]') ?? null;
     if (list === null) {
         return;
@@ -73,7 +73,9 @@ async function loadNotificationBell(toggle) {
 
     list.innerHTML = html;
 
-    const unreadCount = parseInt(list.querySelector('[data-notification-bell-unread-count]')?.dataset.notificationBellUnreadCount ?? '', 10);
+    /** @type {HTMLElement|null} */
+    const unreadCountElement = list.querySelector('[data-notification-bell-unread-count]');
+    const unreadCount = parseInt(unreadCountElement?.dataset.notificationBellUnreadCount ?? '', 10);
     if (!Number.isNaN(unreadCount)) {
         updateNotificationBellBadge(toggle, unreadCount);
     }
@@ -87,6 +89,7 @@ async function loadNotificationBell(toggle) {
  */
 function registerNotificationBell(root) {
     root.addEventListener('show.bs.dropdown', event => {
+        /** @type {HTMLElement|null} */
         const toggle = event.target instanceof Element ? event.target.closest('[data-notification-bell-url]') : null;
         if (toggle !== null) {
             loadNotificationBell(toggle);
