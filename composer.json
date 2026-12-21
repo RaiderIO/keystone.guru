@@ -33,14 +33,14 @@
             "type": "package",
             "package": {
                 "name": "nnoggie/mythicdungeontools",
-                "version": "6.3.35",
+                "version": "6.3.37",
                 "source": {
                     "url": "https://github.com/Nnoggie/MythicDungeonTools.git",
                     "type": "git",
-                    "reference": "e87130bb520534398467ee6feed66e8de2f9124d"
+                    "reference": "b489dfc21e5fb0de5ed2ad2791c7d7f3928ecbcc"
                 },
                 "dist": {
-                    "url": "https://github.com/Nnoggie/MythicDungeonTools/archive/e87130bb520534398467ee6feed66e8de2f9124d.zip",
+                    "url": "https://github.com/Nnoggie/MythicDungeonTools/archive/b489dfc21e5fb0de5ed2ad2791c7d7f3928ecbcc.zip",
                     "type": "zip"
                 }
             }
