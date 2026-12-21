@@ -1,9 +1,9 @@
-import {isColorDark, sanitizeHexColor} from '../colorutil.js';
-import {c} from '../constants.js';
+import {isColorDark, sanitizeHexColor} from '../colorutil.ts';
+import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {ECHO_STATUS_CONNECTED, ECHO_STATUS_DISCONNECTED, EchoHandler} from '../echo/echohandler.js';
-import {StateManager} from '../statemanager.js';
-import {getHandlebarsDefaultVariables} from '../util.js';
+import {StateManager} from '../statemanager.ts';
+import {getHandlebarsDefaultVariables} from '../util.ts';
 import {MapControl} from './mapcontrol.js';
 
 export class EchoControls extends MapControl {

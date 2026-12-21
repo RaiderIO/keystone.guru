@@ -1,4 +1,4 @@
-import {getHandlebarsDefaultVariables} from '../util.js';
+import {getHandlebarsDefaultVariables} from '../util.ts';
 import {EnemyVisualMain} from './enemyvisualmain.js';
 
 export class EnemyVisualMainEnemyGroup extends EnemyVisualMain {

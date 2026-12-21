@@ -10,7 +10,7 @@
 // ---------------------------------------------------------------------------
 
 const $ = require('jquery');
-require('./range-slider');
+require('./range-slider.ts');
 
 /**
  * @param {string} [value]

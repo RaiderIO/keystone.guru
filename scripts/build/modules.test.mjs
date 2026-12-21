@@ -22,7 +22,7 @@ describe('moduleBundleOptions', () => {
 });
 
 describe('custom/ modules', () => {
-    const legacyGlobalsFile = 'resources/assets/js/custom/legacyglobals.js';
+    const legacyGlobalsFile = 'resources/assets/js/custom/legacyglobals.ts';
     const declarationsFile = 'resources/assets/js/types/legacy-globals.d.ts';
 
     /**
@@ -83,7 +83,7 @@ describe('custom/ modules', () => {
 describe('assertCustomInputsOnly', () => {
     it('assertCustomInputsOnly_givenOnlyCustomInputs_passes', () => {
         // Arrange
-        const metafile = {inputs: {'resources/assets/js/custom/modules.js': {}, 'resources/assets/js/custom/util.js': {}}, outputs: {}};
+        const metafile = {inputs: {'resources/assets/js/custom/modules.ts': {}, 'resources/assets/js/custom/util.ts': {}}, outputs: {}};
 
         // Act + Assert
         expect(() => assertCustomInputsOnly(metafile)).not.toThrow();
@@ -91,7 +91,7 @@ describe('assertCustomInputsOnly', () => {
 
     it('assertCustomInputsOnly_givenAVendorInput_throws', () => {
         // Arrange
-        const metafile = {inputs: {'resources/assets/js/custom/modules.js': {}, 'node_modules/jquery/dist/jquery.js': {}}, outputs: {}};
+        const metafile = {inputs: {'resources/assets/js/custom/modules.ts': {}, 'node_modules/jquery/dist/jquery.js': {}}, outputs: {}};
 
         // Act + Assert
         expect(() => assertCustomInputsOnly(metafile)).toThrow(/node_modules\/jquery\/dist\/jquery\.js/);

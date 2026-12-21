@@ -1,4 +1,4 @@
-import * as constants from '../constants.js';
+import * as constants from '../constants.ts';
 import {fakeMapObjectGroupManager} from '../../test/fixtures/mapObjectGroupManager.js';
 import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
 import {MapContextDungeonRouteSearch} from './mapcontextdungeonroutesearch.js';

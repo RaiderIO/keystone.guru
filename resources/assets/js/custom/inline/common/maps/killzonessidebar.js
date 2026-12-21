@@ -1,4 +1,4 @@
-import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from '../../../constants.js';
+import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from '../../../constants.ts';
 import {DungeonMap} from '../../../dungeonmap.js';
 import {MapContextDungeonRoute} from '../../../mapcontext/mapcontextdungeonroute.js';
 import {KillZoneMapObjectGroup} from '../../../mapobjectgroups/killzonemapobjectgroup.js';
@@ -8,7 +8,7 @@ import {EnemySelection} from '../../../mapstate/enemyselection/enemyselection.js
 import {ViewKillZoneEnemySelection} from '../../../mapstate/enemyselection/viewkillzoneenemyselection.js';
 import {KillZone} from '../../../models/killzone.ts';
 import {MapObject} from '../../../models/mapobject.ts';
-import {StateManager} from '../../../statemanager.js';
+import {StateManager} from '../../../statemanager.ts';
 import {InlineCode} from '../../inlinecode.js';
 import {PullWorkBench} from './editsidebar/pullworkbench.js';
 

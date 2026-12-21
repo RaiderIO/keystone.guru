@@ -22,11 +22,11 @@ import {
     NPC_ID_NATHREZIM_INFILTRATOR,
     NPC_ID_ZUL_GAMUX,
     NPC_TYPE_CRITTER,
-} from '../constants.js';
+} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
-import {Signalable} from '../signalable.js';
+import {Signalable} from '../signalable.ts';
 import {Enemy} from './enemy.ts';
 import {KillZone} from './killzone.ts';
 import {LiveSessionEnemy} from './livesessionenemy.ts';
@@ -94,7 +94,7 @@ function makeKillZone(id) {
  *
  * `mappingEditor` drives BOTH `isMapAdmin()` and the map context type on purpose: they are the
  * same condition in production - `StateManager#isMapAdmin()` is literally
- * `this._mapContext instanceof MapContextMappingVersionEdit` (statemanager.js). shouldBeIgnored()
+ * `this._mapContext instanceof MapContextMappingVersionEdit` (statemanager.ts). shouldBeIgnored()
  * happens to consult them through two different expressions, and modelling those as independent
  * knobs would let a test assert a state the app can never be in.
  *

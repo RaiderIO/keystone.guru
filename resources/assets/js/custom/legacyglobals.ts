@@ -4,16 +4,16 @@
  *
  * The Vitest setup file imports this too, so tests see the same globals.
  */
-import * as colorutil from './colorutil.js';
-import * as util from './util.js';
-import * as vanitykeyfield from './vanitykeyfield.js';
-import * as constants from './constants.js';
-import * as rafworkqueue from './rafworkqueue.js';
+import * as colorutil from './colorutil.ts';
+import * as util from './util.ts';
+import * as vanitykeyfield from './vanitykeyfield.ts';
+import * as constants from './constants.ts';
+import * as rafworkqueue from './rafworkqueue.ts';
 import * as latlng from './structs/latlng.ts';
 import * as ingamexy from './structs/ingamexy.ts';
 import * as coordinatesservice from './coordinates/coordinatesservice.ts';
-import * as signaldispatchmonitor from './signaldispatchmonitor.js';
-import * as signalable from './signalable.js';
+import * as signaldispatchmonitor from './signaldispatchmonitor.ts';
+import * as signalable from './signalable.ts';
 import * as mapplugin from './mapplugins/mapplugin.js';
 import * as patherplugin from './mapplugins/patherplugin.js';
 import * as heatplugin from './mapplugins/heatplugin.js';
@@ -43,8 +43,8 @@ import * as walkgraphmapobjectgroup from './mapobjectgroups/walkgraphmapobjectgr
 import * as mapobjectgroupmanager from './mapobjectgroups/mapobjectgroupmanager.js';
 import * as enemymarkerculler from './enemyvisuals/enemymarkerculler.js';
 import * as enemyvisualmanager from './enemyvisuals/enemyvisualmanager.js';
-import * as enemyforcesmanager from './enemyforces/enemyforcesmanager.js';
-import * as livesessionenemyforcesmanager from './enemyforces/livesessionenemyforcesmanager.js';
+import * as enemyforcesmanager from './enemyforces/enemyforcesmanager.ts';
+import * as livesessionenemyforcesmanager from './enemyforces/livesessionenemyforcesmanager.ts';
 import * as mapcontext from './mapcontext/mapcontext.js';
 import * as mapcontextdungeonroute from './mapcontext/mapcontextdungeonroute.js';
 import * as livesessionstate from './mapcontext/livesessionstate.js';
@@ -55,7 +55,7 @@ import * as mapcontextmappingversionedit from './mapcontext/mapcontextmappingver
 import * as mapcontextdungeonexplore from './mapcontext/mapcontextdungeonexplore.js';
 import * as mapcontextdungeonroutesearch from './mapcontext/mapcontextdungeonroutesearch.js';
 import * as mapcontextdungeonroutecompare from './mapcontext/mapcontextdungeonroutecompare.js';
-import * as statemanager from './statemanager.js';
+import * as statemanager from './statemanager.ts';
 import * as dungeonmap from './dungeonmap.js';
 import * as echoEchouser from './echo/echouser.js';
 import * as echoEchohandler from './echo/echohandler.js';
@@ -105,8 +105,8 @@ import * as echoMessagehandlerUsercolorchanged from './echo/messagehandler/liste
 import * as echoMessagehandlerWhisperWhispermessagehandler from './echo/messagehandler/whisper/whispermessagehandler.js';
 import * as echoMessagehandlerWhisperViewport from './echo/messagehandler/whisper/viewport.js';
 import * as echoMessagehandlerWhisperMouseposition from './echo/messagehandler/whisper/mouseposition.js';
-import * as maptilelayer from './maptilelayer.js';
-import * as hotkeys from './hotkeys.js';
+import * as maptilelayer from './maptilelayer.ts';
+import * as hotkeys from './hotkeys.ts';
 import * as modelsStaticMapicontype from './models/static/mapicontype.ts';
 import * as modelsStaticSpell from './models/static/spell.ts';
 import * as modelsAttribute from './models/attribute.ts';
@@ -155,8 +155,8 @@ import * as modelsPlayerposition from './models/playerposition.ts';
 import * as modelsMountablearea from './models/mountablearea.ts';
 import * as enemyvisualsEnemyforcescheckpointvisual from './enemyvisuals/enemyforcescheckpointvisual.js';
 import * as modelsEnemyforcescheckpoint from './models/enemyforcescheckpoint.ts';
-import * as inputUsermousepositionplayer from './input/usermousepositionplayer.js';
-import * as inputPlayerpositionplayer from './input/playerpositionplayer.js';
+import * as inputUsermousepositionplayer from './input/usermousepositionplayer.ts';
+import * as inputPlayerpositionplayer from './input/playerpositionplayer.ts';
 import * as mapstateMapstate from './mapstate/mapstate.js';
 import * as mapstateEditmapstate from './mapstate/editmapstate.js';
 import * as mapstateDeletemapstate from './mapstate/deletemapstate.js';

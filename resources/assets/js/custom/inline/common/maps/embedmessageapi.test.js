@@ -1,6 +1,6 @@
 import {InlineCode} from '../../inlinecode.js';
 import {CommonMapsEmbedMessageApi} from './embedmessageapi.js';
-import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED} from '../../../constants.js';
+import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED} from '../../../constants.ts';
 globalThis.$ = globalThis.jQuery = require('jquery');
 
 describe('CommonMapsEmbedMessageApi', () => {

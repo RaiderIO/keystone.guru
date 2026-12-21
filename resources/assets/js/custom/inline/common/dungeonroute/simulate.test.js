@@ -7,7 +7,7 @@
 // ---------------------------------------------------------------------------
 import {guardedAjaxClick} from '../../layouts/app.js';
 import {CommonDungeonRouteSimulate} from './simulate.js';
-import {cookieDefaultAttributes} from '../../../constants.js';
+import {cookieDefaultAttributes} from '../../../constants.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

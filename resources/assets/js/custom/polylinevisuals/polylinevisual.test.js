@@ -3,7 +3,7 @@
 // layer and its arrow heads. Leaflet is a recording stand-in, the owner and map are hand-rolled fakes.
 // ---------------------------------------------------------------------------
 
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {PolylineVisual} from './polylinevisual.js';
 
 global.$.extend = Object.assign;

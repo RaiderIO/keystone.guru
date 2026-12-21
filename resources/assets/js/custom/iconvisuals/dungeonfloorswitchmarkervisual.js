@@ -1,4 +1,4 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {IconVisual} from './iconvisual.js';
 
 /** @type {{iconSize: L.PointTuple, tooltipAnchor: L.PointTuple, popupAnchor: L.PointTuple}} */

@@ -1,4 +1,4 @@
-import {MAP_OBJECT_GROUP_ARROW} from '../constants.js';
+import {MAP_OBJECT_GROUP_ARROW} from '../constants.ts';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
 
 /**

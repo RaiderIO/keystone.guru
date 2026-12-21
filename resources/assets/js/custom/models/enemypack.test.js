@@ -1,5 +1,5 @@
-import {ConcaveHull} from '../concavehull.js';
-import {MAP_OBJECT_GROUP_ENEMY, c} from '../constants.js';
+import {ConcaveHull} from '../concavehull.ts';
+import {MAP_OBJECT_GROUP_ENEMY, c} from '../constants.ts';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {EnemyPackVisual} from '../polylinevisuals/enemypackvisual.js';
 import {HullPolylineVisual} from '../polylinevisuals/hullpolylinevisual.js';

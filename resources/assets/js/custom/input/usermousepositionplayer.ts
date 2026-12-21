@@ -1,4 +1,4 @@
-import {Signalable} from '../signalable.js';
+import {Signalable} from '../signalable.ts';
 
 /**
  * The animation for this class is done using CSS - there's no smoothing going on here. See .user_mouse_position css class definition

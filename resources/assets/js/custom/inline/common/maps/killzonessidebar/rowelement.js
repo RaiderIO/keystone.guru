@@ -1,5 +1,5 @@
-import {Signalable} from '../../../../signalable.js';
-import {getHandlebarsDefaultVariables} from '../../../../util.js';
+import {Signalable} from '../../../../signalable.ts';
+import {getHandlebarsDefaultVariables} from '../../../../util.ts';
 
 export class RowElement extends Signalable {
 

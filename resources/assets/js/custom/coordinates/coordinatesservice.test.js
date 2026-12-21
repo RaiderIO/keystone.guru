@@ -1,6 +1,6 @@
 // Every case outside 'live map objects' has a same-named test with the same fixtures and expectations
 // in tests/Unit/App/Service/Coordinates/CoordinatesServiceTest.php, the PHP service this is a port of.
-import {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE} from '../constants.js';
+import {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE} from '../constants.ts';
 import {LatLng} from '../structs/latlng.ts';
 import {IngameXY} from '../structs/ingamexy.ts';
 import {CoordinatesService} from './coordinatesservice.ts';
@@ -475,7 +475,7 @@ describe('CoordinatesService live map objects', () => {
     });
 
     /**
-     * Puts a map in the mapping editor whose floor union groups hold these objects; util.js finds them through getState().
+     * Puts a map in the mapping editor whose floor union groups hold these objects; util.ts finds them through getState().
      * @param {Object} unions Floor unions by id.
      * @param {Object} areas Floor union areas by id.
      */

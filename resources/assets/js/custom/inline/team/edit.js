@@ -1,5 +1,5 @@
-import {copyToClipboard, getHandlebarsDefaultVariables} from '../../util.js';
-import {VanityKeyField} from '../../vanitykeyfield.js';
+import {copyToClipboard, getHandlebarsDefaultVariables} from '../../util.ts';
+import {VanityKeyField} from '../../vanitykeyfield.ts';
 import {InlineCode} from '../inlinecode.js';
 import {guardedAjaxClick, showConfirmYesCancel, showErrorNotification, showInfoNotification, showSuccessNotification} from '../layouts/app.js';
 

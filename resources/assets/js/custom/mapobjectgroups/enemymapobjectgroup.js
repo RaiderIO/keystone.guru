@@ -1,4 +1,4 @@
-import {AFFIX_AWAKENED, ENEMY_CANVAS_PANE, MAP_OBJECT_GROUP_ENEMY, NPC_CLASSIFICATION_ID_FINAL_BOSS} from '../constants.js';
+import {AFFIX_AWAKENED, ENEMY_CANVAS_PANE, MAP_OBJECT_GROUP_ENEMY, NPC_CLASSIFICATION_ID_FINAL_BOSS} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.js';
 import {EnemyPatrolMapObjectGroup} from './enemypatrolmapobjectgroup.js';
 

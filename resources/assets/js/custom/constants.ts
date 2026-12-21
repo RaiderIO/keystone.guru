@@ -1,5 +1,5 @@
-import {randomColor, isColorDark, hex2name} from './colorutil.js';
-import {filterHTML} from './util.js';
+import {randomColor, isColorDark, hex2name} from './colorutil.ts';
+import {filterHTML} from './util.ts';
 
 /** @typedef {import('../types/mapping.d.ts').Floor} Floor */
 

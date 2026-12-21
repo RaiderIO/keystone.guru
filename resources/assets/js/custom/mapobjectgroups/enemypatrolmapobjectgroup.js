@@ -1,4 +1,4 @@
-import {MAP_OBJECT_GROUP_ENEMY_PATROL, c} from '../constants.js';
+import {MAP_OBJECT_GROUP_ENEMY_PATROL, c} from '../constants.ts';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
 
 /**

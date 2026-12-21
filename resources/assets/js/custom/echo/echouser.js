@@ -1,5 +1,5 @@
-import {Signalable} from '../signalable.js';
-import {sanitizeHexColor} from '../colorutil.js';
+import {Signalable} from '../signalable.ts';
+import {sanitizeHexColor} from '../colorutil.ts';
 
 /** @typedef {import('../../types/echo.d.ts').EchoMember} EchoMember */
 /** @typedef {import('../../types/mapping.d.ts').Floor} Floor */

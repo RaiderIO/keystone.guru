@@ -1,10 +1,10 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {Hotkeys} from '../hotkeys.js';
+import {Hotkeys} from '../hotkeys.ts';
 import {PatherMapState} from '../mapstate/pathermapstate.js';
 import {MapControl} from './mapcontrol.js';
 
-/** @typedef {import('../hotkeys.js').DrawTool} DrawTool */
+/** @typedef {import('../hotkeys.ts').DrawTool} DrawTool */
 
 // The mode handlers are generated from the editor's tool list (DrawControls#_getTools()), passed in as `tools`.
 L.DrawToolbar.prototype.getModeHandlers = function (map) {

@@ -8,7 +8,7 @@
 // context that inherits from the real prototype, without constructing a real instance (which
 // would otherwise need jQuery/Handlebars/DataTables globals).
 // ---------------------------------------------------------------------------
-import {AFFIX_ENCRYPTED, AFFIX_SHROUDED, EXPANSION_DRAGONFLIGHT, EXPANSION_SHADOWLANDS, METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED, METRIC_TAG_MDT_COPY_VIEW} from '../../constants.js';
+import {AFFIX_ENCRYPTED, AFFIX_SHROUDED, EXPANSION_DRAGONFLIGHT, EXPANSION_SHADOWLANDS, METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED, METRIC_TAG_MDT_COPY_VIEW} from '../../constants.ts';
 import {InlineCode} from '../inlinecode.js';
 import {DungeonRouteTable} from './table.js';
 

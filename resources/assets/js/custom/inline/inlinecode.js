@@ -1,4 +1,4 @@
-import {Signalable} from '../signalable.js';
+import {Signalable} from '../signalable.ts';
 
 export class InlineCode {
 

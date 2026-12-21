@@ -1,4 +1,4 @@
-import {copyToClipboard} from '../../util.js';
+import {copyToClipboard} from '../../util.ts';
 import {InlineCode} from '../inlinecode.js';
 
 /**

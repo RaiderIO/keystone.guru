@@ -1,6 +1,6 @@
 // We exercise `getEnemyForcesForEnemies` on a bare prototype instance (Object.create) so none of the
 // heavy constructor (killzone wiring) has to run.
-import {EnemyForcesManager} from './enemyforcesmanager.js';
+import {EnemyForcesManager} from './enemyforcesmanager.ts';
 
 /**
  * Builds a fake Enemy exposing only what getEnemyForcesForEnemies touches.

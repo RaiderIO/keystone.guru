@@ -1,5 +1,5 @@
 // RouteOverlayPull is what a KillZoneVisual sees of one overlay pull: its points, margin, outline style and chip.
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.js';
 import {RouteOverlayPull} from './routeoverlaypull.js';
 

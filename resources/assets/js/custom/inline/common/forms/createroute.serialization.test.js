@@ -15,7 +15,7 @@ import {InlineCode} from '../../inlinecode.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 globalThis.Handlebars = {templates: {composition_icon_option_template: () => ''}};
-require('../../../../range-slider');
+require('../../../../range-slider.ts');
 
 const {
     buildCreateRouteForm,

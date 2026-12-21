@@ -1,5 +1,5 @@
-import {SignalDispatchMonitor, signalDispatchMonitor} from './signaldispatchmonitor.js';
-import {Signalable} from './signalable.js';
+import {SignalDispatchMonitor, signalDispatchMonitor} from './signaldispatchmonitor.ts';
+import {Signalable} from './signalable.ts';
 
 class KillZone extends Signalable {
     static SIGNALS = Object.freeze({

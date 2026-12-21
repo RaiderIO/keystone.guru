@@ -1,5 +1,5 @@
-import {RafWorkQueue} from '../rafworkqueue.js';
-import {Signalable} from '../signalable.js';
+import {RafWorkQueue} from '../rafworkqueue.ts';
+import {Signalable} from '../signalable.ts';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {EnemyPatrolMapObjectGroup} from '../mapobjectgroups/enemypatrolmapobjectgroup.js';
 import {EnemyForcesCheckpointMapObjectGroup} from '../mapobjectgroups/enemyforcescheckpointmapobjectgroup.js';

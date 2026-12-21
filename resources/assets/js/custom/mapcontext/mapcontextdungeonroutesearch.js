@@ -1,5 +1,5 @@
-import {MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE} from '../constants.js';
-import {getMapObjectGroup} from '../util.js';
+import {MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE} from '../constants.ts';
+import {getMapObjectGroup} from '../util.ts';
 import {MapContextDungeonExplore} from './mapcontextdungeonexplore.js';
 
 export class MapContextDungeonRouteSearch extends MapContextDungeonExplore {

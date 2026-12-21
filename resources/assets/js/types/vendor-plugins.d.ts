@@ -1,5 +1,5 @@
 /**
- * Additions to @types/leaflet and @types/jquery: the plugins resources/assets/js/bootstrap.js loads onto L and $
+ * Additions to @types/leaflet and @types/jquery: the plugins resources/assets/js/bootstrap.ts loads onto L and $
  * (leaflet-polylinedecorator, leaflet-ant-path, zikes-circlemenu).
  */
 import 'leaflet';

@@ -1,6 +1,6 @@
-import {HEAT_COMBINE_MODE_MAX} from '../../../constants.js';
-import {StateManager} from '../../../statemanager.js';
-import {getQueryParams} from '../../../util.js';
+import {HEAT_COMBINE_MODE_MAX} from '../../../constants.ts';
+import {StateManager} from '../../../statemanager.ts';
+import {getQueryParams} from '../../../util.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.js';
 
 /**

@@ -1,4 +1,4 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.js';
 
 const {signalsOf} = require('../../test/signals');

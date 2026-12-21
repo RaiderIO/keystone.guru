@@ -26,7 +26,7 @@ export function precompileHandlebars(rootDir, production) {
 
 /**
  * Builds public/js/handlebars-{version}.js from the precompiled templates. It is a plain script
- * that registers every template on the window Handlebars from app.js; the custom/ module bundle
+ * that registers every template on the window Handlebars from app.ts; the custom/ module bundle
  * cannot import it, since the file is generated and absent on a fresh checkout.
  *
  * @param {string} rootDir

@@ -3,7 +3,7 @@
 // cache itself. _initDefaults() is exactly such a writer - it fills in every map cookie with
 // Cookies.set directly - and it is also where the cross-tab escape hatch is wired up.
 import {CommonMapsMap} from './map.js';
-import {ENVIRONMENT_LOCAL, cookieDefaultAttributes} from '../../../constants.js';
+import {ENVIRONMENT_LOCAL, cookieDefaultAttributes} from '../../../constants.ts';
 import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');

@@ -1,4 +1,4 @@
-import {cookieDefaultAttributes} from '../../../../constants.js';
+import {cookieDefaultAttributes} from '../../../../constants.ts';
 import {InlineCode} from '../../../inlinecode.js';
 
 /**

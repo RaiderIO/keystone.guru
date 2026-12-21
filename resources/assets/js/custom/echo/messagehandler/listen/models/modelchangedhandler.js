@@ -1,5 +1,5 @@
 import {BaseModelHandler} from './basemodelhandler.js';
-import {MAP_FACADE_STYLE_FACADE} from '../../../../constants.js';
+import {MAP_FACADE_STYLE_FACADE} from '../../../../constants.ts';
 
 /**
  * @template T

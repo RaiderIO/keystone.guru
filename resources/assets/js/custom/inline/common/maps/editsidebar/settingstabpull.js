@@ -1,6 +1,6 @@
-import {parseRgba, rgbToHex} from '../../../../colorutil.js';
-import {c} from '../../../../constants.js';
-import {getKillZoneMapObjectGroup} from '../../../../util.js';
+import {parseRgba, rgbToHex} from '../../../../colorutil.ts';
+import {c} from '../../../../constants.ts';
+import {getKillZoneMapObjectGroup} from '../../../../util.ts';
 import {SettingsTab} from './settingstab.js';
 
 export class SettingsTabPull extends SettingsTab {

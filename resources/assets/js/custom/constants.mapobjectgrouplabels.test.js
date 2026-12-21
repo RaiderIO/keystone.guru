@@ -1,4 +1,4 @@
-import {MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_USER_MOUSE_POSITION, MAP_OBJECT_GROUP_PLAYER_POSITION} from './constants.js';
+import {MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_USER_MOUSE_POSITION, MAP_OBJECT_GROUP_PLAYER_POSITION} from './constants.ts';
 
 const fs = require('fs');
 const path = require('path');

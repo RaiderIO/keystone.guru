@@ -3,7 +3,7 @@
 // Handlebars template are recording stand-ins, the outline is stubbed on the real KillZoneGeometry, and the owner and
 // map are hand-rolled fakes.
 // ---------------------------------------------------------------------------
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
 import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
 import {KillZoneGeometry} from './killzonegeometry.js';

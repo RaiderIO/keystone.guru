@@ -1,4 +1,4 @@
-import {MAP_OBJECT_GROUP_MAPICON, MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK} from '../constants.js';
+import {MAP_OBJECT_GROUP_MAPICON, MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.js';
 
 /**

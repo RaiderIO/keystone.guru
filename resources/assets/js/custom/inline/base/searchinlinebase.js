@@ -1,4 +1,4 @@
-import {getQueryParams} from '../../util.js';
+import {getQueryParams} from '../../util.ts';
 import {InlineCode} from '../inlinecode.js';
 
 export class SearchInlineBase extends InlineCode {

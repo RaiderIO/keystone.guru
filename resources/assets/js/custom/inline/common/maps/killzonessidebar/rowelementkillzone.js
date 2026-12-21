@@ -1,4 +1,4 @@
-import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE, c} from '../../../../constants.js';
+import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE, c} from '../../../../constants.ts';
 import {DungeonMap} from '../../../../dungeonmap.js';
 import {MapContextLiveSession} from '../../../../mapcontext/mapcontextlivesession.js';
 import {EditKillZoneEnemySelection} from '../../../../mapstate/enemyselection/editkillzoneenemyselection.js';
@@ -7,7 +7,7 @@ import {SelectKillZoneEnemySelectionOverpull} from '../../../../mapstate/enemyse
 import {ViewKillZoneEnemySelection} from '../../../../mapstate/enemyselection/viewkillzoneenemyselection.js';
 import {KillZone} from '../../../../models/killzone.ts';
 import {LiveSessionEnemy} from '../../../../models/livesessionenemy.ts';
-import {getFormattedPercentage, getHandlebarsDefaultVariables, isElementFullyVisible} from '../../../../util.js';
+import {getFormattedPercentage, getHandlebarsDefaultVariables, isElementFullyVisible} from '../../../../util.ts';
 import {CommonMapsKillZonesSidebar} from '../killzonessidebar.js';
 import {RowElement} from './rowelement.js';
 

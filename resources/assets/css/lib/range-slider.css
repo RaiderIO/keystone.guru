@@ -52,7 +52,7 @@
  * compact tooltip/pips above - re-measure if either is resized again.
  */
 
-/* Every slider always has tooltips (see range-slider.js), positioned above the track. */
+/* Every slider always has tooltips (see range-slider.ts), positioned above the track. */
 .range-slider {
     margin-top: 24px;
 }

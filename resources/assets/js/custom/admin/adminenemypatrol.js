@@ -1,7 +1,7 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {EnemyPatrol} from '../models/enemypatrol.ts';
 import {MapObject} from '../models/mapobject.ts';
-import {StateManager} from '../statemanager.js';
+import {StateManager} from '../statemanager.ts';
 import {AdminEnemyConnections} from './adminenemyconnections.js';
 
 export class AdminEnemyPatrol extends EnemyPatrol {

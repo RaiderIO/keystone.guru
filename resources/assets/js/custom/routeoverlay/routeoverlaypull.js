@@ -1,4 +1,4 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.js';
 
 /** @typedef {import('../killzonevisuals/killzonevisual.js').KillZoneVisualOwner} KillZoneVisualOwner */

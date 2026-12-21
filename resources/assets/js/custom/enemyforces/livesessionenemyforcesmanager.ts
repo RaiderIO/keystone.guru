@@ -1,6 +1,6 @@
-import {MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
+import {MAP_OBJECT_GROUP_ENEMY} from '../constants.ts';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
-import {EnemyForcesManager} from './enemyforcesmanager.js';
+import {EnemyForcesManager} from './enemyforcesmanager.ts';
 
 export class LiveSessionEnemyForcesManager extends EnemyForcesManager {
     constructor(map) {

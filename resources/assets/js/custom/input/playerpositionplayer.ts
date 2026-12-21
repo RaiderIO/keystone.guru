@@ -1,5 +1,5 @@
-import {c} from '../constants.js';
-import {Signalable} from '../signalable.js';
+import {c} from '../constants.ts';
+import {Signalable} from '../signalable.ts';
 
 /**
  * Smoothly interpolates a received player position over time. Unlike the user mouse positions - which receive a batch

@@ -20,7 +20,7 @@
 // reintroduces a removed-API call, before it reaches production.
 //
 // Each plugin is required via the exact same module specifier used in
-// resources/assets/js/bootstrap.js, since some packages (e.g. bootstrap5-toggle)
+// resources/assets/js/bootstrap.ts, since some packages (e.g. bootstrap5-toggle)
 // resolve to a different, non-jQuery build via their bare package name.
 // ---------------------------------------------------------------------------
 
@@ -53,7 +53,7 @@ describe('bootstrap5-toggle (#3590)', () => {
         vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100);
         vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(30);
 
-        // Same deep import as bootstrap.js - the package's bare "main" resolves to a
+        // Same deep import as bootstrap.ts - the package's bare "main" resolves to a
         // different, non-jQuery build.
         require('bootstrap5-toggle/js/bootstrap5-toggle.jquery.min.js');
         document.body.innerHTML = '<input type="checkbox" data-toggle="toggle">';
@@ -69,7 +69,7 @@ describe('bootstrap5-toggle (#3590)', () => {
 
 describe('nouislider (#3596)', () => {
     // ion-rangeslider (audited above under #3590) was replaced by nouislider + the
-    // self-owned resources/assets/js/range-slider.js adapter (see range-slider.test.js
+    // self-owned resources/assets/js/range-slider.ts adapter (see range-slider.test.js
     // for adapter-level coverage). This block only exercises the raw vendor package,
     // mirroring the other blocks in this file.
     afterEach(() => {

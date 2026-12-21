@@ -1,4 +1,4 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 
 export let LeafletIconPlayerPositionUnknown = L.divIcon({
     html: '<i class="fas fa-icons"></i>',

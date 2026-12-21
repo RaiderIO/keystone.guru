@@ -1,4 +1,4 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {DungeonTransportVisual} from '../iconvisuals/dungeontransportvisual.js';
 import {DungeonTransport} from './dungeontransport.ts';

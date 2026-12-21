@@ -1,5 +1,5 @@
-import {ConcaveHull} from '../concavehull.js';
-import {createOffsetPolygon} from '../util.js';
+import {ConcaveHull} from '../concavehull.ts';
+import {createOffsetPolygon} from '../util.ts';
 import {PolylineVisual} from './polylinevisual.js';
 
 /**

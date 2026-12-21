@@ -1,4 +1,4 @@
-import {MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH} from './constants.js';
+import {MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH} from './constants.ts';
 import {DungeonMap} from './dungeonmap.js';
 import {MapContextLiveSession} from './mapcontext/mapcontextlivesession.js';
 

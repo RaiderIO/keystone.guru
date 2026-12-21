@@ -3,7 +3,7 @@
 // recording stand-in.
 // ---------------------------------------------------------------------------
 
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {LiveSessionKillZoneVisual} from './livesessionkillzonevisual.js';
 
 global.L = {

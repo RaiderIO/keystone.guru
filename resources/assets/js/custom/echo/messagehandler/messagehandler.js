@@ -1,5 +1,5 @@
 import {MessageFactory} from '../message/messagefactory.js';
-import {Signalable} from '../../signalable.js';
+import {Signalable} from '../../signalable.ts';
 
 /** @typedef {import('../../../types/echo.d.ts').EchoPresenceChannel} EchoPresenceChannel */
 

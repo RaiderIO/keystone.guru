@@ -1,6 +1,6 @@
-import {isColorDark} from '../colorutil.js';
-import {ENEMY_SEASONAL_TYPE_AWAKENED, LEAFLET_PANE_MARKER, c} from '../constants.js';
-import {Signalable} from '../signalable.js';
+import {isColorDark} from '../colorutil.ts';
+import {ENEMY_SEASONAL_TYPE_AWAKENED, LEAFLET_PANE_MARKER, c} from '../constants.ts';
+import {Signalable} from '../signalable.ts';
 
 /**
  * @typedef {Object} EchoMessageUser The user an Echo message about a map object came from.

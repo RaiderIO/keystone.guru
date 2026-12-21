@@ -87,9 +87,9 @@ window.axios = /** @type {any} */ (require('axios'));
 window.datatables = require('datatables.net');
 window.leaflet = require('leaflet');
 // Null-guards the raw DOM 'focus' listener leaflet leaks on every unbindTooltip() (#128)
-require('./leaflet-tooltip-focus-fix').applyLeafletTooltipFocusFix(window.leaflet);
+require('./leaflet-tooltip-focus-fix.ts').applyLeafletTooltipFocusFix(window.leaflet);
 window.leafletdraw = require('leaflet-draw');
-require('./leaflet-draw-flat-fix').applyLeafletDrawFlatFix(window.leaflet);
+require('./leaflet-draw-flat-fix.ts').applyLeafletDrawFlatFix(window.leaflet);
 // window.leafleteditable = require('leaflet-editable');
 window.leafletcontextmenu = require('leaflet-contextmenu');
 window.edgeBuffer = require('leaflet-edgebuffer');
@@ -99,17 +99,17 @@ window.gju = require('geojson-utils');
 window.TomSelect = require('tom-select').default;
 
 // Tom Select drives the project's `.selectpicker` selects (#3420); inline scripts call this global
-window.refreshSelectPickers = require('./selectpicker').refreshSelectPickers;
+window.refreshSelectPickers = require('./selectpicker.ts').refreshSelectPickers;
 
 window.Handlebars = require('handlebars');
 // Self-owned star-rating widget (#3593); replaces the unmaintained jquery-bar-rating plugin
-require('./star-rating');
+require('./star-rating.ts');
 window.polylinedecorator = require('leaflet-polylinedecorator');
 // Self-owned thumbnail-carousel widget (#3595); replaces the unmaintained lightslider plugin
-require('./thumbnail-carousel');
+require('./thumbnail-carousel.ts');
 window.introjs = require('intro.js');
 // Self-owned password-strength widget (#3597); replaces the unmaintained password-strength-meter plugin
-require('./password-strength');
+require('./password-strength.ts');
 window.Cookies = require('js-cookie');
 window.concaveman = require('concaveman').default; // Concave hull around a set of points
 const offsetPolygon = require("offset-polygon");
@@ -118,18 +118,18 @@ window.d3 = require('d3'); // v3.5.14 since Pather uses an out-of-date version
 window.Pather = require('leaflet-pather');
 window.circleMenu = require('zikes-circlemenu');
 window.Noty = require('noty');
-window.Pickr = require('./pickr-default-color-fix').withPickrDefaultColorFix(Pickr); // See the ESM import above (#3669)
+window.Pickr = require('./pickr-default-color-fix.ts').withPickrDefaultColorFix(Pickr); // See the ESM import above (#3669)
 window.AntPath = require('leaflet-ant-path');
 window.Grapick = require('grapick');
 window.simplebar = require('simplebar');
 window.Draggable = require('@shopify/draggable');
 require('bootstrap5-toggle/js/bootstrap5-toggle.jquery.min.js');
 // Self-owned noUiSlider-backed range slider (#3596); replaces the unmaintained ion-rangeslider plugin
-require('./range-slider');
+require('./range-slider.ts');
 // Links with a data-leaving-href open keystone.guru's leaving page instead of their destination
-require('./leaving-link').registerLeavingLinks(document);
+require('./leaving-link.ts').registerLeavingLinks(document);
 // The header bell fetches its notifications into its dropdown each time it opens
-require('./notification-bell').registerNotificationBell(document);
+require('./notification-bell.ts').registerNotificationBell(document);
 
 window.axios.defaults.headers.common = {
     'X-Requested-With': 'XMLHttpRequest'
@@ -138,7 +138,7 @@ window.axios.defaults.headers.common = {
 // will populate messages at runtime via window.lang.setMessages(...)
 window.lang = /** @type {typeof lang} */ (new Lang({messages: {}}));
 
-require('./handlebars-translation-helper').registerTranslationHelper(window.Handlebars);
+require('./handlebars-translation-helper.ts').registerTranslationHelper(window.Handlebars);
 
 // https://stackoverflow.com/questions/13046401/how-to-set-selected-select-option-in-handlebars-template
 window.Handlebars.registerHelper('select', function (value, options) {

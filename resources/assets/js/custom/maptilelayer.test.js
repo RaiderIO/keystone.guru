@@ -1,4 +1,4 @@
-import {MapTileLayer} from './maptilelayer.js';
+import {MapTileLayer} from './maptilelayer.ts';
 
 /**
  * jsdom has no 3D transform support, so Leaflet would position everything with top/left. Forcing

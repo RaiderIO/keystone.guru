@@ -1,4 +1,4 @@
-import {Signalable} from './signalable.js';
+import {Signalable} from './signalable.ts';
 
 class TestEmitter extends Signalable {
     static SIGNALS = Object.freeze({

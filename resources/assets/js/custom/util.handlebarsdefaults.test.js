@@ -1,7 +1,7 @@
 // Renders the real compendium NPC template the way the compendium tables do - on top of
 // getHandlebarsDefaultVariables() - so the template's `t` helper is asserted to resolve its
 // translations from the visitor's locale without the caller passing them in.
-import {getHandlebarsDefaultVariables} from './util.js';
+import {getHandlebarsDefaultVariables} from './util.ts';
 
 global.$ = global.jQuery = require('jquery');
 globalThis.isUserAdmin = false;

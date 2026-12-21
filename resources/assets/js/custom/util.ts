@@ -159,7 +159,7 @@ export function rotateLatLng(centerLatLng, latLng, degrees) {
 
 /**
  * Get the default handlebars variables. Translations are not among them: templates resolve those
- * with the `t` helper (`{{t 'key'}}`, registered in bootstrap.js).
+ * with the `t` helper (`{{t 'key'}}`, registered in bootstrap.ts).
  *
  * @returns {{is_map_admin: boolean, is_user_admin: boolean, csrf_token: string}}
  */
@@ -348,7 +348,7 @@ export function removeStrayTooltips() {
  *
  * getState is reached through globalThis rather than as a bare identifier: the fallback declaration
  * at the top of this file is hoisted, which shadows the real getState() from statemanager.blade.php
- * when util.js is loaded as a module (as the Vitest suite does). In the browser both are properties
+ * when util.ts is loaded as a module (as the Vitest suite does). In the browser both are properties
  * of the global object, so the two forms are equivalent there.
  *
  * Code that already holds a map must use its own map.mapObjectGroupManager instead: a DungeonMap

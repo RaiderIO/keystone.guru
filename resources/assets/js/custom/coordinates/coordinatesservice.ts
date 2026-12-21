@@ -1,5 +1,5 @@
-import {getFloorUnionMapObjectGroup, getFloorUnionAreaMapObjectGroup} from '../util.js';
-import {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE} from '../constants.js';
+import {getFloorUnionMapObjectGroup, getFloorUnionAreaMapObjectGroup} from '../util.ts';
+import {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE} from '../constants.ts';
 import {LatLng} from '../structs/latlng.ts';
 import {IngameXY} from '../structs/ingamexy.ts';
 import type {Floor, FloorUnion, FloorUnionArea, Vertex} from '../../types/mapping';

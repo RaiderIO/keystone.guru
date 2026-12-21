@@ -1,5 +1,5 @@
 import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.js';
-import {StateManager} from '../statemanager.js';
+import {StateManager} from '../statemanager.ts';
 import {MapControl} from './mapcontrol.js';
 
 /** @typedef {import('../../types/mapping.d.ts').Floor} Floor */

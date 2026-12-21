@@ -1,4 +1,4 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {DungeonFloorSwitchMarkerVisual, LeafletDungeonFloorSwitchIcon} from './dungeonfloorswitchmarkervisual.js';
 
 // ---------------------------------------------------------------------------

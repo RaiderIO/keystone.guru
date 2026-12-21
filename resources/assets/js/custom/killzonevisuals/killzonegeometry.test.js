@@ -1,13 +1,13 @@
 // ---------------------------------------------------------------------------
 // KillZoneGeometry computes a pull's outline from plain inputs. The map is a fake whose map object groups resolve
-// fake enemies and floor switch markers; the outline comes from the real util.js and offset-polygon.
+// fake enemies and floor switch markers; the outline comes from the real util.ts and offset-polygon.
 // ---------------------------------------------------------------------------
 import offsetPolygon from 'offset-polygon';
 import {fakeMapObjectGroupManager} from '#test/fixtures/mapObjectGroupManager';
-import {ConcaveHull} from '../concavehull.js';
-import {c, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER, MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
+import {ConcaveHull} from '../concavehull.ts';
+import {c, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER, MAP_OBJECT_GROUP_ENEMY} from '../constants.ts';
 import {DungeonFloorSwitchMarker} from '../models/dungeonfloorswitchmarker.ts';
-import {createOffsetPolygon} from '../util.js';
+import {createOffsetPolygon} from '../util.ts';
 import {KillZoneGeometry} from './killzonegeometry.js';
 
 const CURRENT_FLOOR_ID = 1;

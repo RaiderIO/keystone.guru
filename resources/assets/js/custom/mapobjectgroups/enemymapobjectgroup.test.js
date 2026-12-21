@@ -6,7 +6,7 @@ import {EnemyMapObjectGroup} from './enemymapobjectgroup.js';
 // review comment on #3849.
 //
 // Signalable is NOT stubbed here. Subscriber notification IS the subject of this file, so the tests
-// register real listeners on the real event bus (signalable.js) and assert on what they receive - a
+// register real listeners on the real event bus (signalable.ts) and assert on what they receive - a
 // stub would only prove the stub works.
 // ---------------------------------------------------------------------------
 

@@ -1,8 +1,8 @@
 import {DungeonMap} from './dungeonmap.js';
 import {InlineManager} from './inline/inlinemanager.js';
 import {guardedAjaxClick, refreshTooltips, showErrorNotification, showSuccessNotification} from './inline/layouts/app.js';
-import {StateManager} from './statemanager.js';
-import {copyToClipboard, getHandlebarsDefaultVariables, slugify} from './util.js';
+import {StateManager} from './statemanager.ts';
+import {copyToClipboard, getHandlebarsDefaultVariables, slugify} from './util.ts';
 
 /**
  * The custom/ names Blade templates call from inline <script> blocks and on*="" attributes. Blade

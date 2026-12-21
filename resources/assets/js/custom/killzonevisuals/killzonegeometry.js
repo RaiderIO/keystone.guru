@@ -1,6 +1,6 @@
-import {ConcaveHull} from '../concavehull.js';
-import {c} from '../constants.js';
-import {createOffsetPolygon, getCenteroid} from '../util.js';
+import {ConcaveHull} from '../concavehull.ts';
+import {c} from '../constants.ts';
+import {createOffsetPolygon, getCenteroid} from '../util.ts';
 
 /**
  * The outline of a pull, computed from plain inputs so that anything that knows a pull's enemies can draw it.

@@ -1,4 +1,4 @@
-import {MAP_OBJECT_GROUP_FLOOR_UNION} from '../constants.js';
+import {MAP_OBJECT_GROUP_FLOOR_UNION} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.js';
 
 /**

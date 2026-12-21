@@ -1,4 +1,4 @@
-import {USER_ROLE_ADMIN, USER_ROLE_INTERNAL_TEAM, cookieDefaultAttributes} from '../../constants.js';
+import {USER_ROLE_ADMIN, USER_ROLE_INTERNAL_TEAM, cookieDefaultAttributes} from '../../constants.ts';
 import {SearchInlineBase} from './searchinlinebase.js';
 
 /**

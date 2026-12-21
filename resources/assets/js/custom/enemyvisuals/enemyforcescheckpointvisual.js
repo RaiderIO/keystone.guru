@@ -1,5 +1,5 @@
-import {NUMBER_STYLE_ENEMY_FORCES} from '../constants.js';
-import {getFormattedPercentage} from '../util.js';
+import {NUMBER_STYLE_ENEMY_FORCES} from '../constants.ts';
+import {getFormattedPercentage} from '../util.ts';
 
 // Used for the cursor preview while placing (and briefly for the layer before refreshPill() swaps
 // in the real pill icon). Deliberately a static glyph, not the pill markup: the pill's content

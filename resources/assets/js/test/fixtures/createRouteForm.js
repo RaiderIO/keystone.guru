@@ -403,8 +403,8 @@ function activateCreateRouteForm(form, options) {
         CommonGroupComposition,
     } = globalThis;
     // dungeondifficultyselect.js/dungeonstartselect.js/affixes.js/composition.js all call
-    // refreshSelectPickers() as a bare global, which bootstrap.js puts on window in the browser.
-    const {refreshSelectPickers} = require('../../selectpicker');
+    // refreshSelectPickers() as a bare global, which bootstrap.ts puts on window in the browser.
+    const {refreshSelectPickers} = require('../../selectpicker.ts');
     globalThis.refreshSelectPickers = refreshSelectPickers;
 
     const isTemporary = form.id === 'createroutetemporary_form';

@@ -1,4 +1,4 @@
-import {HoverTooltip} from './hovertooltip.js';
+import {HoverTooltip} from './hovertooltip.ts';
 
 /**
  * Hover tooltips for NPC links (#4096), the counterpart of the spell tooltip sitting next to them on
@@ -8,7 +8,7 @@ import {HoverTooltip} from './hovertooltip.js';
  * server leaves out anything that would render as an empty row, so everything that arrives here is
  * worth showing.
  *
- * The card itself, its positioning and its event handling live in hovertooltip.js, shared with the
+ * The card itself, its positioning and its event handling live in hovertooltip.ts, shared with the
  * spell tooltip.
  */
 (function () {

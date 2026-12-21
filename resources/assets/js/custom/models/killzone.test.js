@@ -1,9 +1,9 @@
 import {fakeMapObjectGroupManager} from '#test/fixtures/mapObjectGroupManager';
-import {c, MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_KILLZONE, NUMBER_STYLE_PERCENTAGE} from '../constants.js';
+import {c, MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_KILLZONE, NUMBER_STYLE_PERCENTAGE} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {KillZoneVisual} from '../killzonevisuals/killzonevisual.js';
 import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
-import {Signalable} from '../signalable.js';
+import {Signalable} from '../signalable.ts';
 import {Enemy} from './enemy.ts';
 import {KillZone} from './killzone.ts';
 

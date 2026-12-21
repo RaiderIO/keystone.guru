@@ -1,7 +1,7 @@
 import concaveman from 'concaveman';
 import offsetPolygon from 'offset-polygon';
-import {ConcaveHull} from './concavehull.js';
-import {createOffsetPolygon} from './util.js';
+import {ConcaveHull} from './concavehull.ts';
+import {createOffsetPolygon} from './util.ts';
 
 // concaveman and offset-polygon, which the bundle puts on window.
 const originalConcaveman = globalThis.concaveman;

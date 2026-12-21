@@ -1,4 +1,4 @@
-import {getHandlebarsDefaultVariables} from '../../../util.js';
+import {getHandlebarsDefaultVariables} from '../../../util.ts';
 import {SearchHandler} from './searchhandler.js';
 
 /** @typedef {import('./searchhandler.js').SearchHandlerOptions} SearchHandlerOptions */

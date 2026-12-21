@@ -1,4 +1,4 @@
-import {Signalable} from '../signalable.js';
+import {Signalable} from '../signalable.ts';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.js';
 

@@ -1,4 +1,4 @@
-import {StateManager} from '../../../statemanager.js';
+import {StateManager} from '../../../statemanager.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.js';
 
 /**

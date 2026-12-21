@@ -1,4 +1,4 @@
-import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from '../../constants.js';
+import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from '../../constants.ts';
 import {EnemyForcesCheckpointEnemySelection} from './enemyforcescheckpointenemyselection.js';
 
 // The snackbar shown while an admin assigns enemies to a checkpoint says how much that checkpoint

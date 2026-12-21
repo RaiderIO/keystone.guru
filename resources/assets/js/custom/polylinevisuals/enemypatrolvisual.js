@@ -1,5 +1,5 @@
-import {c} from '../constants.js';
-import {createOffsetPolygon} from '../util.js';
+import {c} from '../constants.ts';
+import {createOffsetPolygon} from '../util.ts';
 import {PolylineVisual} from './polylinevisual.js';
 
 /**

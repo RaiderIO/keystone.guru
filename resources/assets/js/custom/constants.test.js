@@ -1,8 +1,8 @@
 // Global stubs ($, L, lang, getState) are provided by the shared Vitest setup
-// file (resources/assets/js/test/setup.js), so constants.js can be imported
+// file (resources/assets/js/test/setup.js), so constants.ts can be imported
 // directly. The key-scaling helpers below are pure: they only read the static
 // `c.gameData` factors and the affix constants.
-import {c, cookieDefaultAttributes, setCookieDefaultAttributes, polylineDefaultColor, AFFIX_FORTIFIED, AFFIX_TYRANNICAL, AFFIX_THUNDERING, AFFIX_XALATATHS_GUILE} from './constants.js';
+import {c, cookieDefaultAttributes, setCookieDefaultAttributes, polylineDefaultColor, AFFIX_FORTIFIED, AFFIX_TYRANNICAL, AFFIX_THUNDERING, AFFIX_XALATATHS_GUILE} from './constants.ts';
 
 /**
  * Makes colorutil's randomColor() hand out these colors, in order: it builds each one from three Math.random() bytes.

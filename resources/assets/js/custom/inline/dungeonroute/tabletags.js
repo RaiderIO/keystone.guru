@@ -1,5 +1,5 @@
-import {isColorDark} from '../../colorutil.js';
-import {getHandlebarsDefaultVariables} from '../../util.js';
+import {isColorDark} from '../../colorutil.ts';
+import {getHandlebarsDefaultVariables} from '../../util.ts';
 
 export class DungeonRouteTableTagsHandler {
     constructor(dungeonrouteTable) {

@@ -43,9 +43,9 @@ There is a single `DungeonMap` on a page. Code reaches it, and almost everything
 
 `resources/views/layouts/app.blade.php` loads the bundles in this order:
 
-1. `js/app-{version}.js` is an esbuild bundle of `resources/assets/js/app.js`. It puts jQuery, Leaflet, leaflet-draw, Handlebars and the other npm libraries on `window`.
+1. `js/app-{version}.js` is an esbuild bundle of `resources/assets/js/app.ts`. It puts jQuery, Leaflet, leaflet-draw, Handlebars and the other npm libraries on `window`.
 2. `js/lang-{locale}-{version}.js` holds the translations that `lang.get('js.…')` reads.
-3. `js/custom-modules-{version}.js` is our own code: the ES modules under `resources/assets/js/custom/`, bundled by esbuild from `custom/modules.js` (see [Modules](#modules)).
+3. `js/custom-modules-{version}.js` is our own code: the ES modules under `resources/assets/js/custom/`, bundled by esbuild from `custom/modules.ts` (see [Modules](#modules)).
 4. `js/handlebars-{version}.js` holds the precompiled Handlebars templates on `Handlebars.templates`.
 5. `js/lib-{version}.js` holds the vendored scripts under `resources/assets/lib/` (leaflet-heat and the Wowhead tooltips).
 6. The page's `@yield('scripts')`.
@@ -82,19 +82,19 @@ A floor change goes through the same path. `StateManager.setFloorId()` signals `
 
 ## Modules
 
-Every file under `resources/assets/js/custom/` is an ES module. `scripts/build/modules.mjs` bundles them with esbuild, starting from `custom/modules.js`, into one IIFE script, so the bundle runs synchronously in document order. A new file is in the bundle once another file imports it; `scripts/build/modules.test.mjs` fails when a file under `custom/` is not reached from `modules.js`.
+Every file under `resources/assets/js/custom/` is an ES module. `scripts/build/modules.mjs` bundles them with esbuild, starting from `custom/modules.ts`, into one IIFE script, so the bundle runs synchronously in document order. A new file is in the bundle once another file imports it; `scripts/build/modules.test.mjs` fails when a file under `custom/` is not reached from `modules.ts`.
 
 - jQuery, Leaflet and Handlebars stay window globals from `app.js`. Never `import` them: a second copy would register its plugins on the wrong instance, and the build fails on any input outside `custom/`.
-- A file imports what it uses at load time: the class it `extends` and anything its top-level statements touch, such as `L.Draw.MapIcon = L.Draw.Marker.extend({options: {icon: LeafletIconUnknown}})` in `models/mapicon.js`. Names used only inside methods may stay bare: `custom/legacyglobals.js` puts every export on `window`, and `types/legacy-globals.d.ts` declares them for `tsc`. A new module is listed in both; `modules.test.mjs` checks that they match.
-- Blade reaches `custom/` only through `custom/windowexports.js` and the inline registry (`custom/inline/inlineregistry.js`). `scripts/build/inline-registry.mjs` fails the build when a Blade file includes an inline path that is missing from the registry, and `inline-registry.test.mjs` fails when Blade script code uses a `custom/` name that is missing from `windowexports.js`.
+- A file imports what it uses at load time: the class it `extends` and anything its top-level statements touch, such as `L.Draw.MapIcon = L.Draw.Marker.extend({options: {icon: LeafletIconUnknown}})` in `models/mapicon.ts`. Names used only inside methods may stay bare: `custom/legacyglobals.ts` puts every export on `window`, and `types/legacy-globals.d.ts` declares them for `tsc`. A new module is listed in both; `modules.test.mjs` checks that they match.
+- Blade reaches `custom/` only through `custom/windowexports.ts` and the inline registry (`custom/inline/inlineregistry.js`). `scripts/build/inline-registry.mjs` fails the build when a Blade file includes an inline path that is missing from the registry, and `inline-registry.test.mjs` fails when Blade script code uses a `custom/` name that is missing from `windowexports.ts`.
 
-There is a second order that matters at run time: `MAP_OBJECT_GROUP_NAMES` in `constants.js`. The manager creates the groups in that order, and a group's constructor can only find groups that come before it through `getByName()` (the comments in the list say which groups depend on which). The page's `hiddenMapObjectGroups` option removes names from this list. `MAP_OBJECT_GROUP_WALK_GRAPH` is also removed when the page has no `walkGraphLayerStyle`.
+There is a second order that matters at run time: `MAP_OBJECT_GROUP_NAMES` in `constants.ts`. The manager creates the groups in that order, and a group's constructor can only find groups that come before it through `getByName()` (the comments in the list say which groups depend on which). The page's `hiddenMapObjectGroups` option removes names from this list. `MAP_OBJECT_GROUP_WALK_GRAPH` is also removed when the page has no `walkGraphLayerStyle`.
 
 ## Building blocks
 
 ### Signalable
 
-Almost every class extends `Signalable` (`signalable.js`). Listeners call `register(name, listener, fn)` and `unregister(name, listener)`. The class itself calls `signal(name, data)`. A listener receives `{name, context, data}`, where `context` is the object that sent the signal. Signal names are plain strings like `object:changed` or `map:refresh`. You can find every listener of a signal by grepping for its name.
+Almost every class extends `Signalable` (`signalable.ts`). Listeners call `register(name, listener, fn)` and `unregister(name, listener)`. The class itself calls `signal(name, data)`. A listener receives `{name, context, data}`, where `context` is the object that sent the signal. Signal names are plain strings like `object:changed` or `map:refresh`. You can find every listener of a signal by grepping for its name.
 
 Always unregister in `cleanup()`. A signal sent to a listener that has been cleaned up logs a console error.
 
@@ -253,14 +253,14 @@ Server side (each item points to its skill):
 
 Client side:
 
-1. Add a `MAP_OBJECT_GROUP_*` constant in `constants.js`, and add it to `MAP_OBJECT_GROUP_NAMES` after the groups it depends on. If users can toggle the group, add the `js.<name>_map_object_group_label` translation (`constants.mapobjectgrouplabels.test.js` checks it).
+1. Add a `MAP_OBJECT_GROUP_*` constant in `constants.ts`, and add it to `MAP_OBJECT_GROUP_NAMES` after the groups it depends on. If users can toggle the group, add the `js.<name>_map_object_group_label` translation (`constants.mapobjectgrouplabels.test.js` checks it).
 2. Add a getter for the raw objects on the right `MapContext*` class.
 3. Add the model in `models/`. Extend `VersionableMapObject` for mapping data, or `Polyline`, `HullPolyline` or `Icon` when the shape fits. Declare every field in `_getAttributes()`, and pass `name`, `route_suffix` and `has_route_model_binding`. Add the `L.Draw.*` handler there if users draw it. Add an `Admin*` subclass under `admin/` if the mapping editor treats it differently.
 4. Add the visual. Reuse `PolylineVisual`, `HullPolylineVisual` or `IconVisual` when they fit. Otherwise add a `*Visual` class with an owner `@typedef` and create it in `_createVisual(map)`.
 5. Add the group in `mapobjectgroups/` with `_getRawObjects()`, `_createLayer()` and `_createMapObject()`. Register it in `MapObjectGroupManager._createMapObjectGroup()` and add a named getter.
 6. Add a draw tool to `DrawControls._getTools()` or `AdminDrawControls`, with a handler `TYPE` equal to the group name.
 7. Add translations for every popup attribute (`js.<name>_<attribute>_label`, see `ajax-map-editor-crud`), and for the tool's `js.<name>` and `js.<name>_title`.
-8. Import every new file where it is used, and list it in `custom/legacyglobals.js` and `types/legacy-globals.d.ts` (see [Modules](#modules)).
+8. Import every new file where it is used, and list it in `custom/legacyglobals.ts` and `types/legacy-globals.d.ts` (see [Modules](#modules)).
 9. Optionally make it sync live (see [Echo](#echo-who-sends-what)).
 10. Add Vitest tests for the model, the visual and the group. Run `npm run development` and check the result in a browser, on each page type that shows the object.
 

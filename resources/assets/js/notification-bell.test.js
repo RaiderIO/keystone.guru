@@ -1,4 +1,4 @@
-const {registerNotificationBell, loadNotificationBell} = require('./notification-bell');
+const {registerNotificationBell, loadNotificationBell} = require('./notification-bell.ts');
 
 const POPOVER_URL = '/notifications/popover';
 

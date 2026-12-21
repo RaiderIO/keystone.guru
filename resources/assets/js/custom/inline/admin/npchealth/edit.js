@@ -1,4 +1,4 @@
-import {AFFIX_FORTIFIED, AFFIX_TYRANNICAL, c, cookieDefaultAttributes} from '../../../constants.js';
+import {AFFIX_FORTIFIED, AFFIX_TYRANNICAL, c, cookieDefaultAttributes} from '../../../constants.ts';
 import {InlineCode} from '../../inlinecode.js';
 
 /**

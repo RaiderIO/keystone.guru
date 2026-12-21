@@ -1,4 +1,4 @@
-import {HoverTooltip} from './hovertooltip.js';
+import {HoverTooltip} from './hovertooltip.ts';
 
 /**
  * Hover tooltips for spell links, rendered from the spell descriptions we import from the game
@@ -11,7 +11,7 @@ import {HoverTooltip} from './hovertooltip.js';
  * finished sentence, so a key level selector can put different damage numbers in without asking the
  * server for the sentence again (#3971).
  *
- * The card itself, its positioning and its event handling live in hovertooltip.js, shared with the
+ * The card itself, its positioning and its event handling live in hovertooltip.ts, shared with the
  * NPC tooltip (#4096).
  */
 (function () {

@@ -1,5 +1,5 @@
-import {StateManager} from '../statemanager.js';
-import {getHandlebarsDefaultVariables} from '../util.js';
+import {StateManager} from '../statemanager.ts';
+import {getHandlebarsDefaultVariables} from '../util.ts';
 import {MapControl} from './mapcontrol.js';
 
 export class EnemyVisualControls extends MapControl {

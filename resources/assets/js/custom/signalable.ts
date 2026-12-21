@@ -1,4 +1,4 @@
-import {signalDispatchMonitor} from './signaldispatchmonitor.js';
+import {signalDispatchMonitor} from './signaldispatchmonitor.ts';
 
 /**
  * @typedef {Object} SignalCaller

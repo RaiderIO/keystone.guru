@@ -1,4 +1,4 @@
-import {MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
+import {MAP_OBJECT_GROUP_ENEMY} from '../constants.ts';
 import {LiveSessionKillZoneVisual} from '../killzonevisuals/livesessionkillzonevisual.js';
 import {Enemy} from './enemy.ts';
 import {KillZone} from './killzone.ts';
