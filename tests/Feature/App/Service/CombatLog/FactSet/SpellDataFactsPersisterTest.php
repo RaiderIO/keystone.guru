@@ -12,6 +12,7 @@ use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCategory;
 use App\Models\Spell\SpellDungeon;
 use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterface;
+use App\Service\CombatLog\DataExtractors\SpellData\NpcSpellCandidate;
 use App\Service\CombatLog\DataExtractors\SpellData\SpellDataFacts;
 use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
@@ -62,11 +63,7 @@ final class SpellDataFactsPersisterTest extends PublicTestCase
         $this->createTestNpc();
         $this->createTestSpell();
         $dungeonId = Dungeon::query()->firstOrFail()->id;
-        $candidate = [
-            'dungeon_id' => $dungeonId,
-            'npc_id'     => self::NPC_ID,
-            'spell_id'   => self::SPELL_ID,
-        ];
+        $candidate = new NpcSpellCandidate($dungeonId, self::NPC_ID, self::SPELL_ID);
         // The persister loads the NPC's spells once, so the second candidate is a worker that read the pair as missing
         // before another worker inserted it
         $facts  = new SpellDataFacts(npcSpellCandidates: [$candidate, $candidate]);

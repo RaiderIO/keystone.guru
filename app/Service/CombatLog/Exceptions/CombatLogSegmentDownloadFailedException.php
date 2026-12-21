@@ -18,11 +18,12 @@ class CombatLogSegmentDownloadFailedException extends RuntimeException
     public static function forSegment(int $segmentId, int $runId, CurlDownloadResult $downloadResult): self
     {
         return new self(sprintf(
-            'Failed to download segment %d for run %d (http=%d, curl=%d)',
+            'Failed to download segment %d for run %d (http=%d, curl=%d, s3=%s)',
             $segmentId,
             $runId,
             $downloadResult->httpCode,
             $downloadResult->errorNumber,
+            $downloadResult->s3ErrorCode ?? 'unknown',
         ));
     }
 }

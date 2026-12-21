@@ -124,7 +124,7 @@ function makeMap() {
         factions: [{key: 'any', description: 'Any'}, {key: 'horde', description: 'Horde'}],
         teemingOptions: [],
     };
-    map.leafletMap = L.map(container, {crs: L.CRS.Simple}).setView([0, 0], 0);
+    map.leafletMap = L.map(container, {crs: L.CRS.Simple, fadeAnimation: false}).setView([0, 0], 0);
     map.editableLayers = {getLayers: () => []};
     map.enemies = [];
     map.mapObjectGroupManager = {

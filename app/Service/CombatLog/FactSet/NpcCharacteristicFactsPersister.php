@@ -119,13 +119,13 @@ class NpcCharacteristicFactsPersister
         $sightings = [];
         foreach ($facts->auraSightings as $auraSighting) {
             /** @var SpellModel|null $spell */
-            $spell = $conclusiveSpells->get($auraSighting['spell_id']);
+            $spell = $conclusiveSpells->get($auraSighting->spellId);
             if ($spell === null || $spell->characteristic_id === null) {
                 continue;
             }
 
-            $sightings[sprintf('%d-%d', $auraSighting['npc_id'], $spell->characteristic_id)] ??= [
-                'npc_id'            => $auraSighting['npc_id'],
+            $sightings[sprintf('%d-%d', $auraSighting->npcId, $spell->characteristic_id)] ??= [
+                'npc_id'            => $auraSighting->npcId,
                 'characteristic_id' => $spell->characteristic_id,
                 'spell'             => $spell,
             ];

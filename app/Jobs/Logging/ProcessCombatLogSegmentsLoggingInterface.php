@@ -23,6 +23,14 @@ interface ProcessCombatLogSegmentsLoggingInterface
         string  $curlError,
         float   $durationSeconds,
         ?string $urlHost,
+        ?string $s3Code,
+        ?string $s3Message,
+        ?string $urlSignedAt,
+        ?int    $urlExpiresSeconds,
+        ?bool   $urlHasSecurityToken,
+        ?string $urlScopeDate,
+        ?string $urlScopeRegion,
+        ?string $requestedAt,
     ): void;
 
     public function handleSegmentPermanentlyUndownloadable(
@@ -32,6 +40,14 @@ interface ProcessCombatLogSegmentsLoggingInterface
         int     $curlErrorNumber,
         string  $curlError,
         ?string $urlHost,
+        ?string $s3Code,
+        ?string $s3Message,
+        ?string $urlSignedAt,
+        ?int    $urlExpiresSeconds,
+        ?bool   $urlHasSecurityToken,
+        ?string $urlScopeDate,
+        ?string $urlScopeRegion,
+        ?string $requestedAt,
     ): void;
 
     public function handleSegmentIsNotACombatLog(int $runId, int $segmentId, string $tempPath): void;

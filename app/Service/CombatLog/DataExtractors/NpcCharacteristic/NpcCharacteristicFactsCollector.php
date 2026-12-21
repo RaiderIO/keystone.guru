@@ -14,7 +14,7 @@ use Wotuu\WowCombatLog\Guid\Creature;
  */
 final class NpcCharacteristicFactsCollector
 {
-    /** @var array<string, array{npc_id: int, spell_id: int}> */
+    /** @var array<string, AuraSighting> */
     private array $auraSightings = [];
 
     public function extract(BaseEvent $parsedEvent): void
@@ -38,10 +38,10 @@ final class NpcCharacteristicFactsCollector
             return;
         }
 
-        $this->auraSightings[sprintf('%d-%d', $destGuid->getId(), $prefix->getSpellId())] ??= [
-            'npc_id'   => $destGuid->getId(),
-            'spell_id' => $prefix->getSpellId(),
-        ];
+        $this->auraSightings[sprintf('%d-%d', $destGuid->getId(), $prefix->getSpellId())] ??= new AuraSighting(
+            $destGuid->getId(),
+            $prefix->getSpellId(),
+        );
     }
 
     /**

@@ -352,7 +352,7 @@ final class PullImporterTest extends PublicTestCase
      */
     private function createPullImporter(array $mdtEnemies): PullImporter
     {
-        $cacheService = $this->createMock(CacheServiceInterface::class);
+        $cacheService = $this->createStub(CacheServiceInterface::class);
         $cacheService->method('remember')->willReturn(collect($mdtEnemies));
 
         return new PullImporter(

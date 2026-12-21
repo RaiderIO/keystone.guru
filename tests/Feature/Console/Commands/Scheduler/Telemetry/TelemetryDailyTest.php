@@ -19,7 +19,7 @@ final class TelemetryDailyTest extends PublicTestCase
     {
         // Arrange
         $startId          = (int)TelemetryMetric::query()->max('id');
-        $awsMetricService = $this->createMockPublic(AwsMetricsServiceInterface::class);
+        $awsMetricService = $this->createStubPublic(AwsMetricsServiceInterface::class);
         $awsMetricService->method('getUserUploadsStorage')->willReturn(new S3BucketStorage('ksg-user-uploads', 5000.0, 42.0));
         app()->instance(AwsMetricsServiceInterface::class, $awsMetricService);
 

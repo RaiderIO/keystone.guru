@@ -30,7 +30,7 @@ interface NpcWorthScoreServiceInterface
      * The dungeon's scores against the mapping version in the compact form the enemy map tooltip reads, keyed by NPC
      * id, cached for an hour. Empty when building them fails: the scores are a hint no map page may break on.
      *
-     * @return array<int, list<array<string, int|float|null>>>
+     * @return array<array-key, array<int, array<string, int|float|null>>>
      */
     public function getMapContextScores(Dungeon $dungeon, MappingVersion $mappingVersion): array;
 

@@ -15,9 +15,7 @@ return [
 
     'guard' => 'web',
 
-    'middleware' => [
-        App\Http\Middleware\EnsureOAuthAuthorizationIsAllowed::class,
-    ],
+    'middleware' => [],
 
     /*
     |--------------------------------------------------------------------------

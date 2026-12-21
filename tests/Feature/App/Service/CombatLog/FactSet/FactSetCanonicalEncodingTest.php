@@ -9,8 +9,8 @@ use Tests\TestCases\PublicTestCase;
 
 /**
  * The fixture is exactly what Rust's serde_json writes for it (the Rust fixture test proves that), and it puts a `/`,
- * non-ASCII text, U+2028/U+2029, a control character, whole-number and negative-zero floats, an empty map and a map
- * keyed "0" into the sections, so PHP's encoding must agree with serde_json on each of them.
+ * non-ASCII text, U+2028/U+2029, a control character, an empty map and a map keyed "0" into the sections, so PHP's
+ * encoding must agree with serde_json on each of them.
  */
 #[Group('CombatLog')]
 #[Group('FactSet')]

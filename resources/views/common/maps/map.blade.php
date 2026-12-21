@@ -1,7 +1,7 @@
 <?php
 
 use App\Service\View\RequestViewContextInterface;
-use App\Features\WalkGraphLayer;
+use App\Models\WalkGraph\WalkGraphLayerStyle;
 use App\Logic\MapContext\Map\MapContextBase;
 use App\Logic\MapContext\Map\MapContextDungeonExplore;
 use App\Logic\MapContext\Map\MapContextDungeonRoute;
@@ -71,10 +71,7 @@ $embed               = isset($embed) && $embed;
 $embedStyle          ??= '';
 $edit                = isset($edit) && $edit;
 $canvasEnemyRenderer = ($canvasEnemyRendererAllowed ?? false) && !$edit && !$isAdmin;
-$walkGraphLayerStyle = WalkGraphLayer::getStyleForMap(
-    in_array($walkGraphLayerStyle ?? null, [WalkGraphLayer::STYLE_SEGMENTS, WalkGraphLayer::STYLE_AREA], true) ? $walkGraphLayerStyle : null,
-    Auth::user(),
-);
+$walkGraphLayerStyle = is_string($walkGraphLayerStyle ?? null) ? WalkGraphLayerStyle::tryFrom($walkGraphLayerStyle)?->value : null;
 $mapClasses          ??= '';
 $dungeonroute        ??= null;
 // The inline map JS reads affixes (and the setup/has_thumbnail appends) off the serialized route

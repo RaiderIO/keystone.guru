@@ -123,7 +123,7 @@ class GameServerRegion extends Model
 
         return $cacheService->remember(
             'default_game_server_region',
-            static fn() => GameServerRegion::where('key', self::DEFAULT_REGION)->first(),
+            static fn() => GameServerRegion::where('key', self::DEFAULT_REGION)->firstOrFail(),
             config('keystoneguru.cache.default_game_region.ttl'),
         );
     }

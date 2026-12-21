@@ -27,34 +27,31 @@ final readonly class NpcWorthObservationRow
     ) {
     }
 
-    /**
-     * @return array<string, mixed> the row as a fact, see {@see NpcWorthFacts}
-     */
-    public function toFacts(): array
+    public function toFacts(): NpcWorthObservation
     {
         $spells = [];
         foreach ($this->spells as $spellId => $spellCounts) {
             $spells[$spellId] = $spellCounts->jsonSerialize();
         }
 
-        return [
-            'affix_ids'           => $this->affixIds,
-            'damage_done'         => $this->damageDone,
-            'damage_taken'        => $this->unitTotals->damageTaken,
-            'dungeon_id'          => $this->dungeonId,
-            'engaged_ms'          => $this->unitTotals->engagedMs,
-            'key_level'           => $this->keyLevel,
-            'killed_damage_taken' => $this->unitTotals->killedDamageTaken,
-            'killed_max_hp'       => $this->unitTotals->killedMaxHp,
-            'max_hp'              => $this->unitTotals->maxHp,
-            'npc_id'              => $this->npcId,
-            'player_deaths'       => $this->playerDeaths,
-            'run_index'           => $this->runIndex,
-            'spells'              => $spells,
-            'units_engaged'       => $this->unitTotals->engaged,
-            'units_killed'        => $this->unitTotals->killed,
-            'units_seen'          => $this->unitsSeen,
-            'units_summoned'      => $this->unitsSummoned,
-        ];
+        return new NpcWorthObservation(
+            $this->affixIds,
+            $this->damageDone,
+            $this->unitTotals->damageTaken,
+            $this->dungeonId,
+            $this->unitTotals->engagedMs,
+            $this->keyLevel,
+            $this->unitTotals->killedDamageTaken,
+            $this->unitTotals->killedMaxHp,
+            $this->unitTotals->maxHp,
+            $this->npcId,
+            $this->playerDeaths,
+            $this->runIndex,
+            $spells,
+            $this->unitTotals->engaged,
+            $this->unitTotals->killed,
+            $this->unitsSeen,
+            $this->unitsSummoned,
+        );
     }
 }

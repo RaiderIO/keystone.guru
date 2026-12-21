@@ -3,6 +3,8 @@
 namespace App\Service\Traits;
 
 use App\Service\Traits\Dtos\CurlDownloadResult;
+use App\Service\Traits\Dtos\PresignedUrlSigning;
+use Illuminate\Support\Carbon;
 use RuntimeException;
 
 trait Curl
@@ -30,14 +32,21 @@ trait Curl
      */
     public function curlDownloadToFile(string $url, string $filePath): CurlDownloadResult
     {
-        $response = $this->curlGetResponse($url);
+        $requestedAt = Carbon::now('UTC')->format('Y-m-d\\TH:i:s.v\\Z');
+        $response    = $this->curlGetResponse($url);
+
+        $isHttpSuccess = $response['httpCode'] >= 200 && $response['httpCode'] < 300;
 
         // A failed HTTP request still has a body - S3, for example, answers an expired or denied presigned URL
         // with an XML `Error` document. Saving that body would hand a bogus file to whatever consumes it, so
         // treat any error response as a download failure instead (see #3789).
         $succeeded = $response['body'] !== false && $response['errorNumber'] === CURLE_OK
-            && $response['httpCode'] >= 200 && $response['httpCode'] < 300
+            && $isHttpSuccess
             && file_put_contents($filePath, $response['body']) !== false;
+
+        $s3Error = !$isHttpSuccess && is_string($response['body'])
+            ? $this->parseS3Error(substr($response['body'], 0, 1024))
+            : ['code' => null, 'message' => null];
 
         return new CurlDownloadResult(
             succeeded:       $succeeded,
@@ -45,6 +54,10 @@ trait Curl
             errorNumber:     $response['errorNumber'],
             errorMessage:    $response['errorMessage'],
             durationSeconds: $response['durationSeconds'],
+            s3ErrorCode:     $s3Error['code'],
+            s3ErrorMessage:  $s3Error['message'],
+            urlSigning:      $succeeded ? null : PresignedUrlSigning::fromUrl($url),
+            requestedAt:     $requestedAt,
         );
     }
 
@@ -139,5 +152,25 @@ trait Curl
             'errorMessage'    => $errorMessage,
             'durationSeconds' => $durationSeconds,
         ];
+    }
+
+    /**
+     * Only `Code` and `Message` are kept: depending on the code, S3's error document also quotes the access key id
+     * (`AWSAccessKeyId`), the string to sign and the signature provided.
+     *
+     * @return array{code: string|null, message: string|null}
+     */
+    private function parseS3Error(string $body): array
+    {
+        if (!str_contains($body, '<Error>')) {
+            return ['code' => null, 'message' => null];
+        }
+
+        $code    = preg_match('/<Code>([A-Za-z0-9.]{1,64})<\/Code>/', $body, $codeMatch) === 1 ? $codeMatch[1] : null;
+        $message = preg_match('/<Message>([^<]{1,512})<\/Message>/', $body, $messageMatch) === 1
+            ? html_entity_decode($messageMatch[1], ENT_QUOTES | ENT_XML1)
+            : null;
+
+        return ['code' => $code, 'message' => $message];
     }
 }

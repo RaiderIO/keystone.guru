@@ -2,10 +2,10 @@
 
 namespace App\Mcp\Tools\GameData;
 
-use App\Features\WalkGraphAggroReachability;
 use App\Logic\Structs\LatLng;
 use App\Mcp\Exceptions\McpToolException;
 use App\Mcp\Support\MappingVersionEnemies;
+use App\Mcp\Support\NpcWorthFormatter;
 use App\Mcp\Tools\McpTool;
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\DungeonStart;
@@ -30,7 +30,6 @@ use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
-use Laravel\Pennant\Feature;
 
 #[Description(<<<'TEXT'
     Lists every pack of a dungeon's current mapping with its enemies, plus the enemies that belong to no pack
@@ -39,13 +38,12 @@ use Laravel\Pennant\Feature;
     its nearest packs with the distance in yards: the walking distance where players' movement has been measured,
     otherwise the straight line, marked unverified (or, when no distance of the dungeon has been measured,
     distances_measured is false). A neighbour on another floor is walked to through floor switches (stairs, portals):
-    via lists the ids of the floor switches taken, in order, which floor_switches describes. Where aggro_aware is true,
-    a neighbour on the same floor only counts when it can be walked to
-    without coming within aggro range of any other enemy or patrol still standing (the pack walked from counts as
+    via lists the ids of the floor switches taken, in order, which floor_switches describes. A neighbour on the same
+    floor only counts when it can be walked to without coming within aggro range of any other enemy or patrol still standing (the pack walked from counts as
     killed); a walk around other enemies is longer by the detour and carries its detour_ratio against the direct walk.
     It then also lists dungeon_starts, each with the packs a route can open with. Enemies with a seasonal_type, teeming
     or dungeon_difficulty only appear under those conditions. For a large dungeon, ask for one floor at a time.
-    TEXT)]
+    TEXT . "\n" . NpcWorthFormatter::DESCRIPTION)]
 #[IsReadOnly]
 #[IsIdempotent]
 class GetDungeonPacksTool extends McpTool
@@ -57,6 +55,7 @@ class GetDungeonPacksTool extends McpTool
         private readonly PackDistanceServiceInterface      $packDistanceService,
         private readonly PackReachabilityServiceInterface  $packReachabilityService,
         private readonly NpcEnemyForcesRepositoryInterface $npcEnemyForcesRepository,
+        private readonly NpcWorthFormatter                 $npcWorthFormatter,
         DungeonRouteRepositoryInterface                    $dungeonRouteRepository,
         DungeonRepositoryInterface                         $dungeonRepository,
     ) {
@@ -113,11 +112,8 @@ class GetDungeonPacksTool extends McpTool
         }
 
         $neighbourCount = (int)config('keystoneguru.api.mcp.pack_neighbour_count');
-        $aggroAware     = Feature::for($user)->active(WalkGraphAggroReachability::class);
         $centroids      = $this->packDistanceService->getPackCentroids($enemyPacks);
-        $neighbours     = $aggroAware ?
-            $this->packReachabilityService->getNeighbours($mappingVersion, $enemyPacks, $enemies, $neighbourCount) :
-            $this->packDistanceService->getNeighbours($mappingVersion, $enemyPacks, $neighbourCount);
+        $neighbours     = $this->packReachabilityService->getNeighbours($mappingVersion, $enemyPacks, $enemies, $neighbourCount);
 
         $distancesMeasured = collect($neighbours)->flatten(1)->contains(static fn(array $neighbour) => !$neighbour['unverified']);
         $formatNeighbour   = static fn(array $neighbour) => array_filter([
@@ -127,6 +123,8 @@ class GetDungeonPacksTool extends McpTool
             'detour_ratio' => $neighbour['detour_ratio'] ?? null,
             'via'          => ($neighbour['floor_switch_marker_ids'] ?? []) === [] ? null : $neighbour['floor_switch_marker_ids'],
         ], static fn($value) => $value !== null);
+
+        $npcWorth = $this->npcWorthFormatter->formatForMappingVersion($dungeon, $mappingVersion);
 
         $output = [
             'dungeon' => [
@@ -138,7 +136,9 @@ class GetDungeonPacksTool extends McpTool
                 'timer_max_seconds'             => $mappingVersion->timer_max_seconds,
                 'distances_measured'            => $distancesMeasured,
             ],
-            'npcs'  => $mappingVersionEnemies->formatNpcs($enemies->pluck('npc_id')->unique()->all()),
+            'npcs' => collect($mappingVersionEnemies->formatNpcs($enemies->pluck('npc_id')->unique()->all()))
+                ->map(static fn(array $npc, int $npcId) => isset($npcWorth[$npcId]) ? [...$npc, 'worth' => $npcWorth[$npcId]] : $npc)
+                ->all(),
             'packs' => $enemyPacks
                 ->filter(static fn(EnemyPack $enemyPack) => isset($centroids[$enemyPack->id]))
                 ->sortBy('id')
@@ -176,10 +176,8 @@ class GetDungeonPacksTool extends McpTool
                 ->all(),
         ];
 
-        if ($aggroAware) {
-            $output['dungeon']['aggro_aware'] = true;
-            $output['dungeon_starts']         = $this->formatDungeonStarts($mappingVersion, $floorId, $enemyPacks, $enemies, $neighbourCount, $formatNeighbour);
-        }
+        $output['dungeon']['aggro_aware'] = true;
+        $output['dungeon_starts']         = $this->formatDungeonStarts($mappingVersion, $floorId, $enemyPacks, $enemies, $neighbourCount, $formatNeighbour);
 
         return Response::structured($output);
     }

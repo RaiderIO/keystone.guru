@@ -262,7 +262,7 @@ class GameVersion extends Model
         return $cacheService->remember(
             'default_game_version',
             static fn(
-            ) => GameVersion::firstWhere('key', self::DEFAULT_GAME_VERSION),
+            ) => GameVersion::where('key', self::DEFAULT_GAME_VERSION)->firstOrFail(),
             config('keystoneguru.cache.default_game_version.ttl'),
         );
     }

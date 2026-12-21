@@ -30,19 +30,19 @@ final class SpellDataFactsCollector
     /** @var array<int, true> NPC ids a SUMMON named in this file so far */
     private array $summonedNpcIds = [];
 
-    /** @var array<int, array{name: string, schools_mask: int, spell_id: int}> */
+    /** @var array<int, SpellSighting> */
     private array $spells = [];
 
-    /** @var array<int, array{schools_mask: int, spell_id: int}> */
+    /** @var array<int, SchoolsMaskRepair> */
     private array $schoolsMaskRepairs = [];
 
-    /** @var array<string, array{dungeon_id: int, spell_id: int}> */
+    /** @var array<string, SpellDungeonCandidate> */
     private array $spellDungeonCandidates = [];
 
-    /** @var array<string, array{dungeon_id: int, npc_id: int, spell_id: int}> */
+    /** @var array<string, NpcSpellCandidate> */
     private array $npcSpellCandidates = [];
 
-    /** @var array<string, array{property: string, spell_id: int}> */
+    /** @var array<string, SpellPropertySighting> */
     private array $spellProperties = [];
 
     /**
@@ -124,16 +124,13 @@ final class SpellDataFactsCollector
                 }
             }
 
-            $this->spellDungeonCandidates[sprintf('%d-%d', $dungeonId, $spellId)] ??= [
-                'dungeon_id' => $dungeonId,
-                'spell_id'   => $spellId,
-            ];
+            $this->spellDungeonCandidates[sprintf('%d-%d', $dungeonId, $spellId)] ??= new SpellDungeonCandidate($dungeonId, $spellId);
 
-            $this->npcSpellCandidates[sprintf('%d-%d', $sourceGuid->getId(), $spellId)] ??= [
-                'dungeon_id' => $dungeonId,
-                'npc_id'     => $sourceGuid->getId(),
-                'spell_id'   => $spellId,
-            ];
+            $this->npcSpellCandidates[sprintf('%d-%d', $sourceGuid->getId(), $spellId)] ??= new NpcSpellCandidate(
+                $dungeonId,
+                $sourceGuid->getId(),
+                $spellId,
+            );
         }
 
         if ($suffix instanceof Interrupt &&
@@ -171,26 +168,16 @@ final class SpellDataFactsCollector
 
     private function sightSpell(int $spellId, string $name, int $schoolsMask): void
     {
-        $this->spells[$spellId] ??= [
-            'name'         => $name,
-            'schools_mask' => $schoolsMask,
-            'spell_id'     => $spellId,
-        ];
+        $this->spells[$spellId] ??= new SpellSighting($name, $schoolsMask, $spellId);
 
         // Spells that legitimately have no school log 0x0; any other school repairs one the database lacks
         if ($schoolsMask !== 0) {
-            $this->schoolsMaskRepairs[$spellId] ??= [
-                'schools_mask' => $schoolsMask,
-                'spell_id'     => $spellId,
-            ];
+            $this->schoolsMaskRepairs[$spellId] ??= new SchoolsMaskRepair($schoolsMask, $spellId);
         }
     }
 
     private function observeProperty(int $spellId, SpellProperty $property): void
     {
-        $this->spellProperties[sprintf('%d-%s', $spellId, $property->value)] ??= [
-            'property' => $property->value,
-            'spell_id' => $spellId,
-        ];
+        $this->spellProperties[sprintf('%d-%s', $spellId, $property->value)] ??= new SpellPropertySighting($property->value, $spellId);
     }
 }

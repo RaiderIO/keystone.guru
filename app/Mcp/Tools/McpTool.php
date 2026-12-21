@@ -2,7 +2,6 @@
 
 namespace App\Mcp\Tools;
 
-use App\Features\Mcp;
 use App\Mcp\Exceptions\McpToolException;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -21,7 +20,6 @@ use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Passport\AccessToken;
 use Laravel\Passport\Passport;
-use Laravel\Pennant\Feature;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
@@ -74,10 +72,6 @@ abstract class McpTool extends Tool
         $user = $request->user();
         if (!$user instanceof User) {
             throw new McpToolException(__('mcp.error.unauthenticated'));
-        }
-
-        if (!Feature::for($user)->active(Mcp::class)) {
-            throw new McpToolException(__('mcp.error.feature_inactive'));
         }
 
         $requiredScope = $this->requiredScope();

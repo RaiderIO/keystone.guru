@@ -19,28 +19,25 @@ final readonly class PullObservationRow
     ) {
     }
 
-    /**
-     * @return array<string, mixed> the row as a fact, see {@see NpcWorthFacts}
-     */
-    public function toFacts(): array
+    public function toFacts(): PullObservation
     {
         $npcs = [];
         foreach ($this->pull->npcs as $npcId => $pullNpcCounts) {
             $npcs[$npcId] = $pullNpcCounts->jsonSerialize();
         }
 
-        return [
-            'affix_ids'      => $this->pull->affixIds,
-            'dungeon_id'     => $this->pull->dungeonId,
-            'duration_ms'    => $this->pull->getDurationMs(),
-            'encounter_id'   => $this->pull->encounterId,
-            'key_level'      => $this->pull->keyLevel,
-            'killed_max_hp'  => $this->pull->killedMaxHp,
-            'npcs'           => $npcs,
-            'party_spec_ids' => $this->partySpecIds,
-            'player_deaths'  => $this->pull->playerDeaths,
-            'pull_index'     => $this->pullIndex,
-            'run_index'      => $this->runIndex,
-        ];
+        return new PullObservation(
+            $this->pull->affixIds,
+            $this->pull->dungeonId,
+            $this->pull->getDurationMs(),
+            $this->pull->encounterId,
+            $this->pull->keyLevel,
+            $this->pull->killedMaxHp,
+            $npcs,
+            $this->partySpecIds,
+            $this->pull->playerDeaths,
+            $this->pullIndex,
+            $this->runIndex,
+        );
     }
 }

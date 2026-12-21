@@ -8,19 +8,33 @@ interface CacheServiceInterface
 
     public function setCacheEnabled(bool $cacheEnabled): self;
 
+    /**
+     * @template T
+     *
+     * @param  (\Closure(): T)|T $value
+     * @return T
+     */
     public function rememberWhen(bool $condition, string $key, mixed $value, mixed $ttl = null): mixed;
 
+    /**
+     * @template T
+     *
+     * @param  (\Closure(): T)|T $value
+     * @return T
+     */
     public function remember(string $key, mixed $value, mixed $ttl = null): mixed;
 
     /**
      * Remembers a value in a single Redis hash, keyed by field. All fields of a hash can then be dropped in one
      * operation with {@see self::dropHashCache()}, regardless of how many fields exist.
      *
-     * @param  \Closure|mixed                $value
+     * @template T
+     *
+     * @param  (\Closure(): T)|T             $value
      * @param  bool|array<int, class-string> $allowedClasses The classes the cached value may be unserialized
      *                                                       into: false refuses every class, true allows all,
      *                                                       an array allows only the class names it lists.
-     * @return \Closure|mixed|null
+     * @return T
      */
     public function rememberInHash(string $hashKey, string $field, mixed $value, mixed $ttl = null, bool|array $allowedClasses = false): mixed;
 
