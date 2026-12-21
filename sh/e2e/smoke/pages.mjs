@@ -12,8 +12,9 @@ export const STUBS = [{
 }];
 
 /**
- * `name` is the key of the page's path in the fixtures (tests/Browser/SmokeFixtures.php). `selectors` only match on the
- * intended page once its scripts have run.
+ * `name` is the key of the page's path in the fixtures (tests/Browser/SmokeFixtures.php). `selectors` identify the
+ * intended page and, where its scripts create any markup, include some of that. The scripts of home, discoverDungeon,
+ * npc and spell create none, so on those four only an error shows that a script did not do its work.
  *
  * @type {{name: string, signedIn: boolean, selectors: string[]}[]}
  */
@@ -30,7 +31,7 @@ export const PAGES = [
     {name: 'routeEmbed', signedIn: false, selectors: [MAP_LOADED]},
     {name: 'routeEdit', signedIn: true, selectors: ['#killzones_new_pull', '.map_killzonessidebar_killzone', MAP_LOADED]},
     {name: 'compare', signedIn: true, selectors: [MAP_LOADED]},
-    {name: 'team', signedIn: true, selectors: ['#overview']},
-    {name: 'profile', signedIn: true, selectors: ['#profile']},
+    {name: 'team', signedIn: true, selectors: ['#team_members_table tbody tr']},
+    {name: 'profile', signedIn: true, selectors: ['#profile', '.password-strength__text']},
     {name: 'mapping', signedIn: true, selectors: [MAP_LOADED]},
 ];

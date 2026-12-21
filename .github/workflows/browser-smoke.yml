@@ -42,6 +42,7 @@ jobs:
             rc=0
             git diff --quiet HEAD^1 HEAD -- \
               resources/assets resources/views routes scripts/build lang/en_US/js.php \
+              app/Logic/MapContext app/Http/View database/factories \
               package.json package-lock.json .nvmrc \
               sh/e2e/smoke tests/Browser .github/workflows/browser-smoke.yml \
               .github/actions/php-ci-setup scripts/ci/compose-up.sh docker-compose.ci.yml .env.ci.example || rc=$?

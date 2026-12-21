@@ -117,17 +117,28 @@ class SmokeFixtures
         }
     }
 
+    /**
+     * The newest dungeon of the latest season that started. Between an expansion's release and its first season there
+     * is no current season, so that one can not be asked for.
+     */
     private function findDungeon(): Dungeon
     {
-        $region = GameServerRegion::getDefaultRegion();
-
         return Dungeon::query()
             ->with('floors')
+            ->active()
             ->where('heatmap_enabled', true)
-            ->orderByDesc('id')
             ->get()
-            ->first(fn(Dungeon $dungeon): bool => $this->seasonService->getCurrentSeasonForDungeon($dungeon, $region) !== null)
-            ?? throw new RuntimeException('No dungeon with a heatmap in the current season');
+            ->map(fn(Dungeon $dungeon): array => [
+                'dungeon' => $dungeon,
+                'season'  => $this->seasonService->getMostRecentSeasonForDungeon($dungeon),
+            ])
+            ->filter(static fn(array $candidate): bool => $candidate['season'] !== null)
+            ->sortByDesc(static fn(array $candidate): array => [
+                $candidate['season']->start->getTimestamp(),
+                $candidate['dungeon']->id,
+            ])
+            ->first()['dungeon']
+            ?? throw new RuntimeException('No active dungeon with a heatmap has had a season');
     }
 
     private function getMappingVersion(Dungeon $dungeon): MappingVersion
@@ -205,7 +216,6 @@ class SmokeFixtures
         return array_map(static fn(array $route): string => route($route[0], $route[1] ?? [], false), [
             'home'            => ['home'],
             'newRoute'        => ['dungeonroute.new'],
-            'discover'        => ['dungeonroutes.gameVersion', ['gameVersion' => $gameVersion]],
             'discoverDungeon' => ['dungeonroutes.discoverdungeon', $dungeonParameters],
             'search'          => ['dungeon.dungeonroute.search.gameversion.dungeon', $dungeonParameters],
             'explore'         => ['dungeon.explore.gameversion.view', $dungeonParameters],
