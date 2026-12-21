@@ -303,6 +303,17 @@ class Spell extends Model implements MappingModelInterface
     }
 
     /**
+     * Whether `dispel_type` carries no information worth showing in the tooltip - a dispel type of
+     * none, n/a or unknown, or a value that isn't a recognised prefixed translation key
+     * (legacy/unprefixed data, drift).
+     */
+    public function hasUninformativeDispelType(): bool
+    {
+        return in_array($this->dispel_type, self::UNINFORMATIVE_DISPEL_TYPES, true)
+            || !in_array($this->dispel_type, SpellDispelType::translationKeys(), true);
+    }
+
+    /**
      * The imported description for `$gameLocale`, or null when there is none - always for English, whose
      * description lives on the spell itself, so no relation is read for an English visitor.
      *
@@ -322,17 +333,6 @@ class Spell extends Model implements MappingModelInterface
         }
 
         return $this->descriptionTranslations->firstWhere('locale', $gameLocale->value);
-    }
-
-    /**
-     * Whether `dispel_type` carries no information worth showing in the tooltip - a dispel type of
-     * none, n/a or unknown, or a value that isn't a recognised prefixed translation key
-     * (legacy/unprefixed data, drift).
-     */
-    private function hasUninformativeDispelType(): bool
-    {
-        return in_array($this->dispel_type, self::UNINFORMATIVE_DISPEL_TYPES, true)
-            || !in_array($this->dispel_type, SpellDispelType::translationKeys(), true);
     }
 
     public function getWowheadUrlAttribute(): string

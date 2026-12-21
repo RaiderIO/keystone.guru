@@ -3,6 +3,7 @@
 namespace Tests\Feature\Console\Commands\Npc;
 
 use App\Models\Spell\Spell;
+use App\Models\Spell\SpellDispelType;
 use App\Service\Npc\NpcSpellVisibilityServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -35,6 +36,28 @@ final class HideDuplicateSpellsTest extends PublicTestCase
             $this->assertTrue($this->findNpcSpell($npc, self::MIDDLE_SPELL_ID)->hidden_for_npc);
             $this->assertFalse($this->findNpcSpell($npc, self::UNIQUE_SPELL_ID)->hidden_for_npc);
             $this->assertFalse(Spell::query()->findOrFail(self::SPARSE_SPELL_ID)->hidden_on_map);
+        } finally {
+            $this->deleteSameNameSpells();
+        }
+    }
+
+    #[Test]
+    public function handle_givenSpellThatCannotBeDispelledBesideOneThatCan_returnsSuccessKeepingTheDispellableOneVisible(): void
+    {
+        // Arrange - equal in every other respect, so on a tie the lowest spell id, the undispellable one, would win
+        $this->createSameNameSpells();
+
+        try {
+            Spell::query()->whereKey(self::SPARSE_SPELL_ID)->update(['dispel_type' => SpellDispelType::NotAvailable->translationKey()]);
+            Spell::query()->whereKey(self::MIDDLE_SPELL_ID)->update(['cast_time' => null]);
+            $npc = $this->createNpcWithSpells([self::SPARSE_SPELL_ID, self::MIDDLE_SPELL_ID]);
+
+            // Act
+            $this->artisan('npc:hideduplicatespells', ['--npc' => [$npc->id]])->assertExitCode(0);
+
+            // Assert
+            $this->assertFalse($this->findNpcSpell($npc, self::MIDDLE_SPELL_ID)->hidden_for_npc);
+            $this->assertTrue($this->findNpcSpell($npc, self::SPARSE_SPELL_ID)->hidden_for_npc);
         } finally {
             $this->deleteSameNameSpells();
         }

@@ -57,7 +57,7 @@ class NpcSpellVisibilityService implements NpcSpellVisibilityServiceInterface
             + (int)($spell->duration > 0)
             + (int)($spell->cooldown_ms > 0)
             + (int)!empty($spell->description_template)
-            + (int)!empty($spell->dispel_type)
+            + (int)!$spell->hasUninformativeDispelType()
             + (int)!empty($spell->mechanic)
             + (int)($spell->schools_mask > 0)
             + (int)($spell->miss_types_mask > 0)
