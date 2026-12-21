@@ -36,9 +36,6 @@ class RoleAwareScopeRepository extends ScopeRepository
         ?string               $authCodeId = null,
     ): array {
         $finalizedScopes = parent::finalizeScopes($scopes, $grantType, $clientEntity, $userIdentifier, $authCodeId);
-        if ($finalizedScopes === []) {
-            return [];
-        }
 
         $user                = $userIdentifier === null ? null : User::query()->find($userIdentifier);
         $availableScopes     = ApiTokenScope::availableTo($user);
@@ -50,9 +47,12 @@ class RoleAwareScopeRepository extends ScopeRepository
                 : in_array($scope->getIdentifier(), $availableScopes, true),
         ));
 
-        // RFC 6749 section 3.3: a token without any scope is not what the client asked for
-        if ($userAvailableScopes === []) {
-            throw OAuthServerException::invalidScope($finalizedScopes[0]->getIdentifier());
+        // RFC 6749 section 3.3: only a request that names no scope is answered with a token without any
+        if ($userAvailableScopes === [] && $scopes !== []) {
+            throw OAuthServerException::invalidScope(implode(' ', array_map(
+                static fn(ScopeEntityInterface $scope): string => $scope->getIdentifier(),
+                $scopes,
+            )));
         }
 
         return $userAvailableScopes;

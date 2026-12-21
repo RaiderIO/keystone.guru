@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Overrides\AiLocaleMessageSelector;
 use App\Overrides\CustomRateLimiter;
 use App\Overrides\EmptyTranslationFallbackTranslator;
+use App\Overrides\GrantedScopeBearerTokenResponse;
 use App\Overrides\RoleAwareScopeRepository;
 use App\Overrides\TextareaEscapingHtml;
 use App\Service\User\ApiTokenScope;
@@ -256,5 +257,7 @@ class AppServiceProvider extends ServiceProvider
         Passport::personalAccessTokensExpireIn(CarbonInterval::days(config('keystoneguru.api.authentication.personal_access_token_lifetime_days')));
 
         Passport::authorizationView('oauth.authorize');
+        // The authorization server clones this instance for every token response, so it never holds a token itself
+        Passport::useAuthorizationServerResponseType(new GrantedScopeBearerTokenResponse());
     }
 }

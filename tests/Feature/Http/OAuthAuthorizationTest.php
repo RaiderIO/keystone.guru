@@ -173,6 +173,7 @@ final class OAuthAuthorizationTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $this->assertSame($expectedScopes, $this->activeTokenScopes($user));
+        $response->assertJsonPath('scope', implode(' ', $expectedScopes));
     }
 
     /**
@@ -204,6 +205,49 @@ final class OAuthAuthorizationTest extends PublicTestCase
         $this->assertSame('invalid_scope', $query['error'] ?? null);
         $this->assertSame('oauth-test-state', $query['state'] ?? null);
         $this->assertNull(session('authRequest'));
+    }
+
+    #[Test]
+    #[DataProvider('authorize_givenWildcardScope_redirectsToTheClientWithInvalidScope_dataProvider')]
+    public function authorize_givenWildcardScope_redirectsToTheClientWithInvalidScope(string $roleName): void
+    {
+        // Arrange
+        $user = $this->createUser($roleName);
+
+        // Act
+        $response = $this->actingAs($user)->get($this->authorizeUrl(['*']));
+
+        // Assert
+        $response->assertRedirect();
+        $this->assertStringStartsWith(self::REDIRECT_URI, (string)$response->headers->get('Location'));
+        $this->assertSame('invalid_scope', $this->redirectQuery($response)['error'] ?? null);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function authorize_givenWildcardScope_redirectsToTheClientWithInvalidScope_dataProvider(): array
+    {
+        return [
+            'user'  => [Role::ROLE_USER],
+            'admin' => [Role::ROLE_ADMIN],
+        ];
+    }
+
+    #[Test]
+    public function token_givenConsentWithoutARequestedScope_carriesNoScopeAndStatesNone(): void
+    {
+        // Arrange
+        $user = $this->createUser();
+        $code = $this->approve($user, []);
+
+        // Act
+        $response = $this->exchangeCode($code);
+
+        // Assert
+        $response->assertOk();
+        $this->assertSame([], $this->activeTokenScopes($user));
+        $response->assertJsonMissingPath('scope');
     }
 
     #[Test]
@@ -291,6 +335,7 @@ final class OAuthAuthorizationTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $this->assertSame($expectedScopes, $this->activeTokenScopes($user));
+        $response->assertJsonPath('scope', implode(' ', $expectedScopes));
     }
 
     /**
@@ -436,31 +481,38 @@ final class OAuthAuthorizationTest extends PublicTestCase
             $consentPage->assertOk();
             $tokenResponse->assertOk();
             $this->assertSame(ApiTokenScope::mcpScopes(), $issuedScopes);
+            $tokenResponse->assertJsonPath('scope', 'routes:read routes:write');
             $refreshResponse->assertOk();
             $this->assertSame(ApiTokenScope::mcpScopes(), $this->activeTokenScopes($user));
+            $refreshResponse->assertJsonPath('scope', 'routes:read routes:write');
         } finally {
             Client::query()->whereKey($clientId)->delete();
         }
     }
 
     /**
-     * @param list<ApiTokenScope> $scopes
+     * @param list<ApiTokenScope|string> $scopes
      */
     private function authorizeUrl(array $scopes = [ApiTokenScope::RoutesRead]): string
     {
+        $scopeIds = array_map(
+            static fn(ApiTokenScope|string $scope): string => $scope instanceof ApiTokenScope ? $scope->value : $scope,
+            $scopes,
+        );
+
         return route('passport.authorizations.authorize', [
             'client_id'     => $this->client?->getKey(),
             'redirect_uri'  => self::REDIRECT_URI,
             'response_type' => 'code',
-            'scope'         => implode(' ', array_column($scopes, 'value')),
             'state'         => 'oauth-test-state',
+            ...($scopeIds === [] ? [] : ['scope' => implode(' ', $scopeIds)]),
         ]);
     }
 
     /**
      * Opens the consent page and approves it.
      *
-     * @param list<ApiTokenScope> $scopes
+     * @param list<ApiTokenScope|string> $scopes
      */
     private function approve(User $user, array $scopes): string
     {
