@@ -9,6 +9,7 @@ use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcType;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFacts;
+use App\Service\CombatLog\DataExtractors\CreateMissingNpc\NpcSighting;
 use App\Service\CombatLog\DataExtractors\Logging\CreateMissingNpcDataExtractorLoggingInterface;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -32,28 +33,28 @@ class CreateMissingNpcFactsPersister
         }
 
         $existingNpcIds = Npc::query()
-            ->whereIn('id', array_column($facts->npcSightings, 'npc_id'))
+            ->whereIn('id', array_map(static fn(NpcSighting $sighting) => $sighting->npcId, $facts->npcSightings))
             ->pluck('id')
             ->flip();
 
         foreach ($facts->npcSightings as $sighting) {
-            if ($existingNpcIds->has($sighting['npc_id'])) {
+            if ($existingNpcIds->has($sighting->npcId)) {
                 continue;
             }
 
-            if ($sighting['name'] === null) {
-                $this->log->extractDataNpcNameNotFound($sighting['npc_id']);
-
-                continue;
-            }
-
-            if ($sighting['has_owner']) {
-                $this->log->extractDataNpcWasAPet($sighting['npc_id'], $sighting['name']);
+            if ($sighting->name === null) {
+                $this->log->extractDataNpcNameNotFound($sighting->npcId);
 
                 continue;
             }
 
-            $this->createNpc($result, $sighting['npc_id'], $sighting['name'], $sighting['dungeon_id']);
+            if ($sighting->hasOwner) {
+                $this->log->extractDataNpcWasAPet($sighting->npcId, $sighting->name);
+
+                continue;
+            }
+
+            $this->createNpc($result, $sighting->npcId, $sighting->name, $sighting->dungeonId);
         }
     }
 

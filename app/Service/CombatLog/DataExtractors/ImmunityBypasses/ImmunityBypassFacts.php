@@ -10,23 +10,20 @@ use UnexpectedValueException;
  * confirmation.
  *
  * Whether the database already has the spell, its category and the property are decided when the facts are applied.
- *
- * @phpstan-type BypassRow array{dungeon_id: int, npc_id: int, property: string, spell_id: int}
- * @phpstan-type ImmunityBypassFactsArray array{bypasses: list<BypassRow>, extractor: string}
  */
 final readonly class ImmunityBypassFacts
 {
     public const string EXTRACTOR = 'immunitybypass';
 
     /**
-     * @param list<BypassRow> $bypasses
+     * @param list<ImmunityBypass> $bypasses
      */
     public function __construct(public array $bypasses = [])
     {
     }
 
     /**
-     * @param ImmunityBypassFactsArray $facts as the FactSet schema validated it
+     * @param array<string, mixed> $facts as the FactSet schema validated it
      *
      * @throws UnexpectedValueException when a bypass carries a property no immunity definition has
      */
@@ -42,29 +39,19 @@ final readonly class ImmunityBypassFacts
                 throw new UnexpectedValueException(sprintf('bypasses row %d is malformed', $index));
             }
 
-            $bypasses[] = [
-                'dungeon_id' => $row['dungeon_id'],
-                'npc_id'     => $row['npc_id'],
-                'property'   => $row['property'],
-                'spell_id'   => $row['spell_id'],
-            ];
+            $bypasses[] = ImmunityBypass::fromArray($row);
         }
 
         return new self($bypasses);
     }
 
     /**
-     * @return array{bypasses: list<BypassRow>, extractor: string}
+     * @return array<string, mixed>
      */
     public function toArray(): array
     {
         return [
-            'bypasses' => array_map(static fn(array $row) => [
-                'dungeon_id' => $row['dungeon_id'],
-                'npc_id'     => $row['npc_id'],
-                'property'   => $row['property'],
-                'spell_id'   => $row['spell_id'],
-            ], $this->bypasses),
+            'bypasses'  => array_map(static fn(ImmunityBypass $bypass) => $bypass->toArray(), $this->bypasses),
             'extractor' => self::EXTRACTOR,
         ];
     }

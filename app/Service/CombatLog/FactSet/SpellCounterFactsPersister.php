@@ -14,6 +14,9 @@ use App\Models\Spell\SpellDungeon;
 use App\Models\Spell\SpellMechanic;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\DataExtractors\Logging\SpellCounterDataExtractorLoggingInterface;
+use App\Service\CombatLog\DataExtractors\SpellCounter\AbandonedCastCandidate;
+use App\Service\CombatLog\DataExtractors\SpellCounter\LaterCounterCandidate;
+use App\Service\CombatLog\DataExtractors\SpellCounter\RemovalCandidate;
 use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFacts;
 use App\Service\CombatLog\DataExtractors\SpellCounter\SpellCounterFactsCollector;
 use App\Service\CombatLog\DataExtractors\SpellCounters\SpellCounterDefinitionInterface;
@@ -230,10 +233,10 @@ class SpellCounterFactsPersister
     {
         $spellIds = [];
         foreach ($facts->candidates as $candidate) {
-            if ($candidate['kind'] === SpellCounterFacts::KIND_REMOVAL) {
-                $spellIds[] = $candidate['removed_spell_id'];
-            } elseif ($candidate['kind'] === SpellCounterFacts::KIND_ABANDONED_CAST) {
-                array_push($spellIds, ...$candidate['debuff_spell_ids']);
+            if ($candidate instanceof RemovalCandidate) {
+                $spellIds[] = $candidate->removedSpellId;
+            } elseif ($candidate instanceof AbandonedCastCandidate) {
+                array_push($spellIds, ...$candidate->debuffSpellIds);
             }
         }
 
@@ -288,20 +291,20 @@ class SpellCounterFactsPersister
         /** @var array<int, int> $waitingRemovals candidate index => its log time, for the removals no counter explained yet */
         $waitingRemovals = [];
         foreach ($facts->candidates as $index => $candidate) {
-            if ($candidate['kind'] === SpellCounterFacts::KIND_REMOVAL) {
+            if ($candidate instanceof RemovalCandidate) {
                 // The duration is that of the debuff that was actually removed, not of the cast it is attributed to
-                $duration = $columnsBySpellId->get($candidate['removed_spell_id'])?->duration;
+                $duration = $columnsBySpellId->get($candidate->removedSpellId)?->duration;
                 $duration = $duration === null ? null : (int)$duration;
-                if ($duration !== null && $duration > 0 && $candidate['lifetime_ms'] >= $duration - SpellCounterFactsCollector::EPSILON_MS) {
-                    $this->log->extractDataDebuffExpiredNaturally($candidate['removed_spell_id'], $candidate['lifetime_ms'], $duration);
+                if ($duration !== null && $duration > 0 && $candidate->lifetimeMs >= $duration - SpellCounterFactsCollector::EPSILON_MS) {
+                    $this->log->extractDataDebuffExpiredNaturally($candidate->removedSpellId, $candidate->lifetimeMs, $duration);
 
                     continue;
                 }
 
-                foreach ($candidate['properties'] as $property) {
-                    if ($isStrippable($property, $candidate['removed_spell_id'])) {
-                        if (!$candidate['blocked']) {
-                            $record($candidate['attributed_spell_id'], $property, $candidate['npc_id'], $candidate['dungeon_id'], $candidate['signature']);
+                foreach ($candidate->properties as $property) {
+                    if ($isStrippable($property, $candidate->removedSpellId)) {
+                        if (!$candidate->blocked) {
+                            $record($candidate->attributedSpellId, $property, $candidate->npcId, $candidate->dungeonId, $candidate->signature);
                         }
 
                         continue 2;
@@ -309,27 +312,28 @@ class SpellCounterFactsPersister
                 }
 
                 // No counter cast yet - it may still arrive within EPSILON_MS
-                $waitingRemovals[$index] = $candidate['ts'];
-                $waitingRemovals         = array_filter($waitingRemovals, static fn(int $ts) => $candidate['ts'] - $ts <= SpellCounterFactsCollector::EPSILON_MS);
-            } elseif ($candidate['kind'] === SpellCounterFacts::KIND_LATER_COUNTER) {
-                $removal = $facts->candidates[$candidate['removal']];
-                if (!isset($waitingRemovals[$candidate['removal']]) || !$isStrippable($candidate['property'], $removal['removed_spell_id'])) {
+                $waitingRemovals[$index] = $candidate->ts;
+                $waitingRemovals         = array_filter($waitingRemovals, static fn(int $ts) => $candidate->ts - $ts <= SpellCounterFactsCollector::EPSILON_MS);
+            } elseif ($candidate instanceof LaterCounterCandidate) {
+                /** @var RemovalCandidate $removal */
+                $removal = $facts->candidates[$candidate->removal];
+                if (!isset($waitingRemovals[$candidate->removal]) || !$isStrippable($candidate->property, $removal->removedSpellId)) {
                     continue;
                 }
 
-                if (!$removal['blocked']) {
-                    $record($removal['attributed_spell_id'], $candidate['property'], $removal['npc_id'], $candidate['dungeon_id'], $removal['signature']);
+                if (!$removal->blocked) {
+                    $record($removal->attributedSpellId, $candidate->property, $removal->npcId, $candidate->dungeonId, $removal->signature);
                 }
-            } else {
-                foreach ($candidate['debuff_spell_ids'] as $debuffSpellId) {
+            } elseif ($candidate instanceof AbandonedCastCandidate) {
+                foreach ($candidate->debuffSpellIds as $debuffSpellId) {
                     if (in_array($columnsBySpellId->get($debuffSpellId)?->mechanic, $castDisturbingMechanics, true)) {
-                        $this->log->extractDataAbandonedCastWasDisturbed($candidate['npc_id'], $candidate['spell_id']);
+                        $this->log->extractDataAbandonedCastWasDisturbed($candidate->npcId, $candidate->spellId);
 
                         continue 2;
                     }
                 }
 
-                $record($candidate['spell_id'], $candidate['property'], $candidate['npc_id'], $candidate['dungeon_id'], 'C');
+                $record($candidate->spellId, $candidate->property, $candidate->npcId, $candidate->dungeonId, 'C');
             }
         }
 
