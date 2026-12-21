@@ -10,6 +10,12 @@ export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
     static RATING_BAD = 'bad';
     static RATING_NONE = 'none';
 
+    /** How much of the marker's width the font size takes: four characters are about twice as wide as they are high */
+    static FONT_SIZE_FACTOR = 0.45;
+
+    /** In pixels; a smaller score cannot be read, so it is left out */
+    static MIN_FONT_SIZE = 8;
+
     constructor(enemyvisual) {
         super(enemyvisual);
 
@@ -120,7 +126,7 @@ export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
         let mainVisualData = $.extend({}, getHandlebarsDefaultVariables(), {
             id: this.enemyvisual.enemy.id,
             display_text: displayText,
-            width: this._getTextWidth(displayText.length),
+            width: this._getFontSize(),
         });
 
         data.main_visual_html = template(mainVisualData);
@@ -133,12 +139,13 @@ export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
      */
     getCanvasContent() {
         let displayText = this._getDisplayText();
+        let fontSize = this._getFontSize();
 
         return {
             classes: 'enemy_icon_npc_enemy_worth_inner',
             imageUrl: null,
-            text: displayText === '' ? null :
-                {value: displayText, classes: 'my-auto w-100', fontSize: this._getTextWidth(displayText.length)},
+            text: displayText === '' || fontSize === 0 ? null :
+                {value: displayText, classes: 'my-auto w-100', fontSize: fontSize},
         };
     }
 
@@ -157,12 +164,21 @@ export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
         return EnemyVisualMainEnemyWorth.formatScore(this._getScore());
     }
 
+    /**
+     * @returns {Number} The font size of the score in pixels, or 0 when the marker is too small for a readable one.
+     * @private
+     */
+    _getFontSize() {
+        let fontSize = Math.round(this.enemyvisual.mainVisual.getSize().iconSize[0] * EnemyVisualMainEnemyWorth.FONT_SIZE_FACTOR);
+
+        return fontSize < EnemyVisualMainEnemyWorth.MIN_FONT_SIZE ? 0 : fontSize;
+    }
+
     refreshSize() {
         super.refreshSize();
 
-        let displayText = this._getDisplayText();
         $(`#map_enemy_visual_${this.enemyvisual.enemy.id}_enemy_worth`)
-            .css('font-size', `${this._getTextWidth(displayText.length)}px`)
+            .css('font-size', `${this._getFontSize()}px`)
         ;
     }
 

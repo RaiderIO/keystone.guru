@@ -706,6 +706,15 @@ return [
                 'remove_kill_area' => 'Remove kill area',
                 'delete_killzone'  => 'Delete pull',
             ],
+            'enemyworthlegend' => [
+                'label'   => 'Worth score colours',
+                'great'   => 'Great (+1.5 and up)',
+                'good'    => 'Good (+0.5 and up)',
+                'average' => 'Average',
+                'poor'    => 'Poor (-0.5 and below)',
+                'bad'     => 'Bad (-1.5 and below)',
+                'none'    => 'No score',
+            ],
             'routelegend' => [
                 'label'             => 'Routes on the map',
                 'differences'       => 'Differences',

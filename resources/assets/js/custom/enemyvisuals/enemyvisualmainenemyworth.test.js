@@ -42,6 +42,15 @@ function makeWorthVisual(mapContext) {
     return new EnemyVisualMainEnemyWorth(enemyVisual);
 }
 
+/**
+ * @param {EnemyVisualMainEnemyWorth} visual
+ * @param {Number} width In pixels
+ */
+function setMarkerWidth(visual, width) {
+    visual.getSize = () => ({iconSize: [width, width]});
+    visual.enemyvisual.mainVisual = visual;
+}
+
 afterEach(() => {
     globalThis.getState = () => false;
 });
@@ -145,7 +154,7 @@ describe('EnemyVisualMainEnemyWorth', () => {
         // Arrange
         const mapContext = makeMapContext(MapContextDungeonRoute, {levelMin: 4});
         const visual = makeWorthVisual(mapContext);
-        visual._getTextWidth = (textLength) => 20 + textLength;
+        setMarkerWidth(visual, 40);
 
         // Act
         const content = visual.getCanvasContent();
@@ -154,7 +163,7 @@ describe('EnemyVisualMainEnemyWorth', () => {
         expect(content).toEqual({
             classes: 'enemy_icon_npc_enemy_worth_inner',
             imageUrl: null,
-            text: {value: '+1.5', classes: 'my-auto w-100', fontSize: 24},
+            text: {value: '+1.5', classes: 'my-auto w-100', fontSize: 18},
         });
     });
 
@@ -162,11 +171,46 @@ describe('EnemyVisualMainEnemyWorth', () => {
         // Arrange
         const mapContext = makeMapContext(MapContextDungeonRoute, {levelMin: 4, npcWorthScores: {}});
         const visual = makeWorthVisual(mapContext);
+        setMarkerWidth(visual, 40);
 
         // Act
         const content = visual.getCanvasContent();
 
         // Assert
         expect(content.text).toBeNull();
+    });
+
+    test.each([
+        [17, 8],
+        [16, null],
+        [12, null],
+    ])('getCanvasContent_givenMarkerOf%spx_drawsAReadableScoreOrNone', (markerWidth, expectedFontSize) => {
+        // Arrange
+        const visual = makeWorthVisual(makeMapContext(MapContextDungeonRoute, {levelMin: 4}));
+        setMarkerWidth(visual, markerWidth);
+
+        // Act
+        const content = visual.getCanvasContent();
+
+        // Assert
+        expect(content.text?.fontSize ?? null).toBe(expectedFontSize);
+    });
+
+    test.each([
+        [40, '18px'],
+        [12, '0px'],
+    ])('refreshSize_givenMarkerOf%spx_sizesTheDomScoreTo%s', (markerWidth, expectedFontSize) => {
+        // Arrange
+        globalThis.$ = globalThis.jQuery = require('jquery');
+        document.body.innerHTML = '<div id="map_enemy_visual_1_enemy_worth" style="font-size: 30px;"></div>';
+        const visual = makeWorthVisual(makeMapContext(MapContextDungeonRoute, {levelMin: 4}));
+        setMarkerWidth(visual, markerWidth);
+
+        // Act
+        visual.refreshSize();
+
+        // Assert
+        expect(document.getElementById('map_enemy_visual_1_enemy_worth').style.fontSize).toBe(expectedFontSize);
+        document.body.innerHTML = '';
     });
 });

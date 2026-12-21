@@ -385,6 +385,8 @@ $getFloorSwitchFloors = static fn() => $floorSwitchFloors ?? ($isAdmin ? $dungeo
         ])
     @endif
 
+    @include('common.maps.controls.enemyworthlegend')
+
     @if(isset($show['controls']['pulls']) && $show['controls']['pulls'])
         @include('common.maps.controls.pulls', [
             'showAds' => $showAds && !$adFree,

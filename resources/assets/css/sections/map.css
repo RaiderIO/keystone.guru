@@ -971,23 +971,63 @@
 }
 
 /** Green to red by NpcWorthScore::getRating(); enemies without a score stay a muted grey that reads as "no data" */
+.enemy_worth_legend .worth_great,
 .enemy_icon_npc_enemy_worth .worth_great {
     background-color: #15c415 !important;
 }
+.enemy_worth_legend .worth_good,
 .enemy_icon_npc_enemy_worth .worth_good {
     background-color: #9bd334 !important;
 }
+.enemy_worth_legend .worth_average,
 .enemy_icon_npc_enemy_worth .worth_average {
     background-color: #e6cf2e !important;
 }
+.enemy_worth_legend .worth_poor,
 .enemy_icon_npc_enemy_worth .worth_poor {
     background-color: #ff8c1a !important;
 }
+.enemy_worth_legend .worth_bad,
 .enemy_icon_npc_enemy_worth .worth_bad {
     background-color: #dc3c3c !important;
 }
+.enemy_worth_legend .worth_none,
 .enemy_icon_npc_enemy_worth .worth_none {
     background-color: #6c727a !important;
+}
+
+/* Beside the rail with its labels shown, below the header */
+ul.enemy_worth_legend {
+    position: fixed;
+    top: calc(var(--ksg-header-height, 0px) + 0.5rem);
+    left: 10rem;
+    z-index: 1000;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    max-width: calc(100vw - 11rem);
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    color: var(--theme-text-contrast);
+    background-color: var(--theme-bg-card);
+    border: 1px solid var(--theme-border-subtle);
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    list-style: none;
+    pointer-events: none;
+}
+
+.enemy_worth_legend[hidden] {
+    display: none;
+}
+
+.enemy_worth_legend_swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.25rem;
+    border-radius: 100%;
+    vertical-align: -0.1rem;
 }
 
 .enemy_icon_npc_enemy_group_inner,

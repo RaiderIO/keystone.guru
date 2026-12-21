@@ -1,5 +1,5 @@
 import {AdminDungeonMap} from '../../../admin/admindungeonmap.js';
-import {ENVIRONMENT_LOCAL, MAP_FACADE_STYLE_FACADE, MAP_FACADE_STYLE_SPLIT_FLOORS, MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH, c, cookieDefaultAttributes, setCookieDefaultAttributes} from '../../../constants.js';
+import {DISPLAY_TYPE_ENEMY_WORTH, ENVIRONMENT_LOCAL, MAP_FACADE_STYLE_FACADE, MAP_FACADE_STYLE_SPLIT_FLOORS, MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH, c, cookieDefaultAttributes, setCookieDefaultAttributes} from '../../../constants.js';
 import {DungeonMap} from '../../../dungeonmap.js';
 import {MapContextLiveSession} from '../../../mapcontext/mapcontextlivesession.js';
 import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.js';
@@ -492,6 +492,18 @@ export class CommonMapsMap extends InlineCode {
             // Now toggled this visual on
             $this.addClass('active');
         });
+
+        getState().register(StateManager.SIGNALS.ENEMYDISPLAYTYPE_CHANGED, this, this._refreshEnemyWorthLegend.bind(this));
+        this._refreshEnemyWorthLegend();
+    }
+
+    /**
+     * Shows the legend of the worth score colours only while enemies are coloured by it.
+     *
+     * @private
+     */
+    _refreshEnemyWorthLegend() {
+        $('#enemy_worth_legend').prop('hidden', getState().getEnemyDisplayType() !== DISPLAY_TYPE_ENEMY_WORTH);
     }
 
     /**
@@ -1097,5 +1109,6 @@ export class CommonMapsMap extends InlineCode {
 
         getState().unregister(StateManager.SIGNALS.SNACKBAR_ADD, this);
         getState().unregister(StateManager.SIGNALS.SNACKBAR_REMOVE, this);
+        getState().unregister(StateManager.SIGNALS.ENEMYDISPLAYTYPE_CHANGED, this);
     }
 }
