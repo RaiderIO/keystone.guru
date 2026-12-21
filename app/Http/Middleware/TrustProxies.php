@@ -43,14 +43,12 @@ class TrustProxies extends Middleware
     }
 
     /**
-     * Every hop in front of the application has to be trusted before Symfony will walk the
-     * X-Forwarded-For chain back to the visitor. Requests arrive as
-     * visitor -> CloudFlare -> ALB -> here, and the ALB runs with
+     * Requests arrive as visitor -> CloudFlare -> ALB -> here, and the ALB runs with
      * routing.http.xff_header_processing.mode=append, so what lands is
      * `X-Forwarded-For: <visitor>, <cloudflare edge>` with the ALB as the connecting peer.
      *
-     * Trusting only CloudFlare's ranges left that peer untrusted, which stops the chain being
-     * walked at all, and $request->ip() then returned the load balancer's own ENI for every
+     * The ALB has to be trusted along with CloudFlare: an untrusted peer stops Symfony from reading the
+     * forwarded headers at all, and $request->ip() then returns the load balancer's own ENI for every
      * request - collapsing every anonymous visitor into one bucket for rate limiting and IP
      * bans (#4536).
      */
@@ -64,10 +62,17 @@ class TrustProxies extends Middleware
 
             /** @var array<int, string> $vpcCidrs */
             $vpcCidrs = config('keystoneguru.trusted_proxies.vpc_cidrs');
+            $ownPeers = array_merge($vpcCidrs, self::LOOPBACK_PROXIES);
 
-            $this->proxies = array_merge($cloudflareRanges, $vpcCidrs, self::LOOPBACK_PROXIES);
+            $this->proxies = array_merge($cloudflareRanges, $ownPeers);
 
-            $this->useCloudflareConnectingIp($request, $cloudflareRanges);
+            $visitorIpAddress = $this->getCloudflareConnectingIp($request, $cloudflareRanges)
+                ?? $this->getForwardedVisitorIp($request, $cloudflareRanges, $ownPeers);
+
+            // Symfony returns the address of a chain of one as the visitor, also when it lies in a trusted range
+            if ($visitorIpAddress !== null) {
+                $request->headers->set('X-Forwarded-For', $visitorIpAddress);
+            }
         } else {
             $this->proxies = null; // no trusted proxies locally
         }
@@ -77,32 +82,80 @@ class TrustProxies extends Middleware
 
     /**
      * CloudFlare sends the real visitor IP in the CF-Connecting-IP header on every proxied request.
-     * It is a single value, so it sidesteps the X-Forwarded-For chain walk which - when it fails to
-     * yield a non-trusted client entry - falls back to returning the CloudFlare edge IP itself,
-     * bucketing swaths of unrelated visitors under one IP for rate limiting. Rewriting
-     * X-Forwarded-For to this single value lets the parent middleware resolve $request->ip() to the
-     * real visitor.
      *
      * The peer is checked against CloudFlare's ranges specifically rather than against the full
      * trusted-proxy list. The load balancer is also a trusted proxy, but it is internet-facing and
      * reachable without going through CloudFlare at all, so honouring a client-settable header on
      * that hop would let anyone reaching the origin directly claim any IP they like. Behind the ALB
-     * this check therefore never passes, and the X-Forwarded-For chain walk resolves the visitor
-     * instead - which is spoof-resistant because the ALB appends the real connecting peer, leaving
-     * any forged entries to the left of it.
+     * this check therefore never passes, and the X-Forwarded-For chain resolves the visitor instead.
      *
      * @param array<int, string> $cloudflareRanges
      */
-    private function useCloudflareConnectingIp(Request $request, array $cloudflareRanges): void
+    private function getCloudflareConnectingIp(Request $request, array $cloudflareRanges): ?string
     {
-        if (!$request->headers->has('CF-Connecting-IP')) {
-            return;
-        }
-
         if (!IpUtils::checkIp((string)$request->server->get('REMOTE_ADDR', ''), $cloudflareRanges)) {
-            return;
+            return null;
         }
 
-        $request->headers->set('X-Forwarded-For', (string)$request->headers->get('CF-Connecting-IP'));
+        return $this->parseIpAddress((string)$request->headers->get('CF-Connecting-IP', ''));
+    }
+
+    /**
+     * Every hop appends the peer that connected to it, so the chain is read from the right: our own peers, then one
+     * CloudFlare edge, then the visitor that connected to that edge - whichever range the visitor's address is in.
+     * Without an edge the first address that is not ours is the client. Anything further left is the client's own claim.
+     *
+     * @param  array<int, string> $cloudflareRanges
+     * @param  array<int, string> $ownPeers
+     * @return string|null        The address of the furthest hop that is known; null when not even the peer is
+     */
+    private function getForwardedVisitorIp(Request $request, array $cloudflareRanges, array $ownPeers): ?string
+    {
+        $hops   = explode(',', implode(',', $request->headers->all('X-Forwarded-For')));
+        $hops[] = (string)$request->server->get('REMOTE_ADDR', '');
+
+        $visitorIpAddress = null;
+        $isBehindEdge     = false;
+
+        foreach (array_reverse($hops) as $hop) {
+            $ipAddress = $this->parseIpAddress($hop);
+            // A hop that hides its address does not vouch for what is on its left either
+            if ($ipAddress === null) {
+                break;
+            }
+
+            $visitorIpAddress = $ipAddress;
+
+            if ($isBehindEdge) {
+                break;
+            }
+
+            if (IpUtils::checkIp($ipAddress, $ownPeers)) {
+                continue;
+            }
+
+            if (!IpUtils::checkIp($ipAddress, $cloudflareRanges)) {
+                break;
+            }
+
+            $isBehindEdge = true;
+        }
+
+        return $visitorIpAddress;
+    }
+
+    /**
+     * A hop may carry a port: `203.0.113.7:4711` or `[2001:db8::7]:4711`.
+     */
+    private function parseIpAddress(string $hop): ?string
+    {
+        $ipAddress = trim($hop);
+
+        if (preg_match('/^\[([^\]]+)\](?::\d+)?$/D', $ipAddress, $matches) === 1
+            || preg_match('/^([\d.]+):\d+$/D', $ipAddress, $matches) === 1) {
+            $ipAddress = $matches[1];
+        }
+
+        return filter_var($ipAddress, FILTER_VALIDATE_IP) === false ? null : $ipAddress;
     }
 }
