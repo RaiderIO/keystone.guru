@@ -10,7 +10,7 @@ use Monolog\Level;
 /**
  * @method void getIdentityStart()
  * @method void getIdentityIncludedNotFound()
- * @method void getIdentityUpdatedEmailAddress(string $email)
+ * @method void getIdentityUpdatedEmailAddress(?string $email)
  * @method void getIdentityEnd(array<string, mixed> $identityResponse)
  * @method void getCampaignTiersAndBenefitsStart()
  * @method void getCampaignMembersStart()

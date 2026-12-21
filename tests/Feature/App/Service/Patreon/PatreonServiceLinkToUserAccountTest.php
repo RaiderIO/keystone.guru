@@ -8,9 +8,12 @@ use App\Models\Patreon\PatreonUserLink;
 use App\Models\User;
 use App\Repositories\Interfaces\Patreon\PatreonManualGrantRepositoryInterface;
 use App\Service\Patreon\Dtos\LinkToUserIdResult;
+use App\Service\Patreon\Logging\PatreonApiServiceLoggingInterface;
 use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
+use App\Service\Patreon\PatreonApiService;
 use App\Service\Patreon\PatreonApiServiceInterface;
 use App\Service\Patreon\PatreonService;
+use Patreon\API;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -342,6 +345,31 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
     }
 
     #[Test]
+    public function linkToUserAccount_givenAnUnverifiedIdentityWithoutEmailAndWithAMembership_returnsEmailNotVerified(): void
+    {
+        // Arrange
+        $existingLink = $this->createUserWithExistingLinkAndBenefit();
+
+        $events = LoggingFixtures::recordEvents($this->log);
+
+        $member = $this->member('our-member', self::CAMPAIGN_ID, self::OUR_TIER_ID);
+        unset($member['attributes']['email']);
+
+        $patreonService = $this->createPatreonService([], identityResponse: [
+            'data'     => ['id' => 'user-1', 'type' => 'user', 'attributes' => ['is_email_verified' => false]],
+            'included' => [$member],
+        ], identityResponseIsFromApi: true);
+
+        // Act
+        $result = $patreonService->linkToUserAccount($this->user(), 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(LinkToUserIdResult::EmailNotVerified, $result);
+        $this->assertSame(0, $events->count('linkToUserAccountException'));
+        $this->assertExistingLinkIsIntact($existingLink);
+    }
+
+    #[Test]
     public function linkToUserAccount_givenAVerifiedEmail_linksWithoutLoggingAnUnknownVerification(): void
     {
         // Arrange
@@ -425,10 +453,11 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
 
     /**
      * @param array<int, array<string, mixed>> $memberships
-     * @param array<string, mixed>|null        $tokens                 The token response, a successful exchange when null
-     * @param array<string, mixed>|null        $identityResponse       The identity response, one carrying the memberships when null
-     * @param bool                             $identityResponseIsNull Whether getIdentity() returns null instead
-     * @param Throwable|null                   $identityException      Thrown by getIdentity() instead of returning, when set
+     * @param array<string, mixed>|null        $tokens                    The token response, a successful exchange when null
+     * @param array<string, mixed>|null        $identityResponse          The identity response, one carrying the memberships when null
+     * @param bool                             $identityResponseIsNull    Whether getIdentity() returns null instead
+     * @param Throwable|null                   $identityException         Thrown by getIdentity() instead of returning, when set
+     * @param bool                             $identityResponseIsFromApi Whether the API client answers with $identityResponse and the real getIdentity() handles it
      */
     private function createPatreonService(
         array      $memberships,
@@ -436,8 +465,11 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         ?array     $identityResponse = null,
         bool       $identityResponseIsNull = false,
         ?Throwable $identityException = null,
+        bool       $identityResponseIsFromApi = false,
     ): PatreonService&Stub {
-        $patreonApiService = $this->createStubPublic(PatreonApiServiceInterface::class);
+        $patreonApiService = $identityResponseIsFromApi
+            ? $this->createPatreonApiServiceWithRealGetIdentity($identityResponse)
+            : $this->createStubPublic(PatreonApiServiceInterface::class);
         $patreonApiService->method('getAccessTokenFromCode')->willReturn($tokens ?? [
             'scope'         => 'identity identity[email] identity.memberships campaigns',
             'access_token'  => 'access-token',
@@ -445,11 +477,10 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
             'version'       => 2,
             'expires_in'    => 3600,
         ]);
-        $getIdentity = $patreonApiService->method('getIdentity');
         if ($identityException !== null) {
-            $getIdentity->willThrowException($identityException);
-        } else {
-            $getIdentity->willReturn($identityResponseIsNull ? null : $identityResponse ?? [
+            $patreonApiService->method('getIdentity')->willThrowException($identityException);
+        } elseif (!$identityResponseIsFromApi) {
+            $patreonApiService->method('getIdentity')->willReturn($identityResponseIsNull ? null : $identityResponse ?? [
                 'data'     => ['id' => 'user-1', 'type' => 'user', 'attributes' => ['email' => self::PATRON_EMAIL, 'is_email_verified' => true]],
                 'included' => [
                     ['id' => self::CAMPAIGN_ID, 'type' => 'campaign'],
@@ -480,6 +511,23 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         ]);
 
         return $patreonService;
+    }
+
+    /**
+     * @param array<string, mixed>|null $apiResponse
+     */
+    private function createPatreonApiServiceWithRealGetIdentity(?array $apiResponse): PatreonApiService&Stub
+    {
+        $apiClient = $this->createStubPublic(API::class);
+        $apiClient->method('get_data')->willReturn($apiResponse);
+
+        $patreonApiService = $this->getStubBuilderPublic(PatreonApiService::class)
+            ->setConstructorArgs([$this->createStubPublic(PatreonApiServiceLoggingInterface::class)])
+            ->onlyMethods(['getAccessTokenFromCode', 'getApiClient'])
+            ->getStub();
+        $patreonApiService->method('getApiClient')->willReturn($apiClient);
+
+        return $patreonApiService;
     }
 
     private function createUserWithExistingLinkAndBenefit(): PatreonUserLink
