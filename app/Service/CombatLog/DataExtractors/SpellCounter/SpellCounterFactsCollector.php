@@ -46,7 +46,6 @@ use Wotuu\WowCombatLog\SpecialEvents\ZoneChange;
  * lines produced them.
  *
  * @phpstan-type DefinitionRow array{drops_threat: bool, property: string, trigger_aura_spell_ids: list<int>, trigger_cast_spell_ids: list<int>}
- * @phpstan-import-type CandidateRow from SpellCounterFacts
  */
 final class SpellCounterFactsCollector
 {
@@ -104,7 +103,7 @@ final class SpellCounterFactsCollector
      */
     private array $recentDebuffRemovals = [];
 
-    /** @var list<CandidateRow> */
+    /** @var list<SpellCounterCandidate> */
     private array $candidates = [];
 
     /**
@@ -320,14 +319,13 @@ final class SpellCounterFactsCollector
             }
 
             if (!isset($this->blockedSpellIds[$pendingCast['spellId']])) {
-                $this->candidates[] = [
-                    'debuff_spell_ids' => array_keys($pendingCast['debuffSpellIds']),
-                    'dungeon_id'       => $dungeonId,
-                    'kind'             => SpellCounterFacts::KIND_ABANDONED_CAST,
-                    'npc_id'           => $pendingCast['npcId'],
-                    'property'         => $counterCast['definition']['property'],
-                    'spell_id'         => $pendingCast['spellId'],
-                ];
+                $this->candidates[] = new AbandonedCastCandidate(
+                    array_keys($pendingCast['debuffSpellIds']),
+                    $dungeonId,
+                    $pendingCast['npcId'],
+                    $counterCast['definition']['property'],
+                    $pendingCast['spellId'],
+                );
             }
 
             return;
@@ -361,13 +359,12 @@ final class SpellCounterFactsCollector
                 continue;
             }
 
-            $this->candidates[] = [
-                'dungeon_id' => $dungeonId,
-                'kind'       => SpellCounterFacts::KIND_LATER_COUNTER,
-                'property'   => $definition['property'],
-                'removal'    => $debuffRemoval['candidate'],
-                'ts'         => $timestamp,
-            ];
+            $this->candidates[] = new LaterCounterCandidate(
+                $dungeonId,
+                $definition['property'],
+                $debuffRemoval['candidate'],
+                $timestamp,
+            );
         }
     }
 
@@ -429,18 +426,17 @@ final class SpellCounterFactsCollector
 
         // Signature A attributes the fact to the NPC's cast, signature B to the debuff itself
         $attributedSpellId  = $activeDebuff['linkedNpcCastSpellId'] ?? $spellId;
-        $this->candidates[] = [
-            'attributed_spell_id' => $attributedSpellId,
-            'blocked'             => isset($this->blockedSpellIds[$attributedSpellId]),
-            'dungeon_id'          => $dungeonId,
-            'kind'                => SpellCounterFacts::KIND_REMOVAL,
-            'lifetime_ms'         => $timestamp - $activeDebuff['appliedAt'],
-            'npc_id'              => $activeDebuff['npcId'],
-            'properties'          => $properties,
-            'removed_spell_id'    => $spellId,
-            'signature'           => $activeDebuff['linkedNpcCastSpellId'] === null ? 'B' : 'A',
-            'ts'                  => $timestamp,
-        ];
+        $this->candidates[] = new RemovalCandidate(
+            $attributedSpellId,
+            isset($this->blockedSpellIds[$attributedSpellId]),
+            $dungeonId,
+            $timestamp - $activeDebuff['appliedAt'],
+            $activeDebuff['npcId'],
+            $properties,
+            $spellId,
+            $activeDebuff['linkedNpcCastSpellId'] === null ? 'B' : 'A',
+            $timestamp,
+        );
 
         $this->recentDebuffRemovals[] = [
             'ts'         => $timestamp,

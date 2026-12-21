@@ -1656,17 +1656,29 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             $service = app()->make(LiveSessionBufferProcessingServiceInterface::class);
             $service->processBuffer($cleanSession);
 
+            $log    = $this->createStubPublic(LiveSessionBufferProcessingServiceLoggingInterface::class);
+            $events = LoggingFixtures::recordEvents($log);
+
             // Act
             $parseException = null;
 
             try {
-                $service->processBuffer($invalidSession);
+                app()->make(LiveSessionBufferProcessingService::class, ['log' => $log])->processBuffer($invalidSession);
             } catch (CombatLogParseException $exception) {
                 $parseException = $exception;
             }
 
             // Assert
             $this->assertNull($parseException, 'An unparsable line must not fail the pass');
+            $this->assertSame(1, $events->count('processBufferSkippedUnparsableLines'));
+            $this->assertSame(
+                [3, 'this is not a combat log line'],
+                [
+                    $events->context('processBufferSkippedUnparsableLines')['count'],
+                    $events->context('processBufferSkippedUnparsableLines')['firstLine'],
+                ],
+                'Every unparsable line must be reported as skipped',
+            );
             $this->assertNotNull(self::freshModel($invalidBatch)->consumed_at, 'The batch must be consumed');
 
             $cleanKillCount = $cleanSession->enemyStates()->where('state', LiveSessionEnemyStateType::Killed)->count();

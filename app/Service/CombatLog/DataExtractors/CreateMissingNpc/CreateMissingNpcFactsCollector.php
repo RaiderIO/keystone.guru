@@ -18,7 +18,7 @@ final class CreateMissingNpcFactsCollector
     /** @var array<int, true> NPC ids already sighted or summoned in this file */
     private array $checkedNpcIds;
 
-    /** @var list<array{dungeon_id: int, has_owner: bool, name: string|null, npc_id: int}> */
+    /** @var list<NpcSighting> */
     private array $npcSightings = [];
 
     /**
@@ -67,12 +67,12 @@ final class CreateMissingNpcFactsCollector
             $name = null;
         }
 
-        $this->npcSightings[] = [
-            'dungeon_id' => $dungeonId,
-            'has_owner'  => $name !== null && $advancedData->getOwnerGuid() !== null,
-            'name'       => $name,
-            'npc_id'     => $guid->getId(),
-        ];
+        $this->npcSightings[] = new NpcSighting(
+            $dungeonId,
+            $name !== null && $advancedData->getOwnerGuid() !== null,
+            $name,
+            $guid->getId(),
+        );
     }
 
     /**

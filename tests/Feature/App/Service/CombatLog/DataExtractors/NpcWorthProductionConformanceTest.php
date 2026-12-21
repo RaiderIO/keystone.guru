@@ -100,11 +100,17 @@ final class NpcWorthProductionConformanceTest extends PublicTestCase
         // Assert
         $this->assertCount(1, $captured);
         $syntheticDungeonIds = [$first->id => 1, $second->id => 2];
-        $toSynthetic         = static fn(array $row) => ['dungeon_id' => $syntheticDungeonIds[$row['dungeon_id']] ?? -1] + $row;
         $facts               = $captured->getArrayCopy()[0];
+        // The rows carry the test's dungeons where the fixture has its synthetic ones
+        $syntheticFacts = json_decode(json_encode($facts->toArray(), FactSet::JSON_FLAGS), true, 512, JSON_THROW_ON_ERROR);
+        array_walk_recursive($syntheticFacts, static function (mixed &$value, int|string $key) use ($syntheticDungeonIds): void {
+            if ($key === 'dungeon_id') {
+                $value = $syntheticDungeonIds[$value] ?? -1;
+            }
+        });
         $this->assertSame(
             json_encode(FactSet::fromJson((string)file_get_contents(base_path(sprintf('%s/npcworth_challenge_mode.facts.json', self::FIXTURES))))->npcWorth->toArray(), FactSet::JSON_FLAGS),
-            json_encode(new NpcWorthFacts(array_map($toSynthetic, $facts->npcRows), array_map($toSynthetic, $facts->pullRows))->toArray(), FactSet::JSON_FLAGS),
+            json_encode(NpcWorthFacts::fromArray($syntheticFacts)->toArray(), FactSet::JSON_FLAGS),
         );
     }
 }

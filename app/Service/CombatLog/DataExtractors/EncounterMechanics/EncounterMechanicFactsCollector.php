@@ -43,7 +43,7 @@ final class EncounterMechanicFactsCollector
 
     private ?EncounterObservation $encounterObservation = null;
 
-    /** @var list<array{affix_ids: list<int>|null, data: string, dungeon_id: int, duration_ms: int, encounter_id: int, key_level: int|null, success: bool}> */
+    /** @var list<EncounterObservationRow> */
     private array $observations = [];
 
     /**
@@ -111,15 +111,15 @@ final class EncounterMechanicFactsCollector
             return;
         }
 
-        $this->observations[] = [
-            'affix_ids'    => $encounterObservation->affixIds,
-            'data'         => (string)json_encode($encounterObservation->toData()),
-            'dungeon_id'   => $encounterObservation->dungeonId,
-            'duration_ms'  => $encounterEnd->getTimestamp()->getTimestampMs() - $encounterObservation->startMs,
-            'encounter_id' => $encounterObservation->encounterId,
-            'key_level'    => $encounterObservation->keyLevel,
-            'success'      => $encounterEnd->getSuccess() === 1,
-        ];
+        $this->observations[] = new EncounterObservationRow(
+            $encounterObservation->affixIds,
+            (string)json_encode($encounterObservation->toData()),
+            $encounterObservation->dungeonId,
+            $encounterEnd->getTimestamp()->getTimestampMs() - $encounterObservation->startMs,
+            $encounterObservation->encounterId,
+            $encounterObservation->keyLevel,
+            $encounterEnd->getSuccess() === 1,
+        );
     }
 
     private function extractCombatLogEvent(EncounterObservation $encounterObservation, CombatLogEvent $combatLogEvent): void

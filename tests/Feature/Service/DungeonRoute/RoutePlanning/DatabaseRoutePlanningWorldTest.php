@@ -103,7 +103,7 @@ final class DatabaseRoutePlanningWorldTest extends PublicTestCase
         $enemy                    = $this->createEnemy($mappingVersion, $floor, $this->createNpcInDatabase(), 0, 0);
         /** @var array{Collection<int, EnemyPack>, Collection<int, Enemy>}|null $arguments */
         $arguments               = null;
-        $packReachabilityService = $this->createMock(PackReachabilityServiceInterface::class);
+        $packReachabilityService = $this->createStub(PackReachabilityServiceInterface::class);
         $packReachabilityService->method('getReachablePacksFrom')->willReturnCallback(
             static function (IngameXY $from, Collection $enemyPacks, Collection $standingEnemies) use (&$arguments, $enemy): array {
                 $arguments = [$enemyPacks, $standingEnemies];

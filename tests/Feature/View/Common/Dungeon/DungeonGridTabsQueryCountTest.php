@@ -122,8 +122,7 @@ final class DungeonGridTabsQueryCountTest extends PublicTestCase
         $gameVersion = GameVersion::query()->where('key', $gameVersionKey)->firstOrFail();
         $initialTabs = $this->expectedExpansionTabs($gameVersion);
         $this->assertNotEmpty($initialTabs);
-        $firstTab = reset($initialTabs);
-        $this->assertIsArray($firstTab);
+        $firstTab        = reset($initialTabs);
         $inactiveDungeon = Dungeon::findOrFail($firstTab[0]);
 
         try {

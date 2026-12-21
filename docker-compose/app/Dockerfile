@@ -17,7 +17,7 @@ FROM composer:2.11.3 AS composer-bin
 # Compiles every PHP extension (and the Lua modules) with the full toolchain and
 # -dev headers. Only the resulting .so files are copied into the runtime image, so
 # none of the ~350MB build toolchain / -dev headers end up in the final image.
-FROM php:8.4.28-fpm-trixie AS php-builder
+FROM php:8.4.29-fpm-trixie AS php-builder
 
 # Build-only dependencies: compilers (PHPIZE_DEPS) + the -dev headers each extension links against
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -67,7 +67,7 @@ RUN unzip /tmp/LuaBitOp-1.0.3.zip -d /tmp \
  && cp bit.so /usr/lib/lua/5.3/
 
 ### ---- Runtime image ----
-FROM php:8.4.28-fpm-trixie
+FROM php:8.4.29-fpm-trixie
 
 # Host UID/GID for local dev, passed as build args from docker-compose.yml (see #3414).
 # The image itself keeps running as root (production images build FROM this one and need it);

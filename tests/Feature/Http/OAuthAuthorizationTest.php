@@ -2,13 +2,11 @@
 
 namespace Tests\Feature\Http;
 
-use App\Features\ApiTokens;
 use App\Models\Laratrust\Role;
 use App\Models\User;
 use App\Service\User\ApiTokenScope;
 use Laravel\Passport\Client;
 use Laravel\Passport\ClientRepository;
-use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
@@ -16,7 +14,7 @@ use Tests\Feature\Traits\UsesPassportKeys;
 use Tests\TestCases\PublicTestCase;
 
 /**
- * A signed-in user can only grant an OAuth client access while the ApiTokens feature is active for them.
+ * Any signed-in user can grant an OAuth client access; a guest is sent through the login first.
  */
 #[Group('Api')]
 #[Group('ApiAuthentication')]
@@ -44,7 +42,6 @@ final class OAuthAuthorizationTest extends PublicTestCase
     protected function tearDown(): void
     {
         foreach ($this->createdUsers as $user) {
-            Feature::for($user)->forget(ApiTokens::class);
             $user->syncRoles([]);
             $user->delete();
         }
@@ -57,24 +54,23 @@ final class OAuthAuthorizationTest extends PublicTestCase
     }
 
     #[Test]
-    public function authorize_givenSignedInUserWithFeatureInactive_returnsNotFound(): void
+    public function authorize_givenGuest_redirectsToLoginWithoutConsentScreen(): void
     {
-        // Arrange
-        $user = $this->createUser(featureActive: false);
+        // Arrange - nobody signed in
 
         // Act
-        $response = $this->actingAs($user)->get($this->authorizeUrl());
+        $response = $this->get($this->authorizeUrl());
 
         // Assert
-        $response->assertStatus(StatusCode::NOT_FOUND);
-        $this->assertNull(session('authRequest'));
+        $response->assertRedirect(route('login'));
+        $response->assertDontSee('OAuth authorization test client');
     }
 
     #[Test]
-    public function authorize_givenSignedInUserWithFeatureActive_showsTheConsentScreen(): void
+    public function authorize_givenSignedInPlainUser_showsTheConsentScreen(): void
     {
-        // Arrange - positive control on the same client and request
-        $user = $this->createUser(featureActive: true);
+        // Arrange
+        $user = $this->createUser();
 
         // Act
         $response = $this->actingAs($user)->get($this->authorizeUrl());
@@ -86,10 +82,10 @@ final class OAuthAuthorizationTest extends PublicTestCase
     }
 
     #[Test]
-    public function authorize_givenSignedInUserWithFeatureActive_rendersBreadcrumbAndApproveAndDenyForms(): void
+    public function authorize_givenSignedInPlainUser_rendersBreadcrumbAndApproveAndDenyForms(): void
     {
         // Arrange
-        $user = $this->createUser(featureActive: true);
+        $user = $this->createUser();
 
         // Act
         $response = $this->actingAs($user)->get($this->authorizeUrl());
@@ -143,18 +139,12 @@ final class OAuthAuthorizationTest extends PublicTestCase
         ]);
     }
 
-    private function createUser(bool $featureActive): User
+    private function createUser(): User
     {
         $user = User::factory()->create();
         $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
         $this->createdUsers[] = $user;
-
-        if ($featureActive) {
-            Feature::for($user)->activate(ApiTokens::class);
-        } else {
-            Feature::for($user)->deactivate(ApiTokens::class);
-        }
 
         return $user;
     }

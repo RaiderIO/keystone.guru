@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Mcp\Tools\Route;
 
-use App\Features\WalkGraphAggroReachability;
 use App\Logic\Structs\IngameXY;
 use App\Logic\Structs\LatLng;
 use App\Mcp\Servers\KeystoneGuruServer;
@@ -19,7 +18,6 @@ use App\Models\Npc\NpcClassification;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\WalkGraph\PackReachabilityServiceInterface;
 use Illuminate\Support\Collection;
-use Laravel\Pennant\Feature;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -68,10 +66,9 @@ final class AddPullToolTest extends McpTestCase
     }
 
     #[Test]
-    public function handle_givenAggroReachabilityActive_returnsThePacksReachableWithEveryPulledEnemyKilled(): void
+    public function handle_givenPlainUser_returnsThePacksReachableWithEveryPulledEnemyKilled(): void
     {
         // Arrange
-        Feature::define(WalkGraphAggroReachability::class, true);
         // The tool hands over the packs on the pull's floor, so a pack whose enemies sit on another floor than the pack is left out
         [$dungeon, $mappingVersion] = $this->findPackDungeon(resolve: fn(Dungeon $dungeon, MappingVersion $mappingVersion) => $this->queryPacksWithEnemies($mappingVersion, 3)
             ->every(static fn(EnemyPack $enemyPack) => $enemyPack->enemies->every(static fn(Enemy $enemy) => $enemy->floor_id === $enemyPack->floor_id)) ?: null);
@@ -137,10 +134,9 @@ final class AddPullToolTest extends McpTestCase
 
     #[Test]
     #[DataProvider('enemyFactionProvider')]
-    public function handle_givenAggroReachabilityActiveAndFactionOnlyEnemy_blocksOnlyWithTheRoutesFaction(string $enemyFaction, bool $expectedStanding): void
+    public function handle_givenFactionOnlyEnemy_blocksReachabilityOnlyWithTheRoutesFaction(string $enemyFaction, bool $expectedStanding): void
     {
         // Arrange - a Horde route
-        Feature::define(WalkGraphAggroReachability::class, true);
         [$dungeon, $mappingVersion] = $this->findPackDungeon();
         $user                       = $this->actingAsMcpUser($this->createUser());
         $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
@@ -187,30 +183,6 @@ final class AddPullToolTest extends McpTestCase
             'own faction'   => [Faction::FACTION_HORDE, true],
             'other faction' => [Faction::FACTION_ALLIANCE, false],
         ];
-    }
-
-    #[Test]
-    public function handle_givenAggroReachabilityInactive_leavesReachablePacksOut(): void
-    {
-        // Arrange
-        Feature::define(WalkGraphAggroReachability::class, false);
-        [$dungeon, $mappingVersion] = $this->findPackDungeon();
-        $user                       = $this->actingAsMcpUser($this->createUser());
-        $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
-        [$pack]                     = $this->getPacksWithEnemies($mappingVersion, 1);
-
-        // Act
-        $response = KeystoneGuruServer::tool(AddPullTool::class, [
-            'route'    => $dungeonRoute->public_key,
-            'pack_ids' => [$pack->id],
-        ]);
-
-        // Assert
-        $response->assertHasNoErrors();
-        $content = $this->structuredContent($response);
-        $this->assertArrayHasKey('pull', $content);
-        $this->assertArrayNotHasKey('reachable_packs', $content);
-        $this->assertArrayNotHasKey('aggro_aware', $content);
     }
 
     #[Test]

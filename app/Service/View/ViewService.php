@@ -30,6 +30,7 @@ use App\Service\Request\ApiRequestServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Str;
@@ -105,7 +106,7 @@ class ViewService implements ViewServiceInterface
     }
 
     /**
-     * @return Collection<int, string>
+     * @return Collection<int, string|null>
      */
     public function getDemoRouteMapping(): Collection
     {
@@ -220,7 +221,7 @@ class ViewService implements ViewServiceInterface
     }
 
     /**
-     * @return Collection<string, Collection<int, Spell>>
+     * @return Collection<string, EloquentCollection<int, Spell>>
      */
     public function getSelectableSpellsByCategory(): Collection
     {
@@ -325,7 +326,7 @@ class ViewService implements ViewServiceInterface
     }
 
     /**
-     * @return Collection<int, string>
+     * @return Collection<int, string|null>
      */
     public function getDungeonExpansions(): Collection
     {
@@ -630,6 +631,11 @@ class ViewService implements ViewServiceInterface
      *
      * Region/season-sensitive data should pass a shorter $localTtl (e.g. 3600) since the current/next
      * expansion and season can change every hour.
+     *
+     * @template T
+     *
+     * @param  Closure(): T $compute
+     * @return T
      */
     private function cachedGlobal(string $name, Closure $compute, int $localTtl = 86400): mixed
     {
@@ -637,7 +643,7 @@ class ViewService implements ViewServiceInterface
 
         // Boxed, because a cache store treats a null value as a miss - an unboxed null (no next season
         // revealed, most of the year) would be recomputed on every request.
-        /** @var array{value: mixed} $boxed */
+        /** @var array{value: T} $boxed */
         $boxed = once(fn() => $this->rememberLocal(
             sprintf('%s:boxed', $key),
             $localTtl,

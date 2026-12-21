@@ -197,10 +197,10 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
     {
         // Arrange
         $dungeon = $this->getDungeonWithCurrentMappingVersionWithEnemies();
-        $world   = $this->createMock(DatabaseRoutePlanningWorld::class);
+        $world   = $this->createStub(DatabaseRoutePlanningWorld::class);
         $world->method('getGroups')->willReturn([1 => new PullGroup(1, new RoutePosition('group:1', 1, 0, 0), [new PullGroupEnemy(1, null, 0, 1.0)])]);
         $world->method('getDungeonStarts')->willReturn([]);
-        $service = $this->getMockBuilder(TestDungeonRouteGeneratorService::class)
+        $service = $this->getStubBuilder(TestDungeonRouteGeneratorService::class)
             ->setConstructorArgs([
                 app(SeasonServiceInterface::class),
                 app(CoordinatesServiceInterface::class),
@@ -209,7 +209,7 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
                 app(WalkGraphServiceInterface::class),
             ])
             ->onlyMethods(['makeWorld'])
-            ->getMock();
+            ->getStub();
         $service->method('makeWorld')->willReturn($world);
         $before    = DungeonRoute::query()->count();
         $exception = null;

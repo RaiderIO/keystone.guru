@@ -2,14 +2,12 @@
 
 namespace Tests\Feature\View\Common\Maps;
 
-use App\Features\WalkGraphLayer;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
 use App\Models\Laratrust\Role;
 use App\Models\LiveSession\LiveSession;
 use App\Models\PublishedState;
 use App\Models\User;
-use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -17,9 +15,8 @@ use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
 
 /**
- * The map JS only adds the walk graph map object group when the page hands it a `walkGraphLayerStyle`: pages that
- * opted in, with the feature active. Users get the walkable area outline on the explore and route pages, the admin
- * mapping editor every segment.
+ * The map JS only adds the walk graph map object group when the page hands it a `walkGraphLayerStyle`. Everyone gets
+ * the walkable area outline on the explore and route pages, the admin mapping editor every segment.
  */
 #[Group('View')]
 #[Group('WalkGraph')]
@@ -32,11 +29,10 @@ final class MapWalkGraphLayerOptionTest extends PublicTestCase
     private const string OPTION_OFF      = '"walkGraphLayerStyle":null';
 
     #[Test]
-    public function explore_givenFeatureActive_offersTheWalkableAreaOutline(): void
+    public function explore_givenPlainUser_offersTheWalkableAreaOutline(): void
     {
         // Arrange
         $user = User::factory()->create();
-        Feature::for($user)->activate(WalkGraphLayer::class);
 
         try {
             // Act
@@ -46,38 +42,30 @@ final class MapWalkGraphLayerOptionTest extends PublicTestCase
             $response->assertOk();
             $response->assertSee(self::OPTION_AREA, false);
         } finally {
-            Feature::for($user)->forget(WalkGraphLayer::class);
             $user->delete();
         }
     }
 
     #[Test]
-    public function explore_givenFeatureInactive_doesNotOfferTheWalkGraphLayer(): void
+    public function explore_givenGuest_offersTheWalkableAreaOutline(): void
     {
         // Arrange
-        $user = User::factory()->create();
-        Feature::for($user)->deactivate(WalkGraphLayer::class);
+        $url = $this->exploreUrl();
 
-        try {
-            // Act
-            $response = $this->actingAs($user)->get($this->exploreUrl());
+        // Act
+        $response = $this->get($url);
 
-            // Assert
-            $response->assertOk();
-            $response->assertSee(self::OPTION_OFF, false);
-        } finally {
-            Feature::for($user)->forget(WalkGraphLayer::class);
-            $user->delete();
-        }
+        // Assert
+        $response->assertOk();
+        $response->assertSee(self::OPTION_AREA, false);
     }
 
     #[Test]
     #[DataProvider('routePageProvider')]
-    public function routePage_givenFeatureActive_offersTheWalkableAreaOutline(string $routeName): void
+    public function routePage_givenPlainUser_offersTheWalkableAreaOutline(string $routeName): void
     {
         // Arrange
         [$owner, $route, $liveSession] = $this->createRouteWithLiveSession();
-        Feature::for($owner)->activate(WalkGraphLayer::class);
 
         try {
             // Act
@@ -87,28 +75,6 @@ final class MapWalkGraphLayerOptionTest extends PublicTestCase
             $response->assertOk();
             $response->assertSee(self::OPTION_AREA, false);
         } finally {
-            Feature::for($owner)->forget(WalkGraphLayer::class);
-            $this->deleteRouteWithLiveSession($owner, $route, $liveSession);
-        }
-    }
-
-    #[Test]
-    #[DataProvider('routePageProvider')]
-    public function routePage_givenFeatureInactive_doesNotOfferTheWalkGraphLayer(string $routeName): void
-    {
-        // Arrange
-        [$owner, $route, $liveSession] = $this->createRouteWithLiveSession();
-        Feature::for($owner)->deactivate(WalkGraphLayer::class);
-
-        try {
-            // Act
-            $response = $this->actingAs($owner)->followingRedirects()->get($this->routePageUrl($routeName, $route, $liveSession));
-
-            // Assert
-            $response->assertOk();
-            $response->assertSee(self::OPTION_OFF, false);
-        } finally {
-            Feature::for($owner)->forget(WalkGraphLayer::class);
             $this->deleteRouteWithLiveSession($owner, $route, $liveSession);
         }
     }
@@ -126,11 +92,10 @@ final class MapWalkGraphLayerOptionTest extends PublicTestCase
     }
 
     #[Test]
-    public function embed_givenFeatureActive_doesNotOfferTheWalkGraphLayer(): void
+    public function embed_givenPlainUser_doesNotOfferTheWalkGraphLayer(): void
     {
         // Arrange - an embed has no map object group visibility dropdown to toggle the layer with
         [$owner, $route, $liveSession] = $this->createRouteWithLiveSession();
-        Feature::for($owner)->activate(WalkGraphLayer::class);
 
         try {
             // Act
@@ -140,33 +105,27 @@ final class MapWalkGraphLayerOptionTest extends PublicTestCase
             $response->assertOk();
             $response->assertSee(self::OPTION_OFF, false);
         } finally {
-            Feature::for($owner)->forget(WalkGraphLayer::class);
             $this->deleteRouteWithLiveSession($owner, $route, $liveSession);
         }
     }
 
     #[Test]
-    public function mapping_givenFeatureActive_offersEveryWalkedSegment(): void
+    public function mapping_givenAdmin_offersEveryWalkedSegment(): void
     {
         // Arrange
-        $admin = User::findOrFail(1);
-        Feature::for($admin)->activate(WalkGraphLayer::class);
+        $admin                      = User::findOrFail(1);
         [$dungeon, $mappingVersion] = $this->findDungeon(facadeEnabled: false, dungeonActive: true, requireDefaultFloor: true);
 
-        try {
-            // Act
-            $response = $this->actingAs($admin)->get(route('admin.floor.edit.mapping', [
-                'dungeon'         => $dungeon,
-                'floor'           => $dungeon->floors()->firstOrFail(),
-                'mapping_version' => $mappingVersion,
-            ]));
+        // Act
+        $response = $this->actingAs($admin)->get(route('admin.floor.edit.mapping', [
+            'dungeon'         => $dungeon,
+            'floor'           => $dungeon->floors()->firstOrFail(),
+            'mapping_version' => $mappingVersion,
+        ]));
 
-            // Assert
-            $response->assertOk();
-            $response->assertSee(self::OPTION_SEGMENTS, false);
-        } finally {
-            Feature::for($admin)->forget(WalkGraphLayer::class);
-        }
+        // Assert
+        $response->assertOk();
+        $response->assertSee(self::OPTION_SEGMENTS, false);
     }
 
     /**

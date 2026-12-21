@@ -1,4 +1,4 @@
-FROM opensearchproject/opensearch-dashboards:2.19.7
+FROM opensearchproject/opensearch-dashboards:2.19.9
 
 USER root
 

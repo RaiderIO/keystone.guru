@@ -18,29 +18,6 @@ use UnexpectedValueException;
  * that changes whenever a section's shape does. {@see toJson()} is the canonical form both sides emit byte for byte:
  * every object's keys in sorted order, each section exactly its own toArray(). Its shape is
  * `rust/ingest/schema/factset.schema.json`, which {@see fromJson()} validates against.
- *
- * @phpstan-import-type CreateMissingNpcFactsArray from CreateMissingNpcFacts
- * @phpstan-import-type EncounterMechanicFactsArray from EncounterMechanicFacts
- * @phpstan-import-type ImmunityBypassFactsArray from ImmunityBypassFacts
- * @phpstan-import-type NpcCharacteristicFactsArray from NpcCharacteristicFacts
- * @phpstan-import-type NpcWorthFactsArray from NpcWorthFacts
- * @phpstan-import-type SpellCounterFactsArray from SpellCounterFacts
- * @phpstan-import-type SpellDataFactsArray from SpellDataFacts
- * @phpstan-import-type WalkGraphFactsArray from WalkGraphFacts
- * @phpstan-import-type LastDungeonArray from LastDungeon
- *
- * @phpstan-type FactSetArray array{
- *     createmissingnpc: CreateMissingNpcFactsArray,
- *     encountermechanic: EncounterMechanicFactsArray,
- *     immunitybypass: ImmunityBypassFactsArray,
- *     last_dungeon: LastDungeonArray|null,
- *     npccharacteristic: NpcCharacteristicFactsArray,
- *     npcworth: NpcWorthFactsArray,
- *     spellcounter: SpellCounterFactsArray,
- *     spelldata: SpellDataFactsArray,
- *     version: int,
- *     walkgraph: WalkGraphFactsArray,
- * }
  */
 final readonly class FactSet
 {
@@ -77,7 +54,7 @@ final readonly class FactSet
     {
         FactSetSchema::validate($json, FactSetSchema::FACT_SET);
 
-        /** @var FactSetArray $facts */
+        /** @var array<string, mixed> $facts */
         $facts = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
 
         return self::fromArray($facts);
@@ -86,7 +63,7 @@ final readonly class FactSet
     /**
      * Maps a FactSet {@see fromJson()} validated.
      *
-     * @param FactSetArray $facts
+     * @param array<string, mixed> $facts
      *
      * @throws UnexpectedValueException when a section breaks a rule its schema cannot express
      */

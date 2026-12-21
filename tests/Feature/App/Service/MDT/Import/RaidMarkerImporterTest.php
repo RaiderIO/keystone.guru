@@ -134,7 +134,7 @@ final class RaidMarkerImporterTest extends PublicTestCase
      */
     private function createRaidMarkerImporter(array $mdtEnemies): RaidMarkerImporter
     {
-        $cacheService = $this->createMock(CacheServiceInterface::class);
+        $cacheService = $this->createStub(CacheServiceInterface::class);
         $cacheService->method('remember')->willReturn(collect($mdtEnemies));
 
         return new RaidMarkerImporter($cacheService, app(CoordinatesServiceInterface::class));

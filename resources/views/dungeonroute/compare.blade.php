@@ -1,6 +1,6 @@
 <?php
 
-use App\Features\WalkGraphLayer;
+use App\Models\WalkGraph\WalkGraphLayerStyle;
 use App\Logic\MapContext\Map\MapContextDungeonRouteCompare;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -42,7 +42,7 @@ $title = __('view_dungeonroute.compare.title', ['dungeon' => __($dungeon->name)]
             'edit' => false,
             'echo' => false,
             'canvasEnemyRendererAllowed' => true,
-            'walkGraphLayerStyle' => WalkGraphLayer::STYLE_AREA,
+            'walkGraphLayerStyle' => WalkGraphLayerStyle::Area->value,
             'mapContext' => $mapContext,
             'parameters' => $parameters,
             'show' => [

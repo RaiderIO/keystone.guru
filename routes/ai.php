@@ -1,6 +1,5 @@
 <?php
 
-use App\Features\Mcp as McpFeature;
 use App\Http\Controllers\Mcp\McpOAuthDiscoveryController;
 use App\Http\Controllers\Mcp\McpOAuthRegisterController;
 use App\Mcp\Servers\KeystoneGuruServer;
@@ -38,7 +37,6 @@ Route::post('oauth/register', McpOAuthRegisterController::class)
 Mcp::web('mcp', KeystoneGuruServer::class)
     ->middleware([
         'auth:api',
-        sprintf('feature_active:%s', McpFeature::class),
         'throttle:mcp',
     ])
     ->name('mcp');

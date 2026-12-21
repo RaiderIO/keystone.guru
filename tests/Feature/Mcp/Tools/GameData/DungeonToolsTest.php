@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Mcp\Tools\GameData;
 
-use App\Features\WalkGraphAggroReachability;
 use App\Logic\Structs\LatLng;
 use App\Mcp\Servers\KeystoneGuruServer;
 use App\Mcp\Tools\GameData\GetDungeonPacksTool;
@@ -20,10 +19,7 @@ use App\Models\WalkGraph\EnemyPackWalkDistance;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\User\ApiTokenScope;
-use App\Service\WalkGraph\PackDistanceService;
-use App\Service\WalkGraph\PackDistanceServiceInterface;
 use App\Service\WalkGraph\PackReachabilityServiceInterface;
-use Laravel\Pennant\Feature;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -447,6 +443,38 @@ final class DungeonToolsTest extends McpTestCase
     }
 
     #[Test]
+    public function getDungeonPacks_givenNpcWithWorthScores_returnsItsWorthWithoutUnsetFields(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
+        [$pack]        = $this->getPacksWithEnemies($mappingVersion, 1);
+        $scoredNpcId   = (int)$pack->enemies->firstOrFail()->npc_id;
+        $unscoredNpcId = (int)$mappingVersion->enemies()
+            ->whereNotNull('enemy_pack_id')
+            ->whereNull('seasonal_type')
+            ->where('npc_id', '<>', $scoredNpcId)
+            ->value('npc_id');
+        $this->assertNotSame(0, $unscoredNpcId, 'The dungeon has no packed NPC other than the scored one');
+        $this->mockNpcWorthScores($dungeon, $mappingVersion, [
+            $scoredNpcId => [$this->createWorthBracket(2, 9, 1.3), $this->createWorthBracket(10, null, -0.4)],
+        ]);
+
+        // Act
+        $response = KeystoneGuruServer::tool(GetDungeonPacksTool::class, ['dungeon' => $dungeon->key]);
+
+        // Assert
+        $response->assertHasNoErrors();
+        $npcs = $this->structuredContent($response)['npcs'];
+        $this->assertSame([
+            ['key_level_min' => 2, 'key_level_max' => 9, 'run_count' => 42, 'score' => 1.3, 'kill_rate' => 0.97],
+            ['key_level_min' => 10, 'run_count' => 42, 'score' => -0.4, 'kill_rate' => 0.97],
+        ], $npcs[(string)$scoredNpcId]['worth'] ?? null);
+        $this->assertArrayHasKey((string)$unscoredNpcId, $npcs);
+        $this->assertArrayNotHasKey('worth', $npcs[(string)$unscoredNpcId]);
+    }
+
+    #[Test]
     public function getDungeonPacks_givenFloorOfAnotherDungeon_returnsUnknownDungeonFloor(): void
     {
         // Arrange
@@ -519,28 +547,9 @@ final class DungeonToolsTest extends McpTestCase
     }
 
     #[Test]
-    public function getDungeonPacks_givenAggroReachabilityInactive_leavesDungeonStartsAndAggroAwarenessOut(): void
+    public function getDungeonPacks_givenPlainUser_returnsReachableNeighboursAndOpeningPacks(): void
     {
         // Arrange
-        Feature::define(WalkGraphAggroReachability::class, false);
-        [$dungeon] = $this->findPackDungeon(requireDungeonStart: true);
-        $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
-
-        // Act
-        $response = KeystoneGuruServer::tool(GetDungeonPacksTool::class, ['dungeon' => $dungeon->key]);
-
-        // Assert
-        $response->assertHasNoErrors();
-        $content = $this->structuredContent($response);
-        $this->assertArrayNotHasKey('dungeon_starts', $content);
-        $this->assertArrayNotHasKey('aggro_aware', $content['dungeon']);
-    }
-
-    #[Test]
-    public function getDungeonPacks_givenAggroReachabilityActive_returnsReachableNeighboursAndOpeningPacks(): void
-    {
-        // Arrange
-        Feature::define(WalkGraphAggroReachability::class, true);
         [$dungeon, $mappingVersion] = $this->findPackDungeon(requireDungeonStart: true);
         $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
         [$pack, $otherPack] = $this->getPacksWithEnemies($mappingVersion, 2);
@@ -584,7 +593,6 @@ final class DungeonToolsTest extends McpTestCase
     public function getDungeonPacks_givenNeighbourThroughFloorSwitch_listsItAsViaAndDescribesTheFloorSwitch(): void
     {
         // Arrange
-        Feature::define(WalkGraphAggroReachability::class, false);
         [$dungeon, $mappingVersion] = $this->findPackDungeon(
             resolve: static fn($dungeon, $mappingVersion) => $mappingVersion->dungeonFloorSwitchMarkers()
                 ->whereHas('floor', static fn($floor) => $floor->where('facade', false))
@@ -598,15 +606,14 @@ final class DungeonToolsTest extends McpTestCase
             ->whereHas('floor', static fn($floor) => $floor->where('facade', false))
             ->firstOrFail();
 
-        $packDistanceService = app(PackDistanceService::class);
-        $this->mock(PackDistanceServiceInterface::class, static function (MockInterface $mock) use ($packDistanceService, $pack, $otherPack, $thirdPack, $marker) {
-            $mock->shouldReceive('getPackCentroids')->andReturnUsing($packDistanceService->getPackCentroids(...));
+        $this->mock(PackReachabilityServiceInterface::class, static function (MockInterface $mock) use ($pack, $otherPack, $thirdPack, $marker) {
             $mock->shouldReceive('getNeighbours')->once()->andReturn([
                 $pack->id => [
                     ['enemy_pack_id' => $thirdPack->id, 'distance' => 30.5, 'unverified' => false, 'floor_switch_marker_ids' => []],
                     ['enemy_pack_id' => $otherPack->id, 'distance' => 70.5, 'unverified' => false, 'floor_switch_marker_ids' => [$marker->id]],
                 ],
             ]);
+            $mock->shouldReceive('getOpeningPacks')->andReturn([]);
         });
         $expectedXY = app(CoordinatesServiceInterface::class)->calculateIngameLocationForMapLocation(
             new LatLng($marker->lat, $marker->lng, $marker->floor),

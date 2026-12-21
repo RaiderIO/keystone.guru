@@ -18,6 +18,7 @@ use App\Models\RouteAttribute;
 use App\Models\Season;
 use App\Models\Spell\Spell;
 use App\Service\Expansion\ExpansionData;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 interface ViewServiceInterface
@@ -39,7 +40,7 @@ interface ViewServiceInterface
     public function getDemoRouteDungeons(): Collection;
 
     /**
-     * @return Collection<int, string>
+     * @return Collection<int, string|null>
      */
     public function getDemoRouteMapping(): Collection;
 
@@ -91,7 +92,7 @@ interface ViewServiceInterface
     public function getAllPublishedStates(): Collection;
 
     /**
-     * @return Collection<string, Collection<int, Spell>>
+     * @return Collection<string, EloquentCollection<int, Spell>>
      */
     public function getSelectableSpellsByCategory(): Collection;
 
@@ -138,7 +139,7 @@ interface ViewServiceInterface
     public function getAffixGroupEaseTiersByAffixGroup(): Collection;
 
     /**
-     * @return Collection<int, string>
+     * @return Collection<int, string|null>
      */
     public function getDungeonExpansions(): Collection;
 

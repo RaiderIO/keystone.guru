@@ -1,6 +1,6 @@
 <?php
 
-use App\Features\WalkGraphLayer;
+use App\Models\WalkGraph\WalkGraphLayerStyle;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
 
@@ -48,7 +48,7 @@ $sandbox = $dungeonroute->isSandbox();
             'dungeonroute' => $dungeonroute,
             'edit' => true,
             'sandboxMode' => $sandbox,
-            'walkGraphLayerStyle' => WalkGraphLayer::STYLE_AREA,
+            'walkGraphLayerStyle' => WalkGraphLayerStyle::Area->value,
             'floor' => $floor,
             'parameters' => $parameters,
             'show' => [

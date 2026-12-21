@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Controller\Ajax;
 
-use App\Features\WalkGraphAggroReachability;
 use App\Features\WalkGraphKillZonePaths;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
@@ -73,23 +72,17 @@ final class AjaxKillZonePathsControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
-    #[DataProvider('paths_givenUserWithAggroReachabilityFeature_dataProvider')]
-    public function paths_givenUserFollowingTheWalkGraph_avoidsAggroOnlyWithTheAggroReachabilityFeature(bool $aggroReachabilityActive): void
+    public function paths_givenPlainUserFollowingTheWalkGraph_avoidsAggro(): void
     {
         // Arrange
         $user = User::factory()->create(['kill_zone_path_walked' => true]);
         $this->actingAs($user->refresh());
         Feature::for($user)->activate(WalkGraphKillZonePaths::class);
-        if ($aggroReachabilityActive) {
-            Feature::for($user)->activate(WalkGraphAggroReachability::class);
-        } else {
-            Feature::for($user)->deactivate(WalkGraphAggroReachability::class);
-        }
 
         $killZonePathService = $this->createMock(KillZonePathServiceInterface::class);
         $killZonePathService->expects($this->once())
             ->method('calculateForRoute')
-            ->with($this->anything(), $this->anything(), true, $aggroReachabilityActive)
+            ->with($this->anything(), $this->anything(), true, true)
             ->willReturn([]);
         $this->app->instance(KillZonePathServiceInterface::class, $killZonePathService);
 
@@ -100,20 +93,9 @@ final class AjaxKillZonePathsControllerTest extends DungeonRouteTestBase
             // Assert
             $response->assertOk();
         } finally {
-            Feature::for($user)->forget([WalkGraphKillZonePaths::class, WalkGraphAggroReachability::class]);
+            Feature::for($user)->forget(WalkGraphKillZonePaths::class);
             $user->delete();
         }
-    }
-
-    /**
-     * @return array<string, array{bool}>
-     */
-    public static function paths_givenUserWithAggroReachabilityFeature_dataProvider(): array
-    {
-        return [
-            'aggro reachability active'   => [true],
-            'aggro reachability inactive' => [false],
-        ];
     }
 
     #[Test]

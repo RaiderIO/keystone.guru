@@ -78,7 +78,7 @@ final class ResolvesCombatLogRouteMappingVersionTest extends PublicTestCase
         $admin = User::findOrFail(self::ADMIN_USER_ID);
         $this->be($admin);
 
-        $dungeon = $this->createPartialMock(Dungeon::class, ['getCurrentMappingVersion']);
+        $dungeon = $this->createPartialStubPublic(Dungeon::class, ['getCurrentMappingVersion']);
         $dungeon->setAttribute('id', $currentMappingVersion->dungeon_id ?? Dungeon::query()->firstOrFail()->id);
         $dungeon->method('getCurrentMappingVersion')->willReturn($currentMappingVersion);
 

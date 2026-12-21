@@ -225,6 +225,7 @@ class NotificationService implements NotificationServiceInterface
             return $visibility ??= $this->getVisibility($user);
         };
 
+        /** @var mixed $targeted */
         $targeted = $this->cacheService->remember(
             sprintf(self::UNREAD_COUNT_CACHE_KEY_FORMAT, $user->id),
             fn(): int => $this->userNotificationRepository->countUnreadForUser($user->id, $getVisibility()),
@@ -747,6 +748,7 @@ class NotificationService implements NotificationServiceInterface
      */
     private function getActiveGlobalMessages(): array
     {
+        /** @var mixed $globalMessages */
         $globalMessages = $this->cacheService->remember(
             self::ACTIVE_GLOBALS_CACHE_KEY,
             fn(): array => $this->notificationMessageRepository->getActiveGlobalMessages(),

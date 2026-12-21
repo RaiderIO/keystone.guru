@@ -33,14 +33,14 @@
             "type": "package",
             "package": {
                 "name": "nnoggie/mythicdungeontools",
-                "version": "6.3.35",
+                "version": "6.3.37",
                 "source": {
                     "url": "https://github.com/Nnoggie/MythicDungeonTools.git",
                     "type": "git",
-                    "reference": "e87130bb520534398467ee6feed66e8de2f9124d"
+                    "reference": "b489dfc21e5fb0de5ed2ad2791c7d7f3928ecbcc"
                 },
                 "dist": {
-                    "url": "https://github.com/Nnoggie/MythicDungeonTools/archive/e87130bb520534398467ee6feed66e8de2f9124d.zip",
+                    "url": "https://github.com/Nnoggie/MythicDungeonTools/archive/b489dfc21e5fb0de5ed2ad2791c7d7f3928ecbcc.zip",
                     "type": "zip"
                 }
             }
@@ -128,11 +128,9 @@
         "friendsofphp/php-cs-fixer": "^3.66",
         "fruitcake/laravel-debugbar": "^4.2",
         "larastan/larastan": "^3.1",
-        "laravel-lang/lang": "^15.2",
+        "laravel-lang/lang": "^20.5",
         "laravel/horizon": "^5.36",
         "laravel/pail": "^1.2.2",
-        "lukasss93/laravel-larex": "^4.6",
-        "lukasss93/laravel-larex-crowdin": "^3.0",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
         "phpunit/phpunit": "^13.5",

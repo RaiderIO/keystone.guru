@@ -1117,8 +1117,9 @@ final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
         $response->assertOk();
         $content = (string)$response->getContent();
         preg_match('/<div id="collection_save"[^>]*>(.*?)<\/div>/s', $content, $saveRow);
-        $this->assertStringContainsString('form="collection_details_form"', $saveRow[1] ?? '', 'The save row holds the save button');
-        $this->assertStringNotContainsString(e(__('view_common.collection.details.delete')), $saveRow[1] ?? '', 'Delete is not on the save row');
+        $saveRowHtml = $saveRow[1] ?? '';
+        $this->assertStringContainsString('form="collection_details_form"', $saveRowHtml, 'The save row holds the save button');
+        $this->assertStringNotContainsString(e(__('view_common.collection.details.delete')), $saveRowHtml, 'Delete is not on the save row');
         $this->assertMatchesRegularExpression(
             sprintf(
                 '/<section id="collection_danger_zone".*?<form[^>]+id="collection_delete_form".*?value="%s".*?<\/form>.*?<\/section>/s',

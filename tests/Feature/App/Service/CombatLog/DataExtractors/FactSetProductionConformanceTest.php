@@ -45,7 +45,6 @@ use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
 use App\Service\CombatLog\FactSet\FactSet;
 use App\Service\CombatLog\FactSet\FactSetReference;
 use App\Service\CombatLog\FactSet\ImmunityBypassFactsPersister;
-use App\Service\CombatLog\FactSet\LastDungeon;
 use App\Service\CombatLog\FactSet\NpcCharacteristicFactsPersister;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use App\Service\CombatLog\FactSet\SpellCounterFactsPersister;
@@ -148,34 +147,9 @@ final class FactSetProductionConformanceTest extends PublicTestCase
         $spellCounter = $captured[SpellCounterFacts::EXTRACTOR];
         $this->assertInstanceOf(SpellCounterFacts::class, $spellCounter);
         $syntheticDungeonIds = [$first->id => 1, $second->id => 2, $retail->id => 3, $classic->id => 4];
-        $counterRows         = $spellCounter->candidates;
-        foreach ($counterRows as $index => $row) {
-            $counterRows[$index]['dungeon_id'] = $syntheticDungeonIds[$row['dungeon_id']] ?? -1;
-        }
-        $toSynthetic   = static fn(array $row) => ['dungeon_id' => $syntheticDungeonIds[$row['dungeon_id']] ?? -1] + $row;
-        $encounterRows = $encounterMechanic->observations;
-        foreach ($encounterRows as $index => $row) {
-            $encounterRows[$index]['dungeon_id'] = $syntheticDungeonIds[$row['dungeon_id']] ?? -1;
-        }
-        $spellDungeonCandidates = $spellData->spellDungeonCandidates;
-        foreach ($spellDungeonCandidates as $index => $row) {
-            $spellDungeonCandidates[$index]['dungeon_id'] = $syntheticDungeonIds[$row['dungeon_id']] ?? -1;
-        }
-        $npcSpellCandidates = $spellData->npcSpellCandidates;
-        foreach ($npcSpellCandidates as $index => $row) {
-            $npcSpellCandidates[$index]['dungeon_id'] = $syntheticDungeonIds[$row['dungeon_id']] ?? -1;
-        }
         $this->assertCount(1, $capturedImmunityBypass);
         $immunityBypass = $capturedImmunityBypass->getArrayCopy()[0] ?? null;
         $this->assertInstanceOf(ImmunityBypassFacts::class, $immunityBypass);
-        $bypasses = $immunityBypass->bypasses;
-        foreach ($bypasses as $index => $row) {
-            $bypasses[$index]['dungeon_id'] = $syntheticDungeonIds[$row['dungeon_id']] ?? -1;
-        }
-        $npcSightings = $createMissingNpc->npcSightings;
-        foreach ($npcSightings as $index => $row) {
-            $npcSightings[$index]['dungeon_id'] = $syntheticDungeonIds[$row['dungeon_id']] ?? -1;
-        }
         // The flag-off extraction keeps no last dungeon, only the game version it resolves to
         $committedFacts = (string)file_get_contents(base_path(sprintf('%s/%s.facts.json', self::FIXTURES, $fixture)));
         /** @var array{dungeon_id: int, project_id: int|null}|null $lastDungeon */
@@ -187,26 +161,20 @@ final class FactSetProductionConformanceTest extends PublicTestCase
             ),
             $result->getGameVersionId(),
         );
-        $this->assertSame(
-            $committedFacts,
-            new FactSet(
-                new NpcWorthFacts(array_map($toSynthetic, $npcWorth->npcRows), array_map($toSynthetic, $npcWorth->pullRows)),
-                $walkGraph,
-                new EncounterMechanicFacts($encounterRows),
-                new CreateMissingNpcFacts($npcSightings),
-                new SpellDataFacts(
-                    $spellData->spells,
-                    $spellData->schoolsMaskRepairs,
-                    $spellDungeonCandidates,
-                    $npcSpellCandidates,
-                    $spellData->spellProperties,
-                ),
-                $npcCharacteristic,
-                new SpellCounterFacts($counterRows),
-                new ImmunityBypassFacts($bypasses),
-                $lastDungeon === null ? null : LastDungeon::fromArray($lastDungeon),
-            )->toJson() . "\n",
+        // The rows carry the test's dungeons where the fixture has its synthetic ones
+        $facts = json_decode(
+            new FactSet($npcWorth, $walkGraph, $encounterMechanic, $createMissingNpc, $spellData, $npcCharacteristic, $spellCounter, $immunityBypass)->toJson(),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
         );
+        array_walk_recursive($facts, static function (mixed &$value, int|string $key) use ($syntheticDungeonIds): void {
+            if ($key === 'dungeon_id') {
+                $value = $syntheticDungeonIds[$value] ?? -1;
+            }
+        });
+        $facts['last_dungeon'] = $lastDungeon;
+        $this->assertSame($committedFacts, FactSet::fromArray($facts)->toJson() . "\n");
     }
 
     /**
