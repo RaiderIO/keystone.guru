@@ -8,4 +8,5 @@ enum LinkToUserIdResult: int
     case PatreonErrorOccurred  = 10;
     case InternalErrorOccurred = 20;
     case PatreonSessionExpired = 30;
+    case EmailNotVerified      = 40;
 }

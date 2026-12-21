@@ -39,6 +39,8 @@ use Monolog\Level;
  * @method void linkToUserAccountIdentityResponse(array<string, mixed>|null $identityResponse)
  * @method void linkToUserAccountIdentityError(array<int, mixed> $errors)
  * @method void linkToUserAccountIdentityEmailNotSet()
+ * @method void linkToUserAccountIdentityEmailNotVerified()
+ * @method void linkToUserAccountIdentityEmailVerificationUnknown()
  * @method void linkToUserAccountNotAMemberOfCampaign()
  * @method void linkToUserAccountSessionExpired()
  * @method void linkToUserAccountException(\Exception $e)
@@ -94,6 +96,8 @@ use Monolog\Level;
 #[LogEvent('linkToUserAccountIdentityResponse', Level::Debug)]
 #[LogEvent('linkToUserAccountIdentityError', Level::Error)]
 #[LogEvent('linkToUserAccountIdentityEmailNotSet', Level::Error)]
+#[LogEvent('linkToUserAccountIdentityEmailNotVerified', Level::Info)]
+#[LogEvent('linkToUserAccountIdentityEmailVerificationUnknown', Level::Warning)]
 #[LogEvent('linkToUserAccountNotAMemberOfCampaign', Level::Info)]
 #[LogEvent('linkToUserAccountSessionExpired', Level::Info)]
 #[LogEvent('linkToUserAccountException', Level::Error)]

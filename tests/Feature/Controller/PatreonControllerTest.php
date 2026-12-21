@@ -7,6 +7,7 @@ use App\Models\Patreon\PatreonUserLink;
 use App\Models\User;
 use App\Service\Patreon\Dtos\LinkToUserIdResult;
 use App\Service\Patreon\PatreonServiceInterface;
+use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -99,6 +100,7 @@ final class PatreonControllerTest extends PublicTestCase
 
         // Assert
         $response->assertRedirect(route('profile.edit', ['#patreon']));
+        $this->assertTrue(Lang::has($expectedTranslationKey));
         $response->assertSessionHas($expectedFlashKey, __($expectedTranslationKey));
     }
 
@@ -153,6 +155,7 @@ final class PatreonControllerTest extends PublicTestCase
             'patreon error'           => [LinkToUserIdResult::PatreonErrorOccurred, 'warning', 'controller.patreon.flash.patreon_error_occurred'],
             'internal error'          => [LinkToUserIdResult::InternalErrorOccurred, 'warning', 'controller.patreon.flash.internal_error_occurred'],
             'patreon session expired' => [LinkToUserIdResult::PatreonSessionExpired, 'warning', 'controller.patreon.flash.patreon_session_expired'],
+            'email not verified'      => [LinkToUserIdResult::EmailNotVerified, 'warning', 'controller.patreon.flash.email_not_verified'],
         ];
     }
 

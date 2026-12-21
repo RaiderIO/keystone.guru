@@ -11,6 +11,7 @@ use App\Service\Patreon\Dtos\LinkToUserIdResult;
 use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
 use App\Service\Patreon\PatreonApiServiceInterface;
 use App\Service\Patreon\PatreonService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Stub;
@@ -291,6 +292,138 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
     }
 
     /**
+     * @param array<string, mixed> $userAttributes
+     */
+    #[Test]
+    #[DataProvider('linkToUserAccount_givenAnUnverifiedEmail_returnsEmailNotVerifiedWithoutLinking_dataProvider')]
+    public function linkToUserAccount_givenAnUnverifiedEmail_returnsEmailNotVerifiedWithoutLinking(array $userAttributes): void
+    {
+        // Arrange
+        $otherUser = null;
+        $otherLink = null;
+
+        try {
+            $existingLink = $this->createUserWithExistingLinkAndBenefit();
+            $otherUser    = User::factory()->create();
+            $otherLink    = $this->createLinkWithPatronEmail($otherUser);
+
+            $events = LoggingFixtures::recordEvents($this->log);
+
+            $patreonService = $this->createPatreonService(
+                [],
+                identityResponse: ['data' => ['id' => 'user-1', 'type' => 'user', 'attributes' => $userAttributes]],
+            );
+
+            // Act
+            $result = $patreonService->linkToUserAccount($this->user(), 'code', 'https://keystone.guru/patreon-link');
+
+            // Assert
+            $this->assertSame(LinkToUserIdResult::EmailNotVerified, $result);
+            $this->assertSame(1, $events->count('linkToUserAccountIdentityEmailNotVerified'));
+            $this->assertSame([], $events->context('linkToUserAccountIdentityEmailNotVerified'));
+            $this->assertExistingLinkIsIntact($existingLink);
+            $this->assertDatabaseHas('patreon_user_links', ['id' => $otherLink->id, 'user_id' => $otherUser->id]);
+            $this->assertDatabaseHas('users', ['id' => $otherUser->id, 'patreon_user_link_id' => $otherLink->id]);
+        } finally {
+            $otherLink?->delete();
+            $otherUser?->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function linkToUserAccount_givenAnUnverifiedEmail_returnsEmailNotVerifiedWithoutLinking_dataProvider(): array
+    {
+        return [
+            'with an email address' => [['email' => self::PATRON_EMAIL, 'is_email_verified' => false]],
+            'email address is null' => [['email' => null, 'is_email_verified' => false]],
+        ];
+    }
+
+    #[Test]
+    public function linkToUserAccount_givenAVerifiedEmail_linksWithoutLoggingAnUnknownVerification(): void
+    {
+        // Arrange
+        $this->user = User::factory()->create();
+
+        $events = LoggingFixtures::recordEvents($this->log);
+
+        $patreonService = $this->createPatreonService([]);
+
+        // Act
+        $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(LinkToUserIdResult::LinkSuccessful, $result);
+        $this->assertSame(0, $events->count('linkToUserAccountIdentityEmailVerificationUnknown'));
+        $this->assertSame(
+            [self::PATRON_EMAIL],
+            PatreonUserLink::query()->where('user_id', $this->user->id)->pluck('email')->all(),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $verificationAttributes
+     */
+    #[Test]
+    #[DataProvider('linkToUserAccount_givenAnUnknownEmailVerification_linksAndLogsWithoutTheEmail_dataProvider')]
+    public function linkToUserAccount_givenAnUnknownEmailVerification_linksAndLogsWithoutTheEmail(array $verificationAttributes): void
+    {
+        // Arrange
+        $this->user = User::factory()->create();
+
+        $events = LoggingFixtures::recordEvents($this->log);
+
+        $patreonService = $this->createPatreonService([], identityResponse: [
+            'data' => ['id' => 'user-1', 'type' => 'user', 'attributes' => ['email' => self::PATRON_EMAIL, ...$verificationAttributes]],
+        ]);
+
+        // Act
+        $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(LinkToUserIdResult::LinkSuccessful, $result);
+        $this->assertSame(1, $events->count('linkToUserAccountIdentityEmailVerificationUnknown'));
+        $this->assertSame([], $events->context('linkToUserAccountIdentityEmailVerificationUnknown'));
+        $this->assertSame(
+            [self::PATRON_EMAIL],
+            PatreonUserLink::query()->where('user_id', $this->user->id)->pluck('email')->all(),
+        );
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function linkToUserAccount_givenAnUnknownEmailVerification_linksAndLogsWithoutTheEmail_dataProvider(): array
+    {
+        return [
+            'attribute is missing' => [[]],
+            'attribute is null'    => [['is_email_verified' => null]],
+        ];
+    }
+
+    #[Test]
+    public function linkToUserAccount_givenAnIdentityResponseWithoutAttributes_returnsInternalErrorAndKeepsTheExistingLink(): void
+    {
+        // Arrange
+        $existingLink = $this->createUserWithExistingLinkAndBenefit();
+
+        $events = LoggingFixtures::recordEvents($this->log);
+
+        $patreonService = $this->createPatreonService([], identityResponse: ['data' => ['id' => 'user-1', 'type' => 'user']]);
+
+        // Act
+        $result = $patreonService->linkToUserAccount($this->user(), 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(LinkToUserIdResult::InternalErrorOccurred, $result);
+        $this->assertSame(1, $events->count('linkToUserAccountIdentityEmailNotSet'));
+        $this->assertSame(0, $events->count('linkToUserAccountException'));
+        $this->assertExistingLinkIsIntact($existingLink);
+    }
+
+    /**
      * @param array<int, array<string, mixed>> $memberships
      * @param array<string, mixed>|null        $tokens                 The token response, a successful exchange when null
      * @param array<string, mixed>|null        $identityResponse       The identity response, one carrying the memberships when null
@@ -317,7 +450,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
             $getIdentity->willThrowException($identityException);
         } else {
             $getIdentity->willReturn($identityResponseIsNull ? null : $identityResponse ?? [
-                'data'     => ['id' => 'user-1', 'type' => 'user', 'attributes' => ['email' => self::PATRON_EMAIL]],
+                'data'     => ['id' => 'user-1', 'type' => 'user', 'attributes' => ['email' => self::PATRON_EMAIL, 'is_email_verified' => true]],
                 'included' => [
                     ['id' => self::CAMPAIGN_ID, 'type' => 'campaign'],
                     ['id' => self::OTHER_CAMPAIGN_ID, 'type' => 'campaign'],
@@ -360,6 +493,14 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         ]);
 
         return $existingLink;
+    }
+
+    private function createLinkWithPatronEmail(User $user): PatreonUserLink
+    {
+        $patreonUserLink = PatreonUserLink::factory()->create(['user_id' => $user->id, 'email' => self::PATRON_EMAIL]);
+        $user->update(['patreon_user_link_id' => $patreonUserLink->id]);
+
+        return $patreonUserLink;
     }
 
     private function assertExistingLinkIsIntact(PatreonUserLink $existingLink): void
