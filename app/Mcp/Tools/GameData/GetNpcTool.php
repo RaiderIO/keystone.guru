@@ -4,6 +4,7 @@ namespace App\Mcp\Tools\GameData;
 
 use App\Mcp\Exceptions\McpToolException;
 use App\Mcp\Support\NpcFormatter;
+use App\Mcp\Support\NpcWorthFormatter;
 use App\Mcp\Support\SpellFormatter;
 use App\Mcp\Tools\McpTool;
 use App\Models\Affix;
@@ -30,8 +31,9 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
     enemy forces there, and a key level (with affix keys) for its scaled health. For users with the NPC Compendium
     Patreon benefit it also returns the NPC's characteristics (e.g. stunnable, incorporeal) and the spells it has been
     seen casting (name, description, school, dispel type, mechanic, cast time and duration in milliseconds;
-    hidden_on_map marks spells the site does not show on the map).
-    TEXT)]
+    hidden_on_map marks spells the site does not show on the map). Given the dungeon, it also returns the NPC's worth
+    there.
+    TEXT . "\n" . NpcWorthFormatter::DESCRIPTION)]
 #[IsReadOnly]
 #[IsIdempotent]
 class GetNpcTool extends McpTool
@@ -43,6 +45,7 @@ class GetNpcTool extends McpTool
         private readonly SpellFormatter                    $spellFormatter,
         private readonly NpcRepositoryInterface            $npcRepository,
         private readonly NpcEnemyForcesRepositoryInterface $npcEnemyForcesRepository,
+        private readonly NpcWorthFormatter                 $npcWorthFormatter,
         DungeonRouteRepositoryInterface                    $dungeonRouteRepository,
         DungeonRepositoryInterface                         $dungeonRepository,
     ) {
@@ -86,11 +89,14 @@ class GetNpcTool extends McpTool
 
         $gameVersion    = GameVersion::getUserOrDefaultGameVersion($user);
         $npcEnemyForces = null;
+        $worth          = null;
         if (isset($validated['dungeon'])) {
-            $mappingVersion = $this->findActiveDungeon($validated['dungeon'])->getCurrentMappingVersion(null, $user);
+            $dungeon        = $this->findActiveDungeon($validated['dungeon']);
+            $mappingVersion = $dungeon->getCurrentMappingVersion(null, $user);
             if ($mappingVersion !== null) {
                 $gameVersion    = $mappingVersion->gameVersion;
                 $npcEnemyForces = $this->npcEnemyForcesRepository->findByMappingVersionAndNpcId($mappingVersion, $npc->id);
+                $worth          = $this->npcWorthFormatter->formatForMappingVersion($dungeon, $mappingVersion)[$npc->id] ?? null;
             }
         }
 
@@ -102,6 +108,10 @@ class GetNpcTool extends McpTool
             $validated['affixes'] ?? [],
             $includeCompendiumData,
         );
+
+        if ($worth !== null) {
+            $result['worth'] = $worth;
+        }
 
         if ($includeCompendiumData) {
             $result['spells'] = $npc->spells(false)->with(SpellFormatter::RELATIONS)->get()->map(fn(Spell $spell) => array_merge(

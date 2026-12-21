@@ -414,6 +414,73 @@ final class GameDataReferenceToolsTest extends McpTestCase
     }
 
     #[Test]
+    public function listDungeonNpcs_givenNpcWithWorthScores_returnsItsWorth(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
+        [$scoredNpcId, $unscoredNpcId] = $this->getNpcIds($mappingVersion)->take(2)->all();
+        $this->mockNpcWorthScores($dungeon, $mappingVersion, [$scoredNpcId => [$this->createWorthBracket(2, null, 0.8)]]);
+
+        // Act
+        $response = KeystoneGuruServer::tool(ListDungeonNpcsTool::class, ['dungeon' => $dungeon->key]);
+
+        // Assert
+        $response->assertHasNoErrors();
+        /** @var array<int, array<string, mixed>> $npcs */
+        $npcs = $this->structuredContent($response)['npcs'];
+        $this->assertSame(
+            [['key_level_min' => 2, 'run_count' => 42, 'score' => 0.8, 'kill_rate' => 0.97]],
+            collect($npcs)->firstWhere('id', $scoredNpcId)['worth'] ?? null,
+        );
+        $unscoredNpcOutput = collect($npcs)->firstWhere('id', $unscoredNpcId);
+        $this->assertNotNull($unscoredNpcOutput);
+        $this->assertArrayNotHasKey('worth', $unscoredNpcOutput);
+    }
+
+    #[Test]
+    public function getNpc_givenDungeonAndWorthScores_returnsTheNpcsWorthThere(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
+        [$npcId, $otherNpcId] = $this->getNpcIds($mappingVersion)->take(2)->all();
+        $this->mockNpcWorthScores($dungeon, $mappingVersion, [
+            $npcId      => [$this->createWorthBracket(2, 9, 2.1)],
+            $otherNpcId => [$this->createWorthBracket(2, 9, -1.7)],
+        ]);
+
+        // Act
+        $response = KeystoneGuruServer::tool(GetNpcTool::class, ['npc_id' => $npcId, 'dungeon' => $dungeon->key]);
+
+        // Assert
+        $response->assertHasNoErrors();
+        $this->assertSame(
+            [['key_level_min' => 2, 'key_level_max' => 9, 'run_count' => 42, 'score' => 2.1, 'kill_rate' => 0.97]],
+            $this->structuredContent($response)['worth'] ?? null,
+        );
+    }
+
+    #[Test]
+    public function getNpc_givenNoDungeon_returnsNoWorth(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $this->actingAsMcpUser($this->createUser(), [ApiTokenScope::RoutesRead]);
+        $npcId = (int)$this->getNpcIds($mappingVersion)->first();
+        $this->mockNpcWorthScores($dungeon, $mappingVersion, [$npcId => [$this->createWorthBracket(2, 9, 2.1)]]);
+
+        // Act
+        $response = KeystoneGuruServer::tool(GetNpcTool::class, ['npc_id' => $npcId]);
+
+        // Assert
+        $response->assertHasNoErrors();
+        $content = $this->structuredContent($response);
+        $this->assertSame($npcId, $content['id']);
+        $this->assertArrayNotHasKey('worth', $content);
+    }
+
+    #[Test]
     public function getNpc_givenUnknownNpc_returnsNpcNotFound(): void
     {
         // Arrange

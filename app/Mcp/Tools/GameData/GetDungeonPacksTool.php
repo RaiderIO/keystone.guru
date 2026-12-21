@@ -5,6 +5,7 @@ namespace App\Mcp\Tools\GameData;
 use App\Logic\Structs\LatLng;
 use App\Mcp\Exceptions\McpToolException;
 use App\Mcp\Support\MappingVersionEnemies;
+use App\Mcp\Support\NpcWorthFormatter;
 use App\Mcp\Tools\McpTool;
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\DungeonStart;
@@ -42,7 +43,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
     killed); a walk around other enemies is longer by the detour and carries its detour_ratio against the direct walk.
     It then also lists dungeon_starts, each with the packs a route can open with. Enemies with a seasonal_type, teeming
     or dungeon_difficulty only appear under those conditions. For a large dungeon, ask for one floor at a time.
-    TEXT)]
+    TEXT . "\n" . NpcWorthFormatter::DESCRIPTION)]
 #[IsReadOnly]
 #[IsIdempotent]
 class GetDungeonPacksTool extends McpTool
@@ -54,6 +55,7 @@ class GetDungeonPacksTool extends McpTool
         private readonly PackDistanceServiceInterface      $packDistanceService,
         private readonly PackReachabilityServiceInterface  $packReachabilityService,
         private readonly NpcEnemyForcesRepositoryInterface $npcEnemyForcesRepository,
+        private readonly NpcWorthFormatter                 $npcWorthFormatter,
         DungeonRouteRepositoryInterface                    $dungeonRouteRepository,
         DungeonRepositoryInterface                         $dungeonRepository,
     ) {
@@ -122,6 +124,8 @@ class GetDungeonPacksTool extends McpTool
             'via'          => ($neighbour['floor_switch_marker_ids'] ?? []) === [] ? null : $neighbour['floor_switch_marker_ids'],
         ], static fn($value) => $value !== null);
 
+        $npcWorth = $this->npcWorthFormatter->formatForMappingVersion($dungeon, $mappingVersion);
+
         $output = [
             'dungeon' => [
                 'key'                           => $dungeon->key,
@@ -132,7 +136,9 @@ class GetDungeonPacksTool extends McpTool
                 'timer_max_seconds'             => $mappingVersion->timer_max_seconds,
                 'distances_measured'            => $distancesMeasured,
             ],
-            'npcs'  => $mappingVersionEnemies->formatNpcs($enemies->pluck('npc_id')->unique()->all()),
+            'npcs' => collect($mappingVersionEnemies->formatNpcs($enemies->pluck('npc_id')->unique()->all()))
+                ->map(static fn(array $npc, int $npcId) => isset($npcWorth[$npcId]) ? [...$npc, 'worth' => $npcWorth[$npcId]] : $npc)
+                ->all(),
             'packs' => $enemyPacks
                 ->filter(static fn(EnemyPack $enemyPack) => isset($centroids[$enemyPack->id]))
                 ->sortBy('id')
