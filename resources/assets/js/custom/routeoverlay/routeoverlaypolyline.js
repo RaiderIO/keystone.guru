@@ -1,10 +1,19 @@
-// @ts-nocheck
+/**
+ * @typedef {L.PolylineOptions & {offset?: Number}} RouteOverlayPolylineOptions
+ */
+
+/**
+ * @typedef {(new (latlngs: L.LatLngExpression[], options?: RouteOverlayPolylineOptions) => L.Polyline) & typeof L.Class & {
+ *     offsetPoints: (points: L.Point[], offset: Number) => L.Point[]
+ * }} RouteOverlayPolylineClass
+ */
+
 /**
  * A polyline drawn a number of pixels to the side of where its points are, so that the lines of several routes
  * running along the same corridor lie side by side instead of on top of each other. The offset is applied each time
  * the line is projected, so it stays the same number of pixels at every zoom level.
  */
-export let RouteOverlayPolyline = L.Polyline.extend({
+export let RouteOverlayPolyline = /** @type {RouteOverlayPolylineClass} */ (L.Polyline.extend({
     options: {
         // Pixels; positive is to the right of the direction the line is drawn in
         offset: 0,
@@ -26,7 +35,7 @@ export let RouteOverlayPolyline = L.Polyline.extend({
             }
         }
     },
-});
+}));
 
 /**
  * Moves every point of a line sideways: an end point along the normal of its segment, a point in between along the

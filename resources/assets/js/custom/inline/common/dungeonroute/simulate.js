@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {cookieDefaultAttributes} from '../../../constants.js';
 import {copyToClipboard, getKillZoneMapObjectGroup} from '../../../util.js';
 import {InlineCode} from '../../inlinecode.js';
@@ -44,7 +43,7 @@ export class CommonDungeonRouteSimulate extends InlineCode {
      * @private
      */
     _getData() {
-        let raidBuffs = $('#simulate_raid_buffs').val();
+        let raidBuffs = /** @type {string[]} */ ($('#simulate_raid_buffs').val());
         let raidBuffsMask = 0;
         for (let i = 0; i < raidBuffs.length; i++) {
             raidBuffsMask += parseInt(raidBuffs[i]);
@@ -96,7 +95,7 @@ export class CommonDungeonRouteSimulate extends InlineCode {
 
         // If not filled yet, fill the bloodlust per pull selector
         let $bloodlustPerPullSelect = $('#simulate_bloodlust_per_pull');
-        let previouslySelectedPulls = $bloodlustPerPullSelect.val();
+        let previouslySelectedPulls = /** @type {string[]} */ ($bloodlustPerPullSelect.val());
 
         // Remove existing options
         $bloodlustPerPullSelect.find('option').remove();

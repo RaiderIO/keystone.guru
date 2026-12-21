@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {HoverTooltip} from './hovertooltip.js';
 
 /**
@@ -38,8 +37,8 @@ import {HoverTooltip} from './hovertooltip.js';
      * Fills the tooltip. Everything is set as text - a description comes from an external data source
      * and must never be interpreted as HTML.
      *
-     * @param {jQuery} $result
-     * @param {jQuery} $link
+     * @param {JQuery} $result
+     * @param {JQuery} $link
      * @param {Object} payload
      */
     function fillTooltip($result, $link, payload) {

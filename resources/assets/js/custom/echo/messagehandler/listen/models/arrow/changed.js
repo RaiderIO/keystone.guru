@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {ArrowChangedMessage} from '../../../../message/listen/models/arrow/changed.js';
 import {ModelChangedHandler} from '../modelchangedhandler.js';
+
+/** @typedef {import('../../../../../../types/echo.d.ts').PolylineChangedPayload} PolylineChangedPayload */
 
 export class ArrowChangedHandler extends ModelChangedHandler {
 
@@ -16,7 +17,7 @@ export class ArrowChangedHandler extends ModelChangedHandler {
 
     /**
      *
-     * @param {ArrowChangedMessage} e
+     * @param {PolylineChangedPayload} e
      * @return boolean
      */
     onReceive(e) {
@@ -47,7 +48,6 @@ export class ArrowChangedHandler extends ModelChangedHandler {
                     e.model_data = json.model_data;
 
                     // Apply the correct coordinates for our choice of facade
-                    /** @type {MessageCoordinate[]} */
                     let coordinates = self._getCorrectLatLngFromEvent(e);
                     if (coordinates !== false) {
                         if (coordinates.length > 0) {

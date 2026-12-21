@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCode} from '../../inlinecode.js';
 
 /**
@@ -101,7 +100,7 @@ export class CommonFormsAuthForm extends InlineCode {
     /**
      * Renders Laravel's {errors: {field: [messages]}} 422 response as Bootstrap field-level errors.
      *
-     * @param {jQuery} $form
+     * @param {JQuery} $form
      * @param {Object} errors
      * @private
      */
@@ -139,7 +138,7 @@ export class CommonFormsAuthForm extends InlineCode {
     }
 
     /**
-     * @param {jQuery} $form
+     * @param {JQuery} $form
      * @private
      */
     _clearErrors($form) {

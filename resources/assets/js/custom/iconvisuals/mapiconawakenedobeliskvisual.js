@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {IconVisual} from './iconvisual.js';
 
 /**

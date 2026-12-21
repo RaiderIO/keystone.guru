@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {MapControl} from './mapcontrol.js';
 
 export class AdDisplayControls extends MapControl {
@@ -8,6 +7,8 @@ export class AdDisplayControls extends MapControl {
         let self = this;
 
         this.map = map;
+        /** @type {HTMLElement|null} */
+        this.domElement = null;
 
         this.mapControlOptions = {
             onAdd: function (leafletMap) {
@@ -18,9 +19,7 @@ export class AdDisplayControls extends MapControl {
                     '         data-ad-slot="6343511996"></ins>';
 
                 // Build the status bar from the template
-                self.domElement = $(source);
-
-                self.domElement = self.domElement[0];
+                self.domElement = $(source)[0];
 
                 (window.adsbygoogle || []).push({});
 

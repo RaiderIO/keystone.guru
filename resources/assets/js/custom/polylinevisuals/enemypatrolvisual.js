@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {createOffsetPolygon} from '../util.js';
 import {PolylineVisual} from './polylinevisual.js';

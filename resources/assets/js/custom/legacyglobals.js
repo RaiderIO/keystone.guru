@@ -185,6 +185,7 @@ import * as enemyvisualsEnemyvisualmainenemyforces from './enemyvisuals/enemyvis
 import * as enemyvisualsEnemyvisualmainenemygroup from './enemyvisuals/enemyvisualmainenemygroup.js';
 import * as enemyvisualsEnemyvisualmainenemyportrait from './enemyvisuals/enemyvisualmainenemyportrait.js';
 import * as enemyvisualsEnemyvisualmainenemyskippable from './enemyvisuals/enemyvisualmainenemyskippable.js';
+import * as enemyvisualsEnemyvisualmainenemyworth from './enemyvisuals/enemyvisualmainenemyworth.js';
 import * as enemyvisualsEnemyvisualmainmdt from './enemyvisuals/enemyvisualmainmdt.js';
 import * as enemyvisualsEnemyvisualmainnpctype from './enemyvisuals/enemyvisualmainnpctype.js';
 import * as enemyvisualsModifiersModifier from './enemyvisuals/modifiers/modifier.js';
@@ -537,6 +538,7 @@ Object.assign(
     enemyvisualsEnemyvisualmainenemygroup,
     enemyvisualsEnemyvisualmainenemyportrait,
     enemyvisualsEnemyvisualmainenemyskippable,
+    enemyvisualsEnemyvisualmainenemyworth,
     enemyvisualsEnemyvisualmainmdt,
     enemyvisualsEnemyvisualmainnpctype,
     enemyvisualsModifiersModifier,

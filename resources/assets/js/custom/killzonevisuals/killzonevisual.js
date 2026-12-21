@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {isColorDark} from '../colorutil.js';
 import {c} from '../constants.js';
 import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
@@ -9,7 +8,7 @@ import {KillZoneGeometry} from './killzonegeometry.js';
  * What a {@see KillZoneVisual} asks of the pull it draws.
  *
  * @typedef {Object} KillZoneVisualOwner
- * @property {Number} id Matched against the map object of the current {@see EnemySelection} to tell whether the pull
+ * @property {Number|String} id Matched against the map object of the current {@see EnemySelection} to tell whether the pull
  * is selected, and handed to the map state a click starts
  * @property {() => L.LayerGroup} getVisualLayerGroup The layer group the outline is added to
  * @property {() => {latLngs: Array, labelDirection: String}} getVisualPoints See {@see KillZoneGeometry.getPoints}
@@ -42,7 +41,7 @@ export class KillZoneVisual {
         this.owner = owner;
         /** @type {L.LayerGroup|null} Holds the outline, and anything the owner draws along with it */
         this.enemyConnectionsLayerGroup = null;
-        /** @type {L.Polygon|L.Polyline|null} The outline the user can click on to select the pull */
+        /** @type {L.Polygon|import('leaflet').AntPath|null} The outline the user can click on to select the pull */
         this.enemiesLayer = null;
         /** @type {L.LayerGroup|null} */
         this._parentLayerGroup = null;
@@ -88,7 +87,7 @@ export class KillZoneVisual {
             // Change the pulse color to be dark or light depending on the pull color
             opts.pulseColor = isColorDark(opts.color) ? opts.pulseColorLight : opts.pulseColorDark;
             this.enemiesLayer = L.polyline.antPath(outline, opts);
-            this.enemiesLayer._map = this.map;
+            /** @type {any} */ (this.enemiesLayer)._map = this.map;
         } else {
             this.enemiesLayer = L.polygon(outline, opts);
         }

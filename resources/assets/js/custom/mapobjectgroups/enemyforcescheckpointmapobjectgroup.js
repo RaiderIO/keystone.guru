@@ -1,6 +1,9 @@
 import {MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT} from '../constants.js';
 import {MapObjectGroup} from './mapobjectgroup.js';
 
+/**
+ * @extends {MapObjectGroup<EnemyForcesCheckpoint>}
+ */
 export class EnemyForcesCheckpointMapObjectGroup extends MapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT, editable);

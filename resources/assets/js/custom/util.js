@@ -1,7 +1,6 @@
-// @ts-nocheck
 // statemanager.blade.php defines getState() on map pages only; everywhere else it answers false
 if (typeof globalThis.getState !== 'function') {
-    globalThis.getState = () => false;
+    globalThis.getState = /** @type {typeof getState} */ (/** @type {unknown} */ (() => false));
 }
 
 // Gives access to Object.id() method which will uniquely identify an object
@@ -9,7 +8,7 @@ if (typeof globalThis.getState !== 'function') {
     if (typeof Object.id == "undefined") {
         let id = 0;
 
-        Object.id = function (o) {
+        Object.id = function (/** @type {{__uniqueid?: number}} */ o) {
             if (typeof o.__uniqueid == "undefined") {
                 Object.defineProperty(o, "__uniqueid", {
                     value: ++id,
@@ -213,7 +212,7 @@ export function getFormattedPercentage(value, max) {
  * @returns {string}
  */
 export function abbreviateNumber(value) {
-    let number = parseInt(value) || 0;
+    let number = parseInt(String(value)) || 0;
 
     // toFixed() rounds the binary float, so 1.15 would become 1.1 where PHP's number_format() gives 1.2
     if (number >= 1000000) {
@@ -264,7 +263,7 @@ export function copyToClipboard(value, $input = null, timeoutMS = null) {
  */
 export function isNumeric(str) {
     if (typeof str != "string") return false // we only process strings!
-    return !isNaN(str) && // use type coercion to parse the _entirety_ of the string (`parseFloat` alone does not do this)...
+    return !isNaN(/** @type {*} */ (str)) && // use type coercion to parse the _entirety_ of the string (`parseFloat` alone does not do this)...
         !isNaN(parseFloat(str)) // ...and ensure strings of whitespace fail
 }
 

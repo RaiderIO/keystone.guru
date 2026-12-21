@@ -1,7 +1,9 @@
-// @ts-nocheck
 import {MAP_OBJECT_GROUP_PLAYER_POSITION} from '../constants.js';
 import {MapObjectGroup} from './mapobjectgroup.js';
 
+/**
+ * @extends {MapObjectGroup<PlayerPosition>}
+ */
 export class PlayerPositionMapObjectGroup extends MapObjectGroup {
     constructor(manager, editable) {
         super(manager, [MAP_OBJECT_GROUP_PLAYER_POSITION], editable);

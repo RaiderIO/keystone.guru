@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW} from '../../../constants.js';
 import {copyToClipboard} from '../../../util.js';
 import {InlineCode} from '../../inlinecode.js';
@@ -65,7 +64,7 @@ export class CommonDungeonRouteShare extends InlineCode {
 
             let state = getState();
             let currentZoomLevel = state.getMapZoomLevel();
-            /** @type {LatLng} */
+            /** @type {L.LatLng} */
             let center = getState().getDungeonMap().leafletMap.getCenter();
 
             // https://stackoverflow.com/a/12830454/771270

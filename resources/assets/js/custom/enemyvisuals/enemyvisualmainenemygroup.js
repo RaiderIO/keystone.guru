@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {getHandlebarsDefaultVariables} from '../util.js';
 import {EnemyVisualMain} from './enemyvisualmain.js';
 
@@ -63,7 +62,7 @@ export class EnemyVisualMainEnemyGroup extends EnemyVisualMain {
      */
     _getDisplayText() {
         let packGroup = this.enemyvisual.enemy.getPackGroup();
-        return packGroup === null ? `-` : packGroup;
+        return packGroup === null ? `-` : `${packGroup}`;
     }
 
     /**

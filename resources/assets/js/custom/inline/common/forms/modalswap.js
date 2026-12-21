@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCode} from '../../inlinecode.js';
 
 /**
@@ -25,7 +24,7 @@ export class CommonFormsModalSwap extends InlineCode {
     }
 
     /**
-     * @param {Event} event
+     * @param {JQuery.ClickEvent} event
      * @private
      */
     _swap(event) {

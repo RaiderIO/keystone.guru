@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCode} from '../inlinecode.js';
 
 /**
@@ -20,13 +19,13 @@ export class TeamList extends InlineCode {
     activate() {
         super.activate();
 
-        this._dt = $(this.options.tableSelector).DataTable({
+        this._dt = $(this.options.tableSelector).DataTable(/** @type {any} */ ({
             'searching': false,
             'bLengthChange': false,
             'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {
                 'emptyTable': lang.get('js.datatable_no_teams_in_table')
             })
-        });
+        }));
 
         this._dt.on('click', 'tbody td.clickable', function (clickEvent) {
             window.location.href = '/team/' + $(clickEvent.currentTarget).parent().data('teamid');

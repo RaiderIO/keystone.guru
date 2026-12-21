@@ -1,30 +1,8 @@
-// @ts-nocheck
 import {Message} from './message.js';
 
-/**
- * @typedef {Object} MessageCoordinate
- * @property {Number} lat
- * @property {Number} lng
- * @property {Number} floor_id
- */
-
-/**
- * @typedef {Object} MessageCoordinates
- * @property {MessageCoordinate} split_floors
- * @property {MessageCoordinate} facade
- */
-
-/**
- * @typedef {Object} MessageCoordinatesPolyline
- * @property {MessageCoordinate[]} split_floors
- * @property {MessageCoordinate[]} facade
- */
-
-/**
- * @typedef {Object} MessageCoordinates
- * @property {Number} lat
- * @property {Number} lng
- */
+/** @typedef {import('../../../types/echo.d.ts').MessageCoordinate} MessageCoordinate */
+/** @typedef {import('../../../types/echo.d.ts').MessageCoordinates} MessageCoordinates */
+/** @typedef {import('../../../types/echo.d.ts').MessageCoordinatesPolyline} MessageCoordinatesPolyline */
 
 /**
  * @property {Object} user

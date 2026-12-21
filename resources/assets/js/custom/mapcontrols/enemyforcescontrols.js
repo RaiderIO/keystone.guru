@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {EnemyForcesManager} from '../enemyforces/enemyforcesmanager.js';
 import {MapContext} from '../mapcontext/mapcontext.js';
 import {getHandlebarsDefaultVariables, getKillZoneMapObjectGroup} from '../util.js';
@@ -13,6 +12,8 @@ export class EnemyForcesControls extends MapControl {
 
         this.loaded = false;
         this.map = map;
+        /** @type {HTMLElement|null} */
+        this.statusbar = null;
 
         this.map.enemyForcesManager.register(EnemyForcesManager.SIGNALS.ENEMYFORCES_CHANGED, this, this._onEnemyForcesChanged.bind(this));
 
@@ -28,9 +29,7 @@ export class EnemyForcesControls extends MapControl {
                 });
 
                 // Build the status bar from the template
-                self.statusbar = $(template(data));
-
-                self.statusbar = self.statusbar[0];
+                self.statusbar = $(template(data))[0];
 
                 return self.statusbar;
             }

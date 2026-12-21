@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from '../../../constants.js';
 import {DungeonMap} from '../../../dungeonmap.js';
 import {MapContextDungeonRoute} from '../../../mapcontext/mapcontextdungeonroute.js';
@@ -272,7 +271,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
         if (cascadeRefresh) {
             let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
-            $.each(killZoneMapObjectGroup.objects, function (index, futureKillZone) {
+            $.each(/** @type {Object<string, KillZone>} */ (killZoneMapObjectGroup.objects), function (index, futureKillZone) {
                 // Do not update pull texts for killzones that do not have
                 if (futureKillZone.id > 0 && futureKillZone.getIndex() >= killZone.index) {
                     self._getRowElementKillZone(futureKillZone).refresh();
@@ -294,7 +293,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         let self = this;
 
         let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
-        $.each(killZoneMapObjectGroup.objects, function (index, killZone) {
+        $.each(/** @type {Object<string, KillZone>} */ (killZoneMapObjectGroup.objects), function (index, killZone) {
             // Do not update pull texts for killzones that do not have
             if (killZone.id > 0 && killZone.getIndex() >= minIndex) {
                 self._updatePullText(killZone);
@@ -333,7 +332,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
             for (let index in this.rowElements) {
                 if (this.rowElements.hasOwnProperty(index) && this.rowElements[index] === rowElementKillZone) {
-                    this.rowElements.splice(index, 1);
+                    this.rowElements.splice(Number(index), 1);
                     break;
                 }
             }
@@ -421,7 +420,6 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
                     // NaN check, there's a mirror created and inserted in the container, this filters it out
                     if (id === id && !$killZoneRow.attr('class').includes('draggable-mirror') && !$killZoneRow.attr('class').includes('draggable--original')) {
-                        /** @type KillZone */
                         let killZone = killZoneMapObjectGroup.findMapObjectById(id);
                         console.assert(killZone instanceof KillZone, 'Unable to find killZone!', $killZoneRow);
 
@@ -439,7 +437,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             this._rebuildFloorSwitches();
 
             // If the gradient should be retained, do it
-            if (getState().getMapContext().getPullGradientApplyAlways()) {
+            if (/** @type {MapContextDungeonRoute} */ (getState().getMapContext()).getPullGradientApplyAlways()) {
                 killZoneMapObjectGroup.applyPullGradient();
             }
 
@@ -472,7 +470,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      *
-     * @returns {Pickr|null}
+     * @returns {import('@simonwep/pickr').default|null}
      */
     getCurrentlyActiveColorPicker() {
         return this._currentlyActiveColorPicker;
@@ -480,7 +478,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      *
-     * @param {Pickr|null} colorpicker
+     * @param {import('@simonwep/pickr').default|null} colorpicker
      */
     setCurrentlyActiveColorPicker(colorpicker) {
         this._currentlyActiveColorPicker = colorpicker;
@@ -536,12 +534,12 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             // Update the UI based on the new map states
             let previousMapState = mapStateChangedEvent.data.previousMapState;
             if (previousMapState instanceof EnemySelection) {
-                self._selectKillZone(previousMapState.getMapObject(), false);
+                self._selectKillZone(/** @type {KillZone} */ (previousMapState.getMapObject()), false);
             }
 
             let newMapState = mapStateChangedEvent.data.newMapState;
             if (newMapState instanceof EnemySelection) {
-                self._selectKillZone(newMapState.getMapObject(), true);
+                self._selectKillZone(/** @type {KillZone} */ (newMapState.getMapObject()), true);
             }
         });
 
@@ -606,7 +604,6 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         if (this.map.options.edit) {
             this._draggable = new Draggable.Sortable(document.querySelectorAll('#killzones_container'), {
                 draggable: '.map_killzonessidebar_killzone',
-                classes: 'bg-primary',
                 distance: 5
             });
             this._draggable.on('drag:out', self._draggedKillZoneRow.bind(self));
@@ -628,7 +625,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      * Whether a keyboard event should be left alone because the user is typing, has a dialog open or is using a shortcut.
-     * @param {KeyboardEvent|jQuery.Event} keyEvent
+     * @param {KeyboardEvent|JQuery.KeyDownEvent} keyEvent
      * @returns {boolean}
      * @private
      */
@@ -646,7 +643,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      * Cycles through the pulls with A/D or [/].
-     * @param {KeyboardEvent|jQuery.Event} keyEvent
+     * @param {KeyboardEvent|JQuery.KeyDownEvent} keyEvent
      * @private
      */
     _onDocumentKeyDown(keyEvent) {
@@ -721,7 +718,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         if (this.map.options.edit) {
             newMapState = new EditKillZoneEnemySelection(this.map, newSelectedKillZone, mapState);
         } else {
-            newMapState = new ViewKillZoneEnemySelection(this.map, newSelectedKillZone, mapState);
+            newMapState = new ViewKillZoneEnemySelection(this.map, newSelectedKillZone);
         }
         this.map.setMapState(newMapState);
 

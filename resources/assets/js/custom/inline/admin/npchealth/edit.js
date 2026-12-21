@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {AFFIX_FORTIFIED, AFFIX_TYRANNICAL, c, cookieDefaultAttributes} from '../../../constants.js';
 import {InlineCode} from '../../inlinecode.js';
 

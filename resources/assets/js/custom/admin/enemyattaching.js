@@ -1,8 +1,9 @@
-// @ts-nocheck
 import {c} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {MapObject} from '../models/mapobject.ts';
+
+/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 
 export class EnemyAttaching {
     constructor(map) {
@@ -118,7 +119,7 @@ export class EnemyAttaching {
         // let layers = leafletPip.pointInLayer(e.latlng, self.map.leafletMap);
         let currTime = (new Date()).getTime();
 
-        let currentFloor = getState().getCurrentFloor();
+        let currentFloor = /** @type {Floor} */ (getState().getCurrentFloor());
 
         // Only update once every 1/20th of a second
         if (currTime - this.lastMouseMoveTime > 200) {

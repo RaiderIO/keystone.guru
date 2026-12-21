@@ -53,8 +53,8 @@ describe('EnemyForcesCheckpointEnemySelection._refreshSnackbar number style', ()
         // Assert
         expect(writtenText['#map_enemy_forces_checkpoint_edit_snackbar_summary']).toBe(
             'js.enemy_forces_checkpoint_snackbar_summary:' + JSON.stringify({
-                enemies: 2,
-                amount:  'js.enemy_forces_checkpoint_snackbar_enemy_forces:' + JSON.stringify({enemyForces: 20}),
+                enemies: '2',
+                amount:  'js.enemy_forces_checkpoint_snackbar_enemy_forces:' + JSON.stringify({enemyForces: '20'}),
             })
         );
     });
@@ -70,8 +70,8 @@ describe('EnemyForcesCheckpointEnemySelection._refreshSnackbar number style', ()
         // The opposing "Enemy number style" value must not be able to reach the snackbar.
         expect(writtenText['#map_enemy_forces_checkpoint_edit_snackbar_summary']).toBe(
             'js.enemy_forces_checkpoint_snackbar_summary:' + JSON.stringify({
-                enemies: 2,
-                amount:  'js.enemy_forces_checkpoint_snackbar_percentage:' + JSON.stringify({percentage: 25}),
+                enemies: '2',
+                amount:  'js.enemy_forces_checkpoint_snackbar_percentage:' + JSON.stringify({percentage: '25'}),
             })
         );
     });

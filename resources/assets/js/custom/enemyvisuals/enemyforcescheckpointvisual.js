@@ -1,11 +1,10 @@
-// @ts-nocheck
 import {NUMBER_STYLE_ENEMY_FORCES} from '../constants.js';
 import {getFormattedPercentage} from '../util.js';
 
 // Used for the cursor preview while placing (and briefly for the layer before refreshPill() swaps
 // in the real pill icon). Deliberately a static glyph, not the pill markup: the pill's content
 // (enemy forces need before entering) isn't known until enemies are assigned to the checkpoint.
-export let LeafletEnemyForcesCheckpointIcon = new L.divIcon({
+export let LeafletEnemyForcesCheckpointIcon = L.divIcon({
     html: '<i class="fas fa-percent"></i>',
     iconSize: [30, 30],
     className: 'marker_div_icon_font_awesome map_enemy_forces_checkpoint_marker_icon',
@@ -39,7 +38,7 @@ export class EnemyForcesCheckpointVisual {
 
     /**
      * Read through to the checkpoint: MapObjectGroup#setLayerToMapObject() may swap or null it.
-     * @returns {L.Layer|null}
+     * @returns {L.Marker|null}
      */
     get layer() {
         return this.checkpoint.layer;
@@ -86,7 +85,7 @@ export class EnemyForcesCheckpointVisual {
      * Renders the pill markup off-screen to learn its size, or null when there is no usable layout
      * (jsdom in tests reports zero sizes - the icon then falls back to Leaflet's uncentered default).
      * @param {String} html
-     * @returns {Number[]|null}
+     * @returns {L.PointTuple|null}
      * @private
      */
     _measurePillSize(html) {
@@ -110,7 +109,8 @@ export class EnemyForcesCheckpointVisual {
         container.innerHTML = html;
         parent.appendChild(container);
 
-        let pill = container.firstElementChild;
+        let pill = /** @type {HTMLElement|null} */ (container.firstElementChild);
+        /** @type {L.PointTuple} */
         let size = pill === null ? [0, 0] : [pill.offsetWidth, pill.offsetHeight];
 
         parent.removeChild(container);
@@ -192,7 +192,7 @@ export class EnemyForcesCheckpointVisual {
             return;
         }
 
-        let currentFloorId = getState().getCurrentFloor().id;
+        let currentFloorId = /** @type {{id: Number}} */ (getState().getCurrentFloor()).id;
 
         // The anchor itself covers this floor already.
         if (currentFloorId === this.checkpoint.floor_id) {

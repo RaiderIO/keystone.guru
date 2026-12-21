@@ -1,5 +1,6 @@
-// @ts-nocheck
 import {InlineCode} from '../../inlinecode.js';
+
+/** @typedef {import('../dungeonroute/picker.js').CommonDungeonRoutePickerResult} CommonDungeonRoutePickerResult */
 
 /**
  @typedef {Object} CommonCollectionRoutesSection
@@ -170,8 +171,8 @@ export class CommonCollectionRoutes extends InlineCode {
      * @private
      */
     _enemyForcesDetail(enemyForces, required) {
-        let forces = parseInt(enemyForces) || 0;
-        let needed = parseInt(required) || 0;
+        let forces = parseInt(String(enemyForces)) || 0;
+        let needed = parseInt(String(required)) || 0;
 
         if (needed <= 0) {
             return null;
@@ -345,7 +346,7 @@ export class CommonCollectionRoutes extends InlineCode {
 
     /**
      * Puts newly added routes in the list they belong in: their dungeon's slot, or the one flat list.
-     * @param {{publicKey: string, title: string, dungeonId: Number|null, dungeonName: string}[]} dungeonRoutes
+     * @param {{publicKey: string, title: string, dungeonId: Number|null, dungeonName: string, detail: {text: string, isWarning: boolean}|null}[]} dungeonRoutes
      * @private
      */
     _insert(dungeonRoutes) {
@@ -515,7 +516,7 @@ export class CommonCollectionRoutes extends InlineCode {
      * @private
      */
     _getOrderedSelect(section) {
-        return _inlineManager.getInlineCodeById(section.inlineId);
+        return /** @type {CommonFormsOrderedSelect} */ (_inlineManager.getInlineCodeById(section.inlineId));
     }
 
     /**
@@ -525,6 +526,6 @@ export class CommonCollectionRoutes extends InlineCode {
     _getPicker() {
         return this.options.dungeonRoutePickerInlineId === null
             ? null
-            : _inlineManager.getInlineCodeById(this.options.dungeonRoutePickerInlineId);
+            : /** @type {CommonDungeonRoutePicker} */ (_inlineManager.getInlineCodeById(this.options.dungeonRoutePickerInlineId));
     }
 }

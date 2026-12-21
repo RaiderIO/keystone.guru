@@ -1,4 +1,3 @@
-// @ts-nocheck
 export class MinSamplesRequiredHandler {
     constructor(min, max) {
         this.min = min;

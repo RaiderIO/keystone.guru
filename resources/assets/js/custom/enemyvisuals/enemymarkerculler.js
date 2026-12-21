@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Class put on an enemy's marker element to take it out of layout and paint while it is far enough
  * outside the viewport for nobody to see it. Hidden rather than removed from the map: Leaflet's
@@ -30,7 +29,7 @@ export class EnemyMarkerCuller {
      * @param {DungeonMap} map
      * @param {Enemy[]} allEnemies Live reference to the enemies to consider for culling - the
      * caller is expected to push/splice into this same array as enemies are added/removed.
-     * @param {function(): Enemy|null} getHoveredEnemy Returns the enemy currently under the mouse,
+     * @param {() => Enemy|null} getHoveredEnemy Returns the enemy currently under the mouse,
      * which - like an enemy with an open radial or a highlighted pack member - must not disappear
      * out from under the user just because the map moved.
      */
@@ -84,7 +83,7 @@ export class EnemyMarkerCuller {
     }
 
     /**
-     * @param {function(Enemy): boolean} shouldCull
+     * @param {(enemy: Enemy) => boolean} shouldCull
      * @private
      */
     _setCullClasses(shouldCull) {

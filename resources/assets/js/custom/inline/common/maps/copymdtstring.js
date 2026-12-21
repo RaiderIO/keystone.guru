@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW} from '../../../constants.js';
 import {InlineCode} from '../../inlinecode.js';
 
@@ -44,7 +43,7 @@ export class CommonMapsCopyMdtString extends InlineCode {
     }
 
     /**
-     * @param {jQuery} $button
+     * @param {JQuery} $button
      * @returns {Promise<boolean>} Whether the string ended up on the clipboard.
      */
     async copy($button) {
@@ -112,7 +111,7 @@ export class CommonMapsCopyMdtString extends InlineCode {
         }
 
         let self = this;
-        let mapContext = getState().getMapContext();
+        let mapContext = /** @type {MapContextDungeonRoute} */ (getState().getMapContext());
         let promise = new Promise(function (resolve, reject) {
             $.ajax({
                 type: 'GET',
@@ -203,7 +202,7 @@ export class CommonMapsCopyMdtString extends InlineCode {
     }
 
     /**
-     * @param {jQuery} $button
+     * @param {JQuery} $button
      * @param {'idle'|'busy'|'copied'} state
      * @private
      */

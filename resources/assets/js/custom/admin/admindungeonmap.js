@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {DUNGEON_THE_NEXUS} from '../constants.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {EchoControls} from '../mapcontrols/echocontrols.js';
@@ -8,10 +7,12 @@ import {AdminEnemyMultiEdit} from './adminenemymultiedit.js';
 import {AdminPanelControls} from './adminpanelcontrols.js';
 import {EnemyAttaching} from './enemyattaching.js';
 
+/** @typedef {import('../../types/mapping.d.ts').Dungeon} Dungeon */
+
 export class AdminDungeonMap extends DungeonMap {
 
-    constructor(mapid, dungeonData, options) {
-        super(mapid, dungeonData, options);
+    constructor(mapid, options) {
+        super(mapid, options);
         this.currentMDTEnemyMappingEnemy = null;
     }
 
@@ -19,7 +20,7 @@ export class AdminDungeonMap extends DungeonMap {
      * Create instances of all controls that will be added to the map (UI on the map itself)
      * @param editableLayers
      * @returns {*[]}
-     * @private
+     * @protected
      */
     _getMapControls(editableLayers) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);

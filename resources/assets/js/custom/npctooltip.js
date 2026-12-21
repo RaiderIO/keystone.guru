@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {HoverTooltip} from './hovertooltip.js';
 
 /**
@@ -23,8 +22,8 @@ import {HoverTooltip} from './hovertooltip.js';
     };
 
     /**
-     * @param {jQuery} $result
-     * @param {jQuery} $link
+     * @param {JQuery} $result
+     * @param {JQuery} $link
      * @param {Object} payload
      */
     function fillTooltip($result, $link, payload) {

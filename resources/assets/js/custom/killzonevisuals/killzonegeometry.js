@@ -1,4 +1,4 @@
-// @ts-nocheck
+import {ConcaveHull} from '../concavehull.js';
 import {c} from '../constants.js';
 import {createOffsetPolygon, getCenteroid} from '../util.js';
 
@@ -26,7 +26,6 @@ export class KillZoneGeometry {
         let otherFloorsWithEnemies = [];
         for (let i = 0; i < enemyIds.length; i++) {
             let id = enemyIds[i];
-            /** @type {Enemy} */
             let enemy = enemyMapObjectGroup.findMapObjectById(id);
 
             if (enemy !== null) {
@@ -85,7 +84,7 @@ export class KillZoneGeometry {
             return null;
         }
 
-        let points = hull(latLngs, 100);
+        let points = ConcaveHull.getHull(latLngs);
         if (points.length <= 1) {
             return null;
         }

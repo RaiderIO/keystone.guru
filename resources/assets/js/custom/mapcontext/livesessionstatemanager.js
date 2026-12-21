@@ -1,8 +1,9 @@
-// @ts-nocheck
 import {MAP_FACADE_STYLE_FACADE, MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_KILLZONE, MAP_OBJECT_GROUP_PLAYER_POSITION} from '../constants.js';
 import {PlayerPositionMapObjectGroup} from '../mapobjectgroups/playerpositionmapobjectgroup.js';
 import {Signalable} from '../signalable.js';
 import {LiveSessionState} from './livesessionstate.js';
+
+/** @typedef {import('./livesessionstate.js').LiveSessionStateData} LiveSessionStateData */
 
 /**
  * Applies the live state of a live session to the map: once the map object groups have loaded (from the state the
@@ -72,7 +73,7 @@ export class LiveSessionStateManager extends Signalable {
         console.assert(this instanceof LiveSessionStateManager, 'this is not a LiveSessionStateManager', this);
 
         let self = this;
-        let mapContext = getState().getMapContext();
+        let mapContext = /** @type {MapContextLiveSession} */ (getState().getMapContext());
         let refreshId = ++this._latestRefreshId;
         let receivedStateCount = this._receivedStateCount;
 
@@ -98,7 +99,7 @@ export class LiveSessionStateManager extends Signalable {
      * @private
      */
     _storeAndApplyState(data) {
-        getState().getMapContext().setLiveSessionState(data);
+        /** @type {MapContextLiveSession} */ (getState().getMapContext()).setLiveSessionState(data);
 
         this.applyCurrentState();
     }
@@ -113,7 +114,7 @@ export class LiveSessionStateManager extends Signalable {
             return;
         }
 
-        this.apply(getState().getMapContext().getLiveSessionState());
+        this.apply(/** @type {MapContextLiveSession} */ (getState().getMapContext()).getLiveSessionState());
     }
 
     /**

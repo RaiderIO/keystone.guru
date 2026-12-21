@@ -1,5 +1,7 @@
 import {BaseModelHandler} from './basemodelhandler.js';
 
+/** @typedef {import('../../../../../types/echo.d.ts').ModelDeletedPayload} ModelDeletedPayload */
+
 export class ModelDeletedHandler extends BaseModelHandler {
 
     /**
@@ -37,7 +39,7 @@ export class ModelDeletedHandler extends BaseModelHandler {
 
     /**
      *
-     * @param {KillZoneDeletedMessage} e
+     * @param {ModelDeletedPayload} e
      * @return boolean
      */
     onReceive(e) {

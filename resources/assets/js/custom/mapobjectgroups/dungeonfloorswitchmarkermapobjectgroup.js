@@ -1,8 +1,10 @@
-// @ts-nocheck
 import {getLatLngDistance} from '../util.js';
 import {MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER} from '../constants.js';
 import {MapObjectGroup} from './mapobjectgroup.js';
 
+/**
+ * @extends {MapObjectGroup<DungeonFloorSwitchMarker>}
+ */
 export class DungeonFloorSwitchMarkerMapObjectGroup extends MapObjectGroup {
     constructor(manager, editable) {
         super(manager, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER, editable);
@@ -44,14 +46,15 @@ export class DungeonFloorSwitchMarkerMapObjectGroup extends MapObjectGroup {
      *
      * @param {Number} sourceFloorId
      * @param {Number} targetFloorId
-     * @param {L.latLng|null} latLng
+     * @param {L.LatLngLiteral|null} latLng
      * @param {Boolean} facade
+     * @returns {DungeonFloorSwitchMarker|null}
      * @private
      */
     _findMarkerByTargetFloorId(sourceFloorId, targetFloorId, latLng, facade = false) {
         if (latLng === null) {
             // Center of the map
-            latLng = new L.latLng(-128, 192);
+            latLng = L.latLng(-128, 192);
         }
 
         let result = null;
@@ -75,7 +78,7 @@ export class DungeonFloorSwitchMarkerMapObjectGroup extends MapObjectGroup {
             let closestDistance = 999999999999999;
 
             for (let i = 0; i < shortlist.length; i++) {
-                let distance = getLatLngDistance(shortlist[i].layer.getLatLng(), latLng);
+                let distance = getLatLngDistance(/** @type {L.Marker} */ (shortlist[i].layer).getLatLng(), latLng);
                 if (closestDistance > distance) {
                     result = shortlist[i];
                     closestDistance = distance;
@@ -90,8 +93,9 @@ export class DungeonFloorSwitchMarkerMapObjectGroup extends MapObjectGroup {
      * Get the closest floor switch marker to a specific floor, on a lat lng on the current floor
      * @param {Number} floorId
      * @param {Number} targetFloorId
-     * @param {L.latLng|null} latLng
+     * @param {L.LatLngLiteral|null} latLng
      * @param {Boolean} facade
+     * @returns {DungeonFloorSwitchMarker|null}
      */
     getClosestMarker(floorId, targetFloorId, latLng = null, facade = false) {
         let result = this._findMarkerByTargetFloorId(floorId, targetFloorId, latLng, facade);

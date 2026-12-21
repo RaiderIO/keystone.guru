@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {getHandlebarsDefaultVariables} from '../../../util.js';
 import {SearchInlineBase} from '../../base/searchinlinebase.js';
 import {DrawerDialog} from '../drawer/drawerdialog.js';
@@ -341,7 +340,7 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
     /**
      * @param {Boolean} [keepRows] Leaves the listed rows up until the answer arrives, so a page flip does not
      * move Previous/Next under the cursor; any other search empties the list first.
-     * @private
+     * @protected
      */
     _search(keepRows = false) {
         let self = this;
@@ -552,7 +551,7 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
      */
     _onCheckboxChanged(event) {
         let $checkbox = $(event.currentTarget);
-        let publicKey = $checkbox.val();
+        let publicKey = /** @type {string} */ ($checkbox.val());
 
         if ($checkbox.prop('checked')) {
             if (this._canTick(publicKey)) {

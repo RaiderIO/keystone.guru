@@ -3,15 +3,25 @@
  * the typed custom/ modules read them.
  */
 
+export interface Dungeon {
+    id: number;
+    key: string;
+    mdt_supported?: boolean;
+}
+
 export interface Floor {
     id: number;
     name?: string;
     facade?: boolean;
+    facade_navigation?: boolean;
     ingame_min_x: number;
     ingame_max_x: number;
     ingame_min_y: number;
     ingame_max_y: number;
     enemy_pack_margin?: number | null;
+    min_enemy_size?: number | null;
+    max_enemy_size?: number | null;
+    percentage_display_zoom?: number | null;
 }
 
 export interface Vertex {
@@ -48,6 +58,12 @@ export interface NpcEnemyForces {
     enemy_forces_teeming: number | null;
 }
 
+export interface NpcHealth {
+    game_version_id: number;
+    health: number;
+    percentage: number | null;
+}
+
 export interface Npc {
     id: number;
     name: string;
@@ -62,4 +78,27 @@ export interface Npc {
     enemy_forces: NpcEnemyForces | null;
     npc_bolstering_whitelists?: {whitelist_npc: {name: string}}[];
     spell_ids?: number[];
+    truesight: boolean;
+    enemy_portrait_url: string;
+    npc_healths?: NpcHealth[];
+}
+
+export interface RaidMarker {
+    id: number;
+    key: string;
+    name: string;
+}
+
+export interface GameVersion {
+    id: number;
+    key: string;
+}
+
+export interface MappingVersion {
+    id: number;
+    dungeon_id: number;
+    version: number;
+    facade_enabled: boolean;
+    timer_max_seconds: number;
+    game_version: GameVersion;
 }

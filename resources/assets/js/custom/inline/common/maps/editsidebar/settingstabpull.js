@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {parseRgba, rgbToHex} from '../../../../colorutil.js';
 import {c} from '../../../../constants.js';
 import {getKillZoneMapObjectGroup} from '../../../../util.js';
@@ -23,11 +22,11 @@ export class SettingsTabPull extends SettingsTab {
             });
             this._grapick.setColorPicker(handler => {
                 let defaultColor = self._parseHandlerColor(handler.getColor());
-                Pickr.create($.extend(c.map.colorPickerDefaultOptions, {
+                Pickr.create(/** @type {import('@simonwep/pickr').default.Options} */ ($.extend(c.map.colorPickerDefaultOptions, {
                     el: `#grapick_color_picker`,
                     // Convert if necessary
                     default: defaultColor
-                })).on('save', (color, instance) => {
+                }))).on('save', (color, instance) => {
                     let newColor = '#' + color.toHEXA().join('');
                     // Apply the new color
                     handler.setColor(newColor);
@@ -58,7 +57,7 @@ export class SettingsTabPull extends SettingsTab {
                 }
                 let result = pullGradient.join(',');
 
-                getState().getMapContext().setPullGradient(result);
+                /** @type {MapContextDungeonRoute} */ (getState().getMapContext()).setPullGradient(result);
 
                 self._savePullGradientSettings();
             };
@@ -81,14 +80,14 @@ export class SettingsTabPull extends SettingsTab {
             });
 
             let $alwaysApplyPullGradient = $('#pull_gradient_apply_always');
-            let alwaysApplyPullGradient = getState().getMapContext().getPullGradientApplyAlways();
+            let alwaysApplyPullGradient = /** @type {MapContextDungeonRoute} */ (getState().getMapContext()).getPullGradientApplyAlways();
             if (alwaysApplyPullGradient) {
                 $alwaysApplyPullGradient.attr('checked', 'checked');
             } else {
                 $alwaysApplyPullGradient.removeAttr('checked');
             }
             $alwaysApplyPullGradient.bind('change', function () {
-                getState().getMapContext().setPullGradientApplyAlways($(this).is(':checked'));
+                /** @type {MapContextDungeonRoute} */ (getState().getMapContext()).setPullGradientApplyAlways($(this).is(':checked'));
 
                 self._savePullGradientSettings();
             });
@@ -113,7 +112,7 @@ export class SettingsTabPull extends SettingsTab {
      */
     static applySavedPullGradient(json) {
         if (json && typeof json.pull_gradient === 'string') {
-            getState().getMapContext().setPullGradient(json.pull_gradient);
+            /** @type {MapContextDungeonRoute} */ (getState().getMapContext()).setPullGradient(json.pull_gradient);
         }
     }
 
@@ -134,11 +133,11 @@ export class SettingsTabPull extends SettingsTab {
     _savePullGradientSettings() {
         $.ajax({
             type: 'POST',
-            url: `/ajax/${getState().getMapContext().getPublicKey()}/pullgradient`,
+            url: `/ajax/${/** @type {MapContextDungeonRoute} */ (getState().getMapContext()).getPublicKey()}/pullgradient`,
             dataType: 'json',
             data: {
-                pull_gradient: getState().getMapContext().getPullGradient(),
-                pull_gradient_apply_always: getState().getMapContext().getPullGradientApplyAlways() ? '1' : '0',
+                pull_gradient: /** @type {MapContextDungeonRoute} */ (getState().getMapContext()).getPullGradient(),
+                pull_gradient_apply_always: /** @type {MapContextDungeonRoute} */ (getState().getMapContext()).getPullGradientApplyAlways() ? '1' : '0',
                 _method: 'PATCH'
             },
             beforeSend: function () {

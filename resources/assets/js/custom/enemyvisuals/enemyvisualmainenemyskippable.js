@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {getHandlebarsDefaultVariables} from '../util.js';
 import {EnemyVisualMain} from './enemyvisualmain.js';
 

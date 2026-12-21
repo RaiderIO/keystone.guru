@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {c} from '../../../../constants.js';
 import {DungeonMap} from '../../../../dungeonmap.js';
 import {AddKillZoneMapState} from '../../../../mapstate/addkillzonemapstate.js';
@@ -16,7 +15,7 @@ export class PullWorkBench extends Signalable {
         this.killZonesSidebar = killZonesSidebar;
         /** @type {KillZone|null} */
         this.killZone = null;
-        /** @type Pickr|null */
+        /** @type {import('@simonwep/pickr').default|null} */
         this.colorPicker = null;
     }
 
@@ -48,10 +47,10 @@ export class PullWorkBench extends Signalable {
         let self = this;
 
         // Simple example, see optional options for more configuration.
-        return Pickr.create($.extend(c.map.colorPickerDefaultOptions, {
+        return Pickr.create(/** @type {import('@simonwep/pickr').default.Options} */ ($.extend(c.map.colorPickerDefaultOptions, {
             el: `#map_killzonessidebar_killzone_color`,
             default: '#000', // self.killZone.color
-        })).on('save', (color, instance) => {
+        }))).on('save', (color, instance) => {
             // Apply the new color
             let newColor = '#' + color.toHEXA().join('');
             // Only save when the color is valid
@@ -115,7 +114,7 @@ export class PullWorkBench extends Signalable {
         }
 
         $(`#pull_sidebar_workbench_header`).text(
-            lang.get('js.pull_workbench_header_label', {index: this.killZone.index})
+            lang.get('js.pull_workbench_header_label', {index: String(this.killZone.index)})
         );
 
         this._initDescriptionButton();
@@ -134,7 +133,7 @@ export class PullWorkBench extends Signalable {
         let self = this;
 
         $(`#map_killzonessidebar_killzone_description_modal_label`).text(
-            lang.get('js.pull_workbench_pull_description_label', {index: this.killZone.index})
+            lang.get('js.pull_workbench_pull_description_label', {index: String(this.killZone.index)})
         );
         $(`#map_killzonessidebar_killzone_description_modal_supported_html_tags`).text(
             lang.get('js.pull_workbench_pull_supported_tags_label', {tags: c.map.sanitizeTextDefaultAllowedTags.join(', ')})
@@ -150,32 +149,32 @@ export class PullWorkBench extends Signalable {
         ).on('keydown', this._descriptionKeyDown);
 
         $(`#map_killzonessidebar_killzone_spells_modal_select`).val(
-            this.killZone.spellIds
+            this.killZone.spellIds.map(String)
         );
 
         this._descriptionKeyDown();
         refreshSelectPickers();
         $(`#map_killzonessidebar_killzone_description_modal_save`).unbind('click').bind('click', function () {
-            self.killZone.description = $(`#map_killzonessidebar_killzone_description_modal_textarea`).val();
+            self.killZone.description = /** @type {string} */ ($(`#map_killzonessidebar_killzone_description_modal_textarea`).val());
             self.killZone.save();
         });
         $(`#map_killzonessidebar_killzone_spells_modal_save`).unbind('click').bind('click', function () {
-            self.killZone.setSpells($(`#map_killzonessidebar_killzone_spells_modal_select`).val());
+            self.killZone.setSpells(/** @type {string[]} */ ($(`#map_killzonessidebar_killzone_spells_modal_select`).val()));
             self.killZone.save();
         });
     }
 
     _descriptionKeyDown() {
         // Show or hide the warning
-        let description = $(`#map_killzonessidebar_killzone_description_modal_textarea`).val();
+        let description = /** @type {string} */ ($(`#map_killzonessidebar_killzone_description_modal_textarea`).val());
 
         $(`#map_killzonessidebar_killzone_description_modal_remaining_characters`).toggle(
             description.length > c.map.editsidebar.pullsWorkbench.description.maxLength *
             c.map.editsidebar.pullsWorkbench.description.warningThreshold
         ).text(
             lang.get('js.pull_workbench_pull_description_length', {
-                current: description.length,
-                max: c.map.editsidebar.pullsWorkbench.description.maxLength
+                current: String(description.length),
+                max: String(c.map.editsidebar.pullsWorkbench.description.maxLength)
             })
         );
     }
@@ -278,6 +277,7 @@ export class PullWorkBench extends Signalable {
         if ($self.find('i').hasClass(trashIcon)) {
             $self.find('i').removeClass(trashIcon).addClass(loadingIcon);
 
+            // Signalable compares listeners with ===, so a string works as one
             self.killZone.register(MapObject.SIGNALS.OBJECT_DELETED, '123123', function () {
                 showSuccessNotification(lang.get('js.object.deleted'));
 

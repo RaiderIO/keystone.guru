@@ -1,6 +1,9 @@
-// @ts-nocheck
 import {MapObjectGroup} from './mapobjectgroup.js';
 
+/**
+ * @template {MapObject} [T=MapObject]
+ * @extends {MapObjectGroup<T>}
+ */
 export class PolygonMapObjectGroup extends MapObjectGroup {
     constructor(manager, names, editable) {
         super(manager, names, editable);
@@ -20,7 +23,7 @@ export class PolygonMapObjectGroup extends MapObjectGroup {
     /**
      * Converts vertices_json to a list of L.LatLngs
      * @param {Object} remoteMapObject
-     * @returns {[]}
+     * @returns {L.LatLngTuple[]}
      * @protected
      */
     _restorePoints(remoteMapObject) {

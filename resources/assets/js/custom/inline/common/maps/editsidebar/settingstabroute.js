@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {c} from '../../../../constants.js';
 import {VanityKeyField} from '../../../../vanitykeyfield.js';
 import {KeyLevelHandler} from '../../dungeonroute/handlers/keylevelhandler.js';
@@ -23,7 +22,7 @@ export class SettingsTabRoute extends SettingsTab {
                     to: this.options.dungeonroute.level_max,
                 }));
 
-            let vanityKeyInput = document.getElementById('dungeon_route_vanity_key');
+            let vanityKeyInput = /** @type {HTMLInputElement|null} */ (document.getElementById('dungeon_route_vanity_key'));
             if (vanityKeyInput !== null) {
                 this.vanityKeyField = new VanityKeyField(vanityKeyInput);
                 this.vanityKeyField.bind();
@@ -112,21 +111,21 @@ export class SettingsTabRoute extends SettingsTab {
                     $title.html(json.title);
                 }
 
-                let mapContext = getState().getMapContext();
+                let mapContext = /** @type {MapContextDungeonRoute} */ (getState().getMapContext());
 
                 let $seasonalIndex = $('#seasonal_index');
                 if ($seasonalIndex.length > 0) {
-                    mapContext.setSeasonalIndex(parseInt($seasonalIndex.val()));
+                    mapContext.setSeasonalIndex(parseInt(/** @type {string} */ ($seasonalIndex.val())));
                 }
                 let $teeming = $('#teeming');
                 if ($teeming.length > 0) {
                     mapContext.setTeeming($teeming.is(':checked'));
                 }
 
-                let levelSplit = $('#dungeon_route_level').val().split(';');
+                let levelSplit = /** @type {string} */ ($('#dungeon_route_level').val()).split(';');
 
-                mapContext.setLevelMin(levelSplit[0]);
-                mapContext.setLevelMax(levelSplit[1]);
+                mapContext.setLevelMin(parseInt(levelSplit[0]));
+                mapContext.setLevelMax(parseInt(levelSplit[1]));
                 mapContext.setDescription(json.description);
 
                 $('#killzones_description').html(json.description);

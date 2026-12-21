@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {MapIconChangedMessage} from '../../../../message/listen/models/mapicon/changed.js';
 import {ModelChangedHandler} from '../modelchangedhandler.js';
+
+/** @typedef {import('../../../../../../types/echo.d.ts').ModelChangedPayload} ModelChangedPayload */
 
 export class MapIconChangedHandler extends ModelChangedHandler {
 
@@ -10,7 +11,7 @@ export class MapIconChangedHandler extends ModelChangedHandler {
 
     /**
      *
-     * @param {MapIconChangedMessage} e
+     * @param {ModelChangedPayload} e
      * @return boolean
      */
     onReceive(e) {

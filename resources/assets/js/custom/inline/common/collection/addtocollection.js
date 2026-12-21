@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCode} from '../../inlinecode.js';
 
 /**
@@ -97,7 +96,7 @@ export class CommonCollectionAddToCollection extends InlineCode {
 
     /**
      * @param {AddToCollectionRow} row
-     * @returns {jQuery}
+     * @returns {JQuery}
      * @private
      */
     _renderRow(row) {

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCode} from '../../inlinecode.js';
 
 /**
@@ -25,7 +24,7 @@ export class CommonGroupComposition extends InlineCode {
         this._oldRaces = null;
 
         $('#faction_id').bind('change', function (changeEvent) {
-            self._factionChanged(changeEvent);
+            self._factionChanged();
 
             if (!self._loadingDefaults) {
                 refreshSelectPickers();
@@ -214,7 +213,7 @@ export class CommonGroupComposition extends InlineCode {
      */
     _factionChanged() {
         // console.log('>> _factionChanged');
-        let newFactionId = parseInt($('#faction_id').val());
+        let newFactionId = parseInt(/** @type {string} */ ($('#faction_id').val()));
 
         // Keep a list of classselects
         let $classSelects = $('select.classselect');
@@ -225,11 +224,11 @@ export class CommonGroupComposition extends InlineCode {
         $.each($('select.raceselect'), function (index, select) {
             let $select = $(select);
             let $classSelect = $($classSelects[index]);
-            let currentClassId = parseInt($classSelect.val());
+            let currentClassId = parseInt(/** @type {string} */ ($classSelect.val()));
 
             // Adjust current selections in race if the faction changed, if faction was Alliance with a bunch
             // of Alliance races, faction switched to Horde, put all those selects to -1
-            let currentRaceId = parseInt($select.val());
+            let currentRaceId = parseInt(/** @type {string} */ ($select.val()));
             let currentRace = self._findRaceById(currentRaceId);
             // Check on null in case nothing was selected yet
             if (currentRace !== null && currentRace.faction_id !== newFactionId && newFactionId !== 1) {
@@ -269,13 +268,13 @@ export class CommonGroupComposition extends InlineCode {
         // Changed by user
         if (changeEvent.originalEvent) {
             let $raceSelect = $(changeEvent.target);
-            let newRaceId = parseInt($raceSelect.val());
+            let newRaceId = parseInt(/** @type {string} */ ($raceSelect.val()));
 
             let $classSelect = $(`select.classselect[data-id='${$raceSelect.data('id')}']`);
 
             if (newRaceId > 0) {
                 // Check if the current class we've selected is still valid with this new race
-                let currentClassId = parseInt($classSelect.val());
+                let currentClassId = parseInt(/** @type {string} */ ($classSelect.val()));
 
                 if (currentClassId > 0 && currentClassId !== 0 && !self._isClassPartOfRace(newRaceId, currentClassId)) {
                     // select the 'Class...' option instead.
@@ -290,7 +289,7 @@ export class CommonGroupComposition extends InlineCode {
 
                 let optionClassId = parseInt($option.attr('value'));
                 // If it's not the first entry (Class...), this class does not belong to the new race
-                if (newRaceId > 0 && optionClassId > 0 && !self._isClassPartOfRace(newRaceId, parseInt(optionClassId))) {
+                if (newRaceId > 0 && optionClassId > 0 && !self._isClassPartOfRace(newRaceId, parseInt(/** @type {*} */ (optionClassId)))) {
                     $option.hide();
                 } else {
                     $option.show();
@@ -303,7 +302,7 @@ export class CommonGroupComposition extends InlineCode {
                 let raceFactionId = race.faction_id;
 
                 let $faction = $('#faction_id');
-                if (parseInt($faction.val()) !== raceFactionId) {
+                if (parseInt(/** @type {string} */ ($faction.val())) !== raceFactionId) {
                     // Trigger change event
                     $faction.val(raceFactionId).change();
                 }
@@ -320,7 +319,7 @@ export class CommonGroupComposition extends InlineCode {
         // console.log('>> _classChanged');
         // Changed by user
         let $classSelect = $(changeEvent.target);
-        let newClassId = parseInt($classSelect.val());
+        let newClassId = parseInt(/** @type {string} */ ($classSelect.val()));
 
         let $raceSelect = $(`select.raceselect[data-id='${$classSelect.data('id')}']`);
         let self = this;
@@ -336,7 +335,7 @@ export class CommonGroupComposition extends InlineCode {
             let optionRaceId = parseInt($option.attr('value'));
             let optionRace = self._findRaceById(optionRaceId);
 
-            let currentFactionId = parseInt($('#faction_id').val());
+            let currentFactionId = parseInt(/** @type {string} */ ($('#faction_id').val()));
             if ((newClassId > 0 && !self._isClassPartOfRace(optionRaceId, newClassId)) ||
                 // Hide it if not part of the selected faction, but not if we have selected Unspecified as a faction
                 (currentFactionId !== optionRace.faction_id && currentFactionId !== self.options.unspecifiedFactionId)
@@ -354,7 +353,7 @@ export class CommonGroupComposition extends InlineCode {
             if (newClassId > 0) {
                 // Adjust current selections in spec if the class changed, if spec was set to Enhancement, and the class was changed
                 // to something other than shaman, that is no longer a valid selection. Revert spec back to 'Specialization...' instead.
-                let currentSpecId = parseInt($specSelect.val());
+                let currentSpecId = parseInt(/** @type {string} */ ($specSelect.val()));
 
                 // Check on null in case nothing was selected yet
                 if (currentSpecId > 0 && newClassId !== 0 && !self._isSpecPartOfClass(newClassId, currentSpecId)) {
@@ -370,7 +369,7 @@ export class CommonGroupComposition extends InlineCode {
 
                 let optionSpecId = parseInt($option.attr('value'));
                 // If it's not the first entry (Class...), this class does not belong to the new race
-                if (newClassId > 0 && optionSpecId > 0 && !self._isSpecPartOfClass(newClassId, parseInt(optionSpecId))) {
+                if (newClassId > 0 && optionSpecId > 0 && !self._isSpecPartOfClass(newClassId, parseInt(/** @type {*} */ (optionSpecId)))) {
                     $option.hide();
                 } else {
                     $option.show();
@@ -389,7 +388,7 @@ export class CommonGroupComposition extends InlineCode {
         // console.log('>> _specializationChanged');
         let self = this;
         let $specSelect = $(changeEvent.target);
-        let newSpecId = parseInt($specSelect.val());
+        let newSpecId = parseInt(/** @type {string} */ ($specSelect.val()));
 
         let $classSelect = $(`select.classselect[data-id='${$specSelect.data('id')}']`);
         // For each race select there is ..
@@ -523,9 +522,9 @@ export class CommonGroupComposition extends InlineCode {
 
     /**
      * Adds a list of icon options to a select based on an object collection.
-     * @param $select
-     * @param dataCollection
-     * @param cssPrefix
+     * @param {JQuery} $select
+     * @param {Object[]} dataCollection
+     * @param {string|((item: Object) => string)} cssPrefix
      * @private
      */
     _addIconOptionToSelect($select, dataCollection, cssPrefix = '') {

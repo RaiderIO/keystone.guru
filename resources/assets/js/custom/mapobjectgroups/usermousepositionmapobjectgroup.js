@@ -1,7 +1,9 @@
-// @ts-nocheck
 import {MAP_OBJECT_GROUP_USER_MOUSE_POSITION} from '../constants.js';
 import {MapObjectGroup} from './mapobjectgroup.js';
 
+/**
+ * @extends {MapObjectGroup<UserMousePosition>}
+ */
 export class UserMousePositionMapObjectGroup extends MapObjectGroup {
     static SIGNALS = Object.freeze({
         ...MapObjectGroup.SIGNALS,

@@ -10,3 +10,18 @@ declare module '../custom/models/path.js' {
         linked_awakened_obelisk_id: number | null;
     }
 }
+
+declare module '../custom/models/icon.js' {
+    interface Icon {
+        lat: number;
+        lng: number;
+    }
+}
+
+declare module '../custom/admin/adminfloorunion.js' {
+    interface FloorUnion {
+        target_floor_id: number;
+        size: number;
+        rotation: number;
+    }
+}

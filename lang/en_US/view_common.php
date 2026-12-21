@@ -519,6 +519,7 @@ return [
                     'enemy_display_type'       => 'Visuals',
                     'enemy_display_type_title' => 'Visuals',
                     'enemy_skippable'          => 'Skippable',
+                    'enemy_worth'              => 'Worth score',
                     'enemy_group'              => 'Group',
                 ],
                 'floor_switch' => [
@@ -704,6 +705,15 @@ return [
                 'add_kill_area'    => 'Add kill area',
                 'remove_kill_area' => 'Remove kill area',
                 'delete_killzone'  => 'Delete pull',
+            ],
+            'enemyworthlegend' => [
+                'label'   => 'Worth score colours',
+                'great'   => 'Great (+1.5 and up)',
+                'good'    => 'Good (+0.5 and up)',
+                'average' => 'Average',
+                'poor'    => 'Poor (-0.5 and below)',
+                'bad'     => 'Bad (-1.5 and below)',
+                'none'    => 'No score',
             ],
             'routelegend' => [
                 'label'             => 'Routes on the map',

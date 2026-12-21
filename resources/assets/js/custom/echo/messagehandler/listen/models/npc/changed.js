@@ -1,6 +1,7 @@
-// @ts-nocheck
 import {MessageHandler} from '../../../messagehandler.js';
 import {NpcChangedMessage} from '../../../../message/listen/models/npc/changed.js';
+
+/** @typedef {import('../../../../../../types/echo.d.ts').NpcChangedPayload} NpcChangedPayload */
 
 export class NpcChangedHandler extends MessageHandler {
 
@@ -11,11 +12,11 @@ export class NpcChangedHandler extends MessageHandler {
 
     /**
      *
-     * @param {NpcChangedMessage} e
+     * @param {NpcChangedPayload} e
      */
     onReceive(e) {
         super.onReceive(e);
-        let mapContext = getState().getMapContext();
+        let mapContext = /** @type {MapContextMappingVersion} */ (getState().getMapContext());
         let isNpcUpdatedForUs = !e.removed_from_dungeon;
 
         // Remove any existing NPC - if the npc was just renamed to a new id (e.old_npc_id),

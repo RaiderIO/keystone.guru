@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE, c} from '../../../../constants.js';
 import {DungeonMap} from '../../../../dungeonmap.js';
 import {MapContextLiveSession} from '../../../../mapcontext/mapcontextlivesession.js';
@@ -31,7 +30,7 @@ export class RowElementKillZone extends RowElement {
         this.selected = false;
         /** @type KillZone */
         this.killZone = killZone;
-        /** @type Pickr|null */
+        /** @type {import('@simonwep/pickr').default|null} */
         this.colorPicker = null;
 
         this.killZone.register(KillZone.SIGNALS.KILLZONE_CHANGED, this, this.updateText.bind(this));
@@ -102,7 +101,6 @@ export class RowElementKillZone extends RowElement {
         if (selectedKillZoneId > 0) {
             let killZoneMapObjectGroup = map.mapObjectGroupManager.getKillZoneMapObjectGroup();
 
-            /** @type KillZone */
             let killZone = killZoneMapObjectGroup.findMapObjectById(selectedKillZoneId);
             if (killZone !== null) {
                 if (getState().getMapContext() instanceof MapContextLiveSession) {
@@ -221,7 +219,6 @@ export class RowElementKillZone extends RowElement {
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
 
         let addEnemyToNpcList = (function (enemyId) {
-            /** @type {Enemy} */
             let enemy = enemyMapObjectGroup.findMapObjectById(enemyId);
 
             // If enemy found and said enemy has an npc
@@ -255,7 +252,7 @@ export class RowElementKillZone extends RowElement {
 
         // Add both overpulled enemies and regular enemies to their respective lists
         if(isLiveSession) {
-            let overpulledEnemies = this.killZone.getOverpulledEnemies();
+            let overpulledEnemies = /** @type {LiveSessionKillZone} */ (this.killZone).getOverpulledEnemies();
             for (let i = 0; i < overpulledEnemies.length; i++) {
                 addEnemyToNpcList(overpulledEnemies[i]);
             }
@@ -362,7 +359,6 @@ export class RowElementKillZone extends RowElement {
      * Selects the killzone in the sidebar
      *
      * @param {Boolean} selected
-     * @private
      */
     select(selected) {
         console.assert(this instanceof RowElementKillZone, 'this is not a RowElementKillZone', this);

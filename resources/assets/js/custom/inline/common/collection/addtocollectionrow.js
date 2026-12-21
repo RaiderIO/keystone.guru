@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * A collection as the "Add to collection…" dialog lists it, for one dungeon route: what the collection covers, whether
  * the route is in it and, when it is not, whether it may be added. Everything shown is worded here from the data the

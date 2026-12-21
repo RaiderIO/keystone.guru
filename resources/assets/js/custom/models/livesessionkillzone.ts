@@ -162,7 +162,7 @@ export class LiveSessionKillZone extends KillZone {
         let self = this;
 
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_ENEMY)!;
-        $.each(enemyMapObjectGroup.objects, function (i, enemy: Enemy) {
+        $.each(enemyMapObjectGroup.objects, function (i, enemy) {
             enemy.unregister(Enemy.SIGNALS.OVERPULLED_CHANGED, self);
             enemy.unregister(Enemy.SIGNALS.OBSOLETE_CHANGED, self);
         });

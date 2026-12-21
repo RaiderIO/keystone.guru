@@ -205,3 +205,60 @@ test('importStringPasted_givenEarlierDetailsFailingAfterResetAndNewPaste_keepsLa
         $.ajax = ajax;
     }
 });
+
+describe('temporary route checkbox', () => {
+    /**
+     * @returns {CommonFormsMdtImport}
+     */
+    function makeFormWithTeamSelect() {
+        document.body.innerHTML = `
+            <div class="tab-pane">
+                <textarea class="import_mdt_string_textarea"></textarea>
+                <div class="import_mdt_string_reset_btn"></div>
+                <input type="checkbox" id="mdt_import_sandbox">
+                <select id="mdt_import_team_id_select"><option value="1">Team</option></select>
+            </div>
+        `;
+
+        let form = new CommonFormsMdtImport('test-id', 'common/forms/mdtimport', {
+            temporaryRouteSelector:  '#mdt_import_sandbox',
+            mdtImportTeamIdSelector: '#mdt_import_team_id_select',
+        });
+        form.activate();
+
+        return form;
+    }
+
+    beforeEach(() => {
+        global.refreshSelectPickers = vi.fn();
+    });
+
+    test('temporaryRouteChange_givenChecked_disablesTheTeamSelect', () => {
+        // Arrange
+        makeFormWithTeamSelect();
+        $('#mdt_import_sandbox').prop('checked', true);
+
+        // Act
+        const act = () => $('#mdt_import_sandbox').trigger('change');
+
+        // Assert
+        expect(act).not.toThrow();
+        expect($('#mdt_import_team_id_select').is(':disabled')).toBe(true);
+        expect(global.refreshSelectPickers).toHaveBeenCalledTimes(1);
+    });
+
+    test('temporaryRouteChange_givenUnchecked_enablesTheTeamSelect', () => {
+        // Arrange
+        makeFormWithTeamSelect();
+        $('#mdt_import_team_id_select').attr('disabled', 'true');
+        $('#mdt_import_sandbox').prop('checked', false);
+
+        // Act
+        const act = () => $('#mdt_import_sandbox').trigger('change');
+
+        // Assert
+        expect(act).not.toThrow();
+        expect($('#mdt_import_team_id_select').is(':disabled')).toBe(false);
+        expect(global.refreshSelectPickers).toHaveBeenCalledTimes(1);
+    });
+});

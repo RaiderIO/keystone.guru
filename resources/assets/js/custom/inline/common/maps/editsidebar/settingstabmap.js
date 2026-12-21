@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {c, cookieDefaultAttributes} from '../../../../constants.js';
 import {SettingsTab} from './settingstab.js';
 
@@ -28,7 +27,7 @@ export class SettingsTabMap extends SettingsTab {
         // Handle changes
         let $editRouteFreedrawOptionsColor = $('#edit_route_freedraw_options_color');
         if ($editRouteFreedrawOptionsColor.length > 0) {
-            this._colorPicker = Pickr.create($.extend(true, {}, c.map.colorPickerDefaultOptions, {
+            this._colorPicker = Pickr.create(/** @type {import('@simonwep/pickr').default.Options} */ ($.extend(true, {}, c.map.colorPickerDefaultOptions, {
                 el: `#edit_route_freedraw_options_color`,
                 default: Cookies.get('polyline_default_color'),
                 components: {
@@ -36,7 +35,7 @@ export class SettingsTabMap extends SettingsTab {
                         clear: true
                     }
                 }
-            })).on('save', (color, instance) => {
+            }))).on('save', (color, instance) => {
                 if (color === null) {
                     Cookies.set('polyline_default_color', null, cookieDefaultAttributes);
                 } else {

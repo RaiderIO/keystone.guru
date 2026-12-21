@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {InlineCode} from '../../inlinecode.js';
 
 /**
@@ -27,7 +26,7 @@ export class ProfileEditTabsCreator extends InlineCode {
 
     /**
      * @param {Event} event
-     * @param {CommonDungeonRoutePickerResult} result
+     * @param {import('../../common/dungeonroute/picker.js').CommonDungeonRoutePickerResult} result
      * @private
      */
     _onPicked(event, result) {
@@ -58,7 +57,7 @@ export class ProfileEditTabsCreator extends InlineCode {
 
         let ids = orderedSelect.getIds();
         orderedSelect.setFullCount(ids.length);
-        _inlineManager.getInlineCodeById(this.options.pickerInlineId).setExistingPublicKeys(ids.map(id => publicKeysById[id]));
+        /** @type {CommonDungeonRoutePicker} */ (_inlineManager.getInlineCodeById(this.options.pickerInlineId)).setExistingPublicKeys(ids.map(id => publicKeysById[id]));
     }
 
     /**
@@ -66,6 +65,6 @@ export class ProfileEditTabsCreator extends InlineCode {
      * @private
      */
     _getOrderedSelect() {
-        return _inlineManager.getInlineCodeById(this.options.orderedSelectInlineId);
+        return /** @type {CommonFormsOrderedSelect} */ (_inlineManager.getInlineCodeById(this.options.orderedSelectInlineId));
     }
 }

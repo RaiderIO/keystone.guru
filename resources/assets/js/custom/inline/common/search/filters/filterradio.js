@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {SearchFilterInput} from './filterinput.js';
 
 export class SearchFilterRadio extends SearchFilterInput {
@@ -28,7 +27,7 @@ export class SearchFilterRadio extends SearchFilterInput {
         if (this.passThrough) {
             return super.getValue();
         } else {
-            return $(`${this.selector}:checked`).val();
+            return /** @type {string} */ ($(`${this.selector}:checked`).val());
         }
     }
 

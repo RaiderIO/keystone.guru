@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {PUBLISHED_STATE_UNPUBLISHED} from '../../../constants.js';
 import {KillZoneMapObjectGroup} from '../../../mapobjectgroups/killzonemapobjectgroup.js';
 import {getKillZoneMapObjectGroup} from '../../../util.js';
