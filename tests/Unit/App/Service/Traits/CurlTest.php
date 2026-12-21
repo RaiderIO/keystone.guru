@@ -148,11 +148,11 @@ final class CurlTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
-    public function curlDownloadToFile_given403WithS3ErrorXml_returnsS3Code(): void
+    public function curlDownloadToFile_given400WithS3ErrorXml_returnsS3Code(): void
     {
         // Arrange
         $filePath = $this->getTempFilePath();
-        $consumer = $this->getConsumerWithResponse(self::S3_DENIED_BODY, 403, CURLE_OK);
+        $consumer = $this->getConsumerWithResponse(self::S3_DENIED_BODY, 400, CURLE_OK);
 
         try {
             // Act
@@ -238,7 +238,7 @@ final class CurlTest extends PublicTestCase
     {
         // Arrange
         $filePath = $this->getTempFilePath();
-        $consumer = $this->getConsumerWithResponse(self::S3_DENIED_BODY, 403, CURLE_OK);
+        $consumer = $this->getConsumerWithResponse(self::S3_DENIED_BODY, 400, CURLE_OK);
 
         try {
             // Act
@@ -261,7 +261,7 @@ final class CurlTest extends PublicTestCase
     public function curlGet_given403WithS3ErrorXml_returnsTheWholeBody(): void
     {
         // Arrange
-        $consumer = $this->getConsumerWithResponse(self::S3_DENIED_BODY, 403, CURLE_OK);
+        $consumer = $this->getConsumerWithResponse(self::S3_DENIED_BODY, 400, CURLE_OK);
 
         // Act
         $result = $consumer->curlGet(self::PRESIGNED_URL);

@@ -131,6 +131,14 @@ final class ProcessCombatLogSegmentsLoggingTest extends PublicTestCase
             CURLE_BAD_CONTENT_ENCODING,
             'Error while processing content unencoding',
             'logs.raiderio.net',
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
         );
     }
 

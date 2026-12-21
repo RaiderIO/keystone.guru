@@ -136,7 +136,8 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
                 $downloadResult = $this->downloadSegment($raiderIOApiService, $log, $segment, $index > 0, $tempPath);
 
                 if (!$downloadResult->succeeded) {
-                    $urlHost = parse_url($segment->downloadUrl, PHP_URL_HOST) ?: null;
+                    $urlHost        = parse_url($segment->downloadUrl, PHP_URL_HOST) ?: null;
+                    $s3ErrorMessage = $downloadResult->s3ErrorMessage === null ? null : SensitiveDataRedactor::scrubString($downloadResult->s3ErrorMessage);
 
                     if ($downloadResult->isPermanent()) {
                         $log->handleSegmentPermanentlyUndownloadable(
@@ -146,6 +147,14 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
                             $downloadResult->errorNumber,
                             $downloadResult->errorMessage,
                             $urlHost,
+                            $downloadResult->s3ErrorCode,
+                            $s3ErrorMessage,
+                            $downloadResult->urlSigning?->signedAt,
+                            $downloadResult->urlSigning?->expiresSeconds,
+                            $downloadResult->urlSigning?->hasSecurityToken,
+                            $downloadResult->urlSigning?->scopeDate,
+                            $downloadResult->urlSigning?->scopeRegion,
+                            $downloadResult->requestedAt,
                         );
 
                         $healthService->recordFailure(CombatLogPollingFailureReason::SegmentUndownloadable);
@@ -164,7 +173,7 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
                         $downloadResult->durationSeconds,
                         $urlHost,
                         $downloadResult->s3ErrorCode,
-                        $downloadResult->s3ErrorMessage === null ? null : SensitiveDataRedactor::scrubString($downloadResult->s3ErrorMessage),
+                        $s3ErrorMessage,
                         $downloadResult->urlSigning?->signedAt,
                         $downloadResult->urlSigning?->expiresSeconds,
                         $downloadResult->urlSigning?->hasSecurityToken,

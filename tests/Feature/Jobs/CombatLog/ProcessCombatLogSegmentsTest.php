@@ -24,6 +24,7 @@ use App\Service\RaiderIO\Dtos\CombatLogSegmentsResult;
 use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
 use App\Service\Traits\Dtos\CurlDownloadResult;
+use App\Service\Traits\Dtos\PresignedUrlSigning;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
@@ -399,6 +400,68 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
             'missing object (404)' => [404, CURLE_OK],
             'gone (410)'           => [410, CURLE_OK],
         ];
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenS3DeniesTheTokenWithHttp400_logsTheS3CodeAndUrlSigning(): void
+    {
+        // Arrange - S3 answers an invalid or expired session token with a 400, not a 403
+        $raiderIOApiService = $this->createMockPublic(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService->expects($this->once())
+            ->method('getCombatLogSegmentsForRun')
+            ->willReturn(CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
+                sourceUserId: 1,
+                segments:     [new CombatLogSegment(id: 1, type: 'combat_log', downloadUrl: self::DOWNLOAD_URL_1)],
+            )));
+        app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
+        app()->instance(CombatLogPollingHealthServiceInterface::class, $this->createStub(CombatLogPollingHealthServiceInterface::class));
+
+        $log = $this->createMockPublic(ProcessCombatLogSegmentsLoggingInterface::class);
+        $log->expects($this->once())
+            ->method('handleSegmentPermanentlyUndownloadable')
+            ->with(
+                self::RUN_ID,
+                1,
+                400,
+                CURLE_OK,
+                '',
+                'raider.io',
+                'InvalidToken',
+                'The provided token is malformed or otherwise invalid.',
+                '20261214T120000Z',
+                300,
+                true,
+                '20261214',
+                'us-east-1',
+                '2026-12-14T12:00:01.000Z',
+            );
+        app()->instance(ProcessCombatLogSegmentsLoggingInterface::class, $log);
+
+        $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
+            ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION])
+            ->onlyMethods(['curlDownloadToFile'])
+            ->getMock();
+        $job->expects($this->once())
+            ->method('curlDownloadToFile')
+            ->willReturn(new CurlDownloadResult(
+                succeeded:       false,
+                httpCode:        400,
+                errorNumber:     CURLE_OK,
+                errorMessage:    '',
+                durationSeconds: 0.5,
+                s3ErrorCode:     'InvalidToken',
+                s3ErrorMessage:  'The provided token is malformed or otherwise invalid.',
+                urlSigning:      new PresignedUrlSigning('20261214T120000Z', 300, true, '20261214', 'us-east-1'),
+                requestedAt:     '2026-12-14T12:00:01.000Z',
+            ));
+
+        // Act
+        app()->call([$job, 'handle']);
+
+        // Assert - handled by mock expectations above
     }
 
     /**

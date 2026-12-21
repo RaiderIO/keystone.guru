@@ -64,6 +64,14 @@ class ProcessCombatLogSegmentsLogging extends StructuredLogging implements Proce
         int     $curlErrorNumber,
         string  $curlError,
         ?string $urlHost,
+        ?string $s3Code,
+        ?string $s3Message,
+        ?string $urlSignedAt,
+        ?int    $urlExpiresSeconds,
+        ?bool   $urlHasSecurityToken,
+        ?string $urlScopeDate,
+        ?string $urlScopeRegion,
+        ?string $requestedAt,
     ): void {
         $this->warning(__METHOD__, get_defined_vars());
     }
