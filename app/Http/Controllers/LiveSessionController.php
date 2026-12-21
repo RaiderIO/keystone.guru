@@ -146,7 +146,7 @@ class LiveSessionController extends Controller
                 'title'        => $dungeonroute->getTitleSlug(),
                 'liveSession'  => $liveSession,
                 'floor'        => $resolvedFloor->floor,
-                'mapContext'   => $mapContextService->createMapContextLiveSession($liveSession, app(RequestViewContextInterface::class)->getMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro()),
+                'mapContext'   => $mapContextService->createMapContextLiveSession($liveSession, $request->mayMarkOverpulls(), app(RequestViewContextInterface::class)->getMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro()),
             ]);
         }
     }

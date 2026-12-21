@@ -236,7 +236,7 @@ final class AjaxLiveSessionControllerTest extends AjaxPublicTestCase
             $this->storeEnemyState($liveSession, LiveSessionEnemyStateType::InCombat, self::itemAt($enemies, 1));
 
             $mapContextState = app(MapContextServiceInterface::class)
-                ->createMapContextLiveSession($liveSession, MapFacadeStyle::SplitFloors, false)
+                ->createMapContextLiveSession($liveSession, true, MapFacadeStyle::SplitFloors, false)
                 ->toArray()['liveSessionState'];
             $this->be($viewer);
 

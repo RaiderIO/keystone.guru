@@ -17,7 +17,7 @@ use Illuminate\Validation\Rules\Exists;
 class OverpulledEnemyFormRequest extends FormRequest
 {
     /**
-     * Anyone who may view both the route and its live session may mark its overpulls.
+     * The session's creator, the route's team and admins mark overpulls, as long as they may view the route.
      */
     public function authorize(): Response
     {
@@ -28,7 +28,7 @@ class OverpulledEnemyFormRequest extends FormRequest
             return $dungeonRouteResponse;
         }
 
-        return $gate->inspect('view', $this->route('liveSession'));
+        return $gate->inspect('markOverpulls', $this->route('liveSession'));
     }
 
     /** @return array<string, array<int, string|Exists>|string> */

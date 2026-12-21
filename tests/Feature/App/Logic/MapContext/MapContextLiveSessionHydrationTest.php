@@ -37,6 +37,7 @@ final class MapContextLiveSessionHydrationTest extends PublicTestCase
             $killZonePathService ?? app(KillZonePathServiceInterface::class),
             $liveSessionStateService ?? app(LiveSessionStateServiceInterface::class),
             $liveSession,
+            true,
             MapFacadeStyle::SplitFloors,
             $followKillZonePathWalkGraph,
         );

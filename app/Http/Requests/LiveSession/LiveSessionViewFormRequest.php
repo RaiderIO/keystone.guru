@@ -51,6 +51,11 @@ class LiveSessionViewFormRequest extends FormRequest
         ];
     }
 
+    public function mayMarkOverpulls(): bool
+    {
+        return Gate::forUser($this->user())->allows('markOverpulls', $this->getLiveSession());
+    }
+
     public function getDungeonRoute(): DungeonRoute
     {
         /** @var DungeonRoute */

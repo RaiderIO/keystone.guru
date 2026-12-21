@@ -103,7 +103,8 @@ export class RowElementKillZone extends RowElement {
 
             let killZone = killZoneMapObjectGroup.findMapObjectById(selectedKillZoneId);
             if (killZone !== null) {
-                if (getState().getMapContext() instanceof MapContextLiveSession) {
+                let mapContext = getState().getMapContext();
+                if (mapContext instanceof MapContextLiveSession && mapContext.mayMarkOverpulls()) {
                     newMapState = new SelectKillZoneEnemySelectionOverpull(map, killZone);
                 } else if (map.options.edit) {
                     newMapState = new EditKillZoneEnemySelection(map, killZone);

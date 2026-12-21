@@ -29,6 +29,21 @@ class LiveSessionPolicy
     }
 
     /**
+     * Determine whether the user can mark enemies as overpulled in this live session, or take a mark back: the
+     * session's creator, any member of the route's team whatever their role, or an admin.
+     */
+    public function markOverpulls(User $user, LiveSession $liveSession): bool
+    {
+        if ($liveSession->isExpired()) {
+            return false;
+        }
+
+        return $user->id === $liveSession->user_id ||
+            $user->hasRole(Role::ROLE_ADMIN) ||
+            ($liveSession->dungeonRoute->team?->isUserMember($user) ?? false);
+    }
+
+    /**
      * Determine whether the user can end this live session. A live session may be started on any
      * dungeon route the starting user can view (not just their own), so only the session's own
      * creator - or an admin - may end it; the dungeon route's own edit permissions are irrelevant.

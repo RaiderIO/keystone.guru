@@ -5,6 +5,7 @@
 // ---------------------------------------------------------------------------
 import {c} from '../constants.js';
 import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
+import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
 import {KillZoneGeometry} from './killzonegeometry.js';
 import {KillZoneVisual} from './killzonevisual.js';
 
@@ -419,17 +420,31 @@ describe('KillZoneVisual click', () => {
         expect(map.mapState.getMapObject()).toBe(owner);
     });
 
-    it('click_givenALiveSession_startsSelectingOverpulls', () => {
+    it('click_givenALiveSessionTheUserMayMarkOverpullsIn_startsSelectingOverpulls', () => {
         // Arrange
         const owner = makeFakeOwner();
-        const map = makeFakeMap({edit: true});
-        currentMapContext = Object.create(MapContextLiveSession.prototype);
+        const map = makeFakeMap();
+        currentMapContext = new MapContextLiveSession(rawMapContext({mayMarkOverpulls: true}));
 
         // Act
         drawAndClick(map, owner);
 
         // Assert
         expect(map.mapState).toBeInstanceOf(SelectKillZoneEnemySelectionOverpull);
+    });
+
+    it('click_givenALiveSessionTheUserMayNotMarkOverpullsIn_startsViewingThePull', () => {
+        // Arrange
+        const owner = makeFakeOwner();
+        const map = makeFakeMap();
+        currentMapContext = new MapContextLiveSession(rawMapContext({mayMarkOverpulls: false}));
+
+        // Act
+        drawAndClick(map, owner);
+
+        // Assert
+        expect(map.mapState).toBeInstanceOf(ViewKillZoneEnemySelection);
+        expect(map.mapState.getMapObject()).toBe(owner);
     });
 
     it('click_givenThePullIsSelected_deselectsIt', () => {

@@ -25,6 +25,7 @@ class MapContextLiveSession extends MapContextDungeonRoute
         KillZonePathServiceInterface                      $killZonePathService,
         private readonly LiveSessionStateServiceInterface $liveSessionStateService,
         private readonly LiveSession                      $liveSession,
+        private readonly bool                             $mayMarkOverpulls,
         MapFacadeStyle                                    $mapFacadeStyle,
         bool                                              $followKillZonePathWalkGraph,
         bool                                              $avoidKillZonePathAggro = false,
@@ -58,6 +59,7 @@ class MapContextLiveSession extends MapContextDungeonRoute
         return array_merge(parent::toArray(), [
             'liveSessionPublicKey' => $this->liveSession->public_key,
             'expiresInSeconds'     => $this->liveSession->getExpiresInSeconds(),
+            'mayMarkOverpulls'     => $this->mayMarkOverpulls,
             'liveSessionState'     => $this->liveSessionStateService->getState($this->liveSession),
         ]);
     }

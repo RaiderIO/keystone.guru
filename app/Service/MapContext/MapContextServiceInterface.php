@@ -50,11 +50,13 @@ interface MapContextServiceInterface
     ): MapContextDungeonRoute;
 
     /**
+     * @param bool $mayMarkOverpulls            Whether the viewer gets the controls to mark enemies as overpulled
      * @param bool $followKillZonePathWalkGraph see {@see KillZonePathServiceInterface::calculateForRoute()}
      * @param bool $avoidKillZonePathAggro      see {@see KillZonePathServiceInterface::calculateForRoute()}
      */
     public function createMapContextLiveSession(
         LiveSession    $liveSession,
+        bool           $mayMarkOverpulls,
         MapFacadeStyle $mapFacadeStyle,
         bool           $followKillZonePathWalkGraph,
         bool           $avoidKillZonePathAggro = false,
