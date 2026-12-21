@@ -49,23 +49,28 @@ class ConvertLocalizations extends Command
             'zh_TW' => 'zh_TW',
         ];
 
+        /** @var array<string, mixed> $englishMessages */
+        $englishMessages = File::getRequire(base_path('vendor/laravel-lang/lang/source/framework/13.x/validation.php'));
+        // Laravel's placeholder for per-attribute messages
+        unset($englishMessages['custom']);
+
         foreach ($localeMapping as $locale => $localePath) {
-            $translations = json_decode(
+            /** @var array<string, string>|null $translationsByEnglishText */
+            $translationsByEnglishText = json_decode(
                 File::get(
                     base_path(
-                        sprintf('vendor/laravel-lang/lang/locales/%s/php.json', $localePath),
+                        sprintf('vendor/laravel-lang/library/locales/%s/default.json', $localePath),
                     ),
                 ),
                 true,
             );
 
-            if (json_last_error() !== JSON_ERROR_NONE) {
+            if ($translationsByEnglishText === null) {
                 $this->error(sprintf('Invalid JSON in %s: %s', $localePath, json_last_error_msg()));
                 continue;
             }
 
-            // Recursively dot notations to keys
-            $translations = $this->convertDotNotationToArray($translations);
+            $translations = $this->translateMessages($englishMessages, $translationsByEnglishText, $locale);
 
             if ($this->exportTranslations($locale, 'validation.php', $translations)) {
                 $this->info(sprintf('Successfully converted %s.json', $locale));
@@ -76,49 +81,23 @@ class ConvertLocalizations extends Command
     }
 
     /**
-     * Convert nested arrays to dot notation.
+     * laravel-lang keys its translations by the English text, so every message is looked up by its English value.
      *
-     * @param  array<string, mixed> $array
+     * @param  array<string, mixed>  $englishMessages
+     * @param  array<string, string> $translationsByEnglishText
      * @return array<string, mixed>
      */
-    protected function convertDotNotationToArray(array $array): array
+    private function translateMessages(array $englishMessages, array $translationsByEnglishText, string $locale): array
     {
         $result = [];
 
-        foreach ($array as $key => $value) {
-            /**
-             * "password": "The provided password is incorrect.",
-             * "password.letters": "The :attribute field must contain at least one letter.",
-             *
-             * You cannot assign "password" to the root of the array, password will be an array, inside of that
-             * will be keys. But this violates that rule, so we skip it.
-             */
-            if ($key === 'password' && is_string($value)) {
-                continue;
-            }
-
-            if (is_array($value)) {
-                // Recursively convert nested arrays
-                $result = $this->convertDotNotationToArray($value);
-            } elseif (str_contains((string)$key, '.')) {
-                // Handle dot notation keys
-                $keys = explode('.', (string)$key);
-                $temp = &$result;
-
-                // Build key hierarchy
-                foreach ($keys as $subKey) {
-                    if (!isset($temp[$subKey])) {
-                        $temp[$subKey] = [];
-                    }
-
-                    $temp = &$temp[$subKey];
-                }
-
-                // Assign the value to the last key (by reference)
-                $temp = $value;
+        foreach ($englishMessages as $key => $message) {
+            if (is_array($message)) {
+                $result[$key] = $this->translateMessages($message, $translationsByEnglishText, $locale);
+            } elseif (isset($translationsByEnglishText[$message])) {
+                $result[$key] = $translationsByEnglishText[$message];
             } else {
-                // Directly assign non-array values
-                $result[$key] = $value;
+                $this->warn(sprintf('No %s translation for "%s"', $locale, $message));
             }
         }
 
