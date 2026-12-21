@@ -8,10 +8,12 @@ use App\Jobs\Logging\ProcessRouteFloorThumbnailCustomLoggingInterface;
 use App\Jobs\Logging\ProcessRouteFloorThumbnailLoggingInterface;
 use App\Logging\EventStructuredLoggingInterface;
 use App\Service\AffixGroup\Logging\AffixGroupEaseTierServiceLoggingInterface;
+use App\Service\Aws\Logging\AwsMetricsServiceLoggingInterface;
 use App\Service\Cache\Logging\CacheServiceLoggingInterface;
 use App\Service\ChallengeModeRunData\Logging\ChallengeModeRunDataServiceLoggingInterface;
 use App\Service\Cloudflare\Logging\CloudflareServiceLoggingInterface;
 use App\Service\CombatLogEvent\Logging\CombatLogEventServiceLoggingInterface;
+use App\Service\Database\Logging\OrphanAuditServiceLoggingInterface;
 use App\Service\Dungeon\Logging\DungeonServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteSaveServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteSeasonContinuationServiceLoggingInterface;
@@ -27,11 +29,16 @@ use App\Service\MDT\Logging\MDTMappingImportServiceLoggingInterface;
 use App\Service\MDT\Logging\MDTMappingVersionServiceLoggingInterface;
 use App\Service\Notification\Logging\NotificationServiceLoggingInterface;
 use App\Service\Npc\Logging\NpcEncounterMechanicServiceLoggingInterface;
+use App\Service\Patreon\Dtos\LinkToUserIdResult;
+use App\Service\Patreon\Logging\PatreonApiServiceLoggingInterface;
+use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
+use App\Service\RaiderIO\Logging\RaiderIOApiServiceLoggingInterface;
 use App\Service\Spell\Cooldown\Logging\SpellCooldownImportServiceLoggingInterface;
 use App\Service\Spell\Description\Logging\SpellDamageCalibrationServiceLoggingInterface;
 use App\Service\Spell\Description\Logging\SpellDescriptionImportServiceLoggingInterface;
 use App\Service\Spell\Description\Logging\SpellDescriptionPatchCheckServiceLoggingInterface;
 use App\Service\Spell\Tuning\Logging\SpellTuningDiffServiceLoggingInterface;
+use App\Service\StructuredLogging\Logging\StructuredLoggingServiceLoggingInterface;
 use App\Service\Telemetry\Logging\TelemetryServiceLoggingInterface;
 use App\Service\UrlThreat\Logging\UrlThreatServiceLoggingInterface;
 use App\Service\WagoTools\Logging\WagoToolsServiceLoggingInterface;
@@ -434,6 +441,100 @@ class EventStructuredLoggingConvertedEventsTest extends PublicTestCase
             'TelemetryService::checkCommandRunDurationSlowRun'                                         => [TelemetryServiceLoggingInterface::class, 'checkCommandRunDurationSlowRun', ['commandName' => 'value', 'elapsedMs' => 1.5, 'medianMs' => 1.5, 'runs' => 1, 'factor' => 1.5], Level::Error],
             'TelemetryService::checkCommandRunDurationFailed'                                          => [TelemetryServiceLoggingInterface::class, 'checkCommandRunDurationFailed', ['commandName' => 'value', 'exception' => 'value'], Level::Error],
             'CloudflareService::getIpRangesInvalidIpAddress'                                           => [CloudflareServiceLoggingInterface::class, 'getIpRangesInvalidIpAddress', ['ipAddress' => 'value'], Level::Warning],
+            'RaiderIOApiService::getHeatmapDataStart'                                                  => [RaiderIOApiServiceLoggingInterface::class, 'getHeatmapDataStart', ['url' => 'value'], Level::Info],
+            'RaiderIOApiService::getHeatmapDataInvalidResponse'                                        => [RaiderIOApiServiceLoggingInterface::class, 'getHeatmapDataInvalidResponse', ['dungeonName' => 'value', 'url' => 'value', 'response' => 'value'], Level::Debug],
+            'RaiderIOApiService::getHeatmapDataEnd'                                                    => [RaiderIOApiServiceLoggingInterface::class, 'getHeatmapDataEnd', [], Level::Info, ['getHeatmapDataStart', ['url' => 'value']]],
+            'RaiderIOApiService::searchAdvancedRunsStart'                                              => [RaiderIOApiServiceLoggingInterface::class, 'searchAdvancedRunsStart', ['url' => 'value'], Level::Info],
+            'RaiderIOApiService::searchAdvancedRunsInvalidResponse'                                    => [RaiderIOApiServiceLoggingInterface::class, 'searchAdvancedRunsInvalidResponse', ['url' => 'value', 'response' => 'value'], Level::Warning],
+            'RaiderIOApiService::searchAdvancedRunsEnd'                                                => [RaiderIOApiServiceLoggingInterface::class, 'searchAdvancedRunsEnd', ['count' => 1], Level::Info, ['searchAdvancedRunsStart', ['url' => 'value']]],
+            'RaiderIOApiService::getCombatLogSegmentsForRunStart'                                      => [RaiderIOApiServiceLoggingInterface::class, 'getCombatLogSegmentsForRunStart', ['runId' => 1], Level::Info],
+            'RaiderIOApiService::getCombatLogSegmentsForRunInvalidResponse'                            => [RaiderIOApiServiceLoggingInterface::class, 'getCombatLogSegmentsForRunInvalidResponse', ['runId' => 1, 'url' => 'value', 'httpCode' => 1, 'curlErrorNumber' => 1, 'response' => 'value'], Level::Warning],
+            'RaiderIOApiService::getCombatLogSegmentsForRunAccessDenied'                               => [RaiderIOApiServiceLoggingInterface::class, 'getCombatLogSegmentsForRunAccessDenied', ['runId' => 1, 'url' => 'value', 'httpCode' => 1, 'response' => 'value'], Level::Warning],
+            'RaiderIOApiService::getCombatLogSegmentsForRunEmptySegments'                              => [RaiderIOApiServiceLoggingInterface::class, 'getCombatLogSegmentsForRunEmptySegments', ['runId' => 1, 'sourceUserId' => 1], Level::Info],
+            'RaiderIOApiService::getCombatLogSegmentsForRunNotYetAvailable'                            => [RaiderIOApiServiceLoggingInterface::class, 'getCombatLogSegmentsForRunNotYetAvailable', ['runId' => 1, 'url' => 'value', 'httpCode' => 1, 'response' => 'value'], Level::Info],
+            'RaiderIOApiService::getCombatLogSegmentsForRunEnd'                                        => [RaiderIOApiServiceLoggingInterface::class, 'getCombatLogSegmentsForRunEnd', ['runId' => 1], Level::Info, ['getCombatLogSegmentsForRunStart', ['runId' => 1]]],
+            'PatreonApiService::getIdentityStart'                                                      => [PatreonApiServiceLoggingInterface::class, 'getIdentityStart', [], Level::Info],
+            'PatreonApiService::getIdentityIncludedNotFound'                                           => [PatreonApiServiceLoggingInterface::class, 'getIdentityIncludedNotFound', [], Level::Info],
+            'PatreonApiService::getIdentityUpdatedEmailAddress'                                        => [PatreonApiServiceLoggingInterface::class, 'getIdentityUpdatedEmailAddress', ['email' => 'value'], Level::Debug],
+            'PatreonApiService::getIdentityEnd'                                                        => [PatreonApiServiceLoggingInterface::class, 'getIdentityEnd', ['identityResponse' => ['key' => 'value']], Level::Info, ['getIdentityStart', []]],
+            'PatreonApiService::getCampaignTiersAndBenefitsStart'                                      => [PatreonApiServiceLoggingInterface::class, 'getCampaignTiersAndBenefitsStart', [], Level::Info],
+            'PatreonApiService::getCampaignMembersStart'                                               => [PatreonApiServiceLoggingInterface::class, 'getCampaignMembersStart', [], Level::Info],
+            'PatreonApiService::getAllPagesPageNr'                                                     => [PatreonApiServiceLoggingInterface::class, 'getAllPagesPageNr', ['count' => 1], Level::Debug],
+            'PatreonApiService::getAllPagesUnknownResponse'                                            => [PatreonApiServiceLoggingInterface::class, 'getAllPagesUnknownResponse', ['response' => 'value'], Level::Error],
+            'PatreonApiService::getAllPagesError'                                                      => [PatreonApiServiceLoggingInterface::class, 'getAllPagesError', ['errors' => ['key' => 'value']], Level::Error],
+            'PatreonService::loadCampaignBenefitsAdminUserNull'                                        => [PatreonServiceLoggingInterface::class, 'loadCampaignBenefitsAdminUserNull', [], Level::Error],
+            'PatreonService::loadCampaignBenefitsStart'                                                => [PatreonServiceLoggingInterface::class, 'loadCampaignBenefitsStart', [], Level::Info],
+            'PatreonService::loadCampaignBenefitsRetrieveTiersErrors'                                  => [PatreonServiceLoggingInterface::class, 'loadCampaignBenefitsRetrieveTiersErrors', ['tiersAndBenefitsResponse' => ['key' => 'value']], Level::Error],
+            'PatreonService::loadCampaignBenefitsRetrieveTiersIncludedNotSet'                          => [PatreonServiceLoggingInterface::class, 'loadCampaignBenefitsRetrieveTiersIncludedNotSet', ['tiersAndBenefitsResponse' => ['key' => 'value']], Level::Error],
+            'PatreonService::loadCampaignBenefitsEnd'                                                  => [PatreonServiceLoggingInterface::class, 'loadCampaignBenefitsEnd', [], Level::Info, ['loadCampaignBenefitsStart', []]],
+            'PatreonService::loadCampaignTiersAdminUserNull'                                           => [PatreonServiceLoggingInterface::class, 'loadCampaignTiersAdminUserNull', [], Level::Error],
+            'PatreonService::loadCampaignTiersStart'                                                   => [PatreonServiceLoggingInterface::class, 'loadCampaignTiersStart', [], Level::Info],
+            'PatreonService::loadCampaignTiersRetrieveTiersAndBenefitsErrors'                          => [PatreonServiceLoggingInterface::class, 'loadCampaignTiersRetrieveTiersAndBenefitsErrors', ['tiersAndBenefitsResponse' => ['key' => 'value']], Level::Error],
+            'PatreonService::loadCampaignTiersRetrieveMembersIncludedNotSet'                           => [PatreonServiceLoggingInterface::class, 'loadCampaignTiersRetrieveMembersIncludedNotSet', ['tiersAndBenefitsResponse' => ['key' => 'value']], Level::Error],
+            'PatreonService::loadCampaignTiersEnd'                                                     => [PatreonServiceLoggingInterface::class, 'loadCampaignTiersEnd', [], Level::Info, ['loadCampaignTiersStart', []]],
+            'PatreonService::loadCampaignMembersAdminUserNull'                                         => [PatreonServiceLoggingInterface::class, 'loadCampaignMembersAdminUserNull', [], Level::Error],
+            'PatreonService::loadCampaignMembersStart'                                                 => [PatreonServiceLoggingInterface::class, 'loadCampaignMembersStart', [], Level::Info],
+            'PatreonService::loadCampaignTiersRetrieveMembersErrors'                                   => [PatreonServiceLoggingInterface::class, 'loadCampaignTiersRetrieveMembersErrors', ['membersResponse' => ['key' => 'value']], Level::Error],
+            'PatreonService::loadCampaignTiersRetrieveMembersDataNotSet'                               => [PatreonServiceLoggingInterface::class, 'loadCampaignTiersRetrieveMembersDataNotSet', ['membersResponse' => ['key' => 'value']], Level::Error],
+            'PatreonService::loadCampaignMembersEnd'                                                   => [PatreonServiceLoggingInterface::class, 'loadCampaignMembersEnd', [], Level::Info, ['loadCampaignMembersStart', []]],
+            'PatreonService::applyPaidBenefitsForMemberEmptyMemberEmail'                               => [PatreonServiceLoggingInterface::class, 'applyPaidBenefitsForMemberEmptyMemberEmail', [], Level::Info],
+            'PatreonService::applyPaidBenefitsForMemberStart'                                          => [PatreonServiceLoggingInterface::class, 'applyPaidBenefitsForMemberStart', ['memberId' => 'value'], Level::Info],
+            'PatreonService::applyPaidBenefitsForMemberCannotFindPatreonData'                          => [PatreonServiceLoggingInterface::class, 'applyPaidBenefitsForMemberCannotFindPatreonData', [], Level::Debug],
+            'PatreonService::applyPaidBenefitsForMemberCannotFindUserForPatreonUserLink'               => [PatreonServiceLoggingInterface::class, 'applyPaidBenefitsForMemberCannotFindUserForPatreonUserLink', [], Level::Error],
+            'PatreonService::applyPaidBenefitsForMemberUserManuallyAssignedAllBenefits'                => [PatreonServiceLoggingInterface::class, 'applyPaidBenefitsForMemberUserManuallyAssignedAllBenefits', [], Level::Debug],
+            'PatreonService::applyPaidBenefitsForMemberRemovedAllBenefits'                             => [PatreonServiceLoggingInterface::class, 'applyPaidBenefitsForMemberRemovedAllBenefits', [], Level::Info],
+            'PatreonService::applyPaidBenefitsAddedPatreonBenefit'                                     => [PatreonServiceLoggingInterface::class, 'applyPaidBenefitsAddedPatreonBenefit', ['benefit' => 'value', 'email' => 'value'], Level::Info],
+            'PatreonService::applyPaidBenefitsRevokedPatreonBenefit'                                   => [PatreonServiceLoggingInterface::class, 'applyPaidBenefitsRevokedPatreonBenefit', ['removedBenefit' => 'value', 'email' => 'value'], Level::Info],
+            'PatreonService::applyPaidBenefitsForMemberUnknownPatreonBenefits'                         => [PatreonServiceLoggingInterface::class, 'applyPaidBenefitsForMemberUnknownPatreonBenefits', ['benefits' => ['key' => 'value'], 'email' => 'value'], Level::Notice],
+            'PatreonService::applyPaidBenefitsForMemberUnknownPatreonTiers'                            => [PatreonServiceLoggingInterface::class, 'applyPaidBenefitsForMemberUnknownPatreonTiers', ['tierIds' => ['key' => 'value'], 'email' => 'value'], Level::Error],
+            'PatreonService::applyPaidBenefitsForMemberEnd'                                            => [PatreonServiceLoggingInterface::class, 'applyPaidBenefitsForMemberEnd', [], Level::Info, ['applyPaidBenefitsForMemberStart', ['memberId' => 'value']]],
+            'PatreonService::linkToUserAccountStart'                                                   => [PatreonServiceLoggingInterface::class, 'linkToUserAccountStart', ['id' => 1, 'redirectUri' => 'value'], Level::Info],
+            'PatreonService::linkToUserAccountAdminUser'                                               => [PatreonServiceLoggingInterface::class, 'linkToUserAccountAdminUser', [], Level::Debug],
+            'PatreonService::linkToUserAccountIdentityResponse'                                        => [PatreonServiceLoggingInterface::class, 'linkToUserAccountIdentityResponse', ['identityResponse' => ['key' => 'value']], Level::Debug],
+            'PatreonService::linkToUserAccountIdentityError'                                           => [PatreonServiceLoggingInterface::class, 'linkToUserAccountIdentityError', ['errors' => ['key' => 'value']], Level::Error],
+            'PatreonService::linkToUserAccountIdentityEmailNotSet'                                     => [PatreonServiceLoggingInterface::class, 'linkToUserAccountIdentityEmailNotSet', [], Level::Error],
+            'PatreonService::linkToUserAccountNotAMemberOfCampaign'                                    => [PatreonServiceLoggingInterface::class, 'linkToUserAccountNotAMemberOfCampaign', [], Level::Info],
+            'PatreonService::linkToUserAccountSessionExpired'                                          => [PatreonServiceLoggingInterface::class, 'linkToUserAccountSessionExpired', [], Level::Info],
+            'PatreonService::linkToUserAccountException'                                               => [PatreonServiceLoggingInterface::class, 'linkToUserAccountException', ['e' => new RuntimeException('failure')], Level::Error],
+            'PatreonService::linkToUserAccountEnd'                                                     => [PatreonServiceLoggingInterface::class, 'linkToUserAccountEnd', ['result' => LinkToUserIdResult::LinkSuccessful], Level::Info, ['linkToUserAccountStart', ['id' => 1, 'redirectUri' => 'value']]],
+            'PatreonService::loadAdminUserIsCached'                                                    => [PatreonServiceLoggingInterface::class, 'loadAdminUserIsCached', ['id' => 1], Level::Debug],
+            'PatreonService::loadAdminUserStart'                                                       => [PatreonServiceLoggingInterface::class, 'loadAdminUserStart', [], Level::Info],
+            'PatreonService::loadAdminUserAdminUserNotFound'                                           => [PatreonServiceLoggingInterface::class, 'loadAdminUserAdminUserNotFound', [], Level::Error],
+            'PatreonService::loadAdminUserPatreonUserLinkNotSet'                                       => [PatreonServiceLoggingInterface::class, 'loadAdminUserPatreonUserLinkNotSet', [], Level::Error],
+            'PatreonService::loadAdminUserTokenExpired'                                                => [PatreonServiceLoggingInterface::class, 'loadAdminUserTokenExpired', [], Level::Debug],
+            'PatreonService::loadAdminUserTokenRefreshError'                                           => [PatreonServiceLoggingInterface::class, 'loadAdminUserTokenRefreshError', ['errors' => ['key' => 'value']], Level::Error],
+            'PatreonService::loadAdminUserAccessTokenNotSet'                                           => [PatreonServiceLoggingInterface::class, 'loadAdminUserAccessTokenNotSet', ['tokens' => ['key' => 'value']], Level::Error],
+            'PatreonService::loadAdminUserRefreshTokenNotSet'                                          => [PatreonServiceLoggingInterface::class, 'loadAdminUserRefreshTokenNotSet', ['tokens' => ['key' => 'value']], Level::Error],
+            'PatreonService::loadAdminUserExpiresInNotSet'                                             => [PatreonServiceLoggingInterface::class, 'loadAdminUserExpiresInNotSet', ['tokens' => ['key' => 'value']], Level::Error],
+            'PatreonService::loadAdminUserUpdatedTokenSuccessfully'                                    => [PatreonServiceLoggingInterface::class, 'loadAdminUserUpdatedTokenSuccessfully', ['expiresAt' => 'value'], Level::Debug],
+            'PatreonService::loadAdminUserEnd'                                                         => [PatreonServiceLoggingInterface::class, 'loadAdminUserEnd', [], Level::Info, ['loadAdminUserStart', []]],
+            'PatreonService::createPatreonUserLinkSuccessful'                                          => [PatreonServiceLoggingInterface::class, 'createPatreonUserLinkSuccessful', ['userId' => 1, 'patreonUserLinkId' => 1], Level::Info],
+            'PatreonService::grantAllBenefits'                                                         => [PatreonServiceLoggingInterface::class, 'grantAllBenefits', ['userId' => 1, 'grantedByUserId' => 1, 'reason' => 'value'], Level::Info],
+            'PatreonService::revokeManualGrant'                                                        => [PatreonServiceLoggingInterface::class, 'revokeManualGrant', ['userId' => 1, 'revokedByUserId' => 1, 'revokedGrants' => 1], Level::Info],
+            'PatreonService::revokeManualGrantDeletedFabricatedLink'                                   => [PatreonServiceLoggingInterface::class, 'revokeManualGrantDeletedFabricatedLink', ['userId' => 1, 'revokedByUserId' => 1], Level::Info],
+            'AwsMetricsService::getEcsServiceTaskCountsNotConfigured'                                  => [AwsMetricsServiceLoggingInterface::class, 'getEcsServiceTaskCountsNotConfigured', [], Level::Info],
+            'AwsMetricsService::getEcsServiceTaskCountsStart'                                          => [AwsMetricsServiceLoggingInterface::class, 'getEcsServiceTaskCountsStart', ['cluster' => 'value', 'serviceCount' => 1], Level::Info],
+            'AwsMetricsService::getEcsServiceTaskCountsServiceFailed'                                  => [AwsMetricsServiceLoggingInterface::class, 'getEcsServiceTaskCountsServiceFailed', ['arn' => 'value', 'reason' => 'value'], Level::Warning],
+            'AwsMetricsService::getEcsServiceTaskCountsFailed'                                         => [AwsMetricsServiceLoggingInterface::class, 'getEcsServiceTaskCountsFailed', ['errorCode' => 'value', 'exception' => 'value'], Level::Warning],
+            'AwsMetricsService::getEcsServiceTaskCountsEnd'                                            => [AwsMetricsServiceLoggingInterface::class, 'getEcsServiceTaskCountsEnd', [], Level::Info, ['getEcsServiceTaskCountsStart', ['cluster' => 'value', 'serviceCount' => 1]]],
+            'AwsMetricsService::getUserUploadsStorageNotConfigured'                                    => [AwsMetricsServiceLoggingInterface::class, 'getUserUploadsStorageNotConfigured', [], Level::Info],
+            'AwsMetricsService::getUserUploadsStorageStart'                                            => [AwsMetricsServiceLoggingInterface::class, 'getUserUploadsStorageStart', ['bucketName' => 'value'], Level::Info],
+            'AwsMetricsService::getUserUploadsStorageNoDataPoints'                                     => [AwsMetricsServiceLoggingInterface::class, 'getUserUploadsStorageNoDataPoints', [], Level::Warning],
+            'AwsMetricsService::getUserUploadsStorageFailed'                                           => [AwsMetricsServiceLoggingInterface::class, 'getUserUploadsStorageFailed', ['errorCode' => 'value', 'exception' => 'value'], Level::Warning],
+            'AwsMetricsService::getUserUploadsStorageEnd'                                              => [AwsMetricsServiceLoggingInterface::class, 'getUserUploadsStorageEnd', [], Level::Info, ['getUserUploadsStorageStart', ['bucketName' => 'value']]],
+            'OrphanAuditService::discoverRelationsInvokeFailed'                                        => [OrphanAuditServiceLoggingInterface::class, 'discoverRelationsInvokeFailed', ['modelClass' => 'value', 'method' => 'value', 'message' => 'value'], Level::Debug],
+            'OrphanAuditService::auditRelationStart'                                                   => [OrphanAuditServiceLoggingInterface::class, 'auditRelationStart', ['relationKey' => 'value', 'timeoutSeconds' => 1], Level::Info],
+            'OrphanAuditService::auditRelationTimedOut'                                                => [OrphanAuditServiceLoggingInterface::class, 'auditRelationTimedOut', ['relationKey' => 'value'], Level::Warning],
+            'OrphanAuditService::auditRelationFailed'                                                  => [OrphanAuditServiceLoggingInterface::class, 'auditRelationFailed', ['relationKey' => 'value', 'message' => 'value'], Level::Warning],
+            'OrphanAuditService::auditRelationEnd'                                                     => [OrphanAuditServiceLoggingInterface::class, 'auditRelationEnd', ['status' => 'value', 'orphanCount' => 1, 'durationMs' => 1], Level::Info, ['auditRelationStart', ['relationKey' => 'value', 'timeoutSeconds' => 1]]],
+            'StructuredLoggingService::debugLog'                                                       => [StructuredLoggingServiceLoggingInterface::class, 'debugLog', [], Level::Debug],
+            'StructuredLoggingService::infoLog'                                                        => [StructuredLoggingServiceLoggingInterface::class, 'infoLog', [], Level::Info],
+            'StructuredLoggingService::noticeLog'                                                      => [StructuredLoggingServiceLoggingInterface::class, 'noticeLog', [], Level::Notice],
+            'StructuredLoggingService::warningLog'                                                     => [StructuredLoggingServiceLoggingInterface::class, 'warningLog', [], Level::Warning],
+            'StructuredLoggingService::errorLog'                                                       => [StructuredLoggingServiceLoggingInterface::class, 'errorLog', [], Level::Error],
+            'StructuredLoggingService::criticalLog'                                                    => [StructuredLoggingServiceLoggingInterface::class, 'criticalLog', [], Level::Critical],
+            'StructuredLoggingService::alertLog'                                                       => [StructuredLoggingServiceLoggingInterface::class, 'alertLog', [], Level::Alert],
+            'StructuredLoggingService::emergencyLog'                                                   => [StructuredLoggingServiceLoggingInterface::class, 'emergencyLog', [], Level::Emergency],
         ];
     }
 }

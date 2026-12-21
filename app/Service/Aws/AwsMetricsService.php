@@ -42,7 +42,7 @@ class AwsMetricsService implements AwsMetricsServiceInterface
             return [];
         }
 
-        $this->log->getEcsServiceTaskCountsStart($cluster, count($serviceNames));
+        $this->log->getEcsServiceTaskCountsStart(cluster: $cluster, serviceCount: count($serviceNames));
 
         try {
             $result = [];
@@ -61,13 +61,13 @@ class AwsMetricsService implements AwsMetricsServiceInterface
                 }
 
                 foreach ($response['failures'] ?? [] as $failure) {
-                    $this->log->getEcsServiceTaskCountsServiceFailed($failure['arn'] ?? '', $failure['reason'] ?? '');
+                    $this->log->getEcsServiceTaskCountsServiceFailed(arn: $failure['arn'] ?? '', reason: $failure['reason'] ?? '');
                 }
             }
 
             return $result;
         } catch (Throwable $exception) {
-            $this->log->getEcsServiceTaskCountsFailed(self::getErrorCode($exception), $exception->getMessage());
+            $this->log->getEcsServiceTaskCountsFailed(errorCode: self::getErrorCode($exception), exception: $exception->getMessage());
 
             return [];
         } finally {
@@ -85,7 +85,7 @@ class AwsMetricsService implements AwsMetricsServiceInterface
             return null;
         }
 
-        $this->log->getUserUploadsStorageStart($bucketName);
+        $this->log->getUserUploadsStorageStart(bucketName: $bucketName);
 
         try {
             $storage = new S3BucketStorage(
@@ -102,7 +102,7 @@ class AwsMetricsService implements AwsMetricsServiceInterface
 
             return $storage;
         } catch (Throwable $exception) {
-            $this->log->getUserUploadsStorageFailed(self::getErrorCode($exception), $exception->getMessage());
+            $this->log->getUserUploadsStorageFailed(errorCode: self::getErrorCode($exception), exception: $exception->getMessage());
 
             return null;
         } finally {

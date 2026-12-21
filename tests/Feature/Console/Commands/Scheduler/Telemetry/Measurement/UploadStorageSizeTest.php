@@ -15,7 +15,8 @@ use Mockery;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Console')]
@@ -61,13 +62,13 @@ final class UploadStorageSizeTest extends PublicTestCase
         config(['filesystems.disks.s3_user_uploads.bucket' => 'ksg-user-uploads']);
         $cloudWatchClient = $this->bindCloudWatchClient();
         $cloudWatchClient->shouldReceive('getMetricStatistics')->andReturn(new Result(['Datapoints' => []]));
-        $log = $this->bindLogging();
-        $log->expects($this->once())->method('getUserUploadsStorageNoDataPoints');
+        $events = LoggingFixtures::recordEvents($this->bindLogging());
 
         // Act
         $dataPoints = (new UploadStorageSize())->getDataPoints();
 
         // Assert
+        $this->assertSame(1, $events->count('getUserUploadsStorageNoDataPoints'));
         $this->assertSame([], $dataPoints);
     }
 
@@ -84,15 +85,15 @@ final class UploadStorageSizeTest extends PublicTestCase
                 new Command('GetMetricStatistics'),
                 ['code' => 'AccessDenied'],
             ));
-        $log = $this->bindLogging();
-        $log->expects($this->once())
-            ->method('getUserUploadsStorageFailed')
-            ->with('AccessDenied', $this->stringContains('not authorized'));
+        $events = LoggingFixtures::recordEvents($this->bindLogging());
 
         // Act
         $dataPoints = (new UploadStorageSize())->getDataPoints();
 
         // Assert
+        $this->assertSame(1, $events->count('getUserUploadsStorageFailed'));
+        $this->assertSame('AccessDenied', $events->context('getUserUploadsStorageFailed')['errorCode']);
+        $this->assertStringContainsString('not authorized', $events->context('getUserUploadsStorageFailed')['exception']);
         $this->assertSame([], $dataPoints);
     }
 
@@ -103,13 +104,13 @@ final class UploadStorageSizeTest extends PublicTestCase
         config(['filesystems.disks.s3_user_uploads.bucket' => null]);
         $cloudWatchClient = $this->bindCloudWatchClient();
         $cloudWatchClient->shouldNotReceive('getMetricStatistics');
-        $log = $this->bindLogging();
-        $log->expects($this->once())->method('getUserUploadsStorageNotConfigured');
+        $events = LoggingFixtures::recordEvents($this->bindLogging());
 
         // Act
         $dataPoints = (new UploadStorageSize())->getDataPoints();
 
         // Assert
+        $this->assertSame(1, $events->count('getUserUploadsStorageNotConfigured'));
         $this->assertSame([], $dataPoints);
     }
 
@@ -122,9 +123,9 @@ final class UploadStorageSizeTest extends PublicTestCase
         return $cloudWatchClient;
     }
 
-    private function bindLogging(): MockObject&AwsMetricsServiceLoggingInterface
+    private function bindLogging(): Stub&AwsMetricsServiceLoggingInterface
     {
-        $log = $this->createMockPublic(AwsMetricsServiceLoggingInterface::class);
+        $log = $this->createStubPublic(AwsMetricsServiceLoggingInterface::class);
         app()->instance(AwsMetricsServiceLoggingInterface::class, $log);
 
         return $log;

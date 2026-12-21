@@ -11,12 +11,11 @@ use App\Service\Patreon\Dtos\LinkToUserIdResult;
 use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
 use App\Service\Patreon\PatreonApiServiceInterface;
 use App\Service\Patreon\PatreonService;
-use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use RuntimeException;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 use Throwable;
 
@@ -25,7 +24,6 @@ use Throwable;
  * membership of every creator they support - not just ours.
  */
 #[Group('Patreon')]
-#[AllowMockObjectsWithoutExpectations]
 final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
 {
     private const string CAMPAIGN_ID = '2102279';
@@ -40,7 +38,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
 
     private ?User $user = null;
 
-    private PatreonServiceLoggingInterface&MockObject $log;
+    private PatreonServiceLoggingInterface&Stub $log;
 
     #[\Override]
     protected function setUp(): void
@@ -49,7 +47,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
 
         config(['keystoneguru.patreon.campaign_id' => self::CAMPAIGN_ID]);
 
-        $this->log = $this->createMockPublic(PatreonServiceLoggingInterface::class);
+        $this->log = $this->createStubPublic(PatreonServiceLoggingInterface::class);
     }
 
     #[\Override]
@@ -74,7 +72,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         // Arrange
         $this->user = User::factory()->create();
 
-        $this->log->expects($this->never())->method('applyPaidBenefitsForMemberUnknownPatreonTiers');
+        $events = LoggingFixtures::recordEvents($this->log);
 
         $patreonService = $this->createPatreonService([
             $this->member('other-member', self::OTHER_CAMPAIGN_ID, self::OTHER_CAMPAIGN_TIER_ID),
@@ -85,6 +83,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
 
         // Assert
+        $this->assertSame(0, $events->count('applyPaidBenefitsForMemberUnknownPatreonTiers'));
         $this->assertSame(LinkToUserIdResult::LinkSuccessful, $result);
         $patreonUserLink = PatreonUserLink::query()->where('user_id', $this->user->id)->firstOrFail();
         $this->assertDatabaseHas('patreon_user_benefits', [
@@ -99,8 +98,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         // Arrange
         $this->user = User::factory()->create();
 
-        $this->log->expects($this->once())->method('linkToUserAccountNotAMemberOfCampaign');
-        $this->log->expects($this->never())->method('applyPaidBenefitsForMemberUnknownPatreonTiers');
+        $events = LoggingFixtures::recordEvents($this->log);
 
         $patreonService = $this->createPatreonService([
             $this->member('other-member', self::OTHER_CAMPAIGN_ID, self::OTHER_CAMPAIGN_TIER_ID),
@@ -110,6 +108,8 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
 
         // Assert
+        $this->assertSame(1, $events->count('linkToUserAccountNotAMemberOfCampaign'));
+        $this->assertSame(0, $events->count('applyPaidBenefitsForMemberUnknownPatreonTiers'));
         $this->assertSame(LinkToUserIdResult::LinkSuccessful, $result);
         $patreonUserLink = PatreonUserLink::query()->where('user_id', $this->user->id)->firstOrFail();
         $this->assertSame(self::PATRON_EMAIL, $patreonUserLink->email);
@@ -122,8 +122,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         // Arrange
         $this->user = User::factory()->create();
 
-        $this->log->expects($this->once())->method('linkToUserAccountNotAMemberOfCampaign');
-        $this->log->expects($this->never())->method('linkToUserAccountException');
+        $events = LoggingFixtures::recordEvents($this->log);
 
         $patreonService = $this->createPatreonService([]);
 
@@ -131,6 +130,8 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
 
         // Assert
+        $this->assertSame(1, $events->count('linkToUserAccountNotAMemberOfCampaign'));
+        $this->assertSame(0, $events->count('linkToUserAccountException'));
         $this->assertSame(LinkToUserIdResult::LinkSuccessful, $result);
         $this->assertDatabaseHas('patreon_user_links', ['user_id' => $this->user->id, 'email' => self::PATRON_EMAIL]);
     }
@@ -173,9 +174,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         // Arrange
         $this->user = User::factory()->create();
 
-        $this->log->expects($this->once())->method('linkToUserAccountNotAMemberOfCampaign');
-        $this->log->expects($this->never())->method('linkToUserAccountIdentityEmailNotSet');
-        $this->log->expects($this->never())->method('linkToUserAccountException');
+        $events = LoggingFixtures::recordEvents($this->log);
 
         $patreonService = $this->createPatreonService([], identityResponse: [
             'data' => ['id' => 'user-1', 'type' => 'user', 'attributes' => ['email' => self::PATRON_EMAIL]],
@@ -185,6 +184,9 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
 
         // Assert
+        $this->assertSame(1, $events->count('linkToUserAccountNotAMemberOfCampaign'));
+        $this->assertSame(0, $events->count('linkToUserAccountIdentityEmailNotSet'));
+        $this->assertSame(0, $events->count('linkToUserAccountException'));
         $this->assertSame(LinkToUserIdResult::LinkSuccessful, $result);
         $patreonUserLink = PatreonUserLink::query()->where('user_id', $this->user->id)->firstOrFail();
         $this->assertSame(self::PATRON_EMAIL, $patreonUserLink->email);
@@ -197,8 +199,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         // Arrange - the exception handler also answers InternalErrorOccurred, so the log call tells the two apart
         $this->user = User::factory()->create();
 
-        $this->log->expects($this->once())->method('linkToUserAccountIdentityEmailNotSet');
-        $this->log->expects($this->never())->method('linkToUserAccountException');
+        $events = LoggingFixtures::recordEvents($this->log);
 
         $patreonService = $this->createPatreonService([], identityResponse: null, identityResponseIsNull: true);
 
@@ -206,6 +207,8 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
 
         // Assert
+        $this->assertSame(1, $events->count('linkToUserAccountIdentityEmailNotSet'));
+        $this->assertSame(0, $events->count('linkToUserAccountException'));
         $this->assertSame(LinkToUserIdResult::InternalErrorOccurred, $result);
         $this->assertDatabaseMissing('patreon_user_links', ['user_id' => $this->user->id]);
     }
@@ -254,8 +257,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         // Arrange - the exception handler also answers InternalErrorOccurred, so the log call tells the two apart
         $existingLink = $this->createUserWithExistingLinkAndBenefit();
 
-        $this->log->expects($this->once())->method('linkToUserAccountIdentityEmailNotSet');
-        $this->log->expects($this->never())->method('linkToUserAccountException');
+        $events = LoggingFixtures::recordEvents($this->log);
 
         $patreonService = $this->createPatreonService([], identityResponse: null, identityResponseIsNull: true);
 
@@ -263,6 +265,8 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         $result = $patreonService->linkToUserAccount($this->user(), 'code', 'https://keystone.guru/patreon-link');
 
         // Assert
+        $this->assertSame(1, $events->count('linkToUserAccountIdentityEmailNotSet'));
+        $this->assertSame(0, $events->count('linkToUserAccountException'));
         $this->assertSame(LinkToUserIdResult::InternalErrorOccurred, $result);
         $this->assertExistingLinkIsIntact($existingLink);
     }
@@ -273,7 +277,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         // Arrange
         $existingLink = $this->createUserWithExistingLinkAndBenefit();
 
-        $this->log->expects($this->once())->method('linkToUserAccountException');
+        $events = LoggingFixtures::recordEvents($this->log);
 
         $patreonService = $this->createPatreonService([], identityException: new RuntimeException('Patreon is unreachable'));
 
@@ -281,6 +285,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         $result = $patreonService->linkToUserAccount($this->user(), 'code', 'https://keystone.guru/patreon-link');
 
         // Assert
+        $this->assertSame(1, $events->count('linkToUserAccountException'));
         $this->assertSame(LinkToUserIdResult::InternalErrorOccurred, $result);
         $this->assertExistingLinkIsIntact($existingLink);
     }

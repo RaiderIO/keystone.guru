@@ -45,7 +45,7 @@ final class RaiderIOApiServiceLoggingTest extends PublicTestCase
         $log = app(RaiderIOApiServiceLoggingInterface::class);
 
         // Act
-        $log->getCombatLogSegmentsForRunNotYetAvailable(37830910, 'https://raider.io/segments', 404, '{"statusCode":404}');
+        $log->getCombatLogSegmentsForRunNotYetAvailable(runId: 37830910, url: 'https://raider.io/segments', httpCode: 404, response: '{"statusCode":404}');
     }
 
     /**
@@ -68,7 +68,7 @@ final class RaiderIOApiServiceLoggingTest extends PublicTestCase
         $log = app(RaiderIOApiServiceLoggingInterface::class);
 
         // Act
-        $log->getCombatLogSegmentsForRunInvalidResponse(37830910, 'https://raider.io/segments', 502, 0, 'not json');
+        $log->getCombatLogSegmentsForRunInvalidResponse(runId: 37830910, url: 'https://raider.io/segments', httpCode: 502, curlErrorNumber: 0, response: 'not json');
     }
 
     /**
@@ -87,6 +87,6 @@ final class RaiderIOApiServiceLoggingTest extends PublicTestCase
         $log = app(RaiderIOApiServiceLoggingInterface::class);
 
         // Act
-        $log->searchAdvancedRunsInvalidResponse('https://raider.io/api/search-advanced', '<html>502 Bad gateway</html>');
+        $log->searchAdvancedRunsInvalidResponse(url: 'https://raider.io/api/search-advanced', response: '<html>502 Bad gateway</html>');
     }
 }
