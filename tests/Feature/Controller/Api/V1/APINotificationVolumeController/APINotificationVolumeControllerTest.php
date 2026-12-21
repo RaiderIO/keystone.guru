@@ -330,7 +330,11 @@ final class APINotificationVolumeControllerTest extends PublicTestCase
         $user = $this->createUser();
         $user->addRole(Role::query()->where('name', $roleName)->firstOrFail());
 
-        return ['Authorization' => sprintf('Bearer %s', $user->createToken('test', $scopes)->accessToken)];
+        $token = $roleName === Role::ROLE_USER
+            ? $this->createTokenAsFormerAdmin($user, $scopes)
+            : $user->createToken('test', $scopes)->accessToken;
+
+        return ['Authorization' => sprintf('Bearer %s', $token)];
     }
 
     /**

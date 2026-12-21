@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Traits;
 
+use App\Models\Laratrust\Role;
+use App\Models\User;
 use Laravel\Passport\Passport;
 use RuntimeException;
 use Tests\TestCase;
@@ -43,5 +45,24 @@ trait UsesPassportKeys
         }
 
         Passport::loadKeysFrom(self::$passportKeyPath);
+    }
+
+    /**
+     * A token the user got while still an admin: it keeps its scopes when the role goes, so only the role gate can
+     * refuse it.
+     *
+     * @param array<int, string> $scopes
+     */
+    protected function createTokenAsFormerAdmin(User $user, array $scopes): string
+    {
+        $adminRole = Role::query()->where('name', Role::ROLE_ADMIN)->firstOrFail();
+
+        $user->addRole($adminRole);
+
+        try {
+            return $user->createToken('test', $scopes)->accessToken;
+        } finally {
+            $user->removeRole($adminRole);
+        }
     }
 }

@@ -187,6 +187,10 @@ final class APITranslationSuggestionControllerTest extends PublicTestCase
         $user->addRole(Role::query()->where('name', $roleName)->firstOrFail());
         $this->createdUsers[] = $user;
 
-        return ['Authorization' => sprintf('Bearer %s', $user->createToken('test', [ApiTokenScope::Admin->value])->accessToken)];
+        $token = $roleName === Role::ROLE_USER
+            ? $this->createTokenAsFormerAdmin($user, [ApiTokenScope::Admin->value])
+            : $user->createToken('test', [ApiTokenScope::Admin->value])->accessToken;
+
+        return ['Authorization' => sprintf('Bearer %s', $token)];
     }
 }

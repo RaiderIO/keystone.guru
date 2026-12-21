@@ -72,7 +72,7 @@ final class ApiAuthenticationTest extends PublicTestCase
     {
         // Arrange
         $user  = $this->createUser(Role::ROLE_USER);
-        $token = $user->createToken('test', [ApiTokenScope::Admin->value])->accessToken;
+        $token = $this->createTokenAsFormerAdmin($user, [ApiTokenScope::Admin->value]);
 
         // Act
         $response = $this->getJson(route('api.v1.patreon.sync_runs'), $this->bearer($token));

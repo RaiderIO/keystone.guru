@@ -306,7 +306,11 @@ final class APIFailedJobControllerTest extends PublicTestCase
         $this->createdUsers[] = $user;
         $user->addRole(Role::query()->where('name', $roleName)->firstOrFail());
 
-        return ['Authorization' => sprintf('Bearer %s', $user->createToken('test', $scopes)->accessToken)];
+        $token = $roleName === Role::ROLE_USER
+            ? $this->createTokenAsFormerAdmin($user, $scopes)
+            : $user->createToken('test', $scopes)->accessToken;
+
+        return ['Authorization' => sprintf('Bearer %s', $token)];
     }
 
     private function createFailure(string $jobClass, string $queue, string $failedAt, string $exception): void
