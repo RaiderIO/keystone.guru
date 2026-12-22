@@ -74,7 +74,6 @@ import * as echoMessageKillzoneDeleted from './echo/message/listen/models/killzo
 import * as echoMessageMapiconChanged from './echo/message/listen/models/mapicon/changed.ts';
 import * as echoMessageMapiconDeleted from './echo/message/listen/models/mapicon/deleted.ts';
 import * as echoMessageNpcChanged from './echo/message/listen/models/npc/changed.ts';
-import * as echoMessageNpcDeleted from './echo/message/listen/models/npc/deleted.ts';
 import * as echoMessagePathChanged from './echo/message/listen/models/path/changed.ts';
 import * as echoMessagePathDeleted from './echo/message/listen/models/path/deleted.ts';
 import * as echoMessageUsercolorchanged from './echo/message/listen/usercolorchanged.ts';
@@ -98,7 +97,6 @@ import * as echoMessagehandlerKillzoneDeleted from './echo/messagehandler/listen
 import * as echoMessagehandlerMapiconChanged from './echo/messagehandler/listen/models/mapicon/changed.ts';
 import * as echoMessagehandlerMapiconDeleted from './echo/messagehandler/listen/models/mapicon/deleted.ts';
 import * as echoMessagehandlerNpcChanged from './echo/messagehandler/listen/models/npc/changed.ts';
-import * as echoMessagehandlerNpcDeleted from './echo/messagehandler/listen/models/npc/deleted.ts';
 import * as echoMessagehandlerPathChanged from './echo/messagehandler/listen/models/path/changed.ts';
 import * as echoMessagehandlerPathDeleted from './echo/messagehandler/listen/models/path/deleted.ts';
 import * as echoMessagehandlerUsercolorchanged from './echo/messagehandler/listen/usercolorchanged.ts';
@@ -427,7 +425,6 @@ Object.assign(
     echoMessageMapiconChanged,
     echoMessageMapiconDeleted,
     echoMessageNpcChanged,
-    echoMessageNpcDeleted,
     echoMessagePathChanged,
     echoMessagePathDeleted,
     echoMessageUsercolorchanged,
@@ -451,7 +448,6 @@ Object.assign(
     echoMessagehandlerMapiconChanged,
     echoMessagehandlerMapiconDeleted,
     echoMessagehandlerNpcChanged,
-    echoMessagehandlerNpcDeleted,
     echoMessagehandlerPathChanged,
     echoMessagehandlerPathDeleted,
     echoMessagehandlerUsercolorchanged,

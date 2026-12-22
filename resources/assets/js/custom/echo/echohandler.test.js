@@ -112,7 +112,7 @@ describe('EchoHandler', () => {
 
         // Assert
         const events = [...presenceChannel.listened, ...presenceChannel.whisperListened];
-        expect(presenceChannel.listened).toHaveLength(17);
+        expect(presenceChannel.listened).toHaveLength(16);
         expect(presenceChannel.whisperListened).toEqual(['.mouse-position', '.viewport']);
         const unbuildable = events.filter(event => !(new MessageFactory().create(event.substring(1), {}) instanceof Message));
         expect(unbuildable).toEqual([]);

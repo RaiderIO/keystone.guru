@@ -12,7 +12,6 @@ import {MapIconChangedHandler} from './messagehandler/listen/models/mapicon/chan
 import {MapIconDeletedHandler} from './messagehandler/listen/models/mapicon/deleted.ts';
 import {MousePositionHandler} from './messagehandler/whisper/mouseposition.ts';
 import {NpcChangedHandler} from './messagehandler/listen/models/npc/changed.ts';
-import {NpcDeletedHandler} from './messagehandler/listen/models/npc/deleted.ts';
 import {PathChangedHandler} from './messagehandler/listen/models/path/changed.ts';
 import {PathDeletedHandler} from './messagehandler/listen/models/path/deleted.ts';
 import {RouteReplacedHandler} from './messagehandler/listen/livesession/routereplaced.ts';
@@ -83,7 +82,6 @@ export class EchoHandler extends Signalable {
             new MapIconDeletedHandler(this),
             // NPC
             new NpcChangedHandler(this),
-            new NpcDeletedHandler(this),
             // Path
             new PathChangedHandler(this),
             new PathDeletedHandler(this),
