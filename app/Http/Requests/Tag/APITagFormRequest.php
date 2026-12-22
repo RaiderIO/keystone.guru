@@ -5,6 +5,7 @@ namespace App\Http\Requests\Tag;
 use App\Models\Interfaces\HasTagsInterface;
 use App\Models\Interfaces\TaggableInterface;
 use App\Models\Laratrust\Role;
+use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
 use App\Models\User;
@@ -79,6 +80,19 @@ class APITagFormRequest extends FormRequest
     }
 
     /**
+     * @return Tag|null The tag the context already has under this name
+     */
+    public function getExistingTag(): ?Tag
+    {
+        return once(fn(): ?Tag => app(TagRepositoryInterface::class)->findFirstWithNameInContext(
+            $this->validated('name'),
+            $this->getContext()->getKey(),
+            $this->getContext()::class,
+            $this->getTagCategory()->id,
+        ));
+    }
+
+    /**
      * The category and the model come from the input, so they can only be authorized against once it is valid.
      */
     protected function passedValidation(): void
@@ -88,6 +102,10 @@ class APITagFormRequest extends FormRequest
         $model       = $this->getModel();
 
         Gate::forUser($this->user())->authorize('create-tag', [$tagCategory, $model, $context]);
+
+        if ($context instanceof Team && $this->getExistingTag() === null) {
+            Gate::forUser($this->user())->authorize('manage-tags', $context);
+        }
 
         if ($model->hasTag($tagCategory->id, $this->validated('name'))) {
             throw new ConflictHttpException('Tag already exists');

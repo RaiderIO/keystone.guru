@@ -3,7 +3,7 @@
 namespace App\Models\Team;
 
 /**
- * The role a user holds within a team (team_users.role, teams.default_role). Not to be confused with the Laratrust
+ * The role a user holds within a team (team_users.role). Not to be confused with the Laratrust
  * site roles in App\Models\Laratrust\Role, some of which share a name.
  */
 enum TeamUserRole: string

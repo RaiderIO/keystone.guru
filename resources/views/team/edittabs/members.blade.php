@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Team;
-use App\Models\Team\TeamUserRole;
 
 /**
  * @var Team $team
@@ -40,14 +39,6 @@ use App\Models\Team\TeamUserRole;
                     @endif
                 </div>
             </div>
-            @if($userIsModerator)
-                <div class="col-xl-6">
-                    {{ html()->label(__('view_team.edittabs.members.default_role'), 'default_role') }}
-                    {{ html()->select('default_role', collect(TeamUserRole::cases())->mapWithKeys(static fn(TeamUserRole $role): array => [
-                        $role->value => __(sprintf('teamroles.%s', $role->value)),
-                    ])->all(), $team->default_role->value)->class('form-control selectpicker') }}
-                </div>
-            @endif
         </div>
     </div>
 

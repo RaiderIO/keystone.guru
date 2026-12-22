@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\AjaxPublicTestCase;
 
 /**
- * The team settings endpoints: the default role new members join with and the invite link refresh.
+ * The team settings endpoints: the invite link refresh.
  */
 #[Group('Controller')]
 #[Group('Team')]
@@ -57,113 +57,6 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
         } finally {
             parent::tearDown();
         }
-    }
-
-    #[Test]
-    #[DataProvider('changeDefaultRole_givenValidRole_dataProvider')]
-    public function changeDefaultRole_givenTeamAdminAndValidRole_returnsNoContentAndUpdatesDefaultRole(TeamUserRole $role): void
-    {
-        // Arrange
-        $this->actingAs($this->teamAdmin);
-
-        // Act
-        $response = $this->put($this->teamUrl('changedefaultrole'), ['default_role' => $role->value]);
-
-        // Assert
-        $response->assertNoContent();
-        $this->assertSame($role, self::freshModel($this->team)->default_role);
-    }
-
-    /**
-     * @return array<string, array{TeamUserRole}>
-     */
-    public static function changeDefaultRole_givenValidRole_dataProvider(): array
-    {
-        return [
-            'member'       => [TeamUserRole::Member],
-            'collaborator' => [TeamUserRole::Collaborator],
-            'moderator'    => [TeamUserRole::Moderator],
-            'admin'        => [TeamUserRole::Admin],
-        ];
-    }
-
-    #[Test]
-    public function changeDefaultRole_givenTeamModerator_returnsForbiddenAndKeepsDefaultRole(): void
-    {
-        // Arrange
-        $this->actingAs($this->moderator);
-
-        // Act
-        $response = $this->put($this->teamUrl('changedefaultrole'), ['default_role' => TeamUserRole::Collaborator->value]);
-
-        // Assert
-        $response->assertForbidden();
-        $this->assertSame(TeamUserRole::Member, self::freshModel($this->team)->default_role);
-    }
-
-    #[Test]
-    public function changeDefaultRole_givenSiteAdminWhoIsNotInTheTeam_returnsNoContentAndUpdatesDefaultRole(): void
-    {
-        // Arrange - AjaxPublicTestCase acts as the seeded site admin, who is not a member of this team
-
-        // Act
-        $response = $this->put($this->teamUrl('changedefaultrole'), ['default_role' => TeamUserRole::Collaborator->value]);
-
-        // Assert
-        $response->assertNoContent();
-        $this->assertSame(TeamUserRole::Collaborator, self::freshModel($this->team)->default_role);
-    }
-
-    #[Test]
-    public function changeDefaultRole_givenUserOutsideTheTeam_returnsForbiddenAndKeepsDefaultRole(): void
-    {
-        // Arrange
-        $outsider = User::factory()->create();
-        $outsider->addRole(Role::ROLE_USER);
-
-        try {
-            $this->actingAs($outsider);
-
-            // Act
-            $response = $this->put($this->teamUrl('changedefaultrole'), ['default_role' => TeamUserRole::Collaborator->value]);
-
-            // Assert
-            $response->assertForbidden();
-            $this->assertSame(TeamUserRole::Member, self::freshModel($this->team)->default_role);
-        } finally {
-            $outsider->delete();
-        }
-    }
-
-    /**
-     * @param array<string, mixed> $payload
-     */
-    #[Test]
-    #[DataProvider('changeDefaultRole_givenInvalidDefaultRole_dataProvider')]
-    public function changeDefaultRole_givenInvalidDefaultRole_returnsValidationErrorAndKeepsDefaultRole(array $payload): void
-    {
-        // Arrange
-        $this->actingAs($this->teamAdmin);
-
-        // Act
-        $response = $this->putJson($this->teamUrl('changedefaultrole'), $payload);
-
-        // Assert
-        $response->assertUnprocessable();
-        $response->assertJsonValidationErrors(['default_role']);
-        $this->assertSame(TeamUserRole::Member, self::freshModel($this->team)->default_role);
-    }
-
-    /**
-     * @return array<string, array{array<string, mixed>}>
-     */
-    public static function changeDefaultRole_givenInvalidDefaultRole_dataProvider(): array
-    {
-        return [
-            'missing'      => [[]],
-            'unknown role' => [['default_role' => 'owner']],
-            'array'        => [['default_role' => [TeamUserRole::Admin]]],
-        ];
     }
 
     #[Test]

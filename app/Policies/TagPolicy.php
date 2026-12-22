@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Laratrust\Role;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
@@ -25,13 +26,13 @@ class TagPolicy
         return match ($tag->context_class) {
             // If the tag is from a specific user, you can only edit it if you're that user
             User::class => $tag->context_id === $user->id,
-            // If we're editing a team tag, and the user is part of this team, we can edit it.
+            // If we're editing a team tag, the user must be allowed to manage that team's tags.
             // find() rather than findOrFail(): a team tag can outlive its team. Team::removeMember()
             // and the team's deleting hook now clean up a leaving/removed member's team tags going
             // forward (#3866), but rows orphaned before that fix shipped can still have a
             // context_id that dangles, and findOrFail() would 404 every caller instead of denying
             // them.
-            Team::class => Team::find($tag->context_id)?->isUserMember($user) ?? false,
+            Team::class => Team::find($tag->context_id)?->canManageTags($user) ?? false,
             default     => false,
         };
     }
@@ -45,18 +46,23 @@ class TagPolicy
     }
 
     /**
-     * Determine whether the user can edit the tag.
+     * Determine whether the user can edit this one tag, on the one route it is on.
      */
     public function edit(User $user, Tag $tag): bool
     {
         $result = $this->editAll($user, $tag);
 
-        // Falling back to the tagged route's own permissions keeps a tag whose team membership no
-        // longer holds - or whose team is gone entirely - manageable by the people who own the route
-        // it is stuck on, rather than leaving it undeletable by anyone
+        // Falling back to the tagged route's own permissions lets everybody who may edit the route take a tag off
+        // it. That includes a tag whose team is gone entirely, which nobody could delete otherwise
         if (!$result && $tag->model_id !== null) {
             switch ($tag->tagCategory->key) {
                 case TagCategory::DUNGEON_ROUTE_PERSONAL:
+                    /** @var DungeonRoute|null $dungeonRoute */
+                    $dungeonRoute = $tag->model;
+
+                    // Personal tags are shown to the route's author only, so nobody else working on the route takes one off
+                    $result = $dungeonRoute?->isOwnedByUser($user) || $user->hasRole(Role::ROLE_ADMIN);
+                    break;
                 case TagCategory::DUNGEON_ROUTE_TEAM:
                     /** @var DungeonRoute|null $dungeonRoute */
                     $dungeonRoute = $tag->model;

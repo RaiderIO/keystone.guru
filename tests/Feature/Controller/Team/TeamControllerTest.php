@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Controller')]
@@ -606,13 +607,20 @@ final class TeamControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function createTag_givenTeamMember_createsTheTag(): void
+    #[TestWith([TeamUserRole::Admin])]
+    #[TestWith([TeamUserRole::Moderator])]
+    public function createTag_givenModeratorOrHigher_createsTheTag(TeamUserRole $role): void
     {
+        $user    = null;
         $tagName = sprintf('test-team-tag-%s', fake()->uuid());
 
         try {
+            // Arrange
+            $user = $this->createTeamMember($role);
+
             // Act
-            $response = $this->post(route('team.tag.create', $this->team), ['tag_name_new' => $tagName]);
+            $response = $this->actingAs($user)
+                ->post(route('team.tag.create', $this->team), ['tag_name_new' => $tagName]);
 
             // Assert
             $response->assertRedirect();
@@ -622,6 +630,54 @@ final class TeamControllerTest extends PublicTestCase
                 'tag_category_id' => TagCategory::ALL[TagCategory::DUNGEON_ROUTE_TEAM],
                 'name'            => $tagName,
             ]);
+        } finally {
+            Tag::where('name', $tagName)->delete();
+            TeamUser::where('team_id', $this->team->id)->where('user_id', $user?->id)->delete();
+            $user?->delete();
+        }
+    }
+
+    #[Test]
+    #[TestWith([TeamUserRole::Collaborator])]
+    #[TestWith([TeamUserRole::Member])]
+    public function createTag_givenLowerThanModerator_returnsForbiddenAndCreatesNothing(TeamUserRole $role): void
+    {
+        $user    = null;
+        $tagName = sprintf('test-team-tag-%s', fake()->uuid());
+
+        try {
+            // Arrange
+            $user = $this->createTeamMember($role);
+
+            // Act
+            $response = $this->actingAs($user)
+                ->post(route('team.tag.create', $this->team), ['tag_name_new' => $tagName]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertDatabaseMissing('tags', ['name' => $tagName]);
+        } finally {
+            Tag::where('name', $tagName)->delete();
+            TeamUser::where('team_id', $this->team->id)->where('user_id', $user?->id)->delete();
+            $user?->delete();
+        }
+    }
+
+    #[Test]
+    public function createTag_givenSiteAdminOutsideTheTeam_createsTheTag(): void
+    {
+        $tagName = sprintf('test-team-tag-%s', fake()->uuid());
+
+        try {
+            // Arrange - setUp() logs in as the seeded site admin
+            $this->teamUser->delete();
+
+            // Act
+            $response = $this->post(route('team.tag.create', $this->team), ['tag_name_new' => $tagName]);
+
+            // Assert
+            $response->assertRedirect();
+            $this->assertDatabaseHas('tags', ['context_id' => $this->team->id, 'context_class' => Team::class, 'name' => $tagName]);
         } finally {
             Tag::where('name', $tagName)->delete();
         }
@@ -698,5 +754,14 @@ final class TeamControllerTest extends PublicTestCase
         } finally {
             Tag::where('name', $tagName)->delete();
         }
+    }
+
+    private function createTeamMember(TeamUserRole $role): User
+    {
+        $user = User::factory()->create();
+        $user->addRole(Role::ROLE_USER);
+        $this->team->addMember($user, $role);
+
+        return $user;
     }
 }

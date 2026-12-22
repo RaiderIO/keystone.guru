@@ -137,7 +137,7 @@ final class AjaxTagControllerTest extends PublicTestCase
         // though: it covers rows that were already orphaned before that fix shipped (see #3866),
         // which this arranges directly - a team tag on a route whose author was
         // never actually a member of the tag's team - to exercise the
-        // `Team::find(...)->isUserMember($user) === false` branch without relying on removeMember().
+        // `Team::find(...)->canManageTags($user) === false` branch without relying on removeMember().
         $author = null;
         $team   = null;
         $route  = null;
@@ -485,43 +485,6 @@ final class AjaxTagControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function store_givenTeamContextOfATeamTheUserIsAMemberOf_createsTheTag(): void
-    {
-        $member = null;
-        $team   = null;
-        $route  = null;
-
-        try {
-            // Arrange
-            $member = $this->createUserWithUserRole();
-            $team   = $this->createTeam();
-            $team->addMember($member, TeamUserRole::Member);
-            $route = DungeonRoute::factory()->create(['author_id' => $member->id]);
-            $name  = sprintf('test-team-tag-%s', fake()->uuid());
-
-            // Act
-            $response = $this->actingAs($member)->post('/ajax/tag', [
-                'context'       => $team->public_key,
-                'context_class' => 'team',
-                'category'      => TagCategory::DUNGEON_ROUTE_TEAM,
-                'model_id'      => $route->public_key,
-                'name'          => $name,
-            ]);
-
-            // Assert
-            $response->assertSuccessful();
-            $this->assertDatabaseHas('tags', [
-                'name'          => $name,
-                'context_id'    => $team->id,
-                'context_class' => Team::class,
-            ]);
-        } finally {
-            $this->cleanUpTagsOfTeam($team);
-            $this->cleanUp(route: $route, team: $team, users: [$member]);
-        }
-    }
-
-    #[Test]
     public function store_givenTheTeamCategoryInTheUsersOwnContext_returnsForbidden(): void
     {
         $author = null;
@@ -694,37 +657,6 @@ final class AjaxTagControllerTest extends PublicTestCase
             $this->assertDatabaseHas('tags', ['id' => $tag->id]);
         } finally {
             $this->cleanUp(tag: $tag, route: $route, users: [$author, $other]);
-        }
-    }
-
-    #[Test]
-    public function updateAll_givenTeamTagAsTeamMember_renamesIt(): void
-    {
-        $member = null;
-        $team   = null;
-        $route  = null;
-        $tag    = null;
-
-        try {
-            // Arrange
-            $member = $this->createUserWithUserRole();
-            $team   = $this->createTeam();
-            $team->addMember($member, TeamUserRole::Member);
-            $route   = DungeonRoute::factory()->create(['author_id' => $member->id]);
-            $tag     = $this->createTeamTag($team, $route);
-            $newName = sprintf('test-tag-renamed-%s', fake()->uuid());
-
-            // Act
-            $response = $this->actingAs($member)->put(sprintf('/ajax/tag/%d/all', $tag->id), [
-                'name'  => $newName,
-                'color' => '#ff0000',
-            ]);
-
-            // Assert
-            $response->assertNoContent();
-            $this->assertDatabaseHas('tags', ['id' => $tag->id, 'name' => $newName]);
-        } finally {
-            $this->cleanUp(tag: $tag, route: $route, team: $team, users: [$member]);
         }
     }
 

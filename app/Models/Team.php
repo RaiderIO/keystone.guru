@@ -25,13 +25,12 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * @property int          $id
- * @property string       $public_key
- * @property string|null  $vanity_key
- * @property string       $name
- * @property string       $description
- * @property string       $invite_code
- * @property TeamUserRole $default_role
+ * @property int         $id
+ * @property string      $public_key
+ * @property string|null $vanity_key
+ * @property string      $name
+ * @property string      $description
+ * @property string      $invite_code
  *
  * @property Carbon $updated_at
  * @property Carbon $created_at
@@ -69,11 +68,9 @@ class Team extends Model
      */
     protected $attributes = [
         'icon_file_id' => -1,
-        'default_role' => TeamUserRole::Member->value,
     ];
 
     protected $fillable = [
-        'default_role',
         'public_key',
         'vanity_key',
         'name',
@@ -180,6 +177,15 @@ class Team extends Model
     {
         return $this->canRemoveAnyRoute($user) ||
             ($dungeonRoute->author_id === $user->id && $this->canRemoveOwnRoute($user));
+    }
+
+    /**
+     * Checks if a user can create, rename, recolour and delete this team's tags: a moderator or higher, or a site
+     * admin. Putting an existing tag on a route, or taking it off, only takes the right to edit that route.
+     */
+    public function canManageTags(User $user): bool
+    {
+        return $user->hasRole(Role::ROLE_ADMIN) || $this->hasUserRoleOrHigher($user, TeamUserRole::Moderator);
     }
 
     /**
@@ -531,16 +537,6 @@ class Team extends Model
                     ->orWhereIn('model_id', $this->dungeonRoutes->pluck('id'));
             })
             ->get();
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'default_role' => TeamUserRole::class,
-        ];
     }
 
     /**

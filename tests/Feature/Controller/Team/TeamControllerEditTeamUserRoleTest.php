@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
 
 /**
- * The team page's inline script and default role selector read team roles as their stored strings.
+ * The team page's inline script reads team roles as their stored strings.
  */
 #[Group('Team')]
 final class TeamControllerEditTeamUserRoleTest extends PublicTestCase
@@ -28,11 +28,10 @@ final class TeamControllerEditTeamUserRoleTest extends PublicTestCase
         try {
             // Arrange
             $team = Team::create([
-                'public_key'   => Team::generateRandomPublicKey(),
-                'name'         => sprintf('test-team-%s', fake()->uuid()),
-                'description'  => '',
-                'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
-                'default_role' => TeamUserRole::Collaborator,
+                'public_key'  => Team::generateRandomPublicKey(),
+                'name'        => sprintf('test-team-%s', fake()->uuid()),
+                'description' => '',
+                'invite_code' => Team::generateRandomPublicKey(12, 'invite_code'),
             ]);
             $moderator = $this->createUser();
             $member    = $this->createUser();
@@ -48,7 +47,8 @@ final class TeamControllerEditTeamUserRoleTest extends PublicTestCase
             $response->assertSee('"currentUserRole":"moderator"', false);
             $response->assertSee(sprintf('"user_id":%d,"name":"%s"', $member->id, $member->name), false);
             $response->assertSee('"role":"member","assignable_roles":["moderator","collaborator","member"]', false);
-            $response->assertSee('<option value="collaborator" selected="selected">', false);
+            $response->assertSee('id="team_invite_link_refresh"', false);
+            $response->assertDontSee('name="default_role"', false);
         } finally {
             if ($team !== null) {
                 TeamUser::where('team_id', $team->id)->delete();

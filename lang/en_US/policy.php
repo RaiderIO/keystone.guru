@@ -30,6 +30,7 @@ return [
     'admin_delete_only_super_admins_may_delete_admins' => 'Only super admins may delete an admin.',
     'create_global_map_icon_admin_only'                => 'Only administrators may create map icons that are not attached to a route.',
     'update_map_icon_admin_only'                       => 'Only administrators may change map icons that are not attached to a route or team.',
+    'manage_team_tags_moderator_only'                  => 'Only moderators of a team may create, change or delete its tags. You can use the tags the team already has.',
     'update_team_map_icon_collaborator_only'           => 'Only collaborators of a team may change that team\'s map icons.',
     'delete_map_icon_admin_only'                       => 'Only administrators may delete map icons that are not attached to a route.',
 

@@ -8,6 +8,7 @@ use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Illuminate\Auth\Access\Response;
 
 class TeamPolicy
 {
@@ -55,6 +56,14 @@ class TeamPolicy
     }
 
     /**
+     * Determine whether the user can create, rename, recolour and delete the team's tags.
+     */
+    public function manageTags(User $user, Team $team): Response
+    {
+        return $team->canManageTags($user) ? Response::allow() : Response::deny(__('policy.manage_team_tags_moderator_only'));
+    }
+
+    /**
      * Determine whether the user can change $targetUser's role in the team into $role.
      * Being a moderator is not enough on its own - canChangeRole() additionally enforces the rank
      * ordering, so nobody can promote past their own rank or demote someone above them. Site admins
@@ -63,11 +72,6 @@ class TeamPolicy
     public function changeRole(User $user, Team $team, User $targetUser, TeamUserRole $role): bool
     {
         return ($team->isUserModerator($user) || $user->hasRole(Role::ROLE_ADMIN)) && $team->canChangeRole($user, $targetUser, $role);
-    }
-
-    public function changeDefaultRole(User $user, Team $team): bool
-    {
-        return $team->isUserAdmin($user) || $user->hasRole(Role::ROLE_ADMIN);
     }
 
     public function removeMember(User $user, Team $team, User $member): bool

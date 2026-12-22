@@ -97,7 +97,6 @@ foreach ($team->teamUsers as $teamUser) {
     'addRouteBtnSelector' => '#add_route_btn',
     'deleteTeamSelector' => '#delete_team',
     'dungeonrouteFilterSelector' => '#dungeonroute_filter',
-    'defaultRoleSelector' => '#default_role',
     'teamMembersTableSelector' => '#team_members_table',
     'detailsMethodInputSelector' => '#details [name="_method"]',
     'detailsFormSelector' => '#details form',

@@ -37,7 +37,6 @@ final class TeamControllerMembershipTest extends PublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by TeamControllerMembershipTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUserRole::Collaborator,
         ]);
 
         $this->teamAdmin = $this->createUser();
@@ -129,7 +128,7 @@ final class TeamControllerMembershipTest extends PublicTestCase
     }
 
     #[Test]
-    public function inviteaccept_givenUserOutsideTheTeam_addsThemWithTheDefaultRoleAndRedirectsToTheTeam(): void
+    public function inviteaccept_givenUserOutsideTheTeam_addsThemAsMemberAndRedirectsToTheTeam(): void
     {
         // Arrange
         $outsider = $this->createUser();
@@ -143,7 +142,7 @@ final class TeamControllerMembershipTest extends PublicTestCase
             // Assert
             $response->assertRedirect(route('team.edit', ['team' => $this->team]));
             $response->assertSessionHas('status', sprintf(__('controller.team.flash.invite_accept_success'), $this->team->name));
-            $this->assertSame(TeamUserRole::Collaborator, $this->roleOf($outsider));
+            $this->assertSame(TeamUserRole::Member, $this->roleOf($outsider));
         } finally {
             TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $outsider->id)->delete();
             $outsider->delete();
@@ -184,7 +183,7 @@ final class TeamControllerMembershipTest extends PublicTestCase
     #[Test]
     public function inviteaccept_givenExistingMember_keepsTheirRoleAndAddsNoSecondMembership(): void
     {
-        // Arrange - the default role is lower than the moderator's own
+        // Arrange - the role an invite gives is lower than the moderator's own
         $this->actingAs($this->moderator);
 
         // Act
