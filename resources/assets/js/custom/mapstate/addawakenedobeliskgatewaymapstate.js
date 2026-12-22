@@ -1,4 +1,4 @@
-import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
+import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.ts';
 import {MapIcon} from '../models/mapicon.ts';
 import {MapObjectMapState} from './mapobjectmapstate.js';
 

@@ -1,4 +1,4 @@
-import {MapObjectGroup} from '../../mapobjectgroups/mapobjectgroup.js';
+import {MapObjectGroup} from '../../mapobjectgroups/mapobjectgroup.ts';
 import {Enemy} from '../../models/enemy.ts';
 import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.ts';
 import {MapObject} from '../../models/mapobject.ts';

@@ -1,7 +1,7 @@
 import {pickHexFromHandlers} from '../colorutil.ts';
 import {LEAFLET_PANE_OVERLAY, LEAFLET_PANE_TOOLTIP, MAP_OBJECT_GROUP_KILLZONE_PATH, c} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
-import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
+import {PolylineMapObjectGroup} from './polylinemapobjectgroup.ts';
 
 /** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 

@@ -3,7 +3,7 @@
 // either as one canvas polyline per shading band or as one canvas polygon outlining the walkable area.
 // ---------------------------------------------------------------------------
 import {c} from '../constants.ts';
-import {WalkGraphMapObjectGroup} from './walkgraphmapobjectgroup.js';
+import {WalkGraphMapObjectGroup} from './walkgraphmapobjectgroup.ts';
 
 describe('WalkGraphMapObjectGroup', () => {
     let currentFloorId;

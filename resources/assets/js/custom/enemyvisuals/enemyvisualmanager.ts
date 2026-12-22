@@ -1,8 +1,8 @@
 import {RafWorkQueue} from '../rafworkqueue.ts';
 import {Signalable, type SignalEvent} from '../signalable.ts';
-import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
-import {EnemyPatrolMapObjectGroup} from '../mapobjectgroups/enemypatrolmapobjectgroup.js';
-import {EnemyForcesCheckpointMapObjectGroup} from '../mapobjectgroups/enemyforcescheckpointmapobjectgroup.js';
+import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.ts';
+import {EnemyPatrolMapObjectGroup} from '../mapobjectgroups/enemypatrolmapobjectgroup.ts';
+import {EnemyForcesCheckpointMapObjectGroup} from '../mapobjectgroups/enemyforcescheckpointmapobjectgroup.ts';
 import {EnemyMarkerCuller} from './enemymarkerculler.ts';
 
 // Time budget (ms) for a single frame of the RafWorkQueue draining _visualRefreshQueue before it

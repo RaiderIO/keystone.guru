@@ -1,5 +1,5 @@
 import {MAP_OBJECT_GROUP_DUNGEON_START} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
 
 /**
  * @extends {MapObjectGroup<DungeonStart>}

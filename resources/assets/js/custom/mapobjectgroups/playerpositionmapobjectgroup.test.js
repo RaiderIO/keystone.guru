@@ -1,6 +1,6 @@
 // Every live session state carries every player, so createOrUpdatePlayerPosition() is called for players that did
 // not move.
-import {PlayerPositionMapObjectGroup} from './playerpositionmapobjectgroup.js';
+import {PlayerPositionMapObjectGroup} from './playerpositionmapobjectgroup.ts';
 
 /**
  * A group with the state its constructor sets up, bypassing the MapObjectGroup constructor chain (which wants a real

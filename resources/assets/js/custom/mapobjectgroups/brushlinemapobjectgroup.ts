@@ -1,5 +1,5 @@
 import {MAP_OBJECT_GROUP_BRUSHLINE} from '../constants.ts';
-import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
+import {PolylineMapObjectGroup} from './polylinemapobjectgroup.ts';
 
 /**
  * @extends {PolylineMapObjectGroup<Brushline>}

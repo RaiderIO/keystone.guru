@@ -1,4 +1,4 @@
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
 
 const {signalsOf, fakeEmitterOf} = require('../../test/signals');
 // Toggling teeming re-decides which map objects show: enemies that only exist with (or without)

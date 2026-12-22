@@ -1,35 +1,33 @@
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
 
 /**
  * @template {MapObject} [T=MapObject]
  * @extends {MapObjectGroup<T>}
  */
-export class PolylineMapObjectGroup extends MapObjectGroup {
+export class PolygonMapObjectGroup extends MapObjectGroup {
     constructor(manager, names, editable) {
         super(manager, names, editable);
-    }
 
-    _getPolylineOptions() {
-        return {};
+        this.options = {};
     }
 
     /**
-     * Whether the polylines in this group are closed shapes, drawn as a polygon, rather than open lines.
-     * @returns {boolean}
+     *
+     * @param color
      * @protected
      */
-    _isClosedShape() {
-        return false;
+    _setColor(color) {
+        this.options.color = color;
     }
 
     /**
-     * Converts polyline.vertices_json to a list of L.LatLngs
+     * Converts vertices_json to a list of L.LatLngs
      * @param {Object} remoteMapObject
      * @returns {L.LatLngTuple[]}
      * @protected
      */
     _restorePoints(remoteMapObject) {
-        return this._verticesJsonToPoints(remoteMapObject.polyline?.vertices_json);
+        return this._verticesJsonToPoints(remoteMapObject.vertices_json);
     }
 
     /**
@@ -37,12 +35,7 @@ export class PolylineMapObjectGroup extends MapObjectGroup {
      */
     _createLayer(remoteMapObject) {
         let points = this._restorePoints(remoteMapObject);
-
-        if (this._isClosedShape()) {
-            return points.length > 0 ? L.polygon(points, this._getPolylineOptions()) : null;
-        }
-
-        return L.polyline(points, this._getPolylineOptions());
+        return points.length > 0 ? L.polygon(points, this.options) : null;
     }
 
     /**

@@ -1,4 +1,4 @@
-import {EnemyMapObjectGroup} from './enemymapobjectgroup.js';
+import {EnemyMapObjectGroup} from './enemymapobjectgroup.ts';
 // ---------------------------------------------------------------------------
 // Coverage for EnemyMapObjectGroup.setFocusedEnemy/getFocusedEnemy (#3946). This state used to live
 // on the global StateManager, which was too broad a home for a purely enemy-layer concern (all of

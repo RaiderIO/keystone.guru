@@ -3,7 +3,7 @@ import {DungeonMap} from '../dungeonmap.js';
 import {DungeonTransportVisual} from '../iconvisuals/dungeontransportvisual.ts';
 import {LeafletIconUnknown} from '../iconvisuals/iconvisual.ts';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
-import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
+import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.ts';
 import {StateManager} from '../statemanager.ts';
 import {Attribute} from './attribute.ts';
 import {Icon} from './icon.ts';

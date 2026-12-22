@@ -1,5 +1,5 @@
 import {MAP_OBJECT_GROUP_FLOOR_UNION_AREA, c} from '../constants.ts';
-import {PolygonMapObjectGroup} from './polygonmapobjectgroup.js';
+import {PolygonMapObjectGroup} from './polygonmapobjectgroup.ts';
 
 /**
  * @extends {PolygonMapObjectGroup<FloorUnionArea>}

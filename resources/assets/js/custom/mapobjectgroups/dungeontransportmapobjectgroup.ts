@@ -1,5 +1,5 @@
 import {MAP_OBJECT_GROUP_DUNGEON_TRANSPORT} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
 
 /** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 

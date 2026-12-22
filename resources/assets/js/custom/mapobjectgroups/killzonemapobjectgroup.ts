@@ -1,6 +1,6 @@
 import {pickHexFromHandlers} from '../colorutil.ts';
 import {MAP_OBJECT_GROUP_KILLZONE, c} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
 
 /**
  * @extends {MapObjectGroup<KillZone>}

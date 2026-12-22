@@ -1,5 +1,5 @@
 import {LEAFLET_PANE_OVERLAY, MAP_OBJECT_GROUP_WALK_GRAPH, WALK_GRAPH_LAYER_STYLE_AREA, c} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
 
 /** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 

@@ -1,4 +1,4 @@
-import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.js';
+import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.ts';
 import {StateManager} from '../statemanager.ts';
 import {MapControl} from './mapcontrol.js';
 

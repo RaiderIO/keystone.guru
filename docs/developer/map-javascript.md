@@ -119,9 +119,9 @@ It also turns leaflet-draw events into model calls. `draw:created` looks up the 
 
 ### MapObjectGroupManager and MapObjectGroup
 
-`MapObjectGroupManager` (`mapobjectgroups/mapobjectgroupmanager.js`) creates one group per name in the filtered `MAP_OBJECT_GROUP_NAMES`. It also passes each group its `editable` flag: mapping groups are editable for admins, route groups for everyone except admins, and map icons always. Use the named getters (`getEnemyMapObjectGroup()`, `getKillZoneMapObjectGroup()`, ...) when you know the group, and `getByName()` when you do not. All of them return `null` when the page hid the group.
+`MapObjectGroupManager` (`mapobjectgroups/mapobjectgroupmanager.ts`) creates one group per name in the filtered `MAP_OBJECT_GROUP_NAMES`. It also passes each group its `editable` flag: mapping groups are editable for admins, route groups for everyone except admins, and map icons always. Use the named getters (`getEnemyMapObjectGroup()`, `getKillZoneMapObjectGroup()`, ...) when you know the group, and `getByName()` when you do not. All of them return `null` when the page hid the group.
 
-A `MapObjectGroup` (`mapobjectgroups/mapobjectgroup.js`) holds the objects of one or more names (`MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK` shares the map icon group). It also holds a Leaflet `layerGroup` on the pane from `_getMapPane()`. A subclass implements:
+A `MapObjectGroup` (`mapobjectgroups/mapobjectgroup.ts`) holds the objects of one or more names (`MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK` shares the map icon group). It also holds a Leaflet `layerGroup` on the pane from `_getMapPane()`. A subclass implements:
 
 - `_getRawObjects()`: the server JSON for this group, read from the map context.
 - `_createLayer(remoteMapObject)`: the Leaflet layer for one object. `PolylineMapObjectGroup` and `PolygonMapObjectGroup` already do this for shapes.

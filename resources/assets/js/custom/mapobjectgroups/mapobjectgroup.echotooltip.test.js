@@ -1,5 +1,5 @@
 import {c} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
 
 const {signalsOf} = require('../../test/signals');
 // MapObjectGroup._showReceivedFromEcho() labels the changed map object with the name of the user who

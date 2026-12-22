@@ -4,7 +4,7 @@
 // Cookies.set directly - and it is also where the cross-tab escape hatch is wired up.
 import {CommonMapsMap} from './map.js';
 import {ENVIRONMENT_LOCAL, cookieDefaultAttributes} from '../../../constants.ts';
-import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.js';
+import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

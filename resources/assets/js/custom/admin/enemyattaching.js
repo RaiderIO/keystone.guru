@@ -1,6 +1,6 @@
 import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
+import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.ts';
 import {MapObject} from '../models/mapobject.ts';
 
 /** @typedef {import('../../types/mapping.d.ts').Floor} Floor */

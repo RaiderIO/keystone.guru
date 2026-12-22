@@ -1,6 +1,6 @@
 import {DungeonMap} from '../dungeonmap.js';
 import {Signalable} from '../signalable.ts';
-import {PlayerPositionMapObjectGroup} from '../mapobjectgroups/playerpositionmapobjectgroup.js';
+import {PlayerPositionMapObjectGroup} from '../mapobjectgroups/playerpositionmapobjectgroup.ts';
 import {LiveSessionEnemy} from '../models/livesessionenemy.ts';
 import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
 import {LiveSessionStateManager} from './livesessionstatemanager.js';

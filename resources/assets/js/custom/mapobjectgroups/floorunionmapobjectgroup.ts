@@ -1,5 +1,5 @@
 import {MAP_OBJECT_GROUP_FLOOR_UNION} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
 
 /**
  * @extends {MapObjectGroup<FloorUnion>}

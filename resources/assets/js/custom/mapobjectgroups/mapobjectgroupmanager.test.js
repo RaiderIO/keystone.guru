@@ -1,5 +1,5 @@
 import * as MAP_OBJECT_GROUP_CONSTANTS from '../constants.ts';
-import {MapObjectGroupManager} from './mapobjectgroupmanager.js';
+import {MapObjectGroupManager} from './mapobjectgroupmanager.ts';
 
 // The real constants, so the accessor tests assert against the values the site actually uses rather than
 // values the test invented - a mis-paired constant has to fail.

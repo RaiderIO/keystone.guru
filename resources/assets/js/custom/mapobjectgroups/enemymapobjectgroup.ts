@@ -1,6 +1,6 @@
 import {AFFIX_AWAKENED, ENEMY_CANVAS_PANE, MAP_OBJECT_GROUP_ENEMY, NPC_CLASSIFICATION_ID_FINAL_BOSS} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
-import {EnemyPatrolMapObjectGroup} from './enemypatrolmapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
+import {EnemyPatrolMapObjectGroup} from './enemypatrolmapobjectgroup.ts';
 
 /** @typedef {import('../../types/enemy-canvas.d.ts').EnemyCanvasMarker} EnemyCanvasMarker */
 /** @typedef {import('../../types/enemy-canvas.d.ts').EnemyPathInstance} EnemyPathInstance */

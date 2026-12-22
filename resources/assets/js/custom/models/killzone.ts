@@ -3,7 +3,7 @@ import {DungeonMap} from '../dungeonmap.js';
 import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.ts';
 import {KillZoneVisual} from '../killzonevisuals/killzonevisual.ts';
 import {MapContext} from '../mapcontext/mapcontext.js';
-import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.js';
+import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.ts';
 import {StateManager} from '../statemanager.ts';
 import {getCenteroid, getFormattedPercentage} from '../util.ts';
 import {Attribute} from './attribute.ts';

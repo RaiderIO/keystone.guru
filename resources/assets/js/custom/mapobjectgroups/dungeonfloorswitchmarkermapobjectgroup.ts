@@ -1,6 +1,6 @@
 import {getLatLngDistance} from '../util.ts';
 import {MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
 
 /**
  * @extends {MapObjectGroup<DungeonFloorSwitchMarker>}

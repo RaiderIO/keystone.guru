@@ -17,29 +17,29 @@ import type * as mapplugin from '../custom/mapplugins/mapplugin.js';
 import type * as patherplugin from '../custom/mapplugins/patherplugin.js';
 import type * as heatplugin from '../custom/mapplugins/heatplugin.js';
 import type * as facadefloornavigationplugin from '../custom/mapplugins/facadefloornavigationplugin.js';
-import type * as mapobjectgroup from '../custom/mapobjectgroups/mapobjectgroup.js';
-import type * as polygonmapobjectgroup from '../custom/mapobjectgroups/polygonmapobjectgroup.js';
-import type * as polylinemapobjectgroup from '../custom/mapobjectgroups/polylinemapobjectgroup.js';
-import type * as brushlinemapobjectgroup from '../custom/mapobjectgroups/brushlinemapobjectgroup.js';
-import type * as arrowmapobjectgroup from '../custom/mapobjectgroups/arrowmapobjectgroup.js';
-import type * as dungeonfloorswitchmarkermapobjectgroup from '../custom/mapobjectgroups/dungeonfloorswitchmarkermapobjectgroup.js';
-import type * as dungeonstartmapobjectgroup from '../custom/mapobjectgroups/dungeonstartmapobjectgroup.js';
-import type * as dungeontransportmapobjectgroup from '../custom/mapobjectgroups/dungeontransportmapobjectgroup.js';
-import type * as enemymapobjectgroup from '../custom/mapobjectgroups/enemymapobjectgroup.js';
-import type * as enemypackmapobjectgroup from '../custom/mapobjectgroups/enemypackmapobjectgroup.js';
-import type * as enemypatrolmapobjectgroup from '../custom/mapobjectgroups/enemypatrolmapobjectgroup.js';
-import type * as killzonemapobjectgroup from '../custom/mapobjectgroups/killzonemapobjectgroup.js';
-import type * as killzonepathmapobjectgroup from '../custom/mapobjectgroups/killzonepathmapobjectgroup.js';
-import type * as pathmapobjectgroup from '../custom/mapobjectgroups/pathmapobjectgroup.js';
-import type * as mapiconmapobjectgroup from '../custom/mapobjectgroups/mapiconmapobjectgroup.js';
-import type * as usermousepositionmapobjectgroup from '../custom/mapobjectgroups/usermousepositionmapobjectgroup.js';
-import type * as playerpositionmapobjectgroup from '../custom/mapobjectgroups/playerpositionmapobjectgroup.js';
-import type * as mountableareamapobjectgroup from '../custom/mapobjectgroups/mountableareamapobjectgroup.js';
-import type * as enemyforcescheckpointmapobjectgroup from '../custom/mapobjectgroups/enemyforcescheckpointmapobjectgroup.js';
-import type * as floorunionmapobjectgroup from '../custom/mapobjectgroups/floorunionmapobjectgroup.js';
-import type * as floorunionareamapobjectgroup from '../custom/mapobjectgroups/floorunionareamapobjectgroup.js';
-import type * as walkgraphmapobjectgroup from '../custom/mapobjectgroups/walkgraphmapobjectgroup.js';
-import type * as mapobjectgroupmanager from '../custom/mapobjectgroups/mapobjectgroupmanager.js';
+import type * as mapobjectgroup from '../custom/mapobjectgroups/mapobjectgroup.ts';
+import type * as polygonmapobjectgroup from '../custom/mapobjectgroups/polygonmapobjectgroup.ts';
+import type * as polylinemapobjectgroup from '../custom/mapobjectgroups/polylinemapobjectgroup.ts';
+import type * as brushlinemapobjectgroup from '../custom/mapobjectgroups/brushlinemapobjectgroup.ts';
+import type * as arrowmapobjectgroup from '../custom/mapobjectgroups/arrowmapobjectgroup.ts';
+import type * as dungeonfloorswitchmarkermapobjectgroup from '../custom/mapobjectgroups/dungeonfloorswitchmarkermapobjectgroup.ts';
+import type * as dungeonstartmapobjectgroup from '../custom/mapobjectgroups/dungeonstartmapobjectgroup.ts';
+import type * as dungeontransportmapobjectgroup from '../custom/mapobjectgroups/dungeontransportmapobjectgroup.ts';
+import type * as enemymapobjectgroup from '../custom/mapobjectgroups/enemymapobjectgroup.ts';
+import type * as enemypackmapobjectgroup from '../custom/mapobjectgroups/enemypackmapobjectgroup.ts';
+import type * as enemypatrolmapobjectgroup from '../custom/mapobjectgroups/enemypatrolmapobjectgroup.ts';
+import type * as killzonemapobjectgroup from '../custom/mapobjectgroups/killzonemapobjectgroup.ts';
+import type * as killzonepathmapobjectgroup from '../custom/mapobjectgroups/killzonepathmapobjectgroup.ts';
+import type * as pathmapobjectgroup from '../custom/mapobjectgroups/pathmapobjectgroup.ts';
+import type * as mapiconmapobjectgroup from '../custom/mapobjectgroups/mapiconmapobjectgroup.ts';
+import type * as usermousepositionmapobjectgroup from '../custom/mapobjectgroups/usermousepositionmapobjectgroup.ts';
+import type * as playerpositionmapobjectgroup from '../custom/mapobjectgroups/playerpositionmapobjectgroup.ts';
+import type * as mountableareamapobjectgroup from '../custom/mapobjectgroups/mountableareamapobjectgroup.ts';
+import type * as enemyforcescheckpointmapobjectgroup from '../custom/mapobjectgroups/enemyforcescheckpointmapobjectgroup.ts';
+import type * as floorunionmapobjectgroup from '../custom/mapobjectgroups/floorunionmapobjectgroup.ts';
+import type * as floorunionareamapobjectgroup from '../custom/mapobjectgroups/floorunionareamapobjectgroup.ts';
+import type * as walkgraphmapobjectgroup from '../custom/mapobjectgroups/walkgraphmapobjectgroup.ts';
+import type * as mapobjectgroupmanager from '../custom/mapobjectgroups/mapobjectgroupmanager.ts';
 import type * as enemymarkerculler from '../custom/enemyvisuals/enemymarkerculler.ts';
 import type * as enemyvisualmanager from '../custom/enemyvisuals/enemyvisualmanager.ts';
 import type * as enemyforcesmanager from '../custom/enemyforces/enemyforcesmanager.ts';
@@ -677,95 +677,95 @@ declare global {
     var FacadeFloorNavigationPlugin: typeof facadefloornavigationplugin.FacadeFloorNavigationPlugin;
     type FacadeFloorNavigationPlugin = facadefloornavigationplugin.FacadeFloorNavigationPlugin;
 
-    // mapobjectgroups/mapobjectgroup.js
+    // mapobjectgroups/mapobjectgroup.ts
     var MapObjectGroup: typeof mapobjectgroup.MapObjectGroup;
     type MapObjectGroup = mapobjectgroup.MapObjectGroup;
 
-    // mapobjectgroups/polygonmapobjectgroup.js
+    // mapobjectgroups/polygonmapobjectgroup.ts
     var PolygonMapObjectGroup: typeof polygonmapobjectgroup.PolygonMapObjectGroup;
     type PolygonMapObjectGroup = polygonmapobjectgroup.PolygonMapObjectGroup;
 
-    // mapobjectgroups/polylinemapobjectgroup.js
+    // mapobjectgroups/polylinemapobjectgroup.ts
     var PolylineMapObjectGroup: typeof polylinemapobjectgroup.PolylineMapObjectGroup;
     type PolylineMapObjectGroup = polylinemapobjectgroup.PolylineMapObjectGroup;
 
-    // mapobjectgroups/brushlinemapobjectgroup.js
+    // mapobjectgroups/brushlinemapobjectgroup.ts
     var BrushlineMapObjectGroup: typeof brushlinemapobjectgroup.BrushlineMapObjectGroup;
     type BrushlineMapObjectGroup = brushlinemapobjectgroup.BrushlineMapObjectGroup;
 
-    // mapobjectgroups/arrowmapobjectgroup.js
+    // mapobjectgroups/arrowmapobjectgroup.ts
     var ArrowMapObjectGroup: typeof arrowmapobjectgroup.ArrowMapObjectGroup;
     type ArrowMapObjectGroup = arrowmapobjectgroup.ArrowMapObjectGroup;
 
-    // mapobjectgroups/dungeonfloorswitchmarkermapobjectgroup.js
+    // mapobjectgroups/dungeonfloorswitchmarkermapobjectgroup.ts
     var DungeonFloorSwitchMarkerMapObjectGroup: typeof dungeonfloorswitchmarkermapobjectgroup.DungeonFloorSwitchMarkerMapObjectGroup;
     type DungeonFloorSwitchMarkerMapObjectGroup = dungeonfloorswitchmarkermapobjectgroup.DungeonFloorSwitchMarkerMapObjectGroup;
 
-    // mapobjectgroups/dungeonstartmapobjectgroup.js
+    // mapobjectgroups/dungeonstartmapobjectgroup.ts
     var DungeonStartMapObjectGroup: typeof dungeonstartmapobjectgroup.DungeonStartMapObjectGroup;
     type DungeonStartMapObjectGroup = dungeonstartmapobjectgroup.DungeonStartMapObjectGroup;
 
-    // mapobjectgroups/dungeontransportmapobjectgroup.js
+    // mapobjectgroups/dungeontransportmapobjectgroup.ts
     var DungeonTransportMapObjectGroup: typeof dungeontransportmapobjectgroup.DungeonTransportMapObjectGroup;
     type DungeonTransportMapObjectGroup = dungeontransportmapobjectgroup.DungeonTransportMapObjectGroup;
 
-    // mapobjectgroups/enemymapobjectgroup.js
+    // mapobjectgroups/enemymapobjectgroup.ts
     var EnemyMapObjectGroup: typeof enemymapobjectgroup.EnemyMapObjectGroup;
     type EnemyMapObjectGroup = enemymapobjectgroup.EnemyMapObjectGroup;
 
-    // mapobjectgroups/enemypackmapobjectgroup.js
+    // mapobjectgroups/enemypackmapobjectgroup.ts
     var EnemyPackMapObjectGroup: typeof enemypackmapobjectgroup.EnemyPackMapObjectGroup;
     type EnemyPackMapObjectGroup = enemypackmapobjectgroup.EnemyPackMapObjectGroup;
 
-    // mapobjectgroups/enemypatrolmapobjectgroup.js
+    // mapobjectgroups/enemypatrolmapobjectgroup.ts
     var EnemyPatrolMapObjectGroup: typeof enemypatrolmapobjectgroup.EnemyPatrolMapObjectGroup;
     type EnemyPatrolMapObjectGroup = enemypatrolmapobjectgroup.EnemyPatrolMapObjectGroup;
 
-    // mapobjectgroups/killzonemapobjectgroup.js
+    // mapobjectgroups/killzonemapobjectgroup.ts
     var KillZoneMapObjectGroup: typeof killzonemapobjectgroup.KillZoneMapObjectGroup;
     type KillZoneMapObjectGroup = killzonemapobjectgroup.KillZoneMapObjectGroup;
 
-    // mapobjectgroups/killzonepathmapobjectgroup.js
+    // mapobjectgroups/killzonepathmapobjectgroup.ts
     var KillZonePathMapObjectGroup: typeof killzonepathmapobjectgroup.KillZonePathMapObjectGroup;
     type KillZonePathMapObjectGroup = killzonepathmapobjectgroup.KillZonePathMapObjectGroup;
 
-    // mapobjectgroups/pathmapobjectgroup.js
+    // mapobjectgroups/pathmapobjectgroup.ts
     var PathMapObjectGroup: typeof pathmapobjectgroup.PathMapObjectGroup;
     type PathMapObjectGroup = pathmapobjectgroup.PathMapObjectGroup;
 
-    // mapobjectgroups/mapiconmapobjectgroup.js
+    // mapobjectgroups/mapiconmapobjectgroup.ts
     var MapIconMapObjectGroup: typeof mapiconmapobjectgroup.MapIconMapObjectGroup;
     type MapIconMapObjectGroup = mapiconmapobjectgroup.MapIconMapObjectGroup;
 
-    // mapobjectgroups/usermousepositionmapobjectgroup.js
+    // mapobjectgroups/usermousepositionmapobjectgroup.ts
     var UserMousePositionMapObjectGroup: typeof usermousepositionmapobjectgroup.UserMousePositionMapObjectGroup;
     type UserMousePositionMapObjectGroup = usermousepositionmapobjectgroup.UserMousePositionMapObjectGroup;
 
-    // mapobjectgroups/playerpositionmapobjectgroup.js
+    // mapobjectgroups/playerpositionmapobjectgroup.ts
     var PlayerPositionMapObjectGroup: typeof playerpositionmapobjectgroup.PlayerPositionMapObjectGroup;
     type PlayerPositionMapObjectGroup = playerpositionmapobjectgroup.PlayerPositionMapObjectGroup;
 
-    // mapobjectgroups/mountableareamapobjectgroup.js
+    // mapobjectgroups/mountableareamapobjectgroup.ts
     var MountableAreaMapObjectGroup: typeof mountableareamapobjectgroup.MountableAreaMapObjectGroup;
     type MountableAreaMapObjectGroup = mountableareamapobjectgroup.MountableAreaMapObjectGroup;
 
-    // mapobjectgroups/enemyforcescheckpointmapobjectgroup.js
+    // mapobjectgroups/enemyforcescheckpointmapobjectgroup.ts
     var EnemyForcesCheckpointMapObjectGroup: typeof enemyforcescheckpointmapobjectgroup.EnemyForcesCheckpointMapObjectGroup;
     type EnemyForcesCheckpointMapObjectGroup = enemyforcescheckpointmapobjectgroup.EnemyForcesCheckpointMapObjectGroup;
 
-    // mapobjectgroups/floorunionmapobjectgroup.js
+    // mapobjectgroups/floorunionmapobjectgroup.ts
     var FloorUnionMapObjectGroup: typeof floorunionmapobjectgroup.FloorUnionMapObjectGroup;
     type FloorUnionMapObjectGroup = floorunionmapobjectgroup.FloorUnionMapObjectGroup;
 
-    // mapobjectgroups/floorunionareamapobjectgroup.js
+    // mapobjectgroups/floorunionareamapobjectgroup.ts
     var FloorUnionAreaMapObjectGroup: typeof floorunionareamapobjectgroup.FloorUnionAreaMapObjectGroup;
     type FloorUnionAreaMapObjectGroup = floorunionareamapobjectgroup.FloorUnionAreaMapObjectGroup;
 
-    // mapobjectgroups/walkgraphmapobjectgroup.js
+    // mapobjectgroups/walkgraphmapobjectgroup.ts
     var WalkGraphMapObjectGroup: typeof walkgraphmapobjectgroup.WalkGraphMapObjectGroup;
     type WalkGraphMapObjectGroup = walkgraphmapobjectgroup.WalkGraphMapObjectGroup;
 
-    // mapobjectgroups/mapobjectgroupmanager.js
+    // mapobjectgroups/mapobjectgroupmanager.ts
     var MapObjectGroupManager: typeof mapobjectgroupmanager.MapObjectGroupManager;
     type MapObjectGroupManager = mapobjectgroupmanager.MapObjectGroupManager;
 

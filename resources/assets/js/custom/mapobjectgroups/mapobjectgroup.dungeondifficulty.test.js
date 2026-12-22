@@ -1,4 +1,4 @@
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
 
 const {signalsOf, fakeEmitterOf} = require('../../test/signals');
 // Switching the raid size on Explore re-decides which map objects show: enemies of the other raid size
