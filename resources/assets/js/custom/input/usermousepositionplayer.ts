@@ -1,8 +1,5 @@
 import {Signalable} from '../signalable.ts';
-
-type MousePositionPoint = {lat: number, lng: number, time: number};
-
-type TimedMousePositionMessage = MousePositionMessage & {points: MousePositionPoint[]};
+import type {MousePositionPoint} from '../../types/echo.d.ts';
 
 /**
  * The animation for this class is done using CSS - there's no smoothing going on here. See .user_mouse_position css class definition
@@ -10,14 +7,14 @@ type TimedMousePositionMessage = MousePositionMessage & {points: MousePositionPo
  */
 export class UserMousePositionPlayer extends Signalable {
     declare mapobject: UserMousePosition;
-    declare message: TimedMousePositionMessage;
+    declare message: MousePositionMessage;
     declare handles: ReturnType<typeof setTimeout>[];
 
     constructor(mapobject: UserMousePosition, message: MousePositionMessage, previousPlayer: UserMousePositionPlayer | null) {
         super();
 
         this.mapobject = mapobject;
-        this.message = message as TimedMousePositionMessage;
+        this.message = message;
 
         this.handles = [];
     }

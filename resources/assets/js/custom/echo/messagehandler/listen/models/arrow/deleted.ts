@@ -1,25 +1,20 @@
 import {ArrowDeletedMessage} from '../../../../message/listen/models/arrow/deleted.ts';
 import {ModelDeletedHandler} from '../modeldeletedhandler.ts';
-
-/** @typedef {import('../../../../../../types/echo.d.ts').ModelDeletedPayload} ModelDeletedPayload */
+import type {ModelDeletedPayload} from '../../../../../../types/echo.d.ts';
 
 export class ArrowDeletedHandler extends ModelDeletedHandler {
 
-    constructor(echo) {
+    constructor(echo: EchoHandler) {
         super(echo, ArrowDeletedMessage.getName());
     }
 
-    /**
-     *
-     * @param {ModelDeletedPayload} e
-     */
-    onReceive(e) {
+    onReceive(e: ModelDeletedPayload) {
         let shouldHandle = super.onReceive(e);
 
         console.log(`ArrowDeletedHandler::onReceive: ${e.model_id} ${e.model_class}`);
 
         if (shouldHandle) {
-            let arrowMapObjectGroup = this.echo.map.mapObjectGroupManager.getArrowMapObjectGroup();
+            let arrowMapObjectGroup = this.echo.map.mapObjectGroupManager.getArrowMapObjectGroup()!;
 
             let mapObject = arrowMapObjectGroup.findMapObjectById(e.model_id);
             if (mapObject !== null) {

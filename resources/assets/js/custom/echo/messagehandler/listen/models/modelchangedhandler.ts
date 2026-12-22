@@ -1,10 +1,7 @@
 import {BaseModelHandler} from './basemodelhandler.ts';
 import {MAP_FACADE_STYLE_FACADE} from '../../../../constants.ts';
-
-/**
- * @template T
- * @typedef {import('../../../../../types/echo.d.ts').MessageCoordinates<T>} MessageCoordinates
- */
+import type {EchoMessageUser} from '../../../../mapobjectgroups/mapobjectgroup.ts';
+import type {MessageCoordinates} from '../../../../../types/echo.d.ts';
 
 export class ModelChangedHandler extends BaseModelHandler {
     // /**
@@ -44,15 +41,12 @@ export class ModelChangedHandler extends BaseModelHandler {
 
     /**
      * @template T
-     * @param {{model_data?: {coordinates?: MessageCoordinates<T>}}} e
-     * @param {boolean} expectsCoordinates
-     * @returns {T|false}
      * @protected
      */
-    _getCorrectLatLngFromEvent(e, expectsCoordinates = true) {
+    _getCorrectLatLngFromEvent<T>(e: {model_data?: {coordinates?: MessageCoordinates<T>}}, expectsCoordinates: boolean = true): T | false {
         console.assert(this instanceof ModelChangedHandler, 'this is not a ModelChangedHandler', this);
 
-        let result;
+        let result: T | false;
 
         if (typeof e.model_data !== 'undefined' && typeof e.model_data.coordinates !== 'undefined') {
             let coordinates = e.model_data.coordinates;
@@ -75,11 +69,9 @@ export class ModelChangedHandler extends BaseModelHandler {
 
     /**
      *
-     * @param {MapObject} localMapObject
-     * @param {Object} user
      * @protected
      */
-    _showChangedFromEchoNotification(localMapObject, user) {
+    _showChangedFromEchoNotification(localMapObject: MapObject, user: EchoMessageUser) {
         console.assert(this instanceof ModelChangedHandler, 'this is not a ModelChangedHandler', this);
 
         let state = getState();

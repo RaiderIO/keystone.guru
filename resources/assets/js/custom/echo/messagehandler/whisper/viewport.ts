@@ -2,12 +2,11 @@ import {DungeonMap} from '../../../dungeonmap.js';
 import {MessageHandler} from '../messagehandler.ts';
 import {ViewPortMessage} from '../../message/whisper/viewport.ts';
 import {WhisperMessageHandler} from './whispermessagehandler.ts';
-
-/** @typedef {import('../../../../types/echo.d.ts').ViewPortWhisper} ViewPortWhisper */
+import type {SignalEvent} from '../../../signalable.ts';
 
 export class ViewPortHandler extends WhisperMessageHandler {
 
-    constructor(echo) {
+    constructor(echo: EchoHandler) {
         super(echo, ViewPortMessage.getName());
 
         let self = this;
@@ -32,14 +31,11 @@ export class ViewPortHandler extends WhisperMessageHandler {
     }
 
     /**
-     * @param {Object} viewPortReceivedEvent
      * @private
      */
-    _onReceive(viewPortReceivedEvent) {
-        /** @type {ViewPortMessage & ViewPortWhisper} */
-        let message = viewPortReceivedEvent.data.message;
-        /** @type EchoUser */
-        let echoUser = viewPortReceivedEvent.data.echoUser;
+    _onReceive(viewPortReceivedEvent: SignalEvent) {
+        let message: ViewPortMessage = viewPortReceivedEvent.data.message;
+        let echoUser: EchoUser = viewPortReceivedEvent.data.echoUser;
 
         // Keep track of all user's most recent zoom location
         echoUser.setCenter(message.center);
@@ -47,7 +43,7 @@ export class ViewPortHandler extends WhisperMessageHandler {
 
         // If we are following this user, adjust our viewport to match theirs
         if (this.echo.isFollowingUser()) {
-            this.echo.getFollowingUser().adjustViewportToThisUser();
+            this.echo.getFollowingUser()!.adjustViewportToThisUser();
         }
     }
 

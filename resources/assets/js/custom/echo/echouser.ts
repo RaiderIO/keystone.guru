@@ -1,17 +1,27 @@
 import {Signalable} from '../signalable.ts';
 import {sanitizeHexColor} from '../colorutil.ts';
-
-/** @typedef {import('../../types/echo.d.ts').EchoMember} EchoMember */
-/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
+import type {LatLngLiteral} from 'leaflet';
+import type {EchoMember} from '../../types/echo.d.ts';
+import type {Floor} from '../../types/mapping.d.ts';
 
 export class EchoUser extends Signalable {
 
-    /**
-     *
-     * @param {DungeonMap} map
-     * @param {EchoMember} user
-     */
-    constructor(map, user) {
+    declare map: DungeonMap;
+    declare self: boolean;
+    declare public_key: string;
+    declare name: string;
+    declare initials: string;
+    declare color: string;
+    declare avatar_url: string | null;
+    declare anonymous: boolean;
+    declare url: string | undefined;
+    declare following: boolean;
+    declare center: LatLngLiteral | null;
+    declare zoom: number | null;
+    declare floor_id: number | null;
+    declare mapobject: UserMousePosition;
+
+    constructor(map: DungeonMap, user: EchoMember) {
         super();
 
         this.map = map;
@@ -36,8 +46,7 @@ export class EchoUser extends Signalable {
         this.floor_id = null;
 
         // Create a map object for this echo user
-        /** @type UserMousePositionMapObjectGroup */
-        let userMousePositionMapObjectGroup = this.map.mapObjectGroupManager.getUserMousePositionMapObjectGroup();
+        let userMousePositionMapObjectGroup = this.map.mapObjectGroupManager.getUserMousePositionMapObjectGroup()!;
         this.mapobject = userMousePositionMapObjectGroup.createNewUserMousePosition(this);
     }
 
@@ -47,135 +56,78 @@ export class EchoUser extends Signalable {
     adjustViewportToThisUser() {
         // Only if their last center and zoom are known
         if (this.getCenter() !== null && this.getZoom() !== null) {
-            /** @type {L.LatLngTuple} */
-            let center = [this.getCenter().lat, this.getCenter().lng];
+            let center: L.LatLngTuple = [this.getCenter()!.lat, this.getCenter()!.lng];
 
             // If we need to change floors, do so, otherwise change immediately
-            if (this.getFloorId() !== null && this.getFloorId() !== /** @type {Floor} */ (getState().getCurrentFloor()).id) {
-                getState().setFloorId(this.getFloorId(), center, this.getZoom());
+            if (this.getFloorId() !== null && this.getFloorId() !== (getState().getCurrentFloor() as Floor).id) {
+                getState().setFloorId(this.getFloorId()!, center, this.getZoom()!);
             } else {
-                this.map.leafletMap.setView(center, this.getZoom());
+                this.map.leafletMap.setView(center, this.getZoom()!);
             }
         }
     }
 
-    /**
-     * @returns {string}
-     */
-    getPublicKey() {
+    getPublicKey(): string {
         return this.public_key;
     }
 
-    /**
-     * @returns {string}
-     */
-    getName() {
+    getName(): string {
         return this.name;
     }
 
-    /**
-     * @returns {string}
-     */
-    getInitials() {
+    getInitials(): string {
         return this.initials;
     }
 
-    /**
-     * @returns {string}
-     */
-    getColor() {
+    getColor(): string {
         return this.color;
     }
 
-    /**
-     *
-     * @param {string} color
-     */
-    setColor(color) {
+    setColor(color: string) {
         this.color = sanitizeHexColor(color);
     }
 
-    /**
-     * @returns {string}
-     */
-    getAvatarUrl() {
+    getAvatarUrl(): string | null {
         return this.avatar_url;
     }
 
-    /**
-     * @returns {boolean}
-     */
-    getAnonymous() {
+    getAnonymous(): boolean {
         return this.anonymous;
     }
 
-    /**
-     * @returns {string}
-     */
-    getUrl() {
+    getUrl(): string | undefined {
         return this.url;
     }
 
-    /**
-     *
-     * @returns {L.LatLng|null}
-     */
-    getCenter() {
+    getCenter(): LatLngLiteral | null {
         return this.center;
     }
 
-    /**
-     *
-     * @param center
-     */
-    setCenter(center) {
+    setCenter(center: LatLngLiteral) {
         this.center = center;
     }
 
-    /**
-     *
-     * @returns {Number|null}
-     */
-    getZoom() {
+    getZoom(): number | null {
         return this.zoom;
     }
 
-    /**
-     *
-     * @param {Number} zoom
-     */
-    setZoom(zoom) {
+    setZoom(zoom: number) {
         this.zoom = zoom;
     }
 
-    /**
-     *
-     * @returns {Number|null}
-     */
-    getFloorId() {
+    getFloorId(): number | null {
         return this.floor_id;
     }
 
-    /**
-     *
-     * @param {Number} floorId
-     */
-    setFloorId(floorId) {
+    setFloorId(floorId: number) {
         this.floor_id = floorId;
     }
 
-    /**
-     *
-     * @param {Boolean} following
-     */
-    setFollowing(following) {
+    setFollowing(following: boolean) {
         this.following = following;
     }
 
-    /**
-     * @returns {Boolean}
-     */
-    getFollowing() {
+    getFollowing(): boolean {
         return this.following;
     }
 

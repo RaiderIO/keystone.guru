@@ -1,18 +1,11 @@
 import {ModelMessage} from '../../../modelmessage.ts';
+import type {EchoModel, MessageCoordinates} from '../../../../../../types/echo.d.ts';
 
-/** @typedef {import('../../../modelmessage.ts').MessageCoordinates} MessageCoordinates */
-
-/**
- * @typedef {Object} MapIconChangedData
- * @property {MessageCoordinates} coordinates
- */
-
-/**
- * @property {String} model_class
- * @property {Object} model
- * @property {MapIconChangedData} model_data
- */
 export class MapIconChangedMessage extends ModelMessage {
+    declare model: EchoModel;
+    declare model_class: string;
+    declare model_data?: {coordinates?: MessageCoordinates};
+
     static getName() {
         return 'mapicon-changed';
     }

@@ -1,17 +1,15 @@
 import {BaseModelHandler} from './basemodelhandler.ts';
-
-/** @typedef {import('../../../../../types/echo.d.ts').ModelDeletedPayload} ModelDeletedPayload */
+import type {EchoMessageUser} from '../../../../mapobjectgroups/mapobjectgroup.ts';
+import type {ModelDeletedPayload} from '../../../../../types/echo.d.ts';
 
 export class ModelDeletedHandler extends BaseModelHandler {
 
     /**
      * Checks if a received _deleted_ event is applicable to this map object group.
      *
-     * @param {Object} e
-     * @returns {boolean}
      * @private
      */
-    _shouldHandleDeletedEchoEvent(e) {
+    _shouldHandleDeletedEchoEvent(e: ModelDeletedPayload): boolean {
         console.assert(this instanceof ModelDeletedHandler, 'this is not a ModelDeletedHandler', this);
         console.assert(typeof e.model_id !== 'undefined', 'model_id was not defined in received event!', this, e);
 
@@ -20,11 +18,9 @@ export class ModelDeletedHandler extends BaseModelHandler {
 
     /**
      *
-     * @param {MapObject} localMapObject
-     * @param {Object} user
      * @protected
      */
-    _showDeletedFromEcho(localMapObject, user) {
+    _showDeletedFromEcho(localMapObject: MapObject, user: EchoMessageUser) {
         console.assert(this instanceof ModelDeletedHandler, 'this is not a ModelDeletedHandler', this);
 
         let state = getState();
@@ -37,12 +33,7 @@ export class ModelDeletedHandler extends BaseModelHandler {
         }
     }
 
-    /**
-     *
-     * @param {ModelDeletedPayload} e
-     * @return boolean
-     */
-    onReceive(e) {
+    onReceive(e: ModelDeletedPayload): boolean {
         super.onReceive(e);
 
         return this._shouldHandleDeletedEchoEvent(e);

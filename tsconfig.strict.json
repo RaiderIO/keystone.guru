@@ -8,6 +8,7 @@
         "resources/assets/js/*.ts",
         "resources/assets/js/custom/*.ts",
         "resources/assets/js/custom/admin/**/*.ts",
+        "resources/assets/js/custom/echo/**/*.ts",
         "resources/assets/js/custom/enemyforces/**/*.ts",
         "resources/assets/js/custom/enemyvisuals/**/*.ts",
         "resources/assets/js/custom/iconvisuals/**/*.ts",

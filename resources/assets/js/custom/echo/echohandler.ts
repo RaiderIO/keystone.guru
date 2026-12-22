@@ -21,16 +21,13 @@ import {StopHandler} from './messagehandler/listen/livesession/stop.ts';
 import {UserColorChangedHandler} from './messagehandler/listen/usercolorchanged.ts';
 import {ViewPortHandler} from './messagehandler/whisper/viewport.ts';
 import {sanitizeHexColor} from '../colorutil.ts';
-
-/** @typedef {import('../../types/echo.d.ts').EchoMember} EchoMember */
-/** @typedef {import('../../types/echo.d.ts').EchoPresenceChannel} EchoPresenceChannel */
+import type {EchoMember, EchoPresenceChannel} from '../../types/echo.d.ts';
+import type {MessageHandler} from './messagehandler/messagehandler.ts';
+import type {SignalEvent} from '../signalable.ts';
 
 export const ECHO_STATUS_CONNECTED = 'connected';
 export const ECHO_STATUS_DISCONNECTED = 'connecting';
 
-/**
- * @property {DungeonMap} map
- */
 export class EchoHandler extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
@@ -44,17 +41,24 @@ export class EchoHandler extends Signalable {
         USER_ADD: 'user:add',
     });
 
-    constructor(map) {
+    declare map: DungeonMap;
+    declare _echoUsers: EchoUser[];
+    declare _echoUserFollow: EchoUser | null;
+    declare _echoUserRefollow: EchoUser | null;
+    declare _status: string;
+    declare _handlers: MessageHandler[];
+
+    constructor(map: DungeonMap) {
         super();
         console.assert(map instanceof DungeonMap, 'map is not a DungeonMap', map);
 
         this.map = map;
 
-        /** @type {EchoUser[]} List of usernames currently connected */
+        /** List of usernames currently connected */
         this._echoUsers = [];
-        /** @type {EchoUser|null} The user that we're currently following, if any */
+        /** The user that we're currently following, if any */
         this._echoUserFollow = null;
-        /** @type {EchoUser|null} The user that we've most recently followed, even if we stopped following */
+        /** The user that we've most recently followed, even if we stopped following */
         this._echoUserRefollow = null;
         this._status = ECHO_STATUS_DISCONNECTED;
 
@@ -101,13 +105,13 @@ export class EchoHandler extends Signalable {
         window.startLaravelEcho();
 
         // This will probably not trigger the first time around, but it will trigger upon reconnect
-        window.LaravelEcho.connector.pusher.connection.bind('connect', function () {
+        window.LaravelEcho!.connector.pusher.connection.bind('connect', function () {
             self._status = ECHO_STATUS_CONNECTED;
             self.signal(EchoHandler.SIGNALS.STATUS_CHANGED, {newStatus: self._status});
         });
 
         // Whenever disconnected..
-        window.LaravelEcho.connector.pusher.connection.bind('disconnect', function () {
+        window.LaravelEcho!.connector.pusher.connection.bind('disconnect', function () {
             self._status = ECHO_STATUS_DISCONNECTED;
             self.signal(EchoHandler.SIGNALS.STATUS_CHANGED, {newStatus: self._status});
 
@@ -116,9 +120,8 @@ export class EchoHandler extends Signalable {
         });
 
         // Keep track of the current users in this channel
-        /** @type {EchoPresenceChannel} */
-        let presenceChannel = window.LaravelEcho.join(getState().getMapContext().getEchoChannelName())
-            .here(rawUsers => {
+        let presenceChannel: EchoPresenceChannel = window.LaravelEcho!.join(getState().getMapContext().getEchoChannelName())
+            .here((rawUsers: EchoMember[]) => {
                 // Join any existing users already
                 for (let index in rawUsers) {
                     if (rawUsers.hasOwnProperty(index)) {
@@ -129,13 +132,13 @@ export class EchoHandler extends Signalable {
                 // Pusher repeats the subscription after every reconnect; whatever was broadcast in between is lost
                 self.signal(EchoHandler.SIGNALS.PRESENCE_SUBSCRIBED);
             })
-            .joining(rawUser => {
+            .joining((rawUser: EchoMember) => {
                 self._addUser(rawUser);
             })
-            .leaving(rawUser => {
+            .leaving((rawUser: EchoMember) => {
                 self._removeUser(rawUser);
             })
-            .error(error => {
+            .error((error: unknown) => {
                 console.error('Error in presence channel', error);
             });
 
@@ -151,9 +154,8 @@ export class EchoHandler extends Signalable {
 
     /**
      * Get the current status.
-     * @returns {string}
      */
-    getStatus() {
+    getStatus(): string {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
 
         return this._status;
@@ -161,9 +163,8 @@ export class EchoHandler extends Signalable {
 
     /**
      * Gets the list of currently connected users.
-     * @returns {object[]}
      */
-    getUsers() {
+    getUsers(): EchoUser[] {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
 
         return this._echoUsers;
@@ -171,10 +172,9 @@ export class EchoHandler extends Signalable {
 
     /**
      * Gets a user by its name.
-     * @param {String} publicKey The public key of the user.
-     * @returns {EchoUser}
+     * @param publicKey The public key of the user.
      */
-    getUserByPublicKey(publicKey) {
+    getUserByPublicKey(publicKey: string): EchoUser | null {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
         let result = null;
 
@@ -190,10 +190,8 @@ export class EchoHandler extends Signalable {
 
     /**
      * Gets the color of a specific user.
-     * @param {String} publicKey
-     * @returns {string}
      */
-    getUserColor(publicKey) {
+    getUserColor(publicKey: string): string {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
 
         let user = this.getUserByPublicKey(publicKey);
@@ -202,33 +200,31 @@ export class EchoHandler extends Signalable {
 
     /**
      * Sets a user's color.
-     * @param {String} publicKey The user's public key.
-     * @param {string} color The new color of the user.
+     * @param publicKey The user's public key.
+     * @param color The new color of the user.
      */
-    setUserColorByPublicKey(publicKey, color) {
+    setUserColorByPublicKey(publicKey: string, color: string) {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
 
         let echoUser = this.getUserByPublicKey(publicKey);
-        echoUser.setColor(color);
+        echoUser!.setColor(color);
 
         this.signal(EchoHandler.SIGNALS.USER_COLORCHANGED, {user: echoUser});
     }
 
     /**
      * Starts following the user around so that you're hands free (or turn it off).
-     *
-     * @param {String} publicKey
      */
-    followUserByPublicKey(publicKey) {
+    followUserByPublicKey(publicKey: string) {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
 
         // Unfollow the current user
         this.unfollowUser();
 
         this._echoUserFollow = this.getUserByPublicKey(publicKey);
-        this._echoUserFollow.setFollowing(true);
+        this._echoUserFollow!.setFollowing(true);
         // Adjust the initial view port
-        this._echoUserFollow.adjustViewportToThisUser();
+        this._echoUserFollow!.adjustViewportToThisUser();
 
         this._echoUserRefollow = this._echoUserFollow;
 
@@ -267,26 +263,22 @@ export class EchoHandler extends Signalable {
     }
 
     /**
-     * @returns {boolean} True if we're currently following a user, false if we're not.
+     * @returns True if we're currently following a user, false if we're not.
      */
-    isFollowingUser() {
+    isFollowingUser(): boolean {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
 
         return this._echoUserFollow !== null;
     }
 
     /**
-     * @returns {EchoUser|null} An EchoUser if we're following that person, or null if we're not following anyone at this moment.
+     * @returns An EchoUser if we're following that person, or null if we're not following anyone at this moment.
      */
-    getFollowingUser() {
+    getFollowingUser(): EchoUser | null {
         return this._echoUserFollow;
     }
 
-    /**
-     *
-     * @param {Object} mousePositionReceivedEvent
-     */
-    onMousePositionReceived(mousePositionReceivedEvent) {
+    onMousePositionReceived(mousePositionReceivedEvent: SignalEvent) {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
 
         this.signal(EchoHandler.SIGNALS.MOUSEPOSITION_RECEIVED, mousePositionReceivedEvent.data.message);
@@ -309,10 +301,9 @@ export class EchoHandler extends Signalable {
 
     /**
      * Adds a user to the internal list
-     * @param {EchoMember} rawUser
      * @private
      */
-    _addUser(rawUser) {
+    _addUser(rawUser: EchoMember) {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
 
         let existingEchoUser = this.getUserByPublicKey(rawUser.public_key);
@@ -326,10 +317,9 @@ export class EchoHandler extends Signalable {
 
     /**
      * Removes a user from the internal list
-     * @param {EchoMember} rawUser
      * @private
      */
-    _removeUser(rawUser) {
+    _removeUser(rawUser: EchoMember) {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
 
         for (let i = 0; i < this._echoUsers.length; i++) {

@@ -160,7 +160,7 @@ export class EchoControls extends MapControl {
         this._refreshVisual();
 
         // We can only add existing users at this point because that's when our control is fully built.
-        let existingUsers = echo.getUsers() as EchoUser[];
+        let existingUsers = echo.getUsers();
         for (let i = 0; i < existingUsers.length; i++) {
             this._addUser(existingUsers[i], false);
         }

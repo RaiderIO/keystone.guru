@@ -1,18 +1,10 @@
 import {ModelMessage} from '../../../modelmessage.ts';
+import type {EchoPolylineModel} from '../../../../../../types/echo.d.ts';
 
-/** @typedef {import('../../../modelmessage.ts').MessageCoordinatesPolyline} MessageCoordinatesPolyline */
-
-/**
- * @typedef {Object} BrushlineChangedData
- * @property {MessageCoordinatesPolyline} coordinates
- */
-
-/**
- * @property {String} model_class
- * @property {Object} model
- * @property {BrushlineChangedData} model_data
- */
 export class BrushlineChangedMessage extends ModelMessage {
+    declare model: EchoPolylineModel;
+    declare model_class: string;
+
     static getName() {
         return 'brushline-changed';
     }

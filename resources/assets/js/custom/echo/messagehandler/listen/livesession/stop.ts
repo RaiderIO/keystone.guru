@@ -1,26 +1,21 @@
 import {LiveSessionStopMessage} from '../../../message/listen/livesession/stop.ts';
 import {MessageHandler} from '../../messagehandler.ts';
-
-/** @typedef {import('../../../../../types/echo.d.ts').LiveSessionStopPayload} LiveSessionStopPayload */
+import type {LiveSessionStopPayload} from '../../../../../types/echo.d.ts';
 
 export class StopHandler extends MessageHandler {
 
-    constructor(echo) {
+    constructor(echo: EchoHandler) {
         super(echo, LiveSessionStopMessage.getName());
     }
 
 
-    /**
-     *
-     * @param {LiveSessionStopPayload} e
-     */
-    onReceive(e) {
+    onReceive(e: LiveSessionStopPayload) {
         super.onReceive(e);
 
         // Make sure that we set the seconds in which it expires - otherwise it spawns at 0
-        /** @type {MapContextLiveSession} */ (getState().getMapContext()).setExpiresInSeconds(e.expires_in);
+        (getState().getMapContext() as MapContextLiveSession).setExpiresInSeconds(e.expires_in);
 
-        let code = /** @type {DungeonRouteLiveSession} */ (_inlineManager.getInlineCode('dungeonroute/livesession'));
+        let code = _inlineManager.getInlineCode('dungeonroute/livesession') as DungeonRouteLiveSession;
         code.startExpiresCountdown();
 
         // Pop up the modal so that everyone knows it's stopped

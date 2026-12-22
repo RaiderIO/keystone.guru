@@ -1,7 +1,6 @@
 import {LiveSessionStateMessage} from '../../../message/listen/livesession/state.ts';
 import {MessageHandler} from '../../messagehandler.ts';
-
-/** @typedef {import('../../../../../types/echo.d.ts').LiveSessionStatePayload} LiveSessionStatePayload */
+import type {LiveSessionStatePayload} from '../../../../../types/echo.d.ts';
 
 /**
  * Applies every live session state broadcast, including the ones this user's own actions caused: the state is the
@@ -9,14 +8,11 @@ import {MessageHandler} from '../../messagehandler.ts';
  */
 export class LiveSessionStateHandler extends MessageHandler {
 
-    constructor(echo) {
+    constructor(echo: EchoHandler) {
         super(echo, LiveSessionStateMessage.getName());
     }
 
-    /**
-     * @param {LiveSessionStatePayload} e
-     */
-    onReceive(e) {
+    onReceive(e: LiveSessionStatePayload) {
         super.onReceive(e);
 
         let liveSessionStateManager = this.echo.map.liveSessionStateManager ?? null;

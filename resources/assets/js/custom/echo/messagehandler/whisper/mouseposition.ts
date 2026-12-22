@@ -3,10 +3,16 @@ import {MessageHandler} from '../messagehandler.ts';
 import {MousePositionMessage} from '../../message/whisper/mouseposition.ts';
 import {WhisperMessageHandler} from './whispermessagehandler.ts';
 import {c} from '../../../constants.ts';
+import type {MousePositionPoint} from '../../../../types/echo.d.ts';
+import type {SignalEvent} from '../../../signalable.ts';
 
 export class MousePositionHandler extends WhisperMessageHandler {
 
-    constructor(echo) {
+    declare previousPollTime: number;
+    declare mousePositions: MousePositionPoint[];
+    declare previousSyncTime: number;
+
+    constructor(echo: EchoHandler) {
         super(echo, MousePositionMessage.getName());
 
         this.previousPollTime = (new Date()).getTime();
@@ -32,7 +38,7 @@ export class MousePositionHandler extends WhisperMessageHandler {
         // Mobile does not have a mouse so we can't send anything
         if (!isMobile()) {
             this.echo.map.register(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this, function () {
-                self.echo.map.leafletMap.on('mousemove', function (mouseMoveEvent) {
+                self.echo.map.leafletMap.on('mousemove', function (mouseMoveEvent: L.LeafletMouseEvent) {
                     let currTime = (new Date()).getTime();
 
                     // If we should save the mouse location - this event is fired a LOT, we should throttle and interpolate
@@ -75,11 +81,9 @@ export class MousePositionHandler extends WhisperMessageHandler {
         this.previousSyncTime = (new Date()).getTime();
     }
 
-    _onReceive(mousePositionReceivedEvent) {
-        /** @type MousePositionMessage */
-        let message = mousePositionReceivedEvent.data.message;
-        /** @type EchoUser */
-        let echoUser = mousePositionReceivedEvent.data.echoUser;
+    _onReceive(mousePositionReceivedEvent: SignalEvent) {
+        let message: MousePositionMessage = mousePositionReceivedEvent.data.message;
+        let echoUser: EchoUser = mousePositionReceivedEvent.data.echoUser;
 
         echoUser.mapobject.onPositionsReceived(message);
         echoUser.mapobject.setSynced(true);

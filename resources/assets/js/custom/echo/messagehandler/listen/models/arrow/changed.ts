@@ -1,11 +1,12 @@
 import {ArrowChangedMessage} from '../../../../message/listen/models/arrow/changed.ts';
 import {ModelChangedHandler} from '../modelchangedhandler.ts';
-
-/** @typedef {import('../../../../../../types/echo.d.ts').PolylineChangedPayload} PolylineChangedPayload */
+import type {PolylineChangedPayload} from '../../../../../../types/echo.d.ts';
 
 export class ArrowChangedHandler extends ModelChangedHandler {
 
-    constructor(echo) {
+    declare _latestRequestIdByModelId: Record<number, number>;
+
+    constructor(echo: EchoHandler) {
         super(echo, ArrowChangedMessage.getName());
 
         // Coordinates are now fetched asynchronously (see onReceive below), so two changed
@@ -15,18 +16,13 @@ export class ArrowChangedHandler extends ModelChangedHandler {
         this._latestRequestIdByModelId = {};
     }
 
-    /**
-     *
-     * @param {PolylineChangedPayload} e
-     * @return boolean
-     */
-    onReceive(e) {
+    onReceive(e: PolylineChangedPayload): boolean {
         let shouldHandle = super.onReceive(e);
 
         console.log(`ArrowChangedHandler::onReceive:`, shouldHandle, e);
         if (shouldHandle) {
             let self = this;
-            let arrowMapObjectGroup = this.echo.map.mapObjectGroupManager.getArrowMapObjectGroup();
+            let arrowMapObjectGroup = this.echo.map.mapObjectGroupManager.getArrowMapObjectGroup()!;
 
             let requestId = (this._latestRequestIdByModelId[e.model.id] || 0) + 1;
             this._latestRequestIdByModelId[e.model.id] = requestId;

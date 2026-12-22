@@ -1,23 +1,17 @@
 import {MessageFactory} from '../message/messagefactory.ts';
 import {Signalable} from '../../signalable.ts';
+import type {EchoPayload, EchoPresenceChannel} from '../../../types/echo.d.ts';
 
-/** @typedef {import('../../../types/echo.d.ts').EchoPresenceChannel} EchoPresenceChannel */
-
-/**
- * @property {EchoHandler} echo
- * @property {String} message
- */
 export class MessageHandler extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
         MESSAGE_RECEIVED: 'message:received',
     });
 
-    /**
-     * @param {EchoHandler} echo
-     * @param {String} message
-     */
-    constructor(echo, message) {
+    declare echo: EchoHandler;
+    declare message: string;
+
+    constructor(echo: EchoHandler, message: string) {
         super();
 
         this.echo = echo;
@@ -25,19 +19,11 @@ export class MessageHandler extends Signalable {
         this.message = message[0] !== '.' ? `.${message}` : message;
     }
 
-    /**
-     *
-     * @returns {string}
-     */
-    getMessage() {
+    getMessage(): string {
         return this.message;
     }
 
-    /**
-     *
-     * @param {EchoPresenceChannel} presenceChannel
-     */
-    setup(presenceChannel) {
+    setup(presenceChannel: EchoPresenceChannel) {
         console.assert(this instanceof MessageHandler, 'this is not a MessageHandler', this);
 
         console.log(`Listening for ${this.getMessage()}`);
@@ -45,10 +31,7 @@ export class MessageHandler extends Signalable {
         presenceChannel.listen(this.getMessage(), this.onReceive.bind(this));
     }
 
-    /**
-     * @param {Object} e
-     */
-    onReceive(e) {
+    onReceive(e: EchoPayload) {
         console.assert(this instanceof MessageHandler, 'this is not a MessageHandler', this);
 
         if(!(['mouse-position', 'viewport'].includes(e.__name))) {

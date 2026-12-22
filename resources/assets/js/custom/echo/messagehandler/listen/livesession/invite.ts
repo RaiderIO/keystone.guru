@@ -1,20 +1,15 @@
 import {LiveSessionInviteMessage} from '../../../message/listen/livesession/invite.ts';
 import {MessageHandler} from '../../messagehandler.ts';
 import {getHandlebarsDefaultVariables} from '../../../../util.ts';
-
-/** @typedef {import('../../../../../types/echo.d.ts').LiveSessionInvitePayload} LiveSessionInvitePayload */
+import type {LiveSessionInvitePayload} from '../../../../../types/echo.d.ts';
 
 export class InviteHandler extends MessageHandler {
 
-    constructor(echo) {
+    constructor(echo: EchoHandler) {
         super(echo, LiveSessionInviteMessage.getName());
     }
 
-    /**
-     *
-     * @param {LiveSessionInvitePayload} e
-     */
-    onReceive(e) {
+    onReceive(e: LiveSessionInvitePayload) {
         super.onReceive(e);
 
         // Only if we're invited!

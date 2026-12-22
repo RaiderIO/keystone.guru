@@ -1,7 +1,7 @@
 import {MessageFactory} from '../../message/messagefactory.ts';
 import {MessageHandler} from '../messagehandler.ts';
-
-/** @typedef {import('../../../../types/echo.d.ts').EchoPresenceChannel} EchoPresenceChannel */
+import type {PresenceChannel} from 'pusher-js';
+import type {EchoPresenceChannel, WhisperMetadata} from '../../../../types/echo.d.ts';
 
 export class WhisperMessageHandler extends MessageHandler {
     static SIGNALS = Object.freeze({
@@ -9,50 +9,44 @@ export class WhisperMessageHandler extends MessageHandler {
         MESSAGE_SENT: 'message:sent',
     });
 
-    constructor(echo, message) {
+    declare presenceChannel: EchoPresenceChannel | null;
+
+    constructor(echo: EchoHandler, message: string) {
         super(echo, message);
 
-        /** @type {EchoPresenceChannel|null} */
         this.presenceChannel = null;
     }
 
-    /**
-     *
-     * @param {EchoPresenceChannel} presenceChannel
-     */
-    setup(presenceChannel) {
+    setup(presenceChannel: EchoPresenceChannel) {
         this.presenceChannel = presenceChannel;
         this.presenceChannel.listenForWhisper(this.getMessage(), this._onWhisperReceived.bind(this));
     }
 
     /**
      * Sends an object across the whisper channel
-     * @param message Message
      * @protected
      */
-    send(message) {
+    send(message: Message) {
         // Prevent sending of private properties
         let obj = message.toObject();
         // Receivers take the sender from the presence member the websocket server attaches to the event
         delete obj.user;
 
-        this.presenceChannel.whisper(this.getMessage(), obj);
+        this.presenceChannel!.whisper(this.getMessage(), obj);
         this.signal(WhisperMessageHandler.SIGNALS.MESSAGE_SENT, obj);
     }
 
     /**
-     * @param {Object} payload
-     * @param {Object|undefined} metadata Set by pusher-js; carries the sender's presence member id as user_id
+     * @param metadata Set by pusher-js; carries the sender's presence member id as user_id
      * @private
      */
-    _onWhisperReceived(payload, metadata) {
+    _onWhisperReceived(payload: Record<string, any>, metadata: WhisperMetadata | undefined) {
         let echoUser = this._getSender(metadata);
         if (echoUser === null) {
             return;
         }
 
-        /** @type {Message|null} */
-        let message = new MessageFactory().create(this.getMessage().substring(1), payload);
+        let message: Message | null = new MessageFactory().create(this.getMessage().substring(1), payload);
         if (message === null) {
             return;
         }
@@ -64,17 +58,16 @@ export class WhisperMessageHandler extends MessageHandler {
     }
 
     /**
-     * @param {Object|undefined} metadata
-     * @returns {EchoUser|null} The connected user that sent the whisper, or null if they are not a member of the presence channel
+     * @returns The connected user that sent the whisper, or null if they are not a member of the presence channel
      * @private
      */
-    _getSender(metadata) {
+    _getSender(metadata: WhisperMetadata | undefined): EchoUser | null {
         if (typeof metadata !== 'object' || metadata === null ||
             typeof metadata.user_id === 'undefined' || metadata.user_id === null) {
             return null;
         }
 
-        let member = /** @type {import('pusher-js').PresenceChannel} */ (this.presenceChannel.subscription).members.get(metadata.user_id);
+        let member = (this.presenceChannel!.subscription as PresenceChannel).members.get(metadata.user_id);
         if (member === null || typeof member.info !== 'object' || member.info === null ||
             typeof member.info.public_key !== 'string') {
             return null;

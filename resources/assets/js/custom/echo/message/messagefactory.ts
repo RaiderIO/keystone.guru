@@ -20,13 +20,7 @@ import {ViewPortMessage} from './whisper/viewport.ts';
 
 export class MessageFactory {
 
-    /**
-     *
-     * @param {string} name
-     * @param {Object} props
-     * @returns {Message|null}
-     */
-    create(name, props) {
+    create(name: string, props: Record<string, any>): Message | null {
         let result = null;
         switch (name) {
             // Brushline

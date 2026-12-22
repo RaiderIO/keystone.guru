@@ -1,24 +1,18 @@
 import {Signalable} from '../../signalable.ts';
+import type {MessageUser} from '../../../types/echo.d.ts';
+import type {Floor} from '../../../types/mapping.d.ts';
 
-/** @typedef {import('../../../types/echo.d.ts').MessageUser} MessageUser */
-/** @typedef {import('../../../types/mapping.d.ts').Floor} Floor */
-
-/**
- * @property {MessageUser} user
- * @property {string} context_route_key
- * @property {string} context_class
- *
- * ?? Are these properties needed at all?
- * @property {Number} floor_id
- * @property {string} __name
- */
 export class Message extends Signalable {
 
-    /**
-     *
-     * @param props Object
-     */
-    constructor(props) {
+    declare user: MessageUser;
+    /** Only on a message that the server broadcast. */
+    declare context_route_key?: string;
+    /** Only on a message that the server broadcast. */
+    declare context_class?: string;
+    declare floor_id: number;
+    declare __name: string;
+
+    constructor(props: Record<string, any>) {
         super();
 
         let state = getState();
@@ -26,25 +20,21 @@ export class Message extends Signalable {
         this.user = {
             public_key: state.getUser().public_key
         };
-        this.floor_id = /** @type {Floor} */ (state.getCurrentFloor()).id;
+        this.floor_id = (state.getCurrentFloor() as Floor).id;
 
         // This calls the implementing class' static getName() function
-        this.__name = /** @type {{getName(): string}} */ (/** @type {unknown} */ (this.constructor)).getName();
+        this.__name = (this.constructor as unknown as {getName(): string}).getName();
 
         // Assign the properties to the current object
         for (let index in props) {
             if (!index.startsWith('__') && props.hasOwnProperty(index)) {
-                this[index] = props[index];
+                (this as Record<string, any>)[index] = props[index];
             }
         }
     }
 
-    /**
-     * @returns {Object}
-     */
-    toObject() {
-        /** @type {Object<string, *>} */
-        let result = {};
+    toObject(): Record<string, any> {
+        let result: Record<string, any> = {};
 
         for (let index in this) {
             // Include double underscores, but exclude single underscores (private properties)
