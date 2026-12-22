@@ -19,6 +19,7 @@ use App\Service\RaiderIO\Dtos\SearchAdvancedRun;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsFilter;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsResponse;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
+use App\Service\Season\SeasonService;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Database\Events\QueryExecuted;
@@ -33,6 +34,7 @@ use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
 use RuntimeException;
+use Tests\Feature\Traits\TravelsToSeasonlessExpansion;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Console')]
@@ -40,6 +42,8 @@ use Tests\TestCases\PublicTestCase;
 #[AllowMockObjectsWithoutExpectations]
 final class PollCombatLogRunsCommandTest extends PublicTestCase
 {
+    use TravelsToSeasonlessExpansion;
+
     private Dungeon $dungeon;
 
     private CharacterClassSpecialization $spec;
@@ -81,7 +85,7 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
         $this->topBand         = new KeyLevelBand(22, null);
 
         $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
-        $seasonService->method('getCurrentSeason')->willReturn($this->season);
+        $seasonService->method('getSeasonAt')->willReturn($this->season);
         app()->instance(SeasonServiceInterface::class, $seasonService);
 
         $bandService = $this->createStubPublic(CombatLogPollingBandServiceInterface::class);
@@ -116,6 +120,37 @@ final class PollCombatLogRunsCommandTest extends PublicTestCase
 
             // Assert
             Bus::assertDispatched(ProcessCombatLogSegments::class);
+        } finally {
+            ParsedCombatLog::query()->where('run_id', $run->id)->delete();
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenNoCurrentSeason_dispatchesNothing(): void
+    {
+        // Arrange - an eligible run, so only the current expansion having no season keeps it from being dispatched
+        Bus::fake();
+
+        $run = $this->makeRun(1003, $this->challengeModeId);
+
+        $criteriaService = $this->makeCriteriaService(eligibleDungeons: collect([$this->dungeon]));
+        $criteriaService->method('shouldParse')->willReturn(true);
+        app()->instance(CombatLogParsingCriteriaServiceInterface::class, $criteriaService);
+
+        $this->mockRaiderIOApiService(spreadRuns: [$run]);
+
+        app()->instance(SeasonServiceInterface::class, app(SeasonService::class));
+        $this->travelToSeasonlessExpansion();
+
+        try {
+            // Act
+            $this->artisan('combatlog:pollruns')->assertSuccessful();
+
+            // Assert
+            Bus::assertNotDispatched(ProcessCombatLogSegments::class);
         } finally {
             ParsedCombatLog::query()->where('run_id', $run->id)->delete();
         }

@@ -28,6 +28,11 @@ interface SeasonServiceInterface
 
     public function getFirstSeason(): Season;
 
+    /**
+     * The season of the given expansion - the current one by default - that was active at the given date. Null when
+     * none of its seasons had started by then; unlike getCurrentSeason() this never answers with an earlier
+     * expansion's season.
+     */
     public function getSeasonAt(Carbon $date, GameServerRegion $region, ?Expansion $expansion = null): ?Season;
 
     public function getNextSeason(Season $season, GameServerRegion $region): ?Season;
@@ -47,6 +52,11 @@ interface SeasonServiceInterface
      */
     public function getSeasonEnd(Season $season, GameServerRegion $region): ?Carbon;
 
+    /**
+     * The season that is active right now. An expansion is released before its first season starts; until that season
+     * starts, the current expansion answers with the last season that did start, so that pages always have a season to
+     * show. Null for any other expansion without a started season.
+     */
     public function getCurrentSeason(GameServerRegion $region, ?Expansion $expansion = null): ?Season;
 
     public function getNextSeasonOfExpansion(GameServerRegion $region, ?Expansion $expansion = null): ?Season;

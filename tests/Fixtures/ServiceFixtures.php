@@ -102,6 +102,7 @@ class ServiceFixtures
         array                               $methodsToMock = [],
         ?SeasonAffixGroupServiceInterface   $seasonAffixGroupService = null,
         ?ApiRequestServiceInterface         $apiRequestService = null,
+        ?SeasonServiceInterface             $seasonService = null,
     ): Stub&ViewService {
         return $testCase
             ->getStubBuilderPublic(ViewService::class)
@@ -109,6 +110,7 @@ class ServiceFixtures
             ->setConstructorArgs([
                 $cacheService ?? self::getCacheServiceStub($testCase),
                 $expansionService ?? self::getExpansionServiceMock($testCase),
+                $seasonService ?? self::getSeasonServiceMock($testCase),
                 $seasonAffixGroupService ?? self::getSeasonAffixGroupServiceMock($testCase),
                 $easeTierService ?? self::getAffixGroupEaseTierServiceStub($testCase),
                 $apiRequestService ?? new ApiRequestService(),

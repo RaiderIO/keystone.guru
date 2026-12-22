@@ -216,13 +216,18 @@ class SeasonService implements SeasonServiceInterface
 
     /**
      * @param  Expansion|null $expansion The expansion you want the current season for - or null to get it for the current expansion.
-     * @return Season|null    The season that's currently active, or null if none is active at this time.
+     * @return Season|null    The season that's currently active, or null if the expansion is not the current one and none of its seasons has started.
      */
     public function getCurrentSeason(GameServerRegion $region, ?Expansion $expansion = null): ?Season
     {
-        $expansion ??= $this->expansionService->getCurrentExpansion($region);
+        $season = $this->getSeasonAt(Carbon::now(), $region, $expansion);
+        if ($season !== null) {
+            return $season;
+        }
 
-        return $this->getSeasonAt(Carbon::now(), $region, $expansion);
+        return $expansion === null || $expansion->id === $this->expansionService->getCurrentExpansion($region)->id
+            ? $this->getMostRecentlyStartedSeason($region)
+            : null;
     }
 
     public function getNextSeasonOfExpansion(GameServerRegion $region, ?Expansion $expansion = null): ?Season
@@ -295,6 +300,19 @@ class SeasonService implements SeasonServiceInterface
         }
 
         return $result;
+    }
+
+    /**
+     * The season that started last, whichever expansion it belongs to.
+     */
+    private function getMostRecentlyStartedSeason(GameServerRegion $region): ?Season
+    {
+        $now    = Carbon::now();
+        $season = $this->getAllSeasons()
+            ->last(static fn(Season $season): bool => $season->start($region)->lessThanOrEqualTo($now));
+
+        // Callers rely on the dungeons being loaded, which only the seasons of an expansion have
+        return $season === null ? null : $this->getSeasonAt($now, $region, $season->expansion);
     }
 
     private function ensureSeasonCacheLoaded(): void

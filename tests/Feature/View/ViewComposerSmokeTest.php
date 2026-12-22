@@ -7,6 +7,7 @@ use App\Service\Cache\CacheServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\Request\ApiRequestServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
+use App\Service\Season\SeasonServiceInterface;
 use App\Service\View\ViewService;
 use App\Service\View\ViewServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -85,6 +86,7 @@ final class ViewComposerSmokeTest extends PublicTestCase
             ->setConstructorArgs([
                 app(CacheServiceInterface::class),
                 app(ExpansionServiceInterface::class),
+                app(SeasonServiceInterface::class),
                 app(SeasonAffixGroupServiceInterface::class),
                 app(AffixGroupEaseTierServiceInterface::class),
                 app(ApiRequestServiceInterface::class),
