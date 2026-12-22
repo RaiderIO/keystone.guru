@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Laratrust\Role;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
@@ -56,6 +57,12 @@ class TagPolicy
         if (!$result && $tag->model_id !== null) {
             switch ($tag->tagCategory->key) {
                 case TagCategory::DUNGEON_ROUTE_PERSONAL:
+                    /** @var DungeonRoute|null $dungeonRoute */
+                    $dungeonRoute = $tag->model;
+
+                    // Personal tags are shown to the route's author only, so nobody else working on the route takes one off
+                    $result = $dungeonRoute?->isOwnedByUser($user) || $user->hasRole(Role::ROLE_ADMIN);
+                    break;
                 case TagCategory::DUNGEON_ROUTE_TEAM:
                     /** @var DungeonRoute|null $dungeonRoute */
                     $dungeonRoute = $tag->model;

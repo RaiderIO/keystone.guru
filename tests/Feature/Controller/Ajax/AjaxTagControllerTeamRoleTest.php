@@ -10,6 +10,7 @@ use App\Models\Tags\TagCategory;
 use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
+use Illuminate\Http\Response;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -297,6 +298,34 @@ final class AjaxTagControllerTeamRoleTest extends AjaxPublicTestCase
         $this->assertDatabaseMissing('tags', ['id' => $tag->id]);
     }
 
+    #[Test]
+    public function delete_givenThePersonalTagOfATeammateOnTheirRoute_returnsForbiddenAndKeepsTheTag(): void
+    {
+        // Arrange - a collaborator may edit the route itself
+        $this->actAs(TeamUserRole::Collaborator->value);
+        $tag = Tag::create([
+            'context_id'      => $this->author->id,
+            'context_class'   => User::class,
+            'tag_category_id' => TagCategory::ALL[TagCategory::DUNGEON_ROUTE_PERSONAL],
+            'model_id'        => $this->dungeonRoute->id,
+            'model_class'     => DungeonRoute::class,
+            'name'            => $this->tagName(),
+            'color'           => null,
+        ]);
+        $this->assertTrue($this->dungeonRoute->mayUserEdit($this->actor));
+
+        try {
+            // Act
+            $response = $this->delete(sprintf('/ajax/tag/%d', $tag->id));
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertDatabaseHas('tags', ['id' => $tag->id]);
+        } finally {
+            Tag::whereKey($tag->id)->delete();
+        }
+    }
+
     /**
      * @return array<string, array{string}>
      */
@@ -364,6 +393,9 @@ final class AjaxTagControllerTeamRoleTest extends AjaxPublicTestCase
         ]);
     }
 
+    /**
+     * @return TestResponse<Response>
+     */
     private function storeTeamTag(DungeonRoute $dungeonRoute, string $name): TestResponse
     {
         return $this->postJson('/ajax/tag', [
