@@ -6,14 +6,19 @@ import type {SignalEvent} from '../../../signalable.ts';
 
 export class ViewPortHandler extends WhisperMessageHandler {
 
+    declare _sendViewPortListener: () => void;
+
     constructor(echo: EchoHandler) {
         super(echo, ViewPortMessage.getName());
 
         let self = this;
 
+        // Leaflet's off() only removes the very function that on() was given
+        this._sendViewPortListener = this._sendViewPort.bind(this);
+
         this.echo.map.register(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this, function () {
-            self.echo.map.leafletMap.on('moveend', self._sendViewPort.bind(self));
-            self.echo.map.leafletMap.on('zoomlevelschange', self._sendViewPort.bind(self));
+            self.echo.map.leafletMap.on('moveend', self._sendViewPortListener);
+            self.echo.map.leafletMap.on('zoomlevelschange', self._sendViewPortListener);
         });
 
         this.register(MessageHandler.SIGNALS.MESSAGE_RECEIVED, this, this._onReceive.bind(this));
@@ -50,7 +55,7 @@ export class ViewPortHandler extends WhisperMessageHandler {
     cleanup() {
         super.cleanup();
 
-        this.echo.map.leafletMap.off('moveend', this._sendViewPort);
-        this.echo.map.leafletMap.off('zoomlevelschange', this._sendViewPort);
+        this.echo.map.leafletMap.off('moveend', this._sendViewPortListener);
+        this.echo.map.leafletMap.off('zoomlevelschange', this._sendViewPortListener);
     }
 }

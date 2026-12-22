@@ -183,12 +183,16 @@ export class EnemyVisualManager extends Signalable {
 
         getState().register(StateManager.SIGNALS.ENEMYDISPLAYTYPE_CHANGED, this, this._onEnemyDisplayTypeChanged.bind(this));
 
-        this.map.register(DungeonMap.SIGNALS.MAP_REFRESH, this, function () {
-            self.map.leafletMap.on('mousemove', self._onLeafletMapMouseMove.bind(self));
+        // The Leaflet map outlives a refresh, so on() and off() need the very same functions
+        let leafletMapListeners: L.LeafletEventHandlerFnMap = {
+            mousemove: this._onLeafletMapMouseMove.bind(this),
+            movestart: this._onLeafletMapMoveStart.bind(this),
+            move: this._onLeafletMapMove.bind(this),
+            moveend: this._onLeafletMapMoveEnd.bind(this),
+        };
 
-            self.map.leafletMap.on('movestart', self._onLeafletMapMoveStart.bind(self));
-            self.map.leafletMap.on('move', self._onLeafletMapMove.bind(self));
-            self.map.leafletMap.on('moveend', self._onLeafletMapMoveEnd.bind(self));
+        this.map.register(DungeonMap.SIGNALS.MAP_REFRESH, this, function () {
+            self.map.leafletMap.on(leafletMapListeners);
 
             self._onLeafletMapMove();
             // A floor switch re-adds every marker to a fresh layer group after this handler runs,
@@ -211,11 +215,7 @@ export class EnemyVisualManager extends Signalable {
             }
         });
         this.map.register(DungeonMap.SIGNALS.MAP_BEFOREREFRESH, this, function () {
-            self.map.leafletMap.off('mousemove', self._onLeafletMapMouseMove.bind(self));
-
-            self.map.leafletMap.off('movestart', self._onLeafletMapMoveStart.bind(self));
-            self.map.leafletMap.off('move', self._onLeafletMapMove.bind(self));
-            self.map.leafletMap.off('moveend', self._onLeafletMapMoveEnd.bind(self));
+            self.map.leafletMap.off(leafletMapListeners);
         });
     }
 
