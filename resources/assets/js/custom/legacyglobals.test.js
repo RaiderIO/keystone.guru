@@ -1,10 +1,10 @@
 import {AdminDungeonMap} from './admin/admindungeonmap.js';
 import {AdminEnemy} from './admin/adminenemy.js';
 import {AdminPanelControls} from './admin/adminpanelcontrols.js';
-import {EnemyCanvasSpriteCache} from './enemyvisuals/canvas/enemycanvasspritecache.js';
-import {EnemyCanvasStyleProbe} from './enemyvisuals/canvas/enemycanvasstyleprobe.js';
-import {EnemyCanvasLayerGroup, EnemyCanvasRenderer, EnemyPath} from './enemyvisuals/canvas/enemypath.js';
-import {EnemyVisual} from './enemyvisuals/enemyvisual.js';
+import {EnemyCanvasSpriteCache} from './enemyvisuals/canvas/enemycanvasspritecache.ts';
+import {EnemyCanvasStyleProbe} from './enemyvisuals/canvas/enemycanvasstyleprobe.ts';
+import {EnemyCanvasLayerGroup, EnemyCanvasRenderer, EnemyPath} from './enemyvisuals/canvas/enemypath.ts';
+import {EnemyVisual} from './enemyvisuals/enemyvisual.ts';
 import {PlayerPositionPlayer} from './input/playerpositionplayer.ts';
 import {UserMousePositionPlayer} from './input/usermousepositionplayer.ts';
 import {AdDisplayControls} from './mapcontrols/addisplaycontrols.js';

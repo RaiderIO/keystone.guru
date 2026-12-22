@@ -40,8 +40,8 @@ import type * as floorunionmapobjectgroup from '../custom/mapobjectgroups/flooru
 import type * as floorunionareamapobjectgroup from '../custom/mapobjectgroups/floorunionareamapobjectgroup.js';
 import type * as walkgraphmapobjectgroup from '../custom/mapobjectgroups/walkgraphmapobjectgroup.js';
 import type * as mapobjectgroupmanager from '../custom/mapobjectgroups/mapobjectgroupmanager.js';
-import type * as enemymarkerculler from '../custom/enemyvisuals/enemymarkerculler.js';
-import type * as enemyvisualmanager from '../custom/enemyvisuals/enemyvisualmanager.js';
+import type * as enemymarkerculler from '../custom/enemyvisuals/enemymarkerculler.ts';
+import type * as enemyvisualmanager from '../custom/enemyvisuals/enemyvisualmanager.ts';
 import type * as enemyforcesmanager from '../custom/enemyforces/enemyforcesmanager.ts';
 import type * as livesessionenemyforcesmanager from '../custom/enemyforces/livesessionenemyforcesmanager.ts';
 import type * as mapcontext from '../custom/mapcontext/mapcontext.js';
@@ -111,10 +111,10 @@ import type * as modelsStaticSpell from '../custom/models/static/spell.ts';
 import type * as modelsAttribute from '../custom/models/attribute.ts';
 import type * as modelsMapobject from '../custom/models/mapobject.ts';
 import type * as modelsVersionablemapobject from '../custom/models/versionablemapobject.ts';
-import type * as polylinevisualsPolylinevisual from '../custom/polylinevisuals/polylinevisual.js';
-import type * as polylinevisualsHullpolylinevisual from '../custom/polylinevisuals/hullpolylinevisual.js';
-import type * as polylinevisualsEnemypackvisual from '../custom/polylinevisuals/enemypackvisual.js';
-import type * as polylinevisualsEnemypatrolvisual from '../custom/polylinevisuals/enemypatrolvisual.js';
+import type * as polylinevisualsPolylinevisual from '../custom/polylinevisuals/polylinevisual.ts';
+import type * as polylinevisualsHullpolylinevisual from '../custom/polylinevisuals/hullpolylinevisual.ts';
+import type * as polylinevisualsEnemypackvisual from '../custom/polylinevisuals/enemypackvisual.ts';
+import type * as polylinevisualsEnemypatrolvisual from '../custom/polylinevisuals/enemypatrolvisual.ts';
 import type * as modelsPolyline from '../custom/models/polyline.ts';
 import type * as modelsHullpolyline from '../custom/models/hullpolyline.ts';
 import type * as modelsEnemy from '../custom/models/enemy.ts';
@@ -123,9 +123,9 @@ import type * as modelsSearchenemy from '../custom/models/searchenemy.ts';
 import type * as modelsEnemypatrol from '../custom/models/enemypatrol.ts';
 import type * as modelsEnemypack from '../custom/models/enemypack.ts';
 import type * as modelsPath from '../custom/models/path.ts';
-import type * as killzonevisualsKillzonegeometry from '../custom/killzonevisuals/killzonegeometry.js';
-import type * as killzonevisualsKillzonevisual from '../custom/killzonevisuals/killzonevisual.js';
-import type * as killzonevisualsLivesessionkillzonevisual from '../custom/killzonevisuals/livesessionkillzonevisual.js';
+import type * as killzonevisualsKillzonegeometry from '../custom/killzonevisuals/killzonegeometry.ts';
+import type * as killzonevisualsKillzonevisual from '../custom/killzonevisuals/killzonevisual.ts';
+import type * as killzonevisualsLivesessionkillzonevisual from '../custom/killzonevisuals/livesessionkillzonevisual.ts';
 import type * as modelsKillzone from '../custom/models/killzone.ts';
 import type * as modelsLivesessionkillzone from '../custom/models/livesessionkillzone.ts';
 import type * as routeoverlayRouteoverlayring from '../custom/routeoverlay/routeoverlayring.js';
@@ -134,13 +134,13 @@ import type * as routeoverlayRouteoverlaypull from '../custom/routeoverlay/route
 import type * as routeoverlayRouteoverlay from '../custom/routeoverlay/routeoverlay.js';
 import type * as routeoverlayRouteoverlaymanager from '../custom/routeoverlay/routeoverlaymanager.js';
 import type * as modelsKillzonepath from '../custom/models/killzonepath.ts';
-import type * as iconvisualsIconvisual from '../custom/iconvisuals/iconvisual.js';
-import type * as iconvisualsMapiconawakenedobeliskvisual from '../custom/iconvisuals/mapiconawakenedobeliskvisual.js';
-import type * as iconvisualsDungeonfloorswitchmarkervisual from '../custom/iconvisuals/dungeonfloorswitchmarkervisual.js';
-import type * as iconvisualsDungeontransportvisual from '../custom/iconvisuals/dungeontransportvisual.js';
-import type * as iconvisualsDungeonstartvisual from '../custom/iconvisuals/dungeonstartvisual.js';
-import type * as iconvisualsUsermousepositionvisual from '../custom/iconvisuals/usermousepositionvisual.js';
-import type * as iconvisualsPlayerpositionvisual from '../custom/iconvisuals/playerpositionvisual.js';
+import type * as iconvisualsIconvisual from '../custom/iconvisuals/iconvisual.ts';
+import type * as iconvisualsMapiconawakenedobeliskvisual from '../custom/iconvisuals/mapiconawakenedobeliskvisual.ts';
+import type * as iconvisualsDungeonfloorswitchmarkervisual from '../custom/iconvisuals/dungeonfloorswitchmarkervisual.ts';
+import type * as iconvisualsDungeontransportvisual from '../custom/iconvisuals/dungeontransportvisual.ts';
+import type * as iconvisualsDungeonstartvisual from '../custom/iconvisuals/dungeonstartvisual.ts';
+import type * as iconvisualsUsermousepositionvisual from '../custom/iconvisuals/usermousepositionvisual.ts';
+import type * as iconvisualsPlayerpositionvisual from '../custom/iconvisuals/playerpositionvisual.ts';
 import type * as modelsIcon from '../custom/models/icon.ts';
 import type * as modelsMapicon from '../custom/models/mapicon.ts';
 import type * as modelsMapiconawakenedobelisk from '../custom/models/mapiconawakenedobelisk.ts';
@@ -152,7 +152,7 @@ import type * as modelsArrow from '../custom/models/arrow.ts';
 import type * as modelsUsermouseposition from '../custom/models/usermouseposition.ts';
 import type * as modelsPlayerposition from '../custom/models/playerposition.ts';
 import type * as modelsMountablearea from '../custom/models/mountablearea.ts';
-import type * as enemyvisualsEnemyforcescheckpointvisual from '../custom/enemyvisuals/enemyforcescheckpointvisual.js';
+import type * as enemyvisualsEnemyforcescheckpointvisual from '../custom/enemyvisuals/enemyforcescheckpointvisual.ts';
 import type * as modelsEnemyforcescheckpoint from '../custom/models/enemyforcescheckpoint.ts';
 import type * as inputUsermousepositionplayer from '../custom/input/usermousepositionplayer.ts';
 import type * as inputPlayerpositionplayer from '../custom/input/playerpositionplayer.ts';
@@ -173,24 +173,24 @@ import type * as mapstateEnemyselectionEnemymultieditenemyselection from '../cus
 import type * as mapstateEnemyselectionMdtenemyselection from '../custom/mapstate/enemyselection/mdtenemyselection.js';
 import type * as mapstateEnemyselectionSelectkillzoneenemyselectionoverpull from '../custom/mapstate/enemyselection/selectkillzoneenemyselectionoverpull.js';
 import type * as mapstateEnemyselectionViewkillzoneenemyselection from '../custom/mapstate/enemyselection/viewkillzoneenemyselection.js';
-import type * as enemyvisualsCanvasEnemycanvasstyleprobe from '../custom/enemyvisuals/canvas/enemycanvasstyleprobe.js';
-import type * as enemyvisualsCanvasEnemycanvasspritecache from '../custom/enemyvisuals/canvas/enemycanvasspritecache.js';
-import type * as enemyvisualsCanvasEnemypath from '../custom/enemyvisuals/canvas/enemypath.js';
-import type * as enemyvisualsEnemyvisual from '../custom/enemyvisuals/enemyvisual.js';
-import type * as enemyvisualsEnemyvisualicon from '../custom/enemyvisuals/enemyvisualicon.js';
-import type * as enemyvisualsEnemyvisualmain from '../custom/enemyvisuals/enemyvisualmain.js';
-import type * as enemyvisualsEnemyvisualmainenemyclass from '../custom/enemyvisuals/enemyvisualmainenemyclass.js';
-import type * as enemyvisualsEnemyvisualmainenemyforces from '../custom/enemyvisuals/enemyvisualmainenemyforces.js';
-import type * as enemyvisualsEnemyvisualmainenemygroup from '../custom/enemyvisuals/enemyvisualmainenemygroup.js';
-import type * as enemyvisualsEnemyvisualmainenemyportrait from '../custom/enemyvisuals/enemyvisualmainenemyportrait.js';
-import type * as enemyvisualsEnemyvisualmainenemyskippable from '../custom/enemyvisuals/enemyvisualmainenemyskippable.js';
-import type * as enemyvisualsEnemyvisualmainenemyworth from '../custom/enemyvisuals/enemyvisualmainenemyworth.js';
-import type * as enemyvisualsEnemyvisualmainmdt from '../custom/enemyvisuals/enemyvisualmainmdt.js';
-import type * as enemyvisualsEnemyvisualmainnpctype from '../custom/enemyvisuals/enemyvisualmainnpctype.js';
-import type * as enemyvisualsModifiersModifier from '../custom/enemyvisuals/modifiers/modifier.js';
-import type * as enemyvisualsModifiersModifierraidmarker from '../custom/enemyvisuals/modifiers/modifierraidmarker.js';
-import type * as enemyvisualsModifiersModifierteeming from '../custom/enemyvisuals/modifiers/modifierteeming.js';
-import type * as enemyvisualsModifiersModifiertruesight from '../custom/enemyvisuals/modifiers/modifiertruesight.js';
+import type * as enemyvisualsCanvasEnemycanvasstyleprobe from '../custom/enemyvisuals/canvas/enemycanvasstyleprobe.ts';
+import type * as enemyvisualsCanvasEnemycanvasspritecache from '../custom/enemyvisuals/canvas/enemycanvasspritecache.ts';
+import type * as enemyvisualsCanvasEnemypath from '../custom/enemyvisuals/canvas/enemypath.ts';
+import type * as enemyvisualsEnemyvisual from '../custom/enemyvisuals/enemyvisual.ts';
+import type * as enemyvisualsEnemyvisualicon from '../custom/enemyvisuals/enemyvisualicon.ts';
+import type * as enemyvisualsEnemyvisualmain from '../custom/enemyvisuals/enemyvisualmain.ts';
+import type * as enemyvisualsEnemyvisualmainenemyclass from '../custom/enemyvisuals/enemyvisualmainenemyclass.ts';
+import type * as enemyvisualsEnemyvisualmainenemyforces from '../custom/enemyvisuals/enemyvisualmainenemyforces.ts';
+import type * as enemyvisualsEnemyvisualmainenemygroup from '../custom/enemyvisuals/enemyvisualmainenemygroup.ts';
+import type * as enemyvisualsEnemyvisualmainenemyportrait from '../custom/enemyvisuals/enemyvisualmainenemyportrait.ts';
+import type * as enemyvisualsEnemyvisualmainenemyskippable from '../custom/enemyvisuals/enemyvisualmainenemyskippable.ts';
+import type * as enemyvisualsEnemyvisualmainenemyworth from '../custom/enemyvisuals/enemyvisualmainenemyworth.ts';
+import type * as enemyvisualsEnemyvisualmainmdt from '../custom/enemyvisuals/enemyvisualmainmdt.ts';
+import type * as enemyvisualsEnemyvisualmainnpctype from '../custom/enemyvisuals/enemyvisualmainnpctype.ts';
+import type * as enemyvisualsModifiersModifier from '../custom/enemyvisuals/modifiers/modifier.ts';
+import type * as enemyvisualsModifiersModifierraidmarker from '../custom/enemyvisuals/modifiers/modifierraidmarker.ts';
+import type * as enemyvisualsModifiersModifierteeming from '../custom/enemyvisuals/modifiers/modifierteeming.ts';
+import type * as enemyvisualsModifiersModifiertruesight from '../custom/enemyvisuals/modifiers/modifiertruesight.ts';
 import type * as mapcontrolsMapcontrol from '../custom/mapcontrols/mapcontrol.js';
 import type * as mapcontrolsAddisplaycontrols from '../custom/mapcontrols/addisplaycontrols.js';
 import type * as mapcontrolsDrawcontrols from '../custom/mapcontrols/drawcontrols.js';
@@ -769,14 +769,14 @@ declare global {
     var MapObjectGroupManager: typeof mapobjectgroupmanager.MapObjectGroupManager;
     type MapObjectGroupManager = mapobjectgroupmanager.MapObjectGroupManager;
 
-    // enemyvisuals/enemymarkerculler.js
+    // enemyvisuals/enemymarkerculler.ts
     var ENEMY_CULL_CLASS: typeof enemymarkerculler.ENEMY_CULL_CLASS;
     var ENEMY_CULL_BOUNDS_PADDING: typeof enemymarkerculler.ENEMY_CULL_BOUNDS_PADDING;
     var ENEMY_CULL_MIN_ENEMIES: typeof enemymarkerculler.ENEMY_CULL_MIN_ENEMIES;
     var EnemyMarkerCuller: typeof enemymarkerculler.EnemyMarkerCuller;
     type EnemyMarkerCuller = enemymarkerculler.EnemyMarkerCuller;
 
-    // enemyvisuals/enemyvisualmanager.js
+    // enemyvisuals/enemyvisualmanager.ts
     var ENEMY_VISUAL_REFRESH_FRAME_BUDGET_MS: typeof enemyvisualmanager.ENEMY_VISUAL_REFRESH_FRAME_BUDGET_MS;
     var EnemyVisualManager: typeof enemyvisualmanager.EnemyVisualManager;
     type EnemyVisualManager = enemyvisualmanager.EnemyVisualManager;
@@ -1058,19 +1058,19 @@ declare global {
     var VersionableMapObject: typeof modelsVersionablemapobject.VersionableMapObject;
     type VersionableMapObject = modelsVersionablemapobject.VersionableMapObject;
 
-    // polylinevisuals/polylinevisual.js
+    // polylinevisuals/polylinevisual.ts
     var PolylineVisual: typeof polylinevisualsPolylinevisual.PolylineVisual;
     type PolylineVisual = polylinevisualsPolylinevisual.PolylineVisual;
 
-    // polylinevisuals/hullpolylinevisual.js
+    // polylinevisuals/hullpolylinevisual.ts
     var HullPolylineVisual: typeof polylinevisualsHullpolylinevisual.HullPolylineVisual;
     type HullPolylineVisual = polylinevisualsHullpolylinevisual.HullPolylineVisual;
 
-    // polylinevisuals/enemypackvisual.js
+    // polylinevisuals/enemypackvisual.ts
     var EnemyPackVisual: typeof polylinevisualsEnemypackvisual.EnemyPackVisual;
     type EnemyPackVisual = polylinevisualsEnemypackvisual.EnemyPackVisual;
 
-    // polylinevisuals/enemypatrolvisual.js
+    // polylinevisuals/enemypatrolvisual.ts
     var EnemyPatrolVisual: typeof polylinevisualsEnemypatrolvisual.EnemyPatrolVisual;
     type EnemyPatrolVisual = polylinevisualsEnemypatrolvisual.EnemyPatrolVisual;
 
@@ -1109,15 +1109,15 @@ declare global {
     var Path: typeof modelsPath.Path;
     type Path = modelsPath.Path;
 
-    // killzonevisuals/killzonegeometry.js
+    // killzonevisuals/killzonegeometry.ts
     var KillZoneGeometry: typeof killzonevisualsKillzonegeometry.KillZoneGeometry;
     type KillZoneGeometry = killzonevisualsKillzonegeometry.KillZoneGeometry;
 
-    // killzonevisuals/killzonevisual.js
+    // killzonevisuals/killzonevisual.ts
     var KillZoneVisual: typeof killzonevisualsKillzonevisual.KillZoneVisual;
     type KillZoneVisual = killzonevisualsKillzonevisual.KillZoneVisual;
 
-    // killzonevisuals/livesessionkillzonevisual.js
+    // killzonevisuals/livesessionkillzonevisual.ts
     var LiveSessionKillZoneVisual: typeof killzonevisualsLivesessionkillzonevisual.LiveSessionKillZoneVisual;
     type LiveSessionKillZoneVisual = killzonevisualsLivesessionkillzonevisual.LiveSessionKillZoneVisual;
 
@@ -1155,7 +1155,7 @@ declare global {
     var KillZonePath: typeof modelsKillzonepath.KillZonePath;
     type KillZonePath = modelsKillzonepath.KillZonePath;
 
-    // iconvisuals/iconvisual.js
+    // iconvisuals/iconvisual.ts
     var LeafletIconUnknown: typeof iconvisualsIconvisual.LeafletIconUnknown;
     var LeafletIconUnknownEditMode: typeof iconvisualsIconvisual.LeafletIconUnknownEditMode;
     var LeafletIconUnknownDeleteMode: typeof iconvisualsIconvisual.LeafletIconUnknownDeleteMode;
@@ -1164,11 +1164,11 @@ declare global {
     var IconVisual: typeof iconvisualsIconvisual.IconVisual;
     type IconVisual = iconvisualsIconvisual.IconVisual;
 
-    // iconvisuals/mapiconawakenedobeliskvisual.js
+    // iconvisuals/mapiconawakenedobeliskvisual.ts
     var MapIconAwakenedObeliskVisual: typeof iconvisualsMapiconawakenedobeliskvisual.MapIconAwakenedObeliskVisual;
     type MapIconAwakenedObeliskVisual = iconvisualsMapiconawakenedobeliskvisual.MapIconAwakenedObeliskVisual;
 
-    // iconvisuals/dungeonfloorswitchmarkervisual.js
+    // iconvisuals/dungeonfloorswitchmarkervisual.ts
     var defaultDungeonFloorSwitchIconSettings: typeof iconvisualsDungeonfloorswitchmarkervisual.defaultDungeonFloorSwitchIconSettings;
     var LeafletDungeonFloorSwitchIcon: typeof iconvisualsDungeonfloorswitchmarkervisual.LeafletDungeonFloorSwitchIcon;
     var LeafletDungeonFloorSwitchIconUp: typeof iconvisualsDungeonfloorswitchmarkervisual.LeafletDungeonFloorSwitchIconUp;
@@ -1183,24 +1183,24 @@ declare global {
     var DungeonFloorSwitchMarkerVisual: typeof iconvisualsDungeonfloorswitchmarkervisual.DungeonFloorSwitchMarkerVisual;
     type DungeonFloorSwitchMarkerVisual = iconvisualsDungeonfloorswitchmarkervisual.DungeonFloorSwitchMarkerVisual;
 
-    // iconvisuals/dungeontransportvisual.js
+    // iconvisuals/dungeontransportvisual.ts
     var DungeonTransportVisual: typeof iconvisualsDungeontransportvisual.DungeonTransportVisual;
     type DungeonTransportVisual = iconvisualsDungeontransportvisual.DungeonTransportVisual;
 
-    // iconvisuals/dungeonstartvisual.js
+    // iconvisuals/dungeonstartvisual.ts
     var DUNGEON_START_ICON_SIZE: typeof iconvisualsDungeonstartvisual.DUNGEON_START_ICON_SIZE;
     var LeafletDungeonStartIcon: typeof iconvisualsDungeonstartvisual.LeafletDungeonStartIcon;
     var LeafletDungeonStartMarker: typeof iconvisualsDungeonstartvisual.LeafletDungeonStartMarker;
     var DungeonStartVisual: typeof iconvisualsDungeonstartvisual.DungeonStartVisual;
     type DungeonStartVisual = iconvisualsDungeonstartvisual.DungeonStartVisual;
 
-    // iconvisuals/usermousepositionvisual.js
+    // iconvisuals/usermousepositionvisual.ts
     var LeafletIconUserMousePositionUnknown: typeof iconvisualsUsermousepositionvisual.LeafletIconUserMousePositionUnknown;
     var LeafletIconUserMousePositionMarker: typeof iconvisualsUsermousepositionvisual.LeafletIconUserMousePositionMarker;
     var UserMousePositionVisual: typeof iconvisualsUsermousepositionvisual.UserMousePositionVisual;
     type UserMousePositionVisual = iconvisualsUsermousepositionvisual.UserMousePositionVisual;
 
-    // iconvisuals/playerpositionvisual.js
+    // iconvisuals/playerpositionvisual.ts
     var LeafletIconPlayerPositionUnknown: typeof iconvisualsPlayerpositionvisual.LeafletIconPlayerPositionUnknown;
     var LeafletIconPlayerPositionMarker: typeof iconvisualsPlayerpositionvisual.LeafletIconPlayerPositionMarker;
     var PlayerPositionVisual: typeof iconvisualsPlayerpositionvisual.PlayerPositionVisual;
@@ -1252,7 +1252,7 @@ declare global {
     var MountableArea: typeof modelsMountablearea.MountableArea;
     type MountableArea = modelsMountablearea.MountableArea;
 
-    // enemyvisuals/enemyforcescheckpointvisual.js
+    // enemyvisuals/enemyforcescheckpointvisual.ts
     var LeafletEnemyForcesCheckpointIcon: typeof enemyvisualsEnemyforcescheckpointvisual.LeafletEnemyForcesCheckpointIcon;
     var LeafletEnemyForcesCheckpointMarker: typeof enemyvisualsEnemyforcescheckpointvisual.LeafletEnemyForcesCheckpointMarker;
     var EnemyForcesCheckpointVisual: typeof enemyvisualsEnemyforcescheckpointvisual.EnemyForcesCheckpointVisual;
@@ -1338,76 +1338,76 @@ declare global {
     var ViewKillZoneEnemySelection: typeof mapstateEnemyselectionViewkillzoneenemyselection.ViewKillZoneEnemySelection;
     type ViewKillZoneEnemySelection = mapstateEnemyselectionViewkillzoneenemyselection.ViewKillZoneEnemySelection;
 
-    // enemyvisuals/canvas/enemycanvasstyleprobe.js
+    // enemyvisuals/canvas/enemycanvasstyleprobe.ts
     var EnemyCanvasStyleProbe: typeof enemyvisualsCanvasEnemycanvasstyleprobe.EnemyCanvasStyleProbe;
     type EnemyCanvasStyleProbe = enemyvisualsCanvasEnemycanvasstyleprobe.EnemyCanvasStyleProbe;
 
-    // enemyvisuals/canvas/enemycanvasspritecache.js
+    // enemyvisuals/canvas/enemycanvasspritecache.ts
     var EnemyCanvasSpriteCache: typeof enemyvisualsCanvasEnemycanvasspritecache.EnemyCanvasSpriteCache;
     type EnemyCanvasSpriteCache = enemyvisualsCanvasEnemycanvasspritecache.EnemyCanvasSpriteCache;
 
-    // enemyvisuals/canvas/enemypath.js
+    // enemyvisuals/canvas/enemypath.ts
     var EnemyPath: typeof enemyvisualsCanvasEnemypath.EnemyPath;
     var EnemyCanvasRenderer: typeof enemyvisualsCanvasEnemypath.EnemyCanvasRenderer;
     var EnemyCanvasLayerGroup: typeof enemyvisualsCanvasEnemypath.EnemyCanvasLayerGroup;
 
-    // enemyvisuals/enemyvisual.js
+    // enemyvisuals/enemyvisual.ts
     var EnemyVisual: typeof enemyvisualsEnemyvisual.EnemyVisual;
     type EnemyVisual = enemyvisualsEnemyvisual.EnemyVisual;
 
-    // enemyvisuals/enemyvisualicon.js
+    // enemyvisuals/enemyvisualicon.ts
     var EnemyVisualIcon: typeof enemyvisualsEnemyvisualicon.EnemyVisualIcon;
     type EnemyVisualIcon = enemyvisualsEnemyvisualicon.EnemyVisualIcon;
 
-    // enemyvisuals/enemyvisualmain.js
+    // enemyvisuals/enemyvisualmain.ts
     var EnemyVisualMain: typeof enemyvisualsEnemyvisualmain.EnemyVisualMain;
     type EnemyVisualMain = enemyvisualsEnemyvisualmain.EnemyVisualMain;
 
-    // enemyvisuals/enemyvisualmainenemyclass.js
+    // enemyvisuals/enemyvisualmainenemyclass.ts
     var EnemyVisualMainEnemyClass: typeof enemyvisualsEnemyvisualmainenemyclass.EnemyVisualMainEnemyClass;
     type EnemyVisualMainEnemyClass = enemyvisualsEnemyvisualmainenemyclass.EnemyVisualMainEnemyClass;
 
-    // enemyvisuals/enemyvisualmainenemyforces.js
+    // enemyvisuals/enemyvisualmainenemyforces.ts
     var EnemyVisualMainEnemyForces: typeof enemyvisualsEnemyvisualmainenemyforces.EnemyVisualMainEnemyForces;
     type EnemyVisualMainEnemyForces = enemyvisualsEnemyvisualmainenemyforces.EnemyVisualMainEnemyForces;
 
-    // enemyvisuals/enemyvisualmainenemygroup.js
+    // enemyvisuals/enemyvisualmainenemygroup.ts
     var EnemyVisualMainEnemyGroup: typeof enemyvisualsEnemyvisualmainenemygroup.EnemyVisualMainEnemyGroup;
     type EnemyVisualMainEnemyGroup = enemyvisualsEnemyvisualmainenemygroup.EnemyVisualMainEnemyGroup;
 
-    // enemyvisuals/enemyvisualmainenemyportrait.js
+    // enemyvisuals/enemyvisualmainenemyportrait.ts
     var EnemyVisualMainEnemyPortrait: typeof enemyvisualsEnemyvisualmainenemyportrait.EnemyVisualMainEnemyPortrait;
     type EnemyVisualMainEnemyPortrait = enemyvisualsEnemyvisualmainenemyportrait.EnemyVisualMainEnemyPortrait;
 
-    // enemyvisuals/enemyvisualmainenemyskippable.js
+    // enemyvisuals/enemyvisualmainenemyskippable.ts
     var EnemyVisualMainEnemySkippable: typeof enemyvisualsEnemyvisualmainenemyskippable.EnemyVisualMainEnemySkippable;
     type EnemyVisualMainEnemySkippable = enemyvisualsEnemyvisualmainenemyskippable.EnemyVisualMainEnemySkippable;
 
-    // enemyvisuals/enemyvisualmainenemyworth.js
+    // enemyvisuals/enemyvisualmainenemyworth.ts
     var EnemyVisualMainEnemyWorth: typeof enemyvisualsEnemyvisualmainenemyworth.EnemyVisualMainEnemyWorth;
     type EnemyVisualMainEnemyWorth = enemyvisualsEnemyvisualmainenemyworth.EnemyVisualMainEnemyWorth;
 
-    // enemyvisuals/enemyvisualmainmdt.js
+    // enemyvisuals/enemyvisualmainmdt.ts
     var EnemyVisualMainMDT: typeof enemyvisualsEnemyvisualmainmdt.EnemyVisualMainMDT;
     type EnemyVisualMainMDT = enemyvisualsEnemyvisualmainmdt.EnemyVisualMainMDT;
 
-    // enemyvisuals/enemyvisualmainnpctype.js
+    // enemyvisuals/enemyvisualmainnpctype.ts
     var EnemyVisualMainNpcType: typeof enemyvisualsEnemyvisualmainnpctype.EnemyVisualMainNpcType;
     type EnemyVisualMainNpcType = enemyvisualsEnemyvisualmainnpctype.EnemyVisualMainNpcType;
 
-    // enemyvisuals/modifiers/modifier.js
+    // enemyvisuals/modifiers/modifier.ts
     var EnemyVisualModifier: typeof enemyvisualsModifiersModifier.EnemyVisualModifier;
     type EnemyVisualModifier = enemyvisualsModifiersModifier.EnemyVisualModifier;
 
-    // enemyvisuals/modifiers/modifierraidmarker.js
+    // enemyvisuals/modifiers/modifierraidmarker.ts
     var EnemyVisualModifierRaidMarker: typeof enemyvisualsModifiersModifierraidmarker.EnemyVisualModifierRaidMarker;
     type EnemyVisualModifierRaidMarker = enemyvisualsModifiersModifierraidmarker.EnemyVisualModifierRaidMarker;
 
-    // enemyvisuals/modifiers/modifierteeming.js
+    // enemyvisuals/modifiers/modifierteeming.ts
     var EnemyVisualModifierTeeming: typeof enemyvisualsModifiersModifierteeming.EnemyVisualModifierTeeming;
     type EnemyVisualModifierTeeming = enemyvisualsModifiersModifierteeming.EnemyVisualModifierTeeming;
 
-    // enemyvisuals/modifiers/modifiertruesight.js
+    // enemyvisuals/modifiers/modifiertruesight.ts
     var EnemyVisualModifierTruesight: typeof enemyvisualsModifiersModifiertruesight.EnemyVisualModifierTruesight;
     type EnemyVisualModifierTruesight = enemyvisualsModifiersModifiertruesight.EnemyVisualModifierTruesight;
 

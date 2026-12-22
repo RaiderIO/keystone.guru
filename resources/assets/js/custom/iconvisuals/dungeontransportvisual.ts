@@ -1,9 +1,9 @@
-import {IconVisual} from './iconvisual.js';
+import {IconVisual} from './iconvisual.ts';
 
 /**
  * What a {@see DungeonTransportVisual} asks of the transport it draws, on top of {@see IconVisualOwner}.
  *
- * @typedef {import('./iconvisual.js').IconVisualOwner & {
+ * @typedef {import('./iconvisual.ts').IconVisualOwner & {
  *     travel: () => void,
  *     setMouseOver: (value: Boolean) => void,
  * }} DungeonTransportVisualOwner travel is called when the transport is clicked, setMouseOver when the cursor enters

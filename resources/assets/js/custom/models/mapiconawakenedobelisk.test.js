@@ -1,4 +1,4 @@
-import {MapIconAwakenedObeliskVisual} from '../iconvisuals/mapiconawakenedobeliskvisual.js';
+import {MapIconAwakenedObeliskVisual} from '../iconvisuals/mapiconawakenedobeliskvisual.ts';
 import {MapIcon} from './mapicon.ts';
 import {MapIconAwakenedObelisk} from './mapiconawakenedobelisk.ts';
 

@@ -3,7 +3,7 @@ import {DeleteMapState} from '../mapstate/deletemapstate.js';
 import {EditMapState} from '../mapstate/editmapstate.js';
 import {EnemySelection} from '../mapstate/enemyselection/enemyselection.js';
 import {KillZone} from '../models/killzone.ts';
-import {EnemyVisual} from './enemyvisual.js';
+import {EnemyVisual} from './enemyvisual.ts';
 
 // What EnemyVisual hands its canvas path. Methods are called off the prototype with a fake `this`,
 // like enemyvisual.test.js does, since the constructor pulls in the whole EnemyVisualMain* hierarchy.

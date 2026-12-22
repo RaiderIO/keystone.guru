@@ -4,7 +4,7 @@
 // ---------------------------------------------------------------------------
 
 import {c} from '../constants.ts';
-import {PolylineVisual} from './polylinevisual.js';
+import {PolylineVisual} from './polylinevisual.ts';
 
 global.$.extend = Object.assign;
 

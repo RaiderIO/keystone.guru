@@ -1,15 +1,15 @@
-import {EnemyVisual} from './enemyvisual.js';
-import {EnemyVisualMainEnemyClass} from './enemyvisualmainenemyclass.js';
-import {EnemyVisualMainEnemyForces} from './enemyvisualmainenemyforces.js';
-import {EnemyVisualMainEnemyGroup} from './enemyvisualmainenemygroup.js';
-import {EnemyVisualMainEnemyPortrait} from './enemyvisualmainenemyportrait.js';
-import {EnemyVisualMainEnemySkippable} from './enemyvisualmainenemyskippable.js';
-import {EnemyVisualMainEnemyWorth} from './enemyvisualmainenemyworth.js';
-import {EnemyVisualMainMDT} from './enemyvisualmainmdt.js';
-import {EnemyVisualMainNpcType} from './enemyvisualmainnpctype.js';
-import {EnemyVisualModifierRaidMarker} from './modifiers/modifierraidmarker.js';
-import {EnemyVisualModifierTeeming} from './modifiers/modifierteeming.js';
-import {EnemyVisualModifierTruesight} from './modifiers/modifiertruesight.js';
+import {EnemyVisual} from './enemyvisual.ts';
+import {EnemyVisualMainEnemyClass} from './enemyvisualmainenemyclass.ts';
+import {EnemyVisualMainEnemyForces} from './enemyvisualmainenemyforces.ts';
+import {EnemyVisualMainEnemyGroup} from './enemyvisualmainenemygroup.ts';
+import {EnemyVisualMainEnemyPortrait} from './enemyvisualmainenemyportrait.ts';
+import {EnemyVisualMainEnemySkippable} from './enemyvisualmainenemyskippable.ts';
+import {EnemyVisualMainEnemyWorth} from './enemyvisualmainenemyworth.ts';
+import {EnemyVisualMainMDT} from './enemyvisualmainmdt.ts';
+import {EnemyVisualMainNpcType} from './enemyvisualmainnpctype.ts';
+import {EnemyVisualModifierRaidMarker} from './modifiers/modifierraidmarker.ts';
+import {EnemyVisualModifierTeeming} from './modifiers/modifierteeming.ts';
+import {EnemyVisualModifierTruesight} from './modifiers/modifiertruesight.ts';
 
 // ---------------------------------------------------------------------------
 // EnemyVisual constructs its main visual and its modifiers by their bare global name, which the browser resolves on

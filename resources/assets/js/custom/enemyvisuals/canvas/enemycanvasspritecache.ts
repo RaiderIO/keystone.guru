@@ -1,5 +1,5 @@
 /**
- * @typedef {import('./enemycanvasstyleprobe.js').EnemyCanvasBoxStyle} EnemyCanvasBoxStyle
+ * @typedef {import('./enemycanvasstyleprobe.ts').EnemyCanvasBoxStyle} EnemyCanvasBoxStyle
  */
 
 /**

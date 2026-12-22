@@ -1,5 +1,5 @@
 import {DungeonMap} from '../dungeonmap.js';
-import {IconVisual} from '../iconvisuals/iconvisual.js';
+import {IconVisual} from '../iconvisuals/iconvisual.ts';
 import {Icon} from './icon.ts';
 
 // ---------------------------------------------------------------------------

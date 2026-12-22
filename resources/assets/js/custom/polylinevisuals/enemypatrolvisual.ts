@@ -1,6 +1,6 @@
 import {c} from '../constants.ts';
 import {createOffsetPolygon} from '../util.ts';
-import {PolylineVisual} from './polylinevisual.js';
+import {PolylineVisual} from './polylinevisual.ts';
 
 /**
  * Draws an enemy patrol: its route smoothed into an offset line, the dashes and arrow heads along it, and its

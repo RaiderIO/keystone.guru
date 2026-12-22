@@ -1,5 +1,5 @@
 import {c} from '../constants.ts';
-import {IconVisual} from './iconvisual.js';
+import {IconVisual} from './iconvisual.ts';
 
 /** @type {{iconSize: L.PointTuple, tooltipAnchor: L.PointTuple, popupAnchor: L.PointTuple}} */
 export let defaultDungeonFloorSwitchIconSettings = {iconSize: [32, 32], tooltipAnchor: [0, -16], popupAnchor: [0, -16]};
@@ -38,7 +38,7 @@ export let LeafletDungeonFloorSwitchMarkerRight = L.Marker.extend({
 /**
  * What a {@see DungeonFloorSwitchMarkerVisual} asks of the marker it draws, on top of {@see IconVisualOwner}.
  *
- * @typedef {import('./iconvisual.js').IconVisualOwner & {
+ * @typedef {import('./iconvisual.ts').IconVisualOwner & {
  *     switchFloor: () => void,
  *     setMouseOver: (value: Boolean) => void,
  * }} DungeonFloorSwitchMarkerVisualOwner switchFloor is called when the marker is clicked, setMouseOver when the

@@ -1,4 +1,4 @@
-import {EnemyCanvasStyleProbe} from './enemycanvasstyleprobe.js';
+import {EnemyCanvasStyleProbe} from './enemycanvasstyleprobe.ts';
 
 const STYLESHEET = `
     .enemy_icon { background-color: white; background-size: cover; }

@@ -1,8 +1,8 @@
 import {c} from '../constants.ts';
-import {KillZoneVisual} from './killzonevisual.js';
+import {KillZoneVisual} from './killzonevisual.ts';
 
-/** @typedef {import('./killzonevisual.js').KillZoneVisualOwner} KillZoneVisualOwner */
-/** @typedef {import('./killzonevisual.js').KillZoneVisualOptions} KillZoneVisualOptions */
+/** @typedef {import('./killzonevisual.ts').KillZoneVisualOwner} KillZoneVisualOwner */
+/** @typedef {import('./killzonevisual.ts').KillZoneVisualOptions} KillZoneVisualOptions */
 
 /**
  * Draws a pull in a live session: everything a {@see KillZoneVisual} draws, plus a line from the pull to each enemy

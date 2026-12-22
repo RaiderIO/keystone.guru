@@ -2,7 +2,7 @@ import {AFFIX_SHROUDED, NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
 import {Enemy} from '../models/enemy.ts';
 import {EnemyPatrol} from '../models/enemypatrol.ts';
-import {EnemyVisualIcon} from './enemyvisualicon.js';
+import {EnemyVisualIcon} from './enemyvisualicon.ts';
 
 /**
  * @typedef {Object} EnemyVisualMainTemplateData

@@ -6,7 +6,7 @@
 import offsetPolygon from 'offset-polygon';
 import {ConcaveHull} from '../concavehull.ts';
 import {createOffsetPolygon} from '../util.ts';
-import {HullPolylineVisual} from './hullpolylinevisual.js';
+import {HullPolylineVisual} from './hullpolylinevisual.ts';
 
 let arcSegments;
 

@@ -1,6 +1,6 @@
 import {ConcaveHull} from '../concavehull.ts';
 import {createOffsetPolygon} from '../util.ts';
-import {PolylineVisual} from './polylinevisual.js';
+import {PolylineVisual} from './polylinevisual.ts';
 
 /**
  * Draws a closed polyline as an offset hull around its points (enemy packs, mountable areas).

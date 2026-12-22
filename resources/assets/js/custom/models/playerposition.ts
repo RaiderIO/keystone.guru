@@ -1,4 +1,4 @@
-import {PlayerPositionVisual} from '../iconvisuals/playerpositionvisual.js';
+import {PlayerPositionVisual} from '../iconvisuals/playerpositionvisual.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {StateManager} from '../statemanager.ts';
 import {Attribute} from './attribute.ts';

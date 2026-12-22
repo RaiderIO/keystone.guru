@@ -2,7 +2,7 @@ import {isColorDark} from '../colorutil.ts';
 import {c} from '../constants.ts';
 import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
 import {getHandlebarsDefaultVariables} from '../util.ts';
-import {KillZoneGeometry} from './killzonegeometry.js';
+import {KillZoneGeometry} from './killzonegeometry.ts';
 
 /**
  * What a {@see KillZoneVisual} asks of the pull it draws.

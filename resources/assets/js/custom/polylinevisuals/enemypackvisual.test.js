@@ -3,8 +3,8 @@
 // stubbed on its prototype.
 // ---------------------------------------------------------------------------
 
-import {EnemyPackVisual} from './enemypackvisual.js';
-import {HullPolylineVisual} from './hullpolylinevisual.js';
+import {EnemyPackVisual} from './enemypackvisual.ts';
+import {HullPolylineVisual} from './hullpolylinevisual.ts';
 
 describe('EnemyPackVisual.createHullLayer', () => {
     let baseHullLayer = null;

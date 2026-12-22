@@ -1,6 +1,6 @@
 import {c} from '../constants.ts';
 import {getHandlebarsDefaultVariables} from '../util.ts';
-import {EnemyVisualMain} from './enemyvisualmain.js';
+import {EnemyVisualMain} from './enemyvisualmain.ts';
 
 export class EnemyVisualMainMDT extends EnemyVisualMain {
 

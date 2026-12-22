@@ -1,7 +1,7 @@
 // The truesight column reaches the browser as whatever the database driver and JSON serialization
 // produce (1, "1" or true); the icon must show for every truthy form, not only the integer 1.
 
-import {EnemyVisualModifierTruesight} from './modifiertruesight.js';
+import {EnemyVisualModifierTruesight} from './modifiertruesight.ts';
 
 function makeEnemyVisual(npc) {
     return {

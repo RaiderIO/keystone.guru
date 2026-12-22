@@ -1,7 +1,7 @@
 import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE, c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.js';
-import {KillZoneVisual} from '../killzonevisuals/killzonevisual.js';
+import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.ts';
+import {KillZoneVisual} from '../killzonevisuals/killzonevisual.ts';
 import {MapContext} from '../mapcontext/mapcontext.js';
 import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.js';
 import {StateManager} from '../statemanager.ts';

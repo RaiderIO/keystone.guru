@@ -1,6 +1,6 @@
 import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {DungeonStartVisual} from '../iconvisuals/dungeonstartvisual.js';
+import {DungeonStartVisual} from '../iconvisuals/dungeonstartvisual.ts';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {DungeonStart} from './dungeonstart.ts';
 import {VersionableMapObject} from './versionablemapobject.ts';

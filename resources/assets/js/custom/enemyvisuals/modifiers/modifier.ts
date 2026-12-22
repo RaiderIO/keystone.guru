@@ -1,6 +1,6 @@
 import {MapObject} from '../../models/mapobject.ts';
-import {EnemyVisual} from '../enemyvisual.js';
-import {EnemyVisualIcon} from '../enemyvisualicon.js';
+import {EnemyVisual} from '../enemyvisual.ts';
+import {EnemyVisualIcon} from '../enemyvisualicon.ts';
 
 /**
  * @typedef {Object} EnemyVisualModifierTemplateData

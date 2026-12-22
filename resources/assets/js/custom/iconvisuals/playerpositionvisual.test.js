@@ -1,5 +1,5 @@
 import {c} from '../constants.ts';
-import {PlayerPositionVisual} from './playerpositionvisual.js';
+import {PlayerPositionVisual} from './playerpositionvisual.ts';
 
 // ---------------------------------------------------------------------------
 // PlayerPositionVisual draws a live session player's marker and moves it. Handlebars is a recording stand-in, the

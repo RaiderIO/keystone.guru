@@ -1,4 +1,4 @@
-import {EnemyPatrolVisual} from '../polylinevisuals/enemypatrolvisual.js';
+import {EnemyPatrolVisual} from '../polylinevisuals/enemypatrolvisual.ts';
 import {EnemyPatrol} from './enemypatrol.ts';
 import {Polyline} from './polyline.ts';
 

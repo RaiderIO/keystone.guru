@@ -1,5 +1,5 @@
 import {c} from '../constants.ts';
-import {IconVisual, LeafletIconUnknown, LeafletIconUnknownDeleteMode, LeafletIconUnknownEditMode} from './iconvisual.js';
+import {IconVisual, LeafletIconUnknown, LeafletIconUnknownDeleteMode, LeafletIconUnknownEditMode} from './iconvisual.ts';
 
 // ---------------------------------------------------------------------------
 // IconVisual draws an icon's marker image and tooltip from what its owner tells it. The map states are recording

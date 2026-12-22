@@ -1,28 +1,29 @@
-import {getHandlebarsDefaultVariables} from '../util.ts';
-import {EnemyVisualMain} from './enemyvisualmain.js';
+import {NUMBER_STYLE_ENEMY_FORCES} from '../constants.ts';
+import {getFormattedPercentage, getHandlebarsDefaultVariables} from '../util.ts';
+import {EnemyVisualMain} from './enemyvisualmain.ts';
 
-export class EnemyVisualMainEnemyGroup extends EnemyVisualMain {
+export class EnemyVisualMainEnemyForces extends EnemyVisualMain {
 
     constructor(enemyvisual) {
         super(enemyvisual);
 
-        this.iconName = 'enemy_group';
+        this.iconName = 'enemy_forces';
     }
 
     _getValidIconNames() {
         // Nothing is valid, we don't work with icon names. One size fits all!
-        return ['enemy_group'];
+        return ['enemy_forces'];
     }
 
     _getTemplateData() {
-        console.assert(this instanceof EnemyVisualMainEnemyGroup, 'this is not an EnemyVisualMainEnemyGroup!', this);
+        console.assert(this instanceof EnemyVisualMainEnemyForces, 'this is not an EnemyVisualMainEnemyForces!', this);
 
         let data = super._getTemplateData();
 
         // Just append a single class
-        data.main_visual_outer_classes += ' enemy_icon_npc_enemy_group text-center';
+        data.main_visual_outer_classes += ' enemy_icon_npc_enemy_forces text-center';
         // Slightly hacky fix to get the enemy forces to show up properly (font was changed away from Leaflet default to site default for all others)
-        let template = Handlebars.templates['map_enemy_visual_enemy_group'];
+        let template = Handlebars.templates['map_enemy_visual_enemy_forces_template'];
 
         let displayText = this._getDisplayText();
         let mainVisualData = $.extend({}, getHandlebarsDefaultVariables(), {
@@ -41,7 +42,7 @@ export class EnemyVisualMainEnemyGroup extends EnemyVisualMain {
      */
     getCanvasContent() {
         return {
-            classes: 'enemy_icon_npc_enemy_group_inner',
+            classes: 'enemy_icon_npc_enemy_forces_inner',
             imageUrl: null,
             text: {value: this._getDisplayText(), classes: 'my-auto w-100', fontSize: this._getTextWidth()},
         };
@@ -61,8 +62,13 @@ export class EnemyVisualMainEnemyGroup extends EnemyVisualMain {
      * @private
      */
     _getDisplayText() {
-        let packGroup = this.enemyvisual.enemy.getPackGroup();
-        return packGroup === null ? `-` : `${packGroup}`;
+        if (this.isSpeedrunRequiredNpc()) {
+            return '1';
+        }
+
+        return getState().getMapNumberStyle() === NUMBER_STYLE_ENEMY_FORCES ?
+            `${this.enemyvisual.enemy.getEnemyForces()}` :
+            `${getFormattedPercentage(this.enemyvisual.enemy.getEnemyForces(), this.enemyvisual.map.enemyForcesManager.getEnemyForcesRequired())}`;
     }
 
     /**
@@ -72,7 +78,7 @@ export class EnemyVisualMainEnemyGroup extends EnemyVisualMain {
         super.refreshSize();
 
         let width = this._getTextWidth();
-        $(`#map_enemy_visual_${this.enemyvisual.enemy.id}_enemy_group`)
+        $(`#map_enemy_visual_${this.enemyvisual.enemy.id}_enemy_forces`)
             .css('font-size', `${width}px`)
         ;
     }
@@ -82,14 +88,14 @@ export class EnemyVisualMainEnemyGroup extends EnemyVisualMain {
      * @returns {*}
      */
     shouldRefreshOnNumberStyleChanged() {
-        return false;
+        return true;
     }
 
     /**
      * @returns {string}
      */
     getName() {
-        return 'EnemyVisualMainEnemyGroup';
+        return 'EnemyVisualMainEnemyForces';
     }
 
     cleanup() {

@@ -1,4 +1,4 @@
-import {EnemyVisualMainEnemyGroup} from './enemyvisualmainenemygroup.js';
+import {EnemyVisualMainEnemyGroup} from './enemyvisualmainenemygroup.ts';
 
 function makeFakeThis(packGroup) {
     return {

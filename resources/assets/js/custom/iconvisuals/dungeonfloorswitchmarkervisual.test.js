@@ -1,5 +1,5 @@
 import {c} from '../constants.ts';
-import {DungeonFloorSwitchMarkerVisual, LeafletDungeonFloorSwitchIcon} from './dungeonfloorswitchmarkervisual.js';
+import {DungeonFloorSwitchMarkerVisual, LeafletDungeonFloorSwitchIcon} from './dungeonfloorswitchmarkervisual.ts';
 
 // ---------------------------------------------------------------------------
 // DungeonFloorSwitchMarkerVisual draws a floor switch marker's line to its linked marker and hands its click and

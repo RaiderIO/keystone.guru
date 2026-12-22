@@ -2,7 +2,7 @@ import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {EnemyMapObjectGroup} from '../mapobjectgroups/enemymapobjectgroup.js';
-import {EnemyPatrolVisual} from '../polylinevisuals/enemypatrolvisual.js';
+import {EnemyPatrolVisual} from '../polylinevisuals/enemypatrolvisual.ts';
 import {getEnemyMapObjectGroup} from '../util.ts';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';

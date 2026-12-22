@@ -1,5 +1,5 @@
 import {Signalable} from '../signalable.ts';
-import {EnemyVisual} from './enemyvisual.js';
+import {EnemyVisual} from './enemyvisual.ts';
 
 export class EnemyVisualIcon extends Signalable {
     constructor(enemyvisual) {

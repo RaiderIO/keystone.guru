@@ -3,7 +3,7 @@
 // real RouteOverlayPolyline, the pull visual's redraw and remove are recorded on the real KillZoneVisual, and the
 // state hands out a floor the test can switch.
 // ---------------------------------------------------------------------------
-import {KillZoneVisual} from '../killzonevisuals/killzonevisual.js';
+import {KillZoneVisual} from '../killzonevisuals/killzonevisual.ts';
 import {RouteOverlay} from './routeoverlay.js';
 import {RouteOverlayPolyline} from './routeoverlaypolyline.js';
 

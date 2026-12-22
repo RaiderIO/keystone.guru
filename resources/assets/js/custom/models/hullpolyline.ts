@@ -1,5 +1,5 @@
 import {DungeonMap} from '../dungeonmap.js';
-import {HullPolylineVisual} from '../polylinevisuals/hullpolylinevisual.js';
+import {HullPolylineVisual} from '../polylinevisuals/hullpolylinevisual.ts';
 import {Polyline} from './polyline.ts';
 
 /**

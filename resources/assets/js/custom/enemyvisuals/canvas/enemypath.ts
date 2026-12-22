@@ -1,9 +1,9 @@
 import {RouteOverlayRing} from '../../routeoverlay/routeoverlayring.js';
-import {EnemyCanvasSpriteCache} from './enemycanvasspritecache.js';
+import {EnemyCanvasSpriteCache} from './enemycanvasspritecache.ts';
 
 /**
- * @typedef {import('./enemycanvasspritecache.js').EnemyCanvasSprite} EnemyCanvasSprite
- * @typedef {import('./enemycanvasstyleprobe.js').EnemyCanvasBoxStyle} EnemyCanvasBoxStyle
+ * @typedef {import('./enemycanvasspritecache.ts').EnemyCanvasSprite} EnemyCanvasSprite
+ * @typedef {import('./enemycanvasstyleprobe.ts').EnemyCanvasBoxStyle} EnemyCanvasBoxStyle
  * @typedef {import('../../routeoverlay/routeoverlayring.js').RouteOverlayRingArc} RouteOverlayRingArc
  */
 

@@ -1,6 +1,6 @@
 import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
+import {PolylineVisual} from '../polylinevisuals/polylinevisual.ts';
 import {Polyline} from './polyline.ts';
 
 L.Draw.Arrow = L.Draw.Polyline.extend({

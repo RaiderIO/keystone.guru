@@ -1,4 +1,4 @@
-import {EnemyVisualModifier} from './modifier.js';
+import {EnemyVisualModifier} from './modifier.ts';
 
 export class EnemyVisualModifierRaidMarker extends EnemyVisualModifier {
     constructor(enemyvisual, index) {

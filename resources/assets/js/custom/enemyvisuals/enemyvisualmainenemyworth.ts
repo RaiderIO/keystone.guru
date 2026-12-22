@@ -1,6 +1,6 @@
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
-import {EnemyVisualMain} from './enemyvisualmain.js';
+import {EnemyVisualMain} from './enemyvisualmain.ts';
 
 export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
     static RATING_GREAT = 'great';

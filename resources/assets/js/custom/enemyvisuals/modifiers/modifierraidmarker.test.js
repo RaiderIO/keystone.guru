@@ -1,4 +1,4 @@
-import {EnemyVisualModifierRaidMarker} from './modifierraidmarker.js';
+import {EnemyVisualModifierRaidMarker} from './modifierraidmarker.ts';
 
 function makeEnemyVisual(raidMarkerKey) {
     return {

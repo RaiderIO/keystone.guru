@@ -12,7 +12,7 @@
 import {registerTranslationHelper} from '../handlebars-translation-helper.ts';
 
 // jQuery: `util.ts` registers plugins via `$.fn.*` at load time, the model
-// classes use `$.inArray` for membership checks, and dungeonfloorswitchmarkervisual.js builds its icons with a
+// classes use `$.inArray` for membership checks, and dungeonfloorswitchmarkervisual.ts builds its icons with a
 // shallow `$.extend` at load time.
 globalThis.$ = globalThis.$ ?? {
     fn: {},

@@ -10,7 +10,7 @@ import {MapObject} from '../models/mapobject.ts';
 import {RouteOverlayRing} from '../routeoverlay/routeoverlayring.js';
 import {Signalable} from '../signalable.ts';
 import {getDistanceSquared, getEnemyMapObjectGroup, getHandlebarsDefaultVariables, removeStrayTooltips} from '../util.ts';
-import {EnemyCanvasStyleProbe} from './canvas/enemycanvasstyleprobe.js';
+import {EnemyCanvasStyleProbe} from './canvas/enemycanvasstyleprobe.ts';
 
 export class EnemyVisual extends Signalable {
     static SIGNALS = Object.freeze({
@@ -870,7 +870,7 @@ export class EnemyVisual extends Signalable {
     }
 
     /**
-     * @returns {import('./canvas/enemypath.js').EnemyPath|null} The path drawing this enemy, or null when enemies are DOM markers.
+     * @returns {import('./canvas/enemypath.ts').EnemyPath|null} The path drawing this enemy, or null when enemies are DOM markers.
      */
     getCanvasPath() {
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
@@ -897,7 +897,7 @@ export class EnemyVisual extends Signalable {
     /**
      * Hands the enemy's current size, borders, opacity, image, text, badges and selection halo to its
      * canvas path.
-     * @param {import('./canvas/enemypath.js').EnemyPath} canvasPath
+     * @param {import('./canvas/enemypath.ts').EnemyPath} canvasPath
      * @private
      */
     _refreshCanvasPath(canvasPath) {

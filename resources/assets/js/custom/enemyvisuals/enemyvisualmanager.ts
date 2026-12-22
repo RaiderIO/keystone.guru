@@ -3,7 +3,7 @@ import {Signalable} from '../signalable.ts';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {EnemyPatrolMapObjectGroup} from '../mapobjectgroups/enemypatrolmapobjectgroup.js';
 import {EnemyForcesCheckpointMapObjectGroup} from '../mapobjectgroups/enemyforcescheckpointmapobjectgroup.js';
-import {EnemyMarkerCuller} from './enemymarkerculler.js';
+import {EnemyMarkerCuller} from './enemymarkerculler.ts';
 
 // Time budget (ms) for a single frame of the RafWorkQueue draining _visualRefreshQueue before it
 // re-queues itself for the next frame. Chosen to leave headroom in a 16.7ms (60fps) frame for

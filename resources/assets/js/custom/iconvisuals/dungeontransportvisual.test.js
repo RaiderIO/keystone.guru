@@ -1,4 +1,4 @@
-import {DungeonTransportVisual} from './dungeontransportvisual.js';
+import {DungeonTransportVisual} from './dungeontransportvisual.ts';
 
 // ---------------------------------------------------------------------------
 // DungeonTransportVisual draws a transport's line to its partner and its path, and hands its click and hover to the

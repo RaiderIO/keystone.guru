@@ -7,7 +7,7 @@ import {RaidMarkerSelectMapState} from '../mapstate/raidmarkerselectmapstate.js'
 import {Enemy} from '../models/enemy.ts';
 import {KillZone} from '../models/killzone.ts';
 import {RouteOverlayRing} from '../routeoverlay/routeoverlayring.js';
-import {EnemyVisual} from './enemyvisual.js';
+import {EnemyVisual} from './enemyvisual.ts';
 
 // EnemyVisual#_cleanupCircleMenu is the only place that ends RaidMarkerSelectMapState, so it must run
 // even when the circle menu's DOM is already gone (#3703).

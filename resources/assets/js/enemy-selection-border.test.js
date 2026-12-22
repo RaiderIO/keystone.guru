@@ -53,7 +53,7 @@ describe('enemy selection border box model (#3696)', () => {
     });
 
     test('selectionWrapper_givenBundleCascade_computesBorderBox', () => {
-        // enemyvisual.js applies both classes together; the app override must
+        // enemyvisual.ts applies both classes together; the app override must
         // win over leaflet.draw's content-box or the wrapper grows 16px past
         // the icon, leaving the border gapped on the right/bottom.
         const wrapper = createStyledElement('selected_enemy_icon leaflet-edit-marker-selected');
@@ -100,7 +100,7 @@ describe('enemy selection border box model (#3696)', () => {
     });
 
     test('enemySelectionWrapper_givenPlainMarkerRoot_recentersByBorderWidth', () => {
-        // enemyvisual.js nests the selection wrapper a level below the marker root, so the enemy
+        // enemyvisual.ts nests the selection wrapper a level below the marker root, so the enemy
         // half of the pull-back matches it as a descendant rather than a direct child
         document.head.innerHTML = `<style>${vendorCss}</style><style>${appCss}</style>`;
         document.body.innerHTML = '<div class="leaflet-marker-icon"><div><div id="subject" class="selected_enemy_icon leaflet-edit-marker-selected"></div></div></div>';
@@ -146,7 +146,7 @@ describe('enemy selection border box model (#3696)', () => {
         // The CSS override and this +8 (2 x 4px dashed border) are two halves
         // of one contract; guard the JS half so they cannot drift apart
         // silently.
-        const enemyVisualJs = fs.readFileSync(path.join(ROOT, 'resources/assets/js/custom/enemyvisuals/enemyvisual.js'), 'utf8');
+        const enemyVisualJs = fs.readFileSync(path.join(ROOT, 'resources/assets/js/custom/enemyvisuals/enemyvisual.ts'), 'utf8');
 
         expect(enemyVisualJs).toMatch(/outerWidth\s*\+\s*8/);
         expect(enemyVisualJs).toMatch(/outerHeight\s*\+\s*8/);

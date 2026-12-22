@@ -8,7 +8,7 @@ import {ConcaveHull} from '../concavehull.ts';
 import {c, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER, MAP_OBJECT_GROUP_ENEMY} from '../constants.ts';
 import {DungeonFloorSwitchMarker} from '../models/dungeonfloorswitchmarker.ts';
 import {createOffsetPolygon} from '../util.ts';
-import {KillZoneGeometry} from './killzonegeometry.js';
+import {KillZoneGeometry} from './killzonegeometry.ts';
 
 const CURRENT_FLOOR_ID = 1;
 const OTHER_FLOOR_ID = 2;

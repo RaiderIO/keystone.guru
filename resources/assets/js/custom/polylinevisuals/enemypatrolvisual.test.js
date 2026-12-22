@@ -7,7 +7,7 @@
 import offsetPolygon from 'offset-polygon';
 import {c} from '../constants.ts';
 import {createOffsetPolygon} from '../util.ts';
-import {EnemyPatrolVisual} from './enemypatrolvisual.js';
+import {EnemyPatrolVisual} from './enemypatrolvisual.ts';
 
 global.$.extend = Object.assign;
 

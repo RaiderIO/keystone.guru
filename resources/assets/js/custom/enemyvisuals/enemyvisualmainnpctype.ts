@@ -1,5 +1,5 @@
 import {Enemy} from '../models/enemy.ts';
-import {EnemyVisualMain} from './enemyvisualmain.js';
+import {EnemyVisualMain} from './enemyvisualmain.ts';
 
 export class EnemyVisualMainNpcType extends EnemyVisualMain {
 

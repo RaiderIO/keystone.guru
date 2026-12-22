@@ -13,7 +13,7 @@
 // instance instead - the same recipe used by dungeonmap.test.js - and seed only the fields the
 // method under test reads.
 import {RafWorkQueue} from '../rafworkqueue.ts';
-import {EnemyVisualManager} from './enemyvisualmanager.js';
+import {EnemyVisualManager} from './enemyvisualmanager.ts';
 
 function createManager() {
     const manager = Object.create(EnemyVisualManager.prototype);
