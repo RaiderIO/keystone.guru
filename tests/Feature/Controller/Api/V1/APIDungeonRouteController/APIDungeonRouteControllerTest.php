@@ -4,6 +4,7 @@ namespace Tests\Feature\Controller\Api\V1\APIDungeonRouteController;
 
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\KillZone\KillZone;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\User;
@@ -166,6 +167,33 @@ final class APIDungeonRouteControllerTest extends APIPublicTestCase
             $response->assertOk();
             $response->assertJsonPath('data.publicKey', $dungeonRoute->public_key);
             $this->assertTrue($dungeonRoute->refresh()->last_accessed_at?->isToday() ?? false);
+        } finally {
+            $dungeonRoute?->delete();
+        }
+    }
+
+    #[Test]
+    public function show_givenChainedPulls_returnsWhichPullsReallyAreChained(): void
+    {
+        // Arrange
+        Queue::fake();
+        $dungeonRoute = null;
+
+        try {
+            $dungeonRoute = DungeonRoute::factory()->create([
+                'author_id'  => 1,
+                'expires_at' => null,
+            ]);
+            foreach ([1 => true, 2 => true, 3 => false] as $index => $chained) {
+                KillZone::factory()->create(['dungeon_route_id' => $dungeonRoute->id, 'floor_id' => null, 'lat' => null, 'lng' => null, 'index' => $index, 'chained' => $chained]);
+            }
+
+            // Act
+            $response = $this->getJson(route('api.v1.route.show', ['dungeonRoute' => $dungeonRoute]));
+
+            // Assert - the first pull has nothing to chain into
+            $response->assertOk();
+            $this->assertSame([false, true, false], array_column($response->json('data.pulls'), 'chained'));
         } finally {
             $dungeonRoute?->delete();
         }

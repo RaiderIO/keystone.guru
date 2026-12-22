@@ -186,6 +186,8 @@ class KillZoneService implements KillZoneServiceInterface
         if (!$killZone->exists) {
             // The primary key is always assigned by the database, never taken from the request
             unset($data['id']);
+            // Named explicitly: the created model, which is returned and broadcast, does not know the column's default
+            $data['chained'] ??= false;
             $killZone = KillZone::create($data);
             $success  = true;
         } else {

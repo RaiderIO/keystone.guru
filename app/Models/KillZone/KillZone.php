@@ -33,6 +33,7 @@ use stdClass;
  * @property int        $index
  * @property float|null $lat
  * @property float|null $lng
+ * @property bool       $chained          Pulled before the previous pull dies; read isEffectivelyChained() for whether that has an effect
  *
  * @property DungeonRoute                           $dungeonRoute
  * @property Floor                                  $floor
@@ -65,6 +66,7 @@ class KillZone extends Model implements BelongsToDungeonRouteInterface
         'lat',
         'lng',
         'index',
+        'chained',
         'enemies',
         'spells',
         'killzone_paths',
@@ -81,6 +83,7 @@ class KillZone extends Model implements BelongsToDungeonRouteInterface
         'index',
         'lat',
         'lng',
+        'chained',
         'updated_at',
         'created_at',
     ];
@@ -95,6 +98,7 @@ class KillZone extends Model implements BelongsToDungeonRouteInterface
             'index'            => 'integer',
             'lat'              => 'float',
             'lng'              => 'float',
+            'chained'          => 'boolean',
         ];
     }
 
@@ -136,6 +140,17 @@ class KillZone extends Model implements BelongsToDungeonRouteInterface
     public function floor(): BelongsTo
     {
         return $this->belongsTo(Floor::class);
+    }
+
+    /**
+     * Whether this pull really is chained into the pull before it. The first pull of a route keeps its flag, but has
+     * nothing to chain into. KillZone.getChainedPreviousKillZone() is the same rule for the map.
+     *
+     * @param Collection<int, KillZone> $killZones Every pull of the route.
+     */
+    public function isEffectivelyChained(Collection $killZones): bool
+    {
+        return $this->chained && $killZones->contains(fn(KillZone $killZone): bool => $killZone->index < $this->index);
     }
 
     /**

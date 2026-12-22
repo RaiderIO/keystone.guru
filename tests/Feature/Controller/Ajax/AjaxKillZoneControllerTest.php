@@ -1765,4 +1765,136 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
         DungeonRouteChange::query()->where('dungeon_route_id', $route->id)->delete();
         $route->delete();
     }
+
+    #[Test]
+    public function store_givenChained_savesAndReturnsIt(): void
+    {
+        // Arrange
+        $killZone = $this->createChainableKillZone(2, false);
+
+        try {
+            // Act
+            $response = $this->put(sprintf('/ajax/%s/killzone/%d', $this->dungeonRoute->public_key, $killZone->id), [
+                'color'   => '#ff0000',
+                'index'   => 2,
+                'chained' => '1',
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $response->assertJsonPath('chained', true);
+            $this->assertTrue(self::freshModel($killZone)->chained);
+        } finally {
+            $killZone->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenNoChained_keepsTheFlagOfThePull(): void
+    {
+        // Arrange - a page that was loaded before the flag existed does not send it
+        $killZone = $this->createChainableKillZone(2, true);
+
+        try {
+            // Act
+            $response = $this->put(sprintf('/ajax/%s/killzone/%d', $this->dungeonRoute->public_key, $killZone->id), [
+                'color' => '#ff0000',
+                'index' => 2,
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame('#ff0000', self::freshModel($killZone)->color);
+            $this->assertTrue(self::freshModel($killZone)->chained);
+        } finally {
+            $killZone->delete();
+        }
+    }
+
+    #[Test]
+    public function storeAll_givenChained_savesIt(): void
+    {
+        // Arrange - what the map sends after a pull was deleted
+        $chainedKillZone   = $this->createChainableKillZone(3, false);
+        $unchainedKillZone = $this->createChainableKillZone(4, true);
+
+        try {
+            // Act
+            $response = $this->put(sprintf('/ajax/%s/killzone/mass', $this->dungeonRoute->public_key), [
+                'killzones' => [
+                    ['id' => $chainedKillZone->id, 'color' => '#ff0000', 'index' => 2, 'chained' => '1'],
+                    ['id' => $unchainedKillZone->id, 'color' => '#ff0000', 'index' => 3, 'chained' => '0'],
+                ],
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertTrue(self::freshModel($chainedKillZone)->chained);
+            $this->assertFalse(self::freshModel($unchainedKillZone)->chained);
+        } finally {
+            $chainedKillZone->delete();
+            $unchainedKillZone->delete();
+        }
+    }
+
+    #[Test]
+    public function storeAll_givenAReorder_keepsTheFlagOfAChainedPullThatBecomesFirst(): void
+    {
+        // Arrange
+        $firstKillZone   = $this->createChainableKillZone(1, false);
+        $chainedKillZone = $this->createChainableKillZone(2, true);
+
+        try {
+            // Act
+            $response = $this->put(sprintf('/ajax/%s/killzone/mass', $this->dungeonRoute->public_key), [
+                'killzones' => [
+                    ['id' => $chainedKillZone->id, 'color' => '#ff0000', 'index' => 1],
+                    ['id' => $firstKillZone->id, 'color' => '#ff0000', 'index' => 2],
+                ],
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame(1, self::freshModel($chainedKillZone)->index);
+            $this->assertTrue(self::freshModel($chainedKillZone)->chained);
+            $this->assertFalse(self::freshModel($firstKillZone)->chained);
+        } finally {
+            $firstKillZone->delete();
+            $chainedKillZone->delete();
+        }
+    }
+
+    #[Test]
+    public function storeAll_givenChainedThatIsNoBoolean_returnsValidationError(): void
+    {
+        // Arrange
+        $killZone = $this->createChainableKillZone(2, false);
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/mass', $this->dungeonRoute->public_key), [
+                'killzones' => [
+                    ['id' => $killZone->id, 'color' => '#ff0000', 'index' => 2, 'chained' => 'sometimes'],
+                ],
+            ]);
+
+            // Assert
+            $response->assertJsonValidationErrorFor('killzones.0.chained');
+            $this->assertFalse(self::freshModel($killZone)->chained);
+        } finally {
+            $killZone->delete();
+        }
+    }
+
+    private function createChainableKillZone(int $index, bool $chained): KillZone
+    {
+        return KillZone::factory()->create([
+            'dungeon_route_id' => $this->dungeonRoute->id,
+            'floor_id'         => null,
+            'lat'              => null,
+            'lng'              => null,
+            'index'            => $index,
+            'chained'          => $chained,
+        ]);
+    }
 }

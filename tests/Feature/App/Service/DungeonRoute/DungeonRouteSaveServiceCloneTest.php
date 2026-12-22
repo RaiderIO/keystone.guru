@@ -6,6 +6,7 @@ use App\Models\CharacterClassSpecialization;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
+use App\Models\KillZone\KillZone;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
 use App\Models\PublishedState;
@@ -333,6 +334,36 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             $this->cleanupRoute($source);
             $author->delete();
             $authenticated->delete();
+        }
+    }
+
+    #[Test]
+    public function cloneRoute_givenChainedPull_copiesTheFlagToTheClone(): void
+    {
+        // Arrange
+        $author = User::factory()->create();
+        $source = DungeonRoute::factory()->create(['author_id' => $author->id]);
+        foreach ([1 => false, 2 => true] as $index => $chained) {
+            KillZone::factory()->create(['dungeon_route_id' => $source->id, 'floor_id' => null, 'lat' => null, 'lng' => null, 'index' => $index, 'chained' => $chained]);
+        }
+
+        $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
+        $thumbnailService->method('copyThumbnails')->willReturn(null);
+
+        $clone = null;
+
+        try {
+            // Act
+            $clone = $this->buildService(thumbnailService: $thumbnailService)->cloneRoute($source, $author);
+
+            // Assert
+            $this->assertSame([1 => false, 2 => true], $clone->killZones()->get()->pluck('chained', 'index')->all());
+        } finally {
+            if ($clone?->id !== null) {
+                $this->cleanupRoute($clone);
+            }
+            $this->cleanupRoute($source);
+            $author->delete();
         }
     }
 }

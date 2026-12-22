@@ -40,9 +40,11 @@ class DungeonRouteResource extends DungeonRouteSummaryResource
     #[Override]
     public function toArray(Request $request): array
     {
+        $killZones = $this->killZones()->with(['killZoneEnemies.npc.npcEnemyForces', 'dungeonRoute'])->get();
+
         return array_insert_after(parent::toArray($request), 'expiresAt', [
-            'pulls' => $this->killZones()->with(['killZoneEnemies.npc.npcEnemyForces', 'dungeonRoute'])->get()->map(
-                fn(KillZone $killZone) => new KillZoneResource($killZone),
+            'pulls' => $killZones->map(
+                fn(KillZone $killZone) => new KillZoneResource($killZone, $killZones),
             )->toArray(),
         ]);
     }

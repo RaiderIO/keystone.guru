@@ -12,6 +12,7 @@ use App\Models\PublishedState;
 use App\Models\Spell\Spell;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use Illuminate\Support\Collection;
 
 /**
  * Formats one of the caller's own routes for MCP tool output. Kill areas are returned in in-game coordinates.
@@ -91,14 +92,15 @@ readonly class DungeonRouteFormatter
             'enemy_forces'                  => $dungeonRoute->getEnemyForces(),
             'enemy_forces_required'         => $mappingVersion->enemy_forces_required,
             'enemy_forces_required_teeming' => $mappingVersion->enemy_forces_required_teeming,
-            'pulls'                         => $dungeonRoute->killZones->map($this->formatPull(...))->values()->all(),
+            'pulls'                         => $dungeonRoute->killZones->map(fn(KillZone $killZone) => $this->formatPull($killZone, $dungeonRoute->killZones))->values()->all(),
         ]);
     }
 
     /**
+     * @param  Collection<int, KillZone> $killZones Every pull of the route.
      * @return array<string, mixed>
      */
-    public function formatPull(KillZone $killZone): array
+    public function formatPull(KillZone $killZone, Collection $killZones): array
     {
         $killArea = null;
         if ($killZone->hasKillArea()) {
@@ -118,8 +120,11 @@ readonly class DungeonRouteFormatter
             'index'       => $killZone->index,
             'color'       => $killZone->color,
             'description' => $killZone->description,
-            'enemy_ids'   => $killZone->killZoneEnemies->pluck('enemy_id')->map(static fn($id) => (int)$id)->sort()->values()->all(),
-            'spells'      => $killZone->spells->map(static fn(Spell $spell) => [
+            'chained'     => $killZone->chained,
+            // Apart from the flag itself, which the first pull keeps without it having an effect
+            'effectively_chained' => $killZone->isEffectivelyChained($killZones),
+            'enemy_ids'           => $killZone->killZoneEnemies->pluck('enemy_id')->map(static fn($id) => (int)$id)->sort()->values()->all(),
+            'spells'              => $killZone->spells->map(static fn(Spell $spell) => [
                 'id'   => $spell->id,
                 'name' => __($spell->name ?? ''),
             ])->values()->all(),

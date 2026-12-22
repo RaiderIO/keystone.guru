@@ -3,6 +3,7 @@
 namespace Tests\Feature\Mcp\Tools\Route;
 
 use App\Mcp\Servers\KeystoneGuruServer;
+use App\Mcp\Tools\Route\GetRouteTool;
 use App\Mcp\Tools\Route\RemovePullTool;
 use App\Mcp\Tools\Route\ReorderPullsTool;
 use App\Models\KillZone\KillZone;
@@ -154,5 +155,30 @@ final class PullOrderToolsTest extends McpTestCase
         // Assert
         $response->assertHasErrors([__('mcp.error.pull_not_found', ['pull' => $otherPull->id])]);
         $this->assertNotNull(KillZone::find($otherPull->id));
+    }
+
+    #[Test]
+    public function remove_givenThePullBeforeAChainedOne_keepsTheFlagWithoutAnEffect(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $user                       = $this->actingAsMcpUser($this->createUser());
+        $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
+        $packs                      = $this->getPacksWithEnemies($mappingVersion, 3);
+        $pulls                      = collect($packs)->map(fn($pack, int $i) => $this->createPull($dungeonRoute, $i + 1, $pack->enemies->pluck('id')->all()));
+        self::itemAt($pulls, 1)->update(['chained' => true]);
+
+        // Act
+        KeystoneGuruServer::tool(RemovePullTool::class, [
+            'route'   => $dungeonRoute->public_key,
+            'pull_id' => self::itemAt($pulls, 0)->id,
+        ])->assertHasNoErrors();
+        $response = KeystoneGuruServer::tool(GetRouteTool::class, ['route' => $dungeonRoute->public_key]);
+
+        // Assert
+        $this->assertSame([
+            ['index' => 1, 'chained' => true, 'effectively_chained' => false],
+            ['index' => 2, 'chained' => false, 'effectively_chained' => false],
+        ], array_map(static fn(array $pull) => array_intersect_key($pull, ['index' => true, 'chained' => true, 'effectively_chained' => true]), $this->structuredContent($response)['pulls']));
     }
 }

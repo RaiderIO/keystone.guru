@@ -1,0 +1,169 @@
+// The chained band of a row and the toggle in the workbench, on the real templates' markup hooks and the real jQuery.
+import {KillZone} from '../../../../models/killzone.ts';
+import {PullWorkBench} from '../editsidebar/pullworkbench.js';
+import {RowElementKillZone} from './rowelementkillzone.js';
+
+const fs = require('fs');
+const path = require('path');
+const jQuery = require('jquery');
+
+describe('chained pull in the sidebar', () => {
+    const previous = {};
+    let group;
+    let map;
+
+    beforeEach(() => {
+        ['$', 'getState', 'lang', 'getFormattedPercentage', '_'].forEach((name) => (previous[name] = globalThis[name]));
+        globalThis.$ = jQuery;
+        jQuery.fn.refreshTooltips = function () {
+            return this;
+        };
+        globalThis._ = require('lodash');
+        globalThis.lang = {get: (key) => key};
+        globalThis.getState = () => ({getKillZonesNumberStyle: () => null, getSanitizeAllowedDomains: () => []});
+
+        group = {objects: {}, findMapObjectById: (id) => group.objects[id] ?? null};
+        map = {
+            mapObjectGroupManager: {
+                getKillZoneMapObjectGroup: () => group,
+                getEnemyMapObjectGroup: () => ({objects: {}}),
+            },
+        };
+        document.body.innerHTML = '';
+    });
+
+    afterEach(() => {
+        Object.keys(previous).forEach((name) => (globalThis[name] = previous[name]));
+        delete jQuery.fn.refreshTooltips;
+        document.body.innerHTML = '';
+    });
+
+    function addPull(id, index, chained) {
+        const killZone = Object.assign(Object.create(KillZone.prototype), {
+            id, index, chained, map, enemies: [], description: '', _chainedRevision: 0,
+            getEnemyForces: () => 0,
+            getShroudedEnemyStacksCumulative: () => 0,
+            save: vi.fn(),
+        });
+        group.objects[id] = killZone;
+        $(document.body).append(`<div id="map_killzonessidebar_killzone_${id}" class="map_killzonessidebar_killzone" data-id="${id}"></div>`);
+
+        return killZone;
+    }
+
+    function updateRow(killZone) {
+        Object.assign(Object.create(RowElementKillZone.prototype), {killZone, map}).updateText();
+    }
+
+    const isRowChained = (killZone) => $(`#map_killzonessidebar_killzone_${killZone.id}`).hasClass('chained');
+
+    function openWorkBench(killZone) {
+        $(document.body).append(`<div id="map_killzonessidebar_killzone_chained_label">
+            <button id="map_killzonessidebar_killzone_chained"></button>
+        </div>`);
+        const sidebar = {_updatePullTexts: vi.fn()};
+        const workBench = Object.assign(Object.create(PullWorkBench.prototype), {killZone, killZonesSidebar: sidebar});
+        workBench._initChainedButton();
+
+        return {workBench, sidebar, $button: $('#map_killzonessidebar_killzone_chained')};
+    }
+
+    test('updateText_givenChainedPull_joinsItsRowAndDropsTheJoinAgain', () => {
+        // Arrange
+        addPull(1, 1, false);
+        const second = addPull(2, 2, true);
+
+        // Act
+        updateRow(second);
+        const whileChained = isRowChained(second);
+        second.setChained(false);
+        updateRow(second);
+
+        // Assert
+        expect(whileChained).toBe(true);
+        expect(isRowChained(second)).toBe(false);
+    });
+
+    test('updateText_givenChainedPullThatBecameTheFirst_hasNoJoin', () => {
+        // Arrange
+        const first = addPull(1, 1, false);
+        const second = addPull(2, 2, true);
+        updateRow(second);
+        const beforeDelete = isRowChained(second);
+
+        // Act
+        delete group.objects[first.id];
+        second.setIndex(1);
+        updateRow(second);
+
+        // Assert
+        expect(beforeDelete).toBe(true);
+        expect(isRowChained(second)).toBe(false);
+        expect(second.chained).toBe(true);
+    });
+
+    test('updateText_givenARowThatIsBeingDragged_marksBothCopiesOfIt', () => {
+        // Arrange
+        addPull(1, 1, false);
+        const second = addPull(2, 2, true);
+        $(`#map_killzonessidebar_killzone_2`).clone().addClass('draggable--original').appendTo(document.body);
+
+        // Act
+        updateRow(second);
+
+        // Assert
+        expect($('[data-id="2"].chained')).toHaveLength(2);
+    });
+
+    test('chainedButton_givenClicks_togglesSavesAndTellsTheStateToAssistiveTechnology', () => {
+        // Arrange
+        addPull(1, 1, false);
+        const second = addPull(2, 2, false);
+        const {$button, sidebar, workBench} = openWorkBench(second);
+        sidebar._updatePullTexts.mockImplementation(() => workBench.refreshChainedButton());
+        const pressedBefore = $button.attr('aria-pressed');
+
+        // Act
+        $button.trigger('click');
+        const chainedAfterOne = second.chained;
+        const pressedAfterOne = $button.attr('aria-pressed');
+        $button.trigger('click');
+
+        // Assert
+        expect([pressedBefore, pressedAfterOne, $button.attr('aria-pressed')]).toEqual(['false', 'true', 'false']);
+        expect(chainedAfterOne).toBe(true);
+        expect(second.chained).toBe(false);
+        expect(second.save).toHaveBeenCalledTimes(2);
+    });
+
+    test('chainedButton_givenTheFirstPull_isDisabledAndNotPressedUntilThePullMoves', () => {
+        // Arrange
+        const first = addPull(1, 1, true);
+        const second = addPull(2, 2, false);
+        const {$button, workBench} = openWorkBench(first);
+        const whileFirst = {disabled: $button.prop('disabled'), pressed: $button.attr('aria-pressed')};
+
+        // Act
+        first.setIndex(2);
+        second.setIndex(1);
+        workBench.refreshChainedButton();
+
+        // Assert
+        expect(whileFirst).toEqual({disabled: true, pressed: 'false'});
+        expect($button.prop('disabled')).toBe(false);
+        expect($button.attr('aria-pressed')).toBe('true');
+    });
+
+    test.each(['edit', 'view'])('rowTemplate_given%sMode_namesTheJoinInTextAndHasNoToggle', (mode) => {
+        // Arrange
+        const file = path.resolve('resources/assets/js/handlebars', `map_killzonessidebar_killzone_row_${mode}_template.handlebars`);
+
+        // Act
+        const $chained = $(fs.readFileSync(file, 'utf8')).find('.map_killzonessidebar_killzone_chained');
+
+        // Assert
+        expect($chained).toHaveLength(1);
+        expect($chained.find('.visually-hidden').text()).toBe("{{t 'kill_zone_chained_label'}}");
+        expect($chained.find('button')).toHaveLength(0);
+    });
+});
