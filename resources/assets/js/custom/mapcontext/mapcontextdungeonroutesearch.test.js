@@ -1,7 +1,7 @@
 import * as constants from '../constants.ts';
 import {fakeMapObjectGroupManager} from '../../test/fixtures/mapObjectGroupManager.js';
 import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
-import {MapContextDungeonRouteSearch} from './mapcontextdungeonroutesearch.js';
+import {MapContextDungeonRouteSearch} from './mapcontextdungeonroutesearch.ts';
 
 const mapObjectGroups = {};
 const redrawMapContents = vi.fn();

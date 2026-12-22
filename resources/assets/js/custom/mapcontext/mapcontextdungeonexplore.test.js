@@ -1,6 +1,6 @@
 import {DUNGEON_DIFFICULTY_10_MAN, DUNGEON_DIFFICULTY_25_MAN} from '../constants.ts';
 import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
-import {MapContextDungeonExplore} from './mapcontextdungeonexplore.js';
+import {MapContextDungeonExplore} from './mapcontextdungeonexplore.ts';
 
 describe('MapContextDungeonExplore', () => {
     test('getDungeonDifficulty_givenANewMapContext_returns10Man', () => {

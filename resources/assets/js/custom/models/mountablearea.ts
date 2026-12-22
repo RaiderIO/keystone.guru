@@ -1,6 +1,6 @@
 import {MOVEMENT_SPEED_MOUNTED, c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.ts';
 import {Attribute} from './attribute.ts';
 import {HullPolyline} from './hullpolyline.ts';
 

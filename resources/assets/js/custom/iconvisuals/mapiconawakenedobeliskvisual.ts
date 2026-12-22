@@ -11,7 +11,7 @@ export class MapIconAwakenedObeliskVisual extends IconVisual {
         this.owner.getVisualLayer()!.on('click', () => {
             if (this.map.getMapState() === null) {
                 this.map.setMapState(
-                    new AddAwakenedObeliskGatewayMapState(this.map, this.owner)
+                    new AddAwakenedObeliskGatewayMapState(this.map, this.owner as MapIcon)
                 );
             }
         });

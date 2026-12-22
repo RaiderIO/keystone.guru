@@ -1,5 +1,5 @@
 import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
-import {MapContextDungeonRouteCompare} from './mapcontextdungeonroutecompare.js';
+import {MapContextDungeonRouteCompare} from './mapcontextdungeonroutecompare.ts';
 
 describe('MapContextDungeonRouteCompare', () => {
     test('getDungeonRoutes_givenRoutesInThePayload_returnsThemInOrder', () => {

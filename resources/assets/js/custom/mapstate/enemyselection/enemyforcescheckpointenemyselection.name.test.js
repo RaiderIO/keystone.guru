@@ -1,5 +1,5 @@
 import {NUMBER_STYLE_ENEMY_FORCES} from '../../constants.ts';
-import {EnemyForcesCheckpointEnemySelection} from './enemyforcescheckpointenemyselection.js';
+import {EnemyForcesCheckpointEnemySelection} from './enemyforcescheckpointenemyselection.ts';
 
 // The snackbar shown while an admin assigns enemies to a checkpoint names which checkpoint is being
 // edited. That name is stored as a translation key (e.g. "mapping.checkpoints.df.ruby_life_pools.

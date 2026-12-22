@@ -1,7 +1,7 @@
 import {AdminDungeonMap} from '../../../admin/admindungeonmap.js';
 import {DISPLAY_TYPE_ENEMY_WORTH, ENVIRONMENT_LOCAL, MAP_FACADE_STYLE_FACADE, MAP_FACADE_STYLE_SPLIT_FLOORS, MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH, c, cookieDefaultAttributes, setCookieDefaultAttributes} from '../../../constants.ts';
 import {DungeonMap} from '../../../dungeonmap.js';
-import {MapContextLiveSession} from '../../../mapcontext/mapcontextlivesession.js';
+import {MapContextLiveSession} from '../../../mapcontext/mapcontextlivesession.ts';
 import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.ts';
 import {Enemy} from '../../../models/enemy.ts';
 import {StateManager} from '../../../statemanager.ts';
@@ -99,7 +99,7 @@ export class CommonMapsMap extends InlineCode {
             if (getState().isMapAdmin()) {
                 getState().setFloorId(targetFloor);
             } else {
-                let newFloorId = getState().getMapContext().getFloorByIndex(targetFloor).id;
+                let newFloorId = /** @type {{id: Number}} */ (getState().getMapContext().getFloorByIndex(targetFloor)).id;
                 if (/** @type {{id: Number}} */ (getState().getCurrentFloor()).id !== newFloorId) {
                     getState().setFloorId(newFloorId);
                 }

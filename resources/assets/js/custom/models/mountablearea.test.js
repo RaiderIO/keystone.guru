@@ -1,5 +1,5 @@
 import {MAP_OBJECT_GROUP_MOUNTABLE_AREA, MOVEMENT_SPEED_MOUNTED, c} from '../constants.ts';
-import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.ts';
 import {HullPolylineVisual} from '../polylinevisuals/hullpolylinevisual.ts';
 import {MapObject} from './mapobject.ts';
 import {MountableArea} from './mountablearea.ts';

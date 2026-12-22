@@ -1,5 +1,5 @@
 import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from '../../constants.ts';
-import {EnemyForcesCheckpointEnemySelection} from './enemyforcescheckpointenemyselection.js';
+import {EnemyForcesCheckpointEnemySelection} from './enemyforcescheckpointenemyselection.ts';
 
 // The snackbar shown while an admin assigns enemies to a checkpoint says how much that checkpoint
 // currently holds. Like the checkpoint's own pill and tooltip, that figure is a group total, so it

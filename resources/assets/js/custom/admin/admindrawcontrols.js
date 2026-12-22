@@ -1,5 +1,5 @@
 import {c} from '../constants.ts';
-import {DrawControls} from '../mapcontrols/drawcontrols.js';
+import {DrawControls} from '../mapcontrols/drawcontrols.ts';
 
 export class AdminDrawControls extends DrawControls {
     /**

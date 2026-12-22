@@ -24,8 +24,8 @@ import {
     NPC_TYPE_CRITTER,
 } from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
-import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.ts';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.ts';
 import {Signalable} from '../signalable.ts';
 import {Enemy} from './enemy.ts';
 import {KillZone} from './killzone.ts';

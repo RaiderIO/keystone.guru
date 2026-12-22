@@ -1,7 +1,7 @@
-import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.js';
+import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.ts';
 import {InlineCode} from '../../inlinecode.js';
 
-/** @typedef {import('../../../routeoverlay/routeoverlaymanager.js').RouteOverlayLegendEntry} RouteOverlayLegendEntry */
+/** @typedef {import('../../../routeoverlay/routeoverlaymanager.ts').RouteOverlayLegendEntry} RouteOverlayLegendEntry */
 
 /**
  * @typedef {Object} CommonMapsRouteLegendOptions

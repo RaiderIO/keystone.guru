@@ -1,8 +1,8 @@
 // RouteOverlayManager over real RouteOverlays that draw nothing, and a map whose enemies record when their ring is
 // refreshed.
 import {c} from '../constants.ts';
-import {RouteOverlay} from './routeoverlay.js';
-import {RouteOverlayManager} from './routeoverlaymanager.js';
+import {RouteOverlay} from './routeoverlay.ts';
+import {RouteOverlayManager} from './routeoverlaymanager.ts';
 
 const {fakeEmitterOf} = require('../../test/signals');
 

@@ -12,9 +12,9 @@ const path = require('path');
 const SIGNAL_SOURCES = {
     DungeonMap: 'dungeonmap.js',
     StateManager: 'statemanager.ts',
-    MapContext: 'mapcontext/mapcontext.js',
-    MapContextDungeonRoute: 'mapcontext/mapcontextdungeonroute.js',
-    RouteOverlayManager: 'routeoverlay/routeoverlaymanager.js',
+    MapContext: 'mapcontext/mapcontext.ts',
+    MapContextDungeonRoute: 'mapcontext/mapcontextdungeonroute.ts',
+    RouteOverlayManager: 'routeoverlay/routeoverlaymanager.ts',
     MapObjectGroup: 'mapobjectgroups/mapobjectgroup.ts',
     PathMapObjectGroup: 'mapobjectgroups/pathmapobjectgroup.ts',
     KillZoneMapObjectGroup: 'mapobjectgroups/killzonemapobjectgroup.ts',
@@ -28,7 +28,7 @@ const SIGNAL_SOURCES = {
     KillZone: 'models/killzone.ts',
     Enemy: 'models/enemy.ts',
     EnemyPack: 'models/enemypack.ts',
-    EnemySelection: 'mapstate/enemyselection/enemyselection.js',
+    EnemySelection: 'mapstate/enemyselection/enemyselection.ts',
     EnemyForcesManager: 'enemyforces/enemyforcesmanager.ts',
     EchoHandler: 'echo/echohandler.js',
     MessageHandler: 'echo/messagehandler/messagehandler.js',
@@ -80,7 +80,7 @@ function signalsOf(className) {
 function parseSignals(className, file) {
     const source = fs.readFileSync(path.join(__dirname, '../custom', file), 'utf8');
     const match = new RegExp(
-        `class ${className} extends \\w+ \\{\\s*static SIGNALS = Object\\.freeze\\(\\{\\s*\\.\\.\\.(\\w+)\\.SIGNALS,([^}]*)\\}\\);`
+        `class ${className}(?:<[^{]*>)? extends \\w+(?:<[^{]*>)? \\{\\s*static SIGNALS = Object\\.freeze\\(\\{\\s*\\.\\.\\.(\\w+)\\.SIGNALS,([^}]*)\\}\\);`
     ).exec(source);
     if (match === null) {
         throw new Error(`signalsOf: no SIGNALS declaration for ${className} in ${file}`);

@@ -29,7 +29,7 @@ export class NpcChangedHandler extends MessageHandler {
         // Do not add the npc does not belong to this dungeon
         if (isNpcUpdatedForUs) {
             // Add the new NPC
-            mapContext.addRawNpc(e.model);
+            mapContext.addRawNpc(/** @type {import('../../../../../../types/mapping.d.ts').Npc} */ (e.model));
         }
 
 

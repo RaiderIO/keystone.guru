@@ -1,7 +1,7 @@
 // Global stubs ($, L, getState) come from the shared Vitest setup file
 // (resources/assets/js/test/setup.js). Anything test-specific (heatLayer factory, state) is
 // overridden per test below.
-import {HeatPlugin} from './heatplugin.js';
+import {HeatPlugin} from './heatplugin.ts';
 
 global.MapContextDungeonExplore = class MapContextDungeonExplore {
 };

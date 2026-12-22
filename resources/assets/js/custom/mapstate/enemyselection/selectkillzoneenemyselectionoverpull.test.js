@@ -1,10 +1,10 @@
 import {DungeonMap} from '../../dungeonmap.js';
 import {Signalable} from '../../signalable.ts';
-import {MapContextLiveSession} from '../../mapcontext/mapcontextlivesession.js';
+import {MapContextLiveSession} from '../../mapcontext/mapcontextlivesession.ts';
 import {LiveSessionEnemy} from '../../models/livesessionenemy.ts';
 import {rawMapContext} from '../../../test/fixtures/rawMapContext.js';
-import {EnemySelection} from './enemyselection.js';
-import {SelectKillZoneEnemySelectionOverpull} from './selectkillzoneenemyselectionoverpull.js';
+import {EnemySelection} from './enemyselection.ts';
+import {SelectKillZoneEnemySelectionOverpull} from './selectkillzoneenemyselectionoverpull.ts';
 
 // What the base selection does when it stops or is cleaned up (reverting what it did to every enemy) is not under test here.
 beforeEach(() => {

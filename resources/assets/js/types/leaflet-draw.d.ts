@@ -36,7 +36,7 @@ declare module 'leaflet' {
         let UserMousePosition: ProjectDrawHandler;
     }
 
-    /** Leaflet.draw internals that custom/mapcontrols/drawcontrols.js patches or calls. */
+    /** Leaflet.draw internals that custom/mapcontrols/drawcontrols.ts patches or calls. */
     interface Toolbar {
         options: any;
         _modes: Record<string, {handler: Handler; button: HTMLElement}>;

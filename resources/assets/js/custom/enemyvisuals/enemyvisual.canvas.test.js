@@ -1,7 +1,7 @@
 import {c} from '../constants.ts';
-import {DeleteMapState} from '../mapstate/deletemapstate.js';
-import {EditMapState} from '../mapstate/editmapstate.js';
-import {EnemySelection} from '../mapstate/enemyselection/enemyselection.js';
+import {DeleteMapState} from '../mapstate/deletemapstate.ts';
+import {EditMapState} from '../mapstate/editmapstate.ts';
+import {EnemySelection} from '../mapstate/enemyselection/enemyselection.ts';
 import {KillZone} from '../models/killzone.ts';
 import {EnemyVisual} from './enemyvisual.ts';
 

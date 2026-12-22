@@ -1,4 +1,4 @@
-import {DrawControls} from './drawcontrols.js';
+import {DrawControls} from './drawcontrols.ts';
 
 // The draw toolbar is generated from the editor's tool list: these tests feed DrawControls a tool list of
 // Leaflet.draw's own handlers and check the Leaflet.draw control, the rail and the group flyouts it renders.

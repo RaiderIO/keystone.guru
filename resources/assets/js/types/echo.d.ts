@@ -4,7 +4,7 @@
  */
 import type Echo from 'laravel-echo';
 import type {LatLngLiteral} from 'leaflet';
-import type {LiveSessionStateData} from '../custom/mapcontext/livesessionstate.js';
+import type {LiveSessionStateData} from '../custom/mapcontext/livesessionstate.ts';
 
 export type EchoPresenceChannel = ReturnType<Echo<'reverb'>['join']>;
 

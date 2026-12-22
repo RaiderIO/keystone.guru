@@ -7,14 +7,14 @@ import type {Floor} from '../../types/mapping.d.ts';
 import type {RemoteMapObject} from './mapobjectgroup.ts';
 
 /** A point of a path segment, as the server computed it */
-interface KillZonePathPoint {
+export interface KillZonePathPoint {
     floor_id: number;
     lat: number;
     lng: number;
 }
 
 /** A walked segment is a bare array of points; a transport ride says so next to its points */
-type KillZonePathSegment = KillZonePathPoint[] | {points: KillZonePathPoint[], transport: boolean};
+export type KillZonePathSegment = KillZonePathPoint[] | {points: KillZonePathPoint[], transport: boolean};
 
 /** The part of a path segment that is drawn as one polyline */
 interface DrawableSegment {

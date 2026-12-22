@@ -4,8 +4,8 @@
 // state hands out a floor the test can switch.
 // ---------------------------------------------------------------------------
 import {KillZoneVisual} from '../killzonevisuals/killzonevisual.ts';
-import {RouteOverlay} from './routeoverlay.js';
-import {RouteOverlayPolyline} from './routeoverlaypolyline.js';
+import {RouteOverlay} from './routeoverlay.ts';
+import {RouteOverlayPolyline} from './routeoverlaypolyline.ts';
 
 const {fakeEmitterOf} = require('../../test/signals');
 

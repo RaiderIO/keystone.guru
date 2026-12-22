@@ -1,5 +1,5 @@
 import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
-import {MapContextMappingVersionEdit} from './mapcontextmappingversionedit.js';
+import {MapContextMappingVersionEdit} from './mapcontextmappingversionedit.ts';
 
 global.lang = {
     get: (key) => ({

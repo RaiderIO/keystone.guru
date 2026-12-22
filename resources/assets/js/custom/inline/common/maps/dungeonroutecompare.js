@@ -1,4 +1,4 @@
-import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.js';
+import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.ts';
 import {InlineCode} from '../../inlinecode.js';
 
 /**

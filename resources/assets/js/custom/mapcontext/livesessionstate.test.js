@@ -1,4 +1,4 @@
-import {LiveSessionState} from './livesessionstate.js';
+import {LiveSessionState} from './livesessionstate.ts';
 
 describe('LiveSessionState', () => {
     describe('decodeEnemyIds', () => {

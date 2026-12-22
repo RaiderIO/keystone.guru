@@ -1,12 +1,12 @@
 import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {EditMapState} from '../mapstate/editmapstate.js';
-import {EnemySelection} from '../mapstate/enemyselection/enemyselection.js';
-import {MapObjectMapState} from '../mapstate/mapobjectmapstate.js';
-import {RaidMarkerSelectMapState} from '../mapstate/raidmarkerselectmapstate.js';
+import {EditMapState} from '../mapstate/editmapstate.ts';
+import {EnemySelection} from '../mapstate/enemyselection/enemyselection.ts';
+import {MapObjectMapState} from '../mapstate/mapobjectmapstate.ts';
+import {RaidMarkerSelectMapState} from '../mapstate/raidmarkerselectmapstate.ts';
 import {Enemy} from '../models/enemy.ts';
 import {KillZone} from '../models/killzone.ts';
-import {RouteOverlayRing} from '../routeoverlay/routeoverlayring.js';
+import {RouteOverlayRing} from '../routeoverlay/routeoverlayring.ts';
 import {EnemyVisual} from './enemyvisual.ts';
 
 // EnemyVisual#_cleanupCircleMenu is the only place that ends RaidMarkerSelectMapState, so it must run

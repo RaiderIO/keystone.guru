@@ -1,5 +1,5 @@
 // RouteOverlayRing is pure: angles, a CSS gradient and canvas calls on a recording context.
-import {RouteOverlayRing} from './routeoverlayring.js';
+import {RouteOverlayRing} from './routeoverlayring.ts';
 
 /**
  * @param {String[]} colors

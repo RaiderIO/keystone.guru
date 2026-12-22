@@ -1,0 +1,47 @@
+import {Enemy} from '../../models/enemy.ts';
+import {EnemyPatrol} from '../../models/enemypatrol.ts';
+import {LeafletKillZoneIconEditMode} from '../../models/killzone.ts';
+import {EnemySelection} from './enemyselection.ts';
+
+export class EnemyPatrolEnemySelection extends EnemySelection<EnemyPatrol> {
+    constructor(map: DungeonMap, sourceMapObject: EnemyPatrol) {
+        super(map, sourceMapObject);
+    }
+
+    getName() {
+        return 'EnemyPatrolEnemySelection';
+    }
+
+    disablesTooltips() {
+        return true;
+    }
+
+    drawsEnemyEditBorder() {
+        return true;
+    }
+
+    shouldRebuildEnemyVisuals() {
+        return true;
+    }
+
+    /**
+     * Filters an enemy if it should be selected or not.
+     * @protected
+     */
+    _filter(source: EnemyPatrol, enemyCandidate: Enemy): boolean {
+        console.assert(this instanceof EnemyPatrolEnemySelection, 'this is not a EnemyPatrolEnemySelection', this);
+        console.assert(source instanceof EnemyPatrol, 'source is not an EnemyPatrol', source);
+        console.assert(enemyCandidate instanceof Enemy, 'enemyCandidate is not an Enemy', enemyCandidate);
+
+        return true;
+    }
+
+    /**
+     * The way the icon looks when an enemy may be selected.
+     * @protected
+     */
+    _getLayerIcon() {
+        console.assert(this instanceof EnemyPatrolEnemySelection, 'this is not a EnemyPatrolEnemySelection', this);
+        return LeafletKillZoneIconEditMode;
+    }
+}

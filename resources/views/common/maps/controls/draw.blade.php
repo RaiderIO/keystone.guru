@@ -17,7 +17,7 @@ use Illuminate\Support\Collection;
 <nav
     class="route_sidebar route_manipulation_tools left row g-0 map_fade_out {{ $isMobile ? 'mobile' : '' }} {{ $showAds ? 'ad_loaded' : '' }}">
     <div class="bg-header" style="background-color: unset !important;">
-        <!-- Draw controls are injected here through drawcontrols.js -->
+        <!-- Draw controls are injected here through drawcontrols.ts -->
         <div id="edit_route_draw_container" class="mb-2">
 
 
@@ -41,7 +41,7 @@ use Illuminate\Support\Collection;
             </div>
         @endisset
 
-        <!-- Draw actions are injected here through drawcontrols.js -->
+        <!-- Draw actions are injected here through drawcontrols.ts -->
         <div id="edit_route_draw_actions_container" class="mb-2">
 
         </div>

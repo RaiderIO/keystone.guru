@@ -3,8 +3,8 @@ import {Signalable} from '../signalable.ts';
 import {PlayerPositionMapObjectGroup} from '../mapobjectgroups/playerpositionmapobjectgroup.ts';
 import {LiveSessionEnemy} from '../models/livesessionenemy.ts';
 import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
-import {LiveSessionStateManager} from './livesessionstatemanager.js';
-import {MapContextLiveSession} from './mapcontextlivesession.js';
+import {LiveSessionStateManager} from './livesessionstatemanager.ts';
+import {MapContextLiveSession} from './mapcontextlivesession.ts';
 
 const {fakeEmitterOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------

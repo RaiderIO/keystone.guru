@@ -1,6 +1,6 @@
 import {MAP_MAX_LAT, MAP_MAX_LNG} from '../constants.ts';
 import {CoordinatesService} from '../coordinates/coordinatesservice.ts';
-import {MapControl} from '../mapcontrols/mapcontrol.js';
+import {MapControl} from '../mapcontrols/mapcontrol.ts';
 import {LatLng} from '../structs/latlng.ts';
 import {getHandlebarsDefaultVariables, roundHalfAwayFromZero} from '../util.ts';
 
