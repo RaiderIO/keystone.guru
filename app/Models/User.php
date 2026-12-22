@@ -16,6 +16,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Notification\UserNotificationPreference;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
 use App\Models\Patreon\PatreonBenefit;
+use App\Models\Patreon\PatreonUserBenefit;
 use App\Models\Patreon\PatreonUserLink;
 use App\Models\Tags\Tag;
 use App\Models\Team\TeamUserRole;
@@ -27,6 +28,8 @@ use App\Service\User\UserSlugServiceInterface;
 use BackedEnum;
 use Eloquent;
 use Exception;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -79,6 +82,7 @@ use UnexpectedValueException;
  * @property GameVersion|null           $gameVersion
  * @property Dungeon|null               $dungeon
  * @property PatreonAdFreeGiveaway|null $patreonAdFreeGiveaway
+ * @property PatreonAdFreeGiveaway|null $activePatreonAdFreeGiveaway
  *
  * @property bool $is_admin
  *
@@ -333,6 +337,16 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
         return $this->hasOne(PatreonAdFreeGiveaway::class, 'receiver_user_id');
     }
 
+    /**
+     * The giveaway this user benefits from right now: empty while its giver lacks the benefit to give it.
+     *
+     * @return HasOne<PatreonAdFreeGiveaway, $this>
+     */
+    public function activePatreonAdFreeGiveaway(): HasOne
+    {
+        return $this->patreonAdFreeGiveaway()->active();
+    }
+
     /** @return HasMany<UserIpAddress, $this> */
     public function ipAddresses(): HasMany
     {
@@ -435,6 +449,33 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
     }
 
     /**
+     * Scope a query to the users for whom {@see self::hasPatreonBenefit()} returns true; the two must stay in step.
+     *
+     * @param  Builder<self> $query
+     * @return Builder<self>
+     */
+    #[Scope]
+    protected function withPatreonBenefit(Builder $query, string $key): Builder
+    {
+        // A user can have more than one link row; the patreonUserLink relation reads the first
+        $patreonUserLinkId = PatreonUserLink::query()
+            ->select('id')
+            ->whereColumn('patreon_user_links.user_id', 'users.id')
+            ->orderBy('id')
+            ->limit(1);
+
+        return $query->where(
+            static fn(Builder $query) => $query
+                ->whereHasRole(Role::ROLE_ADMIN)
+                ->orWhereExists(
+                    PatreonUserBenefit::query()
+                        ->where('patreon_benefit_id', PatreonBenefit::ALL[$key] ?? null)
+                        ->where('patreon_user_link_id', '=', $patreonUserLinkId),
+                ),
+        );
+    }
+
+    /**
      * Get a list of tiers that this User has access to.
      *
      * @return Collection<int, string>
@@ -458,13 +499,13 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
 
     public function hasAdFreeGiveaway(): bool
     {
-        return PatreonAdFreeGiveaway::where('receiver_user_id', $this->id)->exists();
+        return $this->activePatreonAdFreeGiveaway()->exists();
     }
 
     public function getAdFreeGiveawayUser(): ?User
     {
         /** @var User|null $user */
-        $user = PatreonAdFreeGiveaway::where('receiver_user_id', $this->id)->first()?->giver;
+        $user = $this->activePatreonAdFreeGiveaway()->first()?->giver;
 
         return $user;
     }

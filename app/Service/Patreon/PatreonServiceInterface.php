@@ -61,7 +61,7 @@ interface PatreonServiceInterface
 
     /**
      * Gives the receiver one of the giver's ad-free giveaways, holding row locks on both so concurrent requests cannot
-     * exceed the giver's limit or hand the receiver two.
+     * exceed the giver's limit or hand the receiver two. A giveaway whose giver lacks the benefit is replaced.
      *
      * @throws HttpException 422 when the giver has no giveaways left, or the receiver is already ad-free.
      */

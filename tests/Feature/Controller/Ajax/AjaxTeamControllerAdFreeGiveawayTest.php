@@ -5,14 +5,13 @@ namespace Tests\Feature\Controller\Ajax;
 use App\Models\Laratrust\Role;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
 use App\Models\Patreon\PatreonBenefit;
-use App\Models\Patreon\PatreonUserBenefit;
-use App\Models\Patreon\PatreonUserLink;
 use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\Traits\GrantsPatreonBenefits;
 use Tests\TestCases\AjaxPublicTestCase;
 use Tests\Traits\AssertsAdFreeGiveawayLocking;
 
@@ -25,6 +24,7 @@ use Tests\Traits\AssertsAdFreeGiveawayLocking;
 final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
 {
     use AssertsAdFreeGiveawayLocking;
+    use GrantsPatreonBenefits;
 
     private Team $team;
 
@@ -205,6 +205,7 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
         $otherGiver = User::factory()->create();
 
         try {
+            $this->grantPatreonBenefit($otherGiver, PatreonBenefit::AD_FREE_TEAM_MEMBERS);
             PatreonAdFreeGiveaway::create(['giver_user_id' => $otherGiver->id, 'receiver_user_id' => $this->receiver->id]);
             $this->actingAs($this->giver);
 
@@ -221,6 +222,84 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
             PatreonAdFreeGiveaway::query()->where('giver_user_id', $otherGiver->id)->delete();
             $otherGiver->delete();
         }
+    }
+
+    #[Test]
+    public function addAdFreeGiveaway_givenReceiverWithAPausedGiveaway_replacesItWithTheNewGivers(): void
+    {
+        // Arrange - the other giver has no benefit, so their giveaway is paused
+        $this->grantPatreonBenefit($this->giver, PatreonBenefit::AD_FREE_TEAM_MEMBERS);
+        $otherGiver = User::factory()->create();
+
+        try {
+            PatreonAdFreeGiveaway::create(['giver_user_id' => $otherGiver->id, 'receiver_user_id' => $this->receiver->id]);
+            $this->actingAs($this->giver);
+
+            // Act
+            $response = $this->postJson($this->adFreeUrl($this->receiver));
+
+            // Assert
+            $response->assertCreated();
+            $this->assertSame(
+                [$this->giver->id],
+                PatreonAdFreeGiveaway::query()->where('receiver_user_id', $this->receiver->id)->pluck('giver_user_id')->all(),
+            );
+            $this->assertTrue(self::freshModel($this->receiver)->hasAdFreeGiveaway());
+        } finally {
+            PatreonAdFreeGiveaway::query()->where('giver_user_id', $otherGiver->id)->delete();
+            $otherGiver->delete();
+        }
+    }
+
+    #[Test]
+    public function addAdFreeGiveaway_givenReturningGiverWhoseGiveawayWasReplaced_countsOnlyTheirRemainingGiveaways(): void
+    {
+        // Arrange - the other giver has two paused giveaways, one of them for the receiver
+        config(['keystoneguru.patreon.ad_free_giveaways' => 2]);
+        $this->grantPatreonBenefit($this->giver, PatreonBenefit::AD_FREE_TEAM_MEMBERS);
+        $otherGiver    = User::factory()->create();
+        $otherReceiver = User::factory()->create();
+
+        try {
+            PatreonAdFreeGiveaway::create(['giver_user_id' => $otherGiver->id, 'receiver_user_id' => $this->receiver->id]);
+            PatreonAdFreeGiveaway::create(['giver_user_id' => $otherGiver->id, 'receiver_user_id' => $otherReceiver->id]);
+            $this->actingAs($this->giver);
+
+            // Act
+            $response = $this->postJson($this->adFreeUrl($this->receiver));
+            $this->grantPatreonBenefit($otherGiver, PatreonBenefit::AD_FREE_TEAM_MEMBERS);
+
+            // Assert
+            $response->assertCreated();
+            $this->assertSame(1, PatreonAdFreeGiveaway::getCountLeft(self::freshModel($otherGiver)));
+            $this->assertSame(1, PatreonAdFreeGiveaway::getCountLeft(self::freshModel($this->giver)));
+            $this->assertTrue(self::freshModel($otherReceiver)->hasAdFreeGiveaway());
+        } finally {
+            PatreonAdFreeGiveaway::query()->where('giver_user_id', $otherGiver->id)->delete();
+            $otherReceiver->delete();
+            $otherGiver->delete();
+        }
+    }
+
+    #[Test]
+    public function addAdFreeGiveaway_givenReturningGiverGrantingAgain_returnsUnprocessableAndCountsItOnce(): void
+    {
+        // Arrange - the giver's benefit came back, and their giveaway with it
+        config(['keystoneguru.patreon.ad_free_giveaways' => 2]);
+        $giveaway = PatreonAdFreeGiveaway::create(['giver_user_id' => $this->giver->id, 'receiver_user_id' => $this->receiver->id]);
+        $this->grantPatreonBenefit($this->giver, PatreonBenefit::AD_FREE_TEAM_MEMBERS);
+        $this->actingAs($this->giver);
+
+        // Act
+        $response = $this->postJson($this->adFreeUrl($this->receiver));
+
+        // Assert
+        $response->assertUnprocessable();
+        $this->assertSame(
+            [$giveaway->id],
+            PatreonAdFreeGiveaway::query()->where('receiver_user_id', $this->receiver->id)->pluck('id')->all(),
+        );
+        $this->assertSame(1, PatreonAdFreeGiveaway::getCountLeft(self::freshModel($this->giver)));
     }
 
     #[Test]
@@ -281,6 +360,7 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
         $otherGiver = User::factory()->create();
 
         try {
+            $this->grantPatreonBenefit($otherGiver, PatreonBenefit::AD_FREE_TEAM_MEMBERS);
             PatreonAdFreeGiveaway::create(['giver_user_id' => $otherGiver->id, 'receiver_user_id' => $this->receiver->id]);
             $this->actingAs($this->giver);
 
@@ -317,6 +397,7 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
         $outsideGiver->addRole(Role::ROLE_USER);
 
         try {
+            $this->grantPatreonBenefit($outsideGiver, PatreonBenefit::AD_FREE_TEAM_MEMBERS);
             PatreonAdFreeGiveaway::create(['giver_user_id' => $outsideGiver->id, 'receiver_user_id' => $this->receiver->id]);
             $this->actingAs($outsideGiver);
 
@@ -340,20 +421,6 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
         TeamUser::create(['team_id' => $this->team->id, 'user_id' => $user->id, 'role' => $role]);
 
         return $user;
-    }
-
-    /**
-     * The link and its benefits are dropped again by User::deleting.
-     */
-    private function grantPatreonBenefit(User $user, string $benefit): void
-    {
-        $patreonUserLink = PatreonUserLink::factory()->manuallyGranted()->create(['user_id' => $user->id]);
-        $user->update(['patreon_user_link_id' => $patreonUserLink->id]);
-
-        PatreonUserBenefit::create([
-            'patreon_user_link_id' => $patreonUserLink->id,
-            'patreon_benefit_id'   => PatreonBenefit::ALL[$benefit],
-        ]);
     }
 
     private function adFreeUrl(User $user): string
