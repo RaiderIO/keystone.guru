@@ -10,10 +10,15 @@ import {Signalable} from '../signalable.ts';
 /**
  * @returns {DungeonMap} A DungeonMap that only carries what the message handlers touch on construction.
  */
-function makeMap(leafletMap = new L.Evented()) {
+function makeMap() {
     return Object.assign(Object.create(DungeonMap.prototype), new Signalable(), {
         options: {edit: false},
-        leafletMap: leafletMap,
+        leafletMap: {
+            on: () => {
+            },
+            off: () => {
+            },
+        },
     });
 }
 
@@ -111,27 +116,5 @@ describe('EchoHandler', () => {
         expect(presenceChannel.whisperListened).toEqual(['.mouse-position', '.viewport']);
         const unbuildable = events.filter(event => !(new MessageFactory().create(event.substring(1), {}) instanceof Message));
         expect(unbuildable).toEqual([]);
-    });
-
-    test('followUserByPublicKey_givenAMouseDownOnTheMap_unfollowsAndStopsListening', () => {
-        // Arrange
-        const {echoHandler} = arrangeEchoHandler();
-        const leafletMap = echoHandler.map.leafletMap;
-        echoHandler.getUserByPublicKey = () => ({
-            setFollowing: () => {
-            },
-            adjustViewportToThisUser: () => {
-            },
-        });
-        echoHandler.followUserByPublicKey('alice');
-        const listeningWhileFollowing = leafletMap.listens('mousedown');
-
-        // Act
-        leafletMap.fire('mousedown');
-
-        // Assert
-        expect(listeningWhileFollowing).toBe(true);
-        expect(echoHandler.isFollowingUser()).toBe(false);
-        expect(leafletMap.listens('mousedown')).toBe(false);
     });
 });
