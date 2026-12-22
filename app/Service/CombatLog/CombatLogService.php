@@ -481,7 +481,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
             if (!$this->copyZipEntryToFile($zip, $entryIndex, $extractedFilePath)) {
                 $this->log->extractCombatLogInvalidZipFile();
 
-                throw new InvalidArgumentException('Unable to extract the combat log from the .zip file');
+                throw new InvalidArgumentException(sprintf('Unable to extract the combat log from the .zip file: %s', $zip->getStatusString()));
             }
 
             $this->log->extractCombatLogExtractedArchive(extractedFilePath: $extractedFilePath);
@@ -518,8 +518,8 @@ readonly class CombatLogService implements CombatLogServiceInterface
         $target = fopen($targetFilePath, 'x');
 
         try {
-            // A damaged entry raises a warning and ends the copy early, which the size comparison catches
-            return $target !== false && @stream_copy_to_stream($source, $target) === ($zip->statIndex($entryIndex)['size'] ?? null);
+            // A damaged entry or a full disk raises a warning, which Laravel throws as an ErrorException naming the cause
+            return $target !== false && stream_copy_to_stream($source, $target) !== false;
         } finally {
             fclose($source);
             if ($target !== false) {

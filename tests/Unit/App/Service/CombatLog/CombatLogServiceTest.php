@@ -7,6 +7,7 @@ use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\Exceptions\CombatLogParseException;
 use App\Service\CombatLog\Logging\CombatLogServiceLoggingInterface;
 use ArrayObject;
+use ErrorException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
@@ -29,6 +30,10 @@ final class CombatLogServiceTest extends PublicTestCase
     private const string PARSABLE_LINE = '6/11/2026 22:21:11.5382  ZONE_CHANGE,658,"Pit of Saron",23';
 
     private const string UNPARSABLE_LINE = 'this is not a combat log line';
+
+    // Byte offsets within an entry's header in the central directory of a .zip
+    private const int COMPRESSION_METHOD_OFFSET = 10;
+    private const int UNCOMPRESSED_SIZE_OFFSET  = 24;
 
     #[Test]
     public function withExtractedCombatLog_givenZip_removesTheDirectoryAfterTheCallbackReturns(): void
@@ -103,10 +108,14 @@ final class CombatLogServiceTest extends PublicTestCase
         ];
     }
 
+    /**
+     * @param class-string<Throwable> $expectedException
+     */
     #[Test]
     #[DataProvider('withExtractedCombatLog_givenZipWithoutAReadableCombatLog_throwsAndLeavesNothingBehind_DataProvider')]
     public function withExtractedCombatLog_givenZipWithoutAReadableCombatLog_throwsAndLeavesNothingBehind(
         string $zipContents,
+        string $expectedException,
         string $expectedMessage,
     ): void {
         // Arrange
@@ -121,7 +130,7 @@ final class CombatLogServiceTest extends PublicTestCase
         })->passthru();
 
         $callbackCalled = false;
-        $message        = null;
+        $exception      = null;
 
         try {
             // Act
@@ -129,12 +138,13 @@ final class CombatLogServiceTest extends PublicTestCase
                 app(CombatLogServiceInterface::class)->withExtractedCombatLog($zipFilePath, static function () use (&$callbackCalled): void {
                     $callbackCalled = true;
                 });
-            } catch (InvalidArgumentException $exception) {
-                $message = $exception->getMessage();
+            } catch (Throwable $throwable) {
+                $exception = $throwable;
             }
 
             // Assert
-            $this->assertSame($expectedMessage, $message);
+            $this->assertSame($expectedException, $exception === null ? null : $exception::class);
+            $this->assertStringContainsString($expectedMessage, (string)$exception?->getMessage());
             $this->assertFalse($callbackCalled);
             $this->assertNotEmpty($directories);
             $this->assertDirectoryDoesNotExist($directories[0]);
@@ -144,25 +154,67 @@ final class CombatLogServiceTest extends PublicTestCase
     }
 
     /**
-     * @return array<string, array{string, string}>
+     * @return array<string, array{string, class-string<Throwable>, string}>
      */
     public static function withExtractedCombatLog_givenZipWithoutAReadableCombatLog_throwsAndLeavesNothingBehind_DataProvider(): array
     {
         $onlyAFolder = self::createZip(['Logs/' => null]);
-        $damaged     = self::createZip(['WoWCombatLog-1.txt' => 'an uncompressed combat log'], ZipArchive::CM_STORE);
+        $stored      = self::createZip(['WoWCombatLog-1.txt' => 'an uncompressed combat log'], ZipArchive::CM_STORE);
 
         try {
+            $storedContents = (string)file_get_contents($stored);
+            // The entry's own header, at the start of the file, holds the compression method at byte 8
+            $unsupportedContents = substr_replace($storedContents, pack('v', 98), 8, 2);
+
             return [
-                'not an archive' => ['this is not an archive', 'File is not a valid .zip file'],
-                'only a folder'  => [(string)file_get_contents($onlyAFolder), 'Zip archive does not contain any files'],
-                'damaged entry'  => [
-                    str_replace('uncompressed', 'UNCOMPRESSED', (string)file_get_contents($damaged)),
-                    'Unable to extract the combat log from the .zip file',
+                'not an archive'                 => ['this is not an archive', InvalidArgumentException::class, 'File is not a valid .zip file'],
+                'only a folder'                  => [(string)file_get_contents($onlyAFolder), InvalidArgumentException::class, 'Zip archive does not contain any files'],
+                'damaged entry'                  => [str_replace('uncompressed', 'UNCOMPRESSED', $storedContents), ErrorException::class, 'CRC error'],
+                'unsupported compression method' => [
+                    self::replaceInCentralDirectory($unsupportedContents, self::COMPRESSION_METHOD_OFFSET, pack('v', 98)),
+                    InvalidArgumentException::class,
+                    'Unable to extract the combat log from the .zip file: Compression method not supported',
                 ],
             ];
         } finally {
             unlink($onlyAFolder);
-            unlink($damaged);
+            unlink($stored);
+        }
+    }
+
+    #[Test]
+    public function parseCombatLog_givenZipStatingAnotherSizeThanItsCombatLog_parsesEveryLine(): void
+    {
+        // Arrange
+        $contents    = "COMBAT_LOG_VERSION,21\nZONE_CHANGE,1234\n";
+        $zipFilePath = self::createZip(['WoWCombatLog-1.txt' => $contents], ZipArchive::CM_DEFLATE);
+        file_put_contents($zipFilePath, self::replaceInCentralDirectory(
+            (string)file_get_contents($zipFilePath),
+            self::UNCOMPRESSED_SIZE_OFFSET,
+            pack('V', strlen($contents) + 5),
+        ));
+
+        $parsedLines = [];
+        $exception   = null;
+
+        try {
+            // Act
+            try {
+                app(CombatLogServiceInterface::class)->parseCombatLog(
+                    $zipFilePath,
+                    static function (int $combatLogVersion, bool $advancedLoggingEnabled, string $rawEvent) use (&$parsedLines): void {
+                        $parsedLines[] = trim($rawEvent);
+                    },
+                );
+            } catch (InvalidArgumentException $invalidArgumentException) {
+                $exception = $invalidArgumentException;
+            }
+
+            // Assert
+            $this->assertNull($exception);
+            $this->assertSame(['COMBAT_LOG_VERSION,21', 'ZONE_CHANGE,1234'], $parsedLines);
+        } finally {
+            unlink($zipFilePath);
         }
     }
 
@@ -777,5 +829,13 @@ final class CombatLogServiceTest extends PublicTestCase
         $zip->close();
 
         return $zipFilePath;
+    }
+
+    /**
+     * Overwrites a field of the archive's first entry.
+     */
+    private static function replaceInCentralDirectory(string $zipContents, int $offset, string $value): string
+    {
+        return substr_replace($zipContents, $value, (int)strpos($zipContents, "PK\x01\x02") + $offset, strlen($value));
     }
 }
