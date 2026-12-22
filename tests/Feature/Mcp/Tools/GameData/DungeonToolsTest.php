@@ -16,6 +16,7 @@ use App\Models\Floor\Floor;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\WalkGraph\EnemyPackWalkDistance;
+use App\Models\WalkGraph\WalkGraph;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\User\ApiTokenScope;
@@ -525,7 +526,10 @@ final class DungeonToolsTest extends McpTestCase
             challengeMode: true,
             dungeonActive: true,
             minEnemyPacks: 3,
-            constraint: static fn($query) => $query->whereHas('expansion', static fn($expansion) => $expansion->where('active', true)),
+            // The walk graph of a floor measures distances too, also when none is stored for its packs
+            constraint: static fn($query) => $query
+                ->whereHas('expansion', static fn($expansion) => $expansion->where('active', true))
+                ->whereDoesntHave('floors', static fn($floors) => $floors->whereIn('ui_map_id', WalkGraph::query()->select('ui_map_id'))),
             resolve: static fn($dungeon, $mappingVersion) => EnemyPackWalkDistance::query()
                 ->whereIn('enemy_pack_id', $mappingVersion->enemyPacks()->pluck('id'))
                 ->whereNotNull('walk_distance')
