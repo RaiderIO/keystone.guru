@@ -86,7 +86,7 @@ function createEcho(echoUsers) {
         },
         getUserByPublicKey: (publicKey) => echoUsers.find((echoUser) => echoUser.getPublicKey() === publicKey) ?? null,
         onMousePositionReceived: vi.fn(),
-        isFollowingUser: () => false,
+        getFollowingUser: () => null,
     };
 }
 
@@ -265,5 +265,27 @@ describe('ViewPortHandler map listeners', () => {
         // Assert
         expect(eventsWhileLoaded).toEqual(['moveend', 'zoomlevelschange']);
         expect(listeners).toEqual([]);
+    });
+});
+
+describe('ViewPortHandler following', () => {
+    test.each([
+        ['theFollowedUser', ALICE_MEMBER_ID, 1],
+        ['anotherUser', BOB_MEMBER_ID, 0],
+    ])('onWhisperReceived_givenAViewportOf_%s_adjustsTheViewport', (name, memberId, expectedAdjustments) => {
+        // Arrange
+        const {alice, bob, echo, presenceChannel} = createSetup();
+        alice.adjustViewportToThisUser = vi.fn();
+        bob.adjustViewportToThisUser = vi.fn();
+        echo.getFollowingUser = () => alice;
+        const handler = new ViewPortHandler(echo);
+        handler.setup(presenceChannel);
+
+        // Act
+        presenceChannel.receiveWhisper(handler.getMessage(), {floor_id: 1, center: {lat: 1, lng: 2}, zoom: 3}, {user_id: memberId});
+
+        // Assert
+        expect(alice.adjustViewportToThisUser).toHaveBeenCalledTimes(expectedAdjustments);
+        expect(bob.adjustViewportToThisUser).not.toHaveBeenCalled();
     });
 });

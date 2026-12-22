@@ -44,8 +44,8 @@ export class ViewPortHandler extends WhisperMessageHandler {
         echoUser.setZoom(message.zoom);
 
         // If we are following this user, adjust our viewport to match theirs
-        if (this.echo.isFollowingUser()) {
-            this.echo.getFollowingUser()!.adjustViewportToThisUser();
+        if (this.echo.getFollowingUser() === echoUser) {
+            echoUser.adjustViewportToThisUser();
         }
     }
 
