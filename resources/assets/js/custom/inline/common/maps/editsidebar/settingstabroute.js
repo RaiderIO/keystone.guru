@@ -108,7 +108,7 @@ export class SettingsTabRoute extends SettingsTab {
 
                 let $title = $('#route_title');
                 if ($title.length > 0) {
-                    $title.html(json.title);
+                    $title.text(json.title);
                 }
 
                 let mapContext = /** @type {MapContextDungeonRoute} */ (getState().getMapContext());
