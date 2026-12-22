@@ -9,12 +9,15 @@ use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Traits\TravelsToSeasonlessExpansion;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('SeasonService')]
 #[Group('GetCurrentSeason')]
 final class GetCurrentSeasonTest extends PublicTestCase
 {
+    use TravelsToSeasonlessExpansion;
+
     #[Test]
     public function getCurrentSeason_GivenMidnightExpansion_ShouldReturnMidnightS1(): void
     {
@@ -143,6 +146,39 @@ final class GetCurrentSeasonTest extends PublicTestCase
         // Assert
         $this->assertNotNull($result);
         $this->assertEquals(Season::SEASON_MIDNIGHT_S1, $result->id);
+    }
+
+    #[Test]
+    public function getCurrentSeason_givenTheCurrentExpansionHasNoStartedSeason_returnsTheLastStartedSeason(): void
+    {
+        // Arrange
+        $lastStartedSeason = $this->travelToSeasonlessExpansion();
+        $region            = GameServerRegion::getDefaultRegion();
+        $currentExpansion  = Expansion::query()->where('key', Expansion::EXPANSION_TLT)->firstOrFail();
+        $service           = app(SeasonServiceInterface::class);
+
+        // Act
+        $result             = $service->getCurrentSeason($region);
+        $resultForExpansion = $service->getCurrentSeason($region, $currentExpansion);
+
+        // Assert
+        $this->assertSame($lastStartedSeason->id, $result?->id);
+        $this->assertSame($lastStartedSeason->id, $resultForExpansion?->id);
+        $this->assertTrue($result->relationLoaded('dungeons'));
+    }
+
+    #[Test]
+    public function getCurrentSeason_givenAnotherExpansionWithoutSeasons_returnsNull(): void
+    {
+        // Arrange - Classic Era lists all of its dungeons because its expansion has no season
+        $this->travelToSeasonlessExpansion();
+        $classicExpansion = Expansion::query()->where('key', Expansion::EXPANSION_CLASSIC)->firstOrFail();
+
+        // Act
+        $result = app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion(), $classicExpansion);
+
+        // Assert
+        $this->assertNull($result);
     }
 
     #[Test]

@@ -93,7 +93,9 @@ class DetectStaleCombatLogDataCommand extends Command
             return $this->currentSeasonDungeonIds;
         }
 
-        $currentSeason = $this->seasonService->getCurrentSeason(GameServerRegion::getDefaultRegion());
+        // getCurrentSeason() answers with the previous season while the current expansion has none yet. Hardly anyone
+        // still plays that one, so everything in it would look stale - and these rows cannot be restored.
+        $currentSeason = $this->seasonService->getSeasonAt(Carbon::now(), GameServerRegion::getDefaultRegion());
         if ($currentSeason === null) {
             return null;
         }

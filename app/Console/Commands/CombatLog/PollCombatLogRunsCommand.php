@@ -51,7 +51,8 @@ class PollCombatLogRunsCommand extends Command
 
     public function handle(): int
     {
-        $season = $this->seasonService->getCurrentSeason(GameServerRegion::getDefaultRegion());
+        // Not getCurrentSeason(): it answers with the previous season while the current expansion has none yet
+        $season = $this->seasonService->getSeasonAt(Carbon::now(), GameServerRegion::getDefaultRegion());
 
         if ($season === null) {
             $this->warn('combatlog:pollruns — no current season found, skipping');

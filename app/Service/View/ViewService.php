@@ -28,6 +28,7 @@ use App\Service\Expansion\ExpansionData;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\Request\ApiRequestServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
+use App\Service\Season\SeasonServiceInterface;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -60,6 +61,7 @@ class ViewService implements ViewServiceInterface
     public function __construct(
         private readonly CacheServiceInterface              $cacheService,
         private readonly ExpansionServiceInterface          $expansionService,
+        private readonly SeasonServiceInterface             $seasonService,
         private readonly SeasonAffixGroupServiceInterface   $seasonAffixGroupService,
         private readonly AffixGroupEaseTierServiceInterface $easeTierService,
         private readonly ApiRequestServiceInterface         $apiRequestService,
@@ -425,12 +427,13 @@ class ViewService implements ViewServiceInterface
     public function getCurrentSeasonForRegion(GameServerRegion $gameServerRegion): ?Season
     {
         // Cached together with what the header's affix group lookup reads from it, so that lookup never
-        // lazy-loads them back on every page.
+        // lazy-loads them back on every page. The season service shares its instances with every other caller and
+        // loads their dungeons, which would only make the cached value bigger - hence a copy with just these relations.
         return $this->cachedGlobal(
             sprintf('current_season:%s', $gameServerRegion->key),
-            fn() => $this->expansionService
-                ->getCurrentSeason($this->getCurrentExpansionForRegion($gameServerRegion), $gameServerRegion)
-                ?->loadMissing(['expansion', 'affixGroups.affixes']),
+            fn() => $this->seasonService
+                ->getCurrentSeason($gameServerRegion)
+                ?->fresh(['expansion', 'affixGroups.affixes']),
             3600,
         );
     }

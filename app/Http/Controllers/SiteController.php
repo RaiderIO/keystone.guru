@@ -203,7 +203,8 @@ class SiteController extends Controller
         $thumbnailService->dungeonRoutesDisplayed($thisWeekDungeonRoutes->merge($nextWeekDungeonRoutes));
 
         return view('misc.affixes', [
-            'expansion'               => $currentExpansion,
+            // The rotation shown is the season's, which an expansion without a season borrows from the previous one
+            'expansion'               => $currentSeason->expansion ?? $currentExpansion,
             'gameVersion'             => GameVersion::getDefaultGameVersion(),
             'seasonService'           => $seasonService,
             'seasonAffixGroupService' => $seasonAffixGroupService,

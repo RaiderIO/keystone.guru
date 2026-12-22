@@ -46,16 +46,28 @@ class DungeonRouteDiscoverController extends Controller
         SeasonServiceInterface      $seasonService,
     ): RedirectResponse {
         $gameVersion = $gameVersionService->getGameVersion(Auth::user(), app(GuestContext::class));
-        if ($gameVersion->has_seasons) {
-            return redirect()->route('dungeonroutes.season', [
-                'gameVersion' => $gameVersion,
-                'season'      => $seasonService->getCurrentSeason(GameServerRegion::getUserOrDefaultRegion(Auth::user()), $gameVersion->expansion)?->index,
-            ]);
-        } else {
+        $season      = $gameVersion->has_seasons
+            ? $seasonService->getCurrentSeason(GameServerRegion::getUserOrDefaultRegion(Auth::user()), $gameVersion->expansion)
+            : null;
+
+        if ($season === null) {
             return redirect()->route('dungeonroutes.gameVersion', [
                 'gameVersion' => $gameVersion,
             ]);
         }
+
+        // The season page of a game version only knows the seasons of that game version's own expansion
+        if ($season->expansion_id !== $gameVersion->expansion_id) {
+            return redirect()->route('dungeonroutes.expansion.season', [
+                'expansion' => $season->expansion,
+                'season'    => $season->index,
+            ]);
+        }
+
+        return redirect()->route('dungeonroutes.season', [
+            'gameVersion' => $gameVersion,
+            'season'      => $season->index,
+        ]);
     }
 
     /**

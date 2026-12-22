@@ -24,18 +24,20 @@ use App\Models\Spell\SpellDungeon;
 use App\Models\Spell\SpellImmunity;
 use App\Models\Spell\SpellMissType;
 use App\Service\Season\SeasonServiceInterface;
-use App\Service\Season\SeasonServiceStub;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Attributes\SlowTest;
+use Tests\Feature\Traits\TravelsToSeasonlessExpansion;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('DetectStaleCombatLogDataCommand')]
 #[SlowTest]
 final class DetectStaleCombatLogDataCommandTest extends PublicTestCase
 {
+    use TravelsToSeasonlessExpansion;
+
     private const int NPC_ID        = 9995099;
     private const int SPELL_ID      = 9995098;
     private const int FILLER_NPC_ID = 9995096;
@@ -547,7 +549,8 @@ final class DetectStaleCombatLogDataCommandTest extends PublicTestCase
     #[Test]
     public function handle_givenNoCurrentSeason_skipsStaleDetectionButPrunesObservations(): void
     {
-        // Arrange
+        // Arrange - the current expansion's first season has not started, so the site shows the previous season
+        $this->travelToSeasonlessExpansion();
         config([
             'keystoneguru.combat_log_staleness.observation_window_days'    => 3,
             'keystoneguru.combat_log_staleness.observation_retention_days' => 5,
@@ -559,8 +562,8 @@ final class DetectStaleCombatLogDataCommandTest extends PublicTestCase
 
         $characteristicId = Characteristic::ALL[Characteristic::CHARACTERISTIC_POLYMORPH];
         $this->createTestNpc();
-        // Linked to a current-season dungeon and last seen before the staleness cutoff, so only the
-        // missing season keeps the characteristic
+        // Linked to a dungeon of the season the site shows and last seen before the staleness cutoff, so only
+        // the current expansion having no season keeps the characteristic
         $this->linkNpcToCurrentSeason();
         NpcCharacteristic::create([
             'npc_id'            => self::NPC_ID,
@@ -569,8 +572,6 @@ final class DetectStaleCombatLogDataCommandTest extends PublicTestCase
         // Older than the prune cutoff (pruned), and on the prune cutoff itself (kept).
         $this->createNpcCharacteristicObservation(now()->subDays(5));
         $this->createNpcCharacteristicObservation(now()->subDays(4));
-
-        $this->app->instance(SeasonServiceInterface::class, new SeasonServiceStub());
 
         // Act
         $this->artisan(DetectStaleCombatLogDataCommand::class)->assertSuccessful();
