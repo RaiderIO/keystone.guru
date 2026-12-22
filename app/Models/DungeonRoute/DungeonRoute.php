@@ -42,6 +42,7 @@ use App\Models\Season;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
+use App\Models\Team\TeamAgreedRoute;
 use App\Models\Traits\GeneratesPublicKey;
 use App\Models\Traits\HasMetrics;
 use App\Models\Traits\Reportable;
@@ -197,6 +198,12 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     public const array OPEN_TO_ANYONE_PUBLISHED_STATE_IDS = [
         PublishedState::ALL[PublishedState::WORLD_WITH_LINK],
         PublishedState::ALL[PublishedState::WORLD],
+    ];
+
+    /** The published states in which every member of the route's team can open the route. */
+    public const array OPEN_TO_TEAM_PUBLISHED_STATE_IDS = [
+        PublishedState::ALL[PublishedState::TEAM],
+        ...self::OPEN_TO_ANYONE_PUBLISHED_STATE_IDS,
     ];
 
     /**
@@ -1818,6 +1825,25 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                 $dungeonRoute->ai_provider    = DungeonRouteAiProvider::tryFrom($dungeonRoute->getRawOriginal('ai_provider') ?? '');
                 $dungeonRoute->ai_model       = $dungeonRoute->getRawOriginal('ai_model');
             }
+        });
+
+        // A team agrees on a route of its own, for the route's dungeon
+        static::updated(static function (DungeonRoute $dungeonRoute): void {
+            if ($dungeonRoute->wasChanged(['team_id', 'dungeon_id'])) {
+                TeamAgreedRoute::query()
+                    ->where('dungeon_route_id', $dungeonRoute->id)
+                    ->when($dungeonRoute->team_id !== null, static fn(Builder $query): Builder => $query
+                        ->where(static fn(Builder $query): Builder => $query
+                            ->where('team_id', '!=', $dungeonRoute->team_id)
+                            ->orWhere('dungeon_id', '!=', $dungeonRoute->dungeon_id)))
+                    ->delete();
+            }
+        });
+
+        // Once the row is gone rather than in deleting(): a moderator agreeing on this route holds its row lock, so
+        // what they wrote is there to be deleted by now
+        static::deleted(static function (DungeonRoute $dungeonRoute): void {
+            TeamAgreedRoute::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
         });
 
         // Delete route properly if it gets deleted

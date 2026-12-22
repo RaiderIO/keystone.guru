@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Controllers\Ajax;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Team\TeamAgreedRouteFormRequest;
+use App\Http\Requests\Team\TeamAgreedRouteLookupFormRequest;
+use App\Http\Requests\Team\TeamManageAgreedRoutesFormRequest;
+use App\Http\Resources\Team\TeamAgreedRouteResource;
+use App\Models\Team;
+use App\Models\Team\TeamAgreedRoute;
+use App\Service\Team\TeamAgreedRouteServiceInterface;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
+
+class AjaxTeamAgreedRouteController extends Controller
+{
+    /**
+     * The route to run in a dungeon at a key level; `data` is null when the team has not agreed on one.
+     */
+    public function lookup(
+        TeamAgreedRouteLookupFormRequest $request,
+        Team                             $team,
+        TeamAgreedRouteServiceInterface  $teamAgreedRouteService,
+    ): JsonResponse {
+        $coverage = $teamAgreedRouteService->find(
+            $team,
+            $request->getTeamLineup($team),
+            $request->integer('dungeon_id'),
+            $request->integer('key_level'),
+        );
+
+        return response()->json([
+            'data' => $coverage === null ? null : new TeamAgreedRouteResource($coverage->agreedRoute),
+        ]);
+    }
+
+    public function store(
+        TeamAgreedRouteFormRequest      $request,
+        Team                            $team,
+        TeamAgreedRouteServiceInterface $teamAgreedRouteService,
+    ): JsonResponse {
+        $agreedRoute = $teamAgreedRouteService->agree(
+            $team,
+            $request->getDungeonRoute(),
+            $request->getSeason(),
+            $request->getTeamLineup($team),
+            $request->getLevels(),
+        );
+
+        return new TeamAgreedRouteResource($agreedRoute)->response();
+    }
+
+    /**
+     * The agreed route comes back with a new id.
+     */
+    public function update(
+        TeamAgreedRouteFormRequest      $request,
+        Team                            $team,
+        TeamAgreedRoute                 $agreedRoute,
+        TeamAgreedRouteServiceInterface $teamAgreedRouteService,
+    ): JsonResponse {
+        $newAgreedRoute = $teamAgreedRouteService->agree(
+            $team,
+            $request->getDungeonRoute(),
+            $request->getSeason(),
+            $request->getTeamLineup($team),
+            $request->getLevels(),
+            $agreedRoute,
+        );
+
+        return new TeamAgreedRouteResource($newAgreedRoute)->response()->setStatusCode(Response::HTTP_OK);
+    }
+
+    public function delete(
+        TeamManageAgreedRoutesFormRequest $request,
+        Team                              $team,
+        TeamAgreedRoute                   $agreedRoute,
+        TeamAgreedRouteServiceInterface   $teamAgreedRouteService,
+    ): Response {
+        $teamAgreedRouteService->remove($agreedRoute);
+
+        return response()->noContent();
+    }
+}

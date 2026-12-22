@@ -64,6 +64,15 @@ class TeamPolicy
     }
 
     /**
+     * Determine whether the user can create, change and delete the team's lineups and the routes it agreed on. Whoever
+     * may open the team's page may read them.
+     */
+    public function manageAgreedRoutes(User $user, Team $team): bool
+    {
+        return $team->isUserModerator($user) || $user->hasRole(Role::ROLE_ADMIN);
+    }
+
+    /**
      * Determine whether the user can change $targetUser's role in the team into $role.
      * Being a moderator is not enough on its own - canChangeRole() additionally enforces the rank
      * ordering, so nobody can promote past their own rank or demote someone above them. Site admins

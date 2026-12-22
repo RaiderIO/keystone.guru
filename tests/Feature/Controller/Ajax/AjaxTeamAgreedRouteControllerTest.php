@@ -1,0 +1,325 @@
+<?php
+
+namespace Tests\Feature\Controller\Ajax;
+
+use App\Models\Dungeon;
+use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameServerRegion;
+use App\Models\PublishedState;
+use App\Models\Season;
+use App\Models\Team;
+use App\Models\Team\TeamAgreedRoute;
+use App\Models\Team\TeamLineup;
+use App\Models\Team\TeamUserRole;
+use App\Models\User;
+use App\Service\Season\SeasonServiceInterface;
+use Illuminate\Support\Facades\Auth;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Fixtures\Traits\CreatesTeam;
+use Tests\TestCases\AjaxPublicTestCase;
+
+#[Group('Controller')]
+#[Group('Team')]
+#[Group('TeamAgreedRoute')]
+final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
+{
+    use CreatesTeam;
+
+    private const string GUEST = 'guest';
+
+    private const string OUTSIDER = 'outsider';
+
+    private const string SITE_ADMIN = 'site admin';
+
+    private Team $team;
+
+    private Season $season;
+
+    private DungeonRoute $dungeonRoute;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $season = app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion());
+        self::assertNotNull($season);
+
+        $this->season       = $season;
+        $this->team         = $this->createTeam();
+        $this->dungeonRoute = $this->createTeamDungeonRoute($this->team, $season->seasonDungeons()->firstOrFail()->dungeon_id, [
+            'level_min' => $season->key_level_min + 1,
+            'level_max' => $season->key_level_max - 1,
+        ]);
+    }
+
+    #[Test]
+    #[DataProvider('manageProvider')]
+    public function store_givenActor_returnsExpectedStatus(string $actor, bool $allowed, int $deniedStatus): void
+    {
+        // Arrange
+        $this->actAs($actor);
+
+        // Act
+        $response = $this->postJson($this->url(), ['dungeon_route' => $this->dungeonRoute->public_key]);
+
+        // Assert
+        $response->assertStatus($allowed ? 201 : $deniedStatus);
+        $this->assertSame($allowed ? 1 : 0, $this->team->agreedRoutes()->count());
+    }
+
+    #[Test]
+    #[DataProvider('manageProvider')]
+    public function update_givenActor_returnsExpectedStatus(string $actor, bool $allowed, int $deniedStatus): void
+    {
+        // Arrange
+        $agreedRoute = $this->agreedRoute();
+        $this->actAs($actor);
+
+        // Act
+        $response = $this->putJson($this->url($agreedRoute), [
+            'dungeon_route' => $this->dungeonRoute->public_key,
+            'level_min'     => $this->season->key_level_max,
+            'level_max'     => $this->season->key_level_max,
+        ]);
+
+        // Assert
+        $response->assertStatus($allowed ? 200 : $deniedStatus);
+        $this->assertSame(
+            [$allowed ? $this->season->key_level_max : $agreedRoute->level_min],
+            $this->team->agreedRoutes()->pluck('level_min')->all(),
+        );
+    }
+
+    #[Test]
+    #[DataProvider('manageProvider')]
+    public function delete_givenActor_returnsExpectedStatus(string $actor, bool $allowed, int $deniedStatus): void
+    {
+        // Arrange
+        $agreedRoute = $this->agreedRoute();
+        $this->actAs($actor);
+
+        // Act
+        $response = $this->deleteJson($this->url($agreedRoute));
+
+        // Assert
+        $response->assertStatus($allowed ? 204 : $deniedStatus);
+        $this->assertSame($allowed ? 0 : 1, $this->team->agreedRoutes()->count());
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: bool, 2: int}>
+     */
+    public static function manageProvider(): array
+    {
+        return [
+            'guest'        => [self::GUEST, false, 401],
+            'not in team'  => [self::OUTSIDER, false, 403],
+            'member'       => [TeamUserRole::Member->value, false, 403],
+            'collaborator' => [TeamUserRole::Collaborator->value, false, 403],
+            'moderator'    => [TeamUserRole::Moderator->value, true, 403],
+            'admin'        => [TeamUserRole::Admin->value, true, 403],
+            'site admin'   => [self::SITE_ADMIN, true, 403],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('lookupProvider')]
+    public function lookup_givenActor_returnsExpectedStatus(string $actor, int $status): void
+    {
+        // Arrange
+        $agreedRoute = $this->agreedRoute();
+        $this->actAs($actor);
+
+        // Act
+        $response = $this->getJson($this->lookupUrl($agreedRoute->level_min));
+
+        // Assert
+        $response->assertStatus($status);
+        $this->assertSame(
+            $status === 200 ? $this->dungeonRoute->public_key : null,
+            $response->json('data.dungeon_route.public_key'),
+        );
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: int}>
+     */
+    public static function lookupProvider(): array
+    {
+        return [
+            'guest'        => [self::GUEST, 401],
+            'not in team'  => [self::OUTSIDER, 403],
+            'member'       => [TeamUserRole::Member->value, 200],
+            'collaborator' => [TeamUserRole::Collaborator->value, 200],
+            'moderator'    => [TeamUserRole::Moderator->value, 200],
+            'admin'        => [TeamUserRole::Admin->value, 200],
+            'site admin'   => [self::SITE_ADMIN, 200],
+        ];
+    }
+
+    #[Test]
+    public function lookup_givenLineupWithoutItsOwnRoute_returnsTheTeamsDefault(): void
+    {
+        // Arrange
+        $lineup      = TeamLineup::factory()->create(['team_id' => $this->team->id]);
+        $agreedRoute = $this->agreedRoute();
+        $this->actAs(TeamUserRole::Member->value);
+
+        // Act
+        $response = $this->getJson($this->lookupUrl($agreedRoute->level_min, $lineup));
+        $nothing  = $this->getJson($this->lookupUrl($agreedRoute->level_min - 1, $lineup));
+
+        // Assert
+        $response->assertOk()->assertJsonPath('data.id', $agreedRoute->id)->assertJsonPath('data.is_team_default', true);
+        $nothing->assertOk()->assertExactJson(['data' => null]);
+    }
+
+    #[Test]
+    public function store_givenNoLevels_returnsTheLevelsOfTheRoute(): void
+    {
+        // Arrange
+        $lineup = TeamLineup::factory()->create(['team_id' => $this->team->id]);
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        // Act
+        $response = $this->postJson($this->url(), [
+            'dungeon_route'  => $this->dungeonRoute->public_key,
+            'team_lineup_id' => $lineup->id,
+        ]);
+
+        // Assert
+        $response->assertCreated();
+        $this->assertSame(
+            [$lineup->id, false, $this->dungeonRoute->level_min, $this->dungeonRoute->level_max],
+            [
+                $response->json('data.team_lineup_id'),
+                $response->json('data.is_team_default'),
+                $response->json('data.level_min'),
+                $response->json('data.level_max'),
+            ],
+        );
+    }
+
+    #[Test]
+    public function store_givenRouteOfAnotherTeam_returnsUnprocessable(): void
+    {
+        // Arrange
+        $otherRoute = $this->createTeamDungeonRoute($this->createTeam(), $this->dungeonRoute->dungeon_id, [
+            'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
+        ]);
+
+        // Act & Assert
+        $this->assertStoreRefused('dungeon_route', ['dungeon_route' => $otherRoute->public_key]);
+    }
+
+    #[Test]
+    public function store_givenUnpublishedRoute_returnsUnprocessable(): void
+    {
+        // Arrange
+        $this->dungeonRoute->update(['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]]);
+
+        // Act & Assert
+        $this->assertStoreRefused('dungeon_route');
+    }
+
+    #[Test]
+    public function store_givenDungeonOutsideTheSeason_returnsUnprocessable(): void
+    {
+        // Arrange
+        $dungeon = Dungeon::query()
+            ->whereNotIn('id', $this->season->seasonDungeons()->pluck('dungeon_id'))
+            ->firstOrFail();
+        $otherRoute = $this->createTeamDungeonRoute($this->team, $dungeon->id);
+
+        // Act & Assert
+        $this->assertStoreRefused('dungeon_route', ['dungeon_route' => $otherRoute->public_key]);
+    }
+
+    #[Test]
+    public function store_givenLineupOfAnotherTeam_returnsUnprocessable(): void
+    {
+        // Arrange
+        $otherLineup = TeamLineup::factory()->create(['team_id' => $this->createTeam()->id]);
+
+        // Act & Assert
+        $this->assertStoreRefused('team_lineup_id', ['team_lineup_id' => $otherLineup->id]);
+    }
+
+    #[Test]
+    public function store_givenLevelAboveTheSeason_returnsUnprocessable(): void
+    {
+        $this->assertStoreRefused('level_min', ['level_max' => $this->season->key_level_max + 1]);
+    }
+
+    #[Test]
+    #[TestWith(['PUT'])]
+    #[TestWith(['DELETE'])]
+    public function change_givenAgreedRouteOfAnotherTeam_returnsNotFound(string $method): void
+    {
+        // Arrange
+        $otherRoute       = $this->createTeamDungeonRoute($this->createTeam(), $this->dungeonRoute->dungeon_id);
+        $otherAgreedRoute = TeamAgreedRoute::factory()->forDungeonRoute($otherRoute)->create();
+        $this->actAs(TeamUserRole::Admin->value);
+
+        // Act
+        $response = $this->json($method, $this->url($otherAgreedRoute), ['dungeon_route' => $this->dungeonRoute->public_key]);
+
+        // Assert
+        $response->assertNotFound();
+        $this->assertNotNull($otherAgreedRoute->fresh());
+        $this->assertSame(0, $this->team->agreedRoutes()->count());
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    private function assertStoreRefused(string $field, array $attributes = []): void
+    {
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        $response = $this->postJson($this->url(), array_merge(['dungeon_route' => $this->dungeonRoute->public_key], $attributes));
+
+        $response->assertUnprocessable();
+        $this->assertSame([$field], array_keys($response->json('errors')));
+        $this->assertSame(0, $this->team->agreedRoutes()->count());
+    }
+
+    private function agreedRoute(): TeamAgreedRoute
+    {
+        return TeamAgreedRoute::factory()->forDungeonRoute($this->dungeonRoute)->create([
+            'level_min' => $this->season->key_level_min + 1,
+            'level_max' => $this->season->key_level_max,
+        ]);
+    }
+
+    private function actAs(string $actor): void
+    {
+        if ($actor === self::GUEST) {
+            Auth::logout();
+
+            return;
+        }
+
+        $this->actingAs($actor === self::SITE_ADMIN
+            ? User::findOrFail(1)
+            : $this->createTeamUser($this->team, TeamUserRole::tryFrom($actor)));
+    }
+
+    private function url(?TeamAgreedRoute $agreedRoute = null): string
+    {
+        return sprintf('/ajax/team/%s/agreedroute%s', $this->team->getRouteKey(), $agreedRoute === null ? '' : sprintf('/%d', $agreedRoute->id));
+    }
+
+    private function lookupUrl(int $keyLevel, ?TeamLineup $lineup = null): string
+    {
+        return sprintf('%s?%s', $this->url(), http_build_query(array_filter([
+            'dungeon_id'     => $this->dungeonRoute->dungeon_id,
+            'key_level'      => $keyLevel,
+            'team_lineup_id' => $lineup?->id,
+        ])));
+    }
+}

@@ -6,6 +6,9 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
+use App\Models\Team\TeamAgreedRoute;
+use App\Models\Team\TeamLineup;
+use App\Models\Team\TeamLineupSlot;
 use App\Models\Team\TeamUserRole;
 use App\Models\Traits\GeneratesPublicKey;
 use App\Models\Traits\HasIconFile;
@@ -35,9 +38,11 @@ use Override;
  * @property Carbon $updated_at
  * @property Carbon $created_at
  *
- * @property EloquentCollection<int, TeamUser>     $teamUsers
- * @property EloquentCollection<int, User>         $members
- * @property EloquentCollection<int, DungeonRoute> $dungeonRoutes
+ * @property EloquentCollection<int, TeamUser>        $teamUsers
+ * @property EloquentCollection<int, User>            $members
+ * @property EloquentCollection<int, DungeonRoute>    $dungeonRoutes
+ * @property EloquentCollection<int, TeamLineup>      $lineups
+ * @property EloquentCollection<int, TeamAgreedRoute> $agreedRoutes
  *
  * @mixin Eloquent
  */
@@ -129,6 +134,25 @@ class Team extends Model
     public function dungeonRoutes(): HasMany
     {
         return $this->hasMany(DungeonRoute::class);
+    }
+
+    /**
+     * @return HasMany<TeamLineup, $this>
+     */
+    public function lineups(): HasMany
+    {
+        return $this->hasMany(TeamLineup::class);
+    }
+
+    /**
+     * Every agreed route, those the members cannot open at the moment included. TeamAgreedRouteServiceInterface
+     * answers which route to run.
+     *
+     * @return HasMany<TeamAgreedRoute, $this>
+     */
+    public function agreedRoutes(): HasMany
+    {
+        return $this->hasMany(TeamAgreedRoute::class);
     }
 
     /**
@@ -448,7 +472,18 @@ class Team extends Model
                         ->whereIn('model_id', $dungeonRouteIds)
                         ->delete();
 
-                    return (bool)TeamUser::where('team_id', $this->id)->where('user_id', $member->id)->delete();
+                    // The update() above bypasses DungeonRoute::updated as well
+                    $this->agreedRoutes()->whereIn('dungeon_route_id', $dungeonRouteIds)->delete();
+
+                    $removed = (bool)TeamUser::where('team_id', $this->id)->where('user_id', $member->id)->delete();
+
+                    // After the membership, whose row lock a moderator saving a lineup with this member holds
+                    TeamLineupSlot::query()
+                        ->where('user_id', $member->id)
+                        ->whereIn('team_lineup_id', $this->lineups()->select('id'))
+                        ->update(['user_id' => null]);
+
+                    return $removed;
                 });
             } catch (Exception) {
                 logger()->error('Unable to remove member from team', [
@@ -609,6 +644,14 @@ class Team extends Model
             self::unpublishTeamPublishedRoutes($dungeonRouteIds);
 
             DungeonRoute::withoutTimestamps(static fn() => DungeonRoute::whereIn('id', $dungeonRouteIds)->update(['team_id' => null]));
+        });
+
+        // Once the row is gone rather than in deleting(): a moderator changing these holds the team's row lock, so what
+        // they wrote is there to be deleted by now
+        static::deleted(static function (Team $team): void {
+            TeamAgreedRoute::query()->where('team_id', $team->id)->delete();
+            TeamLineupSlot::query()->whereIn('team_lineup_id', $team->lineups()->select('id'))->delete();
+            TeamLineup::query()->where('team_id', $team->id)->delete();
         });
     }
 }
