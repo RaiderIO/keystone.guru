@@ -1,9 +1,9 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {DrawControls} from '../mapcontrols/drawcontrols.js';
 
 export class AdminDrawControls extends DrawControls {
     /**
-     * @returns {import('../hotkeys.js').DrawTool[]}
+     * @returns {import('../hotkeys.ts').DrawTool[]}
      * @protected
      */
     _getTools() {

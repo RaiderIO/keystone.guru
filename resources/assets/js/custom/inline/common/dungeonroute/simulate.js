@@ -1,5 +1,5 @@
-import {cookieDefaultAttributes} from '../../../constants.js';
-import {copyToClipboard, getKillZoneMapObjectGroup} from '../../../util.js';
+import {cookieDefaultAttributes} from '../../../constants.ts';
+import {copyToClipboard, getKillZoneMapObjectGroup} from '../../../util.ts';
 import {InlineCode} from '../../inlinecode.js';
 
 /**

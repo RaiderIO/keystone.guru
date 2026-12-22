@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const Handlebars = require('handlebars');
 
-// Mirrors the helper registered in bootstrap.js, limited to the operator the template uses.
+// Mirrors the helper registered in bootstrap.ts, limited to the operator the template uses.
 Handlebars.registerHelper('ifCond', function (v1, operator, v2, options) {
     return (v1 == v2) === (operator === '==') ? options.fn(this) : options.inverse(this);
 });

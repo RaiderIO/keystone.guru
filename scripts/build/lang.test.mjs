@@ -159,7 +159,7 @@ describe('mergeTranslationsWithFallback', () => {
 
 describe('buildLangBundles', () => {
     /**
-     * Runs a generated bundle the way the browser does: bootstrap.js has already created
+     * Runs a generated bundle the way the browser does: bootstrap.ts has already created
      * `window.lang` with empty messages, and Lang.js inferred its locale from `<html lang>` —
      * which the layout strips the `_ai` suffix from.
      *

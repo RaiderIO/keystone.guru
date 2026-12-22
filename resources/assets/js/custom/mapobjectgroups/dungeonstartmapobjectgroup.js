@@ -1,4 +1,4 @@
-import {MAP_OBJECT_GROUP_DUNGEON_START} from '../constants.js';
+import {MAP_OBJECT_GROUP_DUNGEON_START} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.js';
 
 /**

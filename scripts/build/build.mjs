@@ -18,7 +18,7 @@ import {buildSassBundles} from './sass.mjs';
  * Build orchestrator (stage 2 of #3449, see #3491/#3492).
  *
  * Everything webpack.mix.js used to do now runs here: the node steps extracted in stage 1 plus
- * the esbuild app.js bundle and the four sass entries — laravel-mix and webpack are gone.
+ * the esbuild app.ts bundle and the four sass entries — laravel-mix and webpack are gone.
  *
  * In --watch mode every step is rebuilt on change (chokidar).
  *
@@ -59,7 +59,7 @@ function watchBuildSteps() {
 
     // Outputs land in public/, none of which is watched. The generated
     // resources/assets/js/handlebars.js is inside the app-bundle watch path but explicitly
-    // ignored there (it is the handlebars bundle's input, not an app.js input), so rebuilds
+    // ignored there (it is the handlebars bundle's input, not an app.ts input), so rebuilds
     // cannot re-trigger themselves
     const steps = [
         {

@@ -1,4 +1,4 @@
-const {registerLeavingLinks} = require('./leaving-link');
+import {registerLeavingLinks} from './leaving-link.ts';
 
 const DESTINATION = 'https://example.com/me';
 const LEAVING_PAGE = 'https://keystone.guru/user/someone/link/1';

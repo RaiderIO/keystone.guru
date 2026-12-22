@@ -12,10 +12,14 @@
 //   - the real $.fn.rangeSlider, which KeyLevelHandler mounts on the dungeon_route_level input
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../inlinecode.js';
+import '../../../../range-slider.ts';
+import {refreshSelectPickers} from '../../../../selectpicker.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 globalThis.Handlebars = {templates: {composition_icon_option_template: () => ''}};
-require('../../../../range-slider');
+// dungeondifficultyselect.js/dungeonstartselect.js/affixes.js/composition.js all call it as a bare global, which
+// bootstrap.ts puts on window in the browser
+globalThis.refreshSelectPickers = refreshSelectPickers;
 
 const {
     buildCreateRouteForm,

@@ -1,5 +1,5 @@
-import {isColorDark} from '../../../colorutil.js';
-import {abbreviateNumber} from '../../../util.js';
+import {isColorDark} from '../../../colorutil.ts';
+import {abbreviateNumber} from '../../../util.ts';
 
 /**
  * A route as /ajax/routes lists it, and what the route picker's row shows of it.

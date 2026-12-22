@@ -1,4 +1,4 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
 import {MapObject} from './mapobject.ts';

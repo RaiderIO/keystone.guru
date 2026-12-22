@@ -3,7 +3,7 @@
  * come from @types/jquery and @types/leaflet; everything else is declared here.
  */
 
-// Assigned on window by resources/assets/js/bootstrap.js
+// Assigned on window by resources/assets/js/bootstrap.ts
 declare var _: any;
 declare var offsetPolygon: typeof import('offset-polygon').default;
 declare var bootstrap: any;
@@ -20,7 +20,7 @@ declare var edgeBuffer: any;
 declare var GestureHandling: any;
 declare var gju: any;
 declare var TomSelect: any;
-declare var refreshSelectPickers: typeof import('../selectpicker').refreshSelectPickers;
+declare var refreshSelectPickers: typeof import('../selectpicker.ts').refreshSelectPickers;
 declare var Handlebars: typeof import('handlebars');
 declare var polylinedecorator: any;
 declare var introjs: any;
@@ -51,7 +51,7 @@ interface Window {
     Noty: typeof import('noty');
 }
 
-// The Tom Select instance on a select that resources/assets/js/selectpicker.js initialised
+// The Tom Select instance on a select that resources/assets/js/selectpicker.ts initialised
 interface HTMLSelectElement {
     tomselect?: any;
 }
@@ -79,7 +79,7 @@ declare function handlebarsGroupSetupParse(data: any): any;
 declare function handlebarsRouteAttributesParse(data: any): any;
 declare function handlebarsThumbnailCarouselParse(data: any): any;
 
-// Added by resources/assets/js/custom/util.js
+// Added by resources/assets/js/custom/util.ts
 interface ObjectConstructor {
     id(o: object): number;
 }
@@ -89,7 +89,7 @@ interface JQuery<TElement = HTMLElement> {
     isInViewport(): boolean;
 }
 
-// Added by resources/assets/js/custom/signaldispatchmonitor.js, for use from the browser console
+// Added by resources/assets/js/custom/signaldispatchmonitor.ts, for use from the browser console
 interface Window {
     signalTrace: {
         start(): void;
@@ -99,11 +99,8 @@ interface Window {
     };
 }
 
+// bootstrap.ts and the jQuery widgets load npm packages in place: an import would run before the window globals are set
+declare function require(id: string): any;
+
 // The guarded Vitest export footers check for a CommonJS `module`; undefined in the browser
 declare var module: {exports: any} | undefined;
-
-// resources/assets/js/messages.js imports the lang/*.php files through an esbuild plugin
-declare module '*.php' {
-    const messages: Record<string, any>;
-    export default messages;
-}

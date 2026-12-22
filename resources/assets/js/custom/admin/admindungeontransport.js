@@ -2,7 +2,7 @@ import {CoordinatesService} from '../coordinates/coordinatesservice.ts';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {Attribute} from '../models/attribute.ts';
 import {DungeonTransport} from '../models/dungeontransport.ts';
-import {StateManager} from '../statemanager.js';
+import {StateManager} from '../statemanager.ts';
 import {LatLng} from '../structs/latlng.ts';
 
 /** @typedef {import('../../types/mapping.d.ts').Floor} Floor */

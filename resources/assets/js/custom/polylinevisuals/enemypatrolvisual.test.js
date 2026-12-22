@@ -1,12 +1,12 @@
 // ---------------------------------------------------------------------------
 // EnemyPatrolVisual draws an enemy patrol: its smoothed route, the dashes and arrow heads along it and its highlight.
-// Leaflet's decorator is a recording stand-in, the offset comes from the real util.js and offset-polygon, and the owner
+// Leaflet's decorator is a recording stand-in, the offset comes from the real util.ts and offset-polygon, and the owner
 // is a hand-rolled fake.
 // ---------------------------------------------------------------------------
 
 import offsetPolygon from 'offset-polygon';
-import {c} from '../constants.js';
-import {createOffsetPolygon} from '../util.js';
+import {c} from '../constants.ts';
+import {createOffsetPolygon} from '../util.ts';
 import {EnemyPatrolVisual} from './enemypatrolvisual.js';
 
 global.$.extend = Object.assign;

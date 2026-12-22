@@ -1,4 +1,4 @@
-import {c} from '../../constants.js';
+import {c} from '../../constants.ts';
 import {EnemyVisualModifierTeeming} from './modifierteeming.js';
 
 const originalTeemingDisplayZoom = c.map.enemy.teeming_display_zoom;

@@ -3,7 +3,7 @@ import path from 'node:path';
 import fg from 'fast-glob';
 
 export const REGISTRY_FILE = 'resources/assets/js/custom/inline/inlineregistry.js';
-export const WINDOW_EXPORTS_FILE = 'resources/assets/js/custom/windowexports.js';
+export const WINDOW_EXPORTS_FILE = 'resources/assets/js/custom/windowexports.ts';
 
 const INLINE_INCLUDE = /@include\(\s*(['"])common\.general\.inline\1/g;
 const PATH_KEY = /(['"])path\1\s*=>\s*/;
@@ -56,7 +56,7 @@ export function parseInlineRegistry(registrySource) {
 }
 
 /**
- * @param {string} windowExportsSource The source of windowexports.js.
+ * @param {string} windowExportsSource The source of windowexports.ts.
  * @returns {Set<string>} The names it puts on window.
  */
 export function parseWindowExports(windowExportsSource) {

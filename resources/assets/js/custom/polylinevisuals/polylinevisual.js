@@ -1,4 +1,4 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 
 /**
  * What a {@see PolylineVisual} asks of the polyline it draws.

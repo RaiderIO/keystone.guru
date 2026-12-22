@@ -13,7 +13,7 @@
 
 import Pickr from '@simonwep/pickr';
 
-const {withPickrDefaultColorFix} = require('./pickr-default-color-fix');
+import {withPickrDefaultColorFix} from './pickr-default-color-fix.ts';
 
 /**
  * Creates a picker on a fresh button and resolves once it has initialised.

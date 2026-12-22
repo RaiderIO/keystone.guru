@@ -1,4 +1,4 @@
-import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from '../constants.js';
+import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from '../constants.ts';
 import {EnemyForcesCheckpoint} from '../models/enemyforcescheckpoint.ts';
 import {EnemyForcesCheckpointVisual, LeafletEnemyForcesCheckpointIcon} from './enemyforcescheckpointvisual.js';
 

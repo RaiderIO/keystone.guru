@@ -1,4 +1,4 @@
-import {AFFIX_SHROUDED, NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS, c} from '../constants.js';
+import {AFFIX_SHROUDED, NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS, c} from '../constants.ts';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
 import {Enemy} from '../models/enemy.ts';
 import {EnemyPatrol} from '../models/enemypatrol.ts';

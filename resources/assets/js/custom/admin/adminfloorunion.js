@@ -1,7 +1,7 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {Attribute} from '../models/attribute.ts';
 import {Icon} from '../models/icon.ts';
-import {rotateLatLng} from '../util.js';
+import {rotateLatLng} from '../util.ts';
 
 export let LeafletIconFloorUnion = L.divIcon({
     html: '<i class="fas fa-object-group"></i>',

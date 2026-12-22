@@ -87,7 +87,7 @@ body {
   }
 
   /* bootstrap-select-style "N selected" summary: when a multi select declares data-selected-text-format
-     and enough options are selected, selectpicker.js collapses it (.ts-count-summary) and exposes the
+     and enough options are selected, selectpicker.ts collapses it (.ts-count-summary) and exposes the
      count text. Hide the individual tags and render that text instead so a large default selection
      (e.g. the routes filter's whole attributes list) can't bloat the box height. */
   .ts-control.ts-count-summary > [data-ts-item] {
@@ -147,7 +147,7 @@ body {
   }
 
   /* Checkmark before selected options - bootstrap-select parity. Selected options stay in the
-     dropdown via hideSelected:false (see selectpicker.js), so mark them with a check. A plain
+     dropdown via hideSelected:false (see selectpicker.ts), so mark them with a check. A plain
      Unicode check (not a Font Awesome glyph) keeps this independent of the FA major version. */
   .ts-dropdown .option.selected::before {
     content: '\2713';

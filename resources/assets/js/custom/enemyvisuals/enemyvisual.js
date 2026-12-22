@@ -1,4 +1,4 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {DeleteMapState} from '../mapstate/deletemapstate.js';
 import {EditMapState} from '../mapstate/editmapstate.js';
@@ -8,8 +8,8 @@ import {Enemy} from '../models/enemy.ts';
 import {KillZone} from '../models/killzone.ts';
 import {MapObject} from '../models/mapobject.ts';
 import {RouteOverlayRing} from '../routeoverlay/routeoverlayring.js';
-import {Signalable} from '../signalable.js';
-import {getDistanceSquared, getEnemyMapObjectGroup, getHandlebarsDefaultVariables, removeStrayTooltips} from '../util.js';
+import {Signalable} from '../signalable.ts';
+import {getDistanceSquared, getEnemyMapObjectGroup, getHandlebarsDefaultVariables, removeStrayTooltips} from '../util.ts';
 import {EnemyCanvasStyleProbe} from './canvas/enemycanvasstyleprobe.js';
 
 export class EnemyVisual extends Signalable {

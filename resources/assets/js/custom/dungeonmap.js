@@ -1,6 +1,6 @@
-import {c, DUNGEON_ALGETHAR_ACADEMY, DUNGEON_THE_NEXUS, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH} from './constants.js';
-import {EnemyForcesManager} from './enemyforces/enemyforcesmanager.js';
-import {LiveSessionEnemyForcesManager} from './enemyforces/livesessionenemyforcesmanager.js';
+import {c, DUNGEON_ALGETHAR_ACADEMY, DUNGEON_THE_NEXUS, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH} from './constants.ts';
+import {EnemyForcesManager} from './enemyforces/enemyforcesmanager.ts';
+import {LiveSessionEnemyForcesManager} from './enemyforces/livesessionenemyforcesmanager.ts';
 import {EnemyVisualManager} from './enemyvisuals/enemyvisualmanager.js';
 import {LiveSessionStateManager} from './mapcontext/livesessionstatemanager.js';
 import {MapContextDungeonExplore} from './mapcontext/mapcontextdungeonexplore.js';
@@ -11,9 +11,9 @@ import {MapObjectGroupManager} from './mapobjectgroups/mapobjectgroupmanager.js'
 import {FacadeFloorNavigationPlugin} from './mapplugins/facadefloornavigationplugin.js';
 import {HeatPlugin} from './mapplugins/heatplugin.js';
 import {PatherPlugin} from './mapplugins/patherplugin.js';
-import {Signalable} from './signalable.js';
-import {StateManager} from './statemanager.js';
-import {getHandlebarsDefaultVariables} from './util.js';
+import {Signalable} from './signalable.ts';
+import {StateManager} from './statemanager.ts';
+import {getHandlebarsDefaultVariables} from './util.ts';
 
 /**
  * @typedef {Object} DungeonMapOptions

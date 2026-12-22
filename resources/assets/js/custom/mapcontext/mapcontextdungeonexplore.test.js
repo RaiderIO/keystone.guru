@@ -1,4 +1,4 @@
-import {DUNGEON_DIFFICULTY_10_MAN, DUNGEON_DIFFICULTY_25_MAN} from '../constants.js';
+import {DUNGEON_DIFFICULTY_10_MAN, DUNGEON_DIFFICULTY_25_MAN} from '../constants.ts';
 import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
 import {MapContextDungeonExplore} from './mapcontextdungeonexplore.js';
 

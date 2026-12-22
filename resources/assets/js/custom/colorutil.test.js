@@ -1,4 +1,4 @@
-import {randomColor, isHexColor, sanitizeHexColor, isColorDark, getLuminance, hexToRgb, rgbToHex, parseRgba, pickHexFromHandlers, hsv2rgb, rgb2hsv, hex2name} from './colorutil.js';
+import {randomColor, isHexColor, sanitizeHexColor, isColorDark, getLuminance, hexToRgb, rgbToHex, parseRgba, pickHexFromHandlers, hsv2rgb, rgb2hsv, hex2name} from './colorutil.ts';
 
 describe('randomColor', () => {
     it('returns a six-digit hex color string', () => {

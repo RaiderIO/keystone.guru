@@ -5,6 +5,10 @@
         "strict": true
     },
     "include": [
+        "resources/assets/js/*.ts",
+        "resources/assets/js/custom/*.ts",
+        "resources/assets/js/custom/enemyforces/**/*.ts",
+        "resources/assets/js/custom/input/**/*.ts",
         "resources/assets/js/custom/structs/**/*.ts",
         "resources/assets/js/custom/coordinates/**/*.ts",
         "resources/assets/js/custom/models/**/*.ts",

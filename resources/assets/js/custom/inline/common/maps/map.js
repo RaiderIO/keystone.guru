@@ -1,11 +1,11 @@
 import {AdminDungeonMap} from '../../../admin/admindungeonmap.js';
-import {DISPLAY_TYPE_ENEMY_WORTH, ENVIRONMENT_LOCAL, MAP_FACADE_STYLE_FACADE, MAP_FACADE_STYLE_SPLIT_FLOORS, MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH, c, cookieDefaultAttributes, setCookieDefaultAttributes} from '../../../constants.js';
+import {DISPLAY_TYPE_ENEMY_WORTH, ENVIRONMENT_LOCAL, MAP_FACADE_STYLE_FACADE, MAP_FACADE_STYLE_SPLIT_FLOORS, MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH, c, cookieDefaultAttributes, setCookieDefaultAttributes} from '../../../constants.ts';
 import {DungeonMap} from '../../../dungeonmap.js';
 import {MapContextLiveSession} from '../../../mapcontext/mapcontextlivesession.js';
 import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.js';
 import {Enemy} from '../../../models/enemy.ts';
-import {StateManager} from '../../../statemanager.js';
-import {getDistance, getHandlebarsDefaultVariables, getMapObjectGroup, isNumeric, trimEnd} from '../../../util.js';
+import {StateManager} from '../../../statemanager.ts';
+import {getDistance, getHandlebarsDefaultVariables, getMapObjectGroup, isNumeric, trimEnd} from '../../../util.ts';
 import {InlineCode} from '../../inlinecode.js';
 import {SettingsTabMap} from './editsidebar/settingstabmap.js';
 import {SettingsTabPull} from './editsidebar/settingstabpull.js';

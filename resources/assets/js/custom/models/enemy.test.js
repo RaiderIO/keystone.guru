@@ -1,4 +1,4 @@
-import {MAP_OBJECT_GROUP_ENEMY, c} from '../constants.js';
+import {MAP_OBJECT_GROUP_ENEMY, c} from '../constants.ts';
 import {AdminEnemy as RealAdminEnemy} from '../admin/adminenemy.js';
 import {DungeonMap} from '../dungeonmap.js';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';

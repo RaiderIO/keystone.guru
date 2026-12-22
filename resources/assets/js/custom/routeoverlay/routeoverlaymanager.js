@@ -1,5 +1,5 @@
-import {c} from '../constants.js';
-import {Signalable} from '../signalable.js';
+import {c} from '../constants.ts';
+import {Signalable} from '../signalable.ts';
 import {RouteOverlay} from './routeoverlay.js';
 
 /** @typedef {import('./routeoverlay.js').RouteOverlayStyle} RouteOverlayStyle */

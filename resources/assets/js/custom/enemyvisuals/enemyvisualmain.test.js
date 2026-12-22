@@ -1,4 +1,4 @@
-import {AFFIX_SHROUDED, NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS, NPC_CLASSIFICATION_ID_NORMAL, NPC_CLASSIFICATION_ID_RARE, c} from '../constants.js';
+import {AFFIX_SHROUDED, NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS, NPC_CLASSIFICATION_ID_NORMAL, NPC_CLASSIFICATION_ID_RARE, c} from '../constants.ts';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
 import {EnemyPatrol} from '../models/enemypatrol.ts';
 import {EnemyVisualMain} from './enemyvisualmain.js';
@@ -106,7 +106,7 @@ test('isSpeedrunRequiredNpc_givenNoDungeonDifficulty_returnsFalse', () => {
 });
 
 // ---------------------------------------------------------------------------
-// getSize()'s cache is keyed on the zoom level. With zoomSnap: 0 (constants.js), the map lands on
+// getSize()'s cache is keyed on the zoom level. With zoomSnap: 0 (constants.ts), the map lands on
 // fractional zoom levels under real mouse-wheel zooming, so the key must be quantized to the
 // nearest half-zoom-level step (the offset's existing 1px granularity) - otherwise the cache
 // never hits during ordinary zooming and grows unbounded, one entry per distinct zoom level ever

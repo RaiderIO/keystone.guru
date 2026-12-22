@@ -1,7 +1,7 @@
 // #4414: zoom used to fire one requestAnimationFrame per enemy directly from
 // _onZoomLevelChanged (551 of them landed in a single 116.7ms frame on the Black Temple
 // facade, since rAF callbacks queued within the same task all run in the next frame). The fix
-// batches enemies into a RafWorkQueue (resources/assets/js/custom/rafworkqueue.js) instead, which
+// batches enemies into a RafWorkQueue (resources/assets/js/custom/rafworkqueue.ts) instead, which
 // drains them over one or more time-budgeted rAF frames. The queue's own mechanics (budget,
 // rescheduling, dedup-by-key) are covered in isolation by rafworkqueue.test.js - these tests only
 // cover EnemyVisualManager's integration with it: that tasks are enqueued/deduped keyed by enemy,
@@ -12,7 +12,7 @@
 // listeners, leaflet event handlers, etc.), so tests build a bare `Object.create(prototype)`
 // instance instead - the same recipe used by dungeonmap.test.js - and seed only the fields the
 // method under test reads.
-import {RafWorkQueue} from '../rafworkqueue.js';
+import {RafWorkQueue} from '../rafworkqueue.ts';
 import {EnemyVisualManager} from './enemyvisualmanager.js';
 
 function createManager() {

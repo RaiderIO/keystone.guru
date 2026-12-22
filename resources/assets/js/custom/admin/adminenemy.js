@@ -1,4 +1,4 @@
-import {TEEMING_HIDDEN, TEEMING_VISIBLE, c} from '../constants.js';
+import {TEEMING_HIDDEN, TEEMING_VISIBLE, c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {DeleteMapState} from '../mapstate/deletemapstate.js';
 import {EnemyForcesCheckpointEnemySelection} from '../mapstate/enemyselection/enemyforcescheckpointenemyselection.js';
@@ -8,8 +8,8 @@ import {MDTEnemySelection} from '../mapstate/enemyselection/mdtenemyselection.js
 import {MapObjectMapState} from '../mapstate/mapobjectmapstate.js';
 import {Enemy} from '../models/enemy.ts';
 import {MapObject} from '../models/mapobject.ts';
-import {StateManager} from '../statemanager.js';
-import {getHandlebarsDefaultVariables} from '../util.js';
+import {StateManager} from '../statemanager.ts';
+import {getHandlebarsDefaultVariables} from '../util.ts';
 
 export class AdminEnemy extends Enemy {
 
@@ -501,7 +501,7 @@ export class AdminEnemy extends Enemy {
             size: c.map.enemy.calculateSize(
                 this.npc === null ?
                     mapContext.getNpcsMinHealth() :
-                    mapContext.getNpcHealth(this.npc).toLocaleString(),
+                    /** @type {any} */ (mapContext.getNpcHealth(this.npc).toLocaleString()),
                 mapContext.getNpcsMinHealth(),
                 mapContext.getNpcsMaxHealth()
             ),

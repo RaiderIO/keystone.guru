@@ -2,7 +2,7 @@
 // EnemyVisualManager was extracted into this generic class so it can be tested in isolation and
 // reused anywhere else in the codebase that needs to smear a batch of recalculation over
 // multiple frames.
-import {RafWorkQueue} from './rafworkqueue.js';
+import {RafWorkQueue} from './rafworkqueue.ts';
 
 
 /** Controllable requestAnimationFrame queue, mirroring enemyvisualmanager.test.js's stubRaf(). */

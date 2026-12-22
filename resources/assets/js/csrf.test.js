@@ -1,11 +1,11 @@
 // Global stubs ($, Cookies) are provided by the shared Vitest setup file
 // (resources/assets/js/test/setup.js). Each test overrides `Cookies` and/or `$` on
-// `globalThis` to drive the branch under test; csrf.js reads both globals at call time.
-const {getCsrfToken} = require('./csrf');
+// `globalThis` to drive the branch under test; csrf.ts reads both globals at call time.
+import {getCsrfToken} from './csrf.ts';
 
 /**
  * Build a jQuery-like stub whose `$('meta[name="csrf-token"]').attr('content')` returns the
- * given value, mirroring how csrf.js reads the meta tag fallback. Any other selector or attribute
+ * given value, mirroring how csrf.ts reads the meta tag fallback. Any other selector or attribute
  * reads as absent, so reading the wrong tag falls through to null.
  *
  * @param {string|undefined} metaContent

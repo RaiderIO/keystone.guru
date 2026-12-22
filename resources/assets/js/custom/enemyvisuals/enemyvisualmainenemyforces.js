@@ -1,5 +1,5 @@
-import {NUMBER_STYLE_ENEMY_FORCES} from '../constants.js';
-import {getFormattedPercentage, getHandlebarsDefaultVariables} from '../util.js';
+import {NUMBER_STYLE_ENEMY_FORCES} from '../constants.ts';
+import {getFormattedPercentage, getHandlebarsDefaultVariables} from '../util.ts';
 import {EnemyVisualMain} from './enemyvisualmain.js';
 
 export class EnemyVisualMainEnemyForces extends EnemyVisualMain {

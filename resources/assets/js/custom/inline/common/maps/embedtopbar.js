@@ -1,5 +1,5 @@
-import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED} from '../../../constants.js';
-import {copyToClipboard} from '../../../util.js';
+import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED} from '../../../constants.ts';
+import {copyToClipboard} from '../../../util.ts';
 import {InlineCode} from '../../inlinecode.js';
 
 /**

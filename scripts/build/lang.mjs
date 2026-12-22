@@ -65,7 +65,7 @@ export function buildLangBundles(rootDir, version, production) {
         }
 
         // Same runtime behavior as the old generated bundles: populate the Lang instance that
-        // bootstrap.js (app-{version}.js) created with empty messages.
+        // bootstrap.ts (app-{version}.js) created with empty messages.
         // The locale is set explicitly: Lang.js otherwise infers it from <html lang>, which drops
         // the `_ai` suffix the message keys carry, so every lookup in an *_ai locale misses (#4566)
         let code = `(function () {

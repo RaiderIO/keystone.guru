@@ -1,5 +1,5 @@
 import {DungeonMap} from '../dungeonmap.js';
-import {Signalable} from '../signalable.js';
+import {Signalable} from '../signalable.ts';
 
 export class MapState extends Signalable {
     constructor(map) {

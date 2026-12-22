@@ -1,8 +1,8 @@
-import {ENEMY_SEASONAL_TYPE_AWAKENED, ENEMY_SEASONAL_TYPE_TORMENTED, TEEMING_HIDDEN, TEEMING_VISIBLE, c} from '../constants.js';
+import {ENEMY_SEASONAL_TYPE_AWAKENED, ENEMY_SEASONAL_TYPE_TORMENTED, TEEMING_HIDDEN, TEEMING_VISIBLE, c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
-import {Signalable} from '../signalable.js';
-import {getHandlebarsDefaultVariables, isNumeric} from '../util.js';
+import {Signalable} from '../signalable.ts';
+import {getHandlebarsDefaultVariables, isNumeric} from '../util.ts';
 import {Attribute} from './attribute.ts';
 import type PickrModule from '@simonwep/pickr';
 import type {Floor} from '../../types/mapping.d.ts';

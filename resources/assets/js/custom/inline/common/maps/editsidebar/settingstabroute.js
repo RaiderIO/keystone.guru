@@ -1,5 +1,5 @@
-import {c} from '../../../../constants.js';
-import {VanityKeyField} from '../../../../vanitykeyfield.js';
+import {c} from '../../../../constants.ts';
+import {VanityKeyField} from '../../../../vanitykeyfield.ts';
 import {KeyLevelHandler} from '../../dungeonroute/handlers/keylevelhandler.js';
 import {SettingsTab} from './settingstab.js';
 

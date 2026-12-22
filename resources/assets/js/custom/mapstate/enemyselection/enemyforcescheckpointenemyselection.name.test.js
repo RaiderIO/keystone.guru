@@ -1,4 +1,4 @@
-import {NUMBER_STYLE_ENEMY_FORCES} from '../../constants.js';
+import {NUMBER_STYLE_ENEMY_FORCES} from '../../constants.ts';
 import {EnemyForcesCheckpointEnemySelection} from './enemyforcescheckpointenemyselection.js';
 
 // The snackbar shown while an admin assigns enemies to a checkpoint names which checkpoint is being

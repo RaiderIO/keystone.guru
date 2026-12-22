@@ -1,11 +1,11 @@
 // ---------------------------------------------------------------------------
 // HullPolylineVisual draws a closed polyline as an offset hull around its points. The concave hull and Leaflet's
-// polygon are stubbed; the offset comes from the real util.js and offset-polygon.
+// polygon are stubbed; the offset comes from the real util.ts and offset-polygon.
 // ---------------------------------------------------------------------------
 
 import offsetPolygon from 'offset-polygon';
-import {ConcaveHull} from '../concavehull.js';
-import {createOffsetPolygon} from '../util.js';
+import {ConcaveHull} from '../concavehull.ts';
+import {createOffsetPolygon} from '../util.ts';
 import {HullPolylineVisual} from './hullpolylinevisual.js';
 
 let arcSegments;

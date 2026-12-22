@@ -1,6 +1,6 @@
 import {MapContext} from '../mapcontext/mapcontext.js';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
-import {Signalable} from '../signalable.js';
+import {Signalable} from '../signalable.ts';
 import {EnemyVisual} from './enemyvisual.js';
 import {EnemyVisualMainEnemyWorth} from './enemyvisualmainenemyworth.js';
 

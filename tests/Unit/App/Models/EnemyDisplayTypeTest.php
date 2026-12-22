@@ -63,7 +63,7 @@ final class EnemyDisplayTypeTest extends PublicTestCase
     public function displayTypeAll_givenTheJavascriptConstants_matchesThemExactly(): void
     {
         // Arrange
-        $constantsJs = file_get_contents(resource_path('assets/js/custom/constants.js'));
+        $constantsJs = file_get_contents(resource_path('assets/js/custom/constants.ts'));
         $this->assertIsString($constantsJs);
         preg_match('/const DISPLAY_TYPE_ALL = \[(.*?)\];/s', $constantsJs, $listMatch);
 

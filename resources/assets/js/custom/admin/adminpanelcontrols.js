@@ -1,8 +1,8 @@
-import {MAP_MAX_LAT, MAP_MAX_LNG} from '../constants.js';
+import {MAP_MAX_LAT, MAP_MAX_LNG} from '../constants.ts';
 import {CoordinatesService} from '../coordinates/coordinatesservice.ts';
 import {MapControl} from '../mapcontrols/mapcontrol.js';
 import {LatLng} from '../structs/latlng.ts';
-import {getHandlebarsDefaultVariables, roundHalfAwayFromZero} from '../util.js';
+import {getHandlebarsDefaultVariables, roundHalfAwayFromZero} from '../util.ts';
 
 /** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 

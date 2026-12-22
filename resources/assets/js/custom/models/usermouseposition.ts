@@ -1,7 +1,7 @@
-import {MAP_OBJECT_GROUP_USER_MOUSE_POSITION} from '../constants.js';
+import {MAP_OBJECT_GROUP_USER_MOUSE_POSITION} from '../constants.ts';
 import {LeafletIconUserMousePositionUnknown, UserMousePositionVisual} from '../iconvisuals/usermousepositionvisual.js';
 import {DungeonMap} from '../dungeonmap.js';
-import {StateManager} from '../statemanager.js';
+import {StateManager} from '../statemanager.ts';
 import type {Floor} from '../../types/mapping.d.ts';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';

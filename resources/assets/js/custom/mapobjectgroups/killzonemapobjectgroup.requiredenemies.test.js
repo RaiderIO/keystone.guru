@@ -1,4 +1,4 @@
-import {MAP_OBJECT_GROUP_ENEMY} from '../constants.js';
+import {MAP_OBJECT_GROUP_ENEMY} from '../constants.ts';
 import {KillZoneMapObjectGroup} from './killzonemapobjectgroup.js';
 // ---------------------------------------------------------------------------
 // KillZoneMapObjectGroup.hasKilledAllRequiredEnemies() decides whether the route editor lets the user publish

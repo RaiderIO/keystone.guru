@@ -1,5 +1,5 @@
 // The recalculation runs on a bare prototype instance so the constructor's map wiring never has to.
-import {LiveSessionEnemyForcesManager} from './livesessionenemyforcesmanager.js';
+import {LiveSessionEnemyForcesManager} from './livesessionenemyforcesmanager.ts';
 
 /**
  * @param {{forces: Number, overpulledKillZoneId?: Number|null, obsolete?: Boolean}} options

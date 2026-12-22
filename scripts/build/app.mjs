@@ -2,9 +2,9 @@ import path from 'node:path';
 import {buildSync} from 'esbuild';
 
 /**
- * Bundles resources/assets/js/app.js into public/js/app-{version}.js (replaces mix.js).
+ * Bundles resources/assets/js/app.ts into public/js/app-{version}.js (replaces mix.js).
  *
- * bootstrap.js mixes hoisted ESM imports with in-place require() calls whose order is
+ * bootstrap.ts mixes hoisted ESM imports with in-place require() calls whose order is
  * load-bearing: window.$ / window.jQuery must be assigned before the ~15 jQuery plugins are
  * required. esbuild preserves in-place CommonJS execution order and emits a plain IIFE script,
  * exactly like the webpack bundle did — this is why esbuild was chosen over Vite/Rollup, whose
@@ -17,7 +17,7 @@ import {buildSync} from 'esbuild';
 export function buildAppBundle(rootDir, version, production) {
     buildSync({
         absWorkingDir: rootDir,
-        entryPoints: ['resources/assets/js/app.js'],
+        entryPoints: ['resources/assets/js/app.ts'],
         bundle: true,
         outfile: path.join('public', 'js', `app-${version}.js`),
         format: 'iife',

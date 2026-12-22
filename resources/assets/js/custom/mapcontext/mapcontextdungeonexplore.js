@@ -1,4 +1,4 @@
-import {DUNGEON_DIFFICULTY_10_MAN} from '../constants.js';
+import {DUNGEON_DIFFICULTY_10_MAN} from '../constants.ts';
 import {MapContext} from './mapcontext.js';
 import {MapContextMappingVersion} from './mapcontextmappingversion.js';
 

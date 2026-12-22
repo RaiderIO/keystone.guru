@@ -2,7 +2,7 @@
  * Local (non-CI) Puppeteer E2E script for the dungeon route creation flow (issue #3534).
  *
  * Drives the REAL browser code path end to end - real login form, real game version switcher,
- * real Tom Select UI (`.selectpicker` / tom-select, see resources/assets/js/selectpicker.js) - to
+ * real Tom Select UI (`.selectpicker` / tom-select, see resources/assets/js/selectpicker.ts) - to
  * catch the kind of bug that a jsdom/vitest contract test cannot: the browser producing a
  * malformed POST body after the JS runs (see v15.4.0 / issue #3514).
  *

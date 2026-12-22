@@ -1,4 +1,4 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {IconVisual, LeafletIconUnknown, LeafletIconUnknownDeleteMode, LeafletIconUnknownEditMode} from './iconvisual.js';
 
 // ---------------------------------------------------------------------------

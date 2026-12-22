@@ -5,8 +5,8 @@ import {EnemyCanvasSpriteCache} from './enemyvisuals/canvas/enemycanvasspritecac
 import {EnemyCanvasStyleProbe} from './enemyvisuals/canvas/enemycanvasstyleprobe.js';
 import {EnemyCanvasLayerGroup, EnemyCanvasRenderer, EnemyPath} from './enemyvisuals/canvas/enemypath.js';
 import {EnemyVisual} from './enemyvisuals/enemyvisual.js';
-import {PlayerPositionPlayer} from './input/playerpositionplayer.js';
-import {UserMousePositionPlayer} from './input/usermousepositionplayer.js';
+import {PlayerPositionPlayer} from './input/playerpositionplayer.ts';
+import {UserMousePositionPlayer} from './input/usermousepositionplayer.ts';
 import {AdDisplayControls} from './mapcontrols/addisplaycontrols.js';
 import {DrawControls} from './mapcontrols/drawcontrols.js';
 import {DungeonSpeedrunRequiredNpcsControls} from './mapcontrols/dungeonspeedrunrequirednpcscontrols.js';

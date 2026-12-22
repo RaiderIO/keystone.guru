@@ -1,4 +1,4 @@
-import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW} from '../../../constants.js';
+import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW} from '../../../constants.ts';
 import {CommonMapsCopyMdtString} from './copymdtstring.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');

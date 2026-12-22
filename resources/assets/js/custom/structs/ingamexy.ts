@@ -1,4 +1,4 @@
-import {roundHalfAwayFromZero} from '../util.js';
+import {roundHalfAwayFromZero} from '../util.ts';
 import type {Floor} from '../../types/mapping';
 
 /**

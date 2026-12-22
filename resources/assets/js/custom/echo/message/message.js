@@ -1,4 +1,4 @@
-import {Signalable} from '../../signalable.js';
+import {Signalable} from '../../signalable.ts';
 
 /** @typedef {import('../../../types/echo.d.ts').MessageUser} MessageUser */
 /** @typedef {import('../../../types/mapping.d.ts').Floor} Floor */

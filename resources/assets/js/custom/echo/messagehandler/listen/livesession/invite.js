@@ -1,6 +1,6 @@
 import {LiveSessionInviteMessage} from '../../../message/listen/livesession/invite.js';
 import {MessageHandler} from '../../messagehandler.js';
-import {getHandlebarsDefaultVariables} from '../../../../util.js';
+import {getHandlebarsDefaultVariables} from '../../../../util.ts';
 
 /** @typedef {import('../../../../../types/echo.d.ts').LiveSessionInvitePayload} LiveSessionInvitePayload */
 

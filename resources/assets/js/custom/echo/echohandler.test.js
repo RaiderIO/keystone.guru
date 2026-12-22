@@ -2,7 +2,7 @@ import {EchoHandler} from './echohandler.js';
 import {Message} from './message/message.js';
 import {MessageFactory} from './message/messagefactory.js';
 import {DungeonMap} from '../dungeonmap.js';
-import {Signalable} from '../signalable.js';
+import {Signalable} from '../signalable.ts';
 
 // EchoHandler joins the map's presence channel through Laravel Echo. Laravel Echo and the presence channel are
 // stubbed; the message handlers are the real ones.

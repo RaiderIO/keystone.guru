@@ -5,7 +5,7 @@
 // dungeon_id fine, via a SearchFilterPassThrough filter wired into _search(), but the clear
 // button's DELETE call bypassed that entirely.
 // ---------------------------------------------------------------------------
-import {getQueryParams} from '../../../util.js';
+import {getQueryParams} from '../../../util.ts';
 import {SearchFilterPassThrough} from '../search/filters/filterpassthrough.js';
 import {CommonMapsCombatLogRouteEnemyFailures} from './combatlogrouteenemyfailures.js';
 

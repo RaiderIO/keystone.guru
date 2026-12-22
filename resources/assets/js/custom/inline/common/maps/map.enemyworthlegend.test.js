@@ -1,6 +1,6 @@
 // The legend of the worth score colours: only on screen while enemies are coloured by their worth score.
-import {Signalable} from '../../../signalable.js';
-import {StateManager} from '../../../statemanager.js';
+import {Signalable} from '../../../signalable.ts';
+import {StateManager} from '../../../statemanager.ts';
 import {CommonMapsMap} from './map.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');

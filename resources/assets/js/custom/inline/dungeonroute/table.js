@@ -1,6 +1,6 @@
-import {isColorDark} from '../../colorutil.js';
-import {AFFIX_ENCRYPTED, AFFIX_SHROUDED, EXPANSION_SHADOWLANDS, METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED, METRIC_TAG_MDT_COPY_VIEW, cookieDefaultAttributes} from '../../constants.js';
-import {abbreviateNumber, getHandlebarsDefaultVariables} from '../../util.js';
+import {isColorDark} from '../../colorutil.ts';
+import {AFFIX_ENCRYPTED, AFFIX_SHROUDED, EXPANSION_SHADOWLANDS, METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED, METRIC_TAG_MDT_COPY_VIEW, cookieDefaultAttributes} from '../../constants.ts';
+import {abbreviateNumber, getHandlebarsDefaultVariables} from '../../util.ts';
 import {CarouselHandler} from '../common/dungeonroute/handlers/carouselhandler.js';
 import {InlineCode} from '../inlinecode.js';
 import {ThumbnailRefresh} from './discover/thumbnailrefresh.js';

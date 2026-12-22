@@ -12,7 +12,7 @@
 // which aborted the rest of Map#activate() and the InlineManager dependency
 // cascade behind it - i.e. most of the map editor sidebar never initialised.
 //
-// bootstrap.js therefore imports Pickr as ESM. This test bundles that exact
+// bootstrap.ts therefore imports Pickr as ESM. This test bundles that exact
 // usage with the esbuild settings that drive module resolution in
 // scripts/build/app.mjs (bundle + format + platform) and evaluates the result,
 // so a future bump that breaks the export shape fails here rather than in
@@ -68,7 +68,7 @@ describe('@simonwep/pickr export shape (#3669)', () => {
 
     test('bootstrapJs_givenPickrIsBundled_doesNotRequireIt', () => {
         // Arrange
-        const bootstrapJs = fs.readFileSync(path.join(rootDir, 'resources', 'assets', 'js', 'bootstrap.js'), 'utf8');
+        const bootstrapJs = fs.readFileSync(path.join(rootDir, 'resources', 'assets', 'js', 'bootstrap.ts'), 'utf8');
 
         // Act
         const requiresPickr = /require\(\s*['"]@simonwep\/pickr['"]\s*\)/.test(bootstrapJs);
@@ -80,13 +80,13 @@ describe('@simonwep/pickr export shape (#3669)', () => {
 
     test('bootstrapJs_givenPickrIsBundled_exposesTheDefaultColorFixedSubclass', () => {
         // Arrange
-        const bootstrapJs = fs.readFileSync(path.join(rootDir, 'resources', 'assets', 'js', 'bootstrap.js'), 'utf8');
+        const bootstrapJs = fs.readFileSync(path.join(rootDir, 'resources', 'assets', 'js', 'bootstrap.ts'), 'utf8');
 
         // Act
         const windowPickrAssignments = bootstrapJs.match(/^\s*window\.Pickr\s*=.*$/gm) ?? [];
 
         // Assert: every map-object popup creates its picker through window.Pickr, which must apply `default`
         expect(windowPickrAssignments).toHaveLength(1);
-        expect(windowPickrAssignments[0]).toMatch(/require\(\s*['"]\.\/pickr-default-color-fix['"]\s*\)\.withPickrDefaultColorFix\(\s*Pickr\s*\)/);
+        expect(windowPickrAssignments[0]).toMatch(/=\s*withPickrDefaultColorFix\(\s*Pickr\s*\)/);
     });
 });

@@ -1,6 +1,6 @@
 // The expected values are lifted verbatim from tests/Unit/App/Logic/Structs/LatLngTest.php, the
 // PHP class this is a port of - a divergence between the two implementations has to fail here.
-import {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE} from '../constants.js';
+import {MAP_MAX_LAT, MAP_MAX_LNG, MAP_SIZE} from '../constants.ts';
 import {LatLng} from './latlng.ts';
 
 describe('LatLng.scale', () => {

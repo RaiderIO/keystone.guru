@@ -1,5 +1,5 @@
-import {roundHalfAwayFromZero, rotateLatLng} from '../util.js';
-import {MAP_ASPECT_RATIO} from '../constants.js';
+import {roundHalfAwayFromZero, rotateLatLng} from '../util.ts';
+import {MAP_ASPECT_RATIO} from '../constants.ts';
 import type {Floor} from '../../types/mapping';
 
 /**

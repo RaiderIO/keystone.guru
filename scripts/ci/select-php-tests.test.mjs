@@ -623,11 +623,11 @@ describe('selectTests', () => {
 
     it('selectTests_givenAssetReadByTest_returnsThatTest', () => {
         // Arrange
-        const constantsJs = 'resources/assets/js/custom/constants.js';
+        const constantsJs = 'resources/assets/js/custom/constants.ts';
         const parityTest = 'tests/Unit/App/Models/EnemyDisplayTypeTest.php';
         const repository = makeRepository({
             tests: {
-                [parityTest]: "file_get_contents(resource_path('assets/js/custom/constants.js'))",
+                [parityTest]: "file_get_contents(resource_path('assets/js/custom/constants.ts'))",
                 [PARSER_TEST]: '',
             },
         });

@@ -1,7 +1,7 @@
 import {Enemy} from '../../models/enemy.ts';
 import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.ts';
 import {LiveSessionEnemy} from '../../models/livesessionenemy.ts';
-import {getHandlebarsDefaultVariables} from '../../util.js';
+import {getHandlebarsDefaultVariables} from '../../util.ts';
 import {EnemySelection} from './enemyselection.js';
 
 /**

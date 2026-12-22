@@ -1,6 +1,6 @@
-import {PUBLISHED_STATE_UNPUBLISHED} from '../../../constants.js';
+import {PUBLISHED_STATE_UNPUBLISHED} from '../../../constants.ts';
 import {KillZoneMapObjectGroup} from '../../../mapobjectgroups/killzonemapobjectgroup.js';
-import {getKillZoneMapObjectGroup} from '../../../util.js';
+import {getKillZoneMapObjectGroup} from '../../../util.ts';
 import {InlineCode} from '../../inlinecode.js';
 
 /**

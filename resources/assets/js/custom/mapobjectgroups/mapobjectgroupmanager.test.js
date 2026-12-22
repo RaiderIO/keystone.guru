@@ -1,4 +1,4 @@
-import * as MAP_OBJECT_GROUP_CONSTANTS from '../constants.js';
+import * as MAP_OBJECT_GROUP_CONSTANTS from '../constants.ts';
 import {MapObjectGroupManager} from './mapobjectgroupmanager.js';
 
 // The real constants, so the accessor tests assert against the values the site actually uses rather than
@@ -64,7 +64,7 @@ describe('MapObjectGroupManager', () => {
     });
 
     it('getByName_givenAliasOfAMultiNameGroup_returnsThatGroup', () => {
-        // Arrange - the map icon group registers the awakened obelisk alias as a second name. constants.js does
+        // Arrange - the map icon group registers the awakened obelisk alias as a second name. constants.ts does
         // not export that alias, so its value is spelled out here.
         const awakenedObeliskAlias = 'awakenedobeliskgatewaymapicon';
         const mapIconMapObjectGroup = {

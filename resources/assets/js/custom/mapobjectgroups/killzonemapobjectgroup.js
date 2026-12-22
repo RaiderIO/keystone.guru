@@ -1,5 +1,5 @@
-import {pickHexFromHandlers} from '../colorutil.js';
-import {MAP_OBJECT_GROUP_KILLZONE, c} from '../constants.js';
+import {pickHexFromHandlers} from '../colorutil.ts';
+import {MAP_OBJECT_GROUP_KILLZONE, c} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.js';
 
 /**

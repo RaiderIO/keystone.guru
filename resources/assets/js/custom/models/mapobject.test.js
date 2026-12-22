@@ -1,4 +1,4 @@
-import {ENEMY_SEASONAL_TYPE_AWAKENED, ENEMY_SEASONAL_TYPE_INSPIRING, ENEMY_SEASONAL_TYPE_TORMENTED, TEEMING_HIDDEN, TEEMING_VISIBLE} from '../constants.js';
+import {ENEMY_SEASONAL_TYPE_AWAKENED, ENEMY_SEASONAL_TYPE_INSPIRING, ENEMY_SEASONAL_TYPE_TORMENTED, TEEMING_HIDDEN, TEEMING_VISIBLE} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';

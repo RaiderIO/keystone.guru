@@ -2,7 +2,7 @@ import {DungeonMap} from '../../../dungeonmap.js';
 import {MessageHandler} from '../messagehandler.js';
 import {MousePositionMessage} from '../../message/whisper/mouseposition.js';
 import {WhisperMessageHandler} from './whispermessagehandler.js';
-import {c} from '../../../constants.js';
+import {c} from '../../../constants.ts';
 
 export class MousePositionHandler extends WhisperMessageHandler {
 

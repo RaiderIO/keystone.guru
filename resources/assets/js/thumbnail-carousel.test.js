@@ -9,14 +9,14 @@
 //
 // Multi-slide carousels permanently carry two decorative clones (one of the last slide
 // prepended, one of the first slide appended), so a wrap has somewhere to animate onto without
-// mutating the DOM - see the "slot numbering" comment in thumbnail-carousel.js. That shifts
+// mutating the DOM - see the "slot numbering" comment in thumbnail-carousel.ts. That shifts
 // every real slide `i` to DOM child `i + 1` and to visual slot `i + 1` (transform
 // `translateX(-(i + 1) * 100%)`), which is why `realSlide()` below exists instead of indexing
 // `li`/`img` NodeLists directly.
 // ---------------------------------------------------------------------------
 
 const $ = require('jquery');
-require('./thumbnail-carousel');
+import './thumbnail-carousel.ts';
 
 /**
  * Renders the markup the blades emit: the first slide eager, the rest lazy behind data-src.
@@ -283,7 +283,7 @@ describe('$.fn.thumbnailCarousel (#3595)', () => {
         $('.thumbnail-carousel__nav--prev').trigger('click'); // wraps backward onto the start clone
 
         const writes = recordTransformWrites(track);
-        // A drag starting here previews from `currentIndex + 1` (thumbnail-carousel.js); if
+        // A drag starting here previews from `currentIndex + 1` (thumbnail-carousel.ts); if
         // settle() hadn't run first, that preview would be offset by a whole slide from wherever
         // the track visually still is (the unsettled clone slot).
         drag(track, -10); // below the swipe threshold: previews, then snaps back without moving

@@ -1,4 +1,4 @@
-import {MOVEMENT_SPEED_MOUNTED, c} from '../constants.js';
+import {MOVEMENT_SPEED_MOUNTED, c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
 import {Attribute} from './attribute.ts';

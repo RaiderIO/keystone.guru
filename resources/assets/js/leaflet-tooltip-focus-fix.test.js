@@ -14,7 +14,7 @@
 // leaving the shim silently pointless.
 // ---------------------------------------------------------------------------
 
-const {applyLeafletTooltipFocusFix} = require('./leaflet-tooltip-focus-fix');
+import {applyLeafletTooltipFocusFix} from './leaflet-tooltip-focus-fix.ts';
 
 /**
  * A fresh, unpatched leaflet module. Leaflet mutates its own prototypes, so every test that patches

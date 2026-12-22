@@ -1,4 +1,4 @@
-import {NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_ELITE, NPC_CLASSIFICATION_ID_FINAL_BOSS, NPC_CLASSIFICATION_ID_NORMAL, NPC_CLASSIFICATION_ID_RARE} from '../constants.js';
+import {NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_ELITE, NPC_CLASSIFICATION_ID_FINAL_BOSS, NPC_CLASSIFICATION_ID_NORMAL, NPC_CLASSIFICATION_ID_RARE} from '../constants.ts';
 import {EnemyVisualMainEnemyClass} from './enemyvisualmainenemyclass.js';
 
 // A rare is not a boss: it keeps the icon of its NPC class, while boss and final boss share the boss icon.

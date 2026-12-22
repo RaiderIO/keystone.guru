@@ -1,4 +1,4 @@
-import {NUMBER_STYLE_ENEMY_FORCES} from '../constants.js';
+import {NUMBER_STYLE_ENEMY_FORCES} from '../constants.ts';
 import {EnemyVisualMainEnemyForces} from './enemyvisualmainenemyforces.js';
 
 // Coverage for EnemyVisualMainEnemyForces#_getDisplayText (#4406): a speedrun-required NPC's

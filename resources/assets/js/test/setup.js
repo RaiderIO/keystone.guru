@@ -9,7 +9,9 @@
 // individual test that needs real behaviour can override any of these with
 // `vi.fn()` (or assign its own value) inside the test itself.
 
-// jQuery: `util.js` registers plugins via `$.fn.*` at load time, the model
+import {registerTranslationHelper} from '../handlebars-translation-helper.ts';
+
+// jQuery: `util.ts` registers plugins via `$.fn.*` at load time, the model
 // classes use `$.inArray` for membership checks, and dungeonfloorswitchmarkervisual.js builds its icons with a
 // shallow `$.extend` at load time.
 globalThis.$ = globalThis.$ ?? {
@@ -18,7 +20,7 @@ globalThis.$ = globalThis.$ ?? {
     extend: (target, ...sources) => Object.assign(target, ...sources),
 };
 
-// Leaflet and leaflet-draw. maptilelayer.js, hotkeys.js and the models extend and patch them (the models register
+// Leaflet and leaflet-draw. maptilelayer.ts, hotkeys.ts and the models extend and patch them (the models register
 // their L.Draw handlers) while the converted modules load, so DOM tests get the real libraries; neither loads without
 // a window.
 const hasWindow = typeof window !== 'undefined';
@@ -27,7 +29,7 @@ if (hasWindow) {
     require('leaflet-draw');
 }
 
-// Translation helper, mirroring the shape used by the source (see util.js).
+// Translation helper, mirroring the shape used by the source (see util.ts).
 globalThis.lang = globalThis.lang ?? {
     getLocale: () => 'en_US',
     get: (key) => key,
@@ -35,22 +37,22 @@ globalThis.lang = globalThis.lang ?? {
 };
 
 // State manager accessor. The real implementation lives in statemanager.blade.php;
-// returning `false` matches the no-op fallback defined in util.js.
+// returning `false` matches the no-op fallback defined in util.ts.
 globalThis.getState = globalThis.getState ?? (() => false);
 
-// Cookie accessor (js-cookie 3, which answers undefined for a missing cookie). `constants.js` reads cookie values
+// Cookie accessor (js-cookie 3, which answers undefined for a missing cookie). `constants.ts` reads cookie values
 // at load time.
 globalThis.Cookies = globalThis.Cookies ?? {get: () => undefined};
 
-// The `t` translation helper bootstrap.js registers on the bundle's Handlebars, for tests that
+// The `t` translation helper bootstrap.ts registers on the bundle's Handlebars, for tests that
 // compile the real .handlebars sources. Resolves through whichever `lang` is current at render time.
-require('../handlebars-translation-helper').registerTranslationHelper(require('handlebars'));
+registerTranslationHelper(require('handlebars'));
 
 // The node-environment tests (scripts/) have no window to load the converted modules into.
 if (hasWindow) {
     // The custom/ modules, put on globalThis the way the browser bundle puts them on window: modules still reach names they
-    // do not import by bare name. Imported after the stubs above, which util.js and constants.js read on load.
-    await import('../custom/legacyglobals.js');
+    // do not import by bare name. Imported after the stubs above, which util.ts and constants.ts read on load.
+    await import('../custom/legacyglobals.ts');
 
     // Signalable's debug checks on, so an undeclared or misspelled signal fails the test.
     globalThis.appDebug = true;

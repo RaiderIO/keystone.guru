@@ -1,4 +1,4 @@
-import {c, cookieDefaultAttributes} from '../../../../constants.js';
+import {c, cookieDefaultAttributes} from '../../../../constants.ts';
 import {SettingsTab} from './settingstab.js';
 
 export class SettingsTabMap extends SettingsTab {

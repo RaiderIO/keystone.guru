@@ -1,4 +1,4 @@
-import {MAP_OBJECT_GROUP_USER_MOUSE_POSITION} from '../constants.js';
+import {MAP_OBJECT_GROUP_USER_MOUSE_POSITION} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.js';
 
 /**

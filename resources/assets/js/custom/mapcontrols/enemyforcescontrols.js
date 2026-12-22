@@ -1,6 +1,6 @@
-import {EnemyForcesManager} from '../enemyforces/enemyforcesmanager.js';
+import {EnemyForcesManager} from '../enemyforces/enemyforcesmanager.ts';
 import {MapContext} from '../mapcontext/mapcontext.js';
-import {getHandlebarsDefaultVariables, getKillZoneMapObjectGroup} from '../util.js';
+import {getHandlebarsDefaultVariables, getKillZoneMapObjectGroup} from '../util.ts';
 import {MapControl} from './mapcontrol.js';
 
 export class EnemyForcesControls extends MapControl {

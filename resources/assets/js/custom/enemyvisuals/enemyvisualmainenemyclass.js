@@ -1,4 +1,4 @@
-import {NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS} from '../constants.js';
+import {NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS} from '../constants.ts';
 import {Enemy} from '../models/enemy.ts';
 import {EnemyVisualMain} from './enemyvisualmain.js';
 

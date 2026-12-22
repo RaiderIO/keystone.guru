@@ -1,4 +1,4 @@
-import {MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT} from '../constants.js';
+import {MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.js';
 
 /**

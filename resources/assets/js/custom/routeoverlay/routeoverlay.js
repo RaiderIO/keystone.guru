@@ -1,7 +1,7 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {KillZoneVisual} from '../killzonevisuals/killzonevisual.js';
-import {Signalable} from '../signalable.js';
-import {StateManager} from '../statemanager.js';
+import {Signalable} from '../signalable.ts';
+import {StateManager} from '../statemanager.ts';
 import {RouteOverlayPolyline} from './routeoverlaypolyline.js';
 import {RouteOverlayPull} from './routeoverlaypull.js';
 

@@ -1,10 +1,10 @@
-import {NUMBER_STYLE_ENEMY_FORCES} from '../../constants.js';
+import {NUMBER_STYLE_ENEMY_FORCES} from '../../constants.ts';
 import {DungeonMap} from '../../dungeonmap.js';
 import {Enemy} from '../../models/enemy.ts';
 import {EnemyForcesCheckpoint} from '../../models/enemyforcescheckpoint.ts';
 import {LeafletKillZoneIconEditMode} from '../../models/killzone.ts';
-import {StateManager} from '../../statemanager.js';
-import {getFormattedPercentage, getHandlebarsDefaultVariables} from '../../util.js';
+import {StateManager} from '../../statemanager.ts';
+import {getFormattedPercentage, getHandlebarsDefaultVariables} from '../../util.ts';
 import {EnemySelection} from './enemyselection.js';
 
 /**

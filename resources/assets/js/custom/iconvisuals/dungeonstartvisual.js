@@ -1,4 +1,4 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 
 export const DUNGEON_START_ICON_SIZE = 24;
 

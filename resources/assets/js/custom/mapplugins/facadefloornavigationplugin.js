@@ -1,4 +1,4 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {LatLng} from '../structs/latlng.ts';
 import {CoordinatesService} from '../coordinates/coordinatesservice.ts';
 import {MapPlugin} from './mapplugin.js';

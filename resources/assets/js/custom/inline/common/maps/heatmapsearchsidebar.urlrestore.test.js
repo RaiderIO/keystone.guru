@@ -10,12 +10,14 @@
 // to maintain. The contract asserted is the user-visible one: the set of params written back to the URL
 // equals the set that was loaded.
 // ---------------------------------------------------------------------------
-import {COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_SPELL, COMBAT_LOG_EVENT_DATA_TYPE_PLAYER_POSITION, COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_POSITION, USER_ROLE_ADMIN, USER_ROLE_INTERNAL_TEAM} from '../../../constants.js';
-import {getQueryParams} from '../../../util.js';
+import {COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_SPELL, COMBAT_LOG_EVENT_DATA_TYPE_PLAYER_POSITION, COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_POSITION, USER_ROLE_ADMIN, USER_ROLE_INTERNAL_TEAM} from '../../../constants.ts';
+import {getQueryParams} from '../../../util.ts';
 import {SearchFilter} from '../../common/search/filters/filter.js';
 import {SearchInlineBase} from '../../base/searchinlinebase.js';
 import {CommonMapsHeatmapSearchSidebar} from './heatmapsearchsidebar.js';
 import {SearchParams} from '../../common/search/searchparams.js';
+import '../../../../range-slider.ts';
+import {refreshSelectPickers} from '../../../../selectpicker.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
@@ -30,7 +32,6 @@ Object.assign(globalThis, {
 
 globalThis.getQueryParams = getQueryParams;
 
-const {refreshSelectPickers} = require('../../../../selectpicker');
 globalThis.refreshSelectPickers = refreshSelectPickers;
 
 // The real key level filter is kept (rather than stubbed like its siblings) because it is the one filter here that
@@ -56,8 +57,6 @@ for (const name of [
 ]) {
     globalThis[name] = StubFilter;
 }
-
-require('../../../../range-slider');
 
 globalThis.Sidebar = class {
     activate() {

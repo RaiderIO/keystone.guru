@@ -1,4 +1,4 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {MapObject} from '../models/mapobject.ts';

@@ -1,4 +1,4 @@
-import {getHandlebarsDefaultVariables} from '../../../util.js';
+import {getHandlebarsDefaultVariables} from '../../../util.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.js';
 import {DrawerDialog} from '../drawer/drawerdialog.js';
 

@@ -241,7 +241,7 @@ function randomHexColorNoMapColors(): string
 }
 
 /**
- * Mirrors the front-end's isColorDark() (colorutil.js): perceived luminance below half.
+ * Mirrors the front-end's isColorDark() (colorutil.ts): perceived luminance below half.
  *
  * @throws Exception
  */
@@ -253,7 +253,7 @@ function isHexColorDark(string $hex): bool
 }
 
 /**
- * The color the route editor gives a new pull (c.map.killzone.polygonOptions.color in constants.js): light after a
+ * The color the route editor gives a new pull (c.map.killzone.polygonOptions.color in constants.ts): light after a
  * dark pull and dark after a light one, so neighbouring pulls never look alike, and never a color that blends into
  * the map.
  *

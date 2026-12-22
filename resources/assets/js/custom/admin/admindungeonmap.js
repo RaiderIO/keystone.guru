@@ -1,4 +1,4 @@
-import {DUNGEON_THE_NEXUS} from '../constants.js';
+import {DUNGEON_THE_NEXUS} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {EchoControls} from '../mapcontrols/echocontrols.js';
 import {FactionDisplayControls} from '../mapcontrols/factiondisplaycontrols.js';

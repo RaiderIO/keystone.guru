@@ -16,11 +16,11 @@ import {NpcDeletedHandler} from './messagehandler/listen/models/npc/deleted.js';
 import {PathChangedHandler} from './messagehandler/listen/models/path/changed.js';
 import {PathDeletedHandler} from './messagehandler/listen/models/path/deleted.js';
 import {RouteReplacedHandler} from './messagehandler/listen/livesession/routereplaced.js';
-import {Signalable} from '../signalable.js';
+import {Signalable} from '../signalable.ts';
 import {StopHandler} from './messagehandler/listen/livesession/stop.js';
 import {UserColorChangedHandler} from './messagehandler/listen/usercolorchanged.js';
 import {ViewPortHandler} from './messagehandler/whisper/viewport.js';
-import {sanitizeHexColor} from '../colorutil.js';
+import {sanitizeHexColor} from '../colorutil.ts';
 
 /** @typedef {import('../../types/echo.d.ts').EchoMember} EchoMember */
 /** @typedef {import('../../types/echo.d.ts').EchoPresenceChannel} EchoPresenceChannel */

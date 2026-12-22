@@ -1,4 +1,4 @@
-import {c, MAP_FACADE_STYLE_FACADE} from '../constants.js';
+import {c, MAP_FACADE_STYLE_FACADE} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {DungeonFloorSwitchMarkerVisual} from '../iconvisuals/dungeonfloorswitchmarkervisual.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
@@ -112,7 +112,7 @@ function makeFakeMap(dungeonFloorSwitchMarkersById = {}) {
 }
 
 /**
- * A fake global state, mirroring statemanager.js just enough for getDisplayText()/bindTooltip() to
+ * A fake global state, mirroring statemanager.ts just enough for getDisplayText()/bindTooltip() to
  * run. `floorsById` starts empty, so target_floor_id lookups fail until a test populates it -
  * matching the marker not knowing its target floor yet while attributes are still loading.
  */

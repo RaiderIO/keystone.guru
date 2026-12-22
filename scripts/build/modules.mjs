@@ -1,7 +1,7 @@
 import path from 'node:path';
 import {buildSync} from 'esbuild';
 
-export const MODULE_ENTRY = 'resources/assets/js/custom/modules.js';
+export const MODULE_ENTRY = 'resources/assets/js/custom/modules.ts';
 export const MODULE_ROOT = 'resources/assets/js/custom/';
 
 /**
@@ -43,7 +43,7 @@ export function moduleBundleOptions(rootDir, version, production) {
 
 /**
  * jQuery, Leaflet and Handlebars stay window globals: importing one would bundle a second copy
- * next to the one app.js puts on window, and its jQuery plugins would register on the wrong one.
+ * next to the one app.ts puts on window, and its jQuery plugins would register on the wrong one.
  *
  * @param {import('esbuild').Metafile} metafile
  */

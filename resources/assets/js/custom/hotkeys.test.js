@@ -1,5 +1,5 @@
 import {AdminDrawControls} from './admin/admindrawcontrols.js';
-import {Hotkeys} from './hotkeys.js';
+import {Hotkeys} from './hotkeys.ts';
 import {DrawControls} from './mapcontrols/drawcontrols.js';
 
 require('leaflet-draw');

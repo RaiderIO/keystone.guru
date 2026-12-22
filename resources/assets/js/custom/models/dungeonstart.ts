@@ -1,7 +1,7 @@
 import {DungeonMap} from '../dungeonmap.js';
 import {DungeonStartVisual, LeafletDungeonStartIcon} from '../iconvisuals/dungeonstartvisual.js';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
-import {StateManager} from '../statemanager.js';
+import {StateManager} from '../statemanager.ts';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';
 import {VersionableMapObject} from './versionablemapobject.ts';

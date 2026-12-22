@@ -1,5 +1,5 @@
 import {DungeonMap} from '../dungeonmap.js';
-import {getHandlebarsDefaultVariables} from '../util.js';
+import {getHandlebarsDefaultVariables} from '../util.ts';
 import {MapControl} from './mapcontrol.js';
 
 export class FactionDisplayControls extends MapControl {

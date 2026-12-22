@@ -5,7 +5,7 @@
 // so an upgrade that fixes it upstream turns that test red.
 // ---------------------------------------------------------------------------
 
-const {applyLeafletDrawFlatFix} = require('./leaflet-draw-flat-fix');
+import {applyLeafletDrawFlatFix} from './leaflet-draw-flat-fix.ts';
 
 const DEPRECATION_WARNING = 'Deprecated use of _flat, please use L.LineUtil.isFlat instead.';
 

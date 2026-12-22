@@ -1,18 +1,18 @@
 /**
- * The names resources/assets/js/custom/legacyglobals.js puts on window, for the custom/ modules that
+ * The names resources/assets/js/custom/legacyglobals.ts puts on window, for the custom/ modules that
  * reach other modules by bare name. scripts/build/modules.test.mjs checks
- * that this file and legacyglobals.js list the same modules and names.
+ * that this file and legacyglobals.ts list the same modules and names.
  */
-import type * as colorutil from '../custom/colorutil.js';
-import type * as util from '../custom/util.js';
-import type * as vanitykeyfield from '../custom/vanitykeyfield.js';
-import type * as constants from '../custom/constants.js';
-import type * as rafworkqueue from '../custom/rafworkqueue.js';
+import type * as colorutil from '../custom/colorutil.ts';
+import type * as util from '../custom/util.ts';
+import type * as vanitykeyfield from '../custom/vanitykeyfield.ts';
+import type * as constants from '../custom/constants.ts';
+import type * as rafworkqueue from '../custom/rafworkqueue.ts';
 import type * as latlng from '../custom/structs/latlng.ts';
 import type * as ingamexy from '../custom/structs/ingamexy.ts';
 import type * as coordinatesservice from '../custom/coordinates/coordinatesservice.ts';
-import type * as signaldispatchmonitor from '../custom/signaldispatchmonitor.js';
-import type * as signalable from '../custom/signalable.js';
+import type * as signaldispatchmonitor from '../custom/signaldispatchmonitor.ts';
+import type * as signalable from '../custom/signalable.ts';
 import type * as mapplugin from '../custom/mapplugins/mapplugin.js';
 import type * as patherplugin from '../custom/mapplugins/patherplugin.js';
 import type * as heatplugin from '../custom/mapplugins/heatplugin.js';
@@ -42,8 +42,8 @@ import type * as walkgraphmapobjectgroup from '../custom/mapobjectgroups/walkgra
 import type * as mapobjectgroupmanager from '../custom/mapobjectgroups/mapobjectgroupmanager.js';
 import type * as enemymarkerculler from '../custom/enemyvisuals/enemymarkerculler.js';
 import type * as enemyvisualmanager from '../custom/enemyvisuals/enemyvisualmanager.js';
-import type * as enemyforcesmanager from '../custom/enemyforces/enemyforcesmanager.js';
-import type * as livesessionenemyforcesmanager from '../custom/enemyforces/livesessionenemyforcesmanager.js';
+import type * as enemyforcesmanager from '../custom/enemyforces/enemyforcesmanager.ts';
+import type * as livesessionenemyforcesmanager from '../custom/enemyforces/livesessionenemyforcesmanager.ts';
 import type * as mapcontext from '../custom/mapcontext/mapcontext.js';
 import type * as mapcontextdungeonroute from '../custom/mapcontext/mapcontextdungeonroute.js';
 import type * as livesessionstate from '../custom/mapcontext/livesessionstate.js';
@@ -54,7 +54,7 @@ import type * as mapcontextmappingversionedit from '../custom/mapcontext/mapcont
 import type * as mapcontextdungeonexplore from '../custom/mapcontext/mapcontextdungeonexplore.js';
 import type * as mapcontextdungeonroutesearch from '../custom/mapcontext/mapcontextdungeonroutesearch.js';
 import type * as mapcontextdungeonroutecompare from '../custom/mapcontext/mapcontextdungeonroutecompare.js';
-import type * as statemanager from '../custom/statemanager.js';
+import type * as statemanager from '../custom/statemanager.ts';
 import type * as dungeonmap from '../custom/dungeonmap.js';
 import type * as echoEchouser from '../custom/echo/echouser.js';
 import type * as echoEchohandler from '../custom/echo/echohandler.js';
@@ -104,8 +104,8 @@ import type * as echoMessagehandlerUsercolorchanged from '../custom/echo/message
 import type * as echoMessagehandlerWhisperWhispermessagehandler from '../custom/echo/messagehandler/whisper/whispermessagehandler.js';
 import type * as echoMessagehandlerWhisperViewport from '../custom/echo/messagehandler/whisper/viewport.js';
 import type * as echoMessagehandlerWhisperMouseposition from '../custom/echo/messagehandler/whisper/mouseposition.js';
-import type * as maptilelayer from '../custom/maptilelayer.js';
-import type * as hotkeys from '../custom/hotkeys.js';
+import type * as maptilelayer from '../custom/maptilelayer.ts';
+import type * as hotkeys from '../custom/hotkeys.ts';
 import type * as modelsStaticMapicontype from '../custom/models/static/mapicontype.ts';
 import type * as modelsStaticSpell from '../custom/models/static/spell.ts';
 import type * as modelsAttribute from '../custom/models/attribute.ts';
@@ -154,8 +154,8 @@ import type * as modelsPlayerposition from '../custom/models/playerposition.ts';
 import type * as modelsMountablearea from '../custom/models/mountablearea.ts';
 import type * as enemyvisualsEnemyforcescheckpointvisual from '../custom/enemyvisuals/enemyforcescheckpointvisual.js';
 import type * as modelsEnemyforcescheckpoint from '../custom/models/enemyforcescheckpoint.ts';
-import type * as inputUsermousepositionplayer from '../custom/input/usermousepositionplayer.js';
-import type * as inputPlayerpositionplayer from '../custom/input/playerpositionplayer.js';
+import type * as inputUsermousepositionplayer from '../custom/input/usermousepositionplayer.ts';
+import type * as inputPlayerpositionplayer from '../custom/input/playerpositionplayer.ts';
 import type * as mapstateMapstate from '../custom/mapstate/mapstate.js';
 import type * as mapstateEditmapstate from '../custom/mapstate/editmapstate.js';
 import type * as mapstateDeletemapstate from '../custom/mapstate/deletemapstate.js';
@@ -355,7 +355,7 @@ import type * as inlineInlineregistry from '../custom/inline/inlineregistry.js';
 import type * as inlineInlinemanager from '../custom/inline/inlinemanager.js';
 
 declare global {
-    // colorutil.js
+    // colorutil.ts
     var randomColor: typeof colorutil.randomColor;
     var isHexColor: typeof colorutil.isHexColor;
     var sanitizeHexColor: typeof colorutil.sanitizeHexColor;
@@ -373,7 +373,7 @@ declare global {
     var hex2name: typeof colorutil.hex2name;
     var pickHexFromHandlers: typeof colorutil.pickHexFromHandlers;
 
-    // util.js
+    // util.ts
     var convertToSlug: typeof util.convertToSlug;
     var slugify: typeof util.slugify;
     var createOffsetPolygon: typeof util.createOffsetPolygon;
@@ -444,11 +444,11 @@ declare global {
     var isElementFullyVisible: typeof util.isElementFullyVisible;
     var getQueryParams: typeof util.getQueryParams;
 
-    // vanitykeyfield.js
+    // vanitykeyfield.ts
     var VanityKeyField: typeof vanitykeyfield.VanityKeyField;
     type VanityKeyField = vanitykeyfield.VanityKeyField;
 
-    // constants.js
+    // constants.ts
     var cookieDefaultAttributes: typeof constants.cookieDefaultAttributes;
     var setCookieDefaultAttributes: typeof constants.setCookieDefaultAttributes;
     var ENVIRONMENT_LOCAL: typeof constants.ENVIRONMENT_LOCAL;
@@ -635,7 +635,7 @@ declare global {
     var polylineDefaultColor: typeof constants.polylineDefaultColor;
     var c: typeof constants.c;
 
-    // rafworkqueue.js
+    // rafworkqueue.ts
     var RafWorkQueue: typeof rafworkqueue.RafWorkQueue;
     type RafWorkQueue = rafworkqueue.RafWorkQueue;
 
@@ -651,12 +651,12 @@ declare global {
     var CoordinatesService: typeof coordinatesservice.CoordinatesService;
     type CoordinatesService = coordinatesservice.CoordinatesService;
 
-    // signaldispatchmonitor.js
+    // signaldispatchmonitor.ts
     var SignalDispatchMonitor: typeof signaldispatchmonitor.SignalDispatchMonitor;
     type SignalDispatchMonitor = signaldispatchmonitor.SignalDispatchMonitor;
     var signalDispatchMonitor: typeof signaldispatchmonitor.signalDispatchMonitor;
 
-    // signalable.js
+    // signalable.ts
     var Signalable: typeof signalable.Signalable;
     type Signalable = signalable.Signalable;
 
@@ -781,11 +781,11 @@ declare global {
     var EnemyVisualManager: typeof enemyvisualmanager.EnemyVisualManager;
     type EnemyVisualManager = enemyvisualmanager.EnemyVisualManager;
 
-    // enemyforces/enemyforcesmanager.js
+    // enemyforces/enemyforcesmanager.ts
     var EnemyForcesManager: typeof enemyforcesmanager.EnemyForcesManager;
     type EnemyForcesManager = enemyforcesmanager.EnemyForcesManager;
 
-    // enemyforces/livesessionenemyforcesmanager.js
+    // enemyforces/livesessionenemyforcesmanager.ts
     var LiveSessionEnemyForcesManager: typeof livesessionenemyforcesmanager.LiveSessionEnemyForcesManager;
     type LiveSessionEnemyForcesManager = livesessionenemyforcesmanager.LiveSessionEnemyForcesManager;
 
@@ -829,7 +829,7 @@ declare global {
     var MapContextDungeonRouteCompare: typeof mapcontextdungeonroutecompare.MapContextDungeonRouteCompare;
     type MapContextDungeonRouteCompare = mapcontextdungeonroutecompare.MapContextDungeonRouteCompare;
 
-    // statemanager.js
+    // statemanager.ts
     var StateManager: typeof statemanager.StateManager;
     type StateManager = statemanager.StateManager;
 
@@ -1031,10 +1031,10 @@ declare global {
     var MousePositionHandler: typeof echoMessagehandlerWhisperMouseposition.MousePositionHandler;
     type MousePositionHandler = echoMessagehandlerWhisperMouseposition.MousePositionHandler;
 
-    // maptilelayer.js
+    // maptilelayer.ts
     var MapTileLayer: typeof maptilelayer.MapTileLayer;
 
-    // hotkeys.js
+    // hotkeys.ts
     var Hotkeys: typeof hotkeys.Hotkeys;
     type Hotkeys = hotkeys.Hotkeys;
 
@@ -1262,11 +1262,11 @@ declare global {
     var EnemyForcesCheckpoint: typeof modelsEnemyforcescheckpoint.EnemyForcesCheckpoint;
     type EnemyForcesCheckpoint = modelsEnemyforcescheckpoint.EnemyForcesCheckpoint;
 
-    // input/usermousepositionplayer.js
+    // input/usermousepositionplayer.ts
     var UserMousePositionPlayer: typeof inputUsermousepositionplayer.UserMousePositionPlayer;
     type UserMousePositionPlayer = inputUsermousepositionplayer.UserMousePositionPlayer;
 
-    // input/playerpositionplayer.js
+    // input/playerpositionplayer.ts
     var PlayerPositionPlayer: typeof inputPlayerpositionplayer.PlayerPositionPlayer;
     type PlayerPositionPlayer = inputPlayerpositionplayer.PlayerPositionPlayer;
 

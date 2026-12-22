@@ -1,10 +1,10 @@
 // ---------------------------------------------------------------------------
-// Covers the Handlebars `t` helper that bootstrap.js registers on the bundle's
+// Covers the Handlebars `t` helper that bootstrap.ts registers on the bundle's
 // Handlebars and test/setup.js registers on the test runtime's.
 // ---------------------------------------------------------------------------
 
 const Handlebars = require('handlebars');
-const {registerTranslationHelper} = require('./handlebars-translation-helper');
+import {registerTranslationHelper} from './handlebars-translation-helper.ts';
 
 const originalLang = globalThis.lang;
 

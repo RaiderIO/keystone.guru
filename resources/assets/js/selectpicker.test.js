@@ -1,12 +1,12 @@
 // ---------------------------------------------------------------------------
 // Covers the Tom Select adapter behind the project's `.selectpicker`
-// convention (selectpicker.js, #3420): initialization from the bootstrap-select
+// convention (selectpicker.ts): initialization from the bootstrap-select
 // era markup, and refreshSelectPickers() semantics that the inline scripts
 // rely on (init new pickers, adopt external value/disabled changes, rebuild
 // the option list on repopulation without duplicating or reordering options).
 // ---------------------------------------------------------------------------
 
-const {getOptionSetFingerprint, getSelectPickerSettings, refreshSelectPickers} = require('./selectpicker');
+import {getOptionSetFingerprint, getSelectPickerSettings, refreshSelectPickers} from './selectpicker.ts';
 
 /**
  * @param {string} attributes

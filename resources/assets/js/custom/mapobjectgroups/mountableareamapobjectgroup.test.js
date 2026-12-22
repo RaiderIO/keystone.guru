@@ -1,4 +1,4 @@
-import {c} from '../constants.js';
+import {c} from '../constants.ts';
 import {MountableAreaMapObjectGroup} from './mountableareamapobjectgroup.js';
 
 const {signalsOf} = require('../../test/signals');

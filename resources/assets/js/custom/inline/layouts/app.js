@@ -1,4 +1,4 @@
-import {THEME_DARKLY, THEME_LUX, THEME_XALATATH, cookieDefaultAttributes} from '../../constants.js';
+import {THEME_DARKLY, THEME_LUX, THEME_XALATATH, cookieDefaultAttributes} from '../../constants.ts';
 import {InlineCode} from '../inlinecode.js';
 
 /**
@@ -296,7 +296,7 @@ $.fn.if = function (condition, closure) {
     return this;
 }
 
-// refreshSelectPickers() is provided globally by resources/assets/js/selectpicker.js (via bootstrap.js)
+// refreshSelectPickers() is provided globally by resources/assets/js/selectpicker.ts (via bootstrap.ts)
 
 export function _showNotification(opts) {
     new Noty($.extend({

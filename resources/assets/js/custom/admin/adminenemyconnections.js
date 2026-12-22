@@ -8,7 +8,7 @@
 export class AdminEnemyConnections {
     /**
      * @param {Object} polylineOptions Passed to every L.polyline (see c.map.adminenemypatrol/
-     *     c.map.adminenemyforcescheckpoint in constants.js).
+     *     c.map.adminenemyforcescheckpoint in constants.ts).
      */
     constructor(polylineOptions) {
         this.polylineOptions = polylineOptions;

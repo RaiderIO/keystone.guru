@@ -1,7 +1,7 @@
-import {isColorDark} from '../colorutil.js';
-import {c} from '../constants.js';
+import {isColorDark} from '../colorutil.ts';
+import {c} from '../constants.ts';
 import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
-import {getHandlebarsDefaultVariables} from '../util.js';
+import {getHandlebarsDefaultVariables} from '../util.ts';
 import {KillZoneGeometry} from './killzonegeometry.js';
 
 /**
