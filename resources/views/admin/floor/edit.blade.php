@@ -1,7 +1,7 @@
 <?php
 /**
  * @var Dungeon                        $dungeon
- * @var Floor                          $floor
+ * @var Floor|null                     $floor
  * @var Collection<int, FloorCoupling> $floorCouplings
  */
 
@@ -17,11 +17,11 @@ $floor ??= null;
     'showAds' => false,
     'title' => sprintf(
         isset($floor) ? __('view_admin.floor.edit.title_edit') : __('view_admin.floor.edit.title_new'),
-        __($floor->name)
+        __($floor->name ?? $dungeon->name)
     )]
 )
 @section('header-title')
-    {{ sprintf(isset($floor) ? __('view_admin.floor.edit.header_edit') : __('view_admin.floor.edit.header_new'), __($floor->name)) }}
+    {{ sprintf(isset($floor) ? __('view_admin.floor.edit.header_edit') : __('view_admin.floor.edit.header_new'), __($floor->name ?? $dungeon->name)) }}
 @endsection
 
 @section('content')

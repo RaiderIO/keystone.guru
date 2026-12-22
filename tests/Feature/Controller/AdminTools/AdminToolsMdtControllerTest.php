@@ -2,17 +2,25 @@
 
 namespace Tests\Feature\Controller\AdminTools;
 
+use App\Logic\MDT\Exception\ImportWarning;
 use App\Logic\MDT\Exception\MDTStringTruncatedException;
 use App\Models\Dungeon;
+use App\Models\DungeonKey;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Enemy;
+use App\Models\GameVersion\GameVersion;
 use App\Models\MDTImport;
+use App\Models\Npc\NpcEnemyForces;
+use App\Models\Npc\NpcId;
 use App\Models\Npc\NpcType;
 use App\Models\User;
 use App\Service\MDT\MDTExportStringServiceInterface;
 use App\Service\MDT\MDTImportStringServiceInterface;
+use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\MDTPasteFixtures;
+use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\TestCases\PublicTestCase;
 
@@ -20,6 +28,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('AdminTools')]
 final class AdminToolsMdtControllerTest extends PublicTestCase
 {
+    use CreatesDungeon;
     use CreatesNpc;
 
     private const int ADMIN_USER_ID = 1;
@@ -154,6 +163,92 @@ final class AdminToolsMdtControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function mdtdiff_givenDungeonsMdtDoesNotHave_returnsThePageWithoutThem(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+        $this->assertTrue(Dungeon::all()->contains(static fn(Dungeon $dungeon): bool => !$dungeon->mdt_supported));
+
+        // Act
+        $response = $this->get(route('admin.tools.mdt.diff'));
+
+        // Assert
+        $response->assertOk();
+        /** @var Collection<int, ImportWarning> $warnings */
+        $warnings = $response->viewData('warnings');
+        $this->assertNotEmpty($warnings);
+        $this->assertEmpty($warnings->reject(static fn(ImportWarning $warning): bool => $warning->getData()['dungeon']->mdt_supported));
+        // MDT reports -1 for an NPC without teeming forces
+        $this->assertEmpty($warnings->filter(static fn(ImportWarning $warning): bool => $warning->getCategory() === 'mismatched_enemy_forces_teeming'
+            && $warning->getData()['new'] === -1));
+        // Neither side gives forces
+        $this->assertEmpty($warnings->filter(static fn(ImportWarning $warning): bool => $warning->getCategory() === 'mismatched_enemy_forces'
+            && (int)$warning->getData()['old'] === (int)$warning->getData()['new']));
+    }
+
+    #[Test]
+    public function mdtdiff_givenAnExtraEnemy_warnsOnlyWhenItIsInTheCurrentMappingVersion(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+        $dungeon = Dungeon::where('key', DungeonKey::TEMPLE_OF_SETHRALISS->value)->firstOrFail();
+        $retail  = GameVersion::where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
+        $current = $dungeon->getCurrentMappingVersionForGameVersion($retail);
+        $this->assertNotNull($current);
+        $npcId = NpcId::GALVAZZT_RESTORED->value;
+        $enemy = $current->enemies()->where('npc_id', $npcId)->firstOrFail()->replicate();
+
+        try {
+            // Act - an enemy of another mapping version, then the same enemy in the current one
+            $enemy->mapping_version_id = -1;
+            $enemy->save();
+            $otherVersionWarnings = $this->getEnemyCountWarningNpcIds($dungeon);
+
+            Enemy::query()->whereKey($enemy->id)->update(['mapping_version_id' => $current->id]);
+            $currentVersionWarnings = $this->getEnemyCountWarningNpcIds($dungeon);
+
+            // Assert
+            $this->assertNotContains($npcId, $otherVersionWarnings);
+            $this->assertContains($npcId, $currentVersionWarnings);
+        } finally {
+            Enemy::query()->whereKey($enemy->id)->delete();
+        }
+    }
+
+    #[Test]
+    public function applyChange_givenMismatchedEnemyForces_updatesTheCurrentRetailMappingVersion(): void
+    {
+        // Arrange
+        $classic = GameVersion::where('key', GameVersion::GAME_VERSION_CLASSIC_ERA)->firstOrFail();
+        $retail  = GameVersion::where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
+        $user    = User::findOrFail(self::ADMIN_USER_ID);
+        $user->setAttribute('game_version_id', $classic->id)->unsetRelation('gameVersion');
+        $this->be($user);
+        $dungeon        = $this->createDungeon();
+        $retailVersion  = $dungeon->getCurrentMappingVersionForGameVersion($retail) ?? $this->createMappingVersionForGameVersion($dungeon, $retail);
+        $classicVersion = $this->createMappingVersionForGameVersion($dungeon, $classic);
+        $npc            = $this->createNpcInDatabase();
+
+        try {
+            // Act
+            $response = $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])->postJson('/ajax/tools/mdt/diff/apply', [
+                'category'   => 'mismatched_enemy_forces',
+                'npc_id'     => $npc->id,
+                'dungeon_id' => $dungeon->id,
+                'value'      => 7,
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $enemyForces = NpcEnemyForces::query()->where('npc_id', $npc->id)->pluck('enemy_forces', 'mapping_version_id');
+            $this->assertSame(7, $enemyForces->get($retailVersion->id));
+            $this->assertFalse($enemyForces->has($classicVersion->id));
+        } finally {
+            NpcEnemyForces::query()->where('npc_id', $npc->id)->delete();
+        }
+    }
+
+    #[Test]
     public function applyChange_givenMismatchedEnemyType_updatesTheNpcType(): void
     {
         // Arrange
@@ -213,5 +308,21 @@ final class AdminToolsMdtControllerTest extends PublicTestCase
         $response->assertUnprocessable();
         $response->assertJsonValidationErrors(['value']);
         $this->assertSame(NpcType::BEAST, self::freshModel($npc)->npc_type_id);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function getEnemyCountWarningNpcIds(Dungeon $dungeon): array
+    {
+        /** @var Collection<int, ImportWarning> $warnings */
+        $warnings = $this->get(route('admin.tools.mdt.diff'))->assertOk()->viewData('warnings');
+
+        return $warnings
+            ->filter(static fn(ImportWarning $warning): bool => $warning->getCategory() === 'mismatched_enemy_count'
+                && $warning->getData()['dungeon']->id === $dungeon->id)
+            ->map(static fn(ImportWarning $warning): int => $warning->getData()['npc']->id)
+            ->values()
+            ->all();
     }
 }

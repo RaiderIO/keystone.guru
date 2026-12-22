@@ -45,4 +45,11 @@ interface EnemyRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, array<int, int>> mapping_version_id => npc_ids
      */
     public function getBossNpcIdsPerMappingVersion(array $mappingVersionIds): Collection;
+
+    /**
+     * How many enemies each NPC has in the mapping version.
+     *
+     * @return Collection<int, int> npc_id => amount of enemies
+     */
+    public function getEnemyCountPerNpc(MappingVersion $mappingVersion): Collection;
 }

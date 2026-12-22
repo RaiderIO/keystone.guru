@@ -110,7 +110,7 @@ interface NpcRepositoryInterface extends BaseRepositoryInterface
     public function getWithoutDisplayId(): Collection;
 
     /**
-     * Every NPC with the relations the MDT diff compares against.
+     * Every NPC with the relations the MDT diff compares against, and the amount of its enemies in `enemies_count`.
      *
      * @return Collection<int, Npc>
      */

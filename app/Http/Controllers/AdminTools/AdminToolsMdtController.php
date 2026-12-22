@@ -13,9 +13,9 @@ use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
-use App\Models\Npc\NpcEnemyForces;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
+use App\Repositories\Interfaces\EnemyRepositoryInterface;
 use App\Repositories\Interfaces\GameVersion\GameVersionRepositoryInterface;
 use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
 use App\Repositories\Interfaces\MDTImportRepositoryInterface;
@@ -254,16 +254,25 @@ class AdminToolsMdtController extends Controller
         NpcRepositoryInterface         $npcRepository,
         DungeonRepositoryInterface     $dungeonRepository,
         GameVersionRepositoryInterface $gameVersionRepository,
+        EnemyRepositoryInterface       $enemyRepository,
     ): View {
         $warnings          = new Collection();
-        $npcs              = $npcRepository->getAllWithMdtDiffRelations();
+        $npcs              = $npcRepository->getAllWithMdtDiffRelations()->keyBy('id');
         $retailGameVersion = $gameVersionRepository->findByKey(GameVersion::GAME_VERSION_RETAIL)
             ?? throw new UnexpectedValueException('The retail game version does not exist');
 
         // For each dungeon
         foreach ($dungeonRepository->all() as $dungeon) {
             /** @var Dungeon $dungeon */
+            if (!$dungeon->mdt_supported) {
+                continue;
+            }
+
             $mdtNpcs = new MDTDungeon($cacheService, $coordinatesService, $dungeon)->getMDTNPCs();
+
+            // Enemies and enemy forces are kept per mapping version, MDT only has the current state of the dungeon
+            $mappingVersion   = $dungeon->getCurrentMappingVersionForGameVersion($retailGameVersion);
+            $enemyCountPerNpc = $mappingVersion === null ? new Collection() : $enemyRepository->getEnemyCountPerNpc($mappingVersion);
 
             // For each NPC that is found in the MDT Dungeon
             foreach ($mdtNpcs as $mdtNpc) {
@@ -274,7 +283,7 @@ class AdminToolsMdtController extends Controller
 
                 // Find our own NPC
                 /** @var Npc|null $npc */
-                $npc = $npcs->where('id', $mdtNpc->getId())->first();
+                $npc = $npcs->get($mdtNpc->getId());
 
                 // Not found..
                 if ($npc === null) {
@@ -283,6 +292,7 @@ class AdminToolsMdtController extends Controller
                             'missing_npc',
                             sprintf(__('controller.admintools.error.mdt_unable_to_find_npc_for_id'), $mdtNpc->getId()),
                             [
+                                'dungeon' => $dungeon,
                                 'mdt_npc' => (object)$mdtNpc->getRawMdtNpc(),
                                 'npc'     => $npc,
                             ],
@@ -298,63 +308,11 @@ class AdminToolsMdtController extends Controller
                                 'mismatched_health',
                                 sprintf(__('controller.admintools.error.mdt_mismatched_health'), $mdtNpc->getId(), $mdtNpc->getHealth(), $npcHealth?->health),
                                 [
+                                    'dungeon' => $dungeon,
                                     'mdt_npc' => (object)$mdtNpc->getRawMdtNpc(),
                                     'npc'     => $npc,
                                     'old'     => $npcHealth?->health,
                                     'new'     => $mdtNpc->getHealth(),
-                                ],
-                            ),
-                        );
-                    }
-
-                    // Match enemy forces
-                    /** @var NpcEnemyForces|null $npcEnemyForces */
-                    $npcEnemyForces = $npc->enemyForcesByMappingVersion();
-                    if ($npcEnemyForces?->enemy_forces !== $mdtNpc->getCount()) {
-                        $warnings->push(
-                            new ImportWarning(
-                                'mismatched_enemy_forces',
-                                sprintf(__('controller.admintools.error.mdt_mismatched_enemy_forces'), $mdtNpc->getId(), $mdtNpc->getCount(), $npcEnemyForces?->enemy_forces),
-                                [
-                                    'mdt_npc' => (object)$mdtNpc->getRawMdtNpc(),
-                                    'npc'     => $npc,
-                                    'old'     => $npcEnemyForces?->enemy_forces,
-                                    'new'     => $mdtNpc->getCount(),
-                                ],
-                            ),
-                        );
-                    }
-
-                    // Match enemy forces teeming
-                    if ($npcEnemyForces?->enemy_forces_teeming !== $mdtNpc->getCountTeeming()) {
-                        $warnings->push(
-                            new ImportWarning(
-                                'mismatched_enemy_forces_teeming',
-                                sprintf(__('controller.admintools.error.mdt_mismatched_enemy_forces_teeming'), $mdtNpc->getId(), $mdtNpc->getCountTeeming(), $npcEnemyForces?->enemy_forces_teeming),
-                                [
-                                    'mdt_npc' => (object)$mdtNpc->getRawMdtNpc(),
-                                    'npc'     => $npc,
-                                    'old'     => $npcEnemyForces?->enemy_forces_teeming,
-                                    'new'     => $mdtNpc->getCountTeeming(),
-                                ],
-                            ),
-                        );
-                    }
-
-                    // Match clone count, should be equal
-                    if ($npc->enemies->count() !== count($mdtNpc->getClones())) {
-                        $warnings->push(
-                            new ImportWarning(
-                                'mismatched_enemy_count',
-                                sprintf(
-                                    __('controller.admintools.error.mdt_mismatched_enemy_count'),
-                                    $mdtNpc->getId(),
-                                    count($mdtNpc->getClones()),
-                                    $npc->enemies->count(),
-                                ),
-                                [
-                                    'mdt_npc' => (object)$mdtNpc->getRawMdtNpc(),
-                                    'npc'     => $npc,
                                 ],
                             ),
                         );
@@ -372,10 +330,72 @@ class AdminToolsMdtController extends Controller
                                     $npc->type->type,
                                 ),
                                 [
+                                    'dungeon' => $dungeon,
                                     'mdt_npc' => (object)$mdtNpc->getRawMdtNpc(),
                                     'npc'     => $npc,
                                     'old'     => $npc->type->type,
                                     'new'     => $mdtNpc->getCreatureType(),
+                                ],
+                            ),
+                        );
+                    }
+
+                    // The rest can only be compared with a mapping
+                    if ($mappingVersion === null) {
+                        continue;
+                    }
+
+                    // Match enemy forces, an NPC that gives none has no row
+                    $npcEnemyForces = $npc->enemyForcesByMappingVersion($mappingVersion->id);
+                    if (($npcEnemyForces->enemy_forces ?? 0) !== $mdtNpc->getCount()) {
+                        $warnings->push(
+                            new ImportWarning(
+                                'mismatched_enemy_forces',
+                                sprintf(__('controller.admintools.error.mdt_mismatched_enemy_forces'), $mdtNpc->getId(), $mdtNpc->getCount(), $npcEnemyForces?->enemy_forces),
+                                [
+                                    'dungeon' => $dungeon,
+                                    'mdt_npc' => (object)$mdtNpc->getRawMdtNpc(),
+                                    'npc'     => $npc,
+                                    'old'     => $npcEnemyForces?->enemy_forces,
+                                    'new'     => $mdtNpc->getCount(),
+                                ],
+                            ),
+                        );
+                    }
+
+                    // Match enemy forces teeming, -1 when MDT has no separate value for it
+                    if ($mdtNpc->getCountTeeming() !== -1 && $npcEnemyForces?->enemy_forces_teeming !== $mdtNpc->getCountTeeming()) {
+                        $warnings->push(
+                            new ImportWarning(
+                                'mismatched_enemy_forces_teeming',
+                                sprintf(__('controller.admintools.error.mdt_mismatched_enemy_forces_teeming'), $mdtNpc->getId(), $mdtNpc->getCountTeeming(), $npcEnemyForces?->enemy_forces_teeming),
+                                [
+                                    'dungeon' => $dungeon,
+                                    'mdt_npc' => (object)$mdtNpc->getRawMdtNpc(),
+                                    'npc'     => $npc,
+                                    'old'     => $npcEnemyForces?->enemy_forces_teeming,
+                                    'new'     => $mdtNpc->getCountTeeming(),
+                                ],
+                            ),
+                        );
+                    }
+
+                    // Match clone count, should be equal
+                    $enemyCount = $enemyCountPerNpc->get($mdtNpc->getId(), 0);
+                    if ($enemyCount !== count($mdtNpc->getClones())) {
+                        $warnings->push(
+                            new ImportWarning(
+                                'mismatched_enemy_count',
+                                sprintf(
+                                    __('controller.admintools.error.mdt_mismatched_enemy_count'),
+                                    $mdtNpc->getId(),
+                                    count($mdtNpc->getClones()),
+                                    $enemyCount,
+                                ),
+                                [
+                                    'dungeon' => $dungeon,
+                                    'mdt_npc' => (object)$mdtNpc->getRawMdtNpc(),
+                                    'npc'     => $npc,
                                 ],
                             ),
                         );
@@ -406,16 +426,18 @@ class AdminToolsMdtController extends Controller
         $npc     = $npcRepository->findWithEnemyForces((int)$npcId);
         $dungeon = $dungeonRepository->findOrFail((int)$dungeonId);
 
+        // MDT only has retail
+        $retailGameVersion = $gameVersionRepository->findByKey(GameVersion::GAME_VERSION_RETAIL)
+            ?? throw new UnexpectedValueException('The retail game version does not exist');
+
         switch ($category) {
             case AdminToolsMdtDiffApplyChangeRequest::CATEGORY_MISMATCHED_HEALTH:
-                $npc->getHealthByGameVersion(
-                    $gameVersionRepository->findByKey(GameVersion::GAME_VERSION_RETAIL) ?? throw new UnexpectedValueException('The retail game version does not exist'),
-                )?->update([
+                $npc->getHealthByGameVersion($retailGameVersion)?->update([
                     'health' => $value,
                 ]);
                 break;
             case AdminToolsMdtDiffApplyChangeRequest::CATEGORY_MISMATCHED_ENEMY_FORCES:
-                $npc->setEnemyForces($value, $dungeon->getCurrentMappingVersionOrFail(null, $request->user()));
+                $npc->setEnemyForces($value, $dungeon->getCurrentMappingVersionOrFail($retailGameVersion, $request->user()));
 
                 break;
                 // Teeming is deprecated pretty much

@@ -51,6 +51,20 @@ final class FloorControllerSaveNewTest extends PublicTestCase
     }
 
     #[Test]
+    public function create_givenDungeonWithAFloor_returnsFormTitledAfterTheDungeonWithTheFloorAsConnectable(): void
+    {
+        // Act
+        $response = $this->get(route('admin.floor.new', ['dungeon' => $this->dungeon]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee(sprintf(__('view_admin.floor.edit.header_new'), __($this->dungeon->name)));
+        $response->assertSee(__('breadcrumbs.home.admin.dungeons.edit_dungeon', ['dungeon' => __($this->dungeon->name)]));
+        $response->assertSee(sprintf('name="floor_%d_connected"', $this->existingFloor->id), false);
+        $response->assertSee(sprintf('action="%s"', route('admin.floor.savenew', ['dungeon' => $this->dungeon])), false);
+    }
+
+    #[Test]
     public function savenew_givenFloorConnectedToAnExistingFloor_returnsRedirectToEditAndStoresTheFloorItsCouplingAndAChangeLog(): void
     {
         // Act
@@ -88,6 +102,10 @@ final class FloorControllerSaveNewTest extends PublicTestCase
         $this->assertSame($this->dungeon->id, $mappingChangeLog->dungeon_id);
         $this->assertNull($mappingChangeLog->before_model);
         $this->assertNotNull($mappingChangeLog->after_model);
+
+        $this->get(route('admin.floor.edit', ['dungeon' => $this->dungeon, 'floor' => $floor]))
+            ->assertOk()
+            ->assertSee(sprintf(__('view_admin.floor.edit.header_edit'), 'Test floor - savenew'));
     }
 
     #[Test]

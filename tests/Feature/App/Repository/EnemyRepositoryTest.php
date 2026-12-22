@@ -23,6 +23,8 @@ final class EnemyRepositoryTest extends PublicTestCase
     /** Lightwarden Ruia, a boss of The Blinding Vale - mapped nowhere in Temple of Sethraliss */
     private const int OTHER_DUNGEON_BOSS_NPC_ID = NpcId::LIGHTWARDEN_RUIA->value;
 
+    private const int UNMAPPED_NPC_ID = 900_000_001;
+
     private EnemyRepository $repository;
 
     #[\Override]
@@ -262,6 +264,35 @@ final class EnemyRepositoryTest extends PublicTestCase
             $this->assertContains(self::OTHER_DUNGEON_BOSS_NPC_ID, $result->get($mappingVersion->id, []));
         } finally {
             $enemy->delete();
+        }
+    }
+
+    #[Test]
+    public function getEnemyCountPerNpc_givenEnemiesInTwoMappingVersions_returnsOnlyTheCountOfTheGivenOne(): void
+    {
+        // Arrange
+        $mappingVersion      = $this->getTempleOfSethralissMappingVersion();
+        $otherMappingVersion = MappingVersion::query()
+            ->whereNot('dungeon_id', $mappingVersion->dungeon_id)
+            ->whereHas('enemies')
+            ->firstOrFail();
+        $enemies = [];
+
+        try {
+            $enemies[] = $this->createEnemyForNpc($mappingVersion, self::UNMAPPED_NPC_ID, null);
+            $enemies[] = $this->createEnemyForNpc($mappingVersion, self::UNMAPPED_NPC_ID, null);
+            $enemies[] = $this->createEnemyForNpc($otherMappingVersion, self::UNMAPPED_NPC_ID, null);
+
+            // Act
+            $result = $this->repository->getEnemyCountPerNpc($mappingVersion);
+
+            // Assert
+            $this->assertSame(2, $result->get(self::UNMAPPED_NPC_ID));
+            $this->assertSame($mappingVersion->enemies()->whereNotNull('npc_id')->count(), $result->sum());
+        } finally {
+            foreach ($enemies as $enemy) {
+                $enemy->delete();
+            }
         }
     }
 
