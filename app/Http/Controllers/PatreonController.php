@@ -61,6 +61,7 @@ class PatreonController extends Controller
                 LinkToUserIdResult::PatreonErrorOccurred  => Session::flash('warning', __('controller.patreon.flash.patreon_error_occurred')),
                 LinkToUserIdResult::InternalErrorOccurred => Session::flash('warning', __('controller.patreon.flash.internal_error_occurred')),
                 LinkToUserIdResult::PatreonSessionExpired => Session::flash('warning', __('controller.patreon.flash.patreon_session_expired')),
+                LinkToUserIdResult::EmailNotVerified      => Session::flash('warning', __('controller.patreon.flash.email_not_verified')),
             };
         } else {
             Session::flash('warning', __('controller.patreon.flash.session_expired'));

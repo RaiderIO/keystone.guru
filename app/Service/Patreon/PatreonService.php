@@ -404,10 +404,17 @@ class PatreonService implements PatreonServiceInterface
                             $identityResponse['errors'] = [$identityResponse['errors']];
                         }
                         $this->log->linkToUserAccountIdentityError(errors: $identityResponse['errors']);
+                    } elseif (($identityResponse['data']['attributes']['is_email_verified'] ?? null) === false) {
+                        $result = LinkToUserIdResult::EmailNotVerified;
+                        $this->log->linkToUserAccountIdentityEmailNotVerified();
                     } elseif (!isset($identityResponse['data']['attributes']['email'])) {
                         $result = LinkToUserIdResult::InternalErrorOccurred;
                         $this->log->linkToUserAccountIdentityEmailNotSet();
                     } else {
+                        if (($identityResponse['data']['attributes']['is_email_verified'] ?? null) !== true) {
+                            $this->log->linkToUserAccountIdentityEmailVerificationUnknown();
+                        }
+
                         // JSON:API omits 'included' entirely when the user has no memberships at all
                         /** @var array<int, array<string, mixed>> $identityResponseIncluded */
                         $identityResponseIncluded = $identityResponse['included'] ?? [];

@@ -41,7 +41,7 @@ class PatreonApiService implements PatreonApiServiceInterface
                     // so every one of them gets the email - the caller picks the one for our campaign
                     foreach ($identityResponse['included'] as &$included) {
                         if ($included['type'] === 'member') {
-                            $included['attributes']['email'] = $identityResponse['data']['attributes']['email'];
+                            $included['attributes']['email'] = $identityResponse['data']['attributes']['email'] ?? null;
                             $this->log->getIdentityUpdatedEmailAddress(email: $included['attributes']['email']);
                         }
                     }
@@ -220,7 +220,7 @@ class PatreonApiService implements PatreonApiServiceInterface
         return new OAuth($client_id, $client_secret);
     }
 
-    private function getApiClient(string $accessToken): API
+    protected function getApiClient(string $accessToken): API
     {
         return new API($accessToken);
     }
