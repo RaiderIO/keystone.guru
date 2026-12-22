@@ -10,7 +10,7 @@ import {Icon} from './icon.ts';
 import {MapObject} from './mapobject.ts';
 import type {Floor} from '../../types/mapping.d.ts';
 
-type PathVertex = {lat: number, lng: number, floor_id: number};
+export type PathVertex = {lat: number, lng: number, floor_id: number};
 
 export const DUNGEON_TRANSPORT_DEFAULT_MAP_ICON_TYPE_KEY = 'portal_blue';
 

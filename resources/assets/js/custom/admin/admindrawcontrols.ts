@@ -1,12 +1,12 @@
 import {c} from '../constants.ts';
 import {DrawControls} from '../mapcontrols/drawcontrols.ts';
+import type {DrawTool} from '../hotkeys.ts';
 
 export class AdminDrawControls extends DrawControls {
     /**
-     * @returns {import('../hotkeys.ts').DrawTool[]}
      * @protected
      */
-    _getTools() {
+    _getTools(): DrawTool[] {
         let drawError = {
             color: '#e1e100', // Color the shape will turn when intersects
             message: '<strong>Oh snap!<strong> you can\'t draw that!' // Message that will show when intersect

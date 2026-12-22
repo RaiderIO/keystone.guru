@@ -1,21 +1,22 @@
 import {MountableArea} from '../models/mountablearea.ts';
+import type {DungeonMap} from '../dungeonmap.js';
 
 export class AdminMountableArea extends MountableArea {
-    constructor(map, layer) {
+    constructor(map: DungeonMap, layer: L.Polyline | null) {
         super(map, layer);
     }
 
-    isEditableByPopup() {
+    isEditableByPopup(): boolean {
         return true;
     }
 
-    toString() {
+    toString(): string {
         console.assert(this instanceof AdminMountableArea, 'this is not an AdminMountableArea', this);
 
         return 'Mountable area-' + this.id;
     }
 
-    cleanup() {
+    cleanup(): void {
         console.assert(this instanceof AdminMountableArea, 'this is not an AdminMountableArea', this);
 
         super.cleanup();

@@ -10,10 +10,19 @@ import {Enemy} from '../models/enemy.ts';
 import {MapObject} from '../models/mapobject.ts';
 import {StateManager} from '../statemanager.ts';
 import {getHandlebarsDefaultVariables} from '../util.ts';
+import type {MapState} from '../mapstate/mapstate.ts';
+import type {AdminEnemyForcesCheckpoint} from './adminenemyforcescheckpoint.ts';
+import type {AdminEnemyPatrol} from './adminenemypatrol.ts';
+import type {NpcHealth} from '../../types/mapping.d.ts';
 
 export class AdminEnemy extends Enemy {
+    declare enemyPatrol: AdminEnemyPatrol | null;
+    declare currentPatrolPolyline: L.Layer & {disable: () => void} | null;
+    declare _previousConnectedEnemyId: number;
+    declare _connectedEnemy: AdminEnemy | null;
+    declare enemyConnectionLayerGroup: L.LayerGroup | null;
 
-    constructor(map, layer) {
+    constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer);
 
         let self = this;
@@ -22,7 +31,7 @@ export class AdminEnemy extends Enemy {
         // Init to an empty value
         this.enemy_pack_id = null;
         this.enemy_patrol_id = null;
-        /** @type {AdminEnemyPatrol|null} May be set when loaded from server */
+        /** May be set when loaded from server */
         this.enemyPatrol = null;
         // Filled when we're currently drawing a patrol line
         this.currentPatrolPolyline = null;
@@ -56,7 +65,7 @@ export class AdminEnemy extends Enemy {
             }
 
             // In case floor ID changed
-            let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+            let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
             enemyMapObjectGroup.setMapObjectVisibility(self, self.shouldBeVisible());
 
             // Ensure that skippable property is synced to all of our pack buddies - if you pull this pack,
@@ -86,7 +95,7 @@ export class AdminEnemy extends Enemy {
      * Called when enemy selection for this enemy has changed (started/finished)
      * @inheritDoc
      */
-    _onMapStateChanged(mapStateChangedEvent) {
+    _onMapStateChanged(mapStateChangedEvent: {data: {previousMapState: MapState | null, newMapState: MapState | null}}): void {
         console.assert(this instanceof AdminEnemy, 'this is not an AdminEnemy', this);
         super._onMapStateChanged(mapStateChangedEvent);
 
@@ -114,7 +123,7 @@ export class AdminEnemy extends Enemy {
                 }
 
                 if (this._previousConnectedEnemyId > 0) {
-                    let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+                    let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
                     let previousEnemy = enemyMapObjectGroup.findMapObjectById(this._previousConnectedEnemyId);
                     // Must be found..
                     if (previousEnemy !== null) {
@@ -133,21 +142,20 @@ export class AdminEnemy extends Enemy {
 
     /**
      * Get the MDT enemy that is attached to this enemy. NOT the other way around.
-     * @return {AdminEnemy}
      */
-    getConnectedMDTEnemy() {
+    getConnectedMDTEnemy(): AdminEnemy | null {
         console.assert(this instanceof AdminEnemy, 'this was not an AdminEnemy', this);
 
-        let result = null;
+        let result: AdminEnemy | null = null;
 
         if (this._connectedEnemy === null) {
             let self = this;
 
-            let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+            let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
             // We're an enemy, we need to find an MDT enemy instead
             if (!this.is_mdt && this.mdt_id !== null) {
                 let foundMDTEnemy = false;
-                $.each(enemyMapObjectGroup.objects, function (i, /** @type {AdminEnemy} */ mdtEnemy) {
+                $.each(enemyMapObjectGroup.objects as Record<string, AdminEnemy>, function (i, mdtEnemy) {
                     // Keep track of if we even have MDT enemies on this dungeon (a lot of dungeons moved to legacy MDT)
                     foundMDTEnemy = foundMDTEnemy || mdtEnemy.is_mdt;
 
@@ -167,7 +175,7 @@ export class AdminEnemy extends Enemy {
             }
             // We're an MDT enemy and we're looking for our enemy
             else if (this.is_mdt && this.enemy_id > 0) {
-                $.each(enemyMapObjectGroup.objects, function (i, /** @type {AdminEnemy} */ enemy) {
+                $.each(enemyMapObjectGroup.objects as Record<string, AdminEnemy>, function (i, enemy) {
                     // Only normal enemies, the MDT enemy has a direct ID link to the enemy
                     if (!enemy.is_mdt && self.enemy_id === enemy.id) {
                         result = enemy;
@@ -189,7 +197,7 @@ export class AdminEnemy extends Enemy {
     /**
      * Detaches the connected MDT enemy from this enemy.
      */
-    detachConnectedEnemy() {
+    detachConnectedEnemy(): void {
         console.assert(this instanceof AdminEnemy, 'this is not an AdminEnemy', this);
         this.mdt_id = null;
         this._connectedEnemy = null;
@@ -197,9 +205,8 @@ export class AdminEnemy extends Enemy {
 
     /**
      * Set this enemy to be selectable whenever the user wants to select enemies.
-     * @param value boolean True or false
      */
-    setSelectable(value) {
+    setSelectable(value: boolean): void {
         super.setSelectable(value);
 
         if (this.visual !== null) {
@@ -210,27 +217,21 @@ export class AdminEnemy extends Enemy {
 
     /**
      * May only edit when we're not an MDT enemy
-     * @returns {boolean}
      */
-    isEditable() {
+    isEditable(): boolean {
         console.assert(this instanceof AdminEnemy, 'this is not an AdminEnemy', this);
         return !this.is_mdt;
     }
 
     /**
      * Unlike normal enemies, admin enemies may be deleted.
-     * @returns {boolean}
      */
-    isDeletable() {
+    isDeletable(): boolean {
         return !this.is_mdt
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isMismatched() {
-        let connectedEnemy = this.getConnectedMDTEnemy();
+    isMismatched(): boolean {
+        let connectedEnemy = this.getConnectedMDTEnemy()!;
 
         return connectedEnemy.faction !== this.faction ||
             ((connectedEnemy.teeming === 'visible' && this.teeming !== 'visible') ||
@@ -241,7 +242,7 @@ export class AdminEnemy extends Enemy {
      * Triggered when an enemy was selected by the user when edit mode was enabled.
      * @param enemy The enemy that was selected (or de-selected). Will add/remove the enemy to the list to be redrawn.
      */
-    enemySelected(enemy) {
+    enemySelected(enemy: AdminEnemy): void {
         console.assert(this instanceof AdminEnemy, 'this is not an AdminEnemy', this);
         console.assert(enemy instanceof AdminEnemy, 'enemy is not an AdminEnemy', enemy);
 
@@ -251,18 +252,14 @@ export class AdminEnemy extends Enemy {
         this.map.setMapState(null);
     }
 
-    /**
-     *
-     * @param mdtEnemy
-     */
-    connectToEnemy(mdtEnemy) {
+    connectToEnemy(mdtEnemy: AdminEnemy): void {
         // Keep track of what we had
         this._previousConnectedEnemyId = this.enemy_id;
 
         // Unset any previously connected enemy; detach them from this MDT enemy, it no longer wants you (sorry :c)
         if (this._previousConnectedEnemyId > 0) {
-            let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
-            let previousEnemy = /** @type {AdminEnemy} */ (enemyMapObjectGroup.findMapObjectById(this._previousConnectedEnemyId));
+            let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
+            let previousEnemy = enemyMapObjectGroup.findMapObjectById(this._previousConnectedEnemyId) as AdminEnemy;
             previousEnemy.detachConnectedEnemy();
             // Remove its visual connection, probably better served using events but that'd add too much complexity for now
             previousEnemy.redrawConnectionsToEnemies();
@@ -281,18 +278,18 @@ export class AdminEnemy extends Enemy {
 
         // Redraw ourselves
         this.redrawConnectionsToEnemies();
-        this.visual.refresh();
+        this.visual!.refresh();
     }
 
     /**
      * Removes any existing UI connections to enemies.
      */
-    removeExistingConnectionToEnemy() {
+    removeExistingConnectionToEnemy(): void {
         console.assert(this instanceof AdminEnemy, 'this was not an AdminEnemy', this);
 
         // Remove previous layers if it's needed
         if (this.enemyConnectionLayerGroup !== null) {
-            let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+            let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
             enemyMapObjectGroup.layerGroup.removeLayer(this.enemyConnectionLayerGroup);
         }
     }
@@ -300,13 +297,13 @@ export class AdminEnemy extends Enemy {
     /**
      * Redraw connections to the enemy
      */
-    redrawConnectionsToEnemies() {
+    redrawConnectionsToEnemies(): void {
         console.assert(this instanceof AdminEnemy, 'this was not an AdminEnemy', this);
 
         this.removeExistingConnectionToEnemy();
 
         // If this enemy is connected to an MDT enemy
-        let connectedEnemies = [{
+        let connectedEnemies: {enemy: Enemy | null, options: L.PolylineOptions}[] = [{
             enemy: this.getExclusiveEnemy(),
             options: c.map.adminenemy.exclusiveEnemyOptions
         }];
@@ -320,7 +317,7 @@ export class AdminEnemy extends Enemy {
             });
         }
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
         // Only when we should..
         for (let index in connectedEnemies) {
@@ -333,13 +330,13 @@ export class AdminEnemy extends Enemy {
                     this.enemyConnectionLayerGroup = new L.LayerGroup();
 
                     // Add the layer to the map
-                    let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+                    let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
                     enemyMapObjectGroup.layerGroup.addLayer(this.enemyConnectionLayerGroup);
 
                     // Draw a line to the MDT enemy
                     let layer = L.polyline([
-                        connectedEnemy.enemy.layer.getLatLng(),
-                        this.layer.getLatLng()
+                        connectedEnemy.enemy.layer!.getLatLng(),
+                        this.layer!.getLatLng()
                     ], connectedEnemy.options);
 
                     // do not prevent clicking on anything else
@@ -353,7 +350,7 @@ export class AdminEnemy extends Enemy {
     /**
      * Called when the layer is initialized.
      */
-    onLayerInit() {
+    onLayerInit(): void {
         console.assert(this instanceof AdminEnemy, 'this was not an AdminEnemy', this);
         super.onLayerInit();
 
@@ -366,7 +363,7 @@ export class AdminEnemy extends Enemy {
         });
 
         // Show a permanent tooltip for the pack's name
-        self.layer.on('click', function () {
+        self.layer!.on('click', function (this: L.Marker) {
             // When deleting, we shouldn't have these interactions
             // Only when we're an MDT enemy!
             let currentMapState = self.map.getMapState();
@@ -389,7 +386,7 @@ export class AdminEnemy extends Enemy {
             }
 
             if (currentMapState instanceof EnemyForcesCheckpointEnemySelection) {
-                let enemyForcesCheckpoint = /** @type {AdminEnemyForcesCheckpoint} */ (currentMapState.getMapObject());
+                let enemyForcesCheckpoint = currentMapState.getMapObject() as AdminEnemyForcesCheckpoint;
                 // Clicking an enemy that is already in the checkpoint removes it again
                 let newCheckpoint = enemyForcesCheckpoint.id === self.enemy_forces_checkpoint_id ? null : enemyForcesCheckpoint;
 
@@ -415,7 +412,7 @@ export class AdminEnemy extends Enemy {
 
             if (currentMapState instanceof EnemyPatrolEnemySelection) {
                 // We just got assigned an enemy patrol!
-                let enemyPatrol = /** @type {AdminEnemyPatrol} */ (currentMapState.getMapObject());
+                let enemyPatrol = currentMapState.getMapObject() as AdminEnemyPatrol;
                 // If we've assigned the patrol, clicking it again will unassign the enemy patrol
                 self.setEnemyPatrol(enemyPatrol.id === self.enemy_patrol_id ? null : enemyPatrol)
                 self.save();
@@ -437,7 +434,7 @@ export class AdminEnemy extends Enemy {
         });
 
         // When we're moved, keep drawing the connections anew
-        self.layer.on('move', function () {
+        self.layer!.on('move', function () {
             self.redrawConnectionsToEnemies();
 
             let connectedMDTEnemy = self.getConnectedMDTEnemy();
@@ -445,20 +442,19 @@ export class AdminEnemy extends Enemy {
                 connectedMDTEnemy.redrawConnectionsToEnemies();
             }
 
-            let connectedExclusiveEnemy = /** @type {AdminEnemy|null} */ (self.getExclusiveEnemy());
+            let connectedExclusiveEnemy = self.getExclusiveEnemy() as AdminEnemy | null;
             if (connectedExclusiveEnemy !== null) {
                 connectedExclusiveEnemy.redrawConnectionsToEnemies();
             }
         });
     }
 
-    bindTooltip() {
+    bindTooltip(): void {
         console.assert(this instanceof AdminEnemy, 'this is not an AdminEnemy', this);
         let template = Handlebars.templates['map_enemy_tooltip_template'];
 
         // Determine what to show for enemy forces based on override or not
-        /** @type {Number|String} */
-        let enemyForces = this.enemy_forces;
+        let enemyForces: number | string = this.enemy_forces;
 
         // Admin maps have 0 enemy forces
         if (this.enemy_forces_override !== null || enemyForces >= 1) {
@@ -475,12 +471,12 @@ export class AdminEnemy extends Enemy {
 
         let mapContext = getState().getMapContext();
 
-        let healths = [];
+        let healths: {game_version: string, health: string, percentage: number | null}[] = [];
         if (this.npc !== null) {
-            healths = this.npc.npc_healths.map(function (health) {
+            healths = this.npc.npc_healths!.map(function (this: AdminEnemy, health: NpcHealth) {
                 return {
-                    'game_version': lang.get(mapContext.getGameVersionById(health.game_version_id).name),
-                    'health': mapContext.getNpcHealth(this.npc, false, health.game_version_id).toLocaleString(),
+                    'game_version': lang.get(mapContext.getGameVersionById(health.game_version_id)!.name!),
+                    'health': mapContext.getNpcHealth(this.npc!, false, health.game_version_id).toLocaleString(),
                     'percentage': health.percentage,
                 }
             }.bind(this));
@@ -501,7 +497,7 @@ export class AdminEnemy extends Enemy {
             size: c.map.enemy.calculateSize(
                 this.npc === null ?
                     mapContext.getNpcsMinHealth() :
-                    /** @type {any} */ (mapContext.getNpcHealth(this.npc).toLocaleString()),
+                    mapContext.getNpcHealth(this.npc).toLocaleString() as unknown as number,
                 mapContext.getNpcsMinHealth(),
                 mapContext.getNpcsMaxHealth()
             ),
@@ -535,7 +531,7 @@ export class AdminEnemy extends Enemy {
         }
     }
 
-    localDelete(massDelete = false) {
+    localDelete(massDelete: boolean = false): void {
         super.localDelete(massDelete);
 
         if (this.enemyPatrol !== null) {
@@ -544,7 +540,7 @@ export class AdminEnemy extends Enemy {
         }
     }
 
-    cleanup() {
+    cleanup(): void {
         super.cleanup();
 
         // We're done with this event now (after finishing! otherwise we won't process the result)

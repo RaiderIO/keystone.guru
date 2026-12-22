@@ -2,11 +2,17 @@ import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.ts';
 import {MapObject} from '../models/mapobject.ts';
-
-/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
+import type {DrawEvents} from 'leaflet';
+import type {Floor} from '../../types/mapping.d.ts';
 
 export class EnemyAttaching {
-    constructor(map) {
+    declare currentEnemyPackVertices: unknown[];
+    declare map: DungeonMap;
+    declare currentMouseoverLayer: L.Polygon | null;
+    declare currentMouseoverLayerStyle: L.PolylineOptions | null;
+    declare lastMouseMoveTime: number;
+
+    constructor(map: DungeonMap) {
         console.assert(map instanceof DungeonMap);
         let self = this;
 
@@ -14,12 +20,12 @@ export class EnemyAttaching {
 
         this.map = map;
         // Anonymous function so we can 'off' properly
-        let mouseMoveFn = function (e) {
+        let mouseMoveFn = function (e: L.LeafletMouseEvent) {
             self._onLeafletMapMouseMove(e);
         }
         this.map.leafletMap.on(L.Draw.Event.DRAWSTART, function (e) {
             // Drawing an enemy
-            if (e.layerType === 'enemy') {
+            if ((e as DrawEvents.DrawStart).layerType === 'enemy') {
                 self.map.leafletMap.on('mousemove', mouseMoveFn);
             }
         });
@@ -34,10 +40,10 @@ export class EnemyAttaching {
         this.lastMouseMoveTime = 0;
 
         // When an enemy is added to the map, set its enemypack to the current mouse over layer (if that exists).
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         enemyMapObjectGroup.register(MapObjectGroup.SIGNALS.SAVE_BEFORESEND, this, function (saveBeforeSendEvent) {
             if (self.currentMouseoverLayer !== null) {
-                let mapObject = self.map.findMapObjectByLayer(self.currentMouseoverLayer);
+                let mapObject = self.map.findMapObjectByLayer(self.currentMouseoverLayer) as MapObject;
 
                 console.assert(mapObject instanceof MapObject, 'mapObject is not a MapObject!', mapObject);
                 saveBeforeSendEvent.data.object.enemy_pack_id = mapObject.id;
@@ -45,7 +51,7 @@ export class EnemyAttaching {
         });
 
         // When a pack is created, own all objects that it was placed under
-        let enemyPackMapObjectGroup = this.map.mapObjectGroupManager.getEnemyPackMapObjectGroup();
+        let enemyPackMapObjectGroup = this.map.mapObjectGroupManager.getEnemyPackMapObjectGroup()!;
         // When an enemy pack is added..
         enemyPackMapObjectGroup.register(MapObjectGroup.SIGNALS.SAVE_SUCCESS, this, function (saveSuccessEvent) {
             // Gather some data
@@ -113,18 +119,18 @@ export class EnemyAttaching {
         });
     }
 
-    _onLeafletMapMouseMove(e) {
+    _onLeafletMapMouseMove(e: L.LeafletMouseEvent): void {
         let self = this;
 
         // let layers = leafletPip.pointInLayer(e.latlng, self.map.leafletMap);
         let currTime = (new Date()).getTime();
 
-        let currentFloor = /** @type {Floor} */ (getState().getCurrentFloor());
+        let currentFloor = getState().getCurrentFloor() as Floor;
 
         // Only update once every 1/20th of a second
         if (currTime - this.lastMouseMoveTime > 200) {
             let isMouseStillInLayer = false;
-            let enemyPackManager = this.map.mapObjectGroupManager.getEnemyPackMapObjectGroup();
+            let enemyPackManager = this.map.mapObjectGroupManager.getEnemyPackMapObjectGroup()!;
             for(let index in enemyPackManager.objects ) {
                 let enemyPack = enemyPackManager.objects[index];
                 let layer = enemyPack.layer;
@@ -169,14 +175,14 @@ export class EnemyAttaching {
     /**
      * Resets the current mouse over layer, if we have it
      */
-    resetCurrentMouseoverLayer() {
+    resetCurrentMouseoverLayer(): void {
         console.assert(this instanceof EnemyAttaching, 'this is not an instance of EnemyAttaching', this);
 
         if (this.currentMouseoverLayer !== null) {
             // No longer in this layer, revert changes
             this.currentMouseoverLayer.setStyle({
-                fillColor: this.currentMouseoverLayerStyle.fillColor,
-                color: this.currentMouseoverLayerStyle.color,
+                fillColor: this.currentMouseoverLayerStyle!.fillColor,
+                color: this.currentMouseoverLayerStyle!.color,
             });
             this.currentMouseoverLayer = null;
         }

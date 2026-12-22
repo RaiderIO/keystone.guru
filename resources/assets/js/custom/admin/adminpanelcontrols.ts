@@ -3,8 +3,10 @@ import {CoordinatesService} from '../coordinates/coordinatesservice.ts';
 import {MapControl} from '../mapcontrols/mapcontrol.ts';
 import {LatLng} from '../structs/latlng.ts';
 import {getHandlebarsDefaultVariables, roundHalfAwayFromZero} from '../util.ts';
-
-/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
+import type {DungeonMap} from '../dungeonmap.js';
+import type {MapControlOptions} from '../mapcontrols/mapcontrol.ts';
+import type {MapObject} from '../models/mapobject.ts';
+import type {Floor} from '../../types/mapping.d.ts';
 
 /**
  * Decimals shown for every coordinate in the readout.
@@ -12,13 +14,24 @@ import {getHandlebarsDefaultVariables, roundHalfAwayFromZero} from '../util.ts';
 export const PRECISION = 3;
 
 export class AdminPanelControls extends MapControl {
-    constructor(map) {
+    declare domElement: HTMLElement | null;
+    declare mapControlOptions: MapControlOptions;
+    declare mappingRotationsDone: number;
+    declare mappingXScaleCorrection: number;
+    declare mappingYScaleCorrection: number;
+    declare mappingXCorrection: number;
+    declare mappingYCorrection: number;
+    declare scaleStep: number;
+    declare moveStep: number;
+    declare _coordinatesService: CoordinatesService | null;
+    declare _$mouseCoordinates: JQuery | null;
+
+    constructor(map: DungeonMap) {
         super(map);
 
         let self = this;
 
         this.map = map;
-        /** @type {HTMLElement|null} */
         this.domElement = null;
 
         this.mapControlOptions = {
@@ -49,10 +62,9 @@ export class AdminPanelControls extends MapControl {
     }
 
     /**
-     * @param {Object} mouseMoveEvent
      * @private
      */
-    _onMouseMove(mouseMoveEvent) {
+    _onMouseMove(mouseMoveEvent: L.LeafletMouseEvent): void {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
 
         // When switching between normal mode and mobile mode, the latlng may be undefined
@@ -62,7 +74,7 @@ export class AdminPanelControls extends MapControl {
         }
 
         // The state has no floor while the map is still switching floors
-        let currentFloor = /** @type {Floor|false} */ (getState().getCurrentFloor());
+        let currentFloor = getState().getCurrentFloor() as Floor | false;
         if (currentFloor === false) {
             return;
         }
@@ -71,8 +83,8 @@ export class AdminPanelControls extends MapControl {
 
         let currentLatLng = new LatLng(mouseMoveEvent.latlng.lat, mouseMoveEvent.latlng.lng, currentFloor);
 
-        let facadeLatLng;
-        let floorLatLng;
+        let facadeLatLng: LatLng;
+        let floorLatLng: LatLng | null;
         if (currentFloor.facade) {
             facadeLatLng = currentLatLng;
             floorLatLng = this._coordinatesService.convertFacadeMapLocationToMapLocation(currentLatLng);
@@ -89,7 +101,7 @@ export class AdminPanelControls extends MapControl {
             facadeLatLng = this._coordinatesService.convertMapLocationToFacadeMapLocation(currentLatLng);
         }
 
-        this._$mouseCoordinates.html(this._renderRows([
+        this._$mouseCoordinates!.html(this._renderRows([
             ['facade lat/lng', this._formatLatLng(facadeLatLng)],
             this._getFloorRow(floorLatLng),
             ['x/y', this._formatIngameXY(floorLatLng)],
@@ -98,11 +110,9 @@ export class AdminPanelControls extends MapControl {
     }
 
     /**
-     * @param {[String, String][]} rows
-     * @returns {String}
      * @private
      */
-    _renderRows(rows) {
+    _renderRows(rows: [string, string][]): string {
         let cells = rows.map(([description, coordinate]) =>
             `<tr><td class="pe-2">${description}</td><td>${coordinate}</td></tr>`
         ).join('');
@@ -111,53 +121,45 @@ export class AdminPanelControls extends MapControl {
     }
 
     /**
-     * @param {LatLng} latLng
-     * @returns {String}
      * @private
      */
-    _formatLatLng(latLng) {
+    _formatLatLng(latLng: LatLng): string {
         return `${latLng.getLat(PRECISION)}/${latLng.getLng(PRECISION)}`;
     }
 
     /**
-     * @param {LatLng|null} floorLatLng
-     * @returns {[String, String]}
      * @private
      */
-    _getFloorRow(floorLatLng) {
+    _getFloorRow(floorLatLng: LatLng | null): [string, string] {
         if (floorLatLng === null) {
             return ['floor lat/lng', '-'];
         }
 
-        return [`${lang.get(floorLatLng.getFloor().name)} lat/lng`, this._formatLatLng(floorLatLng)];
+        return [`${lang.get(floorLatLng.getFloor()!.name)} lat/lng`, this._formatLatLng(floorLatLng)];
     }
 
     /**
-     * @param {LatLng|null} floorLatLng
-     * @returns {String}
      * @private
      */
-    _formatIngameXY(floorLatLng) {
+    _formatIngameXY(floorLatLng: LatLng | null): string {
         if (floorLatLng === null) {
             return '-';
         }
 
-        let floor = floorLatLng.getFloor();
+        let floor = floorLatLng.getFloor()!;
         if (floor.ingame_max_x - floor.ingame_min_x === 0 || floor.ingame_max_y - floor.ingame_min_y === 0) {
             return '(floor has no ingame bounds)';
         }
 
-        let ingameXY = this._coordinatesService.calculateIngameLocationForMapLocation(floorLatLng);
+        let ingameXY = this._coordinatesService!.calculateIngameLocationForMapLocation(floorLatLng);
 
         return `${ingameXY.getX(PRECISION)}/${ingameXY.getY(PRECISION)}`;
     }
 
     /**
-     * @param {LatLng} facadeLatLng
-     * @returns {String}
      * @private
      */
-    _formatMDT(facadeLatLng) {
+    _formatMDT(facadeLatLng: LatLng): string {
         // Conversion::convertLatLngToMDTCoordinate() rounds to 1 decimal; this is a debugging
         // readout, so it keeps the same precision as the other rows instead
         return `${roundHalfAwayFromZero(facadeLatLng.getLng() * 2.185, PRECISION)}/${roundHalfAwayFromZero(facadeLatLng.getLat() * 2.185, PRECISION)}`;
@@ -166,11 +168,11 @@ export class AdminPanelControls extends MapControl {
     /**
      * Adds the Control to the current LeafletMap
      */
-    addControl() {
+    addControl(): void {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
 
         // Code for the domElement
-        L.Control.domElement = L.Control.extend(this.mapControlOptions);
+        L.Control.domElement = L.Control.extend(this.mapControlOptions) as typeof L.Control.domElement;
 
         L.control.domElement = function (opts) {
             return new L.Control.domElement(opts);
@@ -218,7 +220,7 @@ export class AdminPanelControls extends MapControl {
         // }
     }
 
-    cleanup() {
+    cleanup(): void {
         super.cleanup();
 
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
@@ -228,28 +230,28 @@ export class AdminPanelControls extends MapControl {
         this.map.leafletMap.off('mousemove', this._onMouseMove);
     }
 
-    _getIngameXForLng() {
+    _getIngameXForLng(): number {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
 
-        let floor = /** @type {Floor} */ (getState().getCurrentFloor())
+        let floor = getState().getCurrentFloor() as Floor
         let ingameMapSizeX = floor.ingame_max_x - floor.ingame_min_x;
 
         return ingameMapSizeX / MAP_MAX_LNG;
     }
 
-    _getIngameYForLat() {
+    _getIngameYForLat(): number {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
 
-        let floor = /** @type {Floor} */ (getState().getCurrentFloor())
+        let floor = getState().getCurrentFloor() as Floor
         let ingameMapSizeY = floor.ingame_max_y - floor.ingame_min_y;
 
         return ingameMapSizeY / MAP_MAX_LAT;
     }
 
-    _getAllMapObjects() {
+    _getAllMapObjects(): MapObject[] {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
 
-        let allMapObjects = {};
+        let allMapObjects: Record<string, MapObject> = {};
 
         for (let index in this.map.mapObjectGroupManager.mapObjectGroups) {
             let mapObjectGroup = this.map.mapObjectGroupManager.mapObjectGroups[index];
@@ -260,20 +262,20 @@ export class AdminPanelControls extends MapControl {
         return Object.values(allMapObjects);
     }
 
-    _forEachMapObject(fn) {
+    _forEachMapObject(fn: (latLng: L.LatLng, mapObject: MapObject) => L.LatLng): void {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
 
         $.each(this._getAllMapObjects(), function (key, mapObject) {
             if (typeof mapObject.layer !== 'undefined' && mapObject.layer !== null) {
-                let latLng = mapObject.layer.getLatLng();
-                mapObject.layer.setLatLng(
+                let latLng = (mapObject.layer as L.Marker).getLatLng();
+                (mapObject.layer as L.Marker).setLatLng(
                     fn(latLng, mapObject)
                 );
             }
         });
     }
 
-    _mappingRotate() {
+    _mappingRotate(): void {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
 
         this.mappingRotationsDone++;
@@ -285,7 +287,7 @@ export class AdminPanelControls extends MapControl {
         this._logCorrectedBounds();
     }
 
-    _mappingScaleXMinus() {
+    _mappingScaleXMinus(): void {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
         let self = this;
 
@@ -298,7 +300,7 @@ export class AdminPanelControls extends MapControl {
         this._logCorrectedBounds();
     }
 
-    _mappingScaleXPlus() {
+    _mappingScaleXPlus(): void {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
         let self = this;
 
@@ -311,7 +313,7 @@ export class AdminPanelControls extends MapControl {
         this._logCorrectedBounds();
     }
 
-    _mappingScaleYMinus() {
+    _mappingScaleYMinus(): void {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
         let self = this;
 
@@ -324,7 +326,7 @@ export class AdminPanelControls extends MapControl {
         this._logCorrectedBounds();
     }
 
-    _mappingScaleYPlus() {
+    _mappingScaleYPlus(): void {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
         let self = this;
 
@@ -337,11 +339,11 @@ export class AdminPanelControls extends MapControl {
         this._logCorrectedBounds();
     }
 
-    _mappingMoveXMinus(event) {
+    _mappingMoveXMinus(event: JQuery.TriggeredEvent): void {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
         let self = this;
 
-        var div = L.DomUtil.get(event.currentTarget.id);
+        var div = L.DomUtil.get(event.currentTarget.id)!;
         L.DomEvent.disableClickPropagation(div);
 
         let correctedStep = self.moveStep * self.mappingXScaleCorrection;
@@ -354,7 +356,7 @@ export class AdminPanelControls extends MapControl {
         this._logCorrectedBounds();
     }
 
-    _mappingMoveXPlus(event) {
+    _mappingMoveXPlus(event: JQuery.TriggeredEvent): void {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
         let self = this;
 
@@ -368,7 +370,7 @@ export class AdminPanelControls extends MapControl {
         this._logCorrectedBounds();
     }
 
-    _mappingMoveYMinus() {
+    _mappingMoveYMinus(): void {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
         let self = this;
 
@@ -382,7 +384,7 @@ export class AdminPanelControls extends MapControl {
         this._logCorrectedBounds();
     }
 
-    _mappingMoveYPlus() {
+    _mappingMoveYPlus(): void {
         console.assert(this instanceof AdminPanelControls, 'this is not AdminPanelControls', this);
         let self = this;
 
@@ -396,8 +398,8 @@ export class AdminPanelControls extends MapControl {
         this._logCorrectedBounds();
     }
 
-    _logCorrectedBounds() {
-        let currentFloor = /** @type {Floor} */ (getState().getCurrentFloor());
+    _logCorrectedBounds(): void {
+        let currentFloor = getState().getCurrentFloor() as Floor;
 
         let correctedIngameMinX = currentFloor.ingame_min_x;
         let correctedIngameMaxX = currentFloor.ingame_max_x;

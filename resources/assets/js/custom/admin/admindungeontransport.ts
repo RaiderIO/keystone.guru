@@ -4,19 +4,22 @@ import {Attribute} from '../models/attribute.ts';
 import {DungeonTransport} from '../models/dungeontransport.ts';
 import {StateManager} from '../statemanager.ts';
 import {LatLng} from '../structs/latlng.ts';
-
-/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
+import type {DungeonMap} from '../dungeonmap.js';
+import type {PathVertex} from '../models/dungeontransport.ts';
+import type {Floor} from '../../types/mapping.d.ts';
 
 export class AdminDungeonTransport extends DungeonTransport {
-    constructor(map, layer) {
+    declare _coordinatesService: CoordinatesService | null;
+    declare _layerOnFacade: boolean;
+    declare _movedSinceSave: boolean;
+
+    constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer);
 
         this.setSynced(false);
-        /** @type {CoordinatesService|null} */
         this._coordinatesService = null;
-        /** @type {Boolean} True while the layer sits where the facade shows this transport stored on another floor */
+        /** True while the layer sits where the facade shows this transport stored on another floor */
         this._layerOnFacade = false;
-        /** @type {Boolean} */
         this._movedSinceSave = false;
 
         // The popup's linked transport select lists the other transports, which may load or change after ours
@@ -25,9 +28,8 @@ export class AdminDungeonTransport extends DungeonTransport {
 
     /**
      * @inheritDoc
-     * @returns {Attribute[]}
      */
-    _getAttributes(force = false) {
+    _getAttributes(force: boolean = false): Attribute[] {
         console.assert(this instanceof AdminDungeonTransport, 'this is not an AdminDungeonTransport', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -56,16 +58,14 @@ export class AdminDungeonTransport extends DungeonTransport {
 
     /**
      * Off the facade, editing a path that leaves the current floor would drop the vertices that cannot be seen.
-     *
-     * @returns {Boolean}
      */
-    canEditPath() {
-        let currentFloor = /** @type {Floor} */ (getState().getCurrentFloor());
+    canEditPath(): boolean {
+        let currentFloor = getState().getCurrentFloor() as Floor;
 
         return !!currentFloor.facade || this.getPairPathVertices().every(vertex => vertex.floor_id === currentFloor.id);
     }
 
-    startDrawingPath() {
+    startDrawingPath(): void {
         this.map.leafletMap.closePopup();
 
         if (!this.canEditPath()) {
@@ -92,10 +92,10 @@ export class AdminDungeonTransport extends DungeonTransport {
     }
 
     /**
-     * @returns {String} The snackbar naming the path being drawn, like the one the draw toolbar shows for its tools.
+     * @returns The snackbar naming the path being drawn, like the one the draw toolbar shows for its tools.
      * @private
      */
-    _getDrawPathSnackbarHtml() {
+    _getDrawPathSnackbarHtml(): string {
         let label = lang.get('js.dungeontransport_draw_path_button_text_label');
         let status = Handlebars.templates['map_controls_draw_tool_status_template']({
             status: lang.get('js.draw_tool_status', {label: label}),
@@ -109,11 +109,9 @@ export class AdminDungeonTransport extends DungeonTransport {
     /**
      * The draw toolbar's actions for a polyline, which a path drawn from the popup has no toolbar to show.
      *
-     * @param {InstanceType<typeof L.Draw.DungeonTransportPath>} drawPathHandler
-     * @returns {JQuery}
      * @private
      */
-    _getDrawPathActions(drawPathHandler) {
+    _getDrawPathActions(drawPathHandler: InstanceType<typeof L.Draw.DungeonTransportPath>): JQuery {
         let toolbarLocal = L.drawLocal.draw.toolbar;
         let $drawActions = $('<ul>', {class: 'leaflet-draw-actions row g-0'});
 
@@ -139,16 +137,14 @@ export class AdminDungeonTransport extends DungeonTransport {
     /**
      * Stores the drawn path on this transport, running away from it, on the floor it was drawn on. The server
      * converts vertices drawn on the facade onto their own floors.
-     *
-     * @param {L.LatLng[]} latLngs
      */
-    onPathDrawn(latLngs) {
+    onPathDrawn(latLngs: L.LatLng[]): void {
         let leafletMap = this.map.leafletMap;
-        let transportPoint = leafletMap.latLngToLayerPoint(this.layer.getLatLng());
+        let transportPoint = leafletMap.latLngToLayerPoint(this.layer!.getLatLng());
         let firstDistance = leafletMap.latLngToLayerPoint(latLngs[0]).distanceTo(transportPoint);
         let lastDistance = leafletMap.latLngToLayerPoint(latLngs[latLngs.length - 1]).distanceTo(transportPoint);
 
-        let floorId = /** @type {Floor} */ (getState().getCurrentFloor()).id;
+        let floorId = (getState().getCurrentFloor() as Floor).id;
         let pathVertices = latLngs.map(latLng => ({lat: latLng.lat, lng: latLng.lng, floor_id: floorId}));
         if (lastDistance < firstDistance) {
             pathVertices.reverse();
@@ -157,7 +153,7 @@ export class AdminDungeonTransport extends DungeonTransport {
         this._setPairPath(pathVertices);
     }
 
-    clearPath() {
+    clearPath(): void {
         this.map.leafletMap.closePopup();
 
         if (!this.canEditPath()) {
@@ -171,10 +167,9 @@ export class AdminDungeonTransport extends DungeonTransport {
     /**
      * A pair has one path, so the partner's own path goes once this transport holds the pair's path.
      *
-     * @param {{lat: Number, lng: Number, floor_id: Number}[]} pathVertices
      * @private
      */
-    _setPairPath(pathVertices) {
+    _setPairPath(pathVertices: PathVertex[]): void {
         let linkedDungeonTransport = this.getLinkedDungeonTransport();
         if (linkedDungeonTransport !== null && this.isTwoWayWith(linkedDungeonTransport) &&
             linkedDungeonTransport.getPathVertices().length > 0) {
@@ -190,17 +185,16 @@ export class AdminDungeonTransport extends DungeonTransport {
     }
 
     /**
-     * @returns {CoordinatesService}
      * @private
      */
-    _getCoordinatesService() {
+    _getCoordinatesService(): CoordinatesService {
         return this._coordinatesService ??= new CoordinatesService(getState().getMapContext());
     }
 
     /**
-     * @returns {LatLng|null} Where the facade shows this transport, when it is stored on a floor that the facade holds.
+     * @returns Where the facade shows this transport, when it is stored on a floor that the facade holds.
      */
-    getFacadeLatLng() {
+    getFacadeLatLng(): LatLng | null {
         let floor = getState().getMapContext().getFloorById(this.floor_id);
         if (floor === false || floor.facade || typeof this.lat !== 'number' || typeof this.lng !== 'number') {
             return null;
@@ -208,7 +202,7 @@ export class AdminDungeonTransport extends DungeonTransport {
 
         let facadeLatLng = this._getCoordinatesService().convertMapLocationToFacadeMapLocation(new LatLng(this.lat, this.lng, floor));
 
-        return facadeLatLng.getFloor().facade ? facadeLatLng : null;
+        return facadeLatLng.getFloor()!.facade ? facadeLatLng : null;
     }
 
     /**
@@ -216,7 +210,7 @@ export class AdminDungeonTransport extends DungeonTransport {
      *
      * @inheritDoc
      */
-    isOnFloor(floor) {
+    isOnFloor(floor: Floor): boolean {
         return super.isOnFloor(floor) || (!!floor.facade && this.getFacadeLatLng() !== null);
     }
 
@@ -226,12 +220,12 @@ export class AdminDungeonTransport extends DungeonTransport {
      *
      * @private
      */
-    _positionLayer() {
+    _positionLayer(): void {
         if (this.layer === null) {
             return;
         }
 
-        let currentFloor = /** @type {Floor} */ (getState().getCurrentFloor());
+        let currentFloor = getState().getCurrentFloor() as Floor;
         let facadeLatLng = currentFloor.facade && currentFloor.id !== this.floor_id ? this.getFacadeLatLng() : null;
 
         let wasLayerOnFacade = this._layerOnFacade;
@@ -249,11 +243,11 @@ export class AdminDungeonTransport extends DungeonTransport {
     }
 
     /**
-     * @returns {{lat: Number, lng: Number, floor_id: Number}} Where the layer puts this transport on the floor it is stored on.
+     * @returns Where the layer puts this transport on the floor it is stored on.
      * @private
      */
-    _getLayerLocation() {
-        let latLng = this.layer.getLatLng();
+    _getLayerLocation(): PathVertex {
+        let latLng = this.layer!.getLatLng();
 
         if (!this._layerOnFacade) {
             return {lat: latLng.lat, lng: latLng.lng, floor_id: this.floor_id};
@@ -266,26 +260,25 @@ export class AdminDungeonTransport extends DungeonTransport {
         }
 
         let coordinatesService = this._getCoordinatesService();
-        let movedLatLng = new LatLng(latLng.lat, latLng.lng, /** @type {Floor} */ (getState().getCurrentFloor()));
+        let movedLatLng = new LatLng(latLng.lat, latLng.lng, getState().getCurrentFloor() as Floor);
         let floorLatLng = coordinatesService.convertFacadeMapLocationToMapLocation(movedLatLng);
 
         // A harbour often lies outside its floor's union areas; the transport stays on its floor unless moved onto another
-        if (floorLatLng.getFloor().facade) {
+        if (floorLatLng.getFloor()!.facade) {
             floorLatLng = coordinatesService.convertFacadeMapLocationToMapLocation(
-                movedLatLng, /** @type {Floor} */ (getState().getMapContext().getFloorById(this.floor_id)),
+                movedLatLng, getState().getMapContext().getFloorById(this.floor_id) as Floor,
             );
         }
 
-        return {lat: floorLatLng.getLat(), lng: floorLatLng.getLng(), floor_id: floorLatLng.getFloor().id};
+        return {lat: floorLatLng.getLat(), lng: floorLatLng.getLng(), floor_id: floorLatLng.getFloor()!.id};
     }
 
     /**
      * A path always ends on its transports, so the vertex at this transport takes its new location.
      *
-     * @param {{lat: Number, lng: Number, floor_id: Number}} location
      * @private
      */
-    _snapPathsToLocation(location) {
+    _snapPathsToLocation(location: PathVertex): void {
         let pathVertices = this.getPathVertices();
         if (pathVertices.length > 0) {
             pathVertices[0] = location;
@@ -311,7 +304,7 @@ export class AdminDungeonTransport extends DungeonTransport {
      *
      * @inheritDoc
      */
-    getSaveData(fields = '*') {
+    getSaveData(fields: string | string[] = '*'): Record<string, any> {
         let data = super.getSaveData(fields);
 
         if (this._layerOnFacade && data.hasOwnProperty('lat')) {
@@ -324,7 +317,7 @@ export class AdminDungeonTransport extends DungeonTransport {
     /**
      * @inheritDoc
      */
-    save() {
+    save(): void {
         if (this._movedSinceSave && this.layer !== null) {
             this._movedSinceSave = false;
             this._snapPathsToLocation(this._getLayerLocation());
@@ -336,7 +329,7 @@ export class AdminDungeonTransport extends DungeonTransport {
     /**
      * @inheritDoc
      */
-    loadRemoteMapObject(remoteMapObject, parentAttribute = null) {
+    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         // The group put the layer on the stored location
@@ -348,7 +341,7 @@ export class AdminDungeonTransport extends DungeonTransport {
     /**
      * @inheritDoc
      */
-    setVisible(visible) {
+    setVisible(visible: boolean): void {
         this._positionLayer();
 
         super.setVisible(visible);
@@ -357,19 +350,19 @@ export class AdminDungeonTransport extends DungeonTransport {
     /**
      * @inheritDoc
      */
-    onLayerInit() {
+    onLayerInit(): void {
         console.assert(this instanceof AdminDungeonTransport, 'this is not an AdminDungeonTransport', this);
         super.onLayerInit();
 
         // Clicking opens the edit popup in the mapping editor instead of travelling
-        this.layer.off('click');
-        this.layer.on('dragend', () => this._movedSinceSave = true);
+        this.layer!.off('click');
+        this.layer!.on('dragend', () => this._movedSinceSave = true);
     }
 
     /**
      * @inheritDoc
      */
-    cleanup() {
+    cleanup(): void {
         super.cleanup();
 
         this._getMapObjectGroup().unregister([MapObjectGroup.SIGNALS.LOADCOMPLETE, MapObjectGroup.SIGNALS.SAVE_SUCCESS, MapObjectGroup.SIGNALS.OBJECT_DELETED], this);

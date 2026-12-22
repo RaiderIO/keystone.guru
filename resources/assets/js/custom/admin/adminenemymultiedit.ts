@@ -1,6 +1,8 @@
 import {DungeonMap} from '../dungeonmap.js';
 import {EnemyMultiEditEnemySelection} from '../mapstate/enemyselection/enemymultieditenemyselection.ts';
 import {MapObject} from '../models/mapobject.ts';
+import type {Attribute} from '../models/attribute.ts';
+import type {Enemy} from '../models/enemy.ts';
 
 export const ENEMY_MULTI_SELECT_DRAWN_EVENT = 'enemymultiselect:drawn';
 export const ENEMY_MULTI_EDIT_POPUP_ID = 'multi';
@@ -12,13 +14,13 @@ L.Draw.EnemyMultiSelect = L.Draw.Rectangle.extend({
     statics: {
         TYPE: 'enemymultiselect'
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: Record<string, any>) {
         L.Draw.Rectangle.prototype.initialize.call(this, map, options);
 
         // After the parent's initialize, which assigns its own type
         this.type = L.Draw.EnemyMultiSelect.TYPE;
     },
-    enable: function () {
+    enable: function (this: any) {
         L.Draw.Rectangle.prototype.enable.call(this);
 
         // The map's draw start handler turns Pather off, and Pather restores map dragging when it goes - after
@@ -27,7 +29,7 @@ L.Draw.EnemyMultiSelect = L.Draw.Rectangle.extend({
             this._map.dragging.disable();
         }
     },
-    _fireCreatedEvent: function () {
+    _fireCreatedEvent: function (this: any) {
         this._map.fire(ENEMY_MULTI_SELECT_DRAWN_EVENT, {bounds: this._shape.getBounds()});
     }
 });
@@ -37,30 +39,33 @@ L.Draw.EnemyMultiSelect = L.Draw.Rectangle.extend({
  * enemy shows. Only the fields the mapper changed are written to the selected enemies.
  */
 export class AdminEnemyMultiEdit {
-    /**
-     * @param {DungeonMap} map
-     */
-    constructor(map) {
+    declare map: DungeonMap;
+    declare enemies: Enemy[];
+    declare _attributes: Attribute[];
+    declare _initialValues: Record<string, unknown>;
+    declare _mixedAttributeNames: Set<string>;
+    declare _touchedAttributeNames: Set<string>;
+    declare _popup: L.Popup | null;
+    declare _mapState: EnemyMultiEditEnemySelection | null;
+
+    constructor(map: DungeonMap) {
         console.assert(map instanceof DungeonMap, 'map is not a DungeonMap', map);
 
         this.map = map;
-        /** @type {Enemy[]} */
         this.enemies = [];
-        /** @type {Attribute[]} */
         this._attributes = [];
-        /** @type {Object.<string, *>} The value each attribute's field showed when the popup opened */
+        /** The value each attribute's field showed when the popup opened */
         this._initialValues = {};
-        /** @type {Set<string>} Attributes whose selected enemies did not all share one value */
+        /** Attributes whose selected enemies did not all share one value */
         this._mixedAttributeNames = new Set();
-        /** @type {Set<string>} Attributes whose field the mapper interacted with */
+        /** Attributes whose field the mapper interacted with */
         this._touchedAttributeNames = new Set();
-        /** @type {L.Popup|null} */
         this._popup = null;
-        /** @type {EnemyMultiEditEnemySelection|null} The map state the open popup belongs to */
+        /** The map state the open popup belongs to */
         this._mapState = null;
 
         this._onSelectionDrawn = this._onSelectionDrawn.bind(this);
-        this.map.leafletMap.on(ENEMY_MULTI_SELECT_DRAWN_EVENT, this._onSelectionDrawn);
+        this.map.leafletMap.on(ENEMY_MULTI_SELECT_DRAWN_EVENT, this._onSelectionDrawn as L.LeafletEventHandlerFn);
 
         let self = this;
         this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent) {
@@ -71,19 +76,17 @@ export class AdminEnemyMultiEdit {
     }
 
     /**
-     * @param {L.LeafletEvent & {bounds: L.LatLngBounds}} drawnEvent
      * @private
      */
-    _onSelectionDrawn(drawnEvent) {
+    _onSelectionDrawn(drawnEvent: L.LeafletEvent & {bounds: L.LatLngBounds}): void {
         this.select(this.findEnemiesInBounds(drawnEvent.bounds), drawnEvent.bounds.getCenter());
     }
 
     /**
-     * @param {L.LatLngBounds} bounds
-     * @returns {Enemy[]} The enemies the mapper can see and edit inside the bounds
+     * @returns The enemies the mapper can see and edit inside the bounds
      */
-    findEnemiesInBounds(bounds) {
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+    findEnemiesInBounds(bounds: L.LatLngBounds): Enemy[] {
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
         return Object.values(enemyMapObjectGroup.objects).filter(function (enemy) {
             return enemy.layer !== null && enemy.isEditable() &&
@@ -94,10 +97,9 @@ export class AdminEnemyMultiEdit {
 
     /**
      * Selects the enemies and opens the edit popup for them.
-     * @param {Enemy[]} enemies
-     * @param {L.LatLng} latLng Where to open the popup
+     * @param latLng Where to open the popup
      */
-    select(enemies, latLng) {
+    select(enemies: Enemy[], latLng: L.LatLng): void {
         if (enemies.length === 0) {
             showInfoNotification(lang.get('js.enemy_multi_edit_no_enemies_selected'));
             return;
@@ -112,13 +114,11 @@ export class AdminEnemyMultiEdit {
     }
 
     /**
-     * @param {L.LatLng} latLng
      * @private
      */
-    _openPopup(latLng) {
+    _openPopup(latLng: L.LatLng): void {
         let self = this;
-        /** @type {Enemy} */
-        let templateEnemy = this.enemies[0];
+        let templateEnemy: Enemy = this.enemies[0];
 
         this._attributes = templateEnemy._getAttributes().filter(function (attribute) {
             return attribute.isBulkEditable() && !['object', 'button', 'color'].includes(attribute.type);
@@ -154,7 +154,7 @@ export class AdminEnemyMultiEdit {
             maxWidth: 400,
             minWidth: 300,
             className: 'popupCustom',
-        }).setLatLng(latLng).setContent(/** @type {string} */ (html));
+        }).setLatLng(latLng).setContent(html as string);
 
         this._popup.on('remove', function () {
             self._popup = null;
@@ -171,10 +171,9 @@ export class AdminEnemyMultiEdit {
     /**
      * @private
      */
-    _initPopup() {
+    _initPopup(): void {
         let self = this;
-        /** @type {Enemy} */
-        let templateEnemy = this.enemies[0];
+        let templateEnemy: Enemy = this.enemies[0];
 
         templateEnemy._initPopup(null, ENEMY_MULTI_EDIT_POPUP_ID);
 
@@ -201,19 +200,16 @@ export class AdminEnemyMultiEdit {
     }
 
     /**
-     * @param {Attribute} attribute
-     * @returns {JQuery}
      * @private
      */
-    _getElement(attribute) {
+    _getElement(attribute: Attribute): JQuery {
         return $(`#map_${this.enemies[0].options.name}_edit_popup_${attribute.name}_${ENEMY_MULTI_EDIT_POPUP_ID}`);
     }
 
     /**
-     * @param {String} name
-     * @returns {{mixed: Boolean, value: *}} The value every selected enemy has for this attribute, if they all agree
+     * @returns The value every selected enemy has for this attribute, if they all agree
      */
-    getSharedValue(name) {
+    getSharedValue(name: string): {mixed: boolean, value: unknown} {
         let values = this.enemies.map((enemy) => enemy._getValue(name));
         let mixed = values.some((value) => !_.isEqual(value, values[0]));
 
@@ -223,9 +219,9 @@ export class AdminEnemyMultiEdit {
     /**
      * Reads the popup and applies what the mapper changed to every selected enemy.
      */
-    submit() {
+    submit(): void {
         let templateEnemy = this.enemies[0];
-        let changedValues = {};
+        let changedValues: Record<string, unknown> = {};
 
         for (let attribute of this._attributes) {
             let value = templateEnemy._readPopupValue(attribute, ENEMY_MULTI_EDIT_POPUP_ID);
@@ -244,10 +240,9 @@ export class AdminEnemyMultiEdit {
     }
 
     /**
-     * @param {Enemy[]} enemies
-     * @param {Object.<string, *>} values Attribute name => the value to give it
+     * @param values Attribute name => the value to give it
      */
-    applyValues(enemies, values) {
+    applyValues(enemies: Enemy[], values: Record<string, unknown>): void {
         if (Object.keys(values).length === 0) {
             return;
         }
@@ -265,15 +260,15 @@ export class AdminEnemyMultiEdit {
     /**
      * @private
      */
-    _closePopup() {
+    _closePopup(): void {
         if (this._popup !== null) {
             this.map.leafletMap.closePopup(this._popup);
         }
     }
 
-    cleanup() {
+    cleanup(): void {
         this._closePopup();
-        this.map.leafletMap.off(ENEMY_MULTI_SELECT_DRAWN_EVENT, this._onSelectionDrawn);
+        this.map.leafletMap.off(ENEMY_MULTI_SELECT_DRAWN_EVENT, this._onSelectionDrawn as L.LeafletEventHandlerFn);
         this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
     }
 }

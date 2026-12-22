@@ -1,13 +1,9 @@
 import {DungeonFloorSwitchMarker} from '../models/dungeonfloorswitchmarker.ts';
+import type {DungeonMap} from '../dungeonmap.js';
 
 export class AdminDungeonFloorSwitchMarker extends DungeonFloorSwitchMarker {
 
-    /**
-     *
-     * @param map
-     * @param {L.Marker|null} layer
-     */
-    constructor(map, layer) {
+    constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer);
 
         this.setSynced(false);
@@ -18,21 +14,20 @@ export class AdminDungeonFloorSwitchMarker extends DungeonFloorSwitchMarker {
     /**
      * @inheritDoc
      */
-    onLayerInit() {
+    onLayerInit(): void {
         console.assert(this instanceof AdminDungeonFloorSwitchMarker, 'this is not an AdminDungeonFloorSwitchMarker', this);
         super.onLayerInit();
 
-        this.layer.off('click');
+        this.layer!.off('click');
     }
 
     /**
      * Return the text that is displayed on the label of this Map Icon.
-     * @returns {string}
      */
-    getDisplayText() {
+    getDisplayText(): string {
         console.assert(this instanceof AdminDungeonFloorSwitchMarker, 'this is not an AdminDungeonFloorSwitchMarker', this);
 
-        let targetFloor = getState().getMapContext().getFloorById(this.target_floor_id);
+        let targetFloor = getState().getMapContext().getFloorById(this.target_floor_id!);
 
         if (targetFloor !== false) {
             return `Target: ${lang.get(targetFloor.name)}`;
@@ -42,7 +37,7 @@ export class AdminDungeonFloorSwitchMarker extends DungeonFloorSwitchMarker {
     }
 
 
-    _getDecorator() {
+    _getDecorator(): null {
         return null;
     }
 }
