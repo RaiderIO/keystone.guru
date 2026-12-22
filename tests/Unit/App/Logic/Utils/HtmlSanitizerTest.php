@@ -135,16 +135,47 @@ class HtmlSanitizerTest extends TestCase
             'comment'                            => ['before<!-- note -->after', 'beforeafter'],
             'comment holding an element'         => ['before<!-- <i title="x">note</i> -->after', 'beforeafter'],
             'empty comment'                      => ['before<!---->after', 'beforeafter'],
-            'short comment'                      => ['before<!--><i title="x">note</i> -->after', 'beforeafter'],
-            'short comment with an extra dash'   => ['before<!---><i title="x">note</i> -->after', 'beforeafter'],
             'comment ending in a bang'           => ['before<!--note--!><i title="x">text</i>', 'before<i>text</i>'],
-            'comment inside an allowed element'  => ['<b>x<!--><i title="x">note</i> --></b>', '<b>x</b>'],
-            'comment inside nested elements'     => ['<h4><b>x<!--><i title="x">note</i> -->y</b></h4>', '<h4><b>xy</b></h4>'],
-            'comment inside a removed element'   => ['<p>x<!--><i title="x">note</i> -->y</p>', 'xy'],
             'several comments'                   => ['a<!--1-->b<!--2--><!--3-->c', 'abc'],
             'comment over several lines'         => ["a<!--1\n2-->b", 'ab'],
             'processing instruction'             => ['before<?note text?>after', 'beforeafter'],
             'processing instruction in elements' => ['<b>x<?note <i title="x">?>y</b>', '<b>x?&gt;y</b>'],
+        ];
+    }
+
+    /**
+     * What follows a short comment is part of the comment to older libxml versions and content to newer ones, so only
+     * what holds for both is asserted.
+     */
+    #[Test]
+    #[Group('HtmlSanitizer')]
+    #[DataProvider('sanitize_shortComment_dataProvider')]
+    public function sanitize_givenShortComment_returnsOnlyAllowedElementsAndText(string $input, string $start, string $end): void
+    {
+        // Arrange
+        $sanitizer = new HtmlSanitizer();
+
+        // Act
+        $result = $sanitizer->sanitize($input);
+
+        // Assert
+        $this->assertStringStartsWith($start, $result);
+        $this->assertStringEndsWith($end, $result);
+        $this->assertSame('', preg_replace('/[^<>]+|<\/?(?:h4|b|i)>/', '', $result), $result);
+        $this->assertSame($result, $sanitizer->sanitize($result, false), 'Sanitizing the result again changes nothing');
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string, 2: string}>
+     */
+    public static function sanitize_shortComment_dataProvider(): array
+    {
+        return [
+            'between text'              => ['before<!--><i title="x">note</i> -->after', 'before', 'after'],
+            'with an extra dash'        => ['before<!---><i title="x">note</i> -->after', 'before', 'after'],
+            'inside an allowed element' => ['<b>x<!--><i title="x">note</i> --></b>', '<b>x', '</b>'],
+            'inside nested elements'    => ['<h4><b>x<!--><i title="x">note</i> -->y</b></h4>', '<h4><b>x', 'y</b></h4>'],
+            'inside a removed element'  => ['<p>x<!--><i title="x">note</i> -->y</p>', 'x', 'y'],
         ];
     }
 
@@ -229,7 +260,7 @@ class HtmlSanitizerTest extends TestCase
             'space in the path'                 => ['https://raider.io/a b', '<a href="https://raider.io/a%20b">Link</a>'],
             'space in the query string'         => ['/search?q=a b', '<a href="/search?q=a%20b">Link</a>'],
             'less than sign'                    => ['https://raider.io/a<b', '<a href="https://raider.io/a%3Cb">Link</a>'],
-            'comment markers around an entity'  => ['/a<!--&amp;amp;-->', '<a href="/a%3C!--&amp;amp;--&gt;">Link</a>'],
+            'comment markers around an entity'  => ['/a<!--&amp;amp;-->', '<a href="/a%3C!--&amp;amp;--%3E">Link</a>'],
             'only spaces'                       => ['  ', 'Link'],
         ];
     }

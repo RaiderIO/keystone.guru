@@ -148,14 +148,15 @@ class HtmlSanitizer
 
     /**
      * The href the way a browser reads it: without surrounding control characters and spaces, without tabs and line
-     * breaks, with `<` percent-encoded, and with a backslash before the query string or fragment as a forward slash.
+     * breaks, and with a backslash before the query string or fragment as a forward slash. Angle brackets and any
+     * other backslash are percent-encoded here, because not every libxml version does so when it writes the href.
      */
     private function normalizeHref(string $href): string
     {
-        $href       = str_replace(["\t", "\n", "\r", '<'], ['', '', '', '%3C'], trim($href, "\x00..\x20"));
+        $href       = str_replace(["\t", "\n", "\r", '<', '>'], ['', '', '', '%3C', '%3E'], trim($href, "\x00..\x20"));
         $pathLength = strcspn($href, '?#');
 
-        return str_replace('\\', '/', substr($href, 0, $pathLength)) . substr($href, $pathLength);
+        return str_replace('\\', '/', substr($href, 0, $pathLength)) . str_replace('\\', '%5C', substr($href, $pathLength));
     }
 
     /**
