@@ -6,12 +6,15 @@ use App\Models\User;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int          $id
  * @property int          $dungeon_route_id
  * @property int          $user_id
  * @property int          $rating
+ * @property Carbon|null  $created_at       Null for a rating given before ratings were timestamped.
+ * @property Carbon|null  $updated_at
  * @property DungeonRoute $dungeonRoute
  * @property User         $user
  *
@@ -24,8 +27,6 @@ class DungeonRouteRating extends Model
         'user_id',
         'rating',
     ];
-
-    public $timestamps = false;
 
     /** @return BelongsTo<DungeonRoute, $this> */
     public function dungeonRoute(): BelongsTo
