@@ -2,8 +2,10 @@ import {AFFIX_SHROUDED, NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.ts';
 import {Enemy} from '../models/enemy.ts';
 import {EnemyPatrol} from '../models/enemypatrol.ts';
+import {getHandlebarsDefaultVariables} from '../util.ts';
 import {EnemyVisualIcon} from './enemyvisualicon.ts';
 import type {EnemyVisual} from './enemyvisual.ts';
+import type {EnemyVisualCanvasContent} from './enemyvisualicon.ts';
 
 export interface EnemyVisualSize {
     /** Whole pixels */
@@ -139,6 +141,62 @@ export class EnemyVisualMain extends EnemyVisualIcon {
      */
     _refreshNpc() {
 
+    }
+
+    /**
+     * Fills the inner circle with the portrait of the enemy's NPC, or with the enemy's state overlay when it has one.
+     * @protected
+     */
+    _addPortraitTemplateData(data: EnemyVisualMainTemplateData): EnemyVisualMainTemplateData {
+        data.main_visual_outer_classes += ' enemy_icon_npc_enemy_portrait text-white text-center';
+
+        let enemy = this.enemyvisual.enemy;
+        let overlay = enemy.getStateOverlay();
+        let template = Handlebars.templates['map_enemy_visual_enemy_portrait_template'];
+
+        let mainVisualData = $.extend({}, getHandlebarsDefaultVariables(), {
+            id: enemy.id,
+            // Hide the portrait when an overlay is active
+            enemy_portrait_url: overlay !== null ? null : this._getPortraitUrl(),
+            // Expensive calculation - only do it when we're going to use it
+            width: overlay !== null ? this._getTextWidth(3) : 0,
+            state_icon: overlay !== null ? overlay.iconClass : null,
+            state_color: overlay !== null ? overlay.colorClass : null,
+        });
+
+        data.main_visual_html = template(mainVisualData);
+
+        return data;
+    }
+
+    /**
+     * The canvas counterpart of _addPortraitTemplateData().
+     * @protected
+     */
+    _getPortraitCanvasContent(): EnemyVisualCanvasContent {
+        let overlay = this.enemyvisual.enemy.getStateOverlay();
+
+        return {
+            classes: 'enemy_icon_npc_enemy_portrait_inner',
+            imageUrl: overlay !== null ? null : this._getPortraitUrl(),
+            text: overlay === null ? null : {
+                value: null,
+                classes: `enemy_state ${overlay.colorClass} fa ${overlay.iconClass}`,
+                fontSize: this._getTextWidth(3),
+            },
+        };
+    }
+
+    /**
+     * @private
+     */
+    _getPortraitUrl(): string {
+        let npc = this.enemyvisual.enemy.npc;
+        let assetsBaseUrl = this.enemyvisual.map.options.assetsBaseUrl;
+
+        return npc === null ?
+            `${assetsBaseUrl}/images/enemyportraits/unknown.png` :
+            `${assetsBaseUrl}/${npc.enemy_portrait_url}`;
     }
 
     /**

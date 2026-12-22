@@ -114,6 +114,11 @@ export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
 
         let data = super._getTemplateData();
 
+        // Bosses never have a score
+        if (this.enemyvisual.enemy.isBossNpc()) {
+            return this._addPortraitTemplateData(data);
+        }
+
         data.main_visual_outer_classes += ' enemy_icon_npc_enemy_worth text-center';
         let template = Handlebars.templates['map_enemy_visual_enemy_worth_template'];
 
@@ -133,6 +138,10 @@ export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
      * @inheritDoc
      */
     getCanvasContent(): EnemyVisualCanvasContent {
+        if (this.enemyvisual.enemy.isBossNpc()) {
+            return this._getPortraitCanvasContent();
+        }
+
         let displayText = this._getDisplayText();
         let fontSize = this._getFontSize();
 

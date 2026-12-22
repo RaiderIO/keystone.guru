@@ -2,6 +2,7 @@ import {MapContext} from '../mapcontext/mapcontext.ts';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.ts';
 import {Signalable} from '../signalable.ts';
 import {EnemyVisual} from './enemyvisual.ts';
+import {EnemyVisualMain} from './enemyvisualmain.ts';
 import {EnemyVisualMainEnemyWorth} from './enemyvisualmainenemyworth.ts';
 
 const NPC_ID = 42;
@@ -29,15 +30,24 @@ function makeMapContext(mapContextClass, options) {
 
 /**
  * @param {MapContext} mapContext
+ * @param {Boolean} isBoss
  * @returns {EnemyVisualMainEnemyWorth}
  */
-function makeWorthVisual(mapContext) {
-    globalThis.getState = () => ({getMapContext: () => mapContext});
+function makeWorthVisual(mapContext, isBoss = false) {
+    globalThis.getState = () => ({getMapContext: () => mapContext, isMapAdmin: () => false});
 
     const enemyVisual = Object.create(EnemyVisual.prototype);
     enemyVisual.buildVisual = vi.fn();
-    enemyVisual.enemy = {id: 1, npc: {id: NPC_ID}, register: () => {
-    }};
+    enemyVisual.map = {options: {assetsBaseUrl: 'https://assets.example'}};
+    enemyVisual.enemy = {
+        id: 1,
+        npc: {id: NPC_ID, enemy_portrait_url: 'images/enemyportraits/42.png'},
+        enemy_patrol_id: null,
+        register: () => {
+        },
+        getStateOverlay: () => null,
+        isBossNpc: () => isBoss,
+    };
 
     return new EnemyVisualMainEnemyWorth(enemyVisual);
 }
@@ -53,6 +63,7 @@ function setMarkerWidth(visual, width) {
 
 afterEach(() => {
     globalThis.getState = () => false;
+    vi.unstubAllGlobals();
 });
 
 describe('EnemyVisualMainEnemyWorth.getRating', () => {
@@ -178,6 +189,48 @@ describe('EnemyVisualMainEnemyWorth', () => {
 
         // Assert
         expect(content.text).toBeNull();
+    });
+
+    test('getCanvasContent_givenBoss_drawsThePortraitInsteadOfAScore', () => {
+        // Arrange
+        const visual = makeWorthVisual(makeMapContext(MapContextDungeonRoute, {levelMin: 4}), true);
+        setMarkerWidth(visual, 40);
+
+        // Act
+        const content = visual.getCanvasContent();
+
+        // Assert
+        expect(content).toEqual({
+            classes: 'enemy_icon_npc_enemy_portrait_inner',
+            imageUrl: 'https://assets.example/images/enemyportraits/42.png',
+            text: null,
+        });
+    });
+
+    test.each([
+        [true, 'enemy_icon_npc_enemy_portrait', 'portrait https://assets.example/images/enemyportraits/42.png'],
+        [false, 'enemy_icon_npc_enemy_worth', 'score +1.5'],
+    ])('_getTemplateData_givenBoss%s_fillsTheDomMarkerWith%s', (isBoss, expectedClass, expectedHtml) => {
+        // Arrange
+        globalThis.$ = globalThis.jQuery = require('jquery');
+        const visual = makeWorthVisual(makeMapContext(MapContextDungeonRoute, {levelMin: 4}), isBoss);
+        setMarkerWidth(visual, 40);
+        vi.spyOn(EnemyVisualMain.prototype, '_getTemplateData').mockReturnValue({id: 1, main_visual_outer_classes: 'aggressive'});
+        vi.stubGlobal('isUserAdmin', false);
+        vi.stubGlobal('csrfToken', '');
+        vi.stubGlobal('Handlebars', {
+            templates: {
+                map_enemy_visual_enemy_portrait_template: (data) => `portrait ${data.enemy_portrait_url}`,
+                map_enemy_visual_enemy_worth_template: (data) => `score ${data.display_text}`,
+            },
+        });
+
+        // Act
+        const data = visual._getTemplateData();
+
+        // Assert
+        expect(data.main_visual_outer_classes.split(' ')).toContain(expectedClass);
+        expect(data.main_visual_html).toBe(expectedHtml);
     });
 
     test.each([
