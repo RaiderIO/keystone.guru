@@ -20,6 +20,8 @@ use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
+use App\Models\UserBattleNetAccount;
+use App\Models\UserCharacter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Schema;
@@ -261,6 +263,35 @@ final class UserTest extends PublicTestCase
             'API token'             => ['oauth_access_tokens', 'user_id', ['client_id' => 'user-test', 'revoked' => false]],
             'authorization code'    => ['oauth_auth_codes', 'user_id', ['client_id' => 'user-test', 'revoked' => false]],
         ];
+    }
+
+    #[Test]
+    public function delete_givenALinkedBattleNetAccount_deletesOnlyThatAccountAndItsCharacters(): void
+    {
+        // Arrange
+        $character      = UserCharacter::factory()->create();
+        $otherCharacter = UserCharacter::factory()->create();
+        $user           = $character->user;
+        $otherUser      = $otherCharacter->user;
+
+        try {
+            // Act
+            $user->delete();
+
+            // Assert
+            $this->assertSame(
+                [$otherCharacter->id],
+                UserCharacter::query()->whereIn('user_id', [$user->id, $otherUser->id])->pluck('id')->all(),
+            );
+            $this->assertSame(
+                [$otherCharacter->user_battle_net_account_id],
+                UserBattleNetAccount::query()->whereIn('user_id', [$user->id, $otherUser->id])->pluck('id')->all(),
+            );
+        } finally {
+            UserCharacter::query()->whereIn('user_id', [$user->id, $otherUser->id])->delete();
+            UserBattleNetAccount::query()->whereIn('user_id', [$user->id, $otherUser->id])->delete();
+            User::query()->whereKey([$user->id, $otherUser->id])->delete();
+        }
     }
 
     #[Test]
