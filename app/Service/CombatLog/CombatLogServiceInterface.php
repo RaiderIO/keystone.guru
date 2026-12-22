@@ -9,6 +9,7 @@ use App\Service\CombatLog\Exceptions\CombatLogParseException;
 use App\Service\CombatLog\Exceptions\DungeonNotSupportedException;
 use App\Service\CombatLog\ResultEvents\BaseResultEvent;
 use Illuminate\Support\Collection;
+use InvalidArgumentException;
 use Throwable;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\SpecialEvents\ChallengeModeStart as ChallengeModeStartEvent;
@@ -63,7 +64,19 @@ interface CombatLogServiceInterface
      */
     public function getResultEventsForDungeonOrRaid(string $combatLogFilePath): Collection;
 
-    public function extractCombatLog(string $filePath): ?string;
+    /**
+     * Calls the callback with the path of a readable combat log: the file itself, or for a .zip the log unpacked into a
+     * temporary directory of its own. That directory is gone once the callback returns or throws, so read the file
+     * inside the callback only.
+     *
+     * @template TReturn
+     *
+     * @param  callable(string): TReturn $callback
+     * @return TReturn
+     *
+     * @throws InvalidArgumentException when the .zip cannot be read or holds no file
+     */
+    public function withExtractedCombatLog(string $filePath, callable $callback): mixed;
 
     public function compressCombatLog(string $filePathToTxt): string;
 

@@ -122,8 +122,6 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
         bool            $enemyConnections = false,
         ?Collection     $challengeModes = null,
     ): ?MappingVersion {
-        $targetFilePath = $this->combatLogService->extractCombatLog($filePath) ?? $filePath;
-
         $hasExistingMappingVersion = $mappingVersion !== null;
 
         $now = Carbon::now();
@@ -369,7 +367,7 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
         }
 
         try {
-            $this->combatLogService->parseCombatLog($targetFilePath, $parseCombatLogCallback);
+            $this->combatLogService->parseCombatLog($filePath, $parseCombatLogCallback);
 
             if ($challengeModes !== null && $challengeModes->count() !== 1) {
                 if (!$hasExistingMappingVersion) {

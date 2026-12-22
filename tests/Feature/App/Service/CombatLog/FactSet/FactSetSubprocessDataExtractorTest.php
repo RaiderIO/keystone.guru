@@ -105,6 +105,7 @@ use App\Service\CombatLog\FactSet\NpcCharacteristicFactsPersister;
 use App\Service\CombatLog\FactSet\NpcWorthFactsPersister;
 use App\Service\CombatLog\FactSet\SpellDataFactsPersister;
 use App\Service\CombatLog\FactSet\WalkGraphFactsPersister;
+use App\Service\CombatLog\Logging\CombatLogServiceLoggingInterface;
 use App\Service\Season\SeasonServiceInterface;
 use ArrayObject;
 use Illuminate\Database\Events\QueryExecuted;
@@ -114,9 +115,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use stdClass;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\Fixtures\Traits\CreatesParseCountingCombatLogService;
 use Tests\TestCases\PublicTestCase;
 use UnexpectedValueException;
+use ZipArchive;
 
 #[Group('CombatLog')]
 #[Group('EncounterMechanics')]
@@ -157,6 +160,38 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             $this->cleanUpTestData();
         } finally {
             parent::tearDown();
+        }
+    }
+
+    #[Test]
+    public function extractFile_givenZippedCombatLog_readsTheExtractedFileAndRemovesItAfterwards(): void
+    {
+        // Arrange
+        $zipPath = sprintf('%s/run_0_segment_%d.zip', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
+        $zip     = new ZipArchive();
+        $this->assertTrue($zip->open($zipPath, ZipArchive::CREATE));
+        $zip->addFromString('WoWCombatLog-1.txt', 'combat log');
+        $zip->close();
+
+        $log    = $this->createStubPublic(CombatLogServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
+        app()->instance(CombatLogServiceLoggingInterface::class, $log);
+
+        /** @var ArrayObject<int, string> $calls */
+        $calls     = new ArrayObject();
+        $factSet   = new FactSet(new NpcWorthFacts([], []), new WalkGraphFacts([]), new EncounterMechanicFacts([]), new CreateMissingNpcFacts([]));
+        $extractor = $this->createExtractor($factSet, $calls);
+
+        try {
+            // Act
+            $extractor->extractFile(new ExtractedDataResult(), $zipPath, new CombatLogRunContext(12, [9, 10]));
+
+            // Assert
+            $extractedFilePath = (string)$events->context('extractCombatLogExtractedArchive')['extractedFilePath'];
+            $this->assertSame([sprintf('process %s 12 9,10', $extractedFilePath)], $calls->getArrayCopy());
+            $this->assertDirectoryDoesNotExist(dirname($extractedFilePath));
+        } finally {
+            unlink($zipPath);
         }
     }
 

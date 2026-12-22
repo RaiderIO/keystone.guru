@@ -6,7 +6,10 @@ use App\Service\CombatLog\CombatLogService;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\Exceptions\CombatLogParseException;
 use App\Service\CombatLog\Logging\CombatLogServiceLoggingInterface;
+use ArrayObject;
+use ErrorException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -28,60 +31,269 @@ final class CombatLogServiceTest extends PublicTestCase
 
     private const string UNPARSABLE_LINE = 'this is not a combat log line';
 
+    // Byte offsets within an entry's header in the central directory of a .zip
+    private const int COMPRESSION_METHOD_OFFSET = 10;
+    private const int UNCOMPRESSED_SIZE_OFFSET  = 24;
+
     #[Test]
-    public function extractCombatLog_givenZipWithDifferingInnerName_returnsPathToActualEntry(): void
+    public function withExtractedCombatLog_givenZip_removesTheDirectoryAfterTheCallbackReturns(): void
     {
-        // Arrange — the inner entry name does not match the outer (temp) file name, as happens when a
-        // segment download is saved under a generated name such as run_0_segment_1.zip.
-        $contents     = "COMBAT_LOG_VERSION,21\nZONE_CHANGE,1234\n";
-        $innerEntry   = sprintf('WoWCombatLog-%d.txt', random_int(1, PHP_INT_MAX));
-        $zipFilePath  = sprintf('%s/run_0_segment_%d.zip', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
-        $expectedPath = sprintf('/tmp/%s', $innerEntry);
-
-        $zip = new ZipArchive();
-        $zip->open($zipFilePath, ZipArchive::CREATE);
-        $zip->addFromString($innerEntry, $contents);
-        $zip->close();
-
+        // Arrange - the entry is named differently than the archive, as in a segment download saved under a generated name
+        $contents          = "COMBAT_LOG_VERSION,21\nZONE_CHANGE,1234\n";
+        $zipFilePath       = self::createZip(['WoWCombatLog-1.txt' => $contents]);
         $extractedFilePath = null;
+
+        try {
+            // Act
+            $result = app(CombatLogServiceInterface::class)->withExtractedCombatLog(
+                $zipFilePath,
+                static function (string $filePath) use (&$extractedFilePath): string|false {
+                    $extractedFilePath = $filePath;
+
+                    return file_get_contents($filePath);
+                },
+            );
+
+            // Assert
+            $this->assertSame($contents, $result);
+            $this->assertNotNull($extractedFilePath);
+            $this->assertSame(sprintf('%s.txt', basename($zipFilePath, '.zip')), basename($extractedFilePath));
+            $this->assertDirectoryDoesNotExist(dirname($extractedFilePath));
+        } finally {
+            unlink($zipFilePath);
+        }
+    }
+
+    /**
+     * @param array<string, string|null> $entries
+     */
+    #[Test]
+    #[DataProvider('withExtractedCombatLog_givenZipWithSeveralFiles_extractsOnlyTheCombatLog_DataProvider')]
+    public function withExtractedCombatLog_givenZipWithSeveralFiles_extractsOnlyTheCombatLog(array $entries): void
+    {
+        // Arrange
+        $zipFilePath = self::createZip($entries);
 
         try {
             /** @var CombatLogServiceInterface $combatLogService */
             $combatLogService = app(CombatLogServiceInterface::class);
 
             // Act
-            $extractedFilePath = $combatLogService->extractCombatLog($zipFilePath);
+            $extractedFiles = $combatLogService->withExtractedCombatLog($zipFilePath, static function (string $filePath): array {
+                $files = [];
+                foreach (File::allFiles(dirname($filePath), true) as $file) {
+                    $files[$file->getRelativePathname()] = $file->getContents();
+                }
+
+                return $files;
+            });
+            $lineCount = $combatLogService->countCombatLogLines($zipFilePath);
 
             // Assert
-            $this->assertSame($expectedPath, $extractedFilePath);
-            $this->assertFileExists($extractedFilePath);
-            $this->assertSame($contents, file_get_contents($extractedFilePath));
+            $this->assertSame([sprintf('%s.txt', basename($zipFilePath, '.zip')) => "combat log\n"], $extractedFiles);
+            $this->assertSame(1, $lineCount);
         } finally {
-            if (file_exists($zipFilePath)) {
-                unlink($zipFilePath);
+            unlink($zipFilePath);
+        }
+    }
+
+    /**
+     * @return array<string, array{array<string, string|null>}>
+     */
+    public static function withExtractedCombatLog_givenZipWithSeveralFiles_extractsOnlyTheCombatLog_DataProvider(): array
+    {
+        return [
+            'files next to each other' => [['WoWCombatLog-1.txt' => "combat log\n", 'notes.txt' => "some\nnotes\n"]],
+            'files in folders'         => [['Logs/' => null, 'Logs/WoWCombatLog-1.txt' => "combat log\n", 'Other/notes.txt' => "some\nnotes\n"]],
+        ];
+    }
+
+    /**
+     * @param class-string<Throwable> $expectedException
+     */
+    #[Test]
+    #[DataProvider('withExtractedCombatLog_givenZipWithoutAReadableCombatLog_throwsAndLeavesNothingBehind_DataProvider')]
+    public function withExtractedCombatLog_givenZipWithoutAReadableCombatLog_throwsAndLeavesNothingBehind(
+        string $zipContents,
+        string $expectedException,
+        string $expectedMessage,
+    ): void {
+        // Arrange
+        $zipFilePath = sprintf('%s/run_0_segment_%d.zip', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
+        file_put_contents($zipFilePath, $zipContents);
+
+        $directories = [];
+        File::partialMock()->shouldReceive('makeDirectory')->once()->withArgs(static function (string $directory) use (&$directories): bool {
+            $directories[] = $directory;
+
+            return true;
+        })->passthru();
+
+        $callbackCalled = false;
+        $exception      = null;
+
+        try {
+            // Act
+            try {
+                app(CombatLogServiceInterface::class)->withExtractedCombatLog($zipFilePath, static function () use (&$callbackCalled): void {
+                    $callbackCalled = true;
+                });
+            } catch (Throwable $throwable) {
+                $exception = $throwable;
             }
-            if ($extractedFilePath !== null && file_exists($extractedFilePath)) {
-                unlink($extractedFilePath);
-            }
+
+            // Assert
+            $this->assertSame($expectedException, $exception === null ? null : $exception::class);
+            $this->assertStringContainsString($expectedMessage, (string)$exception?->getMessage());
+            $this->assertFalse($callbackCalled);
+            $this->assertNotEmpty($directories);
+            $this->assertDirectoryDoesNotExist($directories[0]);
+        } finally {
+            unlink($zipFilePath);
+        }
+    }
+
+    /**
+     * @return array<string, array{string, class-string<Throwable>, string}>
+     */
+    public static function withExtractedCombatLog_givenZipWithoutAReadableCombatLog_throwsAndLeavesNothingBehind_DataProvider(): array
+    {
+        $onlyAFolder = self::createZip(['Logs/' => null]);
+        $stored      = self::createZip(['WoWCombatLog-1.txt' => 'an uncompressed combat log'], ZipArchive::CM_STORE);
+
+        try {
+            $storedContents = (string)file_get_contents($stored);
+            // The entry's own header, at the start of the file, holds the compression method at byte 8
+            $unsupportedContents = substr_replace($storedContents, pack('v', 98), 8, 2);
+
+            return [
+                'not an archive'                 => ['this is not an archive', InvalidArgumentException::class, 'File is not a valid .zip file'],
+                'only a folder'                  => [(string)file_get_contents($onlyAFolder), InvalidArgumentException::class, 'Zip archive does not contain any files'],
+                'damaged entry'                  => [str_replace('uncompressed', 'UNCOMPRESSED', $storedContents), ErrorException::class, 'CRC error'],
+                'unsupported compression method' => [
+                    self::replaceInCentralDirectory($unsupportedContents, self::COMPRESSION_METHOD_OFFSET, pack('v', 98)),
+                    InvalidArgumentException::class,
+                    'Unable to extract the combat log from the .zip file: Compression method not supported',
+                ],
+            ];
+        } finally {
+            unlink($onlyAFolder);
+            unlink($stored);
         }
     }
 
     #[Test]
-    public function extractCombatLog_givenNonZipFile_returnsNull(): void
+    public function parseCombatLog_givenZipStatingAnotherSizeThanItsCombatLog_parsesEveryLine(): void
     {
-        // Arrange — plain text files (such as the already-decompressed Raider.IO segments) are parsed as-is.
-        $txtFilePath = sprintf('%s/keystone_test_combatlog_%d.txt', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
-        file_put_contents($txtFilePath, "COMBAT_LOG_VERSION,21\nZONE_CHANGE,1234\n");
+        // Arrange
+        $contents    = "COMBAT_LOG_VERSION,21\nZONE_CHANGE,1234\n";
+        $zipFilePath = self::createZip(['WoWCombatLog-1.txt' => $contents], ZipArchive::CM_DEFLATE);
+        file_put_contents($zipFilePath, self::replaceInCentralDirectory(
+            (string)file_get_contents($zipFilePath),
+            self::UNCOMPRESSED_SIZE_OFFSET,
+            pack('V', strlen($contents) + 5),
+        ));
+
+        $parsedLines = [];
+        $exception   = null;
+
+        try {
+            // Act
+            try {
+                app(CombatLogServiceInterface::class)->parseCombatLog(
+                    $zipFilePath,
+                    static function (int $combatLogVersion, bool $advancedLoggingEnabled, string $rawEvent) use (&$parsedLines): void {
+                        $parsedLines[] = trim($rawEvent);
+                    },
+                );
+            } catch (InvalidArgumentException $invalidArgumentException) {
+                $exception = $invalidArgumentException;
+            }
+
+            // Assert
+            $this->assertNull($exception);
+            $this->assertSame(['COMBAT_LOG_VERSION,21', 'ZONE_CHANGE,1234'], $parsedLines);
+        } finally {
+            unlink($zipFilePath);
+        }
+    }
+
+    #[Test]
+    public function withExtractedCombatLog_givenCallbackThrows_removesTheDirectoryAndRethrows(): void
+    {
+        // Arrange
+        $zipFilePath       = self::createZip(['WoWCombatLog-1.txt' => 'combat log']);
+        $expectedException = new RuntimeException('Callback failed');
+        $exception         = null;
+        /** @var ArrayObject<int, string> $extractedFilePaths */
+        $extractedFilePaths = new ArrayObject();
+
+        try {
+            // Act
+            try {
+                app(CombatLogServiceInterface::class)->withExtractedCombatLog(
+                    $zipFilePath,
+                    static function (string $filePath) use ($extractedFilePaths, $expectedException): never {
+                        $extractedFilePaths->append($filePath);
+
+                        throw $expectedException;
+                    },
+                );
+            } catch (RuntimeException $runtimeException) {
+                $exception = $runtimeException;
+            }
+
+            // Assert
+            $this->assertSame($expectedException, $exception);
+            $this->assertCount(1, $extractedFilePaths);
+            $this->assertDirectoryDoesNotExist(dirname((string)$extractedFilePaths[0]));
+        } finally {
+            unlink($zipFilePath);
+        }
+    }
+
+    #[Test]
+    public function withExtractedCombatLog_givenTheSameZipTwiceAtOnce_keepsTheExtractionsApart(): void
+    {
+        // Arrange
+        $zipFilePath = self::createZip(['WoWCombatLog-1.txt' => 'combat log']);
 
         try {
             /** @var CombatLogServiceInterface $combatLogService */
             $combatLogService = app(CombatLogServiceInterface::class);
 
             // Act
-            $extractedFilePath = $combatLogService->extractCombatLog($txtFilePath);
+            [$firstFilePath, $secondFilePath, $firstContents] = $combatLogService->withExtractedCombatLog(
+                $zipFilePath,
+                static function (string $firstFilePath) use ($combatLogService, $zipFilePath): array {
+                    $secondFilePath = $combatLogService->withExtractedCombatLog($zipFilePath, static fn(string $filePath): string => $filePath);
+
+                    return [$firstFilePath, $secondFilePath, is_file($firstFilePath) ? file_get_contents($firstFilePath) : null];
+                },
+            );
+
+            // Assert - the first extraction is still readable after the second one was cleaned up
+            $this->assertNotSame(dirname($firstFilePath), dirname($secondFilePath));
+            $this->assertSame('combat log', $firstContents);
+        } finally {
+            unlink($zipFilePath);
+        }
+    }
+
+    #[Test]
+    public function withExtractedCombatLog_givenNonZipFile_passesTheFileItselfAndKeepsIt(): void
+    {
+        // Arrange - plain text files (such as the already-decompressed Raider.IO segments) are parsed as-is
+        $txtFilePath = sprintf('%s/keystone_test_combatlog_%d.txt', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
+        file_put_contents($txtFilePath, "COMBAT_LOG_VERSION,21\nZONE_CHANGE,1234\n");
+
+        try {
+            // Act
+            $filePath = app(CombatLogServiceInterface::class)->withExtractedCombatLog($txtFilePath, static fn(string $filePath): string => $filePath);
 
             // Assert
-            $this->assertNull($extractedFilePath);
+            $this->assertSame($txtFilePath, $filePath);
+            $this->assertFileExists($txtFilePath);
         } finally {
             if (file_exists($txtFilePath)) {
                 unlink($txtFilePath);
@@ -183,20 +395,14 @@ final class CombatLogServiceTest extends PublicTestCase
     public function parseCombatLog_givenZip_removesTheExtractedFileAfterwards(): void
     {
         // Arrange
-        $innerEntry    = sprintf('WoWCombatLog-%d.txt', random_int(1, PHP_INT_MAX));
-        $zipFilePath   = sprintf('%s/run_0_segment_%d.zip', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
-        $extractedPath = sprintf('/tmp/%s', $innerEntry);
-
-        $zip = new ZipArchive();
-        $zip->open($zipFilePath, ZipArchive::CREATE);
-        $zip->addFromString($innerEntry, "COMBAT_LOG_VERSION,21\nZONE_CHANGE,1234\n");
-        $zip->close();
-
+        $zipFilePath = self::createZip(['WoWCombatLog-1.txt' => "COMBAT_LOG_VERSION,21\nZONE_CHANGE,1234\n"]);
+        $log         = $this->createStubPublic(CombatLogServiceLoggingInterface::class);
+        $events      = LoggingFixtures::recordEvents($log);
         $parsedLines = [];
 
         try {
             /** @var CombatLogServiceInterface $combatLogService */
-            $combatLogService = app(CombatLogServiceInterface::class);
+            $combatLogService = app()->make(CombatLogService::class, ['log' => $log]);
 
             // Act
             $combatLogService->parseCombatLog($zipFilePath, function (int $combatLogVersion, bool $advancedLoggingEnabled, string $rawEvent) use (&$parsedLines): void {
@@ -205,14 +411,9 @@ final class CombatLogServiceTest extends PublicTestCase
 
             // Assert - the archive's contents were read, and the copy unpacked for that is gone again
             $this->assertSame(['COMBAT_LOG_VERSION,21', 'ZONE_CHANGE,1234'], $parsedLines);
-            $this->assertFileDoesNotExist($extractedPath);
+            $this->assertDirectoryDoesNotExist(dirname((string)$events->context('extractCombatLogExtractedArchive')['extractedFilePath']));
         } finally {
-            if (file_exists($zipFilePath)) {
-                unlink($zipFilePath);
-            }
-            if (file_exists($extractedPath)) {
-                unlink($extractedPath);
-            }
+            unlink($zipFilePath);
         }
     }
 
@@ -316,17 +517,11 @@ final class CombatLogServiceTest extends PublicTestCase
     ): void {
         // Arrange
         Cache::forget(sprintf('combatlog:unregistered_combat_log_version:%d', $unregisteredCombatLogVersion));
-        $id            = random_int(1, PHP_INT_MAX);
-        $contents      = implode(PHP_EOL, $lines) . PHP_EOL;
-        $extractedPath = sprintf('/tmp/WoWCombatLog-%d.txt', $id);
+        $contents = implode(PHP_EOL, $lines) . PHP_EOL;
         if ($zipped) {
-            $filePath = sprintf('%s/run_0_segment_%d.zip', sys_get_temp_dir(), $id);
-            $zip      = new ZipArchive();
-            $zip->open($filePath, ZipArchive::CREATE);
-            $zip->addFromString(basename($extractedPath), $contents);
-            $zip->close();
+            $filePath = self::createZip(['WoWCombatLog-1.txt' => $contents]);
         } else {
-            $filePath = sprintf('%s/keystone_test_combatlog_%d.txt', sys_get_temp_dir(), $id);
+            $filePath = sprintf('%s/keystone_test_combatlog_%d.txt', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
             file_put_contents($filePath, $contents);
         }
 
@@ -341,16 +536,15 @@ final class CombatLogServiceTest extends PublicTestCase
             $combatLogService->reportUnregisteredCombatLogVersions($filePath);
 
             // Assert
-            $this->assertFileDoesNotExist($extractedPath);
+            $this->assertSame($zipped ? 1 : 0, $events->count('extractCombatLogExtractedArchive'));
+            if ($zipped) {
+                $this->assertDirectoryDoesNotExist(dirname((string)$events->context('extractCombatLogExtractedArchive')['extractedFilePath']));
+            }
             $this->assertSame(1, $events->count('parseCombatLogUnregisteredCombatLogVersion'));
             $this->assertSame(['combatLogVersion' => $unregisteredCombatLogVersion], $events->context('parseCombatLogUnregisteredCombatLogVersion'));
         } finally {
             Cache::forget(sprintf('combatlog:unregistered_combat_log_version:%d', $unregisteredCombatLogVersion));
-            foreach ([$filePath, $extractedPath] as $path) {
-                if (file_exists($path)) {
-                    unlink($path);
-                }
-            }
+            unlink($filePath);
         }
     }
 
@@ -458,22 +652,14 @@ final class CombatLogServiceTest extends PublicTestCase
     public function countCombatLogLines_givenZip_returnsTheLineCountParseCombatLogSeesWithoutExtracting(): void
     {
         // Arrange
-        $innerEntry    = sprintf('WoWCombatLog-%d.txt', random_int(1, PHP_INT_MAX));
-        $zipFilePath   = sprintf('%s/run_0_segment_%d.zip', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
-        $extractedPath = sprintf('/tmp/%s', $innerEntry);
-
-        $zip = new ZipArchive();
-        $zip->open($zipFilePath, ZipArchive::CREATE);
-        $zip->addFromString($innerEntry, "COMBAT_LOG_VERSION,21
-ZONE_CHANGE,1234
-MAP_CHANGE,5678");
-        $zip->close();
-
+        $zipFilePath     = self::createZip(['WoWCombatLog-1.txt' => "COMBAT_LOG_VERSION,21\nZONE_CHANGE,1234\nMAP_CHANGE,5678"]);
+        $log             = $this->createStubPublic(CombatLogServiceLoggingInterface::class);
+        $events          = LoggingFixtures::recordEvents($log);
         $parsedLineCount = 0;
 
         try {
             /** @var CombatLogServiceInterface $combatLogService */
-            $combatLogService = app(CombatLogServiceInterface::class);
+            $combatLogService = app()->make(CombatLogService::class, ['log' => $log]);
             $combatLogService->parseCombatLog($zipFilePath, function () use (&$parsedLineCount): void {
                 $parsedLineCount++;
             });
@@ -481,17 +667,12 @@ MAP_CHANGE,5678");
             // Act
             $lineCount = $combatLogService->countCombatLogLines($zipFilePath);
 
-            // Assert
+            // Assert - only parseCombatLog() unpacked the archive
             $this->assertSame(3, $parsedLineCount);
             $this->assertSame($parsedLineCount, $lineCount);
-            $this->assertFileDoesNotExist($extractedPath);
+            $this->assertSame(1, $events->count('extractCombatLogExtractedArchive'));
         } finally {
-            if (file_exists($zipFilePath)) {
-                unlink($zipFilePath);
-            }
-            if (file_exists($extractedPath)) {
-                unlink($extractedPath);
-            }
+            unlink($zipFilePath);
         }
     }
 
@@ -626,5 +807,35 @@ MAP_CHANGE,5678");
         file_put_contents($filePath, implode("\n", [self::PARSABLE_LINE, self::UNPARSABLE_LINE, self::PARSABLE_LINE]));
 
         return $filePath;
+    }
+
+    /**
+     * @param array<string, string|null> $entries The contents by entry name, null for a folder
+     */
+    private static function createZip(array $entries, int $compressionMethod = ZipArchive::CM_DEFAULT): string
+    {
+        $zipFilePath = sprintf('%s/run_0_segment_%d.zip', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
+
+        $zip = new ZipArchive();
+        $zip->open($zipFilePath, ZipArchive::CREATE);
+        foreach ($entries as $name => $contents) {
+            if ($contents === null) {
+                $zip->addEmptyDir($name);
+            } else {
+                $zip->addFromString($name, $contents);
+                $zip->setCompressionName($name, $compressionMethod);
+            }
+        }
+        $zip->close();
+
+        return $zipFilePath;
+    }
+
+    /**
+     * Overwrites a field of the archive's first entry.
+     */
+    private static function replaceInCentralDirectory(string $zipContents, int $offset, string $value): string
+    {
+        return substr_replace($zipContents, $value, (int)strpos($zipContents, "PK\x01\x02") + $offset, strlen($value));
     }
 }

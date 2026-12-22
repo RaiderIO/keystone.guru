@@ -45,27 +45,37 @@ class CombatLogSplitService implements CombatLogSplitServiceInterface
         $this->log->splitCombatLogUsingSplitterStart(filePath: $filePath, splitter: $splitter::class);
 
         try {
-            $targetFilePath = $this->combatLogService->extractCombatLog($filePath) ?? $filePath;
-            $result         = $splitter->splitCombatLog($targetFilePath);
-
-            // If we extracted the file somewhere, move it to where we originally found the file
-            if ($targetFilePath !== $filePath) {
-                $newResult = collect();
-                foreach ($result as $originalCombatLogPath) {
-                    // Move file to the correct location
-                    $targetCombatLogPath = sprintf('%s/%s', dirname($filePath), basename($originalCombatLogPath));
-                    if (rename($originalCombatLogPath, $targetCombatLogPath)) {
-                        $newResult->push($targetCombatLogPath);
-                        $this->log->splitCombatLogUsingSplitterMovingFile(originalCombatLogPath: $originalCombatLogPath, targetCombatLogPath: $targetCombatLogPath);
-                    } else {
-                        $this->log->splitCombatLogUsingSplitterMovingFileFailed(originalCombatLogPath: $originalCombatLogPath, targetCombatLogPath: $targetCombatLogPath);
-                    }
-                }
-
-                $result = $newResult;
-            }
+            return $this->combatLogService->withExtractedCombatLog(
+                $filePath,
+                fn(string $targetFilePath): Collection => $this->splitExtractedCombatLog($filePath, $targetFilePath, $splitter),
+            );
         } finally {
             $this->log->splitCombatLogUsingSplitterEnd();
+        }
+    }
+
+    /**
+     * @return Collection<int, string>
+     */
+    private function splitExtractedCombatLog(string $filePath, string $targetFilePath, CombatLogSplitterInterface $splitter): Collection
+    {
+        $result = $splitter->splitCombatLog($targetFilePath);
+
+        // The splitter saves next to the file it reads: move the files from the temporary directory to the archive
+        if ($targetFilePath !== $filePath) {
+            $newResult = collect();
+            foreach ($result as $originalCombatLogPath) {
+                // Move file to the correct location
+                $targetCombatLogPath = sprintf('%s/%s', dirname($filePath), basename($originalCombatLogPath));
+                if (rename($originalCombatLogPath, $targetCombatLogPath)) {
+                    $newResult->push($targetCombatLogPath);
+                    $this->log->splitCombatLogUsingSplitterMovingFile(originalCombatLogPath: $originalCombatLogPath, targetCombatLogPath: $targetCombatLogPath);
+                } else {
+                    $this->log->splitCombatLogUsingSplitterMovingFileFailed(originalCombatLogPath: $originalCombatLogPath, targetCombatLogPath: $targetCombatLogPath);
+                }
+            }
+
+            $result = $newResult;
         }
 
         return $result;

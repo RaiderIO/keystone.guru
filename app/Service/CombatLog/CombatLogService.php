@@ -179,12 +179,12 @@ readonly class CombatLogService implements CombatLogServiceInterface
                     throw new InvalidArgumentException('File is not a valid .zip file');
                 }
 
-                $entryName = $zip->getNameIndex(0);
-                if ($entryName === false) {
-                    throw new InvalidArgumentException('Zip archive does not contain any entries');
+                $entryIndex = $this->findCombatLogEntryIndex($zip);
+                if ($entryIndex === null) {
+                    throw new InvalidArgumentException('Zip archive does not contain any files');
                 }
 
-                $handle = $zip->getStream($entryName);
+                $handle = $zip->getStreamIndex($entryIndex);
             } else {
                 $handle = fopen($filePath, 'r');
             }
@@ -361,50 +361,20 @@ readonly class CombatLogService implements CombatLogServiceInterface
         }
     }
 
-    /**
-     * @return string|null Null if the file was not a zip file and was not extracted
-     */
-    public function extractCombatLog(string $filePath): ?string
+    public function withExtractedCombatLog(string $filePath, callable $callback): mixed
     {
         if (!Str::endsWith($filePath, '.zip')) {
-            return null;
+            return $callback($filePath);
         }
 
-        $this->log->extractCombatLogExtractingArchiveStart();
-        $zip = new ZipArchive();
+        $directory = sprintf('%s/combat_log_%s', sys_get_temp_dir(), Str::uuid()->toString());
+        File::makeDirectory($directory, 0700);
 
         try {
-            $status = $zip->open($filePath);
-            if ($status !== true) {
-                $this->log->extractCombatLogInvalidZipFile();
-
-                throw new InvalidArgumentException('File is not a valid .zip file');
-            }
-
-            // Use the archive's own entry name rather than guessing it from the outer file name; the two no
-            // longer match once the download is saved under a generated temp name (e.g. run_0_segment_1.zip).
-            $entryName = $zip->getNameIndex(0);
-            if ($entryName === false) {
-                $this->log->extractCombatLogInvalidZipFile();
-
-                throw new InvalidArgumentException('Zip archive does not contain any entries');
-            }
-
-            $storageDestinationPath = '/tmp';
-            if (!File::exists($storageDestinationPath)) {
-                File::makeDirectory($storageDestinationPath, 0755, true);
-            }
-
-            $zip->extractTo($storageDestinationPath);
-
-            $extractedFilePath = sprintf('%s/%s', $storageDestinationPath, $entryName);
-            $this->log->extractCombatLogExtractedArchive(extractedFilePath: $extractedFilePath);
+            return $callback($this->extractCombatLog($filePath, $directory));
         } finally {
-            $zip->close();
-            $this->log->extractCombatLogExtractingArchiveEnd();
+            File::deleteDirectory($directory);
         }
-
-        return $extractedFilePath;
     }
 
     public function compressCombatLog(string $filePathToTxt): string
@@ -446,11 +416,123 @@ readonly class CombatLogService implements CombatLogServiceInterface
      */
     public function parseCombatLog(string $filePath, callable $callback): void
     {
-        // Extracts the file if necessary
-        $extractedFilePath = $this->extractCombatLog($filePath);
+        $this->withExtractedCombatLog(
+            $filePath,
+            fn(string $targetFilePath) => $this->parseExtractedCombatLog($targetFilePath, $callback),
+        );
+    }
 
-        $targetFilePath = $extractedFilePath ?? $filePath;
+    public function reportUnregisteredCombatLogVersions(string $filePath): void
+    {
+        $this->withExtractedCombatLog($filePath, $this->reportUnregisteredCombatLogVersionsInExtractedCombatLog(...));
+    }
 
+    /**
+     * @param Collection<int, string> $rawEvents
+     */
+    public function saveCombatLogToFile(Collection $rawEvents, string $filePath): bool
+    {
+        $fileHandle = null;
+
+        try {
+            $fileHandle = fopen($filePath, 'w');
+            if ($fileHandle === false) {
+                return false;
+            }
+
+            foreach ($rawEvents as $rawEvent) {
+                fwrite($fileHandle, (string)$rawEvent);
+            }
+        } finally {
+            if (is_resource($fileHandle)) {
+                fclose($fileHandle);
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @throws InvalidArgumentException
+     */
+    private function extractCombatLog(string $zipFilePath, string $directory): string
+    {
+        $this->log->extractCombatLogExtractingArchiveStart();
+        $zip = new ZipArchive();
+
+        try {
+            if ($zip->open($zipFilePath) !== true) {
+                $zip = null;
+                $this->log->extractCombatLogInvalidZipFile();
+
+                throw new InvalidArgumentException('File is not a valid .zip file');
+            }
+
+            $entryIndex = $this->findCombatLogEntryIndex($zip);
+            if ($entryIndex === null) {
+                $this->log->extractCombatLogInvalidZipFile();
+
+                throw new InvalidArgumentException('Zip archive does not contain any files');
+            }
+
+            // The splitters name their files after this one, so it carries the archive's own file name
+            $extractedFilePath = sprintf('%s/%s.txt', $directory, basename(basename($zipFilePath, '.zip'), '.txt'));
+
+            if (!$this->copyZipEntryToFile($zip, $entryIndex, $extractedFilePath)) {
+                $this->log->extractCombatLogInvalidZipFile();
+
+                throw new InvalidArgumentException(sprintf('Unable to extract the combat log from the .zip file: %s', $zip->getStatusString()));
+            }
+
+            $this->log->extractCombatLogExtractedArchive(extractedFilePath: $extractedFilePath);
+        } finally {
+            $zip?->close();
+            $this->log->extractCombatLogExtractingArchiveEnd();
+        }
+
+        return $extractedFilePath;
+    }
+
+    /**
+     * @return int|null The index of the first entry that is a file, null when there is none
+     */
+    private function findCombatLogEntryIndex(ZipArchive $zip): ?int
+    {
+        for ($index = 0; $index < $zip->numFiles; $index++) {
+            $entryName = $zip->getNameIndex($index);
+            if ($entryName !== false && !Str::endsWith($entryName, '/')) {
+                return $index;
+            }
+        }
+
+        return null;
+    }
+
+    private function copyZipEntryToFile(ZipArchive $zip, int $entryIndex, string $targetFilePath): bool
+    {
+        $source = $zip->getStreamIndex($entryIndex);
+        if ($source === false) {
+            return false;
+        }
+
+        $target = fopen($targetFilePath, 'x');
+
+        try {
+            // A damaged entry or a full disk raises a warning, which Laravel throws as an ErrorException naming the cause
+            return $target !== false && stream_copy_to_stream($source, $target) !== false;
+        } finally {
+            fclose($source);
+            if ($target !== false) {
+                fclose($target);
+            }
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function parseExtractedCombatLog(string $targetFilePath, callable $callback): void
+    {
         $handle = fopen($targetFilePath, 'r');
         if (!$handle) {
             throw new InvalidArgumentException(sprintf('Unable to read file %s', $targetFilePath));
@@ -488,20 +570,11 @@ readonly class CombatLogService implements CombatLogServiceInterface
             $this->log->parseCombatLogParseEventsEnd();
 
             fclose($handle);
-
-            // Null when the combat log was handed over unzipped - there is nothing to clean up then
-            if ($extractedFilePath !== null && file_exists($extractedFilePath)) {
-                unlink($extractedFilePath);
-            }
         }
     }
 
-    public function reportUnregisteredCombatLogVersions(string $filePath): void
+    private function reportUnregisteredCombatLogVersionsInExtractedCombatLog(string $targetFilePath): void
     {
-        $extractedFilePath = $this->extractCombatLog($filePath);
-
-        $targetFilePath = $extractedFilePath ?? $filePath;
-
         $handle = fopen($targetFilePath, 'r');
         if (!$handle) {
             throw new InvalidArgumentException(sprintf('Unable to read file %s', $targetFilePath));
@@ -534,36 +607,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
             throw new CombatLogParseException($lineNr, trim((string)$rawEvent), $exception->getMessage(), $exception);
         } finally {
             fclose($handle);
-
-            if ($extractedFilePath !== null && file_exists($extractedFilePath)) {
-                unlink($extractedFilePath);
-            }
         }
-    }
-
-    /**
-     * @param Collection<int, string> $rawEvents
-     */
-    public function saveCombatLogToFile(Collection $rawEvents, string $filePath): bool
-    {
-        $fileHandle = null;
-
-        try {
-            $fileHandle = fopen($filePath, 'w');
-            if ($fileHandle === false) {
-                return false;
-            }
-
-            foreach ($rawEvents as $rawEvent) {
-                fwrite($fileHandle, (string)$rawEvent);
-            }
-        } finally {
-            if (is_resource($fileHandle)) {
-                fclose($fileHandle);
-            }
-        }
-
-        return true;
     }
 
     /**

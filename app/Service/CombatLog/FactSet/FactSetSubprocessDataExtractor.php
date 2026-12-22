@@ -66,15 +66,10 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
 
     public function extractFile(ExtractedDataResult $result, string $combatLogFilePath, ?CombatLogRunContextInterface $runContext): void
     {
-        $extractedFilePath = $this->combatLogService->extractCombatLog($combatLogFilePath);
-
-        try {
-            $this->factSet = $this->extractFacts($extractedFilePath ?? $combatLogFilePath, $combatLogFilePath, $runContext);
-        } finally {
-            if ($extractedFilePath !== null && file_exists($extractedFilePath)) {
-                unlink($extractedFilePath);
-            }
-        }
+        $this->factSet = $this->combatLogService->withExtractedCombatLog(
+            $combatLogFilePath,
+            fn(string $filePath): FactSet => $this->extractFacts($filePath, $combatLogFilePath, $runContext),
+        );
 
         $this->resolveGameVersion($result, $this->factSet);
     }
