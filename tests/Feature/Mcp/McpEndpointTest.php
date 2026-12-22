@@ -106,7 +106,7 @@ final class McpEndpointTest extends McpTestCase
             $this->assertSame([$redirectUri], $client->getAttribute('redirect_uris'));
             $this->assertFalse($client->confidential());
         } finally {
-            Client::query()->where('name', 'Claude')->where('redirect_uris', 'like', '%claude.ai/api/mcp%')->delete();
+            $this->deleteRegisteredClient($response ?? null);
         }
     }
 
@@ -167,7 +167,7 @@ final class McpEndpointTest extends McpTestCase
             $client = Client::query()->whereKey($response->json('client_id'))->firstOrFail();
             $this->assertSame([$redirectUri], $client->getAttribute('redirect_uris'));
         } finally {
-            Client::query()->where('name', 'ChatGPT')->where('redirect_uris', 'like', '%chatgpt.com%')->delete();
+            $this->deleteRegisteredClient($response ?? null);
         }
     }
 
@@ -190,7 +190,7 @@ final class McpEndpointTest extends McpTestCase
             $response->assertStatus(StatusCode::CREATED);
             $response->assertJsonPath('scope', $expectedScope);
         } finally {
-            Client::query()->where('name', 'Claude')->where('redirect_uris', 'like', '%claude.ai/api/mcp%')->delete();
+            $this->deleteRegisteredClient($response ?? null);
         }
     }
 
@@ -208,6 +208,14 @@ final class McpEndpointTest extends McpTestCase
             'only unknown scopes requested' => ['mcp:use unknown:scope', $allMcpScopes],
             'non-MCP API scope requested'   => [ApiTokenScope::Admin->value, $allMcpScopes],
         ];
+    }
+
+    /**
+     * @param TestResponse<SymfonyResponse>|null $response Null when the request itself threw
+     */
+    private function deleteRegisteredClient(?TestResponse $response): void
+    {
+        Client::query()->whereKey($response?->json('client_id'))->delete();
     }
 
     /**
