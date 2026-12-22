@@ -1,7 +1,7 @@
 import {isColorDark, sanitizeHexColor} from '../colorutil.ts';
 import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {ECHO_STATUS_CONNECTED, ECHO_STATUS_DISCONNECTED, EchoHandler} from '../echo/echohandler.ts';
+import {EchoHandler} from '../echo/echohandler.ts';
 import {StateManager} from '../statemanager.ts';
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {MapControl} from './mapcontrol.ts';
@@ -20,7 +20,6 @@ export class EchoControls extends MapControl {
         this._mapControl = null;
 
         let echo = getState().getEchoHandler();
-        echo.register(EchoHandler.SIGNALS.STATUS_CHANGED, this, this._onStatusChanged.bind(this));
         echo.register(EchoHandler.SIGNALS.USER_ADD, this, this._onUserAdd.bind(this));
         echo.register(EchoHandler.SIGNALS.USER_REMOVE, this, this._onUserRemove.bind(this));
         echo.register(EchoHandler.SIGNALS.USER_COLORCHANGED, this, this._onUserColorChanged.bind(this));
@@ -42,12 +41,6 @@ export class EchoControls extends MapControl {
                 })[0];
             }
         };
-    }
-
-    _onStatusChanged(statusChangedEvent: SignalEvent) {
-        console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
-
-        this._setStatus(statusChangedEvent.data.newStatus);
     }
 
     _onUserAdd(userAddEvent: SignalEvent) {
@@ -153,9 +146,7 @@ export class EchoControls extends MapControl {
     _restoreExistingEchoState() {
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
 
-        // Initial status while we wait for status changes
         let echo = getState().getEchoHandler();
-        this._setStatus(echo.getStatus());
 
         this._refreshVisual();
 
@@ -215,29 +206,6 @@ export class EchoControls extends MapControl {
     }
 
     /**
-     * Sets the status of the controls.
-     * @param status string Either 'connecting' or 'connected'.
-     * @private
-     */
-    _setStatus(status: string) {
-        console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
-
-        let $connectedContainer = $('#echo_connected_container');
-
-        switch (status) {
-            case ECHO_STATUS_DISCONNECTED:
-                $connectedContainer.removeClass('text-success').addClass('text-warning');
-                break;
-            case ECHO_STATUS_CONNECTED:
-                $connectedContainer.removeClass('text-warning').addClass('text-success');
-                break;
-            default:
-                console.error('Invalid echo state found!');
-                break;
-        }
-    }
-
-    /**
      * Adds a user to the status bar.
      * @param user Object
      * @param refreshVisual boolean
@@ -261,9 +229,10 @@ export class EchoControls extends MapControl {
      */
     _removeUser(user: EchoUser) {
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
-        // Remove elements associated with the user
-        $(`.echo_user_${user.public_key}`).remove();
         $(`#style_echo_user_${user.public_key}`).remove();
+
+        // Rebuild the list, since a user from the overflow menu may take the place of the one that left
+        this._refreshVisual();
     }
 
     /**
@@ -354,7 +323,6 @@ export class EchoControls extends MapControl {
         super.cleanup();
 
         let echo = getState().getEchoHandler();
-        echo.unregister(EchoHandler.SIGNALS.STATUS_CHANGED, this);
         echo.unregister(EchoHandler.SIGNALS.USER_ADD, this);
         echo.unregister(EchoHandler.SIGNALS.USER_REMOVE, this);
         echo.unregister(EchoHandler.SIGNALS.USER_COLORCHANGED, this);

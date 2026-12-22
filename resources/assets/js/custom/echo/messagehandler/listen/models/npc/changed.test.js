@@ -169,4 +169,19 @@ describe('NpcChangedHandler', () => {
         expect(enemy.npc).toBe(npc);
         expect(enemy.npc_id).toBe(99);
     });
+
+    test('onReceive_givenATranslationKeyAsName_givesTheNpcItsTranslatedName', () => {
+        // Arrange
+        vi.spyOn(lang, 'get').mockImplementation((key) => key === 'npcs.42' ? 'Deathwhisper Necrolyte' : key);
+        let enemy = makeEnemy(42, 5, null);
+        let mapContext = makeMapContext();
+        let handler = makeHandler(mapContext, {1: enemy});
+
+        // Act
+        handler.onReceive({model: {id: 42, name: 'npcs.42'}, removed_from_dungeon: false});
+
+        // Assert
+        expect(enemy.npc.name).toBe('Deathwhisper Necrolyte');
+        expect(mapContext.addRawNpc.mock.calls[0][0].name).toBe('Deathwhisper Necrolyte');
+    });
 });

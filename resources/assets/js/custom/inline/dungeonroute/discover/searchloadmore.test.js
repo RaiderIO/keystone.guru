@@ -1,5 +1,5 @@
 import {SearchParams} from '../../common/search/searchparams.js';
-import {DungeonRouteDiscoverSearchLoadMore} from './searchloadmore.js';
+import {DungeonRouteDiscoverSearchLoadMore} from './searchloadmore.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
@@ -61,5 +61,24 @@ describe('DungeonRouteDiscoverSearchLoadMore.activate', () => {
         // Assert
         expect(ajaxSpy).toHaveBeenCalledTimes(1);
         expect(ajaxSpy.mock.calls[0][0].data).toEqual({offset: 10, limit: 10, gameVersion: 1, dungeon: 42});
+    });
+
+    it('activate_givenARequest_showsTheLoaderUntilItCompletes', () => {
+        // Arrange
+        document.body.innerHTML = '<div id="category_route_load_more_loader" style="display: none;"></div>';
+        const loader = document.getElementById('category_route_load_more_loader');
+        const loadMore = buildLoadMore(null);
+        loadMore.activate();
+        loadMore.searchHandler.searchMore();
+        const request = ajaxSpy.mock.calls[0][0];
+
+        // Act
+        request.beforeSend();
+        const displayWhileLoading = loader.style.display;
+        request.complete({responseText: ''}, 'success');
+
+        // Assert
+        expect(displayWhileLoading).not.toBe('none');
+        expect(loader.style.display).toBe('none');
     });
 });

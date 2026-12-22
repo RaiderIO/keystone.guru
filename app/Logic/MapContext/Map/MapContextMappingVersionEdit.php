@@ -49,7 +49,13 @@ class MapContextMappingVersionEdit extends MapContextMappingVersion
     public function getEnemies(): ?array
     {
         try {
-            return $this->listEnemies($this->cacheService, $this->coordinatesService, $this->mappingVersion, true) ?? [];
+            return $this->listEnemies(
+                $this->cacheService,
+                $this->coordinatesService,
+                $this->mappingVersion,
+                true,
+                $this->mapFacadeStyle === MapFacadeStyle::Facade,
+            ) ?? [];
         } catch (InvalidMDTDungeonException) {
             return $this->listEnemies($this->cacheService, $this->coordinatesService, $this->mappingVersion) ?? [];
         }

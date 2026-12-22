@@ -4,7 +4,7 @@ import {EnemySelection} from '../../../mapstate/enemyselection/enemyselection.ts
 import {Enemy} from '../../../models/enemy.ts';
 import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.ts';
 import {getEnemyMapObjectGroup, getHandlebarsDefaultVariables} from '../../../util.ts';
-import {SearchInlineBase} from '../../base/searchinlinebase.js';
+import {SearchInlineBase} from '../../base/searchinlinebase.ts';
 import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.js';
 import {CommonMapsDungeonRouteCompare} from './dungeonroutecompare.js';
 

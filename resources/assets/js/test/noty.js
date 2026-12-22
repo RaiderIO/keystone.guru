@@ -1,6 +1,6 @@
 /**
  * A stand-in for the Noty library on globalThis, the one dependency of the notification helpers in
- * custom/inline/layouts/app.js. Tests of modules that import those helpers read what was shown from here.
+ * custom/inline/layouts/app.ts. Tests of modules that import those helpers read what was shown from here.
  *
  * @returns {Object[]} The options of every notification shown since, in order. `Noty.button()` answers
  *     `{text, classes, callback, attributes}`.

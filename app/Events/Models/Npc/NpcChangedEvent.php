@@ -34,7 +34,13 @@ class NpcChangedEvent extends ModelChangedEvent
     #[Override]
     public function broadcastWith(): array
     {
+        $model = $this->model->toArray();
+        // The map context names an NPC's spells by id only, and a handful of whole spells exceeds Reverb's request limit
+        unset($model['spells']);
+        $model['spell_ids'] = $this->model->spells->pluck('id')->values()->all();
+
         return array_merge(parent::broadcastWith(), [
+            'model'                => $model,
             'removed_from_dungeon' => $this->removedFromDungeon,
             'old_npc_id'           => $this->oldNpcId,
         ]);

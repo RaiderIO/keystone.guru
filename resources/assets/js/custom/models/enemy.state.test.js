@@ -728,6 +728,22 @@ describe('Enemy selection state', () => {
 
         expect(makeEnemy({visual: {}}).isVisibleOnScreen()).toBe(true);
     });
+
+    test('isVisibleOnScreen_givenBounds_checksThoseInsteadOfTheMapsOwn', () => {
+        setFakeState();
+        const getBounds = vi.fn(() => ({contains: () => true}));
+        const enemy = makeEnemy({
+            visual: {},
+            map: {leafletMap: {getBounds: getBounds}},
+            layer: {getLatLng: () => ({lat: 0, lng: 0})},
+        });
+        vi.spyOn(enemy, 'isVisible').mockReturnValue(true);
+
+        expect(enemy.isVisibleOnScreen()).toBe(true);
+        expect(getBounds).toHaveBeenCalledTimes(1);
+        expect(enemy.isVisibleOnScreen({contains: () => false})).toBe(false);
+        expect(getBounds).toHaveBeenCalledTimes(1);
+    });
 });
 
 describe('Enemy.setKillZone', () => {
@@ -1177,5 +1193,22 @@ describe('SearchEnemy state overlay', () => {
 
         // Assert
         expect(overlay).toEqual(expectedOverlay);
+    });
+});
+
+describe('Enemy.loadRemoteMapObject', () => {
+    test.each([
+        ['AnMdtEnemy', {id: 5, is_mdt: true, enemy_id: 1}, true],
+        ['AnEnemyOfTheMapping', {id: 5}, false],
+    ])('loadRemoteMapObject_given%s_onlySavesTheMappingsOwnEnemies', (_label, remoteMapObject, expectedLocal) => {
+        setFakeState({mappingEditor: true});
+        vi.spyOn(MapObject.prototype, 'loadRemoteMapObject').mockImplementation(() => {});
+        vi.stubGlobal('EnemyVisual', class {});
+        const enemy = makeEnemy();
+        enemy.map.mapObjectGroupManager.getEnemyMapObjectGroup = () => ({findMapObjectById: () => null});
+
+        enemy.loadRemoteMapObject(remoteMapObject);
+
+        expect(enemy.isLocal()).toBe(expectedLocal);
     });
 });

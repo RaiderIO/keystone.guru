@@ -1,7 +1,7 @@
 import {HEAT_COMBINE_MODE_MAX} from '../../../constants.ts';
 import {StateManager} from '../../../statemanager.ts';
 import {getQueryParams} from '../../../util.ts';
-import {SearchInlineBase} from '../../base/searchinlinebase.js';
+import {SearchInlineBase} from '../../base/searchinlinebase.ts';
 
 /**
  * @typedef {Object} CommonMapsCombatLogRouteEnemyResolutionsOptions

@@ -55,9 +55,9 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
         return layer;
     }
 
-    _onObjectDeleted(data: {context: KillZone, mass_save?: boolean}) {
-        super._onObjectDeleted(data);
-        let mapObject = data.context;
+    _onObjectDeleted(objectDeletedEvent: {context: KillZone, data: {mass_delete?: boolean}}) {
+        super._onObjectDeleted(objectDeletedEvent);
+        let mapObject = objectDeletedEvent.context;
 
         let toSave: KillZone[] = [];
 
@@ -72,14 +72,14 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
         }
 
         // If last pull is deleted, we don't need to change anything to pulls ahead of us (indices)
-        if (toSave.length > 0 && data.mass_save !== true) {
+        if (toSave.length > 0 && objectDeletedEvent.data.mass_delete !== true) {
             this.massSave('*', null, toSave);
         }
 
         mapObject.unregister(KillZone.SIGNALS.KILLZONE_ENEMYREMOVED, this);
         mapObject.unregister(KillZone.SIGNALS.KILLZONE_ENEMYADDED, this);
         mapObject.unregister(KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, this);
-        mapObject.unregister(KillZone.SIGNALS.KILLZONE_OBSOLETEENEMYCHANGED, this);
+        mapObject.unregister(KillZone.SIGNALS.KILLZONE_OVERPULLEDENEMYREMOVED, this);
         mapObject.unregister(KillZone.SIGNALS.KILLZONE_OVERPULLEDENEMYADDED, this);
         mapObject.unregister(KillZone.SIGNALS.KILLZONE_OBSOLETEENEMYCHANGED, this);
     }

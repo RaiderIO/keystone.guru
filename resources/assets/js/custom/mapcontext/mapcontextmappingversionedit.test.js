@@ -116,4 +116,27 @@ describe('MapContextMappingVersionEdit', () => {
             {id: 12, name: 'floors.lower'},
         ]);
     });
+
+    test('getMdtEnemies_givenThePayloadsMdtEnemies_returnsThem', () => {
+        // Arrange
+        const mdtEnemy = {id: 5, is_mdt: true};
+        const mapContext = makeMapContext({dungeon: {id: 1, enemies: [{id: 1}]}, enemies: {enemies: [{id: 1}], enemiesMdt: [mdtEnemy]}});
+
+        // Act
+        const mdtEnemies = mapContext.getMdtEnemies();
+
+        // Assert
+        expect(mdtEnemies).toEqual([mdtEnemy]);
+    });
+
+    test('getMdtEnemies_givenNoEnemiesInThePayload_returnsAnEmptyList', () => {
+        // Arrange
+        const mapContext = makeMapContext({dungeon: {id: 1}});
+
+        // Act
+        const mdtEnemies = mapContext.getMdtEnemies();
+
+        // Assert
+        expect(mdtEnemies).toEqual([]);
+    });
 });

@@ -12,7 +12,6 @@ import {MapIconChangedHandler} from './messagehandler/listen/models/mapicon/chan
 import {MapIconDeletedHandler} from './messagehandler/listen/models/mapicon/deleted.ts';
 import {MousePositionHandler} from './messagehandler/whisper/mouseposition.ts';
 import {NpcChangedHandler} from './messagehandler/listen/models/npc/changed.ts';
-import {NpcDeletedHandler} from './messagehandler/listen/models/npc/deleted.ts';
 import {PathChangedHandler} from './messagehandler/listen/models/path/changed.ts';
 import {PathDeletedHandler} from './messagehandler/listen/models/path/deleted.ts';
 import {RouteReplacedHandler} from './messagehandler/listen/livesession/routereplaced.ts';
@@ -25,13 +24,9 @@ import type {EchoMember, EchoPresenceChannel} from '../../types/echo.d.ts';
 import type {MessageHandler} from './messagehandler/messagehandler.ts';
 import type {SignalEvent} from '../signalable.ts';
 
-export const ECHO_STATUS_CONNECTED = 'connected';
-export const ECHO_STATUS_DISCONNECTED = 'connecting';
-
 export class EchoHandler extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
-        STATUS_CHANGED: 'status:changed',
         PRESENCE_SUBSCRIBED: 'presence:subscribed',
         USER_COLORCHANGED: 'user:colorchanged',
         USER_FOLLOW: 'user:follow',
@@ -45,8 +40,8 @@ export class EchoHandler extends Signalable {
     declare _echoUsers: EchoUser[];
     declare _echoUserFollow: EchoUser | null;
     declare _echoUserRefollow: EchoUser | null;
-    declare _status: string;
     declare _handlers: MessageHandler[];
+    declare _unfollowUserListener: () => void;
 
     constructor(map: DungeonMap) {
         super();
@@ -60,7 +55,7 @@ export class EchoHandler extends Signalable {
         this._echoUserFollow = null;
         /** The user that we've most recently followed, even if we stopped following */
         this._echoUserRefollow = null;
-        this._status = ECHO_STATUS_DISCONNECTED;
+        this._unfollowUserListener = this.unfollowUser.bind(this);
 
         this._handlers = [
             // Live Session
@@ -83,7 +78,6 @@ export class EchoHandler extends Signalable {
             new MapIconDeletedHandler(this),
             // NPC
             new NpcChangedHandler(this),
-            new NpcDeletedHandler(this),
             // Path
             new PathChangedHandler(this),
             new PathDeletedHandler(this),
@@ -104,19 +98,12 @@ export class EchoHandler extends Signalable {
 
         window.startLaravelEcho();
 
-        // This will probably not trigger the first time around, but it will trigger upon reconnect
-        window.LaravelEcho!.connector.pusher.connection.bind('connect', function () {
-            self._status = ECHO_STATUS_CONNECTED;
-            self.signal(EchoHandler.SIGNALS.STATUS_CHANGED, {newStatus: self._status});
-        });
-
-        // Whenever disconnected..
-        window.LaravelEcho!.connector.pusher.connection.bind('disconnect', function () {
-            self._status = ECHO_STATUS_DISCONNECTED;
-            self.signal(EchoHandler.SIGNALS.STATUS_CHANGED, {newStatus: self._status});
-
-            // Reset the users that we have to prevent double users from showing up
-            self._clearUsers();
+        // A dropped connection goes from connected to connecting; Pusher only reports disconnected when we close it
+        window.LaravelEcho!.connector.pusher.connection.bind('state_change', function (states: {previous: string, current: string}) {
+            if (states.previous === 'connected') {
+                // We are not told who leaves while disconnected; the presence channel lists everyone again once we're back
+                self._clearUsers();
+            }
         });
 
         // Keep track of the current users in this channel
@@ -128,7 +115,6 @@ export class EchoHandler extends Signalable {
                         self._addUser(rawUsers[index]);
                     }
                 }
-                self.signal(EchoHandler.SIGNALS.STATUS_CHANGED, {newStatus: ECHO_STATUS_CONNECTED});
                 // Pusher repeats the subscription after every reconnect; whatever was broadcast in between is lost
                 self.signal(EchoHandler.SIGNALS.PRESENCE_SUBSCRIBED);
             })
@@ -150,15 +136,6 @@ export class EchoHandler extends Signalable {
                 handler.setup(presenceChannel);
             }
         }
-    }
-
-    /**
-     * Get the current status.
-     */
-    getStatus(): string {
-        console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
-
-        return this._status;
     }
 
     /**
@@ -218,17 +195,23 @@ export class EchoHandler extends Signalable {
     followUserByPublicKey(publicKey: string) {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
 
+        // The user to refollow may have left since
+        let echoUser = this.getUserByPublicKey(publicKey);
+        if (echoUser === null) {
+            return;
+        }
+
         // Unfollow the current user
         this.unfollowUser();
 
-        this._echoUserFollow = this.getUserByPublicKey(publicKey);
-        this._echoUserFollow!.setFollowing(true);
+        this._echoUserFollow = echoUser;
+        this._echoUserFollow.setFollowing(true);
         // Adjust the initial view port
-        this._echoUserFollow!.adjustViewportToThisUser();
+        this._echoUserFollow.adjustViewportToThisUser();
 
         this._echoUserRefollow = this._echoUserFollow;
 
-        this.map.leafletMap.on('mousedown', this.unfollowUser.bind(this));
+        this.map.leafletMap.on('mousedown', this._unfollowUserListener);
 
         this.signal(EchoHandler.SIGNALS.USER_FOLLOW, {user: this._echoUserFollow});
     }
@@ -245,7 +228,7 @@ export class EchoHandler extends Signalable {
             this._echoUserFollow.setFollowing(false);
             this._echoUserFollow = null;
 
-            this.map.leafletMap.off('mousedown', this.unfollowUser);
+            this.map.leafletMap.off('mousedown', this._unfollowUserListener);
 
             this.signal(EchoHandler.SIGNALS.USER_UNFOLLOW, {user: previousEchoUserFollow});
         }
@@ -291,12 +274,14 @@ export class EchoHandler extends Signalable {
     _clearUsers() {
         console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
 
-        // Let everyone know we removed all users
-        for (let i = 0; i < this._echoUsers.length; i++) {
-            this.signal(EchoHandler.SIGNALS.USER_REMOVE, {user: this._echoUsers[i]});
-        }
-
+        let echoUsers = this._echoUsers;
         this._echoUsers = [];
+
+        // Let everyone know we removed all users
+        for (let i = 0; i < echoUsers.length; i++) {
+            echoUsers[i].cleanup();
+            this.signal(EchoHandler.SIGNALS.USER_REMOVE, {user: echoUsers[i]});
+        }
     }
 
     /**
@@ -310,6 +295,11 @@ export class EchoHandler extends Signalable {
         if (existingEchoUser === null) {
             let echoUser = new EchoUser(this.map, rawUser);
             this._echoUsers.push(echoUser);
+            // Whoever we follow comes back as a new user after either connection dropped
+            if (this._echoUserFollow !== null && this._echoUserFollow.getPublicKey() === echoUser.getPublicKey()) {
+                echoUser.setFollowing(true);
+                this._echoUserFollow = echoUser;
+            }
             this.signal(EchoHandler.SIGNALS.USER_ADD, {user: echoUser});
         }
     }

@@ -44,11 +44,6 @@ if ($dungeon->floorsForMapFacade($dungeonroute->getMappingVersionOrFail(), $useF
     @include('common.handlebars.affixgroupsselect', ['affixgroups' => $dungeonroute->affixes])
 @endsection
 
-@include('common.general.inline', [
-    'path' => 'dungeonroute/edit',
-    'dependencies' => ['common/maps/map'],
-])
-
 @include('common.general.inline', ['path' => 'common/maps/embedmessageapi', 'options' => [
     'dependencies' => ['common/maps/map'],
     'mdtStringCopyEnabled' => $dungeon->mdt_supported,

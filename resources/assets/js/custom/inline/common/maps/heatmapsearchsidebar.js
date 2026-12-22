@@ -1,8 +1,8 @@
 import {COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_SPELL} from '../../../constants.ts';
-import {SearchInlineHeatmapBase} from '../../base/searchinlineheatmapbase.js';
+import {SearchInlineHeatmapBase} from '../../base/searchinlineheatmapbase.ts';
 
 /**
- * @typedef {import('../../base/searchinlineheatmapbase.js').HeatmapSearchBaseOptions & HeatmapSearchOwnOptions} HeatmapSearchOptions
+ * @typedef {import('../../base/searchinlineheatmapbase.ts').HeatmapSearchBaseOptions & HeatmapSearchOwnOptions} HeatmapSearchOptions
  */
 
 /**
@@ -42,7 +42,7 @@ import {SearchInlineHeatmapBase} from '../../base/searchinlineheatmapbase.js';
 /**
  * The heatmap sidebar of a dungeon, with the Mythic+ filter set.
  *
- * @property {HeatmapSearchOptions} options
+ * @extends {SearchInlineHeatmapBase<HeatmapSearchOptions>}
  */
 export class CommonMapsHeatmapSearchSidebar extends SearchInlineHeatmapBase {
 

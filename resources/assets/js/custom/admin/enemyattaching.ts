@@ -2,6 +2,7 @@ import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.ts';
 import {MapObject} from '../models/mapobject.ts';
+import {Signalable} from '../signalable.ts';
 import type {DrawEvents} from 'leaflet';
 import type {Floor} from '../../types/mapping.d.ts';
 
@@ -11,6 +12,9 @@ export class EnemyAttaching {
     declare currentMouseoverLayer: L.Polygon | null;
     declare currentMouseoverLayerStyle: L.PolylineOptions | null;
     declare lastMouseMoveTime: number;
+    declare _mouseMoveListener: L.LeafletMouseEventHandlerFn;
+    declare _drawStartListener: L.LeafletEventHandlerFn;
+    declare _drawStopListener: L.LeafletEventHandlerFn;
 
     constructor(map: DungeonMap) {
         console.assert(map instanceof DungeonMap);
@@ -20,21 +24,20 @@ export class EnemyAttaching {
 
         this.map = map;
         // Anonymous function so we can 'off' properly
-        let mouseMoveFn = function (e: L.LeafletMouseEvent) {
+        this._mouseMoveListener = function (e: L.LeafletMouseEvent) {
             self._onLeafletMapMouseMove(e);
         }
-        this.map.leafletMap.on(L.Draw.Event.DRAWSTART, function (e) {
+        this._drawStartListener = function (e) {
             // Drawing an enemy
             if ((e as DrawEvents.DrawStart).layerType === 'enemy') {
-                self.map.leafletMap.on('mousemove', mouseMoveFn);
+                self.map.leafletMap.on('mousemove', self._mouseMoveListener);
             }
-        });
+        };
+        this.map.leafletMap.on(L.Draw.Event.DRAWSTART, this._drawStartListener);
 
         // Reset
-        this.map.leafletMap.on(L.Draw.Event.DRAWSTOP, function (e) {
-            self.map.leafletMap.off('mousemove', mouseMoveFn);
-            self.resetCurrentMouseoverLayer();
-        });
+        this._drawStopListener = this._stopTrackingMouse.bind(this);
+        this.map.leafletMap.on(L.Draw.Event.DRAWSTOP, this._drawStopListener);
         this.currentMouseoverLayer = null;
         this.currentMouseoverLayerStyle = null;
         this.lastMouseMoveTime = 0;
@@ -119,6 +122,14 @@ export class EnemyAttaching {
         });
     }
 
+    /**
+     * @private
+     */
+    _stopTrackingMouse(): void {
+        this.map.leafletMap.off('mousemove', this._mouseMoveListener);
+        this.resetCurrentMouseoverLayer();
+    }
+
     _onLeafletMapMouseMove(e: L.LeafletMouseEvent): void {
         let self = this;
 
@@ -170,6 +181,18 @@ export class EnemyAttaching {
 
             self.lastMouseMoveTime = currTime;
         }
+    }
+
+    /**
+     * Stops listening to the map and its object groups, which outlive this instance.
+     */
+    cleanup(): void {
+        console.assert(this instanceof EnemyAttaching, 'this is not an instance of EnemyAttaching', this);
+
+        this.map.leafletMap.off(L.Draw.Event.DRAWSTART, this._drawStartListener);
+        this.map.leafletMap.off(L.Draw.Event.DRAWSTOP, this._drawStopListener);
+        this._stopTrackingMouse();
+        Signalable.unregisterAll(this);
     }
 
     /**

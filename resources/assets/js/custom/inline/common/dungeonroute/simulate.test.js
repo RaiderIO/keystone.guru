@@ -5,7 +5,7 @@
 // Uses a real jQuery (unlike the minimal `$` stub in test/setup.js) since the guard is keyed on
 // jQuery's per-element data store and toggles the `disabled` property.
 // ---------------------------------------------------------------------------
-import {guardedAjaxClick} from '../../layouts/app.js';
+import {guardedAjaxClick} from '../../layouts/app.ts';
 import {CommonDungeonRouteSimulate} from './simulate.js';
 import {cookieDefaultAttributes} from '../../../constants.ts';
 

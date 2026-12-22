@@ -517,7 +517,8 @@ export class Enemy extends VersionableMapObject {
             }
             // Hide this enemy by default
             this.setDefaultVisible(false);
-            this.setIsLocal(remoteMapObject!.local);
+            // MDT's enemies do not exist on the server, so they can never be saved or deleted
+            this.setIsLocal(this.is_mdt);
         }
 
         // When in admin mode, show all enemies
@@ -1254,10 +1255,11 @@ export class Enemy extends VersionableMapObject {
         return this.supportsRaidMarkerMenu() && this.map.getMapState() === null;
     }
 
-    /** The bounds are ignored: the parent reads the current ones itself */
-    isVisibleOnScreen(bounds?: L.LatLngBounds | null): boolean;
-    isVisibleOnScreen(): boolean {
-        return this.visual !== null && super.isVisibleOnScreen();
+    /**
+     * @inheritDoc
+     */
+    isVisibleOnScreen(bounds: L.LatLngBounds | null = null): boolean {
+        return this.visual !== null && super.isVisibleOnScreen(bounds);
     }
 
     isDeletable(): boolean {

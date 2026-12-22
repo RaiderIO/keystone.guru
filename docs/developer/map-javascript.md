@@ -86,7 +86,7 @@ Every file under `resources/assets/js/custom/` is an ES module. `scripts/build/m
 
 - jQuery, Leaflet and Handlebars stay window globals from `app.js`. Never `import` them: a second copy would register its plugins on the wrong instance, and the build fails on any input outside `custom/`.
 - A file imports what it uses at load time: the class it `extends` and anything its top-level statements touch, such as `L.Draw.MapIcon = L.Draw.Marker.extend({options: {icon: LeafletIconUnknown}})` in `models/mapicon.ts`. Names used only inside methods may stay bare: `custom/legacyglobals.ts` puts every export on `window`, and `types/legacy-globals.d.ts` declares them for `tsc`. A new module is listed in both; `modules.test.mjs` checks that they match.
-- Blade reaches `custom/` only through `custom/windowexports.ts` and the inline registry (`custom/inline/inlineregistry.js`). `scripts/build/inline-registry.mjs` fails the build when a Blade file includes an inline path that is missing from the registry, and `inline-registry.test.mjs` fails when Blade script code uses a `custom/` name that is missing from `windowexports.ts`.
+- Blade reaches `custom/` only through `custom/windowexports.ts` and the inline registry (`custom/inline/inlineregistry.ts`). `scripts/build/inline-registry.mjs` fails the build when a Blade file includes an inline path that is missing from the registry, and `inline-registry.test.mjs` fails when Blade script code uses a `custom/` name that is missing from `windowexports.ts`.
 
 There is a second order that matters at run time: `MAP_OBJECT_GROUP_NAMES` in `constants.ts`. The manager creates the groups in that order, and a group's constructor can only find groups that come before it through `getByName()` (the comments in the list say which groups depend on which). The page's `hiddenMapObjectGroups` option removes names from this list. `MAP_OBJECT_GROUP_WALK_GRAPH` is also removed when the page has no `walkGraphLayerStyle`.
 
@@ -225,7 +225,7 @@ The `EchoHandler` (`echo/echohandler.ts`) exists only when the page enabled Echo
 | Message | Sent by | Received by |
 |---|---|---|
 | `path-`, `brushline-`, `arrow-`, `mapicon-`, `killzone-` `changed`/`deleted` | Server, after an AJAX save or delete by a logged-in user | `*ChangedHandler`/`*DeletedHandler` in `echo/messagehandler/listen/models/` |
-| `npc-changed`/`npc-deleted` | Server (NPC edits) | `NpcChangedHandler`/`NpcDeletedHandler` |
+| `npc-changed` | Server (NPC edits) | `NpcChangedHandler` |
 | `user-color-changed` | Server (`ProfileController`) | `UserColorChangedHandler` |
 | `livesession-invite`, `-stop`, `-routereplaced`, `-state` | Server (live session controllers and services) | `InviteHandler`, `StopHandler`, `RouteReplacedHandler`, `LiveSessionStateHandler` |
 | `mouse-position` | Client whisper, on edit pages only, throttled | `MousePositionHandler` draws the other users' cursors |

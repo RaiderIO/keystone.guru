@@ -6,7 +6,7 @@
 //
 // Notifications are asserted through the global Noty stub, which is what _showNotification() drives.
 // ---------------------------------------------------------------------------
-import {defaultAjaxErrorFn} from './app.js';
+import {defaultAjaxErrorFn} from './app.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

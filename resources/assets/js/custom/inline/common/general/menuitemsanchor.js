@@ -1,4 +1,4 @@
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 
 export class CommonGeneralMenuItemsAnchor extends InlineCode {
     activate() {

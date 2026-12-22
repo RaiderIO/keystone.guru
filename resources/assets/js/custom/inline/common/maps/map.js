@@ -6,7 +6,7 @@ import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.ts';
 import {Enemy} from '../../../models/enemy.ts';
 import {StateManager} from '../../../statemanager.ts';
 import {getDistance, getHandlebarsDefaultVariables, getMapObjectGroup, isNumeric, trimEnd} from '../../../util.ts';
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 import {SettingsTabMap} from './editsidebar/settingstabmap.js';
 import {SettingsTabPull} from './editsidebar/settingstabpull.js';
 
@@ -276,9 +276,9 @@ export class CommonMapsMap extends InlineCode {
      */
     _initDungeonMap() {
         if (getState().isMapAdmin()) {
-            this._dungeonMap = new AdminDungeonMap('map', this.options);
+            this._dungeonMap = new AdminDungeonMap('map', /** @type {import('../../../dungeonmap.js').DungeonMapOptions} */ (this.options));
         } else {
-            this._dungeonMap = new DungeonMap('map', this.options);
+            this._dungeonMap = new DungeonMap('map', /** @type {import('../../../dungeonmap.js').DungeonMapOptions} */ (this.options));
         }
 
         if (this.options.sandbox) {

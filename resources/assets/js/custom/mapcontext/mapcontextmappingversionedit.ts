@@ -8,6 +8,8 @@ export interface MapContextMappingVersionEditOptions extends MapContextOptions {
     dungeonSelectValues?: SelectValue[];
     /** Every floor of the dungeon, also the ones the editor does not show */
     floors?: Floor[];
+    /** Left out when MDT's Lua cannot be read, see ListsEnemies.php */
+    enemies?: {enemies: RemoteMapObject[], enemiesMdt: RemoteMapObject[]};
 }
 
 export class MapContextMappingVersionEdit extends MapContextMappingVersion {
@@ -18,7 +20,7 @@ export class MapContextMappingVersionEdit extends MapContextMappingVersion {
     }
 
     getMdtEnemies(): RemoteMapObject[] {
-        return this._options.dungeon.enemiesMdt!;
+        return this._options.enemies?.enemiesMdt ?? [];
     }
 
     /**

@@ -15,6 +15,9 @@ export class NpcChangedHandler extends MessageHandler {
         let mapContext = getState().getMapContext() as MapContextMappingVersion;
         let isNpcUpdatedForUs = !e.removed_from_dungeon;
 
+        // The broadcast goes to every locale at once, so it carries the translation key of the name
+        (e.model as Npc).name = lang.get((e.model as Npc).name);
+
         // Remove any existing NPC - if the npc was just renamed to a new id (e.old_npc_id),
         // its old raw entry is keyed under that old id and needs removing too
         mapContext.removeRawNpcById(e.model.id);

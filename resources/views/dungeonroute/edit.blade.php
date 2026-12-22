@@ -20,7 +20,6 @@ $sandbox = $dungeonroute->isSandbox();
 
 @include('common.general.inline', [
     'path' => 'dungeonroute/edit',
-    'dependencies' => ['common/maps/map'],
     'options' => [
         'dungeonroute' => $dungeonroute,
         'levelMin' => $keyLevelMin,

@@ -235,6 +235,36 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
         }
     }
 
+    /**
+     * The front-end replaces the gateway of an obelisk by comparing this id to the obelisk on the map.
+     */
+    #[Test]
+    public function dungeonRouteStore_givenAGatewayThatGetsLinkedToAnObelisk_returnsTheObeliskOfTheRoutesMappingVersion(): void
+    {
+        // Arrange
+        $gateway             = $this->createMapIcon();
+        $otherMappingVersion = MappingVersion::query()->whereKeyNot($this->dungeonRoute->mapping_version_id)->firstOrFail();
+        $otherObelisk        = $this->createObelisk($otherMappingVersion->id, $gateway->floor_id);
+        $obelisk             = $this->createObelisk($this->dungeonRoute->mapping_version_id, $gateway->floor_id);
+
+        try {
+            // Act
+            $response = $this->put($this->mapIconUrl($this->dungeonRoute, $gateway), [
+                ...$this->storePayload($gateway, 'Gateway'),
+                'linked_awakened_obelisk_id' => $obelisk->id,
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $response->assertJsonPath('linked_awakened_obelisk_id', $obelisk->id);
+            $this->assertSame($obelisk->id, MapIcon::query()->findOrFail($gateway->id)->linked_awakened_obelisk_id);
+        } finally {
+            $gateway->delete();
+            $obelisk->delete();
+            $otherObelisk->delete();
+        }
+    }
+
     #[Test]
     public function store_givenTheLongestCommentOfFourByteCharacters_storesItWhole(): void
     {
@@ -797,6 +827,17 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             'mapping_version_id' => null,
             'floor_id'           => $this->randomNonFacadeFloor($dungeonRoute)->id,
             'map_icon_type_id'   => $this->nonAdminMapIconType()->id,
+        ]);
+    }
+
+    private function createObelisk(?int $mappingVersionId, int $floorId): MapIcon
+    {
+        return MapIcon::factory()->create([
+            'dungeon_route_id'   => null,
+            'mapping_version_id' => $mappingVersionId,
+            'floor_id'           => $floorId,
+            'map_icon_type_id'   => MapIconType::ALL[MapIconType::MAP_ICON_TYPE_AWAKENED_OBELISK_BRUTAL],
+            'seasonal_index'     => 9,
         ]);
     }
 

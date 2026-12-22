@@ -1,7 +1,7 @@
 import {PUBLISHED_STATE_UNPUBLISHED} from '../../../constants.ts';
 import {KillZoneMapObjectGroup} from '../../../mapobjectgroups/killzonemapobjectgroup.ts';
 import {getKillZoneMapObjectGroup} from '../../../util.ts';
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 
 /**
  * @typedef {Object} CommonDungeonRoutePublishOptions

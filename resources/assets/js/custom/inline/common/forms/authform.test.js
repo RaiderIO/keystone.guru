@@ -3,7 +3,7 @@
 // `$` stub in test/setup.js is not a real jQuery. Tests that need `_submit()` to
 // run install their own `$` stub for the duration of the call.
 // ---------------------------------------------------------------------------
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 import {CommonFormsAuthForm} from './authform.js';
 
 /**

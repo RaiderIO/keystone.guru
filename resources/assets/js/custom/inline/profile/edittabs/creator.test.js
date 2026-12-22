@@ -5,7 +5,7 @@
 // ---------------------------------------------------------------------------
 import {CommonFormsOrderedSelect} from '../../common/forms/orderedselect.js';
 import {PickerDungeonRoute} from '../../common/dungeonroute/pickerdungeonroute.js';
-import {ProfileEditTabsCreator} from './creator.js';
+import {ProfileEditTabsCreator} from './creator.ts';
 
 const jQuery = require('jquery');
 const Lang   = require('lang.js');

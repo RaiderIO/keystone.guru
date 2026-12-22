@@ -186,3 +186,45 @@ describe('EchoUser color', () => {
         expect(echoUser.getColor()).toBe(FALLBACK_COLOR);
     });
 });
+
+describe('EchoControls._removeUser', () => {
+    let originalGetState;
+    let originalHandlebars;
+
+    beforeEach(() => {
+        originalGetState = globalThis.getState;
+        originalHandlebars = globalThis.Handlebars;
+    });
+
+    afterEach(() => {
+        globalThis.getState = originalGetState;
+        globalThis.Handlebars = originalHandlebars;
+        document.body.innerHTML = '';
+    });
+
+    it('_removeUser_givenAUserInTheOverflowMenu_showsThatUserInstead', () => {
+        // Arrange
+        document.body.innerHTML = '<div id="route_echo_container"><li class="echo_user_alice"></li></div>';
+        globalThis.Handlebars = {templates: {
+            map_controls_route_echo_connected_users_template: ({users}) => users.map(user => `<li class="echo_user_${user.public_key}"></li>`).join(''),
+        }};
+        globalThis.getState = () => ({
+            getDungeonMap: () => ({options: {edit: false}}),
+            getEchoCursorsEnabled: () => false,
+            getEchoHandler: () => ({getUsers: () => [{public_key: 'bob'}]}),
+            isMapAdmin: () => false,
+            getMapContext: () => ({getType: () => 'livesession'}),
+        });
+        globalThis.refreshTooltips = () => {
+        };
+        globalThis.isUserAdmin = false;
+        globalThis.csrfToken = 'csrf';
+
+        // Act
+        Object.create(EchoControls.prototype)._removeUser({public_key: 'alice'});
+
+        // Assert
+        expect(document.querySelectorAll('.echo_user_alice')).toHaveLength(0);
+        expect(document.querySelectorAll('.echo_user_bob')).toHaveLength(1);
+    });
+});

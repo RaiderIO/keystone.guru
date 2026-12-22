@@ -10,7 +10,7 @@ interface JQuery<TElement = HTMLElement> {
     thumbnailCarousel(options?: Record<string, any>): this;
     // resources/assets/js/password-strength.ts
     passwordStrength(options?: Record<string, any>): this;
-    // resources/assets/js/custom/inline/layouts/app.js
+    // resources/assets/js/custom/inline/layouts/app.ts
     refreshTooltips(): this;
     toggleTooltips(enabled?: boolean): void;
     if(condition: boolean, closure: () => void): this;
