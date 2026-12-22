@@ -13,6 +13,8 @@ use App\Models\LiveSession\LiveSessionEnemyState;
 use App\Models\LiveSession\LiveSessionEnemyStateType;
 use App\Models\LiveSession\LiveSessionOverpulledEnemy;
 use App\Models\PublishedState;
+use App\Models\Team;
+use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use App\Service\LiveSession\LiveSessionCombatStateServiceInterface;
 use App\Service\LiveSession\LiveSessionOverpullDetectionServiceInterface;
@@ -20,6 +22,7 @@ use App\Service\LiveSession\OverpulledEnemyServiceInterface;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
@@ -648,7 +651,7 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
-    public function store_givenTheOwnerOfAnUnpublishedRoute_marksTheEnemyOverpulled(): void
+    public function store_givenTheSessionCreatorOnTheirUnpublishedRoute_marksTheEnemyOverpulled(): void
     {
         // Arrange
         $owner = $this->createUserWithUserRole();
@@ -656,6 +659,7 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
 
         try {
             $this->makeRouteUnpublishedAndOwnedBy($owner);
+            $this->makeSessionStartedBy($owner);
             $this->actingAs($owner);
 
             // Act
@@ -677,7 +681,7 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
-    public function store_givenAnotherUserOnAnUnpublishedRoute_returnsForbiddenAndSavesNothing(): void
+    public function store_givenTheSessionCreatorOnARouteTheyMayNotView_returnsForbiddenAndSavesNothing(): void
     {
         // Arrange
         $owner    = $this->createUserWithUserRole();
@@ -686,6 +690,7 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
 
         try {
             $this->makeRouteUnpublishedAndOwnedBy($owner);
+            $this->makeSessionStartedBy($stranger);
             $this->actingAs($stranger);
 
             // Act
@@ -708,7 +713,7 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
-    public function delete_givenTheOwnerOfAnUnpublishedRoute_unmarksTheEnemy(): void
+    public function delete_givenTheSessionCreatorOnTheirUnpublishedRoute_unmarksTheEnemy(): void
     {
         // Arrange
         $owner = $this->createUserWithUserRole();
@@ -717,6 +722,7 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
 
         try {
             $this->makeRouteUnpublishedAndOwnedBy($owner);
+            $this->makeSessionStartedBy($owner);
             $this->actingAs($owner);
 
             // Act
@@ -739,7 +745,7 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
-    public function delete_givenAnotherUserOnAnUnpublishedRoute_returnsForbiddenAndKeepsTheOverpull(): void
+    public function delete_givenTheSessionCreatorOnARouteTheyMayNotView_returnsForbiddenAndKeepsTheOverpull(): void
     {
         // Arrange
         $owner    = $this->createUserWithUserRole();
@@ -749,6 +755,7 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
 
         try {
             $this->makeRouteUnpublishedAndOwnedBy($owner);
+            $this->makeSessionStartedBy($stranger);
             $this->actingAs($stranger);
 
             // Act
@@ -768,6 +775,355 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
             $this->dungeonRoute->update(['author_id' => 1]);
             $stranger->delete();
             $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenTheSessionCreator_marksTheEnemyOverpulled(): void
+    {
+        // Arrange
+        $user  = $this->createUserWithUserRole();
+        $enemy = $this->distinctEnemies(1)->firstOrFail();
+
+        try {
+            $this->makeSessionStartedBy($user);
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->postJson($this->url(), [
+                'kill_zone_id' => $this->killZone->id,
+                'enemy_ids'    => [$enemy->id],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertSame(1, $this->overpulledEnemyQuery($enemy)->count());
+        } finally {
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenATeamMemberOfTheLowestRole_marksTheEnemyOverpulled(): void
+    {
+        // Arrange
+        $user  = $this->createUserWithUserRole();
+        $team  = $this->createTeamOfTheRoute();
+        $enemy = $this->distinctEnemies(1)->firstOrFail();
+
+        try {
+            $team->addMember($user, TeamUserRole::Member);
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->postJson($this->url(), [
+                'kill_zone_id' => $this->killZone->id,
+                'enemy_ids'    => [$enemy->id],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertSame(1, $this->overpulledEnemyQuery($enemy)->count());
+        } finally {
+            $team->delete();
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenAnAdminWhoDidNotStartTheSession_marksTheEnemyOverpulled(): void
+    {
+        // Arrange
+        $user  = $this->createUserWithUserRole();
+        $enemy = $this->distinctEnemies(1)->firstOrFail();
+
+        try {
+            $this->makeSessionStartedBy($user);
+            $this->actingAs(User::findOrFail(1));
+
+            // Act
+            $response = $this->postJson($this->url(), [
+                'kill_zone_id' => $this->killZone->id,
+                'enemy_ids'    => [$enemy->id],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertSame(1, $this->overpulledEnemyQuery($enemy)->count());
+        } finally {
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenAViewerOutsideTheRoutesTeam_returnsForbiddenAndSavesNothing(): void
+    {
+        // Arrange
+        $user  = $this->createUserWithUserRole();
+        $team  = $this->createTeamOfTheRoute();
+        $enemy = $this->distinctEnemies(1)->firstOrFail();
+
+        try {
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->postJson($this->url(), [
+                'kill_zone_id' => $this->killZone->id,
+                'enemy_ids'    => [$enemy->id],
+            ]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame(0, $this->overpulledEnemyQuery($enemy)->count());
+        } finally {
+            $team->delete();
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenAViewerOfARouteWithoutTeam_returnsForbiddenAndSavesNothing(): void
+    {
+        // Arrange
+        $user  = $this->createUserWithUserRole();
+        $enemy = $this->distinctEnemies(1)->firstOrFail();
+
+        try {
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->postJson($this->url(), [
+                'kill_zone_id' => $this->killZone->id,
+                'enemy_ids'    => [$enemy->id],
+            ]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame(0, $this->overpulledEnemyQuery($enemy)->count());
+        } finally {
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenAGuest_returnsUnauthorizedAndSavesNothing(): void
+    {
+        // Arrange
+        $enemy = $this->distinctEnemies(1)->firstOrFail();
+        Auth::logout();
+
+        // Act
+        $response = $this->postJson($this->url(), [
+            'kill_zone_id' => $this->killZone->id,
+            'enemy_ids'    => [$enemy->id],
+        ]);
+
+        // Assert
+        $response->assertUnauthorized();
+        $this->assertSame(0, $this->overpulledEnemyQuery($enemy)->count());
+    }
+
+    #[Test]
+    public function store_givenTheCreatorOfAnExpiredSession_returnsForbiddenAndSavesNothing(): void
+    {
+        // Arrange
+        $user  = $this->createUserWithUserRole();
+        $enemy = $this->distinctEnemies(1)->firstOrFail();
+
+        try {
+            $this->makeSessionStartedBy($user);
+            LiveSession::query()->whereKey($this->liveSession->id)->update(['expires_at' => now()->subHour()]);
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->postJson($this->url(), [
+                'kill_zone_id' => $this->killZone->id,
+                'enemy_ids'    => [$enemy->id],
+            ]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame(0, $this->overpulledEnemyQuery($enemy)->count());
+        } finally {
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenTheSessionCreator_unmarksTheEnemy(): void
+    {
+        // Arrange
+        $user  = $this->createUserWithUserRole();
+        $enemy = $this->distinctEnemies(1)->firstOrFail();
+        $this->markOverpulled(collect([$enemy]));
+
+        try {
+            $this->makeSessionStartedBy($user);
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->deleteJson($this->url(), [
+                'kill_zone_id' => $this->killZone->id,
+                'enemy_ids'    => [$enemy->id],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertSame(0, $this->overpulledEnemyQuery($enemy)->count());
+        } finally {
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenATeamMemberOfTheLowestRole_unmarksTheEnemy(): void
+    {
+        // Arrange
+        $user  = $this->createUserWithUserRole();
+        $team  = $this->createTeamOfTheRoute();
+        $enemy = $this->distinctEnemies(1)->firstOrFail();
+        $this->markOverpulled(collect([$enemy]));
+
+        try {
+            $team->addMember($user, TeamUserRole::Member);
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->deleteJson($this->url(), [
+                'kill_zone_id' => $this->killZone->id,
+                'enemy_ids'    => [$enemy->id],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertSame(0, $this->overpulledEnemyQuery($enemy)->count());
+        } finally {
+            $team->delete();
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenAnAdminWhoDidNotStartTheSession_unmarksTheEnemy(): void
+    {
+        // Arrange
+        $user  = $this->createUserWithUserRole();
+        $enemy = $this->distinctEnemies(1)->firstOrFail();
+        $this->markOverpulled(collect([$enemy]));
+
+        try {
+            $this->makeSessionStartedBy($user);
+            $this->actingAs(User::findOrFail(1));
+
+            // Act
+            $response = $this->deleteJson($this->url(), [
+                'kill_zone_id' => $this->killZone->id,
+                'enemy_ids'    => [$enemy->id],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertSame(0, $this->overpulledEnemyQuery($enemy)->count());
+        } finally {
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenAViewerOutsideTheRoutesTeam_returnsForbiddenAndKeepsTheOverpull(): void
+    {
+        // Arrange
+        $user  = $this->createUserWithUserRole();
+        $team  = $this->createTeamOfTheRoute();
+        $enemy = $this->distinctEnemies(1)->firstOrFail();
+        $this->markOverpulled(collect([$enemy]));
+
+        try {
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->deleteJson($this->url(), [
+                'kill_zone_id' => $this->killZone->id,
+                'enemy_ids'    => [$enemy->id],
+            ]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame(1, $this->overpulledEnemyQuery($enemy)->count());
+        } finally {
+            $team->delete();
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenAViewerOfARouteWithoutTeam_returnsForbiddenAndKeepsTheOverpull(): void
+    {
+        // Arrange
+        $user  = $this->createUserWithUserRole();
+        $enemy = $this->distinctEnemies(1)->firstOrFail();
+        $this->markOverpulled(collect([$enemy]));
+
+        try {
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->deleteJson($this->url(), [
+                'kill_zone_id' => $this->killZone->id,
+                'enemy_ids'    => [$enemy->id],
+            ]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame(1, $this->overpulledEnemyQuery($enemy)->count());
+        } finally {
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenAGuest_returnsUnauthorizedAndKeepsTheOverpull(): void
+    {
+        // Arrange
+        $enemy = $this->distinctEnemies(1)->firstOrFail();
+        $this->markOverpulled(collect([$enemy]));
+        Auth::logout();
+
+        // Act
+        $response = $this->deleteJson($this->url(), [
+            'kill_zone_id' => $this->killZone->id,
+            'enemy_ids'    => [$enemy->id],
+        ]);
+
+        // Assert
+        $response->assertUnauthorized();
+        $this->assertSame(1, $this->overpulledEnemyQuery($enemy)->count());
+    }
+
+    #[Test]
+    public function delete_givenTheCreatorOfAnExpiredSession_returnsForbiddenAndKeepsTheOverpull(): void
+    {
+        // Arrange
+        $user  = $this->createUserWithUserRole();
+        $enemy = $this->distinctEnemies(1)->firstOrFail();
+        $this->markOverpulled(collect([$enemy]));
+
+        try {
+            $this->makeSessionStartedBy($user);
+            LiveSession::query()->whereKey($this->liveSession->id)->update(['expires_at' => now()->subHour()]);
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->deleteJson($this->url(), [
+                'kill_zone_id' => $this->killZone->id,
+                'enemy_ids'    => [$enemy->id],
+            ]);
+
+            // Assert
+            $response->assertForbidden();
+            $this->assertSame(1, $this->overpulledEnemyQuery($enemy)->count());
+        } finally {
+            $user->delete();
         }
     }
 
@@ -886,6 +1242,25 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
             'expires_at'         => null,
             'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
         ]);
+    }
+
+    private function makeSessionStartedBy(User $user): void
+    {
+        $this->liveSession->update(['user_id' => $user->id]);
+    }
+
+    private function createTeamOfTheRoute(): Team
+    {
+        $team = Team::create([
+            'public_key'   => Team::generateRandomPublicKey(),
+            'name'         => fake()->unique()->company(),
+            'description'  => '',
+            'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
+            'default_role' => TeamUserRole::Member,
+        ]);
+        $this->dungeonRoute->update(['team_id' => $team->id]);
+
+        return $team;
     }
 
     private function createUserWithUserRole(): User

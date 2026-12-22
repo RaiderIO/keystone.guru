@@ -96,6 +96,7 @@ readonly class MapContextService implements MapContextServiceInterface
 
     public function createMapContextLiveSession(
         LiveSession    $liveSession,
+        bool           $mayMarkOverpulls,
         MapFacadeStyle $mapFacadeStyle,
         bool           $followKillZonePathWalkGraph,
         bool           $avoidKillZonePathAggro = false,
@@ -106,6 +107,7 @@ readonly class MapContextService implements MapContextServiceInterface
             $this->killZonePathService,
             $this->liveSessionStateService,
             $liveSession,
+            $mayMarkOverpulls,
             $mapFacadeStyle,
             $followKillZonePathWalkGraph,
             $avoidKillZonePathAggro,

@@ -166,13 +166,14 @@ export class KillZoneVisual {
     _onClick() {
         let currentMapState = this.map.getMapState();
         let newMapState = currentMapState;
+        let mapContext = getState().getMapContext();
 
         if (!(currentMapState instanceof EditMapState) &&
             !(currentMapState instanceof DeleteMapState) &&
             !(currentMapState instanceof RaidMarkerSelectMapState)) {
             if (this.isSelected()) {
                 newMapState = null;
-            } else if (getState().getMapContext() instanceof MapContextLiveSession) {
+            } else if (mapContext instanceof MapContextLiveSession && mapContext.mayMarkOverpulls()) {
                 newMapState = new SelectKillZoneEnemySelectionOverpull(this.map, this.owner);
             } else if (this.map.options.edit) {
                 newMapState = new EditKillZoneEnemySelection(this.map, this.owner);

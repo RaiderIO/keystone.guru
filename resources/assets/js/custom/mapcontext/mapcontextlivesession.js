@@ -37,6 +37,14 @@ export class MapContextLiveSession extends MapContextDungeonRoute {
     }
 
     /**
+     *
+     * @returns {Boolean} Whether this user may mark enemies as overpulled, or take a mark back
+     */
+    mayMarkOverpulls() {
+        return this._options.mayMarkOverpulls === true;
+    }
+
+    /**
      * @returns {LiveSessionState}
      */
     getLiveSessionState() {
