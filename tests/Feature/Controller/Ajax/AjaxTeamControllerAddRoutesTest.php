@@ -4,7 +4,11 @@ namespace Tests\Feature\Controller\Ajax;
 
 use App\Http\Requests\Team\TeamAddRoutesFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\DungeonRoute\DungeonRouteChange;
+use App\Models\Enemy;
+use App\Models\Floor\Floor;
 use App\Models\Laratrust\Role;
+use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\Team;
 use App\Models\Team\TeamUserRole;
@@ -24,6 +28,9 @@ use Tests\TestCases\AjaxPublicTestCase;
 final class AjaxTeamControllerAddRoutesTest extends AjaxPublicTestCase
 {
     private Team $team;
+
+    /** @var array<int, int> */
+    private array $mappingVersionIds = [];
 
     private User $moderator;
 
@@ -164,23 +171,89 @@ final class AjaxTeamControllerAddRoutesTest extends AjaxPublicTestCase
     }
 
     #[Test]
-    public function addRoutes_givenAnUnpublishedOwnRoute_assignsIt(): void
+    public function addRoutes_givenUnpublishedOwnRoutes_sharesTheOnesTheyMayPublishWithTheTeam(): void
     {
-        // Arrange - adding a single route never looks at its published state, and neither does the list
+        // Arrange
+        $unpublished   = ['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED], 'updated_at' => '2026-01-02 03:04:05'];
+        $complete      = $this->createRoute($this->moderator, $unpublished);
+        $incomplete    = $this->createRoute($this->moderator, $unpublished);
+        $published     = $this->createRoute($this->moderator, ['published_state_id' => PublishedState::ALL[PublishedState::WORLD]]);
+        $dungeonRoutes = [$complete, $incomplete, $published];
+
+        try {
+            $this->moveToOwnMappingVersion($complete, hasRequiredEnemy: false);
+            $this->moveToOwnMappingVersion($incomplete, hasRequiredEnemy: true);
+
+            // Act
+            $response = $this->post($this->teamRoutesUrl(), [
+                'dungeon_routes' => array_map(static fn(DungeonRoute $dungeonRoute): string => $dungeonRoute->public_key, $dungeonRoutes),
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertCount(3, $response->json('public_keys'));
+            $this->assertSame([$incomplete->public_key], $response->json('unpublished_public_keys'));
+            foreach ($dungeonRoutes as $dungeonRoute) {
+                $this->assertSame($this->team->id, $this->teamIdOf($dungeonRoute));
+            }
+            $this->assertSame(PublishedState::TEAM, self::freshModel($complete)->published);
+            $this->assertSame(PublishedState::UNPUBLISHED, self::freshModel($incomplete)->published);
+            $this->assertSame(PublishedState::WORLD, self::freshModel($published)->published);
+            $this->assertSame('2026-01-02 03:04:05', self::freshModel($complete)->updated_at->toDateTimeString());
+            $this->assertDatabaseHas('dungeon_route_changes', [
+                'dungeon_route_id' => $complete->id,
+                'user_id'          => $this->moderator->id,
+                'team_id'          => $this->team->id,
+            ]);
+        } finally {
+            $this->deleteRoutesAndMappingVersions($dungeonRoutes);
+        }
+    }
+
+    #[Test]
+    public function addRoutes_givenAnUnpublishedRouteAlreadyOnTheTeam_keepsItUnpublished(): void
+    {
+        // Arrange
         $dungeonRoute = $this->createRoute($this->moderator, [
+            'team_id'            => $this->team->id,
             'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
         ]);
 
         try {
+            $this->moveToOwnMappingVersion($dungeonRoute, hasRequiredEnemy: false);
+
             // Act
             $response = $this->post($this->teamRoutesUrl(), ['dungeon_routes' => [$dungeonRoute->public_key]]);
 
             // Assert
             $response->assertOk();
-            $this->assertSame([$dungeonRoute->public_key], $response->json('public_keys'));
-            $this->assertSame($this->team->id, $this->teamIdOf($dungeonRoute));
+            $response->assertExactJson(['public_keys' => [], 'unpublished_public_keys' => []]);
+            $this->assertSame(PublishedState::UNPUBLISHED, self::freshModel($dungeonRoute)->published);
         } finally {
-            $dungeonRoute->delete();
+            $this->deleteRoutesAndMappingVersions([$dungeonRoute]);
+        }
+    }
+
+    #[Test]
+    public function addRoute_givenAnUnpublishedOwnRoute_sharesItWithTheTeam(): void
+    {
+        // Arrange
+        $dungeonRoute = $this->createRoute($this->moderator, [
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+
+        try {
+            $this->moveToOwnMappingVersion($dungeonRoute, hasRequiredEnemy: false);
+
+            // Act
+            $response = $this->post(sprintf('%s/%s', $this->teamRoutesUrl(), $dungeonRoute->public_key));
+
+            // Assert
+            $response->assertNoContent();
+            $this->assertSame($this->team->id, $this->teamIdOf($dungeonRoute));
+            $this->assertSame(PublishedState::TEAM, self::freshModel($dungeonRoute)->published);
+        } finally {
+            $this->deleteRoutesAndMappingVersions([$dungeonRoute]);
         }
     }
 
@@ -402,6 +475,58 @@ final class AjaxTeamControllerAddRoutesTest extends AjaxPublicTestCase
             'team_id'    => null,
             'expires_at' => null,
         ], $attributes));
+    }
+
+    /**
+     * The factory picks any dungeon, whose seeded mapping may or may not require enemies. A mapping version of its own
+     * settles whether the route may be published.
+     */
+    private function moveToOwnMappingVersion(DungeonRoute $dungeonRoute, bool $hasRequiredEnemy): void
+    {
+        $current = $dungeonRoute->mappingVersion;
+        self::assertNotNull($current);
+
+        // insertGetId() skips the created hook, which copies the dungeon's current mapping into the new version
+        $mappingVersionId = MappingVersion::insertGetId([
+            'game_version_id'                 => $current->game_version_id,
+            'dungeon_id'                      => $dungeonRoute->dungeon_id,
+            'version'                         => $current->version + 1,
+            'enemy_forces_required'           => $current->enemy_forces_required,
+            'enemy_forces_required_teeming'   => $current->enemy_forces_required_teeming,
+            'enemy_forces_shrouded'           => $current->enemy_forces_shrouded,
+            'enemy_forces_shrouded_zul_gamux' => $current->enemy_forces_shrouded_zul_gamux,
+            'timer_max_seconds'               => $current->timer_max_seconds,
+        ]);
+        $this->mappingVersionIds[] = $mappingVersionId;
+
+        if ($hasRequiredEnemy) {
+            Enemy::create([
+                'mapping_version_id' => $mappingVersionId,
+                'floor_id'           => Floor::query()->where('dungeon_id', $dungeonRoute->dungeon_id)->firstOrFail()->id,
+                'npc_id'             => null,
+                'teeming'            => null,
+                'required'           => true,
+                'lat'                => 0,
+                'lng'                => 0,
+            ]);
+        }
+
+        DungeonRoute::query()->whereKey($dungeonRoute->id)->toBase()->update(['mapping_version_id' => $mappingVersionId, 'teeming' => false]);
+    }
+
+    /**
+     * @param array<int, DungeonRoute> $dungeonRoutes
+     */
+    private function deleteRoutesAndMappingVersions(array $dungeonRoutes): void
+    {
+        foreach ($dungeonRoutes as $dungeonRoute) {
+            DungeonRouteChange::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+        }
+
+        // Both are SeederModels, whose own delete() is refused
+        Enemy::query()->whereIn('mapping_version_id', $this->mappingVersionIds)->delete();
+        MappingVersion::query()->whereIn('id', $this->mappingVersionIds)->delete();
     }
 
     private function teamIdOf(DungeonRoute $dungeonRoute): ?int

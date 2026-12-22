@@ -122,8 +122,9 @@ final class AjaxDungeonRouteControllerListAvailableForTeamTest extends AjaxPubli
         $addable     = $this->createRoute($this->moderator);
         $onThisTeam  = $this->createRoute($this->moderator, ['team_id' => $this->team->id]);
         $onOtherTeam = $this->createRoute($this->moderator, ['team_id' => $otherTeam->id]);
-        $unpublished = $this->createRoute($this->moderator, [
-            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        $draft       = $this->createRoute($this->moderator, [
+            'published_state_id'          => PublishedState::ALL[PublishedState::UNPUBLISHED],
+            'upgrade_of_dungeon_route_id' => $onOtherTeam->id,
         ]);
 
         try {
@@ -137,8 +138,56 @@ final class AjaxDungeonRouteControllerListAvailableForTeamTest extends AjaxPubli
             $addable->delete();
             $onThisTeam->delete();
             $onOtherTeam->delete();
-            $unpublished->delete();
+            $draft->delete();
             $otherTeam->delete();
+        }
+    }
+
+    #[Test]
+    public function get_givenAnUnpublishedOwnRoute_listsItAsUnpublished(): void
+    {
+        // Arrange
+        $ownRoute = $this->createRoute($this->moderator, [
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+        $memberRoute = $this->createRoute($this->member, [
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+
+        try {
+            // Act
+            $response = $this->get($this->availableForTeamQuery());
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame([$ownRoute->public_key], array_column($response->json('data'), 'public_key'));
+            $response->assertJsonPath('data.0.published', PublishedState::UNPUBLISHED);
+        } finally {
+            $ownRoute->delete();
+            $memberRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function get_givenTheTeamsOwnRoutes_leavesUnpublishedOnesOut(): void
+    {
+        // Arrange
+        $published   = $this->createRoute($this->moderator, ['team_id' => $this->team->id]);
+        $unpublished = $this->createRoute($this->moderator, [
+            'team_id'            => $this->team->id,
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+
+        try {
+            // Act
+            $response = $this->get($this->teamRoutesQuery(available: false));
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame([$published->public_key], array_column($response->json('data'), 'public_key'));
+        } finally {
+            $published->delete();
+            $unpublished->delete();
         }
     }
 
@@ -193,6 +242,11 @@ final class AjaxDungeonRouteControllerListAvailableForTeamTest extends AjaxPubli
 
     private function availableForTeamQuery(): string
     {
+        return $this->teamRoutesQuery(available: true);
+    }
+
+    private function teamRoutesQuery(bool $available): string
+    {
         return sprintf('/ajax/routes?%s', http_build_query([
             'draw'    => 1,
             'start'   => 0,
@@ -209,7 +263,7 @@ final class AjaxDungeonRouteControllerListAvailableForTeamTest extends AjaxPubli
             'order'           => [['column' => 0, 'dir' => 'asc']],
             'search'          => ['value' => '', 'regex' => 'false'],
             'team_public_key' => $this->team->public_key,
-            'available'       => 1,
+            'available'       => (int)$available,
         ]));
     }
 }

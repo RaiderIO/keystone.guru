@@ -348,6 +348,22 @@ final class PickerTest extends PublicTestCase
     }
 
     #[Test]
+    public function render_givenTheSourceScope_saysWhatAddingAnUnpublishedRouteDoesOnlyForATeam(): void
+    {
+        // Arrange
+        $team = new Team(['name' => 'Picker Raiders', 'public_key' => 'abc1234']);
+        $note = __('view_common.dungeonroute.picker.unpublished_team_note');
+
+        // Act
+        [$teamHtml] = $this->renderPicker(['sourceScope' => 'mine_without_team', 'sourceTeam' => $team]);
+        [$mineHtml] = $this->renderPicker(['sourceScope' => 'mine']);
+
+        // Assert
+        $this->assertStringContainsString($note, $teamHtml);
+        $this->assertStringNotContainsString($note, $mineHtml);
+    }
+
+    #[Test]
     public function render_givenTheMineWithoutTeamScopeWithoutATeam_throws(): void
     {
         // Arrange

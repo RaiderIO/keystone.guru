@@ -2,7 +2,7 @@ import type {Api, ColumnOptions} from 'datatables.net';
 import {copyToClipboard, getHandlebarsDefaultVariables} from '../../util.ts';
 import {VanityKeyField} from '../../vanitykeyfield.ts';
 import {InlineCode} from '../inlinecode.ts';
-import {guardedAjaxClick, showConfirmYesCancel, showErrorNotification, showInfoNotification, showSuccessNotification} from '../layouts/app.ts';
+import {guardedAjaxClick, showConfirmYesCancel, showErrorNotification, showInfoNotification, showSuccessNotification, showWarningNotification} from '../layouts/app.ts';
 
 export interface TeamEditMember {
     user_id: number;
@@ -36,7 +36,6 @@ export interface TeamEditOptions {
     addRouteBtnSelector: string;
     deleteTeamSelector: string;
     dungeonrouteFilterSelector: string;
-    defaultRoleSelector: string;
     teamMembersTableSelector: string;
     detailsMethodInputSelector: string;
     detailsFormSelector: string;
@@ -87,6 +86,7 @@ export class TeamEdit extends InlineCode {
             clickEvent.preventDefault();
         });
 
+        this._bindTeamMembersTable();
         this.refreshTeamMembersTable();
 
         // Fix members data table being in a separate tab ignoring width
@@ -99,36 +99,63 @@ export class TeamEdit extends InlineCode {
 
             $.fn.dataTable.tables({visible: true, api: true}).columns.adjust();
         });
+    }
 
-        $('select.role_selection').bind('change', function (e) {
-            $.ajax({
-                type: 'PUT',
-                url: `/ajax/team/${self.options.teamPublicKey}/changerole`,
-                dataType: 'json',
-                data: {
-                    username: $(this).data('username'),
-                    role: $(this).val()
-                },
-                success: function () {
-                    showSuccessNotification(lang.get('js.change_role_success'));
-                }
+    /**
+     * Only the rows of the current page are in the document, and rebuilding the table replaces all of them, so the
+     * handlers sit on the table itself.
+     * @private
+     */
+    _bindTeamMembersTable() {
+        let self = this;
+
+        $(this.options.teamMembersTableSelector)
+            .on('draw.dt', function () {
+                refreshSelectPickers();
+            })
+            .on('change', 'select.role_selection', function () {
+                self._changeRole(`${$(this).data('username')}`, `${$(this).val()}`);
+            })
+            .on('click', '.ad_free_giveaway_add', function () {
+                self._grantAdFreeGiveaway(parseInt($(this).data('userid')), true, this);
+            })
+            .on('click', '.ad_free_giveaway_remove', function () {
+                self._grantAdFreeGiveaway(parseInt($(this).data('userid')), false, this);
+            })
+            .on('click', '.remove_user_btn', function () {
+                self._confirmRemoveMember(parseInt($(this).data('userid')));
+            })
+            .on('click', '.leave_team_btn', function () {
+                self._confirmLeaveTeam(parseInt($(this).data('userid')));
             });
-        });
+    }
 
-        $(this.options.defaultRoleSelector).bind('change', function (e) {
-            $.ajax({
-                type: 'PUT',
-                url: `/ajax/team/${self.options.teamPublicKey}/changedefaultrole`,
-                dataType: 'json',
-                data: {
-                    default_role: $(this).val()
-                },
-                success: function () {
-                    showSuccessNotification(lang.get('js.change_default_role_success'));
+    /**
+     * @private
+     */
+    _changeRole(username: string, role: string) {
+        let self = this;
+
+        $.ajax({
+            type: 'PUT',
+            url: `/ajax/team/${this.options.teamPublicKey}/changerole`,
+            dataType: 'json',
+            data: {
+                username: username,
+                role: role
+            },
+            success: function () {
+                let member = self.options.data.find(candidate => candidate.name === username);
+                if (typeof member !== 'undefined') {
+                    member.role = role;
                 }
-            });
-        });
 
+                showSuccessNotification(lang.get('js.change_role_success'));
+            }
+        }).fail(function () {
+            // Puts the dropdown back on the role the member still has
+            self._dt?.rows().invalidate().draw(false);
+        });
     }
 
     /**
@@ -170,7 +197,7 @@ export class TeamEdit extends InlineCode {
     /**
      * @private
      */
-    _onRoutesAdded(result: {publicKeys: string[], response: {public_keys: string[]} | undefined}) {
+    _onRoutesAdded(result: {publicKeys: string[], response: {public_keys: string[], unpublished_public_keys?: string[]} | undefined}) {
         let self = this;
 
         // Routes that were on the team already are not the drawer's to undo
@@ -183,7 +210,14 @@ export class TeamEdit extends InlineCode {
             return;
         }
 
-        showSuccessNotification(this._getRoutesAddedText(addedPublicKeys.length), {
+        let text = this._getRoutesAddedText(addedPublicKeys.length);
+        let unpublishedCount = result.response?.unpublished_public_keys?.length ?? 0;
+        if (unpublishedCount > 0) {
+            text += `<br>${lang.get(`js.team_add_routes_unpublished_${unpublishedCount === 1 ? 'one' : 'many'}`, {count: unpublishedCount})}`;
+        }
+
+        let showNotification = unpublishedCount > 0 ? showWarningNotification : showSuccessNotification;
+        showNotification(text, {
             timeout: 8000,
             buttons: [
                 Noty.button(lang.get('js.team_add_routes_undo_label'), 'btn btn-sm btn-light', function (n: Noty) {
@@ -298,7 +332,7 @@ export class TeamEdit extends InlineCode {
                 _method: 'DELETE'
             },
             dataType: 'json',
-            failed: function () {
+            error: function () {
                 if (add) {
                     showErrorNotification(lang.get('js.ad_free_giveaway_add_failed'));
                 } else {
@@ -317,7 +351,7 @@ export class TeamEdit extends InlineCode {
                     window.location.reload();
                 }, 2000);
             }
-        } as JQuery.AjaxSettings);
+        });
     }
 
     _removeUserFromTeam(userId: number) {
@@ -362,6 +396,36 @@ export class TeamEdit extends InlineCode {
     }
 
     /**
+     * The roles the current user may give the member, or just the member's role when they may not change it.
+     * @private
+     */
+    _renderAssignableRoles(row: TeamEditMember): string {
+        let roles = row.assignable_roles
+            .map(assignableRole => this._getIcon(assignableRole))
+            .filter((icon): icon is TeamRoleIcon => icon !== false);
+        let isSelf = this.options.currentUserName === row.name;
+
+        if (roles.length === 0) {
+            // Every role a member can have has an icon
+            let icon = (this._getIcon(row.role) as TeamRoleIcon);
+
+            return Handlebars.templates['team_member_table_permissions_self_template']($.extend({}, getHandlebarsDefaultVariables(), {
+                icon: icon.icon,
+                label: icon.label,
+                self: isSelf
+            }));
+        }
+
+        return Handlebars.templates['team_member_table_permissions_template']($.extend({}, getHandlebarsDefaultVariables(), {
+            username: row.name,
+            role: row.role,
+            is_admin: row.role === 'admin',
+            roles: roles,
+            self: isSelf
+        }));
+    }
+
+    /**
      * Refreshes the table with the current data.
      */
     refreshTeamMembersTable() {
@@ -394,50 +458,7 @@ export class TeamEdit extends InlineCode {
                 'title': lang.get('js.assignable_roles_label'),
                 'width': '20%',
                 'render': function (data: any, type: string, row: TeamEditMember, meta: object) {
-                    let roles: TeamRoleIcon[] = [];
-
-                    // Match the valid roles with roles above
-                    let assignableRoles = row.assignable_roles;
-                    for (let roleIndex in assignableRoles) {
-                        if (assignableRoles.hasOwnProperty(roleIndex)) {
-                            // Fetch the role..
-                            let assignableRole = assignableRoles[roleIndex];
-
-                            let icon = self._getIcon(assignableRole);
-                            if (icon !== false) {
-                                roles.push(icon);
-                            }
-                        }
-                    }
-
-                    let result;
-                    if (roles.length === 0) {
-                        // Every role a member can have has an icon
-                        let icon = (self._getIcon(data) as TeamRoleIcon);
-
-                        // Handlebars the entire thing
-                        let template = Handlebars.templates['team_member_table_permissions_self_template'];
-                        let templateData = $.extend({}, getHandlebarsDefaultVariables(), {
-                            icon: icon.icon,
-                            label: icon.label,
-                            self: self.options.currentUserName === row.name
-                        });
-
-                        result = template(templateData);
-                    } else {
-                        // Handlebars the entire thing
-                        let template = Handlebars.templates['team_member_table_permissions_template'];
-                        let templateData = $.extend({}, getHandlebarsDefaultVariables(), {
-                            username: row.name,
-                            role: row.role,
-                            is_admin: row.role === 'admin',
-                            roles: roles,
-                            self: self.options.currentUserName === row.name
-                        });
-
-                        result = template(templateData);
-                    }
-                    return result;
+                    return self._renderAssignableRoles(row);
                 },
                 'orderable': false
             });
@@ -495,22 +516,6 @@ export class TeamEdit extends InlineCode {
                 'emptyTable': lang.get('js.datatable_no_members_in_table')
             })
         } as any));
-
-        $('.ad_free_giveaway_add').unbind('click').bind('click', function (e) {
-            self._grantAdFreeGiveaway(parseInt($(this).data('userid')), true, this);
-        });
-
-        $('.ad_free_giveaway_remove').unbind('click').bind('click', function (e) {
-            self._grantAdFreeGiveaway(parseInt($(this).data('userid')), false, this);
-        });
-
-        $('.remove_user_btn').unbind('click').bind('click', function (e) {
-            self._confirmRemoveMember(parseInt($(this).data('userid')));
-        });
-
-        $('.leave_team_btn').unbind('click').bind('click', function (e) {
-            self._confirmLeaveTeam(parseInt($(this).data('userid')));
-        });
     }
 
     /**

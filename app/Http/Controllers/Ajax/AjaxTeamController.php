@@ -11,8 +11,10 @@ use App\Http\Requests\Team\TeamChangeRoleFormRequest;
 use App\Http\Requests\Team\TeamRemoveRouteFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
+use App\Models\PublishedState;
 use App\Models\Team;
 use App\Models\User;
+use App\Service\DungeonRoute\DungeonRouteServiceInterface;
 use App\Service\Patreon\PatreonServiceInterface;
 use App\Service\Team\TeamMemberServiceInterface;
 use Exception;
@@ -41,11 +43,22 @@ class AjaxTeamController extends Controller
     }
 
     /**
-     * @throws Exception
+     * @throws Throwable
      */
-    public function addRoute(TeamAddRouteFormRequest $request, Team $team, DungeonRoute $dungeonroute): Response
-    {
-        $team->addRoute($dungeonroute);
+    public function addRoute(
+        TeamAddRouteFormRequest      $request,
+        Team                         $team,
+        DungeonRoute                 $dungeonroute,
+        DungeonRouteServiceInterface $dungeonRouteService,
+    ): Response {
+        /** @var User $user */
+        $user = $request->user();
+
+        DB::transaction(static function () use ($team, $dungeonroute, $dungeonRouteService, $user): void {
+            if ($team->addRoute($dungeonroute)) {
+                $dungeonRouteService->publishToTeam($dungeonroute, $user);
+            }
+        });
 
         return response()->noContent();
     }
@@ -56,22 +69,41 @@ class AjaxTeamController extends Controller
      *
      * @throws Throwable
      */
-    public function addRoutes(TeamAddRoutesFormRequest $request, Team $team): JsonResponse
-    {
+    public function addRoutes(
+        TeamAddRoutesFormRequest     $request,
+        Team                         $team,
+        DungeonRouteServiceInterface $dungeonRouteService,
+    ): JsonResponse {
         $dungeonRoutes = $request->dungeonRoutes();
+        /** @var User $user */
+        $user = $request->user();
 
-        $addedPublicKeys = DB::transaction(static function () use ($team, $dungeonRoutes): array {
-            $addedPublicKeys = [];
+        // The publish rules read every enemy of a route's mapping version; loaded here, routes of one version share them
+        $dungeonRoutes->where('published_state_id', PublishedState::ALL[PublishedState::UNPUBLISHED])
+            ->loadMissing('mappingVersion.enemies');
+
+        [$addedPublicKeys, $unpublishedPublicKeys] = DB::transaction(static function () use ($team, $dungeonRoutes, $dungeonRouteService, $user): array {
+            $addedPublicKeys       = [];
+            $unpublishedPublicKeys = [];
             foreach ($dungeonRoutes as $dungeonRoute) {
-                if ($team->addRoute($dungeonRoute)) {
-                    $addedPublicKeys[] = $dungeonRoute->public_key;
+                if (!$team->addRoute($dungeonRoute)) {
+                    continue;
+                }
+
+                $addedPublicKeys[] = $dungeonRoute->public_key;
+                if (!$dungeonRouteService->publishToTeam($dungeonRoute, $user)) {
+                    $unpublishedPublicKeys[] = $dungeonRoute->public_key;
                 }
             }
 
-            return $addedPublicKeys;
+            return [$addedPublicKeys, $unpublishedPublicKeys];
         });
 
-        return response()->json(['public_keys' => $addedPublicKeys]);
+        return response()->json([
+            'public_keys' => $addedPublicKeys,
+            // On the team, but not visible to it until their author publishes them
+            'unpublished_public_keys' => $unpublishedPublicKeys,
+        ]);
     }
 
     /**
