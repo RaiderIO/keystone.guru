@@ -1,22 +1,22 @@
 import {LEAFLET_PANE_OVERLAY, MAP_OBJECT_GROUP_WALK_GRAPH, WALK_GRAPH_LAYER_STYLE_AREA, c} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
+import type {Floor} from '../../types/mapping.d.ts';
+import type {RemoteMapObject} from './mapobjectgroup.ts';
 
-/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
+export interface WalkGraphFloorResponse {
+    run_count: number;
+    min_runs: number;
+    max_run_count: number;
+    /** [runCount, fromLat, fromLng, toLat, toLng] */
+    segments: number[][];
+}
 
-/**
- * @typedef {Object} WalkGraphFloorResponse
- * @property {Number} run_count
- * @property {Number} min_runs
- * @property {Number} max_run_count
- * @property {Array<Array<Number>>} segments [runCount, fromLat, fromLng, toLat, toLng]
- */
-
-/**
- * @typedef {Object} WalkGraphFloorAreaResponse
- * @property {Number} run_count
- * @property {Number} min_runs
- * @property {L.LatLngTuple[][]} rings Closed rings of [lat, lng]; a ring winding against the one around it is a hole in it
- */
+export interface WalkGraphFloorAreaResponse {
+    run_count: number;
+    min_runs: number;
+    /** Closed rings of [lat, lng]; a ring winding against the one around it is a hole in it */
+    rings: L.LatLngTuple[][];
+}
 
 /**
  * Draws where players walked on the current floor, built from combat logs. Holds no map objects: the floor's walk graph
@@ -24,31 +24,32 @@ import {MapObjectGroup} from './mapobjectgroup.js';
  * every walked segment as one polyline per shading band, or the outline of the walkable area as one polygon.
  */
 export class WalkGraphMapObjectGroup extends MapObjectGroup {
+    declare _style: string;
+    declare _responsesByFloorId: Record<number, WalkGraphFloorResponse | WalkGraphFloorAreaResponse>;
+    declare _requestedFloorIds: Record<number, boolean>;
+    declare _drawnLayerGroup: L.LayerGroup | null;
+    declare _drawnFloorId: number | null;
+    declare _canvasRenderer: L.Canvas | null;
+
     /**
-     * @param {MapObjectGroupManager} manager
-     * @param {String} style WALK_GRAPH_LAYER_STYLE_SEGMENTS or WALK_GRAPH_LAYER_STYLE_AREA
+     * @param style WALK_GRAPH_LAYER_STYLE_SEGMENTS or WALK_GRAPH_LAYER_STYLE_AREA
      */
-    constructor(manager, style) {
+    constructor(manager: MapObjectGroupManager, style: string) {
         super(manager, MAP_OBJECT_GROUP_WALK_GRAPH, false);
 
         this.fa_class = 'fa-shoe-prints';
 
-        /** @type {String} */
         this._style = style;
 
-        /** @type {Object.<Number, WalkGraphFloorResponse|WalkGraphFloorAreaResponse>} */
         this._responsesByFloorId = {};
 
-        /** @type {Object.<Number, Boolean>} */
         this._requestedFloorIds = {};
 
-        /** @type {L.LayerGroup|null} The layer group the current floor was last drawn into */
+        /** The layer group the current floor was last drawn into */
         this._drawnLayerGroup = null;
 
-        /** @type {Number|null} */
         this._drawnFloorId = null;
 
-        /** @type {L.Canvas|null} */
         this._canvasRenderer = null;
     }
 
@@ -62,7 +63,7 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      */
-    _getRawObjects() {
+    _getRawObjects(): RemoteMapObject[] {
         return [];
     }
 
@@ -76,7 +77,7 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      */
-    setVisibility(visible) {
+    setVisibility(visible: boolean) {
         super.setVisibility(visible);
 
         // Also called from the base constructor, when this group's own fields are still unset
@@ -102,7 +103,7 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
      * @private
      */
     _showCurrentFloor() {
-        let floorId = /** @type {Floor} */ (getState().getCurrentFloor()).id;
+        let floorId = (getState().getCurrentFloor() as Floor).id;
 
         if (this._responsesByFloorId.hasOwnProperty(floorId)) {
             this._draw(floorId, this._responsesByFloorId[floorId]);
@@ -118,10 +119,9 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
     }
 
     /**
-     * @param {Number} floorId
      * @private
      */
-    _fetch(floorId) {
+    _fetch(floorId: number) {
         let isAreaStyle = this._style === WALK_GRAPH_LAYER_STYLE_AREA;
 
         $.ajax({
@@ -136,7 +136,7 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
                 this._notifyWhenIncomplete(response);
 
                 // The user may have moved on to another floor, or hidden the group, while this was loading
-                if (this._visible && /** @type {Floor} */ (getState().getCurrentFloor()).id === floorId) {
+                if (this._visible && (getState().getCurrentFloor() as Floor).id === floorId) {
                     this._draw(floorId, response);
                 }
             },
@@ -148,10 +148,9 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
     }
 
     /**
-     * @param {WalkGraphFloorResponse|WalkGraphFloorAreaResponse} response
      * @private
      */
-    _notifyWhenIncomplete(response) {
+    _notifyWhenIncomplete(response: WalkGraphFloorResponse | WalkGraphFloorAreaResponse) {
         if (response.run_count > 0 && response.run_count < response.min_runs) {
             showInfoNotification(lang.get('js.walkgraph_incomplete', {
                 runCount: String(response.run_count),
@@ -161,11 +160,9 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
     }
 
     /**
-     * @param {Number} floorId
-     * @param {WalkGraphFloorResponse|WalkGraphFloorAreaResponse} response
      * @private
      */
-    _draw(floorId, response) {
+    _draw(floorId: number, response: WalkGraphFloorResponse | WalkGraphFloorAreaResponse) {
         // The map rebuilds the layer group on every refresh, so an unchanged one still holds this floor's drawing
         if (this._drawnLayerGroup === this.layerGroup && this._drawnFloorId === floorId) {
             return;
@@ -174,9 +171,9 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
         this.layerGroup.clearLayers();
 
         if (this._style === WALK_GRAPH_LAYER_STYLE_AREA) {
-            this._drawArea(/** @type {WalkGraphFloorAreaResponse} */ (response));
+            this._drawArea(response as WalkGraphFloorAreaResponse);
         } else {
-            this._drawSegments(/** @type {WalkGraphFloorResponse} */ (response));
+            this._drawSegments(response as WalkGraphFloorResponse);
         }
 
         this._drawnLayerGroup = this.layerGroup;
@@ -184,10 +181,9 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
     }
 
     /**
-     * @param {WalkGraphFloorAreaResponse} response
      * @private
      */
-    _drawArea(response) {
+    _drawArea(response: WalkGraphFloorAreaResponse) {
         if (response.rings.length === 0) {
             return;
         }
@@ -208,10 +204,9 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
     }
 
     /**
-     * @param {WalkGraphFloorResponse} response
      * @private
      */
-    _drawSegments(response) {
+    _drawSegments(response: WalkGraphFloorResponse) {
         let bands = c.map.walkgraph.bands;
         let segmentsByBand = this._getSegmentsByBand(response, bands.length);
         for (let i = 0; i < bands.length; i++) {
@@ -233,13 +228,11 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
      * Splits the segments into bands by how many runs walked them, on a log scale: a few corridors carry most runs,
      * and a linear scale would leave everything else in the faintest band.
      *
-     * @param {WalkGraphFloorResponse} response
-     * @param {Number} bandCount
-     * @returns {L.LatLngTuple[][][]} Per band, the [[fromLat, fromLng], [toLat, toLng]] of its segments
+     * @returns Per band, the [[fromLat, fromLng], [toLat, toLng]] of its segments
      * @private
      */
-    _getSegmentsByBand(response, bandCount) {
-        let segmentsByBand = [];
+    _getSegmentsByBand(response: WalkGraphFloorResponse, bandCount: number): L.LatLngTuple[][][] {
+        let segmentsByBand: L.LatLngTuple[][][] = [];
         for (let i = 0; i < bandCount; i++) {
             segmentsByBand.push([]);
         }
@@ -256,10 +249,9 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
     }
 
     /**
-     * @returns {L.Canvas}
      * @private
      */
-    _getCanvasRenderer() {
+    _getCanvasRenderer(): L.Canvas {
         if (this._canvasRenderer === null) {
             this._canvasRenderer = L.canvas({pane: this._getMapPane()});
         }

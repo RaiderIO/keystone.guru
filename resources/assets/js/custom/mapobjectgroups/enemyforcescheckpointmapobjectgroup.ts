@@ -1,11 +1,9 @@
 import {MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
+import type {RemoteMapObject} from './mapobjectgroup.ts';
 
-/**
- * @extends {MapObjectGroup<EnemyForcesCheckpoint>}
- */
-export class EnemyForcesCheckpointMapObjectGroup extends MapObjectGroup {
-    constructor(manager, editable) {
+export class EnemyForcesCheckpointMapObjectGroup extends MapObjectGroup<EnemyForcesCheckpoint> {
+    constructor(manager: MapObjectGroupManager, editable: boolean) {
         super(manager, MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT, editable);
 
         this.fa_class = 'fa-percent';
@@ -14,14 +12,14 @@ export class EnemyForcesCheckpointMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      **/
-    _getRawObjects() {
+    _getRawObjects(): RemoteMapObject[] {
         return getState().getMapContext().getEnemyForcesCheckpoints();
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject) {
+    _createLayer(remoteMapObject: RemoteMapObject): L.Marker {
         console.assert(this instanceof EnemyForcesCheckpointMapObjectGroup, 'this is not an EnemyForcesCheckpointMapObjectGroup', this);
 
         let layer = new LeafletEnemyForcesCheckpointMarker();
@@ -33,7 +31,7 @@ export class EnemyForcesCheckpointMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      */
-    _createMapObject(layer, options = {}) {
+    _createMapObject(layer: L.Marker | null, options: Record<string, any> = {}): EnemyForcesCheckpoint {
         console.assert(this instanceof EnemyForcesCheckpointMapObjectGroup, 'this is not an EnemyForcesCheckpointMapObjectGroup', this);
 
         if (getState().isMapAdmin()) {

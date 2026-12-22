@@ -1,13 +1,10 @@
 import {MAP_OBJECT_GROUP_DUNGEON_TRANSPORT} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
+import type {Floor} from '../../types/mapping.d.ts';
+import type {RemoteMapObject} from './mapobjectgroup.ts';
 
-/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
-
-/**
- * @extends {MapObjectGroup<DungeonTransport>}
- */
-export class DungeonTransportMapObjectGroup extends MapObjectGroup {
-    constructor(manager, editable) {
+export class DungeonTransportMapObjectGroup extends MapObjectGroup<DungeonTransport> {
+    constructor(manager: MapObjectGroupManager, editable: boolean) {
         super(manager, MAP_OBJECT_GROUP_DUNGEON_TRANSPORT, editable);
 
         this.fa_class = 'fa-ship';
@@ -35,8 +32,8 @@ export class DungeonTransportMapObjectGroup extends MapObjectGroup {
             return;
         }
 
-        let latLng = /** @type {L.Marker} */ (dungeonTransport.layer).getLatLng();
-        if (dungeonTransport.isOnFloor(/** @type {Floor} */ (state.getCurrentFloor()))) {
+        let latLng = (dungeonTransport.layer as L.Marker).getLatLng();
+        if (dungeonTransport.isOnFloor(state.getCurrentFloor() as Floor)) {
             this.manager.map.leafletMap.panTo(latLng);
         } else {
             state.setFloorId(dungeonTransport.floor_id, [latLng.lat, latLng.lng]);
@@ -46,14 +43,14 @@ export class DungeonTransportMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      **/
-    _getRawObjects() {
+    _getRawObjects(): RemoteMapObject[] {
         return getState().getMapContext().getDungeonTransports();
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject) {
+    _createLayer(remoteMapObject: RemoteMapObject): L.Marker {
         console.assert(this instanceof DungeonTransportMapObjectGroup, 'this is not a DungeonTransportMapObjectGroup', this);
         let layer = new LeafletIconMarker();
         layer.setLatLng(L.latLng(remoteMapObject.lat, remoteMapObject.lng));
@@ -63,7 +60,7 @@ export class DungeonTransportMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      */
-    _createMapObject(layer, options = {}) {
+    _createMapObject(layer: L.Marker | null, options: Record<string, any> = {}): DungeonTransport {
         console.assert(this instanceof DungeonTransportMapObjectGroup, 'this is not a DungeonTransportMapObjectGroup', this);
 
         if (getState().isMapAdmin()) {

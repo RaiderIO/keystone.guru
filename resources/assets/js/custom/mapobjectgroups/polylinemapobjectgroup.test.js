@@ -1,4 +1,4 @@
-import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
+import {PolylineMapObjectGroup} from './polylinemapobjectgroup.ts';
 
 const {signalsOf} = require('../../test/signals');
 // ---------------------------------------------------------------------------

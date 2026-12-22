@@ -1,7 +1,7 @@
 import {Signalable} from '../signalable.ts';
 import type {SignalEvent} from '../signalable.ts';
-import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
-import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.js';
+import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.ts';
+import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.ts';
 
 export class EnemyForcesManager extends Signalable {
     static SIGNALS = Object.freeze({

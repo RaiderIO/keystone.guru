@@ -1,11 +1,9 @@
 import {MAP_OBJECT_GROUP_FLOOR_UNION} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
+import type {RemoteMapObject} from './mapobjectgroup.ts';
 
-/**
- * @extends {MapObjectGroup<FloorUnion>}
- */
-export class FloorUnionMapObjectGroup extends MapObjectGroup {
-    constructor(manager, editable) {
+export class FloorUnionMapObjectGroup extends MapObjectGroup<FloorUnion> {
+    constructor(manager: MapObjectGroupManager, editable: boolean) {
         super(manager, [MAP_OBJECT_GROUP_FLOOR_UNION], editable);
 
         this.fa_class = 'fa-object-group';
@@ -14,20 +12,20 @@ export class FloorUnionMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      **/
-    _getRawObjects() {
+    _getRawObjects(): RemoteMapObject[] {
         return getState().getMapContext().getFloorUnions();
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject) {
+    _createLayer(remoteMapObject: RemoteMapObject): L.Marker {
         let layer = new LeafletIconMarker();
         layer.setLatLng(L.latLng(remoteMapObject.lat, remoteMapObject.lng));
         return layer;
     }
 
-    _createMapObject(layer, options = {}) {
+    _createMapObject(layer: L.Marker | null, options: Record<string, any> = {}): FloorUnion {
         console.assert(this instanceof FloorUnionMapObjectGroup, 'this is not an FloorUnionMapObjectGroup', this);
 
         return new FloorUnion(this.manager.map, layer);

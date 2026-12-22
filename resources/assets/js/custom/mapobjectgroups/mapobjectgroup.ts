@@ -2,17 +2,17 @@ import {isColorDark} from '../colorutil.ts';
 import {ENEMY_SEASONAL_TYPE_AWAKENED, LEAFLET_PANE_MARKER, c} from '../constants.ts';
 import {Signalable} from '../signalable.ts';
 
-/**
- * @typedef {Object} EchoMessageUser The user an Echo message about a map object came from.
- * @property {string} public_key
- * @property {string} name
- * @property {string} color
- */
+/** A map object as the server or Echo sends it, or as the front end passes it to loadMapObject() to create one */
+export type RemoteMapObject = Record<string, any>;
 
-/**
- * @template {MapObject} [T=MapObject]
- */
-export class MapObjectGroup extends Signalable {
+/** The user an Echo message about a map object came from. */
+export interface EchoMessageUser {
+    public_key: string;
+    name: string;
+    color: string;
+}
+
+export class MapObjectGroup<T extends MapObject = MapObject> extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
         OBJECT_ADD: 'object:add',
@@ -28,13 +28,18 @@ export class MapObjectGroup extends Signalable {
         VISIBILITY_CHANGED: 'visibility:changed',
     });
 
-    /**
-     *
-     * @param {MapObjectGroupManager} manager
-     * @param {Array|String} names
-     * @param {Boolean} editable
-     */
-    constructor(manager, names, editable = false) {
+    declare manager: MapObjectGroupManager;
+    declare names: string[];
+    declare editable: boolean;
+    /** The FontAwesome icon of this group; a group the user cannot toggle may have none */
+    declare fa_class?: string;
+    // Assigned by reset(), which the constructor calls before a subclass can set its own fields
+    declare objects: Record<string, T>;
+    declare layerGroup: L.LayerGroup;
+    declare _initialized: boolean;
+    declare _visible: boolean;
+
+    constructor(manager: MapObjectGroupManager, names: string | string[], editable: boolean = false) {
         super();
         // Ensure its an array
         if (typeof names === 'string') {
@@ -70,18 +75,16 @@ export class MapObjectGroup extends Signalable {
     }
 
     /**
-     * @returns {string}
      * @protected
      */
-    _getMapPane() {
+    _getMapPane(): string {
         return LEAFLET_PANE_MARKER;
     }
 
     /**
-     * @returns {L.LayerGroup}
      * @protected
      */
-    _createLayerGroup() {
+    _createLayerGroup(): L.LayerGroup {
         return new L.LayerGroup([], {
             pane: this._getMapPane()
         });
@@ -89,27 +92,24 @@ export class MapObjectGroup extends Signalable {
 
     /**
      * True when this group's objects are drawn on a canvas rather than put on the map as their own layers.
-     * @returns {boolean}
      */
-    isCanvasRendered() {
+    isCanvasRendered(): boolean {
         return false;
     }
 
     /**
-     * @returns {Object[]}
      * @protected
      */
-    _getRawObjects() {
+    _getRawObjects(): RemoteMapObject[] {
         console.error('Implement _getRawObjects()!');
-        return undefined;
+        return undefined!;
     }
 
     /**
      * Triggered when the seasonal index was changed.
-     * @param {{data: {seasonalIndex: number|null}}} seasonalIndexChangedEvent
      * @private
      */
-    _seasonalIndexChanged(seasonalIndexChangedEvent) {
+    _seasonalIndexChanged(seasonalIndexChangedEvent: {data: {seasonalIndex: number | null}}) {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
 
         for (let key in this.objects) {
@@ -125,10 +125,10 @@ export class MapObjectGroup extends Signalable {
 
     /**
      * Checks if map objects should be visible and update the visibility as necessary according to it.
-     * @param {boolean|null} force Null to let map object decide for itself, true/false to force
+     * @param force Null to let map object decide for itself, true/false to force
      * @protected
      */
-    _updateVisibility(force = null) {
+    _updateVisibility(force: boolean | null = null) {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObject', this);
 
         for (let key in this.objects) {
@@ -139,7 +139,6 @@ export class MapObjectGroup extends Signalable {
     }
 
     /**
-     *
      * @protected
      */
     _onBeforeRefresh() {
@@ -171,23 +170,18 @@ export class MapObjectGroup extends Signalable {
     }
 
     /**
-     *
-     * @param {Object} remoteMapObject
      * @protected
-     * @returns {{}}
      */
-    _getOptions(remoteMapObject) {
+    _getOptions(remoteMapObject: RemoteMapObject): Record<string, any> {
         return {};
     }
 
     /**
      * Converts a vertices_json string to a list of [lat, lng] points.
-     * @param {String|null|undefined} verticesJson
-     * @returns {L.LatLngTuple[]}
      * @protected
      */
-    _verticesJsonToPoints(verticesJson) {
-        let points = [];
+    _verticesJsonToPoints(verticesJson: string | null | undefined): L.LatLngTuple[] {
+        let points: L.LatLngTuple[] = [];
 
         if (typeof verticesJson === 'string') {
             let vertices = JSON.parse(verticesJson);
@@ -202,35 +196,25 @@ export class MapObjectGroup extends Signalable {
     }
 
     /**
-     *
-     * @param {Object} remoteMapObject
      * @protected
-     * @return {L.Layer|null}
      */
-    _createLayer(remoteMapObject) {
+    _createLayer(remoteMapObject: RemoteMapObject): L.Layer | null {
         console.error('override the _createLayer function!');
-        return undefined;
+        return undefined!;
     }
 
     /**
-     * @param {L.Layer|null} layer
-     * @param {Object} options
      * @protected
-     * @return {T}
      */
-    _createMapObject(layer, options = {}) {
+    _createMapObject(layer: L.Layer | null, options: Record<string, any> = {}): T {
         console.error('override the _createMapObject function!');
-        return undefined;
+        return undefined!;
     }
 
     /**
-     * @param {Object} remoteMapObject
-     * @param {T} mapObject
-     * @param {Object} options
      * @protected
-     * @return {T}
      */
-    _updateMapObject(remoteMapObject, mapObject, options = {}) {
+    _updateMapObject(remoteMapObject: RemoteMapObject, mapObject: T, options: Record<string, any> = {}): T {
         console.assert(this instanceof MapObjectGroup, 'this is not an MapObjectGroup', this);
         console.assert(mapObject instanceof MapObject, 'mapObject is not of type MapObject', mapObject);
         console.assert(typeof options === 'object', 'options is not of type Object', options);
@@ -241,7 +225,7 @@ export class MapObjectGroup extends Signalable {
         }
         // Otherwise, if it has a layer, update its position
         else if (mapObject.layer !== null) {
-            /** @type {L.Marker} */ (mapObject.layer).setLatLng(L.latLng(remoteMapObject.lat, remoteMapObject.lng));
+            (mapObject.layer as L.Marker).setLatLng(L.latLng(remoteMapObject.lat, remoteMapObject.lng));
         }
 
         return mapObject;
@@ -250,12 +234,10 @@ export class MapObjectGroup extends Signalable {
     /**
      * Restores an object that was received from the server/Echo.
      *
-     * @param {Object} remoteMapObject
-     * @param {L.Layer|null} layer Optional layer that was created already
-     * @param {EchoMessageUser|null} user The user that created this object (if done from Echo)
-     * @return {T}
+     * @param layer Optional layer that was created already
+     * @param user The user that created this object (if done from Echo)
      */
-    loadMapObject(remoteMapObject, layer = null, user = null) {
+    loadMapObject(remoteMapObject: RemoteMapObject, layer: L.Layer | null = null, user: EchoMessageUser | null = null): T {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
 
         let mapObject = this.findMapObjectById(remoteMapObject.id);
@@ -284,24 +266,15 @@ export class MapObjectGroup extends Signalable {
     }
 
     /**
-     *
-     * @param {Number} id
-     * @returns {string}
      * @private
      */
-    _getMapObjectKey(id) {
+    _getMapObjectKey(id: number): string {
         console.assert(typeof id === 'number' || typeof id === 'string', 'id is not a Number', id);
 
         return `${this.names[0]}-${id}`;
     }
 
-    /**
-     * @param {Number} id
-     * @param {L.Layer|null} layer
-     * @param {Object} options
-     * @return {T}
-     */
-    _createNewMapObject(id, layer, options) {
+    _createNewMapObject(id: number, layer: L.Layer | null, options: Record<string, any>): T {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
 
         let mapObject = this._createMapObject(layer, options);
@@ -329,12 +302,9 @@ export class MapObjectGroup extends Signalable {
     }
 
     /**
-     *
-     * @param {T} localMapObject
-     * @param {EchoMessageUser|null} user
      * @protected
      */
-    _showReceivedFromEcho(localMapObject, user = null) {
+    _showReceivedFromEcho(localMapObject: T, user: EchoMessageUser | null = null) {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
 
         if (getState().isEchoEnabled() && user !== null && getState().getUser().public_key !== user.public_key) {
@@ -350,7 +320,7 @@ export class MapObjectGroup extends Signalable {
             let layer = localMapObject.layer;
             if (localMapObject instanceof KillZone) {
                 // First layer should contain the polygon that is displayed
-                layer = localMapObject.visual.enemyConnectionsLayerGroup.getLayers().length > 0 ? localMapObject.visual.enemyConnectionsLayerGroup.getLayers()[0] : null;
+                layer = localMapObject.visual.enemyConnectionsLayerGroup!.getLayers().length > 0 ? localMapObject.visual.enemyConnectionsLayerGroup!.getLayers()[0] : null;
             }
 
             if (layer !== null) {
@@ -367,7 +337,7 @@ export class MapObjectGroup extends Signalable {
                     tooltip.closeTooltip();
 
                     // Do not re-bind a tooltip that shouldn't be there permanently
-                    if (typeof oldTooltip !== 'undefined' && oldTooltip.options !== null && !oldTooltip.options.className.includes('user_color_') && // And only if the layer is still the same - don't start adding ghost tooltips
+                    if (typeof oldTooltip !== 'undefined' && oldTooltip.options !== null && !oldTooltip.options.className!.includes('user_color_') && // And only if the layer is still the same - don't start adding ghost tooltips
                         // The layer COULD have been changed at this time (killzones are notorious for this)
                         (localMapObject.layer !== null && localMapObject.layer._leaflet_id === oldTooltipLayerId)) {
                         // Rebind killzone pull index tooltip
@@ -382,10 +352,9 @@ export class MapObjectGroup extends Signalable {
 
     /**
      * Called whenever a map object is initialized for the first time
-     * @param {{context: T}} objectInitializedEvent
      * @private
      */
-    _onObjectInitialized(objectInitializedEvent) {
+    _onObjectInitialized(objectInitializedEvent: {context: T}) {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
 
         let mapObject = objectInitializedEvent.context;
@@ -400,10 +369,9 @@ export class MapObjectGroup extends Signalable {
 
     /**
      * Called whenever an object we created has finished wrapping up and is now synced
-     * @param {{context: T}} objectChangedEvent
      * @protected
      */
-    _onObjectChanged(objectChangedEvent) {
+    _onObjectChanged(objectChangedEvent: {context: T}) {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
 
         this.signal(MapObjectGroup.SIGNALS.OBJECT_CHANGED, {object: objectChangedEvent.context, objectgroup: this});
@@ -411,10 +379,9 @@ export class MapObjectGroup extends Signalable {
 
     /**
      * Called whenever an object has deleted itself.
-     * @param {{context: T}} objectDeletedEvent
      * @protected
      */
-    _onObjectDeleted(objectDeletedEvent) {
+    _onObjectDeleted(objectDeletedEvent: {context: T}) {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
 
         let mapObject = objectDeletedEvent.context;
@@ -427,8 +394,7 @@ export class MapObjectGroup extends Signalable {
         }
 
         // Remove it from our records
-        /** @type {Object<string, T>} */
-        let newObjects = {};
+        let newObjects: Record<string, T> = {};
         for (let key in this.objects) {
             let objectCandidate = this.objects[key];
             if (objectCandidate.id !== mapObject.id) {
@@ -450,20 +416,18 @@ export class MapObjectGroup extends Signalable {
 
     /**
      * Called when an object in our map object group is saved to the server
-     * @param {{context: T}} mapObjectBeforeSendEvent
      * @private
      */
-    _onObjectSaveBeforeSend(mapObjectBeforeSendEvent) {
+    _onObjectSaveBeforeSend(mapObjectBeforeSendEvent: {context: T}) {
         this.signal(MapObjectGroup.SIGNALS.SAVE_BEFORESEND, {object: mapObjectBeforeSendEvent.context, objectgroup: this});
     }
 
 
     /**
      * Called when an object in our map object group is saved to the server
-     * @param {{context: T}} mapObjectSaveSuccessEvent
      * @private
      */
-    _onObjectSaveSuccess(mapObjectSaveSuccessEvent) {
+    _onObjectSaveSuccess(mapObjectSaveSuccessEvent: {context: T}) {
         let mapObject = mapObjectSaveSuccessEvent.context;
 
         // Correct the key if the ID changed - this object was saved with a -1 key before, and now it needs to be set to
@@ -472,7 +436,7 @@ export class MapObjectGroup extends Signalable {
         let newKey = this._getMapObjectKey(mapObject.id);
 
         if (existingKey !== newKey) {
-            delete this.objects[existingKey];
+            delete this.objects[existingKey!];
             this.objects[newKey] = mapObject;
         }
 
@@ -482,10 +446,9 @@ export class MapObjectGroup extends Signalable {
 
     /**
      * Gives access to the raw JSON received fromm the server when a map object is deleted.
-     * @param {{data: Object}} mapObjectDeleteSuccessEvent
      * @private
      */
-    _onObjectDeleteSuccess(mapObjectDeleteSuccessEvent) {
+    _onObjectDeleteSuccess(mapObjectDeleteSuccessEvent: {data: Record<string, any>}) {
         this.signal(MapObjectGroup.SIGNALS.DELETE_SUCCESS, $.extend({}, mapObjectDeleteSuccessEvent.data, {objectgroup: this}));
     }
 
@@ -529,10 +492,8 @@ export class MapObjectGroup extends Signalable {
 
     /**
      * Set the visibility of an individual object.
-     * @param {T} mapObject
-     * @param {boolean} visible
      */
-    setMapObjectVisibility(mapObject, visible) {
+    setMapObjectVisibility(mapObject: T, visible: boolean) {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
 
         if (!this._visible && visible) {
@@ -559,11 +520,7 @@ export class MapObjectGroup extends Signalable {
         }
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    isInitialized() {
+    isInitialized(): boolean {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
 
         return this._initialized;
@@ -571,30 +528,25 @@ export class MapObjectGroup extends Signalable {
 
     /**
      * Checks if a map object is visible on the map or not.
-     * @param {T} mapObject
-     * @returns {boolean}
      */
-    isMapObjectVisible(mapObject) {
+    isMapObjectVisible(mapObject: T): boolean {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
 
-        return this.layerGroup.hasLayer(mapObject.layer);
+        return this.layerGroup.hasLayer(mapObject.layer!);
     }
 
     /**
      * Returns true if a local object with ID -1 is currently in-flight (created but not yet synced with the server).
-     * @returns {boolean}
      */
-    hasPendingObject() {
+    hasPendingObject(): boolean {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
         return this.objects.hasOwnProperty(this._getMapObjectKey(-1));
     }
 
     /**
      * Finds an object in this map object group by its ID.
-     * @param {Number} id
-     * @returns {T|null}
      */
-    findMapObjectById(id) {
+    findMapObjectById(id: number): T | null {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
         let result = null;
 
@@ -606,12 +558,9 @@ export class MapObjectGroup extends Signalable {
     }
 
     /**
-     *
-     * @param {Number} id
-     * @returns {String|null}
      * @private
      */
-    _findMapObjectKeyById(id) {
+    _findMapObjectKeyById(id: number): string | null {
         let result = null;
 
         for (let key in this.objects) {
@@ -627,10 +576,8 @@ export class MapObjectGroup extends Signalable {
 
     /**
      * Sets a layer to an existing map object.
-     * @param {L.Layer|null} layer
-     * @param {T} mapObject
      */
-    setLayerToMapObject(layer, mapObject) {
+    setLayerToMapObject(layer: L.Layer | null, mapObject: T) {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
         console.assert(mapObject.id <= 0 || this.findMapObjectById(mapObject.id) !== null, 'mapObject is not part of this MapObjectGroup', mapObject);
 
@@ -659,12 +606,7 @@ export class MapObjectGroup extends Signalable {
         }
     }
 
-    /**
-     *
-     * @param {L.Layer} layer
-     * @returns {T}
-     */
-    onNewLayerCreated(layer) {
+    onNewLayerCreated(layer: L.Layer): T {
         console.assert(this instanceof MapObjectGroup, 'this was not a MapObjectGroup', this);
 
         let createdMapObject = this.loadMapObject({id: -1}, layer);
@@ -677,18 +619,16 @@ export class MapObjectGroup extends Signalable {
 
     /**
      * True if the object group is shown, false if it is hidden.
-     * @returns {boolean}
      */
-    isShown() {
+    isShown(): boolean {
         console.assert(this instanceof MapObjectGroup, 'this was not a MapObjectGroup', this);
         return typeof this.manager.map.leafletMap !== 'undefined' && this.manager.map.leafletMap.hasLayer(this.layerGroup);
     }
 
     /**
      * Sets the visibility of this entire map object group
-     * @param {boolean} visible
      */
-    setVisibility(visible) {
+    setVisibility(visible: boolean) {
         console.assert(this instanceof MapObjectGroup, 'this was not a MapObjectGroup', this);
 
         this._visible = visible;
@@ -709,9 +649,8 @@ export class MapObjectGroup extends Signalable {
 
     /**
      * Checks if this map object group is toggleable by the user or not.
-     * @returns {boolean}
      */
-    isUserToggleable() {
+    isUserToggleable(): boolean {
         console.assert(this instanceof MapObjectGroup, 'this was not a MapObjectGroup', this);
 
         return true;
@@ -726,11 +665,7 @@ export class MapObjectGroup extends Signalable {
         }
     }
 
-    /**
-     *
-     * @returns {this}
-     */
-    reset() {
+    reset(): this {
         this.clear();
 
         // False initially when not loaded anything in yet (from server). True after the initial loading.
@@ -739,7 +674,6 @@ export class MapObjectGroup extends Signalable {
         // May be set depending on which map object groups are hidden or not
         this.setVisibility(true);
 
-        /** @type {Object<string, T>} */
         this.objects = {};
         this.layerGroup = this._createLayerGroup();
 

@@ -29,6 +29,7 @@ export class FloorUnionArea extends VersionableMapObject {
 
     /**
      * @inheritDoc
+     * @returns {Attribute[]}
      */
     _getAttributes(force) {
         console.assert(this instanceof FloorUnionArea, 'this was not an FloorUnionArea', this);

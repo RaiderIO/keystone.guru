@@ -1,16 +1,16 @@
 import {MAP_OBJECT_GROUP_PLAYER_POSITION} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
+import type {RemoteMapObject} from './mapobjectgroup.ts';
 
-/**
- * @extends {MapObjectGroup<PlayerPosition>}
- */
-export class PlayerPositionMapObjectGroup extends MapObjectGroup {
-    constructor(manager, editable) {
+export class PlayerPositionMapObjectGroup extends MapObjectGroup<PlayerPosition> {
+    declare _playerPositionsByGuid: Record<string, PlayerPosition>;
+    declare _lastAppliedByGuid: Record<string, string>;
+
+    constructor(manager: MapObjectGroupManager, editable: boolean) {
         super(manager, [MAP_OBJECT_GROUP_PLAYER_POSITION], editable);
 
-        /** @type {Object.<string, PlayerPosition>} */
         this._playerPositionsByGuid = {};
-        /** @type {Object.<string, String>} The last position and class/spec applied per player */
+        /** The last position and class/spec applied per player */
         this._lastAppliedByGuid = {};
     }
 
@@ -18,14 +18,14 @@ export class PlayerPositionMapObjectGroup extends MapObjectGroup {
      * Players are added from the live session state once the map has loaded, see {@see LiveSessionStateManager}.
      * @inheritDoc
      */
-    _getRawObjects() {
+    _getRawObjects(): RemoteMapObject[] {
         return [];
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject) {
+    _createLayer(remoteMapObject: RemoteMapObject): L.Marker {
         let layer = new LeafletIconPlayerPositionMarker();
         layer.setLatLng(L.latLng(remoteMapObject.lat, remoteMapObject.lng));
 
@@ -36,19 +36,16 @@ export class PlayerPositionMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      */
-    _createMapObject(layer, options = {}) {
+    _createMapObject(layer: L.Marker | null, options: Record<string, any> = {}): PlayerPosition {
         console.assert(this instanceof PlayerPositionMapObjectGroup, 'this is not a PlayerPositionMapObjectGroup', this);
 
         return new PlayerPosition(this.manager.map, layer);
     }
 
     /**
-     *
-     * @param playerGuid
-     * @returns {PlayerPosition|null}
      * @private
      */
-    _getPlayerPositionByGuid(playerGuid) {
+    _getPlayerPositionByGuid(playerGuid: string): PlayerPosition | null {
         // Try to fill the cache if it's not found
         if (!this._playerPositionsByGuid[playerGuid]) {
             for (let key in this.objects) {
@@ -63,24 +60,11 @@ export class PlayerPositionMapObjectGroup extends MapObjectGroup {
         return this._playerPositionsByGuid[playerGuid] ?? null;
     }
 
-    /**
-     * @returns {boolean}
-     */
-    isUserToggleable() {
+    isUserToggleable(): boolean {
         return false;
     }
 
-    /**
-     * @param {string} playerGuid
-     * @param {string} characterName
-     * @param {Number} lat
-     * @param {Number} lng
-     * @param {Number} floorId
-     * @param {Number|null} classId
-     * @param {Number|null} specializationId
-     * @param {String|null} specializationIconUrl
-     */
-    createOrUpdatePlayerPosition(playerGuid, characterName, lat, lng, floorId, classId = null, specializationId = null, specializationIconUrl = null) {
+    createOrUpdatePlayerPosition(playerGuid: string, characterName: string, lat: number, lng: number, floorId: number, classId: number | null = null, specializationId: number | null = null, specializationIconUrl: string | null = null) {
         console.assert(this instanceof PlayerPositionMapObjectGroup, 'this is not a PlayerPositionMapObjectGroup', this);
 
         let obj = this._getPlayerPositionByGuid(playerGuid);
@@ -94,7 +78,6 @@ export class PlayerPositionMapObjectGroup extends MapObjectGroup {
             obj.setClassSpecialization(classId, specializationId, specializationIconUrl);
             obj.moveTo(lat, lng, floorId);
         } else {
-            /** @type {PlayerPosition} */
             obj = this.loadMapObject({
                 id: playerGuid,
                 character_name: characterName,

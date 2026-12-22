@@ -39,6 +39,7 @@ export class FloorUnion extends Icon {
 
     /**
      * @inheritDoc
+     * @returns {Attribute[]}
      */
     _getAttributes(force) {
         console.assert(this instanceof FloorUnion, 'this is not a FloorUnion', this);

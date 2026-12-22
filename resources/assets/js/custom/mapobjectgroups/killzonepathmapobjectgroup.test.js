@@ -1,6 +1,6 @@
 import {pickHexFromHandlers} from '../colorutil.ts';
 import {c} from '../constants.ts';
-import {KillZonePathMapObjectGroup} from './killzonepathmapobjectgroup.js';
+import {KillZonePathMapObjectGroup} from './killzonepathmapobjectgroup.ts';
 
 const {signalsOf} = require('../../test/signals');
 

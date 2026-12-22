@@ -1,4 +1,4 @@
-import {KillZoneMapObjectGroup} from './killzonemapobjectgroup.js';
+import {KillZoneMapObjectGroup} from './killzonemapobjectgroup.ts';
 
 globalThis._ = require('lodash');
 

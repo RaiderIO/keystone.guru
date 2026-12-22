@@ -1,36 +1,60 @@
 import {pickHexFromHandlers} from '../colorutil.ts';
 import {LEAFLET_PANE_OVERLAY, LEAFLET_PANE_TOOLTIP, MAP_OBJECT_GROUP_KILLZONE_PATH, c} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
-import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
+import {PolylineMapObjectGroup} from './polylinemapobjectgroup.ts';
+import type {SignalEvent} from '../signalable.ts';
+import type {Floor} from '../../types/mapping.d.ts';
+import type {RemoteMapObject} from './mapobjectgroup.ts';
 
-/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
+/** A point of a path segment, as the server computed it */
+interface KillZonePathPoint {
+    floor_id: number;
+    lat: number;
+    lng: number;
+}
 
-/**
- * @extends {PolylineMapObjectGroup<KillZonePath>}
- */
-export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
+/** A walked segment is a bare array of points; a transport ride says so next to its points */
+type KillZonePathSegment = KillZonePathPoint[] | {points: KillZonePathPoint[], transport: boolean};
+
+/** The part of a path segment that is drawn as one polyline */
+interface DrawableSegment {
+    points: KillZonePathPoint[];
+    color: string;
+    transport: boolean;
+}
+
+/** Carries the path the segment was drawn as */
+interface RenderedSegment extends DrawableSegment {
+    path: KillZonePath;
+}
+
+export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup<KillZonePath> {
     static SIGNALS = Object.freeze({
         ...PolylineMapObjectGroup.SIGNALS,
         KILLZONEPATH_NEW: 'killzonepath:new',
     });
 
-    constructor(manager, editable) {
+    declare _killZonePaths: KillZonePathSegment[];
+    declare _renderedSegments: RenderedSegment[] | null;
+    // Assigned by refresh()
+    declare currentId: number;
+
+    constructor(manager: MapObjectGroupManager, editable: boolean) {
         super(manager, MAP_OBJECT_GROUP_KILLZONE_PATH, editable);
 
         this.fa_class = 'fa-route';
 
-        /** @type {Array} Server-computed path segments, set on load and updated on killzone:changed */
+        /** Server-computed path segments, set on load and updated on killzone:changed */
         this._killZonePaths = [];
 
-        /** @type {?Array} The {points, color, transport, path} descriptors currently drawn, or null before the first draw */
+        /** The {points, color, transport, path} descriptors currently drawn, or null before the first draw */
         this._renderedSegments = null;
     }
 
     /**
-     * @returns {string}
      * @protected
      */
-    _getMapPane() {
+    _getMapPane(): string {
         if (this.manager.map.options.noUI) {
             // Draw it above everything
             return LEAFLET_PANE_TOOLTIP;
@@ -43,15 +67,15 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     /**
      * @inheritDoc
      **/
-    _getRawObjects() {
-        return /** @type {MapContextDungeonRoute|MapContextDungeonRouteSearch} */ (getState().getMapContext()).getPaths();
+    _getRawObjects(): RemoteMapObject[] {
+        return (getState().getMapContext() as MapContextDungeonRoute | MapContextDungeonRouteSearch).getPaths();
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject) {
-        let options = {pane: this._getMapPane()};
+    _createLayer(remoteMapObject: RemoteMapObject): L.Polyline {
+        let options: L.PolylineOptions = {pane: this._getMapPane()};
         if (remoteMapObject.transport) {
             options.dashArray = c.map.polyline.killzonepath.transportDashArray;
         }
@@ -62,16 +86,16 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     /**
      * @inheritDoc
      */
-    _createMapObject(layer, options = {}) {
+    _createMapObject(layer: L.Polyline | null, options: Record<string, any> = {}): KillZonePath {
         console.assert(this instanceof KillZonePathMapObjectGroup, 'this is not a KillZonePathMapObjectGroup', this);
 
         return new KillZonePath(this.manager.map, layer);
     }
 
     /**
-     * @param {string} routeKey Public key of the dungeon route
+     * @param routeKey Public key of the dungeon route
      */
-    fetchAndRefresh(routeKey) {
+    fetchAndRefresh(routeKey: string) {
         console.assert(this instanceof KillZonePathMapObjectGroup, 'this is not a KillZonePathMapObjectGroup', this);
 
         $.ajax({
@@ -97,9 +121,9 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     }
 
     /**
-     * @param {Array}  [killZonePaths] Updated path segments from server
+     * @param killZonePaths Updated path segments from server
      */
-    refresh(killZonePaths = null) {
+    refresh(killZonePaths: KillZonePathSegment[] | null = null) {
         console.assert(this instanceof KillZonePathMapObjectGroup, 'this is not a KillZonePathMapObjectGroup', this);
 
         // Set the new paths if provided
@@ -137,11 +161,10 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
      * Builds the {points, color, transport} descriptor of every path segment that is drawable on the current floor.
      * A walked segment is a bare array of points, a transport ride {points: [...], transport: true}.
      *
-     * @returns {Object[]}
      * @private
      */
-    _buildSegments() {
-        let currentFloorId = /** @type {Floor} */ (getState().getCurrentFloor()).id;
+    _buildSegments(): DrawableSegment[] {
+        let currentFloorId = (getState().getCurrentFloor() as Floor).id;
         let totalSegments = this._killZonePaths.length;
         let segments = [];
 
@@ -171,12 +194,10 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     }
 
     /**
-     * @param {Object[]} points
-     * @param {Number} floorId
-     * @returns {Object[][]} Each run of consecutive points on the floor, in order.
+     * @returns Each run of consecutive points on the floor, in order.
      * @private
      */
-    _getFloorRuns(points, floorId) {
+    _getFloorRuns(points: KillZonePathPoint[], floorId: number): KillZonePathPoint[][] {
         let runs = [];
         let run = [];
 
@@ -194,12 +215,11 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     }
 
     /**
-     * @param {Object} segment
-     * @returns {Object} The segment descriptor, carrying the path it was drawn as
+     * @returns The segment descriptor, carrying the path it was drawn as
      * @private
      */
-    _createSegment(segment) {
-        let options = {polyline: {color: segment.color}};
+    _createSegment(segment: DrawableSegment): RenderedSegment {
+        let options: {polyline: {color: string}, transport?: boolean} = {polyline: {color: segment.color}};
         if (segment.transport) {
             options.transport = true;
         }
@@ -211,10 +231,9 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     }
 
     /**
-     * @param {Object} renderedSegment
      * @private
      */
-    _destroySegment(renderedSegment) {
+    _destroySegment(renderedSegment: RenderedSegment) {
         this.setLayerToMapObject(null, renderedSegment.path);
         renderedSegment.path.cleanup();
         // Removes it from this.objects through the group's own object:deleted handler.
@@ -222,12 +241,9 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     }
 
     /**
-     * @param {Object} a
-     * @param {Object} b
-     * @returns {boolean}
      * @private
      */
-    _areSegmentsEqual(a, b) {
+    _areSegmentsEqual(a: DrawableSegment, b: DrawableSegment): boolean {
         if (a.color !== b.color || a.transport !== b.transport || a.points.length !== b.points.length) {
             return false;
         }
@@ -246,18 +262,18 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
     load() {
         console.assert(this instanceof KillZonePathMapObjectGroup, 'this is not a KillZonePathMapObjectGroup', this);
 
-        this._killZonePaths = /** @type {MapContextDungeonRoute|MapContextDungeonRouteSearch} */ (getState().getMapContext()).getKillZonePaths();
+        this._killZonePaths = (getState().getMapContext() as MapContextDungeonRoute | MapContextDungeonRouteSearch).getKillZonePaths();
 
-        let killZoneMapObjectGroup = this.manager.getKillZoneMapObjectGroup();
+        let killZoneMapObjectGroup = this.manager.getKillZoneMapObjectGroup()!;
         // let killZoneChangedFn = (event) => this.refresh(event.data.object.killzone_paths !== undefined ? event.data.object.killzone_paths : null)
 
         let self = this;
-        let killZoneChangedFn = function (event) {
+        let killZoneChangedFn = function (event: SignalEvent) {
             self.refresh(event.data.object.killzone_paths !== undefined ? event.data.object.killzone_paths : null)
         };
 
         // Deleting killzones retrieves the raw json, handle it slightly differently
-        let killZoneDeletedFn = function (event) {
+        let killZoneDeletedFn = function (event: SignalEvent) {
             self.refresh(event.data.json.killzone_paths !== undefined ? event.data.json.killzone_paths : null);
         }
 
@@ -279,11 +295,8 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup {
 
     /**
      * Creates a new Path based on some vertices and save it to the server.
-     * @param {Object} vertices
-     * @param {Object} options
-     * @returns {KillZonePath}
      */
-    createNewPath(vertices, options) {
+    createNewPath(vertices: KillZonePathPoint[], options: Record<string, any>): KillZonePath {
         console.assert(this instanceof KillZonePathMapObjectGroup, 'this is not a KillZonePathMapObjectGroup', this);
 
         let weight = getState().getKillZonePathWeight();

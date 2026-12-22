@@ -12,6 +12,7 @@
         "resources/assets/js/custom/iconvisuals/**/*.ts",
         "resources/assets/js/custom/input/**/*.ts",
         "resources/assets/js/custom/killzonevisuals/**/*.ts",
+        "resources/assets/js/custom/mapobjectgroups/**/*.ts",
         "resources/assets/js/custom/polylinevisuals/**/*.ts",
         "resources/assets/js/custom/structs/**/*.ts",
         "resources/assets/js/custom/coordinates/**/*.ts",

@@ -1,11 +1,9 @@
 import {MAP_OBJECT_GROUP_MAPICON, MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
+import type {RemoteMapObject} from './mapobjectgroup.ts';
 
-/**
- * @extends {MapObjectGroup<MapIcon>}
- */
-export class MapIconMapObjectGroup extends MapObjectGroup {
-    constructor(manager, editable) {
+export class MapIconMapObjectGroup extends MapObjectGroup<MapIcon> {
+    constructor(manager: MapObjectGroupManager, editable: boolean) {
         super(manager, [MAP_OBJECT_GROUP_MAPICON, MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK], editable);
 
         this.fa_class = 'fa-icons';
@@ -17,27 +15,27 @@ export class MapIconMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      **/
-    _getRawObjects() {
+    _getRawObjects(): RemoteMapObject[] {
         return getState().getMapContext().getMapIcons();
     }
 
     /**
      * @inheritDoc
      */
-    _getOptions(remoteMapObject) {
+    _getOptions(remoteMapObject: RemoteMapObject): {mapIconType: MapIconType} {
         return {mapIconType: getState().getMapContext().getMapIconType(remoteMapObject.map_icon_type_id)};
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject) {
+    _createLayer(remoteMapObject: RemoteMapObject): L.Marker {
         let layer = new LeafletIconMarker();
         layer.setLatLng(L.latLng(remoteMapObject.lat, remoteMapObject.lng));
         return layer;
     }
 
-    _createMapObject(layer, options = {}) {
+    _createMapObject(layer: L.Marker | null, options: Record<string, any> = {}): MapIcon {
         console.assert(this instanceof MapIconMapObjectGroup, 'this is not an MapIconMapObjectGroup', this);
 
         let mapIcon;

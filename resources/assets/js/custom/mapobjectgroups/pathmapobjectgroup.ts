@@ -1,16 +1,14 @@
 import {MAP_OBJECT_GROUP_PATH, c} from '../constants.ts';
-import {PolylineMapObjectGroup} from './polylinemapobjectgroup.js';
+import {PolylineMapObjectGroup} from './polylinemapobjectgroup.ts';
+import type {RemoteMapObject} from './mapobjectgroup.ts';
 
-/**
- * @extends {PolylineMapObjectGroup<Path>}
- */
-export class PathMapObjectGroup extends PolylineMapObjectGroup {
+export class PathMapObjectGroup extends PolylineMapObjectGroup<Path> {
     static SIGNALS = Object.freeze({
         ...PolylineMapObjectGroup.SIGNALS,
         PATH_NEW: 'path:new',
     });
 
-    constructor(manager, editable) {
+    constructor(manager: MapObjectGroupManager, editable: boolean) {
         super(manager, MAP_OBJECT_GROUP_PATH, editable);
 
         this.fa_class = 'fa-route';
@@ -19,14 +17,14 @@ export class PathMapObjectGroup extends PolylineMapObjectGroup {
     /**
      * @inheritDoc
      **/
-    _getRawObjects() {
-        return /** @type {MapContextDungeonRoute|MapContextDungeonRouteSearch} */ (getState().getMapContext()).getPaths();
+    _getRawObjects(): RemoteMapObject[] {
+        return (getState().getMapContext() as MapContextDungeonRoute | MapContextDungeonRouteSearch).getPaths();
     }
 
     /**
      * @inheritDoc
      */
-    _createMapObject(layer, options = {}) {
+    _createMapObject(layer: L.Polyline | null, options: Record<string, any> = {}): Path {
         console.assert(this instanceof PathMapObjectGroup, 'this is not an PathMapObjectGroup', this);
 
         return new Path(this.manager.map, layer);
@@ -34,11 +32,8 @@ export class PathMapObjectGroup extends PolylineMapObjectGroup {
 
     /**
      * Creates a new Path based on some vertices and save it to the server.
-     * @param {Object} vertices
-     * @param {Object} options
-     * @returns {Path}
      */
-    createNewPath(vertices, options) {
+    createNewPath(vertices: L.LatLngLiteral[], options: Record<string, any>): Path {
         let path = this.loadMapObject($.extend({}, {
             polyline: {
                 color: c.map.polyline.awakenedObeliskGatewayPolylineColor,

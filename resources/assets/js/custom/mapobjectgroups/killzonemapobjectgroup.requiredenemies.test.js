@@ -1,5 +1,5 @@
 import {MAP_OBJECT_GROUP_ENEMY} from '../constants.ts';
-import {KillZoneMapObjectGroup} from './killzonemapobjectgroup.js';
+import {KillZoneMapObjectGroup} from './killzonemapobjectgroup.ts';
 // ---------------------------------------------------------------------------
 // KillZoneMapObjectGroup.hasKilledAllRequiredEnemies() decides whether the route editor lets the user publish
 // (#3666). Its teeming branch checked `enemy.teeming === 'invisible'`, but that column only ever holds null,

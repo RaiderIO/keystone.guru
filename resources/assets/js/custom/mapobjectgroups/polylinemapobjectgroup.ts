@@ -1,41 +1,35 @@
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
+import type {RemoteMapObject} from './mapobjectgroup.ts';
 
-/**
- * @template {MapObject} [T=MapObject]
- * @extends {MapObjectGroup<T>}
- */
-export class PolylineMapObjectGroup extends MapObjectGroup {
-    constructor(manager, names, editable) {
+export class PolylineMapObjectGroup<T extends MapObject = MapObject> extends MapObjectGroup<T> {
+    constructor(manager: MapObjectGroupManager, names: string | string[], editable: boolean) {
         super(manager, names, editable);
     }
 
-    _getPolylineOptions() {
+    _getPolylineOptions(): L.PolylineOptions {
         return {};
     }
 
     /**
      * Whether the polylines in this group are closed shapes, drawn as a polygon, rather than open lines.
-     * @returns {boolean}
      * @protected
      */
-    _isClosedShape() {
+    _isClosedShape(): boolean {
         return false;
     }
 
     /**
      * Converts polyline.vertices_json to a list of L.LatLngs
-     * @param {Object} remoteMapObject
-     * @returns {L.LatLngTuple[]}
      * @protected
      */
-    _restorePoints(remoteMapObject) {
+    _restorePoints(remoteMapObject: RemoteMapObject): L.LatLngTuple[] {
         return this._verticesJsonToPoints(remoteMapObject.polyline?.vertices_json);
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject) {
+    _createLayer(remoteMapObject: RemoteMapObject): L.Polyline<any> | null {
         let points = this._restorePoints(remoteMapObject);
 
         if (this._isClosedShape()) {
@@ -48,9 +42,9 @@ export class PolylineMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      */
-    _updateMapObject(remoteMapObject, mapObject, options = {}) {
+    _updateMapObject(remoteMapObject: RemoteMapObject, mapObject: T, options: Record<string, any> = {}): T {
         console.assert(mapObject instanceof MapObject, 'mapObject is not of type MapObject', mapObject);
-        mapObject.layer.setLatLngs(this._restorePoints(remoteMapObject));
+        (mapObject.layer as L.Polyline).setLatLngs(this._restorePoints(remoteMapObject));
 
         return mapObject;
     }

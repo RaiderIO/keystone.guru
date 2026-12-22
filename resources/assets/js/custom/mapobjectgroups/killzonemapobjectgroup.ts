@@ -1,11 +1,10 @@
 import {pickHexFromHandlers} from '../colorutil.ts';
 import {MAP_OBJECT_GROUP_KILLZONE, c} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
+import type {SignalEvent} from '../signalable.ts';
+import type {EchoMessageUser, RemoteMapObject} from './mapobjectgroup.ts';
 
-/**
- * @extends {MapObjectGroup<KillZone>}
- */
-export class KillZoneMapObjectGroup extends MapObjectGroup {
+export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
     static SIGNALS = Object.freeze({
         ...MapObjectGroup.SIGNALS,
         KILLZONE_ENEMYREMOVED: 'killzone:enemyremoved',
@@ -18,7 +17,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
         KILLZONE_NEW: 'killzone:new',
     });
 
-    constructor(manager, editable) {
+    constructor(manager: MapObjectGroupManager, editable: boolean) {
         super(manager, MAP_OBJECT_GROUP_KILLZONE, editable);
 
         this.fa_class = 'fa-bullseye';
@@ -27,11 +26,11 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      **/
-    _getRawObjects() {
-        return /** @type {MapContextDungeonRoute|MapContextDungeonRouteSearch} */ (getState().getMapContext()).getKillZones();
+    _getRawObjects(): RemoteMapObject[] {
+        return (getState().getMapContext() as MapContextDungeonRoute | MapContextDungeonRouteSearch).getKillZones();
     }
 
-    loadMapObject(remoteMapObject, layer = null, user = null) {
+    loadMapObject(remoteMapObject: RemoteMapObject, layer: L.Layer | null = null, user: EchoMessageUser | null = null): KillZone {
         let mapObject = super.loadMapObject(remoteMapObject, layer, user);
 
         // If this was received from Echo..
@@ -48,7 +47,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject) {
+    _createLayer(remoteMapObject: RemoteMapObject): L.Marker | null {
         let layer = null;
         if (remoteMapObject.lat !== null && remoteMapObject.lng !== null) {
             layer = (new LeafletKillZoneMarker()).setLatLng(L.latLng(remoteMapObject.lat, remoteMapObject.lng));
@@ -56,16 +55,15 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
         return layer;
     }
 
-    _onObjectDeleted(data) {
+    _onObjectDeleted(data: {context: KillZone, mass_save?: boolean}) {
         super._onObjectDeleted(data);
         let mapObject = data.context;
 
-        let toSave = [];
+        let toSave: KillZone[] = [];
 
         let sortedObjects = _.sortBy(_.values(this.objects), 'index');
         for (let i = 0; i < sortedObjects.length; i++) {
-            /** @type KillZone */
-            let obj = sortedObjects[i];
+            let obj: KillZone = sortedObjects[i];
 
             if (obj.getIndex() >= mapObject.getIndex()) {
                 toSave.push(obj);
@@ -86,7 +84,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
         mapObject.unregister(KillZone.SIGNALS.KILLZONE_OBSOLETEENEMYCHANGED, this);
     }
 
-    _createMapObject(layer, options = {}) {
+    _createMapObject(layer: L.Marker | null, options: Record<string, any> = {}): KillZone {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
 
         if (getState().getMapContext() instanceof MapContextLiveSession) {
@@ -96,7 +94,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
         return new KillZone(this.manager.map, layer);
     }
 
-    _createNewMapObject(id, layer, options) {
+    _createNewMapObject(id: number, layer: L.Layer | null, options: Record<string, any>): KillZone {
         let mapObject = super._createNewMapObject(id, layer, options);
 
         mapObject.register(KillZone.SIGNALS.KILLZONE_ENEMYREMOVED, this, this._onKillZoneEnemyRemoved.bind(this));
@@ -109,7 +107,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
         return mapObject;
     }
 
-    _onKillZoneEnemyRemoved(killZoneEnemyRemovedEvent) {
+    _onKillZoneEnemyRemoved(killZoneEnemyRemovedEvent: SignalEvent) {
         this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYREMOVED, {
             killzone: killZoneEnemyRemovedEvent.context,
             enemy: killZoneEnemyRemovedEvent.data.enemy
@@ -117,7 +115,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
         this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: killZoneEnemyRemovedEvent.context});
     }
 
-    _onKillZoneEnemyAdded(killZoneEnemyAddedEvent) {
+    _onKillZoneEnemyAdded(killZoneEnemyAddedEvent: SignalEvent) {
         this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYADDED, {
             killzone: killZoneEnemyAddedEvent.context,
             enemy: killZoneEnemyAddedEvent.data.enemy
@@ -125,7 +123,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
         this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: killZoneEnemyAddedEvent.context});
     }
 
-    _onKillZoneEnemiesChanged(killZoneEnemiesChangedEvent) {
+    _onKillZoneEnemiesChanged(killZoneEnemiesChangedEvent: SignalEvent) {
         this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMIESCHANGED, {
             killzone: killZoneEnemiesChangedEvent.context,
             previousForces: killZoneEnemiesChangedEvent.data.previousForces,
@@ -134,7 +132,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
         this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: killZoneEnemiesChangedEvent.context});
     }
 
-    _onKillZoneOverpulledEnemyRemoved(killZoneEnemyRemovedEvent) {
+    _onKillZoneOverpulledEnemyRemoved(killZoneEnemyRemovedEvent: SignalEvent) {
         this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_OVERPULLEDENEMYREMOVED, {
             killzone: killZoneEnemyRemovedEvent.context,
             enemy: killZoneEnemyRemovedEvent.data.enemy
@@ -142,7 +140,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
         this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: killZoneEnemyRemovedEvent.context});
     }
 
-    _onKillZoneOverpulledEnemyAdded(killZoneEnemyAddedEvent) {
+    _onKillZoneOverpulledEnemyAdded(killZoneEnemyAddedEvent: SignalEvent) {
         this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_OVERPULLEDENEMYADDED, {
             killzone: killZoneEnemyAddedEvent.context,
             enemy: killZoneEnemyAddedEvent.data.enemy
@@ -150,7 +148,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
         this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: killZoneEnemyAddedEvent.context});
     }
 
-    _onKillZoneObsoleteEnemyChanged(killZoneObsoleteEnemyChangedEvent) {
+    _onKillZoneObsoleteEnemyChanged(killZoneObsoleteEnemyChangedEvent: SignalEvent) {
         this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_OBSOLETEENEMYCHANGED, {
             killzone: killZoneObsoleteEnemyChangedEvent.context,
             enemy: killZoneObsoleteEnemyChangedEvent.data.enemy
@@ -158,18 +156,16 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
         this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: killZoneObsoleteEnemyChangedEvent.context});
     }
 
-    _onObjectChanged(objectChangedEvent) {
+    _onObjectChanged(objectChangedEvent: {context: KillZone}) {
         super._onObjectChanged(objectChangedEvent);
 
         this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: objectChangedEvent.context});
     }
 
     /**
-     *
-     * @returns {KillZone|null}
      * @private
      */
-    _findLastKillZone() {
+    _findLastKillZone(): KillZone | null {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
 
         let result = null;
@@ -189,11 +185,8 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
 
     /**
      * Finds a KillZone in this map object group by its index.
-     *
-     * @param {Number} index
-     * @returns {KillZone|null}
      */
-    findKillZoneByIndex(index) {
+    findKillZoneByIndex(index: number): KillZone | null {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
         if (index <= 0) {
             return null;
@@ -214,11 +207,10 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
 
     /**
      * Creates a whole new pull.
-     * @param {Array} enemyIds Any enemies that must be in the pull from the start
-     * @param {Number} afterIndex Insert the pull after this pull's index. Null to insert as the last pull
-     * @returns {KillZone|null}
+     * @param enemyIds Any enemies that must be in the pull from the start
+     * @param afterIndex Insert the pull after this pull's index. Null to insert as the last pull
      */
-    createNewPull(enemyIds = [], afterIndex = null) {
+    createNewPull(enemyIds: number[] = [], afterIndex: number | null = null): KillZone | null {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
 
         if (this.hasPendingObject()) {
@@ -226,11 +218,11 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
             return null;
         }
 
-        let toSave = [];
+        let toSave: KillZone[] = [];
         // If we're inserting it last - we don't affect existing killzones
         if (afterIndex !== null) {
             // But we do if it was inserted half way - we need to update all indices of everything that's after this pull
-            toSave = _.values(this.objects).filter(killzone => killzone.index > afterIndex);
+            toSave = _.values(this.objects).filter((killzone: KillZone) => killzone.index > afterIndex!);
 
             for (let index in toSave) {
                 toSave[index].index++;
@@ -247,14 +239,14 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
             enemies: enemyIds,
             lat: null,
             lng: null,
-            index: afterIndex + 1,
+            index: afterIndex! + 1,
             // Bit of a hack, we don't want the synced event to be fired in this case, we only want it _after_ the ID has been
             // set by calling save() below. That will then trigger object:add and the killzone will have it's ID for the UI
             local: true
         });
 
         // Change the color as necessary - but don't save if we will do it later on
-        if (/** @type {MapContextDungeonRoute} */ (getState().getMapContext()).getPullGradientApplyAlways()) {
+        if ((getState().getMapContext() as MapContextDungeonRoute).getPullGradientApplyAlways()) {
             // Also save the index we just changed up above
             this.applyPullGradient(afterIndex === null, null);
         }
@@ -272,11 +264,8 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
 
     /**
      * Applies the pull gradient to killzones
-     * @param {Boolean} save
-     * @param {function|null} saveOnComplete
-     * @param {Array} saveAdditionalFields
      */
-    applyPullGradient(save = false, saveOnComplete = null, saveAdditionalFields = []) {
+    applyPullGradient(save: boolean = false, saveOnComplete: (() => void) | null = null, saveAdditionalFields: string[] = []) {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
 
         let length = _.size(this.objects);
@@ -301,11 +290,9 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
 
     /**
      * Saves all KillZones using the mass update endpoint.
-     * @param {String|Array} fields
-     * @param {function|null} onComplete Called when massSave completed
-     * @param {KillZone[]|Object<string, KillZone>} killZones
+     * @param onComplete Called when massSave completed
      */
-    massSave(fields = '*', onComplete = null, killZones = []) {
+    massSave(fields: string | string[] = '*', onComplete: (() => void) | null = null, killZones: KillZone[] | Record<string, KillZone> = []) {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
 
         // All killzones if not supplied
@@ -316,7 +303,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
         let savedKillZones = [];
         let killZonesData = [];
         for (let key in killZones) {
-            let killZone = killZones[key];
+            let killZone = (killZones as Record<string, KillZone>)[key];
 
             // Only those that can be saved, and not one whose delete may already have removed it server-side
             if (killZone.id > 0 && !killZone._deleted && !killZone._isDeleteInFlight) {
@@ -348,10 +335,8 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
 
     /**
      * Checks if a specific enemy is killed by any kill zone.
-     * @param {Number} enemyId
-     * @returns {boolean}
      */
-    isEnemyKilled(enemyId) {
+    isEnemyKilled(enemyId: number): boolean {
         let result = false;
 
         for (let key in this.objects) {
@@ -369,12 +354,11 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
 
     /**
      * Checks if the user has killed all required enemies, if not, returns false. True otherwise
-     * @returns {boolean}
      */
-    hasKilledAllRequiredEnemies() {
+    hasKilledAllRequiredEnemies(): boolean {
         let result = true;
 
-        let enemyMapObjectGroup = this.manager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.manager.getEnemyMapObjectGroup()!;
         let mapContext = getState().getMapContext();
 
         for (let key in enemyMapObjectGroup.objects) {
@@ -398,9 +382,8 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
 
     /**
      * Deletes all kill zones in this route
-     * @param callback Callable
      */
-    deleteAll(callback = null) {
+    deleteAll(callback: (() => void) | null = null) {
         let self = this;
 
         $.ajax({
@@ -419,8 +402,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup {
                     killZone.onDeleteSuccess(json, true);
                 }
 
-                /** @type KillZonePathMapObjectGroup */
-                let killZonePathMapObjectGroup = self.manager.getKillZonePathMapObjectGroup();
+                let killZonePathMapObjectGroup = self.manager.getKillZonePathMapObjectGroup()!;
                 killZonePathMapObjectGroup.refresh([]);
 
                 if (callback !== null && typeof callback === 'function') {

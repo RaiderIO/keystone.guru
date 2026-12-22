@@ -645,7 +645,7 @@ export const c = {
                 weight: 1
             },
             polygonOptions: {
-                color: function (previousPullColor = null) {
+                color: function (previousPullColor: string | null = null) {
                     let isPreviousColorDark = typeof previousPullColor === 'undefined' || previousPullColor === null ? false : isColorDark(previousPullColor);
                     let color = null;
 

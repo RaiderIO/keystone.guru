@@ -1,11 +1,9 @@
 import {MAP_OBJECT_GROUP_DUNGEON_START} from '../constants.ts';
-import {MapObjectGroup} from './mapobjectgroup.js';
+import {MapObjectGroup} from './mapobjectgroup.ts';
+import type {RemoteMapObject} from './mapobjectgroup.ts';
 
-/**
- * @extends {MapObjectGroup<DungeonStart>}
- */
-export class DungeonStartMapObjectGroup extends MapObjectGroup {
-    constructor(manager, editable) {
+export class DungeonStartMapObjectGroup extends MapObjectGroup<DungeonStart> {
+    constructor(manager: MapObjectGroupManager, editable: boolean) {
         super(manager, MAP_OBJECT_GROUP_DUNGEON_START, editable);
 
         this.fa_class = 'fa-flag-checkered';
@@ -14,14 +12,14 @@ export class DungeonStartMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      **/
-    _getRawObjects() {
+    _getRawObjects(): RemoteMapObject[] {
         return getState().getMapContext().getDungeonStarts();
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject) {
+    _createLayer(remoteMapObject: RemoteMapObject): L.Marker {
         console.assert(this instanceof DungeonStartMapObjectGroup, 'this is not a DungeonStartMapObjectGroup', this);
         let layer = new LeafletDungeonStartMarker();
         layer.setLatLng(L.latLng(remoteMapObject.lat, remoteMapObject.lng));
@@ -31,7 +29,7 @@ export class DungeonStartMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      */
-    _createMapObject(layer, options = {}) {
+    _createMapObject(layer: L.Marker | null, options: Record<string, any> = {}): DungeonStart {
         console.assert(this instanceof DungeonStartMapObjectGroup, 'this is not a DungeonStartMapObjectGroup', this);
 
         if (getState().isMapAdmin()) {

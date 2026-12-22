@@ -1,11 +1,9 @@
 import {MAP_OBJECT_GROUP_FLOOR_UNION_AREA, c} from '../constants.ts';
-import {PolygonMapObjectGroup} from './polygonmapobjectgroup.js';
+import {PolygonMapObjectGroup} from './polygonmapobjectgroup.ts';
+import type {RemoteMapObject} from './mapobjectgroup.ts';
 
-/**
- * @extends {PolygonMapObjectGroup<FloorUnionArea>}
- */
-export class FloorUnionAreaMapObjectGroup extends PolygonMapObjectGroup {
-    constructor(manager, editable) {
+export class FloorUnionAreaMapObjectGroup extends PolygonMapObjectGroup<FloorUnionArea> {
+    constructor(manager: MapObjectGroupManager, editable: boolean) {
         super(manager, MAP_OBJECT_GROUP_FLOOR_UNION_AREA, editable);
 
         this.fa_class = 'fa-chart-pie';
@@ -19,11 +17,11 @@ export class FloorUnionAreaMapObjectGroup extends PolygonMapObjectGroup {
     /**
      * @inheritDoc
      **/
-    _getRawObjects() {
+    _getRawObjects(): RemoteMapObject[] {
         return getState().getMapContext().getFloorUnionAreas();
     }
 
-    _createMapObject(layer, options = {}) {
+    _createMapObject(layer: L.Polyline | null, options: Record<string, any> = {}): FloorUnionArea {
         console.assert(this instanceof FloorUnionAreaMapObjectGroup, 'this is not an FloorUnionAreaMapObjectGroup', this);
 
         return new FloorUnionArea(this.manager.map, layer);
