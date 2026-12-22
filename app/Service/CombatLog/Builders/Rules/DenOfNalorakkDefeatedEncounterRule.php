@@ -43,7 +43,7 @@ class DenOfNalorakkDefeatedEncounterRule extends AbstractDungeonRouteBuilderRule
         ]);
 
         if ($awardedNpcIds !== []) {
-            $this->log->denOfNalorakkDefeatedEncounterRuleEnemyKillsAwarded($npcId, $awardedNpcIds);
+            $this->log->denOfNalorakkDefeatedEncounterRuleEnemyKillsAwarded(triggerNpcId: $npcId, awardedNpcIds: $awardedNpcIds);
         }
 
         return $awardedNpcIds;

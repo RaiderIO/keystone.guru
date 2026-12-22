@@ -55,7 +55,7 @@ class TempleOfSethralissDespawningEnemiesRule extends AbstractDungeonRouteBuilde
         $awardedNpcIds = $this->awardUnaccountedNpcIds([NpcId::STATIC_ANOMALY->value]);
 
         if ($awardedNpcIds !== []) {
-            $this->log->templeOfSethralissDespawningEnemiesRuleEnemyKillsAwarded($npcId, $awardedNpcIds);
+            $this->log->templeOfSethralissDespawningEnemiesRuleEnemyKillsAwarded(triggerNpcId: $npcId, awardedNpcIds: $awardedNpcIds);
         }
 
         return $awardedNpcIds;
@@ -66,7 +66,7 @@ class TempleOfSethralissDespawningEnemiesRule extends AbstractDungeonRouteBuilde
         $awardedNpcIds = $this->awardUnaccountedNpcIds([NpcId::AVATAR_OF_SETHRALISS->value]);
 
         if ($awardedNpcIds !== []) {
-            $this->log->templeOfSethralissDespawningEnemiesRuleRunFinishedEnemyKillsAwarded($awardedNpcIds);
+            $this->log->templeOfSethralissDespawningEnemiesRuleRunFinishedEnemyKillsAwarded(awardedNpcIds: $awardedNpcIds);
         }
 
         return $awardedNpcIds;

@@ -2,17 +2,8 @@
 
 namespace App\Service\CombatLog\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class CombatLogActivityEventServiceLogging extends StructuredLogging implements CombatLogActivityEventServiceLoggingInterface
+class CombatLogActivityEventServiceLogging extends EventStructuredLogging implements CombatLogActivityEventServiceLoggingInterface
 {
-    public function addSuppressed(string $subjectType, int $subjectId, string $fact, int $factDays, int $subjectDays): void
-    {
-        $this->debug(__METHOD__, get_defined_vars());
-    }
-
-    public function removalSuppressed(string $subjectType, int $subjectId, string $fact, int $factDays, int $subjectDays, int $recentSubjectDays): void
-    {
-        $this->debug(__METHOD__, get_defined_vars());
-    }
 }

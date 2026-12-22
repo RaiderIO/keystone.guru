@@ -2,9 +2,14 @@
 
 namespace App\Service\CombatLog\Splitters\Logging;
 
-use App\Logging\StructuredLoggingInterface;
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
 
-interface CombatLogSplitterLoggingInterface extends StructuredLoggingInterface
+/**
+ * @method void generateTargetCombatLogFileNameAttempt(string $saveFilePath)
+ */
+#[LogEvent('generateTargetCombatLogFileNameAttempt', Level::Debug)]
+interface CombatLogSplitterLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function generateTargetCombatLogFileNameAttempt(string $saveFilePath): void;
 }

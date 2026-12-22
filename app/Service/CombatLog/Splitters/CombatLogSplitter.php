@@ -28,7 +28,7 @@ abstract class CombatLogSplitter implements CombatLogSplitterInterface
                 $this->getCombatLogFileName($countStr),
             );
 
-            $this->log->generateTargetCombatLogFileNameAttempt($saveFilePath);
+            $this->log->generateTargetCombatLogFileNameAttempt(saveFilePath: $saveFilePath);
             // While we have a zip file that already exists, someone may have done two
             // the same dungeons of the same key level
             $count++;

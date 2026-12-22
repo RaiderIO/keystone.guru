@@ -2,50 +2,45 @@
 
 namespace App\Service\CombatLog\Logging;
 
-use App\Logging\StructuredLoggingInterface;
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
 
-interface CombatLogMappingVersionServiceLoggingInterface extends StructuredLoggingInterface
+/**
+ * @method void createMappingVersionFromChallengeModeStart(string $filePath)
+ * @method void createMappingVersionFromChallengeModeNoChallengeModesFound()
+ * @method void createMappingVersionFromChallengeModeMultipleChallengeModesFound(int $challengeModeCount)
+ * @method void createMappingVersionFromChallengeModeEnd()
+ * @method void createMappingVersionFromDungeonOrRaidEnd()
+ * @method void createMappingVersionFromCombatLogTimestampNotSet()
+ * @method void createMappingVersionFromCombatLogDungeonFromExistingMappingVersion(int $dungeonId)
+ * @method void createMappingVersionFromCombatLogCurrentFloorFromMapChange(int $uiMapId, int $id)
+ * @method void createMappingVersionFromCombatLogCurrentFloorDefaultFloor(int $dungeonId, int $defaultFloorId)
+ * @method void createMappingVersionFromCombatLogSkipEntryNoDungeon()
+ * @method void createMappingVersionFromCombatLogAddedNewFloorConnection(int $previousFloorId, int $currentFloorId)
+ * @method void createMappingVersionFromCombatLogSkipEntryMapChangeFloorNotFound(int $uiMapId, int $dungeonId)
+ * @method void createMappingVersionFromCombatLogSkipEntryNoFloor()
+ * @method void createMappingVersionFromCombatLogUnableToFindNpc(int $floorId, int $npcId)
+ * @method void createMappingVersionFromCombatLogSkipEnemyIsCritter(int $floorId, int $npcId)
+ * @method void createMappingVersionFromCombatLogNewEnemy(int $floorId, int $npcId)
+ */
+#[LogEvent('createMappingVersionFromChallengeModeStart')]
+#[LogEvent('createMappingVersionFromChallengeModeNoChallengeModesFound', Level::Debug)]
+#[LogEvent('createMappingVersionFromChallengeModeMultipleChallengeModesFound', Level::Debug)]
+#[LogEvent('createMappingVersionFromChallengeModeEnd')]
+#[LogEvent('createMappingVersionFromDungeonOrRaidEnd')]
+#[LogEvent('createMappingVersionFromCombatLogTimestampNotSet', Level::Debug)]
+#[LogEvent('createMappingVersionFromCombatLogDungeonFromExistingMappingVersion', Level::Debug)]
+#[LogEvent('createMappingVersionFromCombatLogCurrentFloorFromMapChange', Level::Debug)]
+#[LogEvent('createMappingVersionFromCombatLogCurrentFloorDefaultFloor', Level::Debug)]
+#[LogEvent('createMappingVersionFromCombatLogSkipEntryNoDungeon', Level::Debug)]
+#[LogEvent('createMappingVersionFromCombatLogAddedNewFloorConnection', Level::Debug)]
+#[LogEvent('createMappingVersionFromCombatLogSkipEntryMapChangeFloorNotFound', Level::Warning)]
+#[LogEvent('createMappingVersionFromCombatLogSkipEntryNoFloor', Level::Debug)]
+#[LogEvent('createMappingVersionFromCombatLogUnableToFindNpc', Level::Debug)]
+#[LogEvent('createMappingVersionFromCombatLogSkipEnemyIsCritter', Level::Debug)]
+#[LogEvent('createMappingVersionFromCombatLogNewEnemy', Level::Debug)]
+interface CombatLogMappingVersionServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function createMappingVersionFromChallengeModeStart(string $filePath): void;
-
-    public function createMappingVersionFromChallengeModeNoChallengeModesFound(): void;
-
-    public function createMappingVersionFromChallengeModeMultipleChallengeModesFound(int $challengeModeCount): void;
-
     public function createMappingVersionFromDungeonOrRaidStart(string $filePath): void;
-
-    public function createMappingVersionFromDungeonOrRaidEnd(): void;
-
-    public function createMappingVersionFromCombatLogTimestampNotSet(): void;
-
-    public function createMappingVersionFromCombatLogDungeonFromExistingMappingVersion(int $dungeonId): void;
-
-    public function createMappingVersionFromCombatLogCurrentFloorFromMapChange(int $uiMapId, int $id): void;
-
-    public function createMappingVersionFromCombatLogCurrentFloorDefaultFloor(
-        int $dungeonId,
-        int $defaultFloorId,
-    ): void;
-
-    public function createMappingVersionFromCombatLogSkipEntryNoDungeon(): void;
-
-    public function createMappingVersionFromCombatLogAddedNewFloorConnection(
-        int $previousFloorId,
-        int $currentFloorId,
-    ): void;
-
-    public function createMappingVersionFromCombatLogSkipEntryMapChangeFloorNotFound(
-        int $uiMapId,
-        int $dungeonId,
-    ): void;
-
-    public function createMappingVersionFromCombatLogSkipEntryNoFloor(): void;
-
-    public function createMappingVersionFromCombatLogUnableToFindNpc(int $floorId, int $npcId): void;
-
-    public function createMappingVersionFromCombatLogSkipEnemyIsCritter(int $floorId, int $npcId): void;
-
-    public function createMappingVersionFromCombatLogNewEnemy(int $floorId, int $npcId): void;
-
-    public function createMappingVersionFromChallengeModeEnd(): void;
 }

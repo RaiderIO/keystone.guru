@@ -2,9 +2,16 @@
 
 namespace App\Service\CombatLog\Logging;
 
-interface CombatLogActivityEventServiceLoggingInterface
-{
-    public function addSuppressed(string $subjectType, int $subjectId, string $fact, int $factDays, int $subjectDays): void;
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
 
-    public function removalSuppressed(string $subjectType, int $subjectId, string $fact, int $factDays, int $subjectDays, int $recentSubjectDays): void;
+/**
+ * @method void addSuppressed(string $subjectType, int $subjectId, string $fact, int $factDays, int $subjectDays)
+ * @method void removalSuppressed(string $subjectType, int $subjectId, string $fact, int $factDays, int $subjectDays, int $recentSubjectDays)
+ */
+#[LogEvent('addSuppressed', Level::Debug)]
+#[LogEvent('removalSuppressed', Level::Debug)]
+interface CombatLogActivityEventServiceLoggingInterface extends EventStructuredLoggingInterface
+{
 }

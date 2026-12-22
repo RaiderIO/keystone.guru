@@ -2,15 +2,8 @@
 
 namespace App\Service\CombatLog\Filters\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class DungeonRouteCombatFilterLogging extends StructuredLogging implements DungeonRouteCombatFilterLoggingInterface
+class DungeonRouteCombatFilterLogging extends EventStructuredLogging implements DungeonRouteCombatFilterLoggingInterface
 {
-    /**
-     * {@inheritDoc}
-     */
-    public function parseChallengeModeStartFound(int $lineNr): void
-    {
-        $this->debug(__METHOD__, get_defined_vars());
-    }
 }

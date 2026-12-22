@@ -30,7 +30,7 @@ class CombatFilter extends BaseCombatFilter
     {
         // First, we wait for the dungeon to start
         if ($combatLogEvent instanceof ZoneChange) {
-            $this->log->parseZoneChangeFound($lineNr);
+            $this->log->parseZoneChangeFound(lineNr: $lineNr);
             $this->zoneFound = true;
 
             return false;

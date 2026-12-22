@@ -2,160 +2,89 @@
 
 namespace App\Service\CombatLog\Builders\Logging;
 
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
 use Exception;
+use Monolog\Level;
 
-interface DungeonRouteBuilderLoggingInterface
+/**
+ * @method void createPullStart(int $killZoneIndex)
+ * @method void createPullFindEnemyForGuidStart(string $guid)
+ * @method void createPullEnemyNotFound(int $npcId, float $ingameX, float $ingameY)
+ * @method void createPullEnemyAttachedToKillZone(int $npcId, float $ingameX, float $ingameY)
+ * @method void createPullFindEnemyForGuidEnd()
+ * @method void createPullInsertedEnemies(int $enemyCount)
+ * @method void createPullNoEnemiesPullDeleted()
+ * @method void createPullSpellsAttachedToKillZone(int $killZoneId, array<int, int> $spellIds, int $spellCount)
+ * @method void findUnkilledEnemyForNpcAtIngameLocationMappingToDifferentNpcId(int $npcId, int $targetNpcId)
+ * @method void createPullEnd()
+ * @method void findFloorByUiMapIdNoFloorFound(Exception $exception, int $uitMapId)
+ * @method void findUnkilledEnemyForNpcAtIngameLocationStart(int $npcId, float $ingameX, float $ingameY, array<int, bool> $preferredGroups)
+ * @method void findUnkilledEnemyForNpcAtIngameLocationEnemyFoundInPreferredGroup(int $id, float $distanceBetweenEnemies, ?int $group)
+ * @method void findUnkilledEnemyForNpcAtIngameLocationEnemyFoundInPreferredFloor(int $id, float $distanceBetweenEnemies, int $floorId)
+ * @method void findClosestEnemyInPreferredGroupsStart(array<int, bool> $preferredGroups)
+ * @method void findClosestEnemyInPreferredGroupsEnd()
+ * @method void findClosestEnemyInPreferredFloorStart(?int $floorId)
+ * @method void findClosestEnemyInPreferredFloorEnd()
+ * @method void findClosestEnemyInAllFilteredEnemiesStart()
+ * @method void findClosestEnemyInAllFilteredEnemiesEnemyIsNull(float $distanceBetweenEnemies)
+ * @method void findClosestEnemyInAllFilteredEnemiesEnemyIsBossIgnoringTooFarAwayCheck()
+ * @method void findClosestEnemyInAllFilteredEnemiesEnemyTooFarAway(?int $enemyId, float $distanceBetweenEnemies, int $maxDistance)
+ * @method void findClosestEnemyInAllFilteredEnemiesEnd()
+ * @method void findUnkilledEnemyForNpcAtIngameLocationEnemyFound(int $enemyId, float $distanceBetweenEnemies)
+ * @method void findUnkilledEnemyForNpcAtIngameLocationEnd()
+ * @method void findUnkilledEnemyForNpcAtIngameLocationRetryingWithoutFirstPassExclusions(int $npcId)
+ * @method void applyBossKillFloorCutoffMinimumFloorIndexRaised(int $enemyId, ?int $npcId, int $floorId, int $minimumFloorIndex)
+ * @method void theBlindingValeBridgeRuleBridgeEnemiesBlocked(int $npcId, array<int, string> $enemyUniqueKeys)
+ * @method void denOfNalorakkDefeatedEncounterRuleEnemyKillsAwarded(int $triggerNpcId, array<int, int> $awardedNpcIds)
+ * @method void kingsRestDespawningEnemiesRuleEnemyKillsAwarded(int $triggerNpcId, array<int, int> $awardedNpcIds)
+ * @method void templeOfSethralissDespawningEnemiesRuleEnemyKillsAwarded(int $triggerNpcId, array<int, int> $awardedNpcIds)
+ * @method void templeOfSethralissDespawningEnemiesRuleRunFinishedEnemyKillsAwarded(array<int, int> $awardedNpcIds)
+ * @method void awardEnemyKillsEnemyNotFound(int $npcId)
+ * @method void awardEnemyKillsEnemyAwarded(int $npcId, int $enemyId)
+ * @method void awardEnemyKillsIterationLimitReached(int $npcId, int $awardedCount)
+ * @method void findClosestEnemyAndDistanceFromList(int $enemiesCount, bool $considerPatrols)
+ * @method void findClosestEnemyAndDistanceFromListResult(?int $enemyId, float $distanceBetweenEnemies)
+ * @method void findClosestEnemyAndDistanceDistanceBetweenEnemies(array<int, float> $enemyXY, array<int, float> $targetEnemyXY, float $distanceBetweenEnemies, float $closestEnemyDistanceBetweenEnemies)
+ */
+#[LogEvent('createPullStart')]
+#[LogEvent('createPullFindEnemyForGuidStart')]
+#[LogEvent('createPullEnemyNotFound', Level::Warning)]
+#[LogEvent('createPullEnemyAttachedToKillZone', Level::Debug)]
+#[LogEvent('createPullFindEnemyForGuidEnd')]
+#[LogEvent('createPullInsertedEnemies', Level::Debug)]
+#[LogEvent('createPullNoEnemiesPullDeleted', Level::Debug)]
+#[LogEvent('createPullSpellsAttachedToKillZone', Level::Debug)]
+#[LogEvent('findUnkilledEnemyForNpcAtIngameLocationMappingToDifferentNpcId', Level::Debug)]
+#[LogEvent('createPullEnd')]
+#[LogEvent('findFloorByUiMapIdNoFloorFound', Level::Critical)]
+#[LogEvent('findUnkilledEnemyForNpcAtIngameLocationStart')]
+#[LogEvent('findUnkilledEnemyForNpcAtIngameLocationEnemyFoundInPreferredGroup', Level::Debug)]
+#[LogEvent('findUnkilledEnemyForNpcAtIngameLocationEnemyFoundInPreferredFloor', Level::Debug)]
+#[LogEvent('findClosestEnemyInPreferredGroupsStart')]
+#[LogEvent('findClosestEnemyInPreferredGroupsEnd')]
+#[LogEvent('findClosestEnemyInPreferredFloorStart')]
+#[LogEvent('findClosestEnemyInPreferredFloorEnd')]
+#[LogEvent('findClosestEnemyInAllFilteredEnemiesStart')]
+#[LogEvent('findClosestEnemyInAllFilteredEnemiesEnemyIsNull', Level::Debug)]
+#[LogEvent('findClosestEnemyInAllFilteredEnemiesEnemyIsBossIgnoringTooFarAwayCheck')]
+#[LogEvent('findClosestEnemyInAllFilteredEnemiesEnemyTooFarAway', Level::Warning)]
+#[LogEvent('findClosestEnemyInAllFilteredEnemiesEnd')]
+#[LogEvent('findUnkilledEnemyForNpcAtIngameLocationEnemyFound', Level::Debug)]
+#[LogEvent('findUnkilledEnemyForNpcAtIngameLocationEnd')]
+#[LogEvent('findUnkilledEnemyForNpcAtIngameLocationRetryingWithoutFirstPassExclusions', Level::Debug)]
+#[LogEvent('applyBossKillFloorCutoffMinimumFloorIndexRaised', Level::Debug)]
+#[LogEvent('theBlindingValeBridgeRuleBridgeEnemiesBlocked', Level::Debug)]
+#[LogEvent('denOfNalorakkDefeatedEncounterRuleEnemyKillsAwarded', Level::Debug)]
+#[LogEvent('kingsRestDespawningEnemiesRuleEnemyKillsAwarded', Level::Debug)]
+#[LogEvent('templeOfSethralissDespawningEnemiesRuleEnemyKillsAwarded', Level::Debug)]
+#[LogEvent('templeOfSethralissDespawningEnemiesRuleRunFinishedEnemyKillsAwarded', Level::Debug)]
+#[LogEvent('awardEnemyKillsEnemyNotFound', Level::Warning)]
+#[LogEvent('awardEnemyKillsEnemyAwarded', Level::Debug)]
+#[LogEvent('awardEnemyKillsIterationLimitReached', Level::Warning)]
+#[LogEvent('findClosestEnemyAndDistanceFromList', Level::Debug)]
+#[LogEvent('findClosestEnemyAndDistanceFromListResult', Level::Debug)]
+#[LogEvent('findClosestEnemyAndDistanceDistanceBetweenEnemies', Level::Debug)]
+interface DungeonRouteBuilderLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function createPullStart(int $killZoneIndex): void;
-
-    public function createPullFindEnemyForGuidStart(string $guid): void;
-
-    public function createPullEnemyNotFound(int $npcId, float $ingameX, float $ingameY): void;
-
-    public function createPullEnemyAttachedToKillZone(int $npcId, float $ingameX, float $ingameY): void;
-
-    public function createPullFindEnemyForGuidEnd(): void;
-
-    public function createPullInsertedEnemies(int $enemyCount): void;
-
-    public function createPullNoEnemiesPullDeleted(): void;
-
-    /**
-     * @param array<int, int> $spellIds
-     */
-    public function createPullSpellsAttachedToKillZone(int $killZoneId, array $spellIds, int $spellCount): void;
-
-    public function findUnkilledEnemyForNpcAtIngameLocationMappingToDifferentNpcId(int $npcId, int $targetNpcId): void;
-
-    public function createPullEnd(): void;
-
-    public function findFloorByUiMapIdNoFloorFound(Exception $exception, int $uitMapId): void;
-
-    /**
-     * @param array<int, bool> $preferredGroups
-     */
-    public function findUnkilledEnemyForNpcAtIngameLocationStart(
-        int   $npcId,
-        float $ingameX,
-        float $ingameY,
-        array $preferredGroups,
-    ): void;
-
-    public function findUnkilledEnemyForNpcAtIngameLocationEnemyFoundInPreferredGroup(
-        int   $id,
-        float $distanceBetweenEnemies,
-        ?int  $group,
-    ): void;
-
-    public function findUnkilledEnemyForNpcAtIngameLocationEnemyFoundInPreferredFloor(
-        int   $id,
-        float $distanceBetweenEnemies,
-        int   $floorId,
-    ): void;
-
-    public function findUnkilledEnemyForNpcAtIngameLocationEnemyFound(
-        int   $enemyId,
-        float $distanceBetweenEnemies,
-    ): void;
-
-    public function findUnkilledEnemyForNpcAtIngameLocationEnd(): void;
-
-    public function findUnkilledEnemyForNpcAtIngameLocationRetryingWithoutFirstPassExclusions(
-        int $npcId,
-    ): void;
-
-    public function applyBossKillFloorCutoffMinimumFloorIndexRaised(
-        int  $enemyId,
-        ?int $npcId,
-        int  $floorId,
-        int  $minimumFloorIndex,
-    ): void;
-
-    /**
-     * @param array<int, string> $enemyUniqueKeys
-     */
-    public function theBlindingValeBridgeRuleBridgeEnemiesBlocked(
-        int   $npcId,
-        array $enemyUniqueKeys,
-    ): void;
-
-    /**
-     * @param array<int, int> $awardedNpcIds
-     */
-    public function denOfNalorakkDefeatedEncounterRuleEnemyKillsAwarded(
-        int   $triggerNpcId,
-        array $awardedNpcIds,
-    ): void;
-
-    /**
-     * @param array<int, int> $awardedNpcIds
-     */
-    public function kingsRestDespawningEnemiesRuleEnemyKillsAwarded(
-        int   $triggerNpcId,
-        array $awardedNpcIds,
-    ): void;
-
-    /**
-     * @param array<int, int> $awardedNpcIds
-     */
-    public function templeOfSethralissDespawningEnemiesRuleEnemyKillsAwarded(
-        int   $triggerNpcId,
-        array $awardedNpcIds,
-    ): void;
-
-    /**
-     * @param array<int, int> $awardedNpcIds
-     */
-    public function templeOfSethralissDespawningEnemiesRuleRunFinishedEnemyKillsAwarded(array $awardedNpcIds): void;
-
-    public function awardEnemyKillsEnemyNotFound(int $npcId): void;
-
-    public function awardEnemyKillsEnemyAwarded(int $npcId, int $enemyId): void;
-
-    public function awardEnemyKillsIterationLimitReached(int $npcId, int $awardedCount): void;
-
-    /**
-     * @param array<int, bool> $preferredGroups
-     */
-    public function findClosestEnemyInPreferredGroupsStart(array $preferredGroups): void;
-
-    public function findClosestEnemyInPreferredGroupsEnd(): void;
-
-    public function findClosestEnemyInPreferredFloorStart(?int $floorId): void;
-
-    public function findClosestEnemyInPreferredFloorEnd(): void;
-
-    public function findClosestEnemyInAllFilteredEnemiesStart(): void;
-
-    public function findClosestEnemyInAllFilteredEnemiesEnemyIsNull(
-        float $distanceBetweenEnemies,
-    ): void;
-
-    public function findClosestEnemyInAllFilteredEnemiesEnemyIsBossIgnoringTooFarAwayCheck(): void;
-
-    public function findClosestEnemyInAllFilteredEnemiesEnemyTooFarAway(
-        ?int  $enemyId,
-        float $distanceBetweenEnemies,
-        int   $maxDistance,
-    ): void;
-
-    public function findClosestEnemyInAllFilteredEnemiesEnd(): void;
-
-    public function findClosestEnemyAndDistanceFromList(int $enemiesCount, bool $considerPatrols): void;
-
-    public function findClosestEnemyAndDistanceFromListResult(
-        ?int  $enemyId,
-        float $distanceBetweenEnemies,
-    ): void;
-
-    /**
-     * @param array<int, float> $enemyXY
-     * @param array<int, float> $targetEnemyXY
-     */
-    public function findClosestEnemyAndDistanceDistanceBetweenEnemies(
-        array $enemyXY,
-        array $targetEnemyXY,
-        float $distanceBetweenEnemies,
-        float $closestEnemyDistanceBetweenEnemies,
-    ): void;
 }

@@ -29,7 +29,7 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
         if ($this->isGateEnabled()) {
             $density = $this->spellPropertyObservationRepository->getDensity($spellId, $property, $observedOn);
             if (!$this->isAddMeaningful($density)) {
-                $this->log->addSuppressed('spell', $spellId, $property->value, $density->factDays, $density->subjectDays);
+                $this->log->addSuppressed(subjectType: 'spell', subjectId: $spellId, fact: $property->value, factDays: $density->factDays, subjectDays: $density->subjectDays);
 
                 return null;
             }
@@ -44,7 +44,7 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
         if ($this->isGateEnabled()) {
             $density = $this->spellPropertyObservationRepository->getDensity($spellId, $property, null, $stalenessCutoff);
             if (!$this->isRemovalMeaningful($density)) {
-                $this->log->removalSuppressed('spell', $spellId, $property->value, $density->factDays, $density->subjectDays, $density->recentSubjectDays);
+                $this->log->removalSuppressed(subjectType: 'spell', subjectId: $spellId, fact: $property->value, factDays: $density->factDays, subjectDays: $density->subjectDays, recentSubjectDays: $density->recentSubjectDays);
 
                 return null;
             }
@@ -59,7 +59,7 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
         if ($this->isGateEnabled()) {
             $density = $this->npcCharacteristicObservationRepository->getDensity($npcId, $characteristicId, $observedOn);
             if (!$this->isAddMeaningful($density)) {
-                $this->log->addSuppressed('npc', $npcId, (string)$characteristicId, $density->factDays, $density->subjectDays);
+                $this->log->addSuppressed(subjectType: 'npc', subjectId: $npcId, fact: (string)$characteristicId, factDays: $density->factDays, subjectDays: $density->subjectDays);
 
                 return null;
             }
@@ -74,7 +74,7 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
         if ($this->isGateEnabled()) {
             $density = $this->npcCharacteristicObservationRepository->getDensity($npcId, $characteristicId, null, $stalenessCutoff);
             if (!$this->isRemovalMeaningful($density)) {
-                $this->log->removalSuppressed('npc', $npcId, (string)$characteristicId, $density->factDays, $density->subjectDays, $density->recentSubjectDays);
+                $this->log->removalSuppressed(subjectType: 'npc', subjectId: $npcId, fact: (string)$characteristicId, factDays: $density->factDays, subjectDays: $density->subjectDays, recentSubjectDays: $density->recentSubjectDays);
 
                 return null;
             }

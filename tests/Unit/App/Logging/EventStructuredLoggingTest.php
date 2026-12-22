@@ -49,6 +49,29 @@ class EventStructuredLoggingTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    public function call_givenEventDeclaredOnParentInterface_logsItUnderTheParentClassName(): void
+    {
+        // Arrange
+        config(['app.log_level' => 'debug', 'app.type' => 'production', 'app.debug' => true]);
+        $logger = LoggingFixtures::createLogManagerStub($this);
+        $logged = [];
+        $logger->method('log')->willReturnCallback(static function (string $level, string $message) use (&$logged): void {
+            $logged[] = $message;
+        });
+        $log = new TestableChildEventLogging($logger);
+
+        // Act
+        $log->somethingInformed(itemId: 5);
+        $log->childSomething(itemId: 5);
+
+        // Assert
+        $this->assertSame(['TestableEventLogging::somethingInformed', 'TestableChildEventLogging::childSomething'], $logged);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
     #[DataProvider('call_givenEventWithLevel_logsAtThatLevel_DataProvider')]
     public function call_givenEventWithLevel_logsAtThatLevel(string $event, Level $expectedLevel): void
     {

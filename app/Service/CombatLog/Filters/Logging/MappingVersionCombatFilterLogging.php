@@ -2,15 +2,8 @@
 
 namespace App\Service\CombatLog\Filters\Logging;
 
-use App\Logging\StructuredLogging;
+use App\Logging\EventStructuredLogging;
 
-class MappingVersionCombatFilterLogging extends StructuredLogging implements MappingVersionCombatFilterLoggingInterface
+class MappingVersionCombatFilterLogging extends EventStructuredLogging implements MappingVersionCombatFilterLoggingInterface
 {
-    /**
-     * {@inheritDoc}
-     */
-    public function parseZoneChangeFound(int $lineNr): void
-    {
-        $this->debug(__METHOD__, get_defined_vars());
-    }
 }

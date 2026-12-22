@@ -5,6 +5,7 @@ namespace Tests\Unit\App\Service\CombatLog;
 use App\Service\CombatLog\CombatLogService;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\Exceptions\CombatLogParseException;
+use App\Service\CombatLog\Logging\CombatLogServiceLoggingInterface;
 use Illuminate\Support\Facades\Cache;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -277,10 +278,8 @@ final class CombatLogServiceTest extends PublicTestCase
         $filePath                     = sprintf('%s/keystone_test_combatlog_%d.txt', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
         file_put_contents($filePath, "10/11/2026 21:00:00.0000  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.9.9,PROJECT_ID,1\n");
 
-        $log = LoggingFixtures::createCombatLogServiceLogging($this);
-        $log->expects($this->once())
-            ->method('parseCombatLogUnregisteredCombatLogVersion')
-            ->with($unregisteredCombatLogVersion);
+        $log    = $this->createStubPublic(CombatLogServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
 
         try {
             /** @var CombatLogServiceInterface $combatLogService */
@@ -293,6 +292,10 @@ final class CombatLogServiceTest extends PublicTestCase
                     static fn(int $combatLogVersion, bool $advancedLoggingEnabled, string $rawEvent) => new CombatLogEntry($rawEvent)->parseEvent([], $combatLogVersion),
                 );
             }
+
+            // Assert
+            $this->assertSame(1, $events->count('parseCombatLogUnregisteredCombatLogVersion'));
+            $this->assertSame(['combatLogVersion' => $unregisteredCombatLogVersion], $events->context('parseCombatLogUnregisteredCombatLogVersion'));
         } finally {
             Cache::forget(sprintf('combatlog:unregistered_combat_log_version:%d', $unregisteredCombatLogVersion));
             if (file_exists($filePath)) {
@@ -327,10 +330,8 @@ final class CombatLogServiceTest extends PublicTestCase
             file_put_contents($filePath, $contents);
         }
 
-        $log = LoggingFixtures::createCombatLogServiceLogging($this);
-        $log->expects($this->once())
-            ->method('parseCombatLogUnregisteredCombatLogVersion')
-            ->with($unregisteredCombatLogVersion);
+        $log    = $this->createStubPublic(CombatLogServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
 
         try {
             /** @var CombatLogServiceInterface $combatLogService */
@@ -341,6 +342,8 @@ final class CombatLogServiceTest extends PublicTestCase
 
             // Assert
             $this->assertFileDoesNotExist($extractedPath);
+            $this->assertSame(1, $events->count('parseCombatLogUnregisteredCombatLogVersion'));
+            $this->assertSame(['combatLogVersion' => $unregisteredCombatLogVersion], $events->context('parseCombatLogUnregisteredCombatLogVersion'));
         } finally {
             Cache::forget(sprintf('combatlog:unregistered_combat_log_version:%d', $unregisteredCombatLogVersion));
             foreach ([$filePath, $extractedPath] as $path) {
@@ -424,12 +427,8 @@ final class CombatLogServiceTest extends PublicTestCase
         $filePath = sprintf('%s/keystone_test_combatlog_%d.txt', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
         file_put_contents($filePath, "10/11/2026 21:00:00.0000  COMBAT_LOG_VERSION,22,ADVANCED_LOG_ENABLED,1,BUILD_VERSION,12.1.0,PROJECT_ID,1\n");
 
-        $log = LoggingFixtures::createCombatLogServiceLogging($this);
-        $log->expects($this->once())
-            ->method('parseCombatLogParseEventsChangedCombatLogVersion')
-            ->with(CombatLogVersion::RETAIL_12_1_0, true);
-        $log->expects($this->never())
-            ->method('parseCombatLogUnregisteredCombatLogVersion');
+        $log    = $this->createStubPublic(CombatLogServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
 
         try {
             /** @var CombatLogServiceInterface $combatLogService */
@@ -440,6 +439,14 @@ final class CombatLogServiceTest extends PublicTestCase
                 $filePath,
                 static fn(int $combatLogVersion, bool $advancedLoggingEnabled, string $rawEvent) => new CombatLogEntry($rawEvent)->parseEvent([], $combatLogVersion),
             );
+
+            // Assert
+            $this->assertSame(1, $events->count('parseCombatLogParseEventsChangedCombatLogVersion'));
+            $this->assertSame(
+                ['combatLogVersion' => CombatLogVersion::RETAIL_12_1_0, 'advancedLoggingEnabled' => true],
+                $events->context('parseCombatLogParseEventsChangedCombatLogVersion'),
+            );
+            $this->assertSame(0, $events->count('parseCombatLogUnregisteredCombatLogVersion'));
         } finally {
             if (file_exists($filePath)) {
                 unlink($filePath);

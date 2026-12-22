@@ -63,7 +63,7 @@ class ResultEventDungeonRouteService implements ResultEventDungeonRouteServiceIn
         ini_set('max_execution_time', 1800);
 
         try {
-            $this->log->convertCombatLogToDungeonRoutesStart($combatLogFilePath);
+            $this->log->convertCombatLogToDungeonRoutesStart(combatLogFilePath: $combatLogFilePath);
 
             $result = collect();
 

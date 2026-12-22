@@ -147,9 +147,9 @@ class ChallengeModeSplitter extends CombatLogSplitter
             if ($this->lastTimestamp instanceof Carbon &&
                 ($seconds = (int)$this->lastTimestamp->diffInSeconds($combatLogEntry->getParsedTimestamp(), true)) > self::MAX_TIMESTAMP_GAP_SECONDS) {
                 $this->log->parseCombatLogEventTooBigTimestampGap(
-                    $seconds,
-                    $this->lastTimestamp->toDateTimeString(),
-                    $combatLogEntry->getParsedTimestamp()->toDateTimeString(),
+                    seconds: $seconds,
+                    previousTimestamp: $this->lastTimestamp->toDateTimeString(),
+                    timestamp: $combatLogEntry->getParsedTimestamp()->toDateTimeString(),
                 );
 
                 // Reset variables
@@ -179,10 +179,10 @@ class ChallengeModeSplitter extends CombatLogSplitter
                     $this->isInWrongZone = true;
 
                     $this->log->parseCombatLogEventZoneChangeMismatch(
-                        $this->lastZoneChangeEvent->getZoneId(),
-                        $this->lastZoneChangeEvent->getZoneName(),
-                        $this->currentDungeon?->zone_id,
-                        __($this->currentDungeon->name ?? '', [], 'en_US'),
+                        zoneId: $this->lastZoneChangeEvent->getZoneId(),
+                        zoneName: $this->lastZoneChangeEvent->getZoneName(),
+                        dungeonZoneId: $this->currentDungeon?->zone_id,
+                        dungeonName: __($this->currentDungeon->name ?? '', [], 'en_US'),
                     );
                 }
 

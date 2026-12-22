@@ -66,8 +66,8 @@ class TheBlindingValeBridgeRule extends AbstractDungeonRouteBuilderRule
         $this->lightwardenRuiaKilled = true;
 
         $this->log->theBlindingValeBridgeRuleBridgeEnemiesBlocked(
-            $npcId,
-            self::BRIDGE_ENEMY_UNIQUE_KEYS,
+            npcId: $npcId,
+            enemyUniqueKeys: self::BRIDGE_ENEMY_UNIQUE_KEYS,
         );
 
         return [];

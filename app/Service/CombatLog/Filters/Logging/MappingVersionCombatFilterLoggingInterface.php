@@ -2,7 +2,14 @@
 
 namespace App\Service\CombatLog\Filters\Logging;
 
-interface MappingVersionCombatFilterLoggingInterface
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
+
+/**
+ * @method void parseZoneChangeFound(int $lineNr)
+ */
+#[LogEvent('parseZoneChangeFound', Level::Debug)]
+interface MappingVersionCombatFilterLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function parseZoneChangeFound(int $lineNr): void;
 }

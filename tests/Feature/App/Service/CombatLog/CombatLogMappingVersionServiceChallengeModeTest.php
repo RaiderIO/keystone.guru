@@ -13,6 +13,7 @@ use ArrayObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\Fixtures\Traits\CreatesNpclessCombatLogDungeon;
 use Tests\Fixtures\Traits\CreatesParseCountingCombatLogService;
 use Tests\TestCases\PublicTestCase;
@@ -104,10 +105,8 @@ final class CombatLogMappingVersionServiceChallengeModeTest extends PublicTestCa
             self::ARCWAY_CHALLENGE_MODE_START,
             self::ARCWAY_CHALLENGE_MODE_START,
         ]);
-        $log = $this->createMockPublic(CombatLogMappingVersionServiceLoggingInterface::class);
-        $log->expects($this->once())
-            ->method('createMappingVersionFromChallengeModeMultipleChallengeModesFound')
-            ->with(3);
+        $log     = $this->createStubPublic(CombatLogMappingVersionServiceLoggingInterface::class);
+        $events  = LoggingFixtures::recordEvents($log);
         $service = $this->app->make(CombatLogMappingVersionService::class, [
             'combatLogService' => $this->createParseCountingCombatLogService(new ArrayObject()),
             'log'              => $log,
@@ -120,6 +119,8 @@ final class CombatLogMappingVersionServiceChallengeModeTest extends PublicTestCa
 
             // Assert
             $this->assertNull($createdMappingVersion);
+            $this->assertSame(1, $events->count('createMappingVersionFromChallengeModeMultipleChallengeModesFound'));
+            $this->assertSame(['challengeModeCount' => 3], $events->context('createMappingVersionFromChallengeModeMultipleChallengeModesFound'));
         } finally {
             unlink($combatLogPath);
             $createdMappingVersion?->delete();

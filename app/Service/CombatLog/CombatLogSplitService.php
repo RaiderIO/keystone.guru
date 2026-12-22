@@ -42,7 +42,7 @@ class CombatLogSplitService implements CombatLogSplitServiceInterface
      */
     private function splitCombatLogUsingSplitter(string $filePath, CombatLogSplitterInterface $splitter): Collection
     {
-        $this->log->splitCombatLogUsingSplitterStart($filePath, $splitter::class);
+        $this->log->splitCombatLogUsingSplitterStart(filePath: $filePath, splitter: $splitter::class);
 
         try {
             $targetFilePath = $this->combatLogService->extractCombatLog($filePath) ?? $filePath;
@@ -56,9 +56,9 @@ class CombatLogSplitService implements CombatLogSplitServiceInterface
                     $targetCombatLogPath = sprintf('%s/%s', dirname($filePath), basename($originalCombatLogPath));
                     if (rename($originalCombatLogPath, $targetCombatLogPath)) {
                         $newResult->push($targetCombatLogPath);
-                        $this->log->splitCombatLogUsingSplitterMovingFile($originalCombatLogPath, $targetCombatLogPath);
+                        $this->log->splitCombatLogUsingSplitterMovingFile(originalCombatLogPath: $originalCombatLogPath, targetCombatLogPath: $targetCombatLogPath);
                     } else {
-                        $this->log->splitCombatLogUsingSplitterMovingFileFailed($originalCombatLogPath, $targetCombatLogPath);
+                        $this->log->splitCombatLogUsingSplitterMovingFileFailed(originalCombatLogPath: $originalCombatLogPath, targetCombatLogPath: $targetCombatLogPath);
                     }
                 }
 

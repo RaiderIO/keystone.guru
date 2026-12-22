@@ -207,7 +207,7 @@ abstract class DungeonRouteBuilder
     protected function createPull(ActivePull $activePull): KillZone
     {
         try {
-            $this->log->createPullStart($this->killZoneIndex);
+            $this->log->createPullStart(killZoneIndex: $this->killZoneIndex);
 
             /** @var Collection<int, ActivePullEnemy> $killedEnemies */
             $killedEnemies = $activePull->getEnemiesKilled();
@@ -225,15 +225,15 @@ abstract class DungeonRouteBuilder
             foreach ($killedEnemies as $guid => $killedEnemy) {
                 /** @var string $guid */
                 try {
-                    $this->log->createPullFindEnemyForGuidStart($guid);
+                    $this->log->createPullFindEnemyForGuidStart(guid: $guid);
 
                     $enemy = $killedEnemy->getResolvedEnemy();
 
                     if ($enemy === null) {
                         $this->log->createPullEnemyNotFound(
-                            $killedEnemy->getNpcId(),
-                            $killedEnemy->getX(),
-                            $killedEnemy->getY(),
+                            npcId: $killedEnemy->getNpcId(),
+                            ingameX: $killedEnemy->getX(),
+                            ingameY: $killedEnemy->getY(),
                         );
                     } else {
                         // Schedule for creation later
@@ -246,9 +246,9 @@ abstract class DungeonRouteBuilder
                         $resolvedEnemies->push($enemy);
 
                         $this->log->createPullEnemyAttachedToKillZone(
-                            $killedEnemy->getNpcId(),
-                            $killedEnemy->getX(),
-                            $killedEnemy->getY(),
+                            npcId: $killedEnemy->getNpcId(),
+                            ingameX: $killedEnemy->getX(),
+                            ingameY: $killedEnemy->getY(),
                         );
                     }
                 } finally {
@@ -266,7 +266,7 @@ abstract class DungeonRouteBuilder
                 $this->killZoneEnemyRepository->insert($killZoneEnemiesAttributes->toArray());
                 $this->killZoneIndex++;
                 $enemyCount = $killZoneEnemiesAttributes->count();
-                $this->log->createPullInsertedEnemies($enemyCount);
+                $this->log->createPullInsertedEnemies(enemyCount: $enemyCount);
 
                 // Assign spells to the pull
                 $killZoneSpellsAttributes = collect();
@@ -280,7 +280,7 @@ abstract class DungeonRouteBuilder
                 if ($killZoneSpellsAttributes->isNotEmpty()) {
                     $this->killZoneSpellRepository->insert($killZoneSpellsAttributes->toArray());
                     $spellCount = $killZoneSpellsAttributes->count();
-                    $this->log->createPullSpellsAttachedToKillZone($killZone->id, $killZoneSpellsAttributes->pluck('spell_id')->toArray(), $spellCount);
+                    $this->log->createPullSpellsAttachedToKillZone(killZoneId: $killZone->id, spellIds: $killZoneSpellsAttributes->pluck('spell_id')->toArray(), spellCount: $spellCount);
                 }
 
                 $this->killZones->push($killZone);
@@ -323,8 +323,8 @@ abstract class DungeonRouteBuilder
         // See if we actually need to go look for another NPC
         if (isset(self::NPC_ID_MAPPING[$activePullEnemy->getNpcId()])) {
             $this->log->findUnkilledEnemyForNpcAtIngameLocationMappingToDifferentNpcId(
-                $activePullEnemy->getNpcId(),
-                self::NPC_ID_MAPPING[$activePullEnemy->getNpcId()],
+                npcId: $activePullEnemy->getNpcId(),
+                targetNpcId: self::NPC_ID_MAPPING[$activePullEnemy->getNpcId()],
             );
             $npcId = self::NPC_ID_MAPPING[$activePullEnemy->getNpcId()];
         } else {
@@ -333,10 +333,10 @@ abstract class DungeonRouteBuilder
 
         try {
             $this->log->findUnkilledEnemyForNpcAtIngameLocationStart(
-                $npcId,
-                $activePullEnemy->getX(),
-                $activePullEnemy->getY(),
-                $preferredGroups->toArray(),
+                npcId: $npcId,
+                ingameX: $activePullEnemy->getX(),
+                ingameY: $activePullEnemy->getY(),
+                preferredGroups: $preferredGroups->toArray(),
             );
 
             // Find the closest Enemy with the same NPC ID that is not killed yet
@@ -354,7 +354,7 @@ abstract class DungeonRouteBuilder
             if ($closestEnemy->getEnemy() === null && $this->rules->contains(
                 static fn(DungeonRouteBuilderRuleInterface $rule) => $rule->hasActiveFirstPassExclusion(),
             )) {
-                $this->log->findUnkilledEnemyForNpcAtIngameLocationRetryingWithoutFirstPassExclusions($npcId);
+                $this->log->findUnkilledEnemyForNpcAtIngameLocationRetryingWithoutFirstPassExclusions(npcId: $npcId);
 
                 $closestEnemy = $this->findClosestEnemyForNpcId(
                     $npcId,
@@ -367,8 +367,8 @@ abstract class DungeonRouteBuilder
 
             if ($closestEnemy->getEnemy() !== null) {
                 $this->log->findUnkilledEnemyForNpcAtIngameLocationEnemyFound(
-                    $closestEnemy->getEnemy()->id,
-                    $closestEnemy->getDistanceBetweenEnemies(),
+                    enemyId: $closestEnemy->getEnemy()->id,
+                    distanceBetweenEnemies: $closestEnemy->getDistanceBetweenEnemies(),
                 );
 
                 $this->availableEnemies->forget($closestEnemy->getEnemy()->id);
@@ -440,9 +440,9 @@ abstract class DungeonRouteBuilder
         if ($closestEnemy->getEnemy() !== null) {
             // If we found an enemy in one of our preferred packs, we must not continue searching
             $this->log->findUnkilledEnemyForNpcAtIngameLocationEnemyFoundInPreferredGroup(
-                $closestEnemy->getEnemy()->id,
-                $closestEnemy->getDistanceBetweenEnemies(),
-                $closestEnemy->getEnemy()->enemyPack?->group,
+                id: $closestEnemy->getEnemy()->id,
+                distanceBetweenEnemies: $closestEnemy->getDistanceBetweenEnemies(),
+                group: $closestEnemy->getEnemy()->enemyPack?->group,
             );
         } elseif ($this->currentFloor !== null && $this->isPreferredFloorEnabled()) {
             $this->findClosestEnemyInPreferredFloor(
@@ -455,9 +455,9 @@ abstract class DungeonRouteBuilder
         if ($closestEnemy->getEnemy() !== null) {
             // If we found an enemy on our preferred floor, we must not continue searching
             $this->log->findUnkilledEnemyForNpcAtIngameLocationEnemyFoundInPreferredFloor(
-                $closestEnemy->getEnemy()->id,
-                $closestEnemy->getDistanceBetweenEnemies(),
-                $closestEnemy->getEnemy()->floor_id,
+                id: $closestEnemy->getEnemy()->id,
+                distanceBetweenEnemies: $closestEnemy->getDistanceBetweenEnemies(),
+                floorId: $closestEnemy->getEnemy()->floor_id,
             );
         } else {
             $this->findClosestEnemyInAllFilteredEnemies(
@@ -591,19 +591,19 @@ abstract class DungeonRouteBuilder
                 $activePull->enemyEngaged($awardedEnemy);
                 $this->killEnemyInPull($activePull, $awardedEnemy->getUniqueId());
 
-                $this->log->awardEnemyKillsEnemyAwarded($npcId, $resolvedEnemy->id);
+                $this->log->awardEnemyKillsEnemyAwarded(npcId: $npcId, enemyId: $resolvedEnemy->id);
 
                 $awardedCount++;
 
                 if ($awardedCount >= self::AWARD_ENEMY_KILLS_MAX_ITERATIONS) {
-                    $this->log->awardEnemyKillsIterationLimitReached($npcId, $awardedCount);
+                    $this->log->awardEnemyKillsIterationLimitReached(npcId: $npcId, awardedCount: $awardedCount);
 
                     break;
                 }
             }
 
             if ($awardedCount === 0) {
-                $this->log->awardEnemyKillsEnemyNotFound($npcId);
+                $this->log->awardEnemyKillsEnemyNotFound(npcId: $npcId);
             }
         }
     }
@@ -621,7 +621,7 @@ abstract class DungeonRouteBuilder
         ClosestEnemy    $closestEnemy,
     ): void {
         try {
-            $this->log->findClosestEnemyInPreferredGroupsStart($preferredGroups->toArray());
+            $this->log->findClosestEnemyInPreferredGroupsStart(preferredGroups: $preferredGroups->toArray());
 
             // Build a list of potential enemies which will always take precedence since they're in a group that we have aggroed.
             // Therefore, these enemies should be in combat with us regardless
@@ -651,7 +651,7 @@ abstract class DungeonRouteBuilder
         ClosestEnemy    $closestEnemy,
     ): void {
         try {
-            $this->log->findClosestEnemyInPreferredFloorStart($this->currentFloor?->id);
+            $this->log->findClosestEnemyInPreferredFloorStart(floorId: $this->currentFloor?->id);
 
             /** @var Collection<int, Enemy> $preferredEnemiesOnCurrentFloor */
             $preferredEnemiesOnCurrentFloor = $filteredEnemies->filter(
@@ -712,7 +712,7 @@ abstract class DungeonRouteBuilder
 
             if ($closestEnemy->getEnemy() === null) {
                 $this->log->findClosestEnemyInAllFilteredEnemiesEnemyIsNull(
-                    $closestEnemy->getDistanceBetweenEnemies(),
+                    distanceBetweenEnemies: $closestEnemy->getDistanceBetweenEnemies(),
                 );
             } elseif ($closestEnemy->getDistanceBetweenEnemies() >
                 ($this->currentFloor->enemy_engagement_max_range ?? config('keystoneguru.enemy_engagement_max_range_default'))) {
@@ -720,9 +720,9 @@ abstract class DungeonRouteBuilder
                     $this->log->findClosestEnemyInAllFilteredEnemiesEnemyIsBossIgnoringTooFarAwayCheck();
                 } else {
                     $this->log->findClosestEnemyInAllFilteredEnemiesEnemyTooFarAway(
-                        $closestEnemy->getEnemy()->id,
-                        $closestEnemy->getDistanceBetweenEnemies(),
-                        $this->currentFloor->enemy_engagement_max_range ?? config('keystoneguru.enemy_engagement_max_range_default'),
+                        enemyId: $closestEnemy->getEnemy()->id,
+                        distanceBetweenEnemies: $closestEnemy->getDistanceBetweenEnemies(),
+                        maxDistance: $this->currentFloor->enemy_engagement_max_range ?? config('keystoneguru.enemy_engagement_max_range_default'),
                     );
 
                     $closestEnemy->setEnemy(null);
@@ -745,7 +745,7 @@ abstract class DungeonRouteBuilder
     ): bool {
         $result = false;
 
-        $this->log->findClosestEnemyAndDistanceFromList($enemies->count(), $considerPatrols);
+        $this->log->findClosestEnemyAndDistanceFromList(enemiesCount: $enemies->count(), considerPatrols: $considerPatrols);
 
         // For each group of enemies
         foreach ($enemies as $availableEnemy) {
@@ -787,8 +787,8 @@ abstract class DungeonRouteBuilder
         }
 
         $this->log->findClosestEnemyAndDistanceFromListResult(
-            $closestEnemy->getEnemy()?->id,
-            $closestEnemy->getDistanceBetweenEnemies(),
+            enemyId: $closestEnemy->getEnemy()?->id,
+            distanceBetweenEnemies: $closestEnemy->getDistanceBetweenEnemies(),
         );
 
         return $result;

@@ -2,9 +2,15 @@
 
 namespace App\Service\CombatLog\Logging;
 
-interface CombatLogDungeonRouteServiceLoggingInterface
-{
-    public function convertCombatLogToDungeonRoutesStart(string $combatLogFilePath): void;
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
 
-    public function convertCombatLogToDungeonRoutesEnd(): void;
+/**
+ * @method void convertCombatLogToDungeonRoutesStart(string $combatLogFilePath)
+ * @method void convertCombatLogToDungeonRoutesEnd()
+ */
+#[LogEvent('convertCombatLogToDungeonRoutesStart')]
+#[LogEvent('convertCombatLogToDungeonRoutesEnd')]
+interface CombatLogDungeonRouteServiceLoggingInterface extends EventStructuredLoggingInterface
+{
 }

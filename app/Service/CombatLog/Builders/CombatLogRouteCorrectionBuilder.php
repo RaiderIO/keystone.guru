@@ -113,7 +113,7 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
                 $resolvedEnemy = $npc->getResolvedEnemy();
 
                 if ($resolvedEnemy === null) {
-                    $this->log->getCombatLogRouteEnemyCouldNotBeResolved($npc->npcId, $npc->spawnUid);
+                    $this->log->getCombatLogRouteEnemyCouldNotBeResolved(npcId: $npc->npcId, spawnUid: $npc->spawnUid);
                     // If we couldn't resolve the enemy, stop
                     continue;
                 }
@@ -185,7 +185,7 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
                 $floor = $this->floorRepository->findByUiMapId($spell->getCoord()->getUiMapId(), $this->dungeonRoute->dungeon_id);
                 if ($floor === null) {
                     if (!Floor::isUiMapIdOpenWorld($spell->getCoord()->getUiMapId())) {
-                        $this->log->getCombatLogRouteSpellFloorNotFound($spell->getCoord()->getUiMapId());
+                        $this->log->getCombatLogRouteSpellFloorNotFound(uiMapId: $spell->getCoord()->getUiMapId());
                     }
                     continue;
                 }
@@ -225,7 +225,7 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
                 $floor = $this->floorRepository->findByUiMapId($playerDeath->getCoord()->getUiMapId(), $this->dungeonRoute->dungeon_id);
                 if ($floor === null) {
                     if (!Floor::isUiMapIdOpenWorld($playerDeath->getCoord()->getUiMapId())) {
-                        $this->log->getCombatLogRoutePlayerDeathFloorNotFound($playerDeath->getCoord()->getUiMapId());
+                        $this->log->getCombatLogRoutePlayerDeathFloorNotFound(uiMapId: $playerDeath->getCoord()->getUiMapId());
                     }
                     continue;
                 }
