@@ -1,7 +1,7 @@
 <?php
 /**
- * @var Dungeon $dungeon
- * @var Floor   $floor
+ * @var Dungeon    $dungeon
+ * @var Floor|null $floor
  */
 
 use App\Models\Dungeon;
@@ -36,10 +36,10 @@ $connectedFloorCandidates = $dungeon->floors;
         foreach ($connectedFloorCandidates as $connectedFloorCandidate){
             /** @var FloorCoupling $floorCoupling */
             if ($floorCouplings->isNotEmpty()) {
-                $floorCoupling = $floorCouplings->where('floor1_id', $floor->id)->where('floor2_id', $connectedFloorCandidate->id)->first();
+                $floorCoupling = $floorCouplings->where('floor1_id', $floor?->id)->where('floor2_id', $connectedFloorCandidate->id)->first();
             }
 
-            $disabled = $connectedFloorCandidate->id === $floor->id ? ['disabled' => 'disabled'] : [];
+            $disabled = $connectedFloorCandidate->id === $floor?->id ? ['disabled' => 'disabled'] : [];
             ?>
         <div class="row mb-3">
             <div class="col-2">

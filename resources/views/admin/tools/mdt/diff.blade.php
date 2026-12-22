@@ -39,7 +39,7 @@ use Illuminate\Support\Collection;
                     },
                     success: function () {
                         // Remove the parent
-                        $('#' + $this.data('category') + '_' + $this.data('id')).fadeOut(500);
+                        $this.closest('tr').fadeOut(500);
                     },
                     complete: function () {
                         $this.removeClass('btn-disabled');
@@ -81,18 +81,18 @@ use Illuminate\Support\Collection;
                 </tr>
                 @foreach($category as $importWarning)
                         <?php /** @var ImportWarning $importWarning */
-                        /** @var array{old: ?string, new: ?string, npc: ?Npc, mdt_npc: object} $data */
+                        /** @var array{old: ?string, new: ?string, dungeon: Dungeon, npc: ?Npc, mdt_npc: object} $data */
                         $data   = ($importWarning->getData());
                         $mdtNpc = $data['mdt_npc'];
 
-                        $old         = $data['old'] ?? '';
-                        $new         = $data['new'] ?? '';
-                        $count       = isset($data['npc']) ? $data['npc']->enemies->count() : 0;
-                        $dungeonName = isset($data['npc']) && $data['npc']->dungeons->isNotEmpty() ? $data['npc']->dungeons->first()->name : __('view_admin.tools.mdt.diff.no_dungeon_name_found');
+                        $old     = $data['old'] ?? '';
+                        $new     = $data['new'] ?? '';
+                        $count   = $data['npc']->enemies_count ?? 0;
+                        $dungeon = $data['dungeon'];
                         ?>
                     <tr id="{{ $key . '_' . $mdtNpc->id }}">
                         <td>
-                            {{ __($dungeonName) }}
+                            {{ __($dungeon->name) }}
                         </td>
                         <td>
                             {{
@@ -107,11 +107,7 @@ use Illuminate\Support\Collection;
                             {{ $importWarning->getMessage() }}
                         </td>
                         <td>
-                            @if( $key === 'mismatched_health' || $key === 'mismatched_enemy_forces' || $key === 'mismatched_enemy_forces_teeming' || $key === 'mismatched_enemy_type')
-                                    <?php
-                                    /** @var Dungeon $dungeon */
-                                    $dungeon = $data['npc']?->dungeons->first();
-                                    ?>
+                            @if( $key === 'mismatched_health' || $key === 'mismatched_enemy_forces' || $key === 'mismatched_enemy_type')
                                 <button class="btn btn-primary apply_btn"
                                         data-id="{{ $mdtNpc->id }}"
                                         data-dungeon_id="{{ $dungeon->id }}"

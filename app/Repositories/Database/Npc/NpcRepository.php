@@ -305,9 +305,9 @@ class NpcRepository extends DatabaseRepository implements NpcRepositoryInterface
     {
         return Npc::with([
             'npcEnemyForces',
-            'enemies',
+            'npcHealths',
             'type',
-        ])->get();
+        ])->withCount('enemies')->get();
     }
 
     public function findWithEnemyForces(int $npcId): ?Npc
