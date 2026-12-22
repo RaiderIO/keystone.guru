@@ -1,48 +1,61 @@
+import type {Api, ColumnOptions} from 'datatables.net';
 import {copyToClipboard, getHandlebarsDefaultVariables} from '../../util.ts';
 import {VanityKeyField} from '../../vanitykeyfield.ts';
 import {InlineCode} from '../inlinecode.ts';
 import {guardedAjaxClick, showConfirmYesCancel, showErrorNotification, showInfoNotification, showSuccessNotification} from '../layouts/app.ts';
 
-/**
- * @typedef {Object} TeamEditOptions
- * @property {string} routesTableInlineId
- * @property {string|null} routePickerInlineId   Null when the user may not add routes to the team.
- * @property {Object[]} data
- * @property {string} teamName
- * @property {string} teamPublicKey
- * @property {boolean} userIsModerator
- * @property {number} currentUserId
- * @property {string} currentUserName
- * @property {string} currentUserRole
- * @property {number} adFreeGiveawayLeft
- * @property {string} inviteLinkCopyButtonSelector
- * @property {string} inviteLinkInputSelector
- * @property {string} inviteLinkRefreshSelector
- * @property {string} addRouteBtnSelector
- * @property {string} deleteTeamSelector
- * @property {string} dungeonrouteFilterSelector
- * @property {string} defaultRoleSelector
- * @property {string} teamMembersTableSelector
- * @property {string} detailsMethodInputSelector
- * @property {string} detailsFormSelector
- */
+export interface TeamEditMember {
+    user_id: number;
+    name: string;
+    join_date: string;
+    role: string;
+    /** The roles the current user may give this member. */
+    assignable_roles: string[];
+    has_ad_free: boolean;
+    has_ad_free_giveaway: boolean;
+    has_ad_free_giveaway_by_current_user: boolean;
+}
 
-/**
- * @typedef {Object} TeamRoleIcon
- * @property {string} name
- * @property {string} icon
- * @property {string} label
- */
+export interface TeamEditOptions {
+    routesTableInlineId: string;
+    /** Null when the user may not add routes to the team. */
+    routePickerInlineId: string | null;
+    data: TeamEditMember[];
+    teamName: string;
+    teamPublicKey: string;
+    userIsModerator: boolean;
+    /** Whether the user may take the routes they wrote themselves out of the team. */
+    userCanRemoveOwnRoute: boolean;
+    currentUserId: number;
+    currentUserName: string;
+    currentUserRole: string | null;
+    adFreeGiveawayLeft: number;
+    inviteLinkCopyButtonSelector: string;
+    inviteLinkInputSelector: string;
+    inviteLinkRefreshSelector: string;
+    addRouteBtnSelector: string;
+    deleteTeamSelector: string;
+    dungeonrouteFilterSelector: string;
+    defaultRoleSelector: string;
+    teamMembersTableSelector: string;
+    detailsMethodInputSelector: string;
+    detailsFormSelector: string;
+}
 
-/**
- * @property {TeamEditOptions} options
- */
+export interface TeamRoleIcon {
+    name: string;
+    icon: string;
+    label: string;
+}
+
 export class TeamEdit extends InlineCode {
+    declare options: TeamEditOptions;
+    declare _dt: Api<TeamEditMember> | null;
+    declare _routePicker: CommonDungeonRoutePicker | null;
 
-    constructor(id, bladePath, options) {
+    constructor(id: string, bladePath: string, options: TeamEditOptions) {
         super(id, bladePath, options);
         this._dt = null;
-        /** @type {CommonDungeonRoutePicker|null} */
         this._routePicker = null;
     }
 
@@ -56,7 +69,7 @@ export class TeamEdit extends InlineCode {
         VanityKeyField.bindAll(document.querySelector(this.options.detailsFormSelector) ?? document);
 
         $(this.options.inviteLinkCopyButtonSelector).unbind('click').bind('click', function () {
-            copyToClipboard($(self.options.inviteLinkInputSelector).val());
+            copyToClipboard($(self.options.inviteLinkInputSelector).val()!);
         });
 
         // Refresh invite link
@@ -65,7 +78,7 @@ export class TeamEdit extends InlineCode {
         });
 
         if (this.options.routePickerInlineId) {
-            this._activateRoutePicker(/** @type {CommonDungeonRoutePicker} */ (_inlineManager.getInlineCodeById(this.options.routePickerInlineId)));
+            this._activateRoutePicker((_inlineManager.getInlineCodeById(this.options.routePickerInlineId) as CommonDungeonRoutePicker));
         }
 
         $(this.options.deleteTeamSelector).unbind('click').bind('click', function (clickEvent) {
@@ -124,11 +137,11 @@ export class TeamEdit extends InlineCode {
      */
     _configureRouteTables() {
         // getInlineCode() answers a lone instance instead of an array when the page has one table
-        let routesTablesInlineCode = [].concat(_inlineManager.getInlineCode('dungeonroute/table'));
+        let routesTablesInlineCode = ([] as DungeonRouteTable[]).concat(_inlineManager.getInlineCode('dungeonroute/table') as DungeonRouteTable | DungeonRouteTable[]);
 
         for (let routesTableInlineCode of routesTablesInlineCode) {
             let tableView = routesTableInlineCode.getTableView();
-            tableView.setIsUserModerator(this.options.userIsModerator);
+            tableView.setIsUserModerator!(this.options.userIsModerator);
             if (typeof tableView.setCanRemoveOwnRoutes === 'function') {
                 tableView.setCanRemoveOwnRoutes(this.options.userCanRemoveOwnRoute);
             }
@@ -139,10 +152,9 @@ export class TeamEdit extends InlineCode {
      * The drawer's "Add routes" button opens it; the host owns the toast and Undo. The drawer's source
      * never lists routes that are on a team, and its max caps one add at what the endpoint accepts, so
      * every open after the first starts from a fresh page with nothing marked as already added.
-     * @param {CommonDungeonRoutePicker} routePicker
      * @private
      */
-    _activateRoutePicker(routePicker) {
+    _activateRoutePicker(routePicker: CommonDungeonRoutePicker) {
         let self = this;
 
         this._routePicker = routePicker;
@@ -150,16 +162,15 @@ export class TeamEdit extends InlineCode {
         routePicker.onConfirmed(this._onRoutesAdded.bind(this));
 
         routePicker.dialog.onShow(function () {
-            self._routePicker.setExistingPublicKeys([]);
-            self._routePicker.reload();
+            self._routePicker!.setExistingPublicKeys([]);
+            self._routePicker!.reload();
         });
     }
 
     /**
-     * @param {{publicKeys: string[], response: {public_keys: string[]}|undefined}} result
      * @private
      */
-    _onRoutesAdded(result) {
+    _onRoutesAdded(result: {publicKeys: string[], response: {public_keys: string[]} | undefined}) {
         let self = this;
 
         // Routes that were on the team already are not the drawer's to undo
@@ -175,7 +186,7 @@ export class TeamEdit extends InlineCode {
         showSuccessNotification(this._getRoutesAddedText(addedPublicKeys.length), {
             timeout: 8000,
             buttons: [
-                Noty.button(lang.get('js.team_add_routes_undo_label'), 'btn btn-sm btn-light', function (n) {
+                Noty.button(lang.get('js.team_add_routes_undo_label'), 'btn btn-sm btn-light', function (n: Noty) {
                     n.close();
                     self._undoAddRoutes(addedPublicKeys);
                 }),
@@ -184,11 +195,9 @@ export class TeamEdit extends InlineCode {
     }
 
     /**
-     * @param {Number} count
-     * @returns {string}
      * @private
      */
-    _getRoutesAddedText(count) {
+    _getRoutesAddedText(count: number): string {
         return count === 1 ?
             lang.get('js.team_add_route_successful') :
             lang.get('js.team_add_routes_successful', {count: count});
@@ -196,10 +205,9 @@ export class TeamEdit extends InlineCode {
 
     /**
      * Undo is the team's own remove, once per added route.
-     * @param {string[]} publicKeys
      * @private
      */
-    _undoAddRoutes(publicKeys) {
+    _undoAddRoutes(publicKeys: string[]) {
         let self = this;
 
         // Every remove settles before the table refreshes, whether it succeeded or not
@@ -239,11 +247,10 @@ export class TeamEdit extends InlineCode {
 
     /**
      * Gets icon data for a role.
-     * @param {string} roleName The name of the role you want icon data for.
-     * @returns {TeamRoleIcon|false}
+     * @param roleName The name of the role you want icon data for.
      * @private
      */
-    _getIcon(roleName) {
+    _getIcon(roleName: string): TeamRoleIcon | false {
         // Matching roles to icons
         let icons = [{
             name: 'member',
@@ -263,8 +270,7 @@ export class TeamEdit extends InlineCode {
             label: lang.get('js.team_admin')
         }];
 
-        /** @type {TeamRoleIcon|false} */
-        let result = false;
+        let result: TeamRoleIcon | false = false;
 
         // For each role there exists
         for (let roleCandidateIndex in icons) {
@@ -282,7 +288,7 @@ export class TeamEdit extends InlineCode {
         return result;
     }
 
-    _grantAdFreeGiveaway(userId, add, trigger) {
+    _grantAdFreeGiveaway(userId: number, add: boolean, trigger: Element) {
         let self = this;
 
         guardedAjaxClick(trigger, {
@@ -311,10 +317,10 @@ export class TeamEdit extends InlineCode {
                     window.location.reload();
                 }, 2000);
             }
-        });
+        } as JQuery.AjaxSettings);
     }
 
-    _removeUserFromTeam(userId) {
+    _removeUserFromTeam(userId: number) {
         let self = this;
 
         $.ajax({
@@ -331,7 +337,7 @@ export class TeamEdit extends InlineCode {
                     // If we found the index in the data of the row we just removed..
                     if (self.options.data.hasOwnProperty(index) && self.options.data[index].user_id === userId) {
                         // Remove it from the data array
-                        self.options.data.splice(index, 1);
+                        self.options.data.splice(index as unknown as number, 1);
                         break;
                     }
                 }
@@ -351,7 +357,7 @@ export class TeamEdit extends InlineCode {
     /**
      * DataTables writes a cell's string as HTML, and a member's name is another user's text.
      */
-    _renderName(data, type, row, meta) {
+    _renderName(data: string, type: string, row: TeamEditMember, meta: object): string {
         return Handlebars.escapeExpression(data);
     }
 
@@ -367,12 +373,11 @@ export class TeamEdit extends InlineCode {
             $table.empty();
         }
 
-        /** @type {Object[]} */
-        let columns = [{
+        let columns: ColumnOptions[] = [{
             'data': 'name',
             'title': lang.get('js.name_label'),
             'width': '45%',
-            'render': function (data, type, row, meta) {
+            'render': function (data: any, type: string, row: TeamEditMember, meta: object) {
                 return self._renderName(data, type, row, meta);
             }
         }, {
@@ -388,8 +393,8 @@ export class TeamEdit extends InlineCode {
                 'data': 'assignable_roles',
                 'title': lang.get('js.assignable_roles_label'),
                 'width': '20%',
-                'render': function (data, type, row, meta) {
-                    let roles = [];
+                'render': function (data: any, type: string, row: TeamEditMember, meta: object) {
+                    let roles: TeamRoleIcon[] = [];
 
                     // Match the valid roles with roles above
                     let assignableRoles = row.assignable_roles;
@@ -408,7 +413,7 @@ export class TeamEdit extends InlineCode {
                     let result;
                     if (roles.length === 0) {
                         // Every role a member can have has an icon
-                        let icon = /** @type {TeamRoleIcon} */ (self._getIcon(data));
+                        let icon = (self._getIcon(data) as TeamRoleIcon);
 
                         // Handlebars the entire thing
                         let template = Handlebars.templates['team_member_table_permissions_self_template'];
@@ -441,7 +446,7 @@ export class TeamEdit extends InlineCode {
                 'data': 'role',
                 'title': lang.get('js.role_label'),
                 'width': '20%',
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: TeamEditMember, meta: object) {
                     return _.startCase(_.toLower(row.role));
                 },
                 'orderable': true
@@ -452,7 +457,7 @@ export class TeamEdit extends InlineCode {
             'data': 'join_date',
             'title': lang.get('js.actions_label'),
             'width': '15%',
-            'render': function (data, type, row, meta) {
+            'render': function (data: any, type: string, row: TeamEditMember, meta: object) {
                 let result = '';
                 let template = null;
                 if (row.user_id === self.options.currentUserId) {
@@ -465,7 +470,7 @@ export class TeamEdit extends InlineCode {
                 }
 
                 if (template !== null) {
-                    let userData = self.getDataByUserId(row.user_id);
+                    let userData = self.getDataByUserId(row.user_id)!;
 
                     let templateData = $.extend({}, getHandlebarsDefaultVariables(), {
                         user_id: row.user_id,
@@ -481,7 +486,7 @@ export class TeamEdit extends InlineCode {
             }
         });
 
-        this._dt = $table.DataTable(/** @type {any} */ ({
+        this._dt = $table.DataTable(({
             'data': this.options.data,
             'searching': false,
             'bLengthChange': false,
@@ -489,7 +494,7 @@ export class TeamEdit extends InlineCode {
             'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {
                 'emptyTable': lang.get('js.datatable_no_members_in_table')
             })
-        }));
+        } as any));
 
         $('.ad_free_giveaway_add').unbind('click').bind('click', function (e) {
             self._grantAdFreeGiveaway(parseInt($(this).data('userid')), true, this);
@@ -530,10 +535,9 @@ export class TeamEdit extends InlineCode {
 
     /**
      * Asks before removing a member from the team, naming the removal on the confirm button.
-     * @param {number} userId
      * @private
      */
-    _confirmRemoveMember(userId) {
+    _confirmRemoveMember(userId: number) {
         let self = this;
 
         showConfirmYesCancel(lang.get('js.remove_member_confirm_label'), function () {
@@ -548,10 +552,9 @@ export class TeamEdit extends InlineCode {
 
     /**
      * Asks before the current user leaves the team; leaving as its last member disbands it.
-     * @param {number} userId
      * @private
      */
-    _confirmLeaveTeam(userId) {
+    _confirmLeaveTeam(userId: number) {
         let self = this;
         let disbands = this.options.data.length === 1;
 
@@ -565,12 +568,7 @@ export class TeamEdit extends InlineCode {
         });
     }
 
-    /**
-     *
-     * @param {number} userId
-     * @returns {Object|null}
-     */
-    getDataByUserId(userId) {
+    getDataByUserId(userId: number): TeamEditMember | null {
         let result = null;
 
         for (let index in this.options.data) {

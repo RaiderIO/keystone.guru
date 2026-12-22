@@ -1,10 +1,7 @@
 import {MdtStringNotices} from './stringnotices.ts';
 
 export class MdtStringNoticesWarnings extends MdtStringNotices {
-    /**
-     * @return {String}
-     */
-    getHandlebarsTemplate() {
+    getHandlebarsTemplate(): string {
         return 'import_string_warnings_template';
     }
 }

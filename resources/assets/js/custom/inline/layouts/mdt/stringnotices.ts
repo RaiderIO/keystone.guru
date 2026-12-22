@@ -1,28 +1,33 @@
 import {getHandlebarsDefaultVariables} from '../../../util.ts';
 import {refreshTooltips} from '../app.ts';
 
+/** A warning or error of the MDT string import, as ImportWarning and ImportError serialise themselves. */
+export interface MdtStringNotice {
+    category: string;
+    message: string;
+    data: {details?: string};
+}
+
 export class MdtStringNotices {
-    constructor(notices) {
+    declare notices: MdtStringNotice[];
+
+    constructor(notices: MdtStringNotice[]) {
         this.notices = notices;
     }
 
-    /**
-     * @return {String}
-     */
-    getHandlebarsTemplate() {
+    getHandlebarsTemplate(): string {
         console.error(`Implement getHandlebarsTemplate function!`);
-        return undefined;
+        return undefined!;
     }
 
     /**
      * Renders the passed warnings to a target div element
-     * @param $targetElement
      */
-    render($targetElement) {
+    render($targetElement: JQuery) {
         let warningsTemplate = Handlebars.templates[this.getHandlebarsTemplate()];
 
         let noticesData = $.extend({}, getHandlebarsDefaultVariables(), {
-            notices: []
+            notices: [] as {category: string, message: string, details: string}[]
         });
 
         // construct the handlebars data
@@ -32,7 +37,7 @@ export class MdtStringNotices {
             noticesData.notices.push({
                 category: notice.category,
                 message: notice.message,
-                details: notice.data.hasOwnProperty('details') ? notice.data.details : ''
+                details: notice.data.hasOwnProperty('details') ? notice.data.details! : ''
             });
         }
 

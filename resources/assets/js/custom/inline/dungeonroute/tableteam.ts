@@ -1,6 +1,7 @@
 export class DungeonRouteTableTeam {
-    constructor(dungeonrouteTable) {
-        /** @type DungeonRouteTable */
+    declare _dungeonrouteTable: DungeonRouteTable;
+
+    constructor(dungeonrouteTable: DungeonRouteTable) {
         this._dungeonrouteTable = dungeonrouteTable;
     }
 
@@ -13,14 +14,13 @@ export class DungeonRouteTableTeam {
 
     /**
      * Removes a route from the currently assigned team.
-     * @param clickEvent
      * @private
      */
-    _removeFromThisTeam(clickEvent) {
+    _removeFromThisTeam(clickEvent: JQuery.TriggeredEvent) {
         console.assert(this instanceof DungeonRouteTableTeam, 'this is not a DungeonRouteTableTeam', this);
 
         let self = this;
-        let teamPublicKey = this._dungeonrouteTable.getTableView().getTeamPublicKey();
+        let teamPublicKey = this._dungeonrouteTable.getTableView().getTeamPublicKey!();
         if (teamPublicKey !== null) {
             let key = $(clickEvent.currentTarget).attr('data-publickey');
 

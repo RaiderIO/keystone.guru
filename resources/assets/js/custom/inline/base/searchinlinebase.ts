@@ -1,23 +1,31 @@
 import {getQueryParams} from '../../util.ts';
 import {InlineCode} from '../inlinecode.ts';
+import type {InlineCodeOptions} from '../inlinecode.ts';
+
+export interface SearchInlineBaseOptions extends InlineCodeOptions {
+    /** Absent when the page does not show the active filters. */
+    currentFiltersSelector?: string;
+}
 
 export class SearchInlineBase extends InlineCode {
 
-    constructor(searchHandler, id, bladePath, options) {
+    declare options: SearchInlineBaseOptions;
+    declare searchHandler: SearchHandler;
+    declare _previousSearchParams: SearchParams | null;
+    declare _writtenUrlParamNames: string[];
+    declare filters: Record<string, SearchFilter>;
+
+    constructor(searchHandler: SearchHandler, id: string, bladePath: string, options: SearchInlineBaseOptions) {
         super(id, bladePath, options);
 
-        /** @type {SearchHandler} */
         this.searchHandler = searchHandler;
         // Previous search params are used to prevent searching for the same thing multiple times for no reason
         this._previousSearchParams = null;
         // Every query param name we've written into the URL ourselves - see _updateUrl()
         this._writtenUrlParamNames = [];
-        /** @type {Object<string, SearchFilter>} */
         this.filters = {};
     }
 
-    /**
-     */
     activate() {
         super.activate();
 
@@ -40,19 +48,13 @@ export class SearchInlineBase extends InlineCode {
     /**
      * A search that is only a part of its page (a drawer, a dialog) does not own the page's URL.
      *
-     * @returns {boolean} Whether the filters are restored from, and written to, the URL of the page.
-     * @protected
+     * @returns Whether the filters are restored from, and written to, the URL of the page.
      */
-    _syncsWithUrl() {
+    protected _syncsWithUrl(): boolean {
         return true;
     }
 
-    /**
-     *
-     * @param queryParams
-     * @protected
-     */
-    _restoreFiltersFromQueryParams(queryParams) {
+    protected _restoreFiltersFromQueryParams(queryParams: Record<string, string>) {
         console.assert(this instanceof SearchInlineBase, 'this is not a SearchInlineBase!', this);
 
         for (let key in queryParams) {
@@ -63,9 +65,9 @@ export class SearchInlineBase extends InlineCode {
             for (let filterKey in this.filters) {
                 if (this.filters.hasOwnProperty(filterKey)) {
                     let filter = this.filters[filterKey];
-                    let paramsOverride = filter.getParamsOverride();
+                    let paramsOverride: Record<string, any> | null = filter.getParamsOverride();
                     // Check if this filter wants to claim this key
-                    if (paramsOverride !== null && filter.getParamsOverride().hasOwnProperty(filtersKey)) {
+                    if (paramsOverride !== null && (filter.getParamsOverride() as unknown as Record<string, any>).hasOwnProperty(filtersKey)) {
                         // It does! Set the value
                         filter.setValueOverride(filtersKey, queryParams[key]);
                         // The URL asked for this value explicitly, so it must survive a round trip even when it
@@ -85,11 +87,7 @@ export class SearchInlineBase extends InlineCode {
         }
     }
 
-    /**
-     *
-     * @protected
-     */
-    _updateFilters() {
+    protected _updateFilters() {
         console.assert(this instanceof SearchInlineBase, 'this is not a SearchInlineBase!', this);
 
         if (typeof this.options.currentFiltersSelector === 'undefined') {
@@ -131,14 +129,11 @@ export class SearchInlineBase extends InlineCode {
      * and must be left alone by _updateUrl().
      *
      * Disabled filters are included on purpose: their params must be dropped from the URL, not preserved.
-     *
-     * @returns {String[]}
-     * @protected
      */
-    _getFilterParamNames() {
+    protected _getFilterParamNames(): string[] {
         console.assert(this instanceof SearchInlineBase, 'this is not a SearchInlineBase!', this);
 
-        let names = [];
+        let names: string[] = [];
 
         for (let name in this.filters) {
             if (!this.filters.hasOwnProperty(name)) {
@@ -166,15 +161,11 @@ export class SearchInlineBase extends InlineCode {
      * "Ours" is everything the filters claim plus everything a previous call wrote: a param the caller injected
      * through `queryParameters` (npc_id on the enemy failures search) would otherwise be preserved forever once it
      * had been written, even after the search stopped sending it.
-     *
-     * @param {SearchParams} searchParams
-     * @param {Array} blacklist
-     * @protected
      */
-    _updateUrl(searchParams, blacklist = []) {
+    protected _updateUrl(searchParams: SearchParams, blacklist: string[] = []) {
         console.assert(this instanceof SearchInlineBase, 'this is not a SearchInlineBase!', this);
 
-        let urlParams = [];
+        let urlParams: string[] = [];
 
         blacklist.push('offset');
         blacklist.push('limit');
@@ -192,7 +183,7 @@ export class SearchInlineBase extends InlineCode {
 
         for (let index in searchParams.params) {
             if (searchParams.params.hasOwnProperty(index) && !blacklist.includes(index)) {
-                urlParams.push(`${index}=${encodeURIComponent(searchParams.params[index])}`);
+                urlParams.push(`${index}=${encodeURIComponent((searchParams.params as Record<string, any>)[index])}`);
 
                 if (!this._writtenUrlParamNames.includes(index)) {
                     this._writtenUrlParamNames.push(index);
@@ -211,12 +202,9 @@ export class SearchInlineBase extends InlineCode {
     }
 
     /**
-     * @param {Object} options
-     * @param {Object} queryParameters
-     * @param queryParametersUrlBlacklist
-     * @protected
+     * @param options Passed on to the search handler; a subclass may take a first parameter of its own.
      */
-    _search(options = {}, queryParameters = {}, queryParametersUrlBlacklist = []) {
+    protected _search(options: any = {}, queryParameters: Record<string, any> = {}, queryParametersUrlBlacklist: string[] = []) {
         console.assert(this instanceof SearchInlineBase, 'this is not a SearchInlineBase!', this);
 
         let searchParams = new SearchParams(this.filters, queryParameters);

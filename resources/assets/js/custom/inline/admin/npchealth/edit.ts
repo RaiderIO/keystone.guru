@@ -1,21 +1,18 @@
 import {AFFIX_FORTIFIED, AFFIX_TYRANNICAL, c, cookieDefaultAttributes} from '../../../constants.ts';
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- * @typedef {Object} AdminNpcHealthEditOptions
- * @property {string} healthSelector
- * @property {string} scaledHealthSelector
- * @property {string} scaledHealthToBaseHealthApplyBtnSelector
- * @property {string} scaledHealthPercentageSelector
- * @property {string} scaledHealthLevelSelector
- * @property {string} scaledHealthTypeSelector
- * @property {string} healthPercentageSelector
- */
+export interface AdminNpcHealthEditOptions {
+    healthSelector: string;
+    scaledHealthSelector: string;
+    scaledHealthToBaseHealthApplyBtnSelector: string;
+    scaledHealthPercentageSelector: string;
+    scaledHealthLevelSelector: string;
+    scaledHealthTypeSelector: string;
+    healthPercentageSelector: string;
+}
 
-/**
- * @property {AdminNpcHealthEditOptions} options
- */
 export class AdminNpcHealthEdit extends InlineCode {
+    declare options: AdminNpcHealthEditOptions;
 
     activate() {
         let self = this;
@@ -28,7 +25,7 @@ export class AdminNpcHealthEdit extends InlineCode {
                 type: 'single',
                 min: 1,
                 max: 40,
-                onFinish: function (data) {
+                onFinish: function (data: object) {
                     Cookies.set('npc_edit_key_level', $scaledHealthLevelInput.val(), cookieDefaultAttributes);
                 }
             });
@@ -50,15 +47,15 @@ export class AdminNpcHealthEdit extends InlineCode {
             });
 
         $(this.options.scaledHealthToBaseHealthApplyBtnSelector).on('click', function () {
-            let scaledHealth = parseInt($(self.options.scaledHealthSelector).val().replaceAll(',', ''));
+            let scaledHealth = parseInt(($(self.options.scaledHealthSelector).val() as string).replaceAll(',', ''));
 
             if (scaledHealth <= 0) {
                 return;
             }
 
-            let percentage = $(self.options.scaledHealthPercentageSelector).val() || 100;
+            let percentage = $(self.options.scaledHealthPercentageSelector).val() as number || 100;
 
-            let affixes = [];
+            let affixes: string[] = [];
             if (self._isFortified()) {
                 affixes.push(AFFIX_FORTIFIED);
             }
@@ -68,25 +65,23 @@ export class AdminNpcHealthEdit extends InlineCode {
 
             $(self.options.healthSelector).val(
                 c.map.enemy.calculateBaseHealthForKey(
-                    (scaledHealth / percentage) * 100, $scaledHealthLevelInput.val(), affixes
+                    (scaledHealth / percentage) * 100, $scaledHealthLevelInput.val() as number, affixes
                 )
             );
         });
     }
 
     /**
-     * @returns {boolean}
      * @private
      */
-    _isFortified() {
+    _isFortified(): boolean {
         return $(this.options.scaledHealthTypeSelector).val() === 'fortified';
     }
 
     /**
-     * @returns {boolean}
      * @private
      */
-    _isTyrannical() {
+    _isTyrannical(): boolean {
         return $(this.options.scaledHealthTypeSelector).val() === 'tyrannical';
     }
 }

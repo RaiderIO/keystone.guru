@@ -1,15 +1,12 @@
 import {copyToClipboard} from '../../util.ts';
 import {InlineCode} from '../inlinecode.ts';
 
-/**
- * @typedef {Object} CollectionViewOptions
- * @property {string} copyLinkButtonSelector
- */
+export interface CollectionViewOptions {
+    copyLinkButtonSelector: string;
+}
 
-/**
- * @property {CollectionViewOptions} options
- */
 export class CollectionView extends InlineCode {
+    declare options: CollectionViewOptions;
 
     activate() {
         super.activate();

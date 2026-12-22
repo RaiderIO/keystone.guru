@@ -1,19 +1,16 @@
 import {InlineCode} from '../../../inlinecode.ts';
 
-/**
- * @typedef {Object} AdminToolsNotificationsListOptions
- * @property {string} audienceSelector
- * @property {string} filterAudience
- * @property {string} filtersSelector
- * @property {string} previewButtonSelector
- * @property {string} previewResultSelector
- * @property {string} previewUrl
- */
+export interface AdminToolsNotificationsListOptions {
+    audienceSelector: string;
+    filterAudience: string;
+    filtersSelector: string;
+    previewButtonSelector: string;
+    previewResultSelector: string;
+    previewUrl: string;
+}
 
-/**
- * @property {AdminToolsNotificationsListOptions} options
- */
 export class AdminToolsNotificationsList extends InlineCode {
+    declare options: AdminToolsNotificationsListOptions;
 
     activate() {
         super.activate();
@@ -38,12 +35,12 @@ export class AdminToolsNotificationsList extends InlineCode {
         let self = this;
         let $result = $(this.options.previewResultSelector);
 
-        let data = {};
+        let data: Record<string, string> = {};
         $(this.options.filtersSelector).find(':input[name]').each(function () {
             let $input = $(this);
             // An empty field is left out rather than sent as `name=`, so it reads as "no filter"
             if ($input.is(':checkbox') ? $input.is(':checked') : $input.val() !== '') {
-                data[$input.attr('name')] = $input.val();
+                data[$input.attr('name')!] = $input.val() as string;
             }
         });
 

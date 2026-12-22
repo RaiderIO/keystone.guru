@@ -1,23 +1,21 @@
 import {InlineCode} from '../inlinecode.ts';
 import {showSuccessNotification} from '../layouts/app.ts';
 
-/**
- * @typedef {Object} ProfileViewOptions
- * @property {Object} user
- * @property {string|null} followUrl Set when the viewer may follow this creator.
- */
+export interface ProfileViewOptions {
+    user: {id: number};
+    /** Set when the viewer may follow this creator. */
+    followUrl: string | null;
+}
 
-/**
- * @property {ProfileViewOptions} options
- */
 export class ProfileView extends InlineCode {
+    declare options: ProfileViewOptions;
 
     activate() {
         super.activate();
 
-        let code = /** @type {DungeonRouteTable} */ (_inlineManager.getInlineCode('dungeonroute/table'));
+        let code = (_inlineManager.getInlineCode('dungeonroute/table') as DungeonRouteTable);
         let tableView = code.getTableView();
-        tableView.setUser(this.options.user);
+        tableView.setUser!(this.options.user);
 
         this._setupFollow();
     }
@@ -33,14 +31,13 @@ export class ProfileView extends InlineCode {
 
     /**
      * Follows the creator whose profile this is, or stops following them.
-     * @param value bool
      */
-    _follow(value) {
+    _follow(value: boolean) {
         let self = this;
 
         $.ajax({
             type: !value ? 'DELETE' : 'POST',
-            url: this.options.followUrl,
+            url: this.options.followUrl!,
             dataType: 'json',
             success: function () {
                 self._setFollowing(value);
@@ -49,10 +46,7 @@ export class ProfileView extends InlineCode {
         });
     }
 
-    /**
-     * @param value bool
-     */
-    _setFollowing(value) {
+    _setFollowing(value: boolean) {
         $('#creator_follow').data('following', value ? 1 : 0);
         $('#creator_following').css('display', value ? 'inherit' : 'none');
         $('#creator_not_following').css('display', value ? 'none' : 'inherit');

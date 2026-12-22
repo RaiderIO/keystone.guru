@@ -1,21 +1,23 @@
+import type {CommonDungeonRoutePickerResult} from '../../common/dungeonroute/picker.js';
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- * @typedef {Object} ProfileEditTabsCreatorOptions
- * @property {string} pickerSelector                         The route picker drawer.
- * @property {string} pickerInlineId
- * @property {string} orderedSelectSelector                  Root of the ordered list of pinned routes.
- * @property {string} orderedSelectInlineId
- * @property {Object<string, Number>} dungeonRouteIdsByPublicKey Every route that may be pinned.
- */
+export interface ProfileEditTabsCreatorOptions {
+    /** The route picker drawer. */
+    pickerSelector: string;
+    pickerInlineId: string;
+    /** Root of the ordered list of pinned routes. */
+    orderedSelectSelector: string;
+    orderedSelectInlineId: string;
+    /** Every route that may be pinned. */
+    dungeonRouteIdsByPublicKey: Record<string, number>;
+}
 
 /**
  * Routes picked in the route picker drawer are appended to the ordered list of pinned routes, which posts their ids
  * in the order the user arranged; a route removed from that list can be picked again.
- *
- * @property {ProfileEditTabsCreatorOptions} options
  */
 export class ProfileEditTabsCreator extends InlineCode {
+    declare options: ProfileEditTabsCreatorOptions;
 
     activate() {
         super.activate();
@@ -25,11 +27,9 @@ export class ProfileEditTabsCreator extends InlineCode {
     }
 
     /**
-     * @param {Event} event
-     * @param {import('../../common/dungeonroute/picker.js').CommonDungeonRoutePickerResult} result
      * @private
      */
-    _onPicked(event, result) {
+    _onPicked(event: JQuery.TriggeredEvent, result: CommonDungeonRoutePickerResult) {
         let orderedSelect = this._getOrderedSelect();
 
         (result.dungeonRoutes || []).forEach(dungeonRoute => {
@@ -49,7 +49,7 @@ export class ProfileEditTabsCreator extends InlineCode {
      */
     _refresh() {
         let orderedSelect = this._getOrderedSelect();
-        let publicKeysById = {};
+        let publicKeysById: Record<string, string> = {};
 
         for (let [publicKey, id] of Object.entries(this.options.dungeonRouteIdsByPublicKey)) {
             publicKeysById[id] = publicKey;
@@ -57,14 +57,13 @@ export class ProfileEditTabsCreator extends InlineCode {
 
         let ids = orderedSelect.getIds();
         orderedSelect.setFullCount(ids.length);
-        /** @type {CommonDungeonRoutePicker} */ (_inlineManager.getInlineCodeById(this.options.pickerInlineId)).setExistingPublicKeys(ids.map(id => publicKeysById[id]));
+        (_inlineManager.getInlineCodeById(this.options.pickerInlineId) as CommonDungeonRoutePicker).setExistingPublicKeys(ids.map(id => publicKeysById[id]));
     }
 
     /**
-     * @returns {CommonFormsOrderedSelect}
      * @private
      */
-    _getOrderedSelect() {
-        return /** @type {CommonFormsOrderedSelect} */ (_inlineManager.getInlineCodeById(this.options.orderedSelectInlineId));
+    _getOrderedSelect(): CommonFormsOrderedSelect {
+        return (_inlineManager.getInlineCodeById(this.options.orderedSelectInlineId) as CommonFormsOrderedSelect);
     }
 }

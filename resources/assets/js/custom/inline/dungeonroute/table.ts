@@ -1,42 +1,90 @@
+import type {Api, ColumnOptions} from 'datatables.net';
 import {isColorDark} from '../../colorutil.ts';
 import {AFFIX_ENCRYPTED, AFFIX_SHROUDED, EXPANSION_SHADOWLANDS, METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED, METRIC_TAG_MDT_COPY_VIEW, cookieDefaultAttributes} from '../../constants.ts';
 import {abbreviateNumber, getHandlebarsDefaultVariables} from '../../util.ts';
 import {CarouselHandler} from '../common/dungeonroute/handlers/carouselhandler.js';
 import {InlineCode} from '../inlinecode.ts';
 import {ThumbnailRefresh} from './discover/thumbnailrefresh.ts';
+import type {AnyTableView, TableViewColumn} from './tableview.ts';
 
-/**
- * @typedef {Object} DungeonRouteTableOptions
- * @property {number} currentUserId
- * @property {string} currentUserPublicKey
- * @property {string} tableView
- * @property {string} viewMode
- * @property {string} tableSelector
- * @property {string} filterButtonSelector
- * @property {string} dungeonSelectId
- * @property {string} affixSelectId
- * @property {string} attributesSelectId
- * @property {string} requirementsSelectId
- * @property {string} tagsSelectId
- * @property {string} tableListViewToggleSelector
- * @property {string|null} teamPublicKey
- * @property {Object[]} teams
- * @property {Object[]} autoCompleteTags
- * @property {boolean} showAddToCollection Whether own routes offer "Add to collection…".
- * @property {string|null} massDeletePickerSelector The route picker drawer deleting several routes at once, null when the view has none.
- */
+export interface DungeonRouteTableOptions {
+    currentUserId: number;
+    currentUserPublicKey: string;
+    tableView: string;
+    viewMode: string;
+    tableSelector: string;
+    filterButtonSelector: string;
+    dungeonSelectId: string;
+    affixSelectId: string;
+    attributesSelectId: string;
+    requirementsSelectId: string;
+    tagsSelectId: string;
+    tableListViewToggleSelector: string;
+    teamPublicKey: string | null;
+    /** The teams the user can add routes to. */
+    teams: {public_key: string, name: string}[];
+    autoCompleteTags: {name: string}[];
+    /** Whether own routes offer "Add to collection…". */
+    showAddToCollection: boolean;
+    /** The route picker drawer deleting several routes at once, null when the view has none. */
+    massDeletePickerSelector: string | null;
+}
 
-/**
- * @property {DungeonRouteTableOptions} options
- */
+export interface DungeonRouteTableTag {
+    id: number;
+    name: string;
+    color: string | null;
+}
+
+/** A route as /ajax/routes lists it: the keys the table and its templates read. */
+export interface DungeonRouteTableRow {
+    public_key: string;
+    title: string;
+    description: string | null;
+    author: {id: number, name: string};
+    affixes: {affixes: {key: string}[]}[];
+    dungeon: {name: string, expansion: {key: string}};
+    /** The name of the published state. */
+    published: string;
+    teeming: number;
+    enemy_forces: number;
+    enemy_forces_required: number;
+    enemy_forces_required_teeming: number;
+    rating: number;
+    rating_count: number;
+    views: number;
+    views_embed: number;
+    metric_aggregations: {category: number, tag: string, value: number}[];
+    tags_personal?: DungeonRouteTableTag[];
+    tags_team?: DungeonRouteTableTag[];
+    mapping_version_id: number;
+    dungeon_latest_mapping_version_id: number;
+    continuation_season?: {name: string} | null;
+    is_upgrade_draft: boolean;
+    has_upgrade_draft: boolean;
+    scheduled_publish?: {published_state: string, publish_at: string} | null;
+}
+
+/** What DataTables hands to the callbacks of a draw. */
+export interface DungeonRouteTableDrawSettings {
+    json: {data: DungeonRouteTableRow[]};
+}
+
 export class DungeonRouteTable extends InlineCode {
+    declare options: DungeonRouteTableOptions;
+    declare _viewMode: string;
+    declare _dt: Api<DungeonRouteTableRow> | null;
+    declare _tableView: AnyTableView | null;
+    declare _routeData: DungeonRouteTableRow[];
+    declare _tagsHandler: DungeonRouteTableTagsHandler;
+    declare _teamsHandler: DungeonRouteTableTeam;
+    declare carouselHandler: CarouselHandler;
 
-    constructor(id, bladePath, options) {
+    constructor(id: string, bladePath: string, options: DungeonRouteTableOptions) {
         super(id, bladePath, options);
         this._viewMode = 'biglist';
         this._dt = null;
 
-        /** @type {import('./tableview.ts').AnyTableView} */
         this._tableView = null;
         this._routeData = [];
         // Handles the displaying of tags inside the table
@@ -90,23 +138,23 @@ export class DungeonRouteTable extends InlineCode {
         }
 
         // Build the search parameters
-        let dungeonId = $(this.options.dungeonSelectId).val();
+        let dungeonId = $(this.options.dungeonSelectId).val() as string;
         // .val() on a zero-element jQuery collection (e.g. a select that doesn't exist for
         // this table's view) returns undefined, which would otherwise be sent to the server
         // as the literal search value 'undefined' instead of an empty array. See the same
         // guard on requirements/tags below.
-        let affixes = $(this.options.affixSelectId).val() || [];
-        let attributes = $(this.options.attributesSelectId).val() || [];
+        let affixes: any = $(this.options.affixSelectId).val() || [];
+        let attributes: any = $(this.options.attributesSelectId).val() || [];
 
         // Find wherever the columns are we're looking for, then filter using them
         // https://stackoverflow.com/questions/32598279/how-to-get-name-of-datatable-column
-        $.each(this._dt.settings().init().columns, (index, value) => {
+        $.each(this._dt.settings().init().columns, (index: number, value: ColumnOptions) => {
             if (value.name === 'dungeon_id') {
-                this._dt.column(index).search(dungeonId);
+                this._dt!.column(index).search(dungeonId);
             } else if (value.name === 'affixes.id') {
-                this._dt.column(index).search(affixes);
+                this._dt!.column(index).search(affixes);
             } else if (value.name === 'routeattributes.name') {
-                this._dt.column(index).search(attributes);
+                this._dt!.column(index).search(attributes);
             }
         });
         this._dt.draw();
@@ -116,34 +164,32 @@ export class DungeonRouteTable extends InlineCode {
      * Redraws the table in place, without resetting to page 1.
      */
     redrawKeepingPage() {
-        this._dt.draw(false);
+        this._dt!.draw(false);
     }
 
     /**
      * Steps back one page when a page after the first comes back empty, instead of leaving the user on a
      * 'no routes' page once the last row of that page has left the listing.
-     * @param {Object} settings DataTables settings of the draw that just finished
+     * @param settings DataTables settings of the draw that just finished
      * @private
      */
-    _stepBackFromEmptyPage(settings) {
-        if (settings.json.data.length === 0 && this._dt.page.info().page > 0) {
-            this._dt.page('previous').draw(false);
+    _stepBackFromEmptyPage(settings: DungeonRouteTableDrawSettings) {
+        if (settings.json.data.length === 0 && this._dt!.page.info().page > 0) {
+            this._dt!.page('previous').draw(false);
         }
     }
 
     /**
      * Gets the view that is handling the display of the table.
-     * @returns {import('./tableview.ts').AnyTableView}
      */
-    getTableView() {
-        return this._tableView;
+    getTableView(): AnyTableView {
+        return this._tableView!;
     }
 
     /**
      * Sets the table to be in profile view mode or not (only show your own routes).
-     * @param value
      */
-    setTableView(value) {
+    setTableView(value: string): AnyTableView {
         switch (value) {
             case 'favorites': {
                 this._tableView = new FavoritesTableView();
@@ -172,14 +218,13 @@ export class DungeonRouteTable extends InlineCode {
         }
 
         console.assert(this._tableView !== null, 'Unable to find tableview for ' + value, this);
-        return this._tableView;
+        return this._tableView!;
     }
 
     /**
      * Sets the view mode of this table.
-     * @param viewMode
      */
-    setViewMode(viewMode) {
+    setViewMode(viewMode: string) {
         this._viewMode = viewMode;
     }
 
@@ -205,30 +250,30 @@ export class DungeonRouteTable extends InlineCode {
             $element.empty();
         }
 
-        self._dt = $element.DataTable(/** @type {any} */ ({
+        self._dt = $element.DataTable(({
             'processing': true,
             'serverSide': true,
             'responsive': true,
             'searching': false,
             'ajax': {
                 'url': '/ajax/routes',
-                'data': function (d) {
+                'data': function (d: Record<string, any>) {
                     // .val() on a zero-element jQuery collection (e.g. a select that doesn't exist
                     // for this table's view) returns undefined, which would otherwise be serialized
                     // as the literal query string 'requirements=undefined' / 'tags=undefined'
                     d.requirements = $(self.options.requirementsSelectId).val() || [];
                     d.tags = $(self.options.tagsSelectId).val() || [];
-                    d = $.extend(d, self._tableView.getAjaxParameters());
+                    d = $.extend(d, self._tableView!.getAjaxParameters());
                 },
                 'cache': false
             },
-            'drawCallback': function (settings) {
+            'drawCallback': function (settings: DungeonRouteTableDrawSettings) {
                 self._stepBackFromEmptyPage(settings);
 
                 // Don't do anything when the message 'no data available' is showing
                 if (settings.json.data.length > 0) {
                     // For each row in the body
-                    $.each(self._dt.$('tbody tr'), function (trIndex, trValue) {
+                    $.each(self._dt!.$('tbody tr'), function (trIndex, trValue) {
                         // For each td in the row
                         $.each($(trValue).find('td'), function (tdIndex, tdValue) {
                             $(tdValue).data('publickey', settings.json.data[trIndex].public_key);
@@ -248,7 +293,7 @@ export class DungeonRouteTable extends InlineCode {
             'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {
                 'emptyTable': lang.get('js.datatable_no_routes_in_table')
             })
-        }));
+        } as any));
 
         self._dt.on('draw.dt', function (e, settings, json, xhr) {
             refreshTooltips();
@@ -319,14 +364,14 @@ export class DungeonRouteTable extends InlineCode {
         });
 
         self._dt.on('click', 'tbody td.clickable', function (clickEvent) {
-            let $currentTarget = $(clickEvent.currentTarget);
+            let $currentTarget = $(clickEvent.currentTarget as Element);
             let key = $currentTarget.data('publickey');
             let authorId = parseInt($currentTarget.data('authorid'));
 
             window.open(
                 // Only link to edit page when YOU are the author of the route.
                 // Maybe you have access to edit the route through a team but we're not checking that here
-                (self._tableView.getName() === 'profile' && authorId === self.options.currentUserId ?
+                (self._tableView!.getName() === 'profile' && authorId === self.options.currentUserId ?
                     `/${key}/edit` : `/${key}`)
             );
         });
@@ -341,13 +386,11 @@ export class DungeonRouteTable extends InlineCode {
     }
 
     /**
-     *
-     * @returns {*[]}
      * @private
      */
-    _getDefaultSearchColumns() {
+    _getDefaultSearchColumns(): ({search: TableViewColumn['defaultSearch']} | null)[] {
         // Get a list of strings of what columns we want
-        let viewColumns = this._tableView.getColumns(this._viewMode);
+        let viewColumns = this._tableView!.getColumns(this._viewMode);
 
         // Map the string columns to actual DT columns and return the result
         let result = [];
@@ -369,7 +412,7 @@ export class DungeonRouteTable extends InlineCode {
     /**
      * Get the columns based on the current view for the table.
      **/
-    _getColumns() {
+    _getColumns(): ColumnOptions[] {
         let self = this;
 
         // dungeonroute_table_profile_actions_template and
@@ -378,12 +421,12 @@ export class DungeonRouteTable extends InlineCode {
         // before either template is rendered, and only once per table instance).
         Handlebars.registerPartial('dungeonroute_actions_items', Handlebars.templates['dungeonroute_actions_items']);
 
-        let columns = {
+        let columns: Record<string, ColumnOptions> = {
             preview: {
                 'title': lang.get('js.preview_label'),
                 'data': 'public_key',
                 'name': 'public_key',
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
                     return handlebarsThumbnailCarouselParse(row);
                 },
                 'orderable': false
@@ -393,7 +436,7 @@ export class DungeonRouteTable extends InlineCode {
                 'data': 'title',
                 'name': 'title',
                 'className': 'test',
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
                     return self._renderTitle(data, type, row, meta, false);
                 }
             },
@@ -402,7 +445,7 @@ export class DungeonRouteTable extends InlineCode {
                 'data': 'title',
                 'name': 'title',
                 'className': 'test',
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
                     return self._renderTitle(data, type, row, meta, true);
                 }
             },
@@ -410,7 +453,7 @@ export class DungeonRouteTable extends InlineCode {
                 'title': lang.get('js.dungeon_label'),
                 'data': 'dungeon.name',
                 'name': 'dungeon_id',
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
                     return lang.get(data);
                 },
             },
@@ -418,7 +461,7 @@ export class DungeonRouteTable extends InlineCode {
                 'title': lang.get('js.features_label'),
                 'data': 'affixes',
                 'name': 'affixes.id',
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
                     return handlebarsBiglistFeaturesParse(row);
                 },
             },
@@ -426,7 +469,7 @@ export class DungeonRouteTable extends InlineCode {
                 'title': lang.get('js.affixes_label'),
                 'data': 'affixes',
                 'name': 'affixes.id',
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
                     return handlebarsAffixGroupsParse(data);
                 },
                 'className': 'd-none d-md-table-cell'
@@ -435,7 +478,7 @@ export class DungeonRouteTable extends InlineCode {
                 'title': lang.get('js.attributes_label'),
                 'data': 'route_attributes',
                 'name': 'routeattributes.name',
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
                     return handlebarsRouteAttributesParse(data);
                 },
                 // Hide this column when in big list mode; we can't remove it since we need it in order for the filtering
@@ -445,7 +488,7 @@ export class DungeonRouteTable extends InlineCode {
             setup: {
                 'title': lang.get('js.setup_label'),
                 'data': 'setup',
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
                     return handlebarsGroupSetupParse(data);
                 },
                 'className': 'd-none d-lg-table-cell',
@@ -455,17 +498,17 @@ export class DungeonRouteTable extends InlineCode {
                 'title': lang.get('js.author_label'),
                 'data': 'author.name',
                 'name': 'author.name',
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
                     return self._renderAuthor(data, type, row, meta);
                 },
-                'className': 'd-none ' + (self._tableView.getName() === 'profile' ? '' : 'd-lg-table-cell')
+                'className': 'd-none ' + (self._tableView!.getName() === 'profile' ? '' : 'd-lg-table-cell')
             },
             enemy_forces: {
                 'title': lang.get('js.enemy_forces_label'),
                 'data': 'enemy_forces',
                 'name': 'enemy_forces',
                 'orderable': false,
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
                     let enemyForcesRequired = row.teeming === 1 ? row.enemy_forces_required_teeming : row.enemy_forces_required;
                     let template = Handlebars.templates['dungeonroute_table_profile_enemy_forces_template'];
 
@@ -480,7 +523,7 @@ export class DungeonRouteTable extends InlineCode {
                 'title': lang.get('js.metrics_label'),
                 'data': 'views',
                 'name': 'views',
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
                     return self._renderViews(data, type, row, meta);
                 }
                 // 'className': 'd-none {{ $profile ? '' : 'd-lg-table-cell'}}'
@@ -488,11 +531,11 @@ export class DungeonRouteTable extends InlineCode {
             rating: {
                 'title': lang.get('js.rating_label'),
                 'name': 'rating',
-                'render': function (data, type, row, meta) {
-                    let result = '-';
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
+                    let result: string | number = '-';
 
                     if (row.rating_count !== 0) {
-                        result = row.rating;
+                        result = row.rating as string | number;
                         if (row.rating_count === 1) {
                             result += ' (' + row.rating_count + ' ' + lang.get('js.vote') + ')';
                         } else {
@@ -505,7 +548,7 @@ export class DungeonRouteTable extends InlineCode {
             },
             actions: {
                 'title': lang.get('js.actions_label'),
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
                     let template = Handlebars.templates['dungeonroute_table_profile_actions_template'];
 
                     return template($.extend({}, getHandlebarsDefaultVariables(), self._getProfileActionsTemplateVariables(row)));
@@ -513,7 +556,7 @@ export class DungeonRouteTable extends InlineCode {
             },
             addremoveroute: {
                 'title': lang.get('js.actions_label'),
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
                     let addRemoveRouteTemplate = self._getAddRemoveRouteTemplate(row);
                     if (addRemoveRouteTemplate === null) {
                         return '';
@@ -526,9 +569,9 @@ export class DungeonRouteTable extends InlineCode {
             },
             scheduling: {
                 'title': lang.get('js.scheduling_label'),
-                'render': function (data, type, row, meta) {
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
                     let template = Handlebars.templates['team_dungeonroute_table_route_publishing_actions_template'];
-                    let scheduledPublish = row.scheduled_publish || {};
+                    let scheduledPublish: Partial<NonNullable<DungeonRouteTableRow['scheduled_publish']>> = row.scheduled_publish || {};
                     let publishAt = scheduledPublish.publish_at || '';
                     if (publishAt) {
                         // datetime-local requires YYYY-MM-DDTHH:MM; normalize ISO strings and space-separated formats
@@ -544,7 +587,7 @@ export class DungeonRouteTable extends InlineCode {
         };
 
         // Get a list of strings of what columns we want
-        let viewColumns = this._tableView.getColumns(this._viewMode);
+        let viewColumns = this._tableView!.getColumns(this._viewMode);
 
         // Map the string columns to actual DT columns and return the result
         let result = [];
@@ -575,10 +618,8 @@ export class DungeonRouteTable extends InlineCode {
      * the template name and re-deriving the variables from it elsewhere): an owned route on the
      * team gets the full profile-style action set (with "remove from team" added), and a not-owned
      * route gets the team actions for a moderator and nothing for anyone else.
-     * @param row
-     * @returns {{templateName: string, variables: Object}|null}
      */
-    _getAddRemoveRouteTemplate(row) {
+    _getAddRemoveRouteTemplate(row: DungeonRouteTableRow): {templateName: string, variables: Record<string, any>} | null {
         if (row.author.id === this.options.currentUserId) {
             return {
                 templateName: 'team_dungeonroute_table_route_actions_own_route',
@@ -586,7 +627,7 @@ export class DungeonRouteTable extends InlineCode {
             };
         }
 
-        if (!this._tableView.isUserModerator()) {
+        if (!this._tableView!.isUserModerator!()) {
             return null;
         }
 
@@ -599,11 +640,9 @@ export class DungeonRouteTable extends InlineCode {
     /**
      * Builds the Handlebars variables shared by the profile actions dropdown and its
      * team-owned-route counterpart (publish state, tag/clone/migrate/delete availability).
-     * @param row
-     * @returns {Object}
      */
-    _getProfileActionsTemplateVariables(row) {
-        let rowHasAffix = function (row, targetAffix) {
+    _getProfileActionsTemplateVariables(row: DungeonRouteTableRow): Record<string, any> {
+        let rowHasAffix = function (row: DungeonRouteTableRow, targetAffix: string): boolean {
             for (let index in row.affixes) {
                 let affixGroup = row.affixes[index];
                 for (let affixGroupIndex in affixGroup.affixes) {
@@ -651,12 +690,12 @@ export class DungeonRouteTable extends InlineCode {
     /**
      * The author name is free user text; the cell holds nothing but that text, so escaping is the whole render.
      */
-    _renderAuthor(data, type, row, meta) {
+    _renderAuthor(data: string, type: string, row: DungeonRouteTableRow, meta: object): string {
         return Handlebars.escapeExpression(data);
     }
 
-    _renderViews(data, type, row, meta) {
-        let findMetric = function (category, tag) {
+    _renderViews(data: number, type: string, row: DungeonRouteTableRow, meta: object): string {
+        let findMetric = function (category: number, tag: string): number {
             for (let i in row.metric_aggregations) {
                 let metric = row.metric_aggregations[i];
                 if (metric.category === category && metric.tag === tag) {
@@ -681,7 +720,7 @@ export class DungeonRouteTable extends InlineCode {
         }));
     }
 
-    _renderTitle(data, type, row, meta, showDescription) {
+    _renderTitle(data: string, type: string, row: DungeonRouteTableRow, meta: object, showDescription: boolean): string {
         let result;
 
         let published = Handlebars.templates['dungeonroute_table_title_published'](
@@ -695,18 +734,17 @@ export class DungeonRouteTable extends InlineCode {
         result = `${published} ${Handlebars.escapeExpression(row.title)}`;
 
         let template = Handlebars.templates['dungeonroute_table_title'];
-        /** @type {Object<string, *>} */
-        let templateData = $.extend({}, getHandlebarsDefaultVariables(), {
+        let templateData: Record<string, any> = $.extend({}, getHandlebarsDefaultVariables(), {
             title: result,
             description: showDescription ? row.description : null,
         });
 
-        if ((row.hasOwnProperty('tags_personal') && row.tags_personal.length > 0) ||
-            (row.hasOwnProperty('tags_team') && row.tags_team.length > 0)) {
+        if ((row.hasOwnProperty('tags_personal') && row.tags_personal!.length > 0) ||
+            (row.hasOwnProperty('tags_team') && row.tags_team!.length > 0)) {
 
-            let rowTags = row.hasOwnProperty('tags_personal') ? row.tags_personal : row.tags_team;
+            let rowTags = (row.hasOwnProperty('tags_personal') ? row.tags_personal : row.tags_team)!;
 
-            let tags = [];
+            let tags: string[] = [];
             for (let index in rowTags) {
                 if (rowTags.hasOwnProperty(index)) {
                     let tag = rowTags[index];
@@ -731,11 +769,9 @@ export class DungeonRouteTable extends InlineCode {
 
     /**
      * Changes the publish state of a dungeon route.
-     * @param publicKey string
-     * @param value string
      * @private
      */
-    _changePublishState(publicKey, value) {
+    _changePublishState(publicKey: string, value: string) {
         let self = this;
 
         $.ajax({
@@ -754,10 +790,9 @@ export class DungeonRouteTable extends InlineCode {
 
     /**
      * Prompts the user to delete a route (called by button press)
-     * @param clickEvent
      * @private
      */
-    _promptDeleteDungeonRouteClicked(clickEvent) {
+    _promptDeleteDungeonRouteClicked(clickEvent: JQuery.TriggeredEvent) {
         let self = this;
 
         showConfirmYesCancel(lang.get('js.route_delete_confirm'), function () {
@@ -785,11 +820,9 @@ export class DungeonRouteTable extends InlineCode {
 
     /**
      * Clones a dungeon route.
-     * @param clickEvent
-     * @returns {boolean}
      * @private
      */
-    _cloneDungeonRouteClicked(clickEvent) {
+    _cloneDungeonRouteClicked(clickEvent: JQuery.TriggeredEvent): boolean {
         let key = $(clickEvent.target).attr('data-publickey');
         let $form = $('<form>')
             .attr('method', 'POST')
@@ -797,7 +830,7 @@ export class DungeonRouteTable extends InlineCode {
             .attr('target', '_blank')
             .append($('<input>').attr('type', 'hidden').attr('name', '_token').val(csrfToken))
             .appendTo('body');
-        /** @type {HTMLFormElement} */ ($form[0]).submit();
+        ($form[0] as HTMLFormElement).submit();
         $form.remove();
 
         // Prevent clicking clone from opening the route after it returns
@@ -807,10 +840,9 @@ export class DungeonRouteTable extends InlineCode {
 
     /**
      * Clones a dungeon route to a specific team.
-     * @param clickEvent
      * @private
      */
-    _promptCloneToTeamClicked(clickEvent) {
+    _promptCloneToTeamClicked(clickEvent: JQuery.TriggeredEvent) {
         let self = this;
         let publicKey = $(clickEvent.target).data('publickey');
         let template = Handlebars.templates['dungeonroute_table_profile_clone_to_team_template'];
@@ -841,31 +873,23 @@ export class DungeonRouteTable extends InlineCode {
     }
 
     /**
-     *
-     * @param clickEvent
      * @private
      */
-    _migrateToEncryptedClicked(clickEvent) {
+    _migrateToEncryptedClicked(clickEvent: JQuery.TriggeredEvent) {
         this._migrateTo(clickEvent, 'encrypted');
     }
 
     /**
-     *
-     * @param clickEvent
      * @private
      */
-    _migrateToShroudedClicked(clickEvent) {
+    _migrateToShroudedClicked(clickEvent: JQuery.TriggeredEvent) {
         this._migrateTo(clickEvent, 'shrouded');
     }
 
     /**
-     *
-     * @param clickEvent
-     * @param affixName
-     * @returns {boolean}
      * @private
      */
-    _migrateTo(clickEvent, affixName) {
+    _migrateTo(clickEvent: JQuery.TriggeredEvent, affixName: string): boolean {
         let self = this;
         let publicKey = $(clickEvent.target).data('publickey');
 
@@ -888,11 +912,9 @@ export class DungeonRouteTable extends InlineCode {
 
     /**
      * Copies the route into the newer season its dungeon is part of; the original stays in its own season.
-     * @param clickEvent
-     * @returns {boolean}
      * @private
      */
-    _continueInSeasonClicked(clickEvent) {
+    _continueInSeasonClicked(clickEvent: JQuery.TriggeredEvent): boolean {
         let self = this;
         let $target = $(clickEvent.target).closest('.dungeonroute-continue-in-season');
         let publicKey = $target.data('publickey');
@@ -915,7 +937,6 @@ export class DungeonRouteTable extends InlineCode {
     }
 
     /**
-     *
      * @private
      */
     _reset() {
@@ -926,22 +947,14 @@ export class DungeonRouteTable extends InlineCode {
         $(this.options.tagsSelectId).val([]);
     }
 
-    /**
-     *
-     * @param {Number} dungeonId
-     * @param {Array} affixGroupIds
-     * @param {Array} attributes
-     * @param {Array} requirements
-     * @param {Array} tags
-     */
-    overrideSelection(dungeonId, affixGroupIds = [], attributes = [], requirements = [], tags = []) {
+    overrideSelection(dungeonId: number, affixGroupIds: (string | number)[] = [], attributes: (string | number)[] = [], requirements: (string | number)[] = [], tags: (string | number)[] = []) {
         this._reset();
 
         $(this.options.dungeonSelectId).val(dungeonId);
-        $(this.options.affixSelectId).val(affixGroupIds);
-        $(this.options.attributesSelectId).val(attributes);
-        $(this.options.requirementsSelectId).val(requirements);
-        $(this.options.tagsSelectId).val(tags);
+        $(this.options.affixSelectId).val(affixGroupIds as string[]);
+        $(this.options.attributesSelectId).val(attributes as string[]);
+        $(this.options.requirementsSelectId).val(requirements as string[]);
+        $(this.options.tagsSelectId).val(tags as string[]);
 
         refreshSelectPickers();
 
@@ -949,12 +962,7 @@ export class DungeonRouteTable extends InlineCode {
         $(this.options.filterButtonSelector).trigger('click');
     }
 
-    /**
-     *
-     * @param {string} publicKey
-     * @returns {Object|null}
-     */
-    getRouteDataByPublicKey(publicKey) {
+    getRouteDataByPublicKey(publicKey: string): DungeonRouteTableRow | null {
         let result = null;
 
         for (let index in this._routeData) {

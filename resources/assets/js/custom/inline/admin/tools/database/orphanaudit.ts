@@ -1,59 +1,52 @@
 import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocessor.ts';
+import type {InlineCodeAjaxBatchProcessorOptions} from '../../../inlinecodeajaxbatchprocessor.ts';
 
-/**
- * @typedef {Object} OrphanAuditRelation
- * @property {string} key
- * @property {string} kind
- * @property {string[]} sources
- * @property {string} child_connection
- * @property {string} child_table
- * @property {string} child_key
- * @property {string} parent_connection
- * @property {string} parent_table
- * @property {string} parent_key
- * @property {boolean} auditable
- * @property {boolean} combatlog
- */
+export interface OrphanAuditRelation {
+    key: string;
+    kind: string;
+    sources: string[];
+    child_connection: string;
+    child_table: string;
+    child_key: string;
+    parent_connection: string;
+    parent_table: string;
+    parent_key: string;
+    auditable: boolean;
+    combatlog: boolean;
+}
 
-/**
- * @typedef {Object} OrphanAuditResult
- * @property {OrphanAuditRelation} relation
- * @property {string} status
- * @property {number|null} orphan_count
- * @property {Array<{value: string, orphans: number}>} top_orphan_values
- * @property {number|null} estimated_rows
- * @property {number} duration_ms
- * @property {string|null} message
- */
+export interface OrphanAuditResult {
+    relation: OrphanAuditRelation;
+    status: string;
+    orphan_count: number | null;
+    top_orphan_values: Array<{value: string, orphans: number}>;
+    estimated_rows: number | null;
+    duration_ms: number;
+    message: string | null;
+}
 
-/**
- * @typedef {Object} AdminToolsDatabaseOrphanAuditOptions
- * @property {string} batchUrl
- * @property {OrphanAuditRelation[]} relations
- * @property {string} includeCombatLogSelector
- * @property {string} resultsSelector
- * @property {string} progressBarSelector
- * @property {string} progressLabelSelector
- * @property {string} logSelector
- * @property {string} startBtnSelector
- * @property {string} pauseBtnSelector
- * @property {string} resumeBtnSelector
- * @property {string} stopBtnSelector
- * @property {string} downloadBtnSelector
- * @property {string} timerSelector
- * @property {string} remainingCountSelector
- */
+export interface AdminToolsDatabaseOrphanAuditOptions extends InlineCodeAjaxBatchProcessorOptions {
+    batchUrl: string;
+    relations: OrphanAuditRelation[];
+    includeCombatLogSelector: string;
+    resultsSelector: string;
+    downloadBtnSelector: string;
+}
 
-/**
- * @property {AdminToolsDatabaseOrphanAuditOptions} options
- */
 export class AdminToolsDatabaseOrphanAudit extends InlineCodeAjaxBatchProcessor {
+    declare options: AdminToolsDatabaseOrphanAuditOptions;
+
+    declare _queue: OrphanAuditRelation[];
+    declare _currentIndex: number;
+    declare _results: OrphanAuditResult[];
+    declare _inFlight: boolean;
+    /** Raised by every start, so a response to an earlier run is recognised. */
+    declare _generation: number;
+    declare _includeCombatLog: boolean;
 
     activate() {
-        /** @type {OrphanAuditRelation[]} */
         this._queue        = [];
         this._currentIndex = 0;
-        /** @type {OrphanAuditResult[]} */
         this._results      = [];
         this._inFlight     = false;
         this._generation   = 0;
@@ -103,12 +96,12 @@ export class AdminToolsDatabaseOrphanAudit extends InlineCodeAjaxBatchProcessor 
         this._setButtonState('completed');
 
         let withOrphans = this._results.filter(function (result) {
-            return result.orphan_count > 0;
+            return result.orphan_count! > 0;
         }).length;
         this._appendLog('\nDone - ' + withOrphans + ' of ' + this._results.length + ' relations have orphaned rows.');
     }
 
-    _computeEtaSeconds(elapsedMs) {
+    _computeEtaSeconds(elapsedMs: number) {
         if (this._currentIndex <= 0) {
             return null;
         }
@@ -175,8 +168,8 @@ export class AdminToolsDatabaseOrphanAudit extends InlineCodeAjaxBatchProcessor 
      * @private
      */
     _renderResults() {
-        let rank = function (result) {
-            if (result.orphan_count > 0) {
+        let rank = function (result: OrphanAuditResult): number {
+            if (result.orphan_count! > 0) {
                 return 0;
             } else if (result.status === 'ok') {
                 return 2;
@@ -209,10 +202,9 @@ export class AdminToolsDatabaseOrphanAudit extends InlineCodeAjaxBatchProcessor 
 
     /**
      * Everything audited so far, including a stopped or paused run's partial results.
-     * @returns {Object}
      * @private
      */
-    _buildExport() {
+    _buildExport(): object {
         return {
             exported_at: new Date().toISOString(),
             page_url: window.location.href,
@@ -239,11 +231,9 @@ export class AdminToolsDatabaseOrphanAudit extends InlineCodeAjaxBatchProcessor 
     }
 
     /**
-     * @param {OrphanAuditResult} result
-     * @returns {JQuery}
      * @private
      */
-    _renderRow(result) {
+    _renderRow(result: OrphanAuditResult): JQuery {
         let relation = result.relation;
 
         let statusClass = 'text-muted';
@@ -254,7 +244,7 @@ export class AdminToolsDatabaseOrphanAudit extends InlineCodeAjaxBatchProcessor 
         }
 
         let $orphans = $('<span>').text(result.orphan_count === null ? '-' : result.orphan_count.toLocaleString());
-        if (result.orphan_count > 0) {
+        if (result.orphan_count! > 0) {
             $orphans.addClass('badge bg-danger');
         }
 

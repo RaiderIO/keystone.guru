@@ -1,15 +1,13 @@
 import {THEME_DARKLY, THEME_LUX, THEME_XALATATH, cookieDefaultAttributes} from '../../constants.ts';
 import {InlineCode} from '../inlinecode.ts';
 
-/**
- * @typedef {Object} LayoutsAppOptions
- * @property {boolean} guest
- */
+export interface LayoutsAppOptions {
+    guest: boolean;
+}
 
-/**
- * @property {LayoutsAppOptions} options
- */
 export class LayoutsApp extends InlineCode {
+    declare options: LayoutsAppOptions;
+
     activate() {
         super.activate();
 
@@ -68,9 +66,9 @@ export class LayoutsApp extends InlineCode {
                 Cookies.set('theme', theme, cookieDefaultAttributes);
 
                 // Refresh the deme route
-                let elem = /** @type {HTMLIFrameElement|null} */ (document.getElementById('demo_routes_iframe'));
+                let elem = (document.getElementById('demo_routes_iframe') as HTMLIFrameElement | null);
                 if (elem !== null) {
-                    elem.contentWindow.location.reload();
+                    elem.contentWindow!.location.reload();
                 }
             }
         });
@@ -97,9 +95,8 @@ export class LayoutsApp extends InlineCode {
 
     /**
      * Initiates a password checker on a 'enter your password' input.
-     * @param {string} selector
-     **/
-    _newPassword(selector) {
+     */
+    _newPassword(selector: string) {
         let $selector = $(selector);
         if ($selector.length > 0) {
             $selector.passwordStrength({
@@ -115,11 +112,8 @@ export class LayoutsApp extends InlineCode {
 
 /**
  * The default function that should be called when an ajax request fails (error handler)
- * @param {JQuery.jqXHR} xhr
- * @param {string} textStatus
- * @param {string} [errorThrown]
- **/
-export function defaultAjaxErrorFn(xhr, textStatus, errorThrown) {
+ */
+export function defaultAjaxErrorFn(xhr: JQuery.jqXHR, textStatus: string, errorThrown?: string) {
     // We abort in-flight requests ourselves whenever they're superseded (see SearchHandler.search) - that is
     // not a failure the user needs to know about. It'd show up as a '0: ...' notification since an aborted
     // request never got a response, i.e. xhr.status is 0 (#3744).
@@ -175,14 +169,14 @@ export function defaultAjaxErrorFn(xhr, textStatus, errorThrown) {
  * many rows (e.g. a per-row delete button) guard each row independently instead of blocking every
  * other row while one request is in flight.
  *
- * @param {JQuery|Element|string} trigger The element (or selector) the click came from
- * @param {Object} ajaxSettings Passed through to $.ajax(); its own `complete` callback(s) still
- * run, in `this`-context, same as they would without the guard - `complete` may be a function or
- * (per jQuery) an array of functions
- * @returns {JQuery.jqXHR|undefined} The jqXHR, or undefined if a request for this trigger was already in flight
+ * @param trigger The element (or selector) the click came from
+ * @param ajaxSettings Passed through to $.ajax(); its own `complete` callback(s) still
+ *   run, in `this`-context, same as they would without the guard - `complete` may be a function or
+ *   (per jQuery) an array of functions
+ * @returns The jqXHR, or undefined if a request for this trigger was already in flight
  */
-export function guardedAjaxClick(trigger, ajaxSettings) {
-    let $trigger = $(/** @type {any} */ (trigger));
+export function guardedAjaxClick(trigger: JQuery | Element | string, ajaxSettings: JQuery.AjaxSettings): JQuery.jqXHR | undefined {
+    let $trigger = $((trigger as any));
 
     if ($trigger.data('ajaxInFlight')) {
         return undefined;
@@ -195,7 +189,7 @@ export function guardedAjaxClick(trigger, ajaxSettings) {
         : (typeof originalComplete === 'function' ? [originalComplete] : []);
 
     return $.ajax(Object.assign({}, ajaxSettings, {
-        complete: function (xhr, textStatus) {
+        complete: function (xhr: JQuery.jqXHR, textStatus: JQuery.Ajax.TextStatus) {
             $trigger.data('ajaxInFlight', false).prop('disabled', false);
 
             for (let callback of originalCallbacks) {
@@ -208,7 +202,7 @@ export function guardedAjaxClick(trigger, ajaxSettings) {
 /**
  * @private
  */
-export function _hideTooltips() {
+export function _hideTooltips(this: Element) {
     let tooltip = bootstrap.Tooltip.getInstance(this);
     if (tooltip !== null) {
         tooltip.hide();
@@ -218,7 +212,7 @@ export function _hideTooltips() {
 /**
  * Refreshes fancy tooltips on all elements that request for them.
  */
-export function refreshTooltips($element = null) {
+export function refreshTooltips($element: JQuery | null = null): JQuery | null {
     // console.warn('refreshing tooltips', $element);
     if (!isMobile()) {
         if ($element === null) {
@@ -255,14 +249,10 @@ export function refreshTooltips($element = null) {
  * Does the same as above, but then on a jQuery function
  */
 $.fn.refreshTooltips = function () {
-    return refreshTooltips($(this));
+    return refreshTooltips($(this))!;
 }
 
-/**
- * @param {boolean} enabled
- * @param $element
- */
-export function toggleTooltips(enabled, $element) {
+export function toggleTooltips(enabled: boolean, $element: JQuery) {
     if (!isMobile()) {
         $('.tooltip').remove();
         $element.unbind('click', _hideTooltips)
@@ -282,13 +272,7 @@ $.fn.toggleTooltips = function (enabled = true) {
     return toggleTooltips(enabled, $(this));
 }
 
-/**
- *
- * @param {Boolean} condition
- * @param {Function} closure
- * @returns {JQuery}
- */
-$.fn.if = function (condition, closure) {
+$.fn.if = function (condition: boolean, closure: () => void) {
     if (condition) {
         closure();
     }
@@ -298,14 +282,14 @@ $.fn.if = function (condition, closure) {
 
 // refreshSelectPickers() is provided globally by resources/assets/js/selectpicker.ts (via bootstrap.ts)
 
-export function _showNotification(opts) {
+export function _showNotification(opts: Noty.Options) {
     new Noty($.extend({
         theme: 'keystoneguru',
         timeout: 4000
     }, opts)).show();
 }
 
-export function _showConfirm(opts) {
+export function _showConfirm(opts: Noty.Options) {
     let n = new Noty($.extend({
         theme: 'keystoneguru',
         layout: 'center',
@@ -314,14 +298,15 @@ export function _showConfirm(opts) {
     n.show();
 }
 
-/**
- *
- * @param text
- * @param yesCallback
- * @param noCallback
- * @param {Object} opts Noty options, plus yesLabel/yesClass/cancelLabel/cancelClass to name a destructive action on its buttons.
- */
-export function showConfirmYesCancel(text, yesCallback, noCallback, opts = {}) {
+/** The labels and classes name a destructive action on its buttons. */
+export type ConfirmYesCancelOptions = Noty.Options & {
+    yesLabel?: string;
+    yesClass?: string;
+    cancelLabel?: string;
+    cancelClass?: string;
+};
+
+export function showConfirmYesCancel(text: string, yesCallback: (() => void) | null, noCallback: (() => void) | null, opts: ConfirmYesCancelOptions = {}) {
     let {
         yesLabel = lang.get('js.yes_label'),
         yesClass = 'btn btn-success me-1',
@@ -334,14 +319,14 @@ export function showConfirmYesCancel(text, yesCallback, noCallback, opts = {}) {
             type: 'confirm',
             text: text,
             buttons: [
-                Noty.button(yesLabel, yesClass, function (n) {
+                Noty.button(yesLabel, yesClass, function (n: Noty) {
                     if (typeof yesCallback === 'function') {
                         yesCallback();
                     }
                     n.close();
                 }, {id: 'yes-button', 'data-status': 'ok'}),
 
-                Noty.button(cancelLabel, cancelClass, function (n) {
+                Noty.button(cancelLabel, cancelClass, function (n: Noty) {
                     if (typeof noCallback === 'function') {
                         noCallback();
                     }
@@ -352,18 +337,12 @@ export function showConfirmYesCancel(text, yesCallback, noCallback, opts = {}) {
     );
 }
 
-/**
- *
- * @param text
- * @param doneCallback
- * @param opts
- */
-export function showConfirmFinished(text, doneCallback = null, opts = {}) {
+export function showConfirmFinished(text: string, doneCallback: (() => void) | null = null, opts: Noty.Options = {}) {
     _showConfirm($.extend({
             type: 'confirm',
             text: text,
             buttons: [
-                Noty.button(lang.get('js.finished_label'), 'btn btn-success me-1', function (n) {
+                Noty.button(lang.get('js.finished_label'), 'btn btn-success me-1', function (n: Noty) {
                     if (typeof doneCallback === 'function') {
                         doneCallback();
                     }
@@ -377,18 +356,16 @@ export function showConfirmFinished(text, doneCallback = null, opts = {}) {
 /**
  * Shows a success notification message.
  * @param text The text to display.
- * @param opts
  */
-export function showSuccessNotification(text, opts = {}) {
+export function showSuccessNotification(text: string, opts: Noty.Options = {}) {
     _showNotification($.extend({type: 'success', text: '<i class="fas fa-check-circle"></i> ' + text}, opts));
 }
 
 /**
  * Shows an info notification message.
  * @param text The text to display.
- * @param opts
  */
-export function showInfoNotification(text, opts = {}) {
+export function showInfoNotification(text: string, opts: Noty.Options = {}) {
     _showNotification($.extend({type: 'info', text: '<i class="fas fa-info-circle"></i> ' + text}, opts));
 }
 
@@ -397,7 +374,7 @@ export function showInfoNotification(text, opts = {}) {
  * rendered (#4538), so the one failure a user can actually act on is an expired one - which the
  * generic 403 message ('you are not authorized') would send them looking in entirely the wrong place.
  **/
-export function mdtExportAjaxErrorFn(xhr, textStatus, errorThrown) {
+export function mdtExportAjaxErrorFn(xhr: JQuery.jqXHR, textStatus: string, errorThrown?: string) {
     if (xhr.status === 403) {
         showErrorNotification(lang.get('js.mdt_export_url_expired'));
 
@@ -410,17 +387,15 @@ export function mdtExportAjaxErrorFn(xhr, textStatus, errorThrown) {
 /**
  * Shows a warning notification message.
  * @param text The text to display.
- * @param opts
  */
-export function showWarningNotification(text, opts = {}) {
+export function showWarningNotification(text: string, opts: Noty.Options = {}) {
     _showNotification($.extend({type: 'warning', text: '<i class="fas fa-exclamation-triangle"></i> ' + text}, opts));
 }
 
 /**
  * Shows an error notification message.
  * @param text The text to display.
- * @param opts
  */
-export function showErrorNotification(text, opts = {}) {
+export function showErrorNotification(text: string, opts: Noty.Options = {}) {
     _showNotification($.extend({type: 'error', text: '<i class="fas fa-times-circle"></i> ' + text}, opts));
 }
