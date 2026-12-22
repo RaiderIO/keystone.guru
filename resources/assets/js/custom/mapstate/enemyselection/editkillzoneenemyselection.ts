@@ -3,11 +3,15 @@ import {Enemy} from '../../models/enemy.ts';
 import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.ts';
 import {MapObject} from '../../models/mapobject.ts';
 import {EnemySelection} from './enemyselection.ts';
+import type {SignalEvent} from '../../signalable.ts';
 
-export class EditKillZoneEnemySelection extends EnemySelection {
+export class EditKillZoneEnemySelection extends EnemySelection<KillZone> {
 
+    declare _changedKillZoneIds: number[];
+    declare _previousKillZoneEnemySelection: MapState | null;
+    declare _blackListedKillZoneIds: number[];
 
-    constructor(map, sourceMapObject, previousKillZoneEnemySelection = null) {
+    constructor(map: DungeonMap, sourceMapObject: KillZone, previousKillZoneEnemySelection: MapState | null = null) {
         super(map, sourceMapObject);
 
         // There is no killzone map object group when a page hides it
@@ -35,7 +39,7 @@ export class EditKillZoneEnemySelection extends EnemySelection {
             for (let index in this._blackListedKillZoneIds) {
                 if (this._blackListedKillZoneIds.hasOwnProperty(index)) {
                     let killZoneId = this._blackListedKillZoneIds[index];
-                    let killZone = killZoneMapObjectGroup.findMapObjectById(killZoneId);
+                    let killZone = killZoneMapObjectGroup!.findMapObjectById(killZoneId);
                     if (killZone !== null) {
                         killZone.register(MapObject.SIGNALS.SAVE_SUCCESS, this, this._killZoneSaveSuccess.bind(this));
                     }
@@ -65,10 +69,9 @@ export class EditKillZoneEnemySelection extends EnemySelection {
 
     /**
      *
-     * @param saveSuccessEvent
      * @private
      */
-    _killZoneSaveSuccess(saveSuccessEvent) {
+    _killZoneSaveSuccess(saveSuccessEvent: SignalEvent) {
         let index = $.inArray(saveSuccessEvent.context.id, this._blackListedKillZoneIds);
         if (index !== -1) {
             // Remove it
@@ -83,10 +86,9 @@ export class EditKillZoneEnemySelection extends EnemySelection {
      * Filters an enemy if it should be selected or not.
      * @param source MapObject
      * @param enemyCandidate Enemy
-     * @returns {boolean}
      * @protected
      */
-    _filter(source, enemyCandidate) {
+    _filter(source: KillZone, enemyCandidate: Enemy): boolean {
         console.assert(this instanceof EditKillZoneEnemySelection, 'this is not a EditKillZoneEnemySelection', this);
         console.assert(source instanceof KillZone, 'source is not a KillZone', source);
         console.assert(enemyCandidate instanceof Enemy, 'enemyCandidate is not an Enemy', enemyCandidate);
@@ -115,7 +117,7 @@ export class EditKillZoneEnemySelection extends EnemySelection {
      * Called when the source map object was deleted by the user, while currently selecting enemies.
      * @private
      */
-    _onMapObjectDeleted(mapObjectDeletedEvent) {
+    _onMapObjectDeleted(mapObjectDeletedEvent: SignalEvent) {
         console.assert(this instanceof EditKillZoneEnemySelection, 'this is not a EditKillZoneEnemySelection', this);
 
         if (mapObjectDeletedEvent.data.object.id === this.sourceMapObject.id) {
@@ -130,7 +132,7 @@ export class EditKillZoneEnemySelection extends EnemySelection {
         let self = this;
 
         // Register to all existing killzones so that we may find if there have been changes to them or not
-        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
         for (let key in killZoneMapObjectGroup.objects) {
             let killZone = killZoneMapObjectGroup.objects[key];
 
@@ -146,7 +148,7 @@ export class EditKillZoneEnemySelection extends EnemySelection {
 
     stop() {
         super.stop();
-        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
         for (let key in killZoneMapObjectGroup.objects) {
             let killZone = killZoneMapObjectGroup.objects[key];
 
@@ -168,7 +170,7 @@ export class EditKillZoneEnemySelection extends EnemySelection {
     cleanup() {
         super.cleanup();
 
-        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
         killZoneMapObjectGroup.unregister(MapObjectGroup.SIGNALS.OBJECT_DELETED, this);
 
         // If there's any black listed killzones left - unreg from save:success
@@ -183,12 +185,7 @@ export class EditKillZoneEnemySelection extends EnemySelection {
         }
     }
 
-    /**
-     *
-     * @param {Enemy} enemy
-     * @returns {boolean}
-     */
-    static isEnemySelectable(enemy) {
+    static isEnemySelectable(enemy: Enemy): boolean {
         // If it's looks stupid and it works it's not stupid
         let source = new KillZone(getState().getDungeonMap(), null);
         let result = (new EditKillZoneEnemySelection(getState().getDungeonMap(), source))._filter(source, enemy);

@@ -1,19 +1,23 @@
 import {DungeonMap} from '../dungeonmap.js';
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {MapControl} from './mapcontrol.ts';
+import type {Faction} from '../../types/mapping.d.ts';
+import type {MapControlOptions} from './mapcontrol.ts';
 
 export class FactionDisplayControls extends MapControl {
-    constructor(map) {
+    declare domElement: HTMLElement | null;
+    declare mapControlOptions: MapControlOptions;
+
+    constructor(map: DungeonMap) {
         super(map);
 
         let self = this;
 
         this.map = map;
-        /** @type {HTMLElement|null} */
         this.domElement = null;
 
         this.mapControlOptions = {
-            onAdd: function (leafletMap) {
+            onAdd: function (leafletMap: L.Map) {
                 let template = Handlebars.templates['map_faction_display_controls_template'];
 
                 let stateFactions = getState().getMapContext().getStaticFactions();
@@ -64,11 +68,9 @@ export class FactionDisplayControls extends MapControl {
 
     /**
      * Builds the per-faction data passed to the Handlebars template.
-     * @param stateFactions
-     * @return {Array}
      * @private
      */
-    _buildFactionsData(stateFactions) {
+    _buildFactionsData(stateFactions: Faction[]): {name: string, key: string, icon_url: string, fa_class: string}[] {
         console.assert(this instanceof FactionDisplayControls, 'this is not FactionDisplayControls', this);
 
         let factionsData = [];
@@ -89,18 +91,16 @@ export class FactionDisplayControls extends MapControl {
 
     /**
      * Called whenever the visibility has been toggled to display another faction.
-     * @param faction
-     * @param visible
      * @private
      */
-    _visibilityToggled(faction, visible) {
+    _visibilityToggled(faction: string, visible: boolean) {
         console.assert(this instanceof FactionDisplayControls, 'this is not FactionDisplayControls', this);
 
         let enemyMapObjectGroups = [
             this.map.mapObjectGroupManager.getEnemyMapObjectGroup(),
             this.map.mapObjectGroupManager.getEnemyPackMapObjectGroup(),
             this.map.mapObjectGroupManager.getEnemyPatrolMapObjectGroup()
-        ];
+        ] as MapObjectGroup[];
 
         // For each group
         $.each(enemyMapObjectGroups, function (i, enemyMapObjectGroup) {
@@ -121,7 +121,7 @@ export class FactionDisplayControls extends MapControl {
         console.assert(this instanceof FactionDisplayControls, 'this is not FactionDisplayControls', this);
 
         // Code for the domElement
-        L.Control.domElement = L.Control.extend(this.mapControlOptions);
+        L.Control.domElement = L.Control.extend(this.mapControlOptions) as typeof L.Control.domElement;
 
         L.control.domElement = function (opts) {
             return new L.Control.domElement(opts);

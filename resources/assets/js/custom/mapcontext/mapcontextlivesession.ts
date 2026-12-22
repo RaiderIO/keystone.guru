@@ -1,60 +1,51 @@
 import {LiveSessionState} from './livesessionstate.ts';
 import {MapContextDungeonRoute} from './mapcontextdungeonroute.ts';
+import type {LiveSessionStateData} from './livesessionstate.ts';
+import type {MapContextDungeonRouteOptions} from './mapcontextdungeonroute.ts';
 
-/** @typedef {import('./livesessionstate.ts').LiveSessionStateData} LiveSessionStateData */
+export interface MapContextLiveSessionOptions extends MapContextDungeonRouteOptions {
+    liveSessionPublicKey: string;
+    expiresInSeconds: number | null;
+    mayMarkOverpulls: boolean;
+    liveSessionState: LiveSessionStateData;
+}
 
 export class MapContextLiveSession extends MapContextDungeonRoute {
 
-    constructor(options) {
+    declare _options: MapContextLiveSessionOptions;
+    declare _liveSessionState: LiveSessionState;
+
+    constructor(options: MapContextLiveSessionOptions) {
         super(options);
 
-        /** @type {LiveSessionState} */
         this._liveSessionState = new LiveSessionState(this._options.liveSessionState);
     }
 
-    /**
-     *
-     * @returns {String}
-     */
-    getLiveSessionPublicKey() {
+    getLiveSessionPublicKey(): string {
         return this._options.liveSessionPublicKey;
     }
 
-    /**
-     *
-     * @returns {Number|null}
-     */
-    getExpiresInSeconds() {
+    getExpiresInSeconds(): number | null {
         return this._options.expiresInSeconds;
     }
 
-    /**
-     *
-     * @param {Number} seconds
-     */
-    setExpiresInSeconds(seconds) {
+    setExpiresInSeconds(seconds: number) {
         this._options.expiresInSeconds = seconds;
     }
 
     /**
      *
-     * @returns {Boolean} Whether this user may mark enemies as overpulled, or take a mark back
+     * @returns Whether this user may mark enemies as overpulled, or take a mark back
      */
-    mayMarkOverpulls() {
+    mayMarkOverpulls(): boolean {
         return this._options.mayMarkOverpulls === true;
     }
 
-    /**
-     * @returns {LiveSessionState}
-     */
-    getLiveSessionState() {
+    getLiveSessionState(): LiveSessionState {
         return this._liveSessionState;
     }
 
-    /**
-     * @param {LiveSessionStateData} data
-     */
-    setLiveSessionState(data) {
+    setLiveSessionState(data: LiveSessionStateData) {
         this._options.liveSessionState = data;
         this._liveSessionState = new LiveSessionState(data);
     }

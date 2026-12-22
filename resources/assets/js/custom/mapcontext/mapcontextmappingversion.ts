@@ -1,24 +1,23 @@
 import {MapContext} from './mapcontext.ts';
+import type {Npc} from '../../types/mapping.d.ts';
+import type {MapContextOptions} from './mapcontext.ts';
 
 export class MapContextMappingVersion extends MapContext {
-    constructor(options) {
+    constructor(options: MapContextOptions) {
         super(options);
     }
 
     /**
      * When mapping a dungeon assume we have all affixes so things show up properly
-     * @param {String} affix
-     * @returns {boolean}
      */
-    hasAffix(affix) {
+    hasAffix(affix: string): boolean {
         return true;
     }
 
     /**
      * Adds a new raw NPC to the map context
-     * @param {Object} model
      */
-    addRawNpc(model) {
+    addRawNpc(model: Npc) {
         console.assert(this instanceof MapContextMappingVersionEdit, 'this is not a MapContextMappingVersionEdit', this);
 
         // Mirror the constructor's enrichment (see MapContext) since this npc wasn't part of the
@@ -37,9 +36,8 @@ export class MapContextMappingVersion extends MapContext {
 
     /**
      * Removes a raw NPC by its ID
-     * @param {Number} id
      */
-    removeRawNpcById(id) {
+    removeRawNpcById(id: number) {
         console.assert(this instanceof MapContextMappingVersionEdit, 'this is not a MapContextMappingVersionEdit', this);
 
         for (let index in this._options.dungeonNpcs) {
@@ -47,7 +45,7 @@ export class MapContextMappingVersion extends MapContext {
                 let rawNpc = this._options.dungeonNpcs[index];
                 if (rawNpc.id === id) {
                     // Remove it
-                    let removed = this._options.dungeonNpcs.splice(index, 1);
+                    let removed = this._options.dungeonNpcs.splice(index as unknown as number, 1);
 
                     this.signal(MapContext.SIGNALS.NPC_REMOVED, {npc: removed[0]});
                     break;
@@ -56,11 +54,7 @@ export class MapContextMappingVersion extends MapContext {
         }
     }
 
-    /**
-     *
-     * @returns {String}
-     */
-    getPublicKey() {
+    getPublicKey(): string {
         return 'admin';
     }
 
@@ -73,17 +67,12 @@ export class MapContextMappingVersion extends MapContext {
 
     /**
      * We are both seasonal indexes at once.
-     * @returns {Number}
      */
-    getSeasonalIndex() {
+    getSeasonalIndex(): number | null {
         return null;
     }
 
-    /**
-     *
-     * @returns {Number}
-     */
-    getTeamId() {
+    getTeamId(): number {
         return -1;
     }
 }

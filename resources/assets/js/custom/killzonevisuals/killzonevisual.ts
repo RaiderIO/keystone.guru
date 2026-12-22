@@ -185,11 +185,11 @@ export class KillZoneVisual {
             if (this.isSelected()) {
                 newMapState = null;
             } else if (mapContext instanceof MapContextLiveSession && mapContext.mayMarkOverpulls()) {
-                newMapState = new SelectKillZoneEnemySelectionOverpull(this.map, this.owner);
+                newMapState = new SelectKillZoneEnemySelectionOverpull(this.map, this.owner as KillZone);
             } else if (this.map.options.edit) {
-                newMapState = new EditKillZoneEnemySelection(this.map, this.owner);
+                newMapState = new EditKillZoneEnemySelection(this.map, this.owner as KillZone);
             } else {
-                newMapState = new ViewKillZoneEnemySelection(this.map, this.owner);
+                newMapState = new ViewKillZoneEnemySelection(this.map, this.owner as KillZone);
             }
         }
 

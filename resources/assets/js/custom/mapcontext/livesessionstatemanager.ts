@@ -2,34 +2,33 @@ import {MAP_FACADE_STYLE_FACADE, MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_KILLZO
 import {PlayerPositionMapObjectGroup} from '../mapobjectgroups/playerpositionmapobjectgroup.ts';
 import {Signalable} from '../signalable.ts';
 import {LiveSessionState} from './livesessionstate.ts';
-
-/** @typedef {import('./livesessionstate.ts').LiveSessionStateData} LiveSessionStateData */
+import type {LiveSessionStateData} from './livesessionstate.ts';
 
 /**
  * Applies the live state of a live session to the map: once the map object groups have loaded (from the state the
  * map context carried on page load), again for every state broadcast received after that, and for the state fetched
  * each time the presence channel is (re)subscribed, since broadcasts sent while disconnected never arrive. Applying
  * is idempotent and also undoes whatever the state leaves out, so the latest state is all that ever matters.
- *
- * @property {DungeonMap} map
  */
 export class LiveSessionStateManager extends Signalable {
-    /**
-     * @param {DungeonMap} map
-     */
-    constructor(map) {
+    declare map: DungeonMap;
+    declare _isMapLoaded: boolean;
+    declare _receivedStateCount: number;
+    declare _latestRefreshId: number;
+    declare _echoHandler: EchoHandler | null;
+
+    constructor(map: DungeonMap) {
         super();
 
         this.map = map;
         this._isMapLoaded = false;
-        /** @type {Number} Increases with every state broadcast received */
+        /** Increases with every state broadcast received */
         this._receivedStateCount = 0;
-        /** @type {Number} Identifies the most recent state fetch; the response of any earlier one is stale */
+        /** Identifies the most recent state fetch; the response of any earlier one is stale */
         this._latestRefreshId = 0;
 
         let self = this;
 
-        /** @type {EchoHandler|null} */
         this._echoHandler = getState().getEchoHandler() ?? null;
         if (this._echoHandler !== null) {
             this._echoHandler.register(EchoHandler.SIGNALS.PRESENCE_SUBSCRIBED, this, function () {
@@ -54,10 +53,8 @@ export class LiveSessionStateManager extends Signalable {
 
     /**
      * Takes the state a broadcast carried.
-     *
-     * @param {LiveSessionStateData} data
      */
-    setState(data) {
+    setState(data: LiveSessionStateData) {
         console.assert(this instanceof LiveSessionStateManager, 'this is not a LiveSessionStateManager', this);
 
         this._receivedStateCount++;
@@ -73,7 +70,7 @@ export class LiveSessionStateManager extends Signalable {
         console.assert(this instanceof LiveSessionStateManager, 'this is not a LiveSessionStateManager', this);
 
         let self = this;
-        let mapContext = /** @type {MapContextLiveSession} */ (getState().getMapContext());
+        let mapContext = getState().getMapContext() as MapContextLiveSession;
         let refreshId = ++this._latestRefreshId;
         let receivedStateCount = this._receivedStateCount;
 
@@ -95,11 +92,10 @@ export class LiveSessionStateManager extends Signalable {
     }
 
     /**
-     * @param {LiveSessionStateData} data
      * @private
      */
-    _storeAndApplyState(data) {
-        /** @type {MapContextLiveSession} */ (getState().getMapContext()).setLiveSessionState(data);
+    _storeAndApplyState(data: LiveSessionStateData) {
+        (getState().getMapContext() as MapContextLiveSession).setLiveSessionState(data);
 
         this.applyCurrentState();
     }
@@ -114,13 +110,10 @@ export class LiveSessionStateManager extends Signalable {
             return;
         }
 
-        this.apply(/** @type {MapContextLiveSession} */ (getState().getMapContext()).getLiveSessionState());
+        this.apply((getState().getMapContext() as MapContextLiveSession).getLiveSessionState());
     }
 
-    /**
-     * @param {LiveSessionState} liveSessionState
-     */
-    apply(liveSessionState) {
+    apply(liveSessionState: LiveSessionState) {
         console.assert(this instanceof LiveSessionStateManager, 'this is not a LiveSessionStateManager', this);
 
         this._applyToEnemies(liveSessionState);
@@ -128,12 +121,11 @@ export class LiveSessionStateManager extends Signalable {
     }
 
     /**
-     * @param {LiveSessionState} liveSessionState
      * @private
      */
-    _applyToEnemies(liveSessionState) {
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_ENEMY);
-        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_KILLZONE);
+    _applyToEnemies(liveSessionState: LiveSessionState) {
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_ENEMY)!;
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_KILLZONE)!;
 
         for (let key in enemyMapObjectGroup.objects) {
             if (!enemyMapObjectGroup.objects.hasOwnProperty(key)) {
@@ -163,10 +155,9 @@ export class LiveSessionStateManager extends Signalable {
     }
 
     /**
-     * @param {LiveSessionState} liveSessionState
      * @private
      */
-    _applyToPlayers(liveSessionState) {
+    _applyToPlayers(liveSessionState: LiveSessionState) {
         let playerPositionMapObjectGroup = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_PLAYER_POSITION);
         if (!(playerPositionMapObjectGroup instanceof PlayerPositionMapObjectGroup)) {
             return;

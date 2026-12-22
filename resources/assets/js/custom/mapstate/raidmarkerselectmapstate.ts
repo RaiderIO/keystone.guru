@@ -1,7 +1,7 @@
 import {MapObjectMapState} from './mapobjectmapstate.ts';
 
-export class RaidMarkerSelectMapState extends MapObjectMapState {
-    constructor(map, sourceMapObject) {
+export class RaidMarkerSelectMapState extends MapObjectMapState<Enemy> {
+    constructor(map: DungeonMap, sourceMapObject: Enemy) {
         super(map, sourceMapObject);
     }
 

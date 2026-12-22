@@ -1,34 +1,37 @@
 import {c} from '../constants.ts';
 import {Signalable} from '../signalable.ts';
 import {RouteOverlay} from './routeoverlay.ts';
+import type {DungeonRouteProperties} from '../mapcontext/mapcontextdungeonroute.ts';
+import type {RouteOverlayStyle} from './routeoverlay.ts';
+import type {RouteOverlayRingArc} from './routeoverlayring.ts';
 
-/** @typedef {import('./routeoverlay.ts').RouteOverlayStyle} RouteOverlayStyle */
-/** @typedef {import('./routeoverlayring.ts').RouteOverlayRingArc} RouteOverlayRingArc */
+export interface RouteOverlaySlot {
+    slot: number;
+    color: string;
+    dashArray: string | null;
+    /** The route in the slot, if any */
+    overlay: RouteOverlay | null;
+}
 
-/**
- * @typedef {Object} RouteOverlaySlot
- * @property {Number} slot
- * @property {String} color
- * @property {String|null} dashArray
- * @property {RouteOverlay|null} overlay The route in the slot, if any
- */
-
-/**
- * @typedef {Object} RouteOverlayLegendEntry
- * @property {Number} slot
- * @property {String} publicKey
- * @property {String} color
- * @property {String|null} dashArray
- * @property {String} title
- * @property {String|null} authorName
- * @property {String|null} url The route's own page
- * @property {Number} pullCount
- * @property {Number} enemyForces
- * @property {Boolean} visible
- * @property {Boolean} emphasised
- * @property {Number|null} onlyHereCount How many enemies no other visible route pulls; null while the differences are
- * not shown or the route is not
- */
+export interface RouteOverlayLegendEntry {
+    slot: number;
+    publicKey: string;
+    color: string;
+    dashArray: string | null;
+    title: string;
+    authorName: string | null;
+    /** The route's own page */
+    url: string | null;
+    pullCount: number;
+    enemyForces: number;
+    visible: boolean;
+    emphasised: boolean;
+    /**
+     * How many enemies no other visible route pulls; null while the differences are
+     * not shown or the route is not
+     */
+    onlyHereCount: number | null;
+}
 
 /**
  * Holds the routes drawn as overlays on one map, each in a slot that gives it its colour and dash pattern. A route
@@ -52,35 +55,41 @@ export class RouteOverlayManager extends Signalable {
         ROUTEOVERLAYMANAGER_ENEMYINDEXCHANGED: 'routeoverlaymanager:enemyindexchanged',
     });
 
+    declare map: DungeonMap;
+    declare maxRoutes: number;
+    declare _slots: (RouteOverlay | null)[];
+    declare _enabled: boolean;
+    declare _enemyIndex: Map<number, number[]>;
+    declare _shownCount: number;
+    declare _enemyRings: Map<number, string>;
+    declare _emphasisPublicKey: string | null;
+    declare _differences: boolean;
+
     /**
-     * @param {DungeonMap} map
-     * @param {Number} maxRoutes Capped at the number of slots in c.map.routeOverlay.slots
+     * @param maxRoutes Capped at the number of slots in c.map.routeOverlay.slots
      */
-    constructor(map, maxRoutes) {
+    constructor(map: DungeonMap, maxRoutes: number) {
         super();
 
-        /** @type {DungeonMap} */
         this.map = map;
         this.maxRoutes = Math.min(maxRoutes, c.map.routeOverlay.slots.length);
 
-        /** @type {(RouteOverlay|null)[]} */
         this._slots = new Array(this.maxRoutes).fill(null);
         this._enabled = true;
-        /** @type {Map<Number, Number[]>} enemy id -> the slots of the shown routes that pull it, ascending */
+        /** enemy id -> the slots of the shown routes that pull it, ascending */
         this._enemyIndex = new Map();
         this._shownCount = 0;
-        /** @type {Map<Number, String>} enemy id -> the ring it was last drawn with */
+        /** enemy id -> the ring it was last drawn with */
         this._enemyRings = new Map();
-        /** @type {String|null} */
         this._emphasisPublicKey = null;
         this._differences = false;
     }
 
     /**
-     * @param {Object} dungeonRoute The route's map context
-     * @returns {RouteOverlay|null} Null when every slot is taken or the route is already here
+     * @param dungeonRoute The route's map context
+     * @returns Null when every slot is taken or the route is already here
      */
-    add(dungeonRoute) {
+    add(dungeonRoute: DungeonRouteProperties): RouteOverlay | null {
         if (this.has(dungeonRoute.publicKey)) {
             return null;
         }
@@ -99,10 +108,9 @@ export class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @param {String} publicKey
-     * @returns {Boolean} False when the route was not here
+     * @returns False when the route was not here
      */
-    remove(publicKey) {
+    remove(publicKey: string): boolean {
         let overlay = this.getOverlay(publicKey);
         if (overlay === null) {
             return false;
@@ -129,51 +137,38 @@ export class RouteOverlayManager extends Signalable {
         }
     }
 
-    /**
-     * @param {String} publicKey
-     * @returns {Boolean}
-     */
-    has(publicKey) {
+    has(publicKey: string): boolean {
         return this.getOverlay(publicKey) !== null;
     }
 
-    /**
-     * @param {String} publicKey
-     * @returns {RouteOverlay|null}
-     */
-    getOverlay(publicKey) {
+    getOverlay(publicKey: string): RouteOverlay | null {
         return this._slots.find(overlay => overlay !== null && overlay.getPublicKey() === publicKey) ?? null;
     }
 
     /**
-     * @returns {RouteOverlay[]} In slot order
+     * @returns In slot order
      */
-    getOverlays() {
+    getOverlays(): RouteOverlay[] {
         return this._slots.filter(overlay => overlay !== null);
     }
 
     /**
-     * @returns {RouteOverlay[]} The routes that are switched on, in slot order
+     * @returns The routes that are switched on, in slot order
      */
-    getVisibleOverlays() {
+    getVisibleOverlays(): RouteOverlay[] {
         return this.getOverlays().filter(overlay => overlay.isVisible());
     }
 
-    /**
-     * @returns {Boolean}
-     */
-    isFull() {
+    isFull(): boolean {
         return !this._slots.includes(null);
     }
 
     /**
      * Switches one route on or off.
      *
-     * @param {String} publicKey
-     * @param {Boolean} visible
-     * @returns {Boolean} False when the route is not here
+     * @returns False when the route is not here
      */
-    setVisible(publicKey, visible) {
+    setVisible(publicKey: string, visible: boolean): boolean {
         let overlay = this.getOverlay(publicKey);
         if (overlay === null) {
             return false;
@@ -187,19 +182,14 @@ export class RouteOverlayManager extends Signalable {
         return true;
     }
 
-    /**
-     * @returns {Boolean}
-     */
-    isEnabled() {
+    isEnabled(): boolean {
         return this._enabled;
     }
 
     /**
      * Draws the overlays, or takes them all off the map, without touching which routes are here or switched on.
-     *
-     * @param {Boolean} enabled
      */
-    setEnabled(enabled) {
+    setEnabled(enabled: boolean) {
         if (this._enabled === enabled) {
             return;
         }
@@ -214,19 +204,17 @@ export class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @returns {String|null} The public key of the route asked to be emphasised
+     * @returns The public key of the route asked to be emphasised
      */
-    getEmphasis() {
+    getEmphasis(): string | null {
         return this._emphasisPublicKey;
     }
 
     /**
      * Emphasises one route and recedes the others, or none. A route that is not on the map is not emphasised, and
      * the others do not recede for it, until it is.
-     *
-     * @param {String|null} publicKey
      */
-    setEmphasis(publicKey) {
+    setEmphasis(publicKey: string | null) {
         if (this._emphasisPublicKey === publicKey) {
             return;
         }
@@ -236,16 +224,13 @@ export class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @returns {Boolean} Whether the differences are asked for, whether or not enough routes are on the map to show them
+     * @returns Whether the differences are asked for, whether or not enough routes are on the map to show them
      */
-    isDifferences() {
+    isDifferences(): boolean {
         return this._differences;
     }
 
-    /**
-     * @param {Boolean} differences
-     */
-    setDifferences(differences) {
+    setDifferences(differences: boolean) {
         if (this._differences === differences) {
             return;
         }
@@ -255,23 +240,20 @@ export class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @returns {Boolean} Whether two or more routes are on the map, which the differences need
+     * @returns Whether two or more routes are on the map, which the differences need
      */
-    canShowDifferences() {
+    canShowDifferences(): boolean {
         return this._shownCount >= 2;
     }
 
-    /**
-     * @returns {Boolean}
-     */
-    isShowingDifferences() {
+    isShowingDifferences(): boolean {
         return this._differences && this.canShowDifferences();
     }
 
     /**
-     * @returns {RouteOverlaySlot[]} Every slot, taken or not
+     * @returns Every slot, taken or not
      */
-    getSlots() {
+    getSlots(): RouteOverlaySlot[] {
         return this._slots.map((overlay, slot) => {
             let style = this._getStyle(slot);
 
@@ -280,9 +262,9 @@ export class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @returns {RouteOverlayLegendEntry[]} One per route, in slot order
+     * @returns One per route, in slot order
      */
-    getLegendEntries() {
+    getLegendEntries(): RouteOverlayLegendEntry[] {
         let emphasisSlot = this._getEmphasisSlot();
         let onlyHereCounts = this._getOnlyHereCounts();
 
@@ -303,20 +285,18 @@ export class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @param {Number} enemyId
-     * @returns {Number[]} The slots of the routes on the map that pull the enemy, ascending
+     * @returns The slots of the routes on the map that pull the enemy, ascending
      */
-    getEnemySlots(enemyId) {
+    getEnemySlots(enemyId: number): number[] {
         return this._enemyIndex.get(enemyId) ?? [];
     }
 
     /**
-     * @param {Number} enemyId
-     * @returns {RouteOverlayRingArc[]} One per route on the map that pulls the enemy, in slot order, in the route's
+     * @returns One per route on the map that pulls the enemy, in slot order, in the route's
      * colour; dimmed for every route but the emphasised one. While the differences are shown, an enemy every route on
      * the map pulls gets one neutral arc instead.
      */
-    getEnemyRingArcs(enemyId) {
+    getEnemyRingArcs(enemyId: number): RouteOverlayRingArc[] {
         let slots = this.getEnemySlots(enemyId);
 
         if (slots.length > 0 && slots.length === this._shownCount && this.isShowingDifferences()) {
@@ -332,22 +312,18 @@ export class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @param {Number} slot
-     * @returns {RouteOverlayStyle}
      * @private
      */
-    _getStyle(slot) {
+    _getStyle(slot: number): RouteOverlayStyle {
         let style = c.map.routeOverlay.slots[slot];
 
         return {slot: slot, color: style.color, dashArray: style.dashArray, chipAngle: style.chipAngle};
     }
 
     /**
-     * @param {String} change
-     * @param {RouteOverlay|null} overlay
      * @private
      */
-    _changed(change, overlay) {
+    _changed(change: string, overlay: RouteOverlay | null) {
         this._updateEnemyIndex();
         this._applyEmphasis();
         this._refreshEnemyRings();
@@ -355,21 +331,21 @@ export class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @returns {Number|null} The slot of the emphasised route, while it is on the map
+     * @returns The slot of the emphasised route, while it is on the map
      * @private
      */
-    _getEmphasisSlot() {
+    _getEmphasisSlot(): number | null {
         let overlay = this._emphasisPublicKey === null ? null : this.getOverlay(this._emphasisPublicKey);
 
         return overlay !== null && overlay.isShown() ? overlay.getSlot() : null;
     }
 
     /**
-     * @returns {Map<Number, Number>|null} slot -> how many enemies only the route in it pulls; null while the
+     * @returns slot -> how many enemies only the route in it pulls; null while the
      * differences are not shown
      * @private
      */
-    _getOnlyHereCounts() {
+    _getOnlyHereCounts(): Map<number, number> | null {
         if (!this.isShowingDifferences()) {
             return null;
         }
@@ -458,11 +434,10 @@ export class RouteOverlayManager extends Signalable {
     }
 
     /**
-     * @param {Number[]} enemyIds
      * @private
      */
-    _refreshEnemyVisuals(enemyIds) {
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+    _refreshEnemyVisuals(enemyIds: number[]) {
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
         for (let i = 0; i < enemyIds.length; i++) {
             let enemy = enemyMapObjectGroup.findMapObjectById(enemyIds[i]);

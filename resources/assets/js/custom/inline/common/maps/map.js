@@ -99,7 +99,7 @@ export class CommonMapsMap extends InlineCode {
             if (getState().isMapAdmin()) {
                 getState().setFloorId(targetFloor);
             } else {
-                let newFloorId = getState().getMapContext().getFloorByIndex(targetFloor).id;
+                let newFloorId = /** @type {{id: Number}} */ (getState().getMapContext().getFloorByIndex(targetFloor)).id;
                 if (/** @type {{id: Number}} */ (getState().getCurrentFloor()).id !== newFloorId) {
                     getState().setFloorId(newFloorId);
                 }

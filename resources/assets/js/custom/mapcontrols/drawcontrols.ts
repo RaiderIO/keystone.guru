@@ -3,13 +3,13 @@ import {DungeonMap} from '../dungeonmap.js';
 import {Hotkeys} from '../hotkeys.ts';
 import {PatherMapState} from '../mapstate/pathermapstate.ts';
 import {MapControl} from './mapcontrol.ts';
-
-/** @typedef {import('../hotkeys.ts').DrawTool} DrawTool */
+import type {EditToolbar, ToolbarAction} from 'leaflet';
+import type {DrawTool} from '../hotkeys.ts';
 
 // The mode handlers are generated from the editor's tool list (DrawControls#_getTools()), passed in as `tools`.
 L.DrawToolbar.prototype.getModeHandlers = function (map) {
-    return (this.options.tools ?? []).map((tool) => {
-        let handler = new tool.handler(map, this.options[tool.id]);
+    return (this.options.tools ?? []).map((tool: DrawTool) => {
+        let handler = new tool.handler!(map, this.options[tool.id]);
         console.assert(handler.type === tool.id, 'Draw tool id must match its handler type', tool.id, handler.type);
 
         return {
@@ -34,7 +34,7 @@ L.Edit.PolyVerticesEdit.prototype._createMiddleMarker = function (marker1, marke
 // Leaflet.draw re-sets a native title on Edit and Delete on every layer change, which shows on top of their
 // Bootstrap tooltip; it only marks them disabled with a class.
 export const _originalCheckDisabled = L.EditToolbar.prototype._checkDisabled;
-L.EditToolbar.prototype._checkDisabled = function () {
+L.EditToolbar.prototype._checkDisabled = function (this: EditToolbar) {
     _originalCheckDisabled.call(this);
     for (let mode of Object.values(this._modes)) {
         mode.button.removeAttribute('title');
@@ -45,12 +45,8 @@ L.EditToolbar.prototype._checkDisabled = function () {
 /**
  * Prefixes each action button's text with a Font Awesome icon, picked by the action's callback since
  * Leaflet.draw gives its actions no other identity.
- *
- * @param {Object[]} actions
- * @param {Map<Function, String>} iconsByCallback
- * @returns {Object[]}
  */
-export function _withActionIcons(actions, iconsByCallback) {
+export function _withActionIcons(actions: ToolbarAction[], iconsByCallback: Map<Function | undefined, string>): ToolbarAction[] {
     return actions.map((action) => {
         let icon = typeof action.callback === 'function' ? iconsByCallback.get(action.callback) : undefined;
 
@@ -84,7 +80,13 @@ L.EditToolbar.prototype.getActions = function (handler) {
 $.extend(L.drawLocal, lang.messages[`${lang.locale}.leafletdraw`]);
 
 export class DrawControls extends MapControl {
-    constructor(map, editableItemsLayer) {
+    declare _mapControl: L.Control.Draw | null;
+    declare _tools: DrawTool[];
+    declare editableItemsLayer: L.FeatureGroup;
+    declare drawControlOptions: L.Control.DrawConstructorOptions;
+    declare drawControlSnackbarId: string | null;
+
+    constructor(map: DungeonMap, editableItemsLayer: L.FeatureGroup) {
         super(map);
         console.assert(this instanceof DrawControls, 'this is not DrawControls', this);
         console.assert(map instanceof DungeonMap, 'map is not DungeonMap', map);
@@ -93,7 +95,6 @@ export class DrawControls extends MapControl {
         let self = this;
 
         this._mapControl = null;
-        /** @type {DrawTool[]} */
         this._tools = [];
         this.editableItemsLayer = editableItemsLayer;
         this.drawControlOptions = {};
@@ -142,11 +143,8 @@ export class DrawControls extends MapControl {
     /**
      * The tools of this editor in toolbar order. The Leaflet.draw mode handlers and options, the toolbar buttons and
      * the hotkeys are all generated from this list.
-     *
-     * @returns {DrawTool[]}
-     * @protected
      */
-    _getTools() {
+    protected _getTools(): DrawTool[] {
         console.assert(this instanceof DrawControls, 'this was not a DrawControls', this);
 
         return [{
@@ -237,71 +235,65 @@ export class DrawControls extends MapControl {
     _attachHotkeys() {
         console.assert(this instanceof DrawControls, 'this was not a DrawControls', this);
 
-        this.map.hotkeys.setTools(this._getTools());
+        this.map.hotkeys!.setTools(this._getTools());
     }
 
     /**
-     * @param {DrawTool} tool
-     * @returns {String} Every key of the tool, for in a tooltip
+     * @returns Every key of the tool, for in a tooltip
      * @private
      */
-    _getToolHotkeyText(tool) {
+    _getToolHotkeyText(tool: DrawTool): string {
         return (tool.keys ?? []).map((chord) => Hotkeys.formatChord(chord)).join(' / ');
     }
 
     /**
-     * @param {DrawTool} tool
-     * @returns {String} The tool's tooltip: what it does, then every key of the tool as a keycap
+     * @returns The tool's tooltip: what it does, then every key of the tool as a keycap
      * @private
      */
-    _getToolTooltipHtml(tool) {
+    _getToolTooltipHtml(tool: DrawTool): string {
         let hotkeys = (tool.keys ?? []).map((chord) => Hotkeys.formatChord(chord));
 
-        return lang.get(tool.title, {
+        return lang.get(tool.title!, {
             hotkey: hotkeys.length > 0 ?
                 Handlebars.templates['map_controls_draw_tool_hotkeys_template']({hotkeys: hotkeys}) : '',
         });
     }
 
     /**
-     * @param {DrawTool} tool
-     * @returns {String} The key shown on the tool's button
+     * @returns The key shown on the tool's button
      * @private
      */
-    _getToolKeycap(tool) {
-        return (tool.keys ?? []).length > 0 ? Hotkeys.formatChord(tool.keys[0]) : '';
+    _getToolKeycap(tool: DrawTool): string {
+        return (tool.keys ?? []).length > 0 ? Hotkeys.formatChord(tool.keys![0]) : '';
     }
 
     /**
-     * @param {DrawTool} tool
-     * @returns {String} The tool's label, plus its hotkeys when it has any
+     * @returns The tool's label, plus its hotkeys when it has any
      * @private
      */
-    _getToolAriaLabel(tool) {
-        let label = lang.get(tool.label);
+    _getToolAriaLabel(tool: DrawTool): string {
+        let label = lang.get(tool.label!);
 
         return (tool.keys ?? []).length > 0 ?
             lang.get('js.draw_tool_aria_label', {label: label, hotkey: this._getToolHotkeyText(tool)}) : label;
     }
 
     /**
-     * @param {DrawTool} tool
-     * @returns {String} Every key of the tool, in aria-keyshortcuts syntax
+     * @returns Every key of the tool, in aria-keyshortcuts syntax
      * @private
      */
-    _getToolAriaKeyShortcuts(tool) {
+    _getToolAriaKeyShortcuts(tool: DrawTool): string {
         return (tool.keys ?? []).map((chord) => Hotkeys.formatChord(chord)).join(' ');
     }
 
     /**
-     * @param {DrawTool|null} tool
-     * @returns {String} The contents of the snackbar shown while the tool is active
+     * @returns The contents of the snackbar shown while the tool is active
      * @private
      */
-    _getToolSnackbarHtml(tool) {
+    _getToolSnackbarHtml(tool: DrawTool | null): string {
         let status = '';
         if (tool !== null && !tool.hidden) {
-            let label = lang.get(tool.label);
+            let label = lang.get(tool.label!);
             status = Handlebars.templates['map_controls_draw_tool_status_template']({
                 status: lang.get('js.draw_tool_status', {label: label}),
                 fa_class: tool.icon,
@@ -315,18 +307,16 @@ export class DrawControls extends MapControl {
 
     /**
      * Gets the newly generated options for the drawing control.
-     * @param {DrawTool[]} tools
-     * @returns object
      * @protected
      */
-    _getDrawControlOptions(tools) {
+    _getDrawControlOptions(tools: DrawTool[]): L.Control.DrawConstructorOptions {
         console.assert(this instanceof DrawControls, 'this was not a DrawControls', this);
 
         let drawTools = tools.filter((tool) => (tool.kind ?? 'draw') === 'draw');
-        let draw = {tools: drawTools};
+        let draw: Record<string, any> = {tools: drawTools};
         for (let tool of drawTools) {
             draw[tool.id] = $.extend({}, tool.options, {
-                title: tool.hidden ? '' : lang.get(tool.title, {hotkey: this._getToolHotkeyText(tool)}),
+                title: tool.hidden ? '' : lang.get(tool.title!, {hotkey: this._getToolHotkeyText(tool)}),
             });
         }
 
@@ -342,14 +332,9 @@ export class DrawControls extends MapControl {
 
     /**
      * Get HTML that should be placed inside a button that is used for interaction with the route.
-     * @param {String} faIconClass
-     * @param {String} text
-     * @param {String} hotkey
-     * @param {String} btnType
-     * @returns {String}
      * @private
      */
-    _getButtonHtml(faIconClass, text, hotkey = '', btnType = '') {
+    _getButtonHtml(faIconClass: string, text: string, hotkey: string = '', btnType: string = ''): string {
         let template = Handlebars.templates['map_controls_route_edit_button_template'];
 
         let data = {
@@ -365,7 +350,7 @@ export class DrawControls extends MapControl {
     _addControlSetupBottomBar() {
         let self = this;
 
-        let container = this._mapControl.getContainer();
+        let container = this._mapControl!.getContainer()!;
         let $targetContainer = $('#edit_route_draw_container');
         $targetContainer.append(container);
 
@@ -431,17 +416,17 @@ export class DrawControls extends MapControl {
                     $drawActions
                 );
                 // Delete the now empty snackbar
-                getState().removeSnackbar(self.drawControlSnackbarId);
+                getState().removeSnackbar(self.drawControlSnackbarId!);
                 self.drawControlSnackbarId = null;
             }
         });
     }
 
     /**
-     * @returns {JQuery} The button that toggles Pather, which is not a Leaflet.draw tool
+     * @returns The button that toggles Pather, which is not a Leaflet.draw tool
      * @private
      */
-    _createBrushlineButton() {
+    _createBrushlineButton(): JQuery {
         let self = this;
 
         // Add a special button for the Brushline
@@ -511,12 +496,9 @@ export class DrawControls extends MapControl {
     }
 
     /**
-     * @param {JQuery} $container
-     * @param {DrawTool} tool
-     * @returns {JQuery}
      * @private
      */
-    _findToolButton($container, tool) {
+    _findToolButton($container: JQuery, tool: DrawTool): JQuery {
         switch (tool.kind ?? 'draw') {
             case 'pather':
                 return this._createBrushlineButton();
@@ -530,12 +512,9 @@ export class DrawControls extends MapControl {
     }
 
     /**
-     * @param {String} group
-     * @param {DrawTool} firstTool
-     * @returns {JQuery}
      * @private
      */
-    _createToolGroup(group, firstTool) {
+    _createToolGroup(group: string, firstTool: DrawTool): JQuery {
         let self = this;
         let template = Handlebars.templates['map_controls_draw_tool_group_template'];
 
@@ -566,7 +545,7 @@ export class DrawControls extends MapControl {
 
         $flyout.on('keydown', function (keyEvent) {
             let $items = self._getToolGroupItems($group);
-            let index = $items.index(document.activeElement);
+            let index = $items.index(document.activeElement!);
             let nextIndex;
             switch (keyEvent.key) {
                 case 'ArrowDown':
@@ -607,20 +586,18 @@ export class DrawControls extends MapControl {
     }
 
     /**
-     * @param {JQuery} $group
-     * @returns {JQuery} The tool buttons in the group's flyout
+     * @returns The tool buttons in the group's flyout
      * @private
      */
-    _getToolGroupItems($group) {
+    _getToolGroupItems($group: JQuery): JQuery {
         return $group.find('.draw_tool_group_flyout [data-draw-tool]');
     }
 
     /**
-     * @param {JQuery} $group
-     * @param {Boolean} focusTool Move focus to the active tool of the group, or its first one
+     * @param focusTool Move focus to the active tool of the group, or its first one
      * @private
      */
-    _openToolGroup($group, focusTool) {
+    _openToolGroup($group: JQuery, focusTool: boolean) {
         this._closeToolGroups();
 
         let $groupButton = $group.find('.draw_tool_group_button');
@@ -659,7 +636,7 @@ export class DrawControls extends MapControl {
      * @private
      */
     _refreshActiveTool() {
-        let $container = $(this._mapControl.getContainer());
+        let $container = $(this._mapControl!.getContainer()!);
 
         $container.find('[data-draw-tool]').each(function (index, button) {
             button.setAttribute('aria-pressed', button.classList.contains('leaflet-draw-toolbar-button-enabled') ? 'true' : 'false');
@@ -676,13 +653,12 @@ export class DrawControls extends MapControl {
 
     /**
      * Renders every tool's button in the order of the tool list; grouped tools go in their group's flyout.
-     * @param {DrawTool[]} tools
      * @private
      */
-    _addControlSetupToolButtons(tools) {
+    _addControlSetupToolButtons(tools: DrawTool[]) {
         let self = this;
 
-        let $container = $(this._mapControl.getContainer());
+        let $container = $(this._mapControl!.getContainer()!);
         let $buttonContainer = $($container.children()[0]);
         let $editRouteControls = $($container.children()[1]);
 
@@ -690,7 +666,7 @@ export class DrawControls extends MapControl {
         $editRouteControls.css('height', '0');
 
         let flyoutItemTemplate = Handlebars.templates['map_controls_draw_tool_flyout_item_template'];
-        let $groups = {};
+        let $groups: Record<string, JQuery> = {};
 
         for (let tool of tools) {
             let $button = this._findToolButton($container, tool);
@@ -701,7 +677,7 @@ export class DrawControls extends MapControl {
                 continue;
             }
 
-            let label = lang.get(tool.label);
+            let label = lang.get(tool.label!);
             $button.attr({
                 role: 'button',
                 'aria-label': this._getToolAriaLabel(tool),
@@ -720,7 +696,7 @@ export class DrawControls extends MapControl {
                     'data-bs-title': this._getToolTooltipHtml(tool),
                 }).html(
                     this._getButtonHtml(
-                        tool.icon,
+                        tool.icon!,
                         label,
                         this._getToolKeycap(tool),
                         tool.btnType ?? ''

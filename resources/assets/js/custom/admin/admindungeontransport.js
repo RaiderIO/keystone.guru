@@ -272,7 +272,7 @@ export class AdminDungeonTransport extends DungeonTransport {
         // A harbour often lies outside its floor's union areas; the transport stays on its floor unless moved onto another
         if (floorLatLng.getFloor().facade) {
             floorLatLng = coordinatesService.convertFacadeMapLocationToMapLocation(
-                movedLatLng, getState().getMapContext().getFloorById(this.floor_id),
+                movedLatLng, /** @type {Floor} */ (getState().getMapContext().getFloorById(this.floor_id)),
             );
         }
 

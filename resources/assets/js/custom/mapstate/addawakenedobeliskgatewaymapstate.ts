@@ -1,16 +1,16 @@
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.ts';
 import {MapIcon} from '../models/mapicon.ts';
 import {MapObjectMapState} from './mapobjectmapstate.ts';
+import type {Floor} from '../../types/mapping.d.ts';
+import type {SignalEvent} from '../signalable.ts';
 
-/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
-
-export class AddAwakenedObeliskGatewayMapState extends MapObjectMapState {
-    constructor(map, sourceMapObject) {
+export class AddAwakenedObeliskGatewayMapState extends MapObjectMapState<MapIcon> {
+    constructor(map: DungeonMap, sourceMapObject: MapIcon) {
         super(map, sourceMapObject);
         console.assert(sourceMapObject instanceof MapIcon, 'sourceMapObject is not a MapIcon', sourceMapObject);
         console.assert(sourceMapObject.getMapIconType().isAwakenedObelisk(), 'sourceMapObject is not an Awakened Obelisk!', sourceMapObject);
 
-        let mapIconManager = this.map.mapObjectGroupManager.getMapIconMapObjectGroup();
+        let mapIconManager = this.map.mapObjectGroupManager.getMapIconMapObjectGroup()!;
         mapIconManager.register(MapObjectGroup.SIGNALS.SAVE_SUCCESS, this, this._onSaveSuccess.bind(this));
     }
 
@@ -31,23 +31,22 @@ export class AddAwakenedObeliskGatewayMapState extends MapObjectMapState {
         console.assert(this instanceof AddAwakenedObeliskGatewayMapState, 'this is not a AddAwakenedObeliskGatewayMapState', this);
         super.stop();
 
-        this.sourceMapObject.floor_id = /** @type {Floor} */ (getState().getCurrentFloor()).id;
+        this.sourceMapObject.floor_id = (getState().getCurrentFloor() as Floor).id;
 
-        let mapIconManager = this.map.mapObjectGroupManager.getMapIconMapObjectGroup();
+        let mapIconManager = this.map.mapObjectGroupManager.getMapIconMapObjectGroup()!;
         mapIconManager.unregister(MapObjectGroup.SIGNALS.SAVE_SUCCESS, this);
     }
 
     /**
      *
-     * @param saveSuccessEvent
      * @private
      */
-    _onSaveSuccess(saveSuccessEvent) {
+    _onSaveSuccess(saveSuccessEvent: SignalEvent) {
         console.assert(this instanceof AddAwakenedObeliskGatewayMapState, 'this is not a AddAwakenedObeliskGatewayMapState', this);
         let addedGateway = saveSuccessEvent.data.object;
 
         // Find the gateway that was potentially already there
-        let mapIconManager = this.map.mapObjectGroupManager.getMapIconMapObjectGroup();
+        let mapIconManager = this.map.mapObjectGroupManager.getMapIconMapObjectGroup()!;
         for (let key in mapIconManager.objects) {
             let mapIconCandidate = mapIconManager.objects[key];
 
@@ -62,7 +61,7 @@ export class AddAwakenedObeliskGatewayMapState extends MapObjectMapState {
         }
 
         // Find the path that was potentially already there
-        let pathManager = this.map.mapObjectGroupManager.getPathMapObjectGroup();
+        let pathManager = this.map.mapObjectGroupManager.getPathMapObjectGroup()!;
         for (let key in pathManager.objects) {
             let pathCandidate = pathManager.objects[key];
 
@@ -83,8 +82,8 @@ export class AddAwakenedObeliskGatewayMapState extends MapObjectMapState {
         addedGateway.save();
 
         let addedPath = pathManager.createNewPath([{
-            lat: this.sourceMapObject.layer.getLatLng().lat,
-            lng: this.sourceMapObject.layer.getLatLng().lng
+            lat: this.sourceMapObject.layer!.getLatLng().lat,
+            lng: this.sourceMapObject.layer!.getLatLng().lng
         }, {
             lat: addedGateway.layer.getLatLng().lat,
             lng: addedGateway.layer.getLatLng().lng,

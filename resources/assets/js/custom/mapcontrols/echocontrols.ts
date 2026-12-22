@@ -5,9 +5,14 @@ import {ECHO_STATUS_CONNECTED, ECHO_STATUS_DISCONNECTED, EchoHandler} from '../e
 import {StateManager} from '../statemanager.ts';
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {MapControl} from './mapcontrol.ts';
+import type {SignalEvent} from '../signalable.ts';
+import type {MapControlOptions} from './mapcontrol.ts';
 
 export class EchoControls extends MapControl {
-    constructor(map) {
+    declare echoFollowSnackbarId: string | null;
+    declare mapControlOptions: MapControlOptions;
+
+    constructor(map: DungeonMap) {
         super(map);
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
         console.assert(map instanceof DungeonMap, 'map is not DungeonMap', map);
@@ -39,25 +44,25 @@ export class EchoControls extends MapControl {
         };
     }
 
-    _onStatusChanged(statusChangedEvent) {
+    _onStatusChanged(statusChangedEvent: SignalEvent) {
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
 
         this._setStatus(statusChangedEvent.data.newStatus);
     }
 
-    _onUserAdd(userAddEvent) {
+    _onUserAdd(userAddEvent: SignalEvent) {
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
 
         this._addUser(userAddEvent.data.user);
     }
 
-    _onUserRemove(userRemoveEvent) {
+    _onUserRemove(userRemoveEvent: SignalEvent) {
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
 
         this._removeUser(userRemoveEvent.data.user);
     }
 
-    _onUserColorChanged(userRemoveEvent) {
+    _onUserColorChanged(userRemoveEvent: SignalEvent) {
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
 
         this._applyUserColor(userRemoveEvent.data.user);
@@ -73,10 +78,9 @@ export class EchoControls extends MapControl {
 
     /**
      *
-     * @param userFollowedEvent
      * @private
      */
-    _onUserFollowed(userFollowedEvent) {
+    _onUserFollowed(userFollowedEvent: SignalEvent) {
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
         let self = this;
 
@@ -105,10 +109,9 @@ export class EchoControls extends MapControl {
 
     /**
      *
-     * @param userUnfollowedEvent
      * @private
      */
-    _onUserUnfollowed(userUnfollowedEvent) {
+    _onUserUnfollowed(userUnfollowedEvent: SignalEvent) {
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
         let self = this;
 
@@ -157,7 +160,7 @@ export class EchoControls extends MapControl {
         this._refreshVisual();
 
         // We can only add existing users at this point because that's when our control is fully built.
-        let existingUsers = echo.getUsers();
+        let existingUsers = echo.getUsers() as EchoUser[];
         for (let i = 0; i < existingUsers.length; i++) {
             this._addUser(existingUsers[i], false);
         }
@@ -201,7 +204,7 @@ export class EchoControls extends MapControl {
         $('.echo_unfollow_user').on('click', function () {
             getState().getEchoHandler().unfollowUser();
 
-            getState().removeSnackbar(self.echoFollowSnackbarId);
+            getState().removeSnackbar(self.echoFollowSnackbarId!);
             self.echoFollowSnackbarId = null;
 
             // Rebuild the layout so that the button switches from unfollow to follow
@@ -216,7 +219,7 @@ export class EchoControls extends MapControl {
      * @param status string Either 'connecting' or 'connected'.
      * @private
      */
-    _setStatus(status) {
+    _setStatus(status: string) {
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
 
         let $connectedContainer = $('#echo_connected_container');
@@ -240,7 +243,7 @@ export class EchoControls extends MapControl {
      * @param refreshVisual boolean
      * @private
      */
-    _addUser(user, refreshVisual = true) {
+    _addUser(user: EchoUser, refreshVisual = true) {
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
 
         if (refreshVisual) {
@@ -256,7 +259,7 @@ export class EchoControls extends MapControl {
      * @param user Object
      * @private
      */
-    _removeUser(user) {
+    _removeUser(user: EchoUser) {
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
         // Remove elements associated with the user
         $(`.echo_user_${user.public_key}`).remove();
@@ -265,10 +268,9 @@ export class EchoControls extends MapControl {
 
     /**
      * Sets the display color of a user.
-     * @param {EchoUser} user
      * @private
      */
-    _applyUserColor(user) {
+    _applyUserColor(user: EchoUser) {
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
 
         let styleID = `style_echo_user_${user.public_key}`;
@@ -310,7 +312,7 @@ export class EchoControls extends MapControl {
      * @private
      */
     _onEchoCursorsEnabledChanged() {
-        let userMousePositionMapObjectGroup = this.map.mapObjectGroupManager.getUserMousePositionMapObjectGroup();
+        let userMousePositionMapObjectGroup = this.map.mapObjectGroupManager.getUserMousePositionMapObjectGroup()!;
 
         userMousePositionMapObjectGroup.setVisibility(getState().getEchoCursorsEnabled());
     }
@@ -329,7 +331,7 @@ export class EchoControls extends MapControl {
         }
 
         // Code for the statusbar
-        L.Control.Statusbar = L.Control.extend(this.mapControlOptions);
+        L.Control.Statusbar = L.Control.extend(this.mapControlOptions) as typeof L.Control.Statusbar;
 
         L.control.statusbar = function (opts) {
             return new L.Control.Statusbar(opts);
@@ -338,7 +340,7 @@ export class EchoControls extends MapControl {
         this._mapControl = L.control.statusbar({position: 'tophorizontalcenter'}).addTo(this.map.leafletMap);
 
         // Add the leaflet draw control to the sidebar
-        let container = this._mapControl.getContainer();
+        let container = this._mapControl.getContainer()!;
         $(container).removeClass('leaflet-control');
         $routeEchoContainer.append(container);
 

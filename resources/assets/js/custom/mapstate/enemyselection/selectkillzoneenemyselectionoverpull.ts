@@ -11,14 +11,17 @@ import {EnemySelection} from './enemyselection.ts';
  *
  * @deprecated Overpulls are detected from the combat log by LiveSessionOverpullDetectionService on the server.
  */
-export class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
+export class SelectKillZoneEnemySelectionOverpull extends EnemySelection<KillZone> {
 
-    constructor(map, sourceMapObject, previousKillZoneEnemySelection = null) {
+    declare currentSnackbarId: string | null;
+    declare isOverpulledByEnemyId: Map<number, boolean>;
+
+    constructor(map: DungeonMap, sourceMapObject: KillZone, previousKillZoneEnemySelection: MapState | null = null) {
         super(map, sourceMapObject);
 
         this.currentSnackbarId = null;
 
-        /** @type {Map<Number, Boolean>} Whether each enemy the user toggled should end up overpulled */
+        /** Whether each enemy the user toggled should end up overpulled */
         this.isOverpulledByEnemyId = new Map();
     }
 
@@ -30,10 +33,9 @@ export class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
      * Filters an enemy if it should be selectable or not.
      * @param source MapObject
      * @param enemyCandidate Enemy
-     * @returns {boolean}
      * @protected
      */
-    _filter(source, enemyCandidate) {
+    _filter(source: KillZone, enemyCandidate: Enemy): boolean {
         console.assert(this instanceof SelectKillZoneEnemySelectionOverpull, 'this is not a SelectKillZoneEnemySelectionOverpull', this);
         console.assert(source instanceof KillZone, 'source is not a KillZone', source);
         console.assert(enemyCandidate instanceof Enemy, 'enemyCandidate is not an Enemy', enemyCandidate);
@@ -80,27 +82,21 @@ export class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
         });
     }
 
-    /**
-     * @param {LiveSessionEnemy} enemy
-     */
-    toggleOverpulled(enemy) {
+    toggleOverpulled(enemy: LiveSessionEnemy) {
         console.assert(this instanceof SelectKillZoneEnemySelectionOverpull, 'this is not a SelectKillZoneEnemySelectionOverpull', this);
 
         let isOverpulled = enemy.getOverpulledKillZoneId() === null;
         this.isOverpulledByEnemyId.set(enemy.id, isOverpulled);
 
         if (isOverpulled) {
-            this.sourceMapObject.addOverpulledEnemy(enemy);
+            (this.sourceMapObject as LiveSessionKillZone).addOverpulledEnemy(enemy);
             enemy.setOverpulledKillZoneId(this.sourceMapObject.id);
         } else {
             enemy.setOverpulledKillZoneId(null);
         }
     }
 
-    /**
-     * @returns {boolean}
-     */
-    hasChanges() {
+    hasChanges(): boolean {
         return this.isOverpulledByEnemyId.size > 0;
     }
 
@@ -133,10 +129,10 @@ export class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
 
         let self = this;
 
-        let mapContext = /** @type {MapContextLiveSession} */ (getState().getMapContext());
+        let mapContext = getState().getMapContext() as MapContextLiveSession;
 
-        let deletedIds = [];
-        let addedIds = [];
+        let deletedIds: number[] = [];
+        let addedIds: number[] = [];
 
         for (let [enemyId, isOverpulled] of this.isOverpulledByEnemyId) {
             (isOverpulled ? addedIds : deletedIds).push(enemyId);
@@ -170,13 +166,12 @@ export class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
 
     /**
      *
-     * @param {Array} enemyIds
      * @private
      */
-    _addNewOverpulledEnemies(enemyIds) {
+    _addNewOverpulledEnemies(enemyIds: number[]) {
         console.assert(this instanceof SelectKillZoneEnemySelectionOverpull, 'this is not a SelectKillZoneEnemySelectionOverpull', this);
 
-        let mapContext = /** @type {MapContextLiveSession} */ (getState().getMapContext());
+        let mapContext = getState().getMapContext() as MapContextLiveSession;
 
         $.ajax({
             type: 'POST',
@@ -206,17 +201,16 @@ export class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
      * Shows the route correction right away; the state broadcast confirms it moments later, or carries it when
      * this response is lost.
      *
-     * @param {{obsolete_enemy_ids: Number[]}|undefined} json
      * @private
      */
-    _applyObsoleteEnemies(json) {
+    _applyObsoleteEnemies(json: {obsolete_enemy_ids: number[]} | undefined) {
         console.assert(this instanceof SelectKillZoneEnemySelectionOverpull, 'this is not a SelectKillZoneEnemySelectionOverpull', this);
 
         if (!json || !Array.isArray(json.obsolete_enemy_ids)) {
             return;
         }
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         for (let key in enemyMapObjectGroup.objects) {
             let enemy = enemyMapObjectGroup.objects[key];
 
@@ -226,12 +220,7 @@ export class SelectKillZoneEnemySelectionOverpull extends EnemySelection {
         }
     }
 
-    /**
-     *
-     * @param {Enemy} enemy
-     * @returns {boolean}
-     */
-    static isEnemySelectable(enemy) {
+    static isEnemySelectable(enemy: Enemy): boolean {
         // If it's looks stupid and it works it's not stupid
         let source = new KillZone(getState().getDungeonMap(), null);
         let result = (new SelectKillZoneEnemySelectionOverpull(getState().getDungeonMap(), source))._filter(source, enemy);

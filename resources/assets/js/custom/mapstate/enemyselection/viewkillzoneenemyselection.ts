@@ -2,8 +2,8 @@ import {Enemy} from '../../models/enemy.ts';
 import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.ts';
 import {EnemySelection} from './enemyselection.ts';
 
-export class ViewKillZoneEnemySelection extends EnemySelection {
-    constructor(map, sourceMapObject) {
+export class ViewKillZoneEnemySelection extends EnemySelection<KillZone> {
+    constructor(map: DungeonMap, sourceMapObject: KillZone) {
         super(map, sourceMapObject);
     }
 
@@ -15,10 +15,9 @@ export class ViewKillZoneEnemySelection extends EnemySelection {
      * Filters an enemy if it should be selected or not.
      * @param source MapObject
      * @param enemyCandidate Enemy
-     * @returns {boolean}
      * @protected
      */
-    _filter(source, enemyCandidate) {
+    _filter(source: KillZone, enemyCandidate: Enemy): boolean {
         console.assert(this instanceof ViewKillZoneEnemySelection, 'this is not a ViewKillZoneEnemySelection', this);
         console.assert(source instanceof KillZone, 'source is not a KillZone', source);
         console.assert(enemyCandidate instanceof Enemy, 'enemyCandidate is not an Enemy', enemyCandidate);

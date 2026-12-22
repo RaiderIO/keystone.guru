@@ -1,4 +1,41 @@
 import {MapContext} from './mapcontext.ts';
+import type {KillZonePathSegment} from '../mapobjectgroups/killzonepathmapobjectgroup.ts';
+import type {RemoteMapObject} from '../mapobjectgroups/mapobjectgroup.ts';
+import type {MapContextOptions} from './mapcontext.ts';
+
+/**
+ * The route itself, see MapContextDungeonRouteProperties.php: part of the map context on a route's own page, and what
+ * /ajax/dungeonroute/{publicKey}/mapcontext returns.
+ */
+export interface DungeonRouteProperties {
+    publicKey: string;
+    title: string;
+    authorName: string | null;
+    url: string;
+    teamId: number;
+    description: string;
+    pullGradient: string;
+    pullGradientApplyAlways: boolean;
+    enemyForces: number;
+    levelMin: number;
+    levelMax: number;
+    dungeonDifficulty: number | null;
+    mdtExportUrl: string;
+    mdtExportUrlUncached: string;
+    killZonePaths?: KillZonePathSegment[];
+    killZones: RemoteMapObject[];
+    mapIcons: RemoteMapObject[];
+    paths: RemoteMapObject[];
+    brushlines: RemoteMapObject[];
+    arrows: RemoteMapObject[];
+    enemyRaidMarkers: {enemy_id: number, raid_marker_key: string}[];
+    uniqueAffixes: string[];
+    dungeonRouteClass: string;
+}
+
+export interface MapContextDungeonRouteOptions extends MapContextOptions, DungeonRouteProperties {
+    seasonalIndex: number;
+}
 
 export class MapContextDungeonRoute extends MapContext {
     static SIGNALS = Object.freeze({
@@ -8,194 +45,120 @@ export class MapContextDungeonRoute extends MapContext {
         LEVELMIN_CHANGED: 'levelmin:changed',
     });
 
-    constructor(options) {
+    declare _options: MapContextDungeonRouteOptions;
+
+    constructor(options: MapContextDungeonRouteOptions) {
         super(options);
     }
 
-    /**
-     *
-     * @param {String} affix
-     * @returns {Boolean}
-     */
-    hasAffix(affix) {
+    hasAffix(affix: string): boolean {
         return this._options.uniqueAffixes.includes(affix);
     }
 
-    /**
-     *
-     * @returns {Number}|null
-     */
-    getDungeonDifficulty() {
+    getDungeonDifficulty(): number | null {
         return this._options.dungeonDifficulty;
     }
 
-    /**
-     *
-     * @returns {String}
-     */
-    getPublicKey() {
+    getPublicKey(): string {
         return this._options.publicKey;
     }
 
     /**
      * The signed url for this route's MDT export, minted server-side at page render.
-     * @returns {String}
      */
-    getMdtExportUrl() {
+    getMdtExportUrl(): string {
         return this._options.mdtExportUrl;
     }
 
     /**
      * As getMdtExportUrl, but signed for the uncached export the map editor needs.
-     * @returns {String}
      */
-    getMdtExportUrlUncached() {
+    getMdtExportUrlUncached(): string {
         return this._options.mdtExportUrlUncached;
     }
 
-    /**
-     *
-     * @returns {Number}
-     */
-    getTeamId() {
+    getTeamId(): number {
         return this._options.teamId;
     }
 
-    /**
-     *
-     * @returns {Number}
-     */
-    getSeasonalIndex() {
+    getSeasonalIndex(): number {
         return this._options.seasonalIndex;
     }
 
-    /**
-     *
-     * @param {Number} seasonalIndex
-     */
-    setSeasonalIndex(seasonalIndex) {
+    setSeasonalIndex(seasonalIndex: number) {
         this._options.seasonalIndex = seasonalIndex;
 
         // Let everyone know it's changed
         this.signal(MapContext.SIGNALS.SEASONALINDEX_CHANGED, {seasonalIndex: this._options.seasonalIndex});
     }
 
-    /**
-     *
-     * @returns {string}
-     */
-    getPullGradient() {
+    getPullGradient(): string {
         return this._options.pullGradient;
     }
 
-    /**
-     *
-     * @param {string} pullGradient
-     */
-    setPullGradient(pullGradient) {
+    setPullGradient(pullGradient: string) {
         this._options.pullGradient = pullGradient;
 
         // Let everyone know it's changed
         this.signal(MapContextDungeonRoute.SIGNALS.PULLGRADIENT_CHANGED, {pullgradient: this._options.pullGradient});
     }
 
-    /**
-     *
-     * @returns {Boolean}
-     */
-    getPullGradientApplyAlways() {
+    getPullGradientApplyAlways(): boolean {
         return this._options.pullGradientApplyAlways;
     }
 
-    /**
-     *
-     * @param {Boolean} pullGradientApplyAlways
-     */
-    setPullGradientApplyAlways(pullGradientApplyAlways) {
+    setPullGradientApplyAlways(pullGradientApplyAlways: boolean) {
         this._options.pullGradientApplyAlways = pullGradientApplyAlways;
 
         // Let everyone know it's changed
         this.signal(MapContextDungeonRoute.SIGNALS.PULLGRADIENTAPPLYALWAYS_CHANGED, {pullgradientapplyalways: this._options.pullGradientApplyAlways});
     }
 
-    /**
-     *
-     * @returns {Number}
-     */
-    getEnemyForces() {
+    getEnemyForces(): number {
         return this._options.enemyForces;
     }
 
-    /**
-     *
-     * @param {Number} enemyForces
-     */
-    setEnemyForces(enemyForces) {
+    setEnemyForces(enemyForces: number) {
         this._options.enemyForces = enemyForces;
     }
 
-    /**
-     * @returns {[]}
-     */
-    getKillZones() {
+    getKillZones(): RemoteMapObject[] {
         return this._options.killZones;
     }
 
-    /**
-     * @returns {Object[]}
-     */
-    getMapIcons() {
+    getMapIcons(): RemoteMapObject[] {
         // https://stackoverflow.com/a/1584377/771270
         return _.union(this._options.mapIcons, this._options.dungeon.mapIcons);
     }
 
-    /**
-     * @returns {[]}
-     */
-    getKillZonePaths() {
+    getKillZonePaths(): KillZonePathSegment[] {
         return this._options.killZonePaths ?? [];
     }
 
-    /**
-     * @returns {[]}
-     */
-    getPaths() {
+    getPaths(): RemoteMapObject[] {
         return this._options.paths;
     }
 
-    /**
-     * @returns {[]}
-     */
-    getBrushlines() {
+    getBrushlines(): RemoteMapObject[] {
         return this._options.brushlines;
     }
 
-    /**
-     * @returns {[]}
-     */
-    getArrows() {
+    getArrows(): RemoteMapObject[] {
         return this._options.arrows;
     }
 
     /**
      * "enemyRaidMarkers":[{"enemy_id":6891,"raid_marker_key":"skull"}]
-     * @returns {{enemy_id: number, raid_marker_key: string}[]}
      */
-    getEnemyRaidMarkers() {
+    getEnemyRaidMarkers(): {enemy_id: number, raid_marker_key: string}[] {
         return this._options.enemyRaidMarkers;
     }
 
-    /**
-     * @returns {Number}
-     */
-    getLevelMin() {
+    getLevelMin(): number {
         return this._options.levelMin;
     }
 
-    /**
-     * @param {Number} levelMin
-     */
-    setLevelMin(levelMin) {
+    setLevelMin(levelMin: number) {
         if (this._options.levelMin === levelMin) {
             return;
         }
@@ -205,18 +168,11 @@ export class MapContextDungeonRoute extends MapContext {
         this.signal(MapContextDungeonRoute.SIGNALS.LEVELMIN_CHANGED, {levelMin: levelMin});
     }
 
-    /**
-     *
-     * @returns {Number}
-     */
-    getLevelMax() {
+    getLevelMax(): number {
         return this._options.levelMax;
     }
 
-    /**
-     * @param {Number} levelMax
-     */
-    setLevelMax(levelMax) {
+    setLevelMax(levelMax: number) {
         this._options.levelMax = levelMax;
     }
 
@@ -224,7 +180,7 @@ export class MapContextDungeonRoute extends MapContext {
         return this._options.description;
     }
 
-    setDescription(description) {
+    setDescription(description: string) {
         this._options.description = description;
     }
 

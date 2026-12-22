@@ -1,7 +1,7 @@
 import {MapState} from './mapstate.ts';
 
 export class PatherMapState extends MapState {
-    constructor(map) {
+    constructor(map: DungeonMap) {
         super(map);
     }
 

@@ -7,6 +7,12 @@ import {MapContextLiveSession} from './mapcontext/mapcontextlivesession.ts';
 import {MapContextMappingVersionEdit} from './mapcontext/mapcontextmappingversionedit.ts';
 import {Signalable} from './signalable.ts';
 import type {Floor} from '../types/mapping.d.ts';
+import type {MapContextDungeonExploreOptions} from './mapcontext/mapcontextdungeonexplore.ts';
+import type {MapContextDungeonRouteOptions} from './mapcontext/mapcontextdungeonroute.ts';
+import type {MapContextDungeonRouteCompareOptions} from './mapcontext/mapcontextdungeonroutecompare.ts';
+import type {MapContextDungeonRouteSearchOptions} from './mapcontext/mapcontextdungeonroutesearch.ts';
+import type {MapContextLiveSessionOptions} from './mapcontext/mapcontextlivesession.ts';
+import type {MapContextMappingVersionEditOptions} from './mapcontext/mapcontextmappingversionedit.ts';
 
 export class StateManager extends Signalable {
     static SIGNALS = Object.freeze({
@@ -170,17 +176,17 @@ export class StateManager extends Signalable {
         console.assert(mapContext instanceof Object, 'mapContext is not an Object', mapContext);
 
         if (mapContext.type === MAP_CONTEXT_TYPE_DUNGEON_ROUTE) {
-            this._mapContext = new MapContextDungeonRoute(mapContext);
+            this._mapContext = new MapContextDungeonRoute(mapContext as MapContextDungeonRouteOptions);
         } else if (mapContext.type === MAP_CONTEXT_TYPE_LIVE_SESSION) {
-            this._mapContext = new MapContextLiveSession(mapContext);
+            this._mapContext = new MapContextLiveSession(mapContext as MapContextLiveSessionOptions);
         } else if (mapContext.type === MAP_CONTEXT_TYPE_MAPPING_VERSION_EDIT) {
-            this._mapContext = new MapContextMappingVersionEdit(mapContext);
+            this._mapContext = new MapContextMappingVersionEdit(mapContext as MapContextMappingVersionEditOptions);
         } else if (mapContext.type === MAP_CONTEXT_TYPE_DUNGEON_EXPLORE) {
-            this._mapContext = new MapContextDungeonExplore(mapContext);
+            this._mapContext = new MapContextDungeonExplore(mapContext as MapContextDungeonExploreOptions);
         } else if (mapContext.type === MAP_CONTEXT_TYPE_DUNGEON_ROUTE_SEARCH) {
-            this._mapContext = new MapContextDungeonRouteSearch(mapContext);
+            this._mapContext = new MapContextDungeonRouteSearch(mapContext as MapContextDungeonRouteSearchOptions);
         } else if (mapContext.type === MAP_CONTEXT_TYPE_DUNGEON_ROUTE_COMPARE) {
-            this._mapContext = new MapContextDungeonRouteCompare(mapContext);
+            this._mapContext = new MapContextDungeonRouteCompare(mapContext as MapContextDungeonRouteCompareOptions);
         } else {
             console.error(`Unable to find map context type '${mapContext.type}'`);
         }
@@ -629,7 +635,7 @@ export class StateManager extends Signalable {
     /**
      * Checks if the current dungeon has facade enabled AND if we want to see it. False otherwise.
      */
-    isCurrentDungeonFacadeEnabled(): number | boolean {
+    isCurrentDungeonFacadeEnabled(): boolean {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         return this._mapContext.getMappingVersion().facade_enabled &&

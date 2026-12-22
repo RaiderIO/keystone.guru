@@ -1,10 +1,20 @@
 import {MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE} from '../constants.ts';
 import {getMapObjectGroup} from '../util.ts';
 import {MapContextDungeonExplore} from './mapcontextdungeonexplore.ts';
+import type {KillZonePathSegment} from '../mapobjectgroups/killzonepathmapobjectgroup.ts';
+import type {RemoteMapObject} from '../mapobjectgroups/mapobjectgroup.ts';
+import type {MapContextDungeonExploreOptions} from './mapcontextdungeonexplore.ts';
+import type {DungeonRouteProperties} from './mapcontextdungeonroute.ts';
+
+export interface MapContextDungeonRouteSearchOptions extends MapContextDungeonExploreOptions {
+    /** The route previewed on the map; the page itself loads without one */
+    dungeonRoute?: DungeonRouteProperties | null;
+}
 
 export class MapContextDungeonRouteSearch extends MapContextDungeonExplore {
+    declare _options: MapContextDungeonRouteSearchOptions;
 
-    setDungeonRoute(dungeonRoute) {
+    setDungeonRoute(dungeonRoute: DungeonRouteProperties | null) {
         if (this._options.dungeonRoute?.publicKey === dungeonRoute?.publicKey) {
             return;
         }
@@ -12,55 +22,37 @@ export class MapContextDungeonRouteSearch extends MapContextDungeonExplore {
         this._options.dungeonRoute = dungeonRoute;
 
         for (let name of MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE) {
-            getMapObjectGroup(name).reset().load();
+            getMapObjectGroup(name)!.reset().load();
         }
 
         getState().getDungeonMap().redrawMapContents();
     }
 
-    getDungeonRoute() {
+    getDungeonRoute(): DungeonRouteProperties | null | undefined {
         return this._options.dungeonRoute;
     }
 
-    /**
-     * @returns {[]}
-     */
-    getPaths() {
+    getPaths(): RemoteMapObject[] {
         return this._options.dungeonRoute?.paths ?? [];
     }
 
-    /**
-     * @returns {[]}
-     */
-    getBrushlines() {
+    getBrushlines(): RemoteMapObject[] {
         return this._options.dungeonRoute?.brushlines ?? [];
     }
 
-    /**
-     * @returns {[]}
-     */
-    getArrows() {
+    getArrows(): RemoteMapObject[] {
         return this._options.dungeonRoute?.arrows ?? [];
     }
 
-    /**
-     * @returns {[]}
-     */
-    getKillZones() {
+    getKillZones(): RemoteMapObject[] {
         return this._options.dungeonRoute?.killZones ?? [];
     }
 
-    /**
-     * @returns {Object[]}
-     */
-    getMapIcons() {
+    getMapIcons(): RemoteMapObject[] {
         return super.getMapIcons().concat(this._options.dungeonRoute?.mapIcons ?? []);
     }
 
-    /**
-     * @returns {[]}
-     */
-    getKillZonePaths() {
+    getKillZonePaths(): KillZonePathSegment[] {
         return this._options.dungeonRoute?.killZonePaths ?? [];
     }
 }

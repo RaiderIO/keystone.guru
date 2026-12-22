@@ -4,17 +4,20 @@ import {Signalable} from '../signalable.ts';
 import {StateManager} from '../statemanager.ts';
 import {RouteOverlayPolyline} from './routeoverlaypolyline.ts';
 import {RouteOverlayPull} from './routeoverlaypull.ts';
+import type {KillZoneVisualOwner} from '../killzonevisuals/killzonevisual.ts';
+import type {Floor, Vertex} from '../../types/mapping.d.ts';
+import type {DungeonRouteProperties} from '../mapcontext/mapcontextdungeonroute.ts';
+import type {KillZonePathPoint} from '../mapobjectgroups/killzonepathmapobjectgroup.ts';
+import type {RemoteMapObject} from '../mapobjectgroups/mapobjectgroup.ts';
 
-/** @typedef {import('../killzonevisuals/killzonevisual.ts').KillZoneVisualOwner} KillZoneVisualOwner */
-/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
-
-/**
- * @typedef {Object} RouteOverlayStyle
- * @property {Number} slot
- * @property {String} color
- * @property {String|null} dashArray SVG dash pattern of the route's outlines and lines; null for solid
- * @property {Number} chipAngle Degrees clockwise from three o'clock at which the pull number chips sit
- */
+export interface RouteOverlayStyle {
+    slot: number;
+    color: string;
+    /** SVG dash pattern of the route's outlines and lines; null for solid */
+    dashArray: string | null;
+    /** Degrees clockwise from three o'clock at which the pull number chips sit */
+    chipAngle: number;
+}
 
 /**
  * One route drawn read-only on a map from its map context: its pulls as outlines with number chips, the lines between
@@ -24,38 +27,42 @@ import {RouteOverlayPull} from './routeoverlaypull.ts';
  * It is on the map while it is both visible (the route is switched on) and active (its manager draws overlays at all).
  */
 export class RouteOverlay extends Signalable {
+    declare map: DungeonMap;
+    declare dungeonRoute: DungeonRouteProperties;
+    declare style: RouteOverlayStyle;
+    declare layerGroup: L.LayerGroup;
+    declare _pane: string;
+    declare _labelPane: string;
+    declare _visible: boolean;
+    declare _active: boolean;
+    declare _shown: boolean;
+    declare _emphasis: string | null;
+    declare _pullVisuals: KillZoneVisual[];
+    declare _layers: L.Layer[];
+
     /**
-     * @param {DungeonMap} map
-     * @param {Object} dungeonRoute The route's map context, as /ajax/dungeonroute/{publicKey}/mapcontext returns it
-     * @param {RouteOverlayStyle} style
-     * @param {Boolean} active
+     * @param dungeonRoute The route's map context, as /ajax/dungeonroute/{publicKey}/mapcontext returns it
      */
-    constructor(map, dungeonRoute, style, active = true) {
+    constructor(map: DungeonMap, dungeonRoute: DungeonRouteProperties, style: RouteOverlayStyle, active: boolean = true) {
         super();
 
-        /** @type {DungeonMap} */
         this.map = map;
         this.dungeonRoute = dungeonRoute;
-        /** @type {RouteOverlayStyle} */
         this.style = style;
-        /** @type {L.LayerGroup} Everything the overlay draws */
+        /** Everything the overlay draws */
         this.layerGroup = new L.LayerGroup();
 
-        /** @type {String} */
         this._pane = RouteOverlay._getOrCreatePane(this.map.leafletMap, `${c.map.routeOverlay.pane}${style.slot}`, 'route_overlay_pane');
-        /** @type {String} */
         this._labelPane = RouteOverlay._getOrCreatePane(this.map.leafletMap, `${c.map.routeOverlay.labelPane}${style.slot}`, 'route_overlay_label_pane');
 
         this._visible = true;
         this._active = active;
         this._shown = false;
-        /** @type {String|null} */
         this._emphasis = null;
         // A pane outlives the overlay in its slot, so it may still carry the emphasis of an earlier one
         this.setEmphasis(null);
-        /** @type {KillZoneVisual[]} */
         this._pullVisuals = [];
-        /** @type {L.Layer[]} Everything drawn besides the pulls */
+        /** Everything drawn besides the pulls */
         this._layers = [];
 
         getState().register(StateManager.SIGNALS.FLOORID_CHANGED, this, this.redraw.bind(this));
@@ -63,74 +70,50 @@ export class RouteOverlay extends Signalable {
         this._applyShown();
     }
 
-    /**
-     * @returns {String}
-     */
-    getPublicKey() {
+    getPublicKey(): string {
         return this.dungeonRoute.publicKey;
     }
 
-    /**
-     * @returns {Object}
-     */
-    getDungeonRoute() {
+    getDungeonRoute(): DungeonRouteProperties {
         return this.dungeonRoute;
     }
 
-    /**
-     * @returns {RouteOverlayStyle}
-     */
-    getStyle() {
+    getStyle(): RouteOverlayStyle {
         return this.style;
     }
 
-    /**
-     * @returns {Number}
-     */
-    getSlot() {
+    getSlot(): number {
         return this.style.slot;
     }
 
-    /**
-     * @returns {String}
-     */
-    getTitle() {
+    getTitle(): string {
         return this.dungeonRoute.title ?? '';
     }
 
-    /**
-     * @returns {String|null}
-     */
-    getAuthorName() {
+    getAuthorName(): string | null {
         return this.dungeonRoute.authorName ?? null;
     }
 
     /**
-     * @returns {String|null} The route's own page
+     * @returns The route's own page
      */
-    getUrl() {
+    getUrl(): string | null {
         return this.dungeonRoute.url ?? null;
     }
 
-    /**
-     * @returns {Number}
-     */
-    getPullCount() {
+    getPullCount(): number {
         return this._getKillZones().length;
     }
 
-    /**
-     * @returns {Number}
-     */
-    getEnemyForces() {
+    getEnemyForces(): number {
         return this.dungeonRoute.enemyForces ?? 0;
     }
 
     /**
-     * @returns {Number[]} Every enemy the route pulls, once
+     * @returns Every enemy the route pulls, once
      */
-    getEnemyIds() {
-        let enemyIds = new Set();
+    getEnemyIds(): number[] {
+        let enemyIds = new Set<number>();
         let killZones = this._getKillZones();
 
         for (let i = 0; i < killZones.length; i++) {
@@ -144,71 +127,64 @@ export class RouteOverlay extends Signalable {
     }
 
     /**
-     * @returns {String} The Leaflet pane of the route's lines and outlines
+     * @returns The Leaflet pane of the route's lines and outlines
      */
-    getPane() {
+    getPane(): string {
         return this._pane;
     }
 
     /**
-     * @returns {String} The Leaflet pane of the route's pull chips and map icons
+     * @returns The Leaflet pane of the route's pull chips and map icons
      */
-    getLabelPane() {
+    getLabelPane(): string {
         return this._labelPane;
     }
 
-    /**
-     * @returns {String|null}
-     */
-    getEmphasis() {
+    getEmphasis(): string | null {
         return this._emphasis;
     }
 
     /**
      * Raises the route above the others, or recedes it behind them, as a whole: every line, outline, chip and icon.
      *
-     * @param {String|null} emphasis 'emphasised', 'dimmed', or null for neither
+     * @param emphasis 'emphasised', 'dimmed', or null for neither
      */
-    setEmphasis(emphasis) {
+    setEmphasis(emphasis: string | null) {
         this._emphasis = emphasis;
 
         let panes = [this.map.leafletMap.getPane(this._pane), this.map.leafletMap.getPane(this._labelPane)];
         for (let i = 0; i < panes.length; i++) {
-            panes[i].classList.toggle('route_overlay_pane_emphasised', emphasis === 'emphasised');
-            panes[i].classList.toggle('route_overlay_pane_dimmed', emphasis === 'dimmed');
+            panes[i]!.classList.toggle('route_overlay_pane_emphasised', emphasis === 'emphasised');
+            panes[i]!.classList.toggle('route_overlay_pane_dimmed', emphasis === 'dimmed');
         }
     }
 
     /**
-     * @returns {Boolean} Whether the route is switched on, whether or not its manager draws overlays right now
+     * @returns Whether the route is switched on, whether or not its manager draws overlays right now
      */
-    isVisible() {
+    isVisible(): boolean {
         return this._visible;
     }
 
     /**
-     * @returns {Boolean} Whether the overlay is on the map
+     * @returns Whether the overlay is on the map
      */
-    isShown() {
+    isShown(): boolean {
         return this._shown;
     }
 
     /**
      * Switches the route on or off.
-     *
-     * @param {Boolean} visible
      */
-    setVisible(visible) {
+    setVisible(visible: boolean) {
         this._visible = visible;
         this._applyShown();
     }
 
     /**
      * Lets the overlay be on the map, or takes it off whatever its visibility.
-     *
-     * @param {Boolean} active
      */
-    setActive(active) {
+    setActive(active: boolean) {
         this._active = active;
         this._applyShown();
     }
@@ -222,7 +198,7 @@ export class RouteOverlay extends Signalable {
         }
 
         this._clear();
-        this._draw(/** @type {Floor} */ (getState().getCurrentFloor()).id);
+        this._draw((getState().getCurrentFloor() as Floor).id);
     }
 
     /**
@@ -249,7 +225,7 @@ export class RouteOverlay extends Signalable {
         if (shown) {
             // On the map before anything is drawn, so that the pull chips can be bound to their outlines
             this.map.leafletMap.addLayer(this.layerGroup);
-            this._draw(/** @type {Floor} */ (getState().getCurrentFloor()).id);
+            this._draw((getState().getCurrentFloor() as Floor).id);
         } else {
             this._clear();
             this.map.leafletMap.removeLayer(this.layerGroup);
@@ -257,10 +233,9 @@ export class RouteOverlay extends Signalable {
     }
 
     /**
-     * @param {Number} floorId
      * @private
      */
-    _draw(floorId) {
+    _draw(floorId: number) {
         this._drawPulls();
         this._drawPullPaths(floorId);
         this._drawPolylines(this.dungeonRoute.paths ?? [], floorId, true);
@@ -307,10 +282,9 @@ export class RouteOverlay extends Signalable {
     /**
      * The lines from pull to pull, as far as they run on the given floor.
      *
-     * @param {Number} floorId
      * @private
      */
-    _drawPullPaths(floorId) {
+    _drawPullPaths(floorId: number) {
         let killZonePaths = this.dungeonRoute.killZonePaths ?? [];
 
         for (let i = 0; i < killZonePaths.length; i++) {
@@ -330,14 +304,12 @@ export class RouteOverlay extends Signalable {
     }
 
     /**
-     * @param {Object[]} points
-     * @param {Number} floorId
-     * @returns {Object[][]} Each run of consecutive points on the floor, in order
+     * @returns Each run of consecutive points on the floor, in order
      * @private
      */
-    _getFloorRuns(points, floorId) {
-        let runs = [];
-        let run = [];
+    _getFloorRuns(points: KillZonePathPoint[], floorId: number): KillZonePathPoint[][] {
+        let runs: KillZonePathPoint[][] = [];
+        let run: KillZonePathPoint[] = [];
 
         for (let point of points) {
             if (point.floor_id === floorId) {
@@ -353,12 +325,11 @@ export class RouteOverlay extends Signalable {
     }
 
     /**
-     * @param {Object[]} mapObjects Paths or brushlines of the route's map context
-     * @param {Number} floorId
-     * @param {Boolean} offset Whether to draw the lines beside those of the other slots
+     * @param mapObjects Paths or brushlines of the route's map context
+     * @param offset Whether to draw the lines beside those of the other slots
      * @private
      */
-    _drawPolylines(mapObjects, floorId, offset) {
+    _drawPolylines(mapObjects: RemoteMapObject[], floorId: number, offset: boolean) {
         for (let i = 0; i < mapObjects.length; i++) {
             let latLngs = this._getPolylineLatLngs(mapObjects[i], floorId);
             if (latLngs !== null) {
@@ -368,11 +339,9 @@ export class RouteOverlay extends Signalable {
     }
 
     /**
-     * @param {Object[]} arrows
-     * @param {Number} floorId
      * @private
      */
-    _drawArrows(arrows, floorId) {
+    _drawArrows(arrows: RemoteMapObject[], floorId: number) {
         for (let i = 0; i < arrows.length; i++) {
             let latLngs = this._getPolylineLatLngs(arrows[i], floorId);
             if (latLngs === null) {
@@ -403,11 +372,9 @@ export class RouteOverlay extends Signalable {
     /**
      * Each map icon as it is drawn on the route's own page, ringed in the route's colour, with its comment on hover.
      *
-     * @param {Object[]} mapIcons
-     * @param {Number} floorId
      * @private
      */
-    _drawMapIcons(mapIcons, floorId) {
+    _drawMapIcons(mapIcons: RemoteMapObject[], floorId: number) {
         let mapContext = getState().getMapContext();
 
         for (let i = 0; i < mapIcons.length; i++) {
@@ -416,8 +383,7 @@ export class RouteOverlay extends Signalable {
                 continue;
             }
 
-            /** @type {L.LatLngTuple} */
-            let latLng = [mapIcon.lat, mapIcon.lng];
+            let latLng: L.LatLngTuple = [mapIcon.lat, mapIcon.lng];
             let mapIconType = mapContext.getMapIconType(parseInt(mapIcon.map_icon_type_id)) ?? null;
 
             this._addLayer(L.circleMarker(latLng, {
@@ -425,7 +391,7 @@ export class RouteOverlay extends Signalable {
                 color: this.style.color,
                 weight: 2,
                 fill: false,
-                dashArray: this.style.dashArray,
+                dashArray: this.style.dashArray as string | undefined,
                 interactive: false,
                 pane: this._pane,
             }));
@@ -439,25 +405,21 @@ export class RouteOverlay extends Signalable {
             });
             if (comment !== '') {
                 // A text node, so the comment is never read as HTML
-                marker.bindTooltip(/** @type {HTMLElement} */ (/** @type {Node} */ (document.createTextNode(comment))), {direction: 'top'});
+                marker.bindTooltip(document.createTextNode(comment) as Node as HTMLElement, {direction: 'top'});
             }
             this._addLayer(marker);
         }
     }
 
     /**
-     * @param {Array} latLngs
-     * @param {Number} weight
-     * @param {Boolean} offset
-     * @returns {L.Polyline}
      * @private
      */
-    _createLine(latLngs, weight, offset) {
+    _createLine(latLngs: [number, number][], weight: number, offset: boolean): L.Polyline {
         return new RouteOverlayPolyline(latLngs, {
             color: this.style.color,
             weight: weight,
             opacity: c.map.routeOverlay.pathOpacity,
-            dashArray: this.style.dashArray,
+            dashArray: this.style.dashArray as string | undefined,
             offset: offset ? this._getLineOffset() : 0,
             interactive: false,
             pane: this._pane,
@@ -465,27 +427,26 @@ export class RouteOverlay extends Signalable {
     }
 
     /**
-     * @returns {Number} Pixels; the slots fan out to both sides of the line, the middle slot on it
+     * @returns Pixels; the slots fan out to both sides of the line, the middle slot on it
      * @private
      */
-    _getLineOffset() {
+    _getLineOffset(): number {
         let middleSlot = (c.map.routeOverlay.slots.length - 1) / 2;
 
         return (this.style.slot - middleSlot) * c.map.routeOverlay.pathOffsetStep;
     }
 
     /**
-     * @param {Object} mapObject A path, brushline or arrow of the route's map context
-     * @param {Number} floorId
-     * @returns {Array|null} Null when it is not on the floor or has nothing to draw
+     * @param mapObject A path, brushline or arrow of the route's map context
+     * @returns Null when it is not on the floor or has nothing to draw
      * @private
      */
-    _getPolylineLatLngs(mapObject, floorId) {
+    _getPolylineLatLngs(mapObject: RemoteMapObject, floorId: number): [number, number][] | null {
         if (mapObject.floor_id !== floorId || !mapObject.polyline) {
             return null;
         }
 
-        let vertices = JSON.parse(mapObject.polyline.vertices_json ?? '[]');
+        let vertices: Vertex[] = JSON.parse(mapObject.polyline.vertices_json ?? '[]');
         if (vertices.length < 2) {
             return null;
         }
@@ -494,30 +455,25 @@ export class RouteOverlay extends Signalable {
     }
 
     /**
-     * @param {L.Layer} layer
      * @private
      */
-    _addLayer(layer) {
+    _addLayer(layer: L.Layer) {
         this.layerGroup.addLayer(layer);
         this._layers.push(layer);
     }
 
     /**
-     * @returns {Object[]}
      * @private
      */
-    _getKillZones() {
+    _getKillZones(): RemoteMapObject[] {
         return this.dungeonRoute.killZones ?? [];
     }
 
     /**
-     * @param {L.Map} leafletMap
-     * @param {String} name
-     * @param {String} className
-     * @returns {String} The name
+     * @returns The name
      * @private
      */
-    static _getOrCreatePane(leafletMap, name, className) {
+    static _getOrCreatePane(leafletMap: L.Map, name: string, className: string): string {
         if (!leafletMap.getPane(name)) {
             leafletMap.createPane(name).classList.add(className);
         }

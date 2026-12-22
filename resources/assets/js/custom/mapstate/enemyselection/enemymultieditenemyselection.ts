@@ -4,15 +4,12 @@ import {EnemySelection} from './enemyselection.ts';
  * Active while the mapper edits a box-selected group of enemies at once (see AdminEnemyMultiEdit). Draws the
  * selection border around exactly the selected enemies, and keeps their own edit popups from opening.
  */
-export class EnemyMultiEditEnemySelection extends EnemySelection {
-    /**
-     * @param {DungeonMap} map
-     * @param {Enemy[]} enemies
-     */
-    constructor(map, enemies) {
+export class EnemyMultiEditEnemySelection extends EnemySelection<null> {
+    declare enemies: Enemy[];
+
+    constructor(map: DungeonMap, enemies: Enemy[]) {
         super(map, null);
 
-        /** @type {Enemy[]} */
         this.enemies = enemies;
     }
 
@@ -34,19 +31,15 @@ export class EnemyMultiEditEnemySelection extends EnemySelection {
 
     /**
      * Every enemy save is sent the moment the popup is submitted.
-     * @returns {boolean}
      */
-    shouldWarnUnsavedChanges() {
+    shouldWarnUnsavedChanges(): boolean {
         return false;
     }
 
     /**
-     * @param {null} source
-     * @param {Enemy} enemyCandidate
-     * @returns {boolean}
      * @protected
      */
-    _filter(source, enemyCandidate) {
+    _filter(source: null, enemyCandidate: Enemy): boolean {
         return this.enemies.includes(enemyCandidate);
     }
 }

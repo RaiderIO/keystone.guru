@@ -1,17 +1,20 @@
 import {MapControl} from './mapcontrol.ts';
+import type {MapControlOptions} from './mapcontrol.ts';
 
 export class AdDisplayControls extends MapControl {
-    constructor(map) {
+    declare domElement: HTMLElement | null;
+    declare mapControlOptions: MapControlOptions;
+
+    constructor(map: DungeonMap) {
         super(map);
 
         let self = this;
 
         this.map = map;
-        /** @type {HTMLElement|null} */
         this.domElement = null;
 
         this.mapControlOptions = {
-            onAdd: function (leafletMap) {
+            onAdd: function (leafletMap: L.Map) {
                 let source = '\n' +
                     '    <ins class="adsbygoogle"\n' +
                     '         style="display:inline-block;width:120px;height:240px"\n' +
@@ -35,7 +38,7 @@ export class AdDisplayControls extends MapControl {
         console.assert(this instanceof AdDisplayControls, 'this is not AdDisplayControls', this);
 
         // Code for the domElement
-        L.Control.domElement = L.Control.extend(this.mapControlOptions);
+        L.Control.domElement = L.Control.extend(this.mapControlOptions) as typeof L.Control.domElement;
 
         L.control.domElement = function (opts) {
             return new L.Control.domElement(opts);

@@ -1,5 +1,110 @@
 import {c} from '../constants.ts';
 import {Signalable} from '../signalable.ts';
+import type {
+    CharacterClass,
+    CharacterClassSpecialization,
+    Dungeon,
+    DungeonSpeedrunRequiredNpc,
+    Faction,
+    Floor,
+    FloorUnion,
+    FloorUnionArea,
+    GameVersion,
+    MappingVersion,
+    Npc,
+    NpcEnemyForces,
+    NpcHealth,
+    RaidMarker,
+} from '../../types/mapping.d.ts';
+import type {RemoteMapObject} from '../mapobjectgroups/mapobjectgroup.ts';
+import type {NpcWorthScore} from '../models/enemy.ts';
+import type {MapIconTypeRemoteObject} from '../models/static/mapicontype.ts';
+import type {SpellRemoteObject} from '../models/static/spell.ts';
+
+export interface SelectValue {
+    id: number;
+    name: string;
+}
+
+export interface DungeonStartNavigation {
+    backLink: boolean;
+    dungeonName: string;
+    url: string;
+}
+
+export interface DungeonTransportNavigation {
+    dungeonName: string;
+    url: string;
+}
+
+/** The `static` part of the payload, see MapContextStaticData.php */
+export interface MapContextStaticOptions {
+    mapIconTypes: MapIconTypeRemoteObject[];
+    unknownMapIconType: MapIconTypeRemoteObject;
+    awakenedObeliskGatewayMapIconType: MapIconTypeRemoteObject;
+    classColors: string[];
+    characterClasses: CharacterClass[];
+    characterClassSpecializations: CharacterClassSpecialization[];
+    raidMarkers: RaidMarker[];
+    factions: Faction[];
+    publishStates: {id: number, key: string, name: string}[];
+    gameVersions: GameVersion[];
+    selectableSpells: SpellRemoteObject[];
+    spellSchools: Record<string, string | number>;
+    spellMissTypes: Record<string, string | number>;
+    spellDispelTypes: string[];
+    bloodlustySpellIds: number[];
+}
+
+/** The `dungeon` part of the payload, see MapContextMappingVersionData.php */
+export interface MapContextDungeonOptions extends Dungeon {
+    speedrun_enabled: boolean;
+    dungeon_speedrun_required_npcs: DungeonSpeedrunRequiredNpc[];
+    latestMappingVersion: {id: number, dungeon_id: number, version: number, facade_enabled: boolean};
+    enemies: RemoteMapObject[];
+    enemiesMdt?: RemoteMapObject[];
+    enemyPacks: RemoteMapObject[];
+    enemyPatrols: RemoteMapObject[];
+    mapIcons: RemoteMapObject[];
+    dungeonFloorSwitchMarkers: RemoteMapObject[];
+    dungeonStarts: RemoteMapObject[];
+    dungeonTransports?: RemoteMapObject[];
+    mountableAreas: RemoteMapObject[];
+    enemyForcesCheckpoints?: RemoteMapObject[];
+    floorUnions: FloorUnion[];
+    floorUnionAreas: FloorUnionArea[];
+}
+
+/** What every map context is constructed with; empty values are left out of the payload (see MapContextBase.php) */
+export interface MapContextOptions {
+    environment: string;
+    type: string;
+    echoChannelName: string;
+    static: MapContextStaticOptions;
+    dungeon: MapContextDungeonOptions;
+    mappingVersion: MappingVersion;
+    visibleFloors: Floor[];
+    dungeonNpcs: Npc[];
+    dungeonSpells: SpellRemoteObject[];
+    npcEnemyForces: {id: number, enemy_forces: NpcEnemyForces | null}[];
+    npcWorthScores?: Record<number, NpcWorthScore[]>;
+    npcsMinHealth: number;
+    npcsMaxHealth: number;
+    minEnemySizeDefault: number;
+    maxEnemySizeDefault: number;
+    faction: string;
+    teeming: boolean;
+    dungeonStartNavigation?: Record<number, DungeonStartNavigation>;
+    dungeonTransportNavigation?: Record<number, DungeonTransportNavigation>;
+    focusedDungeonTransportId?: number | null;
+    mappingVersionUpgradeUrl: string;
+    isUpgradeDraft?: boolean;
+    hasUpgradeDraft?: boolean;
+    upgradeOfDungeonRouteTitle?: string | null;
+    upgradeOfDungeonRouteEditUrl?: string | null;
+    mappingVersionUpgradeApplyUrl?: string | null;
+    mappingVersionUpgradeDiscardUrl?: string | null;
+}
 
 export class MapContext extends Signalable {
     static SIGNALS = Object.freeze({
@@ -11,7 +116,15 @@ export class MapContext extends Signalable {
         NPC_REMOVED: 'npc:removed',
     });
 
-    constructor(options) {
+    declare _options: MapContextOptions;
+    declare mapIconTypes: MapIconType[];
+    /** Keyed by spell id */
+    declare spells: Spell[];
+    declare unknownMapIconType: MapIconType;
+    declare awakenedObeliskGatewayMapIconType: MapIconType;
+    declare floorSelectValues: SelectValue[];
+
+    constructor(options: MapContextOptions) {
         super();
 
         this._options = options;
@@ -50,36 +163,25 @@ export class MapContext extends Signalable {
         this.floorSelectValues = this.getFloorSelectValues();
     }
 
-    /**
-     * @returns {String}
-     */
-    getEnvironment() {
+    getEnvironment(): string {
         return this._options.environment;
     }
 
     /**
      * Always return false in a context where affixes are not known
-     * @param {String} affix
-     * @returns {boolean}
      */
-    hasAffix(affix) {
+    hasAffix(affix: string): boolean {
         return false;
     }
 
-    /**
-     *
-     * @returns {MapIconType[]}
-     */
-    getStaticMapIconTypes() {
+    getStaticMapIconTypes(): MapIconType[] {
         return this.mapIconTypes;
     }
 
     /**
      * Get the Map Icon Type for an ID in the MAP_ICON_TYPES array.
-     * @param {Number} mapIconTypeId
-     * @returns {MapIconType}
      */
-    getMapIconType(mapIconTypeId) {
+    getMapIconType(mapIconTypeId: number): MapIconType {
         let mapIconType = this.getUnknownMapIconType();
         for (let i = 0; i < this.mapIconTypes.length; i++) {
             if (this.mapIconTypes[i].id === mapIconTypeId) {
@@ -92,10 +194,8 @@ export class MapContext extends Signalable {
 
     /**
      * Get the Map Icon Type for an ID in the MAP_ICON_TYPES array.
-     * @param {String} mapIconTypeKey
-     * @returns {MapIconType}
      */
-    getMapIconTypeByKey(mapIconTypeKey) {
+    getMapIconTypeByKey(mapIconTypeKey: string): MapIconType {
         let mapIconType = this.getUnknownMapIconType();
         for (let i = 0; i < this.mapIconTypes.length; i++) {
             if (this.mapIconTypes[i].key === mapIconTypeKey) {
@@ -108,150 +208,89 @@ export class MapContext extends Signalable {
 
     /**
      * Gets the default map icon for initializing; when the map icon is unknown.
-     * @returns {MapIconType}
      */
-    getUnknownMapIconType() {
+    getUnknownMapIconType(): MapIconType {
         return this.unknownMapIconType;
     }
 
     /**
      * Gets the map icon when clicking the obelisk to place a gateway.
-     * @returns {MapIconType}
      */
-    getAwakenedObeliskGatewayMapIconType() {
+    getAwakenedObeliskGatewayMapIconType(): MapIconType {
         return this.awakenedObeliskGatewayMapIconType;
     }
 
-    /**
-     *
-     * @returns {*}
-     */
-    getSpells() {
+    getSpells(): Spell[] {
         return this.spells;
     }
 
-    /**
-     * @param {Number} spellId
-     * @returns {Spell}
-     */
-    findSpellById(spellId) {
+    findSpellById(spellId: number): Spell | null {
         return this.spells[spellId] ?? null;
     }
 
     /**
      * Get all the colors of all current classes.
-     * @returns {[]}
      */
-    getStaticClassColors() {
+    getStaticClassColors(): string[] {
         return this._options.static.classColors;
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getStaticCharacterClasses() {
+    getStaticCharacterClasses(): CharacterClass[] {
         return this._options.static.characterClasses;
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getStaticCharacterClassSpecializations() {
+    getStaticCharacterClassSpecializations(): CharacterClassSpecialization[] {
         return this._options.static.characterClassSpecializations;
     }
 
-    /**
-     *
-     * @returns {import('../../types/mapping.d.ts').RaidMarker[]}
-     */
-    getStaticRaidMarkers() {
+    getStaticRaidMarkers(): RaidMarker[] {
         return this._options.static.raidMarkers;
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getStaticFactions() {
+    getStaticFactions(): Faction[] {
         return this._options.static.factions;
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getStaticPublishStates() {
+    getStaticPublishStates(): MapContextStaticOptions['publishStates'] {
         return this._options.static.publishStates;
     }
 
-    /**
-     * @returns {Record<string, string|number>}
-     */
-    getStaticSpellSchools() {
+    getStaticSpellSchools(): Record<string, string | number> {
         return this._options.static.spellSchools;
     }
 
-    /**
-     * @returns {Record<string, string|number>}
-     */
-    getStaticSpellMissTypes() {
+    getStaticSpellMissTypes(): Record<string, string | number> {
         return this._options.static.spellMissTypes;
     }
 
-    /**
-     * @returns {Object}
-     */
-    getStaticSpellDispelTypes() {
+    getStaticSpellDispelTypes(): string[] {
         return this._options.static.spellDispelTypes;
     }
 
     /**
      * The ids of the spells that count as a Bloodlust.
-     * @returns {Number[]}
      */
-    getStaticBloodlustySpellIds() {
+    getStaticBloodlustySpellIds(): number[] {
         return this._options.static.bloodlustySpellIds;
     }
 
-    /**
-     *
-     * @returns {string}
-     */
-    getType() {
+    getType(): string {
         return this._options.type;
     }
 
-    /**
-     *
-     * @returns {string}
-     */
-    getFaction() {
+    getFaction(): string {
         return this._options.faction;
     }
 
-    /**
-     *
-     * @param {Number} faction
-     */
-    setFaction(faction) {
+    setFaction(faction: string) {
         this._options.faction = faction;
     }
 
-    /**
-     *
-     * @returns {Boolean}
-     */
-    getTeeming() {
+    getTeeming(): boolean {
         return this._options.teeming;
     }
 
-    /**
-     *
-     * @param {Boolean} teeming
-     */
-    setTeeming(teeming) {
+    setTeeming(teeming: boolean) {
         this._options.teeming = teeming;
 
         // Let everyone know it's changed
@@ -260,12 +299,10 @@ export class MapContext extends Signalable {
 
     /**
      * Finds a floor by id.
-     * @param {Number} index
-     * @returns {*}|bool
      */
-    getFloorByIndex(index) {
+    getFloorByIndex(index: number): Floor | false {
         console.assert(this instanceof MapContext, 'this is not a MapContext', this);
-        let result = false;
+        let result: Floor | false = false;
 
         for (let i = 0; i < this._options.visibleFloors.length; i++) {
             let floor = this._options.visibleFloors[i];
@@ -280,12 +317,10 @@ export class MapContext extends Signalable {
 
     /**
      * Finds a floor by id.
-     * @param {Number} floorId
-     * @returns {*}|bool
      */
-    getFloorById(floorId) {
+    getFloorById(floorId: number): Floor | false {
         console.assert(this instanceof MapContext, 'this is not a MapContext', this);
-        let result = false;
+        let result: Floor | false = false;
 
         for (let i = 0; i < this._options.visibleFloors.length; i++) {
             let floor = this._options.visibleFloors[i];
@@ -298,11 +333,7 @@ export class MapContext extends Signalable {
         return result;
     }
 
-    /**
-     * @param {Number} excludeFloorId
-     * @returns {*[]}
-     */
-    getFloorSelectValues(excludeFloorId = null) {
+    getFloorSelectValues(excludeFloorId: number | null = null): SelectValue[] {
         if (excludeFloorId === null && typeof this.floorSelectValues !== 'undefined') {
             return this.floorSelectValues;
         }
@@ -328,9 +359,8 @@ export class MapContext extends Signalable {
 
     /**
      * Get the default floor
-     * @returns {*}|bool
      */
-    getDefaultFloor() {
+    getDefaultFloor(): Floor {
         let result = this._options.visibleFloors[0];
 
         for (let i = 0; i < this._options.visibleFloors.length; i++) {
@@ -344,96 +374,52 @@ export class MapContext extends Signalable {
         return result;
     }
 
-    /**
-     *
-     * @returns {*}
-     */
-    getVisibleFloors() {
+    getVisibleFloors(): Floor[] {
         return this._options.visibleFloors;
     }
 
-    /**
-     *
-     * @returns {import('../../types/mapping.d.ts').Dungeon}
-     */
-    getDungeon() {
+    getDungeon(): MapContextDungeonOptions {
         return this._options.dungeon;
     }
 
-    /**
-     *
-     * @returns {{}}
-     */
-    getGameVersion() {
+    getGameVersion(): GameVersion {
         return this._options.mappingVersion.game_version;
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getEnemies() {
+    getEnemies(): RemoteMapObject[] {
         return this._options.dungeon.enemies;
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getEnemyPacks() {
+    getEnemyPacks(): RemoteMapObject[] {
         return this._options.dungeon.enemyPacks;
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getEnemyPatrols() {
+    getEnemyPatrols(): RemoteMapObject[] {
         return this._options.dungeon.enemyPatrols;
     }
 
-    /**
-     *
-     * @returns {Object[]}
-     */
-    getMapIcons() {
+    getMapIcons(): RemoteMapObject[] {
         return this._options.dungeon.mapIcons;
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getDungeonFloorSwitchMarkers() {
+    getDungeonFloorSwitchMarkers(): RemoteMapObject[] {
         return this._options.dungeon.dungeonFloorSwitchMarkers;
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getDungeonStarts() {
+    getDungeonStarts(): RemoteMapObject[] {
         return this._options.dungeon.dungeonStarts;
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getDungeonTransports() {
+    getDungeonTransports(): RemoteMapObject[] {
         return this._options.dungeon.dungeonTransports ?? [];
     }
 
     /**
      * The combat-log worth score of an NPC in one key level bracket: the bracket holding the key level when one is
      * given, otherwise the bracket with the most logged runs.
-     *
-     * @param {Number} npcId
-     * @param {Number|null} keyLevel
-     * @returns {{key_level_min: Number, key_level_max: Number|null, run_count: Number, score: Number|null, kill_rate: Number|null, wipe_rate: Number|null}|null}
      */
-    getNpcWorthScore(npcId, keyLevel = null) {
-        let brackets = (this._options.npcWorthScores ?? {})[npcId] ?? [];
+    getNpcWorthScore(npcId: number, keyLevel: number | null = null): NpcWorthScore | null {
+        let brackets = (this._options.npcWorthScores ?? {} as Record<number, NpcWorthScore[]>)[npcId] ?? [];
 
         let result = null;
         for (let bracket of brackets) {
@@ -452,79 +438,50 @@ export class MapContext extends Signalable {
 
     /**
      * Where clicking the dungeon start leads, or null when it leads nowhere (or this context does not navigate).
-     *
-     * @param {Number} dungeonStartId
-     * @returns {{backLink: Boolean, dungeonName: String, url: String}|null}
      */
-    getDungeonStartNavigation(dungeonStartId) {
+    getDungeonStartNavigation(dungeonStartId: number): DungeonStartNavigation | null {
         return this._options.dungeonStartNavigation?.[dungeonStartId] ?? null;
     }
 
     /**
      * Where clicking the transport leads in another dungeon, or null when it leads nowhere (or this context does not
      * navigate).
-     *
-     * @param {Number} dungeonTransportId
-     * @returns {{dungeonName: String, url: String}|null}
      */
-    getDungeonTransportNavigation(dungeonTransportId) {
+    getDungeonTransportNavigation(dungeonTransportId: number): DungeonTransportNavigation | null {
         return this._options.dungeonTransportNavigation?.[dungeonTransportId] ?? null;
     }
 
     /**
      * The transport the page was opened on, to centre the map on once the transports have loaded.
-     *
-     * @returns {Number|null}
      */
-    getFocusedDungeonTransportId() {
+    getFocusedDungeonTransportId(): number | null {
         return this._options.focusedDungeonTransportId ?? null;
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getMountableAreas() {
+    getMountableAreas(): RemoteMapObject[] {
         return this._options.dungeon.mountableAreas;
     }
 
     /**
      * The mapper-defined enemy forces checkpoints (e.g. corridors) of this dungeon.
-     * @returns {[]}
      */
-    getEnemyForcesCheckpoints() {
+    getEnemyForcesCheckpoints(): RemoteMapObject[] {
         return this._options.dungeon.enemyForcesCheckpoints ?? [];
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getFloorUnions() {
+    getFloorUnions(): FloorUnion[] {
         return this._options.dungeon.floorUnions;
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getFloorUnionAreas() {
+    getFloorUnionAreas(): FloorUnionArea[] {
         return this._options.dungeon.floorUnionAreas;
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getNpcs() {
+    getNpcs(): Npc[] {
         return this._options.dungeonNpcs;
     }
 
-    /**
-     * @param {Number} npcId
-     * @returns {import('../../types/mapping.d.ts').Npc|null}
-     */
-    findNpcById(npcId) {
+    findNpcById(npcId: number): Npc | null {
         let result = null;
 
         for (let i = 0; i < this._options.dungeonNpcs.length; i++) {
@@ -537,19 +494,13 @@ export class MapContext extends Signalable {
         return result;
     }
 
-    /**
-     *
-     * @param {Object} npc
-     * @param {Number} gameVersionId
-     * @returns {Object}
-     */
-    _getNpcHealthObj(npc, gameVersionId = null) {
+    _getNpcHealthObj(npc: Npc, gameVersionId: number | null = null): NpcHealth | null {
         let mapContext = getState().getMapContext();
         gameVersionId = gameVersionId ?? mapContext.getMappingVersion().game_version.id;
 
         let result = null;
-        for (let index in npc.npc_healths) {
-            let health = npc.npc_healths[index];
+        for (let index in npc.npc_healths!) {
+            let health = npc.npc_healths![index];
             if (health.game_version_id === gameVersionId) {
                 result = health;
                 break;
@@ -559,14 +510,7 @@ export class MapContext extends Signalable {
         return result;
     }
 
-    /**
-     *
-     * @param {Object} npc
-     * @param {Boolean} usePercentage
-     * @param {Number} gameVersionId
-     * @returns {Number}
-     */
-    getNpcHealth(npc, usePercentage = true, gameVersionId = null) {
+    getNpcHealth(npc: Npc, usePercentage: boolean = true, gameVersionId: number | null = null): number {
 
         let npcHealthObj = this._getNpcHealthObj(npc, gameVersionId);
 
@@ -585,10 +529,8 @@ export class MapContext extends Signalable {
 
     /**
      * Get the health percentage of an NPC. Some NPCs start with low health, this allows you to account for that.
-     * @param {Object} npc
-     * @returns {Number}
      */
-    getNpcHealthPercentage(npc) {
+    getNpcHealthPercentage(npc: Npc): number {
         let npcHealthObj = this._getNpcHealthObj(npc);
 
         let result = 100;
@@ -599,174 +541,108 @@ export class MapContext extends Signalable {
         return result;
     }
 
-    /**
-     *
-     * @returns {Number}
-     */
-    getMinEnemySizeDefault() {
+    getMinEnemySizeDefault(): number {
         return this._options.minEnemySizeDefault;
     }
 
-    /**
-     *
-     * @returns {Number}
-     */
-    getMaxEnemySizeDefault() {
+    getMaxEnemySizeDefault(): number {
         return this._options.maxEnemySizeDefault;
     }
 
-    /**
-     *
-     * @returns {*}
-     */
-    getEchoChannelName() {
+    getEchoChannelName(): string {
         return this._options.echoChannelName;
     }
 
-    /**
-     *
-     * @returns {Number}
-     */
-    getEnemyForcesRequired() {
+    getEnemyForcesRequired(): number {
         return this._options.mappingVersion.enemy_forces_required;
     }
 
-    /**
-     *
-     * @returns {Number}
-     */
-    getEnemyForcesRequiredTeeming() {
+    getEnemyForcesRequiredTeeming(): number {
         return this._options.mappingVersion.enemy_forces_required_teeming;
     }
 
-    /**
-     *
-     * @returns {Number}
-     */
-    getEnemyForcesShrouded() {
+    getEnemyForcesShrouded(): number {
         return this._options.mappingVersion.enemy_forces_shrouded;
     }
 
-    /**
-     *
-     * @returns {Number}
-     */
-    getEnemyForcesShroudedZulGamux() {
+    getEnemyForcesShroudedZulGamux(): number {
         return this._options.mappingVersion.enemy_forces_shrouded_zul_gamux;
     }
 
     /**
-     *
-     * @param {Number} difficulty
-     * @returns [{npc_id: Number, count: Number}]
      */
-    getDungeonSpeedrunRequiredNpcs(difficulty) {
+    getDungeonSpeedrunRequiredNpcs(difficulty: number | null): DungeonSpeedrunRequiredNpc[] {
         return this._options.dungeon.dungeon_speedrun_required_npcs
             .filter(requiredNpc => requiredNpc.difficulty === difficulty);
     }
 
-    /**
-     *
-     * @returns {Boolean}
-     */
-    isDungeonSpeedrunEnabled() {
+    isDungeonSpeedrunEnabled(): boolean {
         return this._options.dungeon.speedrun_enabled;
     }
 
-    /**
-     *
-     * @returns {{id: Number, dungeon_id: Number, version: Number, facade_enabled: Boolean}}
-     */
-    getDungeonLatestMappingVersion() {
+    getDungeonLatestMappingVersion(): MapContextDungeonOptions['latestMappingVersion'] {
         return this._options.dungeon.latestMappingVersion;
     }
 
-    /**
-     *
-     * @returns {import('../../types/mapping.d.ts').MappingVersion}
-     */
-    getMappingVersion() {
+    getMappingVersion(): MappingVersion {
         return this._options.mappingVersion;
     }
 
-    /**
-     *
-     * @returns {String}
-     */
-    getMappingVersionUpgradeUrl() {
+    getMappingVersionUpgradeUrl(): string {
         return this._options.mappingVersionUpgradeUrl;
     }
 
     /**
      * True if the route being viewed is a mapping version upgrade draft of another route.
-     * @returns {Boolean}
      */
-    isUpgradeDraft() {
+    isUpgradeDraft(): boolean {
         return this._options.isUpgradeDraft === true;
     }
 
     /**
      * True if an upgrade draft was created for the route being viewed.
-     * @returns {Boolean}
      */
-    hasUpgradeDraft() {
+    hasUpgradeDraft(): boolean {
         return this._options.hasUpgradeDraft === true;
     }
 
     /**
      * The title of the route this draft upgrades, or null if this route is not a draft.
-     * @returns {?String}
      */
-    getUpgradeOfDungeonRouteTitle() {
+    getUpgradeOfDungeonRouteTitle(): string | null {
         return this._options.upgradeOfDungeonRouteTitle ?? null;
     }
 
     /**
      * The edit url of the route this draft upgrades, or null if this route is not a draft.
-     * @returns {?String}
      */
-    getUpgradeOfDungeonRouteEditUrl() {
+    getUpgradeOfDungeonRouteEditUrl(): string | null {
         return this._options.upgradeOfDungeonRouteEditUrl ?? null;
     }
 
     /**
      * Null unless the route being viewed is an upgrade draft.
-     * @returns {?String}
      */
-    getMappingVersionUpgradeApplyUrl() {
+    getMappingVersionUpgradeApplyUrl(): string | null {
         return this._options.mappingVersionUpgradeApplyUrl ?? null;
     }
 
     /**
      * Null unless the route being viewed is an upgrade draft.
-     * @returns {?String}
      */
-    getMappingVersionUpgradeDiscardUrl() {
+    getMappingVersionUpgradeDiscardUrl(): string | null {
         return this._options.mappingVersionUpgradeDiscardUrl ?? null;
     }
 
-    /**
-     *
-     * @returns {Number}
-     */
-    getNpcsMinHealth() {
+    getNpcsMinHealth(): number {
         return this._options.npcsMinHealth;
     }
 
-    /**
-     *
-     * @returns {Number}
-     */
-    getNpcsMaxHealth() {
+    getNpcsMaxHealth(): number {
         return this._options.npcsMaxHealth;
     }
 
-    /**
-     *
-     * @param {Number} gameVersionId
-     * @returns {Object|null}
-     */
-    getGameVersionById(gameVersionId) {
+    getGameVersionById(gameVersionId: number): GameVersion | null {
         let gameVersions = this._options.static.gameVersions;
         for (let i = 0; i < gameVersions.length; i++) {
             if (gameVersions[i].id === gameVersionId) {

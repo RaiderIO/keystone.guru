@@ -793,7 +793,7 @@ export const c = {
             theme: 'nano', // 'classic' or 'monolith', or 'nano',
 
             // Set in state manager when class colors are set
-            swatches: [],
+            swatches: [] as string[],
 
             components: {
 

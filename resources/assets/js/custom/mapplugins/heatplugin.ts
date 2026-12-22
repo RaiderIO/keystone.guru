@@ -1,10 +1,47 @@
 import {COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_FAILURE, COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_POSITION, COMBAT_LOG_EVENT_DATA_TYPE_PLAYER_POSITION, HEAT_COMBINE_MODE_MAX, HEAT_COMBINE_MODE_SUM, MAP_MAX_LAT, MAP_MAX_LNG, c} from '../constants.ts';
 import {MapPlugin} from './mapplugin.ts';
+import type {HeatLayer} from 'leaflet';
+import type {Floor} from '../../types/mapping.d.ts';
 
-/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
+export interface HeatmapLatLng {
+    lat: number;
+    lng: number;
+    weight: number;
+}
+
+export interface HeatmapFloorData {
+    floor_id: number;
+    lat_lngs: HeatmapLatLng[];
+    /** Only when the floor was aggregated on a grid of its own */
+    grid_size_x?: number;
+    grid_size_y?: number;
+    weight_max?: number;
+}
+
+/** [x, y, value] on the screen */
+type HeatCell = number[] & {p?: L.Point};
 
 export class HeatPlugin extends MapPlugin {
-    constructor(map) {
+    declare hidden: boolean;
+    declare showOnTop: boolean;
+    declare heatLayer: HeatLayer | null;
+    declare draw: boolean;
+    declare weightByFloorIdGrid: number[][][];
+    declare gridSizeByFloorId: {x: number, y: number}[];
+    declare rawLatLngsByFloorId: [number, number, number][][];
+    declare dataType: string;
+    declare runCount: number;
+    declare gridSizeX: number;
+    declare gridSizeY: number;
+    declare weightCacheRadius: Record<string, number>;
+    declare weightMax: number;
+    declare weightMaxByFloorId: number[];
+    declare tooltipWeightMaxByFloorId: number[];
+    declare mouseTooltip: L.Tooltip | null;
+    declare mouseTooltipEnabled: boolean;
+    declare combineMode: string;
+
+    constructor(map: DungeonMap) {
         super(map);
 
         let self = this;
@@ -31,7 +68,7 @@ export class HeatPlugin extends MapPlugin {
          * The radius where we consider points around us when calculating weights for points that don't exist in the heatmap.
          * We build a full grid of weights for each floor, so we don't have to do that on the fly.
          **/
-        this.weightCacheRadius = [];
+        this.weightCacheRadius = [] as unknown as Record<string, number>;
         this.weightCacheRadius[COMBAT_LOG_EVENT_DATA_TYPE_PLAYER_POSITION] = 5;
         this.weightCacheRadius[COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_POSITION] = 2;
         this.weightCacheRadius[COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_FAILURE] = 2;
@@ -68,15 +105,13 @@ export class HeatPlugin extends MapPlugin {
     }
 
     /**
-     * @param {Number} floorId
-     * @returns {{x: Number, y: Number}}
      * @private
      */
-    _getGridSize(floorId) {
+    _getGridSize(floorId: number): {x: number, y: number} {
         return this.gridSizeByFloorId[floorId] ?? {x: this.gridSizeX, y: this.gridSizeY};
     }
 
-    _getGridPositionForLatLng(latLng, floorId) {
+    _getGridPositionForLatLng(latLng: {lat: number, lng: number}, floorId: number): {x: number, y: number} {
         const gridSize = this._getGridSize(floorId);
 
         return {
@@ -89,7 +124,7 @@ export class HeatPlugin extends MapPlugin {
      * The weight of a cell, or for a cell without data the distance weighted average of the cells around it.
      * Computed on demand: precomputing it for every cell of every floor stalls the page on a map with many floors.
      */
-    _getWeightAt(floorId, x, y, radius) {
+    _getWeightAt(floorId: number, x: number, y: number, radius: number): number | null {
         const grid = this.weightByFloorIdGrid[floorId];
 
         if (!grid) return null; // No data for this floor
@@ -131,14 +166,14 @@ export class HeatPlugin extends MapPlugin {
     }
 
 
-    _onLeafletMapMouseMove(event) {
+    _onLeafletMapMouseMove(event: L.LeafletMouseEvent) {
         console.assert(this instanceof HeatPlugin, 'this is not an instance of HeatPlugin', this);
 
-        let weight = 0;
+        let weight: number | null = 0;
         let latLng = event.latlng;
         // Can be undefined on mobile
         if (this.mouseTooltipEnabled) {
-            let floorId = /** @type {Floor} */ (getState().getCurrentFloor()).id;
+            let floorId = (getState().getCurrentFloor() as Floor).id;
             let gridPosition = this._getGridPositionForLatLng(latLng, floorId);
             weight = this._getWeightAt(floorId, gridPosition.x, gridPosition.y, this.weightCacheRadius[this.dataType]);
 
@@ -164,7 +199,7 @@ export class HeatPlugin extends MapPlugin {
             }
         }
 
-        if (this.mouseTooltip && (!this.mouseTooltipEnabled || weight <= 0)) {
+        if (this.mouseTooltip && (!this.mouseTooltipEnabled || weight! <= 0)) {
             // Remove tooltip if no weight/not enabled
             this.map.leafletMap.removeLayer(this.mouseTooltip);
             this.mouseTooltip = null;
@@ -172,7 +207,7 @@ export class HeatPlugin extends MapPlugin {
     }
 
 
-    _applyLatLngsForFloor(floorId, force = false) {
+    _applyLatLngsForFloor(floorId: number, force: boolean = false) {
         console.assert(this instanceof HeatPlugin, 'this is not an instance of HeatPlugin', this);
 
         if (this.hidden && !force) {
@@ -192,7 +227,7 @@ export class HeatPlugin extends MapPlugin {
             return;
         }
 
-        let result = [];
+        let result: [number, number, number][] = [];
         if (this.rawLatLngsByFloorId.hasOwnProperty(floorId)) {
             result = this.rawLatLngsByFloorId[floorId];
         }
@@ -221,7 +256,7 @@ export class HeatPlugin extends MapPlugin {
         this.heatLayer.addTo(this.map.leafletMap);
         // The map defers plugin loading until it has a non-zero size, so floor data may have already
         // arrived (and been stored but not rendered while heatLayer was still null); (re)apply it now.
-        this._applyLatLngsForFloor(/** @type {Floor} */ (getState().getCurrentFloor()).id);
+        this._applyLatLngsForFloor((getState().getCurrentFloor() as Floor).id);
         // let self = this;
         // Debug function that adds latLngs to your mouse location as you move around
         // this.map.leafletMap.on({
@@ -259,11 +294,11 @@ export class HeatPlugin extends MapPlugin {
         this.heatLayer.setOptions({pane: pane});
 
         if (this.heatLayer._canvas !== undefined && this.heatLayer._canvas !== null) {
-            this.map.leafletMap.getPane(pane).appendChild(this.heatLayer._canvas);
+            this.map.leafletMap.getPane(pane)!.appendChild(this.heatLayer._canvas);
         }
     }
 
-    setOptions(options) {
+    setOptions(options: object) {
         console.assert(this instanceof HeatPlugin, 'this is not an instance of HeatPlugin', this);
 
         if (this.heatLayer === null) {
@@ -285,26 +320,21 @@ export class HeatPlugin extends MapPlugin {
         }
     }
 
-    toggle(enabled) {
+    toggle(enabled: boolean) {
         console.assert(this instanceof HeatPlugin, 'this is not an instance of HeatPlugin', this);
 
         this.hidden = !enabled;
 
-        this._applyLatLngsForFloor(enabled ? /** @type {Floor} */ (getState().getCurrentFloor()).id : -1, true);
+        this._applyLatLngsForFloor(enabled ? (getState().getCurrentFloor() as Floor).id : -1, true);
     }
 
     /**
      * A floor's data may carry its own grid_size_x/grid_size_y and weight_max when it was aggregated on a grid of its
      * own; every other floor uses the grid size and weight max given here.
      *
-     * @param {Object} rawLatLngsPerFloor
-     * @param {String} dataType
-     * @param {Number} runCount
-     * @param {Number|null} weightMax Null takes the highest weight in rawLatLngsPerFloor
-     * @param {Number} gridSizeX
-     * @param {Number} gridSizeY
+     * @param weightMax Null takes the highest weight in rawLatLngsPerFloor
      */
-    setRawLatLngsPerFloor(rawLatLngsPerFloor, dataType, runCount, weightMax, gridSizeX, gridSizeY) {
+    setRawLatLngsPerFloor(rawLatLngsPerFloor: HeatmapFloorData[], dataType: string, runCount: number, weightMax: number | null, gridSizeX: number, gridSizeY: number) {
         console.assert(this instanceof HeatPlugin, 'this is not an instance of HeatPlugin', this);
 
         this.dataType = dataType;
@@ -330,8 +360,8 @@ export class HeatPlugin extends MapPlugin {
             }
 
             let latLngs = rawLatLngsOnFloor.lat_lngs;
-            let floorLatLngs = new Array(latLngs.length);
-            let grid = [];
+            let floorLatLngs: [number, number, number][] = new Array(latLngs.length);
+            let grid: number[][] = [];
             let floorWeightMax = 0;
             for (let latLngIndex = 0; latLngIndex < latLngs.length; latLngIndex++) {
                 let latLng = latLngs[latLngIndex];
@@ -354,7 +384,7 @@ export class HeatPlugin extends MapPlugin {
 
         this.weightMax = weightMax ?? this.weightMaxByFloorId.reduce((max, floorWeightMax) => Math.max(max, floorWeightMax), 0);
 
-        this._applyLatLngsForFloor(/** @type {Floor} */ (getState().getCurrentFloor()).id);
+        this._applyLatLngsForFloor((getState().getCurrentFloor() as Floor).id);
     }
 
     /**
@@ -363,10 +393,8 @@ export class HeatPlugin extends MapPlugin {
      * neither of them - a cluster of moderate cells then outshines a single far outlier, and the tooltip, which
      * reports the real cell value, disagrees with the colour under the cursor. Adding counts up is correct, so
      * HEAT_COMBINE_MODE_SUM stays the default.
-     *
-     * @param {String} mode
      */
-    setCombineMode(mode) {
+    setCombineMode(mode: string) {
         console.assert(this instanceof HeatPlugin, 'this is not an instance of HeatPlugin', this);
 
         this.combineMode = mode;
@@ -400,7 +428,7 @@ export class HeatPlugin extends MapPlugin {
  * of the geometry - bucket size, the two cell offset, the bounds check - matches the vendored implementation, which
  * this must stay in step with.
  */
-export function heatLayerRedrawCombiningByMax() {
+export function heatLayerRedrawCombiningByMax(this: any) {
     if (!this._map) {
         return;
     }
@@ -413,7 +441,7 @@ export function heatLayerRedrawCombiningByMax() {
     const offsetX  = panePos.x % cellSize;
     const offsetY  = panePos.y % cellSize;
 
-    const grid = [];
+    const grid: HeatCell[][] = [];
     let max    = 1;
 
     for (let i = 0; i < this._latlngs.length; i++) {
@@ -427,8 +455,7 @@ export function heatLayerRedrawCombiningByMax() {
         const cell = grid[y][x];
 
         if (cell === undefined) {
-            /** @type {number[] & {p?: L.Point}} */
-            const newCell = [point.x, point.y, value];
+            const newCell: HeatCell = [point.x, point.y, value];
             newCell.p     = point;
             grid[y][x]    = newCell;
         } else if (value > cell[2]) {
@@ -451,7 +478,7 @@ export function heatLayerRedrawCombiningByMax() {
 
         for (let x = 0; x < grid[y].length; x++) {
             const cell = grid[y][x];
-            if (cell && bounds.contains(cell.p)) {
+            if (cell && bounds.contains(cell.p!)) {
                 data.push([Math.round(cell[0]), Math.round(cell[1]), Math.min(cell[2], max)]);
             }
         }

@@ -1,8 +1,10 @@
 import {MapObject} from '../models/mapobject.ts';
 import {MapState} from './mapstate.ts';
 
-export class MapObjectMapState extends MapState {
-    constructor(map, sourceMapObject) {
+export class MapObjectMapState<T extends MapObject | null = MapObject> extends MapState {
+    declare sourceMapObject: T;
+
+    constructor(map: DungeonMap, sourceMapObject: T) {
         super(map);
 
         console.assert(
@@ -19,9 +21,8 @@ export class MapObjectMapState extends MapState {
 
     /**
      * Get the map object that initiated this selection.
-     * @returns {MapObject}
      */
-    getMapObject() {
+    getMapObject(): T {
         return this.sourceMapObject;
     }
 }

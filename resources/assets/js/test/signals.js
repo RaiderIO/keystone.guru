@@ -80,7 +80,7 @@ function signalsOf(className) {
 function parseSignals(className, file) {
     const source = fs.readFileSync(path.join(__dirname, '../custom', file), 'utf8');
     const match = new RegExp(
-        `class ${className} extends \\w+ \\{\\s*static SIGNALS = Object\\.freeze\\(\\{\\s*\\.\\.\\.(\\w+)\\.SIGNALS,([^}]*)\\}\\);`
+        `class ${className}(?:<[^{]*>)? extends \\w+(?:<[^{]*>)? \\{\\s*static SIGNALS = Object\\.freeze\\(\\{\\s*\\.\\.\\.(\\w+)\\.SIGNALS,([^}]*)\\}\\);`
     ).exec(source);
     if (match === null) {
         throw new Error(`signalsOf: no SIGNALS declaration for ${className} in ${file}`);

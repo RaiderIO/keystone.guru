@@ -1,70 +1,62 @@
-/**
- * @typedef {Object} LiveSessionStatePlayer
- * @property {String} guid
- * @property {String} name
- * @property {Number|null} class_id
- * @property {Number|null} specialization_id
- * @property {String|null} specialization_icon_url
- * @property {Array<Number>} split_floors [lat, lng, floor_id]
- * @property {Array<Number>} facade [lat, lng, floor_id]
- */
+export interface LiveSessionStatePlayer {
+    guid: string;
+    name: string;
+    class_id: number | null;
+    specialization_id: number | null;
+    specialization_icon_url: string | null;
+    /** [lat, lng, floor_id] */
+    split_floors: Array<number>;
+    /** [lat, lng, floor_id] */
+    facade: Array<number>;
+}
 
-/**
- * @typedef {Object} LiveSessionStateData
- * @property {Number[]} killed Sorted enemy ids, delta-encoded
- * @property {Number[]} in_combat Sorted enemy ids, delta-encoded
- * @property {Number[]} obsolete Sorted enemy ids, delta-encoded
- * @property {Array<Array<Number>>} overpulled [enemy_id, kill_zone_id] pairs
- * @property {LiveSessionStatePlayer[]} players
- */
+export interface LiveSessionStateData {
+    /** Sorted enemy ids, delta-encoded */
+    killed: number[];
+    /** Sorted enemy ids, delta-encoded */
+    in_combat: number[];
+    /** Sorted enemy ids, delta-encoded */
+    obsolete: number[];
+    /** [enemy_id, kill_zone_id] pairs */
+    overpulled: Array<Array<number>>;
+    players: LiveSessionStatePlayer[];
+}
 
 /**
  * The complete live state of a live session, as the map context carries it on page load and every
  * `livesession-state` broadcast carries it afterwards.
  */
 export class LiveSessionState {
-    /**
-     * @param {Partial<LiveSessionStateData>|null|undefined} data
-     */
-    constructor(data) {
+    declare killedEnemyIds: Set<number>;
+    declare inCombatEnemyIds: Set<number>;
+    declare obsoleteEnemyIds: Set<number>;
+    declare overpulledKillZoneIdByEnemyId: Map<number, number>;
+    declare players: LiveSessionStatePlayer[];
+
+    constructor(data: Partial<LiveSessionStateData> | null | undefined) {
         data = data ?? {};
 
-        /** @type {Set<Number>} */
         this.killedEnemyIds = new Set(LiveSessionState.decodeEnemyIds(data.killed));
-        /** @type {Set<Number>} */
         this.inCombatEnemyIds = new Set(LiveSessionState.decodeEnemyIds(data.in_combat));
-        /** @type {Set<Number>} */
         this.obsoleteEnemyIds = new Set(LiveSessionState.decodeEnemyIds(data.obsolete));
-        /** @type {Map<Number, Number>} */
         this.overpulledKillZoneIdByEnemyId = new Map((data.overpulled ?? []).map(pair => [pair[0], pair[1]]));
-        /** @type {LiveSessionStatePlayer[]} */
         this.players = data.players ?? [];
     }
 
-    /**
-     * @param {Number} enemyId
-     * @returns {Number|null}
-     */
-    getOverpulledKillZoneId(enemyId) {
+    getOverpulledKillZoneId(enemyId: number): number | null {
         return this.overpulledKillZoneIdByEnemyId.get(enemyId) ?? null;
     }
 
-    /**
-     * @param {LiveSessionStatePlayer} player
-     * @param {Boolean} useFacade
-     * @returns {{lat: Number, lng: Number, floor_id: Number}}
-     */
-    static getPlayerCoordinates(player, useFacade) {
+    static getPlayerCoordinates(player: LiveSessionStatePlayer, useFacade: boolean): {lat: number, lng: number, floor_id: number} {
         let coordinates = useFacade ? player.facade : player.split_floors;
 
         return {lat: coordinates[0], lng: coordinates[1], floor_id: coordinates[2]};
     }
 
     /**
-     * @param {Number[]|null|undefined} encodedEnemyIds The first id, followed by the difference to each previous id
-     * @returns {Number[]}
+     * @param encodedEnemyIds The first id, followed by the difference to each previous id
      */
-    static decodeEnemyIds(encodedEnemyIds) {
+    static decodeEnemyIds(encodedEnemyIds: number[] | null | undefined): number[] {
         let result = [];
         let previous = 0;
 

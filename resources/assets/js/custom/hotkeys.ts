@@ -24,7 +24,7 @@ export interface DrawTool {
     /** Bootstrap button class, defaults to btn-info */
     btnType?: string;
     /** Leaflet.draw handler class (draw tools only) */
-    handler?: Function;
+    handler?: new (map: L.Map, options?: any) => any;
     /** Leaflet.draw handler options (draw tools only) */
     options?: object;
 }

@@ -2,9 +2,15 @@ import {EnemyForcesManager} from '../enemyforces/enemyforcesmanager.ts';
 import {MapContext} from '../mapcontext/mapcontext.ts';
 import {getHandlebarsDefaultVariables, getKillZoneMapObjectGroup} from '../util.ts';
 import {MapControl} from './mapcontrol.ts';
+import type {SignalEvent} from '../signalable.ts';
+import type {MapControlOptions} from './mapcontrol.ts';
 
 export class EnemyForcesControls extends MapControl {
-    constructor(map) {
+    declare loaded: boolean;
+    declare statusbar: HTMLElement | null;
+    declare mapControlOptions: MapControlOptions;
+
+    constructor(map: DungeonMap) {
         super(map);
         console.assert(this instanceof EnemyForcesControls, 'this is not EnemyForcesControls', this);
 
@@ -12,7 +18,6 @@ export class EnemyForcesControls extends MapControl {
 
         this.loaded = false;
         this.map = map;
-        /** @type {HTMLElement|null} */
         this.statusbar = null;
 
         this.map.enemyForcesManager.register(EnemyForcesManager.SIGNALS.ENEMYFORCES_CHANGED, this, this._onEnemyForcesChanged.bind(this));
@@ -21,7 +26,7 @@ export class EnemyForcesControls extends MapControl {
         this._onEnemyForcesChanged(this.map.enemyForcesManager.getEnemyForces());
 
         this.mapControlOptions = {
-            onAdd: function (leafletMap) {
+            onAdd: function (leafletMap: L.Map) {
                 let template = Handlebars.templates[self.map.options.embed ? 'map_enemy_forces_template_embed' : 'map_enemy_forces_template_view'];
 
                 let data = $.extend({}, getHandlebarsDefaultVariables(), {
@@ -45,10 +50,9 @@ export class EnemyForcesControls extends MapControl {
 
     /**
      * Sets the enemy forces to a specific value.
-     * @param {Object} enemyForcesChangedEvent
      * @private
      */
-    _onEnemyForcesChanged(enemyForcesChangedEvent) {
+    _onEnemyForcesChanged(enemyForcesChangedEvent: SignalEvent | number) {
         console.assert(this instanceof EnemyForcesControls, 'this is not EnemyForcesControls', this);
 
         this.refreshUI();
@@ -81,7 +85,7 @@ export class EnemyForcesControls extends MapControl {
         $enemyForces.removeClass('map_enemy_forces_too_much_warning map_enemy_forces_ok');
         $enemyForcesStatus.attr('title', '');
 
-        let killZoneMapObjectGroup = getKillZoneMapObjectGroup();
+        let killZoneMapObjectGroup = getKillZoneMapObjectGroup()!;
         if (!killZoneMapObjectGroup.hasKilledAllRequiredEnemies()) {
             $enemyForcesStatus.attr('title', lang.get('js.enemy_forces_not_all_required_enemies_killed_label'))
             $enemyForces.addClass('map_enemy_forces_too_little_warning');
@@ -118,8 +122,8 @@ export class EnemyForcesControls extends MapControl {
 
         $enemyForcesStatus.toggleTooltips($enemyForcesStatus.attr('title') !== '');
 
-        $('#map_enemy_forces_count').html(currentEnemyForces);
-        $('#map_enemy_forces_count_total').html(enemyForcesRequired);
+        $('#map_enemy_forces_count').html(currentEnemyForces as unknown as string);
+        $('#map_enemy_forces_count_total').html(enemyForcesRequired as unknown as string);
 
         $('#map_enemy_forces_override_warning').toggle(this.map.enemyForcesManager.getEnemyForcesOverride() !== null);
 
@@ -133,7 +137,7 @@ export class EnemyForcesControls extends MapControl {
         console.assert(this instanceof EnemyForcesControls, 'this is not EnemyForcesControls', this);
 
         // Code for the statusbar
-        L.Control.Statusbar = L.Control.extend(this.mapControlOptions);
+        L.Control.Statusbar = L.Control.extend(this.mapControlOptions) as typeof L.Control.Statusbar;
 
         L.control.statusbar = function (opts) {
             return new L.Control.Statusbar(opts);
@@ -142,7 +146,7 @@ export class EnemyForcesControls extends MapControl {
         this._mapControl = L.control.statusbar({position: 'bottomhorizontalcenter'}).addTo(this.map.leafletMap);
 
         // Add the leaflet draw control to the sidebar
-        let container = this._mapControl.getContainer();
+        let container = this._mapControl.getContainer()!;
         let $targetContainer = $('#edit_route_enemy_forces_container');
         $targetContainer.append(container);
 

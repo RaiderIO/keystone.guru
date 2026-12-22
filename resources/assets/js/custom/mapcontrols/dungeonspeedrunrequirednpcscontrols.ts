@@ -1,11 +1,16 @@
 import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.ts';
 import {StateManager} from '../statemanager.ts';
 import {MapControl} from './mapcontrol.ts';
-
-/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
+import type {MapControlOptions} from './mapcontrol.ts';
+import type {DungeonSpeedrunRequiredNpc, Floor} from '../../types/mapping.d.ts';
+import type {SignalEvent} from '../signalable.ts';
 
 export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
-    constructor(map) {
+    declare loaded: boolean;
+    declare statusbar: HTMLElement | null;
+    declare mapControlOptions: MapControlOptions;
+
+    constructor(map: DungeonMap) {
         super(map);
         console.assert(this instanceof DungeonSpeedrunRequiredNpcsControls, 'this is not DungeonSpeedrunRequiredNpcsControls', this);
 
@@ -13,7 +18,6 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
 
         this.loaded = false;
         this.map = map;
-        /** @type {HTMLElement|null} */
         this.statusbar = null;
 
         // On route load, this will also fill the enemy forces to the value they should be as the route is loaded
@@ -36,7 +40,7 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
 
 
         this.mapControlOptions = {
-            onAdd: function (leafletMap) {
+            onAdd: function (leafletMap: L.Map) {
                 let template = Handlebars.templates['map_dungeon_speedrun_required_npcs_template'];
 
                 // Build the status bar from the template
@@ -63,10 +67,9 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
 
     /**
      * Triggers the change of a selected enemy, triggers UI update
-     * @param {Object} changedEvent
      * @private
      */
-    _onEnemySelectionChanged(changedEvent) {
+    _onEnemySelectionChanged(changedEvent: SignalEvent) {
         console.assert(this instanceof DungeonSpeedrunRequiredNpcsControls, 'this is not DungeonSpeedrunRequiredNpcsControls', this);
 
         this.refreshUI();
@@ -74,20 +77,18 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
 
     /**
      *
-     * @param {Number} npcId
      * @private
-     * @return {Number}
      */
-    _getKilledEnemiesByNpcId(npcId) {
+    _getKilledEnemiesByNpcId(npcId: number): number {
         let result = 0;
 
-        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         for (let killZoneKey in killZoneMapObjectGroup.objects) {
             let killZone = killZoneMapObjectGroup.objects[killZoneKey];
             for (let enemyIndex in killZone.enemies) {
                 let enemyId = killZone.enemies[enemyIndex];
-                if (enemyMapObjectGroup.findMapObjectById(enemyId).npc.id === npcId) {
+                if (enemyMapObjectGroup.findMapObjectById(enemyId)!.npc!.id === npcId) {
                     result++;
                 }
             }
@@ -100,13 +101,9 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
      * Determines whether a required npc belongs in the overflow (non-current-floor) container.
      * The facade floor is a synthetic, combined view - required npcs are only ever assigned to
      * real floors, so on the facade floor every npc belongs in the main container instead.
-     * @param {Object} requiredNpc
-     * @param {Number} currentFloorId
-     * @param {Boolean} isFacadeFloor
      * @private
-     * @return {Boolean}
      */
-    _isOverflowNpc(requiredNpc, currentFloorId, isFacadeFloor) {
+    _isOverflowNpc(requiredNpc: DungeonSpeedrunRequiredNpc, currentFloorId: number, isFacadeFloor: boolean): boolean {
         return !isFacadeFloor && requiredNpc.floor_id !== currentFloorId;
     }
 
@@ -123,7 +120,7 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
         let $dungeonSpeedrunRequiredNpcsOverflow = $('#edit_route_dungeon_speedrun_required_npcs_container_overflow');
         $dungeonSpeedrunRequiredNpcsOverflow.empty();
 
-        let currentFloor = /** @type {Floor} */ (getState().getCurrentFloor());
+        let currentFloor = getState().getCurrentFloor() as Floor;
         let currentFloorId = currentFloor.id;
         // The facade floor is a synthetic, combined view - required npcs are only ever assigned
         // to real floors, so a floor_id comparison would always send every npc to the overflow
@@ -132,7 +129,7 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
 
         $('#edit_route_dungeon_speedrun_required_npcs_toggle_container').toggle(!isFacadeFloor);
 
-        let mapContext = /** @type {MapContextDungeonRoute} */ (getState().getMapContext());
+        let mapContext = getState().getMapContext() as MapContextDungeonRoute;
         let requiredNpcs = mapContext.getDungeonSpeedrunRequiredNpcs(mapContext.getDungeonDifficulty());
         for (let index in requiredNpcs) {
             let $targetContainer = $dungeonSpeedrunRequiredNpcs;
@@ -151,7 +148,7 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
             let npcNames = [];
             for (let npcId of npcIds) {
                 npcNames.push({
-                    name: mapContext.findNpcById(npcId).name
+                    name: mapContext.findNpcById(npcId)!.name
                 });
 
                 killedCount += this._getKilledEnemiesByNpcId(npcId);
@@ -175,7 +172,7 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
         console.assert(this instanceof DungeonSpeedrunRequiredNpcsControls, 'this is not DungeonSpeedrunRequiredNpcsControls', this);
 
         // Code for the statusbar
-        L.Control.Statusbar = L.Control.extend(this.mapControlOptions);
+        L.Control.Statusbar = L.Control.extend(this.mapControlOptions) as typeof L.Control.Statusbar;
 
         L.control.statusbar = function (opts) {
             return new L.Control.Statusbar(opts);
@@ -184,7 +181,7 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
         this._mapControl = L.control.statusbar({position: 'bottomhorizontalcenter'}).addTo(this.map.leafletMap);
 
         // Add the leaflet draw control to the sidebar
-        let container = this._mapControl.getContainer();
+        let container = this._mapControl.getContainer()!;
         let $targetContainer = $('#edit_route_dungeon_speedrun_required_npcs_container');
         $targetContainer.append(container);
 

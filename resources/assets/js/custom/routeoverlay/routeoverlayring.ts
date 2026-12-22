@@ -1,8 +1,8 @@
-/**
- * @typedef {Object} RouteOverlayRingArc
- * @property {String} color
- * @property {Number} opacity 1 for full strength
- */
+export interface RouteOverlayRingArc {
+    color: string;
+    /** 1 for full strength */
+    opacity: number;
+}
 
 /**
  * The ring around an enemy that visible route overlays pull: one equal arc per route, clockwise from the top, in the
@@ -11,10 +11,9 @@
 export class RouteOverlayRing {
 
     /**
-     * @param {RouteOverlayRingArc[]} arcs
-     * @returns {{color: String, opacity: Number, startAngle: Number, endAngle: Number}[]} Canvas angles in radians
+     * @returns Canvas angles in radians
      */
-    static getArcs(arcs) {
+    static getArcs(arcs: RouteOverlayRingArc[]): {color: string, opacity: number, startAngle: number, endAngle: number}[] {
         let result = [];
         let arcLength = (Math.PI * 2) / arcs.length;
 
@@ -32,10 +31,9 @@ export class RouteOverlayRing {
     }
 
     /**
-     * @param {RouteOverlayRingArc[]} arcs
-     * @returns {String} A CSS background with the arcs of {@see getArcs}
+     * @returns A CSS background with the arcs of {@see getArcs}
      */
-    static getCssBackground(arcs) {
+    static getCssBackground(arcs: RouteOverlayRingArc[]): string {
         let degrees = 360 / arcs.length;
         let stops = arcs.map((arc, i) => `${RouteOverlayRing._getCssColor(arc)} ${i * degrees}deg ${(i + 1) * degrees}deg`);
 
@@ -45,34 +43,27 @@ export class RouteOverlayRing {
     /**
      * The inline style of the DOM ring, an element absolutely positioned in the circle it goes around.
      *
-     * @param {RouteOverlayRingArc[]} arcs
-     * @param {Number} width Pixels
-     * @returns {String}
+     * @param width Pixels
      */
-    static getDomStyle(arcs, width) {
+    static getDomStyle(arcs: RouteOverlayRingArc[], width: number): string {
         return `--route-overlay-ring-width: ${width}px; background: ${RouteOverlayRing.getCssBackground(arcs)};`;
     }
 
     /**
-     * @param {Number} width Pixels
-     * @param {Number} borderWidth Pixels; the border of the circle, which the ring goes around
-     * @returns {String} The CSS inset of the DOM ring
+     * @param width Pixels
+     * @param borderWidth Pixels; the border of the circle, which the ring goes around
+     * @returns The CSS inset of the DOM ring
      */
-    static getDomInset(width, borderWidth) {
+    static getDomInset(width: number, borderWidth: number): string {
         return `-${borderWidth + width}px`;
     }
 
     /**
      * Strokes the ring just outside a circle.
      *
-     * @param {CanvasRenderingContext2D} ctx
-     * @param {Number} x
-     * @param {Number} y
-     * @param {Number} radius The outer radius of the circle the ring goes around
-     * @param {Number} width
-     * @param {RouteOverlayRingArc[]} arcs
+     * @param radius The outer radius of the circle the ring goes around
      */
-    static drawOnCanvas(ctx, x, y, radius, width, arcs) {
+    static drawOnCanvas(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, width: number, arcs: RouteOverlayRingArc[]) {
         let canvasArcs = RouteOverlayRing.getArcs(arcs);
         let globalAlpha = ctx.globalAlpha;
 
@@ -88,11 +79,9 @@ export class RouteOverlayRing {
     }
 
     /**
-     * @param {RouteOverlayRingArc} arc
-     * @returns {String}
      * @private
      */
-    static _getCssColor(arc) {
+    static _getCssColor(arc: RouteOverlayRingArc): string {
         return arc.opacity >= 1 ? arc.color : `color-mix(in srgb, ${arc.color} ${Math.round(arc.opacity * 100)}%, transparent)`;
     }
 }

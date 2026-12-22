@@ -1,60 +1,47 @@
 import {c} from '../constants.ts';
 import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.ts';
-
-/** @typedef {import('../killzonevisuals/killzonevisual.ts').KillZoneVisualOwner} KillZoneVisualOwner */
-
-/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
+import type {KillZoneVisualOwner} from '../killzonevisuals/killzonevisual.ts';
+import type {RemoteMapObject} from '../mapobjectgroups/mapobjectgroup.ts';
+import type {Floor} from '../../types/mapping.d.ts';
 
 /**
  * One pull of a route overlay, as the {@see KillZoneVisual} that draws it sees it: an outline in the route's colour
  * and dash pattern, no fill, pushed further out the higher the route's slot so that routes pulling the same pack
  * draw nested outlines, and a chip with the pull number.
- *
- * @implements {KillZoneVisualOwner}
  */
-export class RouteOverlayPull {
+export class RouteOverlayPull implements KillZoneVisualOwner {
+    declare overlay: RouteOverlay;
+    declare killZone: RemoteMapObject;
+    declare id: string;
+
     /**
-     * @param {RouteOverlay} overlay
-     * @param {Object} killZone One of the killZones of the route's map context
+     * @param killZone One of the killZones of the route's map context
      */
-    constructor(overlay, killZone) {
-        /** @type {RouteOverlay} */
+    constructor(overlay: RouteOverlay, killZone: RemoteMapObject) {
         this.overlay = overlay;
         this.killZone = killZone;
-        /** @type {String} Never a number, so that it cannot be mistaken for the id of one of the map's own pulls */
+        /** Never a number, so that it cannot be mistaken for the id of one of the map's own pulls */
         this.id = `routeoverlay-${overlay.getSlot()}-${killZone.id}`;
     }
 
-    /**
-     * @returns {L.LayerGroup}
-     */
-    getVisualLayerGroup() {
+    getVisualLayerGroup(): L.LayerGroup {
         return this.overlay.layerGroup;
     }
 
-    /**
-     * @returns {{latLngs: [Number, Number][], labelDirection: L.Direction}}
-     */
-    getVisualPoints() {
+    getVisualPoints(): {latLngs: [number, number][], labelDirection: L.Direction} {
         return KillZoneGeometry.getPoints(
             this.overlay.map,
             this.killZone.enemies ?? [],
-            /** @type {Floor} */ (getState().getCurrentFloor()).id,
+            (getState().getCurrentFloor() as Floor).id,
             this._getKillArea()
         );
     }
 
-    /**
-     * @returns {Number}
-     */
-    getVisualMargin() {
+    getVisualMargin(): number {
         return c.map.routeOverlay.margin + (this.overlay.getSlot() * c.map.routeOverlay.marginStep);
     }
 
-    /**
-     * @returns {Object}
-     */
-    getVisualPolygonOptions() {
+    getVisualPolygonOptions(): L.PolylineOptions {
         let style = this.overlay.getStyle();
 
         return {
@@ -62,23 +49,20 @@ export class RouteOverlayPull {
             weight: c.map.routeOverlay.outlineWeight,
             opacity: 1,
             fill: false,
-            dashArray: style.dashArray,
+            dashArray: style.dashArray as string | undefined,
             interactive: false,
             pane: this.overlay.getPane(),
         };
     }
 
-    /**
-     * @returns {{text: String, color: String, spells: Spell[]}}
-     */
-    getVisualLabel() {
+    getVisualLabel(): {text: string, color: string, spells: Spell[]} {
         return {text: `${this.killZone.index}`, color: this.overlay.getStyle().color, spells: []};
     }
 
     /**
-     * @returns {Object} Leaflet tooltip options that put the chip at the route's angle from the middle of the pull
+     * @returns Leaflet tooltip options that put the chip at the route's angle from the middle of the pull
      */
-    getLabelTooltipOptions() {
+    getLabelTooltipOptions(): L.TooltipOptions {
         let angle = this.overlay.getStyle().chipAngle * Math.PI / 180;
         let distance = c.map.routeOverlay.chipDistance;
 
@@ -91,10 +75,9 @@ export class RouteOverlayPull {
     }
 
     /**
-     * @returns {{floorId: Number, lat: Number, lng: Number}|null}
      * @private
      */
-    _getKillArea() {
+    _getKillArea(): {floorId: number, lat: number, lng: number} | null {
         let killZone = this.killZone;
         if (killZone.floor_id === null || killZone.floor_id === undefined ||
             killZone.lat === null || killZone.lat === undefined ||

@@ -1,19 +1,22 @@
 import {StateManager} from '../statemanager.ts';
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {MapControl} from './mapcontrol.ts';
+import type {MapControlOptions} from './mapcontrol.ts';
 
 export class EnemyVisualControls extends MapControl {
-    constructor(map) {
+    declare domElement: HTMLElement | null;
+    declare mapControlOptions: MapControlOptions;
+
+    constructor(map: DungeonMap) {
         super(map);
 
         let self = this;
 
         this.map = map;
-        /** @type {HTMLElement|null} */
         this.domElement = null;
 
         this.mapControlOptions = {
-            onAdd: function (leafletMap) {
+            onAdd: function (leafletMap: L.Map) {
                 let template = Handlebars.templates['map_enemy_visuals_template'];
 
                 let data = $.extend({}, getHandlebarsDefaultVariables(), {
@@ -38,7 +41,7 @@ export class EnemyVisualControls extends MapControl {
         console.assert(this instanceof EnemyVisualControls, 'this is not EnemyVisualControls', this);
 
         // Code for the domElement
-        L.Control.domElement = L.Control.extend(this.mapControlOptions);
+        L.Control.domElement = L.Control.extend(this.mapControlOptions) as typeof L.Control.domElement;
 
         L.control.domElement = function (opts) {
             return new L.Control.domElement(opts);
@@ -47,7 +50,7 @@ export class EnemyVisualControls extends MapControl {
         this._mapControl = L.control.domElement({position: 'topright'}).addTo(this.map.leafletMap);
 
         // Add the leaflet draw control to the sidebar
-        let container = this._mapControl.getContainer();
+        let container = this._mapControl.getContainer()!;
         let $targetContainer = $('#map_enemy_visuals_container');
         $targetContainer.append(container);
 

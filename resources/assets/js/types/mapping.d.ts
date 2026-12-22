@@ -14,9 +14,10 @@ export interface Floor {
     id: number;
     index?: number;
     zoom_max?: number | null;
-    name?: string;
+    name: string;
     facade?: boolean;
     facade_navigation?: boolean;
+    default?: boolean | number;
     ingame_min_x: number;
     ingame_max_x: number;
     ingame_min_y: number;
@@ -84,6 +85,42 @@ export interface Npc {
     truesight: boolean;
     enemy_portrait_url: string;
     npc_healths?: NpcHealth[];
+    /** Set on a copy of the row for an NPC that has only part of its health */
+    percentage?: number;
+}
+
+export interface DungeonSpeedrunRequiredNpc {
+    id: number;
+    floor_id: number;
+    difficulty: number;
+    count: number;
+    dungeon_speedrun_required_npc_npcs: {npc_id: number}[];
+}
+
+export interface Faction {
+    id: number;
+    key: string;
+    name: string;
+    color: string;
+    icon_url: string;
+}
+
+export interface CharacterClass {
+    id: number;
+    class_id: number;
+    key: string;
+    name: string;
+    color: string;
+    icon_url: string;
+}
+
+export interface CharacterClassSpecialization {
+    id: number;
+    character_class_id: number;
+    specialization_id: number;
+    key: string;
+    name: string;
+    icon_url: string;
 }
 
 export interface RaidMarker {
@@ -95,6 +132,7 @@ export interface RaidMarker {
 export interface GameVersion {
     id: number;
     key: string;
+    name?: string;
 }
 
 export interface MappingVersion {
@@ -103,5 +141,9 @@ export interface MappingVersion {
     version: number;
     facade_enabled: boolean;
     timer_max_seconds: number;
+    enemy_forces_required: number;
+    enemy_forces_required_teeming: number;
+    enemy_forces_shrouded: number;
+    enemy_forces_shrouded_zul_gamux: number;
     game_version: GameVersion;
 }

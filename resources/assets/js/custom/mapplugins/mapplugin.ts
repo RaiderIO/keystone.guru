@@ -1,5 +1,7 @@
 export class MapPlugin {
-    constructor(map) {
+    declare map: DungeonMap;
+
+    constructor(map: DungeonMap) {
         this.map = map;
     }
 
@@ -11,7 +13,7 @@ export class MapPlugin {
 
     }
 
-    toggle(enabled) {
+    toggle(enabled: boolean) {
 
     }
 }

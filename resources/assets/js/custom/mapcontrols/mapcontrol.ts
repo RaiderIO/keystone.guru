@@ -1,8 +1,16 @@
 import {DungeonMap} from '../dungeonmap.js';
 import {Signalable} from '../signalable.ts';
 
+/** What a map control registers on L.Control with L.Control.extend() */
+export interface MapControlOptions {
+    onAdd: (leafletMap: L.Map) => HTMLElement;
+}
+
 export class MapControl {
-    constructor(map) {
+    declare map: DungeonMap;
+    declare _mapControl: L.Control | null;
+
+    constructor(map: DungeonMap) {
         console.assert(this instanceof MapControl, 'this is not MapControls', this);
         console.assert(map instanceof DungeonMap, 'map is not DungeonMap', map);
 

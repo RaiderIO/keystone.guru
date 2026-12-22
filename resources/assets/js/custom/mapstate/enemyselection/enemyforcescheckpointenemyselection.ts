@@ -21,8 +21,10 @@ import {EnemySelection} from './enemyselection.ts';
  *   reset(), which only the group's constructor calls), so their selectable flag and their
  *   `enemy:selected` registration survive.
  */
-export class EnemyForcesCheckpointEnemySelection extends EnemySelection {
-    constructor(map, sourceMapObject) {
+export class EnemyForcesCheckpointEnemySelection extends EnemySelection<EnemyForcesCheckpoint> {
+    declare snackbarId: string | null;
+
+    constructor(map: DungeonMap, sourceMapObject: EnemyForcesCheckpoint) {
         super(map, sourceMapObject);
 
         this.snackbarId = null;
@@ -46,12 +48,9 @@ export class EnemyForcesCheckpointEnemySelection extends EnemySelection {
 
     /**
      * Filters an enemy if it should be selected or not.
-     * @param {MapObject} source
-     * @param {Enemy} enemyCandidate
-     * @returns {boolean}
      * @protected
      */
-    _filter(source, enemyCandidate) {
+    _filter(source: EnemyForcesCheckpoint, enemyCandidate: Enemy): boolean {
         console.assert(this instanceof EnemyForcesCheckpointEnemySelection, 'this is not an EnemyForcesCheckpointEnemySelection', this);
         console.assert(source instanceof EnemyForcesCheckpoint, 'source is not an EnemyForcesCheckpoint', source);
         console.assert(enemyCandidate instanceof Enemy, 'enemyCandidate is not an Enemy', enemyCandidate);
@@ -122,7 +121,7 @@ export class EnemyForcesCheckpointEnemySelection extends EnemySelection {
     _refreshSnackbar() {
         console.assert(this instanceof EnemyForcesCheckpointEnemySelection, 'this is not an EnemyForcesCheckpointEnemySelection', this);
 
-        let enemyForcesCheckpoint = /** @type {EnemyForcesCheckpoint} */ (this.getMapObject());
+        let enemyForcesCheckpoint = this.getMapObject();
         let enemies = enemyForcesCheckpoint.getEnemies();
         let enemyForces = enemyForcesCheckpoint.getEnemyForces();
 

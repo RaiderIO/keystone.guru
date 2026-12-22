@@ -1,13 +1,13 @@
 import {Enemy} from '../../models/enemy.ts';
 import {MapObjectMapState} from '../mapobjectmapstate.ts';
 
-export class EnemySelection extends MapObjectMapState {
+export class EnemySelection<T extends MapObject | null = MapObject> extends MapObjectMapState<T> {
     static SIGNALS = Object.freeze({
         ...MapObjectMapState.SIGNALS,
         ENEMYSELECTION_ENEMYSELECTED: 'enemyselection:enemyselected',
     });
 
-    constructor(map, sourceMapObject) {
+    constructor(map: DungeonMap, sourceMapObject: T) {
         super(map, sourceMapObject);
     }
 
@@ -27,9 +27,8 @@ export class EnemySelection extends MapObjectMapState {
      * active. True for the admin mapping selections (patrol/MDT/checkpoint), where the border is the only
      * cue an enemy is clickable; false for the route editor's pull-building selections, which have their
      * own selection visuals. Override this rather than adding instanceof checks at the call sites.
-     * @returns {boolean}
      */
-    drawsEnemyEditBorder() {
+    drawsEnemyEditBorder(): boolean {
         return false;
     }
 
@@ -37,19 +36,17 @@ export class EnemySelection extends MapObjectMapState {
      * Filter function which should be overriden in implementing classes.
      * @param source MapObject
      * @param enemyCandidate Enemy
-     * @returns {boolean}
      * @protected
      */
-    _filter(source, enemyCandidate) {
+    _filter(source: T, enemyCandidate: Enemy): boolean {
         return true;
     }
 
     /**
      * Get the new icon that describes the way the enemy looks when being able to be selected.
-     * @returns {L.DivIcon|null}
      * @protected
      */
-    _getLayerIcon() {
+    _getLayerIcon(): L.DivIcon | null {
         return null;
     }
 
@@ -66,7 +63,7 @@ export class EnemySelection extends MapObjectMapState {
         // this._oldMapObjectIcon = this.sourceMapObject.layer.options.icon;
         // this.sourceMapObject.layer.setIcon(this._getLayerIcon());
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
         for (let key in enemyMapObjectGroup.objects) {
             let enemy = enemyMapObjectGroup.objects[key];
@@ -104,8 +101,8 @@ export class EnemySelection extends MapObjectMapState {
         // this.sourceMapObject.layer.setIcon(this._oldMapObjectIcon);
 
         // Revert all things we did to enemies
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
-        $.each(enemyMapObjectGroup.objects, function (i, /** @type {Enemy} */ enemy) {
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
+        $.each(enemyMapObjectGroup.objects, function (i, enemy: Enemy) {
             // Enemies no longer present themselves as selectable
             if (enemy.isSelectable()) {
                 enemy.setSelectable(false);
@@ -114,7 +111,7 @@ export class EnemySelection extends MapObjectMapState {
         });
 
         // Ok we're clear, may edit again (there's always something to edit because this EnemySelectionMapState was triggered by one)
-        if (this.map.editableLayers.getLayers().length > 0) {
+        if (this.map.editableLayers!.getLayers().length > 0) {
             $('.leaflet-draw-edit-edit').removeClass('leaflet-disabled').refreshTooltips();
             $('.leaflet-draw-edit-remove').removeClass('leaflet-disabled').refreshTooltips();
         }

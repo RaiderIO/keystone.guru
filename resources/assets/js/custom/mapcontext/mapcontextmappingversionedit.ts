@@ -1,16 +1,24 @@
 import {MapContextMappingVersion} from './mapcontextmappingversion.ts';
+import type {Floor} from '../../types/mapping.d.ts';
+import type {RemoteMapObject} from '../mapobjectgroups/mapobjectgroup.ts';
+import type {MapContextOptions, SelectValue} from './mapcontext.ts';
+
+export interface MapContextMappingVersionEditOptions extends MapContextOptions {
+    /** Every dungeon, with its untranslated name */
+    dungeonSelectValues?: SelectValue[];
+    /** Every floor of the dungeon, also the ones the editor does not show */
+    floors?: Floor[];
+}
 
 export class MapContextMappingVersionEdit extends MapContextMappingVersion {
-    constructor(options) {
+    declare _options: MapContextMappingVersionEditOptions;
+
+    constructor(options: MapContextMappingVersionEditOptions) {
         super(options);
     }
 
-    /**
-     *
-     * @returns {[]}
-     */
-    getMdtEnemies() {
-        return this._options.dungeon.enemiesMdt;
+    getMdtEnemies(): RemoteMapObject[] {
+        return this._options.dungeon.enemiesMdt!;
     }
 
     /**
@@ -19,35 +27,30 @@ export class MapContextMappingVersionEdit extends MapContextMappingVersion {
      *
      * @inheritDoc
      */
-    getFloorById(floorId) {
+    getFloorById(floorId: number): Floor | false {
         return this._getAllFloors().find(floor => floor.id === floorId) ?? false;
     }
 
     /**
      * @inheritDoc
-     * @param {Number|null} excludeFloorId
      */
-    getFloorSelectValues(excludeFloorId = null) {
+    getFloorSelectValues(excludeFloorId: number | null = null): SelectValue[] {
         return this._getAllFloors()
             .filter(floor => floor.id !== excludeFloorId)
             .map(floor => ({id: floor.id, name: lang.get(floor.name)}));
     }
 
     /**
-     * @returns {Object[]}
      * @private
      */
-    _getAllFloors() {
+    _getAllFloors(): Floor[] {
         return this._options.floors ?? this._options.visibleFloors ?? [];
     }
 
     /**
      * Every dungeon, by translated name.
-     *
-     * @param {Boolean} includeCurrentDungeon
-     * @returns {{id: Number, name: String}[]}
      */
-    getDungeonSelectValues(includeCurrentDungeon = true) {
+    getDungeonSelectValues(includeCurrentDungeon: boolean = true): SelectValue[] {
         return (this._options.dungeonSelectValues ?? [])
             .filter((dungeon) => includeCurrentDungeon || dungeon.id !== this._options.dungeon.id)
             .map((dungeon) => ({id: dungeon.id, name: lang.get(dungeon.name)}))

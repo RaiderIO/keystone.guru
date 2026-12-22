@@ -2,11 +2,14 @@ import {DungeonMap} from '../dungeonmap.js';
 import {Signalable} from '../signalable.ts';
 
 export class MapState extends Signalable {
-    constructor(map) {
+    declare map: DungeonMap;
+    declare _started: boolean;
+    declare _stopped: boolean;
+
+    constructor(map: DungeonMap) {
         super();
         console.assert(map instanceof DungeonMap, 'map is not a Map', map);
 
-        /** @type {DungeonMap} */
         this.map = map;
         this._started = false;
         this._stopped = false;
@@ -15,7 +18,7 @@ export class MapState extends Signalable {
         this._onBeforeUnload = this._onBeforeUnload.bind(this);
     }
 
-    _onBeforeUnload(event) {
+    _onBeforeUnload(event: BeforeUnloadEvent) {
         if (!this.shouldWarnUnsavedChanges()) {
             return;
         }
@@ -67,9 +70,8 @@ export class MapState extends Signalable {
     /**
      * Whether navigating away while this map state is active should warn the user that they may lose
      * changes. States that know their changes are already synced with the server should override this.
-     * @returns {boolean}
      */
-    shouldWarnUnsavedChanges() {
+    shouldWarnUnsavedChanges(): boolean {
         return true;
     }
 
@@ -81,9 +83,8 @@ export class MapState extends Signalable {
      * Whether enemy tooltips should be suppressed while this map state is active. Tooltips don't
      * play nice with the yellow selection border (editing) or enemy-selection click handling -
      * they fight for the same space and get in the way.
-     * @returns {boolean}
      */
-    disablesTooltips() {
+    disablesTooltips(): boolean {
         return false;
     }
 

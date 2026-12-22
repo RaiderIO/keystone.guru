@@ -1,8 +1,8 @@
 import {Enemy} from '../../models/enemy.ts';
 import {EnemySelection} from './enemyselection.ts';
 
-export class DungeonRouteSearchEnemySelection extends EnemySelection {
-    constructor(map, sourceMapObject) {
+export class DungeonRouteSearchEnemySelection extends EnemySelection<null> {
+    constructor(map: DungeonMap, sourceMapObject: null) {
         super(map, sourceMapObject);
     }
 
@@ -12,12 +12,9 @@ export class DungeonRouteSearchEnemySelection extends EnemySelection {
 
     /**
      * Filters an enemy if it should be selected or not.
-     * @param {Enemy} source
-     * @param {Enemy} enemyCandidate
-     * @returns {boolean}
      * @protected
      */
-    _filter(source, enemyCandidate) {
+    _filter(source: null, enemyCandidate: Enemy): boolean {
         console.assert(enemyCandidate instanceof Enemy, 'enemyCandidate is not an Enemy', enemyCandidate);
 
         return true;

@@ -1,10 +1,9 @@
 import {KillZone} from '../models/killzone.ts';
 import {MapObjectMapState} from './mapobjectmapstate.ts';
+import type {Floor} from '../../types/mapping.d.ts';
 
-/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
-
-export class AddKillZoneMapState extends MapObjectMapState {
-    constructor(map, killZone) {
+export class AddKillZoneMapState extends MapObjectMapState<KillZone> {
+    constructor(map: DungeonMap, killZone: KillZone) {
         super(map, killZone);
         console.assert(killZone instanceof KillZone, 'killZone is not a KillZone', killZone);
     }
@@ -23,7 +22,7 @@ export class AddKillZoneMapState extends MapObjectMapState {
 
     stop() {
         console.assert(this instanceof AddKillZoneMapState, 'this is not a AddKillZoneMapState', this);
-        this.sourceMapObject.floor_id = /** @type {Floor} */ (getState().getCurrentFloor()).id;
+        this.sourceMapObject.floor_id = (getState().getCurrentFloor() as Floor).id;
 
         super.stop();
     }

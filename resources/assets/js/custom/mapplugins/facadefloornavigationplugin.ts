@@ -2,10 +2,7 @@ import {c} from '../constants.ts';
 import {LatLng} from '../structs/latlng.ts';
 import {CoordinatesService} from '../coordinates/coordinatesservice.ts';
 import {MapPlugin} from './mapplugin.ts';
-
-/** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
-/** @typedef {import('../../types/mapping.d.ts').FloorUnion} FloorUnion */
-/** @typedef {import('../../types/mapping.d.ts').FloorUnionArea} FloorUnionArea */
+import type {Floor, FloorUnion, Vertex} from '../../types/mapping.d.ts';
 
 /**
  * On a facade floor with facade_navigation enabled, highlights the floor union under the mouse and opens the floor
@@ -13,14 +10,19 @@ import {MapPlugin} from './mapplugin.ts';
  * heatmap canvas may be layered on top of them and would swallow their events.
  */
 export class FacadeFloorNavigationPlugin extends MapPlugin {
-    constructor(map) {
+    declare layerGroup: L.LayerGroup | null;
+    declare hoveredFloorUnion: FloorUnion | null;
+    declare _coordinatesService: CoordinatesService | null;
+    declare _onMouseMoveRef: L.LeafletMouseEventHandlerFn;
+    declare _onMouseOutRef: () => void;
+    declare _onClickRef: L.LeafletMouseEventHandlerFn;
+
+    constructor(map: DungeonMap) {
         super(map);
 
-        /** @type {L.LayerGroup|null} */
         this.layerGroup = null;
-        /** @type {Object|null} The floor union currently highlighted */
+        /** The floor union currently highlighted */
         this.hoveredFloorUnion = null;
-        /** @type {CoordinatesService|null} */
         this._coordinatesService = null;
 
         this._onMouseMoveRef = this._onLeafletMapMouseMove.bind(this);
@@ -28,16 +30,13 @@ export class FacadeFloorNavigationPlugin extends MapPlugin {
         this._onClickRef = this._onLeafletMapClick.bind(this);
     }
 
-    /**
-     * @returns {Boolean}
-     */
-    isActive() {
+    isActive(): boolean {
         let state = getState();
         if (state.isMapAdmin() || !state.isCurrentDungeonFacadeEnabled()) {
             return false;
         }
 
-        let currentFloor = /** @type {Floor|false} */ (state.getCurrentFloor());
+        let currentFloor = state.getCurrentFloor() as Floor | false;
 
         return !!currentFloor && !!currentFloor.facade && !!currentFloor.facade_navigation;
     }
@@ -70,25 +69,22 @@ export class FacadeFloorNavigationPlugin extends MapPlugin {
     }
 
     /**
-     * @returns {CoordinatesService}
      * @private
      */
-    _getCoordinatesService() {
+    _getCoordinatesService(): CoordinatesService {
         return this._coordinatesService ??= new CoordinatesService(getState().getMapContext());
     }
 
     /**
-     * @param {Object} floorUnion
-     * @returns {Array<Array<{lat: Number, lng: Number}>>}
      * @private
      */
-    _getFloorUnionAreaVertices(floorUnion) {
+    _getFloorUnionAreaVertices(floorUnion: FloorUnion): Vertex[][] {
         let mapContext = getState().getMapContext();
         let floorUnionAreas = floorUnion.floor_union_areas ??
-            (/** @type {FloorUnionArea[]} */ (mapContext.getFloorUnionAreas() ?? [])).filter(floorUnionArea => floorUnionArea.floor_union_id === floorUnion.id);
+            (mapContext.getFloorUnionAreas() ?? []).filter(floorUnionArea => floorUnionArea.floor_union_id === floorUnion.id);
 
         return floorUnionAreas
-            .map(floorUnionArea => floorUnionArea._cachedVertices ??= CoordinatesService.parseVerticesJson(floorUnionArea.vertices_json))
+            .map(floorUnionArea => floorUnionArea._cachedVertices ??= CoordinatesService.parseVerticesJson(floorUnionArea.vertices_json!))
             .filter(vertices => vertices.length >= 3);
     }
 
@@ -96,15 +92,13 @@ export class FacadeFloorNavigationPlugin extends MapPlugin {
      * Same resolution order as CoordinatesService.convertFacadeMapLocationToMapLocation(), so the highlighted floor
      * is the floor a click navigates to.
      *
-     * @param {LatLng} latLng
-     * @returns {Object|null}
      * @private
      */
-    _getFloorUnionAtLatLng(latLng) {
+    _getFloorUnionAtLatLng(latLng: LatLng): FloorUnion | null {
         let coordinatesService = this._getCoordinatesService();
-        let floorId = latLng.getFloor().id;
+        let floorId = latLng.getFloor()!.id;
 
-        for (let floorUnion of /** @type {FloorUnion[]} */ (getState().getMapContext().getFloorUnions() ?? [])) {
+        for (let floorUnion of (getState().getMapContext().getFloorUnions() ?? [])) {
             if (floorUnion.floor_id !== floorId || floorUnion.target_floor_id === null) {
                 continue;
             }
@@ -120,19 +114,16 @@ export class FacadeFloorNavigationPlugin extends MapPlugin {
     }
 
     /**
-     * @param {L.LatLng} leafletLatLng
-     * @returns {LatLng}
      * @private
      */
-    _toLatLng(leafletLatLng) {
-        return new LatLng(leafletLatLng.lat, leafletLatLng.lng, /** @type {Floor} */ (getState().getCurrentFloor()));
+    _toLatLng(leafletLatLng: L.LatLng): LatLng {
+        return new LatLng(leafletLatLng.lat, leafletLatLng.lng, (getState().getCurrentFloor() as Floor));
     }
 
     /**
-     * @param {Object|null} floorUnion
      * @private
      */
-    _setHoveredFloorUnion(floorUnion) {
+    _setHoveredFloorUnion(floorUnion: FloorUnion | null) {
         if (this.hoveredFloorUnion === floorUnion) {
             return;
         }
@@ -153,7 +144,7 @@ export class FacadeFloorNavigationPlugin extends MapPlugin {
         for (let vertices of this._getFloorUnionAreaVertices(floorUnion)) {
             let polygon = L.polygon(vertices, c.map.facadefloornavigation.polygonOptions);
             if (targetFloor) {
-                polygon.bindTooltip(lang.get(targetFloor.name), /** @type {L.TooltipOptions} */ (c.map.facadefloornavigation.tooltipOptions));
+                polygon.bindTooltip(lang.get(targetFloor.name), (c.map.facadefloornavigation.tooltipOptions as L.TooltipOptions));
             }
 
             this.layerGroup.addLayer(polygon);
@@ -161,10 +152,9 @@ export class FacadeFloorNavigationPlugin extends MapPlugin {
     }
 
     /**
-     * @param {L.LeafletMouseEvent} event
      * @private
      */
-    _onLeafletMapMouseMove(event) {
+    _onLeafletMapMouseMove(event: L.LeafletMouseEvent) {
         if (this.map.getMapState() !== null) {
             this._setHoveredFloorUnion(null);
 
@@ -179,10 +169,9 @@ export class FacadeFloorNavigationPlugin extends MapPlugin {
     }
 
     /**
-     * @param {L.LeafletMouseEvent} event
      * @private
      */
-    _onLeafletMapClick(event) {
+    _onLeafletMapClick(event: L.LeafletMouseEvent) {
         if (this.map.getMapState() !== null) {
             return;
         }

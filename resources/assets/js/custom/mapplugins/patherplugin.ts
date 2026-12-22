@@ -1,8 +1,11 @@
 import {c} from '../constants.ts';
 import {MapPlugin} from './mapplugin.ts';
+import type {LeafletEvent, Pather, PatherCreatedEvent} from 'leaflet';
 
 export class PatherPlugin extends MapPlugin {
-    constructor(map) {
+    declare pather: Pather | null;
+
+    constructor(map: DungeonMap) {
         super(map);
 
         // Pather instance
@@ -14,15 +17,15 @@ export class PatherPlugin extends MapPlugin {
         let self = this;
 
         this.pather = new L.Pather();
-        this.pather.on('created', /** @param {import('leaflet').PatherCreatedEvent} patherEvent */ function (patherEvent) {
+        this.pather.on('created', function (patherEvent: LeafletEvent) {
             // Add the newly created polyline to our system
-            let mapObjectGroup = self.map.mapObjectGroupManager.getBrushlineMapObjectGroup();
+            let mapObjectGroup = self.map.mapObjectGroupManager.getBrushlineMapObjectGroup()!;
 
             // Create a new brushline
-            let points = [];
+            let points: [number, number][] = [];
 
             // Convert the latlngs into something the polyline constructor understands
-            let vertices = patherEvent.latLngs;
+            let vertices = (patherEvent as PatherCreatedEvent).latLngs;
             for (let i = 0; i < vertices.length; i++) {
                 let vertex = vertices[i];
                 points.push([vertex.lat, vertex.lng]);
@@ -34,7 +37,7 @@ export class PatherPlugin extends MapPlugin {
             object.save();
 
             // Remove it from Pather, we only use Pather for creating the actual layer
-            self.pather.removePath(patherEvent.polyline);
+            self.pather!.removePath((patherEvent as PatherCreatedEvent).polyline);
         });
         this.map.leafletMap.addLayer(this.pather);
         this.pather.setMode(L.Pather.MODE.VIEW);
@@ -53,7 +56,7 @@ export class PatherPlugin extends MapPlugin {
         }
     }
 
-    toggle(enabled) {
+    toggle(enabled: boolean) {
         console.assert(this instanceof PatherPlugin, 'this is not an instance of PatherPlugin', this);
 
         // May be null when initializing
@@ -80,7 +83,7 @@ export class PatherPlugin extends MapPlugin {
         console.assert(this instanceof PatherPlugin, 'this is not an instance of PatherPlugin', this);
         console.assert(this.pather instanceof L.Pather, 'this.pather is not a L.Pather', this.pather);
 
-        this.pather.setOptions({
+        this.pather!.setOptions({
             strokeWidth: c.map.polyline.defaultWeight,
             smoothFactor: 5,
             pathColour: c.map.polyline.defaultColor()
