@@ -1,16 +1,15 @@
 import {InlineCode} from '../inlinecode.ts';
 import {refreshTooltips} from '../layouts/app.ts';
 
-/**
- * @typedef {Object} ModalLazyOptions
- * @property {string} id
- * @property {string} ajax_url
- */
+export interface ModalLazyOptions {
+    id: string;
+    ajax_url: string;
+}
 
-/**
- * @property {ModalLazyOptions} options
- */
 export class ModalLazy extends InlineCode {
+    declare options: ModalLazyOptions;
+    /** The modal's contents are fetched the first time it is shown. */
+    declare loaded: boolean;
 
     activate() {
         super.activate();

@@ -1,22 +1,20 @@
 import {InlineCode} from '../inlinecode.ts';
 
-/**
- * @typedef {Object} DungeonRouteLiveSessionOptions
- * @property {string} stopLiveSessionSelector
- * @property {string} stoppedContainerSelector
- * @property {string} countdownSelector
- */
+export interface DungeonRouteLiveSessionOptions {
+    stopLiveSessionSelector: string;
+    stoppedContainerSelector: string;
+    countdownSelector: string;
+}
 
-/**
- * @property {DungeonRouteLiveSessionOptions} options
- */
 export class DungeonRouteLiveSession extends InlineCode {
+    declare options: DungeonRouteLiveSessionOptions;
+    declare stopLiveSessionInterval: ReturnType<typeof setInterval> | null;
 
     activate() {
 
         this.stopLiveSessionInterval = null;
 
-        let mapContext = /** @type {MapContextLiveSession} */ (getState().getMapContext());
+        let mapContext = (getState().getMapContext() as MapContextLiveSession);
 
         // If this session is soon expiring..
         if (mapContext.getExpiresInSeconds() !== null) {
@@ -40,14 +38,14 @@ export class DungeonRouteLiveSession extends InlineCode {
 
         let self = this;
         let tick = function () {
-            let minutesRemaining = Math.floor(/** @type {MapContextLiveSession} */ (getState().getMapContext()).getExpiresInSeconds() / 60);
+            let minutesRemaining = Math.floor((getState().getMapContext() as MapContextLiveSession).getExpiresInSeconds()! / 60);
 
             $(self.options.countdownSelector).html(
                 `Expires in ${minutesRemaining === 0 ? '<1' : minutesRemaining}m`
             );
 
             // Subtract a second
-            /** @type {MapContextLiveSession} */ (getState().getMapContext()).setExpiresInSeconds(/** @type {MapContextLiveSession} */ (getState().getMapContext()).getExpiresInSeconds() - 1);
+            (getState().getMapContext() as MapContextLiveSession).setExpiresInSeconds((getState().getMapContext() as MapContextLiveSession).getExpiresInSeconds()! - 1);
         };
 
         tick();
@@ -59,14 +57,14 @@ export class DungeonRouteLiveSession extends InlineCode {
      */
     _stopLiveSession() {
         let self = this;
-        let mapContext = /** @type {MapContextLiveSession} */ (getState().getMapContext());
+        let mapContext = (getState().getMapContext() as MapContextLiveSession);
 
         $.ajax({
             type: 'DELETE',
             url: `/ajax/${mapContext.getPublicKey()}/live/${mapContext.getLiveSessionPublicKey()}`,
             dataType: 'json',
             success: function (json) {
-                /** @type {MapContextLiveSession} */ (getState().getMapContext()).setExpiresInSeconds(parseInt(json.expires_in));
+                (getState().getMapContext() as MapContextLiveSession).setExpiresInSeconds(parseInt(json.expires_in));
                 self.startExpiresCountdown();
             }
         });

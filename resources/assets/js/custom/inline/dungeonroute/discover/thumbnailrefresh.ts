@@ -1,6 +1,8 @@
 export class ThumbnailRefresh {
 
-    constructor(selector = '.refresh_thumbnail') {
+    declare selector: string;
+
+    constructor(selector: string = '.refresh_thumbnail') {
         this.selector = selector;
     }
 

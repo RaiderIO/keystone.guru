@@ -1,44 +1,38 @@
+import type {ChartDataset} from 'chart.js';
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- * @typedef {Object} AdminToolsTelemetryOptions
- * @property {string} dataUrl
- * @property {string} range
- * @property {string} chartSelector
- * @property {string} averageLegendFormat
- * @property {string} maximumLegendFormat
- * @property {string} noDataText
- * @property {string} loadFailedText
- * @property {string} failuresLegend
- */
+export interface AdminToolsTelemetryOptions {
+    dataUrl: string;
+    range: string;
+    chartSelector: string;
+    averageLegendFormat: string;
+    maximumLegendFormat: string;
+    noDataText: string;
+    loadFailedText: string;
+    failuresLegend: string;
+}
 
-/**
- * @typedef {Object} AdminToolsTelemetryDataset
- * @property {string} label
- * @property {(number|null)[]} average
- * @property {(number|null)[]} maximum
- */
+export interface AdminToolsTelemetryDataset {
+    label: string;
+    average: (number | null)[];
+    maximum: (number | null)[];
+}
 
-/**
- * @typedef {Object} AdminToolsTelemetryResponse
- * @property {string[]} labels
- * @property {AdminToolsTelemetryDataset[]} datasets
- * @property {boolean} rollup
- * @property {string[]} failureLabels
- */
+export interface AdminToolsTelemetryResponse {
+    labels: string[];
+    datasets: AdminToolsTelemetryDataset[];
+    rollup: boolean;
+    failureLabels: string[];
+}
 
-/**
- * @property {AdminToolsTelemetryOptions} options
- */
 export class AdminToolsTelemetry extends InlineCode {
+    declare options: AdminToolsTelemetryOptions;
 
     /**
      * Chart.js has no categorical palette of its own, so lines are coloured by their index in this list. Ten
      * colours is well past the widest measurement (users, at five names) - beyond that they start repeating.
-     *
-     * @type {string[]}
      */
-    static COLORS = [
+    static COLORS: string[] = [
         '#4e9cd6', '#e8843c', '#5cb85c', '#d9534f', '#9b6bcc',
         '#c9a227', '#4bc0c0', '#e377c2', '#7f7f7f', '#17becf'
     ];
@@ -54,13 +48,12 @@ export class AdminToolsTelemetry extends InlineCode {
     }
 
     /**
-     * @param {JQuery} $canvas
      * @private
      */
-    _loadChart($canvas) {
+    _loadChart($canvas: JQuery) {
         let self = this;
 
-        let data = {
+        let data: {measurement: string, range: string, name?: string} = {
             measurement: $canvas.data('measurement'),
             range: this.options.range
         };
@@ -78,7 +71,7 @@ export class AdminToolsTelemetry extends InlineCode {
             url: this.options.dataUrl,
             dataType: 'json',
             data: data,
-            success: function (response) {
+            success: function (response: AdminToolsTelemetryResponse) {
                 if (response.labels.length === 0) {
                     self._replaceWithMessage($canvas, self.options.noDataText);
                     return;
@@ -96,23 +89,19 @@ export class AdminToolsTelemetry extends InlineCode {
      * Replaces a chart that has nothing to draw with the reason why, so an empty or failing card explains itself
      * instead of leaving a blank rectangle behind.
      *
-     * @param {JQuery} $canvas
-     * @param {string} message
      * @private
      */
-    _replaceWithMessage($canvas, message) {
-        $canvas.parent().html(/** @type {any} */ ($('<div/>')
+    _replaceWithMessage($canvas: JQuery, message: string) {
+        $canvas.parent().html(($('<div/>')
             .addClass('text-muted text-center h-100 d-flex align-items-center justify-content-center')
-            .text(message)));
+            .text(message) as any));
     }
 
     /**
-     * @param {JQuery} $canvas
-     * @param {AdminToolsTelemetryResponse} response
      * @private
      */
-    _renderChart($canvas, response) {
-        new Chart(/** @type {HTMLCanvasElement} */ ($canvas.get(0)).getContext('2d'), {
+    _renderChart($canvas: JQuery, response: AdminToolsTelemetryResponse) {
+        new Chart(($canvas.get(0) as HTMLCanvasElement).getContext('2d')!, {
             type: 'line',
             data: {
                 labels: response.labels,
@@ -136,13 +125,11 @@ export class AdminToolsTelemetry extends InlineCode {
     }
 
     /**
-     * @param {AdminToolsTelemetryResponse} response
-     * @returns {Object[]}
      * @private
      */
-    _buildDatasets(response) {
+    _buildDatasets(response: AdminToolsTelemetryResponse): ChartDataset<'line', (number | null)[]>[] {
         let self     = this;
-        let datasets = [];
+        let datasets: ChartDataset<'line', (number | null)[]>[] = [];
 
         $.each(response.datasets, function (index, dataset) {
             let color = AdminToolsTelemetry.COLORS[index % AdminToolsTelemetry.COLORS.length];
@@ -189,11 +176,9 @@ export class AdminToolsTelemetry extends InlineCode {
      * The marker takes the value of the run it belongs to rather than sitting on zero, so it stays inside the
      * y axis - which is not anchored to zero and often does not contain it at all.
      *
-     * @param {AdminToolsTelemetryResponse} response
-     * @returns {Object}
      * @private
      */
-    _buildFailureDataset(response) {
+    _buildFailureDataset(response: AdminToolsTelemetryResponse): ChartDataset<'line', (number | null)[]> {
         // A scheduler chart holds exactly one command, so its first dataset is that command's durations
         let averages      = response.datasets[0].average;
         let failureLabels = response.failureLabels;

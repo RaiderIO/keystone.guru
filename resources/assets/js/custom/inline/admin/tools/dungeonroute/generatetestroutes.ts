@@ -1,34 +1,50 @@
 import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocessor.ts';
+import type {AjaxBatchState, InlineCodeAjaxBatchProcessorOptions} from '../../../inlinecodeajaxbatchprocessor.ts';
 
-/**
- * @typedef {Object} AdminToolsDungeonRouteGenerateTestRoutesOptions
- * @property {string} generateBatchUrl
- * @property {string} deleteBatchUrl
- * @property {number} maxCount
- * @property {string} targetSelector
- * @property {string} countSelector
- * @property {string} publishedStateSelector
- * @property {string} deleteAllBtnSelector
- * @property {string} generatedCountSelector
- * @property {string} progressBarSelector
- * @property {string} progressLabelSelector
- * @property {string} logSelector
- * @property {string} startBtnSelector
- * @property {string} pauseBtnSelector
- * @property {string} resumeBtnSelector
- * @property {string} stopBtnSelector
- * @property {string} timerSelector
- * @property {string} etaSelector
- * @property {string} remainingCountSelector
- */
+export interface AdminToolsDungeonRouteGenerateTestRoutesOptions extends InlineCodeAjaxBatchProcessorOptions {
+    generateBatchUrl: string;
+    deleteBatchUrl: string;
+    maxCount: number;
+    targetSelector: string;
+    countSelector: string;
+    publishedStateSelector: string;
+    deleteAllBtnSelector: string;
+    generatedCountSelector: string;
+}
 
-/**
- * @property {AdminToolsDungeonRouteGenerateTestRoutesOptions} options
- */
+export interface GeneratedTestRoute {
+    public_key: string;
+    title: string;
+    url: string;
+    enemy_forces: number;
+}
+
+export interface GenerateTestRoutesBatchResponse {
+    processed: number;
+    dungeon: string;
+    routes: GeneratedTestRoute[];
+    enemy_forces_required: number;
+    generated_count: number;
+}
+
+export interface DeleteTestRoutesBatchResponse {
+    processed: number;
+    remaining: number;
+}
+
 export class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatchProcessor {
+    declare options: AdminToolsDungeonRouteGenerateTestRoutesOptions;
+
+    declare _mode: 'generate' | 'delete';
+    declare _runId: number;
+    declare _requestInFlight: boolean;
+    declare _dungeonIds: number[];
+    declare _currentIndex: number;
+    declare _params: {count?: number, published_state?: string};
+    declare _deleteTotal: number | null;
+    declare _processedSoFar: number;
 
     activate() {
-        /** @type {'generate'|'delete'} */
         this._mode            = 'generate';
         this._runId           = 0;
         this._requestInFlight = false;
@@ -47,7 +63,7 @@ export class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatc
     }
 
     _start() {
-        let count = parseInt($(this.options.countSelector).val());
+        let count = parseInt($(this.options.countSelector).val() as string);
         if (isNaN(count) || count < 1 || count > this.options.maxCount) {
             this._appendLog(lang.get('js.admin_generate_test_routes_invalid_count', {max: this.options.maxCount}) + '\n');
             return;
@@ -58,7 +74,7 @@ export class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatc
         this._currentIndex = 0;
         this._params       = {
             count: count,
-            published_state: $(this.options.publishedStateSelector).val(),
+            published_state: $(this.options.publishedStateSelector).val() as string,
         };
 
         this._begin(lang.get('js.admin_generate_test_routes_generating', {count: count, dungeons: this._dungeonIds.length}));
@@ -91,7 +107,7 @@ export class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatc
         this._appendLog('\n' + lang.get('js.admin_generate_test_routes_done') + '\n');
     }
 
-    _computeEtaSeconds(elapsedMs) {
+    _computeEtaSeconds(elapsedMs: number) {
         if (this._mode !== 'generate' || this._currentIndex <= 0) {
             return null;
         }
@@ -103,10 +119,9 @@ export class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatc
     /**
      * The page is used for more than one run, so a finished or stopped run hands the controls back.
      *
-     * @param {'idle'|'running'|'paused'|'stopped'|'completed'} state
      * @protected
      */
-    _setButtonState(state) {
+    _setButtonState(state: AjaxBatchState) {
         let buttonState = (state === 'completed' || state === 'stopped') ? 'idle' : state;
 
         super._setButtonState(buttonState);
@@ -114,10 +129,9 @@ export class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatc
     }
 
     /**
-     * @param {string} message
      * @private
      */
-    _begin(message) {
+    _begin(message: string) {
         this._runId++;
         this._state          = 'running';
         this._accumulatedMs  = 0;
@@ -148,12 +162,9 @@ export class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatc
     }
 
     /**
-     * @param {Object} ajaxOptions
-     * @param {(response: Object) => void} onSuccess
-     * @param {(response: Object) => void} onError
      * @private
      */
-    _request(ajaxOptions, onSuccess, onError) {
+    _request<TResponse>(ajaxOptions: JQuery.AjaxSettings, onSuccess: (response: TResponse) => void, onError: (xhr: JQuery.jqXHR) => void) {
         let self  = this;
         let runId = this._runId;
 
@@ -188,7 +199,7 @@ export class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatc
         let total = this._dungeonIds.length;
         this._setProgress(Math.round((this._currentIndex / total) * 100), this._currentIndex + ' / ' + total);
 
-        this._request({
+        this._request<GenerateTestRoutesBatchResponse>({
             url: this.options.generateBatchUrl,
             data: $.extend({dungeon_id: this._dungeonIds[this._currentIndex]}, this._params),
         }, function (response) {
@@ -224,7 +235,7 @@ export class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatc
     _deleteNext() {
         let self = this;
 
-        this._request({
+        this._request<DeleteTestRoutesBatchResponse>({
             url: this.options.deleteBatchUrl,
         }, function (response) {
             if (self._deleteTotal === null) {
@@ -254,11 +265,9 @@ export class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatc
     }
 
     /**
-     * @param {{public_key: string, title: string, url: string, enemy_forces: number}} route
-     * @param {number} enemyForcesRequired
      * @private
      */
-    _appendRoute(route, enemyForcesRequired) {
+    _appendRoute(route: GeneratedTestRoute, enemyForcesRequired: number) {
         let el = $(this.options.logSelector)[0];
         el.appendChild(document.createTextNode('  '));
         el.appendChild($('<a>', {href: route.url, target: '_blank', class: 'text-info'}).text(route.public_key)[0]);
@@ -266,19 +275,16 @@ export class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatc
     }
 
     /**
-     * @param {number} count
      * @private
      */
-    _setGeneratedCount(count) {
+    _setGeneratedCount(count: number) {
         $(this.options.generatedCountSelector).text(count.toLocaleString());
     }
 
     /**
-     * @param {Object} xhr
-     * @returns {string}
      * @private
      */
-    _errorMessage(xhr) {
+    _errorMessage(xhr: JQuery.jqXHR): string {
         return xhr.responseJSON ? (xhr.responseJSON.message || xhr.responseText) : xhr.responseText;
     }
 }

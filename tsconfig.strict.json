@@ -12,6 +12,7 @@
         "resources/assets/js/custom/enemyforces/**/*.ts",
         "resources/assets/js/custom/enemyvisuals/**/*.ts",
         "resources/assets/js/custom/iconvisuals/**/*.ts",
+        "resources/assets/js/custom/inline/**/*.ts",
         "resources/assets/js/custom/input/**/*.ts",
         "resources/assets/js/custom/killzonevisuals/**/*.ts",
         "resources/assets/js/custom/mapcontext/**/*.ts",

@@ -42,7 +42,7 @@ import {SearchInlineHeatmapBase} from '../../base/searchinlineheatmapbase.ts';
 /**
  * The heatmap sidebar of a dungeon, with the Mythic+ filter set.
  *
- * @property {HeatmapSearchOptions} options
+ * @extends {SearchInlineHeatmapBase<HeatmapSearchOptions>}
  */
 export class CommonMapsHeatmapSearchSidebar extends SearchInlineHeatmapBase {
 

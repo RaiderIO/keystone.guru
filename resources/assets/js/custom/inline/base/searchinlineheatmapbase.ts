@@ -1,49 +1,60 @@
 import {USER_ROLE_ADMIN, USER_ROLE_INTERNAL_TEAM, cookieDefaultAttributes} from '../../constants.ts';
+import type {HeatmapFloorData} from '../../mapplugins/heatplugin.ts';
 import {SearchInlineBase} from './searchinlinebase.ts';
 
-/**
- * @typedef {Object} HeatmapSearchBaseOptions
- * @property {String} stateCookie
- * @property {Number} defaultState
- * @property {Boolean} hideOnMove
- * @property {String} currentFiltersSelector
- * @property {String} loaderSelector
- * @property {Boolean} passThroughEverything
- * @property {Boolean} showDataSourceSnackbar
- *
- * @property {Number} minSamplesRequiredMin
- * @property {Number} minSamplesRequiredMax
- *
- * @property {String} enabledStateCookie
- * @property {String} enabledStateSelector
- *
- * @property {String} filterMinSamplesRequiredSelector
- *
- * @property {String[]} filterCollapseNames
- * @property {String} filterCookiePrefix
- *
- * @property {String} leafletHeatOptionsMinOpacitySelector
- * @property {String} leafletHeatOptionsMaxZoomSelector
- * @property {String} leafletHeatOptionsMaxSelector
- * @property {String} leafletHeatOptionsRadiusSelector
- * @property {String} leafletHeatOptionsBlurSelector
- * @property {String} leafletHeatOptionsGradientSelector
- * @property {String} leafletHeatOptionsPaneSelector
- *
- * @property {String} sidebarSelector
- * @property {String} sidebarToggleSelector
- * @property {String} sidebarScrollSelector
- * @property {String} anchor
- * @property {String} edit
- */
+/** The heatmap endpoint's answer. */
+export interface HeatmapSearchResponse {
+    data: HeatmapFloorData[];
+    data_type: string;
+    run_count: number;
+    weight_max: number | null;
+    grid_size_x: number;
+    grid_size_y: number;
+    /** The Raider.IO URL the data came from. */
+    url?: string;
+}
+
+export interface HeatmapSearchBaseOptions {
+    stateCookie: string;
+    /** Width in pixels from which the sidebar starts opened; null keeps it closed. */
+    defaultState: number | null;
+    hideOnMove: boolean | null;
+    currentFiltersSelector: string;
+    loaderSelector: string;
+    passThroughEverything: boolean;
+    showDataSourceSnackbar: boolean;
+    minSamplesRequiredMin: number;
+    minSamplesRequiredMax: number;
+    enabledStateCookie: string;
+    enabledStateSelector: string;
+    filterMinSamplesRequiredSelector: string;
+    filterCollapseNames: string[];
+    filterCookiePrefix: string;
+    leafletHeatOptionsMinOpacitySelector: string;
+    leafletHeatOptionsMaxZoomSelector: string;
+    leafletHeatOptionsMaxSelector: string;
+    leafletHeatOptionsRadiusSelector: string;
+    leafletHeatOptionsBlurSelector: string;
+    leafletHeatOptionsGradientSelector: string;
+    leafletHeatOptionsPaneSelector: string;
+    sidebarSelector: string;
+    sidebarToggleSelector: string;
+    sidebarScrollSelector: string;
+    anchor: string;
+    edit: boolean;
+}
 
 /**
  * The sidebar of a heatmap: everything but the filters it offers, which a subclass creates in _createFilters().
- *
- * @property {HeatmapSearchBaseOptions} options
  */
-export class SearchInlineHeatmapBase extends SearchInlineBase {
-    constructor(id, bladePath, options) {
+export class SearchInlineHeatmapBase<TOptions extends HeatmapSearchBaseOptions = HeatmapSearchBaseOptions> extends SearchInlineBase {
+    declare options: TOptions;
+    declare sidebar: Sidebar;
+    declare initializing: boolean;
+    declare _draggable: null;
+    declare map: DungeonMap;
+
+    constructor(id: string, bladePath: string, options: TOptions) {
         super(new SearchHandlerHeatmap($.extend({}, {
             loaderSelector: options.loaderSelector,
         }, options)), id, bladePath, options);
@@ -62,8 +73,8 @@ export class SearchInlineHeatmapBase extends SearchInlineBase {
         if (this.options.passThroughEverything) {
             for (let key in this.filters) {
                 // If the filter uses the DOM, tell it to not to and just pass through everything - save values internally
-                if (typeof /** @type {any} */ (this.filters[key]).setPassThrough === 'function') {
-                    /** @type {any} */ (this.filters[key]).setPassThrough(true);
+                if (typeof (this.filters[key] as any).setPassThrough === 'function') {
+                    (this.filters[key] as any).setPassThrough(true);
                 }
             }
         }
@@ -78,11 +89,9 @@ export class SearchInlineHeatmapBase extends SearchInlineBase {
     }
 
     /**
-     * @returns {Object<string, SearchFilter>} The filters this sidebar offers, keyed by the request parameter they
-     * fill.
-     * @protected
+     * @returns The filters this sidebar offers, keyed by the request parameter they fill.
      */
-    _createFilters() {
+    protected _createFilters(): Record<string, SearchFilter> {
         console.error('SearchInlineHeatmapBase::_createFilters() must be implemented by a subclass');
 
         return {};
@@ -91,10 +100,8 @@ export class SearchInlineHeatmapBase extends SearchInlineBase {
     /**
      * Applies the side effects of the filters that were just restored without firing their change events. Restoring
      * a radio doesn't fire its change event, so whatever its change handler shows or hides must be applied by hand.
-     *
-     * @protected
      */
-    _applyFilterVisibility() {
+    protected _applyFilterVisibility() {
 
     }
 
@@ -145,12 +152,12 @@ export class SearchInlineHeatmapBase extends SearchInlineBase {
 
     _redrawHeatmap() {
         let options = {
-            minOpacity: parseFloat($(this.options.leafletHeatOptionsMinOpacitySelector).val()),
-            maxZoom: parseFloat($(this.options.leafletHeatOptionsMaxZoomSelector).val()),
-            max: parseFloat($(this.options.leafletHeatOptionsMaxSelector).val()),
-            radius: parseInt($(this.options.leafletHeatOptionsRadiusSelector).val()),
-            blur: parseInt($(this.options.leafletHeatOptionsBlurSelector).val()),
-            gradient: JSON.parse($(this.options.leafletHeatOptionsGradientSelector).val()),
+            minOpacity: parseFloat($(this.options.leafletHeatOptionsMinOpacitySelector).val() as string),
+            maxZoom: parseFloat($(this.options.leafletHeatOptionsMaxZoomSelector).val() as string),
+            max: parseFloat($(this.options.leafletHeatOptionsMaxSelector).val() as string),
+            radius: parseInt($(this.options.leafletHeatOptionsRadiusSelector).val() as string),
+            blur: parseInt($(this.options.leafletHeatOptionsBlurSelector).val() as string),
+            gradient: JSON.parse($(this.options.leafletHeatOptionsGradientSelector).val() as string),
             pane: $(this.options.leafletHeatOptionsPaneSelector).val(),
         };
         console.log('Redrawing heatmap', options);
@@ -159,24 +166,18 @@ export class SearchInlineHeatmapBase extends SearchInlineBase {
 
     /**
      * Makes sure that if week 1 and 7 are selected, all weeks in between are selected as well.
-     *
-     * @param {String} selector
-     * @protected
      */
-    _selectWeeksInBetween(selector) {
+    protected _selectWeeksInBetween(selector: string) {
         let $select = $(selector);
-        let val = /** @type {string[]} */ ($select.val());
+        let val = ($select.val() as string[]);
         let min = parseInt(val[0]), max = parseInt(val[val.length - 1]);
-        let weeks = [];
+        let weeks: number[] = [];
         for (let i = min; i <= max; i++) {
             weeks.push(i);
         }
-        $select.val(weeks);
+        $select.val(weeks as unknown as string[]);
     }
 
-    /**
-     *
-     */
     activate() {
         super.activate();
         console.assert(this instanceof SearchInlineHeatmapBase, 'this is not a SearchInlineHeatmapBase', this);
@@ -195,7 +196,7 @@ export class SearchInlineHeatmapBase extends SearchInlineBase {
 
         this.sidebar.activate();
 
-        if (this.options.defaultState > 1 && $('#map').width() > this.options.defaultState) {
+        if (this.options.defaultState! > 1 && $('#map').width()! > this.options.defaultState!) {
             this.sidebar.showSidebar();
         }
 
@@ -208,7 +209,7 @@ export class SearchInlineHeatmapBase extends SearchInlineBase {
         this._search();
     }
 
-    searchWithFilters(filters) {
+    searchWithFilters(filters: Record<string, string>) {
         this._restoreFiltersFromQueryParams(filters);
 
         // Same as in activate(): restoring a radio doesn't fire its change event, so its side effects must be applied
@@ -221,14 +222,14 @@ export class SearchInlineHeatmapBase extends SearchInlineBase {
         refreshSelectPickers();
     }
 
-    _toggleHeatmap(enabled) {
+    _toggleHeatmap(enabled: boolean) {
         console.assert(this instanceof SearchInlineHeatmapBase, 'this is not a SearchInlineHeatmapBase', this);
         this.map.pluginHeat.toggle(enabled);
 
         Cookies.set(this.options.enabledStateCookie, (enabled ? 1 : 0) + '', cookieDefaultAttributes);
     }
 
-    _search() {
+    protected _search() {
         console.assert(this instanceof SearchInlineHeatmapBase, 'this is not a SearchInlineHeatmapBase', this);
 
         if (this.initializing) {
@@ -236,7 +237,7 @@ export class SearchInlineHeatmapBase extends SearchInlineBase {
         }
 
         super._search({
-            success: function (json) {
+            success: function (json: HeatmapSearchResponse) {
                 getState().getDungeonMap().pluginHeat.setRawLatLngsPerFloor(
                     json.data,
                     json.data_type,
@@ -255,9 +256,6 @@ export class SearchInlineHeatmapBase extends SearchInlineBase {
         }, ['dungeonId']);
     }
 
-    /**
-     *
-     */
     cleanup() {
         console.assert(this instanceof SearchInlineHeatmapBase, 'this is not a SearchInlineHeatmapBase', this);
 

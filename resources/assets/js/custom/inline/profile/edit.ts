@@ -2,24 +2,21 @@ import {copyToClipboard} from '../../util.ts';
 import {InlineCode} from '../inlinecode.ts';
 import {defaultAjaxErrorFn, showSuccessNotification} from '../layouts/app.ts';
 
-/**
- * @typedef {Object} ProfileEditOptions
- * @property {string} userReportsTableSelector
- * @property {string} adFreeGiveawayTableSelector
- * @property {string} adFreeGiveawayCheckboxSelector
- * @property {string} echoColorSelector
- * @property {string} classColorSelector
- * @property {string} publicProfileUrlSelector
- * @property {string} publicProfileUrlCopyToClipboardSelector
- * @property {string} subscriptionsTableSelector
- * @property {string} subscriptionsEmptySelector
- * @property {string} subscriptionUnfollowSelector
- */
+export interface ProfileEditOptions {
+    userReportsTableSelector: string;
+    adFreeGiveawayTableSelector: string;
+    adFreeGiveawayCheckboxSelector: string;
+    echoColorSelector: string;
+    classColorSelector: string;
+    publicProfileUrlSelector: string;
+    publicProfileUrlCopyToClipboardSelector: string;
+    subscriptionsTableSelector: string;
+    subscriptionsEmptySelector: string;
+    subscriptionUnfollowSelector: string;
+}
 
-/**
- * @property {ProfileEditOptions} options
- */
 export class ProfileEdit extends InlineCode {
+    declare options: ProfileEditOptions;
 
     activate() {
         super.activate();
@@ -33,7 +30,7 @@ export class ProfileEdit extends InlineCode {
 
         $(this.options.publicProfileUrlCopyToClipboardSelector).unbind('click').bind('click', function () {
             let $publicProfileUrl = $(self.options.publicProfileUrlSelector);
-            copyToClipboard($publicProfileUrl.val(), $publicProfileUrl);
+            copyToClipboard($publicProfileUrl.val()!, $publicProfileUrl);
         });
 
         this._setupSubscriptions();

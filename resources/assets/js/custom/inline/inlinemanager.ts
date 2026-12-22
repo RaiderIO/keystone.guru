@@ -1,32 +1,38 @@
 import {InlineCode} from './inlinecode.ts';
+import type {InlineCodeOptions} from './inlinecode.ts';
 import {INLINE_CODE_CLASSES} from './inlineregistry.ts';
 
 export class InlineManager {
 
+    declare _registry: Readonly<Record<string, typeof InlineCode>>;
+    declare _inlineCode: Record<string, InlineCode>;
+    declare _activatedInlineCode: Record<string, InlineCode>;
+    declare _dependencies: Record<string, string[]>;
+    declare _dependenciesById: Record<string, string[]>;
+
     /**
-     * @param {Readonly<Record<string, typeof InlineCode>>} registry Blade path => inline code class
+     * @param registry Blade path => inline code class
      */
-    constructor(registry = INLINE_CODE_CLASSES) {
+    constructor(registry: Readonly<Record<string, typeof InlineCode>> = INLINE_CODE_CLASSES) {
         this._registry = registry;
 
         //  Array containing all inline code instances
-        this._inlineCode = [];
+        this._inlineCode = [] as unknown as Record<string, InlineCode>;
 
-        this._activatedInlineCode = [];
+        this._activatedInlineCode = [] as unknown as Record<string, InlineCode>;
 
         // Key: this ID depends on these blade paths to be loaded
-        this._dependencies = [];
+        this._dependencies = [] as unknown as Record<string, string[]>;
         // Key: these IDs need to activate these IDs when loaded
-        this._dependenciesById = [];
+        this._dependenciesById = [] as unknown as Record<string, string[]>;
     }
 
     /**
      * Checks if this ID has its dependencies loaded yet
      *
-     * @param {string} id
      * @private
      */
-    _hasDependenciesLoadedById(id) {
+    _hasDependenciesLoadedById(id: string) {
         let numDependencies = 0;
         let loadedDependencies = 0;
 
@@ -51,10 +57,9 @@ export class InlineManager {
     /**
      * Checks if this blade path has its dependencies loaded yet
      *
-     * @param {string} bladePath
      * @private
      */
-    _hasDependenciesLoaded(bladePath) {
+    _hasDependenciesLoaded(bladePath: string) {
         let numDependencies = 0;
         let loadedDependencies = 0;
 
@@ -76,21 +81,14 @@ export class InlineManager {
         return numDependencies === loadedDependencies;
     }
 
-    /**
-     * @param {string} id
-     * @returns {InlineCode}
-     */
-    getInlineCodeById(id) {
+    getInlineCodeById(id: string): InlineCode {
         return this._inlineCode[id];
     }
 
     /**
      * Get the loaded inline code for a specific blade's path.
-     *
-     * @param {string} bladePath
-     * @returns {InlineCode|InlineCode[]}
      */
-    getInlineCode(bladePath) {
+    getInlineCode(bladePath: string): InlineCode | InlineCode[] {
         let result = [];
 
         for (let index in this._inlineCode) {
@@ -110,12 +108,8 @@ export class InlineManager {
 
     /**
      * Initializes a specific piece of inline code for a blade file; this code is not activated yet!
-     *
-     * @param {string} id
-     * @param {string} bladePath
-     * @param {{dependencies?: string[], dependenciesById?: string[]} & Object<string, any>} options
      */
-    init(id, bladePath, options) {
+    init(id: string, bladePath: string, options: InlineCodeOptions) {
         console.log(id, bladePath, options);
 
         if (!Object.hasOwn(this._registry, bladePath)) {
@@ -165,10 +159,8 @@ export class InlineManager {
 
     /**
      * Activates loaded inline code.
-     *
-     * @param {string|null} id
      */
-    activate(id) {
+    activate(id: string) {
         // console.warn(`Loading ${bladePath}, dependencies are loaded`);
         let code = this.getInlineCodeById(id);
         if (!(code instanceof InlineCode)) {

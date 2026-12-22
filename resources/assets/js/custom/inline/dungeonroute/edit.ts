@@ -1,20 +1,19 @@
 import {SettingsTabRoute} from '../common/maps/editsidebar/settingstabroute.js';
 import {InlineCode} from '../inlinecode.ts';
 
-/**
- * @typedef {Object} DungeonRouteEditOptions
- * @property {Object} dungeonroute
- * @property {number} levelMin
- * @property {number} levelMax
- * @property {boolean} [noUI]
- */
+export interface DungeonRouteEditOptions {
+    /** Absent on the embed page, which passes no options at all. */
+    dungeonroute?: {level_min: number, level_max: number};
+    levelMin?: number;
+    levelMax?: number;
+    noUI?: boolean;
+}
 
-/**
- * @property {DungeonRouteEditOptions} options
- */
 export class DungeonRouteEdit extends InlineCode {
+    declare options: DungeonRouteEditOptions;
+    declare settingsTabRoute: SettingsTabRoute;
 
-    constructor(id, bladePath, options) {
+    constructor(id: string, bladePath: string, options: DungeonRouteEditOptions) {
         super(id, bladePath, options);
 
 

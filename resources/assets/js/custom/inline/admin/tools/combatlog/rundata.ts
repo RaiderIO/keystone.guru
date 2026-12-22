@@ -1,27 +1,25 @@
 import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocessor.ts';
+import type {InlineCodeAjaxBatchProcessorOptions} from '../../../inlinecodeajaxbatchprocessor.ts';
 
-/**
- * @typedef {Object} AdminToolsCombatLogRunDataOptions
- * @property {string} pruneBatchUrl
- * @property {string} seasonsFormSelector
- * @property {number} minId
- * @property {number} maxId
- * @property {number} chunkSize
- * @property {string} progressBarSelector
- * @property {string} progressLabelSelector
- * @property {string} logSelector
- * @property {string} startBtnSelector
- * @property {string} pauseBtnSelector
- * @property {string} resumeBtnSelector
- * @property {string} stopBtnSelector
- * @property {string} timerSelector
- * @property {string} remainingCountSelector
- */
+export interface AdminToolsCombatLogRunDataOptions extends InlineCodeAjaxBatchProcessorOptions {
+    pruneBatchUrl: string;
+    seasonsFormSelector: string;
+    minId: number;
+    maxId: number;
+    chunkSize: number;
+}
 
-/**
- * @property {AdminToolsCombatLogRunDataOptions} options
- */
+/** A range of ids, both ends included. */
+export interface CombatLogRunDataChunk {
+    min: number;
+    max: number;
+}
+
 export class AdminToolsCombatLogRunData extends InlineCodeAjaxBatchProcessor {
+    declare options: AdminToolsCombatLogRunDataOptions;
+    declare _chunks: CombatLogRunDataChunk[];
+    declare _currentIndex: number;
+    declare _prunedSoFar: number;
 
     activate() {
         this._chunks       = [];
@@ -65,7 +63,7 @@ export class AdminToolsCombatLogRunData extends InlineCodeAjaxBatchProcessor {
         this._appendLog('\nDone — all selected seasons pruned. Total pruned: ' + this._prunedSoFar.toLocaleString() + ' rows.');
     }
 
-    _computeEtaSeconds(elapsedMs) {
+    _computeEtaSeconds(elapsedMs: number) {
         if (this._currentIndex <= 0) {
             return null;
         }
@@ -75,18 +73,16 @@ export class AdminToolsCombatLogRunData extends InlineCodeAjaxBatchProcessor {
         return Math.floor((msPerChunk * remaining) / 1000);
     }
 
-    /** @returns {string[]} */
-    _selectedSeasons() {
+    _selectedSeasons(): string[] {
         return $(this.options.seasonsFormSelector).map(function () {
-            return $(this).val();
+            return $(this).val() as string;
         }).get();
     }
 
     /**
-     * @returns {Array<{min: number, max: number}>}
      * @private
      */
-    _buildChunks() {
+    _buildChunks(): CombatLogRunDataChunk[] {
         let chunks = [];
         for (let start = this.options.maxId; start >= this.options.minId; start -= this.options.chunkSize) {
             chunks.push({
@@ -98,10 +94,9 @@ export class AdminToolsCombatLogRunData extends InlineCodeAjaxBatchProcessor {
     }
 
     /**
-     * @param {string[]} seasons
      * @private
      */
-    _runNext(seasons) {
+    _runNext(seasons: string[]) {
         if (this._state !== 'running') {
             return;
         }

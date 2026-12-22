@@ -276,9 +276,9 @@ export class CommonMapsMap extends InlineCode {
      */
     _initDungeonMap() {
         if (getState().isMapAdmin()) {
-            this._dungeonMap = new AdminDungeonMap('map', this.options);
+            this._dungeonMap = new AdminDungeonMap('map', /** @type {import('../../../dungeonmap.js').DungeonMapOptions} */ (this.options));
         } else {
-            this._dungeonMap = new DungeonMap('map', this.options);
+            this._dungeonMap = new DungeonMap('map', /** @type {import('../../../dungeonmap.js').DungeonMapOptions} */ (this.options));
         }
 
         if (this.options.sandbox) {

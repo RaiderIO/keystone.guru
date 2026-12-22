@@ -1,5 +1,23 @@
 import {InlineCode} from './inlinecode.ts';
 
+export type AjaxBatchState = 'idle' | 'running' | 'paused' | 'stopped' | 'completed';
+
+export interface InlineCodeAjaxBatchProcessorOptions {
+    progressBarSelector: string;
+    progressLabelSelector: string;
+    logSelector: string;
+    startBtnSelector: string;
+    pauseBtnSelector: string;
+    stopBtnSelector: string;
+    timerSelector: string;
+    /** When given, a Resume button is wired up. */
+    resumeBtnSelector?: string;
+    /** When given, the ETA is displayed next to the timer. */
+    etaSelector?: string;
+    /** When given, updated by the subclass via _setRemainingCount(). */
+    remainingCountSelector?: string;
+}
+
 /**
  * Base class for admin tools that execute a long-running operation as a series of
  * AJAX batch requests, with a progress bar, elapsed timer, start/pause/stop controls,
@@ -11,23 +29,16 @@ import {InlineCode} from './inlinecode.ts';
  * Subclasses may override:
  *   - _resume()         called when the Resume button is clicked (default: restart timer + re-enter running state)
  *   - _complete()       called when the last batch finishes
- *   - _computeEtaSeconds(elapsedMs)  return remaining seconds for ETA display, or null to show '–'
- *
- * Required options (all subclasses must provide these selectors):
- *   progressBarSelector, progressLabelSelector, logSelector,
- *   startBtnSelector, pauseBtnSelector, stopBtnSelector, timerSelector
- *
- * Optional options:
- *   resumeBtnSelector   — if provided, a Resume button is wired up
- *   etaSelector         — if provided, ETA is displayed next to the timer
- *   remainingCountSelector — if provided, updated by the subclass via _setRemainingCount()
- *
- * @property {Object} options
+ *   - _computeEtaSeconds(elapsedMs: number)  return remaining seconds for ETA display, or null to show '–'
  */
 export class InlineCodeAjaxBatchProcessor extends InlineCode {
+    declare options: InlineCodeAjaxBatchProcessorOptions;
+    declare _state: AjaxBatchState;
+    declare _accumulatedMs: number;
+    declare _segmentStart: number | null;
+    declare _timerInterval: ReturnType<typeof setInterval> | null;
 
     activate() {
-        /** @type {'idle'|'running'|'paused'|'stopped'|'completed'} */
         this._state         = 'idle';
         this._accumulatedMs = 0;
         this._segmentStart  = null;
@@ -67,10 +78,9 @@ export class InlineCodeAjaxBatchProcessor extends InlineCode {
      * Returns the estimated remaining seconds, or null to show '–'.
      * Only called when options.etaSelector is provided.
      *
-     * @param {number} elapsedMs   total elapsed milliseconds so far
-     * @returns {number|null}
+     * @param elapsedMs total elapsed milliseconds so far
      */
-    _computeEtaSeconds(elapsedMs) { // eslint-disable-line no-unused-vars
+    _computeEtaSeconds(elapsedMs: number): number | null { // eslint-disable-line no-unused-vars
         return null;
     }
 
@@ -95,10 +105,9 @@ export class InlineCodeAjaxBatchProcessor extends InlineCode {
     /**
      * Call from an AJAX error handler to automatically pause and surface the error.
      *
-     * @param {string} message
      * @protected
      */
-    _onError(message) {
+    _onError(message: string) {
         this._appendLog('\nError: ' + message + '\n');
         this._state = 'paused';
         this._pauseTimerSegment();
@@ -108,10 +117,9 @@ export class InlineCodeAjaxBatchProcessor extends InlineCode {
     // ── Button state ──────────────────────────────────────────────────────────
 
     /**
-     * @param {'idle'|'running'|'paused'|'stopped'|'completed'} state
      * @protected
      */
-    _setButtonState(state) {
+    _setButtonState(state: AjaxBatchState) {
         $(this.options.startBtnSelector).toggleClass('d-none', state !== 'idle');
         $(this.options.pauseBtnSelector).toggleClass('d-none', state !== 'running');
         $(this.options.stopBtnSelector).toggleClass('d-none', state === 'idle' || state === 'completed' || state === 'stopped');
@@ -140,7 +148,7 @@ export class InlineCodeAjaxBatchProcessor extends InlineCode {
             this._segmentStart  = null;
         }
 
-        clearInterval(this._timerInterval);
+        clearInterval(this._timerInterval!);
         this._timerInterval = null;
         this._updateTimerDisplay();
     }
@@ -158,11 +166,9 @@ export class InlineCodeAjaxBatchProcessor extends InlineCode {
     }
 
     /**
-     * @param {number} totalSeconds
-     * @returns {string}
      * @private
      */
-    _formatDuration(totalSeconds) {
+    _formatDuration(totalSeconds: number): string {
         let h = Math.floor(totalSeconds / 3600);
         let m = Math.floor((totalSeconds % 3600) / 60);
         let s = totalSeconds % 60;
@@ -172,11 +178,10 @@ export class InlineCodeAjaxBatchProcessor extends InlineCode {
     // ── Progress & log ────────────────────────────────────────────────────────
 
     /**
-     * @param {number} percent   0–100
-     * @param {string} label
+     * @param percent 0–100
      * @protected
      */
-    _setProgress(percent, label) {
+    _setProgress(percent: number, label: string) {
         $(this.options.progressBarSelector)
             .css('width', percent + '%')
             .attr('aria-valuenow', percent);
@@ -186,10 +191,9 @@ export class InlineCodeAjaxBatchProcessor extends InlineCode {
     /**
      * Updates the remaining-count display if options.remainingCountSelector is set.
      *
-     * @param {number} count
      * @protected
      */
-    _setRemainingCount(count) {
+    _setRemainingCount(count: number) {
         if (this.options.remainingCountSelector) {
             $(this.options.remainingCountSelector).text(count.toLocaleString());
         }
@@ -198,10 +202,9 @@ export class InlineCodeAjaxBatchProcessor extends InlineCode {
     /**
      * Appends text to the log without reading back its content (avoids O(n²) DOM thrash).
      *
-     * @param {string} text
      * @protected
      */
-    _appendLog(text) {
+    _appendLog(text: string) {
         let el = $(this.options.logSelector)[0];
         el.appendChild(document.createTextNode(text));
         el.scrollTop = el.scrollHeight;

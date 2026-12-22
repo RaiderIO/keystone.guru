@@ -1,35 +1,34 @@
-/**
- * @typedef {Object} TableViewColumn
- * @property {string} name
- * @property {string} width
- * @property {string} [className]
- * @property {boolean} [clickable]
- * @property {*} [defaultSearch]
- */
+export interface TableViewColumn {
+    name: string;
+    width: string;
+    className?: string;
+    clickable?: boolean;
+    defaultSearch?: string | number | string[];
+}
 
-/**
- * Any of the views below, with the methods only some of them have.
- *
- * @typedef {TableView & {
- *     setUser?: (user: Object) => void,
- *     setTeamPublicKey?: (value: string|null) => void,
- *     getTeamPublicKey?: () => string|null,
- *     setIsUserModerator?: (value: boolean) => void,
- *     isUserModerator?: () => boolean,
- *     setCanRemoveOwnRoutes?: (value: boolean) => void
- * }} AnyTableView
- */
+/** The user whose routes a view lists. */
+export interface TableViewUser {
+    id: number;
+}
+
+/** Any of the views below, with the methods only some of them have. */
+export type AnyTableView = TableView & {
+    setUser?: (user: TableViewUser) => void;
+    setTeamPublicKey?: (value: string | null) => void;
+    getTeamPublicKey?: () => string | null;
+    setIsUserModerator?: (value: boolean) => void;
+    isUserModerator?: () => boolean;
+    setCanRemoveOwnRoutes?: (value: boolean) => void
+};
 
 export class TableView {
+    declare _columns: Record<string, TableViewColumn[]>;
+
     constructor() {
-        /** @type {Object<string, TableViewColumn[]>} */
         this._columns = {};
     }
 
-    /**
-     * @returns {Object<string, *>}
-     */
-    getAjaxParameters() {
+    getAjaxParameters(): Record<string, any> {
         return {};
     }
 
@@ -39,10 +38,8 @@ export class TableView {
 
     /**
      * Get the names of the columns that should be displayed for this TableView.
-     * @param view
-     * @returns {*}
      */
-    getColumns(view) {
+    getColumns(view: string): TableViewColumn[] {
         return this._columns[view];
     }
 }
@@ -111,10 +108,7 @@ export class ProfileTableView extends TableView {
         };
     }
 
-    /**
-     * @returns {Object<string, *>}
-     */
-    getAjaxParameters() {
+    getAjaxParameters(): Record<string, any> {
         return {mine: 1};
     }
 
@@ -124,6 +118,8 @@ export class ProfileTableView extends TableView {
 }
 
 export class UserProfileTableView extends TableView {
+    declare _user: TableViewUser | null;
+
     constructor() {
         super();
 
@@ -153,11 +149,8 @@ export class UserProfileTableView extends TableView {
         };
     }
 
-    /**
-     * @returns {Object<string, *>}
-     */
-    getAjaxParameters() {
-        return {user_id: this._user.id};
+    getAjaxParameters(): Record<string, any> {
+        return {user_id: this._user!.id};
     }
 
     getName() {
@@ -166,9 +159,8 @@ export class UserProfileTableView extends TableView {
 
     /**
      * Sets the user for which we're viewing the profile
-     * @param user
      */
-    setUser(user) {
+    setUser(user: TableViewUser) {
         this._user = user;
     }
 }
@@ -181,10 +173,7 @@ export class FavoritesTableView extends UserProfileTableView {
         $('#dungeonroute_search_dungeon_id').val(-1);
     }
 
-    /**
-     * @returns {Object<string, *>}
-     */
-    getAjaxParameters() {
+    getAjaxParameters(): Record<string, any> {
         return {favorites: 1};
     }
 
@@ -194,6 +183,10 @@ export class FavoritesTableView extends UserProfileTableView {
 }
 
 export class TeamTableView extends TableView {
+    declare _teamPublicKey: string | null;
+    declare _isUserModerator: boolean;
+    declare _canRemoveOwnRoutes: boolean;
+
     constructor() {
         super();
 
@@ -204,48 +197,41 @@ export class TeamTableView extends TableView {
 
     /**
      * Set the team ID (for filtering purposes)
-     * @param value
      */
-    setTeamPublicKey(value) {
+    setTeamPublicKey(value: string | null) {
         this._teamPublicKey = value;
     }
 
-    setIsUserModerator(value) {
+    setIsUserModerator(value: boolean) {
         this._isUserModerator = value;
     }
 
-    /**
-     * @returns {boolean}
-     */
-    isUserModerator() {
+    isUserModerator(): boolean {
         return this._isUserModerator;
     }
 
     /**
      * Whether the user may take the routes they wrote themselves out of the team.
-     * @param {boolean} value
      */
-    setCanRemoveOwnRoutes(value) {
+    setCanRemoveOwnRoutes(value: boolean) {
         this._canRemoveOwnRoutes = value;
     }
 
     /**
      * Gets the Id of the team that was set for this view.
-     * @returns {*}
      */
-    getTeamPublicKey() {
+    getTeamPublicKey(): string | null {
         return this._teamPublicKey;
     }
 
     /**
      * Get the parameters when sending the AJAX request
-     * @returns {{team_public_key: *}}
      */
-    getAjaxParameters() {
+    getAjaxParameters(): {team_public_key: string | null} {
         return {team_public_key: this._teamPublicKey};
     }
 
-    getColumns(view) {
+    getColumns(view: string): TableViewColumn[] {
         let defaultDungeonId = $('#dungeonroute_search_dungeon_id').val();
 
         this._columns = {
@@ -281,6 +267,9 @@ export class TeamTableView extends TableView {
 
 
 export class TeamRoutePublishingTableView extends TableView {
+    declare _teamPublicKey: string | null;
+    declare _isUserModerator: boolean;
+
     constructor() {
         super();
 
@@ -290,33 +279,30 @@ export class TeamRoutePublishingTableView extends TableView {
 
     /**
      * Set the team ID (for filtering purposes)
-     * @param value
      */
-    setTeamPublicKey(value) {
+    setTeamPublicKey(value: string | null) {
         this._teamPublicKey = value;
     }
 
-    setIsUserModerator(value) {
+    setIsUserModerator(value: boolean) {
         this._isUserModerator = value;
     }
 
     /**
      * Gets the Id of the team that was set for this view.
-     * @returns {*}
      */
-    getTeamPublicKey() {
+    getTeamPublicKey(): string | null {
         return this._teamPublicKey;
     }
 
     /**
      * Get the parameters when sending the AJAX request
-     * @returns {{team_public_key: *}}
      */
-    getAjaxParameters() {
+    getAjaxParameters(): {team_public_key: string | null} {
         return {team_public_key: this._teamPublicKey};
     }
 
-    getColumns(view) {
+    getColumns(view: string): TableViewColumn[] {
         let defaultDungeonId = $('#dungeonroute_search_dungeon_id').val();
 
         this._columns = {

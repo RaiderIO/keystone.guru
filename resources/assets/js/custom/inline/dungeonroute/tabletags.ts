@@ -1,9 +1,12 @@
 import {isColorDark} from '../../colorutil.ts';
 import {getHandlebarsDefaultVariables} from '../../util.ts';
+import type {DungeonRouteTableTag} from './table.ts';
 
 export class DungeonRouteTableTagsHandler {
-    constructor(dungeonrouteTable) {
-        /** @type DungeonRouteTable */
+    declare _dungeonrouteTable: DungeonRouteTable;
+    declare _addTagPublicKey: string;
+
+    constructor(dungeonrouteTable: DungeonRouteTable) {
         this._dungeonrouteTable = dungeonrouteTable;
 
         // The route's public key we're trying to add a tag for - bit of a hack but it works
@@ -19,10 +22,9 @@ export class DungeonRouteTableTagsHandler {
 
     /**
      * Adds a new tag to a route
-     * @param clickEvent
      * @private
      */
-    _promptAddTagClicked(clickEvent) {
+    _promptAddTagClicked(clickEvent: JQuery.TriggeredEvent) {
         console.assert(this instanceof DungeonRouteTableTagsHandler, 'this is not a DungeonRouteTableTagsHandler', this);
 
         let publicKey = $(clickEvent.target).data('publickey');
@@ -44,7 +46,7 @@ export class DungeonRouteTableTagsHandler {
         let routeData = this._dungeonrouteTable.getRouteDataByPublicKey(publicKey);
         if (routeData !== null) {
 
-            let tags = routeData.hasOwnProperty('tags_personal') ? routeData.tags_personal : routeData.tags_team;
+            let tags = (routeData.hasOwnProperty('tags_personal') ? routeData.tags_personal : routeData.tags_team)!;
             for (let index in tags) {
                 if (tags.hasOwnProperty(index)) {
                     this._renderTag(tags[index]);
@@ -77,10 +79,9 @@ export class DungeonRouteTableTagsHandler {
 
     /**
      * Renders a tag on the screen
-     * @param {Object} tag
      * @private
      */
-    _renderTag(tag) {
+    _renderTag(tag: DungeonRouteTableTag) {
         console.assert(this instanceof DungeonRouteTableTagsHandler, 'this is not a DungeonRouteTableTagsHandler', this);
 
         let template = Handlebars.templates['tag_render_template'];
@@ -97,10 +98,9 @@ export class DungeonRouteTableTagsHandler {
 
     /**
      * Removes a tag from the front end by
-     * @param id
      * @private
      */
-    _removeRenderedTagById(id) {
+    _removeRenderedTagById(id: number) {
         console.assert(this instanceof DungeonRouteTableTagsHandler, 'this is not a DungeonRouteTableTagsHandler', this);
 
         $(`.tag[data-id='${id}']`).fadeOut();
@@ -109,13 +109,9 @@ export class DungeonRouteTableTagsHandler {
     }
 
     /**
-     *
-     * @param name string
-     * @param publicKey string
-     * @param callback null|function
      * @private
      */
-    _createTag(name, publicKey, callback = null) {
+    _createTag(name: string, publicKey: string | undefined, callback: (() => void) | null = null) {
         console.assert(this instanceof DungeonRouteTableTagsHandler, 'this is not a DungeonRouteTableTagsHandler', this);
         let self = this;
 
@@ -144,11 +140,9 @@ export class DungeonRouteTableTagsHandler {
     }
 
     /**
-     *
-     * @param id Number
      * @private
      */
-    _deleteTag(id) {
+    _deleteTag(id: number) {
         console.assert(this instanceof DungeonRouteTableTagsHandler, 'this is not a DungeonRouteTableTagsHandler', this);
         let self = this;
 
@@ -172,7 +166,7 @@ export class DungeonRouteTableTagsHandler {
      *
      * @private
      */
-    _refreshTagListeners(publicKey) {
+    _refreshTagListeners(publicKey?: string) {
         console.assert(this instanceof DungeonRouteTableTagsHandler, 'this is not a DungeonRouteTableTagsHandler', this);
         let self = this;
 
@@ -186,7 +180,7 @@ export class DungeonRouteTableTagsHandler {
             let $this = $(this);
 
             // Enter
-            if (keyEvent.keyCode === 13 && $this.val() !== null && /** @type {string} */ ($this.val()).length > 0) {
+            if (keyEvent.keyCode === 13 && $this.val() !== null && ($this.val() as string).length > 0) {
                 let $activeSuggestion = $('#new_tag_autocomplete .dropdown-item.active');
                 if ($activeSuggestion.length > 0) {
                     // Adopt the highlighted suggestion; the next enter press creates it
@@ -194,7 +188,7 @@ export class DungeonRouteTableTagsHandler {
                     $this.val($activeSuggestion.text());
                     self._hideTagAutocomplete();
                 } else {
-                    self._createTag($this.val(), publicKey, function () {
+                    self._createTag($this.val() as string, publicKey, function () {
                         $this.val('');
                     });
                     self._hideTagAutocomplete();
@@ -216,7 +210,7 @@ export class DungeonRouteTableTagsHandler {
         // Save button should work
         $('#new_tag_submit').unbind('click').bind('click', function () {
             let $newTagInput = $('#new_tag_input');
-            let value = /** @type {string} */ ($newTagInput.val());
+            let value = ($newTagInput.val() as string);
 
             if (value !== null && value.length > 0) {
                 self._createTag(value, publicKey, function () {
@@ -245,7 +239,7 @@ export class DungeonRouteTableTagsHandler {
             return;
         }
 
-        let matchedTagNames = [];
+        let matchedTagNames: string[] = [];
         for (let i = 0; i < this._dungeonrouteTable.options.autoCompleteTags.length; i++) {
             let tagName = `${this._dungeonrouteTable.options.autoCompleteTags[i].name}`;
             if (tagName.toLowerCase().includes(value.toLowerCase())) {
@@ -285,10 +279,10 @@ export class DungeonRouteTableTagsHandler {
      * Moves the keyboard highlight across the rendered suggestions (replaces the arrow-key
      * support that bootstrap-4-autocomplete offered).
      *
-     * @param {Number} direction 1 to move down, -1 to move up
+     * @param direction 1 to move down, -1 to move up
      * @private
      */
-    _moveTagAutocompleteHighlight(direction) {
+    _moveTagAutocompleteHighlight(direction: number) {
         console.assert(this instanceof DungeonRouteTableTagsHandler, 'this is not a DungeonRouteTableTagsHandler', this);
 
         let $items = $('#new_tag_autocomplete .dropdown-item');

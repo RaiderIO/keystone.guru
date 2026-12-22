@@ -1,14 +1,11 @@
 import {InlineCode} from '../inlinecode.ts';
 
-/**
- * @typedef {Object} ModalActiveOptions
- * @property {string} id
- */
+export interface ModalActiveOptions {
+    id: string;
+}
 
-/**
- * @property {ModalActiveOptions} options
- */
 export class ModalActive extends InlineCode {
+    declare options: ModalActiveOptions;
 
     activate() {
         super.activate();
