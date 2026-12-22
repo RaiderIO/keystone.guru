@@ -240,3 +240,30 @@ describe('ViewPortHandler', () => {
         expect(presenceChannel.whispered[0].data).not.toHaveProperty('user');
     });
 });
+
+describe('ViewPortHandler map listeners', () => {
+    test('cleanup_givenTheMapLoaded_removesTheListenersItAdded', () => {
+        // Arrange
+        const {echo} = createSetup();
+        const listeners = [];
+        echo.map.register = (signal, listener, callback) => callback();
+        echo.map.unregister = () => {
+        };
+        echo.map.leafletMap.on = (event, fn) => listeners.push({event, fn});
+        echo.map.leafletMap.off = (event, fn) => {
+            const index = listeners.findIndex(listener => listener.event === event && listener.fn === fn);
+            if (index !== -1) {
+                listeners.splice(index, 1);
+            }
+        };
+        const handler = new ViewPortHandler(echo);
+        const eventsWhileLoaded = listeners.map(({event}) => event);
+
+        // Act
+        handler.cleanup();
+
+        // Assert
+        expect(eventsWhileLoaded).toEqual(['moveend', 'zoomlevelschange']);
+        expect(listeners).toEqual([]);
+    });
+});

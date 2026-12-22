@@ -46,6 +46,7 @@ export class EchoHandler extends Signalable {
     declare _echoUserRefollow: EchoUser | null;
     declare _status: string;
     declare _handlers: MessageHandler[];
+    declare _unfollowUserListener: () => void;
 
     constructor(map: DungeonMap) {
         super();
@@ -60,6 +61,7 @@ export class EchoHandler extends Signalable {
         /** The user that we've most recently followed, even if we stopped following */
         this._echoUserRefollow = null;
         this._status = ECHO_STATUS_DISCONNECTED;
+        this._unfollowUserListener = this.unfollowUser.bind(this);
 
         this._handlers = [
             // Live Session
@@ -239,7 +241,7 @@ export class EchoHandler extends Signalable {
 
         this._echoUserRefollow = this._echoUserFollow;
 
-        this.map.leafletMap.on('mousedown', this.unfollowUser.bind(this));
+        this.map.leafletMap.on('mousedown', this._unfollowUserListener);
 
         this.signal(EchoHandler.SIGNALS.USER_FOLLOW, {user: this._echoUserFollow});
     }
@@ -256,7 +258,7 @@ export class EchoHandler extends Signalable {
             this._echoUserFollow.setFollowing(false);
             this._echoUserFollow = null;
 
-            this.map.leafletMap.off('mousedown', this.unfollowUser);
+            this.map.leafletMap.off('mousedown', this._unfollowUserListener);
 
             this.signal(EchoHandler.SIGNALS.USER_UNFOLLOW, {user: previousEchoUserFollow});
         }

@@ -228,4 +228,21 @@ describe('EchoHandler', () => {
         expect(refollow).not.toThrow();
         expect(echoHandler.isFollowingUser()).toBe(false);
     });
+
+    test('unfollowUser_givenAFollowedUser_removesTheMapListener', () => {
+        // Arrange
+        const {echoHandler, presenceChannel} = arrangeEchoHandler();
+        const {listeners} = echoHandler.map.leafletMap;
+        echoHandler.connect();
+        presenceChannel.callbacks.here([{public_key: 'alice', name: 'Alice'}]);
+        echoHandler.followUserByPublicKey('alice');
+        const eventsWhileFollowing = listeners.map(({event}) => event);
+
+        // Act
+        echoHandler.unfollowUser();
+
+        // Assert
+        expect(eventsWhileFollowing).toEqual(['mousedown']);
+        expect(listeners).toEqual([]);
+    });
 });
