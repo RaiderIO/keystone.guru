@@ -1,6 +1,6 @@
 import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from '../constants.ts';
 import {EnemyForcesCheckpoint} from '../models/enemyforcescheckpoint.ts';
-import {EnemyForcesCheckpointVisual, LeafletEnemyForcesCheckpointIcon} from './enemyforcescheckpointvisual.js';
+import {EnemyForcesCheckpointVisual, LeafletEnemyForcesCheckpointIcon} from './enemyforcescheckpointvisual.ts';
 
 // The satellite pill is drawn for a floor a checkpoint has members on but is not anchored to. It is
 // added straight to the leaflet map rather than to the owning MapObjectGroup's layer group, so

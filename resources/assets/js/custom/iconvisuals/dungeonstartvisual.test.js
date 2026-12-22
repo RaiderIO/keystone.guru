@@ -1,5 +1,5 @@
 import {c} from '../constants.ts';
-import {DungeonStartVisual} from './dungeonstartvisual.js';
+import {DungeonStartVisual} from './dungeonstartvisual.ts';
 
 // ---------------------------------------------------------------------------
 // DungeonStartVisual draws a dungeon start's icon and tooltip and hands its click to the start. Handlebars and the

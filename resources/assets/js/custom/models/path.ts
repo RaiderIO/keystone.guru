@@ -1,6 +1,6 @@
 import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {PolylineVisual} from '../polylinevisuals/polylinevisual.js';
+import {PolylineVisual} from '../polylinevisuals/polylinevisual.ts';
 import {Attribute} from './attribute.ts';
 import {Polyline} from './polyline.ts';
 

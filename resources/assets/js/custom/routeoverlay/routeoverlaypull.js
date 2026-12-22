@@ -1,7 +1,7 @@
 import {c} from '../constants.ts';
-import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.js';
+import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.ts';
 
-/** @typedef {import('../killzonevisuals/killzonevisual.js').KillZoneVisualOwner} KillZoneVisualOwner */
+/** @typedef {import('../killzonevisuals/killzonevisual.ts').KillZoneVisualOwner} KillZoneVisualOwner */
 
 /** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 
@@ -33,7 +33,7 @@ export class RouteOverlayPull {
     }
 
     /**
-     * @returns {{latLngs: Array, labelDirection: String}}
+     * @returns {{latLngs: [Number, Number][], labelDirection: L.Direction}}
      */
     getVisualPoints() {
         return KillZoneGeometry.getPoints(

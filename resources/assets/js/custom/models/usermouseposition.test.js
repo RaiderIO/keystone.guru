@@ -1,4 +1,4 @@
-import {LeafletIconUserMousePositionUnknown, UserMousePositionVisual} from '../iconvisuals/usermousepositionvisual.js';
+import {LeafletIconUserMousePositionUnknown, UserMousePositionVisual} from '../iconvisuals/usermousepositionvisual.ts';
 import {UserMousePosition} from './usermouseposition.ts';
 
 // The real Handlebars template is compiled here so the assertions cover the markup as it ships.

@@ -1,4 +1,4 @@
-import {EnemyVisualMainEnemySkippable} from './enemyvisualmainenemyskippable.js';
+import {EnemyVisualMainEnemySkippable} from './enemyvisualmainenemyskippable.ts';
 
 // Regression coverage for #4422: the enemy_skippable template rendered an element id ending in
 // `_enemy_forces` (copy-pasted from the enemy_forces template), while refreshSize() selects

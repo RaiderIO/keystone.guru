@@ -1,6 +1,6 @@
 // RouteOverlayPull is what a KillZoneVisual sees of one overlay pull: its points, margin, outline style and chip.
 import {c} from '../constants.ts';
-import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.js';
+import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.ts';
 import {RouteOverlayPull} from './routeoverlaypull.js';
 
 global.getState = () => ({getCurrentFloor: () => ({id: 7})});

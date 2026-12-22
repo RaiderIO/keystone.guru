@@ -6,8 +6,8 @@
 import {c} from '../constants.ts';
 import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
 import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
-import {KillZoneGeometry} from './killzonegeometry.js';
-import {KillZoneVisual} from './killzonevisual.js';
+import {KillZoneGeometry} from './killzonegeometry.ts';
+import {KillZoneVisual} from './killzonevisual.ts';
 
 const {signalsOf} = require('../../test/signals');
 

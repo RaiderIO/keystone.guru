@@ -2,7 +2,7 @@ import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {RaidMarkerSelectMapState} from '../mapstate/raidmarkerselectmapstate.js';
 import {Enemy} from '../models/enemy.ts';
-import {EnemyVisual} from './enemyvisual.js';
+import {EnemyVisual} from './enemyvisual.ts';
 
 // The raid marker circle menu on a canvas-drawn enemy: the enemy is promoted to its DOM marker while
 // the menu is open, and demoted back to the canvas on every way the menu goes away.

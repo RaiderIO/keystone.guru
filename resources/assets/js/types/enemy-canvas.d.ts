@@ -2,7 +2,7 @@
  * The canvas enemy classes of enemyvisuals/canvas/, as EnemyMapObjectGroup uses them. Leaflet's
  * Class.extend() types the classes it creates as taking no constructor arguments.
  */
-import type {EnemyPath} from '../custom/enemyvisuals/canvas/enemypath.js';
+import type {EnemyPath} from '../custom/enemyvisuals/canvas/enemypath.ts';
 
 export type EnemyPathInstance = EnemyPath;
 

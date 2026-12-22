@@ -1,4 +1,4 @@
-import {EnemyCanvasLayerGroup} from './enemypath.js';
+import {EnemyCanvasLayerGroup} from './enemypath.ts';
 
 /**
  * A real marker whose Leaflet id (what L.LayerGroup#getLayerId() answers) is `id`.

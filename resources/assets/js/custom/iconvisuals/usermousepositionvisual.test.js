@@ -1,4 +1,4 @@
-import {UserMousePositionVisual, LeafletIconUserMousePositionUnknown} from './usermousepositionvisual.js';
+import {UserMousePositionVisual, LeafletIconUserMousePositionUnknown} from './usermousepositionvisual.ts';
 
 // The initials shown for a connected user without an avatar must stay inside the marker circle at
 // every zoom level: c.map.mapicon.calculateSize() doubles the marker across the zoom range, so the

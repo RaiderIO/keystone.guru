@@ -1,5 +1,5 @@
 import {DungeonMap} from '../dungeonmap.js';
-import {LeafletIconUnknown} from '../iconvisuals/iconvisual.js';
+import {LeafletIconUnknown} from '../iconvisuals/iconvisual.ts';
 import {Attribute} from './attribute.ts';
 import {Icon} from './icon.ts';
 import type {MapObjectOptions} from './mapobject.ts';

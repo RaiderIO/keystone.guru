@@ -1,7 +1,7 @@
 import {c, DUNGEON_ALGETHAR_ACADEMY, DUNGEON_THE_NEXUS, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH} from './constants.ts';
 import {EnemyForcesManager} from './enemyforces/enemyforcesmanager.ts';
 import {LiveSessionEnemyForcesManager} from './enemyforces/livesessionenemyforcesmanager.ts';
-import {EnemyVisualManager} from './enemyvisuals/enemyvisualmanager.js';
+import {EnemyVisualManager} from './enemyvisuals/enemyvisualmanager.ts';
 import {LiveSessionStateManager} from './mapcontext/livesessionstatemanager.js';
 import {MapContextDungeonExplore} from './mapcontext/mapcontextdungeonexplore.js';
 import {MapContextLiveSession} from './mapcontext/mapcontextlivesession.js';
@@ -1008,7 +1008,7 @@ export class DungeonMap extends Signalable {
 
     /**
      * Sets the current map state to a new state.
-     * @param mapState
+     * @param {MapState|null} mapState
      */
     setMapState(mapState) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);

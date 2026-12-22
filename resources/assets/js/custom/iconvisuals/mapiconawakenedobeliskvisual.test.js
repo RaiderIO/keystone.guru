@@ -1,4 +1,4 @@
-import {MapIconAwakenedObeliskVisual} from './mapiconawakenedobeliskvisual.js';
+import {MapIconAwakenedObeliskVisual} from './mapiconawakenedobeliskvisual.ts';
 
 // ---------------------------------------------------------------------------
 // MapIconAwakenedObeliskVisual binds the click that starts placing the gateway of an Awakened obelisk. The map state

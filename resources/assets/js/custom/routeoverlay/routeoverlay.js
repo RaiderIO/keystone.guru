@@ -1,11 +1,11 @@
 import {c} from '../constants.ts';
-import {KillZoneVisual} from '../killzonevisuals/killzonevisual.js';
+import {KillZoneVisual} from '../killzonevisuals/killzonevisual.ts';
 import {Signalable} from '../signalable.ts';
 import {StateManager} from '../statemanager.ts';
 import {RouteOverlayPolyline} from './routeoverlaypolyline.js';
 import {RouteOverlayPull} from './routeoverlaypull.js';
 
-/** @typedef {import('../killzonevisuals/killzonevisual.js').KillZoneVisualOwner} KillZoneVisualOwner */
+/** @typedef {import('../killzonevisuals/killzonevisual.ts').KillZoneVisualOwner} KillZoneVisualOwner */
 /** @typedef {import('../../types/mapping.d.ts').Floor} Floor */
 
 /**

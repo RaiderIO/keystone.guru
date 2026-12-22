@@ -1,4 +1,4 @@
-import {EnemyVisualMainEnemyPortrait} from './enemyvisualmainenemyportrait.js';
+import {EnemyVisualMainEnemyPortrait} from './enemyvisualmainenemyportrait.ts';
 
 function makePortrait({stateOverlay = null, npc = {enemy_portrait_url: 'images/enemyportraits/1.png'}} = {}) {
     const portrait = Object.create(EnemyVisualMainEnemyPortrait.prototype);

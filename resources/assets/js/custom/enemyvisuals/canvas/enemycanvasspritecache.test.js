@@ -1,4 +1,4 @@
-import {EnemyCanvasSpriteCache} from './enemycanvasspritecache.js';
+import {EnemyCanvasSpriteCache} from './enemycanvasspritecache.ts';
 
 /**
  * jsdom has no 2D canvas, so the cache is given a canvas factory that records the drawing calls.

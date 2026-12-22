@@ -1,5 +1,5 @@
 // The base KillZone's connection drawing is stubbed on its prototype; the live session pull's own part runs for real.
-import {LiveSessionKillZoneVisual} from '../killzonevisuals/livesessionkillzonevisual.js';
+import {LiveSessionKillZoneVisual} from '../killzonevisuals/livesessionkillzonevisual.ts';
 import {KillZone} from './killzone.ts';
 import {LiveSessionKillZone} from './livesessionkillzone.ts';
 

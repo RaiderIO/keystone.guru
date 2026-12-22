@@ -1,7 +1,7 @@
 import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE, c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.js';
-import {KillZoneVisual} from '../killzonevisuals/killzonevisual.js';
+import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.ts';
+import {KillZoneVisual} from '../killzonevisuals/killzonevisual.ts';
 import {MapContext} from '../mapcontext/mapcontext.js';
 import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.js';
 import {StateManager} from '../statemanager.ts';
@@ -679,7 +679,7 @@ export class KillZone extends MapObject {
      * The points the outline of this pull wraps around for the given enemies on the current floor.
      * @private
      */
-    _getVisiblePoints(enemyIds: number[]): {latLngs: any[], labelDirection: string} {
+    _getVisiblePoints(enemyIds: number[]): {latLngs: [number, number][], labelDirection: L.Direction} {
         let killArea = this.layer !== null && this.floor_id !== null ?
             {floorId: this.floor_id, lat: this.layer.getLatLng().lat, lng: this.layer.getLatLng().lng} :
             null;
@@ -701,7 +701,7 @@ export class KillZone extends MapObject {
         return this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!.layerGroup!;
     }
 
-    getVisualPoints(): {latLngs: any[], labelDirection: string} {
+    getVisualPoints(): {latLngs: [number, number][], labelDirection: L.Direction} {
         return this._getVisiblePoints(this.enemies);
     }
 

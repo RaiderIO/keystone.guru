@@ -1,0 +1,98 @@
+import {c} from '../constants.ts';
+
+export const DUNGEON_START_ICON_SIZE = 24;
+
+export let LeafletDungeonStartIcon = L.divIcon({
+    iconSize: [DUNGEON_START_ICON_SIZE, DUNGEON_START_ICON_SIZE],
+    className: 'dungeon_start_icon',
+});
+
+export let LeafletDungeonStartMarker = L.Marker.extend({
+    options: {
+        icon: LeafletDungeonStartIcon,
+    },
+});
+
+/** What a {@see DungeonStartVisual} asks of the start it draws. */
+export interface DungeonStartVisualOwner {
+    /** The marker the start is drawn on */
+    getVisualLayer: () => L.Marker | null;
+    /** The map icon image the start shows */
+    getVisualIconKey: () => string;
+    isEditable: () => boolean;
+    isDeletable: () => boolean;
+    /** Rebinds the tooltip of the start */
+    bindTooltip: () => void;
+    /** Called when the start is clicked */
+    navigate: () => void;
+}
+
+/**
+ * Draws a dungeon start: its icon, highlighted while it can be edited or deleted, its tooltip, and the click on it.
+ */
+export class DungeonStartVisual {
+    declare map: DungeonMap;
+    declare owner: DungeonStartVisualOwner;
+
+    constructor(map: DungeonMap, owner: DungeonStartVisualOwner) {
+        this.map = map;
+        this.owner = owner;
+    }
+
+    /**
+     * @returns The icon for the current map state
+     */
+    createIcon(): L.DivIcon {
+        let mapState = this.map.getMapState();
+        let editModeEnabled = mapState instanceof EditMapState && this.owner.isEditable();
+        let deleteModeEnabled = mapState instanceof DeleteMapState && this.owner.isDeletable();
+        let selectableMargin = editModeEnabled || deleteModeEnabled ? 8 : 0;
+
+        let size = c.map.mapicon.calculateSize(DUNGEON_START_ICON_SIZE);
+
+        let template = Handlebars.templates['map_map_icon_visual_template'];
+        let key = this.owner.getVisualIconKey();
+
+        return L.divIcon({
+            html: template({
+                key: key,
+                icon_url: `${this.map.options.assetsBaseUrl}/images/mapicon/${key}.png`,
+                selectedclass: editModeEnabled ? ' leaflet-edit-marker-selected' : (deleteModeEnabled ? ' leaflet-edit-marker-selected delete' : ''),
+                outer_width: size + selectableMargin,
+                outer_height: size + selectableMargin,
+                inner_width: size,
+                inner_height: size,
+            }),
+            iconSize: [size, size],
+            tooltipAnchor: [0, -(size / 2)],
+            popupAnchor: [0, -(size / 2)],
+            className: 'map_icon map_icon_dungeon_start',
+        });
+    }
+
+    /**
+     * Sets the icon for the current map state, and rebinds the tooltip.
+     */
+    refresh() {
+        let layer = this.owner.getVisualLayer();
+        if (layer === null) {
+            return;
+        }
+
+        layer.setIcon(this.createIcon());
+        this.owner.bindTooltip();
+    }
+
+    bindTooltip(text: string) {
+        this.owner.getVisualLayer()!.bindTooltip(c.map.sanitizeText(text), {direction: 'top'});
+    }
+
+    /**
+     * Hands clicks on the start to the owner.
+     */
+    bindInteractions() {
+        this.owner.getVisualLayer()!.on('click', () => {
+            this.owner.navigate();
+        });
+    }
+}

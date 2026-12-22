@@ -1,0 +1,65 @@
+import {c} from '../constants.ts';
+import {createOffsetPolygon} from '../util.ts';
+import {PolylineVisual} from './polylinevisual.ts';
+
+/**
+ * Draws an enemy patrol: its route smoothed into an offset line, the dashes and arrow heads along it, and its
+ * highlight while one of its enemies has focus.
+ */
+export class EnemyPatrolVisual extends PolylineVisual {
+    /**
+     * Replaces the points of the layer with the patrol's route pushed outwards by the patrol margin, which rounds its
+     * corners.
+     *
+     * @param vertices The patrol's route, as {lat, lng} points
+     * @returns False when the route is too short to smooth, leaving the layer as it is
+     */
+    updateOffsetLayer(vertices: {lat: number, lng: number}[]): boolean {
+        let arcSegments = c.map.enemypatrol.arcSegments(vertices.length);
+        let offsetLatLngs = createOffsetPolygon(vertices, c.map.enemypatrol.margin, arcSegments, true);
+        if (offsetLatLngs.length > 3) {
+            this.owner.getVisualLayer().setLatLngs(offsetLatLngs);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    setHighlighted(highlighted: boolean, color: string) {
+        let layer = this.owner.getVisualLayer();
+        layer.setStyle($.extend({}, highlighted ?
+            c.map.enemypatrol.polylineOptionsHighlighted :
+            c.map.enemypatrol.polylineOptions, {color: color}));
+        layer.redraw();
+    }
+
+    /**
+     * @inheritDoc
+     */
+    createDecorator(color: string) {
+        return L.polylineDecorator(this.owner.getVisualLayer(), {
+            patterns: [
+                {
+                    offset: 12,
+                    repeat: 25,
+                    symbol: L.Symbol.dash({
+                        pixelSize: 10,
+                        pathOptions: $.extend({}, c.map.enemypatrol.polylineDecoratorOptions, {color: color})
+                    })
+                },
+                {
+                    offset: 25,
+                    repeat: 50,
+                    symbol: L.Symbol.arrowHead({
+                        pixelSize: 12,
+                        pathOptions: $.extend({}, c.map.enemypatrol.polylineDecoratorOptions, {
+                            weight: 0,
+                            color: color
+                        })
+                    })
+                }
+            ]
+        });
+    }
+}

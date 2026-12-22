@@ -1,4 +1,4 @@
-import {EnemyCanvasLayerGroup, EnemyCanvasRenderer, EnemyPath} from './enemypath.js';
+import {EnemyCanvasLayerGroup, EnemyCanvasRenderer, EnemyPath} from './enemypath.ts';
 
 function makeRecordingContext() {
     const calls = [];

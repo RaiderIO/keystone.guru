@@ -1,5 +1,5 @@
 import {DungeonMap} from '../dungeonmap.js';
-import {HullPolylineVisual} from '../polylinevisuals/hullpolylinevisual.js';
+import {HullPolylineVisual} from '../polylinevisuals/hullpolylinevisual.ts';
 import {Polyline} from './polyline.ts';
 
 /**
@@ -27,7 +27,7 @@ export class HullPolyline extends Polyline {
      * The points to wrap the hull around.
      * @returns List of [lat, lng] points
      */
-    _getHullPoints(): number[][] {
+    _getHullPoints(): [number, number][] {
         return [];
     }
 
@@ -56,7 +56,7 @@ export class HullPolyline extends Polyline {
      * @param points List of [lat, lng] points
      * @returns Null when fewer than two points were given, or no offset could be made
      */
-    _createHullLayer(points: number[][]): L.Polygon | null {
+    _createHullLayer(points: [number, number][]): L.Polygon | null {
         return this.visual.createHullLayer(
             points,
             this._getHullMargin(),

@@ -1,5 +1,5 @@
 import {NUMBER_STYLE_ENEMY_FORCES} from '../constants.ts';
-import {EnemyVisualMainEnemyForces} from './enemyvisualmainenemyforces.js';
+import {EnemyVisualMainEnemyForces} from './enemyvisualmainenemyforces.ts';
 
 // Coverage for EnemyVisualMainEnemyForces#_getDisplayText (#4406): a speedrun-required NPC's
 // enemy forces value is meaningless for that enemy, so the icon shows `1` instead, regardless of

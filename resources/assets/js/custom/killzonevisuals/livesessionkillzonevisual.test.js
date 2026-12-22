@@ -4,7 +4,7 @@
 // ---------------------------------------------------------------------------
 
 import {c} from '../constants.ts';
-import {LiveSessionKillZoneVisual} from './livesessionkillzonevisual.js';
+import {LiveSessionKillZoneVisual} from './livesessionkillzonevisual.ts';
 
 global.L = {
     LayerGroup: class LayerGroup {

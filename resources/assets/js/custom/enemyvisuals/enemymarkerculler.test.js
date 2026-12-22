@@ -16,7 +16,7 @@ import {
     ENEMY_CULL_CLASS,
     ENEMY_CULL_BOUNDS_PADDING,
     ENEMY_CULL_MIN_ENEMIES
-} from './enemymarkerculler.js';
+} from './enemymarkerculler.ts';
 
 /**
  * A stand-in for L.LatLngBounds covering only the latitude axis, which is all the cull reads.
