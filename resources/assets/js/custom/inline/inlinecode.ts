@@ -17,11 +17,10 @@ export class InlineCode {
     declare options: InlineCodeOptions;
     declare _activated: boolean;
 
-    /** Only CommonTagTagManager leaves out the path and the options. */
-    constructor(id: string, bladePath?: string, options?: InlineCodeOptions) {
+    constructor(id: string, bladePath: string, options: InlineCodeOptions) {
         this.id = id;
-        this.bladePath = bladePath!;
-        this.options = options!;
+        this.bladePath = bladePath;
+        this.options = options;
 
         this._activated = false;
     }
