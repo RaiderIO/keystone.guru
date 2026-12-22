@@ -45,6 +45,8 @@ class HtmlSanitizer
     }
 
     /**
+     * The result holds only elements and text.
+     *
      * @param  string|null $input
      * @param  bool        $convertLineEnding
      * @return string
@@ -132,6 +134,9 @@ class HtmlSanitizer
                     // Recursively sanitize children
                     $this->sanitizeNode($dom, $child, $allowedTags, $allowedDomains);
                 }
+            } elseif ($child->nodeType !== XML_TEXT_NODE) {
+                // Compared by node type: a CDATA section is an instance of DOMText as well
+                $element->removeChild($child);
             }
         }
     }

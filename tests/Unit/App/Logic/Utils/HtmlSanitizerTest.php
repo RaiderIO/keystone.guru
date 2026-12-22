@@ -112,6 +112,91 @@ class HtmlSanitizerTest extends TestCase
 
     #[Test]
     #[Group('HtmlSanitizer')]
+    #[DataProvider('sanitize_otherNodeTypes_dataProvider')]
+    public function sanitize_givenOtherNodeTypes_returnsOnlyElementsAndText(string $input, string $expected): void
+    {
+        // Arrange
+        $sanitizer = new HtmlSanitizer();
+
+        // Act
+        $result = $sanitizer->sanitize($input);
+
+        // Assert
+        $this->assertSame($expected, $result);
+        $this->assertSame($expected, $sanitizer->sanitize($result, false), 'Sanitizing the result again changes nothing');
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function sanitize_otherNodeTypes_dataProvider(): array
+    {
+        return [
+            'comment'                            => ['before<!-- note -->after', 'beforeafter'],
+            'comment holding an element'         => ['before<!-- <i title="x">note</i> -->after', 'beforeafter'],
+            'empty comment'                      => ['before<!---->after', 'beforeafter'],
+            'short comment'                      => ['before<!--><i title="x">note</i> -->after', 'beforeafter'],
+            'short comment with an extra dash'   => ['before<!---><i title="x">note</i> -->after', 'beforeafter'],
+            'comment ending in a bang'           => ['before<!--note--!><i title="x">text</i>', 'before<i>text</i>'],
+            'comment inside an allowed element'  => ['<b>x<!--><i title="x">note</i> --></b>', '<b>x</b>'],
+            'comment inside nested elements'     => ['<h4><b>x<!--><i title="x">note</i> -->y</b></h4>', '<h4><b>xy</b></h4>'],
+            'comment inside a removed element'   => ['<p>x<!--><i title="x">note</i> -->y</p>', 'xy'],
+            'several comments'                   => ['a<!--1-->b<!--2--><!--3-->c', 'abc'],
+            'comment over several lines'         => ["a<!--1\n2-->b", 'ab'],
+            'processing instruction'             => ['before<?note text?>after', 'beforeafter'],
+            'processing instruction in elements' => ['<b>x<?note <i title="x">?>y</b>', '<b>x?&gt;y</b>'],
+        ];
+    }
+
+    #[Test]
+    #[Group('HtmlSanitizer')]
+    public function sanitize_givenCdataSection_removesTheSection(): void
+    {
+        // Arrange - the parser only creates a CDATA section for the content of a style or script element
+        config(['keystoneguru.sanitize_text.allowed_tags' => ['b', 'style']]);
+        $sanitizer = new HtmlSanitizer();
+
+        // Act
+        $result = $sanitizer->sanitize('<b>x</b><style>note</style>');
+
+        // Assert
+        $this->assertSame('<b>x</b><style></style>', $result);
+    }
+
+    #[Test]
+    #[Group('HtmlSanitizer')]
+    #[DataProvider('sanitize_regularContent_dataProvider')]
+    public function sanitize_givenRegularContent_keepsTheContent(string $input, string $expected): void
+    {
+        // Arrange
+        $sanitizer = new HtmlSanitizer();
+
+        // Act
+        $result = $sanitizer->sanitize($input);
+
+        // Assert
+        $this->assertSame($expected, $result);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function sanitize_regularContent_dataProvider(): array
+    {
+        return [
+            'link between text'         => ['See <a href="https://raider.io/x?a=1&amp;b=2">this</a> first', 'See <a href="https://raider.io/x?a=1&amp;b=2">this</a> first'],
+            'list keeps its text'       => ['<ul><li>one</li><li>two</li></ul>', 'onetwo'],
+            'table keeps its text'      => ['<table><tr><td>one</td></tr></table>', 'one'],
+            'escaped markup'            => ['&lt;b&gt; &amp; &lt;!-- note --&gt;', '&lt;b&gt; &amp; &lt;!-- note --&gt;'],
+            'emoji and non-Latin text'  => ['<b>Überpull 💀</b> 드루이드 друид', '<b>Überpull 💀</b> 드루이드 друид'],
+            'unclosed elements'         => ['<b>one <i>two', '<b>one <i>two</i></b>'],
+            'less than sign and arrows' => ['a < b --> c', 'a &lt; b --&gt; c'],
+            'long text'                 => [str_repeat('<b>pull</b> pack ', 5000), str_repeat('<b>pull</b> pack ', 5000)],
+        ];
+    }
+
+    #[Test]
+    #[Group('HtmlSanitizer')]
     public function sanitize_givenLineEndingConversionDisabled_keepsTheLineBreaks(): void
     {
         // Arrange
