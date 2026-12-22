@@ -1,5 +1,5 @@
 import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW} from '../../../constants.ts';
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 
 /**
  * @typedef {Object} CommonMapsCopyMdtStringOptions

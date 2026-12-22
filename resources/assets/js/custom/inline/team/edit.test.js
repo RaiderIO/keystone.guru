@@ -1,6 +1,6 @@
 // `_renderName` is called via the prototype without constructing an instance (which would need jQuery/DataTables).
 import {installFakeNoty, shownTexts} from '../../../test/noty.js';
-import {TeamEdit} from './edit.js';
+import {TeamEdit} from './edit.ts';
 import {DrawerDialog} from '../common/drawer/drawerdialog.js';
 
 globalThis.Handlebars = require('handlebars');

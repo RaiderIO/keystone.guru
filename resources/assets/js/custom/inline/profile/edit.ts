@@ -1,6 +1,6 @@
 import {copyToClipboard} from '../../util.ts';
-import {InlineCode} from '../inlinecode.js';
-import {defaultAjaxErrorFn, showSuccessNotification} from '../layouts/app.js';
+import {InlineCode} from '../inlinecode.ts';
+import {defaultAjaxErrorFn, showSuccessNotification} from '../layouts/app.ts';
 
 /**
  * @typedef {Object} ProfileEditOptions

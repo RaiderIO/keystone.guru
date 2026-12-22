@@ -6,7 +6,7 @@
 // Real jQuery and the real `bootstrap` package against jsdom, like
 // enemyvisual.circlemenu.test.js - the bug lives entirely inside Bootstrap 5's own
 // Tooltip#dispose()/_fixTitle() interaction, which a hand-rolled Tooltip stub would not exercise.
-import {refreshTooltips} from './app.js';
+import {refreshTooltips} from './app.ts';
 global.$ = global.jQuery = require('jquery');
 global.bootstrap = require('bootstrap');
 global.isMobile = () => false;

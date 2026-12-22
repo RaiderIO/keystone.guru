@@ -220,7 +220,7 @@ describe('$.fn.rangeSlider (#3596)', () => {
 
     test('rangeSlider_givenUpdateWithEmptyStringTo_treatsAsAbsentInsteadOfZero', () => {
         // Regression coverage: SearchFilter*.setValue(value) passes URL query params straight
-        // through as e.g. value.split(';')[1], unsanitised (searchinlinebase.js). A malformed
+        // through as e.g. value.split(';')[1], unsanitised (searchinlinebase.ts). A malformed
         // URL like ?item_level=20; yields to: '', which must not snap the upper handle to 0.
         const input = createInput();
 

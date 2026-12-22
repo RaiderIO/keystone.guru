@@ -13,7 +13,7 @@
 import {COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_SPELL, COMBAT_LOG_EVENT_DATA_TYPE_PLAYER_POSITION, COMBAT_LOG_EVENT_DATA_TYPE_ENEMY_POSITION, USER_ROLE_ADMIN, USER_ROLE_INTERNAL_TEAM} from '../../../constants.ts';
 import {getQueryParams} from '../../../util.ts';
 import {SearchFilter} from '../../common/search/filters/filter.js';
-import {SearchInlineBase} from '../../base/searchinlinebase.js';
+import {SearchInlineBase} from '../../base/searchinlinebase.ts';
 import {CommonMapsHeatmapSearchSidebar} from './heatmapsearchsidebar.js';
 import {SearchParams} from '../../common/search/searchparams.js';
 import '../../../../range-slider.ts';

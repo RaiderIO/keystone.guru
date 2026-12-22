@@ -1,4 +1,4 @@
-import {DungeonRouteTableTeam} from './tableteam.js';
+import {DungeonRouteTableTeam} from './tableteam.ts';
 
 describe('DungeonRouteTableTeam._removeFromThisTeam', () => {
     let previousJquery;

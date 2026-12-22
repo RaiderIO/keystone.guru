@@ -1,6 +1,6 @@
 import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED} from '../../../constants.ts';
 import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.ts';
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 
 /**
  * @typedef {Object} CommonMapsEmbedMessageApiOptions

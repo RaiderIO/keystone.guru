@@ -196,7 +196,7 @@ async function switchGameVersion(page, baseUrl, href) {
 
 /**
  * Deletes a dungeon route the same way the profile table's delete button does
- * (resources/assets/js/custom/inline/dungeonroute/table.js `_promptDeleteDungeonRouteClicked`):
+ * (resources/assets/js/custom/inline/dungeonroute/table.ts `_promptDeleteDungeonRouteClicked`):
  * `DELETE /ajax/{public_key}`, with the CSRF token off the page's own meta tag.
  */
 async function deleteRoute(page, baseUrl, publicKey) {

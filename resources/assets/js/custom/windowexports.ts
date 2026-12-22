@@ -1,6 +1,6 @@
 import {DungeonMap} from './dungeonmap.js';
-import {InlineManager} from './inline/inlinemanager.js';
-import {guardedAjaxClick, refreshTooltips, showErrorNotification, showSuccessNotification} from './inline/layouts/app.js';
+import {InlineManager} from './inline/inlinemanager.ts';
+import {guardedAjaxClick, refreshTooltips, showErrorNotification, showSuccessNotification} from './inline/layouts/app.ts';
 import {StateManager} from './statemanager.ts';
 import {copyToClipboard, getHandlebarsDefaultVariables, slugify} from './util.ts';
 

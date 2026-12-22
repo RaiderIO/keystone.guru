@@ -1,5 +1,5 @@
 import {THEME_DARKLY, THEME_LUX, THEME_XALATATH, cookieDefaultAttributes} from '../../constants.ts';
-import {InlineCode} from '../inlinecode.js';
+import {InlineCode} from '../inlinecode.ts';
 
 /**
  * @typedef {Object} LayoutsAppOptions

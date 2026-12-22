@@ -1,4 +1,4 @@
-import {SearchInlineBase} from '../../base/searchinlinebase.js';
+import {SearchInlineBase} from '../../base/searchinlinebase.ts';
 import {CommonMapsDungeonRouteSearchSidebar} from './dungeonroutesearchsidebar.js';
 import {cookieDefaultAttributes} from '../../../constants.ts';
 import {Enemy} from '../../../models/enemy.ts';

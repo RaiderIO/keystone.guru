@@ -5,7 +5,7 @@
 // `$`/`bootstrap`/`document.querySelector` stand-ins only for the duration of the
 // call and restores them afterwards.
 // ---------------------------------------------------------------------------
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 import {CommonFormsModalSwap} from './modalswap.js';
 
 const OPTIONS = {

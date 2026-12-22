@@ -11,7 +11,7 @@
 //     never asserted on)
 //   - the real $.fn.rangeSlider, which KeyLevelHandler mounts on the dungeon_route_level input
 // ---------------------------------------------------------------------------
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 import '../../../../range-slider.ts';
 import {refreshSelectPickers} from '../../../../selectpicker.ts';
 

@@ -1,5 +1,5 @@
 import {CarouselHandler} from '../../common/dungeonroute/handlers/carouselhandler.js';
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 
 export class DungeonRouteDiscoverDiscover extends InlineCode {
 

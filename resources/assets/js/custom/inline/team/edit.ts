@@ -1,7 +1,7 @@
 import {copyToClipboard, getHandlebarsDefaultVariables} from '../../util.ts';
 import {VanityKeyField} from '../../vanitykeyfield.ts';
-import {InlineCode} from '../inlinecode.js';
-import {guardedAjaxClick, showConfirmYesCancel, showErrorNotification, showInfoNotification, showSuccessNotification} from '../layouts/app.js';
+import {InlineCode} from '../inlinecode.ts';
+import {guardedAjaxClick, showConfirmYesCancel, showErrorNotification, showInfoNotification, showSuccessNotification} from '../layouts/app.ts';
 
 /**
  * @typedef {Object} TeamEditOptions

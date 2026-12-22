@@ -9,7 +9,7 @@
 // search stops sending it.
 // ---------------------------------------------------------------------------
 import {SearchFilter} from '../common/search/filters/filter.js';
-import {SearchInlineBase} from './searchinlinebase.js';
+import {SearchInlineBase} from './searchinlinebase.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

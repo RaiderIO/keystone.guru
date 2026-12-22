@@ -3,7 +3,7 @@
 // common/dungeonroute/picker.blade.php; `$.ajax` is replaced per test and
 // `bootstrap.Offcanvas` is stubbed, since jsdom has neither a server nor Bootstrap.
 // ---------------------------------------------------------------------------
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 import {CommonDungeonRoutePicker} from './picker.js';
 
 const fs         = require('node:fs');

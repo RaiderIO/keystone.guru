@@ -1,5 +1,5 @@
-import {InlineCode} from '../inlinecode.js';
-import {refreshTooltips} from '../layouts/app.js';
+import {InlineCode} from '../inlinecode.ts';
+import {refreshTooltips} from '../layouts/app.ts';
 
 /**
  * @typedef {Object} ModalLazyOptions

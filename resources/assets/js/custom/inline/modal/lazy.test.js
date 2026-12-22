@@ -3,7 +3,7 @@
 // answer synchronously; `refreshSelectPickers` is a global from the bundle, and `isMobile` keeps the real
 // refreshTooltips away from Bootstrap.
 // ---------------------------------------------------------------------------
-import {ModalLazy} from './lazy.js';
+import {ModalLazy} from './lazy.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

@@ -1,5 +1,5 @@
 import {installFakeNoty, shownTexts} from '../../../test/noty.js';
-import {ProfileView} from './view.js';
+import {ProfileView} from './view.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

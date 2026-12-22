@@ -1,5 +1,5 @@
 import {SearchHandlerDungeonRouteCategory} from '../../common/search/searchhandlerdungeonroutecategory.js';
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 
 /**
  * @typedef {Object} DungeonRouteDiscoverSearchLoadMoreOptions

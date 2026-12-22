@@ -1,5 +1,5 @@
-import {InlineCode} from './inlinecode.js';
-import {INLINE_CODE_CLASSES} from './inlineregistry.js';
+import {InlineCode} from './inlinecode.ts';
+import {INLINE_CODE_CLASSES} from './inlineregistry.ts';
 
 export class InlineManager {
 
@@ -119,7 +119,7 @@ export class InlineManager {
         console.log(id, bladePath, options);
 
         if (!Object.hasOwn(this._registry, bladePath)) {
-            throw new Error(`No inline code class registered for ${bladePath} in inlineregistry.js`);
+            throw new Error(`No inline code class registered for ${bladePath} in inlineregistry.ts`);
         }
 
         let code = new this._registry[bladePath](id, bladePath, options);

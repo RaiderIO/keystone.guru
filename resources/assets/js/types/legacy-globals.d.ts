@@ -216,17 +216,17 @@ import type * as adminAdmindungeontransport from '../custom/admin/admindungeontr
 import type * as adminAdminmapicon from '../custom/admin/adminmapicon.ts';
 import type * as adminAdminmountablearea from '../custom/admin/adminmountablearea.ts';
 import type * as adminAdminenemyforcescheckpoint from '../custom/admin/adminenemyforcescheckpoint.ts';
-import type * as inlineInlinecode from '../custom/inline/inlinecode.js';
-import type * as inlineInlinecodeajaxbatchprocessor from '../custom/inline/inlinecodeajaxbatchprocessor.js';
-import type * as inlineAdminNpcHealthEdit from '../custom/inline/admin/npchealth/edit.js';
-import type * as inlineAdminToolsCombatLogRunData from '../custom/inline/admin/tools/combatlog/rundata.js';
-import type * as inlineAdminToolsDatabaseOrphanAudit from '../custom/inline/admin/tools/database/orphanaudit.js';
-import type * as inlineAdminToolsDungeonRouteGenerateTestRoutes from '../custom/inline/admin/tools/dungeonroute/generatetestroutes.js';
-import type * as inlineAdminToolsNotificationsList from '../custom/inline/admin/tools/notifications/list.js';
-import type * as inlineAdminToolsTelemetry from '../custom/inline/admin/tools/telemetry.js';
-import type * as inlineBaseSearchinlinebase from '../custom/inline/base/searchinlinebase.js';
-import type * as inlineBaseSearchinlineheatmapbase from '../custom/inline/base/searchinlineheatmapbase.js';
-import type * as inlineCollectionView from '../custom/inline/collection/view.js';
+import type * as inlineInlinecode from '../custom/inline/inlinecode.ts';
+import type * as inlineInlinecodeajaxbatchprocessor from '../custom/inline/inlinecodeajaxbatchprocessor.ts';
+import type * as inlineAdminNpcHealthEdit from '../custom/inline/admin/npchealth/edit.ts';
+import type * as inlineAdminToolsCombatLogRunData from '../custom/inline/admin/tools/combatlog/rundata.ts';
+import type * as inlineAdminToolsDatabaseOrphanAudit from '../custom/inline/admin/tools/database/orphanaudit.ts';
+import type * as inlineAdminToolsDungeonRouteGenerateTestRoutes from '../custom/inline/admin/tools/dungeonroute/generatetestroutes.ts';
+import type * as inlineAdminToolsNotificationsList from '../custom/inline/admin/tools/notifications/list.ts';
+import type * as inlineAdminToolsTelemetry from '../custom/inline/admin/tools/telemetry.ts';
+import type * as inlineBaseSearchinlinebase from '../custom/inline/base/searchinlinebase.ts';
+import type * as inlineBaseSearchinlineheatmapbase from '../custom/inline/base/searchinlineheatmapbase.ts';
+import type * as inlineCollectionView from '../custom/inline/collection/view.ts';
 import type * as inlineCommonCollectionAddToCollection from '../custom/inline/common/collection/addtocollection.js';
 import type * as inlineCommonCollectionAddToCollectionrow from '../custom/inline/common/collection/addtocollectionrow.js';
 import type * as inlineCommonCollectionDetails from '../custom/inline/common/collection/details.js';
@@ -330,29 +330,29 @@ import type * as inlineCommonSearchSearchhandlerdungeonroutesearch from '../cust
 import type * as inlineCommonSearchSearchhandlerheatmap from '../custom/inline/common/search/searchhandlerheatmap.js';
 import type * as inlineCommonSearchSearchparams from '../custom/inline/common/search/searchparams.js';
 import type * as inlineCommonTagTagManager from '../custom/inline/common/tag/tagmanager.js';
-import type * as inlineDungeonRouteDiscoverDiscover from '../custom/inline/dungeonroute/discover/discover.js';
-import type * as inlineDungeonRouteDiscoverSearchLoadMore from '../custom/inline/dungeonroute/discover/searchloadmore.js';
-import type * as inlineDungeonrouteDiscoverThumbnailrefresh from '../custom/inline/dungeonroute/discover/thumbnailrefresh.js';
-import type * as inlineDungeonRouteEdit from '../custom/inline/dungeonroute/edit.js';
-import type * as inlineDungeonRouteLiveSession from '../custom/inline/dungeonroute/livesession.js';
-import type * as inlineDungeonRouteTable from '../custom/inline/dungeonroute/table.js';
-import type * as inlineDungeonRouteTabletags from '../custom/inline/dungeonroute/tabletags.js';
-import type * as inlineDungeonRouteTableteam from '../custom/inline/dungeonroute/tableteam.js';
-import type * as inlineDungeonRouteTableview from '../custom/inline/dungeonroute/tableview.js';
-import type * as inlineHomeLayout from '../custom/inline/home/layout.js';
-import type * as inlineLayoutsApp from '../custom/inline/layouts/app.js';
-import type * as inlineLayoutsMdtStringnotices from '../custom/inline/layouts/mdt/stringnotices.js';
-import type * as inlineLayoutsMdtStringnoticeserrors from '../custom/inline/layouts/mdt/stringnoticeserrors.js';
-import type * as inlineLayoutsMdtStringnoticeswarnings from '../custom/inline/layouts/mdt/stringnoticeswarnings.js';
-import type * as inlineModalActive from '../custom/inline/modal/active.js';
-import type * as inlineModalLazy from '../custom/inline/modal/lazy.js';
-import type * as inlineProfileEdit from '../custom/inline/profile/edit.js';
-import type * as inlineProfileEditTabsCreator from '../custom/inline/profile/edittabs/creator.js';
-import type * as inlineProfileView from '../custom/inline/profile/view.js';
-import type * as inlineTeamEdit from '../custom/inline/team/edit.js';
-import type * as inlineTeamList from '../custom/inline/team/list.js';
-import type * as inlineInlineregistry from '../custom/inline/inlineregistry.js';
-import type * as inlineInlinemanager from '../custom/inline/inlinemanager.js';
+import type * as inlineDungeonRouteDiscoverDiscover from '../custom/inline/dungeonroute/discover/discover.ts';
+import type * as inlineDungeonRouteDiscoverSearchLoadMore from '../custom/inline/dungeonroute/discover/searchloadmore.ts';
+import type * as inlineDungeonrouteDiscoverThumbnailrefresh from '../custom/inline/dungeonroute/discover/thumbnailrefresh.ts';
+import type * as inlineDungeonRouteEdit from '../custom/inline/dungeonroute/edit.ts';
+import type * as inlineDungeonRouteLiveSession from '../custom/inline/dungeonroute/livesession.ts';
+import type * as inlineDungeonRouteTable from '../custom/inline/dungeonroute/table.ts';
+import type * as inlineDungeonRouteTabletags from '../custom/inline/dungeonroute/tabletags.ts';
+import type * as inlineDungeonRouteTableteam from '../custom/inline/dungeonroute/tableteam.ts';
+import type * as inlineDungeonRouteTableview from '../custom/inline/dungeonroute/tableview.ts';
+import type * as inlineHomeLayout from '../custom/inline/home/layout.ts';
+import type * as inlineLayoutsApp from '../custom/inline/layouts/app.ts';
+import type * as inlineLayoutsMdtStringnotices from '../custom/inline/layouts/mdt/stringnotices.ts';
+import type * as inlineLayoutsMdtStringnoticeserrors from '../custom/inline/layouts/mdt/stringnoticeserrors.ts';
+import type * as inlineLayoutsMdtStringnoticeswarnings from '../custom/inline/layouts/mdt/stringnoticeswarnings.ts';
+import type * as inlineModalActive from '../custom/inline/modal/active.ts';
+import type * as inlineModalLazy from '../custom/inline/modal/lazy.ts';
+import type * as inlineProfileEdit from '../custom/inline/profile/edit.ts';
+import type * as inlineProfileEditTabsCreator from '../custom/inline/profile/edittabs/creator.ts';
+import type * as inlineProfileView from '../custom/inline/profile/view.ts';
+import type * as inlineTeamEdit from '../custom/inline/team/edit.ts';
+import type * as inlineTeamList from '../custom/inline/team/list.ts';
+import type * as inlineInlineregistry from '../custom/inline/inlineregistry.ts';
+import type * as inlineInlinemanager from '../custom/inline/inlinemanager.ts';
 
 declare global {
     // colorutil.ts
@@ -1520,47 +1520,47 @@ declare global {
     var AdminEnemyForcesCheckpoint: typeof adminAdminenemyforcescheckpoint.AdminEnemyForcesCheckpoint;
     type AdminEnemyForcesCheckpoint = adminAdminenemyforcescheckpoint.AdminEnemyForcesCheckpoint;
 
-    // inline/inlinecode.js
+    // inline/inlinecode.ts
     var InlineCode: typeof inlineInlinecode.InlineCode;
     type InlineCode = inlineInlinecode.InlineCode;
 
-    // inline/inlinecodeajaxbatchprocessor.js
+    // inline/inlinecodeajaxbatchprocessor.ts
     var InlineCodeAjaxBatchProcessor: typeof inlineInlinecodeajaxbatchprocessor.InlineCodeAjaxBatchProcessor;
     type InlineCodeAjaxBatchProcessor = inlineInlinecodeajaxbatchprocessor.InlineCodeAjaxBatchProcessor;
 
-    // inline/admin/npchealth/edit.js
+    // inline/admin/npchealth/edit.ts
     var AdminNpcHealthEdit: typeof inlineAdminNpcHealthEdit.AdminNpcHealthEdit;
     type AdminNpcHealthEdit = inlineAdminNpcHealthEdit.AdminNpcHealthEdit;
 
-    // inline/admin/tools/combatlog/rundata.js
+    // inline/admin/tools/combatlog/rundata.ts
     var AdminToolsCombatLogRunData: typeof inlineAdminToolsCombatLogRunData.AdminToolsCombatLogRunData;
     type AdminToolsCombatLogRunData = inlineAdminToolsCombatLogRunData.AdminToolsCombatLogRunData;
 
-    // inline/admin/tools/database/orphanaudit.js
+    // inline/admin/tools/database/orphanaudit.ts
     var AdminToolsDatabaseOrphanAudit: typeof inlineAdminToolsDatabaseOrphanAudit.AdminToolsDatabaseOrphanAudit;
     type AdminToolsDatabaseOrphanAudit = inlineAdminToolsDatabaseOrphanAudit.AdminToolsDatabaseOrphanAudit;
 
-    // inline/admin/tools/dungeonroute/generatetestroutes.js
+    // inline/admin/tools/dungeonroute/generatetestroutes.ts
     var AdminToolsDungeonRouteGenerateTestRoutes: typeof inlineAdminToolsDungeonRouteGenerateTestRoutes.AdminToolsDungeonRouteGenerateTestRoutes;
     type AdminToolsDungeonRouteGenerateTestRoutes = inlineAdminToolsDungeonRouteGenerateTestRoutes.AdminToolsDungeonRouteGenerateTestRoutes;
 
-    // inline/admin/tools/notifications/list.js
+    // inline/admin/tools/notifications/list.ts
     var AdminToolsNotificationsList: typeof inlineAdminToolsNotificationsList.AdminToolsNotificationsList;
     type AdminToolsNotificationsList = inlineAdminToolsNotificationsList.AdminToolsNotificationsList;
 
-    // inline/admin/tools/telemetry.js
+    // inline/admin/tools/telemetry.ts
     var AdminToolsTelemetry: typeof inlineAdminToolsTelemetry.AdminToolsTelemetry;
     type AdminToolsTelemetry = inlineAdminToolsTelemetry.AdminToolsTelemetry;
 
-    // inline/base/searchinlinebase.js
+    // inline/base/searchinlinebase.ts
     var SearchInlineBase: typeof inlineBaseSearchinlinebase.SearchInlineBase;
     type SearchInlineBase = inlineBaseSearchinlinebase.SearchInlineBase;
 
-    // inline/base/searchinlineheatmapbase.js
+    // inline/base/searchinlineheatmapbase.ts
     var SearchInlineHeatmapBase: typeof inlineBaseSearchinlineheatmapbase.SearchInlineHeatmapBase;
     type SearchInlineHeatmapBase = inlineBaseSearchinlineheatmapbase.SearchInlineHeatmapBase;
 
-    // inline/collection/view.js
+    // inline/collection/view.ts
     var CollectionView: typeof inlineCollectionView.CollectionView;
     type CollectionView = inlineCollectionView.CollectionView;
 
@@ -1981,39 +1981,39 @@ declare global {
     var CommonTagTagManager: typeof inlineCommonTagTagManager.CommonTagTagManager;
     type CommonTagTagManager = inlineCommonTagTagManager.CommonTagTagManager;
 
-    // inline/dungeonroute/discover/discover.js
+    // inline/dungeonroute/discover/discover.ts
     var DungeonRouteDiscoverDiscover: typeof inlineDungeonRouteDiscoverDiscover.DungeonRouteDiscoverDiscover;
     type DungeonRouteDiscoverDiscover = inlineDungeonRouteDiscoverDiscover.DungeonRouteDiscoverDiscover;
 
-    // inline/dungeonroute/discover/searchloadmore.js
+    // inline/dungeonroute/discover/searchloadmore.ts
     var DungeonRouteDiscoverSearchLoadMore: typeof inlineDungeonRouteDiscoverSearchLoadMore.DungeonRouteDiscoverSearchLoadMore;
     type DungeonRouteDiscoverSearchLoadMore = inlineDungeonRouteDiscoverSearchLoadMore.DungeonRouteDiscoverSearchLoadMore;
 
-    // inline/dungeonroute/discover/thumbnailrefresh.js
+    // inline/dungeonroute/discover/thumbnailrefresh.ts
     var ThumbnailRefresh: typeof inlineDungeonrouteDiscoverThumbnailrefresh.ThumbnailRefresh;
     type ThumbnailRefresh = inlineDungeonrouteDiscoverThumbnailrefresh.ThumbnailRefresh;
 
-    // inline/dungeonroute/edit.js
+    // inline/dungeonroute/edit.ts
     var DungeonRouteEdit: typeof inlineDungeonRouteEdit.DungeonRouteEdit;
     type DungeonRouteEdit = inlineDungeonRouteEdit.DungeonRouteEdit;
 
-    // inline/dungeonroute/livesession.js
+    // inline/dungeonroute/livesession.ts
     var DungeonRouteLiveSession: typeof inlineDungeonRouteLiveSession.DungeonRouteLiveSession;
     type DungeonRouteLiveSession = inlineDungeonRouteLiveSession.DungeonRouteLiveSession;
 
-    // inline/dungeonroute/table.js
+    // inline/dungeonroute/table.ts
     var DungeonRouteTable: typeof inlineDungeonRouteTable.DungeonRouteTable;
     type DungeonRouteTable = inlineDungeonRouteTable.DungeonRouteTable;
 
-    // inline/dungeonroute/tabletags.js
+    // inline/dungeonroute/tabletags.ts
     var DungeonRouteTableTagsHandler: typeof inlineDungeonRouteTabletags.DungeonRouteTableTagsHandler;
     type DungeonRouteTableTagsHandler = inlineDungeonRouteTabletags.DungeonRouteTableTagsHandler;
 
-    // inline/dungeonroute/tableteam.js
+    // inline/dungeonroute/tableteam.ts
     var DungeonRouteTableTeam: typeof inlineDungeonRouteTableteam.DungeonRouteTableTeam;
     type DungeonRouteTableTeam = inlineDungeonRouteTableteam.DungeonRouteTableTeam;
 
-    // inline/dungeonroute/tableview.js
+    // inline/dungeonroute/tableview.ts
     var TableView: typeof inlineDungeonRouteTableview.TableView;
     type TableView = inlineDungeonRouteTableview.TableView;
     var RoutesTableView: typeof inlineDungeonRouteTableview.RoutesTableView;
@@ -2029,11 +2029,11 @@ declare global {
     var TeamRoutePublishingTableView: typeof inlineDungeonRouteTableview.TeamRoutePublishingTableView;
     type TeamRoutePublishingTableView = inlineDungeonRouteTableview.TeamRoutePublishingTableView;
 
-    // inline/home/layout.js
+    // inline/home/layout.ts
     var HomeLayout: typeof inlineHomeLayout.HomeLayout;
     type HomeLayout = inlineHomeLayout.HomeLayout;
 
-    // inline/layouts/app.js
+    // inline/layouts/app.ts
     var LayoutsApp: typeof inlineLayoutsApp.LayoutsApp;
     type LayoutsApp = inlineLayoutsApp.LayoutsApp;
     var defaultAjaxErrorFn: typeof inlineLayoutsApp.defaultAjaxErrorFn;
@@ -2051,50 +2051,50 @@ declare global {
     var showWarningNotification: typeof inlineLayoutsApp.showWarningNotification;
     var showErrorNotification: typeof inlineLayoutsApp.showErrorNotification;
 
-    // inline/layouts/mdt/stringnotices.js
+    // inline/layouts/mdt/stringnotices.ts
     var MdtStringNotices: typeof inlineLayoutsMdtStringnotices.MdtStringNotices;
     type MdtStringNotices = inlineLayoutsMdtStringnotices.MdtStringNotices;
 
-    // inline/layouts/mdt/stringnoticeserrors.js
+    // inline/layouts/mdt/stringnoticeserrors.ts
     var MdtStringNoticesErrors: typeof inlineLayoutsMdtStringnoticeserrors.MdtStringNoticesErrors;
     type MdtStringNoticesErrors = inlineLayoutsMdtStringnoticeserrors.MdtStringNoticesErrors;
 
-    // inline/layouts/mdt/stringnoticeswarnings.js
+    // inline/layouts/mdt/stringnoticeswarnings.ts
     var MdtStringNoticesWarnings: typeof inlineLayoutsMdtStringnoticeswarnings.MdtStringNoticesWarnings;
     type MdtStringNoticesWarnings = inlineLayoutsMdtStringnoticeswarnings.MdtStringNoticesWarnings;
 
-    // inline/modal/active.js
+    // inline/modal/active.ts
     var ModalActive: typeof inlineModalActive.ModalActive;
     type ModalActive = inlineModalActive.ModalActive;
 
-    // inline/modal/lazy.js
+    // inline/modal/lazy.ts
     var ModalLazy: typeof inlineModalLazy.ModalLazy;
     type ModalLazy = inlineModalLazy.ModalLazy;
 
-    // inline/profile/edit.js
+    // inline/profile/edit.ts
     var ProfileEdit: typeof inlineProfileEdit.ProfileEdit;
     type ProfileEdit = inlineProfileEdit.ProfileEdit;
 
-    // inline/profile/edittabs/creator.js
+    // inline/profile/edittabs/creator.ts
     var ProfileEditTabsCreator: typeof inlineProfileEditTabsCreator.ProfileEditTabsCreator;
     type ProfileEditTabsCreator = inlineProfileEditTabsCreator.ProfileEditTabsCreator;
 
-    // inline/profile/view.js
+    // inline/profile/view.ts
     var ProfileView: typeof inlineProfileView.ProfileView;
     type ProfileView = inlineProfileView.ProfileView;
 
-    // inline/team/edit.js
+    // inline/team/edit.ts
     var TeamEdit: typeof inlineTeamEdit.TeamEdit;
     type TeamEdit = inlineTeamEdit.TeamEdit;
 
-    // inline/team/list.js
+    // inline/team/list.ts
     var TeamList: typeof inlineTeamList.TeamList;
     type TeamList = inlineTeamList.TeamList;
 
-    // inline/inlineregistry.js
+    // inline/inlineregistry.ts
     var INLINE_CODE_CLASSES: typeof inlineInlineregistry.INLINE_CODE_CLASSES;
 
-    // inline/inlinemanager.js
+    // inline/inlinemanager.ts
     var InlineManager: typeof inlineInlinemanager.InlineManager;
     type InlineManager = inlineInlinemanager.InlineManager;
 }

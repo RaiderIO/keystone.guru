@@ -1,6 +1,6 @@
 import {CarouselHandler} from '../common/dungeonroute/handlers/carouselhandler.js';
-import {ThumbnailRefresh} from '../dungeonroute/discover/thumbnailrefresh.js';
-import {InlineCode} from '../inlinecode.js';
+import {ThumbnailRefresh} from '../dungeonroute/discover/thumbnailrefresh.ts';
+import {InlineCode} from '../inlinecode.ts';
 
 export class HomeLayout extends InlineCode {
     activate() {

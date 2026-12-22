@@ -1,4 +1,4 @@
-import {InlineCode} from './inlinecode.js';
+import {InlineCode} from './inlinecode.ts';
 
 /**
  * Base class for admin tools that execute a long-running operation as a series of

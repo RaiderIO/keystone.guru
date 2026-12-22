@@ -1,5 +1,5 @@
 import {cookieDefaultAttributes} from '../../../../constants.ts';
-import {InlineCode} from '../../../inlinecode.js';
+import {InlineCode} from '../../../inlinecode.ts';
 
 /**
  * @typedef {Object} CommonDungeonRouteCoverageAffixGroupOptions

@@ -1,5 +1,5 @@
 import {copyToClipboard} from '../../util.ts';
-import {InlineCode} from '../inlinecode.js';
+import {InlineCode} from '../inlinecode.ts';
 
 /**
  * @typedef {Object} CollectionViewOptions

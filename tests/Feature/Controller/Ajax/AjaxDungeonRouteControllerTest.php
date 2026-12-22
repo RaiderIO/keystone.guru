@@ -475,7 +475,7 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
                 $currentMappingVersion->game_version_id,
             );
             $this->assertSame($actualLatestMappingVersionId, $data['dungeon_latest_mapping_version_id']);
-            // Strict/type-safe comparison, matching how table.js decides whether to show the "new
+            // Strict/type-safe comparison, matching how table.ts decides whether to show the "new
             // mapping version available" warning icon (`row.dungeon_latest_mapping_version_id !== row.mapping_version_id`)
             $this->assertSame($data['mapping_version_id'], $data['dungeon_latest_mapping_version_id']);
         } finally {
@@ -797,7 +797,7 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
     #[Test]
     public function get_givenOwnRouteWithAttributeAndPersonalTag_returnsThemUnderTheKeysTheRouteTableReads(): void
     {
-        // Arrange - table.js, tabletags.js and the biglist handlebars read these exact keys off each row
+        // Arrange - table.ts, tabletags.ts and the biglist handlebars read these exact keys off each row
         $author         = $this->createUserWithUserRole();
         $dungeonRoute   = $this->createDungeonRouteForActiveDungeon();
         $routeAttribute = RouteAttribute::query()->firstOrFail();

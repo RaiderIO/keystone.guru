@@ -1,4 +1,4 @@
-import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocessor.js';
+import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocessor.ts';
 
 /**
  * @typedef {Object} OrphanAuditRelation

@@ -1,5 +1,5 @@
 import {AFFIX_FORTIFIED, AFFIX_TYRANNICAL, c, cookieDefaultAttributes} from '../../../constants.ts';
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 
 /**
  * @typedef {Object} AdminNpcHealthEditOptions
