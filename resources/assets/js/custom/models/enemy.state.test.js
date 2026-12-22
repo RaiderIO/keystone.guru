@@ -728,6 +728,22 @@ describe('Enemy selection state', () => {
 
         expect(makeEnemy({visual: {}}).isVisibleOnScreen()).toBe(true);
     });
+
+    test('isVisibleOnScreen_givenBounds_checksThoseInsteadOfTheMapsOwn', () => {
+        setFakeState();
+        const getBounds = vi.fn(() => ({contains: () => true}));
+        const enemy = makeEnemy({
+            visual: {},
+            map: {leafletMap: {getBounds: getBounds}},
+            layer: {getLatLng: () => ({lat: 0, lng: 0})},
+        });
+        vi.spyOn(enemy, 'isVisible').mockReturnValue(true);
+
+        expect(enemy.isVisibleOnScreen()).toBe(true);
+        expect(getBounds).toHaveBeenCalledTimes(1);
+        expect(enemy.isVisibleOnScreen({contains: () => false})).toBe(false);
+        expect(getBounds).toHaveBeenCalledTimes(1);
+    });
 });
 
 describe('Enemy.setKillZone', () => {

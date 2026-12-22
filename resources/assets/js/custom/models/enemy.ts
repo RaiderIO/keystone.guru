@@ -1255,10 +1255,11 @@ export class Enemy extends VersionableMapObject {
         return this.supportsRaidMarkerMenu() && this.map.getMapState() === null;
     }
 
-    /** The bounds are ignored: the parent reads the current ones itself */
-    isVisibleOnScreen(bounds?: L.LatLngBounds | null): boolean;
-    isVisibleOnScreen(): boolean {
-        return this.visual !== null && super.isVisibleOnScreen();
+    /**
+     * @inheritDoc
+     */
+    isVisibleOnScreen(bounds: L.LatLngBounds | null = null): boolean {
+        return this.visual !== null && super.isVisibleOnScreen(bounds);
     }
 
     isDeletable(): boolean {
