@@ -82,7 +82,7 @@ export class EnemyForcesControls extends MapControl {
         let $enemyForces = $('#map_enemy_forces');
         let $enemyForcesStatus = $('#map_enemy_forces_status');
 
-        $enemyForces.removeClass('map_enemy_forces_too_much_warning map_enemy_forces_ok');
+        $enemyForces.removeClass('map_enemy_forces_too_little_warning map_enemy_forces_too_much_warning map_enemy_forces_ok');
         $enemyForcesStatus.attr('title', '');
 
         let killZoneMapObjectGroup = getKillZoneMapObjectGroup()!;
