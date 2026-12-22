@@ -175,7 +175,7 @@ export class EnemyMapObjectGroup extends MapObjectGroup {
 
     /**
      * Sets the enemy that is focused by the user (mouse overed).
-     * @param {Enemy} enemy
+     * @param {Enemy|null} enemy
      */
     setFocusedEnemy(enemy) {
         console.assert(this instanceof EnemyMapObjectGroup, 'this is not a EnemyMapObjectGroup', this);

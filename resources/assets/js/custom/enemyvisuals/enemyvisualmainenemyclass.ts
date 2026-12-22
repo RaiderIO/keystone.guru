@@ -1,10 +1,11 @@
 import {NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS} from '../constants.ts';
 import {Enemy} from '../models/enemy.ts';
 import {EnemyVisualMain} from './enemyvisualmain.ts';
+import type {EnemyVisual} from './enemyvisual.ts';
 
 export class EnemyVisualMainEnemyClass extends EnemyVisualMain {
 
-    constructor(enemyvisual) {
+    constructor(enemyvisual: EnemyVisual) {
         super(enemyvisual);
 
         this.iconName = 'melee';
@@ -62,7 +63,7 @@ export class EnemyVisualMainEnemyClass extends EnemyVisualMain {
                 } else if (npc.id === 155434) {
                     this.iconName = 'tide';
                 } else {
-                    this.iconName = npc.class.key;
+                    this.iconName = npc.class!.key;
                 }
             }
         }
@@ -95,10 +96,7 @@ export class EnemyVisualMainEnemyClass extends EnemyVisualMain {
     //     return this.iconName === 'boss' ? _bigIcon : _smallIcon;
     // }
 
-    /**
-     * @returns {string}
-     */
-    getName() {
+    getName(): string {
         return 'EnemyVisualMainEnemyClass';
     }
 

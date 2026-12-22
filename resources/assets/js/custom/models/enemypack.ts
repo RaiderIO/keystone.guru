@@ -167,11 +167,11 @@ export class EnemyPack extends HullPolyline {
      * The positions of the pack's visible enemies.
      * @inheritDoc
      */
-    _getHullPoints(): number[][] {
+    _getHullPoints(): [number, number][] {
         console.assert(this instanceof EnemyPack, 'this is not an EnemyPack', this);
 
         let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
-        let latLngs: number[][] = [];
+        let latLngs: [number, number][] = [];
         for (let i = 0; i < this.rawEnemies.length; i++) {
             let rawEnemy = this.rawEnemies[i];
             let enemy = enemyMapObjectGroup.findMapObjectById(rawEnemy.id) as Enemy | null;

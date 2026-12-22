@@ -1,10 +1,12 @@
 import {NUMBER_STYLE_ENEMY_FORCES} from '../constants.ts';
 import {getFormattedPercentage, getHandlebarsDefaultVariables} from '../util.ts';
 import {EnemyVisualMain} from './enemyvisualmain.ts';
+import type {EnemyVisual} from './enemyvisual.ts';
+import type {EnemyVisualCanvasContent} from './enemyvisualicon.ts';
 
 export class EnemyVisualMainEnemyForces extends EnemyVisualMain {
 
-    constructor(enemyvisual) {
+    constructor(enemyvisual: EnemyVisual) {
         super(enemyvisual);
 
         this.iconName = 'enemy_forces';
@@ -40,7 +42,7 @@ export class EnemyVisualMainEnemyForces extends EnemyVisualMain {
     /**
      * @inheritDoc
      */
-    getCanvasContent() {
+    getCanvasContent(): EnemyVisualCanvasContent {
         return {
             classes: 'enemy_icon_npc_enemy_forces_inner',
             imageUrl: null,
@@ -58,10 +60,9 @@ export class EnemyVisualMainEnemyForces extends EnemyVisualMain {
 
     /**
      *
-     * @returns {String}
      * @private
      */
-    _getDisplayText() {
+    _getDisplayText(): string {
         if (this.isSpeedrunRequiredNpc()) {
             return '1';
         }
@@ -71,9 +72,6 @@ export class EnemyVisualMainEnemyForces extends EnemyVisualMain {
             `${getFormattedPercentage(this.enemyvisual.enemy.getEnemyForces(), this.enemyvisual.map.enemyForcesManager.getEnemyForcesRequired())}`;
     }
 
-    /**
-     *
-     */
     refreshSize() {
         super.refreshSize();
 
@@ -83,18 +81,11 @@ export class EnemyVisualMainEnemyForces extends EnemyVisualMain {
         ;
     }
 
-    /**
-     *
-     * @returns {*}
-     */
-    shouldRefreshOnNumberStyleChanged() {
+    shouldRefreshOnNumberStyleChanged(): boolean {
         return true;
     }
 
-    /**
-     * @returns {string}
-     */
-    getName() {
+    getName(): string {
         return 'EnemyVisualMainEnemyForces';
     }
 

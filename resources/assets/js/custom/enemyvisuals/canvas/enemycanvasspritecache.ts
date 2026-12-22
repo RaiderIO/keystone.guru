@@ -1,18 +1,37 @@
-/**
- * @typedef {import('./enemycanvasstyleprobe.ts').EnemyCanvasBoxStyle} EnemyCanvasBoxStyle
- */
+import type {EnemyCanvasBoxStyle} from './enemycanvasstyleprobe.ts';
 
-/**
- * @typedef {Object} EnemyCanvasSprite What goes inside an enemy's border: background fills and an optional image.
- * @property backgroundColors {Array.<String|null>} Filled bottom to top; null entries are skipped. The first
- *           fills the whole circle, the others only the circle inside imageInset.
- * @property imageUrl {String|null}
- * @property imageFit {String} 'cover' or 'contain', as CSS background-size.
- * @property blendMode {String} globalCompositeOperation the image is drawn with onto the fills.
- * @property [stateBorder] {{width: Number, color: String, dashed: Boolean}|null} Dangerous, patrol, ... along the
- *           circle's edge. CSS sizes the image inside it, so it also insets the image.
- * @property [text] {{value: String, font: String, color: String}|null} Centred; font includes the size.
- */
+/** What goes inside an enemy's border: background fills and an optional image. */
+export interface EnemyCanvasSprite {
+    /**
+     * Filled bottom to top; null entries are skipped. The first
+     * fills the whole circle, the others only the circle inside imageInset.
+     */
+    backgroundColors: Array<string | null>;
+    imageUrl: string | null;
+    /** 'cover' or 'contain', as CSS background-size. */
+    imageFit: string;
+    /** globalCompositeOperation the image is drawn with onto the fills. */
+    blendMode: string;
+    /**
+     * Dangerous, patrol, ... along the
+     * circle's edge. CSS sizes the image inside it, so it also insets the image.
+     */
+    stateBorder?: {width: number, color: string, dashed: boolean} | null;
+    /** Centred; font includes the size. */
+    text?: {value: string, font: string, color: string} | null;
+}
+
+export interface EnemyCanvasSpriteCacheOptions {
+    /**
+     * Device pixels per CSS pixel the sprites are rendered at. Defaults to what L.Canvas renders at: 2 on any screen
+     * above 1x, else 1.
+     */
+    pixelRatio?: number;
+    /** Called with the url once an image finished loading. */
+    onImageLoaded?: (url: string) => void;
+    createCanvas?: (width: number, height: number) => HTMLCanvasElement;
+    createImage?: () => HTMLImageElement;
+}
 
 /**
  * Pre-renders the image layer of an enemy - circle-clipped fills, the class/type sprite or portrait
@@ -24,37 +43,33 @@
  */
 export class EnemyCanvasSpriteCache {
 
-    /**
-     * @param {Object} [options]
-     * @param {Number} [options.pixelRatio] Device pixels per CSS pixel the sprites are rendered at. Defaults to
-     *        what L.Canvas renders at: 2 on any screen above 1x, else 1.
-     * @param {(url: String) => void} [options.onImageLoaded] Called with the url once an image finished loading.
-     * @param {(width: Number, height: Number) => HTMLCanvasElement} [options.createCanvas]
-     * @param {() => HTMLImageElement} [options.createImage]
-     */
-    constructor(options = {}) {
+    declare _pixelRatio: number;
+    declare _onImageLoaded: (url: string) => void;
+    declare _createCanvas: (width: number, height: number) => HTMLCanvasElement;
+    declare _createImage: () => HTMLImageElement;
+    declare _sprites: Map<string, HTMLCanvasElement>;
+    declare _badges: Map<string, HTMLCanvasElement>;
+    declare _keys: WeakMap<object, string>;
+    declare _images: Map<string, {image: HTMLImageElement, state: string}>;
+
+    constructor(options: EnemyCanvasSpriteCacheOptions = {}) {
         this._pixelRatio = options.pixelRatio ?? (typeof L !== 'undefined' && L.Browser.retina ? 2 : 1);
         this._onImageLoaded = options.onImageLoaded ?? (() => {
         });
         this._createCanvas = options.createCanvas ?? EnemyCanvasSpriteCache._createCanvasElement;
         this._createImage = options.createImage ?? (() => new Image());
 
-        /** @type {Map<String, HTMLCanvasElement>} */
         this._sprites = new Map();
-        /** @type {Map<String, HTMLCanvasElement>} */
         this._badges = new Map();
-        /** @type {WeakMap<Object, String>} */
         this._keys = new WeakMap();
-        /** @type {Map<String, {image: HTMLImageElement, state: String}>} */
         this._images = new Map();
     }
 
     /**
-     * @param {EnemyCanvasSprite} sprite
-     * @param {Number} size Diameter in CSS pixels; rounded to whole pixels.
-     * @returns {HTMLCanvasElement|null} Null while the sprite's image is still loading.
+     * @param size Diameter in CSS pixels; rounded to whole pixels.
+     * @returns Null while the sprite's image is still loading.
      */
-    get(sprite, size) {
+    get(sprite: EnemyCanvasSprite, size: number): HTMLCanvasElement | null {
         let quantisedSize = EnemyCanvasSpriteCache.quantiseSize(size);
         let key = `${this._getMemoisedKey(sprite, EnemyCanvasSpriteCache.getSpriteKey)}|${quantisedSize}`;
 
@@ -81,10 +96,9 @@ export class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param {EnemyCanvasBoxStyle} box
-     * @returns {HTMLCanvasElement|null} Null while the box's image is still loading.
+     * @returns Null while the box's image is still loading.
      */
-    getBadge(box) {
+    getBadge(box: EnemyCanvasBoxStyle): HTMLCanvasElement | null {
         let key = this._getMemoisedKey(box, JSON.stringify);
 
         let cached = this._badges.get(key);
@@ -111,12 +125,9 @@ export class EnemyCanvasSpriteCache {
     /**
      * Keys are looked up for every enemy on every frame, but the objects they are built from only
      * change when an enemy's appearance does.
-     * @param {Object} object
-     * @param {(object: Object) => String} createKey
-     * @returns {String}
      * @private
      */
-    _getMemoisedKey(object, createKey) {
+    _getMemoisedKey<T extends object>(object: T, createKey: (object: T) => string): string {
         let key = this._keys.get(object);
         if (key === undefined) {
             key = createKey(object);
@@ -135,19 +146,14 @@ export class EnemyCanvasSpriteCache {
         this._badges.clear();
     }
 
-    /**
-     * @returns {Number}
-     */
-    getSpriteCount() {
+    getSpriteCount(): number {
         return this._sprites.size;
     }
 
     /**
-     * @param {String} url
-     * @returns {{image: HTMLImageElement, state: String}}
      * @private
      */
-    _getImage(url) {
+    _getImage(url: string): {image: HTMLImageElement, state: string} {
         let entry = this._images.get(url);
         if (entry !== undefined) {
             return entry;
@@ -172,13 +178,10 @@ export class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param {EnemyCanvasSprite} sprite
-     * @param {HTMLImageElement|null} image
-     * @param {Number} size Whole CSS pixels.
-     * @returns {HTMLCanvasElement}
+     * @param size Whole CSS pixels.
      * @private
      */
-    _render(sprite, image, size) {
+    _render(sprite: EnemyCanvasSprite, image: HTMLImageElement | null, size: number): HTMLCanvasElement {
         let pixels = Math.max(1, Math.round(size * this._pixelRatio));
         let canvas = this._createCanvas(pixels, pixels);
         let ctx = canvas.getContext('2d');
@@ -209,7 +212,7 @@ export class EnemyCanvasSpriteCache {
 
         for (let i = 1; i < sprite.backgroundColors.length; i++) {
             if (sprite.backgroundColors[i] !== null) {
-                ctx.fillStyle = sprite.backgroundColors[i];
+                ctx.fillStyle = sprite.backgroundColors[i]!;
                 ctx.fillRect(0, 0, pixels, pixels);
             }
         }
@@ -224,20 +227,20 @@ export class EnemyCanvasSpriteCache {
                 let width = imageWidth * scale;
                 let height = imageHeight * scale;
 
-                ctx.globalCompositeOperation = /** @type {GlobalCompositeOperation} */ (sprite.blendMode);
+                ctx.globalCompositeOperation = (sprite.blendMode as GlobalCompositeOperation);
                 ctx.drawImage(image, (pixels - width) / 2, (pixels - height) / 2, width, height);
                 ctx.globalCompositeOperation = 'source-over';
             }
         }
         ctx.restore();
 
-        if (inset > 0 && stateBorder.color !== null) {
+        if (inset > 0 && stateBorder!.color !== null) {
             let radius = half - inset / 2;
             ctx.beginPath();
             ctx.arc(half, half, radius, 0, Math.PI * 2);
             ctx.lineWidth = inset;
-            ctx.strokeStyle = stateBorder.color;
-            if (stateBorder.dashed) {
+            ctx.strokeStyle = stateBorder!.color;
+            if (stateBorder!.dashed) {
                 ctx.setLineDash(EnemyCanvasSpriteCache.getDashPattern(Math.PI * 2 * radius, inset));
             }
             ctx.stroke();
@@ -267,11 +270,9 @@ export class EnemyCanvasSpriteCache {
     /**
      * Dashes the way Chrome draws a dashed CSS border around a circle: about three border widths per
      * dash and gap, stretched so a whole number of them goes round.
-     * @param {Number} circumference
-     * @param {Number} width Border width, in the same unit.
-     * @returns {Number[]}
+     * @param width Border width, in the same unit.
      */
-    static getDashPattern(circumference, width) {
+    static getDashPattern(circumference: number, width: number): number[] {
         let count = Math.max(1, Math.round(circumference / (width * 3)));
         let period = circumference / count;
 
@@ -281,12 +282,9 @@ export class EnemyCanvasSpriteCache {
     /**
      * A box as CSS paints it: rounded background, the background image positioned and sized inside the
      * border (no-repeat), then the border.
-     * @param {EnemyCanvasBoxStyle} box
-     * @param {HTMLImageElement|null} image
-     * @returns {HTMLCanvasElement}
      * @private
      */
-    _renderBadge(box, image) {
+    _renderBadge(box: EnemyCanvasBoxStyle, image: HTMLImageElement | null): HTMLCanvasElement {
         let ratio = this._pixelRatio;
         let canvas = this._createCanvas(
             Math.max(1, Math.round(box.width * ratio)),
@@ -343,15 +341,7 @@ export class EnemyCanvasSpriteCache {
         return canvas;
     }
 
-    /**
-     * @param {CanvasRenderingContext2D} ctx
-     * @param {Number} x
-     * @param {Number} y
-     * @param {Number} width
-     * @param {Number} height
-     * @param {Number} radius
-     */
-    static roundedRect(ctx, x, y, width, height, radius) {
+    static roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
         ctx.beginPath();
         ctx.moveTo(x + radius, y);
         ctx.arcTo(x + width, y, x + width, y + height, radius);
@@ -362,14 +352,9 @@ export class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param {String} cssSize A computed background-size: 'auto', 'contain', 'cover' or one or two lengths.
-     * @param {Number} areaWidth
-     * @param {Number} areaHeight
-     * @param {Number} imageWidth
-     * @param {Number} imageHeight
-     * @returns {{width: Number, height: Number}}
+     * @param cssSize A computed background-size: 'auto', 'contain', 'cover' or one or two lengths.
      */
-    static resolveBackgroundSize(cssSize, areaWidth, areaHeight, imageWidth, imageHeight) {
+    static resolveBackgroundSize(cssSize: string, areaWidth: number, areaHeight: number, imageWidth: number, imageHeight: number): {width: number, height: number} {
         if (cssSize === 'contain' || cssSize === 'cover') {
             let scale = cssSize === 'contain' ?
                 Math.min(areaWidth / imageWidth, areaHeight / imageHeight) :
@@ -387,20 +372,16 @@ export class EnemyCanvasSpriteCache {
         }
 
         return {
-            width: width ?? imageWidth * (height / imageHeight),
-            height: height ?? imageHeight * (width / imageWidth),
+            width: width ?? imageWidth * (height! / imageHeight),
+            height: height ?? imageHeight * (width! / imageWidth),
         };
     }
 
     /**
-     * @param {String} cssPosition A computed background-position of lengths and percentages, e.g. '-22px 0px'.
-     * @param {Number} areaWidth
-     * @param {Number} areaHeight
-     * @param {Number} imageWidth
-     * @param {Number} imageHeight
-     * @returns {{x: Number, y: Number}} Offset of the image's top left corner inside the area.
+     * @param cssPosition A computed background-position of lengths and percentages, e.g. '-22px 0px'.
+     * @returns Offset of the image's top left corner inside the area.
      */
-    static resolveBackgroundPosition(cssPosition, areaWidth, areaHeight, imageWidth, imageHeight) {
+    static resolveBackgroundPosition(cssPosition: string, areaWidth: number, areaHeight: number, imageWidth: number, imageHeight: number): {x: number, y: number} {
         let parts = (cssPosition || '0% 0%').split(',')[0].trim().split(/\s+/);
 
         return {
@@ -410,12 +391,11 @@ export class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param {String} cssLength A px length, a percentage or 'auto'.
-     * @param {Number} percentageOf
-     * @returns {Number|null} Null for 'auto' and anything unparseable.
+     * @param cssLength A px length, a percentage or 'auto'.
+     * @returns Null for 'auto' and anything unparseable.
      * @private
      */
-    static _resolveLength(cssLength, percentageOf) {
+    static _resolveLength(cssLength: string, percentageOf: number): number | null {
         if (typeof cssLength !== 'string' || cssLength === 'auto') {
             return null;
         }
@@ -428,28 +408,18 @@ export class EnemyCanvasSpriteCache {
         return cssLength.endsWith('%') ? percentageOf * value / 100 : value;
     }
 
-    /**
-     * @param {Number} size
-     * @returns {Number}
-     */
-    static quantiseSize(size) {
+    static quantiseSize(size: number): number {
         return Math.max(1, Math.round(size));
     }
 
-    /**
-     * @param {EnemyCanvasSprite} sprite
-     * @param {Number} size
-     * @returns {String}
-     */
-    static getKey(sprite, size) {
+    static getKey(sprite: EnemyCanvasSprite, size: number): string {
         return `${EnemyCanvasSpriteCache.getSpriteKey(sprite)}|${EnemyCanvasSpriteCache.quantiseSize(size)}`;
     }
 
     /**
-     * @param {EnemyCanvasSprite} sprite
-     * @returns {String} The key of everything but the size.
+     * @returns The key of everything but the size.
      */
-    static getSpriteKey(sprite) {
+    static getSpriteKey(sprite: EnemyCanvasSprite): string {
         return [
             sprite.imageUrl ?? '',
             sprite.imageFit,
@@ -461,12 +431,9 @@ export class EnemyCanvasSpriteCache {
     }
 
     /**
-     * @param {Number} width
-     * @param {Number} height
-     * @returns {HTMLCanvasElement}
      * @private
      */
-    static _createCanvasElement(width, height) {
+    static _createCanvasElement(width: number, height: number): HTMLCanvasElement {
         let canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;

@@ -1,9 +1,11 @@
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {EnemyVisualMain} from './enemyvisualmain.ts';
+import type {EnemyVisual} from './enemyvisual.ts';
+import type {EnemyVisualCanvasContent} from './enemyvisualicon.ts';
 
 export class EnemyVisualMainEnemyGroup extends EnemyVisualMain {
 
-    constructor(enemyvisual) {
+    constructor(enemyvisual: EnemyVisual) {
         super(enemyvisual);
 
         this.iconName = 'enemy_group';
@@ -39,7 +41,7 @@ export class EnemyVisualMainEnemyGroup extends EnemyVisualMain {
     /**
      * @inheritDoc
      */
-    getCanvasContent() {
+    getCanvasContent(): EnemyVisualCanvasContent {
         return {
             classes: 'enemy_icon_npc_enemy_group_inner',
             imageUrl: null,
@@ -57,17 +59,13 @@ export class EnemyVisualMainEnemyGroup extends EnemyVisualMain {
 
     /**
      *
-     * @returns {String}
      * @private
      */
-    _getDisplayText() {
+    _getDisplayText(): string {
         let packGroup = this.enemyvisual.enemy.getPackGroup();
         return packGroup === null ? `-` : `${packGroup}`;
     }
 
-    /**
-     *
-     */
     refreshSize() {
         super.refreshSize();
 
@@ -77,18 +75,11 @@ export class EnemyVisualMainEnemyGroup extends EnemyVisualMain {
         ;
     }
 
-    /**
-     *
-     * @returns {*}
-     */
-    shouldRefreshOnNumberStyleChanged() {
+    shouldRefreshOnNumberStyleChanged(): boolean {
         return false;
     }
 
-    /**
-     * @returns {string}
-     */
-    getName() {
+    getName(): string {
         return 'EnemyVisualMainEnemyGroup';
     }
 

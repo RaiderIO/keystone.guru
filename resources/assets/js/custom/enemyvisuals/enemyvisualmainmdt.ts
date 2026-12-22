@@ -1,10 +1,11 @@
 import {c} from '../constants.ts';
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {EnemyVisualMain} from './enemyvisualmain.ts';
+import type {EnemyVisual} from './enemyvisual.ts';
 
 export class EnemyVisualMainMDT extends EnemyVisualMain {
 
-    constructor(enemyvisual) {
+    constructor(enemyvisual: EnemyVisual) {
         super(enemyvisual);
 
         this.iconName = 'mdt';
@@ -22,7 +23,7 @@ export class EnemyVisualMainMDT extends EnemyVisualMain {
 
         let text = this.enemyvisual.enemy.mdt_id;
 
-        let size = this.enemyvisual.mainVisual.getSize();
+        let size = this.enemyvisual.mainVisual!.getSize();
         let width = size.iconSize[0];
 
         let margin = c.map.enemy.calculateMargin(width);
@@ -41,7 +42,7 @@ export class EnemyVisualMainMDT extends EnemyVisualMain {
             data.main_visual_inner_classes += ' coupled';
         }
 
-        if (this.enemyvisual.enemy.mdt_npc_id > 0) {
+        if (this.enemyvisual.enemy.mdt_npc_id! > 0) {
             data.main_visual_inner_classes += ' different_npc';
         }
         data.main_visual_outer_classes += ' enemy_icon_npc_mdt text-black text-center';
@@ -65,16 +66,10 @@ export class EnemyVisualMainMDT extends EnemyVisualMain {
         this.setIcon(this.iconName);
     }
 
-    /**
-     * @returns {string}
-     */
-    getName() {
+    getName(): string {
         return 'EnemyVisualMainMDT';
     }
 
-    /**
-     *
-     */
     refreshSize() {
         super.refreshSize();
 
@@ -86,7 +81,7 @@ export class EnemyVisualMainMDT extends EnemyVisualMain {
 
         let fontSize = `${this._getTextWidth()}px`;
         element.style.fontSize = fontSize;
-        for (let inner of /** @type {NodeListOf<HTMLElement>} */ (element.querySelectorAll('.mdt_inner'))) {
+        for (let inner of (element.querySelectorAll('.mdt_inner') as NodeListOf<HTMLElement>)) {
             inner.style.fontSize = fontSize;
         }
     }

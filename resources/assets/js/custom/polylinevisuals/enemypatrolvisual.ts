@@ -11,10 +11,10 @@ export class EnemyPatrolVisual extends PolylineVisual {
      * Replaces the points of the layer with the patrol's route pushed outwards by the patrol margin, which rounds its
      * corners.
      *
-     * @param {Array} vertices The patrol's route, as {lat, lng} points
-     * @returns {Boolean} False when the route is too short to smooth, leaving the layer as it is
+     * @param vertices The patrol's route, as {lat, lng} points
+     * @returns False when the route is too short to smooth, leaving the layer as it is
      */
-    updateOffsetLayer(vertices) {
+    updateOffsetLayer(vertices: {lat: number, lng: number}[]): boolean {
         let arcSegments = c.map.enemypatrol.arcSegments(vertices.length);
         let offsetLatLngs = createOffsetPolygon(vertices, c.map.enemypatrol.margin, arcSegments, true);
         if (offsetLatLngs.length > 3) {
@@ -26,11 +26,7 @@ export class EnemyPatrolVisual extends PolylineVisual {
         return false;
     }
 
-    /**
-     * @param {Boolean} highlighted
-     * @param {String} color
-     */
-    setHighlighted(highlighted, color) {
+    setHighlighted(highlighted: boolean, color: string) {
         let layer = this.owner.getVisualLayer();
         layer.setStyle($.extend({}, highlighted ?
             c.map.enemypatrol.polylineOptionsHighlighted :
@@ -41,7 +37,7 @@ export class EnemyPatrolVisual extends PolylineVisual {
     /**
      * @inheritDoc
      */
-    createDecorator(color) {
+    createDecorator(color: string) {
         return L.polylineDecorator(this.owner.getVisualLayer(), {
             patterns: [
                 {

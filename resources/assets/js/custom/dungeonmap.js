@@ -1008,7 +1008,7 @@ export class DungeonMap extends Signalable {
 
     /**
      * Sets the current map state to a new state.
-     * @param mapState
+     * @param {MapState|null} mapState
      */
     setMapState(mapState) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);

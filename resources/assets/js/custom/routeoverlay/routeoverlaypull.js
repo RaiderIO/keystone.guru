@@ -33,7 +33,7 @@ export class RouteOverlayPull {
     }
 
     /**
-     * @returns {{latLngs: Array, labelDirection: String}}
+     * @returns {{latLngs: [Number, Number][], labelDirection: L.Direction}}
      */
     getVisualPoints() {
         return KillZoneGeometry.getPoints(

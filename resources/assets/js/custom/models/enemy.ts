@@ -530,7 +530,7 @@ export class Enemy extends VersionableMapObject {
             this.setVisible(false);
         }
 
-        this.visual = new EnemyVisual(this.map, this, this.layer);
+        this.visual = new EnemyVisual(this.map, this, this.layer!);
     }
 
     /**
@@ -1254,6 +1254,8 @@ export class Enemy extends VersionableMapObject {
         return this.supportsRaidMarkerMenu() && this.map.getMapState() === null;
     }
 
+    /** The bounds are ignored: the parent reads the current ones itself */
+    isVisibleOnScreen(bounds?: L.LatLngBounds | null): boolean;
     isVisibleOnScreen(): boolean {
         return this.visual !== null && super.isVisibleOnScreen();
     }

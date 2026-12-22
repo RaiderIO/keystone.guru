@@ -1,49 +1,60 @@
+import type {AntPath} from 'leaflet';
 import {isColorDark} from '../colorutil.ts';
 import {c} from '../constants.ts';
 import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {KillZoneGeometry} from './killzonegeometry.ts';
 
-/**
- * What a {@see KillZoneVisual} asks of the pull it draws.
- *
- * @typedef {Object} KillZoneVisualOwner
- * @property {Number|String} id Matched against the map object of the current {@see EnemySelection} to tell whether the pull
- * is selected, and handed to the map state a click starts
- * @property {() => L.LayerGroup} getVisualLayerGroup The layer group the outline is added to
- * @property {() => {latLngs: Array, labelDirection: String}} getVisualPoints See {@see KillZoneGeometry.getPoints}
- * @property {() => Number} getVisualMargin How far the outline lies outside its points
- * @property {() => Object} getVisualPolygonOptions Leaflet path options of the outline
- * @property {() => {text: String, color: String, spells: (Spell|null)[]}} getVisualLabel The pull's label
- */
+/** What a {@see KillZoneVisual} asks of the pull it draws. */
+export interface KillZoneVisualOwner {
+    /**
+     * Matched against the map object of the current {@see EnemySelection} to tell whether the pull
+     * is selected, and handed to the map state a click starts
+     */
+    id: number | string;
+    /** The layer group the outline is added to */
+    getVisualLayerGroup: () => L.LayerGroup;
+    /** See {@see KillZoneGeometry.getPoints} */
+    getVisualPoints: () => {latLngs: [number, number][], labelDirection: L.Direction};
+    /** How far the outline lies outside its points */
+    getVisualMargin: () => number;
+    /** Leaflet path options of the outline */
+    getVisualPolygonOptions: () => L.PolylineOptions;
+    /** The pull's label */
+    getVisualLabel: () => {text: string, color: string, spells: (Spell | null)[]};
+}
 
-/**
- * @typedef {Object} KillZoneVisualOptions
- * @property {Boolean} [selectable] False to draw the pull without the click that selects it, and never as selected
- * @property {String} [labelTemplate] The Handlebars template of the label
- * @property {Object|null} [labelTooltipOptions] Leaflet tooltip options that replace those of the label
- */
+export interface KillZoneVisualOptions {
+    /** False to draw the pull without the click that selects it, and never as selected */
+    selectable?: boolean;
+    /** The Handlebars template of the label */
+    labelTemplate?: string;
+    /** Leaflet tooltip options that replace those of the label */
+    labelTooltipOptions?: L.TooltipOptions | null;
+}
 
 /**
  * Draws a pull: the outline around its enemies, the outline's selected (ant path) variant, the label with the pull
  * number, and the click on the outline that selects the pull.
  */
 export class KillZoneVisual {
-    /**
-     * @param {DungeonMap} map
-     * @param {KillZoneVisualOwner} owner
-     * @param {KillZoneVisualOptions} options
-     */
-    constructor(map, owner, options = {}) {
-        /** @type {DungeonMap} */
+    declare map: DungeonMap;
+    declare owner: KillZoneVisualOwner;
+    declare enemyConnectionsLayerGroup: L.LayerGroup | null;
+    declare enemiesLayer: L.Polygon | AntPath | null;
+    declare _parentLayerGroup: L.LayerGroup | null;
+    declare _labelDirection: L.Direction;
+    declare _selectable: boolean;
+    declare _labelTemplate: string;
+    declare _labelTooltipOptions: L.TooltipOptions | null;
+
+    constructor(map: DungeonMap, owner: KillZoneVisualOwner, options: KillZoneVisualOptions = {}) {
         this.map = map;
-        /** @type {KillZoneVisualOwner} */
         this.owner = owner;
-        /** @type {L.LayerGroup|null} Holds the outline, and anything the owner draws along with it */
+        /** Holds the outline, and anything the owner draws along with it */
         this.enemyConnectionsLayerGroup = null;
-        /** @type {L.Polygon|import('leaflet').AntPath|null} The outline the user can click on to select the pull */
+        /** The outline the user can click on to select the pull */
         this.enemiesLayer = null;
-        /** @type {L.LayerGroup|null} */
         this._parentLayerGroup = null;
         this._labelDirection = 'center';
         this._selectable = options.selectable ?? true;
@@ -52,9 +63,9 @@ export class KillZoneVisual {
     }
 
     /**
-     * @returns {boolean} True when the user is currently selecting enemies for the pull
+     * @returns True when the user is currently selecting enemies for the pull
      */
-    isSelected() {
+    isSelected(): boolean {
         if (!this._selectable) {
             return false;
         }
@@ -81,13 +92,13 @@ export class KillZoneVisual {
             return;
         }
 
-        let opts = this.owner.getVisualPolygonOptions();
+        let opts: L.PolylineOptions & Record<string, any> = this.owner.getVisualPolygonOptions();
         if (this.isSelected()) {
             opts = {...opts, ...c.map.killzone.polygonOptionsSelected};
             // Change the pulse color to be dark or light depending on the pull color
-            opts.pulseColor = isColorDark(opts.color) ? opts.pulseColorLight : opts.pulseColorDark;
+            opts.pulseColor = isColorDark(opts.color!) ? opts.pulseColorLight : opts.pulseColorDark;
             this.enemiesLayer = L.polyline.antPath(outline, opts);
-            /** @type {any} */ (this.enemiesLayer)._map = this.map;
+            (this.enemiesLayer as any)._map = this.map;
         } else {
             this.enemiesLayer = L.polygon(outline, opts);
         }
@@ -117,7 +128,7 @@ export class KillZoneVisual {
             this.enemiesLayer = null;
         }
 
-        this._parentLayerGroup.removeLayer(this.enemyConnectionsLayerGroup);
+        this._parentLayerGroup!.removeLayer(this.enemyConnectionsLayerGroup);
         this._parentLayerGroup = null;
         this.enemyConnectionsLayerGroup = null;
     }
@@ -165,7 +176,7 @@ export class KillZoneVisual {
      */
     _onClick() {
         let currentMapState = this.map.getMapState();
-        let newMapState = currentMapState;
+        let newMapState: MapState | null = currentMapState;
         let mapContext = getState().getMapContext();
 
         if (!(currentMapState instanceof EditMapState) &&

@@ -1,9 +1,11 @@
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {EnemyVisualMain} from './enemyvisualmain.ts';
+import type {EnemyVisual} from './enemyvisual.ts';
+import type {EnemyVisualCanvasContent} from './enemyvisualicon.ts';
 
 export class EnemyVisualMainEnemyPortrait extends EnemyVisualMain {
 
-    constructor(enemyvisual) {
+    constructor(enemyvisual: EnemyVisual) {
         super(enemyvisual);
 
         this.iconName = 'enemy_portrait';
@@ -47,7 +49,7 @@ export class EnemyVisualMainEnemyPortrait extends EnemyVisualMain {
     /**
      * @inheritDoc
      */
-    getCanvasContent() {
+    getCanvasContent(): EnemyVisualCanvasContent {
         let enemy = this.enemyvisual.enemy;
         let overlay = enemy.getStateOverlay();
         let enemyPortraitUrl = enemy.npc === null ?
@@ -73,10 +75,7 @@ export class EnemyVisualMainEnemyPortrait extends EnemyVisualMain {
         this.setIcon(this.iconName);
     }
 
-    /**
-     * @returns {string}
-     */
-    getName() {
+    getName(): string {
         return 'EnemyVisualMainEnemyPortrait';
     }
 }

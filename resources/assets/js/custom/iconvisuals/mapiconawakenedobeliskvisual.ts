@@ -8,7 +8,7 @@ export class MapIconAwakenedObeliskVisual extends IconVisual {
      * Starts placing the gateway when the obelisk is clicked while no other map state is active.
      */
     bindGatewayClick() {
-        this.owner.getVisualLayer().on('click', () => {
+        this.owner.getVisualLayer()!.on('click', () => {
             if (this.map.getMapState() === null) {
                 this.map.setMapState(
                     new AddAwakenedObeliskGatewayMapState(this.map, this.owner)

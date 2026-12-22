@@ -1,9 +1,11 @@
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {EnemyVisualMain} from './enemyvisualmain.ts';
+import type {EnemyVisual} from './enemyvisual.ts';
+import type {EnemyVisualCanvasContent} from './enemyvisualicon.ts';
 
 export class EnemyVisualMainEnemySkippable extends EnemyVisualMain {
 
-    constructor(enemyvisual) {
+    constructor(enemyvisual: EnemyVisual) {
         super(enemyvisual);
 
         this.iconName = this._getIconName();
@@ -44,7 +46,7 @@ export class EnemyVisualMainEnemySkippable extends EnemyVisualMain {
     /**
      * @inheritDoc
      */
-    getCanvasContent() {
+    getCanvasContent(): EnemyVisualCanvasContent {
         let displayText = this._getDisplayText();
 
         return {
@@ -64,16 +66,12 @@ export class EnemyVisualMainEnemySkippable extends EnemyVisualMain {
 
     /**
      *
-     * @returns {String}
      * @private
      */
-    _getDisplayText() {
+    _getDisplayText(): string {
         return this.enemyvisual.enemy.skippable ? 'Y' : 'N';
     }
 
-    /**
-     *
-     */
     refreshSize() {
         super.refreshSize();
 
@@ -83,18 +81,11 @@ export class EnemyVisualMainEnemySkippable extends EnemyVisualMain {
         ;
     }
 
-    /**
-     *
-     * @returns {*}
-     */
-    shouldRefreshOnNumberStyleChanged() {
+    shouldRefreshOnNumberStyleChanged(): boolean {
         return true;
     }
 
-    /**
-     * @returns {string}
-     */
-    getName() {
+    getName(): string {
         return 'EnemyVisualMainEnemySkippable';
     }
 

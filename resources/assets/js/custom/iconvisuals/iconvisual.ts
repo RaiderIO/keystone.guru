@@ -28,13 +28,10 @@ export let LeafletIconMarker = L.Marker.extend({
 // let yellowDotCount = 0;
 /**
  * Get the Leaflet Marker that represents said mapIconType
- * @param mapIconType null|obj When null, default unknown marker type is returned
- * @param editModeEnabled bool
- * @param deleteModeEnabled bool
- * @returns {*}
+ * @param mapIconType When null, default unknown marker type is returned
  */
-export function getLeafletIcon(mapIconType, editModeEnabled, deleteModeEnabled) {
-    let icon;
+export function getLeafletIcon(mapIconType: MapIconType | null, editModeEnabled: boolean, deleteModeEnabled?: boolean): L.DivIcon {
+    let icon: L.DivIcon;
     if (mapIconType === null) {
         console.warn('Unable to find mapIconType for null');
         icon = (editModeEnabled ? LeafletIconUnknownEditMode : (deleteModeEnabled ? LeafletIconUnknownDeleteMode : LeafletIconUnknown));
@@ -71,33 +68,33 @@ export function getLeafletIcon(mapIconType, editModeEnabled, deleteModeEnabled) 
     return icon;
 }
 
-/**
- * What an {@see IconVisual} asks of the icon it draws.
- *
- * @typedef {Object} IconVisualOwner
- * @property {() => L.Marker|null} getVisualLayer The marker the icon is drawn on
- * @property {() => MapIconType} getVisualMapIconType The type that decides the icon's image and size
- * @property {() => String|null} getVisualTooltipText See {@see Icon.getVisualTooltipText}
- * @property {() => Object} getTooltipOptions Leaflet tooltip options on top of the default direction
- * @property {() => Boolean} isVisible
- * @property {() => Boolean} isEditable
- * @property {() => Boolean} isDeletable
- * @property {() => void} bindTooltip Rebinds the tooltip of the icon
- */
+/** What an {@see IconVisual} asks of the icon it draws. */
+export interface IconVisualOwner {
+    /** The marker the icon is drawn on */
+    getVisualLayer: () => L.Marker | null;
+    /** The type that decides the icon's image and size */
+    getVisualMapIconType: () => MapIconType;
+    /** See {@see Icon.getVisualTooltipText} */
+    getVisualTooltipText: () => string | null;
+    /** Leaflet tooltip options on top of the default direction */
+    getTooltipOptions: () => object;
+    isVisible: () => boolean;
+    isEditable: () => boolean;
+    isDeletable: () => boolean;
+    /** Rebinds the tooltip of the icon */
+    bindTooltip: () => void;
+}
 
 /**
  * Draws an icon: the marker image of its map icon type, highlighted while the icon can be edited or deleted, and its
  * tooltip.
  */
 export class IconVisual {
-    /**
-     * @param {DungeonMap} map
-     * @param {IconVisualOwner} owner
-     */
-    constructor(map, owner) {
-        /** @type {DungeonMap} */
+    declare map: DungeonMap;
+    declare owner: IconVisualOwner;
+
+    constructor(map: DungeonMap, owner: IconVisualOwner) {
         this.map = map;
-        /** @type {IconVisualOwner} */
         this.owner = owner;
     }
 
@@ -110,7 +107,7 @@ export class IconVisual {
         // Init once or only when visible (as in, only update icons on the same floor)
         if (this.owner.isVisible() || (layer !== null && layer.getIcon() === LeafletIconUnknown)) {
             let mapState = this.map.getMapState();
-            layer.setIcon(
+            layer!.setIcon(
                 getLeafletIcon(this.owner.getVisualMapIconType(),
                     (mapState instanceof EditMapState && this.owner.isEditable())
                     || (mapState instanceof MDTEnemySelection || mapState instanceof EnemyPatrolEnemySelection),
@@ -131,9 +128,9 @@ export class IconVisual {
             return;
         }
 
-        text = c.map.sanitizeText(text);
+        text = c.map.sanitizeText(text) as string;
 
-        let layer = this.owner.getVisualLayer();
+        let layer = this.owner.getVisualLayer()!;
 
         // Wrap the text
         if (text.length > 75) {
@@ -141,14 +138,14 @@ export class IconVisual {
                 jQuery('<div/>', {
                     class: 'map_map_icon_comment_tooltip'
                 }).html(text)[0].outerHTML, $.extend({
-                    direction: 'top'
+                    direction: 'top' as L.Direction
                 }, this.owner.getTooltipOptions())
             );
         }
         // In case translation is empty (which happens with unknown icons for example)
         else if (text.length > 0) {
             layer.bindTooltip(text, $.extend({
-                direction: 'top'
+                direction: 'top' as L.Direction
             }, this.owner.getTooltipOptions()));
         }
     }

@@ -13,37 +13,36 @@ export let LeafletDungeonStartMarker = L.Marker.extend({
     },
 });
 
-/**
- * What a {@see DungeonStartVisual} asks of the start it draws.
- *
- * @typedef {Object} DungeonStartVisualOwner
- * @property {() => L.Marker|null} getVisualLayer The marker the start is drawn on
- * @property {() => String} getVisualIconKey The map icon image the start shows
- * @property {() => Boolean} isEditable
- * @property {() => Boolean} isDeletable
- * @property {() => void} bindTooltip Rebinds the tooltip of the start
- * @property {() => void} navigate Called when the start is clicked
- */
+/** What a {@see DungeonStartVisual} asks of the start it draws. */
+export interface DungeonStartVisualOwner {
+    /** The marker the start is drawn on */
+    getVisualLayer: () => L.Marker | null;
+    /** The map icon image the start shows */
+    getVisualIconKey: () => string;
+    isEditable: () => boolean;
+    isDeletable: () => boolean;
+    /** Rebinds the tooltip of the start */
+    bindTooltip: () => void;
+    /** Called when the start is clicked */
+    navigate: () => void;
+}
 
 /**
  * Draws a dungeon start: its icon, highlighted while it can be edited or deleted, its tooltip, and the click on it.
  */
 export class DungeonStartVisual {
-    /**
-     * @param {DungeonMap} map
-     * @param {DungeonStartVisualOwner} owner
-     */
-    constructor(map, owner) {
-        /** @type {DungeonMap} */
+    declare map: DungeonMap;
+    declare owner: DungeonStartVisualOwner;
+
+    constructor(map: DungeonMap, owner: DungeonStartVisualOwner) {
         this.map = map;
-        /** @type {DungeonStartVisualOwner} */
         this.owner = owner;
     }
 
     /**
-     * @returns {L.DivIcon} The icon for the current map state
+     * @returns The icon for the current map state
      */
-    createIcon() {
+    createIcon(): L.DivIcon {
         let mapState = this.map.getMapState();
         let editModeEnabled = mapState instanceof EditMapState && this.owner.isEditable();
         let deleteModeEnabled = mapState instanceof DeleteMapState && this.owner.isDeletable();
@@ -84,18 +83,15 @@ export class DungeonStartVisual {
         this.owner.bindTooltip();
     }
 
-    /**
-     * @param {String} text
-     */
-    bindTooltip(text) {
-        this.owner.getVisualLayer().bindTooltip(c.map.sanitizeText(text), {direction: 'top'});
+    bindTooltip(text: string) {
+        this.owner.getVisualLayer()!.bindTooltip(c.map.sanitizeText(text), {direction: 'top'});
     }
 
     /**
      * Hands clicks on the start to the owner.
      */
     bindInteractions() {
-        this.owner.getVisualLayer().on('click', () => {
+        this.owner.getVisualLayer()!.on('click', () => {
             this.owner.navigate();
         });
     }

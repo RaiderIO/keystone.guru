@@ -1,5 +1,5 @@
 import {RafWorkQueue} from '../rafworkqueue.ts';
-import {Signalable} from '../signalable.ts';
+import {Signalable, type SignalEvent} from '../signalable.ts';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {EnemyPatrolMapObjectGroup} from '../mapobjectgroups/enemypatrolmapobjectgroup.js';
 import {EnemyForcesCheckpointMapObjectGroup} from '../mapobjectgroups/enemyforcescheckpointmapobjectgroup.js';
@@ -10,9 +10,28 @@ import {EnemyMarkerCuller} from './enemymarkerculler.ts';
 // everything else the browser needs to do (layout, paint, input handling).
 export const ENEMY_VISUAL_REFRESH_FRAME_BUDGET_MS = 8;
 
+interface VisualRefreshTask {
+    enemy: Enemy;
+    /** True to rebuild the visual, false to only refresh its size */
+    build: boolean;
+}
+
 export class EnemyVisualManager extends Signalable {
 
-    constructor(map) {
+    declare map: DungeonMap;
+    declare _isMapBeingDragged: boolean;
+    declare _lastMouseMoveDistanceCheckTime: number;
+    declare _lastMapMoveDistanceCheckTime: number;
+    declare _enemyVisibilityMap: {wasVisible: boolean, lastRefreshedZoomLevel: number}[];
+    declare _allEnemies: Enemy[];
+    declare _visibleEnemies: Enemy[];
+    declare _visualRefreshQueue: RafWorkQueue<VisualRefreshTask>;
+    declare _enemyMarkerCuller: EnemyMarkerCuller;
+    declare _hoveredEnemy: Enemy | null;
+    declare _enemyPatrolIdsWithVisualHandlers: Set<number>;
+    declare _mouseStoppedMovingTimeoutId: number;
+
+    constructor(map: DungeonMap) {
         super();
         let self = this;
 
@@ -36,7 +55,6 @@ export class EnemyVisualManager extends Signalable {
             frameBudgetMs: ENEMY_VISUAL_REFRESH_FRAME_BUDGET_MS,
         });
         this._enemyMarkerCuller = new EnemyMarkerCuller(this.map, this._allEnemies, () => self._hoveredEnemy);
-        /** @type Enemy|null */
         this._hoveredEnemy = null;
         // Ids of enemy patrols we've already attached the mouseover/mouseout handlers below to -
         // `save:success` fires on every subsequent save too, not just the initial add, so this
@@ -49,10 +67,9 @@ export class EnemyVisualManager extends Signalable {
         // time but only once every 50 ms, for example).
         this._mouseStoppedMovingTimeoutId = -1;
 
-        let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = self.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         enemyMapObjectGroup.register([MapObjectGroup.SIGNALS.OBJECT_ADD, MapObjectGroup.SIGNALS.SAVE_SUCCESS], this, function (objectAddEvent) {
-            /** @type Enemy addedEnemy */
-            let addedEnemy = objectAddEvent.data.object;
+            let addedEnemy: Enemy = objectAddEvent.data.object;
             let isMdt = (getState().getMdtMappingModeEnabled() && addedEnemy.is_mdt);
             if ((addedEnemy.id > 0 || isMdt) && !self._enemyVisibilityMap.hasOwnProperty(addedEnemy.id)) {
                 self._enemyVisibilityMap[addedEnemy.id] = {
@@ -91,29 +108,28 @@ export class EnemyVisualManager extends Signalable {
         // May be null when rendering thumbnails
         if (enemyPatrolMapObjectGroup instanceof EnemyPatrolMapObjectGroup) {
             enemyPatrolMapObjectGroup.register([MapObjectGroup.SIGNALS.OBJECT_ADD, MapObjectGroup.SIGNALS.SAVE_SUCCESS], this, function (objectAddEvent) {
-                /** @type EnemyPatrol addedEnemyPatrol */
-                let addedEnemyPatrol = objectAddEvent.data.object;
+                let addedEnemyPatrol: EnemyPatrol = objectAddEvent.data.object;
                 if (addedEnemyPatrol.id > 0 && !self._enemyPatrolIdsWithVisualHandlers.has(addedEnemyPatrol.id)) {
                     self._enemyPatrolIdsWithVisualHandlers.add(addedEnemyPatrol.id);
 
-                    let mouseOverFn = function (e) {
+                    let mouseOverFn = function (e: L.LeafletMouseEvent) {
                         if (!(self.map.getMapState() instanceof EditMapState) && addedEnemyPatrol.enemies.length > 0) {
                             for (let i = 0; i < addedEnemyPatrol.enemies.length; i++) {
-                                addedEnemyPatrol.enemies[i].visual.forceMouseOver();
+                                addedEnemyPatrol.enemies[i].visual!.forceMouseOver();
                             }
                         }
                     }
 
-                    let mouseOutFn = function (e) {
+                    let mouseOutFn = function (e: L.LeafletMouseEvent) {
                         if (!(self.map.getMapState() instanceof EditMapState) && addedEnemyPatrol.enemies.length > 0) {
                             for (let i = 0; i < addedEnemyPatrol.enemies.length; i++) {
-                                addedEnemyPatrol.enemies[i].visual.forceMouseOut();
+                                addedEnemyPatrol.enemies[i].visual!.forceMouseOut();
                             }
                         }
                     };
 
-                    addedEnemyPatrol.layer.on('mouseover', mouseOverFn);
-                    addedEnemyPatrol.layer.on('mouseout', mouseOutFn);
+                    addedEnemyPatrol.layer!.on('mouseover', mouseOverFn);
+                    addedEnemyPatrol.layer!.on('mouseout', mouseOutFn);
 
                     // If decorator gets added, register functions to it as well
                     addedEnemyPatrol.register(MapObject.SIGNALS.OBJECT_DECORATORCHANGED, self, function (e) {
@@ -131,26 +147,25 @@ export class EnemyVisualManager extends Signalable {
         // May be null when rendering thumbnails
         if (enemyForcesCheckpointMapObjectGroup instanceof EnemyForcesCheckpointMapObjectGroup) {
             enemyForcesCheckpointMapObjectGroup.register([MapObjectGroup.SIGNALS.OBJECT_ADD, MapObjectGroup.SIGNALS.SAVE_SUCCESS], this, function (objectAddEvent) {
-                /** @type EnemyForcesCheckpoint addedEnemyForcesCheckpoint */
-                let addedEnemyForcesCheckpoint = objectAddEvent.data.object;
+                let addedEnemyForcesCheckpoint: EnemyForcesCheckpoint = objectAddEvent.data.object;
                 if (addedEnemyForcesCheckpoint.id > 0) {
-                    addedEnemyForcesCheckpoint.layer.on('mouseover', function (e) {
+                    addedEnemyForcesCheckpoint.layer!.on('mouseover', function (e) {
                         if (!(self.map.getMapState() instanceof EditMapState)) {
                             let enemies = addedEnemyForcesCheckpoint.getEnemies();
                             for (let i = 0; i < enemies.length; i++) {
                                 if (enemies[i].visual !== null) {
-                                    enemies[i].visual.forceMouseOver();
+                                    enemies[i].visual!.forceMouseOver();
                                 }
                             }
                         }
                     });
 
-                    addedEnemyForcesCheckpoint.layer.on('mouseout', function (e) {
+                    addedEnemyForcesCheckpoint.layer!.on('mouseout', function (e) {
                         if (!(self.map.getMapState() instanceof EditMapState)) {
                             let enemies = addedEnemyForcesCheckpoint.getEnemies();
                             for (let i = 0; i < enemies.length; i++) {
                                 if (enemies[i].visual !== null) {
-                                    enemies[i].visual.forceMouseOut();
+                                    enemies[i].visual!.forceMouseOut();
                                 }
                             }
                         }
@@ -186,11 +201,11 @@ export class EnemyVisualManager extends Signalable {
             if (mapStateChangedEvent.data.newMapState instanceof EditMapState) {
                 let focusedEnemy = enemyMapObjectGroup.getFocusedEnemy();
                 if (focusedEnemy !== null) {
-                    focusedEnemy.visual._mouseOut();
+                    focusedEnemy.visual!._mouseOut();
                 }
 
                 if (self._hoveredEnemy !== null) {
-                    self._hoveredEnemy.visual._mouseOut();
+                    self._hoveredEnemy.visual!._mouseOut();
                     self._hoveredEnemy = null;
                 }
             }
@@ -206,10 +221,9 @@ export class EnemyVisualManager extends Signalable {
 
     /**
      * Called when the map's zoom level was changed.
-     * @param {Object} zoomLevelChangedEvent
      * @private
      */
-    _onZoomLevelChanged(zoomLevelChangedEvent) {
+    _onZoomLevelChanged(zoomLevelChangedEvent: SignalEvent) {
         console.assert(this instanceof EnemyVisualManager, 'this is not an EnemyVisualManager!', this);
 
         let isMdtMappingModeEnabled = getState().getMdtMappingModeEnabled();
@@ -218,8 +232,8 @@ export class EnemyVisualManager extends Signalable {
 
         // Visible enemies queued first so the frames the user is looking at settle before the
         // (possibly still-queued) off-screen always-rebuild enemies catch up
-        let visibleTasks = [];
-        let invisibleTasks = [];
+        let visibleTasks: VisualRefreshTask[] = [];
+        let invisibleTasks: VisualRefreshTask[] = [];
 
         for (let i = 0; i < this._allEnemies.length; i++) {
             let enemy = this._allEnemies[i];
@@ -227,7 +241,7 @@ export class EnemyVisualManager extends Signalable {
             // Only refresh what we can see
             let isMdt = (isMdtMappingModeEnabled && enemy.is_mdt);
             if (enemy.id > 0 || isMdt) {
-                let shouldAlwaysRebuild = enemy.visual.shouldAlwaysRebuild();
+                let shouldAlwaysRebuild = enemy.visual!.shouldAlwaysRebuild();
                 let isVisible = enemy.isVisibleOnScreen(bounds);
                 if (shouldAlwaysRebuild || isVisible) {
                     if (isVisible) {
@@ -235,7 +249,7 @@ export class EnemyVisualManager extends Signalable {
                     }
                     // If we're mouse hovering the visual, just rebuild it entirely. There are a few things which need
                     // reworking to support a full refresh of the visual
-                    let shouldBuild = (shouldAlwaysRebuild || enemy.visual.isHighlighted() || isMdt);
+                    let shouldBuild = (shouldAlwaysRebuild || enemy.visual!.isHighlighted() || isMdt);
                     let task = {enemy: enemy, build: shouldBuild};
                     (isVisible ? visibleTasks : invisibleTasks).push(task);
                     // Keep track that we already refreshed all these so they won't be refreshed AGAIN upon move
@@ -258,10 +272,9 @@ export class EnemyVisualManager extends Signalable {
      * a second zoom event fired before the first finished draining) has its existing task's
      * `build` flag upgraded in place instead of getting a second entry, so a fast run of zoom
      * events can't make the queue grow faster than the time budget drains it.
-     * @param {Array<{enemy: Enemy, build: boolean}>} tasks
      * @private
      */
-    _enqueueVisualRefreshTasks(tasks) {
+    _enqueueVisualRefreshTasks(tasks: VisualRefreshTask[]) {
         for (let i = 0; i < tasks.length; i++) {
             let task = tasks[i];
             this._visualRefreshQueue.enqueue(task.enemy, task, function (existingTask, incomingTask) {
@@ -273,42 +286,39 @@ export class EnemyVisualManager extends Signalable {
 
     /**
      * Runs a single queued visual refresh/rebuild task. Called by the RafWorkQueue.
-     * @param {{enemy: Enemy, build: boolean}} task
      * @private
      */
-    _runVisualRefreshTask(task) {
+    _runVisualRefreshTask(task: VisualRefreshTask) {
         if (task.build) {
-            task.enemy.visual.buildVisual();
+            task.enemy.visual!.buildVisual();
         } else {
-            task.enemy.visual.refreshSize();
+            task.enemy.visual!.refreshSize();
         }
     }
 
     /**
      * Called when the number style was changed.
-     * @param {Object} numberStyleChangedEvent
      * @private
      */
-    _onNumberStyleChanged(numberStyleChangedEvent) {
+    _onNumberStyleChanged(numberStyleChangedEvent: SignalEvent) {
         console.assert(this instanceof EnemyVisualManager, 'this is not an EnemyVisualManager!', this);
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         for (let key in enemyMapObjectGroup.objects) {
             let enemy = enemyMapObjectGroup.objects[key];
 
             // Only refresh what we can see
-            if (enemy.id > 0 && enemy.isVisible() && enemy.visual.mainVisual.shouldRefreshOnNumberStyleChanged()) {
-                window.requestAnimationFrame(enemy.visual.buildVisual.bind(enemy.visual));
+            if (enemy.id > 0 && enemy.isVisible() && enemy.visual!.mainVisual!.shouldRefreshOnNumberStyleChanged()) {
+                window.requestAnimationFrame(enemy.visual!.buildVisual.bind(enemy.visual));
             }
         }
     }
 
     /**
      * Called when the user has changed one of the enemy opacity changed sliders
-     * @param {Object} unkilledEnemyOpacityChangedEvent
      * @private
      */
-    _onUnkilledEnemyOpacityChanged(unkilledEnemyOpacityChangedEvent) {
+    _onUnkilledEnemyOpacityChanged(unkilledEnemyOpacityChangedEvent: SignalEvent) {
         console.assert(this instanceof EnemyVisualManager, 'this is not an EnemyVisualManager!', this);
 
         let opacity = unkilledEnemyOpacityChangedEvent.data.opacity;
@@ -326,49 +336,46 @@ export class EnemyVisualManager extends Signalable {
 
     /**
      * Called when the user has decided to add/remove aggressiveness borders
-     * @param {Object} enemyAggressivenessBorderChangedEvent
      * @private
      */
-    _onEnemyAggressivenessBorderChanged(enemyAggressivenessBorderChangedEvent) {
+    _onEnemyAggressivenessBorderChanged(enemyAggressivenessBorderChangedEvent: SignalEvent) {
         console.assert(this instanceof EnemyVisualManager, 'this is not an EnemyVisualManager!', this);
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         for (let key in enemyMapObjectGroup.objects) {
             let enemy = enemyMapObjectGroup.objects[key];
 
             if (enemy.id > 0 && enemy.isVisible()) {
-                window.requestAnimationFrame(enemy.visual.buildVisual.bind(enemy.visual));
+                window.requestAnimationFrame(enemy.visual!.buildVisual.bind(enemy.visual));
             }
         }
     }
 
     /**
      * Called when the user has decided to add/remove dangerous borders
-     * @param {Object} enemyDangerousBorderChangedEvent
      * @private
      */
-    _onEnemyDangerousBorderChanged(enemyDangerousBorderChangedEvent) {
+    _onEnemyDangerousBorderChanged(enemyDangerousBorderChangedEvent: SignalEvent) {
         console.assert(this instanceof EnemyVisualManager, 'this is not an EnemyVisualManager!', this);
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         for (let key in enemyMapObjectGroup.objects) {
             let enemy = enemyMapObjectGroup.objects[key];
 
             if (enemy.id > 0 && enemy.isVisible() && enemy.npc !== null && enemy.npc.dangerous) {
-                window.requestAnimationFrame(enemy.visual.buildVisual.bind(enemy.visual));
+                window.requestAnimationFrame(enemy.visual!.buildVisual.bind(enemy.visual));
             }
         }
     }
 
     /**
      * Called whenever the user has decided to change the enemy display type
-     * @param enemyDisplayTypeChangedEvent
      * @private
      */
-    _onEnemyDisplayTypeChanged(enemyDisplayTypeChangedEvent) {
+    _onEnemyDisplayTypeChanged(enemyDisplayTypeChangedEvent: SignalEvent) {
         console.assert(this instanceof EnemyVisualManager, 'this is not an EnemyVisualManager!', this);
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
         for (let key in enemyMapObjectGroup.objects) {
             let enemy = enemyMapObjectGroup.objects[key];
@@ -381,11 +388,10 @@ export class EnemyVisualManager extends Signalable {
 
     /**
      * Called when the mouse has moved over the leaflet map
-     * @param mouseMoveEvent
-     * @param organic boolean True if fired from organic source (user moving mouse), false if from a programmatic source
+     * @param organic True if fired from organic source (user moving mouse), false if from a programmatic source
      * @private
      */
-    _onLeafletMapMouseMove(mouseMoveEvent, organic = true) {
+    _onLeafletMapMouseMove(mouseMoveEvent: L.LeafletMouseEvent, organic = true) {
         console.assert(this instanceof EnemyVisualManager, 'this is not an EnemyVisualManager!', this);
 
         if (!this._isMapBeingDragged &&
@@ -397,7 +403,7 @@ export class EnemyVisualManager extends Signalable {
             if (currTime - this._lastMouseMoveDistanceCheckTime > 50 || !organic) {
                 let mouseLayerPoint = this.map.leafletMap.mouseEventToLayerPoint(mouseMoveEvent.originalEvent);
 
-                let hoveredEnemy = null;
+                let hoveredEnemy: Enemy | null = null;
                 let minDistance = 1000000;
 
                 let isMdtMappingModeEnabled = getState().getMdtMappingModeEnabled();
@@ -406,8 +412,8 @@ export class EnemyVisualManager extends Signalable {
                     let isMdt = (isMdtMappingModeEnabled && enemy.is_mdt);
 
                     if (enemy.id > 0 || isMdt) {
-                        let distance = enemy.visual.checkMouseOver(mouseLayerPoint, false);
-                        if (distance < enemy.visual.cachedRadius * enemy.visual.cachedRadius) {
+                        let distance = enemy.visual!.checkMouseOver(mouseLayerPoint, false);
+                        if (distance < enemy.visual!.cachedRadius * enemy.visual!.cachedRadius) {
                             if (distance < minDistance) {
                                 hoveredEnemy = enemy;
                                 minDistance = distance;
@@ -417,20 +423,20 @@ export class EnemyVisualManager extends Signalable {
                 }
 
                 if (hoveredEnemy !== this._hoveredEnemy) {
-                    let oldManagerId = this._hoveredEnemy ? this._hoveredEnemy.visual._managedBy : -1;
-                    let newManagerId = hoveredEnemy ? (hoveredEnemy.visual.isHighlighted() ? hoveredEnemy.visual._managedBy : hoveredEnemy.id) : -1;
+                    let oldManagerId = this._hoveredEnemy ? this._hoveredEnemy.visual!._managedBy : -1;
+                    let newManagerId = hoveredEnemy ? (hoveredEnemy.visual!.isHighlighted() ? hoveredEnemy.visual!._managedBy : hoveredEnemy.id) : -1;
 
                     if (oldManagerId !== newManagerId) {
                         // We moved to a different pack or out of a pack
                         // We need to find the old manager enemy to call _mouseOut on it
-                        let oldManager = this.map.mapObjectGroupManager.getEnemyMapObjectGroup().findMapObjectById(oldManagerId);
-                        if (oldManager) oldManager.visual._mouseOut();
+                        let oldManager = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!.findMapObjectById(oldManagerId);
+                        if (oldManager) oldManager.visual!._mouseOut();
 
                         // And call _mouseOver on the new enemy
-                        if (hoveredEnemy) hoveredEnemy.visual._mouseOver();
+                        if (hoveredEnemy) hoveredEnemy.visual!._mouseOver();
                     } else if (hoveredEnemy) {
                         // Same manager (same pack), just update focus
-                        this.map.mapObjectGroupManager.getEnemyMapObjectGroup().setFocusedEnemy(hoveredEnemy);
+                        this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!.setFocusedEnemy(hoveredEnemy);
                     }
                     this._hoveredEnemy = hoveredEnemy;
                 }
@@ -448,10 +454,9 @@ export class EnemyVisualManager extends Signalable {
 
     /**
      * Called when the user starts dragging the map.
-     * @param mouseMoveEvent
      * @private
      */
-    _onLeafletMapMoveStart(mouseMoveEvent) {
+    _onLeafletMapMoveStart(mouseMoveEvent: L.LeafletEvent) {
         console.assert(this instanceof EnemyVisualManager, 'this is not an EnemyVisualManager!', this);
 
         this._isMapBeingDragged = true;
@@ -459,10 +464,9 @@ export class EnemyVisualManager extends Signalable {
 
     /**
      * Called when the user is actively dragging the mouse (repeatedly).
-     * @param mouseMoveEvent
      * @private
      */
-    _onLeafletMapMove(mouseMoveEvent) {
+    _onLeafletMapMove(mouseMoveEvent?: L.LeafletEvent) {
         console.assert(this instanceof EnemyVisualManager, 'this is not an EnemyVisualManager!', this);
 
         let currentZoomLevel = parseInt(String(getState().getMapZoomLevel()));
@@ -487,7 +491,7 @@ export class EnemyVisualManager extends Signalable {
                         // If panned into view AND we didn't already refresh the zoom earlier
                         if (enemy.id > 0 && this._enemyVisibilityMap[enemy.id].wasVisible === false &&
                             this._enemyVisibilityMap[enemy.id].lastRefreshedZoomLevel !== currentZoomLevel) {
-                            window.requestAnimationFrame(enemy.visual.refreshSize.bind(enemy.visual));
+                            window.requestAnimationFrame(enemy.visual!.refreshSize.bind(enemy.visual));
                             this._enemyVisibilityMap[enemy.id].lastRefreshedZoomLevel = currentZoomLevel;
                         }
                     }
@@ -507,10 +511,9 @@ export class EnemyVisualManager extends Signalable {
 
     /**
      * Called when the user stops dragging the mouse.
-     * @param mouseMoveEvent
      * @private
      */
-    _onLeafletMapMoveEnd(mouseMoveEvent) {
+    _onLeafletMapMoveEnd(mouseMoveEvent: L.LeafletEvent) {
         console.assert(this instanceof EnemyVisualManager, 'this is not an EnemyVisualManager!', this);
 
         // Force a refresh

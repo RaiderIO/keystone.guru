@@ -3,19 +3,27 @@ import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
 import {Enemy} from '../models/enemy.ts';
 import {EnemyPatrol} from '../models/enemypatrol.ts';
 import {EnemyVisualIcon} from './enemyvisualicon.ts';
+import type {EnemyVisual} from './enemyvisual.ts';
 
-/**
- * @typedef {Object} EnemyVisualMainTemplateData
- * @property {Number} id
- * @property {String} main_visual_outer_classes
- * @property {String} main_visual_inner_classes
- * @property {String} main_visual_inner_style
- * @property {Array} selection_classes
- * @property {String} [main_visual_html] The markup inside the inner circle, for visuals that show more than an icon
- */
+export interface EnemyVisualSize {
+    /** Whole pixels */
+    iconSize: [number, number];
+}
+
+export interface EnemyVisualMainTemplateData {
+    id: number;
+    main_visual_outer_classes: string;
+    main_visual_inner_classes: string;
+    main_visual_inner_style: string;
+    selection_classes: string[];
+    /** The markup inside the inner circle, for visuals that show more than an icon */
+    main_visual_html?: string;
+}
 
 export class EnemyVisualMain extends EnemyVisualIcon {
-    constructor(enemyvisual) {
+    declare _sizeCache: EnemyVisualSize[];
+
+    constructor(enemyvisual: EnemyVisual) {
         super(enemyvisual);
 
         let self = this;
@@ -30,18 +38,12 @@ export class EnemyVisualMain extends EnemyVisualIcon {
         this._sizeCache = [];
     }
 
-    /**
-     * @param {Number} [width]
-     * @param {Number} [height]
-     * @param {Number} [margin]
-     * @returns {EnemyVisualMainTemplateData}
-     */
-    _getTemplateData(width, height, margin) {
+    _getTemplateData(width?: number, height?: number, margin?: number): EnemyVisualMainTemplateData {
         let data = super._getTemplateData(width, height, margin);
 
-        let mainVisualOuterClasses = [];
+        let mainVisualOuterClasses: string[] = [];
         let mainVisualInnerClasses = ['enemy_icon', this.iconName];
-        let mainVisualInnerStyle = [];
+        let mainVisualInnerStyle: string[] = [];
 
         // Handle Teeming display
         let npc = this.enemyvisual.enemy.npc;
@@ -106,9 +108,8 @@ export class EnemyVisualMain extends EnemyVisualIcon {
 
     /**
      * Whether this enemy's NPC is required for the dungeon's speedrun.
-     * @returns {boolean}
      */
-    isSpeedrunRequiredNpc() {
+    isSpeedrunRequiredNpc(): boolean {
         if (this.enemyvisual.enemy.npc === null || !this.enemyvisual.enemy.npc_id) {
             return false;
         }
@@ -123,7 +124,7 @@ export class EnemyVisualMain extends EnemyVisualIcon {
         for (let index in requiredNpcs) {
             let requiredNpc = requiredNpcs[index];
             if (requiredNpc.dungeon_speedrun_required_npc_npcs
-                .map(e => e.npc_id)
+                .map((e: {npc_id: number}) => e.npc_id)
                 .includes(this.enemyvisual.enemy.npc_id)) {
                 return true;
             }
@@ -141,12 +142,10 @@ export class EnemyVisualMain extends EnemyVisualIcon {
     }
 
     /**
-     * @param {Number} textLength
-     * @returns {*}
      * @protected
      */
-    _getTextWidth(textLength = 1) {
-        let size = this.enemyvisual.mainVisual.getSize();
+    _getTextWidth(textLength: number = 1): number {
+        let size = this.enemyvisual.mainVisual!.getSize();
         let width = size.iconSize[0];
 
         width -= c.map.enemy.calculateMargin(width);
@@ -185,7 +184,7 @@ export class EnemyVisualMain extends EnemyVisualIcon {
         return width;
     }
 
-    getSize() {
+    getSize(): EnemyVisualSize {
         console.assert(this instanceof EnemyVisualMain, 'this is not an EnemyVisualMain!', this);
 
         let state = getState();
@@ -240,10 +239,7 @@ export class EnemyVisualMain extends EnemyVisualIcon {
         return this.getSize();
     }
 
-    /**
-     * @returns {string}
-     */
-    getName() {
+    getName(): string {
         return 'EnemyVisualName';
     }
 

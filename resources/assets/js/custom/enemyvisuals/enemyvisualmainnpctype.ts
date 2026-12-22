@@ -1,9 +1,10 @@
 import {Enemy} from '../models/enemy.ts';
 import {EnemyVisualMain} from './enemyvisualmain.ts';
+import type {EnemyVisual} from './enemyvisual.ts';
 
 export class EnemyVisualMainNpcType extends EnemyVisualMain {
 
-    constructor(enemyvisual) {
+    constructor(enemyvisual: EnemyVisual) {
         super(enemyvisual);
 
         this.iconName = 'humanoid';
@@ -70,10 +71,7 @@ export class EnemyVisualMainNpcType extends EnemyVisualMain {
         this.setIcon(this.iconName);
     }
 
-    /**
-     * @returns {string}
-     */
-    getName() {
+    getName(): string {
         return 'EnemyVisualMainNpcType';
     }
 

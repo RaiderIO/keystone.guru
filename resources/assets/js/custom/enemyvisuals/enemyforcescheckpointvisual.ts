@@ -23,13 +23,15 @@ export let LeafletEnemyForcesCheckpointMarker = L.Marker.extend({
  * delegates rendering to an instance of this class.
  */
 export class EnemyForcesCheckpointVisual {
-    constructor(map, checkpoint) {
+    declare map: DungeonMap;
+    declare checkpoint: EnemyForcesCheckpoint;
+    declare _satelliteLayerGroup: L.LayerGroup | null;
+
+    constructor(map: DungeonMap, checkpoint: EnemyForcesCheckpoint) {
         console.assert(this instanceof EnemyForcesCheckpointVisual, 'this is not an EnemyForcesCheckpointVisual', this);
         console.assert(checkpoint instanceof EnemyForcesCheckpoint, 'checkpoint was not an EnemyForcesCheckpoint', checkpoint);
 
-        /** @type DungeonMap */
         this.map = map;
-        /** @type EnemyForcesCheckpoint */
         this.checkpoint = checkpoint;
 
         // Satellite pill for the floor this checkpoint has enemies on, but isn't anchored to.
@@ -38,9 +40,8 @@ export class EnemyForcesCheckpointVisual {
 
     /**
      * Read through to the checkpoint: MapObjectGroup#setLayerToMapObject() may swap or null it.
-     * @returns {L.Marker|null}
      */
-    get layer() {
+    get layer(): L.Marker | null {
         return this.checkpoint.layer;
     }
 
@@ -64,19 +65,17 @@ export class EnemyForcesCheckpointVisual {
     /**
      * Builds the pill's divIcon with a measured size and centered anchor, so Leaflet re-applies the
      * centering whenever it re-creates the element and leaflet.draw's edit-mode border stays aligned.
-     * @param {String} html
-     * @returns {L.DivIcon}
      * @private
      */
-    _buildPillIcon(html) {
+    _buildPillIcon(html: string): L.DivIcon {
         console.assert(this instanceof EnemyForcesCheckpointVisual, 'this is not an EnemyForcesCheckpointVisual', this);
 
         let size = this._measurePillSize(html);
 
         return L.divIcon({
             className: 'map_enemy_forces_checkpoint_pill_icon',
-            iconSize: size,
-            iconAnchor: size !== null ? [size[0] / 2, size[1] / 2] : null,
+            iconSize: size!,
+            iconAnchor: size !== null ? [size[0] / 2, size[1] / 2] : null!,
             html: html,
         });
     }
@@ -84,11 +83,9 @@ export class EnemyForcesCheckpointVisual {
     /**
      * Renders the pill markup off-screen to learn its size, or null when there is no usable layout
      * (jsdom in tests reports zero sizes - the icon then falls back to Leaflet's uncentered default).
-     * @param {String} html
-     * @returns {L.PointTuple|null}
      * @private
      */
-    _measurePillSize(html) {
+    _measurePillSize(html: string): L.PointTuple | null {
         console.assert(this instanceof EnemyForcesCheckpointVisual, 'this is not an EnemyForcesCheckpointVisual', this);
 
         if (typeof document === 'undefined' || document.body === null) {
@@ -109,9 +106,8 @@ export class EnemyForcesCheckpointVisual {
         container.innerHTML = html;
         parent.appendChild(container);
 
-        let pill = /** @type {HTMLElement|null} */ (container.firstElementChild);
-        /** @type {L.PointTuple} */
-        let size = pill === null ? [0, 0] : [pill.offsetWidth, pill.offsetHeight];
+        let pill = (container.firstElementChild as HTMLElement | null);
+        let size: L.PointTuple = pill === null ? [0, 0] : [pill.offsetWidth, pill.offsetHeight];
 
         parent.removeChild(container);
 
@@ -154,10 +150,9 @@ export class EnemyForcesCheckpointVisual {
     /**
      * Builds the pill's markup: how much enemy forces you need before entering this checkpoint, following
      * the "Pull number style" setting - a checkpoint is a group total, like a pull, not a per-enemy number.
-     * @returns {String}
      * @private
      */
-    _getPillHtml() {
+    _getPillHtml(): string {
         console.assert(this instanceof EnemyForcesCheckpointVisual, 'this is not an EnemyForcesCheckpointVisual', this);
 
         let enemyForces = this.checkpoint.getEnemyForces();
@@ -179,10 +174,9 @@ export class EnemyForcesCheckpointVisual {
 
     /**
      * Draws (or removes) the pill for a floor this checkpoint has enemies on but isn't anchored to.
-     * @param {String} html
      * @private
      */
-    _refreshSatellitePill(html) {
+    _refreshSatellitePill(html: string) {
         console.assert(this instanceof EnemyForcesCheckpointVisual, 'this is not an EnemyForcesCheckpointVisual', this);
 
         this._removeSatellitePill();
@@ -192,14 +186,14 @@ export class EnemyForcesCheckpointVisual {
             return;
         }
 
-        let currentFloorId = /** @type {{id: Number}} */ (getState().getCurrentFloor()).id;
+        let currentFloorId = (getState().getCurrentFloor() as {id: number}).id;
 
         // The anchor itself covers this floor already.
         if (currentFloorId === this.checkpoint.floor_id) {
             return;
         }
 
-        let latLngs = [];
+        let latLngs: {lat: number, lng: number}[] = [];
         let enemies = this.checkpoint.getEnemies();
         for (let index in enemies) {
             let enemy = enemies[index];

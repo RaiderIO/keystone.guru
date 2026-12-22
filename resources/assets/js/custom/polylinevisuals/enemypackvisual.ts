@@ -1,12 +1,13 @@
 import {HullPolylineVisual} from './hullpolylinevisual.ts';
+import type {PolylineVisualOwner} from './polylinevisual.ts';
 
 /**
  * What an {@see EnemyPackVisual} asks of the pack it draws, on top of {@see PolylineVisualOwner}.
- *
- * @typedef {import('./polylinevisual.ts').PolylineVisualOwner & {
- *     signal: (name: String, data: Object) => void,
- * }} EnemyPackVisualOwner signal receives `enemypack:clicked` with the click event when the hull is clicked
+ * signal receives `enemypack:clicked` with the click event when the hull is clicked
  */
+export type EnemyPackVisualOwner = PolylineVisualOwner & {
+    signal: (name: string, data: object) => void,
+};
 
 /**
  * Draws an enemy pack: the offset hull around its visible enemies, which tells the pack when it is clicked.
@@ -15,11 +16,11 @@ export class EnemyPackVisual extends HullPolylineVisual {
     /**
      * @inheritDoc
      */
-    createHullLayer(points, margin, arcSegments, polygonOptions) {
+    createHullLayer(points: [number, number][], margin: number, arcSegments: (hullPointCount: number) => number, polygonOptions: L.PolylineOptions): L.Polygon | null {
         let result = super.createHullLayer(points, margin, arcSegments, polygonOptions);
         if (result !== null) {
             result.on('click', (clickEvent) => {
-                /** @type {EnemyPackVisualOwner} */ (this.owner).signal(EnemyPack.SIGNALS.ENEMYPACK_CLICKED, {clickEvent: clickEvent});
+                (this.owner as EnemyPackVisualOwner).signal(EnemyPack.SIGNALS.ENEMYPACK_CLICKED, {clickEvent: clickEvent});
             });
         }
 

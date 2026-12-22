@@ -1,52 +1,51 @@
+import type {AntPath, PolylineDecorator} from 'leaflet';
 import {c} from '../constants.ts';
 
-/**
- * What a {@see PolylineVisual} asks of the polyline it draws.
- *
- * @typedef {Object} PolylineVisualOwner
- * @property {() => L.Polyline} getVisualLayer The layer of the polyline, restyled in place and followed by the
- * decorator
- * @property {() => Array} getVisualVertices The points the animated layer follows
- * @property {(layer: L.Layer) => void} bindVisualPopup Gives a layer the visual draws the popup of the polyline
- */
+/** What a {@see PolylineVisual} asks of the polyline it draws. */
+export interface PolylineVisualOwner {
+    /**
+     * The layer of the polyline, restyled in place and followed by the decorator
+     */
+    getVisualLayer: () => L.Polyline;
+    /** The points the animated layer follows */
+    getVisualVertices: () => {lat: number, lng: number}[];
+    /** Gives a layer the visual draws the popup of the polyline */
+    bindVisualPopup: (layer: L.Layer) => void;
+}
 
-/**
- * @typedef {Object} PolylineVisualDecorator
- * @property {Number|String} offset Where along the line the first arrow head sits
- * @property {Number} repeat Distance between arrow heads, 0 for a single one
- * @property {Number} pixelSize Size of an arrow head
- */
+export interface PolylineVisualDecorator {
+    /** Where along the line the first arrow head sits */
+    offset: number | string;
+    /** Distance between arrow heads, 0 for a single one */
+    repeat: number;
+    /** Size of an arrow head */
+    pixelSize: number;
+}
 
-/**
- * @typedef {Object} PolylineVisualOptions
- * @property {PolylineVisualDecorator|null} [decorator] The arrow heads drawn along the line, if any
- */
+export interface PolylineVisualOptions {
+    /** The arrow heads drawn along the line, if any */
+    decorator?: PolylineVisualDecorator | null;
+}
 
 /**
  * Draws a polyline: the colour and weight of its layer, its animated (ant path) variant, and the arrow heads along
  * it.
  */
 export class PolylineVisual {
-    /**
-     * @param {DungeonMap} map
-     * @param {PolylineVisualOwner} owner
-     * @param {PolylineVisualOptions} options
-     */
-    constructor(map, owner, options = {}) {
-        /** @type {DungeonMap} */
+    declare map: DungeonMap;
+    declare owner: PolylineVisualOwner;
+    declare layerAnimated: AntPath | null;
+    declare _decorator: PolylineVisualDecorator | null;
+
+    constructor(map: DungeonMap, owner: PolylineVisualOwner, options: PolylineVisualOptions = {}) {
         this.map = map;
-        /** @type {PolylineVisualOwner} */
         this.owner = owner;
-        /** @type {import('leaflet').AntPath|null} Separate layer which represents the animated state of the line, if any */
+        /** Separate layer which represents the animated state of the line, if any */
         this.layerAnimated = null;
-        /** @type {PolylineVisualDecorator|null} */
         this._decorator = options.decorator ?? null;
     }
 
-    /**
-     * @param {String} color
-     */
-    setColor(color) {
+    setColor(color: string) {
         let layer = this.owner.getVisualLayer();
         layer.setStyle({
             fillColor: color,
@@ -55,10 +54,7 @@ export class PolylineVisual {
         layer.redraw();
     }
 
-    /**
-     * @param {Number} weight
-     */
-    setWeight(weight) {
+    setWeight(weight: number) {
         let layer = this.owner.getVisualLayer();
         layer.setStyle({
             weight: weight
@@ -75,10 +71,8 @@ export class PolylineVisual {
 
     /**
      * Throws away the animated layer and, when given a style, draws and shows a new one along the vertices.
-     *
-     * @param {{color: String, colorAnimated: String, weight: Number}|null} style
      */
-    setAnimated(style) {
+    setAnimated(style: {color: string, colorAnimated: string, weight: number} | null) {
         this.removeAnimatedLayer();
 
         if (style === null) {
@@ -106,30 +100,28 @@ export class PolylineVisual {
 
     /**
      * Sets the animated layer to be visible or not.
-     *
-     * @param {Boolean} visible
      */
-    setAnimatedLayerVisibility(visible) {
+    setAnimatedLayerVisibility(visible: boolean) {
         if (this.layerAnimated === null) {
             return;
         }
 
         if (visible) {
-            if (!this.map.drawnLayers.hasLayer(this.layerAnimated)) {
-                this.map.drawnLayers.addLayer(this.layerAnimated);
+            if (!this.map.drawnLayers!.hasLayer(this.layerAnimated)) {
+                this.map.drawnLayers!.addLayer(this.layerAnimated);
             }
         } else {
-            if (this.map.drawnLayers.hasLayer(this.layerAnimated)) {
-                this.map.drawnLayers.removeLayer(this.layerAnimated);
+            if (this.map.drawnLayers!.hasLayer(this.layerAnimated)) {
+                this.map.drawnLayers!.removeLayer(this.layerAnimated);
             }
         }
     }
 
     /**
-     * @param {String} color Colour of the arrow heads
-     * @returns {import('leaflet').PolylineDecorator|null} The arrow heads along the layer, or null when the line has none
+     * @param color Colour of the arrow heads
+     * @returns The arrow heads along the layer, or null when the line has none
      */
-    createDecorator(color) {
+    createDecorator(color: string): PolylineDecorator | null {
         if (this._decorator === null) {
             return null;
         }

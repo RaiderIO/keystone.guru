@@ -1,7 +1,8 @@
-import {EnemyVisualModifier} from './modifier.ts';
+import {EnemyVisualModifier, type EnemyVisualModifierTemplateData} from './modifier.ts';
+import type {EnemyVisual} from '../enemyvisual.ts';
 
 export class EnemyVisualModifierRaidMarker extends EnemyVisualModifier {
-    constructor(enemyvisual, index) {
+    constructor(enemyvisual: EnemyVisual, index: number) {
         super(enemyvisual, index);
         // If it's loaded already, set it now
         this.iconName = this.enemyvisual.enemy.raid_marker_key;
@@ -26,7 +27,7 @@ export class EnemyVisualModifierRaidMarker extends EnemyVisualModifier {
     /**
      * @inheritDoc
      */
-    _getLocation(width, height, margin) {
+    _getLocation(width: number, height: number, margin: number) {
         // Center
         return {
             left: (width / 2) - 13,
@@ -37,7 +38,7 @@ export class EnemyVisualModifierRaidMarker extends EnemyVisualModifier {
     /**
      * @inheritDoc
      */
-    _getTemplateData(width, height, margin) {
+    _getTemplateData(width: number, height: number, margin: number): EnemyVisualModifierTemplateData {
         console.assert(this instanceof EnemyVisualModifierRaidMarker, 'this is not an EnemyVisualModifierRaidMarker!', this);
 
         return $.extend({}, super._getTemplateData(width, height, margin), this._getLocation(width, height, margin), {

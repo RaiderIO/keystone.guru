@@ -1,3 +1,48 @@
+export interface EnemyCanvasStyle {
+    /** Null when transparent. */
+    outerBackgroundColor: string | null;
+    /** Null when transparent. */
+    innerBackgroundColor: string | null;
+    innerImageUrl: string | null;
+    /** 'cover' or 'contain'. */
+    innerImageFit: string;
+    /** A CanvasRenderingContext2D globalCompositeOperation. */
+    innerImageBlendMode: string;
+    /** Null when transparent or when there is no content element. */
+    contentBackgroundColor: string | null;
+    /** 'cover' or 'contain'. */
+    contentImageFit: string;
+    /** A CanvasRenderingContext2D globalCompositeOperation. */
+    contentImageBlendMode: string;
+    /** The state border (dangerous, patrol, ...) in CSS pixels; 0 when there is none. */
+    innerBorderWidth: number;
+    innerBorderColor: string | null;
+    innerBorderDashed: boolean;
+    textColor: string | null;
+    textFontStyle: string;
+    textFontWeight: string;
+    textFontFamily: string;
+    /** The ::before content of the text element (an icon font glyph), or null. */
+    textGlyph: string | null;
+}
+
+/** A badge or the selection halo. */
+export interface EnemyCanvasBoxStyle {
+    /** Border box, in CSS pixels. */
+    width: number;
+    height: number;
+    backgroundColor: string | null;
+    borderWidth: number;
+    borderColor: string | null;
+    borderDashed: boolean;
+    borderRadius: number;
+    imageUrl: string | null;
+    /** Computed background-position, e.g. '-22px 0px' or '50% 50%'. */
+    imagePosition: string;
+    /** Computed background-size, e.g. 'auto', 'contain' or '16px 16px'. */
+    imageSize: string;
+}
+
 /**
  * Reads how the stylesheets paint an enemy, so the canvas renderer can draw it without a second copy
  * of those colours and images in JavaScript. A hidden element tree shaped like the DOM enemy icon
@@ -7,67 +52,38 @@
  */
 export class EnemyCanvasStyleProbe {
 
+    declare _parentElement: HTMLElement | null;
+    declare _cache: Record<string, EnemyCanvasStyle>;
+    declare _boxCache: Record<string, EnemyCanvasBoxStyle>;
+    declare _root: HTMLElement | null;
+    /** These five are created together with _root, before the first read */
+    declare _outer: HTMLElement;
+    declare _inner: HTMLElement;
+    declare _content: HTMLElement;
+    declare _text: HTMLElement;
+    declare _box: HTMLElement;
+
     /**
-     * @param {HTMLElement|null} parentElement Where the hidden probe tree is attached; defaults to the body.
+     * @param parentElement Where the hidden probe tree is attached; defaults to the body.
      */
-    constructor(parentElement = null) {
+    constructor(parentElement: HTMLElement | null = null) {
         this._parentElement = parentElement;
-        /** @type {Object.<string, EnemyCanvasStyle>} */
         this._cache = {};
-        /** @type {Object.<string, EnemyCanvasBoxStyle>} */
         this._boxCache = {};
-        /** @type {HTMLElement|null} */
         this._root = null;
-        this._outer = null;
-        this._inner = null;
-        this._content = null;
-        this._text = null;
-        this._box = null;
+        this._outer = null!;
+        this._inner = null!;
+        this._content = null!;
+        this._text = null!;
+        this._box = null!;
     }
 
     /**
-     * @typedef {Object} EnemyCanvasStyle
-     * @property outerBackgroundColor {String|null} Null when transparent.
-     * @property innerBackgroundColor {String|null} Null when transparent.
-     * @property innerImageUrl {String|null}
-     * @property innerImageFit {String} 'cover' or 'contain'.
-     * @property innerImageBlendMode {String} A CanvasRenderingContext2D globalCompositeOperation.
-     * @property contentBackgroundColor {String|null} Null when transparent or when there is no content element.
-     * @property contentImageFit {String} 'cover' or 'contain'.
-     * @property contentImageBlendMode {String} A CanvasRenderingContext2D globalCompositeOperation.
-     * @property innerBorderWidth {Number} The state border (dangerous, patrol, ...) in CSS pixels; 0 when there is none.
-     * @property innerBorderColor {String|null}
-     * @property innerBorderDashed {Boolean}
-     * @property textColor {String|null}
-     * @property textFontStyle {String}
-     * @property textFontWeight {String}
-     * @property textFontFamily {String}
-     * @property textGlyph {String|null} The ::before content of the text element (an icon font glyph), or null.
+     * @param contentClasses Classes of the element inside the inner circle; empty when the visual has none.
+     * @param innerInlineStyle The inner element's inline style, e.g. a patrol's border colour.
+     * @param textClasses Classes of the text element inside the content; null when there is no text.
      */
-
-    /**
-     * @typedef {Object} EnemyCanvasBoxStyle A badge or the selection halo.
-     * @property width {Number} Border box, in CSS pixels.
-     * @property height {Number}
-     * @property backgroundColor {String|null}
-     * @property borderWidth {Number}
-     * @property borderColor {String|null}
-     * @property borderDashed {Boolean}
-     * @property borderRadius {Number}
-     * @property imageUrl {String|null}
-     * @property imagePosition {String} Computed background-position, e.g. '-22px 0px' or '50% 50%'.
-     * @property imageSize {String} Computed background-size, e.g. 'auto', 'contain' or '16px 16px'.
-     */
-
-    /**
-     * @param {String} outerClasses
-     * @param {String} innerClasses
-     * @param {String} contentClasses Classes of the element inside the inner circle; empty when the visual has none.
-     * @param {String} innerInlineStyle The inner element's inline style, e.g. a patrol's border colour.
-     * @param {String|null} textClasses Classes of the text element inside the content; null when there is no text.
-     * @returns {EnemyCanvasStyle}
-     */
-    read(outerClasses, innerClasses, contentClasses = '', innerInlineStyle = '', textClasses = null) {
+    read(outerClasses: string, innerClasses: string, contentClasses: string = '', innerInlineStyle: string = '', textClasses: string | null = null): EnemyCanvasStyle {
         let key = `${outerClasses}|${innerClasses}|${contentClasses}|${innerInlineStyle}|${textClasses}`;
         if (this._cache.hasOwnProperty(key)) {
             return this._cache[key];
@@ -113,10 +129,9 @@ export class EnemyCanvasStyleProbe {
     }
 
     /**
-     * @param {String} classes Every class of the box, e.g. 'modifier modifier_external truesight'.
-     * @returns {EnemyCanvasBoxStyle}
+     * @param classes Every class of the box, e.g. 'modifier modifier_external truesight'.
      */
-    readBox(classes) {
+    readBox(classes: string): EnemyCanvasBoxStyle {
         if (this._boxCache.hasOwnProperty(classes)) {
             return this._boxCache[classes];
         }
@@ -174,10 +189,9 @@ export class EnemyCanvasStyleProbe {
     }
 
     /**
-     * @param {String} cssBackgroundImage A computed background-image value, e.g. url("https://.../melee.png").
-     * @returns {String|null}
+     * @param cssBackgroundImage A computed background-image value, e.g. url("https://.../melee.png").
      */
-    static parseCssUrl(cssBackgroundImage) {
+    static parseCssUrl(cssBackgroundImage: string): string | null {
         if (typeof cssBackgroundImage !== 'string') {
             return null;
         }
@@ -188,21 +202,19 @@ export class EnemyCanvasStyleProbe {
     }
 
     /**
-     * @param {EnemyCanvasStyle} style
-     * @param {Number} size In CSS pixels.
-     * @returns {String} A CanvasRenderingContext2D font for the style's text at that size.
+     * @param size In CSS pixels.
+     * @returns A CanvasRenderingContext2D font for the style's text at that size.
      */
-    static toCanvasFont(style, size) {
+    static toCanvasFont(style: EnemyCanvasStyle, size: number): string {
         return [style.textFontStyle, style.textFontWeight, `${size}px`, style.textFontFamily || 'sans-serif']
             .filter(part => part !== '')
             .join(' ');
     }
 
     /**
-     * @param {String} cssContent A computed ::before content value, e.g. '"\\f057"', 'none' or 'normal'.
-     * @returns {String|null}
+     * @param cssContent A computed ::before content value, e.g. '"\\f057"', 'none' or 'normal'.
      */
-    static parseCssContent(cssContent) {
+    static parseCssContent(cssContent: string): string | null {
         if (typeof cssContent !== 'string') {
             return null;
         }
@@ -214,11 +226,10 @@ export class EnemyCanvasStyleProbe {
     }
 
     /**
-     * @param {String} cssWidth A computed border width, e.g. '3px'.
-     * @param {String} cssStyle A computed border style; 'none' and 'hidden' draw no border at any width.
-     * @returns {Number}
+     * @param cssWidth A computed border width, e.g. '3px'.
+     * @param cssStyle A computed border style; 'none' and 'hidden' draw no border at any width.
      */
-    static toBorderWidth(cssWidth, cssStyle) {
+    static toBorderWidth(cssWidth: string, cssStyle: string): number {
         if (cssStyle === 'none' || cssStyle === 'hidden') {
             return 0;
         }
@@ -227,10 +238,10 @@ export class EnemyCanvasStyleProbe {
     }
 
     /**
-     * @param {String} cssColor A computed colour, e.g. rgb(220, 60, 60) or rgba(0, 0, 0, 0).
-     * @returns {String|null} The colour, or null when it is fully transparent (nothing to fill).
+     * @param cssColor A computed colour, e.g. rgb(220, 60, 60) or rgba(0, 0, 0, 0).
+     * @returns The colour, or null when it is fully transparent (nothing to fill).
      */
-    static toCanvasColor(cssColor) {
+    static toCanvasColor(cssColor: string): string | null {
         if (typeof cssColor !== 'string' || cssColor === '' || cssColor === 'transparent') {
             return null;
         }
@@ -244,19 +255,16 @@ export class EnemyCanvasStyleProbe {
     }
 
     /**
-     * @param {String} cssBackgroundSize
-     * @returns {String} 'contain' or 'cover'.
+     * @returns 'contain' or 'cover'.
      */
-    static toImageFit(cssBackgroundSize) {
+    static toImageFit(cssBackgroundSize: string): string {
         return cssBackgroundSize === 'contain' ? 'contain' : 'cover';
     }
 
     /**
      * CSS blend modes and canvas composite operations share their names, except CSS's 'normal'.
-     * @param {String} cssBlendMode
-     * @returns {String}
      */
-    static toCompositeOperation(cssBlendMode) {
+    static toCompositeOperation(cssBlendMode: string): string {
         if (typeof cssBlendMode !== 'string' || cssBlendMode === '' || cssBlendMode === 'normal') {
             return 'source-over';
         }

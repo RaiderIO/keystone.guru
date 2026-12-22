@@ -1,41 +1,36 @@
-import {IconVisual} from './iconvisual.ts';
+import {IconVisual, type IconVisualOwner} from './iconvisual.ts';
 
 /**
  * What a {@see DungeonTransportVisual} asks of the transport it draws, on top of {@see IconVisualOwner}.
- *
- * @typedef {import('./iconvisual.ts').IconVisualOwner & {
- *     travel: () => void,
- *     setMouseOver: (value: Boolean) => void,
- * }} DungeonTransportVisualOwner travel is called when the transport is clicked, setMouseOver when the cursor enters
+ * travel is called when the transport is clicked, setMouseOver when the cursor enters
  * or leaves the transport
  */
+export type DungeonTransportVisualOwner = IconVisualOwner & {
+    travel: () => void,
+    setMouseOver: (value: boolean) => void,
+};
 
 /**
  * Draws a transport: its icon, the line to its partner (with an arrowhead halfway when the link is one-way), the
  * pair's path on floors neither end may be on, and the click and hover on the transport.
  */
 export class DungeonTransportVisual extends IconVisual {
-    /**
-     * @param {DungeonMap} map
-     * @param {DungeonTransportVisualOwner} owner
-     */
-    constructor(map, owner) {
+    declare pathLayer: L.FeatureGroup | null;
+
+    constructor(map: DungeonMap, owner: DungeonTransportVisualOwner) {
         super(map, owner);
 
-        /** @type {L.FeatureGroup|null} Lives outside the decorator, since a path can cross floors neither end is on */
+        /** Lives outside the decorator, since a path can cross floors neither end is on */
         this.pathLayer = null;
     }
 
     /**
-     * @param {Array} latLngs
-     * @param {Object} options Leaflet path options of the line
-     * @param {Boolean} oneWay
-     * @returns {L.Layer[]} The line, with an arrowhead halfway when the link is one-way.
+     * @param options Leaflet path options of the line
+     * @returns The line, with an arrowhead halfway when the link is one-way.
      */
-    createConnectionLayers(latLngs, options, oneWay) {
+    createConnectionLayers(latLngs: L.LatLngExpression[], options: L.PolylineOptions, oneWay: boolean): L.Layer[] {
         let polyline = L.polyline(latLngs, options);
-        /** @type {L.Layer[]} */
-        let layers = [polyline];
+        let layers: L.Layer[] = [polyline];
 
         if (oneWay) {
             layers.push(L.polylineDecorator(polyline, {
@@ -54,21 +49,19 @@ export class DungeonTransportVisual extends IconVisual {
     }
 
     /**
-     * @param {Array} runs Lists of points, each drawn as its own line
-     * @param {Object} options Leaflet path options of the lines
-     * @param {Boolean} oneWay
-     * @returns {L.FeatureGroup}
+     * @param runs Lists of points, each drawn as its own line
+     * @param options Leaflet path options of the lines
      */
-    createConnectionGroup(runs, options, oneWay) {
+    createConnectionGroup(runs: L.LatLngExpression[][], options: L.PolylineOptions, oneWay: boolean): L.FeatureGroup {
         return L.featureGroup(runs.flatMap(latLngs => this.createConnectionLayers(latLngs, options, oneWay)));
     }
 
     /**
      * Replaces the pair's path on the map.
      *
-     * @param {L.FeatureGroup|null} pathLayer Null to only remove the current one
+     * @param pathLayer Null to only remove the current one
      */
-    setPathLayer(pathLayer) {
+    setPathLayer(pathLayer: L.FeatureGroup | null) {
         if (this.pathLayer !== null) {
             this.map.leafletMap.removeLayer(this.pathLayer);
         }
@@ -83,12 +76,12 @@ export class DungeonTransportVisual extends IconVisual {
      * Hands clicks on the transport, and the cursor entering and leaving it, to the owner.
      */
     bindInteractions() {
-        this.owner.getVisualLayer().on('click', () => /** @type {DungeonTransportVisualOwner} */ (this.owner).travel())
+        this.owner.getVisualLayer()!.on('click', () => (this.owner as DungeonTransportVisualOwner).travel())
             .on('mouseover', () => {
-                /** @type {DungeonTransportVisualOwner} */ (this.owner).setMouseOver(true);
+                (this.owner as DungeonTransportVisualOwner).setMouseOver(true);
             })
             .on('mouseout', () => {
-                /** @type {DungeonTransportVisualOwner} */ (this.owner).setMouseOver(false);
+                (this.owner as DungeonTransportVisualOwner).setMouseOver(false);
             });
     }
 }

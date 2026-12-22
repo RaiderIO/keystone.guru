@@ -1,6 +1,8 @@
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
 import {EnemyVisualMain} from './enemyvisualmain.ts';
+import type {EnemyVisual} from './enemyvisual.ts';
+import type {EnemyVisualCanvasContent} from './enemyvisualicon.ts';
 
 export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
     static RATING_GREAT = 'great';
@@ -16,7 +18,7 @@ export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
     /** In pixels; a smaller score cannot be read, so it is left out */
     static MIN_FONT_SIZE = 8;
 
-    constructor(enemyvisual) {
+    constructor(enemyvisual: EnemyVisual) {
         super(enemyvisual);
 
         this.iconName = this._getIconName();
@@ -30,10 +32,9 @@ export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
     /**
      * The rating band of a worth score, on the same boundaries as NpcWorthScore::getRating().
      *
-     * @param {Number|null} score
-     * @returns {String} One of the RATING_* constants; RATING_NONE when there is no score.
+     * @returns One of the RATING_* constants; RATING_NONE when there is no score.
      */
-    static getRating(score) {
+    static getRating(score: number | null): string {
         let roundedScore = EnemyVisualMainEnemyWorth.roundScore(score);
 
         if (roundedScore === null) {
@@ -53,11 +54,8 @@ export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
 
     /**
      * One decimal, halves away from zero as PHP's round() does.
-     *
-     * @param {Number|null|undefined} score
-     * @returns {Number|null}
      */
-    static roundScore(score) {
+    static roundScore(score: number | null | undefined): number | null {
         if (score === null || score === undefined) {
             return null;
         }
@@ -66,10 +64,9 @@ export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
     }
 
     /**
-     * @param {Number|null} score
-     * @returns {String} "+1.2", "0.0", "-0.8", or an empty string without a score.
+     * @returns "+1.2", "0.0", "-0.8", or an empty string without a score.
      */
-    static formatScore(score) {
+    static formatScore(score: number | null): string {
         let roundedScore = EnemyVisualMainEnemyWorth.roundScore(score);
         if (roundedScore === null) {
             return '';
@@ -81,10 +78,8 @@ export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
     /**
      * The score of this enemy's NPC in the bracket of the route's key level, or in the bracket with the most runs
      * when there is no route.
-     *
-     * @returns {Number|null}
      */
-    _getScore() {
+    _getScore(): number | null {
         let npc = this.enemyvisual.enemy.npc;
         if (npc === null) {
             return null;
@@ -137,7 +132,7 @@ export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
     /**
      * @inheritDoc
      */
-    getCanvasContent() {
+    getCanvasContent(): EnemyVisualCanvasContent {
         let displayText = this._getDisplayText();
         let fontSize = this._getFontSize();
 
@@ -157,19 +152,18 @@ export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
     }
 
     /**
-     * @returns {String}
      * @private
      */
-    _getDisplayText() {
+    _getDisplayText(): string {
         return EnemyVisualMainEnemyWorth.formatScore(this._getScore());
     }
 
     /**
-     * @returns {Number} The font size of the score in pixels, or 0 when the marker is too small for a readable one.
+     * @returns The font size of the score in pixels, or 0 when the marker is too small for a readable one.
      * @private
      */
-    _getFontSize() {
-        let fontSize = Math.round(this.enemyvisual.mainVisual.getSize().iconSize[0] * EnemyVisualMainEnemyWorth.FONT_SIZE_FACTOR);
+    _getFontSize(): number {
+        let fontSize = Math.round(this.enemyvisual.mainVisual!.getSize().iconSize[0] * EnemyVisualMainEnemyWorth.FONT_SIZE_FACTOR);
 
         return fontSize < EnemyVisualMainEnemyWorth.MIN_FONT_SIZE ? 0 : fontSize;
     }
@@ -182,10 +176,7 @@ export class EnemyVisualMainEnemyWorth extends EnemyVisualMain {
         ;
     }
 
-    /**
-     * @returns {String}
-     */
-    getName() {
+    getName(): string {
         return 'EnemyVisualMainEnemyWorth';
     }
 

@@ -25,15 +25,20 @@ export const ENEMY_CULL_MIN_ENEMIES = 150;
  */
 export class EnemyMarkerCuller {
 
+    declare map: DungeonMap;
+    declare _allEnemies: Enemy[];
+    declare _getHoveredEnemy: () => Enemy | null;
+    declare _cullingApplied: boolean;
+    declare _scheduled: boolean;
+
     /**
-     * @param {DungeonMap} map
-     * @param {Enemy[]} allEnemies Live reference to the enemies to consider for culling - the
+     * @param allEnemies Live reference to the enemies to consider for culling - the
      * caller is expected to push/splice into this same array as enemies are added/removed.
-     * @param {() => Enemy|null} getHoveredEnemy Returns the enemy currently under the mouse,
+     * @param getHoveredEnemy Returns the enemy currently under the mouse,
      * which - like an enemy with an open radial or a highlighted pack member - must not disappear
      * out from under the user just because the map moved.
      */
-    constructor(map, allEnemies, getHoveredEnemy) {
+    constructor(map: DungeonMap, allEnemies: Enemy[], getHoveredEnemy: () => Enemy | null) {
         this.map = map;
         this._allEnemies = allEnemies;
         this._getHoveredEnemy = getHoveredEnemy;
@@ -61,9 +66,9 @@ export class EnemyMarkerCuller {
     }
 
     /**
-     * @param {L.LatLngBounds} bounds The current map bounds, unpadded.
+     * @param bounds The current map bounds, unpadded.
      */
-    update(bounds) {
+    update(bounds: L.LatLngBounds) {
         console.assert(this instanceof EnemyMarkerCuller, 'this is not an EnemyMarkerCuller!', this);
 
         if (this._allEnemies.length < ENEMY_CULL_MIN_ENEMIES) {
@@ -83,10 +88,9 @@ export class EnemyMarkerCuller {
     }
 
     /**
-     * @param {(enemy: Enemy) => boolean} shouldCull
      * @private
      */
-    _setCullClasses(shouldCull) {
+    _setCullClasses(shouldCull: (enemy: Enemy) => boolean) {
         for (let i = 0; i < this._allEnemies.length; i++) {
             let enemy = this._allEnemies[i];
 
@@ -103,13 +107,11 @@ export class EnemyMarkerCuller {
     }
 
     /**
-     * @param {Enemy} enemy
-     * @param {L.LatLngBounds} paddedBounds
-     * @returns {boolean} True if this enemy's DOM must stay in layout, false if it can be hidden.
+     * @returns True if this enemy's DOM must stay in layout, false if it can be hidden.
      * @private
      */
-    _shouldKeepEnemyRendered(enemy, paddedBounds) {
-        if (paddedBounds.contains(enemy.layer.getLatLng())) {
+    _shouldKeepEnemyRendered(enemy: Enemy, paddedBounds: L.LatLngBounds): boolean {
+        if (paddedBounds.contains(enemy.layer!.getLatLng())) {
             return true;
         }
 

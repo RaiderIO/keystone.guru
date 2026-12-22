@@ -12,37 +12,33 @@ export let LeafletIconUserMousePositionMarker = L.Marker.extend({
     }
 });
 
-/**
- * What a {@see UserMousePositionVisual} asks of the mouse position it draws.
- *
- * @typedef {Object} UserMousePositionVisualOwner
- * @property {() => L.Marker|null} getVisualLayer The marker the cursor is drawn on
- * @property {() => Boolean} isVisible
- * @property {String} public_key
- * @property {String} initials
- * @property {String} color
- * @property {String|null} avatar_url
- */
+/** What a {@see UserMousePositionVisual} asks of the mouse position it draws. */
+export interface UserMousePositionVisualOwner {
+    /** The marker the cursor is drawn on */
+    getVisualLayer: () => L.Marker | null;
+    isVisible: () => boolean;
+    public_key: string;
+    initials: string;
+    color: string;
+    avatar_url: string | null;
+}
 
 /**
  * Draws another user's cursor: the marker with their avatar or initials, and where it sits on the map.
  */
 export class UserMousePositionVisual {
-    /**
-     * @param {DungeonMap} map
-     * @param {UserMousePositionVisualOwner} owner
-     */
-    constructor(map, owner) {
-        /** @type {DungeonMap} */
+    declare map: DungeonMap;
+    declare owner: UserMousePositionVisualOwner;
+
+    constructor(map: DungeonMap, owner: UserMousePositionVisualOwner) {
         this.map = map;
-        /** @type {UserMousePositionVisualOwner} */
         this.owner = owner;
     }
 
     /**
-     * @returns {L.DivIcon} The marker for the current zoom level
+     * @returns The marker for the current zoom level
      */
-    createIcon() {
+    createIcon(): L.DivIcon {
         let template = Handlebars.templates['map_user_mouse_position_visual_template'];
 
         let width = c.map.mapicon.calculateSize(32);
@@ -76,15 +72,11 @@ export class UserMousePositionVisual {
     refresh() {
         let layer = this.owner.getVisualLayer();
         if (this.owner.isVisible() || (layer !== null && layer.getIcon() === LeafletIconUserMousePositionUnknown)) {
-            layer.setIcon(this.createIcon());
+            layer!.setIcon(this.createIcon());
         }
     }
 
-    /**
-     * @param {Number} lat
-     * @param {Number} lng
-     */
-    setLatLng(lat, lng) {
-        this.owner.getVisualLayer().setLatLng(L.latLng(lat, lng));
+    setLatLng(lat: number, lng: number) {
+        this.owner.getVisualLayer()!.setLatLng(L.latLng(lat, lng));
     }
 }

@@ -1,8 +1,9 @@
 import {c} from '../../constants.ts';
-import {EnemyVisualModifier} from './modifier.ts';
+import {EnemyVisualModifier, type EnemyVisualModifierTemplateData} from './modifier.ts';
+import type {EnemyVisual} from '../enemyvisual.ts';
 
 export class EnemyVisualModifierTruesight extends EnemyVisualModifier {
-    constructor(enemyvisual, index) {
+    constructor(enemyvisual: EnemyVisual, index: number) {
         super(enemyvisual, index);
         // If it's loaded already, set it now
         this.iconName = this.enemyvisual.enemy.npc !== null && this.enemyvisual.enemy.npc.truesight ? 'truesight' : '';
@@ -35,7 +36,7 @@ export class EnemyVisualModifierTruesight extends EnemyVisualModifier {
     /**
      * @inheritDoc
      */
-    _getLocation(width, height, margin) {
+    _getLocation(width: number, height: number, margin: number) {
         // Top left corner
         return {
             left: -8, // 16px wide; divided by 2
@@ -46,7 +47,7 @@ export class EnemyVisualModifierTruesight extends EnemyVisualModifier {
     /**
      * @inheritDoc
      */
-    _getTemplateData(width, height, margin) {
+    _getTemplateData(width: number, height: number, margin: number): EnemyVisualModifierTemplateData {
         console.assert(this instanceof EnemyVisualModifierTruesight, 'this is not an EnemyVisualModifierTruesight!', this);
 
         return $.extend({}, super._getTemplateData(width, height, margin), this._getLocation(width, height, margin), {

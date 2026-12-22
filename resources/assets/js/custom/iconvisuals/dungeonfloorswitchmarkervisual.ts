@@ -1,8 +1,7 @@
 import {c} from '../constants.ts';
-import {IconVisual} from './iconvisual.ts';
+import {IconVisual, type IconVisualOwner} from './iconvisual.ts';
 
-/** @type {{iconSize: L.PointTuple, tooltipAnchor: L.PointTuple, popupAnchor: L.PointTuple}} */
-export let defaultDungeonFloorSwitchIconSettings = {iconSize: [32, 32], tooltipAnchor: [0, -16], popupAnchor: [0, -16]};
+export let defaultDungeonFloorSwitchIconSettings: {iconSize: L.PointTuple, tooltipAnchor: L.PointTuple, popupAnchor: L.PointTuple} = {iconSize: [32, 32], tooltipAnchor: [0, -16], popupAnchor: [0, -16]};
 export let LeafletDungeonFloorSwitchIcon = L.divIcon($.extend({className: 'door_icon'}, defaultDungeonFloorSwitchIconSettings));
 export let LeafletDungeonFloorSwitchIconUp = L.divIcon($.extend({className: 'door_up_icon'}, defaultDungeonFloorSwitchIconSettings));
 export let LeafletDungeonFloorSwitchIconDown = L.divIcon($.extend({className: 'door_down_icon'}, defaultDungeonFloorSwitchIconSettings));
@@ -37,13 +36,13 @@ export let LeafletDungeonFloorSwitchMarkerRight = L.Marker.extend({
 
 /**
  * What a {@see DungeonFloorSwitchMarkerVisual} asks of the marker it draws, on top of {@see IconVisualOwner}.
- *
- * @typedef {import('./iconvisual.ts').IconVisualOwner & {
- *     switchFloor: () => void,
- *     setMouseOver: (value: Boolean) => void,
- * }} DungeonFloorSwitchMarkerVisualOwner switchFloor is called when the marker is clicked, setMouseOver when the
+ * switchFloor is called when the marker is clicked, setMouseOver when the
  * cursor enters or leaves the marker
  */
+export type DungeonFloorSwitchMarkerVisualOwner = IconVisualOwner & {
+    switchFloor: () => void,
+    setMouseOver: (value: boolean) => void,
+};
 
 /**
  * Draws a floor switch marker: its door icon, the line to its linked marker on the facade, and the click and hover
@@ -51,12 +50,11 @@ export let LeafletDungeonFloorSwitchMarkerRight = L.Marker.extend({
  */
 export class DungeonFloorSwitchMarkerVisual extends IconVisual {
     /**
-     * @param {L.LatLng} fromLatLng Where this marker is
-     * @param {L.LatLng} toLatLng Where its linked marker is
-     * @param {Boolean} mouseOver True while the cursor is on the marker
-     * @returns {L.Polyline}
+     * @param fromLatLng Where this marker is
+     * @param toLatLng Where its linked marker is
+     * @param mouseOver True while the cursor is on the marker
      */
-    createConnectionLayer(fromLatLng, toLatLng, mouseOver) {
+    createConnectionLayer(fromLatLng: L.LatLng, toLatLng: L.LatLng, mouseOver: boolean): L.Polyline {
         let options = c.map.dungeonfloorswitchmarker.floorUnionConnectionPolylineOptions;
 
         if (mouseOver) {
@@ -70,12 +68,12 @@ export class DungeonFloorSwitchMarkerVisual extends IconVisual {
      * Hands clicks on the marker, and the cursor entering and leaving it, to the owner.
      */
     bindInteractions() {
-        this.owner.getVisualLayer().on('click', () => {
-            /** @type {DungeonFloorSwitchMarkerVisualOwner} */ (this.owner).switchFloor();
+        this.owner.getVisualLayer()!.on('click', () => {
+            (this.owner as DungeonFloorSwitchMarkerVisualOwner).switchFloor();
         }).on('mouseover', () => {
-            /** @type {DungeonFloorSwitchMarkerVisualOwner} */ (this.owner).setMouseOver(true);
+            (this.owner as DungeonFloorSwitchMarkerVisualOwner).setMouseOver(true);
         }).on('mouseout', () => {
-            /** @type {DungeonFloorSwitchMarkerVisualOwner} */ (this.owner).setMouseOver(false);
+            (this.owner as DungeonFloorSwitchMarkerVisualOwner).setMouseOver(false);
         });
     }
 }

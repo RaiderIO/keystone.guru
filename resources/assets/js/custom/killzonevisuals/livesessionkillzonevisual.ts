@@ -1,32 +1,27 @@
 import {c} from '../constants.ts';
 import {KillZoneVisual} from './killzonevisual.ts';
-
-/** @typedef {import('./killzonevisual.ts').KillZoneVisualOwner} KillZoneVisualOwner */
-/** @typedef {import('./killzonevisual.ts').KillZoneVisualOptions} KillZoneVisualOptions */
+import type {KillZoneVisualOwner, KillZoneVisualOptions} from './killzonevisual.ts';
 
 /**
  * Draws a pull in a live session: everything a {@see KillZoneVisual} draws, plus a line from the pull to each enemy
  * that was overpulled in or after it.
  */
 export class LiveSessionKillZoneVisual extends KillZoneVisual {
-    /**
-     * @param {DungeonMap} map
-     * @param {KillZoneVisualOwner} owner
-     * @param {KillZoneVisualOptions} options
-     */
-    constructor(map, owner, options = {}) {
+    declare overpulledEnemiesLayer: L.LayerGroup | null;
+
+    constructor(map: DungeonMap, owner: KillZoneVisualOwner, options: KillZoneVisualOptions = {}) {
         super(map, owner, options);
 
-        /** @type {L.LayerGroup|null} Draws the connections to the overpulled enemies */
+        /** Draws the connections to the overpulled enemies */
         this.overpulledEnemiesLayer = null;
     }
 
     /**
-     * @param {{lat: Number, lng: Number}} fromLatLng Where the lines start, the centre of the pull
-     * @param {Array} latLngs Where the overpulled enemies are
-     * @param {String} color The pull's colour
+     * @param fromLatLng Where the lines start, the centre of the pull
+     * @param latLngs Where the overpulled enemies are
+     * @param color The pull's colour
      */
-    drawOverpulledConnections(fromLatLng, latLngs, color) {
+    drawOverpulledConnections(fromLatLng: {lat: number, lng: number}, latLngs: L.LatLngExpression[], color: string) {
         let opts = $.extend({}, c.map.killzone.polygonOptions, {color: color, fillColor: color});
 
         this.overpulledEnemiesLayer = new L.LayerGroup();
@@ -43,9 +38,9 @@ export class LiveSessionKillZoneVisual extends KillZoneVisual {
         }
 
         // do not prevent clicking on anything else
-        this.enemyConnectionsLayerGroup.setZIndex(-1000);
+        this.enemyConnectionsLayerGroup!.setZIndex(-1000);
 
-        this.enemyConnectionsLayerGroup.addLayer(this.overpulledEnemiesLayer);
+        this.enemyConnectionsLayerGroup!.addLayer(this.overpulledEnemiesLayer);
     }
 
     /**

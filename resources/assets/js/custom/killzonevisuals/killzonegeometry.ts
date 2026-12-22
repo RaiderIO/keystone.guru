@@ -12,25 +12,21 @@ export class KillZoneGeometry {
      * is on that floor, and the closest floor switch marker towards every other floor it has enemies (or its kill
      * area) on.
      *
-     * @param {DungeonMap} map
-     * @param {Number[]} enemyIds
-     * @param {Number} currentFloorId
-     * @param {{floorId: Number, lat: Number, lng: Number}|null} killArea
-     * @returns {{latLngs: Array, labelDirection: String}} latLngs as [lat, lng] pairs; labelDirection is the Leaflet
+     * @returns latLngs as [lat, lng] pairs; labelDirection is the Leaflet
      * tooltip direction for the pull's label
      */
-    static getPoints(map, enemyIds, currentFloorId, killArea = null) {
-        let enemyMapObjectGroup = map.mapObjectGroupManager.getEnemyMapObjectGroup();
+    static getPoints(map: DungeonMap, enemyIds: number[], currentFloorId: number, killArea: {floorId: number, lat: number, lng: number} | null = null): {latLngs: [number, number][], labelDirection: L.Direction} {
+        let enemyMapObjectGroup = map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
-        let latLngs = [];
-        let otherFloorsWithEnemies = [];
+        let latLngs: [number, number][] = [];
+        let otherFloorsWithEnemies: number[] = [];
         for (let i = 0; i < enemyIds.length; i++) {
             let id = enemyIds[i];
             let enemy = enemyMapObjectGroup.findMapObjectById(id);
 
             if (enemy !== null) {
                 if (enemy.floor_id === currentFloorId) {
-                    let latLng = enemy.layer.getLatLng();
+                    let latLng = enemy.layer!.getLatLng();
                     latLngs.push([latLng.lat, latLng.lng]);
                 }
                 // The enemy was not on this floor; add its floor to the 'add floor switch as part of pack' list
@@ -58,7 +54,7 @@ export class KillZoneGeometry {
             KillZoneGeometry._addFloorSwitchMarkerLatLngs(map, latLngs, otherFloorsWithEnemies, currentFloorId);
         }
 
-        let labelDirection = 'center';
+        let labelDirection: L.Direction = 'center';
         // If finally we only have one enemy and that's it, add a dummy location so that the pull index will be shown on the layer
         if (latLngs.length === 1) {
             latLngs.push([
@@ -75,11 +71,10 @@ export class KillZoneGeometry {
     /**
      * The points of the outline around the given points, pushed outwards by the margin.
      *
-     * @param {Array} latLngs [lat, lng] pairs, as returned by {@see getPoints}
-     * @param {Number} margin
-     * @returns {Array|null} Null when no outline can be drawn around the points
+     * @param latLngs [lat, lng] pairs, as returned by {@see getPoints}
+     * @returns Null when no outline can be drawn around the points
      */
-    static getOutline(latLngs, margin) {
+    static getOutline(latLngs: [number, number][], margin: number): [number, number][] | null {
         if (latLngs.length <= 1) {
             return null;
         }
@@ -106,15 +101,12 @@ export class KillZoneGeometry {
     /**
      * Adds the location of the closest floor switch marker on the current floor towards each of the given floors.
      *
-     * @param {DungeonMap} map
-     * @param {Array} latLngs Appended to
-     * @param {Number[]} otherFloorIds
-     * @param {Number} currentFloorId
+     * @param latLngs Appended to
      * @private
      */
-    static _addFloorSwitchMarkerLatLngs(map, latLngs, otherFloorIds, currentFloorId) {
+    static _addFloorSwitchMarkerLatLngs(map: DungeonMap, latLngs: [number, number][], otherFloorIds: number[], currentFloorId: number) {
         console.info(`Pull has enemies on other floors`, otherFloorIds);
-        let floorSwitchMarkers = Object.values(map.mapObjectGroupManager.getDungeonFloorSwitchMarkerMapObjectGroup().objects);
+        let floorSwitchMarkers = Object.values(map.mapObjectGroupManager.getDungeonFloorSwitchMarkerMapObjectGroup()!.objects);
         if (floorSwitchMarkers.length === 0) {
             return;
         }
@@ -141,7 +133,7 @@ export class KillZoneGeometry {
             let closestDistance = 999999999999999;
 
             for (let j = 0; j < floorSwitchMarkerCandidates.length; j++) {
-                let distance = floorSwitchMarkerCandidates[j].layer.getLatLng().distanceTo(ourCenterLatLng);
+                let distance = floorSwitchMarkerCandidates[j].layer!.getLatLng().distanceTo(ourCenterLatLng);
                 if (closestDistance > distance) {
                     closestDistance = distance;
                     closestFloorSwitchMarker = floorSwitchMarkerCandidates[j];
@@ -150,7 +142,7 @@ export class KillZoneGeometry {
             console.assert(closestFloorSwitchMarker instanceof DungeonFloorSwitchMarker,
                 'closestFloorSwitchMarker is not a DungeonFloorSwitchMarker', closestFloorSwitchMarker);
 
-            let latLng = closestFloorSwitchMarker.layer.getLatLng();
+            let latLng = closestFloorSwitchMarker!.layer!.getLatLng();
             latLngs.push([latLng.lat, latLng.lng]);
         }
     }

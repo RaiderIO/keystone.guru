@@ -1,34 +1,36 @@
 import {RouteOverlayRing} from '../../routeoverlay/routeoverlayring.js';
 import {EnemyCanvasSpriteCache} from './enemycanvasspritecache.ts';
+import type {EnemyCanvasSprite} from './enemycanvasspritecache.ts';
+import type {EnemyCanvasBoxStyle} from './enemycanvasstyleprobe.ts';
+import type {RouteOverlayRingArc} from '../../routeoverlay/routeoverlayring.js';
 
-/**
- * @typedef {import('./enemycanvasspritecache.ts').EnemyCanvasSprite} EnemyCanvasSprite
- * @typedef {import('./enemycanvasstyleprobe.ts').EnemyCanvasBoxStyle} EnemyCanvasBoxStyle
- * @typedef {import('../../routeoverlay/routeoverlayring.js').RouteOverlayRingArc} RouteOverlayRingArc
- */
+export interface EnemyPathAppearance {
+    /** Diameter including the border, in CSS pixels. */
+    outerDiameter: number;
+    borderWidth: number;
+    borderColor: string;
+    /** Ring between the border and the image through which outerBackgroundColor shows. */
+    innerMargin: number;
+    outerBackgroundColor: string | null;
+    /** 0 to 1. */
+    opacity: number;
+    sprite: EnemyCanvasSprite;
+    /**
+     * Positioned from the top
+     * left corner of the enemy's outer circle, drawn on top of everything else.
+     */
+    badges?: Array<{box: EnemyCanvasBoxStyle, left: number, top: number}>;
+    /** The halo around a selectable enemy, centred on it. */
+    selection?: EnemyCanvasBoxStyle | null;
+    /** The route overlay ring, just outside the border. */
+    ring?: {width: number, arcs: RouteOverlayRingArc[]} | null;
+}
 
-/**
- * @typedef {Object} EnemyPathAppearance
- * @property outerDiameter {Number} Diameter including the border, in CSS pixels.
- * @property borderWidth {Number}
- * @property borderColor {String}
- * @property innerMargin {Number} Ring between the border and the image through which outerBackgroundColor shows.
- * @property outerBackgroundColor {String|null}
- * @property opacity {Number} 0 to 1.
- * @property sprite {EnemyCanvasSprite}
- * @property [badges] {Array.<{box: EnemyCanvasBoxStyle, left: Number, top: Number}>} Positioned from the top
- *           left corner of the enemy's outer circle, drawn on top of everything else.
- * @property [selection] {EnemyCanvasBoxStyle|null} The halo around a selectable enemy, centred on it.
- * @property [ring] {{width: Number, arcs: RouteOverlayRingArc[]}|null} The route overlay ring, just outside the border.
- */
-
-/**
- * @typedef {L.CircleMarker & {
- *     options: L.CircleMarkerOptions & {spriteCache: EnemyCanvasSpriteCache},
- *     setAppearance(appearance: EnemyPathAppearance): void,
- *     setProjectedCallback(callback: ((layerPoint: L.Point, radius: Number) => void)|null): void,
- * }} EnemyPath
- */
+export type EnemyPath = L.CircleMarker & {
+    options: L.CircleMarkerOptions & {spriteCache: EnemyCanvasSpriteCache},
+    setAppearance(appearance: EnemyPathAppearance): void,
+    setProjectedCallback(callback: ((layerPoint: L.Point, radius: number) => void) | null): void,
+};
 
 /**
  * One enemy drawn on the shared enemy L.Canvas: the aggressiveness ring, the pre-rendered image
@@ -39,10 +41,7 @@ import {EnemyCanvasSpriteCache} from './enemycanvasspritecache.ts';
  * and do not bubble to the map, as they do on an L.Marker, so listeners and popups cannot tell it
  * from a DOM enemy.
  */
-export let EnemyPath = /** @type {typeof L.Class & {
-    new (latLng: L.LatLngExpression, options: L.CircleMarkerOptions & {spriteCache: EnemyCanvasSpriteCache}): EnemyPath,
-    getDrawnRadius(appearance: EnemyPathAppearance): Number,
-}} */ (L.CircleMarker.extend({
+export let EnemyPath = (L.CircleMarker.extend({
     options: {
         stroke: false,
         fill: false,
@@ -50,24 +49,14 @@ export let EnemyPath = /** @type {typeof L.Class & {
         bubblingMouseEvents: false,
     },
 
-    /**
-     * @param {L.LatLng} latLng
-     * @param {Object} options
-     * @param {EnemyCanvasSpriteCache} options.spriteCache
-     */
-    initialize: function (latLng, options) {
+    initialize: function (latLng: L.LatLng, options: L.CircleMarkerOptions & {spriteCache: EnemyCanvasSpriteCache}) {
         L.CircleMarker.prototype.initialize.call(this, latLng, options);
 
-        /** @type {EnemyPathAppearance|null} */
-        this._appearance = null;
-        /** @type {((layerPoint: L.Point, radius: Number) => void)|null} */
-        this._onProjected = null;
+        this._appearance = null as EnemyPathAppearance | null;
+        this._onProjected = null as ((layerPoint: L.Point, radius: number) => void) | null;
     },
 
-    /**
-     * @param {EnemyPathAppearance} appearance
-     */
-    setAppearance: function (appearance) {
+    setAppearance: function (appearance: EnemyPathAppearance) {
         this._appearance = appearance;
 
         let radius = EnemyPath.getDrawnRadius(appearance);
@@ -79,9 +68,9 @@ export let EnemyPath = /** @type {typeof L.Class & {
     },
 
     /**
-     * @param {((layerPoint: L.Point, radius: Number) => void)|null} callback Receives the layer point and radius each time the path is projected.
+     * @param callback Receives the layer point and radius each time the path is projected.
      */
-    setProjectedCallback: function (callback) {
+    setProjectedCallback: function (callback: ((layerPoint: L.Point, radius: number) => void) | null) {
         this._onProjected = callback;
     },
 
@@ -89,7 +78,7 @@ export let EnemyPath = /** @type {typeof L.Class & {
      * The map gives a path with a radius over 10px the mouse position, and an L.Marker its own.
      * @inheritDoc
      */
-    fire: function (type, data, propagate) {
+    fire: function (type: string, data?: any, propagate?: boolean) {
         if (this._map && data && data.originalEvent && data.latlng) {
             data.latlng = this.getLatLng();
             data.layerPoint = this._map.latLngToLayerPoint(data.latlng);
@@ -102,10 +91,9 @@ export let EnemyPath = /** @type {typeof L.Class & {
     /**
      * The drawn circle and the badges hanging over its edge, as the DOM icon's children catch the
      * mouse too. Not the selection halo, nor the rest of the radius Leaflet culls with.
-     * @param {L.Point} point A layer point.
-     * @returns {Boolean}
+     * @param point A layer point.
      */
-    _containsPoint: function (point) {
+    _containsPoint: function (point: L.Point): boolean {
         let appearance = this._appearance;
         if (appearance === null || !this._point) {
             return false;
@@ -133,17 +121,15 @@ export let EnemyPath = /** @type {typeof L.Class & {
 
     /**
      * The top of the enemy, where EnemyVisual anchors the DOM icon's tooltip.
-     * @returns {L.Point}
      */
-    _getTooltipAnchor: function () {
+    _getTooltipAnchor: function (): L.Point {
         return L.point(0, this._appearance === null ? 0 : -this._appearance.outerDiameter / 2);
     },
 
     /**
      * The top of the enemy, where EnemyVisual anchors the DOM icon's popup.
-     * @returns {L.Point}
      */
-    _getPopupAnchor: function () {
+    _getPopupAnchor: function (): L.Point {
         return this._getTooltipAnchor();
     },
 
@@ -233,13 +219,15 @@ export let EnemyPath = /** @type {typeof L.Class & {
 
         ctx.globalAlpha = 1;
     },
-}));
+}) as typeof L.Class & {
+    new (latLng: L.LatLngExpression, options: L.CircleMarkerOptions & {spriteCache: EnemyCanvasSpriteCache}): EnemyPath,
+    getDrawnRadius(appearance: EnemyPathAppearance): number,
+});
 
 /**
  * Leaflet only redraws and culls the part of the canvas inside a path's radius, so badges that hang
  * over the enemy's edge and the selection halo around it must fall inside it too.
- * @param {EnemyPathAppearance} appearance
- * @returns {Number} The radius Leaflet projects, redraws and culls the path with.
+ * @returns The radius Leaflet projects, redraws and culls the path with.
  */
 EnemyPath.getDrawnRadius = function (appearance) {
     let radius = appearance.outerDiameter / 2;
@@ -275,7 +263,7 @@ EnemyPath.getDrawnRadius = function (appearance) {
  */
 export let EnemyCanvasRenderer = L.Canvas.extend({
     onAdd: function () {
-        L.Canvas.prototype.onAdd.call(this);
+        (L.Canvas.prototype.onAdd as Function).call(this);
 
         this._capturesPointer = null;
         this._setCapturesPointer(false);
@@ -294,11 +282,11 @@ export let EnemyCanvasRenderer = L.Canvas.extend({
         L.DomEvent.off(this._map.getContainer(), 'mouseenter', this._invalidateContainerRect, this);
         L.DomEvent.off(window, 'scroll resize', this._invalidateContainerRect, this);
 
-        L.Canvas.prototype.onRemove.call(this);
+        (L.Canvas.prototype.onRemove as Function).call(this);
     },
 
     getEvents: function () {
-        let events = L.Canvas.prototype.getEvents.call(this);
+        let events = L.Canvas.prototype.getEvents!.call(this);
         events.resize = this._invalidateContainerRect;
 
         return events;
@@ -307,10 +295,8 @@ export let EnemyCanvasRenderer = L.Canvas.extend({
     /**
      * Map#mouseEventToLayerPoint() reads the container's layout on every call, and the mousemove
      * listeners that run ahead of it leave the layout dirty: a forced layout per mouse move.
-     * @param {MouseEvent} event
-     * @returns {L.Point}
      */
-    mouseEventToLayerPoint: function (event) {
+    mouseEventToLayerPoint: function (event: MouseEvent): L.Point {
         if (this._containerRect === null) {
             let container = this._map.getContainer();
             let rect = container.getBoundingClientRect();
@@ -333,10 +319,10 @@ export let EnemyCanvasRenderer = L.Canvas.extend({
     },
 
     /**
-     * @param {L.Point} point A layer point.
-     * @returns {L.Path|null} The topmost interactive path at the point, as Leaflet's own hit test picks it.
+     * @param point A layer point.
+     * @returns The topmost interactive path at the point, as Leaflet's own hit test picks it.
      */
-    getLayerAt: function (point) {
+    getLayerAt: function (point: L.Point): L.Path | null {
         let result = null;
 
         for (let order = this._drawFirst; order; order = order.next) {
@@ -350,10 +336,9 @@ export let EnemyCanvasRenderer = L.Canvas.extend({
     },
 
     /**
-     * @param {MouseEvent} event
      * @private
      */
-    _onMapContainerMouseMove: function (event) {
+    _onMapContainerMouseMove: function (event: MouseEvent) {
         let capturesPointer = this.getLayerAt(this.mouseEventToLayerPoint(event)) !== null;
 
         // Leaflet's own hover check is throttled, and the canvas gets no further mouse event once it
@@ -375,10 +360,9 @@ export let EnemyCanvasRenderer = L.Canvas.extend({
     /**
      * A tap, or a click without a mouse move onto the enemy first, reaches the layer underneath the
      * canvas: hand it to the enemy instead.
-     * @param {MouseEvent} event
      * @private
      */
-    _onMapContainerClick: function (event) {
+    _onMapContainerClick: function (event: MouseEvent) {
         if (event.target === this._container || !this._isBelowCanvas(event.target) ||
             this.getLayerAt(this.mouseEventToLayerPoint(event)) === null) {
             return;
@@ -389,11 +373,10 @@ export let EnemyCanvasRenderer = L.Canvas.extend({
     },
 
     /**
-     * @param {EventTarget} element
-     * @returns {Boolean} Whether the element is drawn underneath the enemy canvas, rather than on top of it or outside the map.
+     * @returns Whether the element is drawn underneath the enemy canvas, rather than on top of it or outside the map.
      * @private
      */
-    _isBelowCanvas: function (element) {
+    _isBelowCanvas: function (element: EventTarget): boolean {
         let mapPane = this._map.getPane('mapPane');
         let container = this._map.getContainer();
 
@@ -401,7 +384,7 @@ export let EnemyCanvasRenderer = L.Canvas.extend({
             return true;
         }
 
-        let child = /** @type {Node} */ (element);
+        let child: Node | null = element as Node;
         while (child && child.parentNode !== mapPane) {
             if (child === container) {
                 return false;
@@ -410,16 +393,14 @@ export let EnemyCanvasRenderer = L.Canvas.extend({
         }
 
         return !!child && child !== this.getPane() &&
-            (parseInt(getComputedStyle(/** @type {Element} */ (child)).zIndex, 10) || 0) < (parseInt(getComputedStyle(this.getPane()).zIndex, 10) || 0);
+            (parseInt(getComputedStyle(child as Element).zIndex, 10) || 0) < (parseInt(getComputedStyle(this.getPane()).zIndex, 10) || 0);
     },
 
     /**
      * The event as Leaflet would get it had the canvas been its target.
-     * @param {MouseEvent} event
-     * @returns {Object}
      * @private
      */
-    _toCanvasEvent: function (event) {
+    _toCanvasEvent: function (event: MouseEvent): object {
         return {
             type: event.type,
             target: this._container,
@@ -448,10 +429,9 @@ export let EnemyCanvasRenderer = L.Canvas.extend({
     },
 
     /**
-     * @param {Boolean} capturesPointer
      * @private
      */
-    _setCapturesPointer: function (capturesPointer) {
+    _setCapturesPointer: function (capturesPointer: boolean) {
         if (this._capturesPointer !== capturesPointer) {
             this._capturesPointer = capturesPointer;
             this._container.style.pointerEvents = capturesPointer ? 'auto' : 'none';
@@ -466,18 +446,13 @@ export let EnemyCanvasRenderer = L.Canvas.extend({
  * on the map in place of its path until it is demote()d again.
  */
 export let EnemyCanvasLayerGroup = L.LayerGroup.extend({
-    /**
-     * @param {L.Layer[]} layers
-     * @param {Object} options
-     * @param {(marker: L.Marker) => EnemyPath} options.resolvePath
-     */
-    initialize: function (layers, options) {
+    initialize: function (layers: L.Layer[], options: {resolvePath: (marker: L.Marker) => EnemyPath}) {
         this._resolvePath = options.resolvePath;
         this._promotedLayerIds = {};
-        L.LayerGroup.prototype.initialize.call(this, layers, options);
+        L.LayerGroup.prototype.initialize.call(this, layers, options as L.LayerOptions);
     },
 
-    addLayer: function (layer) {
+    addLayer: function (layer: L.Layer) {
         let id = this.getLayerId(layer);
         this._layers[id] = layer;
 
@@ -488,8 +463,8 @@ export let EnemyCanvasLayerGroup = L.LayerGroup.extend({
         return this;
     },
 
-    removeLayer: function (layer) {
-        let id = layer in this._layers ? layer : this.getLayerId(layer);
+    removeLayer: function (layer: L.Layer | number) {
+        let id = (layer as number) in this._layers ? layer : this.getLayerId(layer);
 
         if (this._map && this._layers[id]) {
             this._map.removeLayer(this._getRenderedLayer(this._layers[id]));
@@ -503,10 +478,9 @@ export let EnemyCanvasLayerGroup = L.LayerGroup.extend({
 
     /**
      * Puts the marker itself on the map in place of its path, until demote() is called.
-     * @param {L.Marker} layer
-     * @returns {Boolean} False when the marker is not in this group or already promoted.
+     * @returns False when the marker is not in this group or already promoted.
      */
-    promote: function (layer) {
+    promote: function (layer: L.Marker): boolean {
         let id = this.getLayerId(layer);
         if (!this._layers[id] || this._promotedLayerIds[id] === true) {
             return false;
@@ -525,10 +499,9 @@ export let EnemyCanvasLayerGroup = L.LayerGroup.extend({
 
     /**
      * Swaps a promoted marker back for its path.
-     * @param {L.Marker} layer
-     * @returns {Boolean} False when the marker was not promoted.
+     * @returns False when the marker was not promoted.
      */
-    demote: function (layer) {
+    demote: function (layer: L.Marker): boolean {
         let id = this.getLayerId(layer);
         if (this._promotedLayerIds[id] !== true) {
             return false;
@@ -544,32 +517,26 @@ export let EnemyCanvasLayerGroup = L.LayerGroup.extend({
         return true;
     },
 
-    /**
-     * @param {L.Marker} layer
-     * @returns {Boolean}
-     */
-    isPromoted: function (layer) {
+    isPromoted: function (layer: L.Marker): boolean {
         return this._promotedLayerIds[this.getLayerId(layer)] === true;
     },
 
-    onAdd: function (map) {
-        this.eachLayer(function (layer) {
+    onAdd: function (map: L.Map) {
+        this.eachLayer(function (this: any, layer: L.Layer) {
             map.addLayer(this._getRenderedLayer(layer));
         }, this);
     },
 
-    onRemove: function (map) {
-        this.eachLayer(function (layer) {
+    onRemove: function (map: L.Map) {
+        this.eachLayer(function (this: any, layer: L.Layer) {
             map.removeLayer(this._getRenderedLayer(layer));
         }, this);
     },
 
     /**
-     * @param {L.Layer} layer
-     * @returns {L.Layer}
      * @private
      */
-    _getRenderedLayer: function (layer) {
+    _getRenderedLayer: function (layer: L.Layer): L.Layer {
         if (!(layer instanceof L.Marker) || this._promotedLayerIds[this.getLayerId(layer)] === true) {
             return layer;
         }

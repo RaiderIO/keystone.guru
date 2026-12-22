@@ -12,35 +12,31 @@ export let LeafletIconPlayerPositionMarker = L.Marker.extend({
     }
 });
 
-/**
- * What a {@see PlayerPositionVisual} asks of the player position it draws.
- *
- * @typedef {Object} PlayerPositionVisualOwner
- * @property {() => L.Marker|null} getVisualLayer The marker the player is drawn on
- * @property {String|null} character_name
- * @property {String|null} specialization_icon_url
- */
+/** What a {@see PlayerPositionVisual} asks of the player position it draws. */
+export interface PlayerPositionVisualOwner {
+    /** The marker the player is drawn on */
+    getVisualLayer: () => L.Marker | null;
+    character_name: string | null;
+    specialization_icon_url: string | null;
+}
 
 /**
  * Draws a player's position in a live session: the marker with their initials or specialization icon, and where it
  * sits on the map.
  */
 export class PlayerPositionVisual {
-    /**
-     * @param {DungeonMap} map
-     * @param {PlayerPositionVisualOwner} owner
-     */
-    constructor(map, owner) {
-        /** @type {DungeonMap} */
+    declare map: DungeonMap;
+    declare owner: PlayerPositionVisualOwner;
+
+    constructor(map: DungeonMap, owner: PlayerPositionVisualOwner) {
         this.map = map;
-        /** @type {PlayerPositionVisualOwner} */
         this.owner = owner;
     }
 
     /**
-     * @returns {L.DivIcon} The marker for the current zoom level
+     * @returns The marker for the current zoom level
      */
-    createIcon() {
+    createIcon(): L.DivIcon {
         let template = Handlebars.templates['map_player_position_visual_template'];
 
         let width = c.map.mapicon.calculateSize(32);
@@ -81,11 +77,7 @@ export class PlayerPositionVisual {
         }
     }
 
-    /**
-     * @param {Number} lat
-     * @param {Number} lng
-     */
-    setLatLng(lat, lng) {
-        this.owner.getVisualLayer().setLatLng(L.latLng(lat, lng));
+    setLatLng(lat: number, lng: number) {
+        this.owner.getVisualLayer()!.setLatLng(L.latLng(lat, lng));
     }
 }

@@ -96,7 +96,7 @@ export class MountableArea extends HullPolyline {
      * The area's own vertices.
      * @inheritDoc
      */
-    _getHullPoints(): number[][] {
+    _getHullPoints(): [number, number][] {
         console.assert(this instanceof MountableArea, 'this is not a MountableArea', this);
 
         return this.getVertices().map(latLng => [latLng.lat, latLng.lng]);

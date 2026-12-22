@@ -8,9 +8,25 @@ import {Enemy} from '../models/enemy.ts';
 import {KillZone} from '../models/killzone.ts';
 import {MapObject} from '../models/mapobject.ts';
 import {RouteOverlayRing} from '../routeoverlay/routeoverlayring.js';
-import {Signalable} from '../signalable.ts';
+import type {RouteOverlayRingArc} from '../routeoverlay/routeoverlayring.js';
+import {Signalable, type SignalEvent} from '../signalable.ts';
 import {getDistanceSquared, getEnemyMapObjectGroup, getHandlebarsDefaultVariables, removeStrayTooltips} from '../util.ts';
 import {EnemyCanvasStyleProbe} from './canvas/enemycanvasstyleprobe.ts';
+import type {EnemyCanvasSprite} from './canvas/enemycanvasspritecache.ts';
+import type {EnemyPath, EnemyPathAppearance} from './canvas/enemypath.ts';
+import type {EnemyVisualMain, EnemyVisualMainTemplateData} from './enemyvisualmain.ts';
+import type {EnemyVisualModifier, EnemyVisualModifierTemplateData} from './modifiers/modifier.ts';
+
+/** What map_enemy_visual_template takes; buildVisual() fills it in steps */
+type EnemyVisualTemplateData = {
+    root_classes: string;
+    selection_classes_base: string;
+    root_style?: string;
+    outer_border?: string;
+    route_overlay_ring_style?: string;
+    margin?: number;
+    modifiers?: EnemyVisualModifierTemplateData[];
+} & Partial<EnemyVisualMainTemplateData>;
 
 export class EnemyVisual extends Signalable {
     static SIGNALS = Object.freeze({
@@ -20,15 +36,37 @@ export class EnemyVisual extends Signalable {
         ENEMYVISUAL_BUILTVISUAL: 'enemyvisual:builtvisual',
     });
 
-    constructor(map, enemy, layer) {
+    declare map: DungeonMap;
+    declare enemy: Enemy;
+    declare layer: L.Marker;
+    declare _highlighted: boolean;
+    declare _managedBy: number;
+    declare _divIcon: L.DivIcon | null;
+    declare _modifiers: EnemyVisualModifier[];
+    declare _$mainVisual: JQuery | null;
+    declare _$mainVisualOuter: JQuery | null;
+    declare _$mainVisualInner: JQuery | null;
+    declare _$mainVisualParent: JQuery;
+    declare visualType: string;
+    declare mainVisual: EnemyVisualMain | null;
+    declare cachedLayerPoint: L.Point | null;
+    declare cachedRadius: number;
+    declare _canvasClasses: {outer: string, inner: string, innerStyle: string};
+    declare _canvasOpacity: number;
+    declare _circleMenu: JQuery | null;
+    declare _circleMenuClosing: boolean;
+    declare _promotedToDom: boolean;
+    declare _circleMenuDismissals: {keydown: (event: KeyboardEvent) => void, pointerdown: (event: PointerEvent) => void, zoomstart: () => void} | null;
+    declare _forceBuildVisualOnShow: boolean;
+    declare _hasRouteOverlayRing: boolean;
+
+    constructor(map: DungeonMap, enemy: Enemy, layer: L.Marker) {
         super();
         console.assert(map instanceof DungeonMap, 'map was not a DungeonMap', map);
         console.assert(enemy instanceof Enemy, 'enemy was not an Enemy', enemy);
         console.assert(layer instanceof L.Layer, 'layer is not an L.Layer', layer);
 
-        /** @type DungeonMap */
         this.map = map;
-        /** @type Enemy */
         this.enemy = enemy;
         this.layer = layer;
 
@@ -44,7 +82,6 @@ export class EnemyVisual extends Signalable {
         this._$mainVisualInner = null;
 
         this.visualType = '';
-        /** @type EnemyVisualMain */
         this.mainVisual = null;
 
         this.cachedLayerPoint = null;
@@ -60,7 +97,6 @@ export class EnemyVisual extends Signalable {
         this._circleMenuClosing = false;
         // True while a canvas-drawn enemy is shown as its DOM marker for the circle menu
         this._promotedToDom = false;
-        /** @type {{keydown: (event: KeyboardEvent) => void, pointerdown: (event: PointerEvent) => void, zoomstart: () => void}|null} */
         this._circleMenuDismissals = null;
 
         // Can be set to force the building of a visual when it's shown again
@@ -109,7 +145,7 @@ export class EnemyVisual extends Signalable {
         });
         this.enemy.register(Enemy.SIGNALS.KILLZONE_ATTACHED, this, function (killZoneAttachedEvent) {
             // If the killzone we're attached to gets refreshed, register for its changes and rebuild our visual
-            let killZone = self.enemy.getKillZone();
+            let killZone = self.enemy.getKillZone()!;
             killZone.register(MapObject.SIGNALS.OBJECT_CHANGED, self, self.buildVisual.bind(self));
             killZone.register(MapObject.SIGNALS.OBJECT_DELETED, self, self.buildVisual.bind(self));
 
@@ -148,8 +184,7 @@ export class EnemyVisual extends Signalable {
     _mouseOver() {
         console.assert(this instanceof EnemyVisual, 'this is not an EnemyVisual', this);
         if (this._managedBy === this.enemy.id && !this.isHighlighted()) {
-            /** @type {EnemyVisual[]} */
-            let visuals = [this];
+            let visuals: EnemyVisual[] = [this];
 
             // If the enemy is part of a patrol, only highlight the other enemies assigned to that same
             // patrol - not the entire pack, which may contain enemies assigned to a different patrol.
@@ -176,7 +211,7 @@ export class EnemyVisual extends Signalable {
                 }
             }
 
-            getEnemyMapObjectGroup().setFocusedEnemy(this.enemy);
+            getEnemyMapObjectGroup()!.setFocusedEnemy(this.enemy);
         }
     }
 
@@ -188,8 +223,7 @@ export class EnemyVisual extends Signalable {
         // Only actually when we're highlighted do we want to undo ourselves of it
         if (this._highlighted && this._managedBy === this.enemy.id) {
             if (this._circleMenu === null) {
-                /** @type {EnemyVisual[]} */
-                let visuals = [this];
+                let visuals: EnemyVisual[] = [this];
 
                 // If the enemy is part of a patrol, only unhighlight the other enemies assigned to that same
                 // patrol - not the entire pack, which may contain enemies assigned to a different patrol.
@@ -213,7 +247,7 @@ export class EnemyVisual extends Signalable {
                     visual.setVisualType(getState().getEnemyDisplayType(), true);
                 }
 
-                getEnemyMapObjectGroup().setFocusedEnemy(null);
+                getEnemyMapObjectGroup()!.setFocusedEnemy(null);
             }
         }
 
@@ -222,12 +256,9 @@ export class EnemyVisual extends Signalable {
 
     /**
      * Refreshes the modifier's visibility based on current map zoom level.
-     * @param {number} width
-     * @param {number} height
-     * @param {number} margin
      * @private
      */
-    _refreshModifierVisibility(width, height, margin) {
+    _refreshModifierVisibility(width: number, height: number, margin: number) {
         let zoomLevel = getState().getMapZoomLevel();
         for (let i = 0; i < this._modifiers.length; i++) {
             this._modifiers[i].updateVisibility(zoomLevel, width, height, margin);
@@ -236,13 +267,12 @@ export class EnemyVisual extends Signalable {
 
     /**
      * Creates modifiers that alter the display of the visual
-     * @returns {Array}
      * @private
      */
-    _createModifiers() {
+    _createModifiers(): EnemyVisualModifier[] {
         console.assert(this instanceof EnemyVisual, 'this is not an EnemyVisual', this);
 
-        let modifiers = [];
+        let modifiers: EnemyVisualModifier[] = [];
         // Only add the modifiers if they're necessary; otherwise don't waste resources on adding hidden items
         if (typeof this.enemy.raid_marker_key === 'string' && this.enemy.raid_marker_key !== '') {
             modifiers.push(new EnemyVisualModifierRaidMarker(this, 0));
@@ -275,10 +305,9 @@ export class EnemyVisual extends Signalable {
     }
 
     /**
-     * @param {boolean} fadeIn
      * @private
      */
-    _initCircleMenu(fadeIn = true) {
+    _initCircleMenu(fadeIn: boolean = true) {
         console.assert(this instanceof EnemyVisual, 'this is not an EnemyVisual!', this);
 
         let self = this;
@@ -300,7 +329,7 @@ export class EnemyVisual extends Signalable {
 
         let $enemyDiv = $container.find('.enemy_icon');
 
-        let size = self.mainVisual.getSize().iconSize[0];
+        let size = self.mainVisual!.getSize().iconSize[0];
         let margin = c.map.enemy.calculateMargin(size);
 
         // Force the circle menu to appear in the center of the enemy visual
@@ -338,7 +367,7 @@ export class EnemyVisual extends Signalable {
                 // Delete ourselves again
                 self._cleanupCircleMenu();
             },
-            select: function (evt, index) {
+            select: function (evt: JQuery.Event, index: HTMLElement) {
                 // Assign the selected raid marker
                 self.enemy.assignRaidMarker($(index).data('name'));
 
@@ -352,7 +381,7 @@ export class EnemyVisual extends Signalable {
 
         // Give the user a way to close the menu by clicking the enemy again
         $enemyDiv.unbind('click').bind('click', function () {
-            self._circleMenu.circleMenu('close', false);
+            self._circleMenu!.circleMenu('close', false);
             // Prevent multiple clicks triggering the close
             $enemyDiv.unbind('click');
         });
@@ -369,7 +398,7 @@ export class EnemyVisual extends Signalable {
     _promoteToDomMarker() {
         console.assert(this instanceof EnemyVisual, 'this is not an EnemyVisual!', this);
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         if (this._promotedToDom || !enemyMapObjectGroup.promoteToDomMarker(this.layer)) {
             return;
         }
@@ -391,7 +420,7 @@ export class EnemyVisual extends Signalable {
         }
 
         this._promotedToDom = false;
-        this.map.mapObjectGroupManager.getEnemyMapObjectGroup().demoteToCanvas(this.layer);
+        this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!.demoteToCanvas(this.layer);
         this.refreshSize();
     }
 
@@ -414,7 +443,7 @@ export class EnemyVisual extends Signalable {
             },
             pointerdown: function (pointerEvent) {
                 let element = self.layer.getElement();
-                if (!element || !element.contains(pointerEvent.target)) {
+                if (!element || !element.contains(pointerEvent.target as Node)) {
                     self._cleanupCircleMenu(false);
                 }
             },
@@ -452,11 +481,10 @@ export class EnemyVisual extends Signalable {
      * without this, buildVisual() calling in here to tear down for a rebuild would see a menu the user
      * is actively closing as one that just got interrupted, and put it right back afterwards (#3730).
      * The already-queued cleanupFn is left alone to finish the teardown once its delay elapses.
-     * @param {boolean} fadeOut
-     * @return true if the menu was cleaned up, false if it was not
+     * @returns True if the menu was cleaned up, false if it was not
      * @private
      */
-    _cleanupCircleMenu(fadeOut = true) {
+    _cleanupCircleMenu(fadeOut: boolean = true): boolean {
         console.assert(this instanceof EnemyVisual, 'this is not an EnemyVisual!', this);
 
         let self = this;
@@ -478,7 +506,7 @@ export class EnemyVisual extends Signalable {
             // this set stays valid once the enemy's icon has been removed from the DOM (Leaflet does
             // that natively, so the detached radial keeps all of its jQuery data), where the selector
             // matches nothing at all. Everything below depends on that (#3723).
-            let $radial = self._circleMenu;
+            let $radial = self._circleMenu!;
             let cleanupFn = function () {
                 // Dispose each item's Bootstrap Tooltip instance before removing its DOM. Safe to do
                 // here (unlike eagerly above): by now any in-flight show/hide transition has settled,
@@ -546,10 +574,9 @@ export class EnemyVisual extends Signalable {
      *
      * Not to be confused with Enemy#canOpenRaidMarkerMenu(), which gates opening a menu from scratch
      * and requires no map state at all.
-     * @returns {boolean}
      * @private
      */
-    _canReopenCircleMenu() {
+    _canReopenCircleMenu(): boolean {
         console.assert(this instanceof EnemyVisual, 'this is not an EnemyVisual!', this);
 
         let mapState = this.map.getMapState();
@@ -560,13 +587,14 @@ export class EnemyVisual extends Signalable {
     /**
      * Constructs the structure for the visuals and re-fetches the main visual's and modifier's data to re-apply to
      * the interface.
-     * @param {Boolean} reopenCircleMenu If the circle menu was open, re-open it or keep it closed?
+     * @param reopenCircleMenu If the circle menu was open, re-open it or keep it closed? A signal or an animation
+     * frame that calls this passes its own argument, which counts as true.
      */
-    buildVisual(reopenCircleMenu = true) {
+    buildVisual(reopenCircleMenu: boolean | SignalEvent | DOMHighResTimeStamp = true) {
         console.assert(this instanceof EnemyVisual, 'this is not an EnemyVisual', this);
 
         // If the object is invisible, don't build the visual
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         // Determine which modifiers the visual should have
         // console.warn(`building visual`, enemyMapObjectGroup.isMapObjectVisible(this.enemy));
 
@@ -580,7 +608,7 @@ export class EnemyVisual extends Signalable {
 
             let template = Handlebars.templates['map_enemy_visual_template'];
 
-            let data = {
+            let data: EnemyVisualTemplateData = {
                 root_classes: '',
                 selection_classes_base: '',
             };
@@ -597,7 +625,7 @@ export class EnemyVisual extends Signalable {
             let hasRouteOverlayRing = routeOverlayRingArcs.length > 0;
             if (hasKillZone) {
                 // Either no border or a solid border in the color of the killzone
-                border = `${borderThickness}px solid ${killZone.color}`;
+                border = `${borderThickness}px solid ${killZone!.color}`;
             } else if (!this._highlighted && !this.enemy.is_mdt && !isSelectable && !hasRouteOverlayRing) {
                 // If not selected in a killzone, fade the enemy
                 data.root_classes = 'map_enemy_visual_fade';
@@ -635,14 +663,14 @@ export class EnemyVisual extends Signalable {
                 data.selection_classes_base += ' delete';
             }
 
-            data = $.extend(data, this.mainVisual._getTemplateData());
+            data = $.extend(data, this.mainVisual!._getTemplateData());
             this._canvasClasses = {
-                outer: data.main_visual_outer_classes,
-                inner: data.main_visual_inner_classes,
-                innerStyle: data.main_visual_inner_style,
+                outer: data.main_visual_outer_classes!,
+                inner: data.main_visual_inner_classes!,
+                innerStyle: data.main_visual_inner_style!,
             };
 
-            let size = this.mainVisual.getSize();
+            let size = this.mainVisual!.getSize();
 
             let width = size.iconSize[0];
             let height = size.iconSize[1];
@@ -690,11 +718,11 @@ export class EnemyVisual extends Signalable {
     }
 
     /**
-     * @returns {{isSelectable: Boolean, isDeletable: Boolean}} Whether the current map state draws the
-     *          selection halo around this enemy, and in its delete colour.
+     * @returns Whether the current map state draws the
+     * selection halo around this enemy, and in its delete colour.
      * @private
      */
-    _getSelectionState() {
+    _getSelectionState(): {isSelectable: boolean, isDeletable: boolean} {
         let mapState = this.map.getMapState();
 
         let isDeletable = mapState instanceof DeleteMapState && this.enemy.isDeletable();
@@ -709,11 +737,9 @@ export class EnemyVisual extends Signalable {
 
     /**
      * Updates the color of the border for this visual
-     * @param color string
-     * @param {Boolean} isFaded
      * @private
      */
-    _updateBorder(color, isFaded = false) {
+    _updateBorder(color: string, isFaded: boolean = false) {
         console.assert(this instanceof EnemyVisual, 'this is not an EnemyVisual', this);
 
         let canvasPath = this.getCanvasPath();
@@ -748,17 +774,15 @@ export class EnemyVisual extends Signalable {
 
     /**
      * True if the visual should always be rebuilt on changes, false to allow for some caching.
-     * @returns {boolean|*}
      */
-    shouldAlwaysRebuild() {
+    shouldAlwaysRebuild(): boolean {
         return this.mainVisual !== null && this.mainVisual.shouldAlwaysRebuild();
     }
 
     /**
      * True if the visual was highlighted by the user, false if it was not
-     * @returns {boolean}
      */
-    isHighlighted() {
+    isHighlighted(): boolean {
         return this._highlighted;
     }
 
@@ -773,9 +797,9 @@ export class EnemyVisual extends Signalable {
     }
 
     /**
-     *
+     * @param adjustParent An animation frame that calls this passes its time, which counts as true.
      */
-    refreshSize(adjustParent = true) {
+    refreshSize(adjustParent: boolean | DOMHighResTimeStamp = true) {
         console.assert(this instanceof EnemyVisual, 'this is not an EnemyVisual', this);
 
         let canvasPath = this.getCanvasPath();
@@ -792,7 +816,7 @@ export class EnemyVisual extends Signalable {
 
         let {isSelectable} = this._getSelectionState();
 
-        let size = this.mainVisual.getSize();
+        let size = this.mainVisual!.getSize();
 
         let width = size.iconSize[0];
         let height = size.iconSize[1];
@@ -825,22 +849,21 @@ export class EnemyVisual extends Signalable {
         this._$mainVisual[0].style.width = mainVisualWidthStr;
         this._$mainVisual[0].style.height = mainVisualHeightStr;
 
-        this._$mainVisualOuter[0].style.width = outerWidthStr;
-        this._$mainVisualOuter[0].style.height = outerHeightStr;
+        this._$mainVisualOuter![0].style.width = outerWidthStr;
+        this._$mainVisualOuter![0].style.height = outerHeightStr;
         let outerBorderWidth = this.enemy.getKillZone() instanceof KillZone || this.enemy.getOverpulledKillZoneId() !== null ?
             getState().getMapZoomLevel() : 1;
-        this._$mainVisualOuter[0].style.borderWidth = `${outerBorderWidth}px`;
+        this._$mainVisualOuter![0].style.borderWidth = `${outerBorderWidth}px`;
         if (this._hasRouteOverlayRing) {
-            /** @type {HTMLElement|null} */
-            let ring = this._$mainVisualOuter[0].querySelector('.route_overlay_ring');
+            let ring: HTMLElement | null = this._$mainVisualOuter![0].querySelector('.route_overlay_ring');
             if (ring !== null) {
                 ring.style.inset = RouteOverlayRing.getDomInset(c.map.routeOverlay.ringWidth, outerBorderWidth);
             }
         }
 
-        this._$mainVisualInner[0].style.width = innerSizeStr;
-        this._$mainVisualInner[0].style.height = innerSizeStr;
-        this._$mainVisualInner[0].style.margin = marginStr;
+        this._$mainVisualInner![0].style.width = innerSizeStr;
+        this._$mainVisualInner![0].style.height = innerSizeStr;
+        this._$mainVisualInner![0].style.margin = marginStr;
 
         // this.$mainVisual.css('width', `${outerWidth}px`).css('height', `${outerHeight}px`);
         // this.$mainVisualOuter.css('width', `${outerWidth}px`).css('height', `${outerHeight}px`);
@@ -859,7 +882,7 @@ export class EnemyVisual extends Signalable {
             //     .css('width', `${outerWidth}px`).css('height', `${outerHeight}px`);
         }
 
-        this.mainVisual.refreshSize();
+        this.mainVisual!.refreshSize();
 
         // Cache the layer point and radius for performance
         this.cachedLayerPoint = this.map.leafletMap.latLngToLayerPoint(this.layer.getLatLng());
@@ -870,10 +893,10 @@ export class EnemyVisual extends Signalable {
     }
 
     /**
-     * @returns {import('./canvas/enemypath.ts').EnemyPath|null} The path drawing this enemy, or null when enemies are DOM markers.
+     * @returns The path drawing this enemy, or null when enemies are DOM markers.
      */
-    getCanvasPath() {
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+    getCanvasPath(): EnemyPath | null {
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         if (!enemyMapObjectGroup.isCanvasRendered()) {
             return null;
         }
@@ -885,11 +908,9 @@ export class EnemyVisual extends Signalable {
     }
 
     /**
-     * @param {L.Point} layerPoint
-     * @param {Number} radius
      * @private
      */
-    _onCanvasPathProjected(layerPoint, radius) {
+    _onCanvasPathProjected(layerPoint: L.Point, radius: number) {
         this.cachedLayerPoint = layerPoint;
         this.cachedRadius = radius;
     }
@@ -897,13 +918,12 @@ export class EnemyVisual extends Signalable {
     /**
      * Hands the enemy's current size, borders, opacity, image, text, badges and selection halo to its
      * canvas path.
-     * @param {import('./canvas/enemypath.ts').EnemyPath} canvasPath
      * @private
      */
-    _refreshCanvasPath(canvasPath) {
+    _refreshCanvasPath(canvasPath: EnemyPath) {
         console.assert(this instanceof EnemyVisual, 'this is not an EnemyVisual', this);
 
-        let width = this.mainVisual.getSize().iconSize[0];
+        let width = this.mainVisual!.getSize().iconSize[0];
         let margin = c.map.enemy.calculateMargin(width);
         let outerDiameter = width + (margin * 2);
 
@@ -911,9 +931,9 @@ export class EnemyVisual extends Signalable {
         let hasKillZone = killZone instanceof KillZone;
         let borderWidth = hasKillZone || this.enemy.getOverpulledKillZoneId() !== null ? getState().getMapZoomLevel() : 1;
 
-        let content = this.mainVisual.getCanvasContent();
+        let content = this.mainVisual!.getCanvasContent();
         let text = content === null ? null : (content.text ?? null);
-        let styleProbe = this.map.mapObjectGroupManager.getEnemyMapObjectGroup().getCanvasStyleProbe();
+        let styleProbe = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!.getCanvasStyleProbe();
         let style = styleProbe.read(
             this._canvasClasses.outer,
             this._canvasClasses.inner,
@@ -928,7 +948,7 @@ export class EnemyVisual extends Signalable {
             dashed: style.innerBorderDashed,
         } : null;
 
-        let sprite = content === null ? {
+        let sprite: EnemyCanvasSprite = content === null ? {
             backgroundColors: [style.innerBackgroundColor],
             imageUrl: style.innerImageUrl,
             imageFit: style.innerImageFit,
@@ -944,13 +964,13 @@ export class EnemyVisual extends Signalable {
         sprite.text = textValue === null || style.textColor === null ? null : {
             value: textValue,
             // Whole pixels: the text size follows the fractional zoom level, and it is part of the sprite's cache key
-            font: EnemyCanvasStyleProbe.toCanvasFont(style, Math.round(text.fontSize)),
+            font: EnemyCanvasStyleProbe.toCanvasFont(style, Math.round(text!.fontSize)),
             color: style.textColor,
         };
 
         let zoomLevel = getState().getMapZoomLevel();
 
-        let badges = [];
+        let badges: NonNullable<EnemyPathAppearance['badges']> = [];
         for (let i = 0; i < this._modifiers.length; i++) {
             // Placed by the outer size, as refreshSize() places the DOM modifiers
             let badge = this._modifiers[i].getCanvasBadge(zoomLevel, outerDiameter, outerDiameter, margin);
@@ -965,7 +985,7 @@ export class EnemyVisual extends Signalable {
         canvasPath.setAppearance({
             outerDiameter: outerDiameter,
             borderWidth: borderWidth,
-            borderColor: hasKillZone ? killZone.color : 'black',
+            borderColor: hasKillZone ? killZone!.color : 'black',
             innerMargin: getState().hasEnemyAggressivenessBorder() ? margin : 0,
             outerBackgroundColor: style.outerBackgroundColor,
             opacity: this._canvasOpacity,
@@ -988,7 +1008,7 @@ export class EnemyVisual extends Signalable {
      * Draws the route overlay ring anew: right away when the enemy is on the map, otherwise when it is shown again.
      */
     refreshRouteOverlayRing() {
-        if (this.map.mapObjectGroupManager.getEnemyMapObjectGroup().isMapObjectVisible(this.enemy)) {
+        if (this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!.isMapObjectVisible(this.enemy)) {
             this.buildVisual();
         } else {
             this._forceBuildVisualOnShow = true;
@@ -996,10 +1016,10 @@ export class EnemyVisual extends Signalable {
     }
 
     /**
-     * @returns {import('../routeoverlay/routeoverlayring.js').RouteOverlayRingArc[]} The arcs of the route overlays on the map that pull this enemy
+     * @returns The arcs of the route overlays on the map that pull this enemy
      * @private
      */
-    _getRouteOverlayRingArcs() {
+    _getRouteOverlayRingArcs(): RouteOverlayRingArc[] {
         let routeOverlayManager = this.map.routeOverlayManager ?? null;
 
         return routeOverlayManager === null ? [] : routeOverlayManager.getEnemyRingArcs(this.enemy.id);
@@ -1007,12 +1027,10 @@ export class EnemyVisual extends Signalable {
 
     /**
      * Checks if we should be showing our mouse over state or not
-     * @param {L.Point} mouseLayerPoint
-     * @param {Boolean} triggerEvents
      *
-     * @return float Squared distance from the enemy to the mouse
+     * @returns Squared distance from the enemy to the mouse
      */
-    checkMouseOver(mouseLayerPoint, triggerEvents = true) {
+    checkMouseOver(mouseLayerPoint: L.Point, triggerEvents: boolean = true): number {
         console.assert(this instanceof EnemyVisual, 'this is not an EnemyVisual', this);
 
         // Sensible default for distance (approx 75% of the full map distance)
@@ -1033,9 +1051,6 @@ export class EnemyVisual extends Signalable {
         return result;
     }
 
-    /**
-     *
-     */
     forceMouseOver() {
         this._mouseOver();
 
@@ -1043,9 +1058,6 @@ export class EnemyVisual extends Signalable {
         this._managedBy = 999999999;
     }
 
-    /**
-     *
-     */
     forceMouseOut() {
         // Give the wheel back!
         this._managedBy = this.enemy.id;
@@ -1062,10 +1074,9 @@ export class EnemyVisual extends Signalable {
 
     /**
      * Sets the visual type for this enemy.
-     * @param name
      * @param force Force the recreation of the visual
      */
-    setVisualType(name, force = false) {
+    setVisualType(name: string, force = false) {
         // Only when actually changed
         if (this.visualType !== name || force) {
             // Let them clean up their mess
@@ -1113,10 +1124,7 @@ export class EnemyVisual extends Signalable {
         }
     }
 
-    /**
-     * @returns {string}
-     */
-    getName() {
+    getName(): string {
         return this.mainVisual !== null ? this.mainVisual.getName() : 'EnemyVisual';
     }
 

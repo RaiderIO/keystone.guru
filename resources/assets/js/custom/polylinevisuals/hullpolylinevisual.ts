@@ -7,13 +7,13 @@ import {PolylineVisual} from './polylinevisual.ts';
  */
 export class HullPolylineVisual extends PolylineVisual {
     /**
-     * @param {Array} points [lat, lng] pairs
-     * @param {Number} margin How far the outline lies outside the hull
-     * @param {(hullPointCount: Number) => Number} arcSegments Arc segments of a rounded corner, by the number of hull points
-     * @param {Object} polygonOptions Leaflet path options of the outline
-     * @returns {L.Polygon|null} Null when the points do not span a hull
+     * @param points [lat, lng] pairs
+     * @param margin How far the outline lies outside the hull
+     * @param arcSegments Arc segments of a rounded corner, by the number of hull points
+     * @param polygonOptions Leaflet path options of the outline
+     * @returns Null when the points do not span a hull
      */
-    createHullLayer(points, margin, arcSegments, polygonOptions) {
+    createHullLayer(points: [number, number][], margin: number, arcSegments: (hullPointCount: number) => number, polygonOptions: L.PolylineOptions): L.Polygon | null {
         let result = null;
 
         if (points.length > 1) {
@@ -41,10 +41,8 @@ export class HullPolylineVisual extends PolylineVisual {
 
     /**
      * Binds a label to the hull that follows the cursor.
-     *
-     * @param {String} text
      */
-    bindLabel(text) {
+    bindLabel(text: string) {
         this.owner.getVisualLayer().bindTooltip(text, {
             sticky: true,
             direction: 'top'
