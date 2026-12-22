@@ -53,6 +53,8 @@ use App\Service\Aws\AwsMetricsService;
 use App\Service\Aws\AwsMetricsServiceInterface;
 use App\Service\BannedIpAddress\BannedIpAddressService;
 use App\Service\BannedIpAddress\BannedIpAddressServiceInterface;
+use App\Service\BattleNet\BattleNetProfileService;
+use App\Service\BattleNet\BattleNetProfileServiceInterface;
 use App\Service\Cache\CacheService;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Cache\DevCacheService;
@@ -312,6 +314,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(WagoToolsServiceInterface::class, WagoToolsService::class);
         $this->app->bind(AdProviderServiceInterface::class, AdProviderService::class);
         $this->app->bind(UrlThreatServiceInterface::class, UrlThreatService::class);
+        $this->app->bind(BattleNetProfileServiceInterface::class, BattleNetProfileService::class);
         $this->app->bind(OrphanAuditServiceInterface::class, OrphanAuditService::class);
         $this->app->bind(CreatorDirectoryServiceInterface::class, CreatorDirectoryService::class);
         $this->app->bind(CreatorFollowServiceInterface::class, CreatorFollowService::class);
