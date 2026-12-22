@@ -146,6 +146,9 @@ class HtmlSanitizerTest extends TestCase
     /**
      * What follows a short comment is part of the comment to older libxml versions and content to newer ones, so only
      * what holds for both is asserted.
+     *
+     * @param non-empty-string $start
+     * @param non-empty-string $end
      */
     #[Test]
     #[Group('HtmlSanitizer')]
@@ -166,7 +169,7 @@ class HtmlSanitizerTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string, 1: string, 2: string}>
+     * @return array<string, array{0: string, 1: non-empty-string, 2: non-empty-string}>
      */
     public static function sanitize_shortComment_dataProvider(): array
     {
