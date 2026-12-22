@@ -474,6 +474,59 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         $this->assertExistingLinkIsIntact($existingLink);
     }
 
+    #[Test]
+    #[DataProvider('campaignNotLoadedProvider')]
+    public function linkToUserAccount_givenAnExistingLinkAndACampaignThatDoesNotLoad_returnsInternalErrorAndKeepsTheExistingLink(
+        bool   $benefitsLoad,
+        bool   $tiersLoad,
+        string $expectedMessage,
+    ): void {
+        // Arrange
+        $existingLink   = $this->createUserWithExistingLinkAndBenefit();
+        $events         = LoggingFixtures::recordEvents($this->log);
+        $patreonService = $this->createPatreonService(
+            [$this->member('our-member', self::CAMPAIGN_ID, self::OUR_TIER_ID)],
+            benefitsLoad: $benefitsLoad,
+            tiersLoad: $tiersLoad,
+        );
+
+        // Act
+        $result = $patreonService->linkToUserAccount($this->user(), 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(LinkToUserIdResult::InternalErrorOccurred, $result);
+        $exception = $events->context('linkToUserAccountException')['e'] ?? null;
+        $this->assertInstanceOf(RuntimeException::class, $exception);
+        $this->assertSame($expectedMessage, $exception->getMessage());
+        $this->assertExistingLinkIsIntact($existingLink);
+    }
+
+    /**
+     * @return array<string, array{bool, bool, string}>
+     */
+    public static function campaignNotLoadedProvider(): array
+    {
+        return [
+            'no benefits' => [false, true, 'Unable to load the Patreon campaign benefits'],
+            'no tiers'    => [true, false, 'Unable to load the Patreon campaign tiers'],
+        ];
+    }
+
+    #[Test]
+    public function linkToUserAccount_givenNoMembershipOfOurCampaignAndACampaignThatDoesNotLoad_linksWithoutBenefits(): void
+    {
+        // Arrange
+        $this->user     = User::factory()->create();
+        $patreonService = $this->createPatreonService([], benefitsLoad: false, tiersLoad: false);
+
+        // Act
+        $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(LinkToUserIdResult::LinkSuccessful, $result);
+        $this->assertDatabaseHas('patreon_user_links', ['user_id' => $this->user->id, 'email' => self::PATRON_EMAIL]);
+    }
+
     /**
      * @param array<string, mixed> $userAttributes
      */
@@ -638,6 +691,8 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
      * @param bool                             $identityResponseIsNull    Whether getIdentity() returns null instead
      * @param Throwable|null                   $identityException         Thrown by getIdentity() instead of returning, when set
      * @param bool                             $identityResponseIsFromApi Whether the API client answers with $identityResponse and the real getIdentity() handles it
+     * @param bool                             $benefitsLoad              Whether the campaign's benefits load
+     * @param bool                             $tiersLoad                 Whether the campaign's tiers load
      */
     private function createPatreonService(
         array      $memberships,
@@ -646,6 +701,8 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         bool       $identityResponseIsNull = false,
         ?Throwable $identityException = null,
         bool       $identityResponseIsFromApi = false,
+        bool       $benefitsLoad = true,
+        bool       $tiersLoad = true,
     ): PatreonService&Stub {
         $patreonApiService = $identityResponseIsFromApi
             ? $this->createPatreonApiServiceWithRealGetIdentity($identityResponse)
@@ -679,10 +736,10 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
             ->onlyMethods(['loadCampaignBenefits', 'loadCampaignTiers'])
             ->getStub();
 
-        $patreonService->method('loadCampaignBenefits')->willReturn([
+        $patreonService->method('loadCampaignBenefits')->willReturn(!$benefitsLoad ? null : [
             ['id' => '367345', 'type' => 'benefit', 'attributes' => ['title' => PatreonBenefit::AD_FREE]],
         ]);
-        $patreonService->method('loadCampaignTiers')->willReturn([
+        $patreonService->method('loadCampaignTiers')->willReturn(!$tiersLoad ? null : [
             [
                 'id'            => self::OUR_TIER_ID,
                 'type'          => 'tier',

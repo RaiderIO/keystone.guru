@@ -423,6 +423,12 @@ class PatreonService implements PatreonServiceInterface
                         $identityResponseIncluded = $identityResponse['included'] ?? [];
                         $member                   = $this->findCampaignMember($identityResponseIncluded);
 
+                        // Before the link is created, so a campaign that did not load leaves an existing link as it was
+                        if ($member !== null) {
+                            $campaignBenefits ?? throw new RuntimeException('Unable to load the Patreon campaign benefits');
+                            $campaignTiers ?? throw new RuntimeException('Unable to load the Patreon campaign tiers');
+                        }
+
                         $patreonUserLinkAttributes['email'] = $identityResponse['data']['attributes']['email'];
                         $this->createPatreonUserLink($patreonUserLinkAttributes, $user);
 
@@ -432,11 +438,7 @@ class PatreonService implements PatreonServiceInterface
                             $this->log->linkToUserAccountNotAMemberOfCampaign();
                         } else {
                             // Now that the PatreonData object was created, apply the correct paid benefits to the account
-                            $this->applyPaidBenefitsForMember(
-                                $campaignBenefits ?? throw new RuntimeException('Unable to load the Patreon campaign benefits'),
-                                $campaignTiers ?? throw new RuntimeException('Unable to load the Patreon campaign tiers'),
-                                $member,
-                            );
+                            $this->applyPaidBenefitsForMember($campaignBenefits, $campaignTiers, $member);
                         }
                     }
                 }
