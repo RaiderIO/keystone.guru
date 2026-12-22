@@ -459,8 +459,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             /** @type KillZoneMapObjectGroup */
             let killZoneMapObjectGroup = self.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
 
-            killZoneMapObjectGroup.deleteAll();
-            self._rebuildFloorSwitches();
+            killZoneMapObjectGroup.deleteAll(() => self._rebuildFloorSwitches());
         }, null, {
             yesLabel: lang.get('js.killzone_sidebar_delete_all_pulls_confirm_yes'),
             yesClass: 'btn btn-danger me-1',
@@ -559,14 +558,12 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         });
         // If the killzone was deleted, get rid of our display too
         killZoneMapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_DELETED, this, function (killZoneDeletedEvent) {
-            let isMassDelete = killZoneDeletedEvent.data.hasOwnProperty('mass_delete') && killZoneDeletedEvent.data.mass_delete;
-
             let killZone = killZoneDeletedEvent.data.object;
             // Add the killzone to our list
             self._removeKillZone(killZone);
 
             // If the killzone switched floors, we gotta rebuild the floor switches.
-            if (!isMassDelete) {
+            if (!killZoneDeletedEvent.data.mass_delete) {
                 self._rebuildFloorSwitches();
             }
 
