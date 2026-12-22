@@ -923,6 +923,97 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function rate_givenAFirstRating_storesItsDate(): void
+    {
+        // Arrange
+        $this->freezeSecond();
+        $rater        = $this->createUserWithUserRole();
+        $dungeonRoute = $this->createRouteOwnedByAnotherUser(PublishedState::WORLD);
+
+        try {
+            $this->actingAs($rater);
+
+            // Act
+            $response = $this->post(sprintf('/ajax/%s/rate', $dungeonRoute->public_key), ['rating' => 8]);
+
+            // Assert
+            $response->assertOk();
+            $rating = DungeonRouteRating::query()->where('dungeon_route_id', $dungeonRoute->id)->sole();
+            $this->assertEquals(now(), $rating->created_at);
+            $this->assertEquals(now(), $rating->updated_at);
+        } finally {
+            DungeonRouteRating::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+            $rater->delete();
+        }
+    }
+
+    #[Test]
+    public function rate_givenAnEarlierRating_keepsItsCreatedAt(): void
+    {
+        // Arrange
+        $this->freezeSecond();
+        $rater        = $this->createUserWithUserRole();
+        $dungeonRoute = $this->createRouteOwnedByAnotherUser(PublishedState::WORLD);
+        $ratedAt      = now()->subMonth();
+        DungeonRouteRating::forceCreate([
+            'dungeon_route_id' => $dungeonRoute->id,
+            'user_id'          => $rater->id,
+            'rating'           => 2,
+            'created_at'       => $ratedAt,
+            'updated_at'       => $ratedAt,
+        ]);
+
+        try {
+            $this->actingAs($rater);
+
+            // Act
+            $response = $this->post(sprintf('/ajax/%s/rate', $dungeonRoute->public_key), ['rating' => 8]);
+
+            // Assert
+            $response->assertOk();
+            $rating = DungeonRouteRating::query()->where('dungeon_route_id', $dungeonRoute->id)->sole();
+            $this->assertEquals($ratedAt, $rating->created_at);
+            $this->assertEquals(now(), $rating->updated_at);
+        } finally {
+            DungeonRouteRating::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+            $rater->delete();
+        }
+    }
+
+    #[Test]
+    public function rate_givenARatingFromBeforeTheDates_keepsItsCreatedAtEmpty(): void
+    {
+        // Arrange
+        $this->freezeSecond();
+        $rater        = $this->createUserWithUserRole();
+        $dungeonRoute = $this->createRouteOwnedByAnotherUser(PublishedState::WORLD);
+        DB::table('dungeon_route_ratings')->insert([
+            'dungeon_route_id' => $dungeonRoute->id,
+            'user_id'          => $rater->id,
+            'rating'           => 2,
+        ]);
+
+        try {
+            $this->actingAs($rater);
+
+            // Act
+            $response = $this->post(sprintf('/ajax/%s/rate', $dungeonRoute->public_key), ['rating' => 8]);
+
+            // Assert
+            $response->assertOk();
+            $rating = DungeonRouteRating::query()->where('dungeon_route_id', $dungeonRoute->id)->sole();
+            $this->assertNull($rating->created_at);
+            $this->assertEquals(now(), $rating->updated_at);
+        } finally {
+            DungeonRouteRating::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+            $rater->delete();
+        }
+    }
+
+    #[Test]
     public function rate_givenAnEarlierRatingByTheSameUser_changesThatRating(): void
     {
         // Arrange
