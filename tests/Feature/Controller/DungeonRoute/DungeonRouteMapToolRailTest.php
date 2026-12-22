@@ -6,10 +6,12 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\LiveSession\LiveSession;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
+use App\Models\Patreon\PatreonBenefit;
 use App\Models\PublishedState;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\Traits\GrantsPatreonBenefits;
 use Tests\TestCases\PublicTestCase;
 
 /**
@@ -21,6 +23,8 @@ use Tests\TestCases\PublicTestCase;
 #[Group('DungeonRoute')]
 final class DungeonRouteMapToolRailTest extends PublicTestCase
 {
+    use GrantsPatreonBenefits;
+
     #[Test]
     public function view_givenUserWithAds_marksTheToolRailAdLoaded(): void
     {
@@ -54,6 +58,7 @@ final class DungeonRouteMapToolRailTest extends PublicTestCase
             'giver_user_id'    => $giver->id,
             'receiver_user_id' => $owner->id,
         ]);
+        $this->grantPatreonBenefit($giver, PatreonBenefit::AD_FREE_TEAM_MEMBERS);
 
         try {
             $this->be($owner);

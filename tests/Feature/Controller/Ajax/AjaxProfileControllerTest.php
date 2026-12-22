@@ -4,10 +4,12 @@ namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\Laratrust\Role;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
+use App\Models\Patreon\PatreonBenefit;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
+use Tests\Fixtures\Traits\GrantsPatreonBenefits;
 use Tests\TestCases\PublicTestCase;
 use Tests\Traits\AssertsAdFreeGiveawayLocking;
 
@@ -16,6 +18,7 @@ use Tests\Traits\AssertsAdFreeGiveawayLocking;
 final class AjaxProfileControllerTest extends PublicTestCase
 {
     use AssertsAdFreeGiveawayLocking;
+    use GrantsPatreonBenefits;
 
     private const array AJAX_HEADERS = [
         'X-Requested-With' => 'XMLHttpRequest',
@@ -192,6 +195,7 @@ final class AjaxProfileControllerTest extends PublicTestCase
         ]);
 
         try {
+            $this->grantPatreonBenefit($otherGiver, PatreonBenefit::AD_FREE_TEAM_MEMBERS);
             PatreonAdFreeGiveaway::create([
                 'giver_user_id'    => $otherGiver->id,
                 'receiver_user_id' => $target->id,

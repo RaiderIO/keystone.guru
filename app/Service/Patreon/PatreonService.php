@@ -553,6 +553,12 @@ class PatreonService implements PatreonServiceInterface
                 abort(422, __('controller.profile.error.add_ad_free_giveaway_already_has_giveaway'));
             }
 
+            // Any row still here is paused. Deleted by key, only when found: a delete on receiver_user_id that matches
+            // nothing takes a gap lock, on which concurrent grants deadlock
+            foreach (PatreonAdFreeGiveaway::query()->where('receiver_user_id', $receiver->id)->get() as $pausedGiveaway) {
+                $pausedGiveaway->delete();
+            }
+
             return PatreonAdFreeGiveaway::create([
                 'giver_user_id'    => $giver->id,
                 'receiver_user_id' => $receiver->id,

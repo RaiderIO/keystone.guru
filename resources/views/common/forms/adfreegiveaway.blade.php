@@ -7,7 +7,7 @@ use App\Models\User;
  * @var User $user
  */
 $hasAdFree                      = $user->hasPatreonBenefit(PatreonBenefit::AD_FREE);
-$adFreeGiveaway                 = $user->patreonAdFreeGiveaway;
+$adFreeGiveaway                 = $user->activePatreonAdFreeGiveaway;
 $hasAdFreeGiveawayByCurrentUser = $adFreeGiveaway !== null && $adFreeGiveaway->giver_user_id === Auth::id();
 $hasAdFreeGiveawayByOtherUser   = $adFreeGiveaway !== null && $adFreeGiveaway->giver_user_id !== Auth::id();
 

@@ -5,6 +5,8 @@ namespace App\Models\Patreon;
 use App\Models\User;
 use Closure;
 use Eloquent;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
@@ -36,6 +38,21 @@ class PatreonAdFreeGiveaway extends Model
     public function receiver(): HasOne
     {
         return $this->hasOne(User::class, 'id', 'receiver_user_id');
+    }
+
+    /**
+     * Scope a query to the giveaways that count: those whose giver exists and has the benefit to give them.
+     *
+     * @param  Builder<self> $query
+     * @return Builder<self>
+     */
+    #[Scope]
+    protected function active(Builder $query): Builder
+    {
+        return $query->whereHas(
+            'giver',
+            static fn(Builder $query) => $query->withPatreonBenefit(PatreonBenefit::AD_FREE_TEAM_MEMBERS),
+        );
     }
 
     public static function getCountLeft(User $user): int

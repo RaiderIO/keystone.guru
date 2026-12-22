@@ -7,6 +7,8 @@ use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MapFacadeStyle;
+use App\Models\Patreon\PatreonAdFreeGiveaway;
+use App\Models\Patreon\PatreonBenefit;
 use App\Models\User;
 use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
@@ -15,16 +17,20 @@ use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\View\RequestViewContext;
 use App\Service\View\RequestViewContextInterface;
+use Illuminate\Support\Facades\DB;
 use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
+use Tests\Fixtures\Traits\GrantsPatreonBenefits;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('ViewComposers')]
 final class RequestViewContextTest extends PublicTestCase
 {
+    use GrantsPatreonBenefits;
+
     /**
      * @throws Exception
      */
@@ -372,6 +378,39 @@ final class RequestViewContextTest extends PublicTestCase
 
         // Assert
         $this->assertSame(User::DEFAULT_MAP_FACADE_STYLE, $result);
+    }
+
+    #[Test]
+    public function isAdFree_givenReceiverOfAnActiveGiveaway_readsTheGiveawayInOneQuery(): void
+    {
+        $giver    = null;
+        $receiver = null;
+
+        try {
+            // Arrange
+            $giver    = User::factory()->create();
+            $receiver = User::factory()->create();
+            $this->grantPatreonBenefit($giver, PatreonBenefit::AD_FREE_TEAM_MEMBERS);
+            PatreonAdFreeGiveaway::create(['giver_user_id' => $giver->id, 'receiver_user_id' => $receiver->id]);
+            $this->actingAs($receiver);
+            // Loads the receiver's own relations, so only the giveaway is left to query
+            $this->assertFalse($receiver->hasPatreonBenefit(PatreonBenefit::AD_FREE));
+            $requestViewContext = $this->createRequestViewContext();
+            DB::enableQueryLog();
+            DB::flushQueryLog();
+
+            // Act
+            $isAdFree = $requestViewContext->isAdFree();
+
+            // Assert
+            $this->assertTrue($isAdFree);
+            $this->assertCount(1, DB::getQueryLog());
+        } finally {
+            DB::disableQueryLog();
+            PatreonAdFreeGiveaway::query()->where('receiver_user_id', $receiver?->id)->delete();
+            $receiver?->delete();
+            $giver?->delete();
+        }
     }
 
     private function createRequestViewContext(): RequestViewContext
