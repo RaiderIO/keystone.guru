@@ -7,6 +7,7 @@ use App\Models\Dungeon;
 use App\Models\Expansion;
 use App\Models\Laratrust\Role;
 use App\Models\Season;
+use App\Models\SeasonNpcWorthSetting;
 use Auth;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -45,9 +46,26 @@ class SeasonFormRequest extends FormRequest
             'key_level_max'           => 'required|integer|gte:key_level_min',
             'item_level_min'          => 'nullable|integer|min:0',
             'item_level_max'          => 'nullable|integer|gte:item_level_min',
-            'dungeon_ids'             => 'nullable|array',
-            'dungeon_ids.*'           => ['integer', Rule::exists(Dungeon::class, 'id')],
+            // Comma-separated: the lowest key level of every bracket, e.g. "2, 10, 17, 21"
+            'npc_worth_key_level_brackets' => ['nullable', 'string', 'max:255', 'regex:/^\s*[1-9]\d?(\s*,\s*[1-9]\d?)*\s*$/'],
+            'dungeon_ids'                  => 'nullable|array',
+            'dungeon_ids.*'                => ['integer', Rule::exists(Dungeon::class, 'id')],
         ];
+    }
+
+    /**
+     * The submitted NPC worth key level brackets, ascending and unique, or null to fall back to the config default.
+     *
+     * @return list<int>|null
+     */
+    public function getNpcWorthKeyLevelBrackets(): ?array
+    {
+        $brackets = $this->validated('npc_worth_key_level_brackets');
+        if ($brackets === null || trim($brackets) === '') {
+            return null;
+        }
+
+        return SeasonNpcWorthSetting::normalizeKeyLevelBrackets(explode(',', $brackets));
     }
 
     /**

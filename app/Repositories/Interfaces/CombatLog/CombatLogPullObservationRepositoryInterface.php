@@ -42,4 +42,19 @@ interface CombatLogPullObservationRepositoryInterface extends BaseRepositoryInte
      * @return LazyCollection<int, CombatLogPullObservation>
      */
     public function lazyForDungeon(int $dungeonId): LazyCollection;
+
+    /**
+     * The run key of every Raider.IO run that has observations without a season.
+     *
+     * @return Collection<int, string>
+     */
+    public function getRaiderIORunKeysWithoutSeason(): Collection;
+
+    /**
+     * Stores the season on the observations of the given runs that have none yet.
+     *
+     * @param  list<string> $runKeys
+     * @return int          the number of updated rows
+     */
+    public function setMissingSeason(array $runKeys, int $seasonId): int;
 }

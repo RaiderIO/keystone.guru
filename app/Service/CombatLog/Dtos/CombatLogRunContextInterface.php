@@ -10,4 +10,9 @@ interface CombatLogRunContextInterface
      * @return int[]
      */
     public function getAffixIds(): array;
+
+    /**
+     * The id of the season the run was played in, when the source of the log knows it.
+     */
+    public function getSeasonId(): ?int;
 }

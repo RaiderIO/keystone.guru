@@ -5,22 +5,25 @@ namespace App\Service\Npc;
 use App\Models\Dungeon;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
+use App\Models\Season;
 use App\Service\Npc\Dtos\NpcWorthScore;
 use Illuminate\Support\Collection;
 
 interface NpcWorthScoreServiceInterface
 {
     /**
-     * The scores of every NPC of the dungeon, per key level bracket with at least
-     * keystoneguru.combat_log_worth_observations.metrics.min_runs runs, ordered by bracket and NPC id. Enemy forces
-     * and pack sizes come from the given mapping version, or the dungeon's current one.
+     * The scores of every NPC of the dungeon in its {@see getSeasonForDungeon()} season, per key level bracket with at
+     * least keystoneguru.combat_log_worth_observations.metrics.min_runs runs, ordered by bracket and NPC id, each
+     * metric with its season set. Enemy forces and pack sizes come from the given mapping version, or the dungeon's
+     * current one.
      *
      * @return Collection<int, NpcWorthScore>
      */
     public function getScoresForDungeon(Dungeon $dungeon, ?MappingVersion $mappingVersion = null): Collection;
 
     /**
-     * The NPC's scores in every dungeon it has metrics for, ordered by dungeon and bracket.
+     * The NPC's scores in every dungeon it has metrics for, each in that dungeon's {@see getSeasonForDungeon()} season,
+     * ordered by dungeon and bracket.
      *
      * @return Collection<int, NpcWorthScore>
      */
@@ -33,6 +36,12 @@ interface NpcWorthScoreServiceInterface
      * @return array<array-key, array<int, array<string, int|float|null>>>
      */
     public function getMapContextScores(Dungeon $dungeon, MappingVersion $mappingVersion): array;
+
+    /**
+     * The season whose metrics the scores of the dungeon read: the one running for it now, else the most recent one
+     * that held it. Never one that has not started. Null when the dungeon was never in a started season.
+     */
+    public function getSeasonForDungeon(Dungeon $dungeon): ?Season;
 
     /**
      * Drops the cached map context scores of every mapping version of the dungeon.

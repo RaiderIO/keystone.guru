@@ -3,6 +3,7 @@
 namespace Database\Factories\Npc;
 
 use App\Models\Npc\NpcWorthMetric;
+use App\Models\Season;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -15,6 +16,7 @@ class NpcWorthMetricFactory extends Factory
     public function definition(): array
     {
         return [
+            'season_id'           => Season::SEASON_MIDNIGHT_S1,
             'dungeon_id'          => $this->faker->numberBetween(900_000, 999_999),
             'npc_id'              => $this->faker->numberBetween(900_000_000, 999_999_999),
             'key_level_min'       => 2,
