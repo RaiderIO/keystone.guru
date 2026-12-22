@@ -2,10 +2,9 @@ import {SettingsTabRoute} from '../common/maps/editsidebar/settingstabroute.js';
 import {InlineCode} from '../inlinecode.ts';
 
 export interface DungeonRouteEditOptions {
-    /** Absent on the embed page, which passes no options at all. */
-    dungeonroute?: {level_min: number, level_max: number};
-    levelMin?: number;
-    levelMax?: number;
+    dungeonroute: {level_min: number, level_max: number};
+    levelMin: number;
+    levelMax: number;
     noUI?: boolean;
 }
 
