@@ -10,7 +10,9 @@ use App\Models\Tags\TagCategory;
 use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -280,6 +282,28 @@ final class AjaxTagControllerTeamRoleTest extends AjaxPublicTestCase
         $response->assertNoContent();
         $this->assertFalse($this->dungeonRoute->tagsTeam()->exists());
         $this->assertSame([$tag->name], $this->team->getAvailableTags()->pluck('name')->all());
+    }
+
+    #[Test]
+    public function delete_givenTheOtherUseIsTakenOffWhileItWaits_keepsTheTagInTheTeam(): void
+    {
+        // Arrange - another request takes the other use off, and this one gets the team's lock after it
+        $this->actAs(TeamUserRole::Collaborator->value);
+        $tag      = $this->createTeamTag($this->dungeonRoute);
+        $otherTag = $tag->replicate();
+        $otherTag->save();
+        DB::listen(static function (QueryExecuted $query) use ($otherTag): void {
+            if (str_contains($query->sql, 'from `teams`') && str_ends_with($query->sql, 'for update')) {
+                Tag::query()->whereKey($otherTag->id)->delete();
+            }
+        });
+
+        // Act
+        $response = $this->delete(sprintf('/ajax/tag/%d', $tag->id));
+
+        // Assert
+        $response->assertNoContent();
+        $this->assertDatabaseHas('tags', ['id' => $tag->id, 'model_id' => null]);
     }
 
     #[Test]
