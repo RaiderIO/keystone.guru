@@ -7,17 +7,24 @@ use App\Logic\Utils\HtmlSanitizer;
 use App\Models\Creator\CreatorFollow;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
+use App\Models\DungeonRoute\DungeonRouteFavorite;
+use App\Models\DungeonRoute\DungeonRouteRating;
+use App\Models\DungeonRoute\DungeonRouteScheduledPublish;
 use App\Models\Feature\Feature;
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
+use App\Models\LiveSession\LiveSession;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
+use App\Models\Notification\GlobalNotificationRead;
+use App\Models\Notification\UserNotification;
 use App\Models\Notification\UserNotificationPreference;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\Patreon\PatreonUserBenefit;
 use App\Models\Patreon\PatreonUserLink;
+use App\Models\SimulationCraft\SimulationCraftRaidEventsOptions;
 use App\Models\Tags\Tag;
 use App\Models\Team\TeamUserRole;
 use App\Models\Traits\GeneratesPublicKey;
@@ -41,10 +48,13 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
 use Laratrust\Contracts\LaratrustUser;
 use Laratrust\Traits\HasRolesAndPermissions;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
+use Laravel\Passport\Passport;
 use Override;
 use UnexpectedValueException;
 
@@ -649,36 +659,95 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
             $user->notificationPreferences()->delete();
             CreatorFollow::query()->where('user_id', $user->id)->orWhere('creator_user_id', $user->id)->delete();
 
-            // Same as the dungeon routes above - PatreonUserLink::deleting drops the user's patreon benefits
-            $user->patreonUserLink()->first()?->delete();
-            foreach ($user->teams as $team) {
-                // Remove ourselves from the team
-                $team->removeMember($user);
+            self::deleteRatingsAndFavorites($user);
+            self::deleteProfileData($user);
+            self::deleteApiTokens($user);
 
+            // Same as the dungeon routes above - PatreonUserLink::deleting drops the user's patreon benefits. A user
+            // can have more than one link row
+            $user->patreonUserLink()->get()->each(static fn(PatreonUserLink $patreonUserLink) => $patreonUserLink->delete());
+            PatreonAdFreeGiveaway::query()->where('giver_user_id', $user->id)->orWhere('receiver_user_id', $user->id)->delete();
+            foreach ($user->teams()->get()->unique('id') as $team) {
                 /** @var Team $team */
-                if (!$team->isUserAdmin($user)) {
-                    continue;
-                }
-
-                /** @var Team $team */
-                try {
-                    $newAdmin = $team->getNewAdminUponAdminAccountDeletion($user);
-                    if ($newAdmin !== null) {
-                        // Appoint someone else admin
-                        $team->changeRole(
-                            User::find($newAdmin->id) ?? throw new UnexpectedValueException(sprintf('User %d to appoint as team admin does not exist', $newAdmin->id)),
-                            TeamUserRole::Admin,
-                        );
-                    } else {
-                        // There's no new admin to be appointed - delete the team instead
-                        $team->delete();
-                    }
-                } catch (Exception $exception) {
-                    logger()->error($exception->getMessage());
-                }
+                self::leaveTeam($user, $team);
             }
 
             return true;
         });
+    }
+
+    /**
+     * Removes what the user gave to other people's routes. dungeonroute:updaterating skips a route without any rating
+     * left, so each rated route is brought up to date here.
+     */
+    private static function deleteRatingsAndFavorites(User $user): void
+    {
+        foreach (DungeonRouteRating::query()->where('user_id', $user->id)->lazyById() as $dungeonRouteRating) {
+            $dungeonRouteRating->delete();
+            DungeonRoute::query()->find($dungeonRouteRating->dungeon_route_id)?->updateRating();
+            DungeonRoute::dropCaches($dungeonRouteRating->dungeon_route_id);
+        }
+
+        DungeonRouteFavorite::query()->where('user_id', $user->id)->delete();
+    }
+
+    /**
+     * A failure is not caught, so the account is only deleted once every team it was in has an admin or is gone.
+     */
+    private static function leaveTeam(User $user, Team $team): void
+    {
+        DB::transaction(static function () use ($user, $team): void {
+            // The next admin cannot leave or change role until this is done
+            TeamUser::query()->where('team_id', $team->id)->lockForUpdate()->pluck('id');
+            $team->load('teamUsers.user');
+
+            // Asked before removeMember(): both answer from the membership row it deletes
+            $isTeamAdmin = $team->isUserAdmin($user);
+            $newAdmin    = $isTeamAdmin ? $team->getNewAdminUponAdminAccountDeletion($user) : null;
+
+            if (!$team->removeMember($user)) {
+                throw new UnexpectedValueException(sprintf('User %d could not be removed from team %d', $user->id, $team->id));
+            }
+
+            if ($newAdmin !== null) {
+                $team->changeRole($newAdmin, TeamUserRole::Admin);
+            } elseif ($isTeamAdmin) {
+                // There's no new admin to be appointed - delete the team instead
+                $team->delete();
+            }
+        }, 3);
+    }
+
+    private static function deleteProfileData(User $user): void
+    {
+        // Deleted per-model: File::deleting removes the avatar from disk
+        $user->iconFile()->get()->each(static fn(File $file) => $file->delete());
+
+        $user->socialLinks()->delete();
+        $user->pinnedDungeonRoutes()->delete();
+        $user->pinnedDungeonRouteCollections()->delete();
+        $user->ipAddresses()->delete();
+        $user->tags()->delete();
+
+        UserNotification::query()->where('user_id', $user->id)->delete();
+        GlobalNotificationRead::query()->where('user_id', $user->id)->delete();
+
+        // On routes of other people. LiveSession::deleting removes the session's state rows
+        foreach (LiveSession::query()->where('user_id', $user->id)->lazyById() as $liveSession) {
+            $liveSession->delete();
+        }
+        DungeonRouteScheduledPublish::query()->where('user_id', $user->id)->delete();
+        SimulationCraftRaidEventsOptions::query()->where('user_id', $user->id)->update(['user_id' => null]);
+
+        Password::deleteToken($user);
+    }
+
+    private static function deleteApiTokens(User $user): void
+    {
+        $accessTokens = Passport::token()->newQuery()->where('user_id', $user->id);
+
+        Passport::refreshToken()->newQuery()->whereIn('access_token_id', $accessTokens->clone()->select('id'))->delete();
+        $accessTokens->delete();
+        Passport::authCode()->newQuery()->where('user_id', $user->id)->delete();
     }
 }
