@@ -1,4 +1,3 @@
-// @ts-nocheck
 // ---------------------------------------------------------------------------
 // Pickr undefined default colour guard
 //
@@ -19,8 +18,8 @@
 /**
  * Returns a subclass of the given Pickr class that ignores an undefined `default` option.
  *
- * @param {Function} Pickr The Pickr class (`import Pickr from '@simonwep/pickr'`).
- * @returns {Function}
+ * @param {typeof import('@simonwep/pickr').default} Pickr The Pickr class (`import Pickr from '@simonwep/pickr'`).
+ * @returns {typeof import('@simonwep/pickr').default}
  */
 function withPickrDefaultColorFix(Pickr) {
     return class DefaultColorPickr extends Pickr {

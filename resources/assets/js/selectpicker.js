@@ -1,4 +1,3 @@
-// @ts-nocheck
 // ---------------------------------------------------------------------------
 // Tom Select backing for the project's `.selectpicker` convention (#3420).
 //
@@ -22,6 +21,16 @@
 
 // The CJS dist exposes the constructor as the `default` export
 const TomSelect = require('tom-select').default;
+
+/**
+ * A Tom Select instance with the state this module keeps on it.
+ *
+ * @typedef {InstanceType<typeof TomSelect> & {
+ *     selectpickerFingerprint?: string,
+ *     selectpickerHiddenOptions?: Record<string, any>,
+ *     selectpickerUpdateCountSummary?: () => void
+ * }} SelectPicker
+ */
 
 const FIELD_SEPARATOR = '\u001f';
 const OPTION_SEPARATOR = '\u001e';
@@ -110,7 +119,7 @@ function getSelectPickerSettings(select) {
  * stylesheet renders via `::after`; the updater is stored on the instance so refreshSelectPicker()
  * - which sets values silently, bypassing the `change` event - can re-run it.
  *
- * @param {TomSelect} instance
+ * @param {SelectPicker} instance
  * @param {HTMLSelectElement} select
  */
 function setupSelectedCountSummary(instance, select) {
@@ -130,7 +139,7 @@ function setupSelectedCountSummary(instance, select) {
         const collapsed = instance.items.length > threshold;
         instance.control.classList.toggle('ts-count-summary', collapsed);
         if (collapsed) {
-            instance.control.dataset.countSummary = countTemplate.replace('{0}', instance.items.length);
+            instance.control.dataset.countSummary = countTemplate.replace('{0}', String(instance.items.length));
         } else {
             delete instance.control.dataset.countSummary;
         }
@@ -148,11 +157,12 @@ function setupSelectedCountSummary(instance, select) {
  * only way to unselect once the count summary hides the removable tags. Runs in the capture phase so
  * it pre-empts Tom Select's own bubble-phase click -> addItem for the deselect case only.
  *
- * @param {TomSelect} instance
+ * @param {SelectPicker} instance
  */
 function setupToggleDeselect(instance) {
     instance.dropdown_content.addEventListener('click', (evt) => {
-        const optionEl = evt.target.closest('[data-selectable]');
+        /** @type {HTMLElement|null} */
+        const optionEl = /** @type {HTMLElement} */ (evt.target).closest('[data-selectable]');
         if (optionEl === null || !instance.items.includes(optionEl.dataset.value)) {
             return;
         }
@@ -172,7 +182,7 @@ function setupToggleDeselect(instance) {
  */
 function dropDanglingLabelFor(select) {
     const controlId = `${select.id}-ts-control`;
-    document.querySelectorAll(`label[for="${CSS.escape(controlId)}"]`).forEach((label) => {
+    document.querySelectorAll(`label[for="${CSS.escape(controlId)}"]`).forEach((/** @type {HTMLLabelElement} */ label) => {
         if (label.control === null) {
             label.removeAttribute('for');
         }
@@ -193,7 +203,7 @@ function getSelectedValues(select) {
  * and put back with their original `$order` once shown again: a fingerprint rebuild instead would re-import the
  * <select> in the order Tom Select scrambled it to. A selected option stays, or its item would vanish.
  *
- * @param {TomSelect} instance
+ * @param {SelectPicker} instance
  * @param {HTMLSelectElement} select
  * @param {string[]} selectedValues
  */
@@ -216,9 +226,10 @@ function syncHiddenOptions(instance, select, selectedValues) {
 
 /**
  * @param {HTMLSelectElement} select
- * @returns {TomSelect}
+ * @returns {SelectPicker}
  */
 function initSelectPicker(select) {
+    /** @type {SelectPicker} */
     const instance = new TomSelect(select, getSelectPickerSettings(select));
     instance.selectpickerFingerprint = getOptionSetFingerprint(select, instance.settings.allowEmptyOption);
     syncHiddenOptions(instance, select, getSelectedValues(select));
@@ -300,7 +311,7 @@ function refreshSelectPicker(select) {
  * Initializes all new `.selectpicker` selects on-screen and refreshes all existing ones
  **/
 function refreshSelectPickers() {
-    document.querySelectorAll('select.selectpicker').forEach((select) => {
+    document.querySelectorAll('select.selectpicker').forEach((/** @type {HTMLSelectElement} */ select) => {
         if (select.tomselect) {
             refreshSelectPicker(select);
         } else {

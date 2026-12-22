@@ -44,15 +44,12 @@ jobs:
       - name: Type-check
         run: npm run typecheck
 
-      - name: Check the @ts-nocheck baseline only shrinks
-        env:
-          BASE_REF: ${{ github.base_ref }}
+      # A file with this comment is skipped by the type check above
+      - name: Refuse @ts-nocheck
         run: |
-          if [ -n "$BASE_REF" ]; then
-            git fetch --no-tags --depth=1 origin "$BASE_REF"
-            node scripts/ci/ts-nocheck-baseline.mjs --base-ref FETCH_HEAD
-          else
-            node scripts/ci/ts-nocheck-baseline.mjs
+          if grep -rnE --include='*.js' --include='*.ts' '^\s*//+\s*@ts-nocheck\b' resources/assets/js; then
+            echo '::error::Fix the type errors instead of adding // @ts-nocheck.'
+            exit 1
           fi
 
       - name: Run Vitest

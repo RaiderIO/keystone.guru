@@ -8,7 +8,9 @@
  * 110% every tile edge shows as a seam. Positioned in 2D, all tiles of a zoom level raster into their
  * tile container's single layer and meet without seams. Leaflet 2 positions its tiles the same way.
  */
-export const MapTileLayer = L.TileLayer.extend({
+export const MapTileLayer = /** @type {typeof L.Class & {
+    new (urlTemplate: string, options?: L.TileLayerOptions & {edgeBufferTiles?: number, continuousWorld?: boolean}): L.TileLayer,
+}} */ (L.TileLayer.extend({
     _addTile: function (coords, container) {
         L.TileLayer.prototype._addTile.call(this, coords, container);
 
@@ -18,4 +20,4 @@ export const MapTileLayer = L.TileLayer.extend({
             tile.el.style.transform = `translate(${position.x}px,${position.y}px)`;
         }
     },
-});
+}));
