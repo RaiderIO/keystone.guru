@@ -45,6 +45,8 @@ class HtmlSanitizer
     }
 
     /**
+     * The result holds only elements and text.
+     *
      * @param  string|null $input
      * @param  bool        $convertLineEnding
      * @return string
@@ -113,11 +115,16 @@ class HtmlSanitizer
                     // Allowed tag, now check attributes
                     if ($tagName === 'a') {
                         $href = $child->getAttribute('href');
-                        if (!empty($href) && !$this->isHrefAllowed($href, $allowedDomains)) {
-                            // Disallowed link target, replace with text
-                            $textNode = $dom->createTextNode($child->textContent);
-                            $element->replaceChild($textNode, $child);
-                            continue;
+                        if (!empty($href)) {
+                            $href = $this->normalizeHref($href);
+                            if (!$this->isHrefAllowed($href, $allowedDomains)) {
+                                // Disallowed link target, replace with text
+                                $textNode = $dom->createTextNode($child->textContent);
+                                $element->replaceChild($textNode, $child);
+                                continue;
+                            }
+
+                            $child->setAttribute('href', $href);
                         }
                     }
 
@@ -125,28 +132,39 @@ class HtmlSanitizer
                     $attributes = iterator_to_array($child->attributes);
                     foreach ($attributes as $attr) {
                         if (!($tagName === 'a' && $attr->name === 'href')) {
-                            $child->removeAttribute($attr->name);
+                            $child->removeAttributeNode($attr);
                         }
                     }
 
                     // Recursively sanitize children
                     $this->sanitizeNode($dom, $child, $allowedTags, $allowedDomains);
                 }
+            } elseif ($child->nodeType !== XML_TEXT_NODE) {
+                // Compared by node type: a CDATA section is an instance of DOMText as well
+                $element->removeChild($child);
             }
         }
     }
 
     /**
+     * The href the way a browser reads it: without surrounding control characters and spaces, without tabs and line
+     * breaks, and with a backslash before the query string or fragment as a forward slash. Angle brackets and any
+     * other backslash are percent-encoded here, because not every libxml version does so when it writes the href.
+     */
+    private function normalizeHref(string $href): string
+    {
+        $href       = str_replace(["\t", "\n", "\r", '<', '>'], ['', '', '', '%3C', '%3E'], trim($href, "\x00..\x20"));
+        $pathLength = strcspn($href, '?#');
+
+        return str_replace('\\', '/', substr($href, 0, $pathLength)) . str_replace('\\', '%5C', substr($href, $pathLength));
+    }
+
+    /**
+     * @param string             $href           As returned by normalizeHref()
      * @param array<int, string> $allowedDomains
      */
     private function isHrefAllowed(string $href, array $allowedDomains): bool
     {
-        // Browsers drop control characters and surrounding whitespace before resolving a URL, so
-        // they must not be allowed to hide the scheme from parse_url() either
-        $href = preg_replace('/[\x00-\x20\x7F]+/', '', $href) ?? '';
-        // Browsers normalize a leading backslash to a forward slash, making \\host an absolute URL
-        $href = str_replace('\\', '/', $href);
-
         if ($href === '') {
             return false;
         }

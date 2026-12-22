@@ -40,6 +40,7 @@ final class DungeonRouteSanitizedDescriptionTest extends PublicTestCase
             'already sanitised markup'  => ['Tom &amp; Jerry <b>bold</b><br>"hi"', 'Tom &amp; Jerry <b>bold</b><br>"hi"'],
             'plain text with a newline' => ["Tom & Jerry\n\"hi\"", "Tom & Jerry\n\"hi\""],
             'markup with a newline'     => ["<b>Tom</b>\nJerry", "<b>Tom</b>\nJerry"],
+            'comments'                  => ['Pull<!-- <i title="x">note</i> --> <b>now<!-- note --></b>', 'Pull <b>now</b>'],
             'empty'                     => ['', ''],
         ];
     }
