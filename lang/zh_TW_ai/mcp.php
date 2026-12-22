@@ -3,7 +3,6 @@
 return [
     'error' => [
         'unauthenticated'                   => '',
-        'feature_inactive'                  => '',
         'missing_scope'                     => '',
         'rate_limited'                      => '',
         'request_refused'                   => '',

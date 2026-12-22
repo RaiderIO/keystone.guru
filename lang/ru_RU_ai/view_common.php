@@ -519,6 +519,7 @@ return [
                     'enemy_display_type'       => 'Визуализация',
                     'enemy_display_type_title' => 'Визуализация',
                     'enemy_skippable'          => 'Пропускаемый',
+                    'enemy_worth'              => 'Выгодность',
                     'enemy_group'              => 'Группа',
                 ],
                 'floor_switch' => [
@@ -704,6 +705,15 @@ return [
                 'add_kill_area'    => 'Добавить зону убийства',
                 'remove_kill_area' => 'Удалить зону убийства',
                 'delete_killzone'  => 'Удалить группу',
+            ],
+            'enemyworthlegend' => [
+                'label'   => 'Цвета выгодности',
+                'great'   => 'Отличная (+1.5 и выше)',
+                'good'    => 'Хорошая (+0.5 и выше)',
+                'average' => 'Средняя',
+                'poor'    => 'Слабая (-0.5 и ниже)',
+                'bad'     => 'Плохая (-1.5 и ниже)',
+                'none'    => 'Нет оценки',
             ],
             'routelegend' => [
                 'label'             => 'Маршруты на карте',

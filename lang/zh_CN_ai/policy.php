@@ -30,6 +30,7 @@ return [
     'admin_delete_only_super_admins_may_delete_admins' => '只有超级管理员才能删除管理员。',
     'create_global_map_icon_admin_only'                => '只有管理员才能创建未附加到路线的地图图标。',
     'update_map_icon_admin_only'                       => '只有管理员才能更改未附加到路线或团队的地图图标。',
+    'manage_team_tags_moderator_only'                  => '只有团队的版主才能创建、更改或删除该团队的标签。您可以使用团队已有的标签。',
     'update_team_map_icon_collaborator_only'           => '只有团队的协作者才能更改该团队的地图图标。',
     'delete_map_icon_admin_only'                       => '只有管理员才能删除未附加到路线的地图图标。',
 

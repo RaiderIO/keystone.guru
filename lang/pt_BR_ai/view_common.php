@@ -519,6 +519,7 @@ return [
                     'enemy_display_type'       => 'Visuais',
                     'enemy_display_type_title' => 'Visuais',
                     'enemy_skippable'          => 'Ignorável',
+                    'enemy_worth'              => 'Custo-benefício',
                     'enemy_group'              => 'Grupo',
                 ],
                 'floor_switch' => [
@@ -704,6 +705,15 @@ return [
                 'add_kill_area'    => 'Adicionar área de eliminação',
                 'remove_kill_area' => 'Remover área de eliminação',
                 'delete_killzone'  => 'Excluir puxada',
+            ],
+            'enemyworthlegend' => [
+                'label'   => 'Cores do custo-benefício',
+                'great'   => 'Ótimo (+1,5 ou mais)',
+                'good'    => 'Bom (+0,5 ou mais)',
+                'average' => 'Mediano',
+                'poor'    => 'Fraco (-0,5 ou menos)',
+                'bad'     => 'Ruim (-1,5 ou menos)',
+                'none'    => 'Sem pontuação',
             ],
             'routelegend' => [
                 'label'             => 'Rotas no mapa',

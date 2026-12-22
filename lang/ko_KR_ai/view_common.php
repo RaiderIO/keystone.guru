@@ -519,6 +519,7 @@ return [
                     'enemy_display_type'       => '비주얼',
                     'enemy_display_type_title' => '비주얼',
                     'enemy_skippable'          => '건너뛸 수 있음',
+                    'enemy_worth'              => '효율 점수',
                     'enemy_group'              => '그룹',
                 ],
                 'floor_switch' => [
@@ -704,6 +705,15 @@ return [
                 'add_kill_area'    => '처치 구역 추가',
                 'remove_kill_area' => '처치 구역 제거',
                 'delete_killzone'  => '풀 삭제',
+            ],
+            'enemyworthlegend' => [
+                'label'   => '효율 점수 색상',
+                'great'   => '아주 좋음 (+1.5 이상)',
+                'good'    => '좋음 (+0.5 이상)',
+                'average' => '보통',
+                'poor'    => '아쉬움 (-0.5 이하)',
+                'bad'     => '나쁨 (-1.5 이하)',
+                'none'    => '점수 없음',
             ],
             'routelegend' => [
                 'label'             => '지도에 표시된 경로',

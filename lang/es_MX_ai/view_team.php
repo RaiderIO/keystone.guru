@@ -12,7 +12,6 @@ return [
             'invite_code_share_warning'                  => '¡Ten cuidado con quién compartes el enlace de invitación, todos los que tengan el enlace pueden unirse a tu equipo!',
             'copy_to_clipboard_title'                    => 'Copiar al portapapeles',
             'refresh_invite_link_title'                  => 'Actualizar enlace de invitación',
-            'default_role'                               => 'Rol predeterminado',
             'ad_free_giveaway_description_not_available' => 'Suscribirte a :patreon te permite regalar hasta :max experiencias sin anuncios a Keystone.guru a cualquier miembro del equipo.',
             'ad_free_giveaway_description_available'     => 'Gracias por suscribirte a :patreon de Keystone.guru! Puedes regalar :current experiencias sin anuncios a Keystone.guru a cualquier miembro del equipo.',
         ],

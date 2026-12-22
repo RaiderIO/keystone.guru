@@ -12,7 +12,6 @@ return [
             'invite_code_share_warning'                  => '초대 링크를 공유할 때 주의하세요. 링크를 가진 모든 사람이 팀에 가입할 수 있습니다!',
             'copy_to_clipboard_title'                    => '클립보드에 복사',
             'refresh_invite_link_title'                  => '초대 링크 새로 고침',
-            'default_role'                               => '기본 역할',
             'ad_free_giveaway_description_not_available' => ':patreon에 가입하면 Keystone.guru에 :max 이상의 광고 없는 경험을 팀 멤버에게 제공할 수 있습니다.',
             'ad_free_giveaway_description_available'     => 'Keystone.guru의 :patreon에 가입해 주셔서 감사합니다! Keystone.guru에 :current 이상의 광고 없는 경험을 팀 멤버에게 제공할 수 있습니다.',
         ],

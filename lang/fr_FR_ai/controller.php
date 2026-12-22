@@ -211,6 +211,7 @@ return [
             'patreon_error_occurred'  => 'Une erreur s\'est produite du côté de Patreon. Veuillez réessayer plus tard.',
             'internal_error_occurred' => 'Une erreur s\'est produite lors du traitement de la réponse de Patreon - elle semble être mal formée. L\'erreur a été enregistrée et sera traitée. Veuillez réessayer plus tard.',
             'link_cancelled'          => 'La liaison de votre compte Patreon a été annulée.',
+            'email_not_verified'      => 'Votre compte Patreon n\'a pas été lié, car son adresse e-mail n\'est pas encore vérifiée. Veuillez vérifier votre adresse e-mail sur Patreon, puis réessayez.',
         ],
     ],
     'dungeonroutecollection' => [

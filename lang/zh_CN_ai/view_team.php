@@ -12,7 +12,6 @@ return [
             'invite_code_share_warning'                  => '小心分享邀请链接，拥有链接的任何人都可以加入您的团队！',
             'copy_to_clipboard_title'                    => '复制到剪贴板',
             'refresh_invite_link_title'                  => '刷新邀请链接',
-            'default_role'                               => '默认角色',
             'ad_free_giveaway_description_not_available' => '订阅:patreon可让您将最多:max次无广告体验赠送给Keystone.guru的任何团队成员。',
             'ad_free_giveaway_description_available'     => '感谢您订阅Keystone.guru的:patreon！您可以将:current次无广告体验赠送给Keystone.guru的任何团队成员。',
         ],

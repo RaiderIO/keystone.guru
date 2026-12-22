@@ -12,7 +12,6 @@ return [
             'invite_code_share_warning'                  => 'Sei vorsichtig, mit wem du den Einladungscode teilst, jeder mit dem Link kann deinem Team beitreten!',
             'copy_to_clipboard_title'                    => 'In die Zwischenablage kopieren',
             'refresh_invite_link_title'                  => 'Einladungslink erneuern',
-            'default_role'                               => 'Standardrolle',
             'ad_free_giveaway_description_not_available' => 'Mit einem :patreon-Abonnement kannst du bis zu :max Teammitgliedern werbefreien Zugang zu Keystone.guru schenken.',
             'ad_free_giveaway_description_available'     => 'Danke, dass du :patreon von Keystone.guru abonniert hast! Du kannst :current weiteren Teammitgliedern werbefreien Zugang zu Keystone.guru schenken.',
         ],

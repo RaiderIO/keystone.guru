@@ -519,6 +519,7 @@ return [
                     'enemy_display_type'       => '視覺',
                     'enemy_display_type_title' => '視覺',
                     'enemy_skippable'          => '可跳過',
+                    'enemy_worth'              => '',
                     'enemy_group'              => '組',
                 ],
                 'floor_switch' => [
@@ -704,6 +705,15 @@ return [
                 'add_kill_area'    => '添加擊殺區域',
                 'remove_kill_area' => '移除擊殺區域',
                 'delete_killzone'  => '刪除拉怪',
+            ],
+            'enemyworthlegend' => [
+                'label'   => '',
+                'great'   => '',
+                'good'    => '',
+                'average' => '',
+                'poor'    => '',
+                'bad'     => '',
+                'none'    => '',
             ],
             'routelegend' => [
                 'label'             => '',

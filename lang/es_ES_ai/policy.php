@@ -30,6 +30,7 @@ return [
     'admin_delete_only_super_admins_may_delete_admins' => 'Solo los superadministradores pueden eliminar a un administrador.',
     'create_global_map_icon_admin_only'                => 'Solo los administradores pueden crear iconos de mapa que no estén vinculados a una ruta.',
     'update_map_icon_admin_only'                       => 'Solo los administradores pueden cambiar iconos de mapa que no estén vinculados a una ruta o a un equipo.',
+    'manage_team_tags_moderator_only'                  => 'Solo los moderadores de un equipo pueden crear, cambiar o eliminar sus etiquetas. Puedes usar las etiquetas que el equipo ya tiene.',
     'update_team_map_icon_collaborator_only'           => 'Solo los colaboradores de un equipo pueden cambiar los iconos de mapa de ese equipo.',
     'delete_map_icon_admin_only'                       => 'Solo los administradores pueden eliminar iconos de mapa que no estén vinculados a una ruta.',
 

@@ -519,6 +519,7 @@ return [
                     'enemy_display_type'       => '视觉',
                     'enemy_display_type_title' => '视觉',
                     'enemy_skippable'          => '可跳过',
+                    'enemy_worth'              => '性价比评分',
                     'enemy_group'              => '组',
                 ],
                 'floor_switch' => [
@@ -704,6 +705,15 @@ return [
                 'add_kill_area'    => '添加击杀区域',
                 'remove_kill_area' => '移除击杀区域',
                 'delete_killzone'  => '删除拉怪',
+            ],
+            'enemyworthlegend' => [
+                'label'   => '性价比评分颜色',
+                'great'   => '极佳（+1.5 及以上）',
+                'good'    => '良好（+0.5 及以上）',
+                'average' => '一般',
+                'poor'    => '较差（-0.5 及以下）',
+                'bad'     => '很差（-1.5 及以下）',
+                'none'    => '无评分',
             ],
             'routelegend' => [
                 'label'             => '地图上的路线',

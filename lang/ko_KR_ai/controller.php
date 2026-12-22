@@ -211,6 +211,7 @@ return [
             'patreon_error_occurred'  => 'Patreon 측에서 오류가 발생했습니다. 나중에 다시 시도하십시오.',
             'internal_error_occurred' => 'Patreon의 응답을 처리하는 동안 오류가 발생했습니다 - 응답이 잘못된 것 같습니다. 오류가 기록되었으며 처리될 것입니다. 나중에 다시 시도하십시오.',
             'link_cancelled'          => 'Patreon 계정 연결이 취소되었습니다.',
+            'email_not_verified'      => 'Patreon 계정의 이메일 주소가 아직 인증되지 않아 계정을 연결하지 못했습니다. Patreon에서 이메일 주소를 인증한 후 다시 시도하세요.',
         ],
     ],
     'dungeonroutecollection' => [

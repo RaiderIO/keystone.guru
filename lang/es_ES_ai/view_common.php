@@ -519,6 +519,7 @@ return [
                     'enemy_display_type'       => 'Visuales',
                     'enemy_display_type_title' => 'Visuales',
                     'enemy_skippable'          => 'Prescindible',
+                    'enemy_worth'              => 'Rentabilidad',
                     'enemy_group'              => 'Grupo',
                 ],
                 'floor_switch' => [
@@ -704,6 +705,15 @@ return [
                 'add_kill_area'    => 'Agregar área de eliminación',
                 'remove_kill_area' => 'Eliminar área de muerte',
                 'delete_killzone'  => 'Eliminar pull',
+            ],
+            'enemyworthlegend' => [
+                'label'   => 'Colores de rentabilidad',
+                'great'   => 'Excelente (+1.5 o más)',
+                'good'    => 'Buena (+0.5 o más)',
+                'average' => 'Normal',
+                'poor'    => 'Floja (-0.5 o menos)',
+                'bad'     => 'Mala (-1.5 o menos)',
+                'none'    => 'Sin puntuación',
             ],
             'routelegend' => [
                 'label'             => 'Rutas en el mapa',

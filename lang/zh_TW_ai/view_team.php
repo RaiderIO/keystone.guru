@@ -12,7 +12,6 @@ return [
             'invite_code_share_warning'                  => '小心與誰分享邀請鏈接，擁有鏈接的每個人都可以加入您的團隊！',
             'copy_to_clipboard_title'                    => '複製到剪貼板',
             'refresh_invite_link_title'                  => '刷新邀請鏈接',
-            'default_role'                               => '默認角色',
             'ad_free_giveaway_description_not_available' => '訂閱 :patreon 允許您將最多 :max 次免廣告體驗贈送給 Keystone.guru 的任何團隊成員。',
             'ad_free_giveaway_description_available'     => '感謝您訂閱 Keystone.guru 的 :patreon！您可以將 :current 次免廣告體驗贈送給 Keystone.guru 的任何團隊成員。',
         ],
