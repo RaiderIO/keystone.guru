@@ -294,6 +294,13 @@ return [
         'retention_days' => 30,
         /** The number of days of daily page view counts that the dungeon strip compares the dungeons' views over. */
         'dungeon_views_days' => 90,
+        /** The views per user, dungeon and week that `page-views:prune` keeps for the yearly recap. */
+        'dungeon_view_weeks' => [
+            /** The number of months a week is kept. */
+            'retention_months' => 15,
+            /** The first Monday that is stored. The privacy page names it as the day it takes effect. */
+            'first_week_start' => '2026-12-28',
+        ],
     ],
 
     'notifications' => [

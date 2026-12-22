@@ -3,7 +3,7 @@
 @section('header-title', __('view_legal.privacy.header'))
 
 @section('content')
-    <p>Effective date: August 07, 2018</p>
+    <p>Effective date: December 28, 2026</p>
 
     <p>Keystone Guru ("us", "we", or "our") operates the https://keystone.guru/ website (the "Service").</p>
 
@@ -46,6 +46,11 @@
         pages of our Service that you visit, the time and date of your visit, the time spent on those pages, unique
         device
         identifiers and other diagnostic data.</p>
+    <p>From December 28, 2026, when you are logged in, we also count how often you view each dungeon and its routes per
+        week, and how many different routes that were. We only use these counts to show you a yearly recap. They do not
+        say which routes you viewed, and we delete them after {{ config('keystoneguru.page_views.dungeon_view_weeks.retention_months') }}
+        months. You can opt out on the privacy tab of your profile, which also deletes the counts we already have.
+        Deleting your account deletes them too.</p>
 
     <h4>Tracking & Cookies Data</h4>
     <p>We use cookies and similar tracking technologies to track the activity on our Service and hold certain

@@ -249,6 +249,7 @@ final class UserTest extends PublicTestCase
             'social link'           => ['user_social_links', 'user_id', ['platform' => 'website', 'url' => 'https://example.com']],
             'pinned route'          => ['user_pinned_dungeon_routes', 'user_id', ['dungeon_route_id' => self::UNKNOWN_ID, 'order' => 1]],
             'pinned collection'     => ['user_pinned_dungeon_route_collections', 'user_id', ['dungeon_route_collection_id' => self::UNKNOWN_ID, 'order' => 1]],
+            'weekly dungeon views'  => ['user_dungeon_view_weeks', 'user_id', ['week_start' => '2027-01-04', 'dungeon_id' => 1, 'views' => 1, 'routes_viewed' => 0]],
             'IP address'            => ['user_ip_addresses', 'user_id', ['ip_address' => '192.0.2.1', 'count' => 1]],
             'tag'                   => ['tags', 'context_id', ['context_class' => User::class, 'tag_category_id' => TagCategory::ALL[TagCategory::DUNGEON_ROUTE_PERSONAL], 'name' => 'test-tag']],
             'notification'          => ['user_notifications', 'user_id', ['notification_message_id' => self::UNKNOWN_ID]],
