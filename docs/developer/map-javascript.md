@@ -220,7 +220,7 @@ A state can override `disablesTooltips()`, `shouldWarnUnsavedChanges()` and `sho
 
 ## Echo: who sends what
 
-The `EchoHandler` (`echo/echohandler.js`) exists only when the page enabled Echo. By default (`map.blade.php`) that is a logged-in user outside sandbox mode. It joins the presence channel from `MapContext.getEchoChannelName()`: `{app.type}-route-edit.{publicKey}`, `{app.type}-live-session.{liveSession}` or `{app.type}-mapping-version-edit.{dungeon}`. It keeps an `EchoUser` per member and registers one handler per message.
+The `EchoHandler` (`echo/echohandler.ts`) exists only when the page enabled Echo. By default (`map.blade.php`) that is a logged-in user outside sandbox mode. It joins the presence channel from `MapContext.getEchoChannelName()`: `{app.type}-route-edit.{publicKey}`, `{app.type}-live-session.{liveSession}` or `{app.type}-mapping-version-edit.{dungeon}`. It keeps an `EchoUser` per member and registers one handler per message.
 
 | Message | Sent by | Received by |
 |---|---|---|

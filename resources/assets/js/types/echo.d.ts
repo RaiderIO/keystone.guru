@@ -3,8 +3,8 @@
  * broadcastWith(), the presence channel members and the whispers clients send each other.
  */
 import type Echo from 'laravel-echo';
-import type {LatLngLiteral} from 'leaflet';
 import type {LiveSessionStateData} from '../custom/mapcontext/livesessionstate.ts';
+import type {EchoMessageUser} from '../custom/mapobjectgroups/mapobjectgroup.ts';
 
 export type EchoPresenceChannel = ReturnType<Echo<'reverb'>['join']>;
 
@@ -20,9 +20,10 @@ export interface EchoMember {
     url?: string;
 }
 
+/** Who a Message is from: the sender of a broadcast, or only the public key for a whisper or an own message. */
 export interface MessageUser {
     public_key: string;
-    name?: string | null;
+    name?: string;
     color?: string;
 }
 
@@ -44,7 +45,7 @@ export interface EchoPayload {
     __name: string;
     context_route_key: string;
     context_class: string;
-    user: MessageUser;
+    user: EchoMessageUser;
 }
 
 /** The serialized model of a ContextModelEvent; the handlers only read these fields themselves. */
@@ -54,8 +55,9 @@ export interface EchoModel {
     [key: string]: any;
 }
 
+/** The broadcast leaves vertices_json out; the handler fills it from the coordinates it fetches. */
 export interface EchoPolylineModel extends EchoModel {
-    polyline: {vertices_json: string; [key: string]: any};
+    polyline: {vertices_json?: string; [key: string]: any};
 }
 
 /** ContextModelEvent::broadcastWith(); model_data only when the model has coordinates. */
@@ -92,8 +94,19 @@ export interface LiveSessionStatePayload extends EchoPayload {
     state: LiveSessionStateData;
 }
 
-/** A viewport whisper, after JSON transport: center is a plain object, not an L.LatLng. */
-export interface ViewPortWhisper {
-    center: LatLngLiteral;
-    zoom: number;
+/** UserColorChangedEvent::broadcastWith() */
+export interface UserColorChangedPayload extends EchoPayload {
+    color: string;
+}
+
+/** A cursor position in a mouse position whisper; time is in ms since the sender's last send interval. */
+export interface MousePositionPoint {
+    time: number;
+    lat: number;
+    lng: number;
+}
+
+/** What pusher-js passes along with a client event. */
+export interface WhisperMetadata {
+    user_id?: string | null;
 }

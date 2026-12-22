@@ -1,6 +1,6 @@
-import {EchoHandler} from './echohandler.js';
-import {Message} from './message/message.js';
-import {MessageFactory} from './message/messagefactory.js';
+import {EchoHandler} from './echohandler.ts';
+import {Message} from './message/message.ts';
+import {MessageFactory} from './message/messagefactory.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {Signalable} from '../signalable.ts';
 

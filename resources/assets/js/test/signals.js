@@ -30,9 +30,9 @@ const SIGNAL_SOURCES = {
     EnemyPack: 'models/enemypack.ts',
     EnemySelection: 'mapstate/enemyselection/enemyselection.ts',
     EnemyForcesManager: 'enemyforces/enemyforcesmanager.ts',
-    EchoHandler: 'echo/echohandler.js',
-    MessageHandler: 'echo/messagehandler/messagehandler.js',
-    WhisperMessageHandler: 'echo/messagehandler/whisper/whispermessagehandler.js',
+    EchoHandler: 'echo/echohandler.ts',
+    MessageHandler: 'echo/messagehandler/messagehandler.ts',
+    WhisperMessageHandler: 'echo/messagehandler/whisper/whispermessagehandler.ts',
 };
 
 /** Classes in between that declare nothing themselves => the nearest ancestor that does */

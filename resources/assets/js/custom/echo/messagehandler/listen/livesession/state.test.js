@@ -1,4 +1,4 @@
-import {LiveSessionStateHandler} from './state.js';
+import {LiveSessionStateHandler} from './state.ts';
 
 // What is under test is that the handler hands the broadcast state to the map's LiveSessionStateManager, whoever
 // caused the broadcast.

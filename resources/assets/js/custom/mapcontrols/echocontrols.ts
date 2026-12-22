@@ -1,7 +1,7 @@
 import {isColorDark, sanitizeHexColor} from '../colorutil.ts';
 import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {ECHO_STATUS_CONNECTED, ECHO_STATUS_DISCONNECTED, EchoHandler} from '../echo/echohandler.js';
+import {ECHO_STATUS_CONNECTED, ECHO_STATUS_DISCONNECTED, EchoHandler} from '../echo/echohandler.ts';
 import {StateManager} from '../statemanager.ts';
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {MapControl} from './mapcontrol.ts';
@@ -160,7 +160,7 @@ export class EchoControls extends MapControl {
         this._refreshVisual();
 
         // We can only add existing users at this point because that's when our control is fully built.
-        let existingUsers = echo.getUsers() as EchoUser[];
+        let existingUsers = echo.getUsers();
         for (let i = 0; i < existingUsers.length; i++) {
             this._addUser(existingUsers[i], false);
         }

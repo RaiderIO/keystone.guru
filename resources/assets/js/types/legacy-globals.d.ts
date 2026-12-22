@@ -56,54 +56,54 @@ import type * as mapcontextdungeonroutesearch from '../custom/mapcontext/mapcont
 import type * as mapcontextdungeonroutecompare from '../custom/mapcontext/mapcontextdungeonroutecompare.ts';
 import type * as statemanager from '../custom/statemanager.ts';
 import type * as dungeonmap from '../custom/dungeonmap.js';
-import type * as echoEchouser from '../custom/echo/echouser.js';
-import type * as echoEchohandler from '../custom/echo/echohandler.js';
-import type * as echoMessageMessage from '../custom/echo/message/message.js';
-import type * as echoMessageModelmessage from '../custom/echo/message/modelmessage.js';
-import type * as echoMessageLivesessionInvite from '../custom/echo/message/listen/livesession/invite.js';
-import type * as echoMessageLivesessionRoutereplaced from '../custom/echo/message/listen/livesession/routereplaced.js';
-import type * as echoMessageLivesessionState from '../custom/echo/message/listen/livesession/state.js';
-import type * as echoMessageLivesessionStop from '../custom/echo/message/listen/livesession/stop.js';
-import type * as echoMessageBrushlineChanged from '../custom/echo/message/listen/models/brushline/changed.js';
-import type * as echoMessageBrushlineDeleted from '../custom/echo/message/listen/models/brushline/deleted.js';
-import type * as echoMessageArrowChanged from '../custom/echo/message/listen/models/arrow/changed.js';
-import type * as echoMessageArrowDeleted from '../custom/echo/message/listen/models/arrow/deleted.js';
-import type * as echoMessageKillzoneChanged from '../custom/echo/message/listen/models/killzone/changed.js';
-import type * as echoMessageKillzoneDeleted from '../custom/echo/message/listen/models/killzone/deleted.js';
-import type * as echoMessageMapiconChanged from '../custom/echo/message/listen/models/mapicon/changed.js';
-import type * as echoMessageMapiconDeleted from '../custom/echo/message/listen/models/mapicon/deleted.js';
-import type * as echoMessageNpcChanged from '../custom/echo/message/listen/models/npc/changed.js';
-import type * as echoMessageNpcDeleted from '../custom/echo/message/listen/models/npc/deleted.js';
-import type * as echoMessagePathChanged from '../custom/echo/message/listen/models/path/changed.js';
-import type * as echoMessagePathDeleted from '../custom/echo/message/listen/models/path/deleted.js';
-import type * as echoMessageUsercolorchanged from '../custom/echo/message/listen/usercolorchanged.js';
-import type * as echoMessageWhisperViewport from '../custom/echo/message/whisper/viewport.js';
-import type * as echoMessageWhisperMouseposition from '../custom/echo/message/whisper/mouseposition.js';
-import type * as echoMessageMessagefactory from '../custom/echo/message/messagefactory.js';
-import type * as echoMessagehandlerMessagehandler from '../custom/echo/messagehandler/messagehandler.js';
-import type * as echoMessagehandlerLivesessionInvite from '../custom/echo/messagehandler/listen/livesession/invite.js';
-import type * as echoMessagehandlerLivesessionRoutereplaced from '../custom/echo/messagehandler/listen/livesession/routereplaced.js';
-import type * as echoMessagehandlerLivesessionState from '../custom/echo/messagehandler/listen/livesession/state.js';
-import type * as echoMessagehandlerLivesessionStop from '../custom/echo/messagehandler/listen/livesession/stop.js';
-import type * as echoMessagehandlerBasemodelhandler from '../custom/echo/messagehandler/listen/models/basemodelhandler.js';
-import type * as echoMessagehandlerModelchangedhandler from '../custom/echo/messagehandler/listen/models/modelchangedhandler.js';
-import type * as echoMessagehandlerModeldeletedhandler from '../custom/echo/messagehandler/listen/models/modeldeletedhandler.js';
-import type * as echoMessagehandlerBrushlineChanged from '../custom/echo/messagehandler/listen/models/brushline/changed.js';
-import type * as echoMessagehandlerBrushlineDeleted from '../custom/echo/messagehandler/listen/models/brushline/deleted.js';
-import type * as echoMessagehandlerArrowChanged from '../custom/echo/messagehandler/listen/models/arrow/changed.js';
-import type * as echoMessagehandlerArrowDeleted from '../custom/echo/messagehandler/listen/models/arrow/deleted.js';
-import type * as echoMessagehandlerKillzoneChanged from '../custom/echo/messagehandler/listen/models/killzone/changed.js';
-import type * as echoMessagehandlerKillzoneDeleted from '../custom/echo/messagehandler/listen/models/killzone/deleted.js';
-import type * as echoMessagehandlerMapiconChanged from '../custom/echo/messagehandler/listen/models/mapicon/changed.js';
-import type * as echoMessagehandlerMapiconDeleted from '../custom/echo/messagehandler/listen/models/mapicon/deleted.js';
-import type * as echoMessagehandlerNpcChanged from '../custom/echo/messagehandler/listen/models/npc/changed.js';
-import type * as echoMessagehandlerNpcDeleted from '../custom/echo/messagehandler/listen/models/npc/deleted.js';
-import type * as echoMessagehandlerPathChanged from '../custom/echo/messagehandler/listen/models/path/changed.js';
-import type * as echoMessagehandlerPathDeleted from '../custom/echo/messagehandler/listen/models/path/deleted.js';
-import type * as echoMessagehandlerUsercolorchanged from '../custom/echo/messagehandler/listen/usercolorchanged.js';
-import type * as echoMessagehandlerWhisperWhispermessagehandler from '../custom/echo/messagehandler/whisper/whispermessagehandler.js';
-import type * as echoMessagehandlerWhisperViewport from '../custom/echo/messagehandler/whisper/viewport.js';
-import type * as echoMessagehandlerWhisperMouseposition from '../custom/echo/messagehandler/whisper/mouseposition.js';
+import type * as echoEchouser from '../custom/echo/echouser.ts';
+import type * as echoEchohandler from '../custom/echo/echohandler.ts';
+import type * as echoMessageMessage from '../custom/echo/message/message.ts';
+import type * as echoMessageModelmessage from '../custom/echo/message/modelmessage.ts';
+import type * as echoMessageLivesessionInvite from '../custom/echo/message/listen/livesession/invite.ts';
+import type * as echoMessageLivesessionRoutereplaced from '../custom/echo/message/listen/livesession/routereplaced.ts';
+import type * as echoMessageLivesessionState from '../custom/echo/message/listen/livesession/state.ts';
+import type * as echoMessageLivesessionStop from '../custom/echo/message/listen/livesession/stop.ts';
+import type * as echoMessageBrushlineChanged from '../custom/echo/message/listen/models/brushline/changed.ts';
+import type * as echoMessageBrushlineDeleted from '../custom/echo/message/listen/models/brushline/deleted.ts';
+import type * as echoMessageArrowChanged from '../custom/echo/message/listen/models/arrow/changed.ts';
+import type * as echoMessageArrowDeleted from '../custom/echo/message/listen/models/arrow/deleted.ts';
+import type * as echoMessageKillzoneChanged from '../custom/echo/message/listen/models/killzone/changed.ts';
+import type * as echoMessageKillzoneDeleted from '../custom/echo/message/listen/models/killzone/deleted.ts';
+import type * as echoMessageMapiconChanged from '../custom/echo/message/listen/models/mapicon/changed.ts';
+import type * as echoMessageMapiconDeleted from '../custom/echo/message/listen/models/mapicon/deleted.ts';
+import type * as echoMessageNpcChanged from '../custom/echo/message/listen/models/npc/changed.ts';
+import type * as echoMessageNpcDeleted from '../custom/echo/message/listen/models/npc/deleted.ts';
+import type * as echoMessagePathChanged from '../custom/echo/message/listen/models/path/changed.ts';
+import type * as echoMessagePathDeleted from '../custom/echo/message/listen/models/path/deleted.ts';
+import type * as echoMessageUsercolorchanged from '../custom/echo/message/listen/usercolorchanged.ts';
+import type * as echoMessageWhisperViewport from '../custom/echo/message/whisper/viewport.ts';
+import type * as echoMessageWhisperMouseposition from '../custom/echo/message/whisper/mouseposition.ts';
+import type * as echoMessageMessagefactory from '../custom/echo/message/messagefactory.ts';
+import type * as echoMessagehandlerMessagehandler from '../custom/echo/messagehandler/messagehandler.ts';
+import type * as echoMessagehandlerLivesessionInvite from '../custom/echo/messagehandler/listen/livesession/invite.ts';
+import type * as echoMessagehandlerLivesessionRoutereplaced from '../custom/echo/messagehandler/listen/livesession/routereplaced.ts';
+import type * as echoMessagehandlerLivesessionState from '../custom/echo/messagehandler/listen/livesession/state.ts';
+import type * as echoMessagehandlerLivesessionStop from '../custom/echo/messagehandler/listen/livesession/stop.ts';
+import type * as echoMessagehandlerBasemodelhandler from '../custom/echo/messagehandler/listen/models/basemodelhandler.ts';
+import type * as echoMessagehandlerModelchangedhandler from '../custom/echo/messagehandler/listen/models/modelchangedhandler.ts';
+import type * as echoMessagehandlerModeldeletedhandler from '../custom/echo/messagehandler/listen/models/modeldeletedhandler.ts';
+import type * as echoMessagehandlerBrushlineChanged from '../custom/echo/messagehandler/listen/models/brushline/changed.ts';
+import type * as echoMessagehandlerBrushlineDeleted from '../custom/echo/messagehandler/listen/models/brushline/deleted.ts';
+import type * as echoMessagehandlerArrowChanged from '../custom/echo/messagehandler/listen/models/arrow/changed.ts';
+import type * as echoMessagehandlerArrowDeleted from '../custom/echo/messagehandler/listen/models/arrow/deleted.ts';
+import type * as echoMessagehandlerKillzoneChanged from '../custom/echo/messagehandler/listen/models/killzone/changed.ts';
+import type * as echoMessagehandlerKillzoneDeleted from '../custom/echo/messagehandler/listen/models/killzone/deleted.ts';
+import type * as echoMessagehandlerMapiconChanged from '../custom/echo/messagehandler/listen/models/mapicon/changed.ts';
+import type * as echoMessagehandlerMapiconDeleted from '../custom/echo/messagehandler/listen/models/mapicon/deleted.ts';
+import type * as echoMessagehandlerNpcChanged from '../custom/echo/messagehandler/listen/models/npc/changed.ts';
+import type * as echoMessagehandlerNpcDeleted from '../custom/echo/messagehandler/listen/models/npc/deleted.ts';
+import type * as echoMessagehandlerPathChanged from '../custom/echo/messagehandler/listen/models/path/changed.ts';
+import type * as echoMessagehandlerPathDeleted from '../custom/echo/messagehandler/listen/models/path/deleted.ts';
+import type * as echoMessagehandlerUsercolorchanged from '../custom/echo/messagehandler/listen/usercolorchanged.ts';
+import type * as echoMessagehandlerWhisperWhispermessagehandler from '../custom/echo/messagehandler/whisper/whispermessagehandler.ts';
+import type * as echoMessagehandlerWhisperViewport from '../custom/echo/messagehandler/whisper/viewport.ts';
+import type * as echoMessagehandlerWhisperMouseposition from '../custom/echo/messagehandler/whisper/mouseposition.ts';
 import type * as maptilelayer from '../custom/maptilelayer.ts';
 import type * as hotkeys from '../custom/hotkeys.ts';
 import type * as modelsStaticMapicontype from '../custom/models/static/mapicontype.ts';
@@ -837,197 +837,197 @@ declare global {
     var DungeonMap: typeof dungeonmap.DungeonMap;
     type DungeonMap = dungeonmap.DungeonMap;
 
-    // echo/echouser.js
+    // echo/echouser.ts
     var EchoUser: typeof echoEchouser.EchoUser;
     type EchoUser = echoEchouser.EchoUser;
 
-    // echo/echohandler.js
+    // echo/echohandler.ts
     var ECHO_STATUS_CONNECTED: typeof echoEchohandler.ECHO_STATUS_CONNECTED;
     var ECHO_STATUS_DISCONNECTED: typeof echoEchohandler.ECHO_STATUS_DISCONNECTED;
     var EchoHandler: typeof echoEchohandler.EchoHandler;
     type EchoHandler = echoEchohandler.EchoHandler;
 
-    // echo/message/message.js
+    // echo/message/message.ts
     var Message: typeof echoMessageMessage.Message;
     type Message = echoMessageMessage.Message;
 
-    // echo/message/modelmessage.js
+    // echo/message/modelmessage.ts
     var ModelMessage: typeof echoMessageModelmessage.ModelMessage;
     type ModelMessage = echoMessageModelmessage.ModelMessage;
 
-    // echo/message/listen/livesession/invite.js
+    // echo/message/listen/livesession/invite.ts
     var LiveSessionInviteMessage: typeof echoMessageLivesessionInvite.LiveSessionInviteMessage;
     type LiveSessionInviteMessage = echoMessageLivesessionInvite.LiveSessionInviteMessage;
 
-    // echo/message/listen/livesession/routereplaced.js
+    // echo/message/listen/livesession/routereplaced.ts
     var LiveSessionRouteReplacedMessage: typeof echoMessageLivesessionRoutereplaced.LiveSessionRouteReplacedMessage;
     type LiveSessionRouteReplacedMessage = echoMessageLivesessionRoutereplaced.LiveSessionRouteReplacedMessage;
 
-    // echo/message/listen/livesession/state.js
+    // echo/message/listen/livesession/state.ts
     var LiveSessionStateMessage: typeof echoMessageLivesessionState.LiveSessionStateMessage;
     type LiveSessionStateMessage = echoMessageLivesessionState.LiveSessionStateMessage;
 
-    // echo/message/listen/livesession/stop.js
+    // echo/message/listen/livesession/stop.ts
     var LiveSessionStopMessage: typeof echoMessageLivesessionStop.LiveSessionStopMessage;
     type LiveSessionStopMessage = echoMessageLivesessionStop.LiveSessionStopMessage;
 
-    // echo/message/listen/models/brushline/changed.js
+    // echo/message/listen/models/brushline/changed.ts
     var BrushlineChangedMessage: typeof echoMessageBrushlineChanged.BrushlineChangedMessage;
     type BrushlineChangedMessage = echoMessageBrushlineChanged.BrushlineChangedMessage;
 
-    // echo/message/listen/models/brushline/deleted.js
+    // echo/message/listen/models/brushline/deleted.ts
     var BrushlineDeletedMessage: typeof echoMessageBrushlineDeleted.BrushlineDeletedMessage;
     type BrushlineDeletedMessage = echoMessageBrushlineDeleted.BrushlineDeletedMessage;
 
-    // echo/message/listen/models/arrow/changed.js
+    // echo/message/listen/models/arrow/changed.ts
     var ArrowChangedMessage: typeof echoMessageArrowChanged.ArrowChangedMessage;
     type ArrowChangedMessage = echoMessageArrowChanged.ArrowChangedMessage;
 
-    // echo/message/listen/models/arrow/deleted.js
+    // echo/message/listen/models/arrow/deleted.ts
     var ArrowDeletedMessage: typeof echoMessageArrowDeleted.ArrowDeletedMessage;
     type ArrowDeletedMessage = echoMessageArrowDeleted.ArrowDeletedMessage;
 
-    // echo/message/listen/models/killzone/changed.js
+    // echo/message/listen/models/killzone/changed.ts
     var KillZoneChangedMessage: typeof echoMessageKillzoneChanged.KillZoneChangedMessage;
     type KillZoneChangedMessage = echoMessageKillzoneChanged.KillZoneChangedMessage;
 
-    // echo/message/listen/models/killzone/deleted.js
+    // echo/message/listen/models/killzone/deleted.ts
     var KillZoneDeletedMessage: typeof echoMessageKillzoneDeleted.KillZoneDeletedMessage;
     type KillZoneDeletedMessage = echoMessageKillzoneDeleted.KillZoneDeletedMessage;
 
-    // echo/message/listen/models/mapicon/changed.js
+    // echo/message/listen/models/mapicon/changed.ts
     var MapIconChangedMessage: typeof echoMessageMapiconChanged.MapIconChangedMessage;
     type MapIconChangedMessage = echoMessageMapiconChanged.MapIconChangedMessage;
 
-    // echo/message/listen/models/mapicon/deleted.js
+    // echo/message/listen/models/mapicon/deleted.ts
     var MapIconDeletedMessage: typeof echoMessageMapiconDeleted.MapIconDeletedMessage;
     type MapIconDeletedMessage = echoMessageMapiconDeleted.MapIconDeletedMessage;
 
-    // echo/message/listen/models/npc/changed.js
+    // echo/message/listen/models/npc/changed.ts
     var NpcChangedMessage: typeof echoMessageNpcChanged.NpcChangedMessage;
     type NpcChangedMessage = echoMessageNpcChanged.NpcChangedMessage;
 
-    // echo/message/listen/models/npc/deleted.js
+    // echo/message/listen/models/npc/deleted.ts
     var NpcDeletedMessage: typeof echoMessageNpcDeleted.NpcDeletedMessage;
     type NpcDeletedMessage = echoMessageNpcDeleted.NpcDeletedMessage;
 
-    // echo/message/listen/models/path/changed.js
+    // echo/message/listen/models/path/changed.ts
     var PathChangedMessage: typeof echoMessagePathChanged.PathChangedMessage;
     type PathChangedMessage = echoMessagePathChanged.PathChangedMessage;
 
-    // echo/message/listen/models/path/deleted.js
+    // echo/message/listen/models/path/deleted.ts
     var PathDeletedMessage: typeof echoMessagePathDeleted.PathDeletedMessage;
     type PathDeletedMessage = echoMessagePathDeleted.PathDeletedMessage;
 
-    // echo/message/listen/usercolorchanged.js
+    // echo/message/listen/usercolorchanged.ts
     var UserColorChangedMessage: typeof echoMessageUsercolorchanged.UserColorChangedMessage;
     type UserColorChangedMessage = echoMessageUsercolorchanged.UserColorChangedMessage;
 
-    // echo/message/whisper/viewport.js
+    // echo/message/whisper/viewport.ts
     var ViewPortMessage: typeof echoMessageWhisperViewport.ViewPortMessage;
     type ViewPortMessage = echoMessageWhisperViewport.ViewPortMessage;
 
-    // echo/message/whisper/mouseposition.js
+    // echo/message/whisper/mouseposition.ts
     var MousePositionMessage: typeof echoMessageWhisperMouseposition.MousePositionMessage;
     type MousePositionMessage = echoMessageWhisperMouseposition.MousePositionMessage;
 
-    // echo/message/messagefactory.js
+    // echo/message/messagefactory.ts
     var MessageFactory: typeof echoMessageMessagefactory.MessageFactory;
     type MessageFactory = echoMessageMessagefactory.MessageFactory;
 
-    // echo/messagehandler/messagehandler.js
+    // echo/messagehandler/messagehandler.ts
     var MessageHandler: typeof echoMessagehandlerMessagehandler.MessageHandler;
     type MessageHandler = echoMessagehandlerMessagehandler.MessageHandler;
 
-    // echo/messagehandler/listen/livesession/invite.js
+    // echo/messagehandler/listen/livesession/invite.ts
     var InviteHandler: typeof echoMessagehandlerLivesessionInvite.InviteHandler;
     type InviteHandler = echoMessagehandlerLivesessionInvite.InviteHandler;
 
-    // echo/messagehandler/listen/livesession/routereplaced.js
+    // echo/messagehandler/listen/livesession/routereplaced.ts
     var RouteReplacedHandler: typeof echoMessagehandlerLivesessionRoutereplaced.RouteReplacedHandler;
     type RouteReplacedHandler = echoMessagehandlerLivesessionRoutereplaced.RouteReplacedHandler;
 
-    // echo/messagehandler/listen/livesession/state.js
+    // echo/messagehandler/listen/livesession/state.ts
     var LiveSessionStateHandler: typeof echoMessagehandlerLivesessionState.LiveSessionStateHandler;
     type LiveSessionStateHandler = echoMessagehandlerLivesessionState.LiveSessionStateHandler;
 
-    // echo/messagehandler/listen/livesession/stop.js
+    // echo/messagehandler/listen/livesession/stop.ts
     var StopHandler: typeof echoMessagehandlerLivesessionStop.StopHandler;
     type StopHandler = echoMessagehandlerLivesessionStop.StopHandler;
 
-    // echo/messagehandler/listen/models/basemodelhandler.js
+    // echo/messagehandler/listen/models/basemodelhandler.ts
     var BaseModelHandler: typeof echoMessagehandlerBasemodelhandler.BaseModelHandler;
     type BaseModelHandler = echoMessagehandlerBasemodelhandler.BaseModelHandler;
 
-    // echo/messagehandler/listen/models/modelchangedhandler.js
+    // echo/messagehandler/listen/models/modelchangedhandler.ts
     var ModelChangedHandler: typeof echoMessagehandlerModelchangedhandler.ModelChangedHandler;
     type ModelChangedHandler = echoMessagehandlerModelchangedhandler.ModelChangedHandler;
 
-    // echo/messagehandler/listen/models/modeldeletedhandler.js
+    // echo/messagehandler/listen/models/modeldeletedhandler.ts
     var ModelDeletedHandler: typeof echoMessagehandlerModeldeletedhandler.ModelDeletedHandler;
     type ModelDeletedHandler = echoMessagehandlerModeldeletedhandler.ModelDeletedHandler;
 
-    // echo/messagehandler/listen/models/brushline/changed.js
+    // echo/messagehandler/listen/models/brushline/changed.ts
     var BrushlineChangedHandler: typeof echoMessagehandlerBrushlineChanged.BrushlineChangedHandler;
     type BrushlineChangedHandler = echoMessagehandlerBrushlineChanged.BrushlineChangedHandler;
 
-    // echo/messagehandler/listen/models/brushline/deleted.js
+    // echo/messagehandler/listen/models/brushline/deleted.ts
     var BrushlineDeletedHandler: typeof echoMessagehandlerBrushlineDeleted.BrushlineDeletedHandler;
     type BrushlineDeletedHandler = echoMessagehandlerBrushlineDeleted.BrushlineDeletedHandler;
 
-    // echo/messagehandler/listen/models/arrow/changed.js
+    // echo/messagehandler/listen/models/arrow/changed.ts
     var ArrowChangedHandler: typeof echoMessagehandlerArrowChanged.ArrowChangedHandler;
     type ArrowChangedHandler = echoMessagehandlerArrowChanged.ArrowChangedHandler;
 
-    // echo/messagehandler/listen/models/arrow/deleted.js
+    // echo/messagehandler/listen/models/arrow/deleted.ts
     var ArrowDeletedHandler: typeof echoMessagehandlerArrowDeleted.ArrowDeletedHandler;
     type ArrowDeletedHandler = echoMessagehandlerArrowDeleted.ArrowDeletedHandler;
 
-    // echo/messagehandler/listen/models/killzone/changed.js
+    // echo/messagehandler/listen/models/killzone/changed.ts
     var KillZoneChangedHandler: typeof echoMessagehandlerKillzoneChanged.KillZoneChangedHandler;
     type KillZoneChangedHandler = echoMessagehandlerKillzoneChanged.KillZoneChangedHandler;
 
-    // echo/messagehandler/listen/models/killzone/deleted.js
+    // echo/messagehandler/listen/models/killzone/deleted.ts
     var KillZoneDeletedHandler: typeof echoMessagehandlerKillzoneDeleted.KillZoneDeletedHandler;
     type KillZoneDeletedHandler = echoMessagehandlerKillzoneDeleted.KillZoneDeletedHandler;
 
-    // echo/messagehandler/listen/models/mapicon/changed.js
+    // echo/messagehandler/listen/models/mapicon/changed.ts
     var MapIconChangedHandler: typeof echoMessagehandlerMapiconChanged.MapIconChangedHandler;
     type MapIconChangedHandler = echoMessagehandlerMapiconChanged.MapIconChangedHandler;
 
-    // echo/messagehandler/listen/models/mapicon/deleted.js
+    // echo/messagehandler/listen/models/mapicon/deleted.ts
     var MapIconDeletedHandler: typeof echoMessagehandlerMapiconDeleted.MapIconDeletedHandler;
     type MapIconDeletedHandler = echoMessagehandlerMapiconDeleted.MapIconDeletedHandler;
 
-    // echo/messagehandler/listen/models/npc/changed.js
+    // echo/messagehandler/listen/models/npc/changed.ts
     var NpcChangedHandler: typeof echoMessagehandlerNpcChanged.NpcChangedHandler;
     type NpcChangedHandler = echoMessagehandlerNpcChanged.NpcChangedHandler;
 
-    // echo/messagehandler/listen/models/npc/deleted.js
+    // echo/messagehandler/listen/models/npc/deleted.ts
     var NpcDeletedHandler: typeof echoMessagehandlerNpcDeleted.NpcDeletedHandler;
     type NpcDeletedHandler = echoMessagehandlerNpcDeleted.NpcDeletedHandler;
 
-    // echo/messagehandler/listen/models/path/changed.js
+    // echo/messagehandler/listen/models/path/changed.ts
     var PathChangedHandler: typeof echoMessagehandlerPathChanged.PathChangedHandler;
     type PathChangedHandler = echoMessagehandlerPathChanged.PathChangedHandler;
 
-    // echo/messagehandler/listen/models/path/deleted.js
+    // echo/messagehandler/listen/models/path/deleted.ts
     var PathDeletedHandler: typeof echoMessagehandlerPathDeleted.PathDeletedHandler;
     type PathDeletedHandler = echoMessagehandlerPathDeleted.PathDeletedHandler;
 
-    // echo/messagehandler/listen/usercolorchanged.js
+    // echo/messagehandler/listen/usercolorchanged.ts
     var UserColorChangedHandler: typeof echoMessagehandlerUsercolorchanged.UserColorChangedHandler;
     type UserColorChangedHandler = echoMessagehandlerUsercolorchanged.UserColorChangedHandler;
 
-    // echo/messagehandler/whisper/whispermessagehandler.js
+    // echo/messagehandler/whisper/whispermessagehandler.ts
     var WhisperMessageHandler: typeof echoMessagehandlerWhisperWhispermessagehandler.WhisperMessageHandler;
     type WhisperMessageHandler = echoMessagehandlerWhisperWhispermessagehandler.WhisperMessageHandler;
 
-    // echo/messagehandler/whisper/viewport.js
+    // echo/messagehandler/whisper/viewport.ts
     var ViewPortHandler: typeof echoMessagehandlerWhisperViewport.ViewPortHandler;
     type ViewPortHandler = echoMessagehandlerWhisperViewport.ViewPortHandler;
 
-    // echo/messagehandler/whisper/mouseposition.js
+    // echo/messagehandler/whisper/mouseposition.ts
     var MousePositionHandler: typeof echoMessagehandlerWhisperMouseposition.MousePositionHandler;
     type MousePositionHandler = echoMessagehandlerWhisperMouseposition.MousePositionHandler;
 

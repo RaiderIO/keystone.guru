@@ -1,5 +1,5 @@
-import {MessageHandler} from '../../../messagehandler.js';
-import {NpcDeletedHandler} from './deleted.js';
+import {MessageHandler} from '../../../messagehandler.ts';
+import {NpcDeletedHandler} from './deleted.ts';
 
 // NpcDeletedEvent extends ModelDeletedEvent, so its payload names the npc by model_id and carries no model.
 
