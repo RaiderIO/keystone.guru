@@ -36,6 +36,12 @@ describe('CommonMapsKillZonesSidebar._confirmDeleteAllPulls', () => {
             cancelClass: 'btn btn-secondary',
         });
         expect(killZoneMapObjectGroup.deleteAll).toHaveBeenCalledTimes(1);
+        expect(context._rebuildFloorSwitches).not.toHaveBeenCalled();
+
+        // Act - the pulls are gone
+        killZoneMapObjectGroup.deleteAll.mock.calls[0][0]();
+
+        // Assert
         expect(context._rebuildFloorSwitches).toHaveBeenCalledTimes(1);
     });
 });

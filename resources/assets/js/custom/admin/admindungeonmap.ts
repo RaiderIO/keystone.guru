@@ -13,7 +13,7 @@ import type {AdminEnemy} from './adminenemy.ts';
 export class AdminDungeonMap extends DungeonMap {
 
     declare currentMDTEnemyMappingEnemy: AdminEnemy | null;
-    declare enemyAttaching: EnemyAttaching;
+    declare enemyAttaching: EnemyAttaching | undefined;
     declare enemyMultiEdit: AdminEnemyMultiEdit | undefined;
 
     constructor(mapid: string, options: DungeonMapOptions) {
@@ -55,6 +55,7 @@ export class AdminDungeonMap extends DungeonMap {
     refreshLeafletMap(clearMapState: boolean = true, center: L.LatLngExpression | null = null, zoom: number | null = null): void {
         super.refreshLeafletMap(clearMapState, center, zoom);
 
+        this.enemyAttaching?.cleanup();
         this.enemyAttaching = new EnemyAttaching(this);
 
         // The floor's enemies are replaced, so a selection made on the previous floor is gone

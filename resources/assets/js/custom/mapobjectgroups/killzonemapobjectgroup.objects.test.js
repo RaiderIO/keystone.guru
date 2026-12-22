@@ -61,7 +61,7 @@ describe('KillZoneMapObjectGroup objects', () => {
         const deleted = buildKillZone(2, 2);
         const last = buildKillZone(3, 3);
         const group = buildGroup([first, deleted, last]);
-        group._onObjectDeleted({context: deleted});
+        group._onObjectDeleted({context: deleted, data: {}});
 
         // Act
         group.applyPullGradient();

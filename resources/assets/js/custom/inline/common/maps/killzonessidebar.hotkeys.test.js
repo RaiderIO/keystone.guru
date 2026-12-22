@@ -2,6 +2,7 @@
 import {CommonMapsKillZonesSidebar} from './killzonessidebar.js';
 import {KillZone} from '../../../models/killzone.ts';
 import {MapContextLiveSession} from '../../../mapcontext/mapcontextlivesession.ts';
+import {SelectKillZoneEnemySelectionOverpull} from '../../../mapstate/enemyselection/selectkillzoneenemyselectionoverpull.ts';
 import {EditKillZoneEnemySelection} from '../../../mapstate/enemyselection/editkillzoneenemyselection.ts';
 import {ViewKillZoneEnemySelection} from '../../../mapstate/enemyselection/viewkillzoneenemyselection.ts';
 const jQuery = require('jquery');
@@ -195,10 +196,26 @@ describe('CommonMapsKillZonesSidebar hotkeys', () => {
             expect(map.mapState).toBeInstanceOf(ViewKillZoneEnemySelection);
         });
 
-        test('keydown_givenLiveSessionOnNonEditMap_usesViewMapState', () => {
+        test('keydown_givenALiveSessionTheViewerMayMarkOverpullsIn_marksOverpullsOfEveryPullCycledTo', () => {
             // Arrange
             map.options.edit    = false;
-            globalThis.getState = () => ({getMapContext: () => Object.create(MapContextLiveSession.prototype)});
+            const mapContext    = Object.assign(Object.create(MapContextLiveSession.prototype), {_options: {mayMarkOverpulls: true}});
+            globalThis.getState = () => ({getMapContext: () => mapContext});
+
+            // Act
+            keyDown(document.body);
+            keyDown(document.body);
+
+            // Assert
+            expect(map.mapState).toBeInstanceOf(SelectKillZoneEnemySelectionOverpull);
+            expect(map.mapState.getMapObject().index).toBe(2);
+        });
+
+        test('keydown_givenALiveSessionTheViewerMayNotMarkOverpullsIn_usesViewMapState', () => {
+            // Arrange
+            map.options.edit    = false;
+            const mapContext    = Object.assign(Object.create(MapContextLiveSession.prototype), {_options: {mayMarkOverpulls: false}});
+            globalThis.getState = () => ({getMapContext: () => mapContext});
 
             // Act
             keyDown(document.body);

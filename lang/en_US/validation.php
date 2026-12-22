@@ -80,6 +80,9 @@ return [
         'periods' => [
             'not_in_season' => 'One or more selected weeks do not belong to :season, so that combination selects no routes at all.',
         ],
+        'overpulled_enemies' => [
+            'not_in_mapping_version' => 'One or more enemies are not on the map of this route.',
+        ],
         'live_session_combat_log_lines' => [
             'max' => 'A batch may hold at most :max combat log lines; split it into smaller batches.',
         ],

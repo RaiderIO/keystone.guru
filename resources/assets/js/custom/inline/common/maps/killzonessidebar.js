@@ -459,8 +459,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             /** @type KillZoneMapObjectGroup */
             let killZoneMapObjectGroup = self.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
 
-            killZoneMapObjectGroup.deleteAll();
-            self._rebuildFloorSwitches();
+            killZoneMapObjectGroup.deleteAll(() => self._rebuildFloorSwitches());
         }, null, {
             yesLabel: lang.get('js.killzone_sidebar_delete_all_pulls_confirm_yes'),
             yesClass: 'btn btn-danger me-1',
@@ -559,14 +558,12 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         });
         // If the killzone was deleted, get rid of our display too
         killZoneMapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_DELETED, this, function (killZoneDeletedEvent) {
-            let isMassDelete = killZoneDeletedEvent.data.hasOwnProperty('mass_delete') && killZoneDeletedEvent.data.mass_delete;
-
             let killZone = killZoneDeletedEvent.data.object;
             // Add the killzone to our list
             self._removeKillZone(killZone);
 
             // If the killzone switched floors, we gotta rebuild the floor switches.
-            if (!isMassDelete) {
+            if (!killZoneDeletedEvent.data.mass_delete) {
                 self._rebuildFloorSwitches();
             }
 
@@ -702,7 +699,8 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
         let currentKillZone = null;
         if (mapState instanceof EditKillZoneEnemySelection ||
-            mapState instanceof ViewKillZoneEnemySelection) {
+            mapState instanceof ViewKillZoneEnemySelection ||
+            mapState instanceof SelectKillZoneEnemySelectionOverpull) {
             currentKillZone = mapState.getMapObject();
         } else if (mapState !== null) {
             // Some other tool is active (drawing, for example) - do not cancel it
@@ -715,7 +713,10 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         }
 
         let newMapState = null;
-        if (this.map.options.edit) {
+        let mapContext = getState().getMapContext();
+        if (mapContext instanceof MapContextLiveSession && mapContext.mayMarkOverpulls()) {
+            newMapState = new SelectKillZoneEnemySelectionOverpull(this.map, newSelectedKillZone);
+        } else if (this.map.options.edit) {
             newMapState = new EditKillZoneEnemySelection(this.map, newSelectedKillZone, mapState);
         } else {
             newMapState = new ViewKillZoneEnemySelection(this.map, newSelectedKillZone);

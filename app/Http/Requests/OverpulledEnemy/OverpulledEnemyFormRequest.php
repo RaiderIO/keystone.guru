@@ -3,12 +3,14 @@
 namespace App\Http\Requests\OverpulledEnemy;
 
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
+use Illuminate\Validation\Validator;
 
 /**
  * @deprecated Validates the manual overpull marking of {@see \App\Http\Controllers\Ajax\AjaxOverpulledEnemyController}; overpulls
@@ -41,8 +43,33 @@ class OverpulledEnemyFormRequest extends FormRequest
                 Rule::exists(KillZone::class, 'id')->where('dungeon_route_id', $this->getDungeonRoute()->id),
             ],
             'enemy_ids'   => 'required|array',
-            'enemy_ids.*' => 'numeric',
+            'enemy_ids.*' => 'integer',
             'no_result'   => 'nullable|bool',
+        ];
+    }
+
+    /**
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $enemyIds = array_unique(array_map(intval(...), (array)$this->input('enemy_ids')));
+
+                $knownEnemyCount = Enemy::query()
+                    ->whereIn('id', $enemyIds)
+                    ->where('mapping_version_id', $this->getDungeonRoute()->mapping_version_id)
+                    ->count();
+
+                if ($knownEnemyCount !== count($enemyIds)) {
+                    $validator->errors()->add('enemy_ids', __('validation.custom.overpulled_enemies.not_in_mapping_version'));
+                }
+            },
         ];
     }
 

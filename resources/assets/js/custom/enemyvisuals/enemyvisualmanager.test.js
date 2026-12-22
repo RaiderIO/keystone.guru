@@ -29,14 +29,16 @@ function createManager() {
  * A manager built by its real constructor, against a map whose enemy map object group records the
  * handlers registered on it.
  */
-function constructManager() {
+function constructManager(leafletMap = null) {
     global.getState = () => ({
         register: () => {
         },
     });
 
     const enemyGroupHandlers = {};
+    const mapHandlers = {};
     const map = {
+        leafletMap: leafletMap,
         mapObjectGroupManager: {
             getEnemyMapObjectGroup: () => ({
                 register: (events, context, callback) => {
@@ -48,11 +50,12 @@ function constructManager() {
             getEnemyPatrolMapObjectGroup: () => null,
             getEnemyForcesCheckpointMapObjectGroup: () => null,
         },
-        register: () => {
+        register: (event, context, callback) => {
+            mapHandlers[event] = callback;
         },
     };
 
-    return {manager: new EnemyVisualManager(map), enemyGroupHandlers};
+    return {manager: new EnemyVisualManager(map), enemyGroupHandlers, mapHandlers};
 }
 
 /** Controllable requestAnimationFrame queue, mirroring dungeonmap.test.js's createGate(). */
@@ -286,5 +289,39 @@ describe('EnemyVisualManager._onZoomLevelChanged', () => {
         expect(manager._enemyVisibilityMap[2].lastRefreshedZoomLevel).toBe(5);
         expect(manager._enemyVisibilityMap[3].lastRefreshedZoomLevel).toBe(2);
         expect(manager._enemyMarkerCuller.update).toHaveBeenCalledWith(bounds);
+    });
+});
+
+describe('EnemyVisualManager on a map refresh', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it.each([
+        ['mousemove', '_onLeafletMapMouseMove'],
+        ['movestart', '_onLeafletMapMoveStart'],
+        ['move', '_onLeafletMapMove'],
+        ['moveend', '_onLeafletMapMoveEnd'],
+    ])('mapRefresh_givenSeveralFloorSwitches_handles%sOnce', (eventName, methodName) => {
+        // Arrange
+        const handler = vi.spyOn(EnemyVisualManager.prototype, methodName).mockImplementation(() => {
+        });
+        vi.spyOn(EnemyVisualManager.prototype, '_onLeafletMapMove').mockImplementation(() => {
+        });
+        const leafletMap = new L.Evented();
+        const {manager, mapHandlers} = constructManager(leafletMap);
+        manager._enemyMarkerCuller.scheduleUpdate = () => {
+        };
+        for (let i = 0; i < 3; i++) {
+            mapHandlers['map:beforerefresh']();
+            mapHandlers['map:refresh']();
+        }
+        handler.mockClear();
+
+        // Act
+        leafletMap.fire(eventName);
+
+        // Assert
+        expect(handler).toHaveBeenCalledTimes(1);
     });
 });

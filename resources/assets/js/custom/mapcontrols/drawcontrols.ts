@@ -85,6 +85,7 @@ export class DrawControls extends MapControl {
     declare editableItemsLayer: L.FeatureGroup;
     declare drawControlOptions: L.Control.DrawConstructorOptions;
     declare drawControlSnackbarId: string | null;
+    declare _onDrawCreated: L.LeafletEventHandlerFn;
 
     constructor(map: DungeonMap, editableItemsLayer: L.FeatureGroup) {
         super(map);
@@ -101,9 +102,10 @@ export class DrawControls extends MapControl {
         this.drawControlSnackbarId = null;
 
         // Add a created item to the list of drawn items
-        this.map.leafletMap.on(L.Draw.Event.CREATED, function (event) {
+        this._onDrawCreated = function (event) {
             self.editableItemsLayer.addLayer(event.layer);
-        });
+        };
+        this.map.leafletMap.on(L.Draw.Event.CREATED, this._onDrawCreated);
 
         // Make sure that when pather is toggled, the button changes state accordingly
         this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (toggleEvent) {
@@ -795,6 +797,6 @@ export class DrawControls extends MapControl {
         $(window).off('.drawtoolgroups');
         $('.route_manipulation_tools').off('.drawtoolgroups');
 
-        // this.map.leafletMap.off(L.Draw.Event.CREATED);
+        this.map.leafletMap.off(L.Draw.Event.CREATED, this._onDrawCreated);
     }
 }

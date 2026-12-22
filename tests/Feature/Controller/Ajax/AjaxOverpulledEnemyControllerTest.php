@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode\Http;
@@ -274,6 +275,63 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
             KillZone::query()->whereKey($otherKillZone->id)->delete();
             $otherRoute->delete();
         }
+    }
+
+    #[Test]
+    #[DataProvider('overpulledEnemy_givenAnEnemyOfAnotherMappingVersion_dataProvider')]
+    public function overpulledEnemy_givenAnEnemyOfAnotherMappingVersion_returnsValidationErrorAndChangesNothing(
+        string $method,
+        int    $expectedOverpulledEnemies,
+    ): void {
+        // Arrange
+        $enemies = $this->distinctEnemies(1);
+        /** @var Enemy $otherEnemy */
+        $otherEnemy = Enemy::query()->where('mapping_version_id', '!=', $this->dungeonRoute->mapping_version_id)->firstOrFail();
+        if ($method === 'DELETE') {
+            $this->markOverpulled($enemies);
+        }
+
+        // Act
+        $response = $this->json($method, $this->url(), [
+            'kill_zone_id' => $this->killZone->id,
+            'enemy_ids'    => [...$enemies->pluck('id'), $otherEnemy->id],
+        ]);
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['enemy_ids' => __('validation.custom.overpulled_enemies.not_in_mapping_version')]);
+        $this->assertSame(
+            $expectedOverpulledEnemies,
+            LiveSessionOverpulledEnemy::query()->where('live_session_id', $this->liveSession->id)->count(),
+        );
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: int}>
+     */
+    public static function overpulledEnemy_givenAnEnemyOfAnotherMappingVersion_dataProvider(): array
+    {
+        return [
+            'marking'   => ['POST', 0],
+            'unmarking' => ['DELETE', 1],
+        ];
+    }
+
+    #[Test]
+    public function store_givenTheSameEnemyTwice_marksItOverpulledOnce(): void
+    {
+        // Arrange
+        $enemy = $this->firstEnemyOfTheRoute();
+
+        // Act
+        $response = $this->postJson($this->url(), [
+            'kill_zone_id' => $this->killZone->id,
+            'enemy_ids'    => [$enemy->id, (string)$enemy->id],
+        ]);
+
+        // Assert
+        $response->assertOk();
+        $this->assertSame(1, $this->overpulledEnemyQuery($enemy)->count());
     }
 
     #[Test]

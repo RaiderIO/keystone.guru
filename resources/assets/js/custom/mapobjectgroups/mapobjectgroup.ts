@@ -381,7 +381,7 @@ export class MapObjectGroup<T extends MapObject = MapObject> extends Signalable 
      * Called whenever an object has deleted itself.
      * @protected
      */
-    _onObjectDeleted(objectDeletedEvent: {context: T}) {
+    _onObjectDeleted(objectDeletedEvent: {context: T, data: {mass_delete?: boolean}}) {
         console.assert(this instanceof MapObjectGroup, 'this is not a MapObjectGroup', this);
 
         let mapObject = objectDeletedEvent.context;
@@ -404,7 +404,9 @@ export class MapObjectGroup<T extends MapObject = MapObject> extends Signalable 
         this.objects = newObjects;
 
         // Fire the event
-        this.signal(MapObjectGroup.SIGNALS.OBJECT_DELETED, {object: mapObject, objectgroup: this});
+        this.signal(MapObjectGroup.SIGNALS.OBJECT_DELETED, {
+            object: mapObject, objectgroup: this, mass_delete: objectDeletedEvent.data.mass_delete === true
+        });
 
         // Not _really_ required but doing it anyways
         mapObject.unregister(MapObject.SIGNALS.OBJECT_INITIALIZED, this);

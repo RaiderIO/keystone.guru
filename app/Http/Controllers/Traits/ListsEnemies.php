@@ -10,6 +10,7 @@ namespace App\Http\Controllers\Traits;
 
 use App\Logic\MDT\Conversion;
 use App\Logic\MDT\Data\MDTDungeon;
+use App\Logic\MDT\Exception\FacadeNotConfiguredException;
 use App\Logic\MDT\Exception\InvalidMDTDungeonException;
 use App\Models\Enemy;
 use App\Models\Mapping\MappingVersion;
@@ -22,7 +23,9 @@ use Psr\SimpleCache\InvalidArgumentException;
 trait ListsEnemies
 {
     /**
-     * Lists all enemies for a specific floor.
+     * Lists all enemies of a mapping version, optionally with the enemies MDT has for the same dungeon.
+     *
+     * @param bool $useFacade True to place MDT's enemies on the facade floor, if the mapping version uses one.
      *
      * @return array<string, mixed>|null
      *
@@ -34,6 +37,7 @@ trait ListsEnemies
         CoordinatesServiceInterface $coordinatesService,
         MappingVersion              $mappingVersion,
         bool                        $showMdtEnemies = false,
+        bool                        $useFacade = false,
     ): ?array {
         /** @var Collection<int, Enemy> $enemies */
         $enemies = Enemy::with('npc', 'npc.type', 'npc.class')
@@ -45,7 +49,7 @@ trait ListsEnemies
 
         // Only if we should show MDT enemies
         $mdtEnemies = collect();
-        if ($showMdtEnemies && Conversion::hasMDTDungeonName($mappingVersion->dungeon)) {
+        if ($showMdtEnemies && Conversion::hasMDTDungeonName($mappingVersion->dungeon->key)) {
             try {
                 $mdtEnemies = new MDTDungeon($cacheService, $coordinatesService, $mappingVersion->dungeon)
                     ->getClonesAsEnemies($mappingVersion, $mappingVersion->dungeon->floors()->with(['dungeon'])
@@ -59,6 +63,8 @@ trait ListsEnemies
             } // Thrown when Lua hasn't been configured
             catch (Error) {
                 return null;
+            } catch (FacadeNotConfiguredException) {
+                // The mapping editor is where an incomplete facade setup gets repaired, so it must still load
             }
         }
 
@@ -80,6 +86,16 @@ trait ListsEnemies
 
             // Can be found in the npc object
             unset($enemy->npc_id);
+        }
+
+        if ($useFacade && $mappingVersion->facade_enabled) {
+            $floors = $mappingVersion->dungeon->floors()->get()->keyBy('id');
+
+            foreach ($mdtEnemies as $mdtEnemy) {
+                $mdtEnemy->setRelation('floor', $floors->get($mdtEnemy->floor_id));
+                $mdtEnemy->setAttribute('source_floor_id', $mdtEnemy->floor_id);
+                $mdtEnemy->setLatLng($coordinatesService->convertMapLocationToFacadeMapLocation($mappingVersion, $mdtEnemy->getLatLng()));
+            }
         }
 
         return [

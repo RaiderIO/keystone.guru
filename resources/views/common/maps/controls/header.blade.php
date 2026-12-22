@@ -60,6 +60,7 @@ $mdtImportWarnings = ($edit ?? false) && $dungeonroute !== null
     : [];
 
 $isLiveSession        = $mapContext instanceof MapContextLiveSession;
+$showStopLiveSession  = $isLiveSession && $liveSession !== null && $liveSession->expires_at === null && Gate::allows('end', $liveSession);
 $showRouteSettings    = isset($dungeonroute) && !$dungeonroute->isSandbox() && ($edit ?? false);
 $showSaveToProfile    = $user !== null && $showCreateRouteBtn;
 $showStartLiveSession = isset($dungeonroute) && !$isLiveSession;
@@ -165,7 +166,7 @@ $showTitleBar = !($mapContext instanceof MapContextDungeonExplore) || $isUserAdm
             <div class="col-auto d-none d-lg-flex align-items-center gap-2 ms-2">
                 @if($isLiveSession && isset($dungeonroute))
                         <?php $stopped = $liveSession?->expires_at !== null; ?>
-                    @if(!$stopped)
+                    @if($showStopLiveSession)
                         <button id="stop_live_session" class="stop_live_session_trigger btn btn-danger btn-sm"
                                 data-bs-toggle="modal" data-bs-target="#stop_live_session_modal">
                             <i class="fas fa-stop"></i> {{ __('view_common.maps.controls.header.stop') }}
@@ -254,7 +255,6 @@ $showTitleBar = !($mapContext instanceof MapContextDungeonExplore) || $isUserAdm
                  overflow menu. The modals render once further down, so these items just retarget them. --}}
             @if($hasMobileActions)
                 <?php
-                $showStopLiveSession = $isLiveSession && $liveSession?->expires_at === null;
                 $hasMobilePrimaryItem = $showStopLiveSession || $showSaveToProfile || $showRouteSettings
                     || ($mapContext instanceof MapContextDungeonExplore && $isUserAdmin)
                     || ($mapContext instanceof MapContextMappingVersionEdit);

@@ -128,4 +128,54 @@ describe('KillZoneMapObjectGroup massSave', () => {
         expect(ajaxCalls[1].data.killzones).toEqual([{id: 4, index: 2}, {id: 5, index: 3}]);
         expect([first, fourth, fifth].map(killZone => killZone.getIndex())).toEqual([1, 2, 3]);
     });
+
+    it('onObjectDeleted_givenPullsMassDeletedOutOfIndexOrder_savesNone', () => {
+        // Arrange
+        const first = buildKillZone(1, 1);
+        const second = buildKillZone(2, 3);
+        const third = buildKillZone(3, 2);
+        const group = buildGroup([first, second, third]);
+
+        // Act
+        for (const killZone of [third, second, first]) {
+            killZone._deleted = true;
+            group._onObjectDeleted({context: killZone, data: {mass_delete: true}});
+        }
+
+        // Assert
+        expect(group.objects).toEqual({});
+        expect(ajaxCalls).toHaveLength(0);
+    });
+
+    it('onObjectDeleted_givenAMassDelete_tellsTheGroupsListenersSo', () => {
+        // Arrange
+        const deletedOneByOne = buildKillZone(1, 1);
+        const massDeleted = buildKillZone(2, 2);
+        const group = buildGroup([deletedOneByOne, massDeleted]);
+
+        // Act
+        group._onObjectDeleted({context: massDeleted, data: {mass_delete: true}});
+        group._onObjectDeleted({context: deletedOneByOne, data: {mass_delete: false}});
+
+        // Assert
+        const deletedSignals = group.signal.mock.calls.filter(([name]) => name === 'object:deleted');
+        expect(deletedSignals.map(([, data]) => data.mass_delete)).toEqual([true, false]);
+    });
+
+    it('onObjectDeleted_givenAPullTheGroupListensTo_stopsListeningToEveryPullSignal', () => {
+        // Arrange
+        const killZone = buildKillZone(1, 1);
+        const group = buildGroup([]);
+        group._createMapObject = () => killZone;
+        group._createNewMapObject(1, null, {});
+        const registered = killZone.register.mock.calls.map(([name]) => name).filter(name => name.startsWith('killzone:'));
+
+        // Act
+        completeDelete(group, killZone);
+
+        // Assert
+        const unregistered = killZone.unregister.mock.calls.map(([name]) => name).filter(name => name.startsWith('killzone:'));
+        expect(registered.length).toBeGreaterThan(0);
+        expect(unregistered.toSorted()).toEqual(registered.toSorted());
+    });
 });

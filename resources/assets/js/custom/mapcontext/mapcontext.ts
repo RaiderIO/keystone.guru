@@ -62,7 +62,6 @@ export interface MapContextDungeonOptions extends Dungeon {
     dungeon_speedrun_required_npcs: DungeonSpeedrunRequiredNpc[];
     latestMappingVersion: {id: number, dungeon_id: number, version: number, facade_enabled: boolean};
     enemies: RemoteMapObject[];
-    enemiesMdt?: RemoteMapObject[];
     enemyPacks: RemoteMapObject[];
     enemyPatrols: RemoteMapObject[];
     mapIcons: RemoteMapObject[];
