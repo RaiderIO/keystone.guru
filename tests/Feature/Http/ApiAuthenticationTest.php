@@ -188,7 +188,7 @@ final class ApiAuthenticationTest extends PublicTestCase
     {
         // Arrange - the negative counterpart of the write-only case on the same endpoint
         $user  = $this->createUser(Role::ROLE_USER);
-        $token = $user->createToken('test', [ApiTokenScope::CombatLogRead->value])->accessToken;
+        $token = $user->createToken('test', [ApiTokenScope::CombatLogWrite->value])->accessToken;
 
         // Act
         $response = $this->getJson(route('api.v1.route.index'), $this->bearer($token));

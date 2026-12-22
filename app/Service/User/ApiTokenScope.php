@@ -44,8 +44,8 @@ enum ApiTokenScope: string
     }
 
     /**
-     * The scopes a token of this user can carry. The admin scope only does anything for an account whose role passes
-     * the admin endpoints' role gate, so it is available to nobody else.
+     * The scopes a token of this user can carry: a scope whose every endpoint is behind the `api_role` gate is
+     * available only to the roles that pass that gate.
      *
      * @param User|null $user Null for a token without a user
      *
@@ -53,16 +53,27 @@ enum ApiTokenScope: string
      */
     public static function availableTo(?User $user): array
     {
-        $canUseAdminEndpoints = $user?->hasRole([Role::ROLE_ADMIN, Role::ROLE_AI_AGENT]) ?? false;
-
         $result = [];
         foreach (self::cases() as $scope) {
-            if ($scope !== self::Admin || $canUseAdminEndpoints) {
+            $requiredRoles = $scope->requiredRoles();
+            if ($requiredRoles === [] || $user?->hasRole($requiredRoles)) {
                 $result[] = $scope->value;
             }
         }
 
         return $result;
+    }
+
+    /**
+     * @return list<string> Any of these roles will do; empty when the scope needs none
+     */
+    private function requiredRoles(): array
+    {
+        return match ($this) {
+            self::CombatLogRead, self::Admin => [Role::ROLE_ADMIN, Role::ROLE_AI_AGENT],
+            // Combat log writes include the live session events, which need no role
+            self::RoutesRead, self::RoutesWrite, self::CombatLogWrite => [],
+        };
     }
 
     public function description(): string

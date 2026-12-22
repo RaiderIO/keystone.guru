@@ -148,7 +148,7 @@ final class OAuthAuthorizationTest extends PublicTestCase
         $user = $this->createUser($roleName);
 
         // Act
-        $response = $this->actingAs($user)->get($this->authorizeUrl([ApiTokenScope::RoutesRead, ApiTokenScope::Admin]));
+        $response = $this->actingAs($user)->get($this->authorizeUrl(ApiTokenScope::cases()));
 
         // Assert
         $response->assertOk();
@@ -165,7 +165,7 @@ final class OAuthAuthorizationTest extends PublicTestCase
     {
         // Arrange
         $user = $this->createUser($roleName);
-        $code = $this->approve($user, [ApiTokenScope::RoutesRead, ApiTokenScope::Admin]);
+        $code = $this->approve($user, ApiTokenScope::cases());
 
         // Act
         $response = $this->exchangeCode($code);
@@ -181,11 +181,14 @@ final class OAuthAuthorizationTest extends PublicTestCase
      */
     public static function authorize_givenRole_listsTheScopesAvailableToIt_dataProvider(): array
     {
+        $withoutRole = [ApiTokenScope::RoutesRead->value, ApiTokenScope::RoutesWrite->value, ApiTokenScope::CombatLogWrite->value];
+        $everyScope  = array_column(ApiTokenScope::cases(), 'value');
+
         return [
-            'user'          => [Role::ROLE_USER, [ApiTokenScope::RoutesRead->value]],
-            'internal team' => [Role::ROLE_INTERNAL_TEAM, [ApiTokenScope::RoutesRead->value]],
-            'admin'         => [Role::ROLE_ADMIN, [ApiTokenScope::RoutesRead->value, ApiTokenScope::Admin->value]],
-            'ai agent'      => [Role::ROLE_AI_AGENT, [ApiTokenScope::RoutesRead->value, ApiTokenScope::Admin->value]],
+            'user'          => [Role::ROLE_USER, $withoutRole],
+            'internal team' => [Role::ROLE_INTERNAL_TEAM, $withoutRole],
+            'admin'         => [Role::ROLE_ADMIN, $everyScope],
+            'ai agent'      => [Role::ROLE_AI_AGENT, $everyScope],
         ];
     }
 
@@ -431,6 +434,7 @@ final class OAuthAuthorizationTest extends PublicTestCase
 
         return [
             'user'                => [Role::ROLE_USER, $scopes, [ApiTokenScope::RoutesRead->value]],
+            'user, combat log'    => [Role::ROLE_USER, [ApiTokenScope::CombatLogRead->value, ApiTokenScope::CombatLogWrite->value], [ApiTokenScope::CombatLogWrite->value]],
             'user, wildcard'      => [Role::ROLE_USER, [ApiTokenScope::RoutesRead->value, '*'], [ApiTokenScope::RoutesRead->value]],
             'user without scopes' => [Role::ROLE_USER, [], []],
             'admin'               => [Role::ROLE_ADMIN, $scopes, $scopes],
