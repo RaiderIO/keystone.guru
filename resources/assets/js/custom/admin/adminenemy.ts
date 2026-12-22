@@ -230,9 +230,10 @@ export class AdminEnemy extends Enemy {
         return !this.is_mdt
     }
 
-    isMismatched(): boolean {
-        let connectedEnemy = this.getConnectedMDTEnemy()!;
-
+    /**
+     * Checks if the enemy this enemy is connected to disagrees with it on faction or teeming.
+     */
+    isMismatched(connectedEnemy: AdminEnemy): boolean {
         return connectedEnemy.faction !== this.faction ||
             ((connectedEnemy.teeming === 'visible' && this.teeming !== 'visible') ||
                 (connectedEnemy.teeming === 'hidden' && this.teeming !== 'hidden'));
@@ -291,6 +292,7 @@ export class AdminEnemy extends Enemy {
         if (this.enemyConnectionLayerGroup !== null) {
             let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
             enemyMapObjectGroup.layerGroup.removeLayer(this.enemyConnectionLayerGroup);
+            this.enemyConnectionLayerGroup = null;
         }
     }
 
@@ -308,10 +310,11 @@ export class AdminEnemy extends Enemy {
             options: c.map.adminenemy.exclusiveEnemyOptions
         }];
 
-        if (getState().getMdtMappingModeEnabled()) {
+        let connectedMDTEnemy = getState().getMdtMappingModeEnabled() ? this.getConnectedMDTEnemy() : null;
+        if (connectedMDTEnemy !== null) {
             connectedEnemies.push({
-                enemy: this.getConnectedMDTEnemy(),
-                options: this.isMismatched() ?
+                enemy: connectedMDTEnemy,
+                options: this.isMismatched(connectedMDTEnemy) ?
                     c.map.adminenemy.mdtPolylineMismatchOptions :
                     c.map.adminenemy.mdtPolylineOptions
             });
@@ -326,12 +329,11 @@ export class AdminEnemy extends Enemy {
             if (connectedEnemy.enemy !== null) {
                 if (enemyMapObjectGroup.isMapObjectVisible(this) &&
                     enemyMapObjectGroup.isMapObjectVisible(connectedEnemy.enemy)) {
-                    // Create & add new layer
-                    this.enemyConnectionLayerGroup = new L.LayerGroup();
-
-                    // Add the layer to the map
-                    let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
-                    enemyMapObjectGroup.layerGroup.addLayer(this.enemyConnectionLayerGroup);
+                    // One layer group holds every connection, so that removing it removes them all
+                    if (this.enemyConnectionLayerGroup === null) {
+                        this.enemyConnectionLayerGroup = new L.LayerGroup();
+                        enemyMapObjectGroup.layerGroup.addLayer(this.enemyConnectionLayerGroup);
+                    }
 
                     // Draw a line to the MDT enemy
                     let layer = L.polyline([
