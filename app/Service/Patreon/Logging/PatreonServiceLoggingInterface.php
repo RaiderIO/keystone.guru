@@ -99,7 +99,7 @@ use Monolog\Level;
 #[LogEvent('linkToUserAccountIdentityError', Level::Error)]
 #[LogEvent('linkToUserAccountIdentityEmailNotSet', Level::Error)]
 #[LogEvent('linkToUserAccountIdentityEmailNotVerified', Level::Info)]
-#[LogEvent('linkToUserAccountIdentityEmailVerificationUnknown', Level::Warning)]
+#[LogEvent('linkToUserAccountIdentityEmailVerificationUnknown', Level::Error)]
 #[LogEvent('linkToUserAccountNotAMemberOfCampaign', Level::Info)]
 #[LogEvent('linkToUserAccountSessionExpired', Level::Info)]
 #[LogEvent('linkToUserAccountException', Level::Error)]
