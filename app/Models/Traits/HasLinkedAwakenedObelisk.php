@@ -2,6 +2,7 @@
 
 namespace App\Models\Traits;
 
+use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\MapIcon;
 use App\Models\MapObjectToAwakenedObeliskLink;
 use Eloquent;
@@ -37,7 +38,8 @@ trait HasLinkedAwakenedObelisk
         $linkedAwakenedObelisk = $linkedAwakenedObelisks->first();
 
         if ($linkedAwakenedObelisk !== null) {
-            $mapIcon = MapIcon::where('floor_id', $this->floor_id)
+            // Every mapping version has its own copy of the obelisk
+            $mapIcon = MapIcon::where('mapping_version_id', $this->getObeliskMappingVersionId())
                 ->where('map_icon_type_id', $linkedAwakenedObelisk->target_map_icon_type_id)
                 ->where('seasonal_index', $linkedAwakenedObelisk->target_map_icon_seasonal_index)
                 ->first();
@@ -74,7 +76,23 @@ trait HasLinkedAwakenedObelisk
             ]);
         }
 
+        // The relation may have been loaded before the link above changed
+        $this->unsetRelation('linkedAwakenedObelisks');
+
         return $result || $mapIcon === null;
+    }
+
+    /**
+     * The mapping version holding the obelisks this model can be linked to: its own when it is part of the mapping,
+     * otherwise that of the route it is placed on.
+     */
+    private function getObeliskMappingVersionId(): ?int
+    {
+        /** @var int|null $mappingVersionId */
+        $mappingVersionId = $this->getAttribute('mapping_version_id') ??
+            DungeonRoute::query()->whereKey($this->dungeon_route_id)->value('mapping_version_id');
+
+        return $mappingVersionId;
     }
 
     public static function boot(): void
