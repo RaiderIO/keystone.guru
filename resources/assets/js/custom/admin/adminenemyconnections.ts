@@ -6,11 +6,15 @@
  * Shared by AdminEnemyPatrol and AdminEnemyForcesCheckpoint.
  */
 export class AdminEnemyConnections {
+    declare polylineOptions: L.PolylineOptions;
+    declare parentLayerGroup: L.LayerGroup | L.Map | null;
+    declare layerGroup: L.LayerGroup | null;
+
     /**
-     * @param {Object} polylineOptions Passed to every L.polyline (see c.map.adminenemypatrol/
+     * @param polylineOptions Passed to every L.polyline (see c.map.adminenemypatrol/
      *     c.map.adminenemyforcescheckpoint in constants.ts).
      */
-    constructor(polylineOptions) {
+    constructor(polylineOptions: L.PolylineOptions) {
         this.polylineOptions = polylineOptions;
 
         // Where our layer group is currently attached, so remove() detaches from the right parent.
@@ -23,11 +27,11 @@ export class AdminEnemyConnections {
      * patrols attach to their map object group's layer group (so the Map Elements toggle covers them
      * for free), checkpoints to the leaflet map itself (they gate on the group's visibility manually).
      *
-     * @param {L.LayerGroup|L.Map} parentLayerGroup What to attach the lines to.
-     * @param {L.LatLngLiteral} centerLatLng Where every line starts.
-     * @param {L.LatLng[]} enemyLatLngs Where each line ends.
+     * @param parentLayerGroup What to attach the lines to.
+     * @param centerLatLng Where every line starts.
+     * @param enemyLatLngs Where each line ends.
      */
-    draw(parentLayerGroup, centerLatLng, enemyLatLngs) {
+    draw(parentLayerGroup: L.LayerGroup | L.Map, centerLatLng: L.LatLngLiteral, enemyLatLngs: L.LatLng[]): void {
         console.assert(this instanceof AdminEnemyConnections, 'this is not an AdminEnemyConnections', this);
 
         this.remove();
@@ -57,11 +61,11 @@ export class AdminEnemyConnections {
     /**
      * Removes any currently drawn connection lines.
      */
-    remove() {
+    remove(): void {
         console.assert(this instanceof AdminEnemyConnections, 'this is not an AdminEnemyConnections', this);
 
         if (this.layerGroup !== null) {
-            this.parentLayerGroup.removeLayer(this.layerGroup);
+            this.parentLayerGroup!.removeLayer(this.layerGroup);
             this.parentLayerGroup = null;
             this.layerGroup = null;
         }

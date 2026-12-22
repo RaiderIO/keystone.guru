@@ -2,11 +2,15 @@ import {c} from '../constants.ts';
 import {EnemyPatrol} from '../models/enemypatrol.ts';
 import {MapObject} from '../models/mapobject.ts';
 import {StateManager} from '../statemanager.ts';
-import {AdminEnemyConnections} from './adminenemyconnections.js';
+import {AdminEnemyConnections} from './adminenemyconnections.ts';
+import type {DungeonMap} from '../dungeonmap.js';
+import type {Enemy} from '../models/enemy.ts';
 
 export class AdminEnemyPatrol extends EnemyPatrol {
 
-    constructor(map, layer) {
+    declare enemyConnections: AdminEnemyConnections;
+
+    constructor(map: DungeonMap, layer: L.Polyline | null) {
         super(map, layer);
 
         this.setSynced(false);
@@ -20,7 +24,7 @@ export class AdminEnemyPatrol extends EnemyPatrol {
     /**
      * @inheritDoc
      */
-    onSaveSuccess(json, massSave = false) {
+    onSaveSuccess(json: any, massSave: boolean = false): void {
         super.onSaveSuccess(json, massSave);
 
         this.redrawConnectionsToEnemies();
@@ -28,18 +32,17 @@ export class AdminEnemyPatrol extends EnemyPatrol {
 
     /**
      *
-     * @returns {*[]}
      * @private
      */
-    _getVisibleEnemiesLatLngs() {
+    _getVisibleEnemiesLatLngs(): L.LatLng[] {
         console.assert(this instanceof EnemyPatrol, 'this was not an EnemyPatrol', this);
 
-        let result = [];
+        let result: L.LatLng[] = [];
         for (let index in this.enemies) {
             let enemyCandidate = this.enemies[index];
 
             if (enemyCandidate.shouldBeVisible()) {
-                result.push(/** @type {L.Marker} */ (enemyCandidate.layer).getLatLng());
+                result.push(enemyCandidate.layer!.getLatLng());
             }
         }
 
@@ -48,25 +51,18 @@ export class AdminEnemyPatrol extends EnemyPatrol {
 
     /**
      * Must be explicitly overriden since EnemyPatrols cannot be deleted; admin ones can.
-     * @returns {boolean}
      */
-    isEditable() {
+    isEditable(): boolean {
         return true;
     }
 
-    /**
-     * @param {Enemy} enemy
-     */
-    addEnemy(enemy) {
+    addEnemy(enemy: Enemy): void {
         super.addEnemy(enemy);
 
         enemy.register(MapObject.SIGNALS.OBJECT_CHANGED, this, this.redrawConnectionsToEnemies.bind(this));
     }
 
-    /**
-     * @param {Enemy} enemy
-     */
-    removeEnemy(enemy) {
+    removeEnemy(enemy: Enemy): void {
         super.removeEnemy(enemy);
 
         enemy.unregister(MapObject.SIGNALS.OBJECT_CHANGED, this);
@@ -75,16 +71,13 @@ export class AdminEnemyPatrol extends EnemyPatrol {
     /**
      * Removes any existing UI connections to enemies.
      */
-    removeExistingConnectionsToEnemies() {
+    removeExistingConnectionsToEnemies(): void {
         console.assert(this instanceof EnemyPatrol, 'this is not an EnemyPatrol', this);
 
         this.enemyConnections.remove();
     }
 
-    /**
-     *
-     */
-    redrawConnectionsToEnemies() {
+    redrawConnectionsToEnemies(): void {
         console.assert(this instanceof EnemyPatrol, 'this is not an EnemyPatrol', this);
 
         this.removeExistingConnectionsToEnemies();
@@ -95,7 +88,7 @@ export class AdminEnemyPatrol extends EnemyPatrol {
         }
 
         // Attached to the patrol group's own layer group, so the Map Elements toggle covers the lines too
-        let enemyPatrolMapObjectGroup = this.map.mapObjectGroupManager.getEnemyPatrolMapObjectGroup();
+        let enemyPatrolMapObjectGroup = this.map.mapObjectGroupManager.getEnemyPatrolMapObjectGroup()!;
 
         this.enemyConnections.draw(
             enemyPatrolMapObjectGroup.layerGroup,
@@ -104,11 +97,11 @@ export class AdminEnemyPatrol extends EnemyPatrol {
         );
     }
 
-    localDelete(massDelete = false) {
+    localDelete(massDelete: boolean = false): void {
         super.localDelete(massDelete);
 
         // Add all the enemies in said pack to the toggle display
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
         for (let key in enemyMapObjectGroup.objects) {
             let enemy = enemyMapObjectGroup.objects[key];
@@ -123,7 +116,7 @@ export class AdminEnemyPatrol extends EnemyPatrol {
         this.removeExistingConnectionsToEnemies();
     }
 
-    cleanup() {
+    cleanup(): void {
         super.cleanup();
 
         getState().unregister(StateManager.SIGNALS.FLOORID_CHANGED, this);

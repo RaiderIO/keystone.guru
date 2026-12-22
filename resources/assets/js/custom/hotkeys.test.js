@@ -1,4 +1,4 @@
-import {AdminDrawControls} from './admin/admindrawcontrols.js';
+import {AdminDrawControls} from './admin/admindrawcontrols.ts';
 import {Hotkeys} from './hotkeys.ts';
 import {DrawControls} from './mapcontrols/drawcontrols.ts';
 

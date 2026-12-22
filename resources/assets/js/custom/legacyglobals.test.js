@@ -1,6 +1,6 @@
-import {AdminDungeonMap} from './admin/admindungeonmap.js';
-import {AdminEnemy} from './admin/adminenemy.js';
-import {AdminPanelControls} from './admin/adminpanelcontrols.js';
+import {AdminDungeonMap} from './admin/admindungeonmap.ts';
+import {AdminEnemy} from './admin/adminenemy.ts';
+import {AdminPanelControls} from './admin/adminpanelcontrols.ts';
 import {EnemyCanvasSpriteCache} from './enemyvisuals/canvas/enemycanvasspritecache.ts';
 import {EnemyCanvasStyleProbe} from './enemyvisuals/canvas/enemycanvasstyleprobe.ts';
 import {EnemyCanvasLayerGroup, EnemyCanvasRenderer, EnemyPath} from './enemyvisuals/canvas/enemypath.ts';

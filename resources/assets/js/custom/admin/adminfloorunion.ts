@@ -2,6 +2,7 @@ import {c} from '../constants.ts';
 import {Attribute} from '../models/attribute.ts';
 import {Icon} from '../models/icon.ts';
 import {rotateLatLng} from '../util.ts';
+import type {DungeonMap} from '../dungeonmap.js';
 
 export let LeafletIconFloorUnion = L.divIcon({
     html: '<i class="fas fa-object-group"></i>',
@@ -17,20 +18,19 @@ L.Draw.FloorUnion = L.Draw.Marker.extend({
     options: {
         icon: LeafletIconFloorUnion
     },
-    initialize: function (map, options) {
+    initialize: function (this: any, map: InstanceType<typeof L.DrawMap>, options: Record<string, any>) {
         // Save the type so super can fire, need to do this as cannot do this.TYPE :(
         this.type = L.Draw.FloorUnion.TYPE;
         L.Draw.Feature.prototype.initialize.call(this, map, options);
     }
 });
 
-/**
- * @property {Number} target_floor_id
- * @property {Number} size
- * @property {Number} rotation
- */
 export class FloorUnion extends Icon {
-    constructor(map, layer) {
+    declare target_floor_id: number;
+    declare size: number;
+    declare rotation: number;
+
+    constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer, {name: 'floorunion', has_route_model_binding: true});
 
         this.label = 'FloorUnion';
@@ -39,9 +39,8 @@ export class FloorUnion extends Icon {
 
     /**
      * @inheritDoc
-     * @returns {Attribute[]}
      */
-    _getAttributes(force) {
+    _getAttributes(force?: boolean): Attribute[] {
         console.assert(this instanceof FloorUnion, 'this is not a FloorUnion', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -75,7 +74,7 @@ export class FloorUnion extends Icon {
         ]);
     }
 
-    _getDecorator() {
+    _getDecorator(): L.Polygon | null {
         if (typeof this.lat === 'undefined' || typeof this.lng === 'undefined') {
             return null;
         }
@@ -129,17 +128,16 @@ export class FloorUnion extends Icon {
     /**
      * @inheritDoc
      */
-    _refreshVisual() {
+    _refreshVisual(): void {
         console.assert(this instanceof Icon, 'this is not an Icon', this);
 
-        this.layer.setIcon(LeafletIconFloorUnion);
+        this.layer!.setIcon(LeafletIconFloorUnion);
     }
 
     /**
      * Sets the map icon type ID and refreshes the layer for it.
-     * @param mapIconTypeId
      */
-    setMapIconTypeId(mapIconTypeId) {
+    setMapIconTypeId(mapIconTypeId: number | string | null): void {
         console.assert(this instanceof FloorUnion, 'this is not a FloorUnion', this);
 
         // Do nothing - we don't actually have a map icon type
@@ -148,7 +146,7 @@ export class FloorUnion extends Icon {
     /**
      * @inheritDoc
      */
-    loadRemoteMapObject(remoteMapObject, parentAttribute = null) {
+    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         // When in admin mode, show all map icons
@@ -161,15 +159,15 @@ export class FloorUnion extends Icon {
     /**
      * @inheritDoc
      */
-    isDeletable() {
+    isDeletable(): boolean {
         return this.isEditable();
     }
 
-    getDisplayText() {
+    getDisplayText(): string {
         return this.toString();
     }
 
-    toString() {
+    toString(): string {
         return `Floor union-${this.id}`;
     }
 }

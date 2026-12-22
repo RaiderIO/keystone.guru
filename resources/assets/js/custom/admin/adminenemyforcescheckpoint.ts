@@ -4,10 +4,12 @@ import {EnemyForcesCheckpointEnemySelection} from '../mapstate/enemyselection/en
 import {Attribute} from '../models/attribute.ts';
 import {Enemy} from '../models/enemy.ts';
 import {EnemyForcesCheckpoint} from '../models/enemyforcescheckpoint.ts';
-import {AdminEnemyConnections} from './adminenemyconnections.js';
+import {AdminEnemyConnections} from './adminenemyconnections.ts';
 
 export class AdminEnemyForcesCheckpoint extends EnemyForcesCheckpoint {
-    constructor(map, layer) {
+    declare enemyConnections: AdminEnemyConnections;
+
+    constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer);
 
         this.setSynced(false);
@@ -20,9 +22,8 @@ export class AdminEnemyForcesCheckpoint extends EnemyForcesCheckpoint {
 
     /**
      * @inheritDoc
-     * @returns {Attribute[]}
      */
-    _getAttributes(force = false) {
+    _getAttributes(force: boolean = false): Attribute[] {
         console.assert(this instanceof AdminEnemyForcesCheckpoint, 'this is not an AdminEnemyForcesCheckpoint', this);
 
         if (this._cachedAttributes !== null && !force) {
@@ -52,15 +53,15 @@ export class AdminEnemyForcesCheckpoint extends EnemyForcesCheckpoint {
         ]);
     }
 
-    isEditable() {
+    isEditable(): boolean {
         return true;
     }
 
-    isDeletable() {
+    isDeletable(): boolean {
         return true;
     }
 
-    isEditableByPopup() {
+    isEditableByPopup(): boolean {
         return true;
     }
 
@@ -68,7 +69,7 @@ export class AdminEnemyForcesCheckpoint extends EnemyForcesCheckpoint {
      * Draws a line from this checkpoint to each of its member enemies that is visible on the current floor,
      * so a mapper can see at a glance what is in the checkpoint.
      */
-    redrawConnectionsToEnemies() {
+    redrawConnectionsToEnemies(): void {
         console.assert(this instanceof AdminEnemyForcesCheckpoint, 'this is not an AdminEnemyForcesCheckpoint', this);
 
         this.removeExistingConnectionsToEnemies();
@@ -83,22 +84,22 @@ export class AdminEnemyForcesCheckpoint extends EnemyForcesCheckpoint {
 
         let enemies = this.getEnemies();
 
-        let latLngs = [];
+        let latLngs: L.LatLng[] = [];
         for (let index in enemies) {
             let enemy = enemies[index];
 
             if (enemy.shouldBeVisible() && enemy.layer !== null) {
-                latLngs.push(/** @type {L.Marker} */ (enemy.layer).getLatLng());
+                latLngs.push(enemy.layer.getLatLng());
             }
         }
 
-        this.enemyConnections.draw(this.map.leafletMap, /** @type {L.Marker} */ (this.layer).getLatLng(), latLngs);
+        this.enemyConnections.draw(this.map.leafletMap, this.layer.getLatLng(), latLngs);
     }
 
     /**
      * Removes any existing UI connections to enemies.
      */
-    removeExistingConnectionsToEnemies() {
+    removeExistingConnectionsToEnemies(): void {
         console.assert(this instanceof AdminEnemyForcesCheckpoint, 'this is not an AdminEnemyForcesCheckpoint', this);
 
         this.enemyConnections.remove();
@@ -107,20 +108,20 @@ export class AdminEnemyForcesCheckpoint extends EnemyForcesCheckpoint {
     /**
      * @inheritDoc
      */
-    refreshPill() {
+    refreshPill(): void {
         console.assert(this instanceof AdminEnemyForcesCheckpoint, 'this is not an AdminEnemyForcesCheckpoint', this);
         super.refreshPill();
 
         this.redrawConnectionsToEnemies();
     }
 
-    toString() {
+    toString(): string {
         console.assert(this instanceof AdminEnemyForcesCheckpoint, 'this is not an AdminEnemyForcesCheckpoint', this);
 
         return `Enemy forces checkpoint-${this.id}`;
     }
 
-    cleanup() {
+    cleanup(): void {
         console.assert(this instanceof AdminEnemyForcesCheckpoint, 'this is not an AdminEnemyForcesCheckpoint', this);
         super.cleanup();
 

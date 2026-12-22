@@ -1,6 +1,6 @@
 import {DungeonMap} from '../dungeonmap.js';
 import {EnemyPatrol} from '../models/enemypatrol.ts';
-import {AdminEnemyPatrol} from './adminenemypatrol.js';
+import {AdminEnemyPatrol} from './adminenemypatrol.ts';
 
 // AdminEnemyPatrol is built through its real EnemyPatrol constructor chain on a bare DungeonMap and a fake state. Its
 // connection lines are recorded rather than drawn.
