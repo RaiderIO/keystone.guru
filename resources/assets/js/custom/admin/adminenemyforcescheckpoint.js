@@ -20,6 +20,7 @@ export class AdminEnemyForcesCheckpoint extends EnemyForcesCheckpoint {
 
     /**
      * @inheritDoc
+     * @returns {Attribute[]}
      */
     _getAttributes(force = false) {
         console.assert(this instanceof AdminEnemyForcesCheckpoint, 'this is not an AdminEnemyForcesCheckpoint', this);

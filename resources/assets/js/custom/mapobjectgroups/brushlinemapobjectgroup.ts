@@ -1,11 +1,9 @@
 import {MAP_OBJECT_GROUP_BRUSHLINE} from '../constants.ts';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.ts';
+import type {RemoteMapObject} from './mapobjectgroup.ts';
 
-/**
- * @extends {PolylineMapObjectGroup<Brushline>}
- */
-export class BrushlineMapObjectGroup extends PolylineMapObjectGroup {
-    constructor(manager, editable) {
+export class BrushlineMapObjectGroup extends PolylineMapObjectGroup<Brushline> {
+    constructor(manager: MapObjectGroupManager, editable: boolean) {
         super(manager, MAP_OBJECT_GROUP_BRUSHLINE, editable);
 
         this.fa_class = 'fa-paint-brush';
@@ -14,11 +12,11 @@ export class BrushlineMapObjectGroup extends PolylineMapObjectGroup {
     /**
      * @inheritDoc
      **/
-    _getRawObjects() {
-        return /** @type {MapContextDungeonRoute|MapContextDungeonRouteSearch} */ (getState().getMapContext()).getBrushlines();
+    _getRawObjects(): RemoteMapObject[] {
+        return (getState().getMapContext() as MapContextDungeonRoute | MapContextDungeonRouteSearch).getBrushlines();
     }
 
-    _createMapObject(layer, options = {}) {
+    _createMapObject(layer: L.Polyline | null, options: Record<string, any> = {}): Brushline {
         console.assert(this instanceof BrushlineMapObjectGroup, 'this is not an BrushlineMapObjectGroup', this);
 
         return new Brushline(this.manager.map, layer);

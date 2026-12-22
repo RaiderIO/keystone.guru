@@ -1,39 +1,34 @@
 import {MapObjectGroup} from './mapobjectgroup.ts';
+import type {RemoteMapObject} from './mapobjectgroup.ts';
 
-/**
- * @template {MapObject} [T=MapObject]
- * @extends {MapObjectGroup<T>}
- */
-export class PolygonMapObjectGroup extends MapObjectGroup {
-    constructor(manager, names, editable) {
+export class PolygonMapObjectGroup<T extends MapObject = MapObject> extends MapObjectGroup<T> {
+    declare options: L.PolylineOptions;
+
+    constructor(manager: MapObjectGroupManager, names: string | string[], editable: boolean) {
         super(manager, names, editable);
 
         this.options = {};
     }
 
     /**
-     *
-     * @param color
      * @protected
      */
-    _setColor(color) {
+    _setColor(color: string) {
         this.options.color = color;
     }
 
     /**
      * Converts vertices_json to a list of L.LatLngs
-     * @param {Object} remoteMapObject
-     * @returns {L.LatLngTuple[]}
      * @protected
      */
-    _restorePoints(remoteMapObject) {
+    _restorePoints(remoteMapObject: RemoteMapObject): L.LatLngTuple[] {
         return this._verticesJsonToPoints(remoteMapObject.vertices_json);
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject) {
+    _createLayer(remoteMapObject: RemoteMapObject): L.Polygon | null {
         let points = this._restorePoints(remoteMapObject);
         return points.length > 0 ? L.polygon(points, this.options) : null;
     }
@@ -41,9 +36,9 @@ export class PolygonMapObjectGroup extends MapObjectGroup {
     /**
      * @inheritDoc
      */
-    _updateMapObject(remoteMapObject, mapObject, options = {}) {
+    _updateMapObject(remoteMapObject: RemoteMapObject, mapObject: T, options: Record<string, any> = {}): T {
         console.assert(mapObject instanceof MapObject, 'mapObject is not of type MapObject', mapObject);
-        mapObject.layer.setLatLngs(this._restorePoints(remoteMapObject));
+        (mapObject.layer as L.Polyline).setLatLngs(this._restorePoints(remoteMapObject));
 
         return mapObject;
     }

@@ -25,6 +25,7 @@ export class AdminDungeonTransport extends DungeonTransport {
 
     /**
      * @inheritDoc
+     * @returns {Attribute[]}
      */
     _getAttributes(force = false) {
         console.assert(this instanceof AdminDungeonTransport, 'this is not an AdminDungeonTransport', this);
