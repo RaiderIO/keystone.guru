@@ -1,5 +1,5 @@
 import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.ts';
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 
 /**
  * @typedef {Object} CommonMapsDungeonRouteCompareOptions

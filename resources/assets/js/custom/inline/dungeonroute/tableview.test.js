@@ -1,4 +1,4 @@
-import {ProfileTableView, UserProfileTableView, FavoritesTableView, TeamTableView, TeamRoutePublishingTableView} from './tableview.js';
+import {ProfileTableView, UserProfileTableView, FavoritesTableView, TeamTableView, TeamRoutePublishingTableView} from './tableview.ts';
 
 /**
  * Bootstrap's display utilities hide a cell with `d-none` and show it again from a breakpoint

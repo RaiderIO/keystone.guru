@@ -73,7 +73,7 @@ so a missing `chrome` service can't quietly change what's actually being tested.
    Select dropdown and clicking an option, fills the title, submits, asserts the redirect landed on
    `/route/{dungeon}/{key}/{title}/edit`, then deletes the created route via
    `DELETE /ajax/{public_key}` (same endpoint the profile table's delete button uses - see
-   `resources/assets/js/custom/inline/dungeonroute/table.js` `_promptDeleteDungeonRouteClicked`),
+   `resources/assets/js/custom/inline/dungeonroute/table.ts` `_promptDeleteDungeonRouteClicked`),
    using the CSRF token off the page's own `<meta name="csrf-token">`.
 4. **Classic flow**: switches to Classic, opens `/new`, live-searches "Serpentshrine" in the Tom
    Select dropdown, asserts it narrows to exactly Serpentshrine Cavern, asserts the

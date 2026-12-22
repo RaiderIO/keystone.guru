@@ -197,7 +197,7 @@ class Handler extends ExceptionHandler
     protected function unauthenticated($request, AuthenticationException $exception)
     {
         if ($this->shouldReturnJson($request, $exception)) {
-            // defaultAjaxErrorFn() (resources/assets/js/custom/inline/layouts/app.js) only reads
+            // defaultAjaxErrorFn() (resources/assets/js/custom/inline/layouts/app.ts) only reads
             // responseJSON.errors then responseJSON.message - 'error' was silently dropped, falling
             // back to the generic "An error occurred" toast.
             return response()->json(['message' => __('exceptions.handler.unauthenticated')], StatusCode::UNAUTHORIZED);

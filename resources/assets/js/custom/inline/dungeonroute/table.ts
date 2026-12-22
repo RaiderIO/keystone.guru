@@ -2,8 +2,8 @@ import {isColorDark} from '../../colorutil.ts';
 import {AFFIX_ENCRYPTED, AFFIX_SHROUDED, EXPANSION_SHADOWLANDS, METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED, METRIC_TAG_MDT_COPY_VIEW, cookieDefaultAttributes} from '../../constants.ts';
 import {abbreviateNumber, getHandlebarsDefaultVariables} from '../../util.ts';
 import {CarouselHandler} from '../common/dungeonroute/handlers/carouselhandler.js';
-import {InlineCode} from '../inlinecode.js';
-import {ThumbnailRefresh} from './discover/thumbnailrefresh.js';
+import {InlineCode} from '../inlinecode.ts';
+import {ThumbnailRefresh} from './discover/thumbnailrefresh.ts';
 
 /**
  * @typedef {Object} DungeonRouteTableOptions
@@ -36,7 +36,7 @@ export class DungeonRouteTable extends InlineCode {
         this._viewMode = 'biglist';
         this._dt = null;
 
-        /** @type {import('./tableview.js').AnyTableView} */
+        /** @type {import('./tableview.ts').AnyTableView} */
         this._tableView = null;
         this._routeData = [];
         // Handles the displaying of tags inside the table
@@ -133,7 +133,7 @@ export class DungeonRouteTable extends InlineCode {
 
     /**
      * Gets the view that is handling the display of the table.
-     * @returns {import('./tableview.js').AnyTableView}
+     * @returns {import('./tableview.ts').AnyTableView}
      */
     getTableView() {
         return this._tableView;

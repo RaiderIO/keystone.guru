@@ -8,7 +8,7 @@
 // the dungeon select (_dungeonChanged filters rows by expansion/season CSS classes), so reusing the
 // fixture's proven-correct markup avoids subtly wrong test setup.
 // ---------------------------------------------------------------------------
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 import {CommonGroupAffixes} from './affixes.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');

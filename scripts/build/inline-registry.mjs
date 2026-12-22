@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import fg from 'fast-glob';
 
-export const REGISTRY_FILE = 'resources/assets/js/custom/inline/inlineregistry.js';
+export const REGISTRY_FILE = 'resources/assets/js/custom/inline/inlineregistry.ts';
 export const WINDOW_EXPORTS_FILE = 'resources/assets/js/custom/windowexports.ts';
 
 const INLINE_INCLUDE = /@include\(\s*(['"])common\.general\.inline\1/g;
@@ -43,7 +43,7 @@ export function findBladeInlinePaths(bladeSources) {
 }
 
 /**
- * @param {string} registrySource The source of inlineregistry.js.
+ * @param {string} registrySource The source of inlineregistry.ts.
  * @returns {Map<string, string>} Blade path => class name.
  */
 export function parseInlineRegistry(registrySource) {

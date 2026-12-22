@@ -6,7 +6,7 @@ import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.ts';
 import {Enemy} from '../../../models/enemy.ts';
 import {StateManager} from '../../../statemanager.ts';
 import {getDistance, getHandlebarsDefaultVariables, getMapObjectGroup, isNumeric, trimEnd} from '../../../util.ts';
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 import {SettingsTabMap} from './editsidebar/settingstabmap.js';
 import {SettingsTabPull} from './editsidebar/settingstabpull.js';
 

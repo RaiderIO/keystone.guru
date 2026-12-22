@@ -1,5 +1,5 @@
 import {SearchParams} from '../../common/search/searchparams.js';
-import {DungeonRouteDiscoverSearchLoadMore} from './searchloadmore.js';
+import {DungeonRouteDiscoverSearchLoadMore} from './searchloadmore.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

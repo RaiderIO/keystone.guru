@@ -1,5 +1,5 @@
 import {SearchFilterInput} from '../search/filters/filterinput.js';
-import {SearchInlineBase} from '../../base/searchinlinebase.js';
+import {SearchInlineBase} from '../../base/searchinlinebase.ts';
 import {CommonMapsCombatLogRouteEnemyResolutions} from './combatlogrouteenemyresolutions.js';
 globalThis.$ = globalThis.jQuery = require('jquery');
 

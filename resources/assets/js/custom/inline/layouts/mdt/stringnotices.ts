@@ -1,5 +1,5 @@
 import {getHandlebarsDefaultVariables} from '../../../util.ts';
-import {refreshTooltips} from '../app.js';
+import {refreshTooltips} from '../app.ts';
 
 export class MdtStringNotices {
     constructor(notices) {

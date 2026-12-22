@@ -9,7 +9,7 @@ import {ViewKillZoneEnemySelection} from '../../../mapstate/enemyselection/viewk
 import {KillZone} from '../../../models/killzone.ts';
 import {MapObject} from '../../../models/mapobject.ts';
 import {StateManager} from '../../../statemanager.ts';
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 import {PullWorkBench} from './editsidebar/pullworkbench.js';
 
 /**

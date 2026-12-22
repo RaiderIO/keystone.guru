@@ -1,12 +1,12 @@
 // ---------------------------------------------------------------------------
 // InlineManager instantiates the class its registry maps a bladePath to; in the browser that registry is
-// INLINE_CODE_CLASSES from inlineregistry.js. To exercise InlineManager in isolation, each manager gets a registry of
+// INLINE_CODE_CLASSES from inlineregistry.ts. To exercise InlineManager in isolation, each manager gets a registry of
 // minimal stub classes.
 // ---------------------------------------------------------------------------
 import {CommonFormsPasswordInput} from './common/forms/passwordinput.js';
-import {InlineCode} from './inlinecode.js';
-import {InlineManager} from './inlinemanager.js';
-import {INLINE_CODE_CLASSES} from './inlineregistry.js';
+import {InlineCode} from './inlinecode.ts';
+import {InlineManager} from './inlinemanager.ts';
+import {INLINE_CODE_CLASSES} from './inlineregistry.ts';
 
 class SomePage extends InlineCode {}
 class ParentPage extends InlineCode {}
@@ -182,7 +182,7 @@ describe('InlineManager.activate', () => {
     });
 
     it('activate_givenPathDependencyActivated_cascadesActivationToChild', () => {
-        // Regression test: before the fix in inlinemanager.js, the cascade passed
+        // Regression test: before the fix in inlinemanager.ts, the cascade passed
         // the child's bladePath to activate() instead of its UUID ID, causing
         // getInlineCodeById(bladePath) to return undefined and the child to never activate.
         const manager = new InlineManager(registry);

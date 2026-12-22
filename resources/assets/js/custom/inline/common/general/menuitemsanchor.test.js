@@ -6,7 +6,7 @@
 //      would not actually bind the click handler under test).
 //   2. Stub `bootstrap.Tab` so the on-load anchor block does not throw.
 // ---------------------------------------------------------------------------
-import {InlineCode} from '../../inlinecode.js';
+import {InlineCode} from '../../inlinecode.ts';
 import {CommonGeneralMenuItemsAnchor} from './menuitemsanchor.js';
 
 globalThis.$ = require('jquery');

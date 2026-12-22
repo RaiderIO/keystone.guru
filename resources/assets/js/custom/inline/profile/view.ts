@@ -1,5 +1,5 @@
-import {InlineCode} from '../inlinecode.js';
-import {showSuccessNotification} from '../layouts/app.js';
+import {InlineCode} from '../inlinecode.ts';
+import {showSuccessNotification} from '../layouts/app.ts';
 
 /**
  * @typedef {Object} ProfileViewOptions
