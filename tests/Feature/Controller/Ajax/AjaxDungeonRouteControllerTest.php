@@ -923,6 +923,85 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function rate_givenAnEarlierRatingByTheSameUser_changesThatRating(): void
+    {
+        // Arrange
+        $rater        = $this->createUserWithUserRole();
+        $otherRater   = $this->createUserWithUserRole();
+        $dungeonRoute = $this->createRouteOwnedByAnotherUser(PublishedState::WORLD);
+        $rating       = DungeonRouteRating::create(['dungeon_route_id' => $dungeonRoute->id, 'user_id' => $rater->id, 'rating' => 2]);
+        $otherRating  = DungeonRouteRating::create(['dungeon_route_id' => $dungeonRoute->id, 'user_id' => $otherRater->id, 'rating' => 6]);
+        $updatedIds   = [];
+        DungeonRouteRating::updated(static function (DungeonRouteRating $updated) use (&$updatedIds): void {
+            $updatedIds[] = $updated->id;
+        });
+
+        try {
+            $this->actingAs($rater);
+
+            // Act
+            $response = $this->post(sprintf('/ajax/%s/rate', $dungeonRoute->public_key), ['rating' => 8]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertEquals(7, $response->json('new_rating'));
+            $this->assertEquals(
+                [$rating->id => 8, $otherRating->id => 6],
+                DungeonRouteRating::query()->where('dungeon_route_id', $dungeonRoute->id)->pluck('rating', 'id')->all(),
+            );
+            $this->assertSame([$rating->id], $updatedIds);
+            $dungeonRoute->refresh();
+            $this->assertEquals(7, $dungeonRoute->rating);
+            $this->assertSame(2, $dungeonRoute->rating_count);
+        } finally {
+            DungeonRouteRating::flushEventListeners();
+            DungeonRouteRating::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+            $otherRater->delete();
+            $rater->delete();
+        }
+    }
+
+    #[Test]
+    public function rate_givenTheUsersRatingIsStoredDuringTheRequest_changesThatRating(): void
+    {
+        // Arrange
+        $rater        = $this->createUserWithUserRole();
+        $dungeonRoute = $this->createRouteOwnedByAnotherUser(PublishedState::WORLD);
+        $storedId     = null;
+        DungeonRouteRating::creating(static function (DungeonRouteRating $creating) use (&$storedId): void {
+            $storedId ??= DB::table('dungeon_route_ratings')->insertGetId([
+                'dungeon_route_id' => $creating->dungeon_route_id,
+                'user_id'          => $creating->user_id,
+                'rating'           => 3,
+            ]);
+        });
+
+        try {
+            $this->actingAs($rater);
+
+            // Act
+            $response = $this->post(sprintf('/ajax/%s/rate', $dungeonRoute->public_key), ['rating' => 8]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertNotNull($storedId);
+            $this->assertEquals(
+                [$storedId => 8],
+                DungeonRouteRating::query()->where('dungeon_route_id', $dungeonRoute->id)->pluck('rating', 'id')->all(),
+            );
+            $dungeonRoute->refresh();
+            $this->assertEquals(8, $dungeonRoute->rating);
+            $this->assertSame(1, $dungeonRoute->rating_count);
+        } finally {
+            DungeonRouteRating::flushEventListeners();
+            DungeonRouteRating::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+            $rater->delete();
+        }
+    }
+
+    #[Test]
     public function rate_givenOwnRoute_returnsForbidden(): void
     {
         // Arrange
@@ -1002,6 +1081,39 @@ final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
         } finally {
             DungeonRouteRating::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
             $dungeonRoute->delete();
+            $rater->delete();
+        }
+    }
+
+    #[Test]
+    public function rateDelete_givenARatingByAnotherUser_recalculatesFromTheRemainingRating(): void
+    {
+        // Arrange
+        $otherRater   = $this->createUserWithUserRole();
+        $rater        = $this->createUserWithUserRole();
+        $dungeonRoute = $this->createRouteOwnedByAnotherUser(PublishedState::WORLD);
+        $otherRating  = DungeonRouteRating::create(['dungeon_route_id' => $dungeonRoute->id, 'user_id' => $otherRater->id, 'rating' => 6]);
+        DungeonRouteRating::create(['dungeon_route_id' => $dungeonRoute->id, 'user_id' => $rater->id, 'rating' => 2]);
+
+        try {
+            $this->actingAs($rater);
+
+            // Act
+            $response = $this->delete(sprintf('/ajax/%s/rate', $dungeonRoute->public_key));
+
+            // Assert
+            $response->assertOk();
+            $this->assertEquals(
+                [$otherRating->id => 6],
+                DungeonRouteRating::query()->where('dungeon_route_id', $dungeonRoute->id)->pluck('rating', 'id')->all(),
+            );
+            $dungeonRoute->refresh();
+            $this->assertEquals(6, $dungeonRoute->rating);
+            $this->assertSame(1, $dungeonRoute->rating_count);
+        } finally {
+            DungeonRouteRating::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+            $otherRater->delete();
             $rater->delete();
         }
     }

@@ -691,13 +691,12 @@ class AjaxDungeonRouteController extends Controller
             /** @var User $user */
             $user = $request->user();
 
-            /** @var DungeonRouteRating $dungeonRouteRating */
-            $dungeonRouteRating = DungeonRouteRating::firstOrNew([
+            DungeonRouteRating::query()->updateOrCreate([
                 'dungeon_route_id' => $dungeonRoute->id,
                 'user_id'          => $user->id,
+            ], [
+                'rating' => max(1, min(10, $value)),
             ]);
-            $dungeonRouteRating->rating = max(1, min(10, $value));
-            $dungeonRouteRating->save();
         }
 
         DungeonRoute::dropCaches($dungeonRoute->id);
