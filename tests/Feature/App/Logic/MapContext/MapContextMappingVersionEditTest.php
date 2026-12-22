@@ -2,10 +2,14 @@
 
 namespace Tests\Feature\App\Logic\MapContext;
 
+use App\Logic\MapContext\Map\MapContextMappingVersionEdit;
+use App\Logic\MDT\Conversion;
+use App\Logic\MDT\Exception\FacadeNotConfiguredException;
 use App\Models\Dungeon;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
+use App\Service\Cache\CacheServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -146,5 +150,82 @@ final class MapContextMappingVersionEditTest extends PublicTestCase
         $floorIds = array_column($floors, 'id');
         sort($floorIds);
         $this->assertSame($expectedIds, $floorIds);
+    }
+
+    #[Test]
+    public function getEnemies_givenADungeonMdtKnows_returnsMdtsEnemiesLinkedToOurs(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findMdtDungeon(facadeEnabled: false);
+
+        // Act
+        $enemies = app(MapContextServiceInterface::class)
+            ->createMapContextMappingVersionEdit($dungeon, $mappingVersion)
+            ->getEnemies();
+
+        // Assert
+        self::assertNotNull($enemies);
+        /** @var array<int, array<string, mixed>> $enemiesMdt */
+        $enemiesMdt = $enemies['enemiesMdt'];
+        $mdtEnemies = collect($enemiesMdt);
+        $this->assertNotEmpty($mdtEnemies);
+        $this->assertTrue($mdtEnemies->every(static fn(array $mdtEnemy): bool => $mdtEnemy['is_mdt'] === true));
+        $this->assertNotEmpty($mdtEnemies->pluck('enemy_id')->intersect(array_column($enemies['enemies'], 'id')));
+    }
+
+    #[Test]
+    public function getEnemies_givenFacadeStyleOnAFacadeEnabledMappingVersion_returnsMdtsEnemiesOnTheFacadeFloor(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findMdtDungeon(facadeEnabled: true);
+        $facadeFloor                = $dungeon->floors->firstWhere('facade', true);
+        self::assertNotNull($facadeFloor);
+
+        // Act
+        $enemies = app(MapContextServiceInterface::class)
+            ->createMapContextMappingVersionEdit($dungeon, $mappingVersion, MapFacadeStyle::Facade)
+            ->getEnemies();
+
+        // Assert
+        self::assertNotNull($enemies);
+        $this->assertSame([$facadeFloor->id], array_values(array_unique(array_column($enemies['enemiesMdt'], 'floor_id'))));
+    }
+
+    #[Test]
+    public function getEnemies_givenAnIncompleteFacadeSetup_returnsOurEnemiesWithoutMdts(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findMdtDungeon(facadeEnabled: true);
+        $cacheService               = $this->createStub(CacheServiceInterface::class);
+        $cacheService->method('remember')->willThrowException(new FacadeNotConfiguredException());
+
+        // Act
+        $enemies = $this->app->make(MapContextMappingVersionEdit::class, [
+            'cacheService'   => $cacheService,
+            'dungeon'        => $dungeon,
+            'mappingVersion' => $mappingVersion,
+            'mapFacadeStyle' => MapFacadeStyle::SplitFloors,
+        ])->getEnemies();
+
+        // Assert
+        self::assertNotNull($enemies);
+        $this->assertNotEmpty($enemies['enemies']);
+        $this->assertSame([], $enemies['enemiesMdt']);
+    }
+
+    /**
+     * @return array{Dungeon, MappingVersion}
+     */
+    private function findMdtDungeon(bool $facadeEnabled): array
+    {
+        [$dungeon, $mappingVersion] = $this->findDungeon(
+            facadeEnabled: $facadeEnabled,
+            minEnemies:    1,
+            resolve:       static fn(Dungeon $dungeon, MappingVersion $mappingVersion): ?bool => Conversion::hasMDTDungeonName($dungeon->key) &&
+                (!$mappingVersion->facade_enabled || $mappingVersion->floorUnions()->exists()) &&
+                $mappingVersion->enemies()->whereNotNull('mdt_id')->exists() ?: null,
+        );
+
+        return [$dungeon, $mappingVersion];
     }
 }

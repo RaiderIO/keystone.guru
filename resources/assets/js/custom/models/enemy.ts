@@ -517,7 +517,8 @@ export class Enemy extends VersionableMapObject {
             }
             // Hide this enemy by default
             this.setDefaultVisible(false);
-            this.setIsLocal(remoteMapObject!.local);
+            // MDT's enemies do not exist on the server, so they can never be saved or deleted
+            this.setIsLocal(this.is_mdt);
         }
 
         // When in admin mode, show all enemies

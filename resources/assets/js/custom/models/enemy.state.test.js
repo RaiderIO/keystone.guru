@@ -1179,3 +1179,20 @@ describe('SearchEnemy state overlay', () => {
         expect(overlay).toEqual(expectedOverlay);
     });
 });
+
+describe('Enemy.loadRemoteMapObject', () => {
+    test.each([
+        ['AnMdtEnemy', {id: 5, is_mdt: true, enemy_id: 1}, true],
+        ['AnEnemyOfTheMapping', {id: 5}, false],
+    ])('loadRemoteMapObject_given%s_onlySavesTheMappingsOwnEnemies', (_label, remoteMapObject, expectedLocal) => {
+        setFakeState({mappingEditor: true});
+        vi.spyOn(MapObject.prototype, 'loadRemoteMapObject').mockImplementation(() => {});
+        vi.stubGlobal('EnemyVisual', class {});
+        const enemy = makeEnemy();
+        enemy.map.mapObjectGroupManager.getEnemyMapObjectGroup = () => ({findMapObjectById: () => null});
+
+        enemy.loadRemoteMapObject(remoteMapObject);
+
+        expect(enemy.isLocal()).toBe(expectedLocal);
+    });
+});
