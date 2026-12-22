@@ -1,7 +1,7 @@
 import type {AntPath} from 'leaflet';
 import {isColorDark} from '../colorutil.ts';
 import {c} from '../constants.ts';
-import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
+import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.ts';
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {KillZoneGeometry} from './killzonegeometry.ts';
 

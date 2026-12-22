@@ -1,5 +1,5 @@
 import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
-import {MapContextMappingVersion} from './mapcontextmappingversion.js';
+import {MapContextMappingVersion} from './mapcontextmappingversion.ts';
 
 // ---------------------------------------------------------------------------
 // Regression coverage for #4376: MapContextMappingVersion.addRawNpc()/removeRawNpcById()

@@ -1,6 +1,6 @@
 // The offset is tested on the points it produces: Leaflet's own projection needs a map, so the base class projects
 // flat lat/lngs one to one.
-import {RouteOverlayPolyline} from './routeoverlaypolyline.js';
+import {RouteOverlayPolyline} from './routeoverlaypolyline.ts';
 
 beforeEach(() => {
     vi.spyOn(L.Polyline.prototype, '_projectLatlngs').mockImplementation((latlngs, result, projectedBounds) => {

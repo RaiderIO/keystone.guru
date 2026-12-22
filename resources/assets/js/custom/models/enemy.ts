@@ -1,8 +1,8 @@
 import {AFFIX_AWAKENED, AFFIX_BEGUILING, AFFIX_BOLSTERING, AFFIX_ENCRYPTED, AFFIX_FORTIFIED, AFFIX_INSPIRING, AFFIX_SHROUDED, AFFIX_TORMENTED, AFFIX_TYRANNICAL, AFFIX_XALATATHS_GUILE, DUNGEON_DIFFICULTIES, ENEMY_SEASONAL_TYPE_AWAKENED, ENEMY_SEASONAL_TYPE_BEGUILING, ENEMY_SEASONAL_TYPE_ENCRYPTED, ENEMY_SEASONAL_TYPE_INSPIRING, ENEMY_SEASONAL_TYPE_MDT_PLACEHOLDER, ENEMY_SEASONAL_TYPE_NO_SHROUDED, ENEMY_SEASONAL_TYPE_REQUIRES_ACTIVATION, ENEMY_SEASONAL_TYPE_SHROUDED, ENEMY_SEASONAL_TYPE_SHROUDED_ZUL_GAMUX, ENEMY_SEASONAL_TYPE_TORMENTED, GAME_VERSION_CLASSIC_ERA, GAME_VERSION_RETAIL, GAME_VERSION_SOD, GAME_VERSION_TBC, GAME_VERSION_WOTLK, NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_ELITE, NPC_CLASSIFICATION_ID_FINAL_BOSS, NPC_CLASSIFICATION_ID_NORMAL, NPC_CLASSIFICATION_ID_RARE, NPC_ID_NATHREZIM_INFILTRATOR, NPC_ID_ZUL_GAMUX, NPC_TYPE_CRITTER, WOWHEAD_LOCALE_PATHS, c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {MapContext} from '../mapcontext/mapcontext.js';
-import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
-import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {MapContext} from '../mapcontext/mapcontext.ts';
+import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.ts';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.ts';
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';

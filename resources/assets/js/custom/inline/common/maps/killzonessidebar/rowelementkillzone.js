@@ -1,10 +1,10 @@
 import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE, c} from '../../../../constants.ts';
 import {DungeonMap} from '../../../../dungeonmap.js';
-import {MapContextLiveSession} from '../../../../mapcontext/mapcontextlivesession.js';
-import {EditKillZoneEnemySelection} from '../../../../mapstate/enemyselection/editkillzoneenemyselection.js';
-import {EnemySelection} from '../../../../mapstate/enemyselection/enemyselection.js';
-import {SelectKillZoneEnemySelectionOverpull} from '../../../../mapstate/enemyselection/selectkillzoneenemyselectionoverpull.js';
-import {ViewKillZoneEnemySelection} from '../../../../mapstate/enemyselection/viewkillzoneenemyselection.js';
+import {MapContextLiveSession} from '../../../../mapcontext/mapcontextlivesession.ts';
+import {EditKillZoneEnemySelection} from '../../../../mapstate/enemyselection/editkillzoneenemyselection.ts';
+import {EnemySelection} from '../../../../mapstate/enemyselection/enemyselection.ts';
+import {SelectKillZoneEnemySelectionOverpull} from '../../../../mapstate/enemyselection/selectkillzoneenemyselectionoverpull.ts';
+import {ViewKillZoneEnemySelection} from '../../../../mapstate/enemyselection/viewkillzoneenemyselection.ts';
 import {KillZone} from '../../../../models/killzone.ts';
 import {LiveSessionEnemy} from '../../../../models/livesessionenemy.ts';
 import {getFormattedPercentage, getHandlebarsDefaultVariables, isElementFullyVisible} from '../../../../util.ts';

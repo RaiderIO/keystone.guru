@@ -1,8 +1,8 @@
-import {RouteOverlayRing} from '../../routeoverlay/routeoverlayring.js';
+import {RouteOverlayRing} from '../../routeoverlay/routeoverlayring.ts';
 import {EnemyCanvasSpriteCache} from './enemycanvasspritecache.ts';
 import type {EnemyCanvasSprite} from './enemycanvasspritecache.ts';
 import type {EnemyCanvasBoxStyle} from './enemycanvasstyleprobe.ts';
-import type {RouteOverlayRingArc} from '../../routeoverlay/routeoverlayring.js';
+import type {RouteOverlayRingArc} from '../../routeoverlay/routeoverlayring.ts';
 
 export interface EnemyPathAppearance {
     /** Diameter including the border, in CSS pixels. */

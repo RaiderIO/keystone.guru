@@ -1,5 +1,5 @@
 import {getHandlebarsDefaultVariables} from '../util.ts';
-import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
+import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.ts';
 import {EnemyVisualMain} from './enemyvisualmain.ts';
 import type {EnemyVisual} from './enemyvisual.ts';
 import type {EnemyVisualCanvasContent} from './enemyvisualicon.ts';

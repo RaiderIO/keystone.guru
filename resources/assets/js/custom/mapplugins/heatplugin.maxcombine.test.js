@@ -1,7 +1,7 @@
 // The renderer folds every point that lands in the same screen space bucket into one. The stock implementation adds
 // their values up, which is right for counts and wrong for distances - see HeatPlugin::setCombineMode.
 
-import {HeatPlugin, heatLayerRedrawCombiningByMax} from './heatplugin.js';
+import {HeatPlugin, heatLayerRedrawCombiningByMax} from './heatplugin.ts';
 
 global.MapContextDungeonExplore = class MapContextDungeonExplore {
 };

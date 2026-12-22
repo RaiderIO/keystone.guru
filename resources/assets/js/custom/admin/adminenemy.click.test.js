@@ -1,6 +1,6 @@
 import {DungeonMap} from '../dungeonmap.js';
-import {EditMapState} from '../mapstate/editmapstate.js';
-import {MapObjectMapState} from '../mapstate/mapobjectmapstate.js';
+import {EditMapState} from '../mapstate/editmapstate.ts';
+import {MapObjectMapState} from '../mapstate/mapobjectmapstate.ts';
 import {Enemy} from '../models/enemy.ts';
 import {AdminEnemy} from './adminenemy.js';
 

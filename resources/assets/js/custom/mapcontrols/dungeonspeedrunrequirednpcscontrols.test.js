@@ -1,4 +1,4 @@
-import {DungeonSpeedrunRequiredNpcsControls} from './dungeonspeedrunrequirednpcscontrols.js';
+import {DungeonSpeedrunRequiredNpcsControls} from './dungeonspeedrunrequirednpcscontrols.ts';
 
 // Exercises the methods on a bare prototype instance (Object.create), same recipe as
 // factiondisplaycontrols.test.js.

@@ -1,6 +1,6 @@
 // Global stubs ($, L, lang, getState) come from the shared Vitest setup file (resources/assets/js/test/setup.js).
 // The plugin resolves floors through the real CoordinatesService, which it imports.
-import {FacadeFloorNavigationPlugin} from './facadefloornavigationplugin.js';
+import {FacadeFloorNavigationPlugin} from './facadefloornavigationplugin.ts';
 
 const FACADE_FLOOR = {id: 1, name: 'floor.facade', facade: 1, facade_navigation: 1};
 const TARGET_FLOOR = {

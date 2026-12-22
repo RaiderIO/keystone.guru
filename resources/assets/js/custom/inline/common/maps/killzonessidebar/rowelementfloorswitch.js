@@ -1,4 +1,4 @@
-import {MapContextDungeonRoute} from '../../../../mapcontext/mapcontextdungeonroute.js';
+import {MapContextDungeonRoute} from '../../../../mapcontext/mapcontextdungeonroute.ts';
 import {RowElement} from './rowelement.js';
 
 export class RowElementFloorSwitch extends RowElement {

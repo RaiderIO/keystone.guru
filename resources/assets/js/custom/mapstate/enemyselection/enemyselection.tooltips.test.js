@@ -1,8 +1,8 @@
-import {EditKillZoneEnemySelection} from './editkillzoneenemyselection.js';
-import {EnemyForcesCheckpointEnemySelection} from './enemyforcescheckpointenemyselection.js';
-import {EnemyPatrolEnemySelection} from './enemypatrolenemyselection.js';
-import {EnemySelection} from './enemyselection.js';
-import {MDTEnemySelection} from './mdtenemyselection.js';
+import {EditKillZoneEnemySelection} from './editkillzoneenemyselection.ts';
+import {EnemyForcesCheckpointEnemySelection} from './enemyforcescheckpointenemyselection.ts';
+import {EnemyPatrolEnemySelection} from './enemypatrolenemyselection.ts';
+import {EnemySelection} from './enemyselection.ts';
+import {MDTEnemySelection} from './mdtenemyselection.ts';
 
 // Enemy tooltip suppression must stay scoped to the selection flows that actually want it.
 //

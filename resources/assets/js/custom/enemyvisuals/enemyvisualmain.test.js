@@ -1,5 +1,5 @@
 import {AFFIX_SHROUDED, NPC_CLASSIFICATION_ID_BOSS, NPC_CLASSIFICATION_ID_FINAL_BOSS, NPC_CLASSIFICATION_ID_NORMAL, NPC_CLASSIFICATION_ID_RARE, c} from '../constants.ts';
-import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
+import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.ts';
 import {EnemyPatrol} from '../models/enemypatrol.ts';
 import {EnemyVisualMain} from './enemyvisualmain.ts';
 

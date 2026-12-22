@@ -1,11 +1,11 @@
 import {Arrow} from '../models/arrow.ts';
-import './drawcontrols.js';
+import './drawcontrols.ts';
 
 // ---------------------------------------------------------------------------
 // Covers #3966: adding a new vertex to an existing line during edit.
 //
 // Leaflet.draw inserts a vertex when you drag the translucent "middle marker"
-// it renders halfway between two vertices. drawcontrols.js monkeypatches
+// it renders halfway between two vertices. drawcontrols.ts monkeypatches
 // L.Edit.PolyVerticesEdit#_createMiddleMarker so arrows - which are always
 // exactly two vertices - do not get them. That guard has to be opt-OUT: every
 // other polyline (path, brushline, killzone path, enemy patrol, floor union
@@ -15,7 +15,7 @@ import './drawcontrols.js';
 // exercised through Leaflet.draw's own editing handler, not a stand-in.
 // ---------------------------------------------------------------------------
 
-// The Vitest setup loads the real Leaflet and leaflet-draw, and drawcontrols.js
+// The Vitest setup loads the real Leaflet and leaflet-draw, and drawcontrols.ts
 // patches them when it loads.
 global.$ = require('jquery');
 

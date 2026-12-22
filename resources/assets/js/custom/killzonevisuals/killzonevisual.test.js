@@ -4,7 +4,7 @@
 // map are hand-rolled fakes.
 // ---------------------------------------------------------------------------
 import {c} from '../constants.ts';
-import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.js';
+import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.ts';
 import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
 import {KillZoneGeometry} from './killzonegeometry.ts';
 import {KillZoneVisual} from './killzonevisual.ts';

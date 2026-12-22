@@ -2,7 +2,7 @@ import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {DungeonTransportVisual} from '../iconvisuals/dungeontransportvisual.ts';
 import {LeafletIconUnknown} from '../iconvisuals/iconvisual.ts';
-import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.ts';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.ts';
 import {StateManager} from '../statemanager.ts';
 import {Attribute} from './attribute.ts';

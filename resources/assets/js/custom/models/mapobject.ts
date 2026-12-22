@@ -1,6 +1,6 @@
 import {ENEMY_SEASONAL_TYPE_AWAKENED, ENEMY_SEASONAL_TYPE_TORMENTED, TEEMING_HIDDEN, TEEMING_VISIBLE, c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.js';
+import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.ts';
 import {Signalable} from '../signalable.ts';
 import {getHandlebarsDefaultVariables, isNumeric} from '../util.ts';
 import {Attribute} from './attribute.ts';

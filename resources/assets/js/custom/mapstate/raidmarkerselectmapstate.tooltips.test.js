@@ -1,6 +1,6 @@
-import {MapObjectMapState} from './mapobjectmapstate.js';
-import {MapState} from './mapstate.js';
-import {RaidMarkerSelectMapState} from './raidmarkerselectmapstate.js';
+import {MapObjectMapState} from './mapobjectmapstate.ts';
+import {MapState} from './mapstate.ts';
+import {RaidMarkerSelectMapState} from './raidmarkerselectmapstate.ts';
 
 // The raid marker circle menu is drawn on top of the enemy it belongs to, so any enemy tooltip shown
 // while it is open covers the menu items the user is aiming at (#3703). Suppression is a property of

@@ -13,10 +13,10 @@ import type * as ingamexy from '../custom/structs/ingamexy.ts';
 import type * as coordinatesservice from '../custom/coordinates/coordinatesservice.ts';
 import type * as signaldispatchmonitor from '../custom/signaldispatchmonitor.ts';
 import type * as signalable from '../custom/signalable.ts';
-import type * as mapplugin from '../custom/mapplugins/mapplugin.js';
-import type * as patherplugin from '../custom/mapplugins/patherplugin.js';
-import type * as heatplugin from '../custom/mapplugins/heatplugin.js';
-import type * as facadefloornavigationplugin from '../custom/mapplugins/facadefloornavigationplugin.js';
+import type * as mapplugin from '../custom/mapplugins/mapplugin.ts';
+import type * as patherplugin from '../custom/mapplugins/patherplugin.ts';
+import type * as heatplugin from '../custom/mapplugins/heatplugin.ts';
+import type * as facadefloornavigationplugin from '../custom/mapplugins/facadefloornavigationplugin.ts';
 import type * as mapobjectgroup from '../custom/mapobjectgroups/mapobjectgroup.ts';
 import type * as polygonmapobjectgroup from '../custom/mapobjectgroups/polygonmapobjectgroup.ts';
 import type * as polylinemapobjectgroup from '../custom/mapobjectgroups/polylinemapobjectgroup.ts';
@@ -44,16 +44,16 @@ import type * as enemymarkerculler from '../custom/enemyvisuals/enemymarkerculle
 import type * as enemyvisualmanager from '../custom/enemyvisuals/enemyvisualmanager.ts';
 import type * as enemyforcesmanager from '../custom/enemyforces/enemyforcesmanager.ts';
 import type * as livesessionenemyforcesmanager from '../custom/enemyforces/livesessionenemyforcesmanager.ts';
-import type * as mapcontext from '../custom/mapcontext/mapcontext.js';
-import type * as mapcontextdungeonroute from '../custom/mapcontext/mapcontextdungeonroute.js';
-import type * as livesessionstate from '../custom/mapcontext/livesessionstate.js';
-import type * as mapcontextlivesession from '../custom/mapcontext/mapcontextlivesession.js';
-import type * as livesessionstatemanager from '../custom/mapcontext/livesessionstatemanager.js';
-import type * as mapcontextmappingversion from '../custom/mapcontext/mapcontextmappingversion.js';
-import type * as mapcontextmappingversionedit from '../custom/mapcontext/mapcontextmappingversionedit.js';
-import type * as mapcontextdungeonexplore from '../custom/mapcontext/mapcontextdungeonexplore.js';
-import type * as mapcontextdungeonroutesearch from '../custom/mapcontext/mapcontextdungeonroutesearch.js';
-import type * as mapcontextdungeonroutecompare from '../custom/mapcontext/mapcontextdungeonroutecompare.js';
+import type * as mapcontext from '../custom/mapcontext/mapcontext.ts';
+import type * as mapcontextdungeonroute from '../custom/mapcontext/mapcontextdungeonroute.ts';
+import type * as livesessionstate from '../custom/mapcontext/livesessionstate.ts';
+import type * as mapcontextlivesession from '../custom/mapcontext/mapcontextlivesession.ts';
+import type * as livesessionstatemanager from '../custom/mapcontext/livesessionstatemanager.ts';
+import type * as mapcontextmappingversion from '../custom/mapcontext/mapcontextmappingversion.ts';
+import type * as mapcontextmappingversionedit from '../custom/mapcontext/mapcontextmappingversionedit.ts';
+import type * as mapcontextdungeonexplore from '../custom/mapcontext/mapcontextdungeonexplore.ts';
+import type * as mapcontextdungeonroutesearch from '../custom/mapcontext/mapcontextdungeonroutesearch.ts';
+import type * as mapcontextdungeonroutecompare from '../custom/mapcontext/mapcontextdungeonroutecompare.ts';
 import type * as statemanager from '../custom/statemanager.ts';
 import type * as dungeonmap from '../custom/dungeonmap.js';
 import type * as echoEchouser from '../custom/echo/echouser.js';
@@ -128,11 +128,11 @@ import type * as killzonevisualsKillzonevisual from '../custom/killzonevisuals/k
 import type * as killzonevisualsLivesessionkillzonevisual from '../custom/killzonevisuals/livesessionkillzonevisual.ts';
 import type * as modelsKillzone from '../custom/models/killzone.ts';
 import type * as modelsLivesessionkillzone from '../custom/models/livesessionkillzone.ts';
-import type * as routeoverlayRouteoverlayring from '../custom/routeoverlay/routeoverlayring.js';
-import type * as routeoverlayRouteoverlaypolyline from '../custom/routeoverlay/routeoverlaypolyline.js';
-import type * as routeoverlayRouteoverlaypull from '../custom/routeoverlay/routeoverlaypull.js';
-import type * as routeoverlayRouteoverlay from '../custom/routeoverlay/routeoverlay.js';
-import type * as routeoverlayRouteoverlaymanager from '../custom/routeoverlay/routeoverlaymanager.js';
+import type * as routeoverlayRouteoverlayring from '../custom/routeoverlay/routeoverlayring.ts';
+import type * as routeoverlayRouteoverlaypolyline from '../custom/routeoverlay/routeoverlaypolyline.ts';
+import type * as routeoverlayRouteoverlaypull from '../custom/routeoverlay/routeoverlaypull.ts';
+import type * as routeoverlayRouteoverlay from '../custom/routeoverlay/routeoverlay.ts';
+import type * as routeoverlayRouteoverlaymanager from '../custom/routeoverlay/routeoverlaymanager.ts';
 import type * as modelsKillzonepath from '../custom/models/killzonepath.ts';
 import type * as iconvisualsIconvisual from '../custom/iconvisuals/iconvisual.ts';
 import type * as iconvisualsMapiconawakenedobeliskvisual from '../custom/iconvisuals/mapiconawakenedobeliskvisual.ts';
@@ -156,23 +156,23 @@ import type * as enemyvisualsEnemyforcescheckpointvisual from '../custom/enemyvi
 import type * as modelsEnemyforcescheckpoint from '../custom/models/enemyforcescheckpoint.ts';
 import type * as inputUsermousepositionplayer from '../custom/input/usermousepositionplayer.ts';
 import type * as inputPlayerpositionplayer from '../custom/input/playerpositionplayer.ts';
-import type * as mapstateMapstate from '../custom/mapstate/mapstate.js';
-import type * as mapstateEditmapstate from '../custom/mapstate/editmapstate.js';
-import type * as mapstateDeletemapstate from '../custom/mapstate/deletemapstate.js';
-import type * as mapstatePathermapstate from '../custom/mapstate/pathermapstate.js';
-import type * as mapstateMapobjectmapstate from '../custom/mapstate/mapobjectmapstate.js';
-import type * as mapstateAddkillzonemapstate from '../custom/mapstate/addkillzonemapstate.js';
-import type * as mapstateAddawakenedobeliskgatewaymapstate from '../custom/mapstate/addawakenedobeliskgatewaymapstate.js';
-import type * as mapstateRaidmarkerselectmapstate from '../custom/mapstate/raidmarkerselectmapstate.js';
-import type * as mapstateEnemyselectionEnemyselection from '../custom/mapstate/enemyselection/enemyselection.js';
-import type * as mapstateEnemyselectionDungeonroutesearchenemyselection from '../custom/mapstate/enemyselection/dungeonroutesearchenemyselection.js';
-import type * as mapstateEnemyselectionEditkillzoneenemyselection from '../custom/mapstate/enemyselection/editkillzoneenemyselection.js';
-import type * as mapstateEnemyselectionEnemyforcescheckpointenemyselection from '../custom/mapstate/enemyselection/enemyforcescheckpointenemyselection.js';
-import type * as mapstateEnemyselectionEnemypatrolenemyselection from '../custom/mapstate/enemyselection/enemypatrolenemyselection.js';
-import type * as mapstateEnemyselectionEnemymultieditenemyselection from '../custom/mapstate/enemyselection/enemymultieditenemyselection.js';
-import type * as mapstateEnemyselectionMdtenemyselection from '../custom/mapstate/enemyselection/mdtenemyselection.js';
-import type * as mapstateEnemyselectionSelectkillzoneenemyselectionoverpull from '../custom/mapstate/enemyselection/selectkillzoneenemyselectionoverpull.js';
-import type * as mapstateEnemyselectionViewkillzoneenemyselection from '../custom/mapstate/enemyselection/viewkillzoneenemyselection.js';
+import type * as mapstateMapstate from '../custom/mapstate/mapstate.ts';
+import type * as mapstateEditmapstate from '../custom/mapstate/editmapstate.ts';
+import type * as mapstateDeletemapstate from '../custom/mapstate/deletemapstate.ts';
+import type * as mapstatePathermapstate from '../custom/mapstate/pathermapstate.ts';
+import type * as mapstateMapobjectmapstate from '../custom/mapstate/mapobjectmapstate.ts';
+import type * as mapstateAddkillzonemapstate from '../custom/mapstate/addkillzonemapstate.ts';
+import type * as mapstateAddawakenedobeliskgatewaymapstate from '../custom/mapstate/addawakenedobeliskgatewaymapstate.ts';
+import type * as mapstateRaidmarkerselectmapstate from '../custom/mapstate/raidmarkerselectmapstate.ts';
+import type * as mapstateEnemyselectionEnemyselection from '../custom/mapstate/enemyselection/enemyselection.ts';
+import type * as mapstateEnemyselectionDungeonroutesearchenemyselection from '../custom/mapstate/enemyselection/dungeonroutesearchenemyselection.ts';
+import type * as mapstateEnemyselectionEditkillzoneenemyselection from '../custom/mapstate/enemyselection/editkillzoneenemyselection.ts';
+import type * as mapstateEnemyselectionEnemyforcescheckpointenemyselection from '../custom/mapstate/enemyselection/enemyforcescheckpointenemyselection.ts';
+import type * as mapstateEnemyselectionEnemypatrolenemyselection from '../custom/mapstate/enemyselection/enemypatrolenemyselection.ts';
+import type * as mapstateEnemyselectionEnemymultieditenemyselection from '../custom/mapstate/enemyselection/enemymultieditenemyselection.ts';
+import type * as mapstateEnemyselectionMdtenemyselection from '../custom/mapstate/enemyselection/mdtenemyselection.ts';
+import type * as mapstateEnemyselectionSelectkillzoneenemyselectionoverpull from '../custom/mapstate/enemyselection/selectkillzoneenemyselectionoverpull.ts';
+import type * as mapstateEnemyselectionViewkillzoneenemyselection from '../custom/mapstate/enemyselection/viewkillzoneenemyselection.ts';
 import type * as enemyvisualsCanvasEnemycanvasstyleprobe from '../custom/enemyvisuals/canvas/enemycanvasstyleprobe.ts';
 import type * as enemyvisualsCanvasEnemycanvasspritecache from '../custom/enemyvisuals/canvas/enemycanvasspritecache.ts';
 import type * as enemyvisualsCanvasEnemypath from '../custom/enemyvisuals/canvas/enemypath.ts';
@@ -191,14 +191,14 @@ import type * as enemyvisualsModifiersModifier from '../custom/enemyvisuals/modi
 import type * as enemyvisualsModifiersModifierraidmarker from '../custom/enemyvisuals/modifiers/modifierraidmarker.ts';
 import type * as enemyvisualsModifiersModifierteeming from '../custom/enemyvisuals/modifiers/modifierteeming.ts';
 import type * as enemyvisualsModifiersModifiertruesight from '../custom/enemyvisuals/modifiers/modifiertruesight.ts';
-import type * as mapcontrolsMapcontrol from '../custom/mapcontrols/mapcontrol.js';
-import type * as mapcontrolsAddisplaycontrols from '../custom/mapcontrols/addisplaycontrols.js';
-import type * as mapcontrolsDrawcontrols from '../custom/mapcontrols/drawcontrols.js';
-import type * as mapcontrolsDungeonspeedrunrequirednpcscontrols from '../custom/mapcontrols/dungeonspeedrunrequirednpcscontrols.js';
-import type * as mapcontrolsEchocontrols from '../custom/mapcontrols/echocontrols.js';
-import type * as mapcontrolsEnemyforcescontrols from '../custom/mapcontrols/enemyforcescontrols.js';
-import type * as mapcontrolsEnemyvisualcontrols from '../custom/mapcontrols/enemyvisualcontrols.js';
-import type * as mapcontrolsFactiondisplaycontrols from '../custom/mapcontrols/factiondisplaycontrols.js';
+import type * as mapcontrolsMapcontrol from '../custom/mapcontrols/mapcontrol.ts';
+import type * as mapcontrolsAddisplaycontrols from '../custom/mapcontrols/addisplaycontrols.ts';
+import type * as mapcontrolsDrawcontrols from '../custom/mapcontrols/drawcontrols.ts';
+import type * as mapcontrolsDungeonspeedrunrequirednpcscontrols from '../custom/mapcontrols/dungeonspeedrunrequirednpcscontrols.ts';
+import type * as mapcontrolsEchocontrols from '../custom/mapcontrols/echocontrols.ts';
+import type * as mapcontrolsEnemyforcescontrols from '../custom/mapcontrols/enemyforcescontrols.ts';
+import type * as mapcontrolsEnemyvisualcontrols from '../custom/mapcontrols/enemyvisualcontrols.ts';
+import type * as mapcontrolsFactiondisplaycontrols from '../custom/mapcontrols/factiondisplaycontrols.ts';
 import type * as adminEnemyattaching from '../custom/admin/enemyattaching.js';
 import type * as adminAdminenemyconnections from '../custom/admin/adminenemyconnections.js';
 import type * as adminAdmindungeonmap from '../custom/admin/admindungeonmap.js';
@@ -660,20 +660,20 @@ declare global {
     var Signalable: typeof signalable.Signalable;
     type Signalable = signalable.Signalable;
 
-    // mapplugins/mapplugin.js
+    // mapplugins/mapplugin.ts
     var MapPlugin: typeof mapplugin.MapPlugin;
     type MapPlugin = mapplugin.MapPlugin;
 
-    // mapplugins/patherplugin.js
+    // mapplugins/patherplugin.ts
     var PatherPlugin: typeof patherplugin.PatherPlugin;
     type PatherPlugin = patherplugin.PatherPlugin;
 
-    // mapplugins/heatplugin.js
+    // mapplugins/heatplugin.ts
     var HeatPlugin: typeof heatplugin.HeatPlugin;
     type HeatPlugin = heatplugin.HeatPlugin;
     var heatLayerRedrawCombiningByMax: typeof heatplugin.heatLayerRedrawCombiningByMax;
 
-    // mapplugins/facadefloornavigationplugin.js
+    // mapplugins/facadefloornavigationplugin.ts
     var FacadeFloorNavigationPlugin: typeof facadefloornavigationplugin.FacadeFloorNavigationPlugin;
     type FacadeFloorNavigationPlugin = facadefloornavigationplugin.FacadeFloorNavigationPlugin;
 
@@ -789,43 +789,43 @@ declare global {
     var LiveSessionEnemyForcesManager: typeof livesessionenemyforcesmanager.LiveSessionEnemyForcesManager;
     type LiveSessionEnemyForcesManager = livesessionenemyforcesmanager.LiveSessionEnemyForcesManager;
 
-    // mapcontext/mapcontext.js
+    // mapcontext/mapcontext.ts
     var MapContext: typeof mapcontext.MapContext;
     type MapContext = mapcontext.MapContext;
 
-    // mapcontext/mapcontextdungeonroute.js
+    // mapcontext/mapcontextdungeonroute.ts
     var MapContextDungeonRoute: typeof mapcontextdungeonroute.MapContextDungeonRoute;
     type MapContextDungeonRoute = mapcontextdungeonroute.MapContextDungeonRoute;
 
-    // mapcontext/livesessionstate.js
+    // mapcontext/livesessionstate.ts
     var LiveSessionState: typeof livesessionstate.LiveSessionState;
     type LiveSessionState = livesessionstate.LiveSessionState;
 
-    // mapcontext/mapcontextlivesession.js
+    // mapcontext/mapcontextlivesession.ts
     var MapContextLiveSession: typeof mapcontextlivesession.MapContextLiveSession;
     type MapContextLiveSession = mapcontextlivesession.MapContextLiveSession;
 
-    // mapcontext/livesessionstatemanager.js
+    // mapcontext/livesessionstatemanager.ts
     var LiveSessionStateManager: typeof livesessionstatemanager.LiveSessionStateManager;
     type LiveSessionStateManager = livesessionstatemanager.LiveSessionStateManager;
 
-    // mapcontext/mapcontextmappingversion.js
+    // mapcontext/mapcontextmappingversion.ts
     var MapContextMappingVersion: typeof mapcontextmappingversion.MapContextMappingVersion;
     type MapContextMappingVersion = mapcontextmappingversion.MapContextMappingVersion;
 
-    // mapcontext/mapcontextmappingversionedit.js
+    // mapcontext/mapcontextmappingversionedit.ts
     var MapContextMappingVersionEdit: typeof mapcontextmappingversionedit.MapContextMappingVersionEdit;
     type MapContextMappingVersionEdit = mapcontextmappingversionedit.MapContextMappingVersionEdit;
 
-    // mapcontext/mapcontextdungeonexplore.js
+    // mapcontext/mapcontextdungeonexplore.ts
     var MapContextDungeonExplore: typeof mapcontextdungeonexplore.MapContextDungeonExplore;
     type MapContextDungeonExplore = mapcontextdungeonexplore.MapContextDungeonExplore;
 
-    // mapcontext/mapcontextdungeonroutesearch.js
+    // mapcontext/mapcontextdungeonroutesearch.ts
     var MapContextDungeonRouteSearch: typeof mapcontextdungeonroutesearch.MapContextDungeonRouteSearch;
     type MapContextDungeonRouteSearch = mapcontextdungeonroutesearch.MapContextDungeonRouteSearch;
 
-    // mapcontext/mapcontextdungeonroutecompare.js
+    // mapcontext/mapcontextdungeonroutecompare.ts
     var MapContextDungeonRouteCompare: typeof mapcontextdungeonroutecompare.MapContextDungeonRouteCompare;
     type MapContextDungeonRouteCompare = mapcontextdungeonroutecompare.MapContextDungeonRouteCompare;
 
@@ -1132,22 +1132,22 @@ declare global {
     var LiveSessionKillZone: typeof modelsLivesessionkillzone.LiveSessionKillZone;
     type LiveSessionKillZone = modelsLivesessionkillzone.LiveSessionKillZone;
 
-    // routeoverlay/routeoverlayring.js
+    // routeoverlay/routeoverlayring.ts
     var RouteOverlayRing: typeof routeoverlayRouteoverlayring.RouteOverlayRing;
     type RouteOverlayRing = routeoverlayRouteoverlayring.RouteOverlayRing;
 
-    // routeoverlay/routeoverlaypolyline.js
+    // routeoverlay/routeoverlaypolyline.ts
     var RouteOverlayPolyline: typeof routeoverlayRouteoverlaypolyline.RouteOverlayPolyline;
 
-    // routeoverlay/routeoverlaypull.js
+    // routeoverlay/routeoverlaypull.ts
     var RouteOverlayPull: typeof routeoverlayRouteoverlaypull.RouteOverlayPull;
     type RouteOverlayPull = routeoverlayRouteoverlaypull.RouteOverlayPull;
 
-    // routeoverlay/routeoverlay.js
+    // routeoverlay/routeoverlay.ts
     var RouteOverlay: typeof routeoverlayRouteoverlay.RouteOverlay;
     type RouteOverlay = routeoverlayRouteoverlay.RouteOverlay;
 
-    // routeoverlay/routeoverlaymanager.js
+    // routeoverlay/routeoverlaymanager.ts
     var RouteOverlayManager: typeof routeoverlayRouteoverlaymanager.RouteOverlayManager;
     type RouteOverlayManager = routeoverlayRouteoverlaymanager.RouteOverlayManager;
 
@@ -1270,71 +1270,71 @@ declare global {
     var PlayerPositionPlayer: typeof inputPlayerpositionplayer.PlayerPositionPlayer;
     type PlayerPositionPlayer = inputPlayerpositionplayer.PlayerPositionPlayer;
 
-    // mapstate/mapstate.js
+    // mapstate/mapstate.ts
     var MapState: typeof mapstateMapstate.MapState;
     type MapState = mapstateMapstate.MapState;
 
-    // mapstate/editmapstate.js
+    // mapstate/editmapstate.ts
     var EditMapState: typeof mapstateEditmapstate.EditMapState;
     type EditMapState = mapstateEditmapstate.EditMapState;
 
-    // mapstate/deletemapstate.js
+    // mapstate/deletemapstate.ts
     var DeleteMapState: typeof mapstateDeletemapstate.DeleteMapState;
     type DeleteMapState = mapstateDeletemapstate.DeleteMapState;
 
-    // mapstate/pathermapstate.js
+    // mapstate/pathermapstate.ts
     var PatherMapState: typeof mapstatePathermapstate.PatherMapState;
     type PatherMapState = mapstatePathermapstate.PatherMapState;
 
-    // mapstate/mapobjectmapstate.js
+    // mapstate/mapobjectmapstate.ts
     var MapObjectMapState: typeof mapstateMapobjectmapstate.MapObjectMapState;
     type MapObjectMapState = mapstateMapobjectmapstate.MapObjectMapState;
 
-    // mapstate/addkillzonemapstate.js
+    // mapstate/addkillzonemapstate.ts
     var AddKillZoneMapState: typeof mapstateAddkillzonemapstate.AddKillZoneMapState;
     type AddKillZoneMapState = mapstateAddkillzonemapstate.AddKillZoneMapState;
 
-    // mapstate/addawakenedobeliskgatewaymapstate.js
+    // mapstate/addawakenedobeliskgatewaymapstate.ts
     var AddAwakenedObeliskGatewayMapState: typeof mapstateAddawakenedobeliskgatewaymapstate.AddAwakenedObeliskGatewayMapState;
     type AddAwakenedObeliskGatewayMapState = mapstateAddawakenedobeliskgatewaymapstate.AddAwakenedObeliskGatewayMapState;
 
-    // mapstate/raidmarkerselectmapstate.js
+    // mapstate/raidmarkerselectmapstate.ts
     var RaidMarkerSelectMapState: typeof mapstateRaidmarkerselectmapstate.RaidMarkerSelectMapState;
     type RaidMarkerSelectMapState = mapstateRaidmarkerselectmapstate.RaidMarkerSelectMapState;
 
-    // mapstate/enemyselection/enemyselection.js
+    // mapstate/enemyselection/enemyselection.ts
     var EnemySelection: typeof mapstateEnemyselectionEnemyselection.EnemySelection;
     type EnemySelection = mapstateEnemyselectionEnemyselection.EnemySelection;
 
-    // mapstate/enemyselection/dungeonroutesearchenemyselection.js
+    // mapstate/enemyselection/dungeonroutesearchenemyselection.ts
     var DungeonRouteSearchEnemySelection: typeof mapstateEnemyselectionDungeonroutesearchenemyselection.DungeonRouteSearchEnemySelection;
     type DungeonRouteSearchEnemySelection = mapstateEnemyselectionDungeonroutesearchenemyselection.DungeonRouteSearchEnemySelection;
 
-    // mapstate/enemyselection/editkillzoneenemyselection.js
+    // mapstate/enemyselection/editkillzoneenemyselection.ts
     var EditKillZoneEnemySelection: typeof mapstateEnemyselectionEditkillzoneenemyselection.EditKillZoneEnemySelection;
     type EditKillZoneEnemySelection = mapstateEnemyselectionEditkillzoneenemyselection.EditKillZoneEnemySelection;
 
-    // mapstate/enemyselection/enemyforcescheckpointenemyselection.js
+    // mapstate/enemyselection/enemyforcescheckpointenemyselection.ts
     var EnemyForcesCheckpointEnemySelection: typeof mapstateEnemyselectionEnemyforcescheckpointenemyselection.EnemyForcesCheckpointEnemySelection;
     type EnemyForcesCheckpointEnemySelection = mapstateEnemyselectionEnemyforcescheckpointenemyselection.EnemyForcesCheckpointEnemySelection;
 
-    // mapstate/enemyselection/enemypatrolenemyselection.js
+    // mapstate/enemyselection/enemypatrolenemyselection.ts
     var EnemyPatrolEnemySelection: typeof mapstateEnemyselectionEnemypatrolenemyselection.EnemyPatrolEnemySelection;
     type EnemyPatrolEnemySelection = mapstateEnemyselectionEnemypatrolenemyselection.EnemyPatrolEnemySelection;
 
-    // mapstate/enemyselection/enemymultieditenemyselection.js
+    // mapstate/enemyselection/enemymultieditenemyselection.ts
     var EnemyMultiEditEnemySelection: typeof mapstateEnemyselectionEnemymultieditenemyselection.EnemyMultiEditEnemySelection;
     type EnemyMultiEditEnemySelection = mapstateEnemyselectionEnemymultieditenemyselection.EnemyMultiEditEnemySelection;
 
-    // mapstate/enemyselection/mdtenemyselection.js
+    // mapstate/enemyselection/mdtenemyselection.ts
     var MDTEnemySelection: typeof mapstateEnemyselectionMdtenemyselection.MDTEnemySelection;
     type MDTEnemySelection = mapstateEnemyselectionMdtenemyselection.MDTEnemySelection;
 
-    // mapstate/enemyselection/selectkillzoneenemyselectionoverpull.js
+    // mapstate/enemyselection/selectkillzoneenemyselectionoverpull.ts
     var SelectKillZoneEnemySelectionOverpull: typeof mapstateEnemyselectionSelectkillzoneenemyselectionoverpull.SelectKillZoneEnemySelectionOverpull;
     type SelectKillZoneEnemySelectionOverpull = mapstateEnemyselectionSelectkillzoneenemyselectionoverpull.SelectKillZoneEnemySelectionOverpull;
 
-    // mapstate/enemyselection/viewkillzoneenemyselection.js
+    // mapstate/enemyselection/viewkillzoneenemyselection.ts
     var ViewKillZoneEnemySelection: typeof mapstateEnemyselectionViewkillzoneenemyselection.ViewKillZoneEnemySelection;
     type ViewKillZoneEnemySelection = mapstateEnemyselectionViewkillzoneenemyselection.ViewKillZoneEnemySelection;
 
@@ -1411,15 +1411,15 @@ declare global {
     var EnemyVisualModifierTruesight: typeof enemyvisualsModifiersModifiertruesight.EnemyVisualModifierTruesight;
     type EnemyVisualModifierTruesight = enemyvisualsModifiersModifiertruesight.EnemyVisualModifierTruesight;
 
-    // mapcontrols/mapcontrol.js
+    // mapcontrols/mapcontrol.ts
     var MapControl: typeof mapcontrolsMapcontrol.MapControl;
     type MapControl = mapcontrolsMapcontrol.MapControl;
 
-    // mapcontrols/addisplaycontrols.js
+    // mapcontrols/addisplaycontrols.ts
     var AdDisplayControls: typeof mapcontrolsAddisplaycontrols.AdDisplayControls;
     type AdDisplayControls = mapcontrolsAddisplaycontrols.AdDisplayControls;
 
-    // mapcontrols/drawcontrols.js
+    // mapcontrols/drawcontrols.ts
     var _originalCreateMiddleMarker: typeof mapcontrolsDrawcontrols._originalCreateMiddleMarker;
     var _originalCheckDisabled: typeof mapcontrolsDrawcontrols._originalCheckDisabled;
     var _withActionIcons: typeof mapcontrolsDrawcontrols._withActionIcons;
@@ -1428,23 +1428,23 @@ declare global {
     var DrawControls: typeof mapcontrolsDrawcontrols.DrawControls;
     type DrawControls = mapcontrolsDrawcontrols.DrawControls;
 
-    // mapcontrols/dungeonspeedrunrequirednpcscontrols.js
+    // mapcontrols/dungeonspeedrunrequirednpcscontrols.ts
     var DungeonSpeedrunRequiredNpcsControls: typeof mapcontrolsDungeonspeedrunrequirednpcscontrols.DungeonSpeedrunRequiredNpcsControls;
     type DungeonSpeedrunRequiredNpcsControls = mapcontrolsDungeonspeedrunrequirednpcscontrols.DungeonSpeedrunRequiredNpcsControls;
 
-    // mapcontrols/echocontrols.js
+    // mapcontrols/echocontrols.ts
     var EchoControls: typeof mapcontrolsEchocontrols.EchoControls;
     type EchoControls = mapcontrolsEchocontrols.EchoControls;
 
-    // mapcontrols/enemyforcescontrols.js
+    // mapcontrols/enemyforcescontrols.ts
     var EnemyForcesControls: typeof mapcontrolsEnemyforcescontrols.EnemyForcesControls;
     type EnemyForcesControls = mapcontrolsEnemyforcescontrols.EnemyForcesControls;
 
-    // mapcontrols/enemyvisualcontrols.js
+    // mapcontrols/enemyvisualcontrols.ts
     var EnemyVisualControls: typeof mapcontrolsEnemyvisualcontrols.EnemyVisualControls;
     type EnemyVisualControls = mapcontrolsEnemyvisualcontrols.EnemyVisualControls;
 
-    // mapcontrols/factiondisplaycontrols.js
+    // mapcontrols/factiondisplaycontrols.ts
     var FactionDisplayControls: typeof mapcontrolsFactiondisplaycontrols.FactionDisplayControls;
     type FactionDisplayControls = mapcontrolsFactiondisplaycontrols.FactionDisplayControls;
 

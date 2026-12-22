@@ -1,4 +1,4 @@
-import {MapContext} from './mapcontext.js';
+import {MapContext} from './mapcontext.ts';
 
 describe('MapContext', () => {
     test('getDungeonTransports_givenDungeonDataCachedWithoutTransports_returnsAnEmptyList', () => {

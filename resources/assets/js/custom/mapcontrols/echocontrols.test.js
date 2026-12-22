@@ -3,7 +3,7 @@
 // Only #rgb / #rrggbb colors may reach those sinks; anything else is replaced by the fallback.
 import {EchoHandler} from '../echo/echohandler.js';
 import {EchoUser} from '../echo/echouser.js';
-import {EchoControls} from './echocontrols.js';
+import {EchoControls} from './echocontrols.ts';
 
 const $ = require('jquery');
 

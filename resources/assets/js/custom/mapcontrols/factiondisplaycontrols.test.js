@@ -1,4 +1,4 @@
-import {FactionDisplayControls} from './factiondisplaycontrols.js';
+import {FactionDisplayControls} from './factiondisplaycontrols.ts';
 
 // Exercises _buildFactionsData on a bare prototype instance (Object.create), same recipe as
 // enemyforcesmanager.test.js.

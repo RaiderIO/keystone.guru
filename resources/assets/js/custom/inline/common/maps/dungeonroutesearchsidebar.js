@@ -1,8 +1,8 @@
 import {c, cookieDefaultAttributes} from '../../../constants.ts';
-import {DungeonRouteSearchEnemySelection} from '../../../mapstate/enemyselection/dungeonroutesearchenemyselection.js';
-import {EnemySelection} from '../../../mapstate/enemyselection/enemyselection.js';
+import {DungeonRouteSearchEnemySelection} from '../../../mapstate/enemyselection/dungeonroutesearchenemyselection.ts';
+import {EnemySelection} from '../../../mapstate/enemyselection/enemyselection.ts';
 import {Enemy} from '../../../models/enemy.ts';
-import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.js';
+import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.ts';
 import {getEnemyMapObjectGroup, getHandlebarsDefaultVariables} from '../../../util.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.js';
 import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.js';

@@ -1,8 +1,8 @@
 // The pull and the map are stubs; the map context and the pull selections are the real ones.
 import {rawMapContext} from '../../../../../test/fixtures/rawMapContext.js';
-import {MapContextLiveSession} from '../../../../mapcontext/mapcontextlivesession.js';
-import {SelectKillZoneEnemySelectionOverpull} from '../../../../mapstate/enemyselection/selectkillzoneenemyselectionoverpull.js';
-import {ViewKillZoneEnemySelection} from '../../../../mapstate/enemyselection/viewkillzoneenemyselection.js';
+import {MapContextLiveSession} from '../../../../mapcontext/mapcontextlivesession.ts';
+import {SelectKillZoneEnemySelectionOverpull} from '../../../../mapstate/enemyselection/selectkillzoneenemyselectionoverpull.ts';
+import {ViewKillZoneEnemySelection} from '../../../../mapstate/enemyselection/viewkillzoneenemyselection.ts';
 import {KillZone} from '../../../../models/killzone.ts';
 import {RowElementKillZone} from './rowelementkillzone.js';
 

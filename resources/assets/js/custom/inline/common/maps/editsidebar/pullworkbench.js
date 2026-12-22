@@ -1,6 +1,6 @@
 import {c} from '../../../../constants.ts';
 import {DungeonMap} from '../../../../dungeonmap.js';
-import {AddKillZoneMapState} from '../../../../mapstate/addkillzonemapstate.js';
+import {AddKillZoneMapState} from '../../../../mapstate/addkillzonemapstate.ts';
 import {MapObject} from '../../../../models/mapobject.ts';
 import {Signalable} from '../../../../signalable.ts';
 

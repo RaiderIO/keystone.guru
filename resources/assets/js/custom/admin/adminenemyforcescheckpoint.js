@@ -1,6 +1,6 @@
 import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {EnemyForcesCheckpointEnemySelection} from '../mapstate/enemyselection/enemyforcescheckpointenemyselection.js';
+import {EnemyForcesCheckpointEnemySelection} from '../mapstate/enemyselection/enemyforcescheckpointenemyselection.ts';
 import {Attribute} from '../models/attribute.ts';
 import {Enemy} from '../models/enemy.ts';
 import {EnemyForcesCheckpoint} from '../models/enemyforcescheckpoint.ts';

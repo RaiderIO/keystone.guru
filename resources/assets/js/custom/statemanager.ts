@@ -1,10 +1,10 @@
 import {c, cookieDefaultAttributes, DISPLAY_TYPE_ALL, DISPLAY_TYPE_DEFAULT, MAP_CONTEXT_TYPE_DUNGEON_EXPLORE, MAP_CONTEXT_TYPE_DUNGEON_ROUTE, MAP_CONTEXT_TYPE_DUNGEON_ROUTE_COMPARE, MAP_CONTEXT_TYPE_DUNGEON_ROUTE_SEARCH, MAP_CONTEXT_TYPE_LIVE_SESSION, MAP_CONTEXT_TYPE_MAPPING_VERSION_EDIT, MAP_FACADE_STYLE_FACADE, MAP_FACADE_STYLE_SPLIT_FLOORS, NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from './constants.ts';
-import {MapContextDungeonExplore} from './mapcontext/mapcontextdungeonexplore.js';
-import {MapContextDungeonRoute} from './mapcontext/mapcontextdungeonroute.js';
-import {MapContextDungeonRouteCompare} from './mapcontext/mapcontextdungeonroutecompare.js';
-import {MapContextDungeonRouteSearch} from './mapcontext/mapcontextdungeonroutesearch.js';
-import {MapContextLiveSession} from './mapcontext/mapcontextlivesession.js';
-import {MapContextMappingVersionEdit} from './mapcontext/mapcontextmappingversionedit.js';
+import {MapContextDungeonExplore} from './mapcontext/mapcontextdungeonexplore.ts';
+import {MapContextDungeonRoute} from './mapcontext/mapcontextdungeonroute.ts';
+import {MapContextDungeonRouteCompare} from './mapcontext/mapcontextdungeonroutecompare.ts';
+import {MapContextDungeonRouteSearch} from './mapcontext/mapcontextdungeonroutesearch.ts';
+import {MapContextLiveSession} from './mapcontext/mapcontextlivesession.ts';
+import {MapContextMappingVersionEdit} from './mapcontext/mapcontextmappingversionedit.ts';
 import {Signalable} from './signalable.ts';
 import type {Floor} from '../types/mapping.d.ts';
 

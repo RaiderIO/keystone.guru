@@ -1,11 +1,11 @@
 import {TEEMING_HIDDEN, TEEMING_VISIBLE, c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {DeleteMapState} from '../mapstate/deletemapstate.js';
-import {EnemyForcesCheckpointEnemySelection} from '../mapstate/enemyselection/enemyforcescheckpointenemyselection.js';
-import {EnemyPatrolEnemySelection} from '../mapstate/enemyselection/enemypatrolenemyselection.js';
-import {EnemySelection} from '../mapstate/enemyselection/enemyselection.js';
-import {MDTEnemySelection} from '../mapstate/enemyselection/mdtenemyselection.js';
-import {MapObjectMapState} from '../mapstate/mapobjectmapstate.js';
+import {DeleteMapState} from '../mapstate/deletemapstate.ts';
+import {EnemyForcesCheckpointEnemySelection} from '../mapstate/enemyselection/enemyforcescheckpointenemyselection.ts';
+import {EnemyPatrolEnemySelection} from '../mapstate/enemyselection/enemypatrolenemyselection.ts';
+import {EnemySelection} from '../mapstate/enemyselection/enemyselection.ts';
+import {MDTEnemySelection} from '../mapstate/enemyselection/mdtenemyselection.ts';
+import {MapObjectMapState} from '../mapstate/mapobjectmapstate.ts';
 import {Enemy} from '../models/enemy.ts';
 import {MapObject} from '../models/mapobject.ts';
 import {StateManager} from '../statemanager.ts';

@@ -1,7 +1,7 @@
-import {MapObjectMapState} from '../mapobjectmapstate.js';
-import {MapState} from '../mapstate.js';
-import {EditKillZoneEnemySelection} from './editkillzoneenemyselection.js';
-import {EnemySelection} from './enemyselection.js';
+import {MapObjectMapState} from '../mapobjectmapstate.ts';
+import {MapState} from '../mapstate.ts';
+import {EditKillZoneEnemySelection} from './editkillzoneenemyselection.ts';
+import {EnemySelection} from './enemyselection.ts';
 
 // The "changes you made may not be saved" browser dialog used to fire for _any_ active MapState on an
 // editable map (#4365) - having a pull selected was enough, which is the normal state while shift+clicking

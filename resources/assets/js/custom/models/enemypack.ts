@@ -1,6 +1,6 @@
 import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
-import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.js';
+import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.ts';
 import {EnemyPackVisual} from '../polylinevisuals/enemypackvisual.ts';
 import {StateManager} from '../statemanager.ts';
 import {getFormattedPercentage} from '../util.ts';
