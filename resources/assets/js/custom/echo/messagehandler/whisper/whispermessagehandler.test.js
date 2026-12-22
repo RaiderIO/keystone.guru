@@ -2,9 +2,9 @@
 // presence member id onto each client event as user_id, which pusher-js hands to the bound callback as
 // metadata.user_id; the handlers resolve the sender from that member and never from the payload.
 
-import {MousePositionHandler} from './mouseposition.js';
-import {ViewPortHandler} from './viewport.js';
-import {MousePositionMessage} from '../../message/whisper/mouseposition.js';
+import {MousePositionHandler} from './mouseposition.ts';
+import {ViewPortHandler} from './viewport.ts';
+import {MousePositionMessage} from '../../message/whisper/mouseposition.ts';
 
 const OWN_PUBLIC_KEY = 'own-key';
 const ALICE_PUBLIC_KEY = 'alice-key';

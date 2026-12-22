@@ -1,8 +1,8 @@
 // The "changed by"/"deleted by" notifications are rendered as HTML (Noty sets them through innerHTML),
 // while the user name and the object's text come from another user.
 
-import {ModelChangedHandler} from './modelchangedhandler.js';
-import {ModelDeletedHandler} from './modeldeletedhandler.js';
+import {ModelChangedHandler} from './modelchangedhandler.ts';
+import {ModelDeletedHandler} from './modeldeletedhandler.ts';
 
 global.Handlebars = require('handlebars');
 

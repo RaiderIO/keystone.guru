@@ -1,5 +1,5 @@
-import {MessageHandler} from '../../../messagehandler.js';
-import {NpcChangedHandler} from './changed.js';
+import {MessageHandler} from '../../../messagehandler.ts';
+import {NpcChangedHandler} from './changed.ts';
 
 // ---------------------------------------------------------------------------
 // Regression coverage for #4376. Bugs in NpcChangedHandler.onReceive():

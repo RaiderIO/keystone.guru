@@ -1,8 +1,8 @@
 // A connected user's color arrives from the server (presence channel and user-color-changed
 // payloads) and is written into a <style> element and into the EchoUser that templates render.
 // Only #rgb / #rrggbb colors may reach those sinks; anything else is replaced by the fallback.
-import {EchoHandler} from '../echo/echohandler.js';
-import {EchoUser} from '../echo/echouser.js';
+import {EchoHandler} from '../echo/echohandler.ts';
+import {EchoUser} from '../echo/echouser.ts';
 import {EchoControls} from './echocontrols.ts';
 
 const $ = require('jquery');

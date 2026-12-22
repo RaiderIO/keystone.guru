@@ -1,4 +1,4 @@
-import {RouteReplacedHandler} from './routereplaced.js';
+import {RouteReplacedHandler} from './routereplaced.ts';
 
 // What is under test is that a viewer of the live session is told to reload once an upgrade draft replaced the route
 // the page loaded.
