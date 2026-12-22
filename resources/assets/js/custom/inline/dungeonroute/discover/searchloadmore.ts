@@ -4,8 +4,7 @@ import {InlineCode} from '../../inlinecode.ts';
 export interface DungeonRouteDiscoverSearchLoadMoreOptions {
     routeContainerListSelector: string;
     routeLoadMoreSelector: string;
-    /** Never set: common/search/loadmore passes routeLoaderSelector instead. */
-    loaderSelector?: string;
+    loaderSelector: string;
     category: string;
     loadMoreOffset: number;
     loadMoreCount: number;
@@ -19,8 +18,6 @@ export class DungeonRouteDiscoverSearchLoadMore extends InlineCode {
     declare searchHandler: SearchHandlerDungeonRouteCategory;
 
     activate() {
-        let self = this;
-
         this.searchHandler = new SearchHandlerDungeonRouteCategory(
             this.options.routeContainerListSelector,
             this.options.routeLoadMoreSelector,
@@ -32,12 +29,6 @@ export class DungeonRouteDiscoverSearchLoadMore extends InlineCode {
                     gameVersion: this.options.gameVersion.id,
                     dungeon: this.options.dungeon?.id ?? null,
                 },
-                beforeSend: function () {
-                    $(self.options.loaderSelector!).show();
-                },
-                complete: function () {
-                    $(self.options.loaderSelector!).hide();
-                }
             });
     }
 }
