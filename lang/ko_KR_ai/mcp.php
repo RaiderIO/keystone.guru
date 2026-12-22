@@ -3,7 +3,6 @@
 return [
     'error' => [
         'unauthenticated'                   => '인증되지 않았습니다. OAuth 액세스 토큰으로 연결하세요.',
-        'feature_inactive'                  => '이 계정에서는 keystone.guru MCP 서버를 사용할 수 없습니다.',
         'missing_scope'                     => '액세스 토큰에 이 도구에 필요한 :scope 권한 범위가 없습니다. 다시 연결하여 권한을 부여하세요.',
         'rate_limited'                      => '이 도구에 대한 요청이 너무 많습니다. :seconds초 후에 다시 시도하세요.',
         'request_refused'                   => '요청이 거부되었습니다.',

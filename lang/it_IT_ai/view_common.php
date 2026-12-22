@@ -519,6 +519,7 @@ return [
                     'enemy_display_type'       => 'Visivi',
                     'enemy_display_type_title' => 'Visivi',
                     'enemy_skippable'          => 'Saltabile',
+                    'enemy_worth'              => '',
                     'enemy_group'              => 'Gruppo',
                 ],
                 'floor_switch' => [
@@ -704,6 +705,15 @@ return [
                 'add_kill_area'    => 'Aggiungi area di uccisione',
                 'remove_kill_area' => 'Rimuovi area di uccisione',
                 'delete_killzone'  => 'Elimina pull',
+            ],
+            'enemyworthlegend' => [
+                'label'   => '',
+                'great'   => '',
+                'good'    => '',
+                'average' => '',
+                'poor'    => '',
+                'bad'     => '',
+                'none'    => '',
             ],
             'routelegend' => [
                 'label'             => 'Percorsi sulla mappa',

@@ -211,6 +211,7 @@ return [
             'patreon_error_occurred'  => 'Произошла ошибка на стороне Patreon. Пожалуйста, попробуйте позже.',
             'internal_error_occurred' => 'Произошла ошибка при обработке ответа Patreon - он, похоже, поврежден. Ошибка была зарегистрирована и будет устранена. Пожалуйста, попробуйте позже.',
             'link_cancelled'          => 'Привязка Вашего аккаунта Patreon была отменена.',
+            'email_not_verified'      => '',
         ],
     ],
     'dungeonroutecollection' => [

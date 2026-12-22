@@ -3,7 +3,6 @@
 return [
     'error' => [
         'unauthenticated'                   => 'Non authentifié. Connectez-vous avec un jeton d\'accès OAuth.',
-        'feature_inactive'                  => 'Le serveur MCP de keystone.guru n\'est pas disponible pour votre compte.',
         'missing_scope'                     => 'Il manque à votre jeton d\'accès l\'autorisation :scope requise par cet outil. Reconnectez-vous et accordez-la.',
         'rate_limited'                      => 'Trop de requêtes pour cet outil. Réessayez dans :seconds s.',
         'request_refused'                   => 'La requête a été refusée.',

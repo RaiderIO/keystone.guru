@@ -30,6 +30,7 @@ return [
     'admin_delete_only_super_admins_may_delete_admins' => 'Nur Super-Admins dürfen einen Admin löschen.',
     'create_global_map_icon_admin_only'                => 'Nur Administratoren dürfen Kartensymbole erstellen, die keiner Route zugeordnet sind.',
     'update_map_icon_admin_only'                       => 'Nur Administratoren dürfen Kartensymbole ändern, die keiner Route oder keinem Team zugeordnet sind.',
+    'manage_team_tags_moderator_only'                  => '',
     'update_team_map_icon_collaborator_only'           => 'Nur Mitarbeiter eines Teams dürfen die Kartensymbole dieses Teams ändern.',
     'delete_map_icon_admin_only'                       => 'Nur Administratoren dürfen Kartensymbole löschen, die keiner Route zugeordnet sind.',
 

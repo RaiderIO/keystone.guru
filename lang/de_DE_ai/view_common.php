@@ -519,6 +519,7 @@ return [
                     'enemy_display_type'       => 'Visualisierungen',
                     'enemy_display_type_title' => 'Visualisierungen',
                     'enemy_skippable'          => 'Überspringbar',
+                    'enemy_worth'              => '',
                     'enemy_group'              => 'Gruppe',
                 ],
                 'floor_switch' => [
@@ -704,6 +705,15 @@ return [
                 'add_kill_area'    => 'Tötungsbereich hinzufügen',
                 'remove_kill_area' => 'Tötungsbereich entfernen',
                 'delete_killzone'  => 'Zug löschen',
+            ],
+            'enemyworthlegend' => [
+                'label'   => '',
+                'great'   => '',
+                'good'    => '',
+                'average' => '',
+                'poor'    => '',
+                'bad'     => '',
+                'none'    => '',
             ],
             'routelegend' => [
                 'label'             => 'Routen auf der Karte',

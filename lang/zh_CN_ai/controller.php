@@ -211,6 +211,7 @@ return [
             'patreon_error_occurred'  => 'Patreon发生错误。请稍后再试。',
             'internal_error_occurred' => '处理Patreon响应时发生错误 - 它似乎格式不正确。错误已记录，将会被处理。请稍后再试。',
             'link_cancelled'          => '您的 Patreon 账户链接已取消。',
+            'email_not_verified'      => '',
         ],
     ],
     'dungeonroutecollection' => [

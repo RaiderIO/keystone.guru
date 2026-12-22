@@ -519,6 +519,7 @@ return [
                     'enemy_display_type'       => 'Visuels',
                     'enemy_display_type_title' => 'Visuels',
                     'enemy_skippable'          => 'Évitable',
+                    'enemy_worth'              => '',
                     'enemy_group'              => 'Groupe',
                 ],
                 'floor_switch' => [
@@ -704,6 +705,15 @@ return [
                 'add_kill_area'    => 'Ajouter une zone de suppression',
                 'remove_kill_area' => 'Retirer la zone de suppression',
                 'delete_killzone'  => 'Supprimer la suppression',
+            ],
+            'enemyworthlegend' => [
+                'label'   => '',
+                'great'   => '',
+                'good'    => '',
+                'average' => '',
+                'poor'    => '',
+                'bad'     => '',
+                'none'    => '',
             ],
             'routelegend' => [
                 'label'             => 'Itinéraires sur la carte',

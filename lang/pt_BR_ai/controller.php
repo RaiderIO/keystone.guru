@@ -211,6 +211,7 @@ return [
             'patreon_error_occurred'  => 'Ocorreu um erro no lado do Patreon. Por favor, tente novamente mais tarde.',
             'internal_error_occurred' => 'Ocorreu um erro ao processar a resposta do Patreon - parece estar malformada. O erro foi registrado e será tratado. Por favor, tente novamente mais tarde.',
             'link_cancelled'          => 'A vinculação da sua conta do Patreon foi cancelada.',
+            'email_not_verified'      => '',
         ],
     ],
     'dungeonroutecollection' => [

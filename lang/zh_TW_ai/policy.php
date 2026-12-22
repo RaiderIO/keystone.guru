@@ -30,6 +30,7 @@ return [
     'admin_delete_only_super_admins_may_delete_admins' => '',
     'create_global_map_icon_admin_only'                => '',
     'update_map_icon_admin_only'                       => '',
+    'manage_team_tags_moderator_only'                  => '',
     'update_team_map_icon_collaborator_only'           => '',
     'delete_map_icon_admin_only'                       => '',
 

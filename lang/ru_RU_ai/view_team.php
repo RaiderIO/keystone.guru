@@ -12,7 +12,6 @@ return [
             'invite_code_share_warning'                  => 'Будьте осторожны, с кем вы делитесь ссылкой-приглашением, любой, у кого есть ссылка, может присоединиться к вашей команде!',
             'copy_to_clipboard_title'                    => 'Копировать в буфер обмена',
             'refresh_invite_link_title'                  => 'Обновить ссылку-приглашение',
-            'default_role'                               => 'Роль по умолчанию',
             'ad_free_giveaway_description_not_available' => 'Подписка на :patreon позволяет вам подарить до :max безрекламных впечатлений любому участнику команды.',
             'ad_free_giveaway_description_available'     => 'Спасибо за подписку на :patreon от Keystone.guru! Вы можете подарить :current больше безрекламных впечатлений любому участнику команды.',
         ],

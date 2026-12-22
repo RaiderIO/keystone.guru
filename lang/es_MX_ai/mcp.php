@@ -3,7 +3,6 @@
 return [
     'error' => [
         'unauthenticated'                   => 'No autenticado. Conéctate con un token de acceso OAuth.',
-        'feature_inactive'                  => 'El servidor MCP de keystone.guru no está disponible para tu cuenta.',
         'missing_scope'                     => 'A tu token de acceso le falta el permiso :scope que necesita esta herramienta. Vuelve a conectarte y concédelo.',
         'rate_limited'                      => 'Demasiadas solicitudes para esta herramienta. Inténtalo de nuevo en :seconds s.',
         'request_refused'                   => 'Se rechazó la solicitud.',

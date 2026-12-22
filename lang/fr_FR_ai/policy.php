@@ -30,6 +30,7 @@ return [
     'admin_delete_only_super_admins_may_delete_admins' => 'Seuls les super administrateurs peuvent supprimer un administrateur.',
     'create_global_map_icon_admin_only'                => 'Seuls les administrateurs peuvent créer des icônes de carte qui ne sont rattachées à aucune route.',
     'update_map_icon_admin_only'                       => 'Seuls les administrateurs peuvent modifier des icônes de carte qui ne sont rattachées à aucune route ou équipe.',
+    'manage_team_tags_moderator_only'                  => '',
     'update_team_map_icon_collaborator_only'           => 'Seuls les collaborateurs d\'une équipe peuvent modifier les icônes de carte de cette équipe.',
     'delete_map_icon_admin_only'                       => 'Seuls les administrateurs peuvent supprimer des icônes de carte qui ne sont rattachées à aucune route.',
 

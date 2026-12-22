@@ -3,7 +3,6 @@
 return [
     'error' => [
         'unauthenticated'                   => '未通过身份验证。请使用 OAuth 访问令牌连接。',
-        'feature_inactive'                  => 'keystone.guru MCP 服务器对您的账户不可用。',
         'missing_scope'                     => '您的访问令牌缺少此工具所需的 :scope 权限范围。请重新连接并授予该权限。',
         'rate_limited'                      => '此工具的请求过多。请在 :seconds 秒后重试。',
         'request_refused'                   => '请求被拒绝。',
