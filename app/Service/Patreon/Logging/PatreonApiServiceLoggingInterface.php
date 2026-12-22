@@ -10,12 +10,12 @@ use Monolog\Level;
 /**
  * @method void getIdentityStart()
  * @method void getIdentityIncludedNotFound()
- * @method void getIdentityUpdatedEmailAddress(?string $email)
- * @method void getIdentityEnd(array<string, mixed> $identityResponse)
+ * @method void getIdentityUpdatedEmailAddress(string $memberId)
+ * @method void getIdentityEnd(bool $hasErrors, int $includedCount)
  * @method void getCampaignTiersAndBenefitsStart()
  * @method void getCampaignMembersStart()
  * @method void getAllPagesPageNr(int $count)
- * @method void getAllPagesUnknownResponse(mixed $response)
+ * @method void getAllPagesUnknownResponse(string $responseType, int $responseLength)
  * @method void getAllPagesError(array<int, mixed> $errors)
  */
 #[LogEvent('getIdentityStart')]

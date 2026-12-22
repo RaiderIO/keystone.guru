@@ -9,6 +9,9 @@ use Patreon\OAuth;
 
 class PatreonApiService implements PatreonApiServiceInterface
 {
+    /** Stands in for the errors of an answer with an error status that names none. */
+    private const array UNNAMED_ERRORS = [['detail' => 'Patreon answered with an error status or not at all']];
+
     public function __construct(private readonly PatreonApiServiceLoggingInterface $log)
     {
     }
@@ -22,7 +25,8 @@ class PatreonApiService implements PatreonApiServiceInterface
         $identityResponse = null;
 
         try {
-            $identityResponse = $this->getApiClient($accessToken)->get_data(
+            $identityResponse = $this->decodeResponse($this->request(
+                $this->getApiClient($accessToken),
                 sprintf(
                     'identity?include=memberships,memberships.campaign,memberships.currently_entitled_tiers' .
                     '&%s=email,first_name,full_name,image_url,last_name,thumb_url,url,vanity,is_email_verified' .
@@ -30,7 +34,7 @@ class PatreonApiService implements PatreonApiServiceInterface
                     urlencode('fields[user]'),
                     urlencode('fields[member]'),
                 ),
-            );
+            ));
 
             if (!isset($identityResponse['errors'])) {
                 if (!isset($identityResponse['included'])) {
@@ -42,14 +46,14 @@ class PatreonApiService implements PatreonApiServiceInterface
                     foreach ($identityResponse['included'] as &$included) {
                         if ($included['type'] === 'member') {
                             $included['attributes']['email'] = $identityResponse['data']['attributes']['email'] ?? null;
-                            $this->log->getIdentityUpdatedEmailAddress(email: $included['attributes']['email']);
+                            $this->log->getIdentityUpdatedEmailAddress(memberId: $included['id']);
                         }
                     }
                     unset($included);
                 }
             }
         } finally {
-            $this->log->getIdentityEnd(identityResponse: $identityResponse);
+            $this->log->getIdentityEnd(hasErrors: isset($identityResponse['errors']), includedCount: count($identityResponse['included'] ?? []));
         }
 
         return $identityResponse;
@@ -113,7 +117,7 @@ class PatreonApiService implements PatreonApiServiceInterface
      */
     public function getAccessTokenFromRefreshToken(string $refreshToken): array
     {
-        return $this->getOAuthClient()->refresh_token($refreshToken, '');
+        return $this->decodeResponse($this->getOAuthClient()->refresh_token($refreshToken, ''));
     }
 
     /**
@@ -121,7 +125,20 @@ class PatreonApiService implements PatreonApiServiceInterface
      */
     public function getAccessTokenFromCode(string $code, string $redirectUrl): array
     {
-        return $this->getOAuthClient()->get_tokens($code, $redirectUrl);
+        return $this->decodeResponse($this->getOAuthClient()->get_tokens($code, $redirectUrl));
+    }
+
+    protected function getOAuthClient(): OAuth
+    {
+        $client_id     = config('keystoneguru.patreon.oauth.client_id');
+        $client_secret = config('keystoneguru.patreon.oauth.secret');
+
+        return new OAuth($client_id, $client_secret);
+    }
+
+    protected function getApiClient(string $accessToken): API
+    {
+        return new API($accessToken);
     }
 
     /**
@@ -144,11 +161,14 @@ class PatreonApiService implements PatreonApiServiceInterface
         $count = 0;
         do {
             $this->log->getAllPagesPageNr(count: $count);
-            $pageResult       = $apiClient->get_data($next);
+            $pageResult       = $this->request($apiClient, $next);
             $originalResponse = $pageResult;
             // Insane workaround if you get a 4xx error it won't do json_decode
             if (is_string($pageResult)) {
                 $pageResult = json_decode($pageResult, true);
+                if (is_array($pageResult)) {
+                    $pageResult['errors'] ??= self::UNNAMED_ERRORS;
+                }
             }
 
             $count++;
@@ -157,7 +177,7 @@ class PatreonApiService implements PatreonApiServiceInterface
                 $next      = null;
                 $truncated = true;
                 $errors[]  = ['detail' => sprintf('Page %d of "%s" could not be decoded', $count, $suffix)];
-                $this->log->getAllPagesUnknownResponse(response: $originalResponse);
+                $this->log->getAllPagesUnknownResponse(responseType: get_debug_type($originalResponse), responseLength: is_string($originalResponse) ? strlen($originalResponse) : 0);
             } elseif (!isset($pageResult['errors'])) {
                 $requestResult = $pageResult;
 
@@ -212,16 +232,36 @@ class PatreonApiService implements PatreonApiServiceInterface
         );
     }
 
-    private function getOAuthClient(): OAuth
+    /**
+     * Sends the request to Patreon every time; the library on its own repeats an answer it already has.
+     */
+    private function request(API $apiClient, string $suffix): mixed
     {
-        $client_id     = config('keystoneguru.patreon.oauth.client_id');
-        $client_secret = config('keystoneguru.patreon.oauth.secret');
+        API::$request_cache = [];
 
-        return new OAuth($client_id, $client_secret);
+        try {
+            return $apiClient->get_data($suffix);
+        } finally {
+            API::$request_cache = [];
+        }
     }
 
-    protected function getApiClient(string $accessToken): API
+    /**
+     * Patreon's answer as an array that carries `errors` when the request failed. For an error status the library
+     * hands over the raw body, and for a request that got no answer null or false.
+     *
+     * @return array<string, mixed>
+     */
+    private function decodeResponse(mixed $response): array
     {
-        return new API($accessToken);
+        if (is_array($response)) {
+            return $response;
+        }
+
+        $decoded = is_string($response) ? json_decode($response, true) : null;
+        $result  = is_array($decoded) ? $decoded : [];
+        $result['errors'] ??= self::UNNAMED_ERRORS;
+
+        return $result;
     }
 }
