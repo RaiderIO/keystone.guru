@@ -261,9 +261,10 @@ export class EchoControls extends MapControl {
      */
     _removeUser(user: EchoUser) {
         console.assert(this instanceof EchoControls, 'this is not EchoControls', this);
-        // Remove elements associated with the user
-        $(`.echo_user_${user.public_key}`).remove();
         $(`#style_echo_user_${user.public_key}`).remove();
+
+        // Rebuild the list, since a user from the overflow menu may take the place of the one that left
+        this._refreshVisual();
     }
 
     /**
