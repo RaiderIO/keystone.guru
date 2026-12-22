@@ -173,6 +173,7 @@ return [
             'close'                    => 'Close',
             'source_mine'              => 'Your routes',
             'source_mine_without_team' => 'Your routes that are not in a team yet',
+            'unpublished_team_note'    => 'Adding an unpublished route shares it with the team. If it does not kill every required enemy, your team only sees it once you publish it.',
             'title_search'             => 'Title',
             'title_search_placeholder' => 'Search by title',
             'loading'                  => 'Loading routes...',

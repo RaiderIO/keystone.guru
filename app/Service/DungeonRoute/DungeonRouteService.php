@@ -2,6 +2,7 @@
 
 namespace App\Service\DungeonRoute;
 
+use App\Http\Controllers\Traits\ChangesDungeonRoute;
 use App\Jobs\RefreshEnemyForces;
 use App\Jobs\UpgradeDungeonRouteMappingVersion;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -9,6 +10,7 @@ use App\Models\DungeonRoute\DungeonRouteScheduledPublish;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\PublishedState;
+use App\Models\User;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteEnemyRaidMarkerRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
@@ -24,6 +26,8 @@ use Illuminate\Support\Facades\Gate;
 
 readonly class DungeonRouteService implements DungeonRouteServiceInterface
 {
+    use ChangesDungeonRoute;
+
     private const int POPULARITY_UPDATE_CHUNK_SIZE = 1000;
 
     public function __construct(
@@ -326,6 +330,27 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
         }
 
         return $publishedCount;
+    }
+
+    public function publishToTeam(DungeonRoute $dungeonRoute, User $user): bool
+    {
+        if ($dungeonRoute->published_state_id !== PublishedState::ALL[PublishedState::UNPUBLISHED]) {
+            return true;
+        }
+
+        if (Gate::forUser($user)->denies('publish', [$dungeonRoute, PublishedState::TEAM])) {
+            return false;
+        }
+
+        $beforeDungeonRoute = clone $dungeonRoute;
+
+        $dungeonRoute->published_state_id = PublishedState::ALL[PublishedState::TEAM];
+        // Joining a team is not an edit of the route
+        DungeonRoute::withoutTimestamps(static fn(): bool => $dungeonRoute->save());
+
+        $this->dungeonRouteChanged($dungeonRoute->load('team'), $beforeDungeonRoute, $dungeonRoute);
+
+        return true;
     }
 
     /**

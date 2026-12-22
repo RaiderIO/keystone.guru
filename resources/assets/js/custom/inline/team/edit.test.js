@@ -213,6 +213,25 @@ describe('TeamEdit route picker host', () => {
         expect(context._undoAddRoutes).toHaveBeenCalledExactlyOnceWith(['a', 'b']);
     });
 
+    it.each([
+        [['b'], 'warning', 'js.team_add_routes_successful:2<br>js.team_add_routes_unpublished_one:1'],
+        [['a', 'b'], 'warning', 'js.team_add_routes_successful:2<br>js.team_add_routes_unpublished_many:2'],
+        [[], 'success', 'js.team_add_routes_successful:2'],
+    ])('_onRoutesAdded_givenUnpublishedRoutes%j_showsA%sSayingHowManyTheTeamCannotSee', (unpublishedPublicKeys, expectedType, expectedText) => {
+        // Arrange - nothing beyond the translation stub
+
+        // Act
+        TeamEdit.prototype._onRoutesAdded.call(buildContext(), {
+            publicKeys: ['a', 'b'],
+            response: {public_keys: ['a', 'b'], unpublished_public_keys: unpublishedPublicKeys},
+        });
+
+        // Assert
+        expect(notifications).toHaveLength(1);
+        expect(shownTexts(notifications, expectedType)).toEqual([expectedText]);
+        expect(notifications[0].buttons[0].text).toBe('js.team_add_routes_undo_label');
+    });
+
     it('_getRoutesAddedText_givenSeveralRoutes_returnsTheCountedText', () => {
         // Arrange - nothing beyond the translation stub
 
@@ -386,5 +405,220 @@ describe('TeamEdit destructive confirms', () => {
             ...DANGER_BUTTONS,
         });
         expect(context._removeUserFromTeam).toHaveBeenCalledExactlyOnceWith(1);
+    });
+});
+
+describe('TeamEdit members table', () => {
+    const jQuery = require('jquery');
+
+    let previousGlobals;
+    let notifications;
+
+    /**
+     * @param {Object} options
+     * @returns {Object}
+     */
+    function buildContext(options = {}) {
+        return Object.assign(Object.create(TeamEdit.prototype), {
+            options: {
+                teamPublicKey: 'team123',
+                teamMembersTableSelector: '#team_members_table',
+                currentUserName: 'Oda',
+                data: [{user_id: 1, name: 'Oda', role: 'moderator'}, {user_id: 2, name: 'Pim', role: 'member'}],
+                ...options,
+            },
+            _dt: null,
+        });
+    }
+
+    /**
+     * Fills the table the way a draw or a rebuild does: with rows that were not there when the handlers were bound.
+     */
+    function drawRow() {
+        document.querySelector('#team_members_table').innerHTML = `
+            <tbody><tr><td>
+                <select class="role_selection" data-username="Pim"><option value="member"></option><option value="collaborator"></option></select>
+                <a class="ad_free_giveaway_add" data-userid="2"></a>
+                <a class="ad_free_giveaway_remove" data-userid="2"></a>
+                <a class="remove_user_btn" data-userid="2"></a>
+                <a class="leave_team_btn" data-userid="2"></a>
+            </td></tr></tbody>`;
+    }
+
+    beforeEach(() => {
+        previousGlobals = {
+            $:                    globalThis.$,
+            Noty:                 globalThis.Noty,
+            lang:                 globalThis.lang,
+            refreshSelectPickers: globalThis.refreshSelectPickers,
+            templates:            globalThis.Handlebars.templates,
+            isUserAdmin:          globalThis.isUserAdmin,
+            csrfToken:            globalThis.csrfToken,
+            getState:             globalThis.getState,
+        };
+        globalThis.$                    = jQuery;
+        globalThis.lang                 = {get: (key) => key, getLocale: () => 'en_US'};
+        globalThis.refreshSelectPickers = vi.fn();
+        globalThis.isUserAdmin          = false;
+        globalThis.csrfToken            = '';
+        globalThis.getState             = () => false;
+        notifications                   = installFakeNoty();
+        document.body.innerHTML         = '<table id="team_members_table"></table>';
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        globalThis.Handlebars.templates = previousGlobals.templates;
+        delete previousGlobals.templates;
+        Object.assign(globalThis, previousGlobals);
+        document.body.innerHTML = '';
+    });
+
+    it('_bindTeamMembersTable_givenRowsDrawnLater_savesARoleChange', () => {
+        // Arrange
+        const context = buildContext();
+        context._changeRole = vi.fn();
+        TeamEdit.prototype._bindTeamMembersTable.call(context);
+        drawRow();
+
+        // Act
+        jQuery('.role_selection').val('collaborator').trigger('change');
+
+        // Assert
+        expect(context._changeRole).toHaveBeenCalledExactlyOnceWith('Pim', 'collaborator');
+    });
+
+    it.each([
+        ['remove_user_btn', '_confirmRemoveMember', [2]],
+        ['leave_team_btn', '_confirmLeaveTeam', [2]],
+        ['ad_free_giveaway_add', '_grantAdFreeGiveaway', [2, true, expect.any(Element)]],
+        ['ad_free_giveaway_remove', '_grantAdFreeGiveaway', [2, false, expect.any(Element)]],
+    ])('_bindTeamMembersTable_givenRowsDrawnLater_handlesAClickOn_%s', (className, handler, expectedArguments) => {
+        // Arrange
+        const context = buildContext();
+        context[handler] = vi.fn();
+        TeamEdit.prototype._bindTeamMembersTable.call(context);
+        drawRow();
+
+        // Act
+        jQuery(`.${className}`).trigger('click');
+
+        // Assert
+        expect(context[handler]).toHaveBeenCalledExactlyOnceWith(...expectedArguments);
+    });
+
+    it('_bindTeamMembersTable_givenADraw_stylesTheDropdownsOfTheNewRows', () => {
+        // Arrange
+        TeamEdit.prototype._bindTeamMembersTable.call(buildContext());
+
+        // Act
+        jQuery('#team_members_table').trigger('draw.dt');
+
+        // Assert
+        expect(globalThis.refreshSelectPickers).toHaveBeenCalledTimes(1);
+    });
+
+    it('_changeRole_givenItSaves_remembersTheRoleForTheNextRebuild', () => {
+        // Arrange
+        const context = buildContext();
+        const ajax = vi.spyOn(jQuery, 'ajax').mockImplementation((settings) => {
+            settings.success();
+
+            return jQuery.Deferred().resolve().promise();
+        });
+
+        // Act
+        TeamEdit.prototype._changeRole.call(context, 'Pim', 'collaborator');
+
+        // Assert
+        expect(ajax.mock.calls[0][0]).toMatchObject({
+            type: 'PUT',
+            url:  '/ajax/team/team123/changerole',
+            data: {username: 'Pim', role: 'collaborator'},
+        });
+        expect(context.options.data.map(member => member.role)).toEqual(['moderator', 'collaborator']);
+        expect(shownTexts(notifications, 'success')).toEqual(['js.change_role_success']);
+    });
+
+    it('_changeRole_givenItFails_redrawsTheRowsWithTheRoleTheMemberStillHas', () => {
+        // Arrange
+        const context = buildContext();
+        const draw = vi.fn();
+        const invalidate = vi.fn(() => ({draw}));
+        context._dt = {rows: () => ({invalidate})};
+        vi.spyOn(jQuery, 'ajax').mockImplementation(() => jQuery.Deferred().reject().promise());
+
+        // Act
+        TeamEdit.prototype._changeRole.call(context, 'Pim', 'collaborator');
+
+        // Assert
+        expect(context.options.data[1].role).toBe('member');
+        expect(invalidate).toHaveBeenCalledTimes(1);
+        expect(draw).toHaveBeenCalledExactlyOnceWith(false);
+    });
+
+    it.each([
+        [true, 'js.ad_free_giveaway_add_failed'],
+        [false, 'js.ad_free_giveaway_remove_failed'],
+    ])('_grantAdFreeGiveaway_givenTheRequestFails_showsAnError (add: %s)', (add, expectedText) => {
+        // Arrange - the settings run through jQuery itself, which only calls the callbacks it knows
+        class FailingXhr {
+            open() {}
+
+            setRequestHeader() {}
+
+            getAllResponseHeaders() {
+                return '';
+            }
+
+            abort() {}
+
+            send() {
+                this.status = 403;
+                this.statusText = 'Forbidden';
+                this.responseText = '{}';
+                this.onload();
+            }
+        }
+        const previousXhr = jQuery.ajaxSettings.xhr;
+        jQuery.ajaxSettings.xhr = () => new FailingXhr();
+        const trigger = document.createElement('a');
+
+        try {
+            // Act
+            TeamEdit.prototype._grantAdFreeGiveaway.call(buildContext(), 2, add, trigger);
+
+            // Assert
+            expect(shownTexts(notifications, 'error')).toEqual([expectedText]);
+        } finally {
+            jQuery.ajaxSettings.xhr = previousXhr;
+        }
+    });
+
+    it('_renderAssignableRoles_givenARoleTheUserMayNotChange_showsThatRole', () => {
+        // Arrange
+        const template = vi.fn(() => 'rendered');
+        globalThis.Handlebars.templates = {team_member_table_permissions_self_template: template};
+
+        // Act
+        const result = TeamEdit.prototype._renderAssignableRoles.call(buildContext(), {name: 'Oda', role: 'moderator', assignable_roles: []});
+
+        // Assert
+        expect(result).toBe('rendered');
+        expect(template.mock.calls[0][0]).toMatchObject({icon: 'fa-user-cog', label: 'js.team_moderator', self: true});
+    });
+
+    it('_renderAssignableRoles_givenARoleTheUserMayChange_offersEveryAssignableRole', () => {
+        // Arrange
+        const template = vi.fn(() => 'rendered');
+        globalThis.Handlebars.templates = {team_member_table_permissions_template: template};
+
+        // Act
+        TeamEdit.prototype._renderAssignableRoles.call(buildContext(), {name: 'Pim', role: 'member', assignable_roles: ['collaborator', 'member']});
+
+        // Assert
+        const variables = template.mock.calls[0][0];
+        expect(variables).toMatchObject({username: 'Pim', role: 'member', self: false});
+        expect(variables.roles.map(role => role.name)).toEqual(['collaborator', 'member']);
     });
 });

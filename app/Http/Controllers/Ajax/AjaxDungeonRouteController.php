@@ -223,19 +223,21 @@ class AjaxDungeonRouteController extends Controller
                 if ($available === 1) {
                     $routes = $routes->whereNull('team_id');
                     $routes = $routes->where('author_id', $user->id);
+                    // A draft follows the route it upgrades, it never joins a team by itself
+                    $routes = $routes->whereNull('upgrade_of_dungeon_route_id');
                 } else {
                     // Where the route is part of the requested team
                     $routes = $routes->where('team_id', $team->id);
+                    $routes = $routes->whereIn(
+                        'published_state_id',
+                        [
+                            PublishedState::ALL[PublishedState::TEAM],
+                            PublishedState::ALL[PublishedState::WORLD_WITH_LINK],
+                            PublishedState::ALL[PublishedState::WORLD],
+                        ],
+                    );
                 }
 
-                $routes = $routes->whereIn(
-                    'published_state_id',
-                    [
-                        PublishedState::ALL[PublishedState::TEAM],
-                        PublishedState::ALL[PublishedState::WORLD_WITH_LINK],
-                        PublishedState::ALL[PublishedState::WORLD],
-                    ],
-                );
                 //                $routes = $routes->whereHas('teams', function ($query) use (&$user, $teamId) {
                 //                    /** @var $query Builder */
                 //                    $query->where('team_dungeon_routes.team_id', $teamId);

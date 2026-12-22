@@ -166,6 +166,12 @@ $inlineOptions = [
         <div class="min-w-0">
             <h2 id="{{ $id }}_title" class="offcanvas-title h5 mb-0">{{ $title }}</h2>
             <div class="small text-body-secondary">{{ implode(' · ', $scopeLabels) }}</div>
+            @if($sourceScope === 'mine_without_team')
+                <div class="small text-body-secondary mt-1">
+                    <i class="fas fa-eye-slash" aria-hidden="true"></i>
+                    {{ __('view_common.dungeonroute.picker.unpublished_team_note') }}
+                </div>
+            @endif
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
                 aria-label="{{ __('view_common.dungeonroute.picker.close') }}"></button>
