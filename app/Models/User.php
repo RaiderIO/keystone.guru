@@ -45,6 +45,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Laratrust\Contracts\LaratrustUser;
 use Laratrust\Traits\HasRolesAndPermissions;
@@ -52,6 +53,7 @@ use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 use Laravel\Passport\Passport;
 use Override;
+use UnexpectedValueException;
 
 /**
  * @property int            $id
@@ -624,26 +626,9 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
             // can have more than one link row
             $user->patreonUserLink()->get()->each(static fn(PatreonUserLink $patreonUserLink) => $patreonUserLink->delete());
             PatreonAdFreeGiveaway::query()->where('giver_user_id', $user->id)->orWhere('receiver_user_id', $user->id)->delete();
-            foreach ($user->teams()->with('teamUsers.user')->get() as $team) {
+            foreach ($user->teams()->get()->unique('id') as $team) {
                 /** @var Team $team */
-                try {
-                    // Asked before removeMember(): both answer from the membership row it deletes
-                    $isTeamAdmin = $team->isUserAdmin($user);
-                    $newAdmin    = $isTeamAdmin ? $team->getNewAdminUponAdminAccountDeletion($user) : null;
-
-                    // Remove ourselves from the team
-                    $team->removeMember($user);
-
-                    if ($newAdmin !== null) {
-                        // Appoint someone else admin
-                        $team->changeRole($newAdmin, TeamUserRole::Admin);
-                    } elseif ($isTeamAdmin) {
-                        // There's no new admin to be appointed - delete the team instead
-                        $team->delete();
-                    }
-                } catch (Exception $exception) {
-                    logger()->error($exception->getMessage());
-                }
+                self::leaveTeam($user, $team);
             }
 
             return true;
@@ -663,6 +648,33 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
         }
 
         DungeonRouteFavorite::query()->where('user_id', $user->id)->delete();
+    }
+
+    /**
+     * A failure is not caught, so the account is only deleted once every team it was in has an admin or is gone.
+     */
+    private static function leaveTeam(User $user, Team $team): void
+    {
+        DB::transaction(static function () use ($user, $team): void {
+            // The next admin cannot leave or change role until this is done
+            TeamUser::query()->where('team_id', $team->id)->lockForUpdate()->pluck('id');
+            $team->load('teamUsers.user');
+
+            // Asked before removeMember(): both answer from the membership row it deletes
+            $isTeamAdmin = $team->isUserAdmin($user);
+            $newAdmin    = $isTeamAdmin ? $team->getNewAdminUponAdminAccountDeletion($user) : null;
+
+            if (!$team->removeMember($user)) {
+                throw new UnexpectedValueException(sprintf('User %d could not be removed from team %d', $user->id, $team->id));
+            }
+
+            if ($newAdmin !== null) {
+                $team->changeRole($newAdmin, TeamUserRole::Admin);
+            } elseif ($isTeamAdmin) {
+                // There's no new admin to be appointed - delete the team instead
+                $team->delete();
+            }
+        }, 3);
     }
 
     private static function deleteProfileData(User $user): void

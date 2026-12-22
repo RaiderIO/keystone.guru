@@ -28,6 +28,7 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('User')]
@@ -420,6 +421,29 @@ final class UserTest extends PublicTestCase
         } finally {
             Team::query()->whereKey($team->id)->delete();
             User::query()->whereKey($user->id)->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenTheNextTeamAdminCannotBeAppointed_keepsTheAccountAndItsTeamRole(): void
+    {
+        // Arrange
+        $user   = User::factory()->create();
+        $member = User::factory()->create();
+        $team   = $this->createTeamWith($user, TeamUserRole::Admin);
+        $team->addMember($member, TeamUserRole::Member);
+        TeamUser::updating(static fn() => throw new RuntimeException('Appointing failed'));
+
+        try {
+            // Act & Assert
+            $this->assertThrows(static fn() => $user->delete(), RuntimeException::class, 'Appointing failed');
+            $this->assertDatabaseHas('users', ['id' => $user->id]);
+            $this->assertSame(TeamUserRole::Admin, $team->getUserRole($user));
+        } finally {
+            TeamUser::flushEventListeners();
+            TeamUser::query()->where('team_id', $team->id)->delete();
+            Team::query()->whereKey($team->id)->delete();
+            User::query()->whereKey([$user->id, $member->id])->delete();
         }
     }
 
