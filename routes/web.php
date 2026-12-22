@@ -680,7 +680,6 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 // Exception thrower
                 Route::get('exception', [AdminToolsExceptionController::class, 'exceptionselect'])->name('admin.tools.exception.select');
                 Route::post('exception', [AdminToolsExceptionController::class, 'exceptionselectsubmit'])->name('admin.tools.exception.select.submit');
-                Route::get('mdt/diff', [AdminToolsMdtController::class, 'mdtdiff'])->name('admin.tools.mdt.diff');
                 Route::post('cache/drop', [AdminToolsController::class, 'dropcache'])->name('admin.tools.cache.drop');
                 Route::post('datadump/exportdungeondata', [AdminToolsDataDumpController::class, 'exportdungeondata'])->name('admin.tools.datadump.exportdungeondata');
                 Route::post('readonly/toggle', [AdminToolsController::class, 'toggleReadOnlyMode'])->name('admin.tools.readonly.toggle');
@@ -867,7 +866,6 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 });
             });
             Route::put('/userreport/{userreport}/status', [AjaxUserReportController::class, 'status']);
-            Route::post('/tools/mdt/diff/apply', [AdminToolsMdtController::class, 'applyChange']);
             Route::put('/user/{user}/patreon/benefits', [UserController::class, 'storePatreonBenefits']);
         });
 

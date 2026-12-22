@@ -299,23 +299,6 @@ class NpcRepository extends DatabaseRepository implements NpcRepositoryInterface
     }
 
     /**
-     * @return Collection<int, Npc>
-     */
-    public function getAllWithMdtDiffRelations(): Collection
-    {
-        return Npc::with([
-            'npcEnemyForces',
-            'npcHealths',
-            'type',
-        ])->withCount('enemies')->get();
-    }
-
-    public function findWithEnemyForces(int $npcId): ?Npc
-    {
-        return Npc::with(['enemyForces'])->find($npcId);
-    }
-
-    /**
      * @param array<int, string> $relations
      */
     public function findWithRelations(int $npcId, array $relations): ?Npc

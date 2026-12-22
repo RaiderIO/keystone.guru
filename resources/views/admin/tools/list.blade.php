@@ -111,10 +111,6 @@
                         <small class="text-muted d-block">{{ __('view_admin.tools.list.view_dungeonroute_as_mdt_string_description') }}</small>
                     </li>
                     <li class="list-group-item">
-                        <a href="{{ route('admin.tools.mdt.diff') }}">{{ __('view_admin.tools.list.view_mdt_diff') }}</a>
-                        <small class="text-muted d-block">{{ __('view_admin.tools.list.view_mdt_diff_description') }}</small>
-                    </li>
-                    <li class="list-group-item">
                         <a href="{{ route('admin.tools.mdt.dungeonmappinghash') }}">{{ __('view_admin.tools.list.view_dungeon_mapping_hash') }}</a>
                         <small class="text-muted d-block">{{ __('view_admin.tools.list.view_dungeon_mapping_hash_description') }}</small>
                     </li>

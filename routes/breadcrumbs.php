@@ -278,10 +278,6 @@ Breadcrumbs::for('admin.tools.exception.select', static function (Generator $tra
     $trail->parent('admin.tools.list');
     $trail->push(__('breadcrumbs.home.admin.tools.select_exception'), route('admin.tools.exception.select'));
 });
-Breadcrumbs::for('admin.tools.mdt.diff', static function (Generator $trail) {
-    $trail->parent('admin.tools.list');
-    $trail->push(__('breadcrumbs.home.admin.tools.mdt_diff'), route('admin.tools.mdt.diff'));
-});
 Breadcrumbs::for('admin.tools.mdt.string', static function (Generator $trail) {
     $trail->parent('admin.tools.list');
     $trail->push(__('breadcrumbs.home.admin.tools.view_mdt_string_contents'), route('admin.tools.mdt.dungeonroute.viewasstring'));

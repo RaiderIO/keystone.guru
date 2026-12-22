@@ -73,7 +73,6 @@ final class CanonicalPageNameTest extends PublicTestCase
             'admin.tools.mdt.dungeonmappingversionaccuracy'     => ['admin.tools.mdt.dungeonmappingversionaccuracy', 'view_admin.tools.mdt.dungeonmappingversionaccuracy.title', 'view_admin.tools.mdt.dungeonmappingversionaccuracy.header', null],
             'admin.tools.mdt.dungeonmappinghash'                => ['admin.tools.mdt.dungeonmappinghash', 'view_admin.tools.mdt.dungeonmappinghash.title', 'view_admin.tools.mdt.dungeonmappinghash.header', null],
             'admin.tools.mdt.dungeonmappingversiontomdtmapping' => ['admin.tools.mdt.dungeonmappingversiontomdtmapping', 'view_admin.tools.mdt.dungeonmappingversiontomdtmapping.title', 'view_admin.tools.mdt.dungeonmappingversiontomdtmapping.header', null],
-            'admin.tools.mdt.diff'                              => ['admin.tools.mdt.diff', 'view_admin.tools.mdt.diff.title', 'view_admin.tools.mdt.diff.header', null],
             'admin.tools.mdt.string'                            => ['admin.tools.mdt.string', 'view_admin.tools.mdt.string.title', 'view_admin.tools.mdt.string.header', null],
             'admin.tools.mdt.list'                              => ['admin.tools.mdt.list', 'view_admin.tools.mdt.list.title', 'view_admin.tools.mdt.list.header', null],
             'admin.tools.mdt.dungeonroute'                      => ['admin.tools.mdt.dungeonroute', 'view_admin.tools.mdt.dungeonroute.title', 'view_admin.tools.mdt.dungeonroute.header', null],

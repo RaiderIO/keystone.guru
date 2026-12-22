@@ -4,19 +4,12 @@ return [
 
     'admintools' => [
         'error' => [
-            'mdt_string_parsing_failed'           => 'MDT string parsing failed. Did you really paste an MDT string?',
-            'mdt_string_format_not_recognized'    => 'The MDT string format was not recognized.',
-            'cli_weakauras_parser_not_found'      => 'cli_weakauras_parser not installed.',
-            'invalid_mdt_string'                  => 'Invalid MDT string',
-            'invalid_mdt_string_exception'        => 'Invalid MDT string: %s',
-            'mdt_importer_not_configured'         => 'MDT importer is not configured properly. Please contact the admin about this issue.',
-            'mdt_unable_to_find_npc_for_id'       => 'Unable to find NPC for id %d',
-            'mdt_mismatched_health'               => 'NPC %s has mismatched health values, MDT: %s, KG: %s',
-            'mdt_mismatched_enemy_forces'         => 'NPC %s has mismatched enemy forces, MDT: %s, KG: %s',
-            'mdt_mismatched_enemy_forces_teeming' => 'NPC %s has mismatched enemy forces teeming, MDT: %s, KG: %s',
-            'mdt_mismatched_enemy_count'          => 'NPC %s has mismatched enemy count, MDT: %s, KG: %s',
-            'mdt_mismatched_enemy_type'           => 'NPC %s has mismatched enemy type, MDT: %s, KG: %s',
-            'mdt_invalid_category'                => 'Invalid category',
+            'mdt_string_parsing_failed'        => 'MDT string parsing failed. Did you really paste an MDT string?',
+            'mdt_string_format_not_recognized' => 'The MDT string format was not recognized.',
+            'cli_weakauras_parser_not_found'   => 'cli_weakauras_parser not installed.',
+            'invalid_mdt_string'               => 'Invalid MDT string',
+            'invalid_mdt_string_exception'     => 'Invalid MDT string: %s',
+            'mdt_importer_not_configured'      => 'MDT importer is not configured properly. Please contact the admin about this issue.',
         ],
         'flash' => [
             'notification_sent'                      => 'Notification sent successfully',
