@@ -3,15 +3,20 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Requests\Auth\BattleNetLoginRedirectFormRequest;
+use App\Models\GameServerRegion;
 use App\Models\User;
 use App\Service\ReadOnlyMode\ReadOnlyModeServiceInterface;
 use Illuminate\Http\RedirectResponse;
 use Laravel\Socialite\Two\User as SocialiteUser;
+use Override;
+use Session;
 use SocialiteProviders\Battlenet\Provider;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
 
 class BattleNetLoginController extends OAuthLoginController
 {
+    public const string SESSION_KEY_REGION = 'battlenet_login_region';
+
     /**
      * @param SocialiteUser $oauthUser
      * @param mixed         $oAuthId
@@ -43,8 +48,23 @@ class BattleNetLoginController extends OAuthLoginController
         BattleNetLoginRedirectFormRequest $request,
         ReadOnlyModeServiceInterface      $readOnlyModeService,
     ): RedirectResponse|SymfonyRedirectResponse {
-        Provider::setRegion($request->getRegion());
+        $region = $request->getRegion();
+
+        Session::put(self::SESSION_KEY_REGION, $region);
+        Provider::setRegion($region);
 
         return $this->redirectToProvider($request, $readOnlyModeService);
+    }
+
+    /**
+     * The provider's region is a static, which Octane keeps between requests: every request sets it,
+     * also when the session holds none.
+     */
+    #[Override]
+    protected function fetchUser(): \Laravel\Socialite\Contracts\User
+    {
+        Provider::setRegion(Session::pull(self::SESSION_KEY_REGION, GameServerRegion::DEFAULT_REGION));
+
+        return parent::fetchUser();
     }
 }
