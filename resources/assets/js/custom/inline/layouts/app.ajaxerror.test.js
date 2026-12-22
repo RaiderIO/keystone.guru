@@ -49,6 +49,22 @@ describe('defaultAjaxErrorFn', () => {
         expect(notifications[0].text).toContain('500: Invalid response from Raider.IO API');
     });
 
+    test.each([
+        ['Message', {message: 'No route named Skip <first boss> & go'}, '404: No route named Skip <first boss> & go'],
+        ['ValidationErrors', {errors: {title: ['Skip <first boss> & go is taken.']}}, '404: Skip <first boss> & go is taken. '],
+    ])('defaultAjaxErrorFn_given%sWithAngleBrackets_showsTheTextAsSent', (label, responseJSON, expected) => {
+        // Arrange
+        const xhr = {status: 404, responseJSON: responseJSON};
+
+        // Act
+        defaultAjaxErrorFn(xhr, 'error', 'Not Found');
+
+        // Assert - rendered the way Noty does, as HTML
+        const $notification = $('<div>').html(notifications[0].text);
+        expect($notification.text().trim()).toBe(expected.trim());
+        expect($notification.children().toArray().map((element) => element.tagName)).toEqual(['I']);
+    });
+
     test('defaultAjaxErrorFn_givenValidationErrors_showsTheValidationMessages', () => {
         // Arrange
         const xhr = {status: 422, responseJSON: {errors: {dungeonId: 'The dungeon id field is required.'}}};

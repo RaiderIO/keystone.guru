@@ -347,6 +347,21 @@ describe('CommonFormsAuthForm._renderErrors', () => {
         expect(document.querySelectorAll('.invalid-feedback')).toHaveLength(1);
     });
 
+    it('_renderErrors_givenNotificationMessageWithAngleBrackets_showsTheMessageAsSent', () => {
+        // Arrange
+        const authform      = makeAuthform({formSelector: '#modal-register_form'});
+        const notifications = [];
+        globalThis.showErrorNotification = (text) => notifications.push(text);
+
+        // Act
+        authform._renderErrors(globalThis.$('#modal-register_form'), {name: ['The name <first boss> & go is taken.']});
+
+        // Assert - rendered the way a notification does, as HTML
+        const $notification = globalThis.$('<div>').html(notifications[0]);
+        expect($notification.text()).toBe('The name <first boss> & go is taken.');
+        expect($notification.children()).toHaveLength(0);
+    });
+
     it('_renderErrors_givenOnlyFieldsTheFormHas_showsNoNotification', () => {
         // Arrange
         const authform      = makeAuthform({formSelector: '#modal-register_form'});

@@ -160,7 +160,8 @@ export function defaultAjaxErrorFn(xhr, textStatus, errorThrown) {
         }
     }
 
-    showErrorNotification(`${xhr.status}: ${message}`);
+    // Notifications render their text as HTML, and a message from the server is plain text
+    showErrorNotification(`${xhr.status}: ${$('<div>').text(message).html()}`);
 }
 
 /**

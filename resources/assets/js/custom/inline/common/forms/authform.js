@@ -131,7 +131,8 @@ export class CommonFormsAuthForm extends InlineCode {
         }
 
         if (unmatched.length > 0) {
-            showErrorNotification(unmatched.join(' '));
+            // Notifications render their text as HTML, and a validation message is plain text
+            showErrorNotification($('<div>').text(unmatched.join(' ')).html());
         }
 
         $form.find('.is-invalid').first().trigger('focus');
