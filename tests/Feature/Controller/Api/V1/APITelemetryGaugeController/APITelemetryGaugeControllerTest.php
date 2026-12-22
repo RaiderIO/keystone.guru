@@ -264,7 +264,11 @@ final class APITelemetryGaugeControllerTest extends PublicTestCase
         $this->createdUsers[] = $user;
         $user->addRole(Role::query()->where('name', $roleName)->firstOrFail());
 
-        return ['Authorization' => sprintf('Bearer %s', $user->createToken('test', $scopes)->accessToken)];
+        $token = $roleName === Role::ROLE_USER
+            ? $this->createTokenAsFormerAdmin($user, $scopes)
+            : $user->createToken('test', $scopes)->accessToken;
+
+        return ['Authorization' => sprintf('Bearer %s', $token)];
     }
 
     private function createSample(string $measurement, float $value, string $recordedAt, ?string $tag = null): void

@@ -12,7 +12,6 @@ use App\Http\Requests\NotificationPreferencesFormRequest;
 use App\Http\Requests\Profile\ProfileDeleteFormRequest;
 use App\Http\Requests\Profile\ProfileLeaveToSocialLinkFormRequest;
 use App\Http\Requests\Profile\ProfileUpdatePrivacyFormRequest;
-use App\Http\Requests\ProfileApiTokenFormRequest;
 use App\Http\Requests\ProfileChangePasswordFormRequest;
 use App\Http\Requests\ProfileFormRequest;
 use App\Http\Requests\Tag\TagFormRequest;
@@ -43,6 +42,7 @@ use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Reverb\ReverbHttpApiServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
+use App\Service\User\ApiTokenScope;
 use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Broadcasting\BroadcastException;
@@ -548,7 +548,7 @@ class ProfileController extends Controller
 
         return [
             'apiTokens'                => $apiTokens,
-            'selectableApiTokenScopes' => ProfileApiTokenFormRequest::selectableScopes($user),
+            'selectableApiTokenScopes' => ApiTokenScope::availableTo($user),
         ];
     }
 

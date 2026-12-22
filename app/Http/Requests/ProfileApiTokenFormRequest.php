@@ -2,8 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Laratrust\Role;
-use App\Models\User;
 use App\Service\User\ApiTokenScope;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,7 +22,7 @@ class ProfileApiTokenFormRequest extends FormRequest
         return [
             'name'     => ['required', 'string', 'max:100'],
             'scopes'   => ['required', 'array', 'min:1'],
-            'scopes.*' => ['required', 'string', 'distinct', Rule::in(self::selectableScopes($this->user()))],
+            'scopes.*' => ['required', 'string', 'distinct', Rule::in(ApiTokenScope::availableTo($this->user()))],
         ];
     }
 
@@ -36,25 +34,5 @@ class ProfileApiTokenFormRequest extends FormRequest
             'scopes.min'      => __('validation.custom.profile_api_token_scopes.required'),
             'scopes.*.in'     => __('validation.custom.profile_api_token_scopes.not_allowed'),
         ];
-    }
-
-    /**
-     * The admin scope only does anything for an account whose role passes the admin endpoints' role gate, so it is
-     * not offered to anyone else.
-     *
-     * @return array<int, string>
-     */
-    public static function selectableScopes(?User $user): array
-    {
-        $canUseAdminEndpoints = $user?->hasRole([Role::ROLE_ADMIN, Role::ROLE_AI_AGENT]) ?? false;
-
-        $result = [];
-        foreach (ApiTokenScope::cases() as $scope) {
-            if ($scope !== ApiTokenScope::Admin || $canUseAdminEndpoints) {
-                $result[] = $scope->value;
-            }
-        }
-
-        return $result;
     }
 }

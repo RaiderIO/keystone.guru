@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Exceptions\Handler;
+use App\Http\Controllers\OAuth\AuthorizationController;
 use App\Logic\Utils\IpAddress;
 use App\Models\Feature\Feature;
 use App\Models\Laratrust\Role;
@@ -10,15 +11,19 @@ use App\Models\User;
 use App\Overrides\AiLocaleMessageSelector;
 use App\Overrides\CustomRateLimiter;
 use App\Overrides\EmptyTranslationFallbackTranslator;
+use App\Overrides\GrantedScopeBearerTokenResponse;
+use App\Overrides\RoleAwareScopeRepository;
 use App\Overrides\TextareaEscapingHtml;
 use App\Service\User\ApiTokenScope;
 use Carbon\CarbonInterval;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\LazyLoadingViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
@@ -31,6 +36,8 @@ use Illuminate\Validation\Rules\Password;
 use Laratrust\Events\RoleAdded;
 use Laratrust\Events\RoleRemoved;
 use Laratrust\Events\RoleSynced;
+use Laravel\Passport\Bridge\ScopeRepository;
+use Laravel\Passport\Http\Controllers\AuthorizationController as PassportAuthorizationController;
 use Laravel\Passport\Passport;
 use Override;
 use SocialiteProviders\Manager\SocialiteWasCalled;
@@ -119,6 +126,13 @@ class AppServiceProvider extends ServiceProvider
 
         // Must be set in register(): Passport reads it to register its routes and grants while it boots
         Passport::$deviceCodeGrantEnabled = false;
+
+        // The consent page and every issued token carry only the scopes available to the user's role
+        $this->app->bind(ScopeRepository::class, RoleAwareScopeRepository::class);
+        $this->app->bind(PassportAuthorizationController::class, AuthorizationController::class);
+        $this->app->when(AuthorizationController::class)
+            ->needs(StatefulGuard::class)
+            ->give(static fn() => Auth::guard(config('passport.guard')));
     }
 
     /**
@@ -243,5 +257,7 @@ class AppServiceProvider extends ServiceProvider
         Passport::personalAccessTokensExpireIn(CarbonInterval::days(config('keystoneguru.api.authentication.personal_access_token_lifetime_days')));
 
         Passport::authorizationView('oauth.authorize');
+        // The authorization server clones this instance for every token response, so it never holds a token itself
+        Passport::useAuthorizationServerResponseType(new GrantedScopeBearerTokenResponse());
     }
 }

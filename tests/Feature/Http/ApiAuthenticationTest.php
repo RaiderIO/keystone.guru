@@ -72,7 +72,7 @@ final class ApiAuthenticationTest extends PublicTestCase
     {
         // Arrange
         $user  = $this->createUser(Role::ROLE_USER);
-        $token = $user->createToken('test', [ApiTokenScope::Admin->value])->accessToken;
+        $token = $this->createTokenAsFormerAdmin($user, [ApiTokenScope::Admin->value]);
 
         // Act
         $response = $this->getJson(route('api.v1.patreon.sync_runs'), $this->bearer($token));
@@ -188,7 +188,7 @@ final class ApiAuthenticationTest extends PublicTestCase
     {
         // Arrange - the negative counterpart of the write-only case on the same endpoint
         $user  = $this->createUser(Role::ROLE_USER);
-        $token = $user->createToken('test', [ApiTokenScope::CombatLogRead->value])->accessToken;
+        $token = $user->createToken('test', [ApiTokenScope::CombatLogWrite->value])->accessToken;
 
         // Act
         $response = $this->getJson(route('api.v1.route.index'), $this->bearer($token));
