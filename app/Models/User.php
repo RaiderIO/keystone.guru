@@ -81,6 +81,7 @@ use UnexpectedValueException;
  * @property string         $raw_patreon_response_data
  * @property bool           $legal_agreed
  * @property bool           $analytics_cookie_opt_out
+ * @property bool           $dungeon_view_weeks_opt_out   Whether the user does not want {@see UserDungeonViewWeek} rows to be kept.
  * @property bool           $notifications_enabled
  * @property Carbon|null    $global_notifications_read_at
  *
@@ -204,6 +205,7 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
     {
         return [
             'hide_from_creator_directory'  => 'bool',
+            'dungeon_view_weeks_opt_out'   => 'bool',
             'notifications_enabled'        => 'bool',
             'kill_zone_path_walked'        => 'bool',
             'global_notifications_read_at' => 'datetime',
@@ -686,6 +688,7 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
         $user->pinnedDungeonRoutes()->delete();
         $user->pinnedDungeonRouteCollections()->delete();
         $user->ipAddresses()->delete();
+        UserDungeonViewWeek::query()->where('user_id', $user->id)->delete();
         $user->tags()->delete();
 
         UserNotification::query()->where('user_id', $user->id)->delete();

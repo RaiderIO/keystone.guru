@@ -22,6 +22,15 @@ use App\Models\UserReport;
             {{ html()->label(__('view_profile.edit.ga_cookies_opt_out'), 'analytics_cookie_opt_out')->class('form-check-label') }}
         </div>
     </div>
+    <div class="mb-3{{ $errors->has('dungeon_view_weeks_opt_out') ? ' has-error' : '' }}">
+        <div class="form-check">
+            {{ html()->checkbox('dungeon_view_weeks_opt_out', $user->dungeon_view_weeks_opt_out, 1)->class('form-check-input')->attribute('aria-describedby', 'dungeon_view_weeks_opt_out_help') }}
+            {{ html()->label(__('view_profile.edit.dungeon_view_weeks_opt_out'), 'dungeon_view_weeks_opt_out')->class('form-check-label') }}
+        </div>
+        <small id="dungeon_view_weeks_opt_out_help" class="form-text text-muted d-block">
+            {{ __('view_profile.edit.dungeon_view_weeks_opt_out_help', ['months' => config('keystoneguru.page_views.dungeon_view_weeks.retention_months')]) }}
+        </small>
+    </div>
     {{ html()->input('submit')->value(__('view_profile.edit.submit'))->class('btn btn-info') }}
     {{ html()->closeModelForm() }}
 </div>

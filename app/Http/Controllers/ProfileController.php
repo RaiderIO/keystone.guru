@@ -31,6 +31,7 @@ use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\LiveSessionRepositoryInterface;
 use App\Repositories\Interfaces\SeasonRepositoryInterface;
 use App\Repositories\Interfaces\Tags\TagRepositoryInterface;
+use App\Repositories\Interfaces\UserDungeonViewWeekRepositoryInterface;
 use App\Repositories\Interfaces\UserPinnedDungeonRouteCollectionRepositoryInterface;
 use App\Repositories\Interfaces\UserPinnedDungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\UserRepositoryInterface;
@@ -334,13 +335,21 @@ class ProfileController extends Controller
         return redirect()->route('profile.edit');
     }
 
-    public function updatePrivacy(ProfileUpdatePrivacyFormRequest $request, User $user): RedirectResponse
-    {
-        $user->analytics_cookie_opt_out = $request->boolean('analytics_cookie_opt_out');
+    public function updatePrivacy(
+        ProfileUpdatePrivacyFormRequest        $request,
+        User                                   $user,
+        UserDungeonViewWeekRepositoryInterface $userDungeonViewWeekRepository,
+    ): RedirectResponse {
+        $user->analytics_cookie_opt_out   = $request->boolean('analytics_cookie_opt_out');
+        $user->dungeon_view_weeks_opt_out = $request->boolean('dungeon_view_weeks_opt_out');
 
         if (!$user->save()) {
             throw new RuntimeException(__('controller.profile.flash.unexpected_error_when_saving'));
         } else {
+            if ($user->dungeon_view_weeks_opt_out) {
+                $userDungeonViewWeekRepository->deleteForUser($user);
+            }
+
             Session::flash('status', __('controller.profile.flash.privacy_settings_updated'));
         }
 

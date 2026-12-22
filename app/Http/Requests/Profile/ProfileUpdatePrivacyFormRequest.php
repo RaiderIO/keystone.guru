@@ -8,8 +8,8 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * The privacy settings of the user in the URL, which only that user may change. The opt-out checkbox is read with
- * boolean(), so an unchecked box (absent) turns it off.
+ * The privacy settings of the user in the URL, which only that user may change. The opt-out checkboxes are read with
+ * boolean(), so an unchecked box (absent) turns its opt-out off.
  */
 class ProfileUpdatePrivacyFormRequest extends FormRequest
 {

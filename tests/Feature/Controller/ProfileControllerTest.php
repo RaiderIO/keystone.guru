@@ -19,6 +19,7 @@ use App\Models\Season;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\User;
+use App\Models\UserDungeonViewWeek;
 use App\Providers\AppServiceProvider;
 use App\Service\DungeonRoute\CoverageServiceInterface;
 use App\Service\Reverb\ReverbHttpApiServiceInterface;
@@ -605,6 +606,64 @@ final class ProfileControllerTest extends PublicTestCase
             $response->assertRedirect(route('profile.edit'));
             $this->assertSame(0, (int)$user->refresh()->analytics_cookie_opt_out);
         } finally {
+            $user?->delete();
+        }
+    }
+
+    #[Test]
+    public function updatePrivacy_givenTheDungeonViewWeeksOptOut_storesItAndDeletesTheStoredWeeksOfThatUser(): void
+    {
+        $user      = null;
+        $otherUser = null;
+
+        try {
+            // Arrange
+            $user      = $this->userWithUserRole();
+            $otherUser = $this->userWithUserRole();
+            UserDungeonViewWeek::factory()->create(['user_id' => $user->id]);
+            UserDungeonViewWeek::factory()->create(['user_id' => $otherUser->id]);
+
+            // Act
+            $response = $this->actingAs($user)->patch(sprintf('/profile/%d/privacy', $user->id), [
+                'dungeon_view_weeks_opt_out' => 1,
+            ]);
+
+            // Assert
+            $response->assertRedirect(route('profile.edit'));
+            $this->assertTrue($user->refresh()->dungeon_view_weeks_opt_out);
+            $this->assertSame(
+                [$otherUser->id],
+                UserDungeonViewWeek::query()->whereIn('user_id', [$user->id, $otherUser->id])->pluck('user_id')->all(),
+            );
+        } finally {
+            UserDungeonViewWeek::query()->whereIn('user_id', [$user?->id, $otherUser?->id])->delete();
+            $otherUser?->delete();
+            $user?->delete();
+        }
+    }
+
+    #[Test]
+    public function updatePrivacy_givenTheDungeonViewWeeksBoxUnchecked_turnsTheOptOutOffAndKeepsTheStoredWeeks(): void
+    {
+        $user = null;
+
+        try {
+            // Arrange - an unchecked checkbox is not submitted at all
+            $user = $this->userWithUserRole();
+            $user->forceFill(['dungeon_view_weeks_opt_out' => true])->save();
+            $week = UserDungeonViewWeek::factory()->create(['user_id' => $user->id]);
+
+            // Act
+            $response = $this->actingAs($user)->patch(sprintf('/profile/%d/privacy', $user->id), [
+                'analytics_cookie_opt_out' => 1,
+            ]);
+
+            // Assert
+            $response->assertRedirect(route('profile.edit'));
+            $this->assertFalse($user->refresh()->dungeon_view_weeks_opt_out);
+            $this->assertModelExists($week);
+        } finally {
+            UserDungeonViewWeek::query()->where('user_id', $user?->id)->delete();
             $user?->delete();
         }
     }

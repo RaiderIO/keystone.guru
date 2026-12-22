@@ -3,8 +3,12 @@
 namespace Tests\Feature\Console\Commands\Scheduler\PageView;
 
 use App\Console\Commands\Scheduler\PageView\Prune;
+use App\Models\Dungeon;
+use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\PageView;
 use App\Models\PageViewCount;
+use App\Models\User;
+use App\Models\UserDungeonViewWeek;
 use App\Repositories\Interfaces\PageViewCountRepositoryInterface;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
@@ -16,17 +20,31 @@ use Tests\TestCases\PublicTestCase;
 #[Group('PageView')]
 final class PruneTest extends PublicTestCase
 {
+    private const int UNKNOWN_ID = 999999999;
+
+    private const int DUNGEON_ID = 1;
+
     /** @var array<int> */
     private array $createdIds = [];
 
+    /** @var array<int, User> */
+    private array $createdUsers = [];
+
+    /** @var array<int, DungeonRoute> */
+    private array $createdDungeonRoutes = [];
+
     private int $maxPageViewCountIdBefore = 0;
+
+    private int $maxUserDungeonViewWeekIdBefore = 0;
 
     #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->maxPageViewCountIdBefore = (int)PageViewCount::query()->max('id');
+        $this->maxPageViewCountIdBefore       = (int)PageViewCount::query()->max('id');
+        $this->maxUserDungeonViewWeekIdBefore = (int)UserDungeonViewWeek::query()->max('id');
+        config(['keystoneguru.page_views.dungeon_view_weeks.first_week_start' => '2020-01-06']);
     }
 
     #[\Override]
@@ -35,6 +53,13 @@ final class PruneTest extends PublicTestCase
         try {
             PageView::query()->whereIn('id', $this->createdIds)->delete();
             PageViewCount::query()->where('id', '>', $this->maxPageViewCountIdBefore)->delete();
+            UserDungeonViewWeek::query()->where('id', '>', $this->maxUserDungeonViewWeekIdBefore)->delete();
+            foreach ($this->createdDungeonRoutes as $dungeonRoute) {
+                $dungeonRoute->delete();
+            }
+            foreach ($this->createdUsers as $user) {
+                $user->delete();
+            }
         } finally {
             parent::tearDown();
         }
@@ -172,6 +197,228 @@ final class PruneTest extends PublicTestCase
 
         // Assert
         $this->assertDatabaseHas('page_views', ['id' => $old->id]);
+    }
+
+    #[Test]
+    public function handle_givenViewsOfACompletedWeek_storesThemPerUserAndDungeon(): void
+    {
+        // Arrange
+        $monday  = $this->travelToWednesday()->subWeek();
+        $user    = $this->createUser();
+        $route   = $this->createDungeonRoute();
+        $route2  = $this->createDungeonRoute($route->dungeon_id);
+        $dungeon = Dungeon::query()->whereKeyNot($route->dungeon_id)->firstOrFail();
+
+        $this->createUserPageView($user->id, DungeonRoute::class, $route->id, DungeonRoute::PAGE_VIEW_SOURCE_VIEW_ROUTE, $monday);
+        $this->createUserPageView($user->id, DungeonRoute::class, $route->id, DungeonRoute::PAGE_VIEW_SOURCE_PRESENT_ROUTE, $monday->copy()->addDays(3));
+        $this->createUserPageView($user->id, DungeonRoute::class, $route2->id, DungeonRoute::PAGE_VIEW_SOURCE_VIEW_ROUTE, $monday->copy()->addDays(3));
+        $this->createUserPageView($user->id, Dungeon::class, $route->dungeon_id, Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON, $monday->copy()->addWeek()->subSecond());
+        $this->createUserPageView($user->id, Dungeon::class, $dungeon->id, Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON, $monday);
+
+        // Act
+        $this->artisan(Prune::class)->assertSuccessful();
+
+        // Assert
+        $this->assertSame([
+            [$monday->toDateString(), $route->dungeon_id, 4, 2],
+            [$monday->toDateString(), $dungeon->id, 1, 0],
+        ], $this->getWeeks($user->id));
+    }
+
+    #[Test]
+    public function handle_givenViewsOfTheCurrentWeek_doesNotStoreThemYet(): void
+    {
+        // Arrange - the view of last Sunday is the positive control
+        $monday = $this->travelToWednesday();
+        $user   = $this->createUser();
+        $this->createUserDungeonView($user->id, $monday->copy()->subSecond());
+        $this->createUserDungeonView($user->id, $monday);
+
+        // Act
+        $this->artisan(Prune::class)->assertSuccessful();
+
+        // Assert
+        $this->assertSame([[$monday->copy()->subWeek()->toDateString(), 1]], $this->getWeekViews($user->id));
+    }
+
+    #[Test]
+    public function handle_givenAStoredWeek_leavesItAndCatchesUpOnTheWeeksAfterIt(): void
+    {
+        // Arrange - the stored count differs from the page views, so storing that week again would show
+        $monday = $this->travelToWednesday();
+        $user   = $this->createUser();
+        UserDungeonViewWeek::factory()->create(['user_id' => $user->id, 'week_start' => $monday->copy()->subWeeks(3), 'dungeon_id' => self::DUNGEON_ID, 'views' => 7]);
+        $this->createUserDungeonView($user->id, $monday->copy()->subWeeks(3));
+        $this->createUserDungeonView($user->id, $monday->copy()->subWeeks(2));
+        $this->createUserDungeonView($user->id, $monday->copy()->subWeek());
+
+        // Act
+        $this->artisan(Prune::class)->assertSuccessful();
+        $weeksAfterFirstRun = $this->getWeekViews($user->id);
+        $this->artisan(Prune::class)->assertSuccessful();
+
+        // Assert
+        $this->assertSame([
+            [$monday->copy()->subWeeks(3)->toDateString(), 7],
+            [$monday->copy()->subWeeks(2)->toDateString(), 1],
+            [$monday->copy()->subWeek()->toDateString(), 1],
+        ], $weeksAfterFirstRun);
+        $this->assertSame($weeksAfterFirstRun, $this->getWeekViews($user->id));
+    }
+
+    #[Test]
+    public function handle_givenAWeekThePruneMayHaveCutInto_skipsIt(): void
+    {
+        // Arrange - with 16 days kept, the week of two weeks ago starts on the 17th day back, a Wednesday run being
+        // two days into its own week
+        $monday = $this->travelToWednesday();
+        config(['keystoneguru.page_views.retention_days' => 16]);
+        $user = $this->createUser();
+        $this->createUserDungeonView($user->id, $monday->copy()->subWeeks(2)->addDays(5));
+        $this->createUserDungeonView($user->id, $monday->copy()->subWeek());
+
+        // Act
+        $this->artisan(Prune::class)->assertSuccessful();
+
+        // Assert
+        $this->assertSame([[$monday->copy()->subWeek()->toDateString(), 1]], $this->getWeekViews($user->id));
+    }
+
+    #[Test]
+    public function handle_givenAWeekBeforeTheFirstWeek_skipsIt(): void
+    {
+        // Arrange
+        $monday = $this->travelToWednesday();
+        config(['keystoneguru.page_views.dungeon_view_weeks.first_week_start' => $monday->copy()->subWeek()->toDateString()]);
+        $user = $this->createUser();
+        $this->createUserDungeonView($user->id, $monday->copy()->subWeeks(2));
+        $this->createUserDungeonView($user->id, $monday->copy()->subWeek());
+
+        // Act
+        $this->artisan(Prune::class)->assertSuccessful();
+
+        // Assert
+        $this->assertSame([[$monday->copy()->subWeek()->toDateString(), 1]], $this->getWeekViews($user->id));
+    }
+
+    #[Test]
+    public function handle_givenViewsThatAreNotCounted_storesNoWeekForThem(): void
+    {
+        // Arrange - the one regular view is the positive control
+        $lastWeek     = $this->travelToWednesday()->subWeek();
+        $user         = $this->createUser();
+        $optedOutUser = $this->createUser(['dungeon_view_weeks_opt_out' => true]);
+        $route        = $this->createDungeonRoute();
+
+        $this->createUserDungeonView($user->id, $lastWeek);
+        $this->createUserDungeonView(-1, $lastWeek);
+        $this->createUserDungeonView(self::UNKNOWN_ID, $lastWeek);
+        $this->createUserDungeonView($optedOutUser->id, $lastWeek);
+        $this->createUserPageView($user->id, Dungeon::class, self::DUNGEON_ID, Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON_EMBED, $lastWeek);
+        $this->createUserPageView($user->id, Dungeon::class, self::DUNGEON_ID, Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON_HEATMAP_EMBED, $lastWeek);
+        $this->createUserPageView($user->id, DungeonRoute::class, $route->id, DungeonRoute::PAGE_VIEW_SOURCE_VIEW_EMBED, $lastWeek);
+        $this->createUserPageView($user->id, DungeonRoute::class, self::UNKNOWN_ID, DungeonRoute::PAGE_VIEW_SOURCE_VIEW_ROUTE, $lastWeek);
+
+        // Act
+        $this->artisan(Prune::class)->assertSuccessful();
+
+        // Assert
+        $this->assertSame(
+            [['user_id' => $user->id, 'dungeon_id' => self::DUNGEON_ID, 'views' => 1]],
+            UserDungeonViewWeek::query()
+                ->where('id', '>', $this->maxUserDungeonViewWeekIdBefore)
+                ->get(['user_id', 'dungeon_id', 'views'])
+                ->toArray(),
+        );
+    }
+
+    #[Test]
+    public function handle_givenStoredWeeksPastTheirRetentionOrWithoutAUser_deletesOnlyThose(): void
+    {
+        // Arrange
+        $monday       = $this->travelToWednesday();
+        $cutoff       = Carbon::today()->subMonths(config('keystoneguru.page_views.dungeon_view_weeks.retention_months'));
+        $user         = $this->createUser();
+        $optedOutUser = $this->createUser(['dungeon_view_weeks_opt_out' => true]);
+        $kept         = UserDungeonViewWeek::factory()->create(['user_id' => $user->id, 'week_start' => $cutoff]);
+        UserDungeonViewWeek::factory()->create(['user_id' => $user->id, 'week_start' => $cutoff->copy()->subDay()]);
+        UserDungeonViewWeek::factory()->create(['user_id' => $optedOutUser->id, 'week_start' => $monday->copy()->subWeek()]);
+        UserDungeonViewWeek::factory()->create(['user_id' => self::UNKNOWN_ID, 'week_start' => $monday->copy()->subWeek()]);
+
+        // Act
+        $this->artisan(Prune::class)->assertSuccessful();
+
+        // Assert
+        $this->assertSame([$kept->id], UserDungeonViewWeek::query()->where('id', '>', $this->maxUserDungeonViewWeekIdBefore)->pluck('id')->all());
+    }
+
+    /**
+     * Fixes the day the command runs on, so the number of days since the last completed week is always the same.
+     *
+     * @return Carbon The Monday of the week the command runs in
+     */
+    private function travelToWednesday(): Carbon
+    {
+        $monday = Carbon::today()->startOfWeek(Carbon::MONDAY);
+        $this->travelTo($monday->copy()->addDays(2)->setTime(12, 0));
+
+        return $monday;
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    private function createUser(array $attributes = []): User
+    {
+        $user = User::factory()->create();
+        $user->forceFill($attributes)->save();
+
+        return $this->createdUsers[] = $user;
+    }
+
+    private function createDungeonRoute(?int $dungeonId = null): DungeonRoute
+    {
+        return $this->createdDungeonRoutes[] = DungeonRoute::factory()->create($dungeonId === null ? [] : ['dungeon_id' => $dungeonId]);
+    }
+
+    private function createUserDungeonView(int $userId, Carbon $createdAt): void
+    {
+        $this->createUserPageView($userId, Dungeon::class, self::DUNGEON_ID, Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON, $createdAt);
+    }
+
+    private function createUserPageView(int $userId, string $modelClass, int $modelId, int $source, Carbon $createdAt): void
+    {
+        $this->createdIds[] = PageView::forceCreate([
+            'user_id'     => $userId,
+            'model_id'    => $modelId,
+            'model_class' => $modelClass,
+            'session_id'  => 'test-session',
+            'source'      => $source,
+            'created_at'  => $createdAt,
+            'updated_at'  => $createdAt,
+        ])->id;
+    }
+
+    /**
+     * @return array<int, array{0: string, 1: int, 2: int, 3: int}> Week start, dungeon ID, views and routes viewed
+     */
+    private function getWeeks(int $userId): array
+    {
+        return UserDungeonViewWeek::query()
+            ->where('user_id', $userId)
+            ->orderBy('week_start')
+            ->orderByDesc('views')
+            ->get()
+            ->map(static fn(UserDungeonViewWeek $week): array => [$week->week_start->toDateString(), $week->dungeon_id, $week->views, $week->routes_viewed])
+            ->all();
+    }
+
+    /**
+     * @return array<int, array{0: string, 1: int}> Week start and views
+     */
+    private function getWeekViews(int $userId): array
+    {
+        return array_map(static fn(array $week): array => [$week[0], $week[2]], $this->getWeeks($userId));
     }
 
     private function createPageView(int $modelId, ?int $source, Carbon $createdAt): PageView
