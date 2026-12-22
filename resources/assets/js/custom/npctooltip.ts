@@ -1,5 +1,17 @@
 import {HoverTooltip} from './hovertooltip.ts';
 
+/** Npc::$tooltip_data */
+interface NpcTooltipPayload {
+    portraitUrl?: string;
+    name?: string;
+    classification?: string;
+    classificationKey?: string;
+    flags?: string[];
+    health?: number;
+    type?: string;
+    characteristics?: {name: string, iconUrl: string}[];
+}
+
 /**
  * Hover tooltips for NPC links (#4096), the counterpart of the spell tooltip sitting next to them on
  * the same compendium pages.
@@ -14,19 +26,14 @@ import {HoverTooltip} from './hovertooltip.ts';
 (function () {
     // The colours the NPC's own compendium page gives the classification badge, keyed the same way -
     // see compendium/npc/sections/header.blade.php
-    const CLASSIFICATION_BADGE_CLASSES = {
+    const CLASSIFICATION_BADGE_CLASSES: Record<string, string> = {
         boss: 'text-bg-danger',
         finalboss: 'text-bg-danger',
         rare: 'text-bg-warning',
         elite: 'text-bg-info',
     };
 
-    /**
-     * @param {JQuery} $result
-     * @param {JQuery} $link
-     * @param {Object} payload
-     */
-    function fillTooltip($result, $link, payload) {
+    function fillTooltip($result: JQuery, $link: JQuery, payload: NpcTooltipPayload) {
         let $header = $('<div class="hover_tooltip_header"/>').appendTo($result);
 
         if (payload.portraitUrl) {
@@ -41,7 +48,7 @@ import {HoverTooltip} from './hovertooltip.ts';
 
         if (payload.classification) {
             $('<span class="hover_tooltip_badge"/>')
-                .addClass(CLASSIFICATION_BADGE_CLASSES[payload.classificationKey] ?? 'text-bg-secondary')
+                .addClass(CLASSIFICATION_BADGE_CLASSES[payload.classificationKey!] ?? 'text-bg-secondary')
                 .text(payload.classification)
                 .appendTo($badges);
         }
@@ -81,7 +88,7 @@ import {HoverTooltip} from './hovertooltip.ts';
 
             // Names spelled out rather than icons alone: the card cannot be hovered itself (it sits
             // under the cursor with pointer-events off), so an icon's own title would never show
-            for (let characteristic of payload.characteristics) {
+            for (let characteristic of payload.characteristics!) {
                 let $characteristic = $('<span class="hover_tooltip_characteristic"/>').appendTo($icons);
 
                 $('<img alt="" width="18" height="18"/>')

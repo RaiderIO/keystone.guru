@@ -6,6 +6,7 @@ import {MapContextDungeonRouteSearch} from './mapcontext/mapcontextdungeonroutes
 import {MapContextLiveSession} from './mapcontext/mapcontextlivesession.js';
 import {MapContextMappingVersionEdit} from './mapcontext/mapcontextmappingversionedit.js';
 import {Signalable} from './signalable.ts';
+import type {Floor} from '../types/mapping.d.ts';
 
 export class StateManager extends Signalable {
     static SIGNALS = Object.freeze({
@@ -35,6 +36,28 @@ export class StateManager extends Signalable {
         SNACKBAR_REMOVE: 'snackbar:remove',
     });
 
+    declare _debug: boolean;
+    declare _mapContext: any;
+    declare laravelEchoEnabled: boolean;
+    declare laravelEchoAppKey: string;
+    declare _echoHandler: EchoHandler | null;
+    declare _map: DungeonMap | null;
+    declare _enemyDisplayType: string | null;
+    declare _floorId: number | string | null;
+    declare _mapZoomLevel: number;
+    declare _userData: any;
+    declare _mdtMappingModeEnabled: boolean;
+    declare _forcedMapFacadeStyle: string | null;
+    declare _visibleFloorsByFloorId: Map<number, Floor> | null;
+    declare mapIconTypes: any[];
+    declare classColors: any[];
+    declare patreonBenefits: string[];
+    declare killZones: object[];
+    declare snackbarIds: string[];
+    declare snackbarsAdded: number;
+    declare _sanitizeAllowedDomains: string[];
+    declare _cookieCache: Record<string, string | undefined>;
+
     constructor() {
         super();
 
@@ -47,7 +70,7 @@ export class StateManager extends Signalable {
         this.laravelEchoEnabled = false;
         this._echoHandler = null;
 
-        /** @type {DungeonMap} The DungeonMap instance */
+        /** The DungeonMap instance */
         this._map = null;
         // What enemy visual type we're displaying
         this._enemyDisplayType = null;
@@ -59,7 +82,7 @@ export class StateManager extends Signalable {
         this._userData = null;
         // Whether we're currently in MDT select mode or not
         this._mdtMappingModeEnabled = false;
-        /** @type {String|null} A map facade style this page uses without storing it as the viewer's */
+        /** A map facade style this page uses without storing it as the viewer's */
         this._forcedMapFacadeStyle = null;
         this._visibleFloorsByFloorId = null;
 
@@ -77,11 +100,9 @@ export class StateManager extends Signalable {
     }
 
     /**
-     * @param {String} name
-     * @returns {String|undefined}
      * @private
      */
-    _getCachedCookie(name) {
+    _getCachedCookie(name: string): string | undefined {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         if (!this._cookieCache.hasOwnProperty(name)) {
@@ -102,9 +123,8 @@ export class StateManager extends Signalable {
 
     /**
      * Enables the Laravel Echohandler for this session.
-     * @param {String} appKey
      */
-    enableLaravelEcho(appKey) {
+    enableLaravelEcho(appKey: string) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         this.laravelEchoEnabled = true;
@@ -113,46 +133,39 @@ export class StateManager extends Signalable {
 
     /**
      * Checks if Echo is enabled for the current session.
-     * @returns {boolean}
      */
-    isEchoEnabled() {
+    isEchoEnabled(): boolean {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         return this.laravelEchoEnabled;
     }
 
-    /**
-     * @returns {String}
-     */
-    getLaravelEchoAppKey() {
+    getLaravelEchoAppKey(): string {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         return this.laravelEchoAppKey;
     }
 
     /**
      * Gets the EchoHandler instance used for Echo communication.
-     * @returns {EchoHandler}
      */
-    getEchoHandler() {
+    getEchoHandler(): EchoHandler {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
-        return this._echoHandler;
+        return this._echoHandler!;
     }
 
     /**
      * Get the context of the map we are editing at this point.
-     * @returns {MapContextMappingVersionEdit|MapContextDungeonRoute|MapContextLiveSession|MapContextDungeonExplore|MapContextDungeonRouteSearch}
      */
-    getMapContext() {
+    getMapContext(): MapContextMappingVersionEdit | MapContextDungeonRoute | MapContextLiveSession | MapContextDungeonExplore | MapContextDungeonRouteSearch {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         return this._mapContext;
     }
 
     /**
      * Sets the mapContext, may either be options for a dungeonroute or options for a dungeon (admin pages)
-     * @param {Object} mapContext
      */
-    setMapContext(mapContext) {
+    setMapContext(mapContext: Record<string, any>) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         console.assert(mapContext instanceof Object, 'mapContext is not an Object', mapContext);
 
@@ -173,18 +186,12 @@ export class StateManager extends Signalable {
         }
     }
 
-    /**
-     * @returns {String[]}
-     */
-    getSanitizeAllowedDomains() {
+    getSanitizeAllowedDomains(): string[] {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         return this._sanitizeAllowedDomains;
     }
 
-    /**
-     * @param {String[]} allowedDomains
-     */
-    setSanitizeAllowedDomains(allowedDomains) {
+    setSanitizeAllowedDomains(allowedDomains: string[]) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         this._sanitizeAllowedDomains = allowedDomains;
     }
@@ -195,7 +202,7 @@ export class StateManager extends Signalable {
         return this._debug;
     }
 
-    setDebug(debug) {
+    setDebug(debug: boolean) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         this._debug = debug;
@@ -203,18 +210,16 @@ export class StateManager extends Signalable {
 
     /**
      * Gets if the MDT mapping mode is currently enabled or not.
-     * @returns {boolean}
      */
-    getMdtMappingModeEnabled() {
+    getMdtMappingModeEnabled(): boolean {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         return this._mdtMappingModeEnabled;
     }
 
     /**
      * Sets the MDT mapping mode to be enabled or not.
-     * @param {boolean} enabled
      */
-    setMdtMappingModeEnabled(enabled) {
+    setMdtMappingModeEnabled(enabled: boolean) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         this._mdtMappingModeEnabled = enabled;
@@ -223,9 +228,8 @@ export class StateManager extends Signalable {
 
     /**
      * Checks if the patreon benefit is enabled for the user or not.
-     * @returns {boolean}
      */
-    hasPatreonBenefit(patreonBenefit) {
+    hasPatreonBenefit(patreonBenefit: string): boolean {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         let result = false;
         for (let i = 0; i < this.patreonBenefits.length; i++) {
@@ -237,28 +241,22 @@ export class StateManager extends Signalable {
         return result;
     }
 
-    /**
-     *
-     * @param {Object} patreonBenefits
-     */
-    setPatreonBenefits(patreonBenefits) {
+    setPatreonBenefits(patreonBenefits: string[]) {
         this.patreonBenefits = patreonBenefits;
     }
 
     /**
      * Gets the dungeon map if it's set before.
-     * @returns {DungeonMap}
      */
-    getDungeonMap() {
+    getDungeonMap(): DungeonMap {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
-        return this._map;
+        return this._map!;
     }
 
     /**
      * Sets the dungeon map for the state manager.
-     * @param {DungeonMap} map
      */
-    setDungeonMap(map) {
+    setDungeonMap(map: DungeonMap) {
         let self = this;
 
         // Unreg ourselves if necessary
@@ -285,7 +283,7 @@ export class StateManager extends Signalable {
         if (window.location.hash.length > 0) {
             this._map.register(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this, function () {
                 // Fill the hashVariables with key=>value pairs
-                let hashVariables = {};
+                let hashVariables: Record<string, string> = {};
                 let variables = window.location.hash.replace('#', '').split('&');
 
                 for (let i = 0; i < variables.length; i++) {
@@ -313,18 +311,16 @@ export class StateManager extends Signalable {
 
     /**
      * Get the default visual to display for all enemies.
-     * @returns {string}
      */
-    getEnemyDisplayType() {
+    getEnemyDisplayType(): string {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
-        return this._enemyDisplayType;
+        return this._enemyDisplayType!;
     }
 
     /**
      * Sets the visual type that is currently being displayed.
-     * @param {String} enemyDisplayType
      */
-    setEnemyDisplayType(enemyDisplayType) {
+    setEnemyDisplayType(enemyDisplayType: string) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         // EnemyVisual renders any type it does not recognise as npc_class, and the value is written
         // straight back to the cookie - so an unknown type would silently become the stored preference
@@ -339,9 +335,8 @@ export class StateManager extends Signalable {
 
     /**
      * Sets whether the heatmap feature should show tooltips or not.
-     * @param {Boolean} visible
      */
-    setHeatmapShowTooltips(visible) {
+    setHeatmapShowTooltips(visible: boolean) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         Cookies.set('map_heatmap_show_tooltips', visible ? 1 : 0, cookieDefaultAttributes);
 
@@ -351,9 +346,8 @@ export class StateManager extends Signalable {
 
     /**
      * Sets whether the heatmap should be rendered on top of enemies or behind them.
-     * @param {Boolean} onTop
      */
-    setHeatmapShowOnTop(onTop) {
+    setHeatmapShowOnTop(onTop: boolean) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         Cookies.set('map_heatmap_show_on_top', onTop ? 1 : 0, cookieDefaultAttributes);
 
@@ -363,9 +357,8 @@ export class StateManager extends Signalable {
 
     /**
      * Get the opacity at which unkilled enemies should be rendered at.
-     * @returns {Number}
      */
-    getUnkilledEnemyOpacity() {
+    getUnkilledEnemyOpacity(): number {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         let opacity = Number(this._getCachedCookie('map_unkilled_enemy_opacity'));
 
@@ -377,9 +370,8 @@ export class StateManager extends Signalable {
 
     /**
      * Sets the opacity at which unkilled enemies should be rendered.
-     * @param {Number} unkilledEnemyOpacity
      */
-    setUnkilledEnemyOpacity(unkilledEnemyOpacity) {
+    setUnkilledEnemyOpacity(unkilledEnemyOpacity: number) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         Cookies.set('map_unkilled_enemy_opacity', unkilledEnemyOpacity, cookieDefaultAttributes);
         this.invalidateCookieCache();
@@ -390,9 +382,8 @@ export class StateManager extends Signalable {
 
     /**
      * Get the opacity at which unkilled important enemies should be rendered at.
-     * @returns {Number}
      */
-    getUnkilledImportantEnemyOpacity() {
+    getUnkilledImportantEnemyOpacity(): number {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         let opacity = Number(this._getCachedCookie('map_unkilled_important_enemy_opacity'));
 
@@ -402,9 +393,8 @@ export class StateManager extends Signalable {
 
     /**
      * Sets the opacity at which unkilled important enemies should be rendered.
-     * @param {Number} unkilledImportantEnemyOpacity
      */
-    setUnkilledImportantEnemyOpacity(unkilledImportantEnemyOpacity) {
+    setUnkilledImportantEnemyOpacity(unkilledImportantEnemyOpacity: number) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         Cookies.set('map_unkilled_important_enemy_opacity', unkilledImportantEnemyOpacity, cookieDefaultAttributes);
         this.invalidateCookieCache();
@@ -415,18 +405,16 @@ export class StateManager extends Signalable {
 
     /**
      * Get whether enemies should feature an aggressiveness border or not.
-     * @returns {boolean}
      */
-    hasEnemyAggressivenessBorder() {
+    hasEnemyAggressivenessBorder(): boolean {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
-        return parseInt(this._getCachedCookie('map_enemy_aggressiveness_border')) === 1;
+        return parseInt(this._getCachedCookie('map_enemy_aggressiveness_border')!) === 1;
     }
 
     /**
      * Sets whether enemies should feature an aggressiveness border or not.
-     * @param {Boolean} visible
      */
-    setEnemyAggressivenessBorder(visible) {
+    setEnemyAggressivenessBorder(visible: boolean) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         Cookies.set('map_enemy_aggressiveness_border', visible ? 1 : 0, cookieDefaultAttributes);
         this.invalidateCookieCache();
@@ -437,18 +425,16 @@ export class StateManager extends Signalable {
 
     /**
      * Get whether enemies should feature a dangerous border or not.
-     * @returns {boolean}
      */
-    hasEnemyDangerousBorder() {
+    hasEnemyDangerousBorder(): boolean {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
-        return parseInt(this._getCachedCookie('map_enemy_dangerous_border')) === 1;
+        return parseInt(this._getCachedCookie('map_enemy_dangerous_border')!) === 1;
     }
 
     /**
      * Sets whether enemies should feature a dangerous border or not.
-     * @param {Boolean} visible
      */
-    setEnemyDangerousBorder(visible) {
+    setEnemyDangerousBorder(visible: boolean) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         Cookies.set('map_enemy_dangerous_border', visible ? 1 : 0, cookieDefaultAttributes);
         this.invalidateCookieCache();
@@ -459,9 +445,8 @@ export class StateManager extends Signalable {
 
     /**
      * Gets the data of the currently selected floor
-     * @returns {boolean|{id: Number}}
      */
-    getCurrentFloor() {
+    getCurrentFloor(): boolean | {id: number} {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         return this._getVisibleFloorsByFloorId().get(Number(this._floorId)) ?? false;
@@ -469,10 +454,8 @@ export class StateManager extends Signalable {
 
     /**
      * Checks if the given floor is one of the floors visible in the current map context.
-     * @param {Number|String} floorId
-     * @returns {boolean}
      */
-    isVisibleFloorId(floorId) {
+    isVisibleFloorId(floorId: number | string): boolean {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         return this._getVisibleFloorsByFloorId().has(Number(floorId));
@@ -480,11 +463,8 @@ export class StateManager extends Signalable {
 
     /**
      * Sets the floor ID.
-     * @param {Number} floorId
-     * @param {Array} center
-     * @param {Number} zoom
      */
-    setFloorId(floorId, center = null, zoom = null) {
+    setFloorId(floorId: number, center: any[] | null = null, zoom: number | null = null) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         // Refuse a floor that isn't visible in this map context. getCurrentFloor() answers `false`
@@ -513,26 +493,23 @@ export class StateManager extends Signalable {
     }
 
     /**
-     * @param {Number|String} floorId
-     * @returns {boolean}
      * @private
      */
-    _isFacadeNavigationPageLoadRequired(floorId) {
+    _isFacadeNavigationPageLoadRequired(floorId: number | string): boolean {
         if (this._mapContext === null || this._map === null || !this.isFacadeNavigationEnabled()) {
             return false;
         }
 
         let floor = this._getVisibleFloorsByFloorId().get(Number(floorId));
 
-        return !!floor.facade !== this.isCurrentDungeonFacadeEnabled();
+        return !!floor!.facade !== this.isCurrentDungeonFacadeEnabled();
     }
 
     /**
      * Builds - once - a lookup of the map context's visible floors, keyed by their numeric id.
-     * @returns {Map<Number, Object>}
      * @private
      */
-    _getVisibleFloorsByFloorId() {
+    _getVisibleFloorsByFloorId(): Map<number, Floor> {
         if (this._visibleFloorsByFloorId === null) {
             this._visibleFloorsByFloorId = new Map();
 
@@ -545,11 +522,7 @@ export class StateManager extends Signalable {
         return this._visibleFloorsByFloorId;
     }
 
-    /**
-     *
-     * @returns {number}
-     */
-    getMapZoomSpeed() {
+    getMapZoomSpeed(): number {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         let zoomSpeed = parseInt(Cookies.get('map_zoom_speed'));
@@ -559,10 +532,7 @@ export class StateManager extends Signalable {
         return isNaN(zoomSpeed) ? 50 : zoomSpeed;
     }
 
-    /**
-     * @param {Number} zoomSpeed
-     */
-    setMapZoomSpeed(zoomSpeed) {
+    setMapZoomSpeed(zoomSpeed: number) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         Cookies.set('map_zoom_speed', zoomSpeed, cookieDefaultAttributes);
@@ -572,18 +542,16 @@ export class StateManager extends Signalable {
 
     /**
      * Get the current map's zoom level.
-     * @returns {Number}
      */
-    getMapZoomLevel() {
+    getMapZoomLevel(): number {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         return this._mapZoomLevel;
     }
 
     /**
      * Sets the current map zoom level.
-     * @param {Number} zoom
      */
-    setMapZoomLevel(zoom) {
+    setMapZoomLevel(zoom: number) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         // Only when actually changed..
@@ -601,9 +569,8 @@ export class StateManager extends Signalable {
 
     /**
      * Gets the currently logged-in user's name, or null if not logged in.
-     * @returns {*|null}
      */
-    getUser() {
+    getUser(): any {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         return this._userData;
@@ -611,15 +578,14 @@ export class StateManager extends Signalable {
 
     /**
      * Sets the data of the currently logged in user.
-     * @param {Object|null} userData
      */
-    setUserData(userData) {
+    setUserData(userData: object | null) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         this._userData = userData;
     }
 
-    userHasRole(role) {
+    userHasRole(role: string) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         if (this._userData === null) {
             return false;
@@ -636,18 +602,14 @@ export class StateManager extends Signalable {
         return result;
     }
 
-    /**
-     @returns {String}
-     */
-    getMapFacadeStyle() {
+    getMapFacadeStyle(): string {
         return this._forcedMapFacadeStyle ?? Cookies.get('map_facade_style') ?? MAP_FACADE_STYLE_FACADE;
     }
 
     /**
      * Stores the viewer's map facade style; it replaces any style the page forced.
-     * @param {string} mapFacadeStyle
      */
-    setMapFacadeStyle(mapFacadeStyle) {
+    setMapFacadeStyle(mapFacadeStyle: string) {
         this._forcedMapFacadeStyle = null;
         Cookies.set('map_facade_style', mapFacadeStyle, cookieDefaultAttributes);
 
@@ -656,10 +618,9 @@ export class StateManager extends Signalable {
 
     /**
      * Uses a style for this page only (e.g. an embed's mapFacadeStyle parameter), leaving the viewer's cookie alone.
-     * @param {string} mapFacadeStyle
      * @private
      */
-    _forceMapFacadeStyle(mapFacadeStyle) {
+    _forceMapFacadeStyle(mapFacadeStyle: string) {
         this._forcedMapFacadeStyle = mapFacadeStyle;
 
         this.signal(StateManager.SIGNALS.MAPFACADESTYLE_CHANGED);
@@ -667,9 +628,8 @@ export class StateManager extends Signalable {
 
     /**
      * Checks if the current dungeon has facade enabled AND if we want to see it. False otherwise.
-     * @returns {number|boolean}
      */
-    isCurrentDungeonFacadeEnabled() {
+    isCurrentDungeonFacadeEnabled(): number | boolean {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         return this._mapContext.getMappingVersion().facade_enabled &&
@@ -680,9 +640,8 @@ export class StateManager extends Signalable {
     /**
      * Checks if the viewer may click through the facade floor to the floors behind it. Those floors then show their
      * own mapping, so the facade style only applies while the facade floor itself is shown.
-     * @returns {boolean}
      */
-    isFacadeNavigationEnabled() {
+    isFacadeNavigationEnabled(): boolean {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         if (this.isMapAdmin() ||
@@ -691,47 +650,30 @@ export class StateManager extends Signalable {
             return false;
         }
 
-        return this._mapContext.getVisibleFloors().some(floor => !!floor.facade && !!floor.facade_navigation);
+        return this._mapContext.getVisibleFloors().some((floor: Floor) => !!floor.facade && !!floor.facade_navigation);
     }
 
-    /**
-     * @returns {String}
-     */
-    getMapNumberStyle() {
+    getMapNumberStyle(): string {
         return Cookies.get('map_number_style') ?? NUMBER_STYLE_ENEMY_FORCES;
     }
 
-    /**
-     *
-     * @param {string} numberStyle
-     */
-    setMapNumberStyle(numberStyle) {
+    setMapNumberStyle(numberStyle: string) {
         Cookies.set('map_number_style', numberStyle, cookieDefaultAttributes);
 
         this.signal(StateManager.SIGNALS.MAPNUMBERSTYLE_CHANGED);
     }
 
-    /**
-     * @returns {String}
-     */
-    getKillZonesNumberStyle() {
+    getKillZonesNumberStyle(): string {
         return Cookies.get('kill_zones_number_style') ?? NUMBER_STYLE_PERCENTAGE;
     }
 
-    /**
-     *
-     * @param {string} numberStyle
-     */
-    setKillZonesNumberStyle(numberStyle) {
+    setKillZonesNumberStyle(numberStyle: string) {
         Cookies.set('kill_zones_number_style', numberStyle, cookieDefaultAttributes);
 
         this.signal(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED);
     }
 
-    /**
-     * @returns {number}
-     */
-    getKillZonePathWeight() {
+    getKillZonePathWeight(): number {
         let weight = parseInt(Cookies.get('kill_zone_path_weight'));
 
         // The cookie may be missing (e.g. cookie-less headless renders where secure cookies are rejected);
@@ -739,79 +681,56 @@ export class StateManager extends Signalable {
         return isNaN(weight) ? c.map.polyline.killzonepath.weight : weight;
     }
 
-    /**
-     * @param {number} weight
-     */
-    setKillZonePathWeight(weight) {
+    setKillZonePathWeight(weight: number) {
         Cookies.set('kill_zone_path_weight', weight, cookieDefaultAttributes);
 
         this.signal(StateManager.SIGNALS.KILLZONEPATHWEIGHT_CHANGED, {weight: weight});
     }
 
     /**
-     * @returns {Boolean} Whether the line between pulls follows how players walk rather than running straight
+     * @returns Whether the line between pulls follows how players walk rather than running straight
      */
-    getKillZonePathWalked() {
+    getKillZonePathWalked(): boolean {
         return Cookies.get('kill_zone_path_walked') !== '0';
     }
 
-    /**
-     * @param {Boolean} walked
-     */
-    setKillZonePathWalked(walked) {
+    setKillZonePathWalked(walked: boolean) {
         Cookies.set('kill_zone_path_walked', walked ? '1' : '0', cookieDefaultAttributes);
 
         this.signal(StateManager.SIGNALS.KILLZONEPATHWALKED_CHANGED, {walked: walked});
     }
 
-    /**
-     * @returns {Boolean}
-     */
-    getPullsSidebarFloorSwitchVisibility() {
+    getPullsSidebarFloorSwitchVisibility(): boolean {
         return parseInt(Cookies.get('pulls_sidebar_floor_switch_visibility')) === 1;
     }
 
     /**
      * Sets whether to show floor switches in the pull sidebar
-     * @param {boolean} visible
      */
-    setPullsSidebarFloorSwitchVisibility(visible) {
+    setPullsSidebarFloorSwitchVisibility(visible: boolean) {
         Cookies.set('pulls_sidebar_floor_switch_visibility', visible ? 1 : 0, cookieDefaultAttributes);
 
         this.signal(StateManager.SIGNALS.PULLSSIDEBARFLOORSWITCHVISIBILITY_CHANGED);
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    getDungeonSpeedrunRequiredNpcsShowAllEnabled() {
+    getDungeonSpeedrunRequiredNpcsShowAllEnabled(): boolean {
         return parseInt(Cookies.get('dungeon_speedrun_required_npcs_show_all')) === 1;
     }
 
     /**
      * Sets whether to show all required enemies when viewing a speedrun
-     * @param {boolean} visible
      */
-    setDungeonSpeedrunRequiredNpcsShowAllEnabled(visible) {
+    setDungeonSpeedrunRequiredNpcsShowAllEnabled(visible: boolean) {
         Cookies.set('dungeon_speedrun_required_npcs_show_all', visible ? 1 : 0, cookieDefaultAttributes);
 
         this.signal(StateManager.SIGNALS.DUNGEONSPEEDRUNREQUIREDNPCSSHOWALL_CHANGED);
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    getEchoCursorsEnabled() {
+    getEchoCursorsEnabled(): boolean {
         return parseInt(Cookies.get('echo_cursors_enabled')) === 1;
     }
 
-    /**
-     *
-     * @param {boolean} enabled
-     */
-    setEchoCursorsEnabled(enabled) {
+    setEchoCursorsEnabled(enabled: boolean) {
         Cookies.set('echo_cursors_enabled', enabled ? 1 : 0, cookieDefaultAttributes);
 
         this.signal(StateManager.SIGNALS.ECHOCURSORSENABLED_CHANGED);
@@ -819,12 +738,11 @@ export class StateManager extends Signalable {
 
     /**
      * Fetches a handler structure from a cookie
-     * @returns {Array[]}
      */
-    getPullGradientHandlers() {
-        let result = [];
+    getPullGradientHandlers(): [number, string][] {
+        let result: [number, string][] = [];
 
-        let pullGradient = /** @type {MapContextDungeonRoute} */ (this.getMapContext()).getPullGradient();
+        let pullGradient = (this.getMapContext() as MapContextDungeonRoute).getPullGradient();
         if (typeof pullGradient !== 'undefined' && pullGradient.length > 0) {
             let handlers = pullGradient.split(',');
             for (let index in handlers) {
@@ -859,17 +777,15 @@ export class StateManager extends Signalable {
 
     /**
      * Get a list of all map icon types.
-     * @returns {[]|*[]}
      */
-    getMapIconTypes() {
+    getMapIconTypes(): any[] {
         return this.mapIconTypes;
     }
 
     /**
      * Updates the killzones in the local list to the list that was edited by the user.
-     * @param{KillZone[]} killZones
      */
-    updateKillZones(killZones) {
+    updateKillZones(killZones: KillZone[]) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         let result = [];
@@ -901,9 +817,8 @@ export class StateManager extends Signalable {
 
     /**
      * Returns true if the map is currently in admin mode, false if not.
-     * @returns {boolean}
      */
-    isMapAdmin() {
+    isMapAdmin(): boolean {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         return this._mapContext instanceof MapContextMappingVersionEdit;
@@ -912,11 +827,9 @@ export class StateManager extends Signalable {
     /**
      * Adds a snackbar to be displayed on the page (only works in map view!)
      *
-     * @param {String} html
-     * @param {Object} options
-     * @return {String} The created Snackbar's id.
+     * @returns The created Snackbar's id.
      */
-    addSnackbar(html, options = {}) {
+    addSnackbar(html: string, options: {compact?: boolean, onDomAdded?: ((snackbarId: string) => void) | null} = {}): string {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         // Increment and assign
@@ -935,9 +848,8 @@ export class StateManager extends Signalable {
 
     /**
      * Removes a snackbar by its id
-     * @param {String} snackbarId
      */
-    removeSnackbar(snackbarId) {
+    removeSnackbar(snackbarId: string) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         // Only if it exists
@@ -950,13 +862,7 @@ export class StateManager extends Signalable {
         }
     }
 
-    /**
-     *
-     * @param {Number} category
-     * @param {String} tag
-     * @param {Number} value
-     */
-    sendMetric(category, tag, value = 1) {
+    sendMetric(category: number, tag: string, value: number = 1) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         $.ajax({
@@ -971,13 +877,7 @@ export class StateManager extends Signalable {
         });
     }
 
-    /**
-     *
-     * @param {Number} category
-     * @param {String} tag
-     * @param {Number} value
-     */
-    sendMetricForDungeonRoute(category, tag, value = 1) {
+    sendMetricForDungeonRoute(category: number, tag: string, value: number = 1) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         this.sendMetricForPublicKey(this._mapContext.getPublicKey(), category, tag, value);
@@ -985,13 +885,8 @@ export class StateManager extends Signalable {
 
     /**
      * Sends a metric for one route of a page that shows several.
-     *
-     * @param {String} publicKey
-     * @param {Number} category
-     * @param {String} tag
-     * @param {Number} value
      */
-    sendMetricForPublicKey(publicKey, category, tag, value = 1) {
+    sendMetricForPublicKey(publicKey: string, category: number, tag: string, value: number = 1) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
         $.ajax({

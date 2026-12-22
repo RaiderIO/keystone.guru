@@ -14,19 +14,16 @@
 // did). The star visuals live in resources/assets/css/lib/star-rating.css.
 // ---------------------------------------------------------------------------
 
-const $ = require('jquery');
+const $: JQueryStatic = require('jquery');
 
 /**
  * Turns each matched <select> into a clickable star-rating widget.
- *
- * @param {{onSelect?: (value: string) => void}} [options]
- * @returns {JQuery}
  */
-$.fn.starRating = function (options) {
-    const settings = $.extend({onSelect: function () {}}, options);
+$.fn.starRating = function (options?: {onSelect?: (value: string) => void}) {
+    const settings = $.extend({onSelect: function (value: string) {}}, options);
 
     return this.each(function () {
-        const select = /** @type {HTMLSelectElement} */ (this);
+        const select = (this as HTMLSelectElement);
 
         // Only <select> elements, and never initialise the same one twice.
         if (select.tagName !== 'SELECT' || select.dataset.starRating === 'true') {
@@ -61,11 +58,8 @@ $.fn.starRating = function (options) {
         /**
          * Repaints the stars: hovering shows a transient "--active" preview up to
          * the hovered star, otherwise the persisted "--selected" state is shown.
-         *
-         * @param {number} upToIndex
-         * @param {boolean} hovering
          */
-        function paint(upToIndex, hovering) {
+        function paint(upToIndex: number, hovering: boolean) {
             stars.forEach(function (star, index) {
                 const filled = index <= upToIndex;
                 star.classList.toggle('star-rating__star--active', hovering && filled);
@@ -77,10 +71,8 @@ $.fn.starRating = function (options) {
 
         /**
          * Persists a rating: writes it back to the <select> and notifies onSelect.
-         *
-         * @param {number} index
          */
-        function commit(index) {
+        function commit(index: number) {
             currentIndex = index;
             select.selectedIndex = index;
             paint(currentIndex, false);
@@ -108,3 +100,6 @@ $.fn.starRating = function (options) {
         paint(currentIndex, false);
     });
 };
+
+// A module, so that its top-level names stay its own
+export {};

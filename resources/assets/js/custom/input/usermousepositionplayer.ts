@@ -1,31 +1,32 @@
 import {Signalable} from '../signalable.ts';
 
+type MousePositionPoint = {lat: number, lng: number, time: number};
+
+type TimedMousePositionMessage = MousePositionMessage & {points: MousePositionPoint[]};
+
 /**
  * The animation for this class is done using CSS - there's no smoothing going on here. See .user_mouse_position css class definition
  * We just apply the position at specific times and the css animation handles the rest
  */
 export class UserMousePositionPlayer extends Signalable {
-    /**
-     *
-     * @param {UserMousePosition} mapobject
-     * @param {MousePositionMessage} message
-     * @param {UserMousePositionPlayer|null} previousPlayer
-     */
-    constructor(mapobject, message, previousPlayer) {
+    declare mapobject: UserMousePosition;
+    declare message: TimedMousePositionMessage;
+    declare handles: ReturnType<typeof setTimeout>[];
+
+    constructor(mapobject: UserMousePosition, message: MousePositionMessage, previousPlayer: UserMousePositionPlayer | null) {
         super();
 
         this.mapobject = mapobject;
-        this.message = /** @type {MousePositionMessage & {points: {lat: number, lng: number, time: number}[]}} */ (message);
+        this.message = message as TimedMousePositionMessage;
 
         this.handles = [];
     }
 
     /**
      *
-     * @param point
      * @private
      */
-    _setPosition(point) {
+    _setPosition(point: MousePositionPoint) {
         this.mapobject.setPosition(point.lat, point.lng);
     }
 

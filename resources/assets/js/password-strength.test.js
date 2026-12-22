@@ -7,7 +7,7 @@
 // ---------------------------------------------------------------------------
 
 const $ = require('jquery');
-require('./password-strength.ts');
+import './password-strength.ts';
 
 const OPTIONS = {
     shortPass: 'too short',

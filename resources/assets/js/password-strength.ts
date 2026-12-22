@@ -23,7 +23,7 @@
 // input change. Widget visuals live in resources/assets/css/lib/password-strength.css.
 // ---------------------------------------------------------------------------
 
-const $ = require('jquery');
+const $: JQueryStatic = require('jquery');
 
 const SYMBOL_PATTERN = /[^a-zA-Z0-9]/;
 
@@ -32,12 +32,8 @@ const SYMBOL_PATTERN = /[^a-zA-Z0-9]/;
  * given period (period 1 catches "aaaa", period 2 catches "abab", period 3 "abcabc", ...): each
  * repeated block is dropped entirely rather than counted once, so a repetitive password scores
  * as if most of its length wasn't there.
- *
- * @param {string} password
- * @param {number} period
- * @returns {number}
  */
-function nonRepeatingLength(password, period) {
+function nonRepeatingLength(password: string, period: number): number {
     let count = 0;
 
     for (let i = 0; i < password.length; i++) {
@@ -66,11 +62,8 @@ function nonRepeatingLength(password, period) {
  * Scores a password from 0 (worthless) to 100 (excellent) based on length, character-class
  * variety, and short repeating patterns. Not dictionary-aware: "P@ssw0rd" scores 86 (strong)
  * despite being a well-known example of a guessable password - same tradeoff the old plugin made.
- *
- * @param {string} password
- * @returns {number}
  */
-function scorePassword(password) {
+function scorePassword(password: string): number {
     let score = 4 * password.length;
 
     for (let period = 1; period <= 4; period++) {
@@ -112,11 +105,8 @@ function scorePassword(password) {
 
 /**
  * Turns each matched password <input> into a strength meter.
- *
- * @param {{shortPass?: string, badPass?: string, goodPass?: string, strongPass?: string, minimumLength?: number}} [options]
- * @returns {JQuery}
  */
-$.fn.passwordStrength = function (options) {
+$.fn.passwordStrength = function (options?: {shortPass?: string, badPass?: string, goodPass?: string, strongPass?: string, minimumLength?: number}) {
     const settings = $.extend({
         shortPass: 'The password is too short',
         badPass: 'Weak; try combining letters & numbers',
@@ -155,14 +145,14 @@ $.fn.passwordStrength = function (options) {
         }
         $container.append($widget);
 
-        function setBar(percent, className) {
+        function setBar(percent: number, className?: string) {
             $bar.css('width', `${percent}%`).attr('aria-valuenow', percent)
                 .removeClass('bg-danger bg-warning bg-success').addClass(className || '');
         }
 
         // 'input' (not just 'keyup') so paste and autofill also update the meter.
         $input.on('input change', function () {
-            const password = /** @type {string} */ ($input.val());
+            const password = ($input.val() as string);
 
             if (!password.length) {
                 setBar(0);
@@ -191,3 +181,6 @@ $.fn.passwordStrength = function (options) {
         });
     });
 };
+
+// A module, so that its top-level names stay its own
+export {};

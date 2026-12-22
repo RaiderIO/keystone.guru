@@ -3,6 +3,7 @@
  * (leaflet-polylinedecorator, leaflet-ant-path, zikes-circlemenu).
  */
 import 'leaflet';
+import 'datatables.net';
 
 declare module 'leaflet' {
     interface PolylineDecoratorPattern {

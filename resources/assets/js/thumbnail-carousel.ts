@@ -21,9 +21,18 @@
 // resources/assets/css/lib/thumbnail-carousel.css.
 // ---------------------------------------------------------------------------
 
-const $ = require('jquery');
+const $: JQueryStatic = require('jquery');
 
-const defaults = {
+interface ThumbnailCarouselOptions {
+    loop?: boolean;
+    swipeThreshold?: number;
+    label?: string;
+    prevLabel?: string;
+    nextLabel?: string;
+    onAfterSlide?: ((index: number, slideCount: number) => void) | null;
+}
+
+const defaults: Required<ThumbnailCarouselOptions> = {
     /** Wrap around at either end. Matches lightslider's `loop: true`. */
     loop: true,
     /** Horizontal drag distance (px) that commits to a slide change. lightslider's `swipeThreshold`. */
@@ -40,12 +49,10 @@ const defaults = {
 /**
  * Swaps an `data-src` placeholder image over to its real `src`. Removing the attribute
  * afterwards keeps this idempotent, so repeated slide changes don't re-assign the same URL.
- *
- * @param {HTMLElement} slide
  */
-function loadSlideImages(slide) {
-    slide.querySelectorAll('img[data-src]').forEach(function (/** @type {HTMLImageElement} */ img) {
-        img.setAttribute('src', img.dataset.src);
+function loadSlideImages(slide: HTMLElement) {
+    slide.querySelectorAll<HTMLImageElement>('img[data-src]').forEach(function (img) {
+        img.setAttribute('src', img.dataset.src!);
         img.removeAttribute('data-src');
     });
 }
@@ -53,11 +60,8 @@ function loadSlideImages(slide) {
 /**
  * Turns each matched <ul> of <li> slides into a 1-up carousel with prev/next arrows,
  * pointer/touch dragging and lazy-loaded off-screen images.
- *
- * @param {{loop?: boolean, swipeThreshold?: number, prevLabel?: string, nextLabel?: string, onAfterSlide?: ((index: number, slideCount: number) => void)|null}} [options]
- * @returns {JQuery}
  */
-$.fn.thumbnailCarousel = function (options) {
+$.fn.thumbnailCarousel = function (options?: ThumbnailCarouselOptions) {
     const settings = $.extend({}, defaults, options);
 
     return this.each(function () {
@@ -69,7 +73,7 @@ $.fn.thumbnailCarousel = function (options) {
             return;
         }
 
-        const slides = /** @type {HTMLElement[]} */ (Array.from(track.children)).filter(function (child) {
+        const slides = (Array.from(track.children) as HTMLElement[]).filter(function (child) {
             return child.tagName === 'LI';
         });
 
@@ -113,8 +117,8 @@ $.fn.thumbnailCarousel = function (options) {
         // `i + 1` is real slide `i`, `slideCount + 1` is the end clone.
         loadSlideImages(slides[0]);
         loadSlideImages(slides[slideCount - 1]);
-        const startClone = /** @type {HTMLElement} */ (slides[slideCount - 1].cloneNode(true));
-        const endClone = /** @type {HTMLElement} */ (slides[0].cloneNode(true));
+        const startClone = (slides[slideCount - 1].cloneNode(true) as HTMLElement);
+        const endClone = (slides[0].cloneNode(true) as HTMLElement);
         [startClone, endClone].forEach(function (clone) {
             // Decorative only - screen readers should see exactly `slideCount` slides.
             clone.setAttribute('aria-hidden', 'true');
@@ -139,17 +143,15 @@ $.fn.thumbnailCarousel = function (options) {
         let currentIndex = 0;
         // The transitionend listener/fallback timer for an in-flight wrap's snap-back onto the
         // real slide, if one is pending - see scheduleSnap()/settle().
-        let pendingSnap = null;
+        let pendingSnap: {onTransitionEnd: (transitionEvent: TransitionEvent) => void, timer: ReturnType<typeof setTimeout>} | null = null;
 
         /**
          * Loads the current slide's images plus its two neighbours', so a slide change in either
          * direction never waits on a network request. This is what lightslider's
          * onBeforeStart/onAfterSlide callbacks were meant to do before the blades stopped emitting
          * `data-src`.
-         *
-         * @param {number} index
          */
-        function loadAround(index) {
+        function loadAround(index: number) {
             loadSlideImages(slides[index]);
             loadSlideImages(slides[(index + 1) % slideCount]);
             loadSlideImages(slides[(index - 1 + slideCount) % slideCount]);
@@ -160,11 +162,8 @@ $.fn.thumbnailCarousel = function (options) {
          * `currentIndex + 1` - see the slot numbering note above). A wrap's move() call animates
          * onto slot `0` or `slideCount + 1` instead - one of the two decorative clones - so there's
          * somewhere to slide onto past either end.
-         *
-         * @param {boolean} animate
-         * @param {number} [visualSlot]
          */
-        function paint(animate, visualSlot = currentIndex + 1) {
+        function paint(animate: boolean, visualSlot: number = currentIndex + 1) {
             track.classList.toggle('thumbnail-carousel__track--no-transition', !animate);
             track.style.transform = `translateX(${visualSlot * -100}%)`;
             if (!animate) {
@@ -214,7 +213,7 @@ $.fn.thumbnailCarousel = function (options) {
          * what let a wrap paint one bad frame before (#3595).
          */
         function scheduleSnap() {
-            function onTransitionEnd(transitionEvent) {
+            function onTransitionEnd(transitionEvent: TransitionEvent) {
                 if (transitionEvent.target !== track || transitionEvent.propertyName !== 'transform') {
                     return;
                 }
@@ -232,10 +231,8 @@ $.fn.thumbnailCarousel = function (options) {
 
         /**
          * Moves the given number of slides, wrapping when `loop` is set and clamping otherwise.
-         *
-         * @param {number} delta
          */
-        function move(delta) {
+        function move(delta: number) {
             settle();
 
             const target = currentIndex + delta;
@@ -286,7 +283,7 @@ $.fn.thumbnailCarousel = function (options) {
             move(keyEvent.key === 'ArrowLeft' ? -1 : 1);
         });
 
-        let dragStartX = null;
+        let dragStartX: number | null = null;
         let dragDeltaX = 0;
 
         $track.on('pointerdown', function (pointerEvent) {
@@ -306,13 +303,13 @@ $.fn.thumbnailCarousel = function (options) {
             // currentIndex's own slot.
             settle();
 
-            dragStartX = pointerEvent.clientX;
+            dragStartX = pointerEvent.clientX!;
             dragDeltaX = 0;
             track.classList.add('thumbnail-carousel__track--no-transition');
             $carousel.addClass('thumbnail-carousel--dragging');
 
             if (typeof track.setPointerCapture === 'function') {
-                track.setPointerCapture(pointerEvent.pointerId);
+                track.setPointerCapture(pointerEvent.pointerId!);
             }
         });
 
@@ -321,7 +318,7 @@ $.fn.thumbnailCarousel = function (options) {
                 return;
             }
 
-            dragDeltaX = pointerEvent.clientX - dragStartX;
+            dragDeltaX = pointerEvent.clientX! - dragStartX;
             track.style.transform = `translateX(calc(${(currentIndex + 1) * -100}% + ${dragDeltaX}px))`;
         });
 
@@ -338,8 +335,8 @@ $.fn.thumbnailCarousel = function (options) {
             dragStartX = null;
             $carousel.removeClass('thumbnail-carousel--dragging');
 
-            if (typeof track.releasePointerCapture === 'function' && track.hasPointerCapture?.(pointerEvent.pointerId)) {
-                track.releasePointerCapture(pointerEvent.pointerId);
+            if (typeof track.releasePointerCapture === 'function' && track.hasPointerCapture?.(pointerEvent.pointerId!)) {
+                track.releasePointerCapture(pointerEvent.pointerId!);
             }
 
             if (completed && Math.abs(delta) > settings.swipeThreshold) {
@@ -366,3 +363,6 @@ $.fn.thumbnailCarousel = function (options) {
         paint(false);
     });
 };
+
+// A module, so that its top-level names stay its own
+export {};

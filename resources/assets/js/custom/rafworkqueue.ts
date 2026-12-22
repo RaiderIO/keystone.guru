@@ -14,16 +14,25 @@
  *   task per event - without this the queue could grow unboundedly faster than the time budget
  *   can drain it.
  */
-export class RafWorkQueue {
+interface QueueEntry<Task> {
+    key: any;
+    task: Task;
+}
+
+export class RafWorkQueue<Task = any> {
+    declare _run: (task: Task) => void;
+    declare _frameBudgetMs: number;
+    declare _queue: QueueEntry<Task>[];
+    declare _queuedKeys: Map<any, QueueEntry<Task>>;
+    declare _rafHandle: number | null;
 
     /**
-     * @param {Object} options
-     * @param {(task: any) => void} options.run Called with a queued task's data when it's its turn to run.
-     * @param {number} [options.frameBudgetMs] Time budget (ms) for a single frame of processing before
+     * @param options.run Called with a queued task's data when it's its turn to run.
+     * @param options.frameBudgetMs Time budget (ms) for a single frame of processing before
      *        re-queueing itself for the next frame. Chosen to leave headroom in a 16.7ms (60fps)
      *        frame for everything else the browser needs to do (layout, paint, input handling).
      */
-    constructor({run, frameBudgetMs = 8}) {
+    constructor({run, frameBudgetMs = 8}: {run: (task: Task) => void, frameBudgetMs?: number}) {
         console.assert(typeof run === 'function', 'run should be a function', run);
 
         this._run = run;
@@ -37,9 +46,8 @@ export class RafWorkQueue {
 
     /**
      * Number of tasks currently queued (including one that may be mid-frame).
-     * @returns {number}
      */
-    get length() {
+    get length(): number {
         return this._queue.length;
     }
 
@@ -47,13 +55,13 @@ export class RafWorkQueue {
      * Queues a task under `key`, scheduling a rAF callback to drain the queue if one isn't
      * already pending. If a task is already queued for `key`, `merge` decides what replaces it
      * instead of a second entry being added.
-     * @param {*} key Dedup key. Whatever uniquely identifies the thing this task recalculates
-     *        (an enemy, an id, ...).
-     * @param {*} task Arbitrary task data, passed to `run()` verbatim.
-     * @param {(existingTask: any, incomingTask: any) => any} [merge] Given (existingTask, incomingTask), returns the task to
-     *        keep queued for `key`. Defaults to replacing the existing task with the incoming one.
+     * @param key Dedup key. Whatever uniquely identifies the thing this task recalculates
+     * (an enemy, an id, ...).
+     * @param task Arbitrary task data, passed to `run()` verbatim.
+     * @param merge Given (existingTask, incomingTask), returns the task to
+     * keep queued for `key`. Defaults to replacing the existing task with the incoming one.
      */
-    enqueue(key, task, merge = (existingTask, incomingTask) => incomingTask) {
+    enqueue(key: any, task: Task, merge: (existingTask: Task, incomingTask: Task) => Task = (existingTask, incomingTask) => incomingTask) {
         let existingEntry = this._queuedKeys.get(key);
         if (existingEntry) {
             existingEntry.task = merge(existingEntry.task, task);
@@ -71,9 +79,8 @@ export class RafWorkQueue {
     /**
      * Removes any task queued for `key` without running it, e.g. when the thing it would have
      * recalculated no longer exists.
-     * @param {*} key
      */
-    cancel(key) {
+    cancel(key: any) {
         let existingEntry = this._queuedKeys.get(key);
         if (existingEntry) {
             let index = this._queue.indexOf(existingEntry);
@@ -97,7 +104,7 @@ export class RafWorkQueue {
         let deadline = window.performance.now() + this._frameBudgetMs;
 
         while (this._queue.length > 0 && window.performance.now() < deadline) {
-            let entry = this._queue.shift();
+            let entry = this._queue.shift()!;
             this._queuedKeys.delete(entry.key);
             this._run(entry.task);
         }

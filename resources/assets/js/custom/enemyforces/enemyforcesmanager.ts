@@ -1,4 +1,5 @@
 import {Signalable} from '../signalable.ts';
+import type {SignalEvent} from '../signalable.ts';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.js';
 
@@ -8,7 +9,11 @@ export class EnemyForcesManager extends Signalable {
         ENEMYFORCES_CHANGED: 'enemyforces:changed',
     });
 
-    constructor(map) {
+    declare map: DungeonMap;
+    declare enemyForces: number;
+    declare enemyForcesOverride: number | null;
+
+    constructor(map: DungeonMap) {
         super();
         let self = this;
 
@@ -38,10 +43,9 @@ export class EnemyForcesManager extends Signalable {
 
     /**
      *
-     * @param objectChangedEvent
      * @private
      */
-    _onKillZoneChanged(objectChangedEvent) {
+    _onKillZoneChanged(objectChangedEvent: SignalEvent) {
         console.assert(this instanceof EnemyForcesManager, 'this is not EnemyForcesManager', this);
 
         if (typeof objectChangedEvent.data.enemy_forces !== 'undefined') {
@@ -51,10 +55,9 @@ export class EnemyForcesManager extends Signalable {
 
     /**
      * Sets the enemy forces to a specific value.
-     * @param {Number} value
      * @private
      */
-    _setEnemyForces(value) {
+    _setEnemyForces(value: number) {
         console.assert(this instanceof EnemyForcesManager, 'this is not EnemyForcesManager', this);
 
         let previousEnemyForces = this.enemyForces;
@@ -73,11 +76,7 @@ export class EnemyForcesManager extends Signalable {
         }
     }
 
-    /**
-     *
-     * @param {Number} value
-     */
-    setEnemyForcesOverride(value) {
+    setEnemyForcesOverride(value: number | null) {
         console.assert(this instanceof EnemyForcesManager, 'this is not EnemyForcesManager', this);
 
         let previousEnemyForces = this.getEnemyForces();
@@ -92,9 +91,8 @@ export class EnemyForcesManager extends Signalable {
 
     /**
      * Get the amount of enemy forces that the route currently kills.
-     * @returns {number}
      */
-    getEnemyForces() {
+    getEnemyForces(): number {
         console.assert(this instanceof EnemyForcesManager, 'this is not EnemyForcesManager', this);
 
         return this.enemyForcesOverride ?? this.enemyForces;
@@ -102,9 +100,8 @@ export class EnemyForcesManager extends Signalable {
 
     /**
      * Get the enemy forces that may have been forcefully set.
-     * @returns {number|null}
      */
-    getEnemyForcesOverride() {
+    getEnemyForcesOverride(): number | null {
         console.assert(this instanceof EnemyForcesManager, 'this is not EnemyForcesManager', this);
 
         return this.enemyForcesOverride;
@@ -119,18 +116,14 @@ export class EnemyForcesManager extends Signalable {
      * obsolete enemy is still standing there and still yields its enemy forces to whoever walks past
      * it. Only enemies that aren't actually present at all (wrong seasonal type/affix) are skipped, so
      * the total always matches what is drawn on the map.
-     *
-     * @param {Enemy[]} enemies
-     * @returns {Number}
      */
-    getEnemyForcesForEnemies(enemies) {
+    getEnemyForcesForEnemies(enemies: Enemy[]): number {
         console.assert(this instanceof EnemyForcesManager, 'this is not EnemyForcesManager', this);
 
         let result = 0;
 
         for (let index in enemies) {
-            /** @type {Enemy} */
-            let enemy = enemies[index];
+            let enemy: Enemy = enemies[index];
 
             if (enemy !== null && !enemy.shouldBeIgnored()) {
                 result += enemy.getEnemyForces();
@@ -142,9 +135,8 @@ export class EnemyForcesManager extends Signalable {
 
     /**
      * Get the amount of enemy forces that are required to complete this dungeon.
-     * @returns {*}
      */
-    getEnemyForcesRequired() {
+    getEnemyForcesRequired(): number {
         console.assert(this instanceof EnemyForcesManager, 'this is not EnemyForcesManager', this);
 
         let mapContext = getState().getMapContext();
@@ -163,7 +155,7 @@ export class EnemyForcesManager extends Signalable {
         // Unreg from map
         this.map.unregister(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this);
         // Unreg killzones
-        let killzoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+        let killzoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
         killzoneMapObjectGroup.unregister(MapObjectGroup.SIGNALS.OBJECT_ADD, this);
         killzoneMapObjectGroup.unregister(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYREMOVED, this);
         killzoneMapObjectGroup.unregister(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMYADDED, this);

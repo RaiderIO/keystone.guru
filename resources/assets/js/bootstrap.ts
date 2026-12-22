@@ -34,6 +34,12 @@ import Pusher from 'pusher-js';
 // though it contains UMD code - the resulting module has no exports at all and Pickr.create is
 // undefined. Only the `import` condition (dist/pickr.min.mjs) exports the class.
 import Pickr from '@simonwep/pickr';
+import {registerTranslationHelper} from './handlebars-translation-helper.ts';
+import {applyLeafletDrawFlatFix} from './leaflet-draw-flat-fix.ts';
+import {applyLeafletTooltipFocusFix} from './leaflet-tooltip-focus-fix.ts';
+import {registerLeavingLinks} from './leaving-link.ts';
+import {registerNotificationBell} from './notification-bell.ts';
+import {withPickrDefaultColorFix} from './pickr-default-color-fix.ts';
 
 window.Pusher = Pusher;
 
@@ -42,7 +48,7 @@ function startLaravelEcho() {
         return window.LaravelEcho;
     }
 
-    if (/** @type {StateManager|false} */ (getState()) === false) {
+    if ((getState() as StateManager | false) === false) {
         console.error(`Unable to start Laravel Echo outside of map context!`);
         return null;
     }
@@ -51,7 +57,8 @@ function startLaravelEcho() {
         broadcaster: 'reverb',
         key: getState().getLaravelEchoAppKey(),
         wsHost: window.location.hostname,
-        wsPort: window.location.protocol === 'https:' ? null : /** @type {any} */ (window.location.port ?? 80),
+        // Null and the page's port, a string, are both outside laravel-echo's typings
+        wsPort: (window.location.protocol === 'https:' ? null : (window.location.port ?? 80)) as any,
         wssPort: 443,
         forceTLS: window.location.protocol === 'https:',
         wsPath: '/reverb',
@@ -70,7 +77,7 @@ function stopLaravelEcho() {
     } catch (e) {
     }
     window.LaravelEcho = null;
-    delete window.LaravelEcho;
+    delete (window as {LaravelEcho?: unknown}).LaravelEcho;
 }
 
 window.startLaravelEcho = startLaravelEcho;
@@ -82,14 +89,14 @@ window.stopLaravelEcho = stopLaravelEcho;
  * CSRF token as a header based on the value of the "XSRF" token cookie.
  */
 
-window.axios = /** @type {any} */ (require('axios'));
+window.axios = require('axios');
 
 window.datatables = require('datatables.net');
 window.leaflet = require('leaflet');
 // Null-guards the raw DOM 'focus' listener leaflet leaks on every unbindTooltip() (#128)
-require('./leaflet-tooltip-focus-fix.ts').applyLeafletTooltipFocusFix(window.leaflet);
+applyLeafletTooltipFocusFix(window.leaflet);
 window.leafletdraw = require('leaflet-draw');
-require('./leaflet-draw-flat-fix.ts').applyLeafletDrawFlatFix(window.leaflet);
+applyLeafletDrawFlatFix(window.leaflet);
 // window.leafleteditable = require('leaflet-editable');
 window.leafletcontextmenu = require('leaflet-contextmenu');
 window.edgeBuffer = require('leaflet-edgebuffer');
@@ -113,12 +120,12 @@ require('./password-strength.ts');
 window.Cookies = require('js-cookie');
 window.concaveman = require('concaveman').default; // Concave hull around a set of points
 const offsetPolygon = require("offset-polygon");
-window.Lang = /** @type {any} */ (require('lang.js')); // Javascript translations
+window.Lang = require('lang.js'); // Javascript translations
 window.d3 = require('d3'); // v3.5.14 since Pather uses an out-of-date version
 window.Pather = require('leaflet-pather');
 window.circleMenu = require('zikes-circlemenu');
 window.Noty = require('noty');
-window.Pickr = require('./pickr-default-color-fix.ts').withPickrDefaultColorFix(Pickr); // See the ESM import above (#3669)
+window.Pickr = withPickrDefaultColorFix(Pickr); // See the ESM import above (#3669)
 window.AntPath = require('leaflet-ant-path');
 window.Grapick = require('grapick');
 window.simplebar = require('simplebar');
@@ -127,28 +134,28 @@ require('bootstrap5-toggle/js/bootstrap5-toggle.jquery.min.js');
 // Self-owned noUiSlider-backed range slider (#3596); replaces the unmaintained ion-rangeslider plugin
 require('./range-slider.ts');
 // Links with a data-leaving-href open keystone.guru's leaving page instead of their destination
-require('./leaving-link.ts').registerLeavingLinks(document);
+registerLeavingLinks(document);
 // The header bell fetches its notifications into its dropdown each time it opens
-require('./notification-bell.ts').registerNotificationBell(document);
+registerNotificationBell(document);
 
 window.axios.defaults.headers.common = {
     'X-Requested-With': 'XMLHttpRequest'
 };
 // Initialize with empty messages; language bundles (public/js/lang-<locale>-<version>.js)
 // will populate messages at runtime via window.lang.setMessages(...)
-window.lang = /** @type {typeof lang} */ (new Lang({messages: {}}));
+window.lang = new Lang({messages: {}}) as typeof lang;
 
-require('./handlebars-translation-helper.ts').registerTranslationHelper(window.Handlebars);
+registerTranslationHelper(window.Handlebars);
 
 // https://stackoverflow.com/questions/13046401/how-to-set-selected-select-option-in-handlebars-template
-window.Handlebars.registerHelper('select', function (value, options) {
+window.Handlebars.registerHelper('select', function (this: unknown, value: string, options: Handlebars.HelperOptions) {
     var $el = $('<select />').html(options.fn(this));
     $el.find('[value="' + value + '"]').attr({'selected': 'selected'});
     return $el.html();
 });
 
 // https://stackoverflow.com/questions/8853396/logical-operator-in-a-handlebars-js-if-conditional
-window.Handlebars.registerHelper('ifCond', function (v1, operator, v2, options) {
+window.Handlebars.registerHelper('ifCond', function (this: unknown, v1: any, operator: string, v2: any, options: Handlebars.HelperOptions) {
     switch (operator) {
         case '==':
             return (v1 == v2) ? options.fn(this) : options.inverse(this);

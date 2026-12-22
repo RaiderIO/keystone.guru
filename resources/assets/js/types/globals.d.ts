@@ -99,5 +99,8 @@ interface Window {
     };
 }
 
+// bootstrap.ts and the jQuery widgets load npm packages in place: an import would run before the window globals are set
+declare function require(id: string): any;
+
 // The guarded Vitest export footers check for a CommonJS `module`; undefined in the browser
 declare var module: {exports: any} | undefined;

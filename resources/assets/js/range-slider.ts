@@ -34,8 +34,24 @@
 //     `.val()`-only sync would silently break that persistence.
 // ---------------------------------------------------------------------------
 
-const $ = require('jquery');
-const noUiSlider = require('nouislider');
+const $: JQueryStatic = require('jquery');
+const noUiSlider: typeof import('nouislider') = require('nouislider');
+
+interface RangeSliderOptions {
+    type?: 'single' | 'double';
+    min: number;
+    max: number;
+    from?: number;
+    to?: number;
+    step?: number;
+    grid?: boolean;
+    grid_snap?: boolean;
+    extra_classes?: string;
+    onFinish?: (range: {from: number, to?: number}) => void;
+}
+
+/** Raw values as the callers read them: numbers, or strings from an input or the URL */
+type RangeSliderUpdate = Partial<Record<'min' | 'max' | 'from' | 'to', number | string | null>>;
 
 /**
  * Derives a noUiSlider formatter (used for the input value, tooltips, and pip
@@ -43,11 +59,8 @@ const noUiSlider = require('nouislider');
  * the same way ion-rangeslider did. noUiSlider's own default formatter always
  * emits 2-decimal strings regardless of step, which would leak into
  * `$input.val()`, tooltip text, and visible filter-header text.
- *
- * @param {number} step
- * @returns {{to: (value: number) => string, from: (value: string) => number}}
  */
-function formatterForStep(step) {
+function formatterForStep(step: number): {to: (value: number) => string, from: (value: string) => number} {
     const decimals = (String(step).split('.')[1] || '').length;
     return {
         to: (value) => decimals > 0 ? Number(value).toFixed(decimals) : String(Math.round(value)),
@@ -55,23 +68,15 @@ function formatterForStep(step) {
     };
 }
 
-/**
- * @param value
- * @returns {Array}
- */
-function toArray(value) {
+function toArray<T>(value: T | T[]): T[] {
     return Array.isArray(value) ? value : [value];
 }
 
 /**
  * Parses the "from;to" / "from" format every consumer already writes/reads
  * via $input.val() into numeric start values.
- *
- * @param {*} raw
- * @param {boolean} isDouble
- * @returns {[number|undefined, number|undefined]}
  */
-function parseInputValue(raw, isDouble) {
+function parseInputValue(raw: any, isDouble: boolean): [number | undefined, number | undefined] {
     if (raw === undefined || raw === null || raw === '') {
         return [undefined, undefined];
     }
@@ -87,11 +92,8 @@ function parseInputValue(raw, isDouble) {
  * `undefined`/`''`/non-numeric text all mean "no value" here, never `NaN` - an unguarded
  * `Number(x)` would otherwise flow a `NaN` start/target straight into noUiSlider (`??` only
  * substitutes `null`/`undefined`, not `NaN`), silently leaving a handle unpositioned.
- *
- * @param {*} value
- * @returns {number|undefined}
  */
-function toNumberOrUndefined(value) {
+function toNumberOrUndefined(value: any): number | undefined {
     if (value === undefined || value === null || value === '') {
         return undefined;
     }
@@ -101,12 +103,7 @@ function toNumberOrUndefined(value) {
     return Number.isNaN(parsed) ? undefined : parsed;
 }
 
-/**
- * @param {JQuery} $input
- * @param {boolean} isDouble
- * @param {Array} values
- */
-function syncInputValue($input, isDouble, values) {
+function syncInputValue($input: JQuery, isDouble: boolean, values: any[]) {
     $input.val(isDouble ? `${values[0]};${values[1]}` : `${values[0]}`);
 }
 
@@ -114,13 +111,8 @@ function syncInputValue($input, isDouble, values) {
  * Turns each matched hidden `<input>` into a noUiSlider-backed range slider,
  * mirroring ion-rangeslider's `type`/`min`/`max`/`from`/`to`/`step`/`grid`/
  * `grid_snap`/`extra_classes`/`onFinish` options.
- *
- * @param {{type?: 'single'|'double', min: number, max: number, from?: number,
- *          to?: number, step?: number, grid?: boolean, grid_snap?: boolean,
- *          extra_classes?: string, onFinish?: function}} options
- * @returns {JQuery}
  */
-$.fn.rangeSlider = function (options) {
+$.fn.rangeSlider = function (options: RangeSliderOptions) {
     const settings = $.extend({type: 'single', step: 1}, options);
 
     return this.each(function () {
@@ -176,7 +168,7 @@ $.fn.rangeSlider = function (options) {
             // `.irs-grid-pol.small { height: 0; }` rule's effect of suppressing
             // that sub-grid clutter.
             pips: settings.grid ? {
-                mode: /** @type {import('nouislider').PipsMode.Positions} */ ('positions'),
+                mode: ('positions' as import('nouislider').PipsMode.Positions),
                 values: [0, 25, 50, 75, 100],
                 format: formatter,
                 filter: (value, type) => type === 1 ? 1 : -1,
@@ -204,7 +196,7 @@ $.fn.rangeSlider = function (options) {
 
         $input.data('rangeSlider', {
             noUiSlider: sliderApi,
-            update(opts) {
+            update(opts: RangeSliderUpdate) {
                 // Callers pass raw strings straight from $(selector).val()/URL query params
                 // (e.g. SearchFilter*.setValue()); normalise '' and non-numeric text to "no
                 // value" the same way parseInputValue() does, rather than letting them reach
@@ -242,3 +234,6 @@ $.fn.rangeSlider = function (options) {
         });
     });
 };
+
+// A module, so that its top-level names stay its own
+export {};

@@ -15,11 +15,8 @@
 /**
  * Re-points the given leaflet module's deprecated Polyline._flat alias at LineUtil.isFlat.
  *
- * @param {Object} leaflet The leaflet module (`require('leaflet')`).
- * @returns {void}
+ * @param leaflet The leaflet module (`require('leaflet')`).
  */
-function applyLeafletDrawFlatFix(leaflet) {
-    leaflet.Polyline._flat = leaflet.LineUtil.isFlat;
+export function applyLeafletDrawFlatFix(leaflet: typeof L): void {
+    (leaflet.Polyline as typeof L.Polyline & {_flat: typeof L.LineUtil.isFlat})._flat = leaflet.LineUtil.isFlat;
 }
-
-module.exports = {applyLeafletDrawFlatFix};

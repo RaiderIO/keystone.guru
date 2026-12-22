@@ -4,9 +4,8 @@
  * building robust, powerful web applications using Vue and Laravel.
  */
 
-require('./bootstrap.ts');
-
-const {getCsrfToken} = require('./csrf.ts');
+import './bootstrap.ts';
+import {getCsrfToken} from './csrf.ts';
 
 /**
  * Next, we will create a fresh Vue application instance and attach it to
@@ -24,7 +23,7 @@ const {getCsrfToken} = require('./csrf.ts');
 // event rather than `$.ajaxSetup` because the token is re-read from the cookie on every request
 // (staying valid after the session is rotated in another tab) and because `ajaxSetup`'s
 // `headers`/`beforeSend` are clobbered by the per-request `beforeSend` handlers several callers
-// already define. See resources/assets/js/csrf.ts and issue #3452.
+// already define. See resources/assets/js/csrf.ts.
 $(document).ajaxSend(function (event, jqXHR, settings) {
     // Never leak the CSRF token to a third-party host.
     if (settings.crossDomain) {

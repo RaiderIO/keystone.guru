@@ -7,7 +7,7 @@
 // ---------------------------------------------------------------------------
 
 const $ = require('jquery');
-require('./star-rating.ts');
+import './star-rating.ts';
 
 /**
  * @param {?number} selectedValue

@@ -1,49 +1,55 @@
 import {signalDispatchMonitor} from './signaldispatchmonitor.ts';
 
-/**
- * @typedef {Object} SignalCaller
- * @property {string} name
- * @property {object} listener
- * @property {Function} callback
- * @property {boolean} removed
- */
+/** What a listener's callback receives; `context` is the emitter */
+export interface SignalEvent {
+    name: string;
+    context: any;
+    data: any;
+}
+
+export type SignalListener = (event: SignalEvent) => void;
+
+interface SignalCaller {
+    name: string;
+    listener: any;
+    callback: SignalListener;
+    removed: boolean;
+}
 
 export class Signalable {
     /**
      * The signals instances of this class may send, as {KEY: 'event:name'}. A subclass spreads its parent's
      * SIGNALS into its own, so every constant is reachable through the most specific class.
-     * @type {Object<string, string>}
      */
-    static SIGNALS = Object.freeze({});
+    static SIGNALS: Record<string, string> = Object.freeze({});
 
     /**
      * Name, declaration and duplicate checks only run when this is on. The page sets `appDebug` from APP_DEBUG.
-     * @type {boolean}
      */
-    static debug = typeof appDebug !== 'undefined' && appDebug === true;
+    static debug: boolean = typeof appDebug !== 'undefined' && appDebug === true;
 
     /**
      * Subscriptions of listeners that are not a Signalable themselves; a Signalable keeps its own.
-     * @type {WeakMap<object, Map<Signalable, number>>}
      * @private
      */
-    static _listenerSubscriptions = new WeakMap();
+    static _listenerSubscriptions: WeakMap<object, Map<Signalable, number>> = new WeakMap();
 
     /**
-     * @type {WeakMap<Function, Set<string>>}
      * @private
      */
-    static _declaredSignalsCache = new WeakMap();
+    static _declaredSignalsCache: WeakMap<Function, Set<string>> = new WeakMap();
+
+    declare _signals: Map<string, SignalCaller[]>;
+    declare _subscriptions: Map<Signalable, number>;
+    declare _cleanedUp: boolean;
 
     constructor() {
         /**
          * Listeners by event name. Arrays are replaced rather than mutated, so a dispatch iterates a stable snapshot.
-         * @type {Map<string, Array<{name: string, listener: *, callback: Function, removed: boolean}>>}
          */
         this._signals = new Map();
         /**
          * The emitters this instance registered on, with the number of registrations on each.
-         * @type {Map<Signalable, number>}
          */
         this._subscriptions = new Map();
         this._cleanedUp = false;
@@ -51,11 +57,11 @@ export class Signalable {
 
     /**
      * Registers for listening to a signal sent by this Signalable.
-     * @param {string|array} name The name of the event you want to listen for, one of this class' SIGNALS.
-     * @param {object|string} listener Who are you? Pass this.
-     * @param {(data: any) => void} fn The function that should be triggered.
+     * @param name The name of the event you want to listen for, one of this class' SIGNALS.
+     * @param listener Who are you? Pass this.
+     * @param fn The function that should be triggered.
      */
-    register(name, listener, fn) {
+    register(name: string | string[], listener: object | string, fn: SignalListener) {
         let names = Array.isArray(name) ? name : [name];
 
         if (Signalable.debug) {
@@ -86,11 +92,11 @@ export class Signalable {
 
     /**
      * Stop listening to a signal.
-     * @param {string|array} name The name of the event you want to stop listening to.
-     * @param {object|string} listener The listener object given to register().
-     * @param {Function|null} fn The function you wish to unregister. Null to remove everything.
+     * @param name The name of the event you want to stop listening to.
+     * @param listener The listener object given to register().
+     * @param fn The function you wish to unregister. Null to remove everything.
      */
-    unregister(name, listener, fn = null) {
+    unregister(name: string | string[], listener: object | string, fn: SignalListener | null = null) {
         let names = Array.isArray(name) ? name : [name];
 
         if (Signalable.debug) {
@@ -106,10 +112,10 @@ export class Signalable {
 
     /**
      * Signals to listeners that something has happened.
-     * @param {string} name The name of the signal you're sending, one of this class' SIGNALS.
-     * @param {object} data Any data you wish to pass, optional.
+     * @param name The name of the signal you're sending, one of this class' SIGNALS.
+     * @param data Any data you wish to pass, optional.
      */
-    signal(name, data = {}) {
+    signal(name: string, data: object = {}) {
         if (Signalable.debug) {
             this._assertDeclared(name, 'signal');
         }
@@ -176,9 +182,8 @@ export class Signalable {
 
     /**
      * Removes every registration `listener` holds on any Signalable. In debug mode, logs each one that was left.
-     * @param {object} listener
      */
-    static unregisterAll(listener) {
+    static unregisterAll(listener: object) {
         let subscriptions = Signalable._getSubscriptions(listener, false);
         if (subscriptions === null) {
             return;
@@ -197,17 +202,15 @@ export class Signalable {
 
     /**
      * Every event name the class and its parents declare.
-     * @param {Function & {SIGNALS?: Object<string, string>}} signalableClass
-     * @returns {Set<string>}
      */
-    static getDeclaredSignals(signalableClass) {
+    static getDeclaredSignals(signalableClass: Function & {SIGNALS?: Record<string, string>}): Set<string> {
         let declared = Signalable._declaredSignalsCache.get(signalableClass);
 
         if (declared === undefined) {
-            declared = new Set();
+            declared = new Set<string>();
             for (let candidate = signalableClass; candidate !== null && candidate !== Function.prototype; candidate = Object.getPrototypeOf(candidate)) {
                 if (Object.prototype.hasOwnProperty.call(candidate, 'SIGNALS')) {
-                    Object.values(candidate.SIGNALS).forEach(declared.add, declared);
+                    Object.values(candidate.SIGNALS!).forEach(declared.add, declared);
                 }
             }
             Signalable._declaredSignalsCache.set(signalableClass, declared);
@@ -217,12 +220,10 @@ export class Signalable {
     }
 
     /**
-     * @param {*} listener
-     * @param {boolean} create
-     * @returns {Map<Signalable, number>|null} Null for a listener that cannot be tracked, such as null or a string.
+     * @returns Null for a listener that cannot be tracked, such as null or a string.
      * @private
      */
-    static _getSubscriptions(listener, create) {
+    static _getSubscriptions(listener: any, create: boolean): Map<Signalable, number> | null {
         if (listener instanceof Signalable) {
             return listener._subscriptions;
         }
@@ -241,25 +242,18 @@ export class Signalable {
     }
 
     /**
-     * @param {*} name
-     * @param {string} action
      * @private
      */
-    _assertDeclared(name, action) {
+    _assertDeclared(name: any, action: string) {
         if (typeof name !== 'string' || !Signalable.getDeclaredSignals(this.constructor).has(name)) {
             throw new Error(`Unable to ${action} signal '${name}': ${this.constructor.name} does not declare it in its SIGNALS`);
         }
     }
 
     /**
-     * @param {Array} callers
-     * @param {string} name
-     * @param {*} listener
-     * @param {Function} fn
-     * @returns {boolean}
      * @private
      */
-    _isDuplicate(callers, name, listener, fn) {
+    _isDuplicate(callers: SignalCaller[], name: string, listener: any, fn: SignalListener): boolean {
         // An object may subscribe to its own signals from several levels of its class chain, and a null listener
         // has no identity to compare
         let checkListener = Signalable.debug && listener !== this && listener !== null && listener !== undefined;
@@ -286,12 +280,10 @@ export class Signalable {
     }
 
     /**
-     * @param {string} name
-     * @param {(caller: SignalCaller) => boolean} predicate
-     * @returns {boolean} True if any caller matched the predicate.
+     * @returns True if any caller matched the predicate.
      * @private
      */
-    _removeCallers(name, predicate) {
+    _removeCallers(name: string, predicate: (caller: SignalCaller) => boolean): boolean {
         let callers = this._signals.get(name);
         if (callers === undefined) {
             return false;
@@ -321,11 +313,10 @@ export class Signalable {
     }
 
     /**
-     * @param {*} listener
-     * @returns {string[]} The names the listener was still registered for.
+     * @returns The names the listener was still registered for.
      * @private
      */
-    _removeListener(listener) {
+    _removeListener(listener: any): string[] {
         let removedNames = [];
 
         for (let name of [...this._signals.keys()]) {
@@ -338,11 +329,9 @@ export class Signalable {
     }
 
     /**
-     * @param {*} listener
-     * @param {number} delta
      * @private
      */
-    _trackSubscription(listener, delta) {
+    _trackSubscription(listener: any, delta: number) {
         let subscriptions = Signalable._getSubscriptions(listener, delta > 0);
         if (subscriptions === null) {
             return;

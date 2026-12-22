@@ -501,7 +501,7 @@ export class AdminEnemy extends Enemy {
             size: c.map.enemy.calculateSize(
                 this.npc === null ?
                     mapContext.getNpcsMinHealth() :
-                    mapContext.getNpcHealth(this.npc).toLocaleString(),
+                    /** @type {any} */ (mapContext.getNpcHealth(this.npc).toLocaleString()),
                 mapContext.getNpcsMinHealth(),
                 mapContext.getNpcsMaxHealth()
             ),

@@ -9,6 +9,8 @@
 // individual test that needs real behaviour can override any of these with
 // `vi.fn()` (or assign its own value) inside the test itself.
 
+import {registerTranslationHelper} from '../handlebars-translation-helper.ts';
+
 // jQuery: `util.ts` registers plugins via `$.fn.*` at load time, the model
 // classes use `$.inArray` for membership checks, and dungeonfloorswitchmarkervisual.js builds its icons with a
 // shallow `$.extend` at load time.
@@ -44,7 +46,7 @@ globalThis.Cookies = globalThis.Cookies ?? {get: () => undefined};
 
 // The `t` translation helper bootstrap.ts registers on the bundle's Handlebars, for tests that
 // compile the real .handlebars sources. Resolves through whichever `lang` is current at render time.
-require('../handlebars-translation-helper.ts').registerTranslationHelper(require('handlebars'));
+registerTranslationHelper(require('handlebars'));
 
 // The node-environment tests (scripts/) have no window to load the converted modules into.
 if (hasWindow) {

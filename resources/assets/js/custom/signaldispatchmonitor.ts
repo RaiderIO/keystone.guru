@@ -1,3 +1,60 @@
+import type {Signalable} from './signalable.ts';
+
+/** A dispatched signal; `start` is dropped once it ended */
+export interface TraceNode {
+    name: string;
+    emitter: string;
+    listenerCount: number;
+    start?: number;
+    total: number;
+    self: number;
+    listeners: TraceListener[];
+}
+
+/** A listener that ran during a dispatch; `start`, `parent` and `node` are dropped once it ended */
+export interface TraceListener {
+    listener: string;
+    start?: number;
+    total: number;
+    self: number;
+    dispatches: TraceNode[];
+    parent?: TraceListener | null;
+    node?: TraceNode;
+}
+
+interface EventRow {
+    event: string;
+    calls: number;
+    totalMs: number;
+    selfMs: number;
+    maxMs: number;
+    maxListeners: number;
+}
+
+interface ListenerRow {
+    listener: string;
+    calls: number;
+    totalMs: number;
+    selfMs: number;
+}
+
+interface ChainRow {
+    root: string;
+    totalMs: number;
+    depth: number;
+    dispatches: number;
+    path: string;
+}
+
+export interface TraceSummary {
+    dispatches: number;
+    slowestEvents: EventRow[];
+    callCounts: EventRow[];
+    slowestListeners: ListenerRow[];
+    deepestChains: ChainRow[];
+    widestChains: ChainRow[];
+}
+
 /**
  * Watches Signalable dispatches: caps the dispatch depth, warns about loops in debug mode and records
  * a trace of every dispatch chain while tracing is on.
@@ -11,51 +68,51 @@ export class SignalDispatchMonitor {
     static SUMMARY_ROWS = 15;
     static SUMMARY_CHAINS = 5;
 
+    declare _depth: number;
+    declare _debug: boolean;
+    declare _tracing: boolean;
+    declare _instrumented: boolean;
+    declare _stack: {emitter: Signalable, name: string}[];
+    declare _reportedLoops: Set<string>;
+    declare _depthCapReported: boolean;
+    declare _roots: TraceNode[];
+    declare _currentListener: TraceListener | null;
+    declare _traceStart: number;
+
     /**
-     * @param {boolean} debug Keep the dispatch stack and warn when an emitter re-enters its own event.
+     * @param debug Keep the dispatch stack and warn when an emitter re-enters its own event.
      */
-    constructor(debug = false) {
+    constructor(debug: boolean = false) {
         this._depth = 0;
         this._debug = debug;
         this._tracing = false;
         this._instrumented = debug;
 
-        /** @type {{emitter: Signalable, name: string}[]} */
         this._stack = [];
-        /** @type {Set<string>} */
         this._reportedLoops = new Set();
         this._depthCapReported = false;
 
         this._roots = [];
-        /** @type {Object|null} The listener entry currently running, while tracing */
+        /** The listener entry currently running, while tracing */
         this._currentListener = null;
         this._traceStart = 0;
     }
 
-    /**
-     * @param {boolean} debug
-     */
-    setDebug(debug) {
+    setDebug(debug: boolean) {
         this._debug = debug;
         this._instrumented = this._debug || this._tracing;
     }
 
-    /**
-     * @returns {boolean}
-     */
-    isTracing() {
+    isTracing(): boolean {
         return this._tracing;
     }
 
     /**
      * Called before a signal is delivered to its listeners.
      *
-     * @param {Signalable} emitter
-     * @param {string} name
-     * @param {number} listenerCount
-     * @returns {Object|null|boolean} False to stop the dispatch, the trace node while tracing, null otherwise
+     * @returns False to stop the dispatch, the trace node while tracing, null otherwise
      */
-    enter(emitter, name, listenerCount) {
+    enter(emitter: Signalable, name: string, listenerCount: number): TraceNode | null | false {
         if (this._depth >= SignalDispatchMonitor.MAX_DEPTH) {
             this._reportDepthCap(emitter, name);
             return false;
@@ -72,9 +129,9 @@ export class SignalDispatchMonitor {
     /**
      * Called after a signal was delivered to its listeners, also when a listener threw.
      *
-     * @param {Object|null} node What enter() returned
+     * @param node What enter() returned
      */
-    exit(node) {
+    exit(node: TraceNode | null) {
         this._depth--;
 
         if (!this._instrumented) {
@@ -89,11 +146,10 @@ export class SignalDispatchMonitor {
     }
 
     /**
-     * @param {Object} node The trace node enter() returned
-     * @param {Object} listener
+     * @param node The trace node enter() returned
      */
-    listenerStart(node, listener) {
-        let entry = {
+    listenerStart(node: TraceNode, listener: object) {
+        let entry: TraceListener = {
             listener: SignalDispatchMonitor._className(listener),
             start: performance.now(),
             total: 0,
@@ -114,7 +170,7 @@ export class SignalDispatchMonitor {
         if (entry === null) {
             return;
         }
-        this._currentListener = entry.parent;
+        this._currentListener = entry.parent!;
         SignalDispatchMonitor._closeListenerEntry(entry, performance.now());
     }
 
@@ -132,10 +188,8 @@ export class SignalDispatchMonitor {
 
     /**
      * Stops recording and returns the recorded trees.
-     *
-     * @returns {Object[]}
      */
-    stopTrace() {
+    stopTrace(): TraceNode[] {
         this._tracing = false;
         this._instrumented = this._debug;
         if (!this._debug) {
@@ -146,10 +200,10 @@ export class SignalDispatchMonitor {
         performance.measure('signalTrace', {start: this._traceStart, end: end});
 
         // Stopped from inside a listener: close the dispatches still running at the moment of stopping
-        let entry = this._currentListener;
+        let entry: TraceListener | null = this._currentListener;
         while (entry !== null) {
-            let parent = entry.parent;
-            let node = entry.node;
+            let parent: TraceListener | null = entry.parent!;
+            let node = entry.node!;
             SignalDispatchMonitor._closeListenerEntry(entry, end);
             this._exitTraceNode(node, end);
             entry = parent;
@@ -163,15 +217,14 @@ export class SignalDispatchMonitor {
     }
 
     /**
-     * @param {Object[]} roots What stopTrace() returned
-     * @returns {{dispatches: number, slowestEvents: Object[], callCounts: Object[], slowestListeners: Object[], deepestChains: Object[], widestChains: Object[]}}
+     * @param roots What stopTrace() returned
      */
-    summarize(roots) {
-        let events = new Map();
-        let listeners = new Map();
+    summarize(roots: TraceNode[]): TraceSummary {
+        let events = new Map<string, EventRow>();
+        let listeners = new Map<string, ListenerRow>();
         let dispatches = 0;
 
-        let visit = function (node) {
+        let visit = function (node: TraceNode) {
             dispatches++;
             let key = `${node.emitter}.${node.name}`;
             let event = events.get(key) ?? {event: key, calls: 0, totalMs: 0, selfMs: 0, maxMs: 0, maxListeners: 0};
@@ -206,9 +259,9 @@ export class SignalDispatchMonitor {
 
         let rows = SignalDispatchMonitor.SUMMARY_ROWS;
         let chainRows = SignalDispatchMonitor.SUMMARY_CHAINS;
-        let rounded = row => Object.fromEntries(Object.entries(row).map(
+        let rounded = <T extends object>(row: T) => Object.fromEntries(Object.entries(row).map(
             ([key, value]) => [key, typeof value === 'number' ? SignalDispatchMonitor._round(value) : value]
-        ));
+        )) as T;
         let eventRows = [...events.values()].map(rounded);
         let listenerRows = [...listeners.values()].map(rounded);
 
@@ -223,9 +276,9 @@ export class SignalDispatchMonitor {
     }
 
     /**
-     * @param {Object} summary What summarize() returned
+     * @param summary What summarize() returned
      */
-    printSummary(summary) {
+    printSummary(summary: TraceSummary) {
         console.log(`signalTrace: ${summary.dispatches} dispatches`);
         console.log('signalTrace: slowest events');
         console.table(summary.slowestEvents);
@@ -240,13 +293,9 @@ export class SignalDispatchMonitor {
     }
 
     /**
-     * @param {Signalable} emitter
-     * @param {string} name
-     * @param {number} listenerCount
-     * @returns {Object|null}
      * @private
      */
-    _enterInstrumented(emitter, name, listenerCount) {
+    _enterInstrumented(emitter: Signalable, name: string, listenerCount: number): TraceNode | null {
         if (this._debug) {
             this._checkForLoop(emitter, name);
         }
@@ -256,7 +305,7 @@ export class SignalDispatchMonitor {
             return null;
         }
 
-        let node = {
+        let node: TraceNode = {
             name: name,
             emitter: SignalDispatchMonitor._className(emitter),
             listenerCount: listenerCount,
@@ -276,10 +325,9 @@ export class SignalDispatchMonitor {
     }
 
     /**
-     * @param {Object} node
      * @private
      */
-    _exitTraceNode(node, end = performance.now()) {
+    _exitTraceNode(node: TraceNode, end = performance.now()) {
         if (node.start === undefined) {
             return;
         }
@@ -290,11 +338,9 @@ export class SignalDispatchMonitor {
     }
 
     /**
-     * @param {Signalable} emitter
-     * @param {string} name
      * @private
      */
-    _checkForLoop(emitter, name) {
+    _checkForLoop(emitter: Signalable, name: string) {
         let loopStart = this._stack.findIndex(frame => frame.emitter === emitter && frame.name === name);
         if (loopStart === -1) {
             return;
@@ -313,11 +359,9 @@ export class SignalDispatchMonitor {
     }
 
     /**
-     * @param {Signalable} emitter
-     * @param {string} name
      * @private
      */
-    _reportDepthCap(emitter, name) {
+    _reportDepthCap(emitter: Signalable, name: string) {
         if (this._depthCapReported) {
             return;
         }
@@ -331,21 +375,17 @@ export class SignalDispatchMonitor {
     }
 
     /**
-     * @param {Object} object
-     * @returns {string}
      * @private
      */
-    static _className(object) {
+    static _className(object: object): string {
         return object?.constructor?.name ?? typeof object;
     }
 
     /**
-     * @param {Object} entry
-     * @param {number} end
      * @private
      */
-    static _closeListenerEntry(entry, end) {
-        entry.total = end - entry.start;
+    static _closeListenerEntry(entry: TraceListener, end: number) {
+        entry.total = end - entry.start!;
         entry.self = entry.total - entry.dispatches.reduce((sum, dispatch) => sum + dispatch.total, 0);
         delete entry.parent;
         delete entry.node;
@@ -353,21 +393,17 @@ export class SignalDispatchMonitor {
     }
 
     /**
-     * @param {number} value
-     * @returns {number}
      * @private
      */
-    static _round(value) {
+    static _round(value: number): number {
         return Math.round(value * 100) / 100;
     }
 
     /**
-     * @param {Object} node
-     * @returns {string[]}
      * @private
      */
-    static _deepestPath(node) {
-        let deepest = [];
+    static _deepestPath(node: TraceNode): string[] {
+        let deepest: string[] = [];
         for (let i = 0; i < node.listeners.length; i++) {
             for (let j = 0; j < node.listeners[i].dispatches.length; j++) {
                 let path = SignalDispatchMonitor._deepestPath(node.listeners[i].dispatches[j]);
@@ -381,11 +417,9 @@ export class SignalDispatchMonitor {
     }
 
     /**
-     * @param {Object} node
-     * @returns {number}
      * @private
      */
-    static _countDispatches(node) {
+    static _countDispatches(node: TraceNode): number {
         let count = 1;
         for (let i = 0; i < node.listeners.length; i++) {
             for (let j = 0; j < node.listeners[i].dispatches.length; j++) {

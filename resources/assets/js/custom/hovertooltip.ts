@@ -16,26 +16,20 @@
 export const HoverTooltip = (function () {
     const VIEWPORT_MARGIN = 8;
 
-    let $tooltip = null;
+    let $tooltip: JQuery | null = null;
 
-    /**
-     * @returns {JQuery}
-     */
-    function getTooltip() {
+    function getTooltip(): JQuery {
         if ($tooltip === null) {
             $tooltip = $('<div class="hover_tooltip" role="tooltip" aria-hidden="true"/>').appendTo('body');
         }
 
-        return $tooltip;
+        return $tooltip!;
     }
 
     /**
      * Puts the tooltip under the link, moving it back into view when the link sits at an edge.
-     *
-     * @param {JQuery} $link
-     * @param {JQuery} $result
      */
-    function positionTooltip($link, $result) {
+    function positionTooltip($link: JQuery, $result: JQuery) {
         let linkRect = $link[0].getBoundingClientRect();
         let left = linkRect.left;
         let top = linkRect.bottom + VIEWPORT_MARGIN;
@@ -72,12 +66,8 @@ export const HoverTooltip = (function () {
     return {
         /**
          * A label/value pair in the tooltip's facts register, as used by both kinds of tooltip.
-         *
-         * @param {JQuery} $facts
-         * @param {string} label
-         * @param {string} value
          */
-        appendFact: function ($facts, label, value) {
+        appendFact: function ($facts: JQuery, label: string, value: string) {
             let $fact = $('<div class="hover_tooltip_fact"/>').appendTo($facts);
 
             $('<span class="hover_tooltip_fact_label"/>').text(label).appendTo($fact);
@@ -90,20 +80,19 @@ export const HoverTooltip = (function () {
          * The payload travels in the attribute the selector is built from; an attribute we cannot
          * parse shows nothing at all rather than an empty card.
          *
-         * @param {string} selector An attribute selector, such as '[data-npc-tooltip]'
-         * @param {($tooltip: JQuery, $link: JQuery, payload: Object) => void} fill
+         * @param selector An attribute selector, such as '[data-npc-tooltip]'
          */
-        register: function (selector, fill) {
+        register: function <Payload extends object>(selector: string, fill: ($tooltip: JQuery, $link: JQuery, payload: Payload) => void) {
             const attribute = selector.replace(/^\[|]$/g, '');
 
             $(function () {
                 $(document)
-                    .on('mouseenter focusin', selector, function () {
+                    .on('mouseenter focusin', selector, function (this: HTMLElement) {
                         let $link = $(this);
                         let payload;
 
                         try {
-                            payload = JSON.parse($link.attr(attribute));
+                            payload = JSON.parse($link.attr(attribute)!);
                         } catch (exception) {
                             return;
                         }

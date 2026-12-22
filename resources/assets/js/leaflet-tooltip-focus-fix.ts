@@ -37,18 +37,17 @@
 /**
  * Applies the null-guard to the given leaflet module's tooltip focus listener.
  *
- * @param {Object} leaflet The leaflet module (`require('leaflet')`).
- * @returns {void}
+ * @param leaflet The leaflet module (`require('leaflet')`).
  */
-function applyLeafletTooltipFocusFix(leaflet) {
+export function applyLeafletTooltipFocusFix(leaflet: typeof L): void {
     leaflet.Layer.include({
-        _addFocusListenersOnLayer: function (layer) {
+        _addFocusListenersOnLayer: function (this: any, layer: any) {
             const element = typeof layer.getElement === 'function' && layer.getElement();
             if (!element) {
                 return;
             }
 
-            leaflet.DomEvent.on(element, 'focus', function () {
+            leaflet.DomEvent.on(element, 'focus', function (this: any) {
                 // The only change from upstream: a stale listener whose tooltip has since been
                 // unbound must do nothing instead of throwing.
                 if (!this._tooltip) {
@@ -62,5 +61,3 @@ function applyLeafletTooltipFocusFix(leaflet) {
         },
     });
 }
-
-module.exports = {applyLeafletTooltipFocusFix};

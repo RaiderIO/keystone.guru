@@ -14,17 +14,13 @@ const MIDDLE_BUTTON = 1;
 
 /**
  * Opens the leaving page of the activated link, if it has one, instead of its destination.
- *
- * @param {MouseEvent} event
- * @returns {void}
  */
-function openLeavingPage(event) {
+function openLeavingPage(event: MouseEvent): void {
     if (event.button !== LEFT_BUTTON && event.button !== MIDDLE_BUTTON) {
         return;
     }
 
-    /** @type {HTMLElement|null} */
-    const link = event.target instanceof Element ? event.target.closest('a[data-leaving-href]') : null;
+    const link: HTMLElement | null = event.target instanceof Element ? event.target.closest('a[data-leaving-href]') : null;
     if (link === null) {
         return;
     }
@@ -35,14 +31,9 @@ function openLeavingPage(event) {
 
 /**
  * Routes every current and future `a[data-leaving-href]` inside root through its leaving page.
- *
- * @param {Document|HTMLElement} root
- * @returns {void}
  */
-function registerLeavingLinks(root) {
-    root.addEventListener('click', openLeavingPage);
+export function registerLeavingLinks(root: Document | HTMLElement): void {
+    root.addEventListener('click', openLeavingPage as EventListener);
     // Middle clicks fire auxclick, not click
-    root.addEventListener('auxclick', openLeavingPage);
+    root.addEventListener('auxclick', openLeavingPage as EventListener);
 }
-
-module.exports = {registerLeavingLinks};

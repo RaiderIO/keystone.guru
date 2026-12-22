@@ -3,7 +3,7 @@ import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.js';
 import {EnemyForcesManager} from './enemyforcesmanager.ts';
 
 export class LiveSessionEnemyForcesManager extends EnemyForcesManager {
-    constructor(map) {
+    constructor(map: DungeonMap) {
         super(map);
 
         let self = this;
@@ -12,7 +12,7 @@ export class LiveSessionEnemyForcesManager extends EnemyForcesManager {
         // until everything is loaded so that the kill zones have finished accumulating the base enemy forces
         // before we compute an override based on overpulled/obsolete enemies.
         this.map.register(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this, function () {
-            let enemyMapObjectGroup = self.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_ENEMY);
+            let enemyMapObjectGroup = self.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_ENEMY)!;
 
             // Attach to enemies that may be added later
             enemyMapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_ADD, self, function (addEvent) {
@@ -42,15 +42,14 @@ export class LiveSessionEnemyForcesManager extends EnemyForcesManager {
     _recalculateEnemyForcesOverride() {
         console.assert(this instanceof LiveSessionEnemyForcesManager, 'this is not LiveSessionEnemyForcesManager', this);
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_ENEMY);
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_ENEMY)!;
 
         let overpulledEnemyForces = 0;
         let obsoleteEnemyForces = 0;
 
         for (let key in enemyMapObjectGroup.objects) {
             if (enemyMapObjectGroup.objects.hasOwnProperty(key)) {
-                /** @type {Enemy} */
-                let enemy = enemyMapObjectGroup.objects[key];
+                let enemy = enemyMapObjectGroup.objects[key] as Enemy;
 
                 if (enemy.getOverpulledKillZoneId() !== null) {
                     overpulledEnemyForces += enemy.getEnemyForces();
@@ -73,7 +72,7 @@ export class LiveSessionEnemyForcesManager extends EnemyForcesManager {
 
         this.map.unregister(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this);
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_ENEMY);
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getByName(MAP_OBJECT_GROUP_ENEMY)!;
         enemyMapObjectGroup.unregister(MapObjectGroup.SIGNALS.OBJECT_ADD, this);
 
         for (let key in enemyMapObjectGroup.objects) {

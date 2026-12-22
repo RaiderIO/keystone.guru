@@ -1,14 +1,16 @@
 // statemanager.blade.php defines getState() on map pages only; everywhere else it answers false
 if (typeof globalThis.getState !== 'function') {
-    globalThis.getState = /** @type {typeof getState} */ (/** @type {unknown} */ (() => false));
+    globalThis.getState = (() => false) as unknown as typeof getState;
 }
+
+type LatLngPoint = {lat: number, lng: number};
 
 // Gives access to Object.id() method which will uniquely identify an object
 (function () {
     if (typeof Object.id == "undefined") {
         let id = 0;
 
-        Object.id = function (/** @type {{__uniqueid?: number}} */ o) {
+        Object.id = function (o: {__uniqueid?: number}) {
             if (typeof o.__uniqueid == "undefined") {
                 Object.defineProperty(o, "__uniqueid", {
                     value: ++id,
@@ -19,17 +21,15 @@ if (typeof globalThis.getState !== 'function') {
                 });
             }
 
-            return o.__uniqueid;
+            return o.__uniqueid!;
         };
     }
 })();
 
 /**
  * Converts 'This is a text' to 'this-is-a-text'.
- * @param {string} text
- * @returns {string}
  */
-export function convertToSlug(text) {
+export function convertToSlug(text: string): string {
     return text
         .toLowerCase()
         .replace(/[^\w ]+/g, '')
@@ -39,10 +39,8 @@ export function convertToSlug(text) {
 /**
  * Converts text to a URL-safe slug matching PHP's Str::slug().
  * Handles diacritics via Unicode normalization (e.g. ä→a, é→e).
- * @param {string} text
- * @returns {string}
  */
-export function slugify(text) {
+export function slugify(text: string): string {
     return (text ?? '')
         .normalize('NFD')
         .replace(/[̀-ͯ]/g, '')
@@ -51,7 +49,7 @@ export function slugify(text) {
         .replace(/^-+|-+$/g, '');
 }
 
-export function createOffsetPolygon(vertices, offset, arcSegments, roundCornersOnly = false) {
+export function createOffsetPolygon(vertices: LatLngPoint[], offset: number, arcSegments: number, roundCornersOnly: boolean = false): [number, number][] {
     let latLngs = vertices.map(point => ({x: point.lng, y: point.lat}));
 
     // Snap first and last vertex together if they're within ~1 unit (e.g., degree/meters depending on projection)
@@ -86,19 +84,19 @@ export function createOffsetPolygon(vertices, offset, arcSegments, roundCornersO
     }
 
     // Check for non-NaN values
-    latLngs = latLngs
+    let offsetLatLngs = latLngs
         .filter(point => !isNaN(point.x) && !isNaN(point.y))
-        .map(point => [point.y, point.x]);
+        .map((point): [number, number] => [point.y, point.x]);
 
     // Connect the line up again to the beginning
     if (lastPopped) {
-        latLngs[latLngs.length - 1] = latLngs[0];
+        offsetLatLngs[offsetLatLngs.length - 1] = offsetLatLngs[0];
     }
 
-    return latLngs;
+    return offsetLatLngs;
 }
 
-export function isPolygonClockwise(points) {
+export function isPolygonClockwise(points: {x: number, y: number}[]): boolean {
     let sum = 0;
     for (let i = 0; i < points.length; i++) {
         const curr = points[i];
@@ -108,37 +106,34 @@ export function isPolygonClockwise(points) {
     return sum > 0; // If true → clockwise
 }
 
-export function getDistance(xy1, xy2) {
+export function getDistance(xy1: number[], xy2: number[]): number {
     return Math.sqrt(getDistanceSquared(xy1, xy2));
 }
 
-export function getDistanceSquared(xy1, xy2) {
+export function getDistanceSquared(xy1: number[], xy2: number[]): number {
     return Math.pow(xy1[0] - xy2[0], 2) + Math.pow(xy1[1] - xy2[1], 2);
 }
 
-export function getLatLngDistanceSquared(latLng1, latLng2) {
+export function getLatLngDistanceSquared(latLng1: LatLngPoint, latLng2: LatLngPoint): number {
     return Math.pow(latLng1.lat - latLng2.lat, 2) + Math.pow(latLng1.lng - latLng2.lng, 2);
 }
 
-export function getLatLngDistance(latLng1, latLng2) {
+export function getLatLngDistance(latLng1: LatLngPoint, latLng2: LatLngPoint): number {
     return Math.sqrt(getLatLngDistanceSquared(latLng1, latLng2));
 }
 
 /**
  * Rounds half away from zero, the way PHP's round() does - JS' Math.round() rounds half up, which
  * differs for negative values, and lat is always negative on our maps.
- * @param {Number} value
- * @param {Number} precision
- * @returns {Number}
  */
-export function roundHalfAwayFromZero(value, precision = 0) {
+export function roundHalfAwayFromZero(value: number, precision: number = 0): number {
     let factor = Math.pow(10, precision);
     let shifted = value * factor;
 
     return (shifted < 0 ? -Math.round(-shifted) : Math.round(shifted)) / factor;
 }
 
-export function rotateLatLng(centerLatLng, latLng, degrees) {
+export function rotateLatLng<T extends LatLngPoint>(centerLatLng: LatLngPoint, latLng: T, degrees: number): T {
     if (degrees === 0) {
         return latLng;
     }
@@ -160,10 +155,8 @@ export function rotateLatLng(centerLatLng, latLng, degrees) {
 /**
  * Get the default handlebars variables. Translations are not among them: templates resolve those
  * with the `t` helper (`{{t 'key'}}`, registered in bootstrap.ts).
- *
- * @returns {{is_map_admin: boolean, is_user_admin: boolean, csrf_token: string}}
  */
-export function getHandlebarsDefaultVariables() {
+export function getHandlebarsDefaultVariables(): {is_map_admin: boolean, is_user_admin: boolean, csrf_token: string} {
     // Through globalThis for the same reason as _getCurrentMapObjectGroupManager()
     let state = typeof globalThis.getState === 'function' ? globalThis.getState() : false;
 
@@ -176,11 +169,8 @@ export function getHandlebarsDefaultVariables() {
 
 /**
  * https://stackoverflow.com/a/55292366/771270
- * @param str
- * @param ch
- * @returns {string|*}
  */
-export function trimEnd(str, ch) {
+export function trimEnd(str: string, ch: string): string {
     let end = str.length;
 
     while (str[end - 1] === ch) {
@@ -190,13 +180,7 @@ export function trimEnd(str, ch) {
     return (end < str.length) ? str.substring(0, end) : str;
 }
 
-/**
- *
- * @param {number} value
- * @param {number} max
- * @returns {number}
- */
-export function getFormattedPercentage(value, max) {
+export function getFormattedPercentage(value: number, max: number): number {
     if (max === 0) {
         return 0;
     }
@@ -208,10 +192,8 @@ export function getFormattedPercentage(value, max) {
 
 /**
  * Mirrors the abbreviateNumber() PHP helper the route cards render their counts with.
- * @param {number|string} value
- * @returns {string}
  */
-export function abbreviateNumber(value) {
+export function abbreviateNumber(value: number | string): string {
     let number = parseInt(String(value)) || 0;
 
     // toFixed() rounds the binary float, so 1.15 would become 1.1 where PHP's number_format() gives 1.2
@@ -226,13 +208,7 @@ export function abbreviateNumber(value) {
     return String(number);
 }
 
-/**
- *
- * @param value
- * @param $input
- * @param timeoutMS
- */
-export function copyToClipboard(value, $input = null, timeoutMS = null) {
+export function copyToClipboard(value: string | number | string[], $input: JQuery | null = null, timeoutMS: number | null = null) {
     // https://codepen.io/shaikmaqsood/pen/XmydxJ
     let $temp = null;
     if ($input === null) {
@@ -244,7 +220,7 @@ export function copyToClipboard(value, $input = null, timeoutMS = null) {
         $input.select();
     }
     if (document.execCommand('copy')) {
-        let opts = {};
+        let opts: {timeout?: number} = {};
         if (timeoutMS !== null) {
             opts.timeout = timeoutMS;
         }
@@ -258,22 +234,18 @@ export function copyToClipboard(value, $input = null, timeoutMS = null) {
 
 /**
  * https://stackoverflow.com/questions/175739/built-in-way-in-javascript-to-check-if-a-string-is-a-valid-number
- * @param str
- * @returns {boolean}
  */
-export function isNumeric(str) {
+export function isNumeric(str: unknown): boolean {
     if (typeof str != "string") return false // we only process strings!
-    return !isNaN(/** @type {*} */ (str)) && // use type coercion to parse the _entirety_ of the string (`parseFloat` alone does not do this)...
+    return !isNaN(str as any) && // use type coercion to parse the _entirety_ of the string (`parseFloat` alone does not do this)...
         !isNaN(parseFloat(str)) // ...and ensure strings of whitespace fail
 }
 
 /**
- * @param latLngs
  * @see https://stackoverflow.com/questions/22796520/finding-the-center-of-leaflet-polygon
- * @return {L.LatLng}
  */
-export function getCenteroid(latLngs) {
-    let reduce = latLngs.reduce(function (x, y) {
+export function getCenteroid(latLngs: number[][]): L.LatLng {
+    let reduce = latLngs.reduce(function (x: number[], y: number[]) {
         return [x[0] + y[0] / latLngs.length, x[1] + y[1] / latLngs.length]
     }, [0, 0]);
 
@@ -283,13 +255,8 @@ export function getCenteroid(latLngs) {
 /**
  * Strips every tag not in allowedTags (keeping its text), every attribute except an <a>'s href, and
  * every link that is not http(s) to one of allowedDomains.
- *
- * @param {string} input
- * @param {string[]} allowedTags
- * @param {string[]} allowedDomains
- * @returns {string}
  */
-export function filterHTML(input, allowedTags, allowedDomains) {
+export function filterHTML(input: string, allowedTags: string[], allowedDomains: string[]): string {
     // Parsed into an inert document: markup parsed into an element of the live document starts
     // loading its resources, so an <img onerror> fires even after the element is stripped below
     let tempDiv = new DOMParser().parseFromString(input, 'text/html').body;
@@ -304,7 +271,7 @@ export function filterHTML(input, allowedTags, allowedDomains) {
         } else {
             if (tagName === 'a' && element.hasAttribute('href')) {
                 try {
-                    let url = new URL(element.getAttribute('href'), document.baseURI);
+                    let url = new URL(element.getAttribute('href')!, document.baseURI);
                     // A non-network scheme can still carry an allowed host, e.g. javascript://keystone.guru/
                     if (!['http:', 'https:'].includes(url.protocol) || !allowedDomains.includes(url.hostname)) {
                         element.replaceWith(document.createTextNode(element.textContent));
@@ -355,10 +322,9 @@ export function removeStrayTooltips() {
  * registers itself with the state manager from inside its constructor, so anything on that
  * construction path would find the previous map here, or none at all.
  *
- * @returns {MapObjectGroupManager|null}
  * @private
  */
-export function _getCurrentMapObjectGroupManager() {
+export function _getCurrentMapObjectGroupManager(): MapObjectGroupManager | null {
     let state = typeof globalThis.getState === 'function' ? globalThis.getState() : null;
     let dungeonMap = state ? state.getDungeonMap() : null;
 
@@ -368,10 +334,10 @@ export function _getCurrentMapObjectGroupManager() {
 /**
  * Safely get a map object group by name off the currently displayed map.
  *
- * @param {string} name One of the MAP_OBJECT_GROUP_* constants.
- * @returns {MapObjectGroup|null} Null when this page has no map, or no such map object group.
+ * @param name One of the MAP_OBJECT_GROUP_* constants.
+ * @returns Null when this page has no map, or no such map object group.
  */
-export function getMapObjectGroup(name) {
+export function getMapObjectGroup(name: string): MapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getByName(name) ?? null;
 }
 
@@ -379,136 +345,80 @@ export function getMapObjectGroup(name) {
  * Safe per-group accessors for the currently displayed map, one for each entry of
  * MAP_OBJECT_GROUP_NAMES. Each delegates to the MapObjectGroupManager accessor of the same name and
  * returns null rather than throwing when the current page has no map, or hides the group in question.
- *
- * @returns {UserMousePositionMapObjectGroup|null}
  */
-export function getUserMousePositionMapObjectGroup() {
+export function getUserMousePositionMapObjectGroup(): UserMousePositionMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getUserMousePositionMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {EnemyPatrolMapObjectGroup|null}
- */
-export function getEnemyPatrolMapObjectGroup() {
+export function getEnemyPatrolMapObjectGroup(): EnemyPatrolMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getEnemyPatrolMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {EnemyMapObjectGroup|null}
- */
-export function getEnemyMapObjectGroup() {
+export function getEnemyMapObjectGroup(): EnemyMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getEnemyMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {EnemyPackMapObjectGroup|null}
- */
-export function getEnemyPackMapObjectGroup() {
+export function getEnemyPackMapObjectGroup(): EnemyPackMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getEnemyPackMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {EnemyForcesCheckpointMapObjectGroup|null}
- */
-export function getEnemyForcesCheckpointMapObjectGroup() {
+export function getEnemyForcesCheckpointMapObjectGroup(): EnemyForcesCheckpointMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getEnemyForcesCheckpointMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {PathMapObjectGroup|null}
- */
-export function getPathMapObjectGroup() {
+export function getPathMapObjectGroup(): PathMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getPathMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {DungeonFloorSwitchMarkerMapObjectGroup|null}
- */
-export function getDungeonFloorSwitchMarkerMapObjectGroup() {
+export function getDungeonFloorSwitchMarkerMapObjectGroup(): DungeonFloorSwitchMarkerMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getDungeonFloorSwitchMarkerMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {DungeonStartMapObjectGroup|null}
- */
-export function getDungeonStartMapObjectGroup() {
+export function getDungeonStartMapObjectGroup(): DungeonStartMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getDungeonStartMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {DungeonTransportMapObjectGroup|null}
- */
-export function getDungeonTransportMapObjectGroup() {
+export function getDungeonTransportMapObjectGroup(): DungeonTransportMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getDungeonTransportMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {BrushlineMapObjectGroup|null}
- */
-export function getBrushlineMapObjectGroup() {
+export function getBrushlineMapObjectGroup(): BrushlineMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getBrushlineMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {ArrowMapObjectGroup|null}
- */
-export function getArrowMapObjectGroup() {
+export function getArrowMapObjectGroup(): ArrowMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getArrowMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {MapIconMapObjectGroup|null}
- */
-export function getMapIconMapObjectGroup() {
+export function getMapIconMapObjectGroup(): MapIconMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getMapIconMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {KillZoneMapObjectGroup|null}
- */
-export function getKillZoneMapObjectGroup() {
+export function getKillZoneMapObjectGroup(): KillZoneMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getKillZoneMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {KillZonePathMapObjectGroup|null}
- */
-export function getKillZonePathMapObjectGroup() {
+export function getKillZonePathMapObjectGroup(): KillZonePathMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getKillZonePathMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {MountableAreaMapObjectGroup|null}
- */
-export function getMountableAreaMapObjectGroup() {
+export function getMountableAreaMapObjectGroup(): MountableAreaMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getMountableAreaMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {FloorUnionMapObjectGroup|null}
- */
-export function getFloorUnionMapObjectGroup() {
+export function getFloorUnionMapObjectGroup(): FloorUnionMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getFloorUnionMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {FloorUnionAreaMapObjectGroup|null}
- */
-export function getFloorUnionAreaMapObjectGroup() {
+export function getFloorUnionAreaMapObjectGroup(): FloorUnionAreaMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getFloorUnionAreaMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {WalkGraphMapObjectGroup|null}
- */
-export function getWalkGraphMapObjectGroup() {
+export function getWalkGraphMapObjectGroup(): WalkGraphMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getWalkGraphMapObjectGroup() ?? null;
 }
 
-/**
- * @returns {PlayerPositionMapObjectGroup|null}
- */
-export function getPlayerPositionMapObjectGroup() {
+export function getPlayerPositionMapObjectGroup(): PlayerPositionMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getPlayerPositionMapObjectGroup() ?? null;
 }
 
@@ -583,51 +493,51 @@ export function getPlayerPositions() {
 /**
  * Helper functions to help debug the site.
  */
-export function getEnemy(id) {
-    return getEnemies().findMapObjectById(id);
+export function getEnemy(id: number) {
+    return getEnemies()!.findMapObjectById(id);
 }
 
-export function getEnemyPack(id) {
-    return getEnemyPacks().findMapObjectById(id);
+export function getEnemyPack(id: number) {
+    return getEnemyPacks()!.findMapObjectById(id);
 }
 
-export function getEnemyPatrol(id) {
-    return getEnemyPatrols().findMapObjectById(id);
+export function getEnemyPatrol(id: number) {
+    return getEnemyPatrols()!.findMapObjectById(id);
 }
 
-export function getKillZone(id) {
-    return getKillZones().findMapObjectById(id);
+export function getKillZone(id: number) {
+    return getKillZones()!.findMapObjectById(id);
 }
 
-export function getPath(id) {
-    return getPaths().findMapObjectById(id);
+export function getPath(id: number) {
+    return getPaths()!.findMapObjectById(id);
 }
 
-export function getBrushline(id) {
-    return getBrushlines().findMapObjectById(id);
+export function getBrushline(id: number) {
+    return getBrushlines()!.findMapObjectById(id);
 }
 
-export function getMapIcon(id) {
-    return getMapIcons().findMapObjectById(id);
+export function getMapIcon(id: number) {
+    return getMapIcons()!.findMapObjectById(id);
 }
 
-export function getDungeonFloorSwitchMarker(id) {
-    return getDungeonFloorSwitchMarkers().findMapObjectById(id);
+export function getDungeonFloorSwitchMarker(id: number) {
+    return getDungeonFloorSwitchMarkers()!.findMapObjectById(id);
 }
 
-export function getUserMousePosition(id) {
-    return getUserMousePositions().findMapObjectById(id);
+export function getUserMousePosition(id: number) {
+    return getUserMousePositions()!.findMapObjectById(id);
 }
 
-export function getMountableArea(id) {
-    return getMountableAreas().findMapObjectById(id);
+export function getMountableArea(id: number) {
+    return getMountableAreas()!.findMapObjectById(id);
 }
 
-export function getPlayerPosition(id) {
-    return getPlayerPositions().findMapObjectById(id);
+export function getPlayerPosition(id: number) {
+    return getPlayerPositions()!.findMapObjectById(id);
 }
 
-$.fn.insertIndex = function (i) {
+$.fn.insertIndex = function (i: number) {
     // The element we want to swap with
     let $target = this.parent().children().eq(i);
 
@@ -643,20 +553,18 @@ $.fn.insertIndex = function (i) {
 
 // https://medium.com/talk-like/detecting-if-an-element-is-in-the-viewport-jquery-a6a4405a3ea2
 $.fn.isInViewport = function () {
-    let elementTop = $(this).offset().top;
-    let elementBottom = elementTop + $(this).outerHeight();
-    let viewportTop = $(window).scrollTop();
-    let viewportBottom = viewportTop + $(window).height();
+    let elementTop = $(this).offset()!.top;
+    let elementBottom = elementTop + $(this).outerHeight()!;
+    let viewportTop = $(window).scrollTop()!;
+    let viewportBottom = viewportTop + $(window).height()!;
     return elementBottom > viewportTop && elementTop < viewportBottom;
 };
 
 /**
  * Checks whether an element is entirely within the browser's visible viewport, both
  * vertically and horizontally.
- * @param {Element} element
- * @returns {Boolean}
  */
-export function isElementFullyVisible(element) {
+export function isElementFullyVisible(element: Element): boolean {
     let rect = element.getBoundingClientRect();
 
     return rect.top >= 0 && rect.left >= 0 &&
@@ -665,11 +573,10 @@ export function isElementFullyVisible(element) {
 
 /**
  * @see https://stackoverflow.com/a/1099670/771270
- * @returns {{}}
  */
-export function getQueryParams() {
+export function getQueryParams(): Record<string, string> {
     let qs = document.location.search.split('+').join(' '),
-        params = {},
+        params: Record<string, string> = {},
         tokens,
         re = /[?&]?([^=]+)=([^&]*)/g;
 

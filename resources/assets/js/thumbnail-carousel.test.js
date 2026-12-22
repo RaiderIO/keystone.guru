@@ -16,7 +16,7 @@
 // ---------------------------------------------------------------------------
 
 const $ = require('jquery');
-require('./thumbnail-carousel.ts');
+import './thumbnail-carousel.ts';
 
 /**
  * Renders the markup the blades emit: the first slide eager, the rest lazy behind data-src.

@@ -16,6 +16,8 @@ import {SearchFilter} from '../../common/search/filters/filter.js';
 import {SearchInlineBase} from '../../base/searchinlinebase.js';
 import {CommonMapsHeatmapSearchSidebar} from './heatmapsearchsidebar.js';
 import {SearchParams} from '../../common/search/searchparams.js';
+import '../../../../range-slider.ts';
+import {refreshSelectPickers} from '../../../../selectpicker.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
@@ -30,7 +32,6 @@ Object.assign(globalThis, {
 
 globalThis.getQueryParams = getQueryParams;
 
-const {refreshSelectPickers} = require('../../../../selectpicker.ts');
 globalThis.refreshSelectPickers = refreshSelectPickers;
 
 // The real key level filter is kept (rather than stubbed like its siblings) because it is the one filter here that
@@ -56,8 +57,6 @@ for (const name of [
 ]) {
     globalThis[name] = StubFilter;
 }
-
-require('../../../../range-slider.ts');
 
 globalThis.Sidebar = class {
     activate() {

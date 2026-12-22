@@ -15,22 +15,21 @@
 // pickr-default-color-fix.test.js then goes red.
 // ---------------------------------------------------------------------------
 
+import type PickrType from '@simonwep/pickr';
+
 /**
  * Returns a subclass of the given Pickr class that ignores an undefined `default` option.
  *
- * @param {typeof import('@simonwep/pickr').default} Pickr The Pickr class (`import Pickr from '@simonwep/pickr'`).
- * @returns {typeof import('@simonwep/pickr').default}
+ * @param Pickr The Pickr class (`import Pickr from '@simonwep/pickr'`).
  */
-function withPickrDefaultColorFix(Pickr) {
+export function withPickrDefaultColorFix(Pickr: typeof PickrType): typeof PickrType {
     return class DefaultColorPickr extends Pickr {
-        static create = options => new DefaultColorPickr(options);
+        static create = (options: PickrType.Options) => new DefaultColorPickr(options);
 
-        constructor(options) {
+        constructor(options: PickrType.Options) {
             const {default: defaultColor, ...optionsWithoutDefault} = options;
 
             super(typeof defaultColor === 'undefined' ? optionsWithoutDefault : options);
         }
     };
 }
-
-module.exports = {withPickrDefaultColorFix};

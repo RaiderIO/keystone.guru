@@ -87,6 +87,6 @@ describe('@simonwep/pickr export shape (#3669)', () => {
 
         // Assert: every map-object popup creates its picker through window.Pickr, which must apply `default`
         expect(windowPickrAssignments).toHaveLength(1);
-        expect(windowPickrAssignments[0]).toMatch(/require\(\s*['"]\.\/pickr-default-color-fix\.ts['"]\s*\)\.withPickrDefaultColorFix\(\s*Pickr\s*\)/);
+        expect(windowPickrAssignments[0]).toMatch(/=\s*withPickrDefaultColorFix\(\s*Pickr\s*\)/);
     });
 });

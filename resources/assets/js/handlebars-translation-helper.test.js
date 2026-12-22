@@ -4,7 +4,7 @@
 // ---------------------------------------------------------------------------
 
 const Handlebars = require('handlebars');
-const {registerTranslationHelper} = require('./handlebars-translation-helper.ts');
+import {registerTranslationHelper} from './handlebars-translation-helper.ts';
 
 const originalLang = globalThis.lang;
 

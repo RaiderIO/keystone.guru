@@ -1,5 +1,17 @@
 import {HoverTooltip} from './hovertooltip.ts';
 
+/** Spell::$tooltip_data */
+interface SpellTooltipPayload {
+    name?: string;
+    format?: string;
+    values?: {text?: string}[];
+    castTime?: number;
+    duration?: number;
+    schools?: string;
+    dispelType?: string;
+    mechanic?: string;
+}
+
 /**
  * Hover tooltips for spell links, rendered from the spell descriptions we import from the game
  * client's DB2 data (#3951) rather than from Wowhead's tooltip script.
@@ -18,11 +30,8 @@ import {HoverTooltip} from './hovertooltip.ts';
     /**
      * Put the numbers back into the format. Both come from our own database, and the format only ever
      * reaches a replace() - never anything that could execute - with every value inserted as text.
-     *
-     * @param {Object} payload
-     * @returns {string}
      */
-    function renderDescription(payload) {
+    function renderDescription(payload: SpellTooltipPayload): string {
         const values = payload.values ?? [];
 
         return String(payload.format ?? '')
@@ -36,12 +45,8 @@ import {HoverTooltip} from './hovertooltip.ts';
     /**
      * Fills the tooltip. Everything is set as text - a description comes from an external data source
      * and must never be interpreted as HTML.
-     *
-     * @param {JQuery} $result
-     * @param {JQuery} $link
-     * @param {Object} payload
      */
-    function fillTooltip($result, $link, payload) {
+    function fillTooltip($result: JQuery, $link: JQuery, payload: SpellTooltipPayload) {
         let $header = $('<div class="hover_tooltip_header"/>').appendTo($result);
         let iconUrl = $link.find('img').attr('src');
 

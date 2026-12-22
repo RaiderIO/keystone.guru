@@ -8,10 +8,17 @@ import {Signalable} from '../signalable.ts';
  * elapsed time since this player's previous update (capped to a max) so the marker arrives just as the next update lands.
  */
 export class PlayerPositionPlayer extends Signalable {
-    /**
-     * @param {PlayerPosition} mapobject
-     */
-    constructor(mapobject) {
+    declare mapobject: PlayerPosition;
+    declare handle: number | null;
+    declare lastUpdateTime: number | null;
+    declare startLat: number;
+    declare startLng: number;
+    declare targetLat: number;
+    declare targetLng: number;
+    declare startTime: number;
+    declare duration: number;
+
+    constructor(mapobject: PlayerPosition) {
         super();
 
         this.mapobject = mapobject;
@@ -29,11 +36,8 @@ export class PlayerPositionPlayer extends Signalable {
 
     /**
      * Starts gliding the marker towards the newly received location.
-     *
-     * @param {Number} lat
-     * @param {Number} lng
      */
-    moveTo(lat, lng) {
+    moveTo(lat: number, lng: number) {
         console.assert(this instanceof PlayerPositionPlayer, 'this is not a PlayerPositionPlayer', this);
 
         let now = (new Date()).getTime();

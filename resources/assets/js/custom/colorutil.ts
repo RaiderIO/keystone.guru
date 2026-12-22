@@ -8,56 +8,44 @@ export const randomColor = () => {
 };
 
 /**
- * @param {*} color
- * @returns {boolean} True when the color is a #rgb or #rrggbb hex color string.
+ * @returns True when the color is a #rgb or #rrggbb hex color string.
  */
-export function isHexColor(color) {
+export function isHexColor(color: any): boolean {
     return typeof color === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(color);
 }
 
 /**
- * @param {*} color
- * @param {string} fallback
- * @returns {string} The color when it is a valid hex color, the fallback otherwise.
+ * @returns The color when it is a valid hex color, the fallback otherwise.
  */
-export function sanitizeHexColor(color, fallback = '#000') {
+export function sanitizeHexColor(color: any, fallback: string = '#000'): string {
     return isHexColor(color) ? color : fallback;
 }
 
 /**
  * Checks if a given hex color is 'dark' or not.
- * @param hex
- * @returns {boolean}
  */
-export function isColorDark(hex) {
+export function isColorDark(hex: string): boolean {
     return getLuminance(hex) > 0.5
 }
 
 /**
  * https://stackoverflow.com/a/1855903/771270
  * Get the luminance of a hex color, where 1 is not luminant and 0 is bright.
- * @param hex
- * @returns {number}
  */
-export function getLuminance(hex) {
+export function getLuminance(hex: string): number {
     // Catch in case the color is bad
     if (hex.length === 0) {
         hex = '#000';
     }
 
-    let rgb = hexToRgb(hex);
+    let rgb = hexToRgb(hex)!;
     return 1 - (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255
 }
 
-/**
- *
- * @param hex
- * @returns {*}
- */
-export function hexToRgb(hex) {
+export function hexToRgb(hex: string): {r: number, g: number, b: number} | null {
     // Expand shorthand form (e.g. "03F") to full form (e.g. "0033FF")
     let shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
-    hex = hex.replace(shorthandRegex, function (m, r, g, b) {
+    hex = hex.replace(shorthandRegex, function (m: string, r: string, g: string, b: string) {
         return r + r + g + g + b + b;
     });
 
@@ -69,25 +57,19 @@ export function hexToRgb(hex) {
     } : null;
 }
 
-export function _componentToHex(c) {
+export function _componentToHex(c: number): string {
     let hex = c.toString(16);
     return hex.length === 1 ? "0" + hex : hex;
 }
 
-/**
- * @param {{r: number, g: number, b: number, a?: number}} rgb
- * @returns {string}
- */
-export function rgbToHex(rgb) {
+export function rgbToHex(rgb: {r: number, g: number, b: number, a?: number}): string {
     return "#" + _componentToHex(rgb.r) + _componentToHex(rgb.g) + _componentToHex(rgb.b);
 }
 
 /**
  * Parse an RGB string (such as rgba(171, 212, 115, 255)) to a parsed object.
- * @param rgbaString
- * @returns {{r: number, g: number, b: number, a: number}}
  */
-export function parseRgba(rgbaString) {
+export function parseRgba(rgbaString: string): {r: number, g: number, b: number, a: number} {
     let split = rgbaString.replace('rgba(', '').replace(')', '').replace(' ', '').split(',');
     return {r: parseInt(split[0]), g: parseInt(split[1]), b: parseInt(split[2]), a: parseInt(split[3])};
 }
@@ -98,32 +80,29 @@ export function parseRgba(rgbaString) {
 
 
 // https://stackoverflow.com/a/54024653/1487756
-export function hsv2rgb(h, s, v) {
-    let f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(Math.min(k, 4 - k, 1), 0);
+export function hsv2rgb(h: number, s: number, v: number): number[] {
+    let f = (n: number, k = (n + h / 60) % 6) => v - v * s * Math.max(Math.min(k, 4 - k, 1), 0);
     return [f(5), f(3), f(1)];
 }
 
 // https://stackoverflow.com/a/54070620/1487756
-export function rgb2hsv(r, g, b) {
+export function rgb2hsv(r: number, g: number, b: number): number[] {
     let v = Math.max(r, g, b), n = v - Math.min(r, g, b);
     let h = n && ((v === r) ? (g - b) / n : ((v === g) ? 2 + (b - r) / n : 4 + (r - g) / n));
     return [60 * (h < 0 ? h + 6 : h), v && n / v, v];
 }
 
-export const clrLkp = [["red", 0], ["vermilion", 15], ["brown", 20], ["orange", 30], ["safran", 45], ["yellow", 60], ["light green yellow", 75], ["green yellow", 90], ["limett", 105], ["dark green", 120], ["green", 120], ["light blue-green", 135], ["blue green", 150], ["green cyan", 165], ["cyan", 180], ["blaucyan", 195], ["green blue", 210], ["light green blue", 225], ["blue", 240], ["indigo", 255], ["violet", 270], ["blue magenta", 285], ["magenta", 300], ["red magenta", 315], ["blue red", 330], ["light blue red", 345]].reverse()
+export const clrLkp = ([["red", 0], ["vermilion", 15], ["brown", 20], ["orange", 30], ["safran", 45], ["yellow", 60], ["light green yellow", 75], ["green yellow", 90], ["limett", 105], ["dark green", 120], ["green", 120], ["light blue-green", 135], ["blue green", 150], ["green cyan", 165], ["cyan", 180], ["blaucyan", 195], ["green blue", 210], ["light green blue", 225], ["blue", 240], ["indigo", 255], ["violet", 270], ["blue magenta", 285], ["magenta", 300], ["red magenta", 315], ["blue red", 330], ["light blue red", 345]] as [string, number][]).reverse()
 
-export const hex2rgb = hex => {
+export const hex2rgb = (hex: string): number[] => {
     const parts = hex.slice(1).match(/../g);
     if (!parts || parts.length < 3) throw new Error('Invalid hex value');
-    return parts.map(p => parseInt(p, 16));
+    return parts.map((p: string) => parseInt(p, 16));
 }
-export const hsv2name = (h, s, v) => clrLkp.find(([clr, val]) => h >= val)[0];
+export const hsv2name = (h: number, s: number, v: number): string => clrLkp.find(([clr, val]) => h >= val)![0];
 
-/**
- * @param hex
- * @returns {String}
- */
-export const hex2name = hex => [hex2rgb, rgb2hsv, hsv2name].reduce((a, v) => v(...[a].flat()), hex);
+// Each step takes the values the one before it returned
+export const hex2name = (hex: string): string => ([hex2rgb, rgb2hsv, hsv2name] as ((...args: any[]) => any)[]).reduce((a, v) => v(...[a].flat()), hex);
 
 /**
  * END Code for checking if a color is "brownish" so we can exclude it from randomly generated pulls
@@ -131,11 +110,8 @@ export const hex2name = hex => [hex2rgb, rgb2hsv, hsv2name].reduce((a, v) => v(.
 
 /**
  * Handlers is an array in the form of [[<0-100>, 'hex'], ....]
- * @param handlers
- * @param weight
- * @returns {string}
  */
-export function pickHexFromHandlers(handlers, weight) {
+export function pickHexFromHandlers(handlers: [number, string][], weight: number): string {
     console.assert(handlers.length > 1, 'Handlers.length <= 1!', handlers);
 
     // If color is before the start or after the end of any gradients, return last known color
@@ -168,9 +144,9 @@ export function pickHexFromHandlers(handlers, weight) {
 
         let invertedScaledWeight = 1 - scaledWeight;
         let rgb = {
-            r: Math.round(color2.r * scaledWeight + color1.r * invertedScaledWeight),
-            g: Math.round(color2.g * scaledWeight + color1.g * invertedScaledWeight),
-            b: Math.round(color2.b * scaledWeight + color1.b * invertedScaledWeight)
+            r: Math.round(color2!.r * scaledWeight + color1!.r * invertedScaledWeight),
+            g: Math.round(color2!.g * scaledWeight + color1!.g * invertedScaledWeight),
+            b: Math.round(color2!.b * scaledWeight + color1!.b * invertedScaledWeight)
         };
         result = rgbToHex(rgb);
     }

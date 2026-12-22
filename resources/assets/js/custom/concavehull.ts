@@ -18,11 +18,11 @@ export class ConcaveHull {
     /**
      * The concave hull around the given points.
      *
-     * @param {Array<[Number, Number]>} points [lat, lng] pairs
-     * @returns {Array<[Number, Number]>} [lat, lng] pairs of a closed ring (the first point is repeated at the end);
+     * @param points [lat, lng] pairs
+     * @returns [lat, lng] pairs of a closed ring (the first point is repeated at the end);
      * empty when no points were given, a two point ring when all points are the same
      */
-    static getHull(points) {
+    static getHull(points: Array<[number, number]>): Array<[number, number]> {
         if (points.length === 0) {
             return [];
         }

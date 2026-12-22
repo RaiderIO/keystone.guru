@@ -1,16 +1,12 @@
 import {randomColor, isColorDark, hex2name} from './colorutil.ts';
 import {filterHTML} from './util.ts';
-
-/** @typedef {import('../types/mapping.d.ts').Floor} Floor */
+import type {Floor} from '../types/mapping.d.ts';
 
 // noinspection JSUnusedGlobalSymbols
 // Filled in by setCookieDefaultAttributes(); readers pass this object to every Cookies.set()
 export const cookieDefaultAttributes = {};
 
-/**
- * @param {Object} attributes
- */
-export function setCookieDefaultAttributes(attributes) {
+export function setCookieDefaultAttributes(attributes: object) {
     Object.assign(cookieDefaultAttributes, attributes);
 }
 
@@ -318,9 +314,8 @@ export const ENEMY_CANVAS_PANE = 'enemyCanvasPane';
 
 /**
  * Returns a function which returns the polyline_default_color cookie value or a random color if none was set.
- * @returns {String}
  */
-export function polylineDefaultColor() {
+export function polylineDefaultColor(): string {
     let defaultColor = Cookies.get('polyline_default_color');
     if (defaultColor === undefined || defaultColor === null || defaultColor === 'null') {
         // Return the random color function
@@ -381,7 +376,7 @@ export const c = {
             }
         },
         mapicon: {
-            calculateSize: function (value) {
+            calculateSize: function (value: number) {
                 return Math.floor(value * Math.max(1, (getState().getMapZoomLevel() / 2.5)));
             }
         },
@@ -402,10 +397,10 @@ export const c = {
             minSize: function () {
                 let result = getState().getMapContext().getMinEnemySizeDefault();
 
-                let currentFloor = /** @type {Floor} */ (getState().getCurrentFloor());
+                let currentFloor = getState().getCurrentFloor() as Floor;
 
                 if (currentFloor.min_enemy_size !== null) {
-                    result = currentFloor.min_enemy_size;
+                    result = currentFloor.min_enemy_size!;
                 }
 
                 return result;
@@ -413,21 +408,21 @@ export const c = {
             maxSize: function () {
                 let result = getState().getMapContext().getMaxEnemySizeDefault();
 
-                let currentFloor = /** @type {Floor} */ (getState().getCurrentFloor());
+                let currentFloor = getState().getCurrentFloor() as Floor;
 
                 if (currentFloor.max_enemy_size !== null) {
-                    result = currentFloor.max_enemy_size;
+                    result = currentFloor.max_enemy_size!;
                 }
 
                 return result;
             },
             margin: 2,
-            calculateMargin: function (size) {
+            calculateMargin: function (size: number) {
                 let range = c.map.enemy.maxSize() - c.map.enemy.minSize();
                 let zeroBased = (size - c.map.enemy.minSize());
                 return (zeroBased / range) * c.map.enemy.margin;
             },
-            calculateSize: function (health, minHealth, maxHealth) {
+            calculateSize: function (health: number, minHealth: number, maxHealth: number) {
                 // Perhaps some enemies are below minHealth, should not be lower than it, nor higher than max health (bosses)
                 health = Math.min(Math.max(health, minHealth), maxHealth);
 
@@ -443,7 +438,7 @@ export const c = {
                 // Return the correct size
                 return Math.ceil(result);
             },
-            getKeyScalingFactor(keyLevel, affixes = []) {
+            getKeyScalingFactor(keyLevel: number, affixes: string[] = []) {
                 let keyLevelFactor = 1;
                 // 2 because we start counting up at key level 3 (+2 = 0)
                 for (let i = 1; i < keyLevel; i++) {
@@ -465,10 +460,10 @@ export const c = {
 
                 return Math.round(keyLevelFactor * 100) / 100;
             },
-            calculateBaseHealthForKey(scaledHealth, keyLevel, affixes = []) {
+            calculateBaseHealthForKey(scaledHealth: number, keyLevel: number, affixes: string[] = []) {
                 return Math.round(scaledHealth / c.map.enemy.getKeyScalingFactor(keyLevel, affixes));
             },
-            calculateHealthForKey(baseHealth, keyLevel, affixes = []) {
+            calculateHealthForKey(baseHealth: number, keyLevel: number, affixes: string[] = []) {
                 return Math.round(baseHealth * c.map.enemy.getKeyScalingFactor(keyLevel, affixes));
             }
         },
@@ -506,7 +501,7 @@ export const c = {
                 return '#5993D2';
             },
             margin: 2,
-            arcSegments: function (nr) {
+            arcSegments: function (nr: number) {
                 return Math.max(5, (9 - nr) + (getState().getMapZoomLevel() * 2));
             },
             polygonOptions: {
@@ -530,7 +525,7 @@ export const c = {
                 return '#003280';
             },
             margin: 0.6,
-            arcSegments: function (nr) {
+            arcSegments: function (nr: number) {
                 return Math.max(5, (9 - nr) + (getState().getMapZoomLevel() * 2));
             },
             polygonOptions: {
@@ -634,7 +629,7 @@ export const c = {
             },
             percentage_display_zoom_default: 3,
             getCurrentFloorPercentageDisplayZoom: function () {
-                return /** @type {Floor} */ (getState().getCurrentFloor()).percentage_display_zoom ?? c.map.killzone.percentage_display_zoom_default;
+                return (getState().getCurrentFloor() as Floor).percentage_display_zoom ?? c.map.killzone.percentage_display_zoom_default;
             },
             colors: {
                 unsavedBorder: '#E25D5D',
@@ -675,7 +670,7 @@ export const c = {
                 use: L.polygon
             },
             margin: 2,
-            arcSegments: function (nr) {
+            arcSegments: function (nr: number) {
                 return Math.max(5, (9 - nr) + (getState().getMapZoomLevel() * 2));
             },
             // Whenever the user clicks on a killzone, the map will pan to the killzone using these settings
@@ -686,7 +681,7 @@ export const c = {
             }
         },
         killZonePath: {
-            defaultHandlers: [[0, '#ff0000'], [50, '#0000BB'], [100, '#00ff00']],
+            defaultHandlers: [[0, '#ff0000'], [50, '#0000BB'], [100, '#00ff00']] as [number, string][],
         },
         routeOverlay: {
             // One per slot. Kept clear of Keystone Green (#00bc8c), Raider Gold (#ffbd0a) and the danger red. In
@@ -742,7 +737,7 @@ export const c = {
         mountablearea: {
             color: '#eb4934',
             margin: 2,
-            arcSegments: function (nr) {
+            arcSegments: function (nr: number) {
                 return Math.max(5, (9 - nr) + (getState().getMapZoomLevel() * 2));
             },
             polygonOptions: {
@@ -785,7 +780,7 @@ export const c = {
         placeholderColors: {},
         editsidebar: {
             pullGradient: {
-                defaultHandlers: [[0, '#FF0000'], [100, '#00FF00']]
+                defaultHandlers: [[0, '#FF0000'], [100, '#00FF00']] as [number, string][]
             },
             pullsWorkbench: {
                 description: {
@@ -832,7 +827,7 @@ export const c = {
             userOverflowCount: 1
         },
         sanitizeTextDefaultAllowedTags: ['a', 'h4', 'h5', 'h6', 'b', 'i', 'br'],
-        sanitizeText: function (text, convertLineEnding = true) {
+        sanitizeText: function (text: any, convertLineEnding: boolean = true) {
             if (text === null || typeof text !== 'string') {
                 return text;
             }

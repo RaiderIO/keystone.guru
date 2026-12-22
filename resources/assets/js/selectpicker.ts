@@ -20,17 +20,14 @@
 // ---------------------------------------------------------------------------
 
 // The CJS dist exposes the constructor as the `default` export
-const TomSelect = require('tom-select').default;
+const TomSelect: typeof import('tom-select').default = require('tom-select').default;
 
-/**
- * A Tom Select instance with the state this module keeps on it.
- *
- * @typedef {InstanceType<typeof TomSelect> & {
- *     selectpickerFingerprint?: string,
- *     selectpickerHiddenOptions?: Record<string, any>,
- *     selectpickerUpdateCountSummary?: () => void
- * }} SelectPicker
- */
+/** A Tom Select instance with the state this module keeps on it. */
+type SelectPicker = InstanceType<typeof TomSelect> & {
+    selectpickerFingerprint?: string,
+    selectpickerHiddenOptions?: Record<string, any>,
+    selectpickerUpdateCountSummary?: () => void,
+};
 
 const FIELD_SEPARATOR = '\u001f';
 const OPTION_SEPARATOR = '\u001e';
@@ -47,12 +44,8 @@ const OPTION_SEPARATOR = '\u001e';
  * own. Fingerprinting it would flip the fingerprint on every selection and
  * trigger a spurious rebuild that re-imports the mangled DOM, permanently
  * stripping options of their grouping.
- *
- * @param {HTMLSelectElement} select
- * @param {boolean} allowEmptyOption
- * @returns {string}
  */
-function getOptionSetFingerprint(select, allowEmptyOption) {
+export function getOptionSetFingerprint(select: HTMLSelectElement, allowEmptyOption: boolean): string {
     const parts = [];
 
     for (const option of select.options) {
@@ -70,11 +63,8 @@ function getOptionSetFingerprint(select, allowEmptyOption) {
 /**
  * Translates the bootstrap-select-era markup of a `.selectpicker` element
  * into Tom Select settings.
- *
- * @param {HTMLSelectElement} select
- * @returns {Object}
  */
-function getSelectPickerSettings(select) {
+export function getSelectPickerSettings(select: HTMLSelectElement): object {
     const liveSearch = select.dataset.liveSearch === 'true';
 
     const plugins = [];
@@ -85,7 +75,7 @@ function getSelectPickerSettings(select) {
         plugins.push('remove_button');
     }
 
-    const settings = {
+    const settings: NonNullable<ConstructorParameters<typeof TomSelect>[1]> = {
         plugins: plugins,
         // Keep selected options in the dropdown (bootstrap-select parity) instead of Tom Select's
         // default of removing them: it's the only way to deselect once the count summary collapses
@@ -97,8 +87,8 @@ function getSelectPickerSettings(select) {
         placeholder: select.getAttribute('title') ?? select.dataset.noneSelectedText ?? undefined,
         render: {
             // data-content is server-generated HTML (image/icon options), never user input
-            option: (data, escape) => `<div>${data.content ?? escape(data.text)}</div>`,
-            item: (data, escape) => `<div>${data.content ?? escape(data.text)}</div>`,
+            option: (data: Record<string, any>, escape: (text: string) => string) => `<div>${data.content ?? escape(data.text)}</div>`,
+            item: (data: Record<string, any>, escape: (text: string) => string) => `<div>${data.content ?? escape(data.text)}</div>`,
         },
     };
 
@@ -118,11 +108,8 @@ function getSelectPickerSettings(select) {
  * Below the threshold the normal tags are shown. The collapse is a class + data attribute the
  * stylesheet renders via `::after`; the updater is stored on the instance so refreshSelectPicker()
  * - which sets values silently, bypassing the `change` event - can re-run it.
- *
- * @param {SelectPicker} instance
- * @param {HTMLSelectElement} select
  */
-function setupSelectedCountSummary(instance, select) {
+function setupSelectedCountSummary(instance: SelectPicker, select: HTMLSelectElement) {
     const format = select.dataset.selectedTextFormat;
     if (!select.multiple || !format) {
         return;
@@ -156,14 +143,11 @@ function setupSelectedCountSummary(instance, select) {
  * already-selected option toggle it OFF instead - the deselect path bootstrap-select had, and the
  * only way to unselect once the count summary hides the removable tags. Runs in the capture phase so
  * it pre-empts Tom Select's own bubble-phase click -> addItem for the deselect case only.
- *
- * @param {SelectPicker} instance
  */
-function setupToggleDeselect(instance) {
-    instance.dropdown_content.addEventListener('click', (evt) => {
-        /** @type {HTMLElement|null} */
-        const optionEl = /** @type {HTMLElement} */ (evt.target).closest('[data-selectable]');
-        if (optionEl === null || !instance.items.includes(optionEl.dataset.value)) {
+function setupToggleDeselect(instance: SelectPicker) {
+    instance.dropdown_content.addEventListener('click', (evt: MouseEvent) => {
+        const optionEl: HTMLElement | null = (evt.target as HTMLElement).closest('[data-selectable]');
+        if (optionEl === null || !instance.items.includes(optionEl.dataset.value!)) {
             return;
         }
         instance.removeItem(optionEl.dataset.value);
@@ -177,23 +161,17 @@ function setupToggleDeselect(instance) {
  * Tom Select points the select's label at its own control, which is a <div> unless the control holds a text input -
  * and a label cannot be for a <div>, so the `for` names nothing. The control already takes its name from the label
  * through aria-labelledby and Tom Select focuses it on a label click, so the dangling `for` is dropped.
- *
- * @param {HTMLSelectElement} select
  */
-function dropDanglingLabelFor(select) {
+function dropDanglingLabelFor(select: HTMLSelectElement) {
     const controlId = `${select.id}-ts-control`;
-    document.querySelectorAll(`label[for="${CSS.escape(controlId)}"]`).forEach((/** @type {HTMLLabelElement} */ label) => {
+    document.querySelectorAll<HTMLLabelElement>(`label[for="${CSS.escape(controlId)}"]`).forEach((label) => {
         if (label.control === null) {
             label.removeAttribute('for');
         }
     });
 }
 
-/**
- * @param {HTMLSelectElement} select
- * @returns {string[]}
- */
-function getSelectedValues(select) {
+function getSelectedValues(select: HTMLSelectElement): string[] {
     return Array.from(select.selectedOptions, (option) => option.value);
 }
 
@@ -202,12 +180,8 @@ function getSelectedValues(select) {
  * the party composition) would stay in the dropdown. Hidden options are taken out of the instance and kept aside,
  * and put back with their original `$order` once shown again: a fingerprint rebuild instead would re-import the
  * <select> in the order Tom Select scrambled it to. A selected option stays, or its item would vanish.
- *
- * @param {SelectPicker} instance
- * @param {HTMLSelectElement} select
- * @param {string[]} selectedValues
  */
-function syncHiddenOptions(instance, select, selectedValues) {
+function syncHiddenOptions(instance: SelectPicker, select: HTMLSelectElement, selectedValues: string[]) {
     instance.selectpickerHiddenOptions ??= {};
 
     for (const option of select.options) {
@@ -224,13 +198,8 @@ function syncHiddenOptions(instance, select, selectedValues) {
     }
 }
 
-/**
- * @param {HTMLSelectElement} select
- * @returns {SelectPicker}
- */
-function initSelectPicker(select) {
-    /** @type {SelectPicker} */
-    const instance = new TomSelect(select, getSelectPickerSettings(select));
+export function initSelectPicker(select: HTMLSelectElement): SelectPicker {
+    const instance: SelectPicker = new TomSelect(select, getSelectPickerSettings(select));
     instance.selectpickerFingerprint = getOptionSetFingerprint(select, instance.settings.allowEmptyOption);
     syncHiddenOptions(instance, select, getSelectedValues(select));
 
@@ -246,7 +215,7 @@ function initSelectPicker(select) {
     // which lives inside the popup and runs before Leaflet stops the event. Mirrors Tom Select's own
     // doc_mousedown: keep the caret-positioning exception for an open search input.
     if (select.closest('.leaflet-popup')) {
-        instance.wrapper.addEventListener('mousedown', (evt) => {
+        instance.wrapper.addEventListener('mousedown', (evt: MouseEvent) => {
             if (evt.target === instance.control_input && instance.isOpen) {
                 evt.stopPropagation();
             } else {
@@ -270,10 +239,8 @@ function initSelectPicker(select) {
 /**
  * Syncs an initialized instance with its underlying <select>: value and
  * disabled state always, the option list only when it actually changed.
- *
- * @param {HTMLSelectElement} select
  */
-function refreshSelectPicker(select) {
+export function refreshSelectPicker(select: HTMLSelectElement) {
     const instance = select.tomselect;
 
     const fingerprint = getOptionSetFingerprint(select, instance.settings.allowEmptyOption);
@@ -310,8 +277,8 @@ function refreshSelectPicker(select) {
 /**
  * Initializes all new `.selectpicker` selects on-screen and refreshes all existing ones
  **/
-function refreshSelectPickers() {
-    document.querySelectorAll('select.selectpicker').forEach((/** @type {HTMLSelectElement} */ select) => {
+export function refreshSelectPickers() {
+    document.querySelectorAll<HTMLSelectElement>('select.selectpicker').forEach((select) => {
         if (select.tomselect) {
             refreshSelectPicker(select);
         } else {
@@ -319,5 +286,3 @@ function refreshSelectPickers() {
         }
     });
 }
-
-module.exports = {getOptionSetFingerprint, getSelectPickerSettings, initSelectPicker, refreshSelectPicker, refreshSelectPickers};

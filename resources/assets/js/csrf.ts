@@ -20,10 +20,8 @@
 /**
  * Resolve the CSRF token to send with the next ajax request, preferring the always-fresh
  * cookie over the potentially-stale meta tag.
- *
- * @returns {{header: string, value: string}|null}
  */
-function getCsrfToken() {
+export function getCsrfToken(): {header: string, value: string} | null {
     const cookieToken = (typeof Cookies !== 'undefined' && Cookies !== null)
         ? Cookies.get('XSRF-TOKEN')
         : null;
@@ -38,5 +36,3 @@ function getCsrfToken() {
 
     return null;
 }
-
-module.exports = {getCsrfToken};

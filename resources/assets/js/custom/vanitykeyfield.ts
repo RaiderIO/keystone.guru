@@ -10,24 +10,23 @@
 export class VanityKeyField {
     static PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-    /**
-     * @param {HTMLInputElement} input
-     */
-    constructor(input) {
+    declare input: HTMLInputElement;
+    declare minLength: number;
+    declare maxLength: number;
+    declare reservedKeys: string[];
+
+    constructor(input: HTMLInputElement) {
         this.input = input;
-        this.minLength = parseInt(input.dataset.vanityKeyMinLength);
-        this.maxLength = parseInt(input.dataset.vanityKeyMaxLength);
+        this.minLength = parseInt(input.dataset.vanityKeyMinLength!);
+        this.maxLength = parseInt(input.dataset.vanityKeyMaxLength!);
         this.reservedKeys = JSON.parse(input.dataset.vanityKeyReserved ?? '[]');
     }
 
     /**
      * Binds inline validation to every custom URL input inside the given root.
-     *
-     * @param {Document|HTMLElement} root
-     * @returns {VanityKeyField[]}
      */
-    static bindAll(root = document) {
-        return Array.from(/** @type {NodeListOf<HTMLInputElement>} */ (root.querySelectorAll('input[data-vanity-key-min-length]'))).map(input => {
+    static bindAll(root: Document | HTMLElement = document): VanityKeyField[] {
+        return Array.from(root.querySelectorAll<HTMLInputElement>('input[data-vanity-key-min-length]')).map(input => {
             let field = new VanityKeyField(input);
             field.bind();
             return field;
@@ -36,22 +35,16 @@ export class VanityKeyField {
 
     /**
      * The server trims and lowercases the value before validating it, so the same input is accepted here.
-     *
-     * @param {string} value
-     * @returns {string}
      */
-    static normalize(value) {
+    static normalize(value: string): string {
         return (value ?? '').trim().toLowerCase();
     }
 
     /**
-     * @param {string} value The raw input value
-     * @param {number} minLength
-     * @param {number} maxLength
-     * @param {string[]} reservedKeys
-     * @returns {string|null} The error message, or null when the value is acceptable (an empty value clears the key)
+     * @param value The raw input value
+     * @returns The error message, or null when the value is acceptable (an empty value clears the key)
      */
-    static getError(value, minLength, maxLength, reservedKeys = []) {
+    static getError(value: string, minLength: number, maxLength: number, reservedKeys: string[] = []): string | null {
         let key = VanityKeyField.normalize(value);
 
         if (key === '') {
@@ -77,12 +70,10 @@ export class VanityKeyField {
      * Swaps the route key in a `/route/{dungeon}/{route key}/...` path for a new one. Only that position is
      * considered: a custom URL may equal the dungeon slug or the title slug.
      *
-     * @param {string} pathname
-     * @param {string[]} oldRouteKeys Every key the current path may carry (public key, previous custom URL)
-     * @param {string} newRouteKey
-     * @returns {string|null} The new path, or null when the path does not need to change
+     * @param oldRouteKeys Every key the current path may carry (public key, previous custom URL)
+     * @returns The new path, or null when the path does not need to change
      */
-    static replaceRouteKeyInPath(pathname, oldRouteKeys, newRouteKey) {
+    static replaceRouteKeyInPath(pathname: string, oldRouteKeys: string[], newRouteKey: string): string | null {
         let segments = pathname.split('/');
         let index = 3;
 
@@ -114,14 +105,14 @@ export class VanityKeyField {
     }
 
     /**
-     * @returns {boolean} True when the current value may be submitted
+     * @returns True when the current value may be submitted
      */
-    validate() {
+    validate(): boolean {
         let error = VanityKeyField.getError(this.input.value, this.minLength, this.maxLength, this.reservedKeys);
 
         this.input.classList.toggle('is-invalid', error !== null);
 
-        let feedback = this.input.parentElement.querySelector('.invalid-feedback');
+        let feedback = this.input.parentElement!.querySelector('.invalid-feedback');
         if (feedback !== null) {
             feedback.textContent = error ?? '';
             // The theme bundle does not compile Bootstrap's `.is-invalid ~ .invalid-feedback` rule
