@@ -18,6 +18,7 @@ use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
 use App\Models\Team\TeamUserRole;
+use App\Models\TeamUser;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -374,6 +375,76 @@ final class UserTest extends PublicTestCase
         } finally {
             DB::table('simulation_craft_raid_events_options')->where('id', $optionsId)->delete();
             User::query()->whereKey($user->id)->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenATeamAdmin_promotesTheHighestRankedMember(): void
+    {
+        // Arrange
+        $user      = User::factory()->create();
+        $member    = User::factory()->create();
+        $moderator = User::factory()->create();
+        $team      = $this->createTeamWith($user, TeamUserRole::Admin);
+        $team->addMember($member, TeamUserRole::Member);
+        $team->addMember($moderator, TeamUserRole::Moderator);
+
+        try {
+            // Act
+            $user->delete();
+
+            // Assert
+            $this->assertEquals(
+                [$member->id => TeamUserRole::Member, $moderator->id => TeamUserRole::Admin],
+                TeamUser::query()->where('team_id', $team->id)->pluck('role', 'user_id')->all(),
+            );
+        } finally {
+            $team->delete();
+            User::query()->whereKey([$user->id, $member->id, $moderator->id])->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenTheOnlyMemberOfATeam_deletesTheTeam(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+        $team = $this->createTeamWith($user, TeamUserRole::Admin);
+
+        try {
+            // Act
+            $user->delete();
+
+            // Assert
+            $this->assertDatabaseMissing('teams', ['id' => $team->id]);
+        } finally {
+            Team::query()->whereKey($team->id)->delete();
+            User::query()->whereKey($user->id)->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenATeamModerator_leavesTheTeamAndItsAdmin(): void
+    {
+        // Arrange
+        $user  = User::factory()->create();
+        $admin = User::factory()->create();
+        $team  = $this->createTeamWith($user, TeamUserRole::Moderator);
+        $team->addMember($admin, TeamUserRole::Admin);
+
+        try {
+            // Act
+            $user->delete();
+
+            // Assert
+            $this->assertDatabaseHas('teams', ['id' => $team->id]);
+            $this->assertEquals(
+                [$admin->id => TeamUserRole::Admin],
+                TeamUser::query()->where('team_id', $team->id)->pluck('role', 'user_id')->all(),
+            );
+        } finally {
+            $team->delete();
+            User::query()->whereKey([$user->id, $admin->id])->delete();
         }
     }
 

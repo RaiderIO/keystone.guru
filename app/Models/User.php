@@ -52,7 +52,6 @@ use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 use Laravel\Passport\Passport;
 use Override;
-use UnexpectedValueException;
 
 /**
  * @property int            $id
@@ -625,25 +624,20 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
             // can have more than one link row
             $user->patreonUserLink()->get()->each(static fn(PatreonUserLink $patreonUserLink) => $patreonUserLink->delete());
             PatreonAdFreeGiveaway::query()->where('giver_user_id', $user->id)->orWhere('receiver_user_id', $user->id)->delete();
-            foreach ($user->teams as $team) {
-                // Remove ourselves from the team
-                $team->removeMember($user);
-
-                /** @var Team $team */
-                if (!$team->isUserAdmin($user)) {
-                    continue;
-                }
-
+            foreach ($user->teams()->with('teamUsers.user')->get() as $team) {
                 /** @var Team $team */
                 try {
-                    $newAdmin = $team->getNewAdminUponAdminAccountDeletion($user);
+                    // Asked before removeMember(): both answer from the membership row it deletes
+                    $isTeamAdmin = $team->isUserAdmin($user);
+                    $newAdmin    = $isTeamAdmin ? $team->getNewAdminUponAdminAccountDeletion($user) : null;
+
+                    // Remove ourselves from the team
+                    $team->removeMember($user);
+
                     if ($newAdmin !== null) {
                         // Appoint someone else admin
-                        $team->changeRole(
-                            User::find($newAdmin->id) ?? throw new UnexpectedValueException(sprintf('User %d to appoint as team admin does not exist', $newAdmin->id)),
-                            TeamUserRole::Admin,
-                        );
-                    } else {
+                        $team->changeRole($newAdmin, TeamUserRole::Admin);
+                    } elseif ($isTeamAdmin) {
                         // There's no new admin to be appointed - delete the team instead
                         $team->delete();
                     }
