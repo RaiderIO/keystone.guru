@@ -138,6 +138,8 @@ describe('DrawControls toolbar generated from the tool list', () => {
         };
         controls.editableItemsLayer = new L.FeatureGroup();
         controls._mapControl = null;
+        controls._onDrawCreated = () => {
+        };
         controls._getTools = () => TOOLS;
 
         // Act (shared): build the toolbar
