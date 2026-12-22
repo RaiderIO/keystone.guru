@@ -3,9 +3,11 @@
 namespace Tests\Feature\App\Service\CombatLog;
 
 use App\Service\CombatLog\CombatLogSplitServiceInterface;
+use App\Service\CombatLog\Logging\CombatLogServiceLoggingInterface;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 use ZipArchive;
 
@@ -25,8 +27,9 @@ final class CombatLogSplitServiceTest extends PublicTestCase
         // Arrange
         $directory = sprintf('%s/combat_log_split_service_test_%d', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
         $entryName = sprintf('WoWCombatLog-%d.txt', random_int(1, PHP_INT_MAX));
-        // Where CombatLogService::extractCombatLog() unpacks every archive
-        $extractedPath = sprintf('/tmp/%s', $entryName);
+        $log       = $this->createStubPublic(CombatLogServiceLoggingInterface::class);
+        $events    = LoggingFixtures::recordEvents($log);
+        app()->instance(CombatLogServiceLoggingInterface::class, $log);
 
         try {
             File::makeDirectory($directory);
@@ -40,13 +43,12 @@ final class CombatLogSplitServiceTest extends PublicTestCase
             $result = app(CombatLogSplitServiceInterface::class)->splitCombatLogOnDungeonZoneChanges($zipPath);
 
             // Assert
-            $expectedPath = sprintf('%s/%s_the-vortex-pinnacle.zip', $directory, pathinfo($entryName, PATHINFO_FILENAME));
+            $expectedPath = sprintf('%s/upload_the-vortex-pinnacle.zip', $directory);
             $this->assertSame([$expectedPath], $result->all());
             $this->assertFileExists($expectedPath);
-            $this->assertFileDoesNotExist(sprintf('/tmp/%s', basename($expectedPath)));
+            $this->assertDirectoryDoesNotExist(dirname((string)$events->context('extractCombatLogExtractedArchive')['extractedFilePath']));
         } finally {
             File::deleteDirectory($directory);
-            File::delete([$extractedPath, sprintf('/tmp/%s_the-vortex-pinnacle.zip', pathinfo($entryName, PATHINFO_FILENAME))]);
         }
     }
 }

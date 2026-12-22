@@ -9,6 +9,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Service\CombatLog\CombatLogMappingVersionService;
 use App\Service\CombatLog\Exceptions\DungeonHasNoNpcsException;
 use App\Service\CombatLog\Logging\CombatLogMappingVersionServiceLoggingInterface;
+use App\Service\CombatLog\Logging\CombatLogServiceLoggingInterface;
 use ArrayObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -17,6 +18,7 @@ use Tests\Fixtures\LoggingFixtures;
 use Tests\Fixtures\Traits\CreatesNpclessCombatLogDungeon;
 use Tests\Fixtures\Traits\CreatesParseCountingCombatLogService;
 use Tests\TestCases\PublicTestCase;
+use ZipArchive;
 
 #[Group('MappingVersion')]
 #[Group('CombatLog')]
@@ -53,6 +55,35 @@ final class CombatLogMappingVersionServiceChallengeModeTest extends PublicTestCa
             $this->assertSame([$combatLogPath], $parsedFilePaths->getArrayCopy());
         } finally {
             unlink($combatLogPath);
+            $createdMappingVersion?->delete();
+        }
+    }
+
+    #[Test]
+    public function createMappingVersionFromChallengeMode_givenZippedCombatLog_removesTheExtractedFileAfterwards(): void
+    {
+        // Arrange
+        $zipPath = sprintf('%s/combatlog_test_%d.zip', sys_get_temp_dir(), random_int(1, PHP_INT_MAX));
+        $zip     = new ZipArchive();
+        $this->assertTrue($zip->open($zipPath, ZipArchive::CREATE));
+        $zip->addFromString('WoWCombatLog-1.txt', self::ARCWAY_CHALLENGE_MODE_START . PHP_EOL);
+        $zip->close();
+
+        $log    = $this->createStubPublic(CombatLogServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
+        app()->instance(CombatLogServiceLoggingInterface::class, $log);
+
+        $createdMappingVersion = null;
+
+        try {
+            // Act
+            $createdMappingVersion = $this->createService(new ArrayObject())->createMappingVersionFromChallengeMode($zipPath, $this->getRetailGameVersion());
+
+            // Assert
+            $this->assertNotNull($createdMappingVersion);
+            $this->assertDirectoryDoesNotExist(dirname((string)$events->context('extractCombatLogExtractedArchive')['extractedFilePath']));
+        } finally {
+            unlink($zipPath);
             $createdMappingVersion?->delete();
         }
     }
