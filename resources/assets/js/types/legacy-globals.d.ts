@@ -840,8 +840,6 @@ declare global {
     type EchoUser = echoEchouser.EchoUser;
 
     // echo/echohandler.ts
-    var ECHO_STATUS_CONNECTED: typeof echoEchohandler.ECHO_STATUS_CONNECTED;
-    var ECHO_STATUS_DISCONNECTED: typeof echoEchohandler.ECHO_STATUS_DISCONNECTED;
     var EchoHandler: typeof echoEchohandler.EchoHandler;
     type EchoHandler = echoEchohandler.EchoHandler;
 

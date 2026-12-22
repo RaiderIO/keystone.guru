@@ -152,25 +152,7 @@ describe('EchoHandler', () => {
         expect(unbuildable).toEqual([]);
     });
 
-    test('connect_givenPusherConnects_reportsConnected', () => {
-        // Arrange
-        const {echoHandler, connection} = arrangeEchoHandler();
-        const statuses = [];
-        echoHandler.register('status:changed', statuses, (event) => statuses.push(event.data.newStatus));
-        echoHandler.connect();
-        const statusBefore = echoHandler.getStatus();
-
-        // Act
-        connection.setState('connecting');
-        connection.setState('connected');
-
-        // Assert
-        expect(statusBefore).toBe('connecting');
-        expect(echoHandler.getStatus()).toBe('connected');
-        expect(statuses).toEqual(['connected']);
-    });
-
-    test('connect_givenTheConnectionDrops_reportsConnectingAndRemovesEveryUser', () => {
+    test('connect_givenTheConnectionDrops_removesEveryUser', () => {
         // Arrange
         const {echoHandler, presenceChannel, connection} = arrangeEchoHandler();
         echoHandler.connect();
@@ -184,7 +166,6 @@ describe('EchoHandler', () => {
         connection.setState('connecting');
 
         // Assert
-        expect(echoHandler.getStatus()).toBe('connecting');
         expect(echoHandler.getUsers()).toEqual([]);
         expect(removed).toEqual(['me', 'alice']);
         expect(users.map(user => user.mapobject.localDelete.mock.calls.length)).toEqual([1, 1]);

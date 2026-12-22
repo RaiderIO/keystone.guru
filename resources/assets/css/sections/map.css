@@ -737,37 +737,6 @@
     content: "\a0";
 }
 
-#echo_connected_container {
-    font-size: 1.3em;
-    cursor: pointer;
-}
-
-
-.echo_connected {
-    color: green;
-}
-
-.echo_disconnected {
-    color: red;
-}
-
-.echo_member_header_column_container {
-    -ms-flex: 0 0 50px;
-    flex: 0 0 50px;
-}
-
-.echo_member_column_container {
-    height: 32px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.echo_member_column {
-    -ms-flex: 0 0 100px;
-    flex: 0 0 100px;
-}
-
 .floating_panel,
 .sidebar .card {
     box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.2);

@@ -24,13 +24,9 @@ import type {EchoMember, EchoPresenceChannel} from '../../types/echo.d.ts';
 import type {MessageHandler} from './messagehandler/messagehandler.ts';
 import type {SignalEvent} from '../signalable.ts';
 
-export const ECHO_STATUS_CONNECTED = 'connected';
-export const ECHO_STATUS_DISCONNECTED = 'connecting';
-
 export class EchoHandler extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
-        STATUS_CHANGED: 'status:changed',
         PRESENCE_SUBSCRIBED: 'presence:subscribed',
         USER_COLORCHANGED: 'user:colorchanged',
         USER_FOLLOW: 'user:follow',
@@ -44,7 +40,6 @@ export class EchoHandler extends Signalable {
     declare _echoUsers: EchoUser[];
     declare _echoUserFollow: EchoUser | null;
     declare _echoUserRefollow: EchoUser | null;
-    declare _status: string;
     declare _handlers: MessageHandler[];
     declare _unfollowUserListener: () => void;
 
@@ -60,7 +55,6 @@ export class EchoHandler extends Signalable {
         this._echoUserFollow = null;
         /** The user that we've most recently followed, even if we stopped following */
         this._echoUserRefollow = null;
-        this._status = ECHO_STATUS_DISCONNECTED;
         this._unfollowUserListener = this.unfollowUser.bind(this);
 
         this._handlers = [
@@ -106,11 +100,7 @@ export class EchoHandler extends Signalable {
 
         // A dropped connection goes from connected to connecting; Pusher only reports disconnected when we close it
         window.LaravelEcho!.connector.pusher.connection.bind('state_change', function (states: {previous: string, current: string}) {
-            if (states.current === 'connected') {
-                self._setStatus(ECHO_STATUS_CONNECTED);
-            } else if (states.previous === 'connected') {
-                self._setStatus(ECHO_STATUS_DISCONNECTED);
-
+            if (states.previous === 'connected') {
                 // We are not told who leaves while disconnected; the presence channel lists everyone again once we're back
                 self._clearUsers();
             }
@@ -125,7 +115,6 @@ export class EchoHandler extends Signalable {
                         self._addUser(rawUsers[index]);
                     }
                 }
-                self._setStatus(ECHO_STATUS_CONNECTED);
                 // Pusher repeats the subscription after every reconnect; whatever was broadcast in between is lost
                 self.signal(EchoHandler.SIGNALS.PRESENCE_SUBSCRIBED);
             })
@@ -147,25 +136,6 @@ export class EchoHandler extends Signalable {
                 handler.setup(presenceChannel);
             }
         }
-    }
-
-    /**
-     * Get the current status.
-     */
-    getStatus(): string {
-        console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
-
-        return this._status;
-    }
-
-    /**
-     * @private
-     */
-    _setStatus(status: string) {
-        console.assert(this instanceof EchoHandler, 'this is not an Echohandler', this);
-
-        this._status = status;
-        this.signal(EchoHandler.SIGNALS.STATUS_CHANGED, {newStatus: this._status});
     }
 
     /**
