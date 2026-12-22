@@ -5,7 +5,7 @@ import {DungeonMap} from '../dungeonmap.js';
 import {Icon} from '../models/icon.ts';
 import {MapObject} from '../models/mapobject.ts';
 import {LatLng} from '../structs/latlng.ts';
-import {AdminDungeonTransport} from './admindungeontransport.js';
+import {AdminDungeonTransport} from './admindungeontransport.ts';
 
 const fs = require('fs');
 const path = require('path');

@@ -2,7 +2,7 @@ import {DungeonMap} from '../dungeonmap.js';
 import {EditMapState} from '../mapstate/editmapstate.ts';
 import {MapObjectMapState} from '../mapstate/mapobjectmapstate.ts';
 import {Enemy} from '../models/enemy.ts';
-import {AdminEnemy} from './adminenemy.js';
+import {AdminEnemy} from './adminenemy.ts';
 
 // A click on an MDT enemy in the mapping editor, through the real AdminEnemy#onLayerInit() click handler. Enemy's own
 // layer setup is stubbed out; the map and the layer only record what the handler touches.

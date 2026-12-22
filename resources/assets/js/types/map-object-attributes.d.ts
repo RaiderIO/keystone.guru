@@ -18,7 +18,7 @@ declare module '../custom/models/icon.js' {
     }
 }
 
-declare module '../custom/admin/adminfloorunion.js' {
+declare module '../custom/admin/adminfloorunion.ts' {
     interface FloorUnion {
         target_floor_id: number;
         size: number;

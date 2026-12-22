@@ -4,7 +4,7 @@ import {EnemyForcesCheckpointEnemySelection} from '../mapstate/enemyselection/en
 import {Attribute} from '../models/attribute.ts';
 import {Enemy} from '../models/enemy.ts';
 import {EnemyForcesCheckpoint} from '../models/enemyforcescheckpoint.ts';
-import {AdminEnemyConnections} from './adminenemyconnections.js';
+import {AdminEnemyConnections} from './adminenemyconnections.ts';
 
 export class AdminEnemyForcesCheckpoint extends EnemyForcesCheckpoint {
     constructor(map, layer) {

@@ -100,7 +100,7 @@ Always unregister in `cleanup()`. A signal sent to a listener that has been clea
 
 ### DungeonMap
 
-`dungeonmap.js`, plus `admin/admindungeonmap.js` for the mapping editor. It owns:
+`dungeonmap.js`, plus `admin/admindungeonmap.ts` for the mapping editor. It owns:
 
 - `leafletMap` (`L.map` with `L.CRS.Simple`) and `mapTileLayer` (`MapTileLayer`).
 - `drawnLayers` and `editableLayers`, two `L.FeatureGroup`s that are rebuilt on every refresh. leaflet-draw's edit and delete toolbar works on `editableLayers`.

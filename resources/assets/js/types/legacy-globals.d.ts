@@ -199,23 +199,23 @@ import type * as mapcontrolsEchocontrols from '../custom/mapcontrols/echocontrol
 import type * as mapcontrolsEnemyforcescontrols from '../custom/mapcontrols/enemyforcescontrols.ts';
 import type * as mapcontrolsEnemyvisualcontrols from '../custom/mapcontrols/enemyvisualcontrols.ts';
 import type * as mapcontrolsFactiondisplaycontrols from '../custom/mapcontrols/factiondisplaycontrols.ts';
-import type * as adminEnemyattaching from '../custom/admin/enemyattaching.js';
-import type * as adminAdminenemyconnections from '../custom/admin/adminenemyconnections.js';
-import type * as adminAdmindungeonmap from '../custom/admin/admindungeonmap.js';
-import type * as adminAdminenemy from '../custom/admin/adminenemy.js';
-import type * as adminAdminenemymultiedit from '../custom/admin/adminenemymultiedit.js';
-import type * as adminAdminenemypack from '../custom/admin/adminenemypack.js';
-import type * as adminAdminenemypatrol from '../custom/admin/adminenemypatrol.js';
-import type * as adminAdminfloorunion from '../custom/admin/adminfloorunion.js';
-import type * as adminAdminfloorunionarea from '../custom/admin/adminfloorunionarea.js';
-import type * as adminAdmindrawcontrols from '../custom/admin/admindrawcontrols.js';
-import type * as adminAdminpanelcontrols from '../custom/admin/adminpanelcontrols.js';
-import type * as adminAdmindungeonfloorswitchmarker from '../custom/admin/admindungeonfloorswitchmarker.js';
-import type * as adminAdmindungeonstart from '../custom/admin/admindungeonstart.js';
-import type * as adminAdmindungeontransport from '../custom/admin/admindungeontransport.js';
-import type * as adminAdminmapicon from '../custom/admin/adminmapicon.js';
-import type * as adminAdminmountablearea from '../custom/admin/adminmountablearea.js';
-import type * as adminAdminenemyforcescheckpoint from '../custom/admin/adminenemyforcescheckpoint.js';
+import type * as adminEnemyattaching from '../custom/admin/enemyattaching.ts';
+import type * as adminAdminenemyconnections from '../custom/admin/adminenemyconnections.ts';
+import type * as adminAdmindungeonmap from '../custom/admin/admindungeonmap.ts';
+import type * as adminAdminenemy from '../custom/admin/adminenemy.ts';
+import type * as adminAdminenemymultiedit from '../custom/admin/adminenemymultiedit.ts';
+import type * as adminAdminenemypack from '../custom/admin/adminenemypack.ts';
+import type * as adminAdminenemypatrol from '../custom/admin/adminenemypatrol.ts';
+import type * as adminAdminfloorunion from '../custom/admin/adminfloorunion.ts';
+import type * as adminAdminfloorunionarea from '../custom/admin/adminfloorunionarea.ts';
+import type * as adminAdmindrawcontrols from '../custom/admin/admindrawcontrols.ts';
+import type * as adminAdminpanelcontrols from '../custom/admin/adminpanelcontrols.ts';
+import type * as adminAdmindungeonfloorswitchmarker from '../custom/admin/admindungeonfloorswitchmarker.ts';
+import type * as adminAdmindungeonstart from '../custom/admin/admindungeonstart.ts';
+import type * as adminAdmindungeontransport from '../custom/admin/admindungeontransport.ts';
+import type * as adminAdminmapicon from '../custom/admin/adminmapicon.ts';
+import type * as adminAdminmountablearea from '../custom/admin/adminmountablearea.ts';
+import type * as adminAdminenemyforcescheckpoint from '../custom/admin/adminenemyforcescheckpoint.ts';
 import type * as inlineInlinecode from '../custom/inline/inlinecode.js';
 import type * as inlineInlinecodeajaxbatchprocessor from '../custom/inline/inlinecodeajaxbatchprocessor.js';
 import type * as inlineAdminNpcHealthEdit from '../custom/inline/admin/npchealth/edit.js';
@@ -1448,75 +1448,75 @@ declare global {
     var FactionDisplayControls: typeof mapcontrolsFactiondisplaycontrols.FactionDisplayControls;
     type FactionDisplayControls = mapcontrolsFactiondisplaycontrols.FactionDisplayControls;
 
-    // admin/enemyattaching.js
+    // admin/enemyattaching.ts
     var EnemyAttaching: typeof adminEnemyattaching.EnemyAttaching;
     type EnemyAttaching = adminEnemyattaching.EnemyAttaching;
 
-    // admin/adminenemyconnections.js
+    // admin/adminenemyconnections.ts
     var AdminEnemyConnections: typeof adminAdminenemyconnections.AdminEnemyConnections;
     type AdminEnemyConnections = adminAdminenemyconnections.AdminEnemyConnections;
 
-    // admin/admindungeonmap.js
+    // admin/admindungeonmap.ts
     var AdminDungeonMap: typeof adminAdmindungeonmap.AdminDungeonMap;
     type AdminDungeonMap = adminAdmindungeonmap.AdminDungeonMap;
 
-    // admin/adminenemy.js
+    // admin/adminenemy.ts
     var AdminEnemy: typeof adminAdminenemy.AdminEnemy;
     type AdminEnemy = adminAdminenemy.AdminEnemy;
 
-    // admin/adminenemymultiedit.js
+    // admin/adminenemymultiedit.ts
     var ENEMY_MULTI_SELECT_DRAWN_EVENT: typeof adminAdminenemymultiedit.ENEMY_MULTI_SELECT_DRAWN_EVENT;
     var ENEMY_MULTI_EDIT_POPUP_ID: typeof adminAdminenemymultiedit.ENEMY_MULTI_EDIT_POPUP_ID;
     var AdminEnemyMultiEdit: typeof adminAdminenemymultiedit.AdminEnemyMultiEdit;
     type AdminEnemyMultiEdit = adminAdminenemymultiedit.AdminEnemyMultiEdit;
 
-    // admin/adminenemypack.js
+    // admin/adminenemypack.ts
     var AdminEnemyPack: typeof adminAdminenemypack.AdminEnemyPack;
     type AdminEnemyPack = adminAdminenemypack.AdminEnemyPack;
 
-    // admin/adminenemypatrol.js
+    // admin/adminenemypatrol.ts
     var AdminEnemyPatrol: typeof adminAdminenemypatrol.AdminEnemyPatrol;
     type AdminEnemyPatrol = adminAdminenemypatrol.AdminEnemyPatrol;
 
-    // admin/adminfloorunion.js
+    // admin/adminfloorunion.ts
     var LeafletIconFloorUnion: typeof adminAdminfloorunion.LeafletIconFloorUnion;
     var FloorUnion: typeof adminAdminfloorunion.FloorUnion;
     type FloorUnion = adminAdminfloorunion.FloorUnion;
 
-    // admin/adminfloorunionarea.js
+    // admin/adminfloorunionarea.ts
     var FloorUnionArea: typeof adminAdminfloorunionarea.FloorUnionArea;
     type FloorUnionArea = adminAdminfloorunionarea.FloorUnionArea;
 
-    // admin/admindrawcontrols.js
+    // admin/admindrawcontrols.ts
     var AdminDrawControls: typeof adminAdmindrawcontrols.AdminDrawControls;
     type AdminDrawControls = adminAdmindrawcontrols.AdminDrawControls;
 
-    // admin/adminpanelcontrols.js
+    // admin/adminpanelcontrols.ts
     var PRECISION: typeof adminAdminpanelcontrols.PRECISION;
     var AdminPanelControls: typeof adminAdminpanelcontrols.AdminPanelControls;
     type AdminPanelControls = adminAdminpanelcontrols.AdminPanelControls;
 
-    // admin/admindungeonfloorswitchmarker.js
+    // admin/admindungeonfloorswitchmarker.ts
     var AdminDungeonFloorSwitchMarker: typeof adminAdmindungeonfloorswitchmarker.AdminDungeonFloorSwitchMarker;
     type AdminDungeonFloorSwitchMarker = adminAdmindungeonfloorswitchmarker.AdminDungeonFloorSwitchMarker;
 
-    // admin/admindungeonstart.js
+    // admin/admindungeonstart.ts
     var AdminDungeonStart: typeof adminAdmindungeonstart.AdminDungeonStart;
     type AdminDungeonStart = adminAdmindungeonstart.AdminDungeonStart;
 
-    // admin/admindungeontransport.js
+    // admin/admindungeontransport.ts
     var AdminDungeonTransport: typeof adminAdmindungeontransport.AdminDungeonTransport;
     type AdminDungeonTransport = adminAdmindungeontransport.AdminDungeonTransport;
 
-    // admin/adminmapicon.js
+    // admin/adminmapicon.ts
     var AdminMapIcon: typeof adminAdminmapicon.AdminMapIcon;
     type AdminMapIcon = adminAdminmapicon.AdminMapIcon;
 
-    // admin/adminmountablearea.js
+    // admin/adminmountablearea.ts
     var AdminMountableArea: typeof adminAdminmountablearea.AdminMountableArea;
     type AdminMountableArea = adminAdminmountablearea.AdminMountableArea;
 
-    // admin/adminenemyforcescheckpoint.js
+    // admin/adminenemyforcescheckpoint.ts
     var AdminEnemyForcesCheckpoint: typeof adminAdminenemyforcescheckpoint.AdminEnemyForcesCheckpoint;
     type AdminEnemyForcesCheckpoint = adminAdminenemyforcescheckpoint.AdminEnemyForcesCheckpoint;
 

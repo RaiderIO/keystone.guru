@@ -2,10 +2,10 @@ import {DUNGEON_THE_NEXUS} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.js';
 import {EchoControls} from '../mapcontrols/echocontrols.ts';
 import {FactionDisplayControls} from '../mapcontrols/factiondisplaycontrols.ts';
-import {AdminDrawControls} from './admindrawcontrols.js';
-import {AdminEnemyMultiEdit} from './adminenemymultiedit.js';
-import {AdminPanelControls} from './adminpanelcontrols.js';
-import {EnemyAttaching} from './enemyattaching.js';
+import {AdminDrawControls} from './admindrawcontrols.ts';
+import {AdminEnemyMultiEdit} from './adminenemymultiedit.ts';
+import {AdminPanelControls} from './adminpanelcontrols.ts';
+import {EnemyAttaching} from './enemyattaching.ts';
 
 /** @typedef {import('../../types/mapping.d.ts').Dungeon} Dungeon */
 

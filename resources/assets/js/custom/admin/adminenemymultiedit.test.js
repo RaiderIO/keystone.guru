@@ -3,7 +3,7 @@ import {DungeonMap} from '../dungeonmap.js';
 import {Attribute} from '../models/attribute.ts';
 import {MapObject} from '../models/mapobject.ts';
 import {Signalable} from '../signalable.ts';
-import {AdminEnemyMultiEdit, ENEMY_MULTI_SELECT_DRAWN_EVENT} from './adminenemymultiedit.js';
+import {AdminEnemyMultiEdit, ENEMY_MULTI_SELECT_DRAWN_EVENT} from './adminenemymultiedit.ts';
 
 const {signalsOf} = require('../../test/signals');
 // Box-selecting enemies on the mapping page and editing them through one popup. The enemies are real MapObjects,
