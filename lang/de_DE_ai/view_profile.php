@@ -57,8 +57,8 @@ return [
         'new_password_confirm'            => 'Neues Passwort (bestätigen)',
         'submit'                          => 'Absenden',
         'ga_cookies_opt_out'              => 'Google Analytics Cookies abmelden',
-        'dungeon_view_weeks_opt_out'      => '',
-        'dungeon_view_weeks_opt_out_help' => '',
+        'dungeon_view_weeks_opt_out'      => 'Wöchentliche Dungeon-Aufrufe nicht zählen',
+        'dungeon_view_weeks_opt_out_help' => 'Für deinen Jahresrückblick zählen wir pro Woche, wie oft du jeden Dungeon und seine Routen aufrufst, und bewahren das :months Monate lang auf. Wenn du dem widersprichst, zählen wir nicht mehr und löschen die bereits erfassten Zahlen.',
         'ad_free_giveaway'                => [
             'title'                                      => 'Werbefreies Giveaway',
             'ad_free_giveaway_description_not_available' => 'Mit einem :patreon-Abonnement kannst du bis zu :max Teammitgliedern werbefreien Zugang zu Keystone.guru schenken.',

@@ -211,7 +211,7 @@ return [
             'patreon_error_occurred'  => 'Auf der Patreon-Seite ist ein Fehler aufgetreten. Bitte versuche es später erneut.',
             'internal_error_occurred' => 'Bei der Verarbeitung der Antwort von Patreon ist ein Fehler aufgetreten - sie scheint fehlerhaft zu sein. Der Fehler wurde protokolliert und wird bearbeitet. Bitte versuche es später erneut.',
             'link_cancelled'          => 'Das Verknüpfen deines Patreon-Kontos wurde abgebrochen.',
-            'email_not_verified'      => '',
+            'email_not_verified'      => 'Dein Patreon-Konto wurde nicht verknüpft, weil seine E-Mail-Adresse noch nicht bestätigt ist. Bitte bestätige deine E-Mail-Adresse bei Patreon und versuche es erneut.',
         ],
     ],
     'dungeonroutecollection' => [

@@ -57,8 +57,8 @@ return [
         'new_password_confirm'            => '新密码（确认）',
         'submit'                          => '提交',
         'ga_cookies_opt_out'              => '退出 Google Analytics cookies',
-        'dungeon_view_weeks_opt_out'      => '',
-        'dungeon_view_weeks_opt_out_help' => '',
+        'dungeon_view_weeks_opt_out'      => '退出每周地下城浏览次数统计',
+        'dungeon_view_weeks_opt_out_help' => '为了生成您的年度回顾，我们会按周统计您浏览每个地下城及其路线的次数，并将这些数据保留 :months 个月。退出后，我们将停止统计并删除已有的统计数据。',
         'ad_free_giveaway'                => [
             'title'                                      => '无广告赠品',
             'ad_free_giveaway_description_not_available' => '订阅 :patreon 后，您最多可以向任意团队成员赠送 :max 份 Keystone.guru 无广告体验。',

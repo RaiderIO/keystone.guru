@@ -57,8 +57,8 @@ return [
         'new_password_confirm'            => 'Подтвердить новый пароль',
         'submit'                          => 'Подтвердить',
         'ga_cookies_opt_out'              => 'Отключение файлов cookie Google Analytics',
-        'dungeon_view_weeks_opt_out'      => '',
-        'dungeon_view_weeks_opt_out_help' => '',
+        'dungeon_view_weeks_opt_out'      => 'Отключение еженедельного подсчёта просмотров подземелий',
+        'dungeon_view_weeks_opt_out_help' => 'Для Ваших итогов года мы считаем, как часто Вы просматриваете каждое подземелье и его маршруты за неделю, и храним эти данные :months мес. Если Вы отключите подсчёт, мы прекратим его и удалим уже собранные данные.',
         'ad_free_giveaway'                => [
             'title'                                      => 'Подарок без рекламы',
             'ad_free_giveaway_description_not_available' => 'Подписка на :patreon позволяет вам подарить до :max возможностей просмотра Keystone.guru без рекламы любому участнику команды.',

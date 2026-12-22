@@ -57,8 +57,8 @@ return [
         'new_password_confirm'            => 'Nueva contraseña (confirmar)',
         'submit'                          => 'Enviar',
         'ga_cookies_opt_out'              => 'Desactivar cookies de Google Analytics',
-        'dungeon_view_weeks_opt_out'      => '',
-        'dungeon_view_weeks_opt_out_help' => '',
+        'dungeon_view_weeks_opt_out'      => 'Desactivar el recuento semanal de visualizaciones de mazmorras',
+        'dungeon_view_weeks_opt_out_help' => 'Para tu resumen anual contamos cuántas veces por semana ves cada mazmorra y sus rutas, y conservamos esos datos durante :months meses. Si lo desactivas, dejamos de contar y eliminamos los recuentos que tenemos.',
         'ad_free_giveaway'                => [
             'title'                                      => 'Regalo sin publicidad',
             'ad_free_giveaway_description_not_available' => 'Suscribirte a :patreon te permite regalar hasta :max experiencias sin publicidad de Keystone.guru a cualquier miembro del equipo.',

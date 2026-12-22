@@ -57,8 +57,8 @@ return [
         'new_password_confirm'            => 'Nouveau mot de passe (confirmation)',
         'submit'                          => 'Soumettre',
         'ga_cookies_opt_out'              => 'Désactivation des cookies Google Analytics',
-        'dungeon_view_weeks_opt_out'      => '',
-        'dungeon_view_weeks_opt_out_help' => '',
+        'dungeon_view_weeks_opt_out'      => 'Désactivation du comptage hebdomadaire des vues de donjons',
+        'dungeon_view_weeks_opt_out_help' => 'Pour votre récapitulatif annuel, nous comptons combien de fois par semaine vous consultez chaque donjon et ses itinéraires, et conservons ces données pendant :months mois. Si vous le désactivez, nous cessons de compter et supprimons les données déjà enregistrées.',
         'ad_free_giveaway'                => [
             'title'                                      => 'Accès sans publicité offert',
             'ad_free_giveaway_description_not_available' => 'S\'abonner à :patreon vous permet d\'offrir jusqu\'à :max accès sans publicité à Keystone.guru à n\'importe quel membre d\'équipe.',

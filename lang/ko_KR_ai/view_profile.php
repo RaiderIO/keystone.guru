@@ -57,8 +57,8 @@ return [
         'new_password_confirm'            => '새 비밀번호 (확인)',
         'submit'                          => '제출',
         'ga_cookies_opt_out'              => 'Google Analytics 쿠키 옵트아웃',
-        'dungeon_view_weeks_opt_out'      => '',
-        'dungeon_view_weeks_opt_out_help' => '',
+        'dungeon_view_weeks_opt_out'      => '주간 던전 조회수 집계 옵트아웃',
+        'dungeon_view_weeks_opt_out_help' => '연간 결산을 위해 각 던전과 해당 경로를 얼마나 자주 조회하는지 주 단위로 집계하여 :months개월 동안 보관합니다. 옵트아웃하면 집계가 중단되고 저장된 집계 데이터가 삭제됩니다.',
         'ad_free_giveaway'                => [
             'title'                                      => '광고 없음 제공',
             'ad_free_giveaway_description_not_available' => ':patreon을(를) 구독하면 팀 멤버에게 최대 :max개의 광고 없음 Keystone.guru 경험을 제공할 수 있습니다.',
