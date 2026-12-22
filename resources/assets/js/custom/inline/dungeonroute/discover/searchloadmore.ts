@@ -6,11 +6,14 @@ export interface DungeonRouteDiscoverSearchLoadMoreOptions {
     routeLoadMoreSelector: string;
     loaderSelector: string;
     category: string;
-    loadMoreOffset: number;
     loadMoreCount: number;
     gameVersion: {id: number};
     /** Null on discover pages that are not scoped to a dungeon. */
     dungeon: {id: number} | null;
+    /** Null on discover pages that are not about a season. */
+    seasonId: number | null;
+    /** The page's own list is cached for hours, so its length is not a usable offset into the current one. */
+    shownPublicKeys: string[];
 }
 
 export class DungeonRouteDiscoverSearchLoadMore extends InlineCode {
@@ -23,11 +26,12 @@ export class DungeonRouteDiscoverSearchLoadMore extends InlineCode {
             this.options.routeLoadMoreSelector,
             this.options.category, {
                 loaderSelector: this.options.loaderSelector,
-                offset: this.options.loadMoreOffset,
                 limit: this.options.loadMoreCount,
                 data: {
                     gameVersion: this.options.gameVersion.id,
                     dungeon: this.options.dungeon?.id ?? null,
+                    season: this.options.seasonId,
+                    exclude: this.options.shownPublicKeys,
                 },
             });
     }

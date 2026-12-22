@@ -42,10 +42,13 @@ export class SearchHandlerDungeonRoute extends SearchHandler {
         console.assert(this instanceof SearchHandlerDungeonRoute, 'this is not a SearchHandlerDungeonRoute', this);
         let self = this;
 
+        // New searches cause the "search more" offset to reset to 0
+        let resetOffset = options.resetOffset ?? true;
+
         /** @type {SearchHandlerSearchOptions} */
         let extendedOptions = $.extend({}, options, {
             success: function (html, textStatus, xhr) {
-                self.applySearchResultToContainer(searchParams, html);
+                self.applySearchResultToContainer(searchParams, html, resetOffset);
 
                 // Only if we actually get results back
                 self.hasMore = xhr.status !== 204;
@@ -56,8 +59,7 @@ export class SearchHandlerDungeonRoute extends SearchHandler {
             },
         });
 
-        // New searches cause the "search more" offset to reset to 0
-        if (typeof extendedOptions.resetOffset === 'undefined' || extendedOptions.resetOffset) {
+        if (resetOffset) {
             this.hasMore = true;
             this.offset = 0;
         }
@@ -80,11 +82,16 @@ export class SearchHandlerDungeonRoute extends SearchHandler {
         }, this.options));
     }
 
-    applySearchResultToContainer(searchParams, html) {
+    /**
+     * @param {SearchParams} searchParams
+     * @param {string} html
+     * @param {boolean} replace False to add to what the container already shows.
+     */
+    applySearchResultToContainer(searchParams, html, replace) {
         console.assert(this instanceof SearchHandlerDungeonRoute, 'this is not a SearchHandlerDungeonRoute', this);
 
         let $targetContainer = $(this.targetContainerSelector);
-        if (searchParams.params.offset === 0) {
+        if (replace) {
             $targetContainer.empty();
         }
 

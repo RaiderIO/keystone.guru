@@ -17,6 +17,7 @@ use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\DungeonRoute\DiscoverServiceInterface;
+use App\Service\DungeonRoute\Enums\DiscoverCategory;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
@@ -133,7 +134,7 @@ class DungeonRouteDiscoverController extends Controller
         $dungeonRoutes = $discoverService
             ->withGameVersion($gameVersion)
             ->withLimit(config('keystoneguru.discover.limits.category'))
-            ->popularBySeason($season);
+            ->category(DiscoverCategory::Popular, $season);
         $thumbnailService->dungeonRoutesDisplayed($dungeonRoutes);
 
         return view('dungeonroute.discover.season.category', [
@@ -170,7 +171,7 @@ class DungeonRouteDiscoverController extends Controller
         $dungeonRoutes = $discoverService
             ->withGameVersion($gameVersion)
             ->withLimit(config('keystoneguru.discover.limits.category'))
-            ->newBySeason($season);
+            ->category(DiscoverCategory::New, $season);
         $thumbnailService->dungeonRoutesDisplayed($dungeonRoutes);
 
         return view('dungeonroute.discover.season.category', [
@@ -295,9 +296,8 @@ class DungeonRouteDiscoverController extends Controller
     ): View {
         $dungeonRoutes = $discoverService
             ->withGameVersion($gameVersion)
-            ->excludeTeam(Team::getRaiderIOTeam())
             ->withLimit(config('keystoneguru.discover.limits.category'))
-            ->popular();
+            ->category(DiscoverCategory::Popular);
         $thumbnailService->dungeonRoutesDisplayed($dungeonRoutes);
 
         return view('dungeonroute.discover.category', [
@@ -318,7 +318,7 @@ class DungeonRouteDiscoverController extends Controller
         $dungeonRoutes = $discoverService
             ->withGameVersion($gameVersion)
             ->withLimit(config('keystoneguru.discover.limits.category'))
-            ->new();
+            ->category(DiscoverCategory::New);
         $thumbnailService->dungeonRoutesDisplayed($dungeonRoutes);
 
         return view('dungeonroute.discover.category', [
