@@ -2,6 +2,7 @@
 
 namespace App\Events;
 
+use App\Logic\Echo\EchoIdentity;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\LiveSession\LiveSession;
@@ -66,13 +67,15 @@ abstract class ContextEvent implements ShouldBroadcast
      */
     public function broadcastWith(): array
     {
+        $echoIdentity = EchoIdentity::forUser($this->user, $this->context);
+
         return [
             '__name'            => $this->broadcastAs(),
             'context_route_key' => $this->context->getRouteKey(),
             'context_class'     => $this->context::class,
             'user'              => [
-                'color'      => $this->user->getEchoColorForBroadcast(),
-                'name'       => $this->user->name,
+                'color'      => $echoIdentity->color,
+                'name'       => $echoIdentity->name,
                 'public_key' => $this->user->public_key,
             ],
         ];
