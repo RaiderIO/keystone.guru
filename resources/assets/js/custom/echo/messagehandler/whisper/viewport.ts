@@ -5,15 +5,17 @@ import {WhisperMessageHandler} from './whispermessagehandler.ts';
 import type {SignalEvent} from '../../../signalable.ts';
 
 export class ViewPortHandler extends WhisperMessageHandler {
+    declare _sendViewPortListener: () => void;
 
     constructor(echo: EchoHandler) {
         super(echo, ViewPortMessage.getName());
 
         let self = this;
+        this._sendViewPortListener = this._sendViewPort.bind(this);
 
         this.echo.map.register(DungeonMap.SIGNALS.MAP_MAPOBJECTGROUPSLOADED, this, function () {
-            self.echo.map.leafletMap.on('moveend', self._sendViewPort.bind(self));
-            self.echo.map.leafletMap.on('zoomlevelschange', self._sendViewPort.bind(self));
+            self.echo.map.leafletMap.on('moveend', self._sendViewPortListener);
+            self.echo.map.leafletMap.on('zoomlevelschange', self._sendViewPortListener);
         });
 
         this.register(MessageHandler.SIGNALS.MESSAGE_RECEIVED, this, this._onReceive.bind(this));
@@ -42,15 +44,15 @@ export class ViewPortHandler extends WhisperMessageHandler {
         echoUser.setZoom(message.zoom);
 
         // If we are following this user, adjust our viewport to match theirs
-        if (this.echo.isFollowingUser()) {
-            this.echo.getFollowingUser()!.adjustViewportToThisUser();
+        if (this.echo.getFollowingUser() === echoUser) {
+            echoUser.adjustViewportToThisUser();
         }
     }
 
     cleanup() {
         super.cleanup();
 
-        this.echo.map.leafletMap.off('moveend', this._sendViewPort);
-        this.echo.map.leafletMap.off('zoomlevelschange', this._sendViewPort);
+        this.echo.map.leafletMap.off('moveend', this._sendViewPortListener);
+        this.echo.map.leafletMap.off('zoomlevelschange', this._sendViewPortListener);
     }
 }

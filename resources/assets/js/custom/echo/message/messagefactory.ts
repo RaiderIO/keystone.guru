@@ -12,7 +12,6 @@ import {MapIconChangedMessage} from './listen/models/mapicon/changed.ts';
 import {MapIconDeletedMessage} from './listen/models/mapicon/deleted.ts';
 import {MousePositionMessage} from './whisper/mouseposition.ts';
 import {NpcChangedMessage} from './listen/models/npc/changed.ts';
-import {NpcDeletedMessage} from './listen/models/npc/deleted.ts';
 import {PathChangedMessage} from './listen/models/path/changed.ts';
 import {PathDeletedMessage} from './listen/models/path/deleted.ts';
 import {UserColorChangedMessage} from './listen/usercolorchanged.ts';
@@ -54,9 +53,6 @@ export class MessageFactory {
             // Npc
             case NpcChangedMessage.getName():
                 result = new NpcChangedMessage(props);
-                break;
-            case NpcDeletedMessage.getName():
-                result = new NpcDeletedMessage(props);
                 break;
             // Path
             case PathChangedMessage.getName():

@@ -225,7 +225,7 @@ The `EchoHandler` (`echo/echohandler.ts`) exists only when the page enabled Echo
 | Message | Sent by | Received by |
 |---|---|---|
 | `path-`, `brushline-`, `arrow-`, `mapicon-`, `killzone-` `changed`/`deleted` | Server, after an AJAX save or delete by a logged-in user | `*ChangedHandler`/`*DeletedHandler` in `echo/messagehandler/listen/models/` |
-| `npc-changed`/`npc-deleted` | Server (NPC edits) | `NpcChangedHandler`/`NpcDeletedHandler` |
+| `npc-changed` | Server (NPC edits) | `NpcChangedHandler` |
 | `user-color-changed` | Server (`ProfileController`) | `UserColorChangedHandler` |
 | `livesession-invite`, `-stop`, `-routereplaced`, `-state` | Server (live session controllers and services) | `InviteHandler`, `StopHandler`, `RouteReplacedHandler`, `LiveSessionStateHandler` |
 | `mouse-position` | Client whisper, on edit pages only, throttled | `MousePositionHandler` draws the other users' cursors |

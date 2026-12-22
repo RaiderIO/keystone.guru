@@ -86,7 +86,7 @@ function createEcho(echoUsers) {
         },
         getUserByPublicKey: (publicKey) => echoUsers.find((echoUser) => echoUser.getPublicKey() === publicKey) ?? null,
         onMousePositionReceived: vi.fn(),
-        isFollowingUser: () => false,
+        getFollowingUser: () => null,
     };
 }
 
@@ -238,5 +238,54 @@ describe('ViewPortHandler', () => {
         expect(presenceChannel.whispered[0].data.center).toEqual({lat: 10, lng: 20});
         expect(presenceChannel.whispered[0].data.zoom).toBe(3);
         expect(presenceChannel.whispered[0].data).not.toHaveProperty('user');
+    });
+});
+
+describe('ViewPortHandler map listeners', () => {
+    test('cleanup_givenTheMapLoaded_removesTheListenersItAdded', () => {
+        // Arrange
+        const {echo} = createSetup();
+        const listeners = [];
+        echo.map.register = (signal, listener, callback) => callback();
+        echo.map.unregister = () => {
+        };
+        echo.map.leafletMap.on = (event, fn) => listeners.push({event, fn});
+        echo.map.leafletMap.off = (event, fn) => {
+            const index = listeners.findIndex(listener => listener.event === event && listener.fn === fn);
+            if (index !== -1) {
+                listeners.splice(index, 1);
+            }
+        };
+        const handler = new ViewPortHandler(echo);
+        const eventsWhileLoaded = listeners.map(({event}) => event);
+
+        // Act
+        handler.cleanup();
+
+        // Assert
+        expect(eventsWhileLoaded).toEqual(['moveend', 'zoomlevelschange']);
+        expect(listeners).toEqual([]);
+    });
+});
+
+describe('ViewPortHandler following', () => {
+    test.each([
+        ['theFollowedUser', ALICE_MEMBER_ID, 1],
+        ['anotherUser', BOB_MEMBER_ID, 0],
+    ])('onWhisperReceived_givenAViewportOf_%s_adjustsTheViewport', (name, memberId, expectedAdjustments) => {
+        // Arrange
+        const {alice, bob, echo, presenceChannel} = createSetup();
+        alice.adjustViewportToThisUser = vi.fn();
+        bob.adjustViewportToThisUser = vi.fn();
+        echo.getFollowingUser = () => alice;
+        const handler = new ViewPortHandler(echo);
+        handler.setup(presenceChannel);
+
+        // Act
+        presenceChannel.receiveWhisper(handler.getMessage(), {floor_id: 1, center: {lat: 1, lng: 2}, zoom: 3}, {user_id: memberId});
+
+        // Assert
+        expect(alice.adjustViewportToThisUser).toHaveBeenCalledTimes(expectedAdjustments);
+        expect(bob.adjustViewportToThisUser).not.toHaveBeenCalled();
     });
 });

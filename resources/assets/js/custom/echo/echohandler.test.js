@@ -13,13 +13,47 @@ import {Signalable} from '../signalable.ts';
 function makeMap() {
     return Object.assign(Object.create(DungeonMap.prototype), new Signalable(), {
         options: {edit: false},
-        leafletMap: {
-            on: () => {
-            },
-            off: () => {
-            },
+        leafletMap: makeLeafletMap(),
+        mapObjectGroupManager: {
+            getUserMousePositionMapObjectGroup: () => ({
+                createNewUserMousePosition: () => ({localDelete: vi.fn(), cleanup: vi.fn()}),
+            }),
         },
     });
+}
+
+/**
+ * Like Leaflet, only removes a listener when given the function that was added.
+ */
+function makeLeafletMap() {
+    const listeners = [];
+    return {
+        listeners: listeners,
+        on: (event, fn) => listeners.push({event, fn}),
+        off: (event, fn) => {
+            const index = listeners.findIndex(listener => listener.event === event && listener.fn === fn);
+            if (index !== -1) {
+                listeners.splice(index, 1);
+            }
+        },
+    };
+}
+
+/**
+ * Emits what pusher-js' ConnectionManager emits on a state change: state_change, then the new state's own name.
+ */
+function makeConnection() {
+    const bound = [];
+    return {
+        state: 'initialized',
+        bind: (event, callback) => bound.push({event, callback}),
+        setState(state) {
+            const states = {previous: this.state, current: state};
+            this.state = state;
+            bound.filter(({event}) => event === 'state_change').forEach(({callback}) => callback(states));
+            bound.filter(({event}) => event === state).forEach(({callback}) => callback());
+        },
+    };
 }
 
 /**
@@ -46,11 +80,11 @@ function makePresenceChannel() {
 
 function arrangeEchoHandler() {
     const presenceChannel = makePresenceChannel();
+    const connection = makeConnection();
     window.startLaravelEcho = () => {
     };
     window.LaravelEcho = {
-        connector: {pusher: {connection: {bind: () => {
-        }}}},
+        connector: {pusher: {connection: connection}},
         join: () => presenceChannel,
     };
     global.getState = () => ({
@@ -63,7 +97,7 @@ function arrangeEchoHandler() {
     const subscriptions = [];
     echoHandler.register('presence:subscribed', subscriptions, () => subscriptions.push('subscribed'));
 
-    return {echoHandler, presenceChannel, subscriptions};
+    return {echoHandler, presenceChannel, connection, subscriptions};
 }
 
 describe('EchoHandler', () => {
@@ -112,9 +146,84 @@ describe('EchoHandler', () => {
 
         // Assert
         const events = [...presenceChannel.listened, ...presenceChannel.whisperListened];
-        expect(presenceChannel.listened).toHaveLength(17);
+        expect(presenceChannel.listened).toHaveLength(16);
         expect(presenceChannel.whisperListened).toEqual(['.mouse-position', '.viewport']);
         const unbuildable = events.filter(event => !(new MessageFactory().create(event.substring(1), {}) instanceof Message));
         expect(unbuildable).toEqual([]);
+    });
+
+    test('connect_givenTheConnectionDrops_removesEveryUser', () => {
+        // Arrange
+        const {echoHandler, presenceChannel, connection} = arrangeEchoHandler();
+        echoHandler.connect();
+        connection.setState('connected');
+        presenceChannel.callbacks.here([{public_key: 'me', name: 'Me'}, {public_key: 'alice', name: 'Alice'}]);
+        const users = echoHandler.getUsers();
+        const removed = [];
+        echoHandler.register('user:remove', removed, (event) => removed.push(event.data.user.getPublicKey()));
+
+        // Act
+        connection.setState('connecting');
+
+        // Assert
+        expect(echoHandler.getUsers()).toEqual([]);
+        expect(removed).toEqual(['me', 'alice']);
+        expect(users.map(user => user.mapobject.localDelete.mock.calls.length)).toEqual([1, 1]);
+    });
+
+    test('connect_givenTheFollowedUserIsBackAfterAReconnect_followsTheNewUser', () => {
+        // Arrange
+        const {echoHandler, presenceChannel, connection} = arrangeEchoHandler();
+        const alice = {public_key: 'alice', name: 'Alice'};
+        echoHandler.connect();
+        connection.setState('connected');
+        presenceChannel.callbacks.here([alice]);
+        echoHandler.followUserByPublicKey('alice');
+        const followedBefore = echoHandler.getFollowingUser();
+
+        // Act
+        connection.setState('connecting');
+        connection.setState('connected');
+        presenceChannel.callbacks.here([alice]);
+
+        // Assert
+        expect(echoHandler.getFollowingUser()).not.toBe(followedBefore);
+        expect(echoHandler.getFollowingUser()).toBe(echoHandler.getUsers()[0]);
+        expect(echoHandler.getFollowingUser().getFollowing()).toBe(true);
+    });
+
+    test('refollowUser_givenTheUserLeft_followsNobody', () => {
+        // Arrange
+        const {echoHandler, presenceChannel} = arrangeEchoHandler();
+        const alice = {public_key: 'alice', name: 'Alice'};
+        echoHandler.connect();
+        presenceChannel.callbacks.here([alice]);
+        echoHandler.followUserByPublicKey('alice');
+        echoHandler.unfollowUser();
+        presenceChannel.callbacks.leaving(alice);
+
+        // Act
+        const refollow = () => echoHandler.refollowUser();
+
+        // Assert
+        expect(refollow).not.toThrow();
+        expect(echoHandler.isFollowingUser()).toBe(false);
+    });
+
+    test('unfollowUser_givenAFollowedUser_removesTheMapListener', () => {
+        // Arrange
+        const {echoHandler, presenceChannel} = arrangeEchoHandler();
+        const {listeners} = echoHandler.map.leafletMap;
+        echoHandler.connect();
+        presenceChannel.callbacks.here([{public_key: 'alice', name: 'Alice'}]);
+        echoHandler.followUserByPublicKey('alice');
+        const eventsWhileFollowing = listeners.map(({event}) => event);
+
+        // Act
+        echoHandler.unfollowUser();
+
+        // Assert
+        expect(eventsWhileFollowing).toEqual(['mousedown']);
+        expect(listeners).toEqual([]);
     });
 });

@@ -73,7 +73,6 @@ import type * as echoMessageKillzoneDeleted from '../custom/echo/message/listen/
 import type * as echoMessageMapiconChanged from '../custom/echo/message/listen/models/mapicon/changed.ts';
 import type * as echoMessageMapiconDeleted from '../custom/echo/message/listen/models/mapicon/deleted.ts';
 import type * as echoMessageNpcChanged from '../custom/echo/message/listen/models/npc/changed.ts';
-import type * as echoMessageNpcDeleted from '../custom/echo/message/listen/models/npc/deleted.ts';
 import type * as echoMessagePathChanged from '../custom/echo/message/listen/models/path/changed.ts';
 import type * as echoMessagePathDeleted from '../custom/echo/message/listen/models/path/deleted.ts';
 import type * as echoMessageUsercolorchanged from '../custom/echo/message/listen/usercolorchanged.ts';
@@ -97,7 +96,6 @@ import type * as echoMessagehandlerKillzoneDeleted from '../custom/echo/messageh
 import type * as echoMessagehandlerMapiconChanged from '../custom/echo/messagehandler/listen/models/mapicon/changed.ts';
 import type * as echoMessagehandlerMapiconDeleted from '../custom/echo/messagehandler/listen/models/mapicon/deleted.ts';
 import type * as echoMessagehandlerNpcChanged from '../custom/echo/messagehandler/listen/models/npc/changed.ts';
-import type * as echoMessagehandlerNpcDeleted from '../custom/echo/messagehandler/listen/models/npc/deleted.ts';
 import type * as echoMessagehandlerPathChanged from '../custom/echo/messagehandler/listen/models/path/changed.ts';
 import type * as echoMessagehandlerPathDeleted from '../custom/echo/messagehandler/listen/models/path/deleted.ts';
 import type * as echoMessagehandlerUsercolorchanged from '../custom/echo/messagehandler/listen/usercolorchanged.ts';
@@ -842,8 +840,6 @@ declare global {
     type EchoUser = echoEchouser.EchoUser;
 
     // echo/echohandler.ts
-    var ECHO_STATUS_CONNECTED: typeof echoEchohandler.ECHO_STATUS_CONNECTED;
-    var ECHO_STATUS_DISCONNECTED: typeof echoEchohandler.ECHO_STATUS_DISCONNECTED;
     var EchoHandler: typeof echoEchohandler.EchoHandler;
     type EchoHandler = echoEchohandler.EchoHandler;
 
@@ -906,10 +902,6 @@ declare global {
     // echo/message/listen/models/npc/changed.ts
     var NpcChangedMessage: typeof echoMessageNpcChanged.NpcChangedMessage;
     type NpcChangedMessage = echoMessageNpcChanged.NpcChangedMessage;
-
-    // echo/message/listen/models/npc/deleted.ts
-    var NpcDeletedMessage: typeof echoMessageNpcDeleted.NpcDeletedMessage;
-    type NpcDeletedMessage = echoMessageNpcDeleted.NpcDeletedMessage;
 
     // echo/message/listen/models/path/changed.ts
     var PathChangedMessage: typeof echoMessagePathChanged.PathChangedMessage;
@@ -1002,10 +994,6 @@ declare global {
     // echo/messagehandler/listen/models/npc/changed.ts
     var NpcChangedHandler: typeof echoMessagehandlerNpcChanged.NpcChangedHandler;
     type NpcChangedHandler = echoMessagehandlerNpcChanged.NpcChangedHandler;
-
-    // echo/messagehandler/listen/models/npc/deleted.ts
-    var NpcDeletedHandler: typeof echoMessagehandlerNpcDeleted.NpcDeletedHandler;
-    type NpcDeletedHandler = echoMessagehandlerNpcDeleted.NpcDeletedHandler;
 
     // echo/messagehandler/listen/models/path/changed.ts
     var PathChangedHandler: typeof echoMessagehandlerPathChanged.PathChangedHandler;
