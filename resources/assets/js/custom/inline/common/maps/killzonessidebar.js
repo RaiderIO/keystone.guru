@@ -699,7 +699,8 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
         let currentKillZone = null;
         if (mapState instanceof EditKillZoneEnemySelection ||
-            mapState instanceof ViewKillZoneEnemySelection) {
+            mapState instanceof ViewKillZoneEnemySelection ||
+            mapState instanceof SelectKillZoneEnemySelectionOverpull) {
             currentKillZone = mapState.getMapObject();
         } else if (mapState !== null) {
             // Some other tool is active (drawing, for example) - do not cancel it
@@ -712,7 +713,10 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         }
 
         let newMapState = null;
-        if (this.map.options.edit) {
+        let mapContext = getState().getMapContext();
+        if (mapContext instanceof MapContextLiveSession && mapContext.mayMarkOverpulls()) {
+            newMapState = new SelectKillZoneEnemySelectionOverpull(this.map, newSelectedKillZone);
+        } else if (this.map.options.edit) {
             newMapState = new EditKillZoneEnemySelection(this.map, newSelectedKillZone, mapState);
         } else {
             newMapState = new ViewKillZoneEnemySelection(this.map, newSelectedKillZone);
