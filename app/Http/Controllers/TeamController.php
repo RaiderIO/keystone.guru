@@ -192,7 +192,7 @@ class TeamController extends Controller
         } else {
             /** @var User $user */
             $user = $request->user();
-            $team->addMember($user, $team->default_role);
+            $team->addMember($user, TeamUserRole::Member);
 
             Session::flash('status', sprintf(__('controller.team.flash.invite_accept_success'), $team->name));
             $result = redirect()->route('team.edit', ['team' => $team]);

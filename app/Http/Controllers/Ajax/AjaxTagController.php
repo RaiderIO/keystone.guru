@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Ajax;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Tag\APITagDeleteFormRequest;
 use App\Http\Requests\Tag\APITagFormRequest;
 use App\Http\Requests\Tag\APITagUpdateFormRequest;
 use App\Models\Tags\Tag;
@@ -13,16 +14,12 @@ use Illuminate\Http\Response;
 
 class AjaxTagController extends Controller
 {
-    public function store(APITagFormRequest $request, TagRepositoryInterface $tagRepository): Tag
+    public function store(APITagFormRequest $request): Tag
     {
         $context     = $request->getContext();
         $tagCategory = $request->getTagCategory();
         $model       = $request->getModel();
-        $tagName     = $request->get('name');
-
-        // Get the first tag that has the same name, under the same context, with the same category
-        /** @var Tag|null $similarTag */
-        $similarTag = $tagRepository->findFirstWithNameInContext($tagName, $context->getKey(), $context::class, $tagCategory->id);
+        $existingTag = $request->getExistingTag();
 
         return Tag::create([
             'context_id'      => $context->getKey(),
@@ -30,8 +27,8 @@ class AjaxTagController extends Controller
             'tag_category_id' => $tagCategory->id,
             'model_id'        => $model->getKey(),
             'model_class'     => $tagCategory->model_class,
-            'name'            => $tagName,
-            'color'           => $similarTag?->color,
+            'name'            => $existingTag->name ?? $request->validated('name'),
+            'color'           => $existingTag?->color,
         ]);
     }
 
@@ -56,9 +53,13 @@ class AjaxTagController extends Controller
     /**
      * @throws Exception
      */
-    public function delete(Request $request, Tag $tag): Response
+    public function delete(APITagDeleteFormRequest $request, Tag $tag, TagRepositoryInterface $tagRepository): Response
     {
-        $tag->delete();
+        if ($request->mayDeleteAll()) {
+            $tag->delete();
+        } else {
+            $tagRepository->removeFromModel($tag);
+        }
 
         return response()->noContent();
     }

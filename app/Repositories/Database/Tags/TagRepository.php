@@ -5,6 +5,7 @@ namespace App\Repositories\Database\Tags;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
+use App\Models\Team;
 use App\Models\User;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Tags\TagRepositoryInterface;
@@ -80,6 +81,24 @@ class TagRepository extends DatabaseRepository implements TagRepositoryInterface
             ->where('context_id', $tag->context_id)
             ->where('context_class', $tag->context_class)
             ->delete();
+    }
+
+    public function removeFromModel(Tag $tag): void
+    {
+        $isLastUseInTeam = $tag->context_class === Team::class &&
+            DungeonRoute::query()->whereKey($tag->model_id)->where('team_id', $tag->context_id)->exists() &&
+            Tag::where('name', $tag->name)
+                ->where('tag_category_id', $tag->tag_category_id)
+                ->where('context_id', $tag->context_id)
+                ->where('context_class', $tag->context_class)
+                ->whereKeyNot($tag->id)
+                ->doesntExist();
+
+        if ($isLastUseInTeam) {
+            $tag->update(['model_id' => null, 'model_class' => null]);
+        } else {
+            $tag->delete();
+        }
     }
 
     public function existsPersonalRouteTagNamed(User $user, string $name): bool

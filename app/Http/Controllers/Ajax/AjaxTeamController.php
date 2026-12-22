@@ -8,7 +8,6 @@ use App\Http\Requests\Team\TeamAddRoutesFormRequest;
 use App\Http\Requests\Team\TeamAdFreeGiveawayAddFormRequest;
 use App\Http\Requests\Team\TeamAdFreeGiveawayRemoveFormRequest;
 use App\Http\Requests\Team\TeamChangeRoleFormRequest;
-use App\Http\Requests\Team\TeamDefaultRoleFormRequest;
 use App\Http\Requests\Team\TeamRemoveRouteFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
@@ -25,13 +24,6 @@ use Throwable;
 
 class AjaxTeamController extends Controller
 {
-    public function changeDefaultRole(TeamDefaultRoleFormRequest $request, Team $team): Response
-    {
-        $team->update(['default_role' => $request->defaultRole()]);
-
-        return response()->noContent();
-    }
-
     /**
      * @throws Throwable
      */

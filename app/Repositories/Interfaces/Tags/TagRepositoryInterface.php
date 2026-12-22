@@ -55,6 +55,12 @@ interface TagRepositoryInterface extends BaseRepositoryInterface
     public function deleteAllLikeTag(Tag $tag): int;
 
     /**
+     * Takes a tag off the model it is on. The last use of a team's tag on that team's routes stays behind as an unused
+     * tag, so the team can still pick it.
+     */
+    public function removeFromModel(Tag $tag): void;
+
+    /**
      * Whether the user already has a personal route tag with exactly this name.
      */
     public function existsPersonalRouteTagNamed(User $user, string $name): bool;

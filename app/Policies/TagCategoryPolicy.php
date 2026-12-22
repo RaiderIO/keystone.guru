@@ -14,7 +14,8 @@ class TagCategoryPolicy
     use HandlesAuthorization;
 
     /**
-     * Determine whether the user can create a tag.
+     * Determine whether the user can put a tag on a model. A name that is new to a team additionally takes the right to
+     * manage that team's tags, see TeamPolicy::manageTags().
      *
      * Each category lives in exactly one kind of context, and the two are checked together: the
      * surfaces that read tags back - DungeonRoute::tagsPersonal()/tagsTeam() and the route listing's
@@ -27,7 +28,7 @@ class TagCategoryPolicy
     {
         $contextIsOwnedAndPairedWithCategory = match ($tagCategory->key) {
             TagCategory::DUNGEON_ROUTE_PERSONAL => $context instanceof User && $context->is($user),
-            TagCategory::DUNGEON_ROUTE_TEAM     => $context instanceof Team && $context->isUserMember($user),
+            TagCategory::DUNGEON_ROUTE_TEAM     => $context instanceof Team && ($context->isUserMember($user) || $context->canManageTags($user)),
             default                             => false,
         };
 

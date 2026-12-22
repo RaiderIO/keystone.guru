@@ -714,7 +714,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
         Route::prefix('tag')->group(static function () {
             Route::middleware('throttle:create-tag')->group(static function () {
                 Route::post('/', [AjaxTagController::class, 'store'])->name('ajax.tag.create');
-                Route::delete('/{tag}', [AjaxTagController::class, 'delete'])->can('delete', 'tag')->name('ajax.tag.delete');
+                Route::delete('/{tag}', [AjaxTagController::class, 'delete'])->name('ajax.tag.delete');
 
                 Route::put('/{tag}/all', [AjaxTagController::class, 'updateAll'])->name('ajax.tag.updateall');
                 Route::delete('/{tag}/all', [AjaxTagController::class, 'deleteAll'])->can('deleteAll', 'tag')->name('ajax.tag.deleteall');
@@ -955,7 +955,6 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
             });
             // Teams
             Route::prefix('team/{team}')->group(static function () {
-                Route::put('/changedefaultrole', [AjaxTeamController::class, 'changeDefaultRole']);
                 Route::put('/changerole', [AjaxTeamController::class, 'changeRole']);
                 Route::post('/route', [AjaxTeamController::class, 'addRoutes']);
                 Route::post('/route/{dungeonroute}', [AjaxTeamController::class, 'addRoute']);

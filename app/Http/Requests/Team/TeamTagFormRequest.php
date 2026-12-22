@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\Gate;
 use Override;
 
 /**
- * Creates a tag in a team's tag manager, which every member may use.
+ * Creates a tag in a team's tag manager.
  */
 class TeamTagFormRequest extends TagFormRequest
 {
     #[Override]
     public function authorize(): Response
     {
-        return Gate::forUser($this->user())->inspect('edit', $this->getTeam());
+        return Gate::forUser($this->user())->inspect('manage-tags', $this->getTeam());
     }
 
     public function getTeam(): Team

@@ -2,7 +2,6 @@
 
 namespace Tests\Unit\App\Models\Team;
 
-use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use Illuminate\Database\Eloquent\Model;
@@ -61,21 +60,7 @@ final class TeamUserRoleTest extends PublicTestCase
             'team user collaborator' => [TeamUser::class, 'role', 'collaborator', TeamUserRole::Collaborator],
             'team user moderator'    => [TeamUser::class, 'role', 'moderator', TeamUserRole::Moderator],
             'team user admin'        => [TeamUser::class, 'role', 'admin', TeamUserRole::Admin],
-            'team default role'      => [Team::class, 'default_role', 'collaborator', TeamUserRole::Collaborator],
         ];
-    }
-
-    #[Test]
-    public function getAttribute_givenANewTeam_returnsMemberAsTheDefaultRole(): void
-    {
-        // Arrange
-        $team = new Team();
-
-        // Act
-        $result = $team->default_role;
-
-        // Assert
-        $this->assertSame(TeamUserRole::Member, $result);
     }
 
     #[Test]

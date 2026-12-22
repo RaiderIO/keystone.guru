@@ -12,7 +12,6 @@ return [
             'invite_code_share_warning'                  => 'Be careful who you share the invite link with, everyone with the link can join your team!',
             'copy_to_clipboard_title'                    => 'Copy to clipboard',
             'refresh_invite_link_title'                  => 'Refresh invite link',
-            'default_role'                               => 'Default role',
             'ad_free_giveaway_description_not_available' => 'Subscribing to :patreon allows you to give away up to :max ad-free experiences to Keystone.guru to any team member.',
             'ad_free_giveaway_description_available'     => 'Thank you for subscribing to Keystone.guru\'s :patreon! You can give away :current more ad-free experiences to Keystone.guru to any team member.',
         ],

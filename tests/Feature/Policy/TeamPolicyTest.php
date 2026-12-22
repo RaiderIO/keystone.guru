@@ -450,7 +450,6 @@ final class TeamPolicyTest extends PublicTestCase
 
     #[Test]
     #[TestWith(['delete'])]
-    #[TestWith(['changeDefaultRole'])]
     #[TestWith(['refreshInviteLink'])]
     public function teamAdminAbilities_givenASiteAdminOutsideTheTeam_returnsAllowed(string $ability): void
     {
@@ -472,7 +471,6 @@ final class TeamPolicyTest extends PublicTestCase
 
     #[Test]
     #[TestWith(['delete'])]
-    #[TestWith(['changeDefaultRole'])]
     #[TestWith(['refreshInviteLink'])]
     public function teamAdminAbilities_givenANonMember_returnsDenied(string $ability): void
     {
@@ -517,20 +515,25 @@ final class TeamPolicyTest extends PublicTestCase
 
     #[Test]
     #[TestWith([TeamUserRole::Admin, true])]
-    #[TestWith([TeamUserRole::Moderator, false])]
-    public function changeDefaultRole_givenTeamRole_returnsAllowedOnlyForTeamAdmins(TeamUserRole $role, bool $expected): void
+    #[TestWith([TeamUserRole::Moderator, true])]
+    #[TestWith([TeamUserRole::Collaborator, false])]
+    #[TestWith([TeamUserRole::Member, false])]
+    #[TestWith([null, false])]
+    public function manageTags_givenTeamRole_returnsAllowedOnlyForModerators(?TeamUserRole $role, bool $expected): void
     {
         // Arrange
         $user = User::factory()->create();
         $team = $this->createTeam();
-        $this->addMember($team, $user, $role);
+        if ($role !== null) {
+            $this->addMember($team, $user, $role);
+        }
 
         try {
             // Act
-            $result = $this->policy->changeDefaultRole($user, self::freshModel($team));
+            $result = $this->policy->manageTags($user, self::freshModel($team));
 
             // Assert
-            $this->assertSame($expected, $result);
+            $this->assertSame($expected, $result->allowed());
         } finally {
             $team->delete();
             $user->delete();

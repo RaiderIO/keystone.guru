@@ -7,17 +7,19 @@ use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Team')]
 final class TeamControllerInviteAcceptTeamUserRoleTest extends PublicTestCase
 {
     #[Test]
-    #[DataProvider('inviteaccept_givenATeamDefaultRole_dataProvider')]
-    public function inviteaccept_givenATeamDefaultRole_returnsAMembershipWithThatRole(TeamUserRole $defaultRole): void
+    #[TestWith([TeamUserRole::Collaborator])]
+    #[TestWith([TeamUserRole::Moderator])]
+    #[TestWith([TeamUserRole::Admin])]
+    public function inviteaccept_givenATeamStoredWithAHigherDefaultRole_addsThemAsMember(TeamUserRole $storedDefaultRole): void
     {
         $team    = null;
         $invitee = null;
@@ -25,12 +27,14 @@ final class TeamControllerInviteAcceptTeamUserRoleTest extends PublicTestCase
         try {
             // Arrange
             $team = Team::create([
-                'public_key'   => Team::generateRandomPublicKey(),
-                'name'         => sprintf('test-team-%s', fake()->uuid()),
-                'description'  => '',
-                'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
-                'default_role' => $defaultRole,
+                'public_key'  => Team::generateRandomPublicKey(),
+                'name'        => sprintf('test-team-%s', fake()->uuid()),
+                'description' => '',
+                'invite_code' => Team::generateRandomPublicKey(12, 'invite_code'),
             ]);
+            Team::query()->whereKey($team->id)->toBase()->update(['default_role' => $storedDefaultRole->value]);
+            $this->assertDatabaseHas('teams', ['id' => $team->id, 'default_role' => $storedDefaultRole->value]);
+
             $invitee = User::factory()->create();
             $invitee->addRole(Role::ROLE_USER);
             $this->actingAs($invitee);
@@ -41,7 +45,7 @@ final class TeamControllerInviteAcceptTeamUserRoleTest extends PublicTestCase
             // Assert
             $response->assertRedirect(route('team.edit', ['team' => $team]));
             $this->assertSame(
-                $defaultRole,
+                TeamUserRole::Member,
                 TeamUser::query()->where('team_id', $team->id)->where('user_id', $invitee->id)->value('role'),
             );
         } finally {
@@ -52,16 +56,5 @@ final class TeamControllerInviteAcceptTeamUserRoleTest extends PublicTestCase
 
             $invitee?->delete();
         }
-    }
-
-    /**
-     * @return array<string, array{TeamUserRole}>
-     */
-    public static function inviteaccept_givenATeamDefaultRole_dataProvider(): array
-    {
-        return [
-            'collaborator' => [TeamUserRole::Collaborator],
-            'moderator'    => [TeamUserRole::Moderator],
-        ];
     }
 }
