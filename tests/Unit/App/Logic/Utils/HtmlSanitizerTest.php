@@ -197,6 +197,94 @@ class HtmlSanitizerTest extends TestCase
 
     #[Test]
     #[Group('HtmlSanitizer')]
+    #[DataProvider('sanitize_href_dataProvider')]
+    public function sanitize_givenHref_writesTheNormalizedHref(string $href, string $expected): void
+    {
+        // Arrange
+        $sanitizer = new HtmlSanitizer();
+
+        // Act
+        $result = $sanitizer->sanitize(sprintf('<a href="%s">Link</a>', $href));
+
+        // Assert
+        $this->assertSame($expected, $result);
+        $this->assertSame($expected, $sanitizer->sanitize($result, false), 'Sanitizing the result again changes nothing');
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function sanitize_href_dataProvider(): array
+    {
+        return [
+            'backslash after the domain'        => ['https://raider.io\\@example.com/', '<a href="https://raider.io/@example.com/">Link</a>'],
+            'backslashes in the path'           => ['https://raider.io\\a\\b', '<a href="https://raider.io/a/b">Link</a>'],
+            'backslashes after the scheme'      => ['https:\\\\raider.io/a', '<a href="https://raider.io/a">Link</a>'],
+            'backslash in a relative path'      => ['\\routes', '<a href="/routes">Link</a>'],
+            'slash and backslash before a host' => ['/\\example.com', 'Link'],
+            'backslash in the query string'     => ['https://raider.io/a?q=x\\y', '<a href="https://raider.io/a?q=x%5Cy">Link</a>'],
+            'backslash in the fragment'         => ['https://raider.io/a#x\\y', '<a href="https://raider.io/a#x%5Cy">Link</a>'],
+            'surrounding spaces'                => ['  https://raider.io/a  ', '<a href="https://raider.io/a">Link</a>'],
+            'tab in the path'                   => ["https://raider.io/a\tb", '<a href="https://raider.io/ab">Link</a>'],
+            'space in the path'                 => ['https://raider.io/a b', '<a href="https://raider.io/a%20b">Link</a>'],
+            'space in the query string'         => ['/search?q=a b', '<a href="/search?q=a%20b">Link</a>'],
+            'less than sign'                    => ['https://raider.io/a<b', '<a href="https://raider.io/a%3Cb">Link</a>'],
+            'comment markers around an entity'  => ['/a<!--&amp;amp;-->', '<a href="/a%3C!--&amp;amp;--&gt;">Link</a>'],
+            'only spaces'                       => ['  ', 'Link'],
+        ];
+    }
+
+    #[Test]
+    #[Group('HtmlSanitizer')]
+    public function sanitize_givenLinkToAllowedDomain_keepsTheLink(): void
+    {
+        // Arrange
+        $sanitizer      = new HtmlSanitizer();
+        $allowedDomains = config('keystoneguru.sanitize_text.allowed_domains');
+        $links          = array_map(
+            static fn(string $domain): string => sprintf('<a href="https://%s/a/b-c_d.html?x=1&amp;y=%%20z&amp;u=a%%2Fb#part-2">Link</a>', $domain),
+            $allowedDomains,
+        );
+
+        // Act
+        $result = array_map(static fn(string $link): string => $sanitizer->sanitize($link), $links);
+
+        // Assert
+        $this->assertNotEmpty($allowedDomains);
+        $this->assertSame($links, $result);
+    }
+
+    #[Test]
+    #[Group('HtmlSanitizer')]
+    #[DataProvider('sanitize_attributes_dataProvider')]
+    public function sanitize_givenAttributes_keepsOnlyTheHrefOfALink(string $input, string $expected): void
+    {
+        // Arrange
+        $sanitizer = new HtmlSanitizer();
+
+        // Act
+        $result = $sanitizer->sanitize($input);
+
+        // Assert
+        $this->assertSame($expected, $result);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function sanitize_attributes_dataProvider(): array
+    {
+        return [
+            'xmlns'                    => ['<b xmlns="x">text</b>', '<b>text</b>'],
+            'xmlns with a prefix'      => ['<b xmlns:x="x">text</b>', '<b>text</b>'],
+            'xml:lang'                 => ['<b xml:lang="en">text</b>', '<b>text</b>'],
+            'xml:href'                 => ['<a xml:href="/x">text</a>', '<a>text</a>'],
+            'prefixed next to an href' => ['<a xmlns:href="/x" href="/routes" xml:href="/x" title="x">text</a>', '<a href="/routes">text</a>'],
+        ];
+    }
+
+    #[Test]
+    #[Group('HtmlSanitizer')]
     public function sanitize_givenLineEndingConversionDisabled_keepsTheLineBreaks(): void
     {
         // Arrange

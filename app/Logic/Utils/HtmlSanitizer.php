@@ -115,11 +115,16 @@ class HtmlSanitizer
                     // Allowed tag, now check attributes
                     if ($tagName === 'a') {
                         $href = $child->getAttribute('href');
-                        if (!empty($href) && !$this->isHrefAllowed($href, $allowedDomains)) {
-                            // Disallowed link target, replace with text
-                            $textNode = $dom->createTextNode($child->textContent);
-                            $element->replaceChild($textNode, $child);
-                            continue;
+                        if (!empty($href)) {
+                            $href = $this->normalizeHref($href);
+                            if (!$this->isHrefAllowed($href, $allowedDomains)) {
+                                // Disallowed link target, replace with text
+                                $textNode = $dom->createTextNode($child->textContent);
+                                $element->replaceChild($textNode, $child);
+                                continue;
+                            }
+
+                            $child->setAttribute('href', $href);
                         }
                     }
 
@@ -127,7 +132,7 @@ class HtmlSanitizer
                     $attributes = iterator_to_array($child->attributes);
                     foreach ($attributes as $attr) {
                         if (!($tagName === 'a' && $attr->name === 'href')) {
-                            $child->removeAttribute($attr->name);
+                            $child->removeAttributeNode($attr);
                         }
                     }
 
@@ -142,16 +147,23 @@ class HtmlSanitizer
     }
 
     /**
+     * The href the way a browser reads it: without surrounding control characters and spaces, without tabs and line
+     * breaks, with `<` percent-encoded, and with a backslash before the query string or fragment as a forward slash.
+     */
+    private function normalizeHref(string $href): string
+    {
+        $href       = str_replace(["\t", "\n", "\r", '<'], ['', '', '', '%3C'], trim($href, "\x00..\x20"));
+        $pathLength = strcspn($href, '?#');
+
+        return str_replace('\\', '/', substr($href, 0, $pathLength)) . substr($href, $pathLength);
+    }
+
+    /**
+     * @param string             $href           As returned by normalizeHref()
      * @param array<int, string> $allowedDomains
      */
     private function isHrefAllowed(string $href, array $allowedDomains): bool
     {
-        // Browsers drop control characters and surrounding whitespace before resolving a URL, so
-        // they must not be allowed to hide the scheme from parse_url() either
-        $href = preg_replace('/[\x00-\x20\x7F]+/', '', $href) ?? '';
-        // Browsers normalize a leading backslash to a forward slash, making \\host an absolute URL
-        $href = str_replace('\\', '/', $href);
-
         if ($href === '') {
             return false;
         }
