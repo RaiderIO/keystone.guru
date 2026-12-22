@@ -2,17 +2,29 @@
 
 namespace Tests\Feature\Routes;
 
+use App\Events\ContextEvent;
+use App\Events\LiveSession\InviteEvent;
+use App\Events\LiveSession\LiveSessionStateChangedEvent;
+use App\Events\LiveSession\RouteReplacedEvent;
+use App\Events\LiveSession\StopEvent;
+use App\Events\Models\Npc\NpcChangedEvent;
+use App\Events\Models\Path\PathDeletedEvent;
+use App\Events\UserColorChangedEvent;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\LiveSession\LiveSession;
+use App\Models\Npc\Npc;
+use App\Models\Path;
 use App\Models\PublishedState;
 use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
+use Closure;
 use Illuminate\Broadcasting\Broadcasters\Broadcaster;
 use Illuminate\Support\Facades\Broadcast;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
@@ -222,6 +234,60 @@ final class DungeonRouteChannelAuthorizationTest extends PublicTestCase
             $viewer->delete();
             $owner->delete();
         }
+    }
+
+    /**
+     * @param Closure(DungeonRoute, LiveSession, User): ContextEvent $createEvent
+     */
+    #[Test]
+    #[DataProvider('contextEventProvider')]
+    public function broadcastWith_givenAnAnonymousViewer_returnsTheNameAndColorOfThePresenceList(Closure $createEvent): void
+    {
+        // Arrange
+        $owner       = User::factory()->create();
+        $viewer      = $this->createUserWithUserRole(['echo_anonymous' => true, 'echo_color' => '#12ab9f']);
+        $route       = $this->createRoute($owner, PublishedState::WORLD);
+        $liveSession = $this->createLiveSession($route, $owner);
+
+        try {
+            $routeMember       = $this->getChannelCallback($this->routeEditChannel())($viewer, $route);
+            $liveSessionMember = $this->getChannelCallback($this->liveSessionChannel())($viewer, $liveSession);
+
+            // Act
+            $result = $createEvent($route, $liveSession, $viewer)->broadcastWith();
+
+            // Assert
+            $this->assertStringStartsWith('Anonymous ', $result['user']['name']);
+            $this->assertSame($routeMember['name'], $result['user']['name']);
+            $this->assertSame($routeMember['color'], $result['user']['color']);
+            $this->assertSame($liveSessionMember, $routeMember);
+
+            $payload = json_encode($result, JSON_THROW_ON_ERROR);
+            $this->assertStringNotContainsString($viewer->name, $payload);
+            $this->assertStringNotContainsString('#12ab9f', $payload);
+        } finally {
+            LiveSession::query()->whereKey($liveSession->id)->delete();
+            $route->delete();
+            $viewer->delete();
+            $owner->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{Closure(DungeonRoute, LiveSession, User): ContextEvent}>
+     */
+    public static function contextEventProvider(): array
+    {
+        return [
+            'model changed'      => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new NpcChangedEvent($route, $user, new Npc(['id' => 1]))],
+            'model deleted'      => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new PathDeletedEvent($route, $user, new Path()->forceFill(['id' => 1]))],
+            'color changed'      => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new UserColorChangedEvent($route, $user)],
+            'live session color' => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new UserColorChangedEvent($liveSession, $user)],
+            'live session state' => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new LiveSessionStateChangedEvent($liveSession, $user, ['killed' => [], 'in_combat' => [], 'obsolete' => [], 'overpulled' => [], 'players' => []])],
+            'live session stop'  => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new StopEvent($liveSession, $user)],
+            'invite'             => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new InviteEvent($liveSession, $user, collect())],
+            'route replaced'     => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new RouteReplacedEvent($liveSession, $user)],
+        ];
     }
 
     #[Test]

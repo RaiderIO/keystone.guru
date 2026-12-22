@@ -16,6 +16,7 @@
 ////});
 
 // https://laravel.com/docs/8.x/broadcasting#presence-channels
+use App\Logic\Echo\EchoIdentity;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
@@ -35,38 +36,17 @@ $dungeonRouteChannelCallback = static function (?User $user, ?DungeonRoute $dung
         return false;
     }
 
-    if ($user->echo_anonymous &&
-        // If we didn't create this route, don't show our name
-        $dungeonRoute->author_id !== $user->id &&
-        // If the route is now not part of a team, OR if we're not a member of the team, we're anonymous
-        ($dungeonRoute->team === null || (!$dungeonRoute->team->isUserMember($user)))) {
-        /** @var array<int, string> $suffixes */
-        $suffixes   = config('keystoneguru.reverb.randomsuffixes');
-        $randomName = collect($suffixes)->random();
+    $echoIdentity = EchoIdentity::forUser($user, $dungeonRoute);
 
-        $result = [
-            'public_key' => $user->public_key,
-            'name'       => sprintf('Anonymous %s', $randomName),
-            'initials'   => initials($randomName),
-            // https://stackoverflow.com/a/9901154/771270
-            'color'      => randomHexColor(),
-            'avatar_url' => null,
-            'anonymous'  => true,
-            'url'        => '#',
-        ];
-    } else {
-        $result = [
-            'public_key' => $user->public_key,
-            'name'       => $user->name,
-            'initials'   => $user->initials,
-            'color'      => $user->getEchoColorForBroadcast(),
-            'avatar_url' => $user->iconFile?->getURL(),
-            'anonymous'  => false,
-            'url'        => route('profile.view', $user),
-        ];
-    }
-
-    return $result;
+    return [
+        'public_key' => $user->public_key,
+        'name'       => $echoIdentity->name,
+        'initials'   => $echoIdentity->initials,
+        'color'      => $echoIdentity->color,
+        'avatar_url' => $echoIdentity->anonymous ? null : $user->iconFile?->getURL(),
+        'anonymous'  => $echoIdentity->anonymous,
+        'url'        => $echoIdentity->anonymous ? '#' : route('profile.view', $user),
+    ];
 };
 
 Broadcast::channel(sprintf('%s-route-edit.{dungeonRoute}', config('app.type')), $dungeonRouteChannelCallback);

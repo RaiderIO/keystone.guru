@@ -12,8 +12,10 @@ class UserColorChangedEvent extends ContextEvent
     #[Override]
     public function broadcastWith(): array
     {
-        return array_merge(parent::broadcastWith(), [
-            'color' => $this->user->getEchoColorForBroadcast(),
+        $result = parent::broadcastWith();
+
+        return array_merge($result, [
+            'color' => $result['user']['color'],
         ]);
     }
 
