@@ -48,11 +48,9 @@ use App\Http\View\Composers\SentryBrowserComposer;
             let isFromOurBundles = function (event) {
                 return ((event.exception && event.exception.values) || []).some(function (exception) {
                     return ((exception.stacktrace && exception.stacktrace.frames) || []).some(function (frame) {
-                        if (typeof frame.filename !== 'string' || !ownOrigins.some(origin => frame.filename.indexOf(`${origin}/`) === 0)) {
-                            return false;
-                        }
-                        let match = frame.filename.match(/\/js\/(?:app|custom|lib)-([^\/?#]+)\.js(?:[?#]|$)/);
-                        return match !== null && match[1] === bundleRevision;
+                        return typeof frame.filename === 'string'
+                            && ownOrigins.some(origin => frame.filename.indexOf(`${origin}/`) === 0)
+                            && frame.filename.split(/[?#]/)[0].endsWith(`-${bundleRevision}.js`);
                     });
                 });
             };
