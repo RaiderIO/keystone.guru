@@ -46,6 +46,58 @@ final class DungeonRoutePartySlotsTest extends PublicTestCase
     }
 
     #[Test]
+    public function getPartySlots_givenASpecializationWithoutASlotOfTheSecondClass_matchesItToThatClass(): void
+    {
+        // Arrange
+        $warrior    = $this->findClass(CharacterClass::CHARACTER_CLASS_WARRIOR);
+        $warlock    = $this->findClass(CharacterClass::CHARACTER_CLASS_WARLOCK);
+        $affliction = $this->findSpecialization($warlock);
+        $route      = DungeonRoute::factory()->create();
+
+        try {
+            $this->insertParty($route, [[$warrior->id, null], [$warlock->id, null]], [[$affliction->id, null]], []);
+
+            // Act
+            $partySlots = $route->getPartySlots();
+
+            // Assert
+            $this->assertSame([
+                [$warrior->id, null, null],
+                [$warlock->id, $affliction->id, null],
+            ], $this->ids($partySlots));
+        } finally {
+            $route->delete();
+        }
+    }
+
+    #[Test]
+    public function getPartySlots_givenMoreSpecializationsWithoutASlotThanClasses_leavesTheOtherClassesAlone(): void
+    {
+        // Arrange - two warriors and a mage, whose shared class was stored once
+        $warrior                = $this->findClass(CharacterClass::CHARACTER_CLASS_WARRIOR);
+        $mage                   = $this->findClass(CharacterClass::CHARACTER_CLASS_MAGE);
+        $frost                  = $this->findSpecialization($mage);
+        [$firstSpec, $nextSpec] = CharacterClassSpecialization::query()->where('character_class_id', $warrior->id)->orderBy('id')->limit(2)->get()->all();
+        $route                  = DungeonRoute::factory()->create();
+
+        try {
+            $this->insertParty($route, [[$warrior->id, null], [$mage->id, null]], [[$firstSpec->id, null], [$nextSpec->id, null], [$frost->id, null]], []);
+
+            // Act
+            $partySlots = $route->getPartySlots();
+
+            // Assert
+            $this->assertSame([
+                [$warrior->id, $firstSpec->id, null],
+                [$mage->id, $frost->id, null],
+                [null, $nextSpec->id, null],
+            ], $this->ids($partySlots));
+        } finally {
+            $route->delete();
+        }
+    }
+
+    #[Test]
     public function getPartySlots_givenRowsWithASlot_matchesTheRowsBySlot(): void
     {
         // Arrange - the rows are not in slot order

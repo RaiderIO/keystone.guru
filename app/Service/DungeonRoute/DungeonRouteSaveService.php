@@ -362,17 +362,13 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
     }
 
     /**
-     * Replaces the route's party when the request carries one. Every value is stored with the slot of its party member.
+     * Replaces the parts of the route's party that the request carries. Every value is stored with the slot of its party
+     * member. An unset select submits "0", so clearing the party is a list of zeros and not an empty one.
      *
      * @param array<string, mixed> $validated
      */
     private function syncParty(DungeonRoute $dungeonRoute, array $validated, bool $new): void
     {
-        // An unset select submits "0", so clearing the party is a list of zeros and not an empty one
-        if (empty($validated['class']) && empty($validated['specialization']) && empty($validated['race'])) {
-            return;
-        }
-
         $submittedClasses         = (array)($validated['class'] ?? []);
         $submittedSpecializations = (array)($validated['specialization'] ?? []);
         $submittedRaces           = (array)($validated['race'] ?? []);
@@ -401,9 +397,15 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             }
         }
 
-        $this->syncChildModels($dungeonRoute, $new, DungeonRoutePlayerClass::class, $classRows);
-        $this->syncChildModels($dungeonRoute, $new, DungeonRoutePlayerSpecialization::class, $specializationRows);
-        $this->syncChildModels($dungeonRoute, $new, DungeonRoutePlayerRace::class, $raceRows);
+        if ($submittedClasses !== []) {
+            $this->syncChildModels($dungeonRoute, $new, DungeonRoutePlayerClass::class, $classRows);
+        }
+        if ($submittedSpecializations !== []) {
+            $this->syncChildModels($dungeonRoute, $new, DungeonRoutePlayerSpecialization::class, $specializationRows);
+        }
+        if ($submittedRaces !== []) {
+            $this->syncChildModels($dungeonRoute, $new, DungeonRoutePlayerRace::class, $raceRows);
+        }
     }
 
     /**

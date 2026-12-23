@@ -373,7 +373,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         $this->loadMissing(['classes', 'specializations', 'races']);
 
         $classes         = $this->keyByPartySlot($this->classes);
-        $specializations = $this->keyByPartySlot($this->specializations);
+        $specializations = $this->keySpecializationsByPartySlot($classes);
         $races           = $this->keyByPartySlot($this->races);
 
         $slots    = collect();
@@ -390,6 +390,50 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /**
+     * Specializations without a slot were not saved in the order of the classes, so they go to a member of their own class
+     * first. What is left belongs to a class that was saved once for several members, and goes to a member without a class.
+     *
+     * @param  array<int, CharacterClass>               $classes by slot
+     * @return array<int, CharacterClassSpecialization>
+     */
+    private function keySpecializationsByPartySlot(array $classes): array
+    {
+        [$withoutSlot, $withSlot] = $this->specializations->partition($this->hasNoPartySlot(...));
+
+        $result    = $this->keyByPartySlot($withSlot);
+        $unmatched = [];
+        foreach ($withoutSlot as $specialization) {
+            $slot = array_find_key(
+                $classes,
+                static fn(CharacterClass $characterClass, int $slot): bool => !isset($result[$slot]) &&
+                    $characterClass->id === $specialization->character_class_id,
+            );
+
+            if ($slot === null) {
+                $unmatched[] = $specialization;
+            } else {
+                $result[$slot] = $specialization;
+            }
+        }
+
+        $slot = 0;
+        foreach ($unmatched as $specialization) {
+            while (isset($result[$slot]) || isset($classes[$slot])) {
+                $slot++;
+            }
+
+            $result[$slot] = $specialization;
+        }
+
+        return $result;
+    }
+
+    private function hasNoPartySlot(Model $model): bool
+    {
+        return $model->getRelationValue('pivot')->getAttribute('slot') === null;
+    }
+
+    /**
      * Rows without a slot take the free ones in the order they were saved, so the n-th row belongs to the n-th member.
      *
      * @template TModel of Model
@@ -399,7 +443,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
      */
     private function keyByPartySlot(EloquentCollection $models): array
     {
-        [$withoutSlot, $withSlot] = $models->partition(static fn(Model $model): bool => $model->getRelationValue('pivot')->getAttribute('slot') === null);
+        [$withoutSlot, $withSlot] = $models->partition($this->hasNoPartySlot(...));
 
         $result = [];
         foreach ($withSlot as $model) {

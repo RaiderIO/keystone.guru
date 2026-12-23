@@ -22,8 +22,7 @@ export class SettingsTabRoute extends SettingsTab {
         /** @type {VanityKeyField|null} */
         this.vanityKeyField = null;
 
-        /** @type {RouteParty|null} The party as of the last change to it; null until the form has loaded or changed one. */
-        this.party = null;
+        this.partyChangedByUser = false;
     }
 
     activate() {
@@ -42,15 +41,21 @@ export class SettingsTabRoute extends SettingsTab {
                 this.vanityKeyField.bind();
             }
 
-            // The form only shows the route's party once the advanced options are opened, and another form on the page can
-            // empty the selects without a change event. Reading them on save would then store an empty party
-            $(SETTINGS_MODAL_SELECTOR).on(
-                'change',
-                '#faction_id, select.classselect, select.specializationselect, select.raceselect',
-                () => {
-                    this.party = this._readParty();
-                },
-            );
+            // The form only shows the route's party once the advanced options are opened, and loading it triggers changes
+            // through jQuery, without an originalEvent. Only a choice of the user may replace the stored party
+            $(SETTINGS_MODAL_SELECTOR)
+                .on(
+                    'change',
+                    '#faction_id, select.classselect, select.specializationselect, select.raceselect',
+                    (changeEvent) => {
+                        if (changeEvent.originalEvent) {
+                            this.partyChangedByUser = true;
+                        }
+                    },
+                )
+                .on('click', '#reload_button', () => {
+                    this.partyChangedByUser = true;
+                });
 
             // Save settings in the modal
             $('#save_route_settings').unbind('click').bind('click', this._saveRouteSettings.bind(this));
@@ -99,7 +104,7 @@ export class SettingsTabRoute extends SettingsTab {
             route_select_affixes: $('#route_select_affixes').val(),
             _method: 'PATCH',
             // Left out, the server keeps the party the route has
-            ...this.party,
+            ...(this.partyChangedByUser ? this._readParty() : {}),
         };
 
         // The field is only rendered for whoever may set a custom URL; sending it empty otherwise would clear it

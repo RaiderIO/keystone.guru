@@ -200,6 +200,27 @@ final class DungeonRouteSaveServiceChildRelationsTest extends DungeonRouteSaveSe
     }
 
     #[Test]
+    public function save_givenOnlyTheRaces_leavesTheClassesAndSpecializationsAlone(): void
+    {
+        // Arrange
+        $user  = $this->createUser();
+        $route = $this->createExistingRoute($user);
+        $this->insertParty($route, ['warrior fury orc', 'mage frost troll']);
+
+        try {
+            // Act
+            $result = $this->buildService(seasonService: $this->noSeasonService())
+                ->save($route, ['race' => $this->partyRequest(['- - tauren', '- - undead'])['race']], $user);
+
+            // Assert
+            $this->assertTrue($result);
+            $this->assertSame(['warrior fury tauren', 'mage frost undead'], $this->partyAsRead($route));
+        } finally {
+            $this->cleanUp($route, $user);
+        }
+    }
+
+    #[Test]
     public function save_givenNoParty_leavesTheStoredPartyAlone(): void
     {
         // Arrange - an incomplete party: three specializations beside one class

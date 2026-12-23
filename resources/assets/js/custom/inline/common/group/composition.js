@@ -642,28 +642,28 @@ export class CommonGroupComposition extends InlineCode {
         let $classSelects = this.$root.find('select.classselect');
 
         // For each class
-        for (let i = 0; i < this._oldClasses.length; i++) {
+        for (let i = 0; i < $classSelects.length; i++) {
             let characterClass = this._oldClasses[i];
             let $classSelect = $($classSelects[i]);
-            $classSelect.val(characterClass.id);
+            $classSelect.val(characterClass?.id ?? 0);
             // Have to manually trigger change..
             $classSelect.trigger('change');
         }
 
         // For each specialization - applied after classes so class change events don't override the selection
-        for (let i = 0; i < this._oldSpecializations.length; i++) {
+        for (let i = 0; i < $specializationsSelects.length; i++) {
             let characterSpecialization = this._oldSpecializations[i];
             let $specializationSelect = $($specializationsSelects[i]);
-            $specializationSelect.val(characterSpecialization.id);
+            $specializationSelect.val(characterSpecialization?.id ?? 0);
             // Have to manually trigger change..
             $specializationSelect.trigger('change');
         }
 
         // For each race
-        for (let i = 0; i < this._oldRaces.length; i++) {
+        for (let i = 0; i < $racesSelects.length; i++) {
             let race = this._oldRaces[i];
             let $raceSelect = $($racesSelects[i]);
-            $raceSelect.val(race.id);
+            $raceSelect.val(race?.id ?? 0);
             // Have to manually trigger change..
             $raceSelect.trigger('change');
         }
