@@ -1,31 +1,54 @@
 import {StateManager} from '../../../statemanager.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
+import type {CombatLogRouteEnemyFailuresSearchOptions} from '../search/searchhandlercombatlogrouteenemyfailures.ts';
 
-/**
- * @typedef {Object} CommonMapsCombatLogRouteEnemyFailuresOptions
- * @property {Number}   dungeonId
- * @property {Number}   mappingVersionId
- * @property {String}   pageUrl
- * @property {String}   getEnemyFailuresUrl
- * @property {String}   clustersUrl
- * @property {String}   showClustersSelector
- * @property {Object}   verdicts           verdict key => {label, color}
- * @property {Object}   clusterPopupTexts  failures, nearestEnemy, nearestNone, inRange, seen, filterNpc
- * @property {String}   deleteUrl
- * @property {String}   filterMappingVersionIdSelector
- * @property {String}   filterNpcIdSelector
- * @property {String}   clearButtonSelector
- * @property {String}   routesContainerSelector
- * @property {String}   routesListSelector
- * @property {String}   noMatchingRoutesText
- * @property {String[]} dependencies
- */
+/** One cluster of the enemy failures clusters endpoint. */
+export interface EnemyFailureCluster {
+    npc_id: number;
+    npc_name: string;
+    floor_id: number;
+    count: number;
+    route_count: number;
+    avg_failures_per_route: number;
+    centroid: {lat: number, lng: number};
+    /** [lat, lng] per point. */
+    hull: [number, number][];
+    first_seen: string | null;
+    last_seen: string | null;
+    nearest_enemy_id: number | null;
+    nearest_enemy_distance: number | null;
+    nearest_enemy_floor_id: number | null;
+    nearest_enemy_pack_group: number | null;
+    enemies_within_range: number;
+    verdict: string;
+    low_volume: boolean;
+    suggestion: string;
+}
 
-/**
- * @property {CommonMapsCombatLogRouteEnemyFailuresOptions} options
- */
+export interface CommonMapsCombatLogRouteEnemyFailuresOptions extends CombatLogRouteEnemyFailuresSearchOptions {
+    dungeonId: number;
+    mappingVersionId: number;
+    pageUrl: string;
+    getEnemyFailuresUrl: string;
+    clustersUrl: string;
+    showClustersSelector: string;
+    /** By verdict key. */
+    verdicts: Record<string, {label: string, color: string}>;
+    clusterPopupTexts: Record<'failures' | 'nearestEnemy' | 'nearestNone' | 'inRange' | 'seen' | 'filterNpc', string>;
+    deleteUrl: string;
+    filterMappingVersionIdSelector: string;
+    filterNpcIdSelector: string;
+    clearButtonSelector: string;
+    noMatchingRoutesText: string;
+}
+
 export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
-    constructor(id, bladePath, options) {
+    declare options: CommonMapsCombatLogRouteEnemyFailuresOptions;
+    declare _clusters: EnemyFailureCluster[];
+    declare _clusterRequestId: number | undefined;
+    declare _clusterLayerGroup: L.LayerGroup | undefined;
+
+    constructor(id: string, bladePath: string, options: CommonMapsCombatLogRouteEnemyFailuresOptions) {
         super(new SearchHandlerCombatLogRouteEnemyFailures(options), id, bladePath, options);
 
         this.filters = {
@@ -44,7 +67,7 @@ export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
         // The map context (enemies, floor unions) is built server-side for the selected mapping version, and so are
         // the per-npc failure counts in the npc filter - switching is a navigation, not a re-fetch.
         $(this.options.filterMappingVersionIdSelector).on('change', (event) => {
-            this._navigateTo(`${this.options.pageUrl}?dungeon_id=${this.options.dungeonId}&mapping_version_id=${$(event.target).val()}`);
+            this._navigateTo(`${this.options.pageUrl}?dungeon_id=${this.options.dungeonId}&mapping_version_id=${$(event.target as HTMLSelectElement).val()}`);
         });
 
         $(this.options.filterNpcIdSelector).on('change', () => this._search());
@@ -70,10 +93,9 @@ export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
     }
 
     /**
-     * @param {String} url
      * @protected
      */
-    _navigateTo(url) {
+    _navigateTo(url: string) {
         window.location.href = url;
     }
 
@@ -85,10 +107,9 @@ export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
     }
 
     /**
-     * @returns {Number[]}
      * @private
      */
-    _getSelectedNpcIds() {
+    _getSelectedNpcIds(): number[] {
         let selectedVals = $(this.options.filterNpcIdSelector).val();
 
         return selectedVals
@@ -97,12 +118,9 @@ export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
     }
 
     /**
-     * @param {Object}   options
-     * @param {Object}   queryParameters
-     * @param {string[]} queryParametersUrlBlacklist
      * @protected
      */
-    _search(options = {}, queryParameters = {}, queryParametersUrlBlacklist = []) {
+    _search(options: any = {}, queryParameters: Record<string, any> = {}, queryParametersUrlBlacklist: string[] = []) {
         let npcIds = this._getSelectedNpcIds();
 
         if (npcIds.length > 0) {
@@ -115,15 +133,14 @@ export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
     }
 
     /**
-     * @param {Number[]} npcIds
      * @protected
      */
-    _fetchClusters(npcIds) {
+    _fetchClusters(npcIds: number[]) {
         if (!this.options.clustersUrl) {
             return;
         }
 
-        let data = {dungeon_id: this.options.dungeonId, mapping_version_id: this.options.mappingVersionId};
+        let data: {dungeon_id: number, mapping_version_id: number, npc_id?: number[]} = {dungeon_id: this.options.dungeonId, mapping_version_id: this.options.mappingVersionId};
         if (npcIds.length > 0) {
             data.npc_id = npcIds;
         }
@@ -144,10 +161,9 @@ export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
     }
 
     /**
-     * @returns {L.LayerGroup}
      * @private
      */
-    _getClusterLayerGroup() {
+    _getClusterLayerGroup(): L.LayerGroup {
         if (!this._clusterLayerGroup) {
             this._clusterLayerGroup = L.layerGroup().addTo(getState().getDungeonMap().leafletMap);
         }
@@ -169,7 +185,7 @@ export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
             return;
         }
 
-        let currentFloor = /** @type {{id: Number}|false} */ (getState().getCurrentFloor());
+        let currentFloor = (getState().getCurrentFloor() as {id: number} | false);
         if (!currentFloor) {
             return;
         }
@@ -196,16 +212,14 @@ export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
     }
 
     /**
-     * @param {Object} cluster
-     * @returns {String}
      * @private
      */
-    _getClusterPopupHtml(cluster) {
+    _getClusterPopupHtml(cluster: EnemyFailureCluster): string {
         let texts   = this.options.clusterPopupTexts;
         let verdict = this.options.verdicts[cluster.verdict] ?? {label: cluster.verdict, color: '#ffffff'};
-        let replace = (text, replacements) => Object.entries(replacements)
+        let replace = (text: string, replacements: Record<string, any>) => Object.entries(replacements)
             .reduce((result, [key, value]) => result.replaceAll(`:${key}`, String(value ?? '-')), text);
-        let escape  = (text) => $('<span>').text(text ?? '').html();
+        let escape  = (text: string | null) => $('<span>').text(text ?? '').html();
 
         let nearest = cluster.nearest_enemy_id === null
             ? texts.nearestNone
@@ -229,11 +243,10 @@ export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
 
     /**
      * Selects just this npc in the npc filter - the change event then re-searches (heatmap + clusters).
-     * @param {Number} npcId
      * @protected
      */
-    _selectNpc(npcId) {
-        let select = $(this.options.filterNpcIdSelector)[0];
+    _selectNpc(npcId: number) {
+        let select = $<HTMLSelectElement>(this.options.filterNpcIdSelector)[0];
         if (select && select.tomselect) {
             select.tomselect.setValue([String(npcId)]);
         } else {

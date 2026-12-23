@@ -2,37 +2,86 @@ import {HEAT_COMBINE_MODE_MAX} from '../../../constants.ts';
 import {StateManager} from '../../../statemanager.ts';
 import {getQueryParams} from '../../../util.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
+import type {CombatLogRouteEnemyResolutionsSearchOptions} from '../search/searchhandlercombatlogrouteenemyresolutions.ts';
 
-/**
- * @typedef {Object} CommonMapsCombatLogRouteEnemyResolutionsOptions
- * @property {Number}   dungeonId
- * @property {Number}   mappingVersionId
- * @property {String}   pageUrl
- * @property {String}   getEnemyResolutionsUrl
- * @property {String}   linesUrl
- * @property {String}   showLinesSelector
- * @property {Object}   linePopupTexts     npc, distance, weighted, route, importedRoute, noRoute
- * @property {String}   groupsUrl
- * @property {String}   showGroupsSelector
- * @property {Object}   verdictColors      verdict key => colour
- * @property {String}   deleteUrl
- * @property {String}   filterMappingVersionIdSelector
- * @property {String}   filterNpcIdSelector
- * @property {String}   filterMetricSelector
- * @property {String}   filterMinDistanceSelector
- * @property {String}   clearButtonSelector
- * @property {String}   summarySelector
- * @property {String}   routesContainerSelector
- * @property {String}   routesListSelector
- * @property {String}   summaryText        :drawn, :total and :max placeholders
- * @property {String[]} dependencies
- */
+/** One match of the enemy resolutions lines endpoint: where it was engaged, and the enemy it resolved to. */
+export interface EnemyResolutionLine {
+    floor_id: number;
+    lat: number;
+    lng: number;
+    enemy_lat: number;
+    enemy_lng: number;
+    distance: number;
+    weighted_distance: number;
+    npc_id: number | null;
+    npc_name: string | null;
+    enemy_id: number;
+    dungeon_route_id: number | null;
+    dungeon_route_public_key: string | null;
+    dungeon_route_url: string | null;
+    /** The deployment the match was imported from; null when it was recorded here. */
+    source: string | null;
+}
 
-/**
- * @property {CommonMapsCombatLogRouteEnemyResolutionsOptions} options
- */
+/** One pack, or enemy without a pack, of the enemy resolutions groups endpoint. */
+export interface EnemyResolutionGroup {
+    floor_id: number;
+    enemy_pack_id: number | null;
+    enemy_pack_group: number | null;
+    enemy_ids: number[];
+    npc_names: string;
+    count: number;
+    route_count: number;
+    route_share: number;
+    engaged_centroid: {lat: number, lng: number};
+    mapped_centroid: {lat: number, lng: number};
+    displacement: number;
+    direction_consistency: number;
+    shape_ratio: number | null;
+    first_seen: string | null;
+    last_seen: string | null;
+    verdict: string;
+    low_volume: boolean;
+    suggestion: string;
+}
+
+interface EnemyResolutionsRequestData {
+    dungeon_id: number;
+    mapping_version_id: number;
+    npc_id?: number[];
+    min_distance?: string;
+}
+
+export interface CommonMapsCombatLogRouteEnemyResolutionsOptions extends CombatLogRouteEnemyResolutionsSearchOptions {
+    dungeonId: number;
+    mappingVersionId: number;
+    pageUrl: string;
+    getEnemyResolutionsUrl: string;
+    linesUrl: string;
+    showLinesSelector: string;
+    linePopupTexts: Record<'npc' | 'distance' | 'weighted' | 'route' | 'importedRoute' | 'noRoute', string>;
+    groupsUrl: string;
+    showGroupsSelector: string;
+    /** By verdict key. */
+    verdictColors: Record<string, string>;
+    deleteUrl: string;
+    filterMappingVersionIdSelector: string;
+    filterNpcIdSelector: string;
+    filterMetricSelector: string;
+    filterMinDistanceSelector: string;
+    clearButtonSelector: string;
+}
+
 export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
-    constructor(id, bladePath, options) {
+    declare options: CommonMapsCombatLogRouteEnemyResolutionsOptions;
+    declare _lines: EnemyResolutionLine[];
+    declare _lineRequestId: number | undefined;
+    declare _lineLayerGroup: L.LayerGroup | undefined;
+    declare _groups: EnemyResolutionGroup[];
+    declare _groupRequestId: number | undefined;
+    declare _groupLayerGroup: L.LayerGroup | undefined;
+
+    constructor(id: string, bladePath: string, options: CommonMapsCombatLogRouteEnemyResolutionsOptions) {
         super(new SearchHandlerCombatLogRouteEnemyResolutions(options), id, bladePath, options);
 
         this.filters = {
@@ -58,7 +107,7 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
         // The map context (enemies, floor unions) is built server-side for the selected mapping version, and so are
         // the per-npc counts in the npc filter - switching is a navigation, not a re-fetch.
         $(this.options.filterMappingVersionIdSelector).on('change', (event) => {
-            this._navigateTo(`${this.options.pageUrl}?dungeon_id=${this.options.dungeonId}&mapping_version_id=${$(event.target).val()}`);
+            this._navigateTo(`${this.options.pageUrl}?dungeon_id=${this.options.dungeonId}&mapping_version_id=${$(event.target as HTMLSelectElement).val()}`);
         });
 
         $(this.options.filterNpcIdSelector).on('change', () => this._search());
@@ -90,12 +139,9 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
     }
 
     /**
-     * @param {Object}   options
-     * @param {Object}   queryParameters
-     * @param {string[]} queryParametersUrlBlacklist
      * @protected
      */
-    _search(options = {}, queryParameters = {}, queryParametersUrlBlacklist = []) {
+    _search(options: any = {}, queryParameters: Record<string, any> = {}, queryParametersUrlBlacklist: string[] = []) {
         let npcIds = this._getSelectedNpcIds();
 
         if (npcIds.length > 0) {
@@ -109,15 +155,14 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
     }
 
     /**
-     * @param {Number[]} npcIds
      * @protected
      */
-    _fetchLines(npcIds) {
+    _fetchLines(npcIds: number[]) {
         if (!this.options.linesUrl) {
             return;
         }
 
-        let data = {dungeon_id: this.options.dungeonId, mapping_version_id: this.options.mappingVersionId};
+        let data: EnemyResolutionsRequestData = {dungeon_id: this.options.dungeonId, mapping_version_id: this.options.mappingVersionId};
         if (npcIds.length > 0) {
             data.npc_id = npcIds;
         }
@@ -145,15 +190,14 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
     }
 
     /**
-     * @param {Number[]} npcIds
      * @protected
      */
-    _fetchGroups(npcIds) {
+    _fetchGroups(npcIds: number[]) {
         if (!this.options.groupsUrl) {
             return;
         }
 
-        let data = {dungeon_id: this.options.dungeonId, mapping_version_id: this.options.mappingVersionId};
+        let data: EnemyResolutionsRequestData = {dungeon_id: this.options.dungeonId, mapping_version_id: this.options.mappingVersionId};
         if (npcIds.length > 0) {
             data.npc_id = npcIds;
         }
@@ -186,10 +230,9 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
     }
 
     /**
-     * @returns {L.LayerGroup}
      * @private
      */
-    _getGroupLayerGroup() {
+    _getGroupLayerGroup(): L.LayerGroup {
         if (!this._groupLayerGroup) {
             this._groupLayerGroup = L.layerGroup().addTo(getState().getDungeonMap().leafletMap);
         }
@@ -211,7 +254,7 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
             return;
         }
 
-        let currentFloor = /** @type {{id: Number}|false} */ (getState().getCurrentFloor());
+        let currentFloor = (getState().getCurrentFloor() as {id: number} | false);
         if (!currentFloor) {
             return;
         }
@@ -223,8 +266,8 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
 
             let color   = this.options.verdictColors[group.verdict] ?? '#ffffff';
             let opacity = group.low_volume ? 0.3 : 0.9;
-            let mapped  = /** @type {L.LatLngTuple} */ ([group.mapped_centroid.lat, group.mapped_centroid.lng]);
-            let engaged = /** @type {L.LatLngTuple} */ ([group.engaged_centroid.lat, group.engaged_centroid.lng]);
+            let mapped  = ([group.mapped_centroid.lat, group.mapped_centroid.lng] as L.LatLngTuple);
+            let engaged = ([group.engaged_centroid.lat, group.engaged_centroid.lng] as L.LatLngTuple);
             let popup   = this._getGroupPopupHtml(group);
 
             L.polyline([mapped, engaged], {color: color, weight: 3, opacity: opacity, dashArray: '6 4'})
@@ -239,12 +282,10 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
     }
 
     /**
-     * @param {Object} group
-     * @returns {String}
      * @private
      */
-    _getGroupPopupHtml(group) {
-        let escape = (text) => $('<span>').text(text ?? '').html();
+    _getGroupPopupHtml(group: EnemyResolutionGroup): string {
+        let escape = (text: string | null) => $('<span>').text(text ?? '').html();
         let color  = this.options.verdictColors[group.verdict] ?? '#ffffff';
         let title  = group.enemy_pack_id === null
             ? lang.get('js.enemy_resolution_group_enemy', {id: group.enemy_ids[0]})
@@ -270,10 +311,9 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
     }
 
     /**
-     * @returns {L.LayerGroup}
      * @private
      */
-    _getLineLayerGroup() {
+    _getLineLayerGroup(): L.LayerGroup {
         if (!this._lineLayerGroup) {
             this._lineLayerGroup = L.layerGroup().addTo(getState().getDungeonMap().leafletMap);
         }
@@ -295,7 +335,7 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
             return;
         }
 
-        let currentFloor = /** @type {{id: Number}|false} */ (getState().getCurrentFloor());
+        let currentFloor = (getState().getCurrentFloor() as {id: number} | false);
         if (!currentFloor) {
             return;
         }
@@ -316,24 +356,21 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
     }
 
     /**
-     * @param {Number} severity 0..1
-     * @returns {String}
+     * @param severity 0..1
      * @private
      */
-    _getLineColor(severity) {
+    _getLineColor(severity: number): string {
         // Same reading as the heatmap underneath: yellow is bad, red is worse
         return severity >= 0.8 ? '#e74c3c' : (severity >= 0.5 ? '#e67e22' : '#f1c40f');
     }
 
     /**
-     * @param {Object} line
-     * @returns {String}
      * @private
      */
-    _getLinePopupHtml(line) {
+    _getLinePopupHtml(line: EnemyResolutionLine): string {
         let texts   = this.options.linePopupTexts;
-        let escape  = (text) => $('<span>').text(text ?? '').html();
-        let replace = (text, replacements) => Object.entries(replacements)
+        let escape  = (text: string | null) => $('<span>').text(text ?? '').html();
+        let replace = (text: string, replacements: Record<string, any>) => Object.entries(replacements)
             .reduce((result, [key, value]) => result.replaceAll(`:${key}`, escape(value ?? '-')), text);
 
         let rows = [
@@ -361,10 +398,9 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
     }
 
     /**
-     * @param {String} url
      * @protected
      */
-    _navigateTo(url) {
+    _navigateTo(url: string) {
         window.location.href = url;
     }
 
@@ -384,7 +420,7 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
             return;
         }
 
-        let select = $(this.options.filterNpcIdSelector)[0];
+        let select = $<HTMLSelectElement>(this.options.filterNpcIdSelector)[0];
         if (!select) {
             return;
         }
@@ -398,10 +434,9 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
     }
 
     /**
-     * @returns {Number[]}
      * @private
      */
-    _getSelectedNpcIds() {
+    _getSelectedNpcIds(): number[] {
         let selectedVals = $(this.options.filterNpcIdSelector).val();
 
         return selectedVals

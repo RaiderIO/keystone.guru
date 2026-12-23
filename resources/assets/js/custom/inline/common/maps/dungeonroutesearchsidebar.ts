@@ -6,58 +6,66 @@ import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.ts'
 import {getEnemyMapObjectGroup, getHandlebarsDefaultVariables} from '../../../util.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
 import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.js';
-import {CommonMapsDungeonRouteCompare} from './dungeonroutecompare.js';
+import {CommonMapsDungeonRouteCompare} from './dungeonroutecompare.ts';
+import type {DungeonRouteProperties} from '../../../mapcontext/mapcontextdungeonroute.ts';
+import type {SearchHandlerDungeonRouteSearchOptions} from '../search/searchhandlerdungeonroutesearch.ts';
 
-/**
- * @typedef {Object} DungeonRouteSearchOptions
- * @property {String} stateCookie
- * @property {Number} defaultState
- * @property {Boolean} hideOnMove
- * @property {String} currentFiltersSelector
- * @property {String} loaderSelector
- *
- * @property {String} keyLevelSelector
- * @property {Number} keyLevelMin
- * @property {Number} keyLevelMax
- *
- * @property {String} enabledStateCookie
- * @property {String} enabledStateSelector
- *
- * @property {String} filterKeyLevelSelector
- * @property {String} filterTitleSelector
- * @property {String} filterUsernameSelector
- *
- * @property {String} filterCookiePrefix
- *
- * @property {String} sidebarSelector
- * @property {String} sidebarToggleSelector
- * @property {String} sidebarScrollSelector
- * @property {String} sidebarSearchResultSelector
- * @property {String} fallbackImageBaseUrl
- * @property {String} anchor
- * @property {String} edit
- *
- * @property {String[]} filterCollapseNames
- *
- * @property {DungeonRouteSearchRouteCompareOptions} [routeCompare] Present when several routes may be shown together
- */
+export interface DungeonRouteSearchOptions extends SearchHandlerDungeonRouteSearchOptions {
+    stateCookie: string;
+    defaultState: number;
+    hideOnMove: boolean;
+    currentFiltersSelector: string;
+    loaderSelector: string;
+    keyLevelMin: number;
+    keyLevelMax: number;
+    enabledStateCookie: string;
+    enabledStateSelector: string;
+    filterKeyLevelSelector: string;
+    filterTitleSelector: string;
+    filterUsernameSelector: string;
+    filterCookiePrefix: string;
+    sidebarSelector: string;
+    sidebarToggleSelector: string;
+    sidebarScrollSelector: string;
+    sidebarSearchResultSelector: string;
+    fallbackImageBaseUrl: string;
+    anchor: string;
+    edit: boolean;
+    filterCollapseNames: string[];
+    /** Present when several routes may be shown together */
+    routeCompare?: DungeonRouteSearchRouteCompareOptions;
+}
 
-/**
- * @typedef {Object} DungeonRouteSearchRouteCompareOptions
- * @property {Number} maxRoutes
- * @property {Number} mappingVersionId Only routes on the page's mapping version may be shown together
- * @property {String} compareUrl The compare page, with compareUrlRouteKeys in place of the routes' public keys
- * @property {String} compareUrlRouteKeys
- * @property {String} hiddenQueryParameter The compare page's query parameter naming the routes switched off
- * @property {String} compareLinkSelector The link to the compare page of the ticked routes, hidden while fewer than
- * two are ticked
- */
+export interface DungeonRouteSearchRouteCompareOptions {
+    maxRoutes: number;
+    /** Only routes on the page's mapping version may be shown together */
+    mappingVersionId: number;
+    /** The compare page, with compareUrlRouteKeys in place of the routes' public keys */
+    compareUrl: string;
+    compareUrlRouteKeys: string;
+    /** The compare page's query parameter naming the routes switched off */
+    hiddenQueryParameter: string;
+    /** The link to the compare page of the ticked routes, hidden while fewer than two are ticked */
+    compareLinkSelector: string;
+}
 
-/**
- * @property {DungeonRouteSearchOptions} options
- */
 export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
-    constructor(id, bladePath, options) {
+    declare options: DungeonRouteSearchOptions;
+    declare sidebar: Sidebar;
+    declare initializing: boolean;
+    declare _draggable: null;
+    declare map: DungeonMap;
+    declare enemySelectionMapState: DungeonRouteSearchEnemySelection;
+    /** By public key. */
+    declare dungeonRouteCache: Record<string, DungeonRouteProperties>;
+    declare selectedPublicKey: string | null;
+    declare enabled: boolean;
+    declare routeCompare: DungeonRouteSearchRouteCompareOptions | null;
+    declare selectedPublicKeys: string[];
+    declare routeOverlayManager: RouteOverlayManager | null;
+    declare _loadingPublicKeys: Record<string, boolean>;
+
+    constructor(id: string, bladePath: string, options: DungeonRouteSearchOptions) {
         super(new SearchHandlerDungeonRouteSearch(options), id, bladePath, options);
 
         this.sidebar = new Sidebar(options);
@@ -79,18 +87,17 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
         };
 
         this.dungeonRouteCache = {};
-        /** @type {String|null} The public key of the route picked in the search results */
+        /** The public key of the route picked in the search results */
         this.selectedPublicKey = null;
-        /** @type {Boolean} Whether the picked route is shown on the map */
+        /** Whether the picked route is shown on the map */
         this.enabled = true;
 
-        /** @type {DungeonRouteSearchRouteCompareOptions|null} */
         this.routeCompare = this.options.routeCompare ?? null;
-        /** @type {String[]} While several routes may be shown: the picked ones, in the order they were picked */
+        /** While several routes may be shown: the picked ones, in the order they were picked */
         this.selectedPublicKeys = [];
-        /** @type {RouteOverlayManager|null} Draws the picked routes once more than one is picked */
+        /** Draws the picked routes once more than one is picked */
         this.routeOverlayManager = null;
-        /** @type {Object.<String, Boolean>} The routes whose map context is being fetched */
+        /** The routes whose map context is being fetched */
         this._loadingPublicKeys = {};
 
         this._setupFilterCollapseCookies();
@@ -126,8 +133,8 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
     activate() {
         // Set the filter values prior to activating them (can't do this before since the map won't be initialized)
         let enemyMapObjectGroup = getEnemyMapObjectGroup();
-        this.filters.includedEnemies.enemyMapObjectGroup = enemyMapObjectGroup;
-        this.filters.excludedEnemies.enemyMapObjectGroup = enemyMapObjectGroup;
+        (this.filters.includedEnemies as SearchFilterIncludedEnemies).enemyMapObjectGroup = enemyMapObjectGroup;
+        (this.filters.excludedEnemies as SearchFilterExcludedEnemies).enemyMapObjectGroup = enemyMapObjectGroup;
 
         super.activate();
         console.assert(this instanceof CommonMapsDungeonRouteSearchSidebar, 'this is not a CommonMapsDungeonRouteSearchSidebar', this);
@@ -152,7 +159,7 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
 
         this.sidebar.activate();
 
-        if (this.options.defaultState > 1 && $('#map').width() > this.options.defaultState) {
+        if (this.options.defaultState > 1 && $('#map').width()! > this.options.defaultState) {
             this.sidebar.showSidebar();
         }
 
@@ -167,16 +174,13 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
     }
 
     /**
-     * @param {DungeonMap} map
-     * @param {Number} maxRoutes
-     * @returns {RouteOverlayManager}
      * @protected
      */
-    _createRouteOverlayManager(map, maxRoutes) {
+    _createRouteOverlayManager(map: DungeonMap, maxRoutes: number): RouteOverlayManager {
         return new RouteOverlayManager(map, maxRoutes);
     }
 
-    searchWithFilters(filters) {
+    searchWithFilters(filters: Record<string, string>) {
         this._restoreFiltersFromQueryParams(filters);
 
         this._search();
@@ -188,10 +192,10 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
 
     /**
      * Triggered when an enemy was selected by the user when edit mode was enabled.
-     * @param {{data: {enemy: SearchEnemy, ignorePackBuddies: boolean}}} enemySelectedEvent The event that was triggered when an enemy was selected (or de-selected).
+     * @param enemySelectedEvent The event that was triggered when an enemy was selected (or de-selected).
      * Will add/remove the enemy to the list to be redrawn.
      */
-    _enemySelected(enemySelectedEvent) {
+    _enemySelected(enemySelectedEvent: {data: {enemy: SearchEnemy, ignorePackBuddies: boolean}}) {
         let enemy = enemySelectedEvent.data.enemy;
         let ignorePackBuddies = enemySelectedEvent.data.ignorePackBuddies;
         console.assert(enemy instanceof Enemy, 'enemy is not an Enemy', enemy);
@@ -206,7 +210,7 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
                 // If we should couple the enemy in addition to our own..
                 if (packBuddy.enemy_pack_id === enemy.enemy_pack_id) {
                     // Remove it too if we should
-                    this._toggleEnemy(/** @type {SearchEnemy} */ (packBuddy));
+                    this._toggleEnemy((packBuddy as SearchEnemy));
                 }
             }
         } else {
@@ -217,10 +221,9 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
     /**
      * Cycles the enemy through normal, included and excluded.
      *
-     * @param {SearchEnemy} enemy
      * @private
      */
-    _toggleEnemy(enemy) {
+    _toggleEnemy(enemy: SearchEnemy) {
         if (!enemy.isIncluded() && !enemy.isExcluded()) {
             enemy.setIncluded(true);
         } else if (enemy.isIncluded()) {
@@ -235,10 +238,9 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
      * Shows or hides the route picked in the search results on the map. The pick itself is kept, so enabling the
      * search again brings that route back.
      *
-     * @param {Boolean} enabled
      * @private
      */
-    _toggleDungeonRouteSearch(enabled) {
+    _toggleDungeonRouteSearch(enabled: boolean) {
         console.assert(this instanceof CommonMapsDungeonRouteSearchSidebar, 'this is not a CommonMapsDungeonRouteSearchSidebar', this);
         this.enabled = enabled;
 
@@ -256,7 +258,7 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
         if (enabled) {
             this._showDungeonRoute(this.selectedPublicKey);
         } else {
-            /** @type {MapContextDungeonRouteSearch} */ (getState().getMapContext()).setDungeonRoute(null);
+            (getState().getMapContext() as MapContextDungeonRouteSearch).setDungeonRoute(null);
         }
     }
 
@@ -270,7 +272,7 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
         let self = this;
 
         super._search({
-            success: function (response, textStatus, xhr) {
+            success: function (response: Record<string, any>[], textStatus: string, xhr: JQuery.jqXHR) {
                 self._renderSearchResults(xhr.status === 200 ? response : null);
             },
         }, {}, ['dungeonId']);
@@ -280,10 +282,10 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
      * Renders the found routes as the rows of the route picker, with a radio to show one of them on the map, or a
      * checkbox per route when several may be shown together.
      *
-     * @param {Object[]|null} rows The found routes, shaped as /ajax/routes rows; null when none were found.
+     * @param rows The found routes, shaped as /ajax/routes rows; null when none were found.
      * @private
      */
-    _renderSearchResults(rows) {
+    _renderSearchResults(rows: Record<string, any>[] | null) {
         let self = this;
         let $searchResultsContainer = $(this.options.sidebarSearchResultSelector);
         let template = Handlebars.templates['map_sidebar_dungeon_route_search_results'];
@@ -312,10 +314,9 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
     /**
      * Properly activates search results and loads the correct dungeon route if applicable.
      *
-     * @param $searchResultsContainer
      * @private
      */
-    _activateSearchResults($searchResultsContainer) {
+    _activateSearchResults($searchResultsContainer: JQuery) {
         console.assert(this instanceof CommonMapsDungeonRouteSearchSidebar, 'this is not a CommonMapsDungeonRouteSearchSidebar', this);
 
         let self = this;
@@ -344,11 +345,11 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
     }
 
     /**
-     * @param {Object} row One of the found routes
-     * @returns {Object} The variables of the row's input in the dungeonroute_picker_row template
+     * @param row One of the found routes
+     * @returns The variables of the row's input in the dungeonroute_picker_row template
      * @private
      */
-    _getRowInputTemplateData(row) {
+    _getRowInputTemplateData(row: Record<string, any>): object {
         if (this.routeCompare === null) {
             return {is_radio: true, input_name: 'dungeonroute_search_route'};
         }
@@ -366,10 +367,9 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
     /**
      * Lets each row be picked on its own, and keeps the picked routes that were found again.
      *
-     * @param {JQuery} $searchResultsContainer
      * @private
      */
-    _activateSelectableSearchResults($searchResultsContainer) {
+    _activateSelectableSearchResults($searchResultsContainer: JQuery) {
         let self = this;
 
         $searchResultsContainer.find('.route_picker_checkbox:not(:disabled)').on('click', function (event) {
@@ -388,12 +388,11 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
     }
 
     /**
-     * @param {JQuery} $row
-     * @param {JQuery.ClickEvent} event The click on the row's checkbox
+     * @param event The click on the row's checkbox
      * @private
      */
-    _toggleSelectedRoute($row, event) {
-        let publicKey = $row.attr('data-public-key');
+    _toggleSelectedRoute($row: JQuery, event: JQuery.ClickEvent) {
+        let publicKey = $row.attr('data-public-key')!;
         let index = this.selectedPublicKeys.indexOf(publicKey);
 
         if (index !== -1) {
@@ -412,11 +411,10 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
     }
 
     /**
-     * @returns {Number}
      * @private
      */
-    _getMaxRoutes() {
-        return Math.min(this.routeCompare.maxRoutes, c.map.routeOverlay.slots.length);
+    _getMaxRoutes(): number {
+        return Math.min(this.routeCompare!.maxRoutes, c.map.routeOverlay.slots.length);
     }
 
     /**
@@ -426,7 +424,7 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
         let selectedPublicKeys = this.selectedPublicKeys;
 
         $(this.options.sidebarSearchResultSelector).find('.route_picker_row').each(function () {
-            let isSelected = selectedPublicKeys.includes($(this).attr('data-public-key'));
+            let isSelected = selectedPublicKeys.includes($(this).attr('data-public-key')!);
             $(this).toggleClass('route_picker_row_selected', isSelected);
             $(this).find('.route_picker_checkbox').prop('checked', isSelected);
         });
@@ -439,7 +437,7 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
      * @private
      */
     _showSelectedRoutes() {
-        let mapContext = /** @type {MapContextDungeonRouteSearch} */ (getState().getMapContext());
+        let mapContext = (getState().getMapContext() as MapContextDungeonRouteSearch);
         let manager = this.routeOverlayManager;
         let publicKeys = this.selectedPublicKeys;
 
@@ -485,17 +483,17 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
     _refreshCompareLink() {
         let url = this._getCompareUrl();
 
-        $(this.routeCompare.compareLinkSelector)
+        $(this.routeCompare!.compareLinkSelector)
             .prop('hidden', url === null)
             .attr('href', url ?? '#');
     }
 
     /**
-     * @returns {String|null} The compare page of the ticked routes, in the order of their colours, with the ones
+     * @returns The compare page of the ticked routes, in the order of their colours, with the ones
      * switched off in the legend named as hidden; null while fewer than two are ticked
      * @private
      */
-    _getCompareUrl() {
+    _getCompareUrl(): string | null {
         let selectedPublicKeys = this.selectedPublicKeys;
         if (selectedPublicKeys.length < 2) {
             return null;
@@ -507,18 +505,17 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
         // A route still being fetched has no colour yet, and goes last
         let publicKeys = overlayPublicKeys.concat(selectedPublicKeys.filter(publicKey => !overlayPublicKeys.includes(publicKey)));
 
-        let url = this.routeCompare.compareUrl.replace(this.routeCompare.compareUrlRouteKeys, publicKeys.join(','));
+        let url = this.routeCompare!.compareUrl.replace(this.routeCompare!.compareUrlRouteKeys, publicKeys.join(','));
         let hiddenPublicKeys = overlays.filter(overlay => !overlay.isVisible()).map(overlay => overlay.getPublicKey());
 
         return hiddenPublicKeys.length === 0 ? url :
-            CommonMapsDungeonRouteCompare.getUrlWithHiddenPublicKeys(url, this.routeCompare.hiddenQueryParameter, hiddenPublicKeys);
+            CommonMapsDungeonRouteCompare.getUrlWithHiddenPublicKeys(url, this.routeCompare!.hiddenQueryParameter, hiddenPublicKeys);
     }
 
     /**
-     * @param {String} publicKey
      * @private
      */
-    _fetchDungeonRoute(publicKey) {
+    _fetchDungeonRoute(publicKey: string) {
         if (this._loadingPublicKeys[publicKey]) {
             return;
         }
@@ -550,11 +547,9 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
 
     /**
      *
-     * @param {JQuery|null} $row
-     * @param {boolean} force
      * @private
      */
-    _loadDungeonRoute($row, force = false) {
+    _loadDungeonRoute($row: JQuery | null, force: boolean = false) {
         let publicKey = $row?.attr('data-public-key') ?? null;
         let unset = this.selectedPublicKey === publicKey && !force;
 
@@ -564,13 +559,13 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
 
         if (publicKey === null || unset) {
             this.selectedPublicKey = null;
-            /** @type {MapContextDungeonRouteSearch} */ (getState().getMapContext()).setDungeonRoute(null);
+            (getState().getMapContext() as MapContextDungeonRouteSearch).setDungeonRoute(null);
             return;
         }
 
         this.selectedPublicKey = publicKey;
-        $row.addClass('route_picker_row_selected');
-        $row.find('.route_picker_checkbox').prop('checked', true);
+        $row!.addClass('route_picker_row_selected');
+        $row!.find('.route_picker_checkbox').prop('checked', true);
 
         if (this.enabled) {
             this._showDungeonRoute(publicKey);
@@ -580,11 +575,10 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
     /**
      * Shows a route on the map, fetching its map context the first time.
      *
-     * @param {String} publicKey
      * @private
      */
-    _showDungeonRoute(publicKey) {
-        let mapContext = /** @type {MapContextDungeonRouteSearch} */ (getState().getMapContext());
+    _showDungeonRoute(publicKey: string) {
+        let mapContext = (getState().getMapContext() as MapContextDungeonRouteSearch);
 
         if (this.dungeonRouteCache[publicKey]) {
             mapContext.setDungeonRoute(this.dungeonRouteCache[publicKey]);

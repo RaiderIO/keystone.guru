@@ -260,33 +260,33 @@ import type * as inlineCommonGeneralMenuItemsAnchor from '../custom/inline/commo
 import type * as inlineCommonGeneralSiteHeader from '../custom/inline/common/general/siteheader.ts';
 import type * as inlineCommonGroupAffixes from '../custom/inline/common/group/affixes.ts';
 import type * as inlineCommonGroupComposition from '../custom/inline/common/group/composition.js';
-import type * as inlineCommonMapsAdminEditSidebar from '../custom/inline/common/maps/admineditsidebar.js';
-import type * as inlineCommonMapsCombatLogRouteEnemyFailures from '../custom/inline/common/maps/combatlogrouteenemyfailures.js';
-import type * as inlineCommonMapsCombatLogRouteEnemyResolutions from '../custom/inline/common/maps/combatlogrouteenemyresolutions.js';
-import type * as inlineCommonMapsCopyMdtString from '../custom/inline/common/maps/copymdtstring.js';
-import type * as inlineCommonMapsDungeonRouteCompare from '../custom/inline/common/maps/dungeonroutecompare.js';
-import type * as inlineCommonMapsDungeonRouteSearchSidebar from '../custom/inline/common/maps/dungeonroutesearchsidebar.js';
+import type * as inlineCommonMapsAdminEditSidebar from '../custom/inline/common/maps/admineditsidebar.ts';
+import type * as inlineCommonMapsCombatLogRouteEnemyFailures from '../custom/inline/common/maps/combatlogrouteenemyfailures.ts';
+import type * as inlineCommonMapsCombatLogRouteEnemyResolutions from '../custom/inline/common/maps/combatlogrouteenemyresolutions.ts';
+import type * as inlineCommonMapsCopyMdtString from '../custom/inline/common/maps/copymdtstring.ts';
+import type * as inlineCommonMapsDungeonRouteCompare from '../custom/inline/common/maps/dungeonroutecompare.ts';
+import type * as inlineCommonMapsDungeonRouteSearchSidebar from '../custom/inline/common/maps/dungeonroutesearchsidebar.ts';
 import type * as inlineCommonMapsEditsidebarPullworkbench from '../custom/inline/common/maps/editsidebar/pullworkbench.js';
-import type * as inlineCommonMapsEditsidebarSettingstab from '../custom/inline/common/maps/editsidebar/settingstab.js';
-import type * as inlineCommonMapsEditsidebarSettingstabmap from '../custom/inline/common/maps/editsidebar/settingstabmap.js';
-import type * as inlineCommonMapsEditsidebarSettingstabpull from '../custom/inline/common/maps/editsidebar/settingstabpull.js';
+import type * as inlineCommonMapsEditsidebarSettingstab from '../custom/inline/common/maps/editsidebar/settingstab.ts';
+import type * as inlineCommonMapsEditsidebarSettingstabmap from '../custom/inline/common/maps/editsidebar/settingstabmap.ts';
+import type * as inlineCommonMapsEditsidebarSettingstabpull from '../custom/inline/common/maps/editsidebar/settingstabpull.ts';
 import type * as inlineCommonMapsEditsidebarSettingstabroute from '../custom/inline/common/maps/editsidebar/settingstabroute.js';
-import type * as inlineCommonMapsEmbedMessageApi from '../custom/inline/common/maps/embedmessageapi.js';
-import type * as inlineCommonMapsEmbedTopBar from '../custom/inline/common/maps/embedtopbar.js';
-import type * as inlineCommonMapsHandlersHeatoptionblurhandler from '../custom/inline/common/maps/handlers/heatoptionblurhandler.js';
-import type * as inlineCommonMapsHandlersHeatoptionmaxhandler from '../custom/inline/common/maps/handlers/heatoptionmaxhandler.js';
-import type * as inlineCommonMapsHandlersHeatoptionmaxzoomhandler from '../custom/inline/common/maps/handlers/heatoptionmaxzoomhandler.js';
-import type * as inlineCommonMapsHandlersHeatoptionminopacityhandler from '../custom/inline/common/maps/handlers/heatoptionminopacityhandler.js';
-import type * as inlineCommonMapsHandlersHeatoptionradiushandler from '../custom/inline/common/maps/handlers/heatoptionradiushandler.js';
-import type * as inlineCommonMapsHeatmapSearchSidebar from '../custom/inline/common/maps/heatmapsearchsidebar.js';
+import type * as inlineCommonMapsEmbedMessageApi from '../custom/inline/common/maps/embedmessageapi.ts';
+import type * as inlineCommonMapsEmbedTopBar from '../custom/inline/common/maps/embedtopbar.ts';
+import type * as inlineCommonMapsHandlersHeatoptionblurhandler from '../custom/inline/common/maps/handlers/heatoptionblurhandler.ts';
+import type * as inlineCommonMapsHandlersHeatoptionmaxhandler from '../custom/inline/common/maps/handlers/heatoptionmaxhandler.ts';
+import type * as inlineCommonMapsHandlersHeatoptionmaxzoomhandler from '../custom/inline/common/maps/handlers/heatoptionmaxzoomhandler.ts';
+import type * as inlineCommonMapsHandlersHeatoptionminopacityhandler from '../custom/inline/common/maps/handlers/heatoptionminopacityhandler.ts';
+import type * as inlineCommonMapsHandlersHeatoptionradiushandler from '../custom/inline/common/maps/handlers/heatoptionradiushandler.ts';
+import type * as inlineCommonMapsHeatmapSearchSidebar from '../custom/inline/common/maps/heatmapsearchsidebar.ts';
 import type * as inlineCommonMapsKillZonesSidebar from '../custom/inline/common/maps/killzonessidebar.js';
-import type * as inlineCommonMapsKillZonesSidebarRowelement from '../custom/inline/common/maps/killzonessidebar/rowelement.js';
-import type * as inlineCommonMapsKillZonesSidebarRowelementfloorswitch from '../custom/inline/common/maps/killzonessidebar/rowelementfloorswitch.js';
+import type * as inlineCommonMapsKillZonesSidebarRowelement from '../custom/inline/common/maps/killzonessidebar/rowelement.ts';
+import type * as inlineCommonMapsKillZonesSidebarRowelementfloorswitch from '../custom/inline/common/maps/killzonessidebar/rowelementfloorswitch.ts';
 import type * as inlineCommonMapsKillZonesSidebarRowelementkillzone from '../custom/inline/common/maps/killzonessidebar/rowelementkillzone.js';
 import type * as inlineCommonMapsMap from '../custom/inline/common/maps/map.js';
-import type * as inlineCommonMapsRouteLegend from '../custom/inline/common/maps/routelegend.js';
-import type * as inlineCommonMapsSidebar from '../custom/inline/common/maps/sidebar.js';
-import type * as inlineCommonMapsSidebarnavigation from '../custom/inline/common/maps/sidebarnavigation.js';
+import type * as inlineCommonMapsRouteLegend from '../custom/inline/common/maps/routelegend.ts';
+import type * as inlineCommonMapsSidebar from '../custom/inline/common/maps/sidebar.ts';
+import type * as inlineCommonMapsSidebarnavigation from '../custom/inline/common/maps/sidebarnavigation.ts';
 import type * as inlineCommonModalMappingVersion from '../custom/inline/common/modal/mappingversion.ts';
 import type * as inlineCommonModalMdtImportOverwrite from '../custom/inline/common/modal/mdtimportoverwrite.ts';
 import type * as inlineCommonSearchFiltersFilter from '../custom/inline/common/search/filters/filter.ts';
@@ -1697,27 +1697,27 @@ declare global {
     var CommonGroupComposition: typeof inlineCommonGroupComposition.CommonGroupComposition;
     type CommonGroupComposition = inlineCommonGroupComposition.CommonGroupComposition;
 
-    // inline/common/maps/admineditsidebar.js
+    // inline/common/maps/admineditsidebar.ts
     var CommonMapsAdminEditSidebar: typeof inlineCommonMapsAdminEditSidebar.CommonMapsAdminEditSidebar;
     type CommonMapsAdminEditSidebar = inlineCommonMapsAdminEditSidebar.CommonMapsAdminEditSidebar;
 
-    // inline/common/maps/combatlogrouteenemyfailures.js
+    // inline/common/maps/combatlogrouteenemyfailures.ts
     var CommonMapsCombatLogRouteEnemyFailures: typeof inlineCommonMapsCombatLogRouteEnemyFailures.CommonMapsCombatLogRouteEnemyFailures;
     type CommonMapsCombatLogRouteEnemyFailures = inlineCommonMapsCombatLogRouteEnemyFailures.CommonMapsCombatLogRouteEnemyFailures;
 
-    // inline/common/maps/combatlogrouteenemyresolutions.js
+    // inline/common/maps/combatlogrouteenemyresolutions.ts
     var CommonMapsCombatLogRouteEnemyResolutions: typeof inlineCommonMapsCombatLogRouteEnemyResolutions.CommonMapsCombatLogRouteEnemyResolutions;
     type CommonMapsCombatLogRouteEnemyResolutions = inlineCommonMapsCombatLogRouteEnemyResolutions.CommonMapsCombatLogRouteEnemyResolutions;
 
-    // inline/common/maps/copymdtstring.js
+    // inline/common/maps/copymdtstring.ts
     var CommonMapsCopyMdtString: typeof inlineCommonMapsCopyMdtString.CommonMapsCopyMdtString;
     type CommonMapsCopyMdtString = inlineCommonMapsCopyMdtString.CommonMapsCopyMdtString;
 
-    // inline/common/maps/dungeonroutecompare.js
+    // inline/common/maps/dungeonroutecompare.ts
     var CommonMapsDungeonRouteCompare: typeof inlineCommonMapsDungeonRouteCompare.CommonMapsDungeonRouteCompare;
     type CommonMapsDungeonRouteCompare = inlineCommonMapsDungeonRouteCompare.CommonMapsDungeonRouteCompare;
 
-    // inline/common/maps/dungeonroutesearchsidebar.js
+    // inline/common/maps/dungeonroutesearchsidebar.ts
     var CommonMapsDungeonRouteSearchSidebar: typeof inlineCommonMapsDungeonRouteSearchSidebar.CommonMapsDungeonRouteSearchSidebar;
     type CommonMapsDungeonRouteSearchSidebar = inlineCommonMapsDungeonRouteSearchSidebar.CommonMapsDungeonRouteSearchSidebar;
 
@@ -1725,15 +1725,15 @@ declare global {
     var PullWorkBench: typeof inlineCommonMapsEditsidebarPullworkbench.PullWorkBench;
     type PullWorkBench = inlineCommonMapsEditsidebarPullworkbench.PullWorkBench;
 
-    // inline/common/maps/editsidebar/settingstab.js
+    // inline/common/maps/editsidebar/settingstab.ts
     var SettingsTab: typeof inlineCommonMapsEditsidebarSettingstab.SettingsTab;
     type SettingsTab = inlineCommonMapsEditsidebarSettingstab.SettingsTab;
 
-    // inline/common/maps/editsidebar/settingstabmap.js
+    // inline/common/maps/editsidebar/settingstabmap.ts
     var SettingsTabMap: typeof inlineCommonMapsEditsidebarSettingstabmap.SettingsTabMap;
     type SettingsTabMap = inlineCommonMapsEditsidebarSettingstabmap.SettingsTabMap;
 
-    // inline/common/maps/editsidebar/settingstabpull.js
+    // inline/common/maps/editsidebar/settingstabpull.ts
     var SettingsTabPull: typeof inlineCommonMapsEditsidebarSettingstabpull.SettingsTabPull;
     type SettingsTabPull = inlineCommonMapsEditsidebarSettingstabpull.SettingsTabPull;
 
@@ -1741,35 +1741,35 @@ declare global {
     var SettingsTabRoute: typeof inlineCommonMapsEditsidebarSettingstabroute.SettingsTabRoute;
     type SettingsTabRoute = inlineCommonMapsEditsidebarSettingstabroute.SettingsTabRoute;
 
-    // inline/common/maps/embedmessageapi.js
+    // inline/common/maps/embedmessageapi.ts
     var CommonMapsEmbedMessageApi: typeof inlineCommonMapsEmbedMessageApi.CommonMapsEmbedMessageApi;
     type CommonMapsEmbedMessageApi = inlineCommonMapsEmbedMessageApi.CommonMapsEmbedMessageApi;
 
-    // inline/common/maps/embedtopbar.js
+    // inline/common/maps/embedtopbar.ts
     var CommonMapsEmbedTopBar: typeof inlineCommonMapsEmbedTopBar.CommonMapsEmbedTopBar;
     type CommonMapsEmbedTopBar = inlineCommonMapsEmbedTopBar.CommonMapsEmbedTopBar;
 
-    // inline/common/maps/handlers/heatoptionblurhandler.js
+    // inline/common/maps/handlers/heatoptionblurhandler.ts
     var HeatOptionBlurHandler: typeof inlineCommonMapsHandlersHeatoptionblurhandler.HeatOptionBlurHandler;
     type HeatOptionBlurHandler = inlineCommonMapsHandlersHeatoptionblurhandler.HeatOptionBlurHandler;
 
-    // inline/common/maps/handlers/heatoptionmaxhandler.js
+    // inline/common/maps/handlers/heatoptionmaxhandler.ts
     var HeatOptionMaxHandler: typeof inlineCommonMapsHandlersHeatoptionmaxhandler.HeatOptionMaxHandler;
     type HeatOptionMaxHandler = inlineCommonMapsHandlersHeatoptionmaxhandler.HeatOptionMaxHandler;
 
-    // inline/common/maps/handlers/heatoptionmaxzoomhandler.js
+    // inline/common/maps/handlers/heatoptionmaxzoomhandler.ts
     var HeatOptionMaxZoomHandler: typeof inlineCommonMapsHandlersHeatoptionmaxzoomhandler.HeatOptionMaxZoomHandler;
     type HeatOptionMaxZoomHandler = inlineCommonMapsHandlersHeatoptionmaxzoomhandler.HeatOptionMaxZoomHandler;
 
-    // inline/common/maps/handlers/heatoptionminopacityhandler.js
+    // inline/common/maps/handlers/heatoptionminopacityhandler.ts
     var HeatOptionMinOpacityHandler: typeof inlineCommonMapsHandlersHeatoptionminopacityhandler.HeatOptionMinOpacityHandler;
     type HeatOptionMinOpacityHandler = inlineCommonMapsHandlersHeatoptionminopacityhandler.HeatOptionMinOpacityHandler;
 
-    // inline/common/maps/handlers/heatoptionradiushandler.js
+    // inline/common/maps/handlers/heatoptionradiushandler.ts
     var HeatOptionRadiusHandler: typeof inlineCommonMapsHandlersHeatoptionradiushandler.HeatOptionRadiusHandler;
     type HeatOptionRadiusHandler = inlineCommonMapsHandlersHeatoptionradiushandler.HeatOptionRadiusHandler;
 
-    // inline/common/maps/heatmapsearchsidebar.js
+    // inline/common/maps/heatmapsearchsidebar.ts
     var CommonMapsHeatmapSearchSidebar: typeof inlineCommonMapsHeatmapSearchSidebar.CommonMapsHeatmapSearchSidebar;
     type CommonMapsHeatmapSearchSidebar = inlineCommonMapsHeatmapSearchSidebar.CommonMapsHeatmapSearchSidebar;
 
@@ -1777,11 +1777,11 @@ declare global {
     var CommonMapsKillZonesSidebar: typeof inlineCommonMapsKillZonesSidebar.CommonMapsKillZonesSidebar;
     type CommonMapsKillZonesSidebar = inlineCommonMapsKillZonesSidebar.CommonMapsKillZonesSidebar;
 
-    // inline/common/maps/killzonessidebar/rowelement.js
+    // inline/common/maps/killzonessidebar/rowelement.ts
     var RowElement: typeof inlineCommonMapsKillZonesSidebarRowelement.RowElement;
     type RowElement = inlineCommonMapsKillZonesSidebarRowelement.RowElement;
 
-    // inline/common/maps/killzonessidebar/rowelementfloorswitch.js
+    // inline/common/maps/killzonessidebar/rowelementfloorswitch.ts
     var RowElementFloorSwitch: typeof inlineCommonMapsKillZonesSidebarRowelementfloorswitch.RowElementFloorSwitch;
     type RowElementFloorSwitch = inlineCommonMapsKillZonesSidebarRowelementfloorswitch.RowElementFloorSwitch;
 
@@ -1793,15 +1793,15 @@ declare global {
     var CommonMapsMap: typeof inlineCommonMapsMap.CommonMapsMap;
     type CommonMapsMap = inlineCommonMapsMap.CommonMapsMap;
 
-    // inline/common/maps/routelegend.js
+    // inline/common/maps/routelegend.ts
     var CommonMapsRouteLegend: typeof inlineCommonMapsRouteLegend.CommonMapsRouteLegend;
     type CommonMapsRouteLegend = inlineCommonMapsRouteLegend.CommonMapsRouteLegend;
 
-    // inline/common/maps/sidebar.js
+    // inline/common/maps/sidebar.ts
     var Sidebar: typeof inlineCommonMapsSidebar.Sidebar;
     type Sidebar = inlineCommonMapsSidebar.Sidebar;
 
-    // inline/common/maps/sidebarnavigation.js
+    // inline/common/maps/sidebarnavigation.ts
     var SidebarNavigation: typeof inlineCommonMapsSidebarnavigation.SidebarNavigation;
     type SidebarNavigation = inlineCommonMapsSidebarnavigation.SidebarNavigation;
 

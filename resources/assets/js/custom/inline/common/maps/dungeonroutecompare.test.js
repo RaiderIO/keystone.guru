@@ -1,4 +1,4 @@
-import {CommonMapsDungeonRouteCompare} from './dungeonroutecompare.js';
+import {CommonMapsDungeonRouteCompare} from './dungeonroutecompare.ts';
 const {signalsOf} = require('../../../../test/signals');
 // ---------------------------------------------------------------------------
 // The RouteOverlayManager is a fake, handed in through _createRouteOverlayManager(), that keeps the contract the class

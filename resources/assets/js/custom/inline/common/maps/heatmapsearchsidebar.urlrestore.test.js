@@ -14,7 +14,7 @@ import {COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYE
 import {getQueryParams} from '../../../util.ts';
 import {SearchFilter} from '../../common/search/filters/filter.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
-import {CommonMapsHeatmapSearchSidebar} from './heatmapsearchsidebar.js';
+import {CommonMapsHeatmapSearchSidebar} from './heatmapsearchsidebar.ts';
 import {SearchParams} from '../../common/search/searchparams.ts';
 import '../../../../range-slider.ts';
 import {refreshSelectPickers} from '../../../../selectpicker.ts';

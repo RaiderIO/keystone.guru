@@ -1,7 +1,19 @@
+export interface SidebarOptions {
+    /** Of the cookie that remembers whether the sidebar was open. */
+    stateCookie?: string;
+    /** 1 shows the sidebar, 0 hides it, null restores the state from the cookie. */
+    defaultState?: number | null;
+    hideOnMove?: boolean | null;
+    sidebarSelector?: string;
+    sidebarToggleSelector?: string;
+    anchor?: string;
+}
+
 export class Sidebar {
 
+    declare options: SidebarOptions;
 
-    constructor(options) {
+    constructor(options: SidebarOptions) {
         this.options = options;
     }
 
@@ -21,8 +33,8 @@ export class Sidebar {
         }
 
         // Sidebar toggle
-        let $sidebar = $(this.options.sidebarSelector);
-        $(this.options.sidebarToggleSelector).on('click', function () {
+        let $sidebar = $(this.options.sidebarSelector!);
+        $(this.options.sidebarToggleSelector!).on('click', function () {
             // Dismiss
             if ($sidebar.hasClass('active')) {
                 self.hideSidebar();
@@ -54,19 +66,17 @@ export class Sidebar {
 
     /**
      *
-     * @returns {*}
      * @private
      */
-    _getCookieValue() {
+    _getCookieValue(): any {
         return Cookies.get(this.options.stateCookie) ?? this.options.defaultState ?? 1;
     }
 
     /**
      *
-     * @param {Boolean} value
      * @private
      */
-    _setCookie(value) {
+    _setCookie(value: boolean) {
         // Save the state
         Cookies.set(this.options.stateCookie, value ? 1 : 0);
     }
@@ -75,8 +85,8 @@ export class Sidebar {
      * Hides the sidebar from view.
      */
     hideSidebar() {
-        let $sidebar = $(this.options.sidebarSelector);
-        let $sidebarToggle = $(this.options.sidebarToggleSelector);
+        let $sidebar = $(this.options.sidebarSelector!);
+        let $sidebarToggle = $(this.options.sidebarToggleSelector!);
 
         // Hide sidebar
         $sidebar.removeClass('active');
@@ -97,8 +107,8 @@ export class Sidebar {
      * Shows the sidebar.
      */
     showSidebar(ignoreCookie = false) {
-        let $sidebar = $(this.options.sidebarSelector);
-        let $sidebarToggle = $(this.options.sidebarToggleSelector);
+        let $sidebar = $(this.options.sidebarSelector!);
+        let $sidebarToggle = $(this.options.sidebarToggleSelector!);
 
         // Open sidebar
         $sidebar.addClass('active');

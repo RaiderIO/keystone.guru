@@ -9,7 +9,7 @@ import {KillZone} from '../../../../models/killzone.ts';
 import {LiveSessionEnemy} from '../../../../models/livesessionenemy.ts';
 import {getFormattedPercentage, getHandlebarsDefaultVariables, isElementFullyVisible} from '../../../../util.ts';
 import {CommonMapsKillZonesSidebar} from '../killzonessidebar.js';
-import {RowElement} from './rowelement.js';
+import {RowElement} from './rowelement.ts';
 
 export class RowElementKillZone extends RowElement {
 

@@ -1,4 +1,4 @@
-import {SettingsTabPull} from './settingstabpull.js';
+import {SettingsTabPull} from './settingstabpull.ts';
 
 describe('SettingsTabPull.formatHandlerPosition', () => {
     test.each([

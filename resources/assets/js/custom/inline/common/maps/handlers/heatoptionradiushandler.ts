@@ -1,23 +1,27 @@
-export class HeatOptionMaxZoomHandler {
-    constructor(min, max) {
+export class HeatOptionRadiusHandler {
+    declare min: number;
+    declare max: number;
+    declare rangeSlider: any;
+
+    constructor(min: number, max: number) {
         this.min = min;
         this.max = max;
 
         this.rangeSlider = null;
     }
 
-    apply(selector, options) {
+    apply(selector: string, options?: Record<string, any>) {
         this.rangeSlider = $(selector).rangeSlider($.extend({
             grid: true,
             grid_snap: true,
             type: 'single',
             min: this.min,
             max: this.max,
-            step: 0.5,
+            step: 1,
         }, options)).data('rangeSlider');
     }
 
-    update(min, max) {
+    update(min: number, max: number) {
         this.min = min;
         this.max = max;
 

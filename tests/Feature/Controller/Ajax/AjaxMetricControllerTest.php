@@ -90,7 +90,7 @@ final class AjaxMetricControllerTest extends AjaxPublicTestCase
     #[Test]
     public function storeDungeonRoute_givenTheFrontEndFormPayload_storesTheMetric(): void
     {
-        // Arrange - copymdtstring.js posts METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY and METRIC_TAG_MDT_COPY_VIEW form-encoded
+        // Arrange - copymdtstring.ts posts METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY and METRIC_TAG_MDT_COPY_VIEW form-encoded
         $route = DungeonRoute::factory()->create([
             'author_id'          => 1,
             'published_state_id' => PublishedState::ALL[PublishedState::WORLD],

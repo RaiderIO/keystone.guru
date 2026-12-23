@@ -7,7 +7,7 @@
 // ---------------------------------------------------------------------------
 import {getQueryParams} from '../../../util.ts';
 import {SearchFilterPassThrough} from '../search/filters/filterpassthrough.ts';
-import {CommonMapsCombatLogRouteEnemyFailures} from './combatlogrouteenemyfailures.js';
+import {CommonMapsCombatLogRouteEnemyFailures} from './combatlogrouteenemyfailures.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

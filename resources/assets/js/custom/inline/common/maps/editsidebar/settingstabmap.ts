@@ -1,9 +1,13 @@
 import {c, cookieDefaultAttributes} from '../../../../constants.ts';
-import {SettingsTab} from './settingstab.js';
+import {SettingsTab} from './settingstab.ts';
+import type {SettingsTabOptions} from './settingstab.ts';
+import type PickrModule from '@simonwep/pickr';
 
 export class SettingsTabMap extends SettingsTab {
 
-    constructor(options) {
+    declare _colorPicker: PickrModule;
+
+    constructor(options: SettingsTabOptions) {
         super(options);
 
     }
@@ -13,7 +17,7 @@ export class SettingsTabMap extends SettingsTab {
 
         // Setup line weight
         $('#edit_route_freedraw_options_weight').bind('change', function () {
-            let weight = $('#edit_route_freedraw_options_weight :selected').val();
+            let weight = $('#edit_route_freedraw_options_weight :selected').val() as string;
 
             c.map.polyline.defaultWeight = weight;
 
@@ -27,7 +31,7 @@ export class SettingsTabMap extends SettingsTab {
         // Handle changes
         let $editRouteFreedrawOptionsColor = $('#edit_route_freedraw_options_color');
         if ($editRouteFreedrawOptionsColor.length > 0) {
-            this._colorPicker = Pickr.create(/** @type {import('@simonwep/pickr').default.Options} */ ($.extend(true, {}, c.map.colorPickerDefaultOptions, {
+            this._colorPicker = Pickr.create(($.extend(true, {}, c.map.colorPickerDefaultOptions, {
                 el: `#edit_route_freedraw_options_color`,
                 default: Cookies.get('polyline_default_color'),
                 components: {
@@ -35,7 +39,7 @@ export class SettingsTabMap extends SettingsTab {
                         clear: true
                     }
                 }
-            }))).on('save', (color, instance) => {
+            }) as PickrModule.Options)).on('save', (color: PickrModule.HSVaColor | null, instance: PickrModule) => {
                 if (color === null) {
                     Cookies.set('polyline_default_color', null, cookieDefaultAttributes);
                 } else {
@@ -136,9 +140,9 @@ export class SettingsTabMap extends SettingsTab {
         });
     }
 
-    _setSliderValueToDom(context) {
+    _setSliderValueToDom(context: HTMLElement): number {
         let $this = $(context);
-        let value = parseInt($this.val());
+        let value = parseInt($this.val() as string);
         $this.closest('.row').find('.value').text(value);
         return value;
     }

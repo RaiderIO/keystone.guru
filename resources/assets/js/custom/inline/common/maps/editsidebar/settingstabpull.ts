@@ -1,11 +1,27 @@
 import {parseRgba, rgbToHex} from '../../../../colorutil.ts';
 import {c} from '../../../../constants.ts';
 import {getKillZoneMapObjectGroup} from '../../../../util.ts';
-import {SettingsTab} from './settingstab.js';
+import {SettingsTab} from './settingstab.ts';
+import type {SettingsTabOptions} from './settingstab.ts';
+import type PickrModule from '@simonwep/pickr';
+
+export interface SettingsTabPullOptions extends SettingsTabOptions {
+    dungeonroute?: object | null;
+}
+
+interface GrapickHandler {
+    position: number;
+    color: string;
+    getColor(): string;
+    setColor(color: string): void;
+}
 
 export class SettingsTabPull extends SettingsTab {
 
-    constructor(options) {
+    declare options: SettingsTabPullOptions;
+    declare _grapick: any;
+
+    constructor(options: SettingsTabPullOptions) {
         super(options);
 
     }
@@ -20,13 +36,13 @@ export class SettingsTabPull extends SettingsTab {
                 el: '#edit_route_freedraw_options_gradient',
                 colorEl: '<div id="grapick_color_picker" class="handler-color-wrap"></div>'
             });
-            this._grapick.setColorPicker(handler => {
+            this._grapick.setColorPicker((handler: GrapickHandler) => {
                 let defaultColor = self._parseHandlerColor(handler.getColor());
-                Pickr.create(/** @type {import('@simonwep/pickr').default.Options} */ ($.extend(c.map.colorPickerDefaultOptions, {
+                Pickr.create(($.extend(c.map.colorPickerDefaultOptions, {
                     el: `#grapick_color_picker`,
                     // Convert if necessary
                     default: defaultColor
-                }))).on('save', (color, instance) => {
+                }) as PickrModule.Options)).on('save', (color: PickrModule.HSVaColor, instance: PickrModule) => {
                     let newColor = '#' + color.toHEXA().join('');
                     // Apply the new color
                     handler.setColor(newColor);
@@ -48,16 +64,16 @@ export class SettingsTabPull extends SettingsTab {
             }
 
             // Do stuff on change of the gradient
-            let onChange = complete => {
+            let onChange = (complete: unknown) => {
                 // construct pull_gradient string from handlers
-                let pullGradient = [];
+                let pullGradient: string[] = [];
                 for (let i = 0; i < self._grapick.getHandlers().length; i++) {
                     let handler = self._grapick.getHandler(i);
                     pullGradient.push(SettingsTabPull.formatHandlerPosition(handler.position) + ' ' + self._parseHandlerColor(handler.color));
                 }
                 let result = pullGradient.join(',');
 
-                /** @type {MapContextDungeonRoute} */ (getState().getMapContext()).setPullGradient(result);
+                (getState().getMapContext() as MapContextDungeonRoute).setPullGradient(result);
 
                 self._savePullGradientSettings();
             };
@@ -71,7 +87,7 @@ export class SettingsTabPull extends SettingsTab {
                 $('#edit_route_freedraw_options_gradient_apply_to_pulls').hide();
                 $('#edit_route_freedraw_options_gradient_apply_to_pulls_saving').show();
 
-                let killZoneMapObjectGroup = getKillZoneMapObjectGroup();
+                let killZoneMapObjectGroup = getKillZoneMapObjectGroup()!;
 
                 killZoneMapObjectGroup.applyPullGradient(true, function () {
                     $('#edit_route_freedraw_options_gradient_apply_to_pulls').show();
@@ -80,14 +96,14 @@ export class SettingsTabPull extends SettingsTab {
             });
 
             let $alwaysApplyPullGradient = $('#pull_gradient_apply_always');
-            let alwaysApplyPullGradient = /** @type {MapContextDungeonRoute} */ (getState().getMapContext()).getPullGradientApplyAlways();
+            let alwaysApplyPullGradient = (getState().getMapContext() as MapContextDungeonRoute).getPullGradientApplyAlways();
             if (alwaysApplyPullGradient) {
                 $alwaysApplyPullGradient.attr('checked', 'checked');
             } else {
                 $alwaysApplyPullGradient.removeAttr('checked');
             }
             $alwaysApplyPullGradient.bind('change', function () {
-                /** @type {MapContextDungeonRoute} */ (getState().getMapContext()).setPullGradientApplyAlways($(this).is(':checked'));
+                (getState().getMapContext() as MapContextDungeonRoute).setPullGradientApplyAlways($(this).is(':checked'));
 
                 self._savePullGradientSettings();
             });
@@ -97,10 +113,8 @@ export class SettingsTabPull extends SettingsTab {
     /**
      * Formats a handler position as a plain decimal within 0-100. Grapick's drag arithmetic leaves float
      * residue such as 2.220446049250313e-16, which String() would render in exponent notation.
-     * @param {Number} position
-     * @returns {String}
      */
-    static formatHandlerPosition(position) {
+    static formatHandlerPosition(position: number): string {
         let clamped = Math.min(100, Math.max(0, Number(position) || 0));
 
         return clamped.toFixed(4).replace(/\.?0+$/, '');
@@ -108,21 +122,18 @@ export class SettingsTabPull extends SettingsTab {
 
     /**
      * Takes over the gradient as the server stored it, so the next save resends that canonical form.
-     * @param {{pull_gradient: String}|undefined} json
      */
-    static applySavedPullGradient(json) {
+    static applySavedPullGradient(json: {pull_gradient: string} | undefined) {
         if (json && typeof json.pull_gradient === 'string') {
-            /** @type {MapContextDungeonRoute} */ (getState().getMapContext()).setPullGradient(json.pull_gradient);
+            (getState().getMapContext() as MapContextDungeonRoute).setPullGradient(json.pull_gradient);
         }
     }
 
     /**
      * Parses a color from a handler, and return an #FF0000 hex color.
-     * @param handlerColor
-     * @returns {*}
      * @private
      */
-    _parseHandlerColor(handlerColor) {
+    _parseHandlerColor(handlerColor: string): string {
         return handlerColor.indexOf('rgba') === 0 ? rgbToHex(parseRgba(handlerColor)) : handlerColor;
     }
 
@@ -133,11 +144,11 @@ export class SettingsTabPull extends SettingsTab {
     _savePullGradientSettings() {
         $.ajax({
             type: 'POST',
-            url: `/ajax/${/** @type {MapContextDungeonRoute} */ (getState().getMapContext()).getPublicKey()}/pullgradient`,
+            url: `/ajax/${(getState().getMapContext() as MapContextDungeonRoute).getPublicKey()}/pullgradient`,
             dataType: 'json',
             data: {
-                pull_gradient: /** @type {MapContextDungeonRoute} */ (getState().getMapContext()).getPullGradient(),
-                pull_gradient_apply_always: /** @type {MapContextDungeonRoute} */ (getState().getMapContext()).getPullGradientApplyAlways() ? '1' : '0',
+                pull_gradient: (getState().getMapContext() as MapContextDungeonRoute).getPullGradient(),
+                pull_gradient_apply_always: (getState().getMapContext() as MapContextDungeonRoute).getPullGradientApplyAlways() ? '1' : '0',
                 _method: 'PATCH'
             },
             beforeSend: function () {

@@ -203,7 +203,7 @@ describe('StateManager floor state', () => {
     test('getCurrentFloor_givenAFloorIdFromTheDom_stillResolvesTheFloor', () => {
         // The real asymmetry both Number() calls exist for: visibleFloors comes from
         // MapContextBase::toArray() with integer ids, while setFloorId() is fed a STRING by the
-        // floor <select> (sidebarnavigation.js) and the map's floor switch. Model both sides as
+        // floor <select> (sidebarnavigation.ts) and the map's floor switch. Model both sides as
         // strings and the lookup would match without any coercion at all.
         const floor = {id: 2};
         const stateManager = makeStateManager(makeFakeMapContext({visibleFloors: [floor]}));

@@ -1,56 +1,47 @@
 import {COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_SPELL} from '../../../constants.ts';
 import {SearchInlineHeatmapBase} from '../../base/searchinlineheatmapbase.ts';
+import type {HeatmapSearchBaseOptions} from '../../base/searchinlineheatmapbase.ts';
 
-/**
- * @typedef {import('../../base/searchinlineheatmapbase.ts').HeatmapSearchBaseOptions & HeatmapSearchOwnOptions} HeatmapSearchOptions
- */
-
-/**
- * @typedef {Object} HeatmapSearchOwnOptions
- * @property {String} keyLevelSelector
- * @property {Number} keyLevelMin
- * @property {Number} keyLevelMax
- * @property {Number} itemLevelMin
- * @property {Number} itemLevelMax
- * @property {Number} playerDeathsMin
- * @property {Number} playerDeathsMax
- * @property {Number} durationMin
- * @property {Number} durationMax
- *
- * @property {String} filterEventTypeContainerSelector
- * @property {String} filterEventTypeSelector
- * @property {String} filterDataTypeContainerSelector
- * @property {String} filterDataTypeSelector
- * @property {String} filterPlayerSpellsContainerSelector
- * @property {String} filterPlayerSpellsSelector
- * @property {String} filterRegionContainerSelector
- * @property {String} filterRegionSelector
- * @property {String} filterKeyLevelSelector
- * @property {String} filterItemLevelSelector
- * @property {String} filterPlayerDeathsSelector
- * @property {String} filterAffixesSelector
- * @property {String} filterWeeklyAffixGroupsSelector
- * @property {String} filterClassesSelector
- * @property {String} filterSpecializationsSelector
- * @property {String} filterClassesPlayerDeathsContainerSelector
- * @property {String} filterClassesPlayerDeathsSelector
- * @property {String} filterSpecializationsPlayerDeathsContainerSelector
- * @property {String} filterSpecializationsPlayerDeathsSelector
- * @property {String} filterDurationSelector
- */
+export interface HeatmapSearchOptions extends HeatmapSearchBaseOptions {
+    keyLevelMin: number;
+    keyLevelMax: number;
+    itemLevelMin: number;
+    itemLevelMax: number;
+    playerDeathsMin: number;
+    playerDeathsMax: number;
+    durationMin: number;
+    durationMax: number;
+    filterEventTypeContainerSelector: string;
+    filterEventTypeSelector: string;
+    filterDataTypeContainerSelector: string;
+    filterDataTypeSelector: string;
+    filterPlayerSpellsContainerSelector: string;
+    filterPlayerSpellsSelector: string;
+    filterRegionContainerSelector: string;
+    filterRegionSelector: string;
+    filterKeyLevelSelector: string;
+    filterItemLevelSelector: string;
+    filterPlayerDeathsSelector: string;
+    filterAffixesSelector: string;
+    filterWeeklyAffixGroupsSelector: string;
+    filterClassesSelector: string;
+    filterSpecializationsSelector: string;
+    filterClassesPlayerDeathsContainerSelector: string;
+    filterClassesPlayerDeathsSelector: string;
+    filterSpecializationsPlayerDeathsContainerSelector: string;
+    filterSpecializationsPlayerDeathsSelector: string;
+    filterDurationSelector: string;
+}
 
 /**
  * The heatmap sidebar of a dungeon, with the Mythic+ filter set.
- *
- * @extends {SearchInlineHeatmapBase<HeatmapSearchOptions>}
  */
-export class CommonMapsHeatmapSearchSidebar extends SearchInlineHeatmapBase {
+export class CommonMapsHeatmapSearchSidebar extends SearchInlineHeatmapBase<HeatmapSearchOptions> {
 
     /**
-     * @returns {Object<string, SearchFilter>}
      * @protected
      */
-    _createFilters() {
+    _createFilters(): Record<string, SearchFilter> {
         let self = this;
 
         return {

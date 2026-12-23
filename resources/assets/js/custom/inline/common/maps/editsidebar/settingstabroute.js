@@ -1,7 +1,7 @@
 import {c} from '../../../../constants.ts';
 import {VanityKeyField} from '../../../../vanitykeyfield.ts';
 import {KeyLevelHandler} from '../../dungeonroute/handlers/keylevelhandler.ts';
-import {SettingsTab} from './settingstab.js';
+import {SettingsTab} from './settingstab.ts';
 
 export class SettingsTabRoute extends SettingsTab {
 

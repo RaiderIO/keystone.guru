@@ -1,15 +1,17 @@
 import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.ts';
 import {InlineCode} from '../../inlinecode.ts';
+import type {RouteOverlayLegendEntry} from '../../../routeoverlay/routeoverlaymanager.ts';
 
-/** @typedef {import('../../../routeoverlay/routeoverlaymanager.ts').RouteOverlayLegendEntry} RouteOverlayLegendEntry */
-
-/**
- * @typedef {Object} CommonMapsRouteLegendOptions
- * @property {String} legendSelector The legend, which stays hidden while its manager draws no routes
- * @property {String} rowsSelector The list that gets one row per route
- * @property {String} differencesSelector The differences switch; absent in the compact legend
- * @property {Boolean} compact A strip of chips instead of rows: a swatch and a title each, without the switch
- */
+export interface CommonMapsRouteLegendOptions {
+    /** The legend, which stays hidden while its manager draws no routes */
+    legendSelector: string;
+    /** The list that gets one row per route */
+    rowsSelector: string;
+    /** The differences switch; absent in the compact legend */
+    differencesSelector: string;
+    /** A strip of chips instead of rows: a swatch and a title each, without the switch */
+    compact: boolean;
+}
 
 /**
  * The legend of the routes a {@see RouteOverlayManager} draws over the map: one row per route, in slot order, whose
@@ -18,20 +20,21 @@ import {InlineCode} from '../../inlinecode.ts';
  *
  * Picks up the manager the page set on the map before the legend activated; a page that makes its manager later
  * hands it over with {@see setRouteOverlayManager}.
- *
- * @property {CommonMapsRouteLegendOptions} options
  */
 export class CommonMapsRouteLegend extends InlineCode {
-    constructor(id, bladePath, options) {
+    declare options: CommonMapsRouteLegendOptions;
+    declare routeOverlayManager: RouteOverlayManager | null;
+    declare _rowPublicKeys: string[];
+    declare _hoveredPublicKey: string | null;
+    declare _focusedPublicKey: string | null;
+
+    constructor(id: string, bladePath: string, options: CommonMapsRouteLegendOptions) {
         super(id, bladePath, options);
 
-        /** @type {RouteOverlayManager|null} */
         this.routeOverlayManager = null;
-        /** @type {String[]} The routes the rows were built for, in order */
+        /** The routes the rows were built for, in order */
         this._rowPublicKeys = [];
-        /** @type {String|null} */
         this._hoveredPublicKey = null;
-        /** @type {String|null} */
         this._focusedPublicKey = null;
     }
 
@@ -49,10 +52,7 @@ export class CommonMapsRouteLegend extends InlineCode {
         }
     }
 
-    /**
-     * @param {RouteOverlayManager|null} routeOverlayManager
-     */
-    setRouteOverlayManager(routeOverlayManager) {
+    setRouteOverlayManager(routeOverlayManager: RouteOverlayManager | null) {
         this.routeOverlayManager?.unregister(RouteOverlayManager.SIGNALS.ROUTEOVERLAYMANAGER_CHANGED, this);
 
         this.routeOverlayManager = routeOverlayManager;
@@ -90,29 +90,28 @@ export class CommonMapsRouteLegend extends InlineCode {
     }
 
     /**
-     * @param {RouteOverlayLegendEntry[]} entries
      * @private
      */
-    _buildRows(entries) {
+    _buildRows(entries: RouteOverlayLegendEntry[]) {
         let self = this;
         let $rows = $(this.options.rowsSelector);
         let focused = document.activeElement;
-        let focusedPublicKey = $rows[0]?.contains(focused) ? $(focused).closest('[data-public-key]').attr('data-public-key') : null;
+        let focusedPublicKey = $rows[0]?.contains(focused) ? $(focused!).closest('[data-public-key]').attr('data-public-key') : null;
         let focusedLink = focused?.classList?.contains('route_legend_link') ?? false;
 
         let template = Handlebars.templates[this.options.compact ? 'map_route_legend_chip' : 'map_route_legend_row'];
         $rows.html(entries.map(entry => template(this._getRowTemplateData(entry))).join(''));
         this._rowPublicKeys = entries.map(entry => entry.publicKey);
 
-        if (!this._rowPublicKeys.includes(this._hoveredPublicKey)) {
+        if (!this._rowPublicKeys.includes(this._hoveredPublicKey!)) {
             this._hoveredPublicKey = null;
         }
-        if (!this._rowPublicKeys.includes(this._focusedPublicKey)) {
+        if (!this._rowPublicKeys.includes(this._focusedPublicKey!)) {
             this._focusedPublicKey = null;
         }
 
         $rows.find('.route_legend_row').each(function () {
-            let publicKey = $(this).attr('data-public-key');
+            let publicKey = $(this).attr('data-public-key')!;
 
             $(this).on('mouseenter', () => self._setHovered(publicKey))
                 .on('mouseleave', () => self._setHovered(null))
@@ -122,7 +121,7 @@ export class CommonMapsRouteLegend extends InlineCode {
                     }
                 })
                 .on('focusout', (event) => {
-                    if (!this.contains(/** @type {Node|null} */ (event.relatedTarget))) {
+                    if (!this.contains((event.relatedTarget as Node | null))) {
                         self._setFocused(null);
                     }
                 });
@@ -130,7 +129,7 @@ export class CommonMapsRouteLegend extends InlineCode {
             $(this).find('.route_legend_swatch').on('click', () => {
                 let overlay = self.routeOverlayManager?.getOverlay(publicKey) ?? null;
                 if (overlay !== null) {
-                    self.routeOverlayManager.setVisible(publicKey, !overlay.isVisible());
+                    self.routeOverlayManager!.setVisible(publicKey, !overlay.isVisible());
                 }
             });
         });
@@ -143,11 +142,10 @@ export class CommonMapsRouteLegend extends InlineCode {
     }
 
     /**
-     * @param {RouteOverlayLegendEntry} entry
-     * @returns {Object} The variables of the row template
+     * @returns The variables of the row template
      * @private
      */
-    _getRowTemplateData(entry) {
+    _getRowTemplateData(entry: RouteOverlayLegendEntry): Record<string, any> {
         let enemyForcesRequired = getState().getMapContext().getEnemyForcesRequired();
 
         return {
@@ -171,10 +169,9 @@ export class CommonMapsRouteLegend extends InlineCode {
     }
 
     /**
-     * @param {RouteOverlayLegendEntry} entry
      * @private
      */
-    _refreshRow(entry) {
+    _refreshRow(entry: RouteOverlayLegendEntry) {
         let $row = $(this.options.rowsSelector).find(`[data-public-key="${entry.publicKey}"]`);
 
         $row.toggleClass('route_legend_row_hidden', !entry.visible)
@@ -186,26 +183,24 @@ export class CommonMapsRouteLegend extends InlineCode {
 
         let $onlyHere = $row.find('.route_legend_only_here');
         $onlyHere.prop('hidden', entry.onlyHereCount === null)
-            .toggleClass('route_legend_only_here_some', entry.onlyHereCount > 0);
+            .toggleClass('route_legend_only_here_some', entry.onlyHereCount! > 0);
         if (entry.onlyHereCount !== null) {
             $onlyHere.text(lang.get('js.route_legend_only_here', {count: String(entry.onlyHereCount)}));
         }
     }
 
     /**
-     * @param {String|null} publicKey
      * @private
      */
-    _setHovered(publicKey) {
+    _setHovered(publicKey: string | null) {
         this._hoveredPublicKey = publicKey;
         this._applyEmphasis();
     }
 
     /**
-     * @param {String|null} publicKey
      * @private
      */
-    _setFocused(publicKey) {
+    _setFocused(publicKey: string | null) {
         this._focusedPublicKey = publicKey;
         this._applyEmphasis();
     }
@@ -222,11 +217,9 @@ export class CommonMapsRouteLegend extends InlineCode {
     /**
      * A clicked swatch keeps the focus, and would otherwise keep its route emphasised once the pointer has left.
      *
-     * @param {Element} element
-     * @returns {Boolean}
      * @private
      */
-    static _isKeyboardFocus(element) {
+    static _isKeyboardFocus(element: Element): boolean {
         try {
             return element.matches(':focus-visible');
         } catch (error) {

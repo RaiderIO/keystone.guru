@@ -7,8 +7,8 @@ import {Enemy} from '../../../models/enemy.ts';
 import {StateManager} from '../../../statemanager.ts';
 import {getDistance, getHandlebarsDefaultVariables, getMapObjectGroup, isNumeric, trimEnd} from '../../../util.ts';
 import {InlineCode} from '../../inlinecode.ts';
-import {SettingsTabMap} from './editsidebar/settingstabmap.js';
-import {SettingsTabPull} from './editsidebar/settingstabpull.js';
+import {SettingsTabMap} from './editsidebar/settingstabmap.ts';
+import {SettingsTabPull} from './editsidebar/settingstabpull.ts';
 
 /**
  * @typedef {Object} CommonMapsMapOptions
