@@ -94,7 +94,7 @@ class UserBattleNetAccount extends Model
         parent::boot();
 
         static::deleting(static function (UserBattleNetAccount $userBattleNetAccount): void {
-            $userBattleNetAccount->characters()->delete();
+            UserCharacter::deleteWithBestRuns($userBattleNetAccount->characters());
         });
     }
 }

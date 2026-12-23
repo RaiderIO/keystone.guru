@@ -3,7 +3,9 @@
 namespace App\Service\BattleNet;
 
 use App\Models\GameServerRegion;
+use App\Models\UserCharacter;
 use App\Service\BattleNet\Dtos\AccountCharactersResult;
+use App\Service\BattleNet\Dtos\CharacterTimedRunsResult;
 use SensitiveParameter;
 
 interface BattleNetProfileServiceInterface
@@ -31,4 +33,20 @@ interface BattleNetProfileServiceInterface
      * @param array<string> $regions     GameServerRegion keys. A region outside ACCOUNT_PROFILE_REGIONS is reported as failed without a request.
      */
     public function getAccountCharacters(#[SensitiveParameter] string $accessToken, array $regions): AccountCharactersResult;
+
+    /**
+     * Reads the best run a character completed within the time limit, for every dungeon of one season.
+     *
+     * Never throws: a failure is in the result. Asks for the character by name, as Blizzard has no other way, and leaves
+     * out runs that Blizzard's character id is not on.
+     *
+     * @param int    $blizzardSeasonId One of Season::BLIZZARD_SEASON_IDS
+     * @param string $accessToken      The application's own token; it is not stored or logged.
+     */
+    public function getCharacterTimedRuns(
+        UserCharacter $userCharacter,
+        int           $blizzardSeasonId,
+        #[SensitiveParameter]
+        string        $accessToken,
+    ): CharacterTimedRunsResult;
 }

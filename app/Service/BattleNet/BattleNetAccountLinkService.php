@@ -2,10 +2,12 @@
 
 namespace App\Service\BattleNet;
 
+use App\Jobs\RefreshCharacterBestRuns;
 use App\Models\GameServerRegion;
 use App\Models\User;
 use App\Models\UserBattleNetAccount;
 use App\Models\UserCharacter;
+use App\Models\UserCharacterBestRun;
 use App\Service\BattleNet\Dtos\AccountCharacter;
 use App\Service\BattleNet\Dtos\AccountCharactersFailure;
 use App\Service\BattleNet\Dtos\AccountLinkOutcome;
@@ -71,6 +73,8 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
                 $userBattleNetAccountId = $this->storeAccount($user, $region, $grant, $now);
                 $this->storeCharacters($user, $userBattleNetAccountId, $characters, $skippedCharacters, $now);
             }, self::TRANSACTION_ATTEMPTS);
+
+            RefreshCharacterBestRuns::dispatch($user->id);
 
             $user->unsetRelation('battleNetAccount')->unsetRelation('characters')->unsetRelation('publicCharacter');
 
@@ -204,11 +208,11 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
             fn(UserCharacter $userCharacter): bool => $keys->has($this->getCharacterKey($userCharacter->getAttributes())),
         );
 
-        // The database rejects the whole upsert when a public character changes owner
-        UserCharacter::query()
-            ->whereKey($incoming->where('user_id', '!=', $user->id)->modelKeys())
-            ->whereNotNull('public_user_id')
-            ->update(['public_user_id' => null]);
+        // The new owner starts without the previous one's choice and runs, which are read from Blizzard again. The
+        // database would also reject the whole upsert when a public character changes owner
+        $movedIds = $incoming->where('user_id', '!=', $user->id)->modelKeys();
+        UserCharacter::query()->whereKey($movedIds)->update(['public_user_id' => null, 'best_runs_checked_at' => null]);
+        UserCharacterBestRun::query()->whereIn('user_character_id', $movedIds)->delete();
 
         [$identified, $unidentified] = $skippedCharacters->partition(
             static fn(SkippedCharacter $skippedCharacter): bool => $skippedCharacter->isIdentified(),
@@ -224,7 +228,7 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
             fn(UserCharacter $userCharacter): bool => $incompleteRegionIds->contains($userCharacter->game_server_region_id)
                 || $skippedKeys->has($this->getCharacterKey($userCharacter->getAttributes())),
         );
-        UserCharacter::query()->whereKey($gone->modelKeys())->delete();
+        UserCharacter::deleteWithBestRuns(UserCharacter::query()->whereKey($gone->modelKeys()));
 
         if ($rows->isNotEmpty()) {
             UserCharacter::query()->upsert(

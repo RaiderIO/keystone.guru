@@ -6,13 +6,18 @@ use App\Models\CharacterClass;
 use App\Models\CharacterRace;
 use App\Models\Faction;
 use App\Models\GameServerRegion;
+use App\Models\UserCharacter;
 use App\Service\BattleNet\Dtos\AccountCharacter;
 use App\Service\BattleNet\Dtos\AccountCharactersFailure;
 use App\Service\BattleNet\Dtos\AccountCharactersResult;
+use App\Service\BattleNet\Dtos\CharacterRunsFailure;
+use App\Service\BattleNet\Dtos\CharacterTimedRun;
+use App\Service\BattleNet\Dtos\CharacterTimedRunsResult;
 use App\Service\BattleNet\Dtos\SkippedCharacter;
 use App\Service\BattleNet\Logging\BattleNetProfileServiceLoggingInterface;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use SensitiveParameter;
@@ -23,6 +28,12 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
     private const string ACCOUNT_PROFILE_URL = 'https://%s.api.blizzard.com/profile/user/wow';
 
     private const int TIMEOUT_SECONDS = 10;
+
+    /** Region, realm slug, lowercase name and Blizzard's season id */
+    private const string CHARACTER_SEASON_URL = 'https://%s.api.blizzard.com/profile/wow/character/%s/%s/mythic-keystone-profile/season/%d';
+
+    /** Short, as a queued job makes many of these requests in a row. */
+    private const int CHARACTER_TIMEOUT_SECONDS = 4;
 
     /** Without a locale a localized string such as the realm's name can be an object with every locale. */
     private const array LOCALES = [
@@ -87,6 +98,50 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
         } finally {
             $this->log->getAccountCharactersEnd();
         }
+    }
+
+    public function getCharacterTimedRuns(
+        UserCharacter $userCharacter,
+        int           $blizzardSeasonId,
+        #[SensitiveParameter]
+        string        $accessToken,
+    ): CharacterTimedRunsResult {
+        $region = $userCharacter->gameServerRegion->key;
+
+        try {
+            $response = Http::withToken($accessToken)
+                ->withoutRedirecting()
+                ->timeout(self::CHARACTER_TIMEOUT_SECONDS)
+                ->acceptJson()
+                ->get(sprintf(
+                    self::CHARACTER_SEASON_URL,
+                    $region,
+                    rawurlencode($userCharacter->realm_slug),
+                    rawurlencode(mb_strtolower($userCharacter->name)),
+                    $blizzardSeasonId,
+                ), [
+                    'namespace' => sprintf('profile-%s', $region),
+                    'locale'    => self::LOCALES[$region],
+                ]);
+        } catch (Throwable $throwable) {
+            $this->log->getCharacterTimedRunsRequestFailed(userCharacterId: $userCharacter->id, exceptionClass: $throwable::class);
+
+            return CharacterTimedRunsResult::failed(CharacterRunsFailure::ConnectionFailed);
+        }
+
+        if (!$response->successful()) {
+            $this->log->getCharacterTimedRunsErrorStatus(userCharacterId: $userCharacter->id, status: $response->status());
+
+            return CharacterTimedRunsResult::failed(match (true) {
+                $response->notFound()        => CharacterRunsFailure::NotFound,
+                $response->unauthorized()    => CharacterRunsFailure::TokenRejected,
+                $response->tooManyRequests() => CharacterRunsFailure::RateLimited,
+                $response->serverError()     => CharacterRunsFailure::ServerError,
+                default                      => CharacterRunsFailure::UnexpectedResponse,
+            }, $this->parseRetryAfter($response));
+        }
+
+        return $this->readTimedRuns($userCharacter, $response->json('best_runs'));
     }
 
     /**
@@ -253,5 +308,71 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
         $this->log->getAccountCharactersRegionRead(region: $region, characterCount: $characterCount);
 
         return $characters;
+    }
+
+    /**
+     * Blizzard lists the best timed and the best untimed run of a dungeon next to each other.
+     */
+    private function readTimedRuns(UserCharacter $userCharacter, mixed $entries): CharacterTimedRunsResult
+    {
+        $timedRuns       = [];
+        $readCount       = 0;
+        $otherCount      = 0;
+        $incompleteCount = 0;
+
+        foreach (is_array($entries) ? $entries : [null] as $entry) {
+            $challengeModeId = data_get($entry, 'dungeon.id');
+            $keyLevel        = data_get($entry, 'keystone_level');
+            $completedAt     = data_get($entry, 'completed_timestamp');
+            $isTimed         = data_get($entry, 'is_completed_within_time');
+            $members         = data_get($entry, 'members');
+
+            if (!is_int($challengeModeId) || !is_int($keyLevel) || $keyLevel < 1 || !is_int($completedAt) || !is_bool($isTimed) || !is_array($members)) {
+                $incompleteCount++;
+
+                continue;
+            }
+
+            if (!in_array($userCharacter->blizzard_character_id, data_get($members, '*.character.id'), true)) {
+                $otherCount++;
+
+                continue;
+            }
+
+            $readCount++;
+            if ($isTimed && $keyLevel > ($timedRuns[$challengeModeId]->keyLevel ?? 0)) {
+                $timedRuns[$challengeModeId] = new CharacterTimedRun($challengeModeId, $keyLevel, Carbon::createFromTimestampMs($completedAt));
+            }
+        }
+
+        if ($incompleteCount > 0 || $otherCount > 0) {
+            $this->log->getCharacterTimedRunsLeftOut(
+                userCharacterId: $userCharacter->id,
+                incompleteCount: $incompleteCount,
+                otherCharacterCount: $otherCount,
+            );
+        }
+
+        return match (true) {
+            $readCount > 0       => new CharacterTimedRunsResult(collect(array_values($timedRuns))),
+            $incompleteCount > 0 => CharacterTimedRunsResult::failed(CharacterRunsFailure::UnexpectedResponse),
+            $otherCount > 0      => CharacterTimedRunsResult::failed(CharacterRunsFailure::OtherCharacter),
+            default              => new CharacterTimedRunsResult(collect()),
+        };
+    }
+
+    /**
+     * @return int|null Seconds; the header can also hold a date
+     */
+    private function parseRetryAfter(Response $response): ?int
+    {
+        $retryAfter = $response->header('Retry-After');
+        if (ctype_digit($retryAfter)) {
+            return (int)$retryAfter;
+        }
+
+        $timestamp = strtotime($retryAfter);
+
+        return $timestamp === false ? null : max(0, $timestamp - now()->getTimestamp());
     }
 }

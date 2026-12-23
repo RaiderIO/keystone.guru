@@ -22,6 +22,7 @@ use App\Models\TeamUser;
 use App\Models\User;
 use App\Models\UserBattleNetAccount;
 use App\Models\UserCharacter;
+use App\Models\UserCharacterBestRun;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -274,6 +275,8 @@ final class UserTest extends PublicTestCase
         $otherCharacter = UserCharacter::factory()->create();
         $user           = $character->user;
         $otherUser      = $otherCharacter->user;
+        $run            = UserCharacterBestRun::factory()->create(['user_character_id' => $character->id]);
+        $otherRun       = UserCharacterBestRun::factory()->create(['user_character_id' => $otherCharacter->id]);
 
         try {
             // Act
@@ -288,7 +291,10 @@ final class UserTest extends PublicTestCase
                 [$otherCharacter->user_battle_net_account_id],
                 UserBattleNetAccount::query()->whereIn('user_id', [$user->id, $otherUser->id])->pluck('id')->all(),
             );
+            $this->assertModelMissing($run);
+            $this->assertModelExists($otherRun);
         } finally {
+            UserCharacterBestRun::query()->whereKey([$run->id, $otherRun->id])->delete();
             UserCharacter::query()->whereIn('user_id', [$user->id, $otherUser->id])->delete();
             UserBattleNetAccount::query()->whereIn('user_id', [$user->id, $otherUser->id])->delete();
             User::query()->whereKey([$user->id, $otherUser->id])->delete();
@@ -340,7 +346,8 @@ final class UserTest extends PublicTestCase
             // Assert
             $this->assertNotSame([], $queries);
             $this->assertMatchesRegularExpression('/^select .* from `user_battle_net_accounts` .* for update$/', $queries[0]);
-            $this->assertStringStartsWith('delete from `user_characters`', $queries[1]);
+            $this->assertMatchesRegularExpression('/^select .* from `user_characters` .* for update$/', $queries[1]);
+            $this->assertStringStartsWith('delete from `user_characters`', $queries[2]);
         } finally {
             UserCharacter::query()->where('user_battle_net_account_id', $account->id)->delete();
             UserBattleNetAccount::query()->whereKey($account->id)->delete();

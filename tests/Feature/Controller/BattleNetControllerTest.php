@@ -4,12 +4,14 @@ namespace Tests\Feature\Controller;
 
 use App\Features\BattleNetCharacters;
 use App\Http\Requests\BattleNet\PendingBattleNetLink;
+use App\Jobs\RefreshCharacterBestRuns;
 use App\Logging\StructuredLogging;
 use App\Models\GameServerRegion;
 use App\Models\Laratrust\Role;
 use App\Models\User;
 use App\Models\UserBattleNetAccount;
 use App\Models\UserCharacter;
+use App\Models\UserCharacterBestRun;
 use App\Models\UserIpAddress;
 use App\Service\BattleNet\BattleNetProfileServiceInterface;
 use App\Service\ReadOnlyMode\ReadOnlyModeServiceInterface;
@@ -25,6 +27,7 @@ use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Laravel\Pennant\Feature;
 use Monolog\Handler\TestHandler;
@@ -73,6 +76,7 @@ final class BattleNetControllerTest extends PublicTestCase
 
         Feature::define(BattleNetCharacters::class, true);
         Http::preventStrayRequests();
+        Queue::fake([RefreshCharacterBestRuns::class]);
 
         $this->battleNet = new MockHandler();
         $handlerStack    = HandlerStack::create($this->battleNet);
@@ -204,6 +208,9 @@ final class BattleNetControllerTest extends PublicTestCase
         ], $userCharacters->pluck('game_server_region_id')->all());
         $this->assertSame([$userBattleNetAccount->id], $userCharacters->pluck('user_battle_net_account_id')->unique()->all());
         $this->assertSame([null, null], $userCharacters->pluck('public_user_id')->all());
+
+        Queue::assertPushed(RefreshCharacterBestRuns::class, 1);
+        Queue::assertPushed(static fn(RefreshCharacterBestRuns $job): bool => $job->userId === $user->id);
     }
 
     #[Test]
@@ -465,6 +472,9 @@ final class BattleNetControllerTest extends PublicTestCase
             'public_user_id'        => $previousOwner->id,
         ]);
         $otherRealmCharacter = $this->createCharacter($previousAccount, ['blizzard_character_id' => 1, 'realm_slug' => 'draenor']);
+        $movingRun           = UserCharacterBestRun::factory()->create(['user_character_id' => $movingCharacter->id]);
+        $otherRealmRun       = UserCharacterBestRun::factory()->create(['user_character_id' => $otherRealmCharacter->id]);
+        UserCharacter::query()->whereKey([$movingCharacter->id, $otherRealmCharacter->id])->update(['best_runs_checked_at' => now()]);
         $this->fakeCharacters([GameServerRegion::EUROPE => [$this->character(['id' => 1])]]);
 
         // Act
@@ -476,8 +486,12 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->assertSame($user->id, $movingCharacter->user_id);
         $this->assertSame($user->battleNetAccount()->firstOrFail()->id, $movingCharacter->user_battle_net_account_id);
         $this->assertNull($movingCharacter->public_user_id);
+        $this->assertModelMissing($movingRun);
+        $this->assertNull($movingCharacter->best_runs_checked_at);
         $this->assertModelExists($previousAccount);
         $this->assertSame([$otherRealmCharacter->id], $previousOwner->characters()->pluck('id')->all());
+        $this->assertModelExists($otherRealmRun);
+        $this->assertNotNull($otherRealmCharacter->refresh()->best_runs_checked_at);
     }
 
     #[Test]
@@ -513,6 +527,8 @@ final class BattleNetControllerTest extends PublicTestCase
             'public_user_id'        => $user->id,
         ]);
         $goneCharacter = $this->createCharacter($userBattleNetAccount, ['blizzard_character_id' => 2]);
+        $publicRun     = UserCharacterBestRun::factory()->create(['user_character_id' => $publicCharacter->id]);
+        $goneRun       = UserCharacterBestRun::factory()->create(['user_character_id' => $goneCharacter->id]);
         // Another character: the id is only unique within a realm
         $goneCharacterWithTheSameId = $this->createCharacter($userBattleNetAccount, ['blizzard_character_id' => 1, 'realm_slug' => 'draenor']);
         $this->fakeCharacters([GameServerRegion::EUROPE => [
@@ -534,6 +550,8 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->assertSame($user->id, $publicCharacter->public_user_id);
         $this->assertModelMissing($goneCharacter);
         $this->assertModelMissing($goneCharacterWithTheSameId);
+        $this->assertModelExists($publicRun);
+        $this->assertModelMissing($goneRun);
         $this->assertSame([1, 3], $user->characters()->orderBy('blizzard_character_id')->pluck('blizzard_character_id')->all());
     }
 
@@ -859,10 +877,11 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->actingAs($user)->delete(route('profile.battlenet.unlink'));
 
         // Assert
-        $this->assertCount(3, $queries);
+        $this->assertCount(4, $queries);
         $this->assertMatchesRegularExpression('/^select .* from `user_battle_net_accounts` .* for update$/', $queries[0]);
-        $this->assertStringStartsWith('delete from `user_characters`', $queries[1]);
-        $this->assertStringStartsWith('delete from `user_battle_net_accounts`', $queries[2]);
+        $this->assertMatchesRegularExpression('/^select .* from `user_characters` .* for update$/', $queries[1]);
+        $this->assertStringStartsWith('delete from `user_characters`', $queries[2]);
+        $this->assertStringStartsWith('delete from `user_battle_net_accounts`', $queries[3]);
     }
 
     #[Test]
@@ -1135,6 +1154,7 @@ final class BattleNetControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertSee('BattleTag');
+        $response->assertSee('the highest key it timed');
     }
 
     /**

@@ -758,7 +758,7 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
         DB::transaction(static function () use ($user): void {
             // Locked before any character goes, so a refresh at the same moment cannot store new ones in between
             $userBattleNetAccount = $user->battleNetAccount()->lockForUpdate()->first();
-            $user->characters()->delete();
+            UserCharacter::deleteWithBestRuns($user->characters());
             // Through the model: UserBattleNetAccount::deleting removes every character on the account, whoever it belongs to
             $userBattleNetAccount?->delete();
         }, 3);

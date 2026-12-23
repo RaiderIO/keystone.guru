@@ -6,13 +6,16 @@ use App\Models\CharacterClass;
 use App\Models\CharacterRace;
 use App\Models\Faction;
 use App\Models\GameServerRegion;
+use App\Models\UserCharacter;
 use App\Service\BattleNet\BattleNetProfileServiceInterface;
 use App\Service\BattleNet\Dtos\AccountCharacter;
 use App\Service\BattleNet\Dtos\AccountCharactersFailure;
+use App\Service\BattleNet\Dtos\CharacterRunsFailure;
 use App\Service\BattleNet\Dtos\SkippedCharacter;
 use App\Service\BattleNet\Logging\BattleNetProfileServiceLoggingInterface;
 use Closure;
 use GuzzleHttp\Promise\PromiseInterface;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -397,6 +400,162 @@ final class BattleNetProfileServiceTest extends PublicTestCase
             'horde earthen'     => [84, 'HORDE', CharacterRace::CHARACTER_RACE_EARTHEN_HORDE],
             'alliance haranir'  => [86, 'ALLIANCE', CharacterRace::CHARACTER_RACE_HARANIR_ALLIANCE],
             'horde haranir'     => [91, 'HORDE', CharacterRace::CHARACTER_RACE_HARANIR_HORDE],
+        ];
+    }
+
+    #[Test]
+    public function getCharacterTimedRuns_givenTimedAndUntimedRuns_returnsTheBestTimedOnePerDungeon(): void
+    {
+        // Arrange
+        $userCharacter = $this->userCharacter(GameServerRegion::EUROPE, 'pozzo-delleternità', 'Éumage');
+        Http::fake([self::EU_URL => Http::response(['season' => ['id' => 18], 'best_runs' => [
+            $this->keystoneRun($userCharacter, ['dungeon' => ['id' => 249], 'keystone_level' => 15, 'is_completed_within_time' => false]),
+            $this->keystoneRun($userCharacter, ['dungeon' => ['id' => 249], 'keystone_level' => 12, 'completed_timestamp' => 1_790_000_000_123]),
+            $this->keystoneRun($userCharacter, ['dungeon' => ['id' => 249], 'keystone_level' => 11]),
+            $this->keystoneRun($userCharacter, ['dungeon' => ['id' => 250], 'keystone_level' => 9, 'is_completed_within_time' => false]),
+        ]])]);
+
+        // Act
+        $result = $this->createService()->getCharacterTimedRuns($userCharacter, 18, self::ACCESS_TOKEN);
+
+        // Assert
+        $this->assertNull($result->failure);
+        $this->assertCount(1, $result->runs);
+        $this->assertSame(249, $result->runs[0]->challengeModeId);
+        $this->assertSame(12, $result->runs[0]->keyLevel);
+        $this->assertSame(1_790_000_000, $result->runs[0]->completedAt->getTimestamp());
+        Http::assertSent(static fn(Request $request): bool => $request->hasHeader('Authorization', sprintf('Bearer %s', self::ACCESS_TOKEN))
+            && $request->url() === 'https://eu.api.blizzard.com/profile/wow/character/pozzo-delleternit%C3%A0/%C3%A9umage/mythic-keystone-profile/season/18?namespace=profile-eu&locale=en_GB');
+    }
+
+    #[Test]
+    public function getCharacterTimedRuns_givenNoRuns_isNotAFailure(): void
+    {
+        // Arrange
+        Http::fake([self::EU_URL => Http::response(['best_runs' => []])]);
+
+        // Act
+        $result = $this->createService()->getCharacterTimedRuns($this->userCharacter(), 18, self::ACCESS_TOKEN);
+
+        // Assert
+        $this->assertNull($result->failure);
+        $this->assertCount(0, $result->runs);
+    }
+
+    #[Test]
+    public function getCharacterTimedRuns_givenTheNameNowBelongsToAnotherCharacter_leavesItsRunsOut(): void
+    {
+        // Arrange
+        $userCharacter  = $this->userCharacter();
+        $otherCharacter = $this->userCharacter();
+        Http::fake([self::EU_URL => Http::response(['best_runs' => [$this->keystoneRun($otherCharacter)]])]);
+
+        // Act
+        $result = $this->createService()->getCharacterTimedRuns($userCharacter, 18, self::ACCESS_TOKEN);
+
+        // Assert
+        $this->assertSame(CharacterRunsFailure::OtherCharacter, $result->failure);
+        $this->assertCount(0, $result->runs);
+    }
+
+    #[Test]
+    #[DataProvider('getCharacterTimedRuns_givenAFailure_dataProvider')]
+    public function getCharacterTimedRuns_givenAFailure_returnsItWithoutTheTokenInTheLog(
+        int                  $status,
+        mixed                $body,
+        CharacterRunsFailure $expectedFailure,
+        string               $expectedEvent,
+    ): void {
+        // Arrange
+        Http::fake([self::EU_URL => $status === 0
+            ? static fn() => throw new ConnectionException(self::ACCESS_TOKEN)
+            : Http::response($body, $status),
+        ]);
+
+        // Act
+        $result = $this->createService()->getCharacterTimedRuns($this->userCharacter(), 18, self::ACCESS_TOKEN);
+
+        // Assert
+        $this->assertSame($expectedFailure, $result->failure);
+        $this->assertCount(0, $result->runs);
+        $this->assertSame([$expectedEvent], $this->loggedEvents->names());
+        $this->assertStringNotContainsString(self::ACCESS_TOKEN, (string)json_encode($this->loggedEvents->context($expectedEvent)));
+    }
+
+    /**
+     * @return array<string, array{int, mixed, CharacterRunsFailure, string}>
+     */
+    public static function getCharacterTimedRuns_givenAFailure_dataProvider(): array
+    {
+        return [
+            'not found'      => [404, ['code' => 404], CharacterRunsFailure::NotFound, 'getCharacterTimedRunsErrorStatus'],
+            'token rejected' => [401, [], CharacterRunsFailure::TokenRejected, 'getCharacterTimedRunsErrorStatus'],
+            'rate limited'   => [429, [], CharacterRunsFailure::RateLimited, 'getCharacterTimedRunsErrorStatus'],
+            'outage'         => [503, 'Unavailable', CharacterRunsFailure::ServerError, 'getCharacterTimedRunsErrorStatus'],
+            'forbidden'      => [403, [], CharacterRunsFailure::UnexpectedResponse, 'getCharacterTimedRunsErrorStatus'],
+            'no connection'  => [0, null, CharacterRunsFailure::ConnectionFailed, 'getCharacterTimedRunsRequestFailed'],
+            'not JSON'       => [200, '<html>', CharacterRunsFailure::UnexpectedResponse, 'getCharacterTimedRunsLeftOut'],
+            'no runs field'  => [200, ['season' => ['id' => 18]], CharacterRunsFailure::UnexpectedResponse, 'getCharacterTimedRunsLeftOut'],
+            'unknown fields' => [200, ['best_runs' => [['level' => 12]]], CharacterRunsFailure::UnexpectedResponse, 'getCharacterTimedRunsLeftOut'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('getCharacterTimedRuns_givenRetryAfter_dataProvider')]
+    public function getCharacterTimedRuns_givenRetryAfter_returnsTheSeconds(?string $header, ?int $expectedSeconds): void
+    {
+        // Arrange
+        $this->travelTo('2026-10-01 12:00:00');
+        Http::fake([self::EU_URL => Http::response([], 429, $header === null ? [] : ['Retry-After' => $header])]);
+
+        // Act
+        $result = $this->createService()->getCharacterTimedRuns($this->userCharacter(), 18, self::ACCESS_TOKEN);
+
+        // Assert
+        $this->assertSame($expectedSeconds, $result->retryAfterSeconds);
+    }
+
+    /**
+     * @return array<string, array{string|null, int|null}>
+     */
+    public static function getCharacterTimedRuns_givenRetryAfter_dataProvider(): array
+    {
+        return [
+            'seconds' => ['120', 120],
+            'a date'  => ['Thu, 01 Oct 2026 12:02:00 GMT', 120],
+            'none'    => [null, null],
+        ];
+    }
+
+    private function userCharacter(string $region = GameServerRegion::EUROPE, string $realmSlug = 'tarren-mill', string $name = 'Testmage'): UserCharacter
+    {
+        return UserCharacter::factory()->make([
+            'user_battle_net_account_id' => 1,
+            'user_id'                    => 1,
+            'game_server_region_id'      => GameServerRegion::ALL[$region],
+            'realm_slug'                 => $realmSlug,
+            'name'                       => $name,
+        ])->forceFill(['id' => 1]);
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     *
+     * @return array<string, mixed>
+     */
+    private function keystoneRun(UserCharacter $userCharacter, array $attributes = []): array
+    {
+        return [
+            'completed_timestamp'      => 1_790_000_000_000,
+            'duration'                 => 1_500_000,
+            'keystone_level'           => 10,
+            'dungeon'                  => ['id' => 249],
+            'is_completed_within_time' => true,
+            'members'                  => [
+                ['character' => ['id' => 1, 'name' => 'Someone']],
+                ['character' => ['id' => $userCharacter->blizzard_character_id, 'name' => $userCharacter->name]],
+            ],
+            ...$attributes,
         ];
     }
 
