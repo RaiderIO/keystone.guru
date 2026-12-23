@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\DB;
  * @property int         $user_id
  * @property int         $user_battle_net_account_id
  * @property int         $game_server_region_id
- * @property int         $blizzard_character_id      Blizzard's character id, only unique within a realm
+ * @property int         $blizzard_character_id        Blizzard's character id, only unique within a realm
  * @property string      $realm_slug
  * @property string      $realm_name
  * @property string      $name
@@ -34,11 +34,14 @@ use Illuminate\Support\Facades\DB;
  * @property int         $character_race_id
  * @property int         $faction_id
  * @property int         $level
- * @property int|null    $public_user_id             The owner's id when they show this character publicly, null when it is
- *                                                   private. Unique, so a user shows at most one. The database rejects any
- *                                                   id but the owner's.
+ * @property int|null    $public_user_id               The owner's id when they show this character publicly, null when it is
+ *                                                     private. Unique, so a user shows at most one. The database rejects any
+ *                                                     id but the owner's.
  * @property Carbon      $synced_at
- * @property Carbon|null $best_runs_checked_at       When Blizzard last answered for this character's best runs, also when it has none
+ * @property Carbon|null $best_runs_attempted_at       When Blizzard was last asked for this character's best runs
+ * @property Carbon|null $best_runs_checked_at         When Blizzard last answered that, also when it has none
+ * @property Carbon|null $best_runs_history_checked_at When Blizzard last answered for every season of the expansion, null when
+ *                                                     a season is still missing
  *
  * @property User                 $user
  * @property UserBattleNetAccount $userBattleNetAccount
@@ -72,7 +75,9 @@ class UserCharacter extends Model
         'level',
         'public_user_id',
         'synced_at',
+        'best_runs_attempted_at',
         'best_runs_checked_at',
+        'best_runs_history_checked_at',
     ];
 
     protected $hidden = [
@@ -83,17 +88,19 @@ class UserCharacter extends Model
     protected function casts(): array
     {
         return [
-            'user_id'                    => 'integer',
-            'user_battle_net_account_id' => 'integer',
-            'game_server_region_id'      => 'integer',
-            'blizzard_character_id'      => 'integer',
-            'character_class_id'         => 'integer',
-            'character_race_id'          => 'integer',
-            'faction_id'                 => 'integer',
-            'level'                      => 'integer',
-            'public_user_id'             => 'integer',
-            'synced_at'                  => 'datetime',
-            'best_runs_checked_at'       => 'datetime',
+            'user_id'                      => 'integer',
+            'user_battle_net_account_id'   => 'integer',
+            'game_server_region_id'        => 'integer',
+            'blizzard_character_id'        => 'integer',
+            'character_class_id'           => 'integer',
+            'character_race_id'            => 'integer',
+            'faction_id'                   => 'integer',
+            'level'                        => 'integer',
+            'public_user_id'               => 'integer',
+            'synced_at'                    => 'datetime',
+            'best_runs_attempted_at'       => 'datetime',
+            'best_runs_checked_at'         => 'datetime',
+            'best_runs_history_checked_at' => 'datetime',
         ];
     }
 

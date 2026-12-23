@@ -7,22 +7,24 @@ use App\Logging\EventStructuredLoggingInterface;
 use Monolog\Level;
 
 /**
- * @method void refreshBestRunsStart(int|null $userId, int $afterCharacterId, int $pauses)
+ * @method void refreshBestRunsStart(int|null $userId, int $startedAt, int $pauses)
  * @method void refreshBestRunsUnmappedSeason(int $seasonId)
  * @method void refreshBestRunsUnmappedDungeon(int $seasonId, int $challengeModeId)
- * @method void refreshBestRunsRegionUnavailable(string $region, string $failure)
- * @method void refreshBestRunsCharactersFailed(int $failed)
+ * @method void refreshBestRunsRegionBlocked(string $region, string $failure)
  * @method void refreshBestRunsPaused(int $seconds)
- * @method void refreshBestRunsGaveUp(int $pauses)
- * @method void refreshBestRunsEnd(int $refreshed, int $failed, int $skipped)
+ * @method void refreshBestRunsPassFinished(array<string, int> $counts, bool $gaveUp)
+ * @method void refreshBestRunsPassIncomplete(array<string, int> $counts, bool $gaveUp)
+ * @method void refreshBestRunsPassUnusable(array<string, int> $counts, bool $gaveUp)
+ * @method void refreshBestRunsEnd()
  */
 #[LogEvent('refreshBestRunsStart', Level::Info)]
 #[LogEvent('refreshBestRunsUnmappedSeason', Level::Warning)]
 #[LogEvent('refreshBestRunsUnmappedDungeon', Level::Warning)]
-#[LogEvent('refreshBestRunsRegionUnavailable', Level::Warning)]
-#[LogEvent('refreshBestRunsCharactersFailed', Level::Warning)]
-#[LogEvent('refreshBestRunsPaused', Level::Warning)]
-#[LogEvent('refreshBestRunsGaveUp', Level::Error)]
+#[LogEvent('refreshBestRunsRegionBlocked', Level::Notice)]
+#[LogEvent('refreshBestRunsPaused', Level::Notice)]
+#[LogEvent('refreshBestRunsPassFinished', Level::Info)]
+#[LogEvent('refreshBestRunsPassIncomplete', Level::Warning)]
+#[LogEvent('refreshBestRunsPassUnusable', Level::Error)]
 #[LogEvent('refreshBestRunsEnd', Level::Info)]
 interface BattleNetBestRunsServiceLoggingInterface extends EventStructuredLoggingInterface
 {

@@ -15,6 +15,8 @@ use App\Service\BattleNet\Dtos\CharacterTimedRun;
 use App\Service\BattleNet\Dtos\CharacterTimedRunsResult;
 use App\Service\BattleNet\Dtos\SkippedCharacter;
 use App\Service\BattleNet\Logging\BattleNetProfileServiceLoggingInterface;
+use DateTimeImmutable;
+use DateTimeZone;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
@@ -34,6 +36,8 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
 
     /** Short, as a queued job makes many of these requests in a row. */
     private const int CHARACTER_TIMEOUT_SECONDS = 4;
+
+    private const string HTTP_DATE_FORMAT = 'D, d M Y H:i:s \G\M\T';
 
     /** Without a locale a localized string such as the realm's name can be an object with every locale. */
     private const array LOCALES = [
@@ -137,7 +141,7 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
                 $response->unauthorized()    => CharacterRunsFailure::TokenRejected,
                 $response->tooManyRequests() => CharacterRunsFailure::RateLimited,
                 $response->serverError()     => CharacterRunsFailure::ServerError,
-                default                      => CharacterRunsFailure::UnexpectedResponse,
+                default                      => CharacterRunsFailure::UnexpectedStatus,
             }, $this->parseRetryAfter($response));
         }
 
@@ -355,24 +359,24 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
 
         return match (true) {
             $readCount > 0       => new CharacterTimedRunsResult(collect(array_values($timedRuns))),
-            $incompleteCount > 0 => CharacterTimedRunsResult::failed(CharacterRunsFailure::UnexpectedResponse),
+            $incompleteCount > 0 => CharacterTimedRunsResult::failed(CharacterRunsFailure::UnreadableAnswer),
             $otherCount > 0      => CharacterTimedRunsResult::failed(CharacterRunsFailure::OtherCharacter),
             default              => new CharacterTimedRunsResult(collect()),
         };
     }
 
     /**
-     * @return int|null Seconds; the header can also hold a date
+     * @return int|null Seconds; null when the header is missing or is neither a number nor an HTTP date
      */
     private function parseRetryAfter(Response $response): ?int
     {
-        $retryAfter = $response->header('Retry-After');
+        $retryAfter = trim($response->header('Retry-After'));
         if (ctype_digit($retryAfter)) {
             return (int)$retryAfter;
         }
 
-        $timestamp = strtotime($retryAfter);
+        $date = DateTimeImmutable::createFromFormat(self::HTTP_DATE_FORMAT, $retryAfter, new DateTimeZone('UTC'));
 
-        return $timestamp === false ? null : max(0, $timestamp - now()->getTimestamp());
+        return $date === false ? null : max(0, $date->getTimestamp() - now()->getTimestamp());
     }
 }

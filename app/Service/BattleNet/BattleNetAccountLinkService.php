@@ -13,6 +13,7 @@ use App\Service\BattleNet\Dtos\AccountCharactersFailure;
 use App\Service\BattleNet\Dtos\AccountLinkOutcome;
 use App\Service\BattleNet\Dtos\AccountLinkResult;
 use App\Service\BattleNet\Dtos\BattleNetGrant;
+use App\Service\BattleNet\Dtos\BestRunsPass;
 use App\Service\BattleNet\Dtos\SkippedCharacter;
 use App\Service\BattleNet\Logging\BattleNetAccountLinkServiceLoggingInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -74,7 +75,7 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
                 $this->storeCharacters($user, $userBattleNetAccountId, $characters, $skippedCharacters, $now);
             }, self::TRANSACTION_ATTEMPTS);
 
-            RefreshCharacterBestRuns::dispatch($user->id);
+            RefreshCharacterBestRuns::dispatch(BestRunsPass::forUser($user->id));
 
             $user->unsetRelation('battleNetAccount')->unsetRelation('characters')->unsetRelation('publicCharacter');
 
@@ -211,7 +212,12 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
         // The new owner starts without the previous one's choice and runs, which are read from Blizzard again. The
         // database would also reject the whole upsert when a public character changes owner
         $movedIds = $incoming->where('user_id', '!=', $user->id)->modelKeys();
-        UserCharacter::query()->whereKey($movedIds)->update(['public_user_id' => null, 'best_runs_checked_at' => null]);
+        UserCharacter::query()->whereKey($movedIds)->update([
+            'public_user_id'               => null,
+            'best_runs_attempted_at'       => null,
+            'best_runs_checked_at'         => null,
+            'best_runs_history_checked_at' => null,
+        ]);
         UserCharacterBestRun::query()->whereIn('user_character_id', $movedIds)->delete();
 
         [$identified, $unidentified] = $skippedCharacters->partition(

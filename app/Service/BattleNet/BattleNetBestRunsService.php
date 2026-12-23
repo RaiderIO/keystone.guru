@@ -10,6 +10,8 @@ use App\Models\User;
 use App\Models\UserCharacter;
 use App\Models\UserCharacterBestRun;
 use App\Service\BattleNet\Dtos\BestRunsContinuation;
+use App\Service\BattleNet\Dtos\BestRunsPass;
+use App\Service\BattleNet\Dtos\CharacterRefreshResult;
 use App\Service\BattleNet\Dtos\CharacterRunsFailure;
 use App\Service\BattleNet\Dtos\CharacterTimedRun;
 use App\Service\BattleNet\Dtos\CharacterTimedRunsResult;
@@ -17,6 +19,7 @@ use App\Service\BattleNet\Logging\BattleNetBestRunsServiceLoggingInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +31,9 @@ class BattleNetBestRunsService implements BattleNetBestRunsServiceInterface
     /** The unix time until which no refresh may call Blizzard. */
     public const string PAUSED_UNTIL_CACHE_KEY = 'battlenet:best_runs:paused_until';
 
+    /** The unix time until which a region that keeps failing is left alone. */
+    private const string REGION_BLOCKED_UNTIL_CACHE_KEY = 'battlenet:best_runs:region_blocked_until:%s';
+
     /** How many characters in a row failed in a region. In the cache, as slow failures are spread over several batches. */
     private const string REGION_FAILURES_CACHE_KEY = 'battlenet:best_runs:region_failures:%s';
 
@@ -38,7 +44,7 @@ class BattleNetBestRunsService implements BattleNetBestRunsServiceInterface
 
     private const int BATCH_SIZE = 100;
 
-    /** A batch starts no new character after this long: the default queue's worker stops a job after 30 seconds. */
+    /** A batch starts no new character after this long, so that other jobs on the queue get their turn. */
     private const int BATCH_SECONDS = 8;
 
     /** At most five requests a second, half of the 36,000 an hour Blizzard allows the whole application. */
@@ -49,14 +55,19 @@ class BattleNetBestRunsService implements BattleNetBestRunsServiceInterface
 
     private const int DEFAULT_PAUSE_SECONDS = 60;
 
+    /** However long Blizzard asks to wait. */
+    private const int MAX_PAUSE_SECONDS = 3 * 60 * 60;
+
     private const int NO_TOKEN_PAUSE_SECONDS = 300;
 
     private const int MAX_PAUSES = 5;
 
     private const int MAX_CONSECUTIVE_REGION_FAILURES = 3;
 
-    /** Counted from the first failure. */
-    private const int REGION_UNAVAILABLE_SECONDS = 900;
+    private const int REGION_BLOCKED_SECONDS = 900;
+
+    /** From this many characters with runs that all turn out unusable, it is our reading and not a renamed character. */
+    private const int MIN_UNUSABLE_FOR_ERROR = 3;
 
     /** Less than a day, so that a daily refresh that starts a little earlier than the last one skips nobody. */
     private const int DAILY_MIN_AGE_MINUTES = 20 * 60;
@@ -82,107 +93,228 @@ class BattleNetBestRunsService implements BattleNetBestRunsServiceInterface
             && $this->getCharactersQuery(null)->exists();
     }
 
-    public function refreshBestRuns(?int $userId = null, int $afterCharacterId = 0, int $pauses = 0): ?BestRunsContinuation
+    public function refreshBestRuns(BestRunsPass $pass): ?BestRunsContinuation
     {
-        $refreshed = 0;
-        $failed    = 0;
-        $skipped   = 0;
-
-        $this->log->refreshBestRunsStart(userId: $userId, afterCharacterId: $afterCharacterId, pauses: $pauses);
+        $pass = clone $pass;
+        $this->log->refreshBestRunsStart(userId: $pass->userId, startedAt: $pass->startedAt, pauses: $pass->pauses);
 
         try {
-            $userCharacters = $this->getCharactersQuery($userId)
-                ->where('id', '>', $afterCharacterId)
+            $pausedSeconds = (int)Cache::get(self::PAUSED_UNTIL_CACHE_KEY, 0) - now()->getTimestamp();
+            if ($pausedSeconds > 0) {
+                return new BestRunsContinuation($pass, min($pausedSeconds, self::MAX_DELAY_SECONDS));
+            }
+
+            $blockedRegions = $this->getBlockedRegions();
+            $charactersLeft = $this->getCharactersQuery($pass->userId)
+                ->where(static fn(Builder $query) => $query
+                    ->whereNull('best_runs_attempted_at')
+                    ->orWhere('best_runs_attempted_at', '<', Carbon::createFromTimestamp($pass->startedAt)));
+
+            // The longest untried first, so that whatever stopped an earlier pass does not keep the same ones waiting
+            $userCharacters = $charactersLeft->clone()
+                ->whereNotIn('game_server_region_id', array_keys($blockedRegions))
                 ->with(['user', 'gameServerRegion'])
+                ->orderBy('best_runs_attempted_at')
                 ->orderBy('id')
                 ->limit(self::BATCH_SIZE)
                 ->get();
 
-            $eligibleCharacters = $this->withFeature($userCharacters);
-            $pausedSeconds      = (int)Cache::get(self::PAUSED_UNTIL_CACHE_KEY, 0) - now()->getTimestamp();
-            if ($eligibleCharacters->isNotEmpty() && $pausedSeconds > 0) {
-                return $this->pause($afterCharacterId, $pausedSeconds, $pauses);
-            }
-
-            $deadline = now()->addSeconds(self::BATCH_SECONDS);
-
-            foreach ($eligibleCharacters as $userCharacter) {
-                if (now()->greaterThanOrEqualTo($deadline)) {
-                    return new BestRunsContinuation($afterCharacterId);
-                }
-
-                $region            = $userCharacter->gameServerRegion->key;
-                $regionFailuresKey = sprintf(self::REGION_FAILURES_CACHE_KEY, $region);
-                $seasons           = $this->getSeasonsToRead($userCharacter->gameServerRegion, $userId !== null);
-                if ($seasons->isEmpty() || (int)Cache::get($regionFailuresKey, 0) >= self::MAX_CONSECUTIVE_REGION_FAILURES) {
-                    $skipped++;
-                    $afterCharacterId = $userCharacter->id;
-
-                    continue;
-                }
-
-                $result = $this->refreshCharacter($userCharacter, $seasons);
-
-                if ($result->failure === CharacterRunsFailure::TokenRejected) {
-                    return $this->pause($afterCharacterId, self::NO_TOKEN_PAUSE_SECONDS, $pauses);
-                }
-                if ($result->failure === CharacterRunsFailure::RateLimited) {
-                    return $this->pause($afterCharacterId, $result->retryAfterSeconds ?? self::DEFAULT_PAUSE_SECONDS, $pauses);
-                }
-
-                $afterCharacterId = $userCharacter->id;
-
-                if ($result->failure !== null && !$result->failure->isAnswer()) {
-                    $failed++;
-                    Cache::add($regionFailuresKey, 0, self::REGION_UNAVAILABLE_SECONDS);
-                    if (Cache::increment($regionFailuresKey) === self::MAX_CONSECUTIVE_REGION_FAILURES) {
-                        $this->log->refreshBestRunsRegionUnavailable(region: $region, failure: $result->failure->value);
-                    }
-
-                    continue;
-                }
-
-                Cache::forget($regionFailuresKey);
-                $result->failure === null ? $refreshed++ : $skipped++;
-                UserCharacter::query()
-                    ->whereKey($userCharacter->id)
-                    ->where('user_id', $userCharacter->user_id)
-                    ->update(['best_runs_checked_at' => now()]);
-            }
-
-            return $userCharacters->count() === self::BATCH_SIZE ? new BestRunsContinuation((int)$userCharacters->max('id')) : null;
+            return match (true) {
+                $userCharacters->isNotEmpty()                       => $this->refreshBatch($pass, $userCharacters),
+                $blockedRegions !== [] && $charactersLeft->exists() => $this->waitForBlizzard($pass, min($blockedRegions)),
+                default                                             => $this->endPass($pass),
+            };
         } finally {
-            if ($failed > 0) {
-                $this->log->refreshBestRunsCharactersFailed(failed: $failed);
-            }
-            $this->log->refreshBestRunsEnd(refreshed: $refreshed, failed: $failed, skipped: $skipped);
+            $this->log->refreshBestRunsEnd();
         }
     }
 
     /**
-     * Reads the seasons one by one and stores each, up to the first one that Blizzard gives no answer for.
+     * @param EloquentCollection<int, UserCharacter> $userCharacters
+     */
+    private function refreshBatch(BestRunsPass $pass, EloquentCollection $userCharacters): ?BestRunsContinuation
+    {
+        $eligibleCharacters = $this->withFeature($userCharacters);
+        $withoutFeature     = $userCharacters->except($eligibleCharacters->modelKeys());
+        $pass->skipped += $withoutFeature->count();
+        UserCharacter::query()->whereKey($withoutFeature->modelKeys())->update(['best_runs_attempted_at' => now()]);
+
+        $deadline = now()->addSeconds(self::BATCH_SECONDS);
+
+        foreach ($eligibleCharacters as $userCharacter) {
+            if (now()->greaterThanOrEqualTo($deadline)) {
+                break;
+            }
+            if (isset($this->getBlockedRegions()[$userCharacter->game_server_region_id])) {
+                continue;
+            }
+
+            $isWholeExpansion = $pass->userId !== null || $userCharacter->best_runs_history_checked_at === null;
+            $seasons          = $this->getSeasonsToRead($userCharacter->gameServerRegion, $isWholeExpansion);
+            $characterQuery   = UserCharacter::query()->whereKey($userCharacter->id)->where('user_id', $userCharacter->user_id);
+
+            // Before asking, so that a character on which the job crashes is not the first one again after the retry
+            $characterQuery->clone()->update(['best_runs_attempted_at' => now()]);
+
+            if ($seasons->isEmpty()) {
+                $pass->skipped++;
+
+                continue;
+            }
+
+            $result = $this->refreshCharacter($userCharacter, $seasons);
+
+            if ($result->failure?->isRefusal()) {
+                $characterQuery->clone()->update(['best_runs_attempted_at' => $userCharacter->best_runs_attempted_at]);
+
+                return $this->pauseEveryPass($pass, $result->failure === CharacterRunsFailure::RateLimited
+                    ? $result->retryAfterSeconds ?? self::DEFAULT_PAUSE_SECONDS
+                    : self::NO_TOKEN_PAUSE_SECONDS);
+            }
+
+            if ($result->isUsable) {
+                $pass->usable++;
+            } elseif ($result->isUnusable) {
+                $pass->unusable++;
+            }
+
+            $this->countForRegion($userCharacter->gameServerRegion->key, $result->failure);
+
+            if ($result->failure !== null) {
+                $pass->failed++;
+                if ($isWholeExpansion) {
+                    $characterQuery->clone()->update(['best_runs_history_checked_at' => null]);
+                }
+
+                continue;
+            }
+
+            $pass->answered++;
+            $pass->pauses = 0;
+            $characterQuery->clone()->update([
+                'best_runs_checked_at' => now(),
+                ...($isWholeExpansion ? ['best_runs_history_checked_at' => now()] : []),
+            ]);
+        }
+
+        return new BestRunsContinuation($pass);
+    }
+
+    /**
+     * Reads the seasons one by one and stores each. One that fails does not keep the others from being read, unless
+     * Blizzard refuses everything.
      *
      * @param Collection<int, Season> $seasons
-     *
-     * @return CharacterTimedRunsResult The runs of the last season, or why none of the seasons, or the last one, could be read
      */
-    private function refreshCharacter(UserCharacter $userCharacter, Collection $seasons): CharacterTimedRunsResult
+    private function refreshCharacter(UserCharacter $userCharacter, Collection $seasons): CharacterRefreshResult
     {
-        $lastRead = null;
-        $result   = new CharacterTimedRunsResult(collect());
+        $isUsable   = false;
+        $isUnusable = false;
+        $failure    = null;
 
         foreach ($seasons as $season) {
             $result = $this->requestTimedRuns($userCharacter, $season);
 
+            if ($result->failure?->isRefusal()) {
+                return new CharacterRefreshResult($isUsable, $isUnusable, $result->failure, $result->retryAfterSeconds);
+            }
+
             if ($result->failure === null) {
-                $this->storeRuns($userCharacter, $season, $result->runs);
-                $lastRead = $result;
-            } elseif (!$result->failure->isAnswer()) {
-                return $result;
+                $hasStorableRun = $this->storeRuns($userCharacter, $season, $result->runs);
+                $isUsable       = $isUsable || $hasStorableRun;
+                $isUnusable     = $isUnusable || (!$hasStorableRun && $result->runs->isNotEmpty());
+
+                continue;
+            }
+
+            $isUnusable = $isUnusable || in_array($result->failure, [CharacterRunsFailure::OtherCharacter, CharacterRunsFailure::UnreadableAnswer], true);
+            if (!$result->failure->isAnswer()) {
+                $failure = $result->failure;
             }
         }
 
-        return $lastRead ?? $result;
+        return new CharacterRefreshResult($isUsable, $isUnusable, $failure);
+    }
+
+    /**
+     * @return array<int, int> The seconds that each region is still left alone, by GameServerRegion::$id
+     */
+    private function getBlockedRegions(): array
+    {
+        $blockedRegions = [];
+        foreach (BattleNetProfileServiceInterface::ACCOUNT_PROFILE_REGIONS as $region) {
+            $seconds = (int)Cache::get(sprintf(self::REGION_BLOCKED_UNTIL_CACHE_KEY, $region), 0) - now()->getTimestamp();
+            if ($seconds > 0) {
+                $blockedRegions[GameServerRegion::ALL[$region]] = $seconds;
+            }
+        }
+
+        return $blockedRegions;
+    }
+
+    private function countForRegion(string $region, ?CharacterRunsFailure $failure): void
+    {
+        $failuresKey = sprintf(self::REGION_FAILURES_CACHE_KEY, $region);
+        if ($failure === null) {
+            Cache::forget($failuresKey);
+
+            return;
+        }
+
+        Cache::add($failuresKey, 0, self::REGION_BLOCKED_SECONDS);
+        if (Cache::increment($failuresKey) >= self::MAX_CONSECUTIVE_REGION_FAILURES) {
+            Cache::forget($failuresKey);
+            Cache::put(
+                sprintf(self::REGION_BLOCKED_UNTIL_CACHE_KEY, $region),
+                now()->getTimestamp() + self::REGION_BLOCKED_SECONDS,
+                self::REGION_BLOCKED_SECONDS,
+            );
+            $this->log->refreshBestRunsRegionBlocked(region: $region, failure: $failure->value);
+        }
+    }
+
+    private function pauseEveryPass(BestRunsPass $pass, int $seconds): ?BestRunsContinuation
+    {
+        $seconds = min(max(1, $seconds), self::MAX_PAUSE_SECONDS);
+        Cache::put(self::PAUSED_UNTIL_CACHE_KEY, now()->getTimestamp() + $seconds, $seconds);
+
+        return $this->waitForBlizzard($pass, $seconds);
+    }
+
+    private function waitForBlizzard(BestRunsPass $pass, int $seconds): ?BestRunsContinuation
+    {
+        $pass->pauses++;
+        if ($pass->pauses > self::MAX_PAUSES) {
+            return $this->endPass($pass, gaveUp: true);
+        }
+
+        $this->log->refreshBestRunsPaused(seconds: $seconds);
+
+        return new BestRunsContinuation($pass, min($seconds, self::MAX_DELAY_SECONDS));
+    }
+
+    /**
+     * Logs what came of the whole pass, at the level it deserves.
+     *
+     * @return null As there is no next batch
+     */
+    private function endPass(BestRunsPass $pass, bool $gaveUp = false): null
+    {
+        $counts = [
+            'answered' => $pass->answered,
+            'failed'   => $pass->failed,
+            'skipped'  => $pass->skipped,
+            'usable'   => $pass->usable,
+            'unusable' => $pass->unusable,
+        ];
+
+        match (true) {
+            $pass->usable === 0 && $pass->unusable >= self::MIN_UNUSABLE_FOR_ERROR       => $this->log->refreshBestRunsPassUnusable(counts: $counts, gaveUp: $gaveUp),
+            $gaveUp || $pass->failed > 0 || ($pass->answered > 0 && $pass->usable === 0) => $this->log->refreshBestRunsPassIncomplete(counts: $counts, gaveUp: $gaveUp),
+            default                                                                      => $this->log->refreshBestRunsPassFinished(counts: $counts, gaveUp: $gaveUp),
+        };
+
+        return null;
     }
 
     /**
@@ -222,22 +354,6 @@ class BattleNetBestRunsService implements BattleNetBestRunsServiceInterface
             ->pluck('id');
 
         return $userCharacters->whereIn('user_id', $userIds);
-    }
-
-    private function pause(int $afterCharacterId, int $seconds, int $pauses): ?BestRunsContinuation
-    {
-        $seconds = max(1, $seconds);
-        Cache::put(self::PAUSED_UNTIL_CACHE_KEY, now()->getTimestamp() + $seconds, $seconds);
-
-        if ($pauses >= self::MAX_PAUSES) {
-            $this->log->refreshBestRunsGaveUp(pauses: $pauses);
-
-            return null;
-        }
-
-        $this->log->refreshBestRunsPaused(seconds: $seconds);
-
-        return new BestRunsContinuation($afterCharacterId, min($seconds, self::MAX_DELAY_SECONDS), $pauses + 1);
     }
 
     /**
@@ -302,8 +418,10 @@ class BattleNetBestRunsService implements BattleNetBestRunsServiceInterface
 
     /**
      * @param Collection<int, CharacterTimedRun> $runs
+     *
+     * @return bool Whether any of the runs is of a dungeon we know, also when none was higher than the stored one
      */
-    private function storeRuns(UserCharacter $userCharacter, Season $season, Collection $runs): void
+    private function storeRuns(UserCharacter $userCharacter, Season $season, Collection $runs): bool
     {
         // Within the season: a dungeon that returned in a later expansion has a second row with the same challenge mode id
         /** @var array<int, int> $dungeonIds */
@@ -318,7 +436,7 @@ class BattleNetBestRunsService implements BattleNetBestRunsServiceInterface
         }
 
         if ($mappedRuns->isEmpty()) {
-            return;
+            return false;
         }
 
         DB::transaction(static function () use ($userCharacter, $season, $mappedRuns, $dungeonIds): void {
@@ -355,5 +473,7 @@ class BattleNetBestRunsService implements BattleNetBestRunsServiceInterface
                 ['key_level', 'completed_at'],
             );
         }, self::TRANSACTION_ATTEMPTS);
+
+        return true;
     }
 }

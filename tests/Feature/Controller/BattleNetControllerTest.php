@@ -210,7 +210,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->assertSame([null, null], $userCharacters->pluck('public_user_id')->all());
 
         Queue::assertPushed(RefreshCharacterBestRuns::class, 1);
-        Queue::assertPushed(static fn(RefreshCharacterBestRuns $job): bool => $job->userId === $user->id);
+        Queue::assertPushed(static fn(RefreshCharacterBestRuns $job): bool => $job->pass->userId === $user->id);
     }
 
     #[Test]
@@ -474,7 +474,11 @@ final class BattleNetControllerTest extends PublicTestCase
         $otherRealmCharacter = $this->createCharacter($previousAccount, ['blizzard_character_id' => 1, 'realm_slug' => 'draenor']);
         $movingRun           = UserCharacterBestRun::factory()->create(['user_character_id' => $movingCharacter->id]);
         $otherRealmRun       = UserCharacterBestRun::factory()->create(['user_character_id' => $otherRealmCharacter->id]);
-        UserCharacter::query()->whereKey([$movingCharacter->id, $otherRealmCharacter->id])->update(['best_runs_checked_at' => now()]);
+        UserCharacter::query()->whereKey([$movingCharacter->id, $otherRealmCharacter->id])->update([
+            'best_runs_attempted_at'       => now(),
+            'best_runs_checked_at'         => now(),
+            'best_runs_history_checked_at' => now(),
+        ]);
         $this->fakeCharacters([GameServerRegion::EUROPE => [$this->character(['id' => 1])]]);
 
         // Act
@@ -487,7 +491,9 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->assertSame($user->battleNetAccount()->firstOrFail()->id, $movingCharacter->user_battle_net_account_id);
         $this->assertNull($movingCharacter->public_user_id);
         $this->assertModelMissing($movingRun);
+        $this->assertNull($movingCharacter->best_runs_attempted_at);
         $this->assertNull($movingCharacter->best_runs_checked_at);
+        $this->assertNull($movingCharacter->best_runs_history_checked_at);
         $this->assertModelExists($previousAccount);
         $this->assertSame([$otherRealmCharacter->id], $previousOwner->characters()->pluck('id')->all());
         $this->assertModelExists($otherRealmRun);

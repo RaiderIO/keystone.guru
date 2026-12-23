@@ -492,11 +492,11 @@ final class BattleNetProfileServiceTest extends PublicTestCase
             'token rejected' => [401, [], CharacterRunsFailure::TokenRejected, 'getCharacterTimedRunsErrorStatus'],
             'rate limited'   => [429, [], CharacterRunsFailure::RateLimited, 'getCharacterTimedRunsErrorStatus'],
             'outage'         => [503, 'Unavailable', CharacterRunsFailure::ServerError, 'getCharacterTimedRunsErrorStatus'],
-            'forbidden'      => [403, [], CharacterRunsFailure::UnexpectedResponse, 'getCharacterTimedRunsErrorStatus'],
+            'forbidden'      => [403, [], CharacterRunsFailure::UnexpectedStatus, 'getCharacterTimedRunsErrorStatus'],
             'no connection'  => [0, null, CharacterRunsFailure::ConnectionFailed, 'getCharacterTimedRunsRequestFailed'],
-            'not JSON'       => [200, '<html>', CharacterRunsFailure::UnexpectedResponse, 'getCharacterTimedRunsLeftOut'],
-            'no runs field'  => [200, ['season' => ['id' => 18]], CharacterRunsFailure::UnexpectedResponse, 'getCharacterTimedRunsLeftOut'],
-            'unknown fields' => [200, ['best_runs' => [['level' => 12]]], CharacterRunsFailure::UnexpectedResponse, 'getCharacterTimedRunsLeftOut'],
+            'not JSON'       => [200, '<html>', CharacterRunsFailure::UnreadableAnswer, 'getCharacterTimedRunsLeftOut'],
+            'no runs field'  => [200, ['season' => ['id' => 18]], CharacterRunsFailure::UnreadableAnswer, 'getCharacterTimedRunsLeftOut'],
+            'unknown fields' => [200, ['best_runs' => [['level' => 12]]], CharacterRunsFailure::UnreadableAnswer, 'getCharacterTimedRunsLeftOut'],
         ];
     }
 
@@ -521,9 +521,12 @@ final class BattleNetProfileServiceTest extends PublicTestCase
     public static function getCharacterTimedRuns_givenRetryAfter_dataProvider(): array
     {
         return [
-            'seconds' => ['120', 120],
-            'a date'  => ['Thu, 01 Oct 2026 12:02:00 GMT', 120],
-            'none'    => [null, null],
+            'seconds'     => ['120', 120],
+            'a date'      => ['Thu, 01 Oct 2026 12:02:00 GMT', 120],
+            'none'        => [null, null],
+            'words'       => ['tomorrow', null],
+            'negative'    => ['-5', null],
+            'a past date' => ['Thu, 01 Oct 2026 11:00:00 GMT', 0],
         ];
     }
 

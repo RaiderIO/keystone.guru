@@ -3,6 +3,7 @@
 namespace App\Service\BattleNet;
 
 use App\Service\BattleNet\Dtos\BestRunsContinuation;
+use App\Service\BattleNet\Dtos\BestRunsPass;
 
 interface BattleNetBestRunsServiceInterface
 {
@@ -16,12 +17,10 @@ interface BattleNetBestRunsServiceInterface
      * Reads the best timed runs of linked characters from Blizzard and stores them, for as long as fits in one short
      * queued job. Stored runs only ever go up: an answer that cannot be read, or shows less, changes nothing.
      *
-     * @param int|null $userId           Only this user's characters, in every season of the current expansion. Null for the daily
-     *                                   refresh of everyone, which reads the current season.
-     * @param int      $afterCharacterId Where the previous batch stopped
-     * @param int      $pauses           How many times in a row this refresh had to wait for Blizzard already
+     * Reads the current season, and every season of the current expansion for a pass over one user or a character whose
+     * earlier seasons were never read completely.
      *
-     * @return BestRunsContinuation|null The next batch, or null when the refresh is complete or gave up
+     * @return BestRunsContinuation|null The next batch, or null when the pass is complete or gave up
      */
-    public function refreshBestRuns(?int $userId = null, int $afterCharacterId = 0, int $pauses = 0): ?BestRunsContinuation;
+    public function refreshBestRuns(BestRunsPass $pass): ?BestRunsContinuation;
 }

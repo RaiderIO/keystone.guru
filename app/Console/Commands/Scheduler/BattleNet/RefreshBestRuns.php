@@ -5,6 +5,7 @@ namespace App\Console\Commands\Scheduler\BattleNet;
 use App\Console\Commands\Scheduler\SchedulerCommand;
 use App\Jobs\RefreshCharacterBestRuns;
 use App\Service\BattleNet\BattleNetBestRunsServiceInterface;
+use App\Service\BattleNet\Dtos\BestRunsPass;
 
 class RefreshBestRuns extends SchedulerCommand
 {
@@ -31,7 +32,7 @@ class RefreshBestRuns extends SchedulerCommand
                 return;
             }
 
-            RefreshCharacterBestRuns::dispatch();
+            RefreshCharacterBestRuns::dispatch(BestRunsPass::forEveryone());
             $this->info('Queued the refresh');
         });
     }

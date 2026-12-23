@@ -23,12 +23,21 @@ enum CharacterRunsFailure: string
     /** Blizzard did not answer in time, or could not be reached */
     case ConnectionFailed = 'connection_failed';
 
-    /** A successful response that is not a Mythic Keystone season profile, or any other status */
-    case UnexpectedResponse = 'unexpected_response';
+    /** A successful response that is not a Mythic Keystone season profile */
+    case UnreadableAnswer = 'unreadable_answer';
+
+    /** Any other status */
+    case UnexpectedStatus = 'unexpected_status';
 
     /** Whether Blizzard did answer, so that asking again before the next daily refresh brings nothing new. */
     public function isAnswer(): bool
     {
         return $this === self::NotFound || $this === self::OtherCharacter;
+    }
+
+    /** Whether Blizzard refuses every character for now, not just this one. */
+    public function isRefusal(): bool
+    {
+        return $this === self::TokenRejected || $this === self::RateLimited;
     }
 }
