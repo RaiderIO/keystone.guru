@@ -349,6 +349,8 @@ final class BattleNetProfileServiceTest extends PublicTestCase
             'horde dracthyr'    => [70, 'HORDE', CharacterRace::CHARACTER_RACE_DRACTHYR_HORDE],
             'alliance earthen'  => [85, 'ALLIANCE', CharacterRace::CHARACTER_RACE_EARTHEN_ALLIANCE],
             'horde earthen'     => [84, 'HORDE', CharacterRace::CHARACTER_RACE_EARTHEN_HORDE],
+            'alliance haranir'  => [86, 'ALLIANCE', CharacterRace::CHARACTER_RACE_HARANIR_ALLIANCE],
+            'horde haranir'     => [91, 'HORDE', CharacterRace::CHARACTER_RACE_HARANIR_HORDE],
         ];
     }
 

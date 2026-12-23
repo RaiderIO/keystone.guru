@@ -13,6 +13,7 @@ class CharacterRacesSeeder extends Seeder implements TableSeederInterface
         $factionAllianceId = Faction::ALL[Faction::FACTION_ALLIANCE];
         $factionHordeId    = Faction::ALL[Faction::FACTION_HORDE];
 
+        // The position in this list becomes character_races.id, which saved routes refer to: only ever append
         $characterRacesAttributes = [
             CharacterRace::CHARACTER_RACE_HUMAN => [
                 'race_id'    => 1,
@@ -184,6 +185,19 @@ class CharacterRacesSeeder extends Seeder implements TableSeederInterface
                 'race_id'    => 84,
                 'name'       => 'races.earthenhorde',
                 'key'        => 'earthenhorde',
+                'faction_id' => $factionHordeId,
+            ],
+
+            CharacterRace::CHARACTER_RACE_HARANIR_ALLIANCE => [
+                'race_id'    => 86,
+                'name'       => 'races.haraniralliance',
+                'key'        => 'haraniralliance',
+                'faction_id' => $factionAllianceId,
+            ],
+            CharacterRace::CHARACTER_RACE_HARANIR_HORDE => [
+                'race_id'    => 91,
+                'name'       => 'races.haranirhorde',
+                'key'        => 'haranirhorde',
                 'faction_id' => $factionHordeId,
             ],
         ];

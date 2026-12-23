@@ -67,6 +67,9 @@ class CharacterRaceClassesSeeder extends Seeder implements TableSeederInterface
 
             CharacterRace::CHARACTER_RACE_MECHAGNOME => ['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', ' ', ' ', ' ', ' ', ' '],
             CharacterRace::CHARACTER_RACE_VULPERA    => ['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', ' ', ' ', ' ', ' '],
+
+            CharacterRace::CHARACTER_RACE_HARANIR_ALLIANCE => ['x', 'x', ' ', 'x', 'x', 'x', 'x', 'x', 'x', ' ', 'x', ' ', ' '],
+            CharacterRace::CHARACTER_RACE_HARANIR_HORDE    => ['x', 'x', ' ', 'x', 'x', 'x', 'x', 'x', 'x', ' ', 'x', ' ', ' '],
         ];
 
         // @formatter:on
