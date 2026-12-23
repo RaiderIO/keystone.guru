@@ -28,6 +28,7 @@ jobs:
     runs-on: ubuntu-26.04
     env:
       S3_BUCKET: ${{ secrets.S3_BUCKET }}
+      HAS_SENTRY_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
 
     steps:
       - name: Checkout
@@ -47,6 +48,43 @@ jobs:
         env:
           ASSETS_BASE_URL: https://assets.keystone.guru
         run: npm --output_version="${RELEASE_VERSION}" run production
+
+      # Sentry only makes browser stack traces readable, so nothing below may fail or hold up a release:
+      # every step is bounded in time and may fail. The steps run before the JS upload, because the debug IDs
+      # change the bundles that are served. Any step in this job can request AWS credentials (id-token: write),
+      # so the pinned checksum is what keeps a tampered sentry-cli from running here.
+      - name: Warn about a missing Sentry token
+        if: env.HAS_SENTRY_TOKEN != 'true'
+        run: echo "::warning::No SENTRY_AUTH_TOKEN secret - browser stack traces of ${RELEASE_VERSION} stay minified in Sentry"
+
+      # The checksum is the sentry-cli-Linux-x86_64 line of checksums.txt in the npm package @sentry/cli@<version>.
+      - name: Inject Sentry debug IDs
+        id: debug-ids
+        if: env.HAS_SENTRY_TOKEN == 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          SENTRY_CLI_VERSION: 3.8.4
+          SENTRY_CLI_SHA256: a5adb21837465fad4ac0b12648d2f8b82456cd55f2a80c293f6a342ee8b51374
+        run: |
+          curl --proto '=https' -sSfL --max-time 25 --retry 2 --retry-connrefused --retry-max-time 50 -o "${RUNNER_TEMP}/sentry-cli" \
+            "https://downloads.sentry-cdn.com/sentry-cli/${SENTRY_CLI_VERSION}/sentry-cli-Linux-x86_64"
+          echo "${SENTRY_CLI_SHA256}  ${RUNNER_TEMP}/sentry-cli" | sha256sum --check --strict
+          chmod +x "${RUNNER_TEMP}/sentry-cli"
+          timeout 30 node scripts/build/inject-debug-ids.mjs "${RUNNER_TEMP}/sentry-cli"
+
+      # The release is the string in the image's `version` file, which the browser SDK sends as `release`.
+      - name: Upload source maps to Sentry
+        if: steps.debug-ids.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: keystoneguru
+          SENTRY_PROJECT: javascript
+        run: |
+          timeout 120 "${RUNNER_TEMP}/sentry-cli" sourcemaps upload --release "${RELEASE_VERSION}" sourcemaps \
+            || echo "::warning::Uploading source maps to Sentry failed - browser stack traces of ${RELEASE_VERSION} stay minified"
 
       - name: Configure AWS (OIDC)
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3

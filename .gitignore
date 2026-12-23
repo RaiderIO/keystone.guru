@@ -1,5 +1,8 @@
 /node_modules
 
+# Production source maps, written by scripts/build/source-maps.mjs
+/sourcemaps
+
 # All in public
 /public
 # But not these files..

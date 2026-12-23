@@ -1,5 +1,5 @@
 import path from 'node:path';
-import {buildSync} from 'esbuild';
+import {buildBundle} from './source-maps.mjs';
 
 /**
  * Bundles resources/assets/js/app.ts into public/js/app-{version}.js (replaces mix.js).
@@ -15,7 +15,7 @@ import {buildSync} from 'esbuild';
  * @param {boolean} production
  */
 export function buildAppBundle(rootDir, version, production) {
-    buildSync({
+    buildBundle(rootDir, {
         absWorkingDir: rootDir,
         entryPoints: ['resources/assets/js/app.ts'],
         bundle: true,
@@ -25,11 +25,9 @@ export function buildAppBundle(rootDir, version, production) {
         // Handlebars has a bug which requires this: https://github.com/wycats/handlebars.js/issues/1174
         alias: {handlebars: 'handlebars/dist/handlebars.min.js'},
         minify: production,
-        // Dev builds get a linked .map like mix produced; production ships none
-        sourcemap: production ? false : 'linked',
         // Keep third-party license comments at the end of the bundle (webpack emitted them as a
         // separate app-{version}.js.LICENSE.txt file)
         legalComments: 'eof',
         logLevel: 'warning',
-    });
+    }, production);
 }
