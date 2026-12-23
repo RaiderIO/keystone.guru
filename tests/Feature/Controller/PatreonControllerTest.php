@@ -35,7 +35,7 @@ final class PatreonControllerTest extends PublicTestCase
             ->get('/patreon-link?state=' . $state);
 
         // Assert
-        $response->assertRedirect(route('profile.edit', ['#patreon']));
+        $response->assertRedirect(sprintf('%s#patreon', route('profile.edit')));
         $response->assertSessionHas('warning', __('controller.patreon.flash.link_cancelled'));
     }
 
@@ -52,7 +52,7 @@ final class PatreonControllerTest extends PublicTestCase
             ->get('/patreon-link?state=' . $state . '&code=');
 
         // Assert
-        $response->assertRedirect(route('profile.edit', ['#patreon']));
+        $response->assertRedirect(sprintf('%s#patreon', route('profile.edit')));
         $response->assertSessionHas('warning', __('controller.patreon.flash.link_cancelled'));
     }
 
@@ -72,7 +72,7 @@ final class PatreonControllerTest extends PublicTestCase
             ->get('/patreon-link?state=some-other-token&code=some-code');
 
         // Assert
-        $response->assertRedirect(route('profile.edit', ['#patreon']));
+        $response->assertRedirect(sprintf('%s#patreon', route('profile.edit')));
         $response->assertSessionHas('warning', __('controller.patreon.flash.session_expired'));
     }
 
@@ -104,7 +104,7 @@ final class PatreonControllerTest extends PublicTestCase
             ->get('/patreon-link?state=' . $state . '&code=some-code');
 
         // Assert
-        $response->assertRedirect(route('profile.edit', ['#patreon']));
+        $response->assertRedirect(sprintf('%s#patreon', route('profile.edit')));
         $this->assertTrue(Lang::has($expectedTranslationKey));
         $response->assertSessionHas($expectedFlashKey, __($expectedTranslationKey));
     }
@@ -150,7 +150,7 @@ final class PatreonControllerTest extends PublicTestCase
                 ->get('/patreon-link?state=' . $state . '&code=some-code');
 
             // Assert
-            $response->assertRedirect(route('profile.edit', ['#patreon']));
+            $response->assertRedirect(sprintf('%s#patreon', route('profile.edit')));
             $response->assertSessionHas('warning', __('controller.patreon.flash.patreon_error_occurred'));
             $this->assertSame(0, PatreonUserLink::query()->where('user_id', $user->id)->count());
         } finally {
@@ -192,7 +192,7 @@ final class PatreonControllerTest extends PublicTestCase
             $response = $this->actingAs($user)->delete(route('patreon.unlink'));
 
             // Assert
-            $response->assertRedirect(route('profile.edit', ['#patreon']));
+            $response->assertRedirect(sprintf('%s#patreon', route('profile.edit')));
             $response->assertSessionHas('status', __('controller.patreon.flash.unlink_successful'));
             $this->assertSame(0, PatreonUserLink::query()->where('user_id', $user->id)->count());
         } finally {
