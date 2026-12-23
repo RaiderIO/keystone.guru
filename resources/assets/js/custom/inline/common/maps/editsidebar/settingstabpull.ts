@@ -1,7 +1,7 @@
 import {parseRgba, rgbToHex} from '../../../../colorutil.ts';
 import {c} from '../../../../constants.ts';
 import {getKillZoneMapObjectGroup} from '../../../../util.ts';
-import {SettingsTab} from './settingstab.js';
+import {SettingsTab} from './settingstab.ts';
 
 export class SettingsTabPull extends SettingsTab {
 

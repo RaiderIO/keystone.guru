@@ -6,7 +6,7 @@ import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.ts'
 import {getEnemyMapObjectGroup, getHandlebarsDefaultVariables} from '../../../util.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
 import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.js';
-import {CommonMapsDungeonRouteCompare} from './dungeonroutecompare.js';
+import {CommonMapsDungeonRouteCompare} from './dungeonroutecompare.ts';
 
 /**
  * @typedef {Object} DungeonRouteSearchOptions

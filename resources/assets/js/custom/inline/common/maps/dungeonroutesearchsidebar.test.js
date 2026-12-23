@@ -1,5 +1,5 @@
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
-import {CommonMapsDungeonRouteSearchSidebar} from './dungeonroutesearchsidebar.js';
+import {CommonMapsDungeonRouteSearchSidebar} from './dungeonroutesearchsidebar.ts';
 import {cookieDefaultAttributes} from '../../../constants.ts';
 import {Enemy} from '../../../models/enemy.ts';
 const {signalsOf} = require('../../../../test/signals');

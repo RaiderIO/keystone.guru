@@ -1,5 +1,5 @@
 import {DungeonMap} from '../../../dungeonmap.js';
-import {Sidebar} from './sidebar.js';
+import {Sidebar} from './sidebar.ts';
 
 export class SidebarNavigation extends Sidebar {
 
