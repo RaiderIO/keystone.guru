@@ -23,13 +23,11 @@ use Illuminate\Support\Collection;
  * @var Season|null                    $nextSeason
  * @var Collection<int, AffixGroup>    $affixGroups
  */
-// If route was set, initialize with the affixes of the current route so that the user may adjust its selection
+// If route was set, initialize with the affixes of the current route so that the user may adjust its selection.
+// Otherwise the inline code selects the current week's affix group of the dungeon that is selected
 if (isset($dungeonroute)) {
     $defaultSelected     = $dungeonroute->affixGroups->pluck(['affix_group_id'])->toArray();
     $defaultExpansionKey = $dungeonroute->dungeon->expansion->key;
-} // Fill it by default with the current week's affix group for the current user
-elseif (empty($defaultSelected)) {
-    $defaultSelected = $currentAffixes->pluck(['id'])->values();
 }
 
 $teemingSelector ??= null;

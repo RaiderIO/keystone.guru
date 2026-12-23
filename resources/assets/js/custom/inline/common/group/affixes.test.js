@@ -219,8 +219,7 @@ describe('CommonGroupAffixes.activate', () => {
     });
 
     it('activate_givenCreatingNewRouteWithMoreSelectedGroupsWithoutASeasonalIndex_followsTheGroupsThatHaveOne', () => {
-        // Arrange: the page pre-selects this week's affix group of every expansion, and those carry no
-        // seasonal_index. They outnumber the one clicked row that does.
+        // Arrange: the selected groups carry no seasonal_index. They outnumber the one clicked row that does.
         buildAndActivate({
             affixGroups: [
                 {id: AFFIX_GROUP_DEFAULT_ID},
@@ -255,6 +254,40 @@ describe('CommonGroupAffixes.activate', () => {
 
         // Assert
         expect($('#seasonal_index').val()).toBe('2');
+    });
+
+    it.each([
+        ['ANewRoute', {}, [String(AFFIX_GROUP_DEFAULT_ID)]],
+        ['ANewRouteForADungeonOfTheNextSeason', {nextSeasonDungeon: true}, []],
+        ['ANewRouteForADungeonOfAnotherExpansion', {releaseExpansion: 'other_xpac'}, [String(AFFIX_GROUP_ALT_B_ID)]],
+        ['ANewRouteForAnExpansionWithoutAnAffixThisWeek', {releaseExpansion: 'empty_xpac'}, []],
+        ['AnExistingRoute', {dungeonroute: {}, defaultSelected: [AFFIX_GROUP_ALT_A_ID]}, [String(AFFIX_GROUP_ALT_A_ID)]],
+        ['AnExistingRouteWithoutAffixes', {dungeonroute: {}}, []],
+    ])('activate_given%s_selectsOnlyTheAffixGroupsOfThatRoute', (name, {nextSeasonDungeon, releaseExpansion, ...overrides}, expected) => {
+        // Arrange + Act
+        const code = buildAndActivate({
+            affixGroups: [{id: AFFIX_GROUP_DEFAULT_ID}, {id: AFFIX_GROUP_ALT_A_ID}, {id: AFFIX_GROUP_ALT_B_ID}],
+            defaultSelectedAffixes: [],
+            beforeActivate: (options) => {
+                options.currentAffixes = {
+                    [RETAIL_EXPANSION_KEY]: {id: AFFIX_GROUP_DEFAULT_ID},
+                    other_xpac:             {id: AFFIX_GROUP_ALT_B_ID},
+                    empty_xpac:             null,
+                };
+                if (nextSeasonDungeon) {
+                    options.nextSeason = {...options.currentSeason, id: CURRENT_SEASON_ID + 1};
+                }
+                if (releaseExpansion) {
+                    options.currentSeason     = {...options.currentSeason, dungeons: []};
+                    options.dungeonExpansions = {[RETAIL_DUNGEON_ALPHA_ID]: releaseExpansion};
+                }
+                Object.assign(options, overrides);
+            },
+        });
+
+        // Assert
+        expect($('#route_select_affixes').val()).toEqual(expected);
+        expect(code.currentSelection.map(String)).toEqual(expected);
     });
 
     it('activate_givenADungeonOfTheCurrentSeason_showsOnlyThatSeasonsAffixRows', () => {
@@ -367,6 +400,27 @@ describe('CommonGroupAffixes._dungeonChanged', () => {
         expect($('#route_select_affixes').val()).toEqual([String(AFFIX_GROUP_ALT_B_ID)]);
         expect(displayOf(`.affix_list_row.season-${nextSeasonId}`)).toEqual(['']);
         expect(displayOf(`.affix_list_row.season-${CURRENT_SEASON_ID}`)).toEqual(['none', 'none', 'none']);
+    });
+
+    it('dungeonChanged_givenADungeonOutsideTheSeasons_selectsThisWeeksAffixGroupOfItsExpansion', () => {
+        // Arrange
+        buildAndActivate({
+            affixGroups: [{id: AFFIX_GROUP_DEFAULT_ID}, {id: AFFIX_GROUP_ALT_B_ID}],
+            defaultSelectedAffixes: [],
+            dungeonIds: [RETAIL_DUNGEON_ALPHA_ID, RETAIL_DUNGEON_BETA_ID],
+            beforeActivate: (options) => {
+                options.currentAffixes    = {[RETAIL_EXPANSION_KEY]: {id: AFFIX_GROUP_DEFAULT_ID}, other_xpac: {id: AFFIX_GROUP_ALT_B_ID}};
+                options.currentSeason     = {...options.currentSeason, dungeons: [{id: RETAIL_DUNGEON_ALPHA_ID}]};
+                options.dungeonExpansions = {...options.dungeonExpansions, [RETAIL_DUNGEON_BETA_ID]: 'other_xpac'};
+            },
+        });
+        expect($('#route_select_affixes').val()).toEqual([String(AFFIX_GROUP_DEFAULT_ID)]);
+
+        // Act
+        pickDungeon(RETAIL_DUNGEON_BETA_ID);
+
+        // Assert
+        expect($('#route_select_affixes').val()).toEqual([String(AFFIX_GROUP_ALT_B_ID)]);
     });
 
     it('dungeonChanged_givenADungeonWithoutAKnownExpansion_leavesTheAffixesAsTheyWere', () => {

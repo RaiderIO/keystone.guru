@@ -611,6 +611,31 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
         }
     }
 
+    /**
+     * The inline code selects this week's affix group itself once it knows the dungeon; a preselection of the page
+     * would hold the groups of every expansion.
+     */
+    #[Test]
+    public function new_givenNewRoute_preselectsNoAffixGroups(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+
+        try {
+            // Act
+            $response = $this->actingAs($user)->get(route('dungeonroute.new'));
+
+            // Assert
+            $response->assertOk();
+            $json    = Str::match("/'common\/group\/affixes', (\{.*\})\);/", (string)$response->getContent());
+            $options = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+            $this->assertNotEmpty(array_filter($options['currentAffixes']));
+            $this->assertSame([], $options['defaultSelected']);
+        } finally {
+            $user->delete();
+        }
+    }
+
     #[Test]
     public function new_givenRetailUser_rendersFormFieldsMatchingRetailFixtureFieldNames(): void
     {

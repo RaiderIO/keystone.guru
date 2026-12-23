@@ -8,8 +8,8 @@ export interface CommonGroupAffixesOptions {
     dungeonSelector: string;
     teemingSelector: string | null;
     seasonalIndexSelector: string;
-    /** An expansion without an affix group this week leaves a null. */
-    defaultSelected: (number | null)[];
+    /** Empty for a new route: this week's affix group of the selected dungeon is selected instead. */
+    defaultSelected: number[];
     allAffixGroups: AffixGroup[];
     /** Expansion key per dungeon id. */
     dungeonExpansions: Record<string, string>;
@@ -23,7 +23,7 @@ export class CommonGroupAffixes extends InlineCode {
 
     declare options: CommonGroupAffixesOptions;
     /** Ids of the selected affix groups; null until the first dungeon is known. */
-    declare currentSelection: (number | null)[] | null;
+    declare currentSelection: number[] | null;
     declare currentSelectionExpansionKey: string | null;
     declare hasDungeonRoute: boolean;
     declare _automaticSeasonalIndexChange: boolean;
@@ -84,25 +84,16 @@ export class CommonGroupAffixes extends InlineCode {
                 initialize = true;
             }
 
-            if (seasonForSelectedDungeon !== null) {
-                // Don't override the default selection at the start
-                if (!initialize) {
-                    // Try to select the affix based on the currently active expansion + season
-                    if (seasonForSelectedDungeon.id === this.options.currentSeason.id) {
-                        let currentAffix = this.options.currentAffixes[this.currentSelectionExpansionKey];
-                        if (currentAffix !== null) {
-                            this.currentSelection = [currentAffix.id];
-                        } else {
-                            this.currentSelection = [seasonForSelectedDungeon.affix_groups[0].id];
-                        }
-                    }
+            // Don't override the selection of an existing route at the start
+            if (!initialize || (!this.hasDungeonRoute && this.options.defaultSelected.length === 0)) {
+                this.currentSelection = this._getThisWeeksSelection(seasonForSelectedDungeon, this.currentSelectionExpansionKey);
 
-                    // Try to select the affix based on the currently active expansion + season
-                    if (this._hasNextSeason() && seasonForSelectedDungeon.id === this.options.nextSeason!.id) {
-                        this.currentSelection = [seasonForSelectedDungeon.affix_groups[0].id];
-                    }
+                if (!initialize && this.currentSelection.length === 0 && seasonForSelectedDungeon !== null) {
+                    this.currentSelection = [seasonForSelectedDungeon.affix_groups[0].id];
                 }
+            }
 
+            if (seasonForSelectedDungeon !== null) {
                 // Show the affixes for the season that was selected
                 $affixListRows.filter(`.season.season-${seasonForSelectedDungeon.id}`).show();
             }
@@ -119,6 +110,20 @@ export class CommonGroupAffixes extends InlineCode {
         } else {
             console.warn(`Could not find expansionKey`, expansionKeyOfDungeonAtRelease);
         }
+    }
+
+    /**
+     * @param season The season of the selected dungeon; one that has yet to start has no affix group this week.
+     * @private
+     */
+    _getThisWeeksSelection(season: Season | null, expansionKey: string): number[] {
+        if (season !== null && season.id !== this.options.currentSeason.id) {
+            return [];
+        }
+
+        let affixGroup = this.options.currentAffixes[expansionKey] ?? null;
+
+        return affixGroup === null ? [] : [affixGroup.id];
     }
 
     /**
