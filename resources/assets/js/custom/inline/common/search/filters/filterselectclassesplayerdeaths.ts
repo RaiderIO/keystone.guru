@@ -22,7 +22,7 @@ export class SearchFilterClassesPlayerDeaths extends SearchFilterClasses {
     }
 
     getFilterHeaderText() {
-        return lang.get('js.filter_input_select_classes_header')
+        return lang.get('js.filter_input_select_classes_player_deaths_header')
             .replace(':classes', this._getClassNames().join(', '));
     }
 }
