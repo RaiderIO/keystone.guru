@@ -1,4 +1,12 @@
-const {resolveConsoleArg, formatConsoleMessage, createDiagnosticsCollector, wireDiagnostics, launchBrowser, loadUntilFinished} = require('./route_thumbnail');
+const {
+    resolveConsoleArg,
+    formatConsoleMessage,
+    createDiagnosticsCollector,
+    wireDiagnostics,
+    launchBrowser,
+    loadUntilFinished,
+    renderWithinDeadline,
+} = require('./route_thumbnail');
 
 /**
  * Puppeteer's real JSHandle#evaluate() runs a function inside the browser page and returns its
@@ -411,5 +419,152 @@ describe('loadUntilFinished', () => {
 
         expect(result.page).toBe(pages[1]);
         expect(result.failedLoadReports).toHaveLength(1);
+    });
+});
+
+const RENDER_TARGET = {url: 'http://nginx/preview/4', targetFile: '/tmp/abc.png', viewportWidth: '900', viewportHeight: '600'};
+const GENEROUS_LIMITS = {deadlineMs: 60000, stepTimeoutMs: 60000, closeTimeoutMs: 60000};
+const SHORT_MS = 50;
+
+const never = () => new Promise(() => {});
+
+/** The render's exit code, or 'still running' when a missing bound would otherwise hang the test. */
+const settled = (render) => Promise.race([
+    render,
+    new Promise(resolve => setTimeout(resolve, 3000, 'still running')),
+]);
+
+/** A browser whose only page loads at once; `page` and `browser` override single methods, to make one of them hang. */
+function fakeBrowser({page: pageOverrides = {}, browser: browserOverrides = {}} = {}) {
+    const page = Object.assign(fakePage(), {
+        setCookie: async () => {},
+        setViewport: vi.fn(async () => {}),
+        goto: vi.fn(async () => {}),
+        waitForSelector: async () => {},
+        evaluate: async () => ({readyState: 'loading'}),
+        screenshot: vi.fn(async () => {}),
+        close: async () => {},
+    }, pageOverrides);
+    const browser = {newPage: async () => page, close: vi.fn(async () => {}), ...browserOverrides};
+
+    return {page, browser, launch: async () => browser};
+}
+
+describe('renderWithinDeadline', () => {
+    let consoleErrorSpy;
+
+    beforeEach(() => {
+        consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        vi.spyOn(console, 'log').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    const reported = () => consoleErrorSpy.mock.calls.map(([line]) => line).join('\n');
+
+    it('renderWithinDeadline_givenNormalRender_takesTheScreenshotAndReportsNothing', async () => {
+        const {page, browser, launch} = fakeBrowser();
+
+        const exitCode = await renderWithinDeadline(RENDER_TARGET, GENEROUS_LIMITS, launch);
+
+        expect(exitCode).toBe(0);
+        expect(page.goto).toHaveBeenCalledWith('http://nginx/preview/4', {timeout: 15000});
+        expect(page.setViewport).toHaveBeenCalledWith({width: 900, height: 600});
+        expect(page.screenshot).toHaveBeenCalledWith({path: '/tmp/abc.png'});
+        expect(browser.close).toHaveBeenCalledTimes(1);
+        expect(consoleErrorSpy).not.toHaveBeenCalled();
+    });
+
+    it('renderWithinDeadline_givenNormalRender_leavesNoTimerBehind', async () => {
+        const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
+        const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout');
+        const {launch} = fakeBrowser();
+
+        await renderWithinDeadline(RENDER_TARGET, GENEROUS_LIMITS, launch);
+
+        const boundTimers = setTimeoutSpy.mock.results
+            .filter((_, index) => setTimeoutSpy.mock.calls[index][1] === 60000)
+            .map(({value}) => value);
+        const clearedTimers = clearTimeoutSpy.mock.calls.map(([timer]) => timer);
+        expect(boundTimers).toHaveLength(4);
+        expect(clearedTimers).toEqual(expect.arrayContaining(boundTimers));
+    });
+
+    it('renderWithinDeadline_givenScreenshotNeverResolves_failsAtTheDeadlineAndNamesTheStep', async () => {
+        const {page, launch} = fakeBrowser({page: {screenshot: never}});
+        page.goto = async () => page.emit('requestfailed', {failure: () => ({errorText: 'net::ERR_ABORTED'}), url: () => 'http://assets/tile.png'});
+
+        const exitCode = await settled(renderWithinDeadline(RENDER_TARGET, {...GENEROUS_LIMITS, deadlineMs: 700}, launch));
+
+        expect(exitCode).toBe(1);
+        expect(reported()).toContain('The render did not finish within 700ms');
+        expect(reported()).toContain('Last step reached: Taking screenshot, entered');
+        expect(reported()).toContain('Browser events of the open page:\nREQUESTFAILED net::ERR_ABORTED http://assets/tile.png');
+    });
+
+    it('renderWithinDeadline_givenScreenshotNeverResolves_failsAtTheStepTimeoutAndClosesTheBrowser', async () => {
+        const {browser, launch} = fakeBrowser({page: {screenshot: never}});
+
+        const exitCode = await settled(renderWithinDeadline(RENDER_TARGET, {...GENEROUS_LIMITS, stepTimeoutMs: SHORT_MS}, launch));
+
+        expect(exitCode).toBe(1);
+        expect(browser.close).toHaveBeenCalledTimes(1);
+        expect(reported()).toContain('Taking the screenshot did not finish within 50ms');
+        expect(reported()).toContain('Last step reached: Closing browser (after: Taking screenshot)');
+    });
+
+    it('renderWithinDeadline_givenLaunchNeverResolves_failsAtTheStepTimeout', async () => {
+        const exitCode = await settled(renderWithinDeadline(RENDER_TARGET, {...GENEROUS_LIMITS, stepTimeoutMs: SHORT_MS}, never));
+
+        expect(exitCode).toBe(1);
+        expect(reported()).toContain('Creating the browser did not finish within 50ms');
+        expect(reported()).toContain('Last step reached: Creating browser');
+    });
+
+    it('renderWithinDeadline_givenCloseNeverResolvesAfterTheScreenshot_succeedsAndReportsTheClose', async () => {
+        const {page, launch} = fakeBrowser({browser: {close: never}});
+
+        const exitCode = await settled(renderWithinDeadline(RENDER_TARGET, {...GENEROUS_LIMITS, closeTimeoutMs: SHORT_MS}, launch));
+
+        expect(exitCode).toBe(0);
+        expect(page.screenshot).toHaveBeenCalledTimes(1);
+        expect(reported()).toBe('Browser did not close cleanly: Closing the browser did not finish within 50ms');
+    });
+
+    it('renderWithinDeadline_givenDeadlinePassesWhileClosingAfterTheScreenshot_succeeds', async () => {
+        const {launch} = fakeBrowser({browser: {close: never}});
+
+        const exitCode = await settled(renderWithinDeadline(RENDER_TARGET, {...GENEROUS_LIMITS, deadlineMs: 700}, launch));
+
+        expect(exitCode).toBe(0);
+        expect(reported()).toContain('Last step reached: Closing browser (after: Taking screenshot)');
+    });
+
+    it('renderWithinDeadline_givenPageStateReadNeverResolvesOnASecondLoad_reportsTheFirstLoadAndTheStep', async () => {
+        const evaluate = vi.fn(never).mockResolvedValueOnce({readyState: 'loading'});
+        const goto = async () => { throw new Error('Navigation timeout of 15000 ms exceeded'); };
+        const {launch} = fakeBrowser({page: {goto, evaluate}});
+
+        const exitCode = await settled(renderWithinDeadline(RENDER_TARGET, {...GENEROUS_LIMITS, deadlineMs: SHORT_MS}, launch));
+
+        expect(exitCode).toBe(1);
+        expect(reported()).toContain('Page load 1 of 3 failed');
+        expect(reported()).toContain(
+            'Last step reached: Reading the page state after failed page load 2 of 3 (Navigation timeout of 15000 ms exceeded)');
+    });
+
+    it('renderWithinDeadline_givenEveryPageLoadFails_reportsEachLoadOnce', async () => {
+        const goto = async () => { throw new Error('Navigation timeout of 15000 ms exceeded'); };
+        const {page, launch} = fakeBrowser({page: {goto}});
+
+        const exitCode = await renderWithinDeadline(RENDER_TARGET, GENEROUS_LIMITS, launch);
+
+        expect(exitCode).toBe(1);
+        expect(page.screenshot).not.toHaveBeenCalled();
+        expect(reported().match(/Page load \d of 3 failed/g)).toEqual(
+            ['Page load 1 of 3 failed', 'Page load 2 of 3 failed', 'Page load 3 of 3 failed']);
+        expect(reported()).toContain('#finished_loading did not appear in any of 3 page loads');
     });
 });
