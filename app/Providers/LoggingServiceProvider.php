@@ -13,6 +13,14 @@ class LoggingServiceProvider extends ServiceProvider
      */
     private const array LOGGING_DIRECTORY_DEPTHS = ['*', '*/*', '*/*/*', '*/*/*/*'];
 
+    /**
+     * Keyed by app path. Holds class names derived from the files on disk only, so every request a process serves
+     * sees the same list.
+     *
+     * @var array<string, array<int, class-string>>
+     */
+    private static array $loggingInterfacesByAppPath = [];
+
     #[Override]
     public function register(): void
     {
@@ -28,14 +36,22 @@ class LoggingServiceProvider extends ServiceProvider
     /** @return array<int, class-string> */
     public static function getLoggingInterfaces(): array
     {
+        $appPath = app_path();
+
+        return self::$loggingInterfacesByAppPath[$appPath] ??= self::discoverLoggingInterfaces($appPath);
+    }
+
+    /** @return array<int, class-string> */
+    private static function discoverLoggingInterfaces(string $appPath): array
+    {
         $result = [];
 
         foreach (self::LOGGING_DIRECTORY_DEPTHS as $depth) {
-            foreach (glob(app_path(sprintf('%s/Logging/*LoggingInterface.php', $depth))) ?: [] as $filePath) {
+            foreach (glob(sprintf('%s/%s/Logging/*LoggingInterface.php', $appPath, $depth)) ?: [] as $filePath) {
                 /** @var class-string $className */
                 $className = sprintf(
                     'App\\%s',
-                    str_replace('/', '\\', substr($filePath, strlen(app_path()) + 1, -strlen('.php'))),
+                    str_replace('/', '\\', substr($filePath, strlen($appPath) + 1, -strlen('.php'))),
                 );
 
                 $result[] = $className;
