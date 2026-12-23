@@ -1,6 +1,8 @@
 // The map and the texts of the rows are stubs; the rows are real elements.
 import {CommonMapsKillZonesSidebar} from './killzonessidebar.js';
+import {RowElementKillZone} from './killzonessidebar/rowelementkillzone.js';
 import {KillZone} from '../../../models/killzone.ts';
+import {MapObject} from '../../../models/mapobject.ts';
 const jQuery = require('jquery');
 const _      = require('lodash');
 
@@ -35,7 +37,38 @@ describe('CommonMapsKillZonesSidebar pull order', () => {
     function receiveIndex(id, index) {
         const killZone = killZones.find((candidate) => candidate.id === id);
         killZone.index = index;
-        sidebar._onKillZoneStateChanged(killZone);
+        sidebar._onKillZoneStateChanged(killZone, MapObject.SIGNALS.OBJECT_CHANGED);
+    }
+
+    /**
+     * Gives the sidebar rows that write down which pull they show, at which place and after how many enemy forces.
+     * @returns {{refreshed: number[], updated: number[], shown: Object<number, string>}}
+     */
+    function useRealTexts() {
+        const texts = {refreshed: [], updated: [], shown: {}};
+        const show = (killZone) => {
+            const before = killZones.filter((candidate) => candidate.index <= killZone.index);
+            texts.shown[killZone.id] = `${killZone.index}: ${_.sumBy(before, 'forces')}`;
+        };
+
+        killZones.forEach((killZone, position) => killZone.forces = [1, 10, 100, 1000][position]);
+        delete sidebar._refreshKillZone;
+        delete sidebar._updatePullTexts;
+        sidebar.pullWorkBench = {isActive: () => false};
+        sidebar.rowElements   = killZones.map((killZone) => Object.assign(Object.create(RowElementKillZone.prototype), {
+            killZone:   killZone,
+            refresh:    () => {
+                texts.refreshed.push(killZone.id);
+                show(killZone);
+            },
+            updateText: () => {
+                texts.updated.push(killZone.id);
+                show(killZone);
+            },
+        }));
+        killZones.forEach(show);
+
+        return texts;
     }
 
     /** @param {number} id */
@@ -115,9 +148,100 @@ describe('CommonMapsKillZonesSidebar pull order', () => {
         vi.advanceTimersByTime(100);
 
         // Assert
-        expect(sidebar._refreshKillZone).toHaveBeenCalledTimes(1);
-        expect(sidebar._updatePullTexts).not.toHaveBeenCalled();
+        expect(sidebar._updatePullTexts).toHaveBeenCalledTimes(1);
         expect(sidebar._rebuildFloorSwitches).not.toHaveBeenCalled();
+    });
+
+    test('_onKillZoneStateChanged_givenReorderByAnotherUser_updatesTheTextsOfAllRowsOnce', () => {
+        // Arrange
+        const texts = useRealTexts();
+
+        // Act
+        receiveIndex(13, 1);
+        receiveIndex(10, 2);
+        receiveIndex(11, 3);
+        receiveIndex(12, 4);
+
+        // Assert
+        expect(texts.refreshed).toEqual([13, 10, 11, 12]);
+        expect(texts.updated).toEqual([]);
+        vi.advanceTimersByTime(100);
+        expect(texts.updated).toEqual([10, 11, 12, 13]);
+        expect(texts.shown).toEqual({13: '1: 1000', 10: '2: 1001', 11: '3: 1011', 12: '4: 1111'});
+
+        // Act - nothing changed since
+        sidebar._applyPullOrder();
+
+        // Assert
+        expect(texts.updated).toHaveLength(4);
+    });
+
+    test('_onKillZoneStateChanged_givenReorderThatIsUndoneAtOnce_showsTheTextsOfTheOldOrder', () => {
+        // Arrange
+        const texts = useRealTexts();
+        const before = {...texts.shown};
+
+        // Act - the last two pulls trade places and go back, and each adds up a half finished order
+        receiveIndex(13, 3);
+        receiveIndex(12, 4);
+        receiveIndex(12, 3);
+        receiveIndex(13, 4);
+
+        // Assert
+        expect(texts.shown).not.toEqual(before);
+        vi.advanceTimersByTime(100);
+        expect(texts.shown).toEqual(before);
+        expect(sidebar._rebuildFloorSwitches).not.toHaveBeenCalled();
+    });
+
+    test('_onKillZoneStateChanged_givenReorderByAnotherUserDuringADrag_updatesTheTexts', () => {
+        // Arrange
+        const texts = useRealTexts();
+        sidebar._dragStart();
+
+        // Act
+        receiveIndex(11, 1);
+        receiveIndex(10, 2);
+        vi.advanceTimersByTime(100);
+
+        // Assert
+        expect(texts.shown).toEqual({11: '1: 10', 10: '2: 11', 12: '3: 111', 13: '4: 1111'});
+        expect(shownIds()).toEqual([10, 11, 12, 13]);
+    });
+
+    test('_onKillZoneSaved_givenChangeOfThePullAfterwards_updatesOnlyItsOwnRowAtOnce', () => {
+        // Arrange - a pull without a row yet, which the sidebar starts to listen to
+        const texts = useRealTexts();
+        const [rowElement] = sidebar.rowElements.splice(0, 1);
+        const listeners = {};
+        killZones[0].register = (signals, listener, callback) => signals.forEach((signal) => listeners[signal] = callback);
+        sidebar._addKillZone  = () => sidebar.rowElements.push(rowElement);
+        sidebar._onKillZoneSaved(killZones[0]);
+
+        // Act
+        const signalName = MapObject.SIGNALS.OBJECT_CHANGED;
+        listeners[signalName]({name: signalName, context: killZones[0], data: {mass_save: false}});
+
+        // Assert
+        expect(texts.refreshed).toEqual([10]);
+        expect(texts.updated).toEqual([]);
+    });
+
+    test.each([
+        KillZone.SIGNALS.KILLZONE_ENEMYADDED,
+        KillZone.SIGNALS.KILLZONE_ENEMYREMOVED,
+        KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED,
+    ])('_onKillZoneStateChanged_given%sDuringAReorder_updatesTheRowsAfterItAtOnce', (signalName) => {
+        // Arrange
+        const texts = useRealTexts();
+        receiveIndex(10, 1);
+        killZones[1].forces = 20;
+
+        // Act
+        sidebar._onKillZoneStateChanged(killZones[1], signalName);
+
+        // Assert
+        expect(texts.shown).toEqual({10: '1: 1', 11: '2: 21', 12: '3: 121', 13: '4: 1121'});
     });
 
     test('_applyPullOrder_givenDragInProgress_waitsForTheEndOfTheDrag', () => {

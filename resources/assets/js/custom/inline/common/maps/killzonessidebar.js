@@ -55,6 +55,8 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         this._dragStartOrder = null;
         /** @type {string|null} The pull indexes the rows were last put in order for */
         this._appliedPullIndexes = null;
+        /** @type {boolean} Whether a pull changed since the texts of all rows were last updated */
+        this._arePullTextsOutdated = false;
         // Another user's reorder arrives as one message per pull, and the order is only right after the last one
         this._schedulePullOrder = _.debounce(this._applyPullOrder.bind(this), 100);
     }
@@ -283,21 +285,24 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
     }
 
     /**
-     * Puts the rows, and everything in them that depends on the order, in the order of the pulls. Does nothing when no
-     * index changed since the last time.
+     * Puts the rows, and everything in them that depends on the order, in the order of the pulls. The rows stay as they
+     * are when no index changed since the last time.
      * @private
      */
     _applyPullOrder() {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
-        // Moving rows would pull the list from under the user's own drag; the end of the drag applies it
-        if (this._dragStartOrder !== null) {
-            return;
-        }
-
         let indexes = this._getPullIndexes();
         let appliedPullIndexes = [...indexes].join(';');
-        if (appliedPullIndexes === this._appliedPullIndexes) {
+        let hasOrderChanged = appliedPullIndexes !== this._appliedPullIndexes;
+
+        if (hasOrderChanged || this._arePullTextsOutdated) {
+            this._arePullTextsOutdated = false;
+            this._updatePullTexts();
+        }
+
+        // Moving rows would pull the list from under the user's own drag; the end of the drag applies it
+        if (!hasOrderChanged || this._dragStartOrder !== null) {
             return;
         }
         this._appliedPullIndexes = appliedPullIndexes;
@@ -305,7 +310,6 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         let rows = this._getPullRows();
         movePullRows(rows, sortPullIds([...rows.keys()], indexes));
 
-        this._updatePullTexts();
         this._rebuildFloorSwitches();
     }
 
@@ -431,7 +435,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
                 let isMassSave = killZoneChangedEvent.data.hasOwnProperty('mass_save') && killZoneChangedEvent.data.mass_save;
 
                 if (!isMassSave) {
-                    self._onKillZoneStateChanged(killZoneChangedEvent.context);
+                    self._onKillZoneStateChanged(killZoneChangedEvent.context, killZoneChangedEvent.name);
                 }
             });
         }
@@ -439,15 +443,22 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      *
-     * @param killZone
+     * @param {KillZone} killZone
+     * @param {string} signalName The signal of the pull that announced the change
      * @private
      */
-    _onKillZoneStateChanged(killZone) {
+    _onKillZoneStateChanged(killZone, signalName) {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         // Do not change the sidebar as we're refreshing the map; that's pointless (lots of adds/removes going on)
         if (!this.map.isRefreshingMap()) {
-            this._refreshKillZone(killZone);
+            if (signalName === MapObject.SIGNALS.OBJECT_CHANGED) {
+                // Sent for every pull of another user's reorder: updating all later rows each time is quadratic
+                this._getRowElementKillZone(killZone)?.refresh();
+                this._arePullTextsOutdated = true;
+            } else {
+                this._refreshKillZone(killZone);
+            }
             this._schedulePullOrder();
         }
     }
