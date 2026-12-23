@@ -57,8 +57,8 @@
 
 .key_level_coverage_image {
     flex: none;
-    width: 54px;
-    height: 36px;
+    width: 51px;
+    height: 34px;
     border-radius: 0.25rem;
     background-position: center;
     background-size: cover;
@@ -74,7 +74,7 @@
     display: grid;
     grid-area: lane;
     grid-template-columns: var(--lane);
-    padding-block: 4px;
+    padding-block: 3px;
     background-image: linear-gradient(90deg, rgba(128, 128, 128, 0.3) 1px, transparent 1px);
     /* A percentage here is of the room the image leaves */
     background-position: calc(100% / (var(--levels) - 5) * var(--first-tick)) 0;
@@ -95,7 +95,7 @@
     display: flex;
     align-items: center;
     width: 100%;
-    height: 36px;
+    height: 34px;
     border-radius: 0.25rem;
     font-size: 0.8125rem;
     line-height: 1.2;
@@ -184,7 +184,7 @@
 
 .key_level_coverage_toggle {
     grid-area: toggle;
-    min-height: 38px;
+    min-height: 36px;
     padding: 0 0.75rem;
     border: 0;
     border-radius: 0.25rem;
@@ -198,7 +198,7 @@
 /* Without a button around it the text needs its own centering, and the width of the arrow to line up */
 span.key_level_coverage_toggle {
     padding-right: 2rem;
-    line-height: 38px;
+    line-height: 36px;
 }
 
 .key_level_coverage_toggle i {

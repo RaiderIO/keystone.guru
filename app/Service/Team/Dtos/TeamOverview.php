@@ -19,14 +19,14 @@ use Illuminate\Support\Collection;
 readonly class TeamOverview
 {
     /**
-     * @param Collection<int, int>                                      $dungeonRouteCounts    By dungeon id: the team's routes for it. Of every dungeon that has any, in or out of the season
+     * @param Collection<int, int>                                      $dungeonRouteCounts By dungeon id: the team's routes for it. Of every dungeon that has any, in or out of the season
      * @param Collection<int, TeamLineup>                               $lineups
-     * @param TeamLineup|null                                           $lineup                Null when the team has no lineups
-     * @param Collection<int, Dungeon>                                  $dungeons              Of the season
-     * @param Collection<int, Collection<int, TeamAgreedRouteCoverage>> $coverage              By dungeon id, for $lineup
-     * @param Collection<int, DungeonRoute>                             $dungeonRoutes         Every route of the team for $dungeon, the agreed ones first
-     * @param Collection<int, KeyLevelRange>                            $proposedLevels        By route id: the levels to agree on each of $dungeonRoutes for, unless a moderator changes them
-     * @param Collection<int, TeamAgreedRoute>                          $agreedRoutes          What agreeing on a route for any of $dungeons can change, unpublished routes included
+     * @param TeamLineup|null                                           $lineup             Null when the team has no lineups
+     * @param Collection<int, Dungeon>                                  $dungeons           Of the season
+     * @param Collection<int, Collection<int, TeamAgreedRouteCoverage>> $coverage           By dungeon id, for $lineup
+     * @param Collection<int, DungeonRoute>                             $dungeonRoutes      Every route of the team for $dungeon, the agreed ones first
+     * @param Collection<int, KeyLevelRange>                            $proposedLevels     By route id: the levels to agree on each of $dungeonRoutes for, unless a moderator changes them
+     * @param Collection<int, TeamAgreedRoute>                          $agreedRoutes       What agreeing on a route for any of $dungeons can change, unpublished routes included
      * @param array<int, TeamOverviewNotice>                            $notices
      */
     public function __construct(
@@ -132,7 +132,7 @@ readonly class TeamOverview
                 'levels'    => ['min' => $agreedRoute->level_min, 'max' => $agreedRoute->level_max],
                 'publicKey' => $agreedRoute->dungeonRoute->public_key,
                 // The title of an unpublished route is its author's business
-                'title'     => self::isOpenToTeam($agreedRoute->dungeonRoute) ? $agreedRoute->dungeonRoute->title : null,
+                'title' => self::isOpenToTeam($agreedRoute->dungeonRoute) ? $agreedRoute->dungeonRoute->title : null,
             ])->values()->all(),
         ];
     }

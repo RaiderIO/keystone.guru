@@ -252,6 +252,9 @@ final class TeamRunSheetTest extends PublicTestCase
         $response->assertStatus($expectedStatus);
     }
 
+    /**
+     * @param array<string, int> $levels
+     */
     #[Test]
     #[TestWith([['open_min' => 5], 'open_max'])]
     #[TestWith([['open_min' => 9, 'open_max' => 8], 'open_max'])]

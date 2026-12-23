@@ -18,15 +18,13 @@ use Illuminate\Support\HtmlString;
  */
 $isOpen       ??= false;
 $wantedLevels ??= null;
+$rows         = $teamOverview?->getKeyLevelCoverageRows() ?? collect();
+$missingCount = $rows->reject(static fn(KeyLevelCoverageRow $row): bool => $row->hasRoute())->count();
 ?>
 {{-- Without routes there is nothing to agree on: the overview tells what to do about that --}}
 @if($teamOverview === null || $teamOverview->getTeamDungeonRouteCount() === 0)
     <div class="team_run_sheet_content"></div>
 @else
-    <?php
-    $rows         = $teamOverview->getKeyLevelCoverageRows();
-    $missingCount = $rows->reject(static fn(KeyLevelCoverageRow $row): bool => $row->hasRoute())->count();
-    ?>
     <section class="team_run_sheet_content" aria-labelledby="team_run_sheet_heading"
              @if($userCanManageAgreedRoutes && $isOpen) data-context="{{ json_encode($teamOverview->getAgreedRouteContext()) }}" @endif>
         <div class="team_run_sheet_header">

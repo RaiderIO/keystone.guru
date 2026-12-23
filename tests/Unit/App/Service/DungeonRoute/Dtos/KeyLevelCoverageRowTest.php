@@ -48,12 +48,12 @@ final class KeyLevelCoverageRowTest extends PublicTestCase
     public static function fromCoveredProvider(): array
     {
         return [
-            'nothing covered'         => [[], ['gap 2-20']],
-            'everything covered'      => [[[2, 20]], ['route 2-20']],
-            'before, between, after'  => [[[4, 9], [12, 15]], ['gap 2-3', 'route 4-9', 'gap 10-11', 'route 12-15', 'gap 16-20']],
-            'routes next to another'  => [[[2, 9], [10, 20]], ['route 2-9', 'route 10-20']],
-            'gap of a single level'   => [[[2, 9], [11, 20]], ['route 2-9', 'gap 10-10', 'route 11-20']],
-            'highest levels first'    => [[[11, 20], [2, 9]], ['route 2-9', 'gap 10-10', 'route 11-20']],
+            'nothing covered'        => [[], ['gap 2-20']],
+            'everything covered'     => [[[2, 20]], ['route 2-20']],
+            'before, between, after' => [[[4, 9], [12, 15]], ['gap 2-3', 'route 4-9', 'gap 10-11', 'route 12-15', 'gap 16-20']],
+            'routes next to another' => [[[2, 9], [10, 20]], ['route 2-9', 'route 10-20']],
+            'gap of a single level'  => [[[2, 9], [11, 20]], ['route 2-9', 'gap 10-10', 'route 11-20']],
+            'highest levels first'   => [[[11, 20], [2, 9]], ['route 2-9', 'gap 10-10', 'route 11-20']],
         ];
     }
 }
