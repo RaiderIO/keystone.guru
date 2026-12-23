@@ -207,6 +207,32 @@ final class AdminToolsCombatLogControllerTest extends PublicTestCase
         );
     }
 
+    /**
+     * The sidebar writes its npc selection into the URL comma joined, so that is the shape a shared or refreshed
+     * link arrives in - the page must take it rather than reject what it produced itself.
+     */
+    #[Test]
+    public function combatLogRouteEnemyFailures_givenCommaJoinedNpcIds_keepsThemOnTheRedirect(): void
+    {
+        // Arrange
+        $admin = User::findOrFail(1);
+        $this->be($admin);
+
+        $dungeon        = Dungeon::getUserOrDefaultDungeon($admin);
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrFail(null, $admin);
+        /** @var Floor $defaultFloor */
+        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)->defaultOrFacade($mappingVersion, User::findOrFail(1)->map_facade_style)->first();
+
+        // Act
+        $response = $this->get(route('admin.tools.combatlog.route.enemy_failures.view', ['npc_id' => '123,456']));
+
+        // Assert
+        $response->assertRedirect(route('admin.tools.combatlog.route.enemy_failures.view.floor', [
+            'floorIndex' => $defaultFloor->index,
+            'npc_id'     => '123,456',
+        ]));
+    }
+
     #[Test]
     public function combatLogRouteEnemyFailures_givenFailuresForUnmappedNpc_listsNpcFlaggedNotMapped(): void
     {
