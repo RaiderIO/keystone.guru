@@ -29,35 +29,79 @@ describe('MapObjectGroup._showReceivedFromEcho', () => {
     });
 
     /**
-     * @returns {{layer: Object}}
+     * A Leaflet layer as far as its tooltip goes: one at a time, open until it is closed.
+     *
+     * @returns {Object}
      */
-    function buildLocalMapObject() {
+    function buildLayer() {
         return {
-            layer: {
-                _leaflet_id: 1,
-                getTooltip: () => undefined,
-                bindTooltip: vi.fn(() => ({closeTooltip: vi.fn()})),
+            _tooltip: undefined,
+            _isOpen: false,
+            getTooltip() {
+                return this._tooltip;
+            },
+            bindTooltip: vi.fn(function (content, options) {
+                this._tooltip = {content, options};
+                this._isOpen = true;
+                return this;
+            }),
+            closeTooltip() {
+                this._isOpen = false;
+            },
+            unbindTooltip() {
+                this._tooltip = null;
+                this._isOpen = false;
+            },
+            /** What the user reads on the layer */
+            shown() {
+                return this._isOpen ? this._tooltip.content : null;
             },
         };
     }
 
     /**
-     * A map object whose layer already carries a tooltip of its own (a pull's index, say).
-     *
-     * @returns {{localMapObject: {layer: Object}, oldTooltip: Object, echoTooltip: {closeTooltip: Function}}}
+     * @param {string|null} label The object's own tooltip, null for an object without one
+     * @returns {{layer: Object, bindTooltip: Function}}
      */
-    function buildLocalMapObjectWithTooltip() {
-        const oldTooltip = {_content: '3', options: {className: 'killzone_index_tooltip'}};
-        const echoTooltip = {closeTooltip: vi.fn()};
+    function buildLocalMapObject(label = null) {
         const localMapObject = {
-            layer: {
-                _leaflet_id: 1,
-                getTooltip: () => oldTooltip,
-                bindTooltip: vi.fn(() => echoTooltip),
+            layer: buildLayer(),
+            bindTooltip() {
+                if (label !== null) {
+                    this.layer.bindTooltip(label, {direction: 'top'});
+                }
             },
         };
+        localMapObject.bindTooltip();
 
-        return {localMapObject, oldTooltip, echoTooltip};
+        return localMapObject;
+    }
+
+    /**
+     * A pull without a kill area, so its outline is its only layer.
+     *
+     * @param {number} index
+     * @returns {KillZone}
+     */
+    function buildPull(index) {
+        const pull = Object.assign(new KillZone(), {
+            index,
+            layer: null,
+            visual: {
+                enemiesLayer: null,
+                enemyConnectionsLayerGroup: {getLayers: () => [pull.visual.enemiesLayer]},
+            },
+            bindTooltip() {
+                this.visual.enemiesLayer.bindTooltip(`${this.index}`, {className: 'leaflet-tooltip-killzone-index'});
+            },
+            redraw() {
+                this.visual.enemiesLayer = buildLayer();
+                this.bindTooltip();
+            },
+        });
+        pull.redraw();
+
+        return pull;
     }
 
     it('_showReceivedFromEcho_givenUserNameContainingMarkup_bindsTheNameEscaped', () => {
@@ -121,37 +165,124 @@ describe('MapObjectGroup._showReceivedFromEcho', () => {
         expect(localMapObject.layer.bindTooltip).not.toHaveBeenCalled();
     });
 
-    it('_showReceivedFromEcho_givenFadeOutTimeoutElapsed_closesTheNameAndRebindsTheOldTooltip', () => {
+    it('_showReceivedFromEcho_givenFadeOutTimeoutElapsed_replacesTheNameWithTheObjectsOwnTooltip', () => {
         // Arrange
         const group = Object.create(MapObjectGroup.prototype);
-        const {localMapObject, oldTooltip, echoTooltip} = buildLocalMapObjectWithTooltip();
+        const localMapObject = buildLocalMapObject('A comment');
         group._showReceivedFromEcho(localMapObject, {public_key: 'remote-user', color: '#000000', name: 'Wotuu'});
 
         // Act
         vi.advanceTimersByTime(c.map.echo.tooltipFadeOutTimeoutMs - 1);
-        const closedBeforeTimeout = echoTooltip.closeTooltip.mock.calls.length;
+        const shownBeforeTimeout = localMapObject.layer.shown();
         vi.advanceTimersByTime(1);
 
         // Assert
-        expect(closedBeforeTimeout).toBe(0);
-        expect(echoTooltip.closeTooltip).toHaveBeenCalledOnce();
-        expect(localMapObject.layer.bindTooltip).toHaveBeenCalledTimes(2);
-        expect(localMapObject.layer.bindTooltip).toHaveBeenLastCalledWith('3', oldTooltip.options);
+        expect(shownBeforeTimeout).toBe('Wotuu');
+        expect(localMapObject.layer.shown()).toBe('A comment');
     });
 
-    it('_showReceivedFromEcho_givenLayerReplacedBeforeFadeOut_doesNotRebindTheOldTooltip', () => {
+    it('_showReceivedFromEcho_givenLayerReplacedBeforeFadeOut_leavesTheNewLayerAlone', () => {
         // Arrange
         const group = Object.create(MapObjectGroup.prototype);
-        const {localMapObject, echoTooltip} = buildLocalMapObjectWithTooltip();
+        const localMapObject = buildLocalMapObject('A comment');
+        const oldLayer = localMapObject.layer;
         group._showReceivedFromEcho(localMapObject, {public_key: 'remote-user', color: '#000000', name: 'Wotuu'});
-        const replacementLayer = {_leaflet_id: 2, bindTooltip: vi.fn()};
-        localMapObject.layer = replacementLayer;
+        localMapObject.layer = buildLayer();
 
         // Act
         vi.advanceTimersByTime(c.map.echo.tooltipFadeOutTimeoutMs);
 
         // Assert
-        expect(echoTooltip.closeTooltip).toHaveBeenCalledOnce();
-        expect(replacementLayer.bindTooltip).not.toHaveBeenCalled();
+        expect(oldLayer.shown()).toBeNull();
+        expect(localMapObject.layer.bindTooltip).not.toHaveBeenCalled();
+    });
+
+    it('_showReceivedFromEcho_givenTwoChangesToAnObjectWithoutTooltip_leavesNoNameBehind', () => {
+        // Arrange
+        const group = Object.create(MapObjectGroup.prototype);
+        const localMapObject = buildLocalMapObject();
+        const user = {public_key: 'remote-user', color: '#000000', name: 'Wotuu'};
+        group._showReceivedFromEcho(localMapObject, user);
+        vi.advanceTimersByTime(c.map.echo.tooltipFadeOutTimeoutMs / 2);
+        group._showReceivedFromEcho(localMapObject, user);
+        const shownAfterSecondChange = localMapObject.layer.shown();
+
+        // Act
+        vi.advanceTimersByTime(c.map.echo.tooltipFadeOutTimeoutMs);
+
+        // Assert
+        expect(shownAfterSecondChange).toBe('Wotuu');
+        expect(localMapObject.layer.shown()).toBeNull();
+    });
+
+    it('_showReceivedFromEcho_givenPull_showsItsCurrentNumberAfterFadeOut', () => {
+        // Arrange
+        const group = Object.create(MapObjectGroup.prototype);
+        const pull = buildPull(3);
+        group._showReceivedFromEcho(pull, {public_key: 'remote-user', color: '#000000', name: 'Wotuu'});
+        const shownBeforeTimeout = pull.visual.enemiesLayer.shown();
+        pull.index = 4;
+
+        // Act
+        vi.advanceTimersByTime(c.map.echo.tooltipFadeOutTimeoutMs);
+
+        // Assert
+        expect(shownBeforeTimeout).toBe('Wotuu');
+        expect(pull.visual.enemiesLayer.shown()).toBe('4');
+    });
+
+    it.each([
+        ['OnTheSameOutline', false],
+        ['ThatRedrawsTheOutline', true],
+    ])('_showReceivedFromEcho_givenSecondChangeToAPull%s_showsTheNewerNameForItsFullTime', (_, isRedrawn) => {
+        // Arrange
+        const group = Object.create(MapObjectGroup.prototype);
+        const pull = buildPull(3);
+        const half = c.map.echo.tooltipFadeOutTimeoutMs / 2;
+        group._showReceivedFromEcho(pull, {public_key: 'remote-user', color: '#000000', name: 'First'});
+        vi.advanceTimersByTime(half);
+        if (isRedrawn) {
+            pull.redraw();
+        }
+        group._showReceivedFromEcho(pull, {public_key: 'other-user', color: '#000000', name: 'Second'});
+
+        // Act
+        vi.advanceTimersByTime(half);
+        const shownAfterFirstTimeout = pull.visual.enemiesLayer.shown();
+        vi.advanceTimersByTime(half);
+
+        // Assert
+        expect(shownAfterFirstTimeout).toBe('Second');
+        expect(pull.visual.enemiesLayer.shown()).toBe('3');
+    });
+
+    it('_showReceivedFromEcho_givenPullThatGotItsNumberBackEarly_keepsTheNumber', () => {
+        // Arrange
+        const group = Object.create(MapObjectGroup.prototype);
+        const pull = buildPull(3);
+        group._showReceivedFromEcho(pull, {public_key: 'remote-user', color: '#000000', name: 'Wotuu'});
+        pull.bindTooltip();
+
+        // Act
+        vi.advanceTimersByTime(c.map.echo.tooltipFadeOutTimeoutMs);
+
+        // Assert
+        expect(pull.visual.enemiesLayer.shown()).toBe('3');
+    });
+
+    it('_showReceivedFromEcho_givenPullDeletedBeforeFadeOut_doesNotThrow', () => {
+        // Arrange
+        const group = Object.create(MapObjectGroup.prototype);
+        const pull = buildPull(3);
+        const outline = pull.visual.enemiesLayer;
+        group._showReceivedFromEcho(pull, {public_key: 'remote-user', color: '#000000', name: 'Wotuu'});
+        pull.visual.enemiesLayer = null;
+
+        // Act
+        const fadeOut = () => vi.advanceTimersByTime(c.map.echo.tooltipFadeOutTimeoutMs);
+
+        // Assert
+        expect(fadeOut).not.toThrow();
+        expect(outline.shown()).toBeNull();
     });
 });

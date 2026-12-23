@@ -324,24 +324,24 @@ export class MapObjectGroup<T extends MapObject = MapObject> extends Signalable 
             }
 
             if (layer !== null) {
-                let oldTooltip = layer.getTooltip();
-                let oldTooltipLayerId = layer._leaflet_id;
-
                 // Leaflet renders string tooltip content as HTML
-                let tooltip = layer.bindTooltip(Handlebars.escapeExpression(user.name), {
+                let nameTooltip = layer.bindTooltip(Handlebars.escapeExpression(user.name), {
                     permanent: true, className: `echo_user_${user.public_key}_tooltip ${fontClass}`, direction: 'top'
-                });
+                }).getTooltip();
 
                 // Fadeout after some time
                 setTimeout(function () {
-                    tooltip.closeTooltip();
+                    // A newer change shows its own name, or the object has already put its own tooltip back
+                    if (layer.getTooltip() !== nameTooltip) {
+                        return;
+                    }
 
-                    // Do not re-bind a tooltip that shouldn't be there permanently
-                    if (typeof oldTooltip !== 'undefined' && oldTooltip.options !== null && !oldTooltip.options.className!.includes('user_color_') && // And only if the layer is still the same - don't start adding ghost tooltips
-                        // The layer COULD have been changed at this time (killzones are notorious for this)
-                        (localMapObject.layer !== null && localMapObject.layer._leaflet_id === oldTooltipLayerId)) {
-                        // Rebind killzone pull index tooltip
-                        localMapObject.layer.bindTooltip(oldTooltip._content, oldTooltip.options);
+                    layer.unbindTooltip();
+
+                    // An object that got a new layer has its own tooltip on it already
+                    let currentLayer = localMapObject instanceof KillZone ? localMapObject.visual.enemiesLayer : localMapObject.layer;
+                    if (currentLayer === layer) {
+                        localMapObject.bindTooltip();
                     }
                 }, c.map.echo.tooltipFadeOutTimeoutMs);
             } else {
