@@ -20,7 +20,7 @@ interface KillZoneServiceInterface
      * @param array<string, mixed> $data
      * @param ?User                $user The user making the change; collaborators are told about it only when set.
      *
-     * @throws KillZoneNotFoundException when the data names a kill zone that does not exist (any more)
+     * @throws KillZoneNotFoundException when the data names a kill zone the route does not have (any more)
      * @throws HttpException             when the route's kill zone limit is reached, or a facade location belongs to no floor
      * @throws Exception
      */

@@ -177,7 +177,10 @@ class KillZoneService implements KillZoneServiceInterface
             // Locked: a plain read inside the caller's transaction still returns a pull whose delete was committed after
             // that transaction's first read
             /** @var KillZone|null $killZone */
-            $killZone = KillZone::with('dungeonRoute')->lockForUpdate()->find($data['id']);
+            $killZone = KillZone::with('dungeonRoute')
+                ->where('dungeon_route_id', $dungeonroute->id)
+                ->lockForUpdate()
+                ->find($data['id']);
 
             if ($killZone === null) {
                 throw new KillZoneNotFoundException();

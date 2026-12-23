@@ -4,6 +4,7 @@ namespace Tests\Feature\App\Service\KillZone;
 
 use App\Events\Models\KillZone\KillZoneChangedEvent;
 use App\Events\Models\KillZone\KillZoneDeletedEvent;
+use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\KillZone\KillZone;
 use App\Models\User;
 use App\Service\KillZone\Exceptions\KillZoneNotFoundException;
@@ -103,6 +104,30 @@ final class KillZoneServiceBroadcastTest extends DungeonRouteTestBase
             'chained'                    => [['chained' => true], true],
             'new pull without the field' => [[], false],
         ];
+    }
+
+    #[Test]
+    public function saveKillZone_givenPullOfAnotherRoute_throwsNotFoundAndLeavesItOnItsRoute(): void
+    {
+        // Arrange
+        $otherRoute = DungeonRoute::factory()->create(['dungeon_id' => $this->dungeonRoute->dungeon_id]);
+        $killZone   = KillZone::factory()->create(['dungeon_route_id' => $otherRoute->id, 'index' => 1]);
+        $exception  = null;
+
+        try {
+            // Act
+            try {
+                app(KillZoneServiceInterface::class)->saveKillZone($this->dungeonRoute, ['id' => $killZone->id, ...$this->killZoneData()], null);
+            } catch (KillZoneNotFoundException $exception) {
+            }
+
+            // Assert
+            $this->assertSame($otherRoute->id, self::freshModel($killZone)->dungeon_route_id);
+            $this->assertInstanceOf(KillZoneNotFoundException::class, $exception);
+        } finally {
+            KillZone::query()->whereKey($killZone->id)->delete();
+            $otherRoute->delete();
+        }
     }
 
     #[Test]

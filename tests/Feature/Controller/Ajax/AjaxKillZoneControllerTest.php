@@ -111,12 +111,13 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
-    public function storeAll_givenNonexistentKillZoneId_returnsValidationErrorAndCreatesNothing(): void
+    public function storeAll_givenNonexistentKillZoneId_savesTheOtherPullsAndCreatesNothing(): void
     {
         // Arrange - an id no kill zone has, as a client that lost the race against a concurrent
         // delete would still submit
         $clientSuppliedId = 2_000_000_000;
         $this->assertNull(KillZone::find($clientSuppliedId));
+        $killZone = $this->createKillZoneOnRoute($this->dungeonRoute);
 
         try {
             // Act
@@ -127,13 +128,18 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
                         'color' => '#00ff00',
                         'index' => 1,
                     ],
+                    [
+                        'id'    => $killZone->id,
+                        'color' => '#ff0000',
+                        'index' => 2,
+                    ],
                 ],
             ]);
 
             // Assert
-            $response->assertUnprocessable();
-            $response->assertJsonValidationErrors('killzones.0.id');
-            $this->assertSame(0, $this->dungeonRoute->killZones()->count());
+            $response->assertOk();
+            $this->assertSame([null, $killZone->id], $response->json('killzone_ids'));
+            $this->assertSame([$killZone->id => '#ff0000'], $this->dungeonRoute->killZones()->pluck('color', 'id')->all());
             $this->assertNull(KillZone::find($clientSuppliedId));
         } finally {
             $this->deleteKillZones();

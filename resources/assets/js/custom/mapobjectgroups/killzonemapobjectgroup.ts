@@ -4,6 +4,7 @@ import {ChainedPulls} from '../killzonevisuals/chainedpulls.ts';
 import {compareKillZoneOrder} from '../models/killzoneorder.ts';
 import {MapObjectGroup} from './mapobjectgroup.ts';
 import type {SignalEvent} from '../signalable.ts';
+import type {KillZonePathSegment} from './killzonepathmapobjectgroup.ts';
 import type {EchoMessageUser, RemoteMapObject} from './mapobjectgroup.ts';
 
 export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
@@ -366,14 +367,24 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
                 killzones: killZonesData
             },
             success: function (json) {
+                let deletedIds: number[] = [];
                 for (let killZone of savedKillZones) {
+                    // Both calls below would draw a pull that was deleted during the request on the map again
+                    if (killZone._deleted) {
+                        deletedIds.push(killZone.id);
+                        continue;
+                    }
+
                     killZone.setSynced(true, true);
                     killZone.onSaveSuccess(json, true);
                 }
 
-                // A new order runs the lines between other pulls
-                if (json.killzone_paths !== undefined) {
-                    self.manager.getKillZonePathMapObjectGroup()?.refresh(json.killzone_paths);
+                // A new order runs the lines between other pulls. Lines to a deleted pull are older than the ones its
+                // delete has already drawn
+                let killZonePaths: KillZonePathSegment[] | undefined = json.killzone_paths;
+                if (killZonePaths !== undefined &&
+                    !killZonePaths.some(path => !Array.isArray(path) && deletedIds.includes(path.to_kill_zone_id!))) {
+                    self.manager.getKillZonePathMapObjectGroup()?.refresh(killZonePaths);
                 }
             },
             complete: function () {

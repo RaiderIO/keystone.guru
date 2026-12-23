@@ -107,6 +107,24 @@ describe('KillZoneMapObjectGroup massSave', () => {
         expect(deleting.setSynced).not.toHaveBeenCalled();
     });
 
+    it('massSave_givenAPullDeletedDuringTheRequest_leavesThatPullAlone', () => {
+        // Arrange
+        const kept = buildKillZone(1, 1);
+        const deleted = buildKillZone(2, 2);
+        const group = buildGroup([kept, deleted]);
+        group.massSave(['index']);
+        completeDelete(group, deleted);
+
+        // Act
+        ajaxCalls[0].success({enemy_forces: 0});
+
+        // Assert
+        expect(ajaxCalls[0].data.killzones.map(killZone => killZone.id)).toEqual([1, 2]);
+        expect(kept.onSaveSuccess).toHaveBeenCalledOnce();
+        expect(deleted.setSynced).not.toHaveBeenCalled();
+        expect(deleted.onSaveSuccess).not.toHaveBeenCalled();
+    });
+
     it('massSave_givenTheResponseHasNewPaths_drawsThem', () => {
         // Arrange
         const killZonePathGroup = {refresh: vi.fn()};
@@ -120,6 +138,25 @@ describe('KillZoneMapObjectGroup massSave', () => {
 
         // Assert
         expect(killZonePathGroup.refresh.mock.calls).toEqual([[paths]]);
+    });
+
+    it.each([
+        ['StillLeadToThatPull', 2, 0],
+        ['LeaveThatPullOut', 1, 1],
+    ])('massSave_givenAPullDeletedDuringTheRequestAndPathsThat%s_drawsOnlyCurrentPaths', (_, toKillZoneId, expectedDraws) => {
+        // Arrange
+        const killZonePathGroup = {refresh: vi.fn()};
+        const deleted = buildKillZone(2, 2);
+        const group = buildGroup([buildKillZone(1, 1), deleted]);
+        group.manager = {getKillZonePathMapObjectGroup: () => killZonePathGroup};
+        group.massSave(['index']);
+        completeDelete(group, deleted);
+
+        // Act
+        ajaxCalls[0].success({enemy_forces: 0, killzone_paths: [{points: [], from_kill_zone_id: null, to_kill_zone_id: toKillZoneId}]});
+
+        // Assert
+        expect(killZonePathGroup.refresh).toHaveBeenCalledTimes(expectedDraws);
     });
 
     it('onObjectDeleted_givenTwoPullsDeletedInQuickSuccession_neverSavesAPullBeingDeletedAndEndsContiguous', () => {
