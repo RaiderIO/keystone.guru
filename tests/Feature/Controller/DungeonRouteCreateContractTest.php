@@ -637,6 +637,40 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
     }
 
     #[Test]
+    public function new_givenFailedValidation_preselectsTheSubmittedAffixGroups(): void
+    {
+        // Arrange
+        Queue::fake();
+        $user     = User::factory()->create();
+        $dungeon  = $this->retailDungeon();
+        $season   = $this->retailSeasonFor($dungeon);
+        $affixIds = $this->nonTeemingAffixGroupIds($season, 2);
+        $newUrl   = route('dungeonroute.new');
+
+        try {
+            // Act
+            $response = $this->actingAs($user)
+                ->followingRedirects()
+                ->from($newUrl)
+                ->post(route('dungeonroute.savenew'), [
+                    'dungeon_id'           => $dungeon->id,
+                    'dungeon_route_title'  => str_repeat('a', DungeonRoute::TITLE_MAX_LENGTH + 1),
+                    'route_select_affixes' => array_map(strval(...), $affixIds),
+                ]);
+
+            // Assert
+            $response->assertOk();
+            $json    = Str::match("/'common\/group\/affixes', (\{.*\})\);/", (string)$response->getContent());
+            $options = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame($affixIds, $options['defaultSelected']);
+            $response->assertSee(sprintf('<option value="%d" selected', $dungeon->id), false);
+        } finally {
+            DungeonRoute::query()->where('author_id', $user->id)->get()->each(static fn(DungeonRoute $dungeonRoute) => $dungeonRoute->delete());
+            $user->delete();
+        }
+    }
+
+    #[Test]
     public function new_givenRetailUser_rendersFormFieldsMatchingRetailFixtureFieldNames(): void
     {
         // Arrange
