@@ -65,6 +65,9 @@ class CharacterRace extends Model implements CombatLogCriterionModelInterface
     public const CHARACTER_RACE_EARTHEN_ALLIANCE = 'earthenalliance';
     public const CHARACTER_RACE_EARTHEN_HORDE    = 'earthenhorde';
 
+    public const CHARACTER_RACE_HARANIR_ALLIANCE = 'haraniralliance';
+    public const CHARACTER_RACE_HARANIR_HORDE    = 'haranirhorde';
+
     // ALL constant containing all races
     public const ALL = [
         self::CHARACTER_RACE_HUMAN,
@@ -95,6 +98,8 @@ class CharacterRace extends Model implements CombatLogCriterionModelInterface
         self::CHARACTER_RACE_VULPERA,
         self::CHARACTER_RACE_EARTHEN_ALLIANCE,
         self::CHARACTER_RACE_EARTHEN_HORDE,
+        self::CHARACTER_RACE_HARANIR_ALLIANCE,
+        self::CHARACTER_RACE_HARANIR_HORDE,
     ];
 
     public $timestamps = false;
