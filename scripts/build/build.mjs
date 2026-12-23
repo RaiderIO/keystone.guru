@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import 'dotenv/config';
+import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import chokidar from 'chokidar';
@@ -13,6 +14,7 @@ import {buildCssBundle} from './css-concat.mjs';
 import {copyStaticAssets} from './copy.mjs';
 import {buildAppBundle} from './app.mjs';
 import {buildSassBundles} from './sass.mjs';
+import {SOURCE_MAP_DIR} from './source-maps.mjs';
 
 /**
  * Build orchestrator (stage 2 of #3449, see #3491/#3492).
@@ -30,6 +32,9 @@ const watch      = process.argv.includes('--watch');
 
 const version = resolveVersion(rootDir);
 console.log(`Building version ${version} (${production ? 'production' : 'development'})`);
+
+// Every map in this directory is uploaded with the release
+fs.rmSync(path.join(rootDir, SOURCE_MAP_DIR), {recursive: true, force: true});
 
 runBuildSteps();
 

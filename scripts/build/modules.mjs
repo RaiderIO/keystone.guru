@@ -1,5 +1,5 @@
 import path from 'node:path';
-import {buildSync} from 'esbuild';
+import {buildBundle} from './source-maps.mjs';
 
 export const MODULE_ENTRY = 'resources/assets/js/custom/modules.ts';
 export const MODULE_ROOT = 'resources/assets/js/custom/';
@@ -15,7 +15,7 @@ export const MODULE_ROOT = 'resources/assets/js/custom/';
  * @param {boolean} production
  */
 export function buildModuleBundle(rootDir, version, production) {
-    const result = buildSync(moduleBundleOptions(rootDir, version, production));
+    const result = buildBundle(rootDir, moduleBundleOptions(rootDir, version, production), production);
 
     assertCustomInputsOnly(result.metafile);
 }
@@ -35,7 +35,6 @@ export function moduleBundleOptions(rootDir, version, production) {
         format: 'iife',
         platform: 'browser',
         minify: production,
-        sourcemap: production ? false : 'linked',
         metafile: true,
         logLevel: 'warning',
     };

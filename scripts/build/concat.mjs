@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import fg from 'fast-glob';
 import {transformSync} from 'esbuild';
+import {splitConcatenatedMap, toRepositoryPath, writeSourceMap} from './source-maps.mjs';
 
 /** Scripts that make up public/js/lib-{version}.js (was mix.babel('resources/assets/lib/**')). */
 export const libScriptsGlob = 'resources/assets/lib/**/*.js';
@@ -19,7 +20,7 @@ export const libScriptsGlob = 'resources/assets/lib/**/*.js';
  * @param {boolean} production
  */
 export function buildLibBundle(rootDir, version, production) {
-    writeScriptBundle(expandScriptList(rootDir, [libScriptsGlob]), path.join(rootDir, 'public', 'js', `lib-${version}.js`), production);
+    writeScriptBundle(expandScriptList(rootDir, [libScriptsGlob]), path.join(rootDir, 'public', 'js', `lib-${version}.js`), production, rootDir);
 }
 
 /**
@@ -49,12 +50,20 @@ export function expandScriptList(rootDir, entries) {
  * @param {string[]} files Absolute file paths.
  * @param {string} outFile
  * @param {boolean} production
+ * @param {string|null} sourceMapRootDir Set to also write a source map of the minified bundle for this repository root.
  */
-export function writeScriptBundle(files, outFile, production) {
-    let code = files.map(file => fs.readFileSync(file, 'utf8')).join('\n');
+export function writeScriptBundle(files, outFile, production, sourceMapRootDir = null) {
+    const contents = files.map(file => fs.readFileSync(file, 'utf8'));
+    let code = contents.join('\n');
 
     if (production) {
-        code = transformSync(code, {minify: true}).code;
+        const result = transformSync(code, {minify: true, sourcemap: sourceMapRootDir === null ? false : 'external'});
+        code = result.code;
+
+        if (sourceMapRootDir !== null) {
+            const parts = files.map((file, index) => ({source: toRepositoryPath(sourceMapRootDir, file), content: contents[index]}));
+            writeSourceMap(sourceMapRootDir, path.basename(outFile), splitConcatenatedMap(result.map, parts, '\n'));
+        }
     }
 
     fs.mkdirSync(path.dirname(outFile), {recursive: true});
