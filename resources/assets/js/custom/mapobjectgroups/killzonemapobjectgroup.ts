@@ -368,10 +368,18 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
             },
             success: function (json) {
                 let deletedIds: number[] = [];
-                for (let killZone of savedKillZones) {
+                let deletedByOthers: KillZone[] = [];
+                for (let [position, killZone] of savedKillZones.entries()) {
+                    // The server answers null for a pull it does not have
+                    let isGone = json.killzone_ids?.[position] === null;
+
                     // Both calls below would draw a pull that was deleted during the request on the map again
-                    if (killZone._deleted) {
+                    if (killZone._deleted || isGone) {
                         deletedIds.push(killZone.id);
+                        // The answer to a delete of our own removes the pull itself
+                        if (!killZone._deleted && !killZone._isDeleteInFlight) {
+                            deletedByOthers.push(killZone);
+                        }
                         continue;
                     }
 
@@ -385,6 +393,13 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
                 if (killZonePaths !== undefined &&
                     !killZonePaths.some(path => !Array.isArray(path) && deletedIds.includes(path.to_kill_zone_id!))) {
                     self.manager.getKillZonePathMapObjectGroup()?.refresh(killZonePaths);
+                }
+
+                // Last: this renumbers the pulls that are left and saves them. The delete event may still be on its way,
+                // or never arrive
+                for (let killZone of deletedByOthers) {
+                    killZone.localDelete();
+                    killZone.cleanup();
                 }
             },
             complete: function () {

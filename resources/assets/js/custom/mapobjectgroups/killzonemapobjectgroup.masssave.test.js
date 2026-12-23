@@ -25,6 +25,8 @@ function buildKillZone(id, index) {
         },
         setSynced: vi.fn(),
         onSaveSuccess: vi.fn(),
+        localDelete: vi.fn(),
+        cleanup: vi.fn(),
         register: vi.fn(),
         unregister: vi.fn(),
     };
@@ -157,6 +159,58 @@ describe('KillZoneMapObjectGroup massSave', () => {
 
         // Assert
         expect(killZonePathGroup.refresh).toHaveBeenCalledTimes(expectedDraws);
+    });
+
+    it('massSave_givenAPullTheServerNoLongerHas_removesItAndRenumbersTheRest', () => {
+        // Arrange
+        const first = buildKillZone(1, 1);
+        const gone = buildKillZone(2, 2);
+        const third = buildKillZone(3, 3);
+        const group = buildGroup([first, gone, third]);
+        gone.localDelete.mockImplementation(() => completeDelete(group, gone));
+        group.massSave(['index']);
+
+        // Act
+        ajaxCalls[0].success({enemy_forces: 0, killzone_ids: [1, null, 3]});
+
+        // Assert
+        expect(ajaxCalls[0].data.killzones.map(killZone => killZone.id)).toEqual([1, 2, 3]);
+        expect(group.findMapObjectById(2)).toBeNull();
+        expect(gone.cleanup).toHaveBeenCalledOnce();
+        expect(gone.setSynced).not.toHaveBeenCalled();
+        expect(gone.onSaveSuccess).not.toHaveBeenCalled();
+        expect(first.onSaveSuccess).toHaveBeenCalledOnce();
+        expect(third.onSaveSuccess).toHaveBeenCalledOnce();
+        expect(ajaxCalls[1].data.killzones).toEqual([{id: 3, index: 2}]);
+    });
+
+    it('massSave_givenAPullTheServerNoLongerHas_ignoresLinesThatStillLeadToIt', () => {
+        // Arrange
+        const killZonePathGroup = {refresh: vi.fn()};
+        const group = buildGroup([buildKillZone(1, 1), buildKillZone(2, 2)]);
+        group.manager = {getKillZonePathMapObjectGroup: () => killZonePathGroup};
+        group.massSave(['index']);
+
+        // Act
+        ajaxCalls[0].success({enemy_forces: 0, killzone_ids: [1, null], killzone_paths: [{points: [], from_kill_zone_id: 1, to_kill_zone_id: 2}]});
+
+        // Assert
+        expect(killZonePathGroup.refresh).not.toHaveBeenCalled();
+    });
+
+    it('massSave_givenAPullTheServerNoLongerHasWhoseOwnDeleteIsInFlight_leavesItToThatDelete', () => {
+        // Arrange
+        const gone = buildKillZone(2, 2);
+        const group = buildGroup([buildKillZone(1, 1), gone]);
+        group.massSave(['index']);
+        gone._isDeleteInFlight = true;
+
+        // Act
+        ajaxCalls[0].success({enemy_forces: 0, killzone_ids: [1, null]});
+
+        // Assert
+        expect(gone.onSaveSuccess).not.toHaveBeenCalled();
+        expect(gone.localDelete).not.toHaveBeenCalled();
     });
 
     it('onObjectDeleted_givenTwoPullsDeletedInQuickSuccession_neverSavesAPullBeingDeletedAndEndsContiguous', () => {
