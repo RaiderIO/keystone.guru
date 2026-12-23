@@ -1,20 +1,18 @@
 import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED} from '../../../constants.ts';
 import {copyToClipboard} from '../../../util.ts';
 import {InlineCode} from '../../inlinecode.ts';
+import type {SidebarNavigationOptions} from './sidebarnavigation.ts';
 
-/**
- * @typedef {Object} CommonMapsEmbedTopBarOptions
- * @property {string} switchDungeonFloorSelect
- * @property {number} defaultSelectedFloorId
- * @property {boolean} mdtStringCopyEnabled
- */
+export interface CommonMapsEmbedTopBarOptions extends SidebarNavigationOptions {
+    mdtStringCopyEnabled: boolean;
+}
 
-/**
- * @property {CommonMapsEmbedTopBarOptions} options
- */
 export class CommonMapsEmbedTopBar extends InlineCode {
 
-    constructor(id, bladePath, options) {
+    declare options: CommonMapsEmbedTopBarOptions;
+    declare sidebar: SidebarNavigation;
+
+    constructor(id: string, bladePath: string, options: CommonMapsEmbedTopBarOptions) {
         super(id, bladePath, options);
 
         this.sidebar = new SidebarNavigation(options);
@@ -47,7 +45,7 @@ export class CommonMapsEmbedTopBar extends InlineCode {
 
         // The explore and heatmap embeds share this top bar with a map context that has no dungeon
         // route, hence no signed export url - they pass mdtStringCopyEnabled false, but don't rely on it
-        let mdtExportUrl = /** @type {Partial<MapContextDungeonRoute>} */ (getState().getMapContext()).getMdtExportUrl?.();
+        let mdtExportUrl = (getState().getMapContext() as Partial<MapContextDungeonRoute>).getMdtExportUrl?.();
         if (!mdtExportUrl) {
             console.log(`Not exporting MDT string - no export url in the map context`);
             return;

@@ -1,40 +1,49 @@
 import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED} from '../../../constants.ts';
 import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.ts';
 import {InlineCode} from '../../inlinecode.ts';
+import type {DungeonRouteProperties} from '../../../mapcontext/mapcontextdungeonroute.ts';
+import type {SignalEvent} from '../../../signalable.ts';
 
-/**
- * @typedef {Object} CommonMapsEmbedMessageApiOptions
- * @property {boolean} mdtStringCopyEnabled
- * @property {boolean} [compareEnabled] Whether the embed shows several routes, through the map's RouteOverlayManager
- */
+export interface CommonMapsEmbedMessageApiOptions {
+    mdtStringCopyEnabled: boolean;
+    /** Whether the embed shows several routes, through the map's RouteOverlayManager */
+    compareEnabled?: boolean;
+}
 
-/**
- * @typedef {Object} EmbedMessageApiRoute
- * @property {string} publicKey
- * @property {string} title
- * @property {string|null} author
- * @property {string} color
- * @property {boolean} visible
- * @property {number} pulls
- * @property {number} enemyForces
- */
+export interface EmbedMessageApiRoute {
+    publicKey: string;
+    title: string;
+    author: string | null;
+    color: string;
+    visible: boolean;
+    pulls: number;
+    enemyForces: number;
+}
 
-/**
- * @callback EmbedMessageApiReply
- * @param {string} functionName
- * @param {Object} data
- * @returns {void}
- */
+export type EmbedMessageApiReply = (functionName: string, data: Record<string, any>) => void;
+
+/** What the embedding page posted, unchecked: only `function` is known to be a string. */
+export interface EmbedMessageApiData {
+    function: string;
+
+    [key: string]: any;
+}
 
 /**
  * The postMessage API through which the page embedding us drives the embed. Documented in
  * docs/developer/embed.md and docs/developer/embed_heatmap.md.
- *
- * @property {CommonMapsEmbedMessageApiOptions} options
  */
 export class CommonMapsEmbedMessageApi extends InlineCode {
 
-    constructor(id, bladePath, options) {
+    declare options: CommonMapsEmbedMessageApiOptions;
+    declare validMessageHostnames: string[];
+    declare handlers: Record<string, (data: EmbedMessageApiData, reply: EmbedMessageApiReply) => void>;
+    declare _onMessageListener: (event: MessageEvent) => boolean;
+    declare routeOverlayManager: RouteOverlayManager | null;
+    declare _parentOrigin: string | null;
+    declare _handlingMessage: boolean;
+
+    constructor(id: string, bladePath: string, options: CommonMapsEmbedMessageApiOptions) {
         super(id, bladePath, options);
 
         this.validMessageHostnames = [
@@ -43,7 +52,6 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
             'raider.io',
             'raiderio.dev',
         ];
-        /** @type {Object<string, (data: Object, reply: EmbedMessageApiReply) => void>} */
         this.handlers = {
             getMdtString: this._getMdtString.bind(this),
             setFilters: this._setFilters.bind(this),
@@ -58,11 +66,10 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
         }
         this._onMessageListener = this._onMessage.bind(this);
 
-        /** @type {RouteOverlayManager|null} */
         this.routeOverlayManager = null;
-        /** @type {string|null} The origin of the last valid message, where routeVisibilityChanged goes */
+        /** The origin of the last valid message, where routeVisibilityChanged goes */
         this._parentOrigin = null;
-        /** @type {boolean} True while a message from the embedding page is being handled */
+        /** True while a message from the embedding page is being handled */
         this._handlingMessage = false;
     }
 
@@ -89,11 +96,9 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
      * Dispatches { function, requestId, ... } from the embedding page to its handler. A reply is
      * { function, requestId, ... } sent back to the embedding page's origin.
      *
-     * @param {MessageEvent} event
-     * @returns {boolean}
      * @private
      */
-    _onMessage(event) {
+    _onMessage(event: MessageEvent): boolean {
         if (event.data === null || typeof event.data !== 'object' || typeof event.data.function !== 'string') {
             return false;
         }
@@ -106,8 +111,8 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
         this._parentOrigin = event.origin;
 
         let requestId = event.data.requestId;
-        let reply = function (functionName, data) {
-            /** @type {Window} */ (event.source).postMessage({function: functionName, requestId: requestId, ...data}, event.origin);
+        let reply: EmbedMessageApiReply = function (functionName, data) {
+            (event.source as Window).postMessage({function: functionName, requestId: requestId, ...data}, event.origin);
         };
 
         if (!this.handlers.hasOwnProperty(event.data.function)) {
@@ -126,11 +131,9 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
     }
 
     /**
-     * @param {string} origin
-     * @returns {boolean}
      * @private
      */
-    _isValidMessageOrigin(origin) {
+    _isValidMessageOrigin(origin: string): boolean {
         let hostname;
         try {
             hostname = (new URL(origin)).hostname;
@@ -146,17 +149,15 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
     /**
      * Replies { mdtString }, or { mdtString: null, error } when no string could be made.
      *
-     * @param {Object} data
-     * @param {EmbedMessageApiReply} reply
      * @private
      */
-    _getMdtString(data, reply) {
-        let replyError = function (error) {
+    _getMdtString(data: EmbedMessageApiData, reply: EmbedMessageApiReply) {
+        let replyError = function (error: string) {
             reply('mdtString', {mdtString: null, error: error});
         };
 
-        let publicKey = null;
-        let mdtExportUrl = null;
+        let publicKey: string | null = null;
+        let mdtExportUrl: string | null | undefined = null;
         if (this.options.compareEnabled === true) {
             let dungeonRoute = typeof data.publicKey === 'string' ? this._findDungeonRoute(data.publicKey) : null;
             if (dungeonRoute === null) {
@@ -168,7 +169,7 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
             mdtExportUrl = this.options.mdtStringCopyEnabled ? dungeonRoute.mdtExportUrl : null;
         } else if (this.options.mdtStringCopyEnabled) {
             // The explore and heatmap embeds have a map context without a dungeon route, hence no signed export url
-            mdtExportUrl = /** @type {Partial<MapContextDungeonRoute>} */ (getState().getMapContext()).getMdtExportUrl?.();
+            mdtExportUrl = (getState().getMapContext() as Partial<MapContextDungeonRoute>).getMdtExportUrl?.();
         }
 
         if (!mdtExportUrl) {
@@ -201,22 +202,18 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
     /**
      * Replies {routes, differences, emphasis}: every route on the map with its state.
      *
-     * @param {Object} data
-     * @param {EmbedMessageApiReply} reply
      * @private
      */
-    _getRoutes(data, reply) {
+    _getRoutes(data: EmbedMessageApiData, reply: EmbedMessageApiReply) {
         this._replyRoutes(reply);
     }
 
     /**
      * Switches the route {publicKey} on or off as {visible} says, then replies as getRoutes does.
      *
-     * @param {Object} data
-     * @param {EmbedMessageApiReply} reply
      * @private
      */
-    _setRouteVisibility(data, reply) {
+    _setRouteVisibility(data: EmbedMessageApiData, reply: EmbedMessageApiReply) {
         if (typeof data.visible !== 'boolean') {
             reply('error', {error: 'visible must be a boolean'});
             return;
@@ -227,18 +224,16 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
             return;
         }
 
-        this.routeOverlayManager.setVisible(data.publicKey, data.visible);
+        this.routeOverlayManager!.setVisible(data.publicKey, data.visible);
         this._replyRoutes(reply);
     }
 
     /**
      * Emphasises the route {publicKey}, or none when it is null, then replies as getRoutes does.
      *
-     * @param {Object} data
-     * @param {EmbedMessageApiReply} reply
      * @private
      */
-    _setRouteEmphasis(data, reply) {
+    _setRouteEmphasis(data: EmbedMessageApiData, reply: EmbedMessageApiReply) {
         let publicKey = data.publicKey ?? null;
         if (publicKey !== null && !this._hasRoute(publicKey)) {
             reply('error', {error: 'Unknown route'});
@@ -252,11 +247,9 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
     /**
      * Shows the differences between the routes or not, as {enabled} says, then replies as getRoutes does.
      *
-     * @param {Object} data
-     * @param {EmbedMessageApiReply} reply
      * @private
      */
-    _setDifferences(data, reply) {
+    _setDifferences(data: EmbedMessageApiData, reply: EmbedMessageApiReply) {
         if (typeof data.enabled !== 'boolean') {
             reply('error', {error: 'enabled must be a boolean'});
             return;
@@ -267,10 +260,9 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
     }
 
     /**
-     * @param {EmbedMessageApiReply} reply
      * @private
      */
-    _replyRoutes(reply) {
+    _replyRoutes(reply: EmbedMessageApiReply) {
         reply('routes', {
             routes: this._getRouteStates(),
             differences: this.routeOverlayManager?.isDifferences() ?? false,
@@ -279,10 +271,10 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
     }
 
     /**
-     * @returns {EmbedMessageApiRoute[]} In the order of the legend
+     * @returns In the order of the legend
      * @private
      */
-    _getRouteStates() {
+    _getRouteStates(): EmbedMessageApiRoute[] {
         if (this.routeOverlayManager === null) {
             return [];
         }
@@ -299,21 +291,18 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
     }
 
     /**
-     * @param {*} publicKey
-     * @returns {boolean}
      * @private
      */
-    _hasRoute(publicKey) {
+    _hasRoute(publicKey: unknown): publicKey is string {
         return typeof publicKey === 'string' && this.routeOverlayManager !== null && this.routeOverlayManager.has(publicKey);
     }
 
     /**
-     * @param {string} publicKey
-     * @returns {Object|null} The route's map context
+     * @returns The route's map context
      * @private
      */
-    _findDungeonRoute(publicKey) {
-        let dungeonRoutes = /** @type {Partial<MapContextDungeonRouteCompare>} */ (getState().getMapContext()).getDungeonRoutes?.() ?? [];
+    _findDungeonRoute(publicKey: string): DungeonRouteProperties | null {
+        let dungeonRoutes = (getState().getMapContext() as Partial<MapContextDungeonRouteCompare>).getDungeonRoutes?.() ?? [];
 
         return dungeonRoutes.find(dungeonRoute => dungeonRoute.publicKey === publicKey) ?? null;
     }
@@ -323,10 +312,9 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
      * or off inside the embed. Goes to the origin of the last valid message, else to the embedding page's own origin
      * when the browser names it and it is a valid one; nowhere otherwise.
      *
-     * @param {Object} routeOverlayManagerChangedEvent
      * @private
      */
-    _onRouteOverlaysChanged(routeOverlayManagerChangedEvent) {
+    _onRouteOverlaysChanged(routeOverlayManagerChangedEvent: SignalEvent) {
         let data = routeOverlayManagerChangedEvent.data;
         if (data.change !== 'visibility' || data.overlay === null || this._handlingMessage || window.parent === window) {
             return;
@@ -345,10 +333,9 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
     }
 
     /**
-     * @returns {string|null}
      * @private
      */
-    _getParentOrigin() {
+    _getParentOrigin(): string | null {
         if (this._parentOrigin !== null) {
             return this._parentOrigin;
         }
@@ -366,11 +353,10 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
     /**
      * Applies the filters to the heatmap search and searches. Does not reply.
      *
-     * @param {Object} data
      * @private
      */
-    _setFilters(data) {
-        let heatmapSearchSidebar = /** @type {CommonMapsHeatmapSearchSidebar|InlineCode[]} */ (_inlineManager.getInlineCode('common/maps/heatmapsearchsidebar'));
+    _setFilters(data: EmbedMessageApiData) {
+        let heatmapSearchSidebar = (_inlineManager.getInlineCode('common/maps/heatmapsearchsidebar') as CommonMapsHeatmapSearchSidebar | InlineCode[]);
         if (!(heatmapSearchSidebar instanceof InlineCode)) {
             console.error('Unable to find sidebar!');
             return;

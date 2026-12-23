@@ -3,33 +3,31 @@ import {getHandlebarsDefaultVariables} from '../../../../util.ts';
 
 export class RowElement extends Signalable {
 
-    constructor(killZonesSidebar, handlebarsTemplate) {
+    declare killZonesSidebar: CommonMapsKillZonesSidebar;
+    declare handlebarsTemplate: string;
+    declare map: DungeonMap;
+    declare $visual: JQuery | null;
+
+    constructor(killZonesSidebar: CommonMapsKillZonesSidebar, handlebarsTemplate: string) {
         super();
 
-        /** @type {CommonMapsKillZonesSidebar} */
         this.killZonesSidebar = killZonesSidebar;
         this.handlebarsTemplate = handlebarsTemplate;
         // Shortcut
-        this.map = this.killZonesSidebar.map;
+        this.map = this.killZonesSidebar.map!;
 
-        /** @type {JQuery|null} */
         this.$visual = null;
     }
 
     /**
      *
-     * @return {Object}
      * @protected
      */
-    _getTemplateData() {
+    _getTemplateData(): Record<string, any> {
         return {};
     }
 
-    /**
-     *
-     * @returns {JQuery|null}
-     */
-    getVisual() {
+    getVisual(): JQuery | null {
         return this.$visual;
     }
 
@@ -47,12 +45,7 @@ export class RowElement extends Signalable {
 
     }
 
-    /**
-     *
-     * @param {JQuery} $targetContainer
-     * @param {JQuery|null} $after
-     */
-    render($targetContainer, $after = null) {
+    render($targetContainer: JQuery, $after: JQuery | null = null) {
         if ($after !== null) {
             console.assert($($after.parent()).attr('id') === $targetContainer.attr('id'), '$after parent must be the target container!', this);
         }
@@ -72,11 +65,7 @@ export class RowElement extends Signalable {
         }
     }
 
-    /**
-     *
-     * @param $beforeElement
-     */
-    renderBefore($beforeElement) {
+    renderBefore($beforeElement: JQuery) {
         // Build the handlebars template
         let template = Handlebars.templates[this.handlebarsTemplate];
 

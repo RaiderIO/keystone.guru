@@ -1,26 +1,31 @@
 import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.ts';
 import {InlineCode} from '../../inlinecode.ts';
+import type {SignalEvent} from '../../../signalable.ts';
 
-/**
- * @typedef {Object} CommonMapsDungeonRouteCompareOptions
- * @property {Number} maxRoutes
- * @property {String[]} hiddenPublicKeys The routes that start switched off
- * @property {String|null} hiddenQueryParameter The query parameter of the page's URL that names the switched off
- * routes, rewritten whenever one is switched; null leaves the URL alone
- * @property {Boolean} [differences] Whether the differences between the routes are shown from the start
- */
+export interface CommonMapsDungeonRouteCompareOptions {
+    maxRoutes: number;
+    /** The routes that start switched off */
+    hiddenPublicKeys: string[];
+    /**
+     * The query parameter of the page's URL that names the switched off routes, rewritten whenever one is switched;
+     * null leaves the URL alone
+     */
+    hiddenQueryParameter: string | null;
+    /** Whether the differences between the routes are shown from the start */
+    differences?: boolean;
+}
 
 /**
  * Draws every route of the page's {@see MapContextDungeonRouteCompare} as an overlay, through a
  * {@see RouteOverlayManager} it sets on the map for the legend to pick up.
- *
- * @property {CommonMapsDungeonRouteCompareOptions} options
  */
 export class CommonMapsDungeonRouteCompare extends InlineCode {
-    constructor(id, bladePath, options) {
+    declare options: CommonMapsDungeonRouteCompareOptions;
+    declare routeOverlayManager: RouteOverlayManager | null;
+
+    constructor(id: string, bladePath: string, options: CommonMapsDungeonRouteCompareOptions) {
         super(id, bladePath, options);
 
-        /** @type {RouteOverlayManager|null} */
         this.routeOverlayManager = null;
     }
 
@@ -31,7 +36,7 @@ export class CommonMapsDungeonRouteCompare extends InlineCode {
         this.routeOverlayManager = this._createRouteOverlayManager(map, this.options.maxRoutes);
         map.routeOverlayManager = this.routeOverlayManager;
 
-        let dungeonRoutes = /** @type {MapContextDungeonRouteCompare} */ (getState().getMapContext()).getDungeonRoutes();
+        let dungeonRoutes = (getState().getMapContext() as MapContextDungeonRouteCompare).getDungeonRoutes();
         for (let i = 0; i < dungeonRoutes.length; i++) {
             this.routeOverlayManager.add(dungeonRoutes[i]);
         }
@@ -51,19 +56,13 @@ export class CommonMapsDungeonRouteCompare extends InlineCode {
     }
 
     /**
-     * @param {DungeonMap} map
-     * @param {Number} maxRoutes
-     * @returns {RouteOverlayManager}
      * @protected
      */
-    _createRouteOverlayManager(map, maxRoutes) {
+    _createRouteOverlayManager(map: DungeonMap, maxRoutes: number): RouteOverlayManager {
         return new RouteOverlayManager(map, maxRoutes);
     }
 
-    /**
-     * @returns {RouteOverlayManager|null}
-     */
-    getRouteOverlayManager() {
+    getRouteOverlayManager(): RouteOverlayManager | null {
         return this.routeOverlayManager;
     }
 
@@ -72,32 +71,28 @@ export class CommonMapsDungeonRouteCompare extends InlineCode {
     }
 
     /**
-     * @param {Object} routeOverlayManagerChangedEvent
      * @private
      */
-    _onRouteOverlaysChanged(routeOverlayManagerChangedEvent) {
+    _onRouteOverlaysChanged(routeOverlayManagerChangedEvent: SignalEvent) {
         if (!['visibility', 'added', 'removed'].includes(routeOverlayManagerChangedEvent.data.change)) {
             return;
         }
 
-        let hiddenPublicKeys = this.routeOverlayManager.getOverlays()
+        let hiddenPublicKeys = this.routeOverlayManager!.getOverlays()
             .filter(overlay => !overlay.isVisible())
             .map(overlay => overlay.getPublicKey());
 
         history.replaceState(history.state, '', CommonMapsDungeonRouteCompare.getUrlWithHiddenPublicKeys(
             window.location.href,
-            this.options.hiddenQueryParameter,
+            this.options.hiddenQueryParameter!,
             hiddenPublicKeys,
         ));
     }
 
     /**
-     * @param {String} url
-     * @param {String} hiddenQueryParameter
-     * @param {String[]} hiddenPublicKeys
-     * @returns {String} The url naming the hidden routes in its query, or without the parameter when there are none
+     * @returns The url naming the hidden routes in its query, or without the parameter when there are none
      */
-    static getUrlWithHiddenPublicKeys(url, hiddenQueryParameter, hiddenPublicKeys) {
+    static getUrlWithHiddenPublicKeys(url: string, hiddenQueryParameter: string, hiddenPublicKeys: string[]): string {
         let result = new URL(url, window.location.origin);
 
         if (hiddenPublicKeys.length === 0) {

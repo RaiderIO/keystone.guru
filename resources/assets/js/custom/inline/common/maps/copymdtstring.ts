@@ -1,23 +1,31 @@
 import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW} from '../../../constants.ts';
 import {InlineCode} from '../../inlinecode.ts';
+import type {InlineCodeOptions} from '../../inlinecode.ts';
 
-/**
- * @typedef {Object} CommonMapsCopyMdtStringOptions
- * @property {string} buttonSelector
- * @property {string} shareModalSelector
- * @property {boolean} edit
- */
+export interface CommonMapsCopyMdtStringOptions extends InlineCodeOptions {
+    buttonSelector: string;
+    shareModalSelector: string;
+    edit: boolean;
+}
+
+/** The MDT export endpoint's answer. */
+export interface MdtExportResponse {
+    mdt_string: string;
+    /** Only counted here. */
+    warnings: object[];
+}
 
 /**
  * Copies the route's MDT string straight from the map header, without going through the share modal.
- *
- * @property {CommonMapsCopyMdtStringOptions} options
  */
 export class CommonMapsCopyMdtString extends InlineCode {
-    constructor(id, bladePath, options = {}) {
+    declare options: CommonMapsCopyMdtStringOptions;
+    declare _exportPromise: Promise<MdtExportResponse> | null;
+    declare _busy: boolean;
+
+    constructor(id: string, bladePath: string, options: Partial<CommonMapsCopyMdtStringOptions> = {}) {
         super(id, bladePath, options);
 
-        /** @type {Promise<{mdt_string: string, warnings: Array}>|null} */
         this._exportPromise = null;
         this._busy = false;
     }
@@ -43,10 +51,9 @@ export class CommonMapsCopyMdtString extends InlineCode {
     }
 
     /**
-     * @param {JQuery} $button
-     * @returns {Promise<boolean>} Whether the string ended up on the clipboard.
+     * @returns Whether the string ended up on the clipboard.
      */
-    async copy($button) {
+    async copy($button: JQuery): Promise<boolean> {
         if (this._busy) {
             return false;
         }
@@ -102,17 +109,16 @@ export class CommonMapsCopyMdtString extends InlineCode {
     /**
      * In edit mode the route changes under the user, so every copy exports afresh.
      *
-     * @returns {Promise<{mdt_string: string, warnings: Array}>}
      * @private
      */
-    _fetchExport() {
+    _fetchExport(): Promise<MdtExportResponse> {
         if (this._exportPromise !== null) {
             return this._exportPromise;
         }
 
         let self = this;
-        let mapContext = /** @type {MapContextDungeonRoute} */ (getState().getMapContext());
-        let promise = new Promise(function (resolve, reject) {
+        let mapContext = (getState().getMapContext() as MapContextDungeonRoute);
+        let promise = new Promise<MdtExportResponse>(function (resolve, reject) {
             $.ajax({
                 type: 'GET',
                 url: self.options.edit ? mapContext.getMdtExportUrlUncached() : mapContext.getMdtExportUrl(),
@@ -140,11 +146,10 @@ export class CommonMapsCopyMdtString extends InlineCode {
      * Safari only allows a clipboard write inside the click itself, before any await. Handing ClipboardItem the
      * pending export keeps the write inside the click; browsers without it copy once the export arrived.
      *
-     * @param {Promise<{mdt_string: string}>} exportPromise
-     * @returns {Promise<boolean>} Rejects when the export itself failed.
+     * @returns Rejects when the export itself failed.
      * @private
      */
-    async _writeToClipboard(exportPromise) {
+    async _writeToClipboard(exportPromise: Promise<{mdt_string: string}>): Promise<boolean> {
         let textPromise = exportPromise.then(function (json) {
             return json.mdt_string;
         });
@@ -180,11 +185,9 @@ export class CommonMapsCopyMdtString extends InlineCode {
     }
 
     /**
-     * @param {string} text
-     * @returns {boolean}
      * @private
      */
-    _writeWithExecCommand(text) {
+    _writeWithExecCommand(text: string): boolean {
         let $textarea = $('<textarea readonly class="visually-hidden"></textarea>').val(text);
         $('body').append($textarea);
         $textarea.trigger('select');
@@ -202,11 +205,9 @@ export class CommonMapsCopyMdtString extends InlineCode {
     }
 
     /**
-     * @param {JQuery} $button
-     * @param {'idle'|'busy'|'copied'} state
      * @private
      */
-    _setButtonState($button, state) {
+    _setButtonState($button: JQuery, state: 'idle' | 'busy' | 'copied') {
         let $icon = $button.find('.copy_mdt_string_icon');
         let $label = $button.find('.copy_mdt_string_label');
 

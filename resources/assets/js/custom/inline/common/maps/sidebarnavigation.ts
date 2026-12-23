@@ -1,9 +1,18 @@
 import {DungeonMap} from '../../../dungeonmap.js';
 import {Sidebar} from './sidebar.ts';
+import type {SidebarOptions} from './sidebar.ts';
+
+export interface SidebarNavigationOptions extends SidebarOptions {
+    switchDungeonFloorSelect: string;
+    defaultSelectedFloorId: number;
+}
 
 export class SidebarNavigation extends Sidebar {
 
-    constructor(options) {
+    declare options: SidebarNavigationOptions;
+    declare _floorIdChangeSource: 'select' | null;
+
+    constructor(options: SidebarNavigationOptions) {
         super(options);
 
         this._floorIdChangeSource = null;
@@ -22,7 +31,7 @@ export class SidebarNavigation extends Sidebar {
                 self._floorIdChangeSource = 'select';
 
                 // Pass the new floor ID to the map
-                getState().setFloorId($(self.options.switchDungeonFloorSelect).val());
+                getState().setFloorId($(self.options.switchDungeonFloorSelect).val() as number);
                 self._floorIdChangeSource = null;
             }
         });
