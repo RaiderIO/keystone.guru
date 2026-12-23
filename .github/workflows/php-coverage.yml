@@ -34,6 +34,8 @@ jobs:
 
       - name: Common PHP/Laravel setup
         uses: ./.github/actions/php-ci-setup
+        with:
+          coverage: 'pcov'
 
       - name: Switch APP_ENV to testing
         run: echo "APP_ENV=testing" >> .env

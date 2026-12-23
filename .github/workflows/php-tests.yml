@@ -123,6 +123,7 @@ jobs:
         uses: ./.github/actions/php-ci-setup
         with:
           parallel-schemas: '4'
+          coverage: 'none'
 
       - name: Switch APP_ENV to testing
         if: steps.select.outputs.mode != 'none'
