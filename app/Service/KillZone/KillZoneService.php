@@ -18,6 +18,7 @@ use App\Models\KillZone\KillZoneSpell;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZone\Exceptions\KillZoneDeleteRefusedException;
+use App\Service\KillZone\Exceptions\KillZoneNotFoundException;
 use Exception;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Support\Carbon;
@@ -172,8 +173,18 @@ class KillZoneService implements KillZoneServiceInterface
 
         $spellIds = $data['spells'] ?? null;
 
-        /** @var KillZone $killZone */
-        $killZone = KillZone::with('dungeonRoute')->findOrNew($data['id'] ?? null);
+        if (isset($data['id'])) {
+            // Locked: a plain read inside the caller's transaction still returns a pull whose delete was committed after
+            // that transaction's first read
+            /** @var KillZone|null $killZone */
+            $killZone = KillZone::with('dungeonRoute')->lockForUpdate()->find($data['id']);
+
+            if ($killZone === null) {
+                throw new KillZoneNotFoundException();
+            }
+        } else {
+            $killZone = new KillZone();
+        }
 
         // Only a new pull counts against the cap; editing or reordering the pulls of a route at its cap must still work
         if (!$killZone->exists && DungeonRouteLimitType::KillZones->isReachedFor($dungeonroute)) {

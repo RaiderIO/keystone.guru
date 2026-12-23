@@ -6,7 +6,9 @@ use App\Events\Models\KillZone\KillZoneChangedEvent;
 use App\Events\Models\KillZone\KillZoneDeletedEvent;
 use App\Models\KillZone\KillZone;
 use App\Models\User;
+use App\Service\KillZone\Exceptions\KillZoneNotFoundException;
 use App\Service\KillZone\KillZoneServiceInterface;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -101,6 +103,38 @@ final class KillZoneServiceBroadcastTest extends DungeonRouteTestBase
             'chained'                    => [['chained' => true], true],
             'new pull without the field' => [[], false],
         ];
+    }
+
+    #[Test]
+    public function saveKillZone_givenPullDeletedAfterTheTransactionsFirstRead_throwsNotFoundAndBroadcastsNothing(): void
+    {
+        // Arrange
+        Event::fake([KillZoneChangedEvent::class]);
+        $user     = User::factory()->create();
+        $killZone = KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 1]);
+        config(['database.connections.other_request' => config(sprintf('database.connections.%s', config('database.default')))]);
+
+        $exception = null;
+
+        try {
+            // Act
+            DB::transaction(function () use ($killZone, $user): void {
+                // MySQL answers every later plain read of this transaction from the moment of this one
+                $this->assertTrue(KillZone::query()->whereKey($killZone->id)->exists());
+                DB::connection('other_request')->table('kill_zones')->where('id', $killZone->id)->delete();
+
+                app(KillZoneServiceInterface::class)->saveKillZone($this->dungeonRoute, ['id' => $killZone->id, ...$this->killZoneData()], $user);
+            });
+        } catch (KillZoneNotFoundException $exception) {
+        } finally {
+            DB::purge('other_request');
+            $this->dungeonRoute->killZones()->delete();
+            $user->delete();
+        }
+
+        // Assert
+        $this->assertInstanceOf(KillZoneNotFoundException::class, $exception);
+        Event::assertNotDispatched(KillZoneChangedEvent::class);
     }
 
     #[Test]
