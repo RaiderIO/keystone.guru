@@ -29,6 +29,7 @@ use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\Request\ApiRequestServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
+use ArrayObject;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -644,18 +645,34 @@ class ViewService implements ViewServiceInterface
     {
         $key = sprintf('view_data:%s:%s', $this->release, $name);
 
+        $memo    = $this->getMemo();
+        $memoKey = sprintf('%s:%d', $key, $this->forceRefresh);
+
         // Boxed, because a cache store treats a null value as a miss - an unboxed null (no next season
         // revealed, most of the year) would be recomputed on every request.
         /** @var array{value: T} $boxed */
-        $boxed = once(fn() => $this->rememberLocal(
+        $boxed = $memo[$memoKey] ??= $this->rememberLocal(
             sprintf('%s:boxed', $key),
             $localTtl,
             fn(): array => [
                 'value' => $this->cacheService->setCacheEnabled(!$this->forceRefresh)
                     ->remember($key, $compute, config('keystoneguru.cache.global_view_variables.ttl')),
             ],
-        ));
+        );
 
         return $boxed['value'];
+    }
+
+    /**
+     * The values this instance has already read. Held through once(), because Octane flushes that between requests.
+     *
+     * A once() around a cached getter itself never hits: it compares the closures it captures by identity, and every
+     * call passes a new one.
+     *
+     * @return ArrayObject<string, array{value: mixed}>
+     */
+    private function getMemo(): ArrayObject
+    {
+        return once(static fn() => new ArrayObject());
     }
 }
