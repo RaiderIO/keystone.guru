@@ -208,8 +208,10 @@ function compositionHtml() {
     }
 
     return `
-        <select name="faction_id" id="faction_id" class="form-control selectpicker">${factionOptions}</select>
-        ${partyMembers}`;
+        <div id="composition">
+            <select name="faction_id" id="faction_id" class="form-control selectpicker">${factionOptions}</select>
+            ${partyMembers}
+        </div>`;
 }
 
 /**
@@ -363,6 +365,7 @@ function buildInlineOptions({
             seasonalIndexSelector: '#seasonal_index',
         },
         composition: {
+            rootSelector: '#composition',
             unspecifiedFactionId: FACTION_UNSPECIFIED_ID,
             factions: [
                 {id: FACTION_UNSPECIFIED_ID, key: 'unspecified', name: 'factions.unspecified.name'},
@@ -378,6 +381,7 @@ function buildInlineOptions({
             races: [
                 {id: RACE_ORC_ID, key: 'orc', name: 'races.orc.name', faction_id: FACTION_HORDE_ID, classes: [{id: CLASS_WARRIOR_ID}]},
             ],
+            characters: [],
         },
     };
 }

@@ -140,7 +140,7 @@ final class ViewComposerTest extends PublicTestCase
     public function compositionComposer_givenView_setsCompositionKeys(): void
     {
         $this->assertComposerSetsKeys(CompositionComposer::class, 'common.group.composition', [
-            'specializations', 'classes', 'racesClasses', 'allFactions',
+            'specializations', 'classes', 'racesClasses', 'allFactions', 'userCharacters',
         ]);
     }
 

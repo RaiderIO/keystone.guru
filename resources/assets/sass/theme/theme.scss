@@ -112,6 +112,25 @@ body {
     }
   }
 
+  /* The picked character of a party member: only the name, so the box stays as high as its neighbours */
+  .ts-control .composition_character_details {
+    display: none;
+  }
+
+  /* A party member's column is too narrow for a character with its realm, so the list is wider than the control. The
+     last two columns grow to the left, to stay within the modal. Below md the columns stack and are wide enough. */
+  @media (min-width: 768px) {
+    .ts-wrapper.characterselect .ts-dropdown {
+      width: max-content;
+      min-width: 100%;
+    }
+
+    .col-md:nth-last-child(-n+2) .ts-wrapper.characterselect .ts-dropdown {
+      left: auto;
+      right: 0;
+    }
+  }
+
   .ts-dropdown {
     background: var($--theme-dark);
     color: var($--theme-text-contrast);

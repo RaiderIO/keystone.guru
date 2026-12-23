@@ -360,9 +360,12 @@ return [
             'tormented_preset_title'   => 'Tormented enemies for M+ levels 10 and higher come in %s presets. You may attach multiple affixes to your route whom can contain any combination of presets. Choose here which preset will be displayed on the map. You can always adjust your selection from the Route Settings menu later.',
         ],
         'composition' => [
-            'faction'         => 'Faction',
-            'undo'            => 'Undo',
-            'party_member_nr' => 'Party member #%d',
+            'faction'             => 'Faction',
+            'undo'                => 'Undo',
+            'party_member_nr'     => 'Party member #%d',
+            'character_help'      => 'Pick one of your characters to fill in the class, race and faction of a party member. The specialization is yours to choose.',
+            'character_list_help' => 'Characters are sorted by level, then by name. Once a faction is chosen, only its characters are listed.',
+            'character_label'     => 'Fill party member #%d from my characters',
         ],
     ],
     'layout' => [
