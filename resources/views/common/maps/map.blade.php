@@ -132,7 +132,7 @@ $show['controls']['combatLogRouteEnemyResolutions'] ??= false;
 // Set the key to 'sandbox' if sandbox mode is enabled
 $sandboxMode                      = isset($sandboxMode) && $sandboxMode;
 $enemyDisplayType                 = Enemy::sanitizeDisplayType($_COOKIE['enemy_display_type'] ?? null);
-$heatmapShowTooltips              = $_COOKIE['heatmap_show_tooltips'] ?? '1';
+$heatmapShowTooltips              = (bool)($_COOKIE['map_heatmap_show_tooltips'] ?? true);
 $mapHeatmapShowOnTop              = (bool)($_COOKIE['map_heatmap_show_on_top'] ?? false);
 $unkilledEnemyOpacity             = $_COOKIE['map_unkilled_enemy_opacity'] ?? '50';
 $unkilledImportantEnemyOpacity    = $_COOKIE['map_unkilled_important_enemy_opacity'] ?? '80';
