@@ -10,6 +10,7 @@ use App\Models\Team\TeamAgreedRoute;
 use App\Models\Team\TeamLineup;
 use App\Service\Team\Dtos\TeamAgreedRouteCoverage;
 use App\Service\Team\Enums\TeamAgreedRouteRefusal;
+use App\Service\Team\Exceptions\TeamAgreedRouteGoneException;
 use App\Service\Team\Exceptions\TeamAgreedRouteRefusedException;
 use Illuminate\Support\Collection;
 
@@ -60,6 +61,7 @@ interface TeamAgreedRouteServiceInterface
      * @param TeamAgreedRoute|null $replaces An agreed route of this team to change into this one: it is gone afterwards, outside $levels too
      *
      * @throws TeamAgreedRouteRefusedException
+     * @throws TeamAgreedRouteGoneException    When the team does not have the agreed route to replace (any more)
      */
     public function agree(
         Team             $team,

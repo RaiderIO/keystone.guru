@@ -12,6 +12,7 @@ use App\Models\Team\TeamAgreedRoute;
 use App\Models\Team\TeamLineup;
 use App\Service\Team\Dtos\TeamAgreedRouteCoverage;
 use App\Service\Team\Enums\TeamAgreedRouteRefusal;
+use App\Service\Team\Exceptions\TeamAgreedRouteGoneException;
 use App\Service\Team\Exceptions\TeamAgreedRouteRefusedException;
 use App\Service\Team\TeamAgreedRouteServiceInterface;
 use Illuminate\Support\Facades\DB;
@@ -170,7 +171,23 @@ final class TeamAgreedRouteServiceTest extends PublicTestCase
     }
 
     #[Test]
-    public function agree_givenAnAgreedRouteOfAnotherTeamToReplace_returnsThatOneUntouched(): void
+    public function agree_givenAnAgreedRouteToReplaceThatSomebodyElseChangedFirst_throwsGoneAndKeepsTheirs(): void
+    {
+        // Arrange
+        $route    = $this->createTeamDungeonRoute($this->team, $this->dungeonId);
+        $replaced = $this->agree($route, 5, 15);
+        $this->service->agree($this->team, $route, $this->season, null, new KeyLevelRange(8, 10), $replaced);
+
+        // Act
+        $response = $this->replaceExpectingGone($route, $replaced);
+
+        // Assert
+        $this->assertSame(409, $response);
+        $this->assertSame([[8, 10, self::OLD]], $this->storedRanges([self::OLD => $route]));
+    }
+
+    #[Test]
+    public function agree_givenAnAgreedRouteOfAnotherTeamToReplace_throwsGoneAndKeepsTheirs(): void
     {
         // Arrange
         $route          = $this->createTeamDungeonRoute($this->team, $this->dungeonId);
@@ -179,10 +196,12 @@ final class TeamAgreedRouteServiceTest extends PublicTestCase
         $otherAgreed    = $this->service->agree($otherTeam, $otherTeamRoute, $this->season, null, new KeyLevelRange(2, 20));
 
         // Act
-        $this->service->agree($this->team, $route, $this->season, null, new KeyLevelRange(2, 20), $otherAgreed);
+        $response = $this->replaceExpectingGone($route, $otherAgreed);
 
         // Assert
+        $this->assertSame(409, $response);
         $this->assertNotNull($otherAgreed->fresh());
+        $this->assertSame(0, $this->team->agreedRoutes()->count());
     }
 
     #[Test]
@@ -429,6 +448,20 @@ final class TeamAgreedRouteServiceTest extends PublicTestCase
     private function agree(DungeonRoute $dungeonRoute, int $min, int $max, ?TeamLineup $lineup = null): TeamAgreedRoute
     {
         return $this->service->agree($this->team, $dungeonRoute, $this->season, $lineup, new KeyLevelRange($min, $max));
+    }
+
+    /**
+     * @return int|null The status it renders as, null when it was not refused
+     */
+    private function replaceExpectingGone(DungeonRoute $dungeonRoute, TeamAgreedRoute $replaces): ?int
+    {
+        try {
+            $this->service->agree($this->team, $dungeonRoute, $this->season, null, new KeyLevelRange(2, 20), $replaces);
+        } catch (TeamAgreedRouteGoneException $exception) {
+            return $exception->toHttpException()->getStatusCode();
+        }
+
+        return null;
     }
 
     private function assertRefused(

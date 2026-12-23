@@ -15,8 +15,8 @@ use Illuminate\Validation\Rule;
 use Override;
 
 /**
- * Agrees on a route for the team, or changes an existing agreed route into this one. Leaving out a key level takes it
- * from the route.
+ * Agrees on a route for the team. Leaving out a key level takes it from the route, leaving out the lineup agrees on it
+ * as the team's default.
  */
 class TeamAgreedRouteFormRequest extends TeamManageAgreedRoutesFormRequest
 {

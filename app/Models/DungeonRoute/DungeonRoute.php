@@ -1799,6 +1799,21 @@ class DungeonRoute extends Model implements TracksPageViewInterface
             ->delete();
     }
 
+    /**
+     * Deletes what a team agreed on for this route while it was on another team or for another dungeon. A write to
+     * either column that skips the model events has to call this itself.
+     */
+    public function deleteMismatchedTeamAgreedRoutes(): void
+    {
+        TeamAgreedRoute::query()
+            ->where('dungeon_route_id', $this->id)
+            ->when($this->team_id !== null, fn(Builder $query): Builder => $query
+                ->where(fn(Builder $query): Builder => $query
+                    ->where('team_id', '!=', $this->team_id)
+                    ->orWhere('dungeon_id', '!=', $this->dungeon_id)))
+            ->delete();
+    }
+
     #[Override]
     protected static function boot(): void
     {
@@ -1830,13 +1845,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         // A team agrees on a route of its own, for the route's dungeon
         static::updated(static function (DungeonRoute $dungeonRoute): void {
             if ($dungeonRoute->wasChanged(['team_id', 'dungeon_id'])) {
-                TeamAgreedRoute::query()
-                    ->where('dungeon_route_id', $dungeonRoute->id)
-                    ->when($dungeonRoute->team_id !== null, static fn(Builder $query): Builder => $query
-                        ->where(static fn(Builder $query): Builder => $query
-                            ->where('team_id', '!=', $dungeonRoute->team_id)
-                            ->orWhere('dungeon_id', '!=', $dungeonRoute->dungeon_id)))
-                    ->delete();
+                $dungeonRoute->deleteMismatchedTeamAgreedRoutes();
             }
         });
 

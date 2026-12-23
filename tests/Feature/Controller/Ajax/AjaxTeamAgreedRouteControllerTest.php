@@ -81,9 +81,10 @@ final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
 
         // Act
         $response = $this->putJson($this->url($agreedRoute), [
-            'dungeon_route' => $this->dungeonRoute->public_key,
-            'level_min'     => $this->season->key_level_max,
-            'level_max'     => $this->season->key_level_max,
+            'dungeon_route'  => $this->dungeonRoute->public_key,
+            'team_lineup_id' => null,
+            'level_min'      => $this->season->key_level_max,
+            'level_max'      => $this->season->key_level_max,
         ]);
 
         // Assert
@@ -179,6 +180,58 @@ final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function lookup_givenDefaultPartlyTakenOverByTheLineup_returnsTheCoveredLevelsNextToTheAgreedOnes(): void
+    {
+        // Arrange
+        $lineup      = TeamLineup::factory()->create(['team_id' => $this->team->id]);
+        $agreedRoute = $this->agreedRoute();
+        TeamAgreedRoute::factory()->forDungeonRoute($this->dungeonRoute)->create([
+            'team_lineup_id' => $lineup->id,
+            'level_min'      => $agreedRoute->level_min + 3,
+            'level_max'      => $agreedRoute->level_min + 5,
+        ]);
+        $this->actAs(TeamUserRole::Member->value);
+
+        // Act
+        $response = $this->getJson($this->lookupUrl($agreedRoute->level_min + 1, $lineup));
+
+        // Assert
+        $response->assertOk()->assertJsonPath('data.id', $agreedRoute->id);
+        $this->assertSame(
+            [$agreedRoute->level_min, $agreedRoute->level_max, $agreedRoute->level_min, $agreedRoute->level_min + 2],
+            [
+                $response->json('data.level_min'),
+                $response->json('data.level_max'),
+                $response->json('data.covered_level_min'),
+                $response->json('data.covered_level_max'),
+            ],
+        );
+    }
+
+    #[Test]
+    #[TestWith(['team_lineup_id'])]
+    #[TestWith(['level_min'])]
+    #[TestWith(['level_max'])]
+    public function update_givenAFieldLeftOut_returnsUnprocessable(string $field): void
+    {
+        // Arrange
+        $lineup      = TeamLineup::factory()->create(['team_id' => $this->team->id]);
+        $agreedRoute = $this->agreedRoute();
+        $agreedRoute->update(['team_lineup_id' => $lineup->id]);
+        $this->actAs(TeamUserRole::Moderator->value);
+        $body = $this->updateBody();
+        unset($body[$field]);
+
+        // Act
+        $response = $this->putJson($this->url($agreedRoute), $body);
+
+        // Assert
+        $response->assertUnprocessable();
+        $this->assertSame([$field], array_keys($response->json('errors')));
+        $this->assertSame([$agreedRoute->id], $this->team->agreedRoutes()->where('team_lineup_id', $lineup->id)->pluck('id')->all());
+    }
+
+    #[Test]
     public function store_givenNoLevels_returnsTheLevelsOfTheRoute(): void
     {
         // Arrange
@@ -266,7 +319,7 @@ final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
         $this->actAs(TeamUserRole::Admin->value);
 
         // Act
-        $response = $this->json($method, $this->url($otherAgreedRoute), ['dungeon_route' => $this->dungeonRoute->public_key]);
+        $response = $this->json($method, $this->url($otherAgreedRoute), $this->updateBody());
 
         // Assert
         $response->assertNotFound();
@@ -286,6 +339,19 @@ final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
         $response->assertUnprocessable();
         $this->assertSame([$field], array_keys($response->json('errors')));
         $this->assertSame(0, $this->team->agreedRoutes()->count());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function updateBody(): array
+    {
+        return [
+            'dungeon_route'  => $this->dungeonRoute->public_key,
+            'team_lineup_id' => null,
+            'level_min'      => $this->season->key_level_min,
+            'level_max'      => $this->season->key_level_max,
+        ];
     }
 
     private function agreedRoute(): TeamAgreedRoute

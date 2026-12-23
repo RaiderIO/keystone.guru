@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Ajax;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Team\TeamAgreedRouteFormRequest;
 use App\Http\Requests\Team\TeamAgreedRouteLookupFormRequest;
+use App\Http\Requests\Team\TeamAgreedRouteUpdateFormRequest;
 use App\Http\Requests\Team\TeamManageAgreedRoutesFormRequest;
+use App\Http\Resources\Team\TeamAgreedRouteCoverageResource;
 use App\Http\Resources\Team\TeamAgreedRouteResource;
 use App\Models\Team;
 use App\Models\Team\TeamAgreedRoute;
@@ -31,7 +33,7 @@ class AjaxTeamAgreedRouteController extends Controller
         );
 
         return response()->json([
-            'data' => $coverage === null ? null : new TeamAgreedRouteResource($coverage->agreedRoute),
+            'data' => $coverage === null ? null : new TeamAgreedRouteCoverageResource($coverage),
         ]);
     }
 
@@ -55,10 +57,10 @@ class AjaxTeamAgreedRouteController extends Controller
      * The agreed route comes back with a new id.
      */
     public function update(
-        TeamAgreedRouteFormRequest      $request,
-        Team                            $team,
-        TeamAgreedRoute                 $agreedRoute,
-        TeamAgreedRouteServiceInterface $teamAgreedRouteService,
+        TeamAgreedRouteUpdateFormRequest $request,
+        Team                             $team,
+        TeamAgreedRoute                  $agreedRoute,
+        TeamAgreedRouteServiceInterface  $teamAgreedRouteService,
     ): JsonResponse {
         $newAgreedRoute = $teamAgreedRouteService->agree(
             $team,

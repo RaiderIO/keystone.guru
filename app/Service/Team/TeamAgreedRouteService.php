@@ -14,6 +14,7 @@ use App\Repositories\Interfaces\Team\TeamLineupRepositoryInterface;
 use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Service\Team\Dtos\TeamAgreedRouteCoverage;
 use App\Service\Team\Enums\TeamAgreedRouteRefusal;
+use App\Service\Team\Exceptions\TeamAgreedRouteGoneException;
 use App\Service\Team\Exceptions\TeamAgreedRouteRefusedException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -113,8 +114,8 @@ class TeamAgreedRouteService implements TeamAgreedRouteServiceInterface
                 throw new TeamAgreedRouteRefusedException($refusal);
             }
 
-            if ($replaces !== null) {
-                $team->agreedRoutes()->whereKey($replaces->id)->delete();
+            if ($replaces !== null && $team->agreedRoutes()->whereKey($replaces->id)->delete() === 0) {
+                throw new TeamAgreedRouteGoneException();
             }
 
             $this->clearLevels($team->id, $lockedLineup?->id, $lockedDungeonRoute->dungeon_id, $levels);
