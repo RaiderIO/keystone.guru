@@ -186,5 +186,6 @@ export class CommonFormsMdtImport extends InlineCode {
         this.$errors.html('');
 
         this.$submitBtn.prop('disabled', true);
+        this.$resetBtn.hide();
     }
 }

@@ -130,6 +130,30 @@ test('importStringPasted_givenCurrentDetailsAnswer_enablesSubmit', () => {
     }
 });
 
+test('resetButtonClick_givenAPreview_emptiesTheFormAndHidesTheButton', () => {
+    // Arrange
+    const form     = makeForm();
+    const requests = [];
+    const ajax     = $.ajax;
+    $.ajax         = (options) => requests.push(options);
+
+    try {
+        $('.import_mdt_string_reset_btn').hide();
+        form._importStringPasted(pasteEvent('!~MDT2~A'));
+        requests[0].success(answer);
+        expect($('.import_mdt_string_reset_btn').css('display')).not.toBe('none');
+
+        // Act
+        $('.import_mdt_string_reset_btn').trigger('click');
+
+        // Assert
+        expect($('.import_mdt_string_details').html()).toBe('');
+        expect($('.import_mdt_string_reset_btn').css('display')).toBe('none');
+    } finally {
+        $.ajax = ajax;
+    }
+});
+
 test('importStringPasted_givenEarlierRequestCompletingWhileNewerIsPending_keepsLoaderVisible', () => {
     // Arrange
     const form     = makeForm();
