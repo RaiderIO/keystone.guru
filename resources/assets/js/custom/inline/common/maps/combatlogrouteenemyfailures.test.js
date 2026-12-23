@@ -120,6 +120,21 @@ describe('CommonMapsCombatLogRouteEnemyFailures', () => {
         expect(reload).toHaveBeenCalledTimes(1);
     });
 
+    test('activate_givenNpcIdsInTheUrl_restoresTheSelectionAndSearchesForItOnce', () => {
+        // Arrange
+        window.history.replaceState({}, '', '/?npc_id=123,456');
+        $('#filter_npc_id').append('<option value="123"></option><option value="456"></option><option value="789"></option>');
+
+        // Act
+        createInstance().activate();
+
+        // Assert
+        expect($('#filter_npc_id').val()).toEqual(['123', '456']);
+        const clusterCalls = $.ajax.mock.calls.filter((call) => call[0].url === '/ajax/admin/combatlogroute/enemy-failures/clusters');
+        expect(clusterCalls.map((call) => call[0].data.npc_id)).toEqual([[123, 456]]);
+        expect(getQueryParams().npc_id).toBe('123,456');
+    });
+
     test('activate_sendsMappingVersionIdInSearchRequest', () => {
         const instance = createInstance();
 

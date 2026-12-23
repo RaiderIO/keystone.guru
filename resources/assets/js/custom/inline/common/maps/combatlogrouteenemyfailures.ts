@@ -70,6 +70,10 @@ export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
 
         $(this.options.filterNpcIdSelector).on('change', () => this._search());
 
+        // The npc selection goes into the URL from _search(), but it is not a registered filter that
+        // SearchInlineBase restores
+        this._restoreSelectFromQueryParams(this.options.filterNpcIdSelector, 'npc_id');
+
         $(this.options.clearButtonSelector).on('click', () => {
             $.ajax({type: 'DELETE', url: this.options.deleteUrl, data: {dungeon_id: this.options.dungeonId}})
                 .done(() => {
