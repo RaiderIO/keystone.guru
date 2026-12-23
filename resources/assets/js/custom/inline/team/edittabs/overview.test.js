@@ -275,6 +275,17 @@ describe('TeamEditTabsOverview', () => {
         expect(requests[0].abort).toHaveBeenCalledTimes(1);
     });
 
+    it('tab_givenAnotherLineupInTheAddress_loadsThatLineup', () => {
+        // Arrange - what choosing a lineup on the run sheet does
+        history.pushState(null, '', `${PAGE}?lineup=7&level=5#routes`);
+
+        // Act
+        $('#overview_tab').trigger('shown.bs.tab');
+
+        // Assert
+        expect(requests.map(request => request.settings.url)).toEqual(['/ajax/team/abc/overview?lineup=7&level=5']);
+    });
+
     it('tab_givenItIsShownAgain_loadsWhatChangedElsewhere', () => {
         // Act
         $('#overview_tab').trigger('shown.bs.tab');

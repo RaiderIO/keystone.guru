@@ -387,6 +387,14 @@ export class DungeonRouteTable extends InlineCode {
     /**
      * @private
      */
+    _renderKeyLevels(row: DungeonRouteTableRow): string {
+        return row.level_min === null || row.level_max === null ? '' :
+            formatKeyLevels([{min: row.level_min, max: row.level_max}]);
+    }
+
+    /**
+     * @private
+     */
     _getDefaultSearchColumns(): ({search: TableViewColumn['defaultSearch']} | null)[] {
         // Get a list of strings of what columns we want
         let viewColumns = this._tableView!.getColumns(this._viewMode);
@@ -508,8 +516,7 @@ export class DungeonRouteTable extends InlineCode {
                 'name': 'key_level',
                 'orderable': false,
                 'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
-                    return row.level_min === null || row.level_max === null ? '' :
-                        formatKeyLevels([{min: row.level_min, max: row.level_max}]);
+                    return self._renderKeyLevels(row);
                 }
             },
             enemy_forces: {

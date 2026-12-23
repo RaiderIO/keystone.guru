@@ -88,7 +88,7 @@ describe('TableView.getColumns', () => {
 
     it.each([
         ['ProfileTableView', false, 'list', ProfileTableView, ['title', 'dungeon', 'actions']],
-        ['TeamTableView', true, 'list', TeamTableView, ['title', 'dungeon', 'addremoveroute']],
+        ['TeamTableView', true, 'list', TeamTableView, ['title', 'dungeon', 'key_level', 'addremoveroute']],
     ])('getColumns_given%sOnALargePhone_returnsTheDungeonColumnAsVisible (moderator: %s, %s)', (name, isUserModerator, viewMode, TableViewClass, expected) => {
         // Arrange
         const tableView = buildTableView(TableViewClass, isUserModerator);
@@ -105,8 +105,8 @@ describe('TableView.getColumns', () => {
         ['UserProfileTableView', false, 'list', UserProfileTableView, ['title', 'dungeon', 'enemy_forces', 'views', 'rating']],
         ['ProfileTableView', false, 'biglist', ProfileTableView, ['preview', 'title_description', 'dungeon', 'author', 'enemy_forces', 'actions']],
         ['ProfileTableView', false, 'list', ProfileTableView, ['title', 'dungeon', 'author', 'enemy_forces', 'actions']],
-        ['TeamTableView', true, 'biglist', TeamTableView, ['preview', 'title_description', 'features', 'addremoveroute']],
-        ['TeamTableView', true, 'list', TeamTableView, ['title', 'dungeon', 'features', 'enemy_forces', 'author', 'addremoveroute']],
+        ['TeamTableView', true, 'biglist', TeamTableView, ['preview', 'title_description', 'key_level', 'features', 'addremoveroute']],
+        ['TeamTableView', true, 'list', TeamTableView, ['title', 'dungeon', 'key_level', 'features', 'enemy_forces', 'author', 'addremoveroute']],
         ['TeamRoutePublishingTableView', true, 'biglist', TeamRoutePublishingTableView, ['preview', 'title', 'scheduling']],
         ['TeamRoutePublishingTableView', true, 'list', TeamRoutePublishingTableView, ['title', 'dungeon', 'enemy_forces', 'scheduling']],
     ])('getColumns_given%sOnATablet_returnsTheDesktopColumnsAsVisible (moderator: %s, %s)', (name, isUserModerator, viewMode, TableViewClass, expected) => {
