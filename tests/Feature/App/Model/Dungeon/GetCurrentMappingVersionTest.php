@@ -6,6 +6,8 @@ use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
+use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
@@ -187,9 +189,84 @@ final class GetCurrentMappingVersionTest extends PublicTestCase
         $this->assertSame($defaultMappingVersion->id, $result?->id);
     }
 
-    private function createMappingVersion(Dungeon $dungeon, GameVersion $gameVersion): MappingVersion
+    #[Test]
+    public function getCurrentMappingVersionOrDefault_givenNoMappingVersion_returnsNull(): void
     {
-        $mappingVersion = MappingVersion::create([
+        // Arrange
+        $dungeon = $this->createDungeon(withMappingVersion: false);
+
+        // Act
+        $result = $dungeon->getCurrentMappingVersionOrDefault(null);
+
+        // Assert
+        $this->assertNull($result);
+    }
+
+    /**
+     * Every game version numbers its own mapping versions, so the highest number can occur more than once.
+     *
+     * @param list<array{string, int}> $mappingVersions Game version key and version number, in order of creation
+     */
+    #[Test]
+    #[DataProvider('getCurrentMappingVersionOrDefault_givenNoMappingForTheDefaultGameVersion_returnsTheMostRecentMappingVersion_dataProvider')]
+    public function getCurrentMappingVersionOrDefault_givenNoMappingForTheDefaultGameVersion_returnsTheMostRecentMappingVersion(
+        array $mappingVersions,
+        int   $expectedIndex,
+        bool  $passDefaultGameVersion,
+    ): void {
+        // Arrange
+        $dungeon = $this->createDungeon(withMappingVersion: false);
+        $ids     = [];
+        foreach ($mappingVersions as [$gameVersionKey, $version]) {
+            $gameVersion = GameVersion::query()->where('key', $gameVersionKey)->firstOrFail();
+            $ids[]       = $this->createMappingVersion($dungeon, $gameVersion, ['version' => $version])->id;
+        }
+
+        // Act
+        $result = $dungeon->getCurrentMappingVersionOrDefault($passDefaultGameVersion ? GameVersion::getDefaultGameVersion() : null);
+
+        // Assert
+        $this->assertSame($ids[$expectedIndex], $result?->id);
+    }
+
+    public static function getCurrentMappingVersionOrDefault_givenNoMappingForTheDefaultGameVersion_returnsTheMostRecentMappingVersion_dataProvider(): Generator
+    {
+        $classicEra = GameVersion::GAME_VERSION_CLASSIC_ERA;
+        $mop        = GameVersion::GAME_VERSION_MOP;
+
+        yield 'highest number is the oldest row' => [[[$classicEra, 3], [$mop, 2]], 0, false];
+        yield 'highest number is the newest row' => [[[$classicEra, 2], [$mop, 3]], 1, false];
+        yield 'number shared by two game versions' => [[[$classicEra, 2], [$mop, 2]], 1, false];
+        yield 'default game version passed' => [[[$classicEra, 2], [$mop, 2]], 1, true];
+    }
+
+    #[Test]
+    #[DataProvider('getCurrentMappingVersionOrDefault_givenAFacadeOnOneOfTwoVersions_returnsTheHighestVersion_dataProvider')]
+    public function getCurrentMappingVersionOrDefault_givenAFacadeOnOneOfTwoVersions_returnsTheHighestVersion(bool $facadeOnHighest): void
+    {
+        // Arrange
+        $dungeon = $this->createDungeon(mappingVersionAttributes: ['facade_enabled' => !$facadeOnHighest]);
+        $highest = $this->createMappingVersion($dungeon, GameVersion::getDefaultGameVersion(), ['facade_enabled' => $facadeOnHighest]);
+
+        // Act
+        $result = $dungeon->getCurrentMappingVersionOrDefault(null);
+
+        // Assert
+        $this->assertSame($highest->id, $result?->id);
+    }
+
+    public static function getCurrentMappingVersionOrDefault_givenAFacadeOnOneOfTwoVersions_returnsTheHighestVersion_dataProvider(): Generator
+    {
+        yield 'facade on the highest version' => [true];
+        yield 'facade on the lower version' => [false];
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    private function createMappingVersion(Dungeon $dungeon, GameVersion $gameVersion, array $attributes = []): MappingVersion
+    {
+        $mappingVersion = MappingVersion::create(array_merge([
             'game_version_id'                 => $gameVersion->id,
             'dungeon_id'                      => $dungeon->id,
             'version'                         => 2,
@@ -201,7 +278,7 @@ final class GetCurrentMappingVersionTest extends PublicTestCase
             'facade_enabled'                  => false,
             'mdt_mapping_hash'                => null,
             'mdt_changes_pending'             => false,
-        ]);
+        ], $attributes));
 
         $dungeon->unsetRelation('mappingVersions');
 

@@ -33,6 +33,7 @@ use ArrayObject;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Str;
@@ -359,8 +360,11 @@ class ViewService implements ViewServiceInterface
     public function getDungeonStartsByDungeonId(): Collection
     {
         return $this->cachedGlobal('dungeon_starts_by_dungeon_id', static function (): Collection {
-            $currentMappingVersionIdByDungeonId = Dungeon::all()
-                ->mapWithKeys(static fn(Dungeon $dungeon) => [$dungeon->id => $dungeon->getCurrentMappingVersionOrDefault(null)?->id])
+            $defaultGameVersion                 = GameVersion::getDefaultGameVersion();
+            $currentMappingVersionIdByDungeonId = Dungeon::query()
+                ->with(['mappingVersions' => static fn(HasMany $query) => $query->without('dungeon')])
+                ->get()
+                ->mapWithKeys(static fn(Dungeon $dungeon) => [$dungeon->id => $dungeon->getCurrentMappingVersionOrDefault($defaultGameVersion)?->id])
                 ->filter();
 
             $dungeonStartsByCurrentMappingVersionId = DungeonStart::query()
@@ -380,7 +384,8 @@ class ViewService implements ViewServiceInterface
     }
 
     /**
-     * Warms every cached global getter by recomputing and writing it to cache, bypassing any cached read.
+     * Recomputes every cached global getter without reading it from Redis, and writes it there. A value that is still
+     * in this machine's own file cache is not recomputed and not written, so most runs do nothing for most values.
      */
     public function warmGlobalCaches(): void
     {

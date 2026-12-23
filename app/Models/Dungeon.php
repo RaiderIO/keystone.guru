@@ -275,10 +275,12 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
     public function getCurrentMappingVersionOrDefault(?GameVersion $gameVersion): ?MappingVersion
     {
         return ($gameVersion === null ? null : $this->getCurrentMappingVersionForGameVersion($gameVersion))
-            ?? $this->getCurrentMappingVersionForGameVersion(GameVersion::getDefaultGameVersion())
+            ?? $this->getCurrentMappingVersionForGameVersion(
+                $gameVersion?->key === GameVersion::DEFAULT_GAME_VERSION ? $gameVersion : GameVersion::getDefaultGameVersion(),
+            )
             // Maybe someone is viewing a dungeon for non-default game version A, while using non-default game version B,
             // and the mapping for game version B does not exist yet. So just take what we can get.
-            ?? $this->mappingVersions()->orderByDesc('id')->first();
+            ?? $this->getMostRecentMappingVersion();
     }
 
     /**
@@ -735,9 +737,24 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
 
     private function getCurrentMappingVersionForGameVersionId(int $gameVersionId): ?MappingVersion
     {
-        /** @var MappingVersion|null $mappingVersion */
-        $mappingVersion = $this->loadMappingVersions()->mappingVersions->firstWhere('game_version_id', $gameVersionId);
+        return $this->asStandaloneMappingVersion(
+            $this->loadMappingVersions()->mappingVersions->firstWhere('game_version_id', $gameVersionId),
+        );
+    }
 
+    /**
+     * The mapping version with the highest number, whichever game version it is for.
+     */
+    private function getMostRecentMappingVersion(): ?MappingVersion
+    {
+        // Every game version numbers its own mapping versions, so several can share the highest number
+        return $this->asStandaloneMappingVersion(
+            $this->loadMappingVersions()->mappingVersions->sortBy([['version', 'desc'], ['id', 'desc']])->first(),
+        );
+    }
+
+    private function asStandaloneMappingVersion(?MappingVersion $mappingVersion): ?MappingVersion
+    {
         // Eloquent flags every model of a multi-row relation for lazy-load prevention, but callers use the
         // current version as a standalone model, the same as a single-row query would return it.
         if ($mappingVersion !== null) {
