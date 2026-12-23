@@ -70,6 +70,18 @@ $deleteConsequences = $user->getDeleteConsequences();
             </ul>
         </div>
     @endif
+    @if( $deleteConsequences['battle_net']['unlinked'] )
+        <div class="mb-3">
+            <h3 class="h5">
+                {{ __('view_profile.edit.battlenet') }}
+            </h3>
+            <ul>
+                <li>
+                    {{ trans_choice('view_profile.edit.account_delete_consequence_battlenet', $deleteConsequences['battle_net']['character_delete_count']) }}
+                </li>
+            </ul>
+        </div>
+    @endif
     @if( !empty($deleteConsequences['reports']))
         <div class="mb-3">
             <h3 class="h5">

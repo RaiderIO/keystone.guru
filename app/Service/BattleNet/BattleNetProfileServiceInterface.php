@@ -24,7 +24,8 @@ interface BattleNetProfileServiceInterface
     /**
      * Reads the World of Warcraft characters of a Battle.net account, in every given region.
      *
-     * Never throws for a region that fails: it is reported in the result, next to the characters of the others.
+     * Never throws for a region that fails: it is reported in the result, next to the characters of the others. A
+     * character that cannot be read is reported as skipped.
      *
      * @param string        $accessToken A user's access token with the wow.profile scope; it is not stored or logged.
      * @param array<string> $regions     GameServerRegion keys. A region outside ACCOUNT_PROFILE_REGIONS is reported as failed without a request.

@@ -581,6 +581,10 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
             'patreon' => [
                 'unlinked' => $this->patreonUserLink !== null,
             ],
+            'battle_net' => [
+                'unlinked'               => $this->battleNetAccount !== null,
+                'character_delete_count' => $this->characters()->count(),
+            ],
             'dungeonroutes' => [
                 'delete_count' => ($this->dungeonRoutes()->count() - $this->dungeonRoutes()->isSandbox()->count()),
             ],
@@ -751,9 +755,13 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
         $user->iconFile()->get()->each(static fn(File $file) => $file->delete());
 
         $user->socialLinks()->delete();
-        $user->characters()->delete();
-        // Through the model: UserBattleNetAccount::deleting removes every character on the account, whoever it belongs to
-        $user->battleNetAccount()->first()?->delete();
+        DB::transaction(static function () use ($user): void {
+            // Locked before any character goes, so a refresh at the same moment cannot store new ones in between
+            $userBattleNetAccount = $user->battleNetAccount()->lockForUpdate()->first();
+            $user->characters()->delete();
+            // Through the model: UserBattleNetAccount::deleting removes every character on the account, whoever it belongs to
+            $userBattleNetAccount?->delete();
+        }, 3);
         $user->pinnedDungeonRoutes()->delete();
         $user->pinnedDungeonRouteCollections()->delete();
         $user->ipAddresses()->delete();

@@ -49,6 +49,8 @@ final class OAuthRateLimitTest extends PublicTestCase
             'discord redirect'   => ['login.discord'],
             'discord callback'   => ['login.discord.callback'],
             'patreon link'       => ['patreon.link'],
+            'link battlenet'     => ['profile.battlenet.link'],
+            'link callback'      => ['profile.battlenet.callback'],
         ];
     }
 

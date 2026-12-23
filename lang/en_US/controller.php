@@ -207,6 +207,23 @@ return [
             'email_not_verified'      => 'Your Patreon account was not linked because its e-mail address is not verified yet. Please verify your e-mail address on Patreon and try again.',
         ],
     ],
+    'battlenet' => [
+        'flash' => [
+            'link_successful'          => '{0} Your Battle.net account has been linked, but it has no World of Warcraft characters.|{1} Your Battle.net account has been linked and :count character was read.|[2,*] Your Battle.net account has been linked and :count characters were read.',
+            'unlink_successful'        => 'Your Battle.net account has been unlinked and your characters have been deleted.',
+            'link_cancelled'           => 'Your Battle.net account was not linked, because you did not give permission on Battle.net. Nothing has changed.',
+            'session_expired'          => 'This Battle.net link has expired or was already used. Nothing has changed. Please try again.',
+            'read_only_mode_enabled'   => 'The site is in read-only mode, so your Battle.net account was not linked. Please try again later.',
+            'scope_missing'            => 'Battle.net did not give permission to read your World of Warcraft characters. Nothing has changed. Please try again and leave the World of Warcraft profile permission checked.',
+            'needs_relog'              => 'Battle.net refused to list your characters. Nothing has changed. Log out of Battle.net on its website, log back in and try again.',
+            'region_failed'            => 'Battle.net could not list your characters in: :regions. Nothing has changed. Please try again later.',
+            'characters_skipped'       => 'Some of your characters could not be read, so they were not added or updated.',
+            'characters_unreadable'    => 'Battle.net returned your characters, but none of them could be read. Nothing has changed. Please try again later.',
+            'battlenet_error_occurred' => 'An error occurred on Battle.net\'s side. Nothing has changed. Please try again later.',
+            'public_character_saved'   => ':character is now your public character.',
+            'public_character_cleared' => 'All your characters are private.',
+        ],
+    ],
     'dungeonroutecollection' => [
         'duplicate_name' => ':name (copy)',
         'flash'          => [

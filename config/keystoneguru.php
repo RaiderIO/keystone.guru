@@ -303,6 +303,14 @@ return [
         ],
     ],
 
+    /** The World of Warcraft characters of a linked Battle.net account (see the BattleNetCharacters feature flag) */
+    'characters' => [
+        /** The highest level a character can reach in the current retail expansion. */
+        'level_cap' => 90,
+        /** Characters are listed from this many levels below the cap; all of them are stored. */
+        'listed_levels_below_cap' => 10,
+    ],
+
     'notifications' => [
         /** The number of days a delivered notification is kept after its reader read it, before `notifications:prune` deletes it. */
         'read_retention_days' => 90,

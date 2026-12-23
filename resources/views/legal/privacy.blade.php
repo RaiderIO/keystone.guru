@@ -52,6 +52,15 @@
         months. You can opt out on the privacy tab of your profile, which also deletes the counts we already have.
         Deleting your account deletes them too.</p>
 
+    <h4>Battle.net Account and Characters</h4>
+    <p>If you link your Battle.net account on your profile, we store your Battle.net account ID and BattleTag, the region
+        you linked through, the permission you gave, and when you linked it. For each of your World of Warcraft characters
+        we store its Blizzard ID, name, realm, region, class, race, faction and level. We read these from Blizzard only
+        when you link or refresh, and we do not store the access token Blizzard gives us for it.</p>
+    <p>Your characters are private, unless you choose one to show publicly. Linking is optional: unlinking your
+        Battle.net account, or deleting your Keystone Guru account, permanently deletes all of this. If somebody else
+        links the same Battle.net account, it moves to them.</p>
+
     <h4>Tracking & Cookies Data</h4>
     <p>We use cookies and similar tracking technologies to track the activity on our Service and hold certain
         information.</p>

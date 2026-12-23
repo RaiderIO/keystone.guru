@@ -22,6 +22,7 @@ use App\Models\TeamUser;
 use App\Models\User;
 use App\Models\UserBattleNetAccount;
 use App\Models\UserCharacter;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Schema;
@@ -314,6 +315,36 @@ final class UserTest extends PublicTestCase
             UserCharacter::query()->where('user_battle_net_account_id', $account->id)->delete();
             UserBattleNetAccount::query()->whereKey($account->id)->delete();
             User::query()->whereKey([$user->id, $otherUser->id])->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenALinkedBattleNetAccount_locksItBeforeDeletingCharacters(): void
+    {
+        // Arrange
+        $account = UserBattleNetAccount::factory()->create();
+        $user    = $account->user;
+        UserCharacter::factory()->forAccount($account)->create();
+        /** @var list<string> $queries */
+        $queries = [];
+        DB::listen(static function (QueryExecuted $query) use (&$queries): void {
+            if ($query->connection->transactionLevel() > 0 && preg_match('/`user_(battle_net_accounts|characters)`/', $query->sql) === 1) {
+                $queries[] = $query->sql;
+            }
+        });
+
+        try {
+            // Act
+            $user->delete();
+
+            // Assert
+            $this->assertNotSame([], $queries);
+            $this->assertMatchesRegularExpression('/^select .* from `user_battle_net_accounts` .* for update$/', $queries[0]);
+            $this->assertStringStartsWith('delete from `user_characters`', $queries[1]);
+        } finally {
+            UserCharacter::query()->where('user_battle_net_account_id', $account->id)->delete();
+            UserBattleNetAccount::query()->whereKey($account->id)->delete();
+            User::query()->whereKey($user->id)->delete();
         }
     }
 

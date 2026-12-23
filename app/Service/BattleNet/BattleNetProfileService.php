@@ -9,6 +9,7 @@ use App\Models\GameServerRegion;
 use App\Service\BattleNet\Dtos\AccountCharacter;
 use App\Service\BattleNet\Dtos\AccountCharactersFailure;
 use App\Service\BattleNet\Dtos\AccountCharactersResult;
+use App\Service\BattleNet\Dtos\SkippedCharacter;
 use App\Service\BattleNet\Logging\BattleNetProfileServiceLoggingInterface;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
@@ -51,6 +52,8 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
             $characters = collect();
             /** @var Collection<string, AccountCharactersFailure> $failures */
             $failures = collect();
+            /** @var Collection<int, SkippedCharacter> $skippedCharacters */
+            $skippedCharacters = collect();
 
             foreach (array_diff($regions, self::ACCOUNT_PROFILE_REGIONS) as $region) {
                 $this->log->getAccountCharactersRegionNotSupported(region: $region);
@@ -59,7 +62,7 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
 
             $responses = $this->requestAccountProfiles($accessToken, array_intersect($regions, self::ACCOUNT_PROFILE_REGIONS));
             if ($responses === []) {
-                return new AccountCharactersResult($characters, $failures);
+                return new AccountCharactersResult($characters, $failures, $skippedCharacters);
             }
 
             /** @var array<int, int> $classIds */
@@ -72,12 +75,15 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
 
                 if ($regionResult instanceof AccountCharactersFailure) {
                     $failures->put($region, $regionResult);
-                } else {
-                    $characters->push(...$regionResult);
+                    continue;
+                }
+
+                foreach ($regionResult as $character) {
+                    $character instanceof SkippedCharacter ? $skippedCharacters->push($character) : $characters->push($character);
                 }
             }
 
-            return new AccountCharactersResult($characters, $failures);
+            return new AccountCharactersResult($characters, $failures, $skippedCharacters);
         } finally {
             $this->log->getAccountCharactersEnd();
         }
@@ -116,7 +122,7 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
      * @param array<int, int> $classIds CharacterClass::$id by Blizzard class id
      * @param array<int, int> $raceIds  CharacterRace::$id by Blizzard race id
      *
-     * @return list<AccountCharacter>|AccountCharactersFailure
+     * @return list<AccountCharacter|SkippedCharacter>|AccountCharactersFailure
      */
     private function readResponse(
         string             $region,
@@ -163,17 +169,26 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
      * @param array<int, int> $classIds
      * @param array<int, int> $raceIds
      *
-     * @return list<AccountCharacter>
+     * @return list<AccountCharacter|SkippedCharacter>
      */
     private function readCharacters(string $region, array $wowAccounts, array $classIds, array $raceIds): array
     {
         $characters      = [];
+        $characterCount  = 0;
         $incompleteCount = 0;
         $unknownClassIds = [];
         $unknownRaceIds  = [];
 
         foreach ($wowAccounts as $wowAccount) {
-            foreach ((array)data_get($wowAccount, 'characters', []) as $entry) {
+            $entries = data_get($wowAccount, 'characters');
+            if (!is_array($entries)) {
+                $incompleteCount++;
+                $characters[] = new SkippedCharacter($region);
+
+                continue;
+            }
+
+            foreach ($entries as $entry) {
                 $blizzardCharacterId = data_get($entry, 'id');
                 $name                = data_get($entry, 'name');
                 $realmSlug           = data_get($entry, 'realm.slug');
@@ -182,6 +197,11 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
                 $raceId              = data_get($entry, 'playable_race.id');
                 $factionType         = data_get($entry, 'faction.type');
                 $level               = data_get($entry, 'level');
+                $skippedCharacter    = new SkippedCharacter(
+                    $region,
+                    is_string($realmSlug) && $realmSlug !== '' ? $realmSlug : null,
+                    is_int($blizzardCharacterId) && $blizzardCharacterId > 0 ? $blizzardCharacterId : null,
+                );
 
                 if (
                     !is_int($blizzardCharacterId) || !is_string($name) || !is_string($realmSlug) || !is_string($realmName)
@@ -189,6 +209,7 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
                     || !is_string($factionType) || !isset(self::FACTIONS[$factionType])
                 ) {
                     $incompleteCount++;
+                    $characters[] = $skippedCharacter;
 
                     continue;
                 }
@@ -200,9 +221,12 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
                     $unknownRaceIds[$raceId] = $raceId;
                 }
                 if (!isset($classIds[$classId], $raceIds[$raceId])) {
+                    $characters[] = $skippedCharacter;
+
                     continue;
                 }
 
+                $characterCount++;
                 $characters[] = new AccountCharacter(
                     region: $region,
                     blizzardCharacterId: $blizzardCharacterId,
@@ -226,7 +250,7 @@ class BattleNetProfileService implements BattleNetProfileServiceInterface
         if ($incompleteCount > 0) {
             $this->log->getAccountCharactersIncompleteCharactersSkipped(region: $region, count: $incompleteCount);
         }
-        $this->log->getAccountCharactersRegionRead(region: $region, characterCount: count($characters));
+        $this->log->getAccountCharactersRegionRead(region: $region, characterCount: $characterCount);
 
         return $characters;
     }

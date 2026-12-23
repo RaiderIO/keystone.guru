@@ -33,6 +33,8 @@ return [
         'client_id'     => env('BATTLE_NET_SIGNIN_CLIENT_ID'),
         'client_secret' => env('BATTLE_NET_SIGNIN_CLIENT_SECRET'),
         'redirect'      => env('APP_URL') . '/login/battlenet/callback',
+        // Linking an account to read its characters; registered at Blizzard next to the login callback
+        'link_redirect' => sprintf('%s/profile/battlenet/callback', rtrim((string)env('APP_URL'), '/')),
     ],
 
     'discord' => [
