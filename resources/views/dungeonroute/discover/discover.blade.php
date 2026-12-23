@@ -17,7 +17,7 @@ use Illuminate\Support\Collection;
  * @var Expansion|null                $expansion
  * @var Season|null                   $season
  * @var Collection<int, Dungeon>      $gridDungeons
- * @var array{popular: Collection<int, DungeonRoute>, new: Collection<int, DungeonRoute>} $dungeonroutes
+ * @var array{popular: Collection<array-key, Collection<int, DungeonRoute>>, new: Collection<int, DungeonRoute>} $dungeonroutes
  * @var AffixGroup                    $currentAffixGroup
  */
 

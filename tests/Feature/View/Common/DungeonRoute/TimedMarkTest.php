@@ -1,0 +1,248 @@
+<?php
+
+namespace Tests\Feature\View\Common\DungeonRoute;
+
+use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameVersion\GameVersion;
+use App\Models\User;
+use App\Models\UserCharacter;
+use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
+use App\Service\Cache\CacheService;
+use App\Service\Cache\CacheServiceInterface;
+use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\Traits\CreatesTimedRoutes;
+use Tests\TestCases\PublicTestCase;
+
+/**
+ * The mark on a route's card that says its author timed the dungeon at the route's key level.
+ */
+#[Group('View')]
+#[Group('TimedMark')]
+final class TimedMarkTest extends PublicTestCase
+{
+    use CreatesTimedRoutes;
+
+    /**
+     * The cards are cached per route, so this renders the same card with the cache on every time.
+     *
+     * @param view-string $view
+     */
+    #[Test]
+    #[DataProvider('card_DataProvider')]
+    public function render_givenACachedCard_followsTheRunsAndTheFeatureAtOnce(string $view): void
+    {
+        // Arrange
+        $author    = $this->createAuthor();
+        $character = $this->createCharacter($author, isPublic: true);
+        $route     = $this->createRouteBy($author);
+        // Outside production the bound service caches nothing
+        app()->instance(CacheServiceInterface::class, app(CacheService::class));
+
+        try {
+            // Act
+            $withoutRun = $this->renderCard($view, $route);
+            $this->createTimedRun($character, 10);
+            $withRun     = $this->renderCard($view, $route);
+            $withoutFlag = $this->renderCard($view, $route, isActive: false);
+            $withRunHit  = $this->renderCard($view, $route);
+            UserCharacter::deleteWithBestRuns($author->characters());
+            $unlinked = $this->renderCard($view, $route);
+
+            // Assert
+            $this->assertStringNotContainsString('timed_mark', $withoutRun);
+            $this->assertStringContainsString('timed_mark', $withRun);
+            $this->assertStringNotContainsString('timed_mark', $withoutFlag);
+            $this->assertStringContainsString('timed_mark', $withRunHit);
+            $this->assertStringNotContainsString('timed_mark', $unlinked);
+        } finally {
+            DungeonRoute::dropCaches($route->id);
+            $this->deleteRoutesAndUsers([$route], [$author]);
+        }
+    }
+
+    /** @param view-string $view */
+    #[Test]
+    #[DataProvider('card_DataProvider')]
+    public function render_givenATimedRoute_explainsTheMarkWithoutSayingMoreThanTheRule(string $view): void
+    {
+        // Arrange
+        $author = $this->createAuthor();
+        $this->createTimedRun($this->createCharacter($author, isPublic: true), 27);
+        $route = $this->createRouteBy($author);
+
+        try {
+            // Act
+            $html = $this->renderCard($view, $route);
+
+            // Assert
+            $this->assertStringContainsString(e(__('view_common.dungeonroute.timedmark.tooltip', ['level' => 10])), $html);
+            $this->assertStringContainsString(sprintf('aria-label="%s"', __('view_common.dungeonroute.timedmark.accessible_name')), $html);
+            $this->assertStringContainsString('tabindex="0"', $html);
+            $this->assertStringNotContainsString(self::CHARACTER_NAME, $html);
+            $this->assertStringNotContainsString('+27', $html);
+        } finally {
+            DungeonRoute::dropCaches($route->id);
+            $this->deleteRoutesAndUsers([$route], [$author]);
+        }
+    }
+
+    /** @return array<string, array{string}> */
+    public static function card_DataProvider(): array
+    {
+        return [
+            'row'    => ['common.dungeonroute.cardrow'],
+            'hero'   => ['common.dungeonroute.cardhero'],
+            'poster' => ['common.dungeonroute.cardposter'],
+        ];
+    }
+
+    /** @param view-string $view */
+    #[Test]
+    #[DataProvider('list_DataProvider')]
+    public function render_givenAListWithoutAResolver_marksItsRoutesWithOneQuery(string $view, bool $isGrouped): void
+    {
+        // Arrange
+        $viewer      = $this->createViewer();
+        $authors     = [$this->createAuthor(), $this->createAuthor()];
+        $timedRoutes = [];
+        $otherRoutes = [];
+        foreach ($authors as $author) {
+            $this->createTimedRun($this->createCharacter($author), 12);
+            $timedRoutes[] = $this->createRouteBy($author, ['level_min' => 12]);
+            $otherRoutes[] = $this->createRouteBy($author, ['level_min' => 13]);
+        }
+        $routes = DungeonRoute::query()->withCardRelations()->whereKey(collect([...$timedRoutes, ...$otherRoutes])->pluck('id'))->get();
+        $this->actingAs($viewer);
+
+        try {
+            // Act
+            [$html, $queries] = $this->countCharacterQueries(static fn(): string => view($view, ['dungeonroutes' => $isGrouped ? collect(['a' => $routes->take(2), 'b' => $routes->skip(2)->values()]) : $routes, 'cache' => false])->render());
+
+            // Assert
+            $this->assertSame(4, substr_count($html, 'class="card_dungeonroute '));
+            $this->assertSame(2, substr_count($html, 'class="timed_mark"'));
+            $this->assertSame(1, $queries);
+        } finally {
+            Auth::logout();
+            $this->deleteRoutesAndUsers([...$timedRoutes, ...$otherRoutes], [...$authors, $viewer]);
+        }
+    }
+
+    /** @return array<string, array{string, bool}> */
+    public static function list_DataProvider(): array
+    {
+        return [
+            'rows'            => ['common.dungeonroute.leaderboard', false],
+            'posters'         => ['common.dungeonroute.cardlist', false],
+            'grouped posters' => ['common.dungeonroute.cardlist', true],
+        ];
+    }
+
+    /**
+     * Pages with several lists of cards, each of which has to share the page's one lookup.
+     */
+    #[Test]
+    #[DataProvider('page_DataProvider')]
+    public function page_givenTheFeatureIsOn_marksTimedRoutesWithOneQuery(string $page): void
+    {
+        // Arrange
+        $viewer = $this->createViewer();
+        $author = $this->createAuthor();
+        $this->createTimedRun($this->createCharacter($author, isPublic: true), 12);
+        $routes = $this->createTopRoutes($author);
+
+        try {
+            // Act
+            [$response, $queries] = $this->countCharacterQueries(fn(): TestResponse => $this->actingAs($viewer)->get($this->pageUrl($page)));
+
+            // Assert
+            $response->assertOk();
+            $response->assertSee($routes[0]->title);
+            $response->assertSee('class="timed_mark"', false);
+            $response->assertDontSee(self::CHARACTER_NAME);
+            $this->assertSame(1, $queries);
+        } finally {
+            $this->deleteRoutesAndUsers($routes, [$author, $viewer]);
+            Cache::store('tmp_file')->flush();
+        }
+    }
+
+    #[Test]
+    #[DataProvider('page_DataProvider')]
+    public function page_givenTheFeatureIsOffForTheViewer_marksNothingWithoutAQuery(string $page): void
+    {
+        // Arrange
+        $viewer = $this->createViewer(battleNetCharacters: false);
+        $author = $this->createAuthor();
+        $this->createTimedRun($this->createCharacter($author), 12);
+        $routes = $this->createTopRoutes($author);
+
+        try {
+            // Act
+            [$response, $queries] = $this->countCharacterQueries(fn(): TestResponse => $this->actingAs($viewer)->get($this->pageUrl($page)));
+
+            // Assert
+            $response->assertOk();
+            $response->assertSee($routes[0]->title);
+            $response->assertDontSee('timed_mark');
+            $this->assertSame(0, $queries);
+        } finally {
+            $this->deleteRoutesAndUsers($routes, [$author, $viewer]);
+            Cache::store('tmp_file')->flush();
+        }
+    }
+
+    /** @return array<string, array{string}> */
+    public static function page_DataProvider(): array
+    {
+        return [
+            'heroes and rows of a dungeon' => ['dungeon'],
+            'popular and new of a season'  => ['season'],
+        ];
+    }
+
+    /**
+     * Enough routes for the dungeon page to have rows below its three heroes, on pages that do not have them cached yet.
+     *
+     * @return array<int, DungeonRoute>
+     */
+    private function createTopRoutes(User $author): array
+    {
+        Cache::store('tmp_file')->flush();
+
+        return array_map(fn(int $index): DungeonRoute => $this->createRouteBy($author, [
+            'title'        => sprintf('ZzTimedRoute%d', $index),
+            'popularity'   => 1000000 - $index,
+            'published_at' => now(),
+        ]), range(1, 5));
+    }
+
+    private function pageUrl(string $page): string
+    {
+        $gameVersion = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
+
+        return $page === 'dungeon'
+            ? route('dungeonroutes.discoverdungeon', ['gameVersion' => $gameVersion, 'dungeon' => $this->seasonDungeon()])
+            : route('dungeonroutes.season', ['gameVersion' => $gameVersion, 'season' => $this->currentSeason()->index]);
+    }
+
+    /** @param view-string $view */
+    private function renderCard(string $view, DungeonRoute $dungeonRoute, bool $isActive = true): string
+    {
+        return view($view, [
+            'dungeonroute'        => $dungeonRoute,
+            'cache'               => true,
+            'authorTimedResolver' => new DungeonRouteAuthorTimedPageResolver(
+                app(UserCharacterBestRunRepositoryInterface::class),
+                collect([$dungeonRoute]),
+                $isActive,
+            ),
+        ])->render();
+    }
+}

@@ -19,8 +19,8 @@ class DungeonRouteAuthorTimedPageResolver
     private ?array $highestKeyLevels = null;
 
     /**
-     * @param Collection<int, DungeonRoute> $dungeonRoutes
-     * @param bool                          $isActive      Whether the viewer has the BattleNetCharacters feature.
+     * @param Collection<covariant array-key, covariant Collection<int, DungeonRoute>|DungeonRoute> $dungeonRoutes Grouped or not
+     * @param bool                                                                                  $isActive      Whether the viewer has the BattleNetCharacters feature.
      */
     public function __construct(
         private readonly UserCharacterBestRunRepositoryInterface $userCharacterBestRunRepository,
@@ -47,7 +47,9 @@ class DungeonRouteAuthorTimedPageResolver
      */
     private function loadHighestKeyLevels(): array
     {
-        $dungeonRoutes = $this->dungeonRoutes->filter(self::canBeTimed(...));
+        /** @var Collection<int, DungeonRoute> $dungeonRoutes */
+        $dungeonRoutes = $this->dungeonRoutes->flatten();
+        $dungeonRoutes = $dungeonRoutes->filter(self::canBeTimed(...));
 
         return $this->userCharacterBestRunRepository->getHighestKeyLevels(
             $dungeonRoutes->pluck('author_id')->unique()->values(),

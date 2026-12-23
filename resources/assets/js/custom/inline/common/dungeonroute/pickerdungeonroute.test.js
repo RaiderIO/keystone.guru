@@ -11,6 +11,7 @@ const MESSAGES = {
         dungeonroute_picker_pulls_many:   ':count pulls',
         dungeonroute_picker_views:        ':count views',
         dungeonroute_picker_votes:        ':count votes',
+        dungeonroute_picker_timed_tooltip: 'Timed at +:level or higher',
     },
     'en.dungeons': {ara_kara: 'Ara-Kara'},
 };
@@ -287,5 +288,15 @@ describe('PickerDungeonRoute', () => {
             rating:         {title: '4 votes'},
             pull_graph:     null,
         });
+    });
+
+    it('toTemplateData_givenARouteItsAuthorTimed_carriesTheMarkWithTheLowestLevel', () => {
+        expect(dungeonRoute({level_min: 12, timed_by_author: true}).toTemplateData('https://assets/images').timed_mark)
+            .toEqual({title: 'Timed at +12 or higher'});
+    });
+
+    it.each([false, undefined])('toTemplateData_givenTimedByAuthorIs%s_carriesNoMark', timedByAuthor => {
+        expect(dungeonRoute({level_min: 12, timed_by_author: timedByAuthor}).toTemplateData('https://assets/images').timed_mark)
+            .toBeNull();
     });
 });

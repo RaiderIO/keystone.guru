@@ -30,11 +30,9 @@ $orientation           ??= 'poster';
 $cardHeaders           ??= collect();
 $useFrontPageThumbnail ??= false;
 $titleHeadingLevel     ??= 4;
-/** @var Collection<int, DungeonRoute> $allDungeonRoutes */
-$allDungeonRoutes = $dungeonroutes->first() instanceof Collection ? $dungeonroutes->flatten(1) : $dungeonroutes;
-$authorTimedResolver ??= new DungeonRouteAuthorTimedPageResolver(
+$authorTimedResolver   ??= new DungeonRouteAuthorTimedPageResolver(
     app(UserCharacterBestRunRepositoryInterface::class),
-    $allDungeonRoutes,
+    $dungeonroutes,
     app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
 );
 

@@ -143,7 +143,7 @@ class UserCharacter extends Model
     {
         return sprintf(
             'https://raider.io/characters/%s/%s/%s',
-            rawurlencode($this->gameServerRegion->short),
+            rawurlencode($this->gameServerRegion->key),
             rawurlencode($this->realm_slug),
             rawurlencode($this->name),
         );
