@@ -419,7 +419,7 @@
 }
 
 /* A route table without a row has no pages to go through */
-.team_page .dataTables_wrapper:has(.dataTables_empty) :is(.dataTables_info, .dataTables_paginate) {
+.team_page .dt-container:has(.dt-empty) :is(.dt-info, .dt-paging) {
     display: none;
 }
 
