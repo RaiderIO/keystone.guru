@@ -493,13 +493,6 @@ export class EnemyVisual extends Signalable {
 
         if (shouldCleanUp) {
             // Remove any stray tooltip bubbles left over from hovering the circle menu items.
-            // Deliberately NOT going through refreshTooltips() here, which also disposes + recreates
-            // the underlying Bootstrap Tooltip instances: disposing one while its own mouseenter-
-            // triggered show transition is still in flight (e.g. right as the user clicks an item
-            // they were just hovering) nulls out all of its internal state, so the transition-end
-            // callback queued by that in-flight show() later crashes reading Object.values(null) in
-            // Tooltip#_isWithActiveTrigger. The circle menu's own DOM (and tooltip instances) is
-            // destroyed a moment later anyway, in cleanupFn below.
             removeStrayTooltips();
 
             // The radial as the circle menu plugin itself holds it, rather than re-resolving it by id:
@@ -508,15 +501,14 @@ export class EnemyVisual extends Signalable {
             // matches nothing at all. Everything below depends on that (#3723).
             let $radial = self._circleMenu!;
             let cleanupFn = function () {
-                // Dispose each item's Bootstrap Tooltip instance before removing its DOM. Safe to do
-                // here (unlike eagerly above): by now any in-flight show/hide transition has settled,
-                // either immediately (fadeOut = false) or after the 500ms delay below. Bootstrap keys
-                // instances by element in a plain Map (not a WeakMap), so skipping this would leak a
-                // Tooltip instance for every marker assigned/cleared this session.
+                // Bootstrap keys instances by element in a plain Map (not a WeakMap), so without a dispose()
+                // every marker assigned/cleared this session would leak its Tooltip instances. Disposed only
+                // once the fade is over: a hide's queued callback throws on a disposed instance.
                 $radial.find('[data-bs-toggle="tooltip"]').each(function () {
                     let tooltip = bootstrap.Tooltip.getInstance(this);
                     if (tooltip !== null) {
-                        tooltip.dispose();
+                        tooltip.hide();
+                        setTimeout(() => tooltip.dispose(), 500);
                     }
                 });
 

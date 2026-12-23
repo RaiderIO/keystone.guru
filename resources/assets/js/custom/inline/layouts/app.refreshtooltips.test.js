@@ -6,7 +6,7 @@
 // Real jQuery and the real `bootstrap` package against jsdom, like
 // enemyvisual.circlemenu.test.js - the bug lives entirely inside Bootstrap 5's own
 // Tooltip#dispose()/_fixTitle() interaction, which a hand-rolled Tooltip stub would not exercise.
-import {refreshTooltips} from './app.ts';
+import {refreshTooltips, toggleTooltips} from './app.ts';
 global.$ = global.jQuery = require('jquery');
 global.bootstrap = require('bootstrap');
 global.isMobile = () => false;
@@ -98,5 +98,124 @@ describe('refreshTooltips (#3967)', () => {
         expect(bootstrap.Tooltip.getInstance(document.getElementById('first'))?._getTitle()).toBe('First');
         expect(bootstrap.Tooltip.getInstance(document.getElementById('second'))?._getTitle()).toBe('Second');
         expect(bootstrap.Tooltip.getInstance(document.getElementById('plain'))).toBeNull();
+    });
+});
+
+describe('refreshTooltips while a tooltip is on screen', () => {
+    // An error in a DOM event listener never reaches the code that dispatched the event, only the window
+    let uncaughtErrors;
+    const onError = (event) => {
+        event.preventDefault();
+        uncaughtErrors.push(event.error.message);
+    };
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        uncaughtErrors = [];
+        window.addEventListener('error', onError);
+        document.body.innerHTML = '<div id="target" data-bs-toggle="tooltip" title="Add kill area"></div>';
+        refreshTooltips();
+    });
+
+    afterEach(() => {
+        vi.runAllTimers();
+        vi.useRealTimers();
+        window.removeEventListener('error', onError);
+        document.body.innerHTML = '';
+    });
+
+    const target = () => document.getElementById('target');
+    const bubbleTexts = () => [...document.querySelectorAll('.tooltip')].map((bubble) => bubble.textContent);
+    const isFadingOut = () => document.querySelector('.tooltip:not(.show)') !== null;
+
+    // Bootstrap starts to show or hide a timer tick after the event, and ends the transition 5 ms later at
+    // the earliest: one tick leaves the tooltip mid-fade.
+    function fire(type) {
+        target().dispatchEvent(new MouseEvent(type, {bubbles: true}));
+        vi.advanceTimersByTime(1);
+    }
+
+    test('refreshTooltips_givenATooltipFadingOut_throwsNoErrorOnceTheFadeEnds', () => {
+        // Arrange
+        fire('mouseover');
+        vi.runAllTimers();
+        fire('mouseout');
+        expect(isFadingOut()).toBe(true);
+
+        // Act
+        refreshTooltips();
+        vi.runAllTimers();
+
+        // Assert
+        expect(uncaughtErrors).toEqual([]);
+        expect(bubbleTexts()).toEqual([]);
+    });
+
+    test('refreshTooltips_givenATooltipHoveredAgainWhileFadingOut_throwsNoErrorOnceTheFadeEnds', () => {
+        // Arrange: Bootstrap shows a second bubble, with the first one's hide callback still queued
+        fire('mouseover');
+        vi.runAllTimers();
+        fire('mouseout');
+        expect(isFadingOut()).toBe(true);
+        fire('mouseover');
+        expect(isFadingOut()).toBe(false);
+
+        // Act
+        refreshTooltips();
+        vi.runAllTimers();
+
+        // Assert
+        expect(uncaughtErrors).toEqual([]);
+        expect(bubbleTexts()).toEqual([]);
+    });
+
+    test('refreshTooltips_givenANewTitleWhileFadingOut_showsTheNewTitleOnTheNextHover', () => {
+        // Arrange
+        fire('mouseover');
+        vi.runAllTimers();
+        expect(bubbleTexts()).toEqual(['Add kill area']);
+        fire('mouseout');
+        target().setAttribute('title', 'Remove kill area');
+
+        // Act
+        refreshTooltips();
+        fire('mouseover');
+        vi.runAllTimers();
+
+        // Assert
+        expect(bubbleTexts()).toEqual(['Remove kill area']);
+        expect(target().hasAttribute('title')).toBe(false);
+    });
+
+    test('refreshTooltips_givenAFocusedElementWithItsTooltipShown_showsItAgainOnTheNextHover', () => {
+        // Arrange: focus keeps the tooltip shown, so no mouseout hides it
+        target().dispatchEvent(new FocusEvent('focusin', {bubbles: true}));
+        vi.runAllTimers();
+        expect(bubbleTexts()).toEqual(['Add kill area']);
+
+        // Act
+        refreshTooltips();
+        vi.runAllTimers();
+        const afterRefresh = bubbleTexts();
+        fire('mouseover');
+
+        // Assert
+        expect(afterRefresh).toEqual([]);
+        expect(bubbleTexts()).toEqual(['Add kill area']);
+    });
+
+    test('refreshTooltips_givenADisabledTooltip_enablesIt', () => {
+        // Arrange
+        toggleTooltips(false, $(target()));
+        fire('mouseover');
+        expect(bubbleTexts()).toEqual([]);
+        fire('mouseout');
+
+        // Act
+        refreshTooltips();
+        fire('mouseover');
+
+        // Assert
+        expect(bubbleTexts()).toEqual(['Add kill area']);
     });
 });

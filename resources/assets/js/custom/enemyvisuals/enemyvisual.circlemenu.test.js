@@ -81,7 +81,7 @@ function makeOpenCircleMenu() {
 
     // Bootstrap Tooltip instances as they exist once refreshTooltips() has run over the new radial.
     const tooltips = [...container.querySelectorAll('[data-bs-toggle="tooltip"]')].map((element) => {
-        const tooltip = {element: element, disposed: false, dispose: () => (tooltip.disposed = true)};
+        const tooltip = {element: element, disposed: false, hide: () => {}, dispose: () => (tooltip.disposed = true)};
 
         return tooltip;
     });
@@ -92,6 +92,17 @@ function makeOpenCircleMenu() {
     };
 
     return {self, container, setMapStateCalls, signals, tooltips};
+}
+
+/**
+ * Gives the menu's items Bootstrap's own tooltips in place of the stand-ins makeOpenCircleMenu() installs.
+ */
+function useBootstrapTooltips(container) {
+    global.bootstrap = require('bootstrap');
+    const items = [...container.querySelectorAll('[data-bs-toggle="tooltip"]')];
+    items.forEach((item) => new bootstrap.Tooltip(item, {title: 'Star'}));
+
+    return items;
 }
 
 describe('EnemyVisual circle menu teardown (#3723)', () => {
@@ -151,6 +162,56 @@ describe('EnemyVisual circle menu teardown (#3723)', () => {
         // Assert: Bootstrap keys instances by element in a plain Map, so skipping this leaks one per
         // tooltip item for the rest of the session
         expect(tooltips.every((tooltip) => tooltip.disposed)).toBe(true);
+    });
+
+    test('_cleanupCircleMenu_givenATooltipFadingOut_disposesItWithoutAnError', () => {
+        // Arrange: Bootstrap's own tooltips on the items, the first one just hovered and left
+        const {self, container} = makeOpenCircleMenu();
+        const items = useBootstrapTooltips(container);
+        items[0].dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
+        vi.advanceTimersByTime(100);
+        items[0].dispatchEvent(new MouseEvent('mouseout', {bubbles: true}));
+        vi.advanceTimersByTime(1);
+        expect(document.querySelector('.tooltip:not(.show)')).not.toBeNull();
+
+        const uncaughtErrors = [];
+        const onError = (event) => {
+            event.preventDefault();
+            uncaughtErrors.push(event.error.message);
+        };
+        window.addEventListener('error', onError);
+
+        try {
+            // Act: the enemy gets hidden, which skips the menu's fade
+            EnemyVisual.prototype._cleanupCircleMenu.call(self, false);
+            vi.advanceTimersByTime(1000);
+        } finally {
+            window.removeEventListener('error', onError);
+        }
+
+        // Assert
+        expect(uncaughtErrors).toEqual([]);
+        expect(items.filter((item) => bootstrap.Tooltip.getInstance(item) !== null)).toEqual([]);
+        expect(document.querySelector('.tooltip')).toBeNull();
+    });
+
+    test('_cleanupCircleMenu_givenAnItemHoveredWhileTheMenuFades_hidesItsTooltipWithTheMenu', () => {
+        // Arrange
+        const {self, container} = makeOpenCircleMenu();
+        const items = useBootstrapTooltips(container);
+        vi.advanceTimersByTime(1000);
+        EnemyVisual.prototype._cleanupCircleMenu.call(self, true);
+        vi.advanceTimersByTime(400);
+        items[0].dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
+        vi.advanceTimersByTime(50);
+        expect(document.querySelector('.tooltip.show')).not.toBeNull();
+
+        // Act: the menu is removed at 500 ms, with the cursor still on the item
+        vi.advanceTimersByTime(100);
+
+        // Assert
+        expect(self._circleMenu).toBeNull();
+        expect(document.querySelector('.tooltip')).toBeNull();
     });
 
     test('_cleanupCircleMenu_givenTheRadialIsStillOnScreen_fadesOutBeforeRemovingIt', () => {
