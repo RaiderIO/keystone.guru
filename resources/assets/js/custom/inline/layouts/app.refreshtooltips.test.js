@@ -101,6 +101,82 @@ describe('refreshTooltips (#3967)', () => {
     });
 });
 
+describe('refreshTooltips and the aria-label', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    function makeTarget(attributes, content = '<i></i>') {
+        document.body.innerHTML = `<div id="target" data-bs-toggle="tooltip" ${attributes}>${content}</div>`;
+        refreshTooltips();
+
+        return document.getElementById('target');
+    }
+
+    function refreshWithTitle(target, title) {
+        target.setAttribute('title', title);
+        refreshTooltips();
+    }
+
+    test('refreshTooltips_givenANewTitle_updatesTheLabelBootstrapSet', () => {
+        // Arrange
+        const target = makeTarget('title="Too few"');
+        expect(target.getAttribute('aria-label')).toBe('Too few');
+
+        // Act
+        refreshWithTitle(target, 'Too many');
+
+        // Assert
+        expect(target.getAttribute('aria-label')).toBe('Too many');
+    });
+
+    test('refreshTooltips_givenAnEmptyTitle_removesTheLabelBootstrapSet', () => {
+        // Arrange
+        const target = makeTarget('title="Too few"');
+        expect(target.getAttribute('aria-label')).toBe('Too few');
+
+        // Act
+        refreshWithTitle(target, '');
+
+        // Assert
+        expect(target.hasAttribute('aria-label')).toBe(false);
+    });
+
+    test('refreshTooltips_givenANewTitleAfterAnEmptyOne_setsTheLabelAgain', () => {
+        // Arrange
+        const target = makeTarget('title="Too few"');
+        refreshWithTitle(target, '');
+
+        // Act
+        refreshWithTitle(target, 'Too many');
+
+        // Assert
+        expect(target.getAttribute('aria-label')).toBe('Too many');
+    });
+
+    test.each(['Too many', ''])('refreshTooltips_givenALabelOfThePagesOwnAndTitle%j_keepsTheLabel', (title) => {
+        // Arrange
+        const target = makeTarget('title="Too few" aria-label="Enemy forces"');
+
+        // Act
+        refreshWithTitle(target, title);
+
+        // Assert
+        expect(target.getAttribute('aria-label')).toBe('Enemy forces');
+    });
+
+    test('refreshTooltips_givenAnElementWithText_setsNoLabel', () => {
+        // Arrange
+        const target = makeTarget('title="Too few"', '196/198');
+
+        // Act
+        refreshWithTitle(target, 'Too many');
+
+        // Assert
+        expect(target.hasAttribute('aria-label')).toBe(false);
+    });
+});
+
 describe('refreshTooltips while a tooltip is on screen', () => {
     // An error in a DOM event listener never reaches the code that dispatched the event, only the window
     let uncaughtErrors;

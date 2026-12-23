@@ -236,6 +236,17 @@ export function refreshTooltips($element: JQuery | null = null): JQuery | null {
                 // `data-bs-original-title`. No `title` attribute keeps the last text, an empty one means no tooltip.
                 let title = this.getAttribute('title');
                 if (title !== null) {
+                    // Bootstrap copies the first title to `aria-label` on an element without text or a label of its own.
+                    let label = this.getAttribute('aria-label');
+                    let isTitleLabel = label
+                        ? label === this.getAttribute('data-bs-original-title')
+                        : this.textContent.trim() === '';
+                    if (isTitleLabel && title) {
+                        this.setAttribute('aria-label', title);
+                    } else if (isTitleLabel) {
+                        this.removeAttribute('aria-label');
+                    }
+
                     this.setAttribute('data-bs-original-title', title);
                     this.removeAttribute('title');
                 }
