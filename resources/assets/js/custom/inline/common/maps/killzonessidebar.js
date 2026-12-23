@@ -11,6 +11,7 @@ import {MapObject} from '../../../models/mapobject.ts';
 import {StateManager} from '../../../statemanager.ts';
 import {InlineCode} from '../../inlinecode.ts';
 import {PullWorkBench} from './editsidebar/pullworkbench.js';
+import {movePullRows, placePullId, sortPullIds} from './killzonessidebar/pullroworder.ts';
 
 /**
  * @typedef {Object} CommonMapsKillZonesSidebarOptions
@@ -48,6 +49,13 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
         /** @type RowElement[] */
         this.rowElements = [];
+
+        /** @type {number[]|null} The order of the rows when the current drag began, null when no row is being dragged */
+        this._dragStartOrder = null;
+        /** @type {string|null} The pull indexes the rows were last put in order for */
+        this._appliedPullIndexes = null;
+        // Another user's reorder arrives as one message per pull, and the order is only right after the last one
+        this._schedulePullOrder = _.debounce(this._applyPullOrder.bind(this), 100);
     }
 
     /**
@@ -250,6 +258,57 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
     }
 
     /**
+     * The row of each pull, in the order they are shown in.
+     * @returns {Map<number, HTMLElement>}
+     * @private
+     */
+    _getPullRows() {
+        // While a row is dragged its original stays behind, hidden, and a mirror of it follows the mouse
+        let rows = /** @type {JQuery<HTMLElement>} */ ($(this.options.killZonesContainerSelector)
+            .children('.map_killzonessidebar_killzone:not(.draggable--original, .draggable-mirror)'));
+
+        return new Map(rows.toArray().map((row) => [Number(row.dataset.id), row]));
+    }
+
+    /**
+     * @returns {Map<number, number>} The index of each saved pull, by id
+     * @private
+     */
+    _getPullIndexes() {
+        /** @type {KillZone[]} */
+        let killZones = _.values(this.map.mapObjectGroupManager.getKillZoneMapObjectGroup().objects);
+
+        return new Map(killZones.filter((killZone) => killZone.id > 0).map((killZone) => [killZone.id, killZone.getIndex()]));
+    }
+
+    /**
+     * Puts the rows, and everything in them that depends on the order, in the order of the pulls. Does nothing when no
+     * index changed since the last time.
+     * @private
+     */
+    _applyPullOrder() {
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
+
+        // Moving rows would pull the list from under the user's own drag; the end of the drag applies it
+        if (this._dragStartOrder !== null) {
+            return;
+        }
+
+        let indexes = this._getPullIndexes();
+        let appliedPullIndexes = [...indexes].join(';');
+        if (appliedPullIndexes === this._appliedPullIndexes) {
+            return;
+        }
+        this._appliedPullIndexes = appliedPullIndexes;
+
+        let rows = this._getPullRows();
+        movePullRows(rows, sortPullIds([...rows.keys()], indexes));
+
+        this._updatePullTexts();
+        this._rebuildFloorSwitches();
+    }
+
+    /**
      * Should be called whenever something's changed in the killzone that warrants a UI update
      * @param {KillZone} killZone
      * @param {Boolean} cascadeRefresh True to cascade refreshes to all subsequent killzones, false to just update their pull texts instead
@@ -358,6 +417,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
             // Add the killzone to our list
             this._addKillZone(killZone);
+            this._schedulePullOrder();
 
             // Listen to changes in the killzone
             killZone.register([KillZone.SIGNALS.KILLZONE_ENEMYADDED, KillZone.SIGNALS.KILLZONE_ENEMYREMOVED, KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, KillZone.SIGNALS.KILLZONE_SPELLSCHANGED, MapObject.SIGNALS.OBJECT_CHANGED], this, function (killZoneChangedEvent) {
@@ -387,6 +447,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         // Do not change the sidebar as we're refreshing the map; that's pointless (lots of adds/removes going on)
         if (!this.map.isRefreshingMap()) {
             this._refreshKillZone(killZone);
+            this._schedulePullOrder();
         }
     }
 
@@ -404,54 +465,67 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         this.map.setMapState(new EditKillZoneEnemySelection(this.map, killZone));
     }
 
-    _draggedKillZoneRow() {
+    _dragStart() {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
-        this._dragHasSwitchedOrder = true;
+        this._dragStartOrder = [...this._getPullRows().keys()];
     }
 
-    _dragStop() {
+    /**
+     * @param {import('@shopify/draggable').DragStopEvent} dragStopEvent
+     * @private
+     */
+    _dragStop(dragStopEvent) {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
-        if (this._dragHasSwitchedOrder) {
-            /** @type KillZoneMapObjectGroup */
-            let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
-
-            let $killZonesContainerChildren = $('#killzones_container').children('.map_killzonessidebar_killzone');
-            let count = 1;
-            for (let index in $killZonesContainerChildren) {
-                if ($killZonesContainerChildren.hasOwnProperty(index)) {
-                    let $killZoneRow = $($killZonesContainerChildren[index]);
-                    let id = parseInt($killZoneRow.data('id'));
-
-                    // NaN check, there's a mirror created and inserted in the container, this filters it out
-                    if (id === id && !$killZoneRow.attr('class').includes('draggable-mirror') && !$killZoneRow.attr('class').includes('draggable--original')) {
-                        let killZone = killZoneMapObjectGroup.findMapObjectById(id);
-                        console.assert(killZone instanceof KillZone, 'Unable to find killZone!', $killZoneRow);
-
-                        // Re-set the indices
-                        killZone.setIndex(count);
-                        count++;
-                    }
-                }
-            }
-
-            // Update after all indices are set, otherwise cumulative enemy forces will not be correct
-            this._updatePullTexts();
-
-            // As killzones are switched around, the floor switch indicators should be updated
-            this._rebuildFloorSwitches();
-
-            // If the gradient should be retained, do it
-            if (/** @type {MapContextDungeonRoute} */ (getState().getMapContext()).getPullGradientApplyAlways()) {
-                killZoneMapObjectGroup.applyPullGradient();
-            }
-
-            killZoneMapObjectGroup.massSave(['index', 'color'], function () {
-
-            });
+        // Another user deleted the pull while it was dragged: without the cancel, Draggable puts its row back
+        if (!this._getPullIndexes().has(Number(dragStopEvent.originalSource.dataset.id))) {
+            dragStopEvent.cancel();
+            dragStopEvent.originalSource.remove();
         }
-        this._dragHasSwitchedOrder = false;
+    }
+
+    /**
+     * The row is in its new place, and the only one of its pull again.
+     * @param {import('@shopify/draggable').DragStoppedEvent} dragStoppedEvent
+     * @private
+     */
+    _dragStopped(dragStoppedEvent) {
+        console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
+
+        let startOrder = this._dragStartOrder ?? [];
+        this._dragStartOrder = null;
+
+        let indexes = this._getPullIndexes();
+        let shownIds = [...this._getPullRows().keys()];
+        let pullId = Number(dragStoppedEvent.originalSource.dataset.id);
+        // Rows may have come and gone during the drag, which does not make it a move
+        let hasMoved = indexes.has(pullId) &&
+            !_.isEqual(_.intersection(startOrder, shownIds), _.intersection(shownIds, startOrder));
+
+        if (!hasMoved) {
+            this._applyPullOrder();
+            return;
+        }
+
+        /** @type KillZoneMapObjectGroup */
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+
+        // Not simply the order of the rows: that misses what another user reordered during the drag
+        placePullId(sortPullIds(shownIds, indexes), pullId, shownIds.slice(0, shownIds.indexOf(pullId)))
+            .forEach((id, position) => killZoneMapObjectGroup.findMapObjectById(id).setIndex(position + 1));
+
+        // After all indices are set, otherwise cumulative enemy forces will not be correct
+        this._applyPullOrder();
+
+        // If the gradient should be retained, do it
+        if (/** @type {MapContextDungeonRoute} */ (getState().getMapContext()).getPullGradientApplyAlways()) {
+            killZoneMapObjectGroup.applyPullGradient();
+        }
+
+        killZoneMapObjectGroup.massSave(['index', 'color'], function () {
+
+        });
     }
 
     /**
@@ -572,6 +646,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             if (!killZoneDeletedEvent.data.mass_delete) {
                 self._rebuildFloorSwitches();
             }
+            self._schedulePullOrder();
 
             // Stop listening to changes in the killzone
             killZone.unregister([KillZone.SIGNALS.KILLZONE_ENEMYADDED, KillZone.SIGNALS.KILLZONE_ENEMYREMOVED, KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, KillZone.SIGNALS.KILLZONE_SPELLSCHANGED, MapObject.SIGNALS.OBJECT_CHANGED], self);
@@ -600,17 +675,20 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             for (let key in killZoneMapObjectGroup.objects) {
                 self._onKillZoneSaved(killZoneMapObjectGroup.objects[key]);
             }
+            this._appliedPullIndexes = [...this._getPullIndexes()].join(';');
         }
 
         $('#killzones_new_pull').on('click', this._onNewKillZoneClicked.bind(this));
 
         if (this.map.options.edit) {
-            this._draggable = new Draggable.Sortable(document.querySelectorAll('#killzones_container'), {
+            // Draggable emits drag:stopped, but its typings leave it out of the event names a Sortable listens to
+            this._draggable = /** @type {import('@shopify/draggable').Sortable<import('@shopify/draggable').SortableEventNames|'drag:stopped'>} */ (new Draggable.Sortable(document.querySelectorAll('#killzones_container'), {
                 draggable: '.map_killzonessidebar_killzone',
                 distance: 5
-            });
-            this._draggable.on('drag:out', self._draggedKillZoneRow.bind(self));
+            }));
+            this._draggable.on('drag:start', self._dragStart.bind(self));
             this._draggable.on('drag:stop', self._dragStop.bind(self));
+            this._draggable.on('drag:stopped', self._dragStopped.bind(self));
             // let events = ['drag:start', 'drag:move', 'drag:over', 'drag:over:container', 'drag:out', 'drag:out:container', 'drag:stop', 'drag:pressure'];
             // for (let index in events) {
             //     this._draggable.on(events[index], function () {
@@ -751,5 +829,6 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         getState().unregister(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED, this);
 
         $(document).off('keydown.killzonessidebar');
+        this._schedulePullOrder.cancel();
     }
 }
