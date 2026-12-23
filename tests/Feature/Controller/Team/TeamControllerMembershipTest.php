@@ -354,7 +354,6 @@ final class TeamControllerMembershipTest extends PublicTestCase
                 'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
                 'description'  => '',
                 'icon_file_id' => -1,
-                'default_role' => TeamUserRole::Member,
             ]);
 
             // Act

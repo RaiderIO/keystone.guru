@@ -728,7 +728,6 @@ final class TeamPolicyTest extends PublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by TeamPolicyTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUserRole::Member,
         ]);
     }
 

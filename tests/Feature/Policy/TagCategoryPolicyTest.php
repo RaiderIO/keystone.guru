@@ -213,11 +213,10 @@ final class TagCategoryPolicyTest extends PublicTestCase
     private function createTeam(): Team
     {
         return Team::create([
-            'public_key'   => fake()->unique()->uuid(),
-            'name'         => sprintf('test-team-%s', fake()->uuid()),
-            'description'  => 'Created by TagCategoryPolicyTest',
-            'invite_code'  => fake()->unique()->uuid(),
-            'default_role' => TeamUserRole::Member,
+            'public_key'  => fake()->unique()->uuid(),
+            'name'        => sprintf('test-team-%s', fake()->uuid()),
+            'description' => 'Created by TagCategoryPolicyTest',
+            'invite_code' => fake()->unique()->uuid(),
         ]);
     }
 

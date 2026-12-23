@@ -535,7 +535,6 @@ final class UserTest extends PublicTestCase
             'description'  => 'Created by UserTest',
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'icon_file_id' => -1,
-            'default_role' => TeamUserRole::Member,
         ]);
 
         $team->addMember($user, $role);

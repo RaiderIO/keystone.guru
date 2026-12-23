@@ -368,7 +368,6 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxMapIconControllerTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUserRole::Member,
         ]);
         $mapIcon = MapIcon::factory()->create([
             'dungeon_route_id'   => null,
@@ -478,7 +477,6 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxMapIconControllerTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUserRole::Member,
         ]);
         TeamUser::create([
             'team_id' => $team->id,
@@ -619,7 +617,6 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxMapIconControllerTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUserRole::Member,
         ]);
         $mapIcon = MapIcon::factory()->create([
             'dungeon_route_id'   => null,
@@ -653,7 +650,6 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxMapIconControllerTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUserRole::Member,
         ]);
         $mapIcon = MapIcon::factory()->create([
             'dungeon_route_id'   => null,

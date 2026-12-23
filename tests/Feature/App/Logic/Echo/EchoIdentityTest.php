@@ -92,11 +92,10 @@ final class EchoIdentityTest extends PublicTestCase
     {
         // Arrange
         $team = Team::create([
-            'name'         => 'Echo identity team',
-            'description'  => '',
-            'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
-            'public_key'   => Team::generateRandomPublicKey(),
-            'default_role' => TeamUserRole::Member,
+            'name'        => 'Echo identity team',
+            'description' => '',
+            'invite_code' => Team::generateRandomPublicKey(12, 'invite_code'),
+            'public_key'  => Team::generateRandomPublicKey(),
         ]);
         $outsider = User::factory()->create(['echo_anonymous' => true]);
 
