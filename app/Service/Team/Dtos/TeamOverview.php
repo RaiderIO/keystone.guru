@@ -8,6 +8,8 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Season;
 use App\Models\Team\TeamAgreedRoute;
 use App\Models\Team\TeamLineup;
+use App\Service\DungeonRoute\Dtos\KeyLevelCoverageRow;
+use App\Service\DungeonRoute\Dtos\KeyLevelCoverageSegment;
 use App\Service\Team\Enums\TeamOverviewNotice;
 use Illuminate\Support\Collection;
 
@@ -17,19 +19,19 @@ use Illuminate\Support\Collection;
 readonly class TeamOverview
 {
     /**
-     * @param int                                                       $teamDungeonRouteCount Of every dungeon, in or out of the season
+     * @param Collection<int, int>                                      $dungeonRouteCounts    By dungeon id: the team's routes for it. Of every dungeon that has any, in or out of the season
      * @param Collection<int, TeamLineup>                               $lineups
      * @param TeamLineup|null                                           $lineup                Null when the team has no lineups
      * @param Collection<int, Dungeon>                                  $dungeons              Of the season
      * @param Collection<int, Collection<int, TeamAgreedRouteCoverage>> $coverage              By dungeon id, for $lineup
      * @param Collection<int, DungeonRoute>                             $dungeonRoutes         Every route of the team for $dungeon, the agreed ones first
      * @param Collection<int, KeyLevelRange>                            $proposedLevels        By route id: the levels to agree on each of $dungeonRoutes for, unless a moderator changes them
-     * @param Collection<int, TeamAgreedRoute>                          $agreedRoutes          What agreeing on a route for $dungeon can change, unpublished routes included
+     * @param Collection<int, TeamAgreedRoute>                          $agreedRoutes          What agreeing on a route for any of $dungeons can change, unpublished routes included
      * @param array<int, TeamOverviewNotice>                            $notices
      */
     public function __construct(
         public Season      $season,
-        public int         $teamDungeonRouteCount,
+        public Collection  $dungeonRouteCounts,
         public Collection  $lineups,
         public ?TeamLineup $lineup,
         public Collection  $dungeons,
@@ -41,6 +43,11 @@ readonly class TeamOverview
         public Collection  $agreedRoutes,
         public array       $notices,
     ) {
+    }
+
+    public function getTeamDungeonRouteCount(): int
+    {
+        return (int)$this->dungeonRouteCounts->sum();
     }
 
     /**
@@ -70,9 +77,64 @@ readonly class TeamOverview
         return $this->dungeonRoutes->firstWhere('id', $this->getAnswer()?->agreedRoute->dungeon_route_id);
     }
 
-    public function getProposedLevels(DungeonRoute $dungeonRoute): KeyLevelRange
+    /**
+     * @param KeyLevelRange|null $wantedLevels The levels a route is wanted for, null when that is just the level shown
+     */
+    public function getProposedLevels(DungeonRoute $dungeonRoute, ?KeyLevelRange $wantedLevels = null): KeyLevelRange
     {
-        return $this->proposedLevels->get($dungeonRoute->id) ?? new KeyLevelRange($this->keyLevel, $this->keyLevel);
+        $proposedLevels = $this->proposedLevels->get($dungeonRoute->id);
+        if ($wantedLevels !== null) {
+            return $proposedLevels?->intersect($wantedLevels) ?? $wantedLevels;
+        }
+
+        return $proposedLevels ?? new KeyLevelRange($this->keyLevel, $this->keyLevel);
+    }
+
+    /**
+     * Which key levels have an agreed route, for every dungeon of the season.
+     *
+     * @return Collection<int, KeyLevelCoverageRow>
+     */
+    public function getKeyLevelCoverageRows(): Collection
+    {
+        $hiddenLevels = $this->agreedRoutes
+            ->reject(static fn(TeamAgreedRoute $agreedRoute): bool => self::isOpenToTeam($agreedRoute->dungeonRoute))
+            ->groupBy('dungeon_id')
+            ->map(static fn(Collection $agreedRoutes): Collection => $agreedRoutes
+                ->map(static fn(TeamAgreedRoute $agreedRoute): KeyLevelRange => $agreedRoute->getKeyLevelRange()));
+
+        return $this->dungeons->map(fn(Dungeon $dungeon): KeyLevelCoverageRow => KeyLevelCoverageRow::fromCovered(
+            $dungeon,
+            $this->season->getKeyLevelRange(),
+            $this->coverage->get($dungeon->id, collect())->map(fn(TeamAgreedRouteCoverage $coverage): KeyLevelCoverageSegment => new KeyLevelCoverageSegment(
+                $coverage->levels,
+                $coverage->agreedRoute->dungeonRoute,
+                // Without a choice of lineups there is nothing the team's default is an exception to
+                $this->hasLineupChoice() && $coverage->isTeamDefault(),
+            )),
+            $this->dungeonRouteCounts->get($dungeon->id, 0),
+            $hiddenLevels->get($dungeon->id, collect()),
+        ))->values();
+    }
+
+    /**
+     * What the dialog that agrees on a route for $dungeon has to know, see agreedroutechanges.ts.
+     *
+     * @return array<string, mixed>
+     */
+    public function getAgreedRouteContext(): array
+    {
+        return [
+            'lineup'       => $this->lineup === null ? null : ['id' => $this->lineup->id, 'name' => $this->lineup->name],
+            'agreedRoutes' => $this->agreedRoutes->where('dungeon_id', $this->dungeon->id)->map(static fn(TeamAgreedRoute $agreedRoute): array => [
+                'id'        => $agreedRoute->id,
+                'lineupId'  => $agreedRoute->team_lineup_id,
+                'levels'    => ['min' => $agreedRoute->level_min, 'max' => $agreedRoute->level_max],
+                'publicKey' => $agreedRoute->dungeonRoute->public_key,
+                // The title of an unpublished route is its author's business
+                'title'     => self::isOpenToTeam($agreedRoute->dungeonRoute) ? $agreedRoute->dungeonRoute->title : null,
+            ])->values()->all(),
+        ];
     }
 
     /**
@@ -87,5 +149,10 @@ readonly class TeamOverview
             ($dungeon ?? $this->dungeon)->slug,
             $keyLevel ?? $this->keyLevel,
         );
+    }
+
+    private static function isOpenToTeam(DungeonRoute $dungeonRoute): bool
+    {
+        return in_array($dungeonRoute->published_state_id, DungeonRoute::OPEN_TO_TEAM_PUBLISHED_STATE_IDS, true);
     }
 }

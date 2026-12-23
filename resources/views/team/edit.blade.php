@@ -25,6 +25,7 @@ use Illuminate\Support\Collection;
 
 $title                        = sprintf(__('view_team.edit.title'), $team->name);
 $overviewInlineId             = 'team_edit_overview';
+$runSheetInlineId             = 'team_edit_run_sheet';
 $routesTableInlineId          = 'team_edit_routes_table';
 $routePublishingTableInlineId = 'team_edit_route_publishing_table';
 $routePickerId                = 'team_edit_route_picker';
@@ -32,6 +33,7 @@ $visibleRouteCount            = $team->getVisibleRouteCount();
 // The inline code only activates once every dependency has, so it may only list the ones rendered for this user
 $dependenciesById = array_values(array_filter([
     $overviewInlineId,
+    $runSheetInlineId,
     $routesTableInlineId,
     $userIsModerator ? $routePublishingTableInlineId : null,
     $userCanAddRoute ? $routePickerId : null,
@@ -80,6 +82,7 @@ foreach ($team->teamUsers as $teamUser) {
 @include('common.general.inline', ['path' => 'team/edit', 'options' => [
     'dependenciesById' => $dependenciesById,
     'overviewInlineId' => $overviewInlineId,
+    'runSheetInlineId' => $runSheetInlineId,
     'routesTableInlineId' => $routesTableInlineId,
     'routePickerInlineId' => $userCanAddRoute ? $routePickerId : null,
 
@@ -155,7 +158,11 @@ foreach ($team->teamUsers as $teamUser) {
         ])
         @include('team.edittabs.routes', [
             'inlineId' => $routesTableInlineId,
+            'runSheetInlineId' => $runSheetInlineId,
+            'overviewInlineId' => $overviewInlineId,
             'team' => $team,
+            'teamOverview' => $teamOverview,
+            'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
             'userCanAddRoute' => $userCanAddRoute,
             'routePickerId' => $routePickerId,
         ])

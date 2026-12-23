@@ -30,12 +30,13 @@ interface TeamAgreedRouteRepositoryInterface extends BaseRepositoryInterface
     public function getOpenToTeam(int $teamId, ?int $teamLineupId, array $dungeonIds): Collection;
 
     /**
-     * What was agreed on for one dungeon, for the team's default and, when given, one of its lineups. Unlike
+     * What was agreed on for these dungeons, for the team's default and, when given, one of its lineups. Unlike
      * getOpenToTeam() this includes unpublished routes: agreeing on another route shortens or removes those as well.
      *
+     * @param  array<int, int>                  $dungeonIds
      * @return Collection<int, TeamAgreedRoute> Lowest levels first, with their route loaded
      */
-    public function getByDungeonId(int $teamId, ?int $teamLineupId, int $dungeonId): Collection;
+    public function getByDungeonIds(int $teamId, ?int $teamLineupId, array $dungeonIds): Collection;
 
     /**
      * The rows whose levels overlap $levels, for exactly this lineup (null: the team's default). Must be called in a

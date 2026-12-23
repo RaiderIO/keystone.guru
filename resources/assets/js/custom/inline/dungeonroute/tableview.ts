@@ -238,6 +238,7 @@ export class TeamTableView extends TableView {
             list: [
                 {name: 'title', width: '15%'},
                 {name: 'dungeon', width: '15%', className: 'd-none d-sm-table-cell', defaultSearch: defaultDungeonId},
+                {name: 'key_level', width: '10%', className: 'd-none d-sm-table-cell'},
                 {name: 'features', width: '25%', className: 'd-none d-md-table-cell'},
                 // {name: 'setup', width: '15%'},
                 {name: 'enemy_forces', width: '10%', className: 'd-none d-md-table-cell'},
@@ -247,6 +248,7 @@ export class TeamTableView extends TableView {
                 {name: 'preview', width: '15%', className: 'd-none d-md-table-cell', clickable: false},
                 {name: 'title_description', width: '15%'},
                 {name: 'dungeon', width: '15%', className: 'd-none d-lg-table-cell', defaultSearch: defaultDungeonId},
+                {name: 'key_level', width: '10%', className: 'd-none d-sm-table-cell'},
                 {name: 'features', width: '25%', className: 'd-none d-md-table-cell'},
                 {name: 'author', width: '10%', className: 'd-none d-lg-table-cell'},
             ]

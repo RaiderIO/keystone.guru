@@ -1,18 +1,14 @@
 <?php
 
-use App\Models\DungeonRoute\DungeonRoute;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
-use App\Service\Team\Dtos\TeamAgreedRouteCoverage;
 use App\Service\Team\Dtos\TeamOverview;
-use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 
 /**
- * @var TeamOverview                                             $teamOverview
- * @var Collection<int, Collection<int, TeamAgreedRouteCoverage>> $coverageByRouteId
- * @var DungeonRouteEnemyForcesPageResolver                      $pullForcesResolver
- * @var bool                                                     $userCanAddRoute
- * @var bool                                                     $userCanManageAgreedRoutes
+ * @var TeamOverview                        $teamOverview
+ * @var DungeonRouteEnemyForcesPageResolver $pullForcesResolver
+ * @var bool                                $userCanAddRoute
+ * @var bool                                $userCanManageAgreedRoutes
  */
 
 $dungeonName        = __($teamOverview->dungeon->name);
@@ -79,23 +75,12 @@ $hasDungeonRoutes   = $teamOverview->dungeonRoutes->isNotEmpty();
                 <span class="text-body-secondary fw-normal">{{ $teamOverview->dungeonRoutes->count() }}</span>
             </h2>
             <div class="dungeonroute_leaderboard dungeonroute_leaderboard_narrow">
-                @foreach($teamOverview->dungeonRoutes as $dungeonRoute)
-                    <?php
-                    /** @var DungeonRoute $dungeonRoute */
-                    $routeCoverage = $coverageByRouteId->get($dungeonRoute->id, collect());
-                    ?>
-                    @include('common.dungeonroute.cardrow', [
-                        'dungeonroute' => $dungeonRoute,
-                        'cache' => false,
-                        'pullForcesResolver' => $pullForcesResolver,
-                        'footer' => $routeCoverage->isEmpty() && !$userCanManageAgreedRoutes ? null : new HtmlString(view('team.overview.rowfooter', [
-                            'teamOverview' => $teamOverview,
-                            'dungeonRoute' => $dungeonRoute,
-                            'routeCoverage' => $routeCoverage,
-                            'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
-                        ])->render()),
-                    ])
-                @endforeach
+                @include('team.overview.routelist', [
+                    'teamOverview' => $teamOverview,
+                    'pullForcesResolver' => $pullForcesResolver,
+                    'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
+                    'idPrefix' => 'team_overview',
+                ])
             </div>
         </section>
     @endif

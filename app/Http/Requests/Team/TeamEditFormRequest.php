@@ -10,6 +10,7 @@ use App\Service\Team\Dtos\TeamOverviewChoice;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpFoundation\Cookie;
 
 /**
  * The edit page of a team, for its members and site admins.
@@ -19,6 +20,8 @@ use Illuminate\Support\Facades\Gate;
  */
 class TeamEditFormRequest extends FormRequest
 {
+    private const int REMEMBER_MINUTES = 60 * 24 * 90;
+
     public function authorize(): Response
     {
         return Gate::forUser($this->user())->inspect('edit', $this->getTeam());
@@ -46,6 +49,14 @@ class TeamEditFormRequest extends FormRequest
         $values = is_string($cookie) ? json_decode($cookie, true) : null;
 
         return TeamOverviewChoice::fromArray(is_array($values) ? $values : []);
+    }
+
+    /**
+     * Remembers this choice for getRememberedOverviewChoice().
+     */
+    public function makeOverviewCookie(TeamOverviewChoice $choice): Cookie
+    {
+        return cookie(self::getOverviewCookieName($this->getTeam()), (string)json_encode($choice->toArray()), self::REMEMBER_MINUTES);
     }
 
     public function getSeason(): ?Season

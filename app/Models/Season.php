@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Logic\Structs\KeyLevelRange;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\Traits\HasStart;
 use App\Models\Traits\SeederModel;
@@ -155,6 +156,11 @@ class Season extends Model
     public function seasonDungeons(): HasMany
     {
         return $this->hasMany(SeasonDungeon::class);
+    }
+
+    public function getKeyLevelRange(): KeyLevelRange
+    {
+        return new KeyLevelRange($this->key_level_min, $this->key_level_max);
     }
 
     public function hasDungeon(Dungeon $dungeon): bool

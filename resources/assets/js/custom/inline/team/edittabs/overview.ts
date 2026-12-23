@@ -2,7 +2,7 @@ import {ThumbnailRefresh} from '../../dungeonroute/discover/thumbnailrefresh.ts'
 import {InlineCode} from '../../inlinecode.ts';
 import {defaultAjaxErrorFn, refreshTooltips} from '../../layouts/app.ts';
 import type {AgreedRouteContext} from './agreedroutechanges.ts';
-import {AgreedRouteDialog} from './agreedroutedialog.ts';
+import {AgreedRouteDialog, type AgreedRouteDialogCallbacks} from './agreedroutedialog.ts';
 
 export interface TeamEditTabsOverviewOptions {
     overviewUrl: string;
@@ -31,7 +31,7 @@ export class TeamEditTabsOverview extends InlineCode {
     declare _thumbnailRefresh: ThumbnailRefresh;
     declare _request: JQuery.jqXHR | null;
     declare _shownSearch: string;
-    declare _dialogOpenerId: string;
+    declare _dialogCallbacks: AgreedRouteDialogCallbacks;
 
     constructor(id: string, bladePath: string, options: TeamEditTabsOverviewOptions) {
         super(id, bladePath, options);
@@ -39,10 +39,10 @@ export class TeamEditTabsOverview extends InlineCode {
         this._dialog = new AgreedRouteDialog({
             dialogSelector: options.dialogSelector,
             agreedRouteUrl: options.agreedRouteUrl,
-            onChanged: () => this.reload(),
-            onHidden: () => this._focus(this._dialogOpenerId),
+            onChanged: () => this._dialogCallbacks.onChanged(),
+            onHidden: () => this._dialogCallbacks.onHidden(),
         });
-        this._dialogOpenerId = '';
+        this._dialogCallbacks = {onChanged: () => {}, onHidden: () => {}};
         this._thumbnailRefresh = new ThumbnailRefresh();
         this._request = null;
         this._shownSearch = '';
@@ -61,8 +61,8 @@ export class TeamEditTabsOverview extends InlineCode {
             .on('click', this.options.agreeSelector, clickEvent => this._openDialog(clickEvent.currentTarget as HTMLElement));
 
         window.addEventListener('popstate', () => this._onPopState());
-        // Routes can have been added, removed or published on the other tabs, and going back in the history shows the tab
-        // for an earlier choice
+        // Routes can have been added, removed or published on the other tabs, the run sheet can have put another lineup in
+        // the address, and going back in the history shows the tab for an earlier choice
         $(this.options.tabSelector).on('shown.bs.tab', () => this._loadAddress());
 
         this._onContentShown();
@@ -277,14 +277,26 @@ export class TeamEditTabsOverview extends InlineCode {
      */
     _openDialog(button: HTMLElement) {
         let context = $(this.options.rootSelector).find(this.options.contentSelector).attr('data-context');
+
+        this.openAgreedRouteDialog(button, context!, {
+            onChanged: () => this.reload(),
+            onHidden: () => this._focus(button.id),
+        });
+    }
+
+    /**
+     * The page has one dialog, for the buttons of team/overview/rowfooter.blade.php on any tab.
+     * @param context As JSON, of the dungeon the button's route is for
+     */
+    openAgreedRouteDialog(button: HTMLElement, context: string, callbacks: AgreedRouteDialogCallbacks) {
         let agreedRouteId = button.dataset.agreedRouteId;
 
-        this._dialogOpenerId = button.id;
+        this._dialogCallbacks = callbacks;
         this._dialog.open({
             publicKey: button.dataset.publicKey!,
             title: button.dataset.title!,
             levels: {min: parseInt(button.dataset.levelMin!), max: parseInt(button.dataset.levelMax!)},
             agreedRouteId: agreedRouteId === undefined ? null : parseInt(agreedRouteId),
-        }, (JSON.parse(context!) as AgreedRouteContext));
+        }, (JSON.parse(context) as AgreedRouteContext));
     }
 }

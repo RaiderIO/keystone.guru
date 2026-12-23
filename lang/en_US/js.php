@@ -31,6 +31,7 @@ return [
     'title_label'           => 'Title',
     'dungeon_label'         => 'Dungeon',
     'dungeons_label'        => 'Dungeons',
+    'key_level_label'       => 'Key level',
     'features_label'        => 'Features',
     'author_label'          => 'Author',
     'metrics_label'         => 'Metrics',

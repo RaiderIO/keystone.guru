@@ -29,6 +29,17 @@ readonly class KeyLevelRange
     }
 
     /**
+     * The levels in both ranges, null when there are none.
+     */
+    public function intersect(KeyLevelRange $other): ?KeyLevelRange
+    {
+        $min = max($this->min, $other->min);
+        $max = min($this->max, $other->max);
+
+        return $min <= $max ? new KeyLevelRange($min, $max) : null;
+    }
+
+    /**
      * What is left of this range once $other is taken out of it: nothing when $other covers it, two ranges when
      * $other lies strictly inside it, otherwise one.
      *

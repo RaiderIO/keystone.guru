@@ -100,6 +100,15 @@ return [
         ],
     ],
     'dungeonroute' => [
+        'coverage' => [
+            'keylevel' => [
+                'routes'          => '{0} No routes|{1} 1 route|[2,*] :count routes',
+                'gap'             => 'No route yet',
+                'fill_gap'        => 'Choose a route',
+                'fill_gap_levels' => 'Choose a route for :levels',
+                'hidden_levels'   => 'The route for :levels is not published, so nobody sees it. Choosing another route for these levels replaces it.',
+            ],
+        ],
         'search' => [
             'loadmore' => [
                 'loading' => 'Loading...',
