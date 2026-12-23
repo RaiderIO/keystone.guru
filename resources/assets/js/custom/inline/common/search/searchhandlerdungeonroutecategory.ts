@@ -1,17 +1,16 @@
+import type {SearchHandlerOptions} from './searchhandler.ts';
 import {SearchHandlerDungeonRoute} from './searchhandlerdungeonroute.ts';
 
 export class SearchHandlerDungeonRouteCategory extends SearchHandlerDungeonRoute {
-    constructor(targetContainerSelector, loadMoreSelector, category, options) {
+    declare category: string;
+
+    constructor(targetContainerSelector: string, loadMoreSelector: string, category: string, options: SearchHandlerOptions) {
         super(targetContainerSelector, loadMoreSelector, options);
 
         this.category = category;
     }
 
-    /**
-     *
-     * @protected
-     */
-    getSearchUrl() {
+    protected getSearchUrl(): string {
         return `/ajax/search/${this.category}`;
     }
 }

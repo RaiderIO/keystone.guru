@@ -1,7 +1,11 @@
 import {SearchFilterInput} from './filterinput.ts';
 
 export class SearchFilterDuration extends SearchFilterInput {
-    constructor(selector, onChange, min, max) {
+    declare min: number;
+    declare max: number;
+    declare durationHandler: DurationHandler | null;
+
+    constructor(selector: string, onChange: () => void, min: number, max: number) {
         super(selector, onChange);
 
         this.min = min;
@@ -25,7 +29,7 @@ export class SearchFilterDuration extends SearchFilterInput {
         }
     }
 
-    getDefaultValue() {
+    getDefaultValue(): string {
         return `${this.min};${this.max}`;
     }
 
@@ -34,11 +38,7 @@ export class SearchFilterDuration extends SearchFilterInput {
             .replace(':value', this.getValue().replace(';', ' - '));
     }
 
-    /**
-     *
-     * @param value
-     */
-    setValue(value) {
+    setValue(value: string) {
         if (this.passThrough) {
             super.setValue(value);
         } else {
@@ -68,11 +68,11 @@ export class SearchFilterDuration extends SearchFilterInput {
         }
     }
 
-    setValueOverride(name, value) {
+    setValueOverride(name: string, value: string) {
         let split = this.getValue().split(';');
 
         let timer = getState().getMapContext().getMappingVersion().timer_max_seconds;
-        let minutesValue = timer > 0 ? Math.floor((value * timer) / 60) : 0;
+        let minutesValue = timer > 0 ? Math.floor(((value as unknown as number) * timer) / 60) : 0;
 
         if (name === 'minTimerFraction') {
             this.setValue(`${minutesValue};${split[1]}`);
@@ -83,7 +83,7 @@ export class SearchFilterDuration extends SearchFilterInput {
         }
     }
 
-    getDefaultValueOverride(name) {
+    getDefaultValueOverride(name: string) {
         let result = 0;
 
         let timer = getState().getMapContext().getMappingVersion().timer_max_seconds;

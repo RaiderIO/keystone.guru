@@ -1,7 +1,9 @@
+import type {CharacterClassSpecialization} from '../../../../../types/mapping.d.ts';
+import type {SearchFilterOptions} from './filter.ts';
 import {SearchFilterSelect} from './filterselect.ts';
 
 export class SearchFilterSpecializations extends SearchFilterSelect {
-    constructor(selector, onChange, options = {}) {
+    constructor(selector: string, onChange: () => void, options: SearchFilterOptions = {}) {
         super(selector, onChange, options);
     }
 
@@ -20,22 +22,17 @@ export class SearchFilterSpecializations extends SearchFilterSelect {
         }
     }
 
-    /**
-     *
-     * @returns {*[]}
-     * @protected
-     */
-    _getSpecializationNames() {
+    protected _getSpecializationNames(): string[] {
         let value = this.getValue();
 
-        let specializationNames = [];
+        let specializationNames: string[] = [];
 
-        let characterClassSpecializations = /** @type {{specialization_id: Number, name: string}[]} */ (getState().getMapContext().getStaticCharacterClassSpecializations());
+        let characterClassSpecializations = getState().getMapContext().getStaticCharacterClassSpecializations();
 
         for (let index in value) {
             let specializationId = parseInt(value[index]);
 
-            let characterClassSpecialization = null;
+            let characterClassSpecialization: CharacterClassSpecialization | null = null;
             for (let characterClassSpecializationsIndex in characterClassSpecializations) {
                 let characterClassSpecializationCandidate = characterClassSpecializations[characterClassSpecializationsIndex];
                 if (characterClassSpecializationCandidate.specialization_id === specializationId) {

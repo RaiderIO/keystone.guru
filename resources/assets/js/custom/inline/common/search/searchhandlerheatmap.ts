@@ -1,28 +1,20 @@
 import {getHandlebarsDefaultVariables} from '../../../util.ts';
 import {SearchHandler} from './searchhandler.ts';
-
-/** @typedef {import('./searchhandler.ts').SearchHandlerOptions} SearchHandlerOptions */
+import type {SearchHandlerOptions} from './searchhandler.ts';
 
 export class SearchHandlerHeatmap extends SearchHandler {
-    /**
-     * @param {SearchHandlerOptions} options
-     */
-    constructor(options) {
-        let currentSnackbarId = null;
+    constructor(options: SearchHandlerOptions) {
+        let currentSnackbarId: string | null = null;
         super($.extend({}, {
-            /**
-             * Called as a method of the merged options.
-             * @this {SearchHandlerOptions}
-             */
-            loaderFn: function (isLoading, response, jqXHR = null) {
+            // Called as a method of the merged options
+            loaderFn: function (this: SearchHandlerOptions, isLoading: boolean, response: string | null, jqXHR: JQuery.jqXHR | null = null) {
                 let state = getState();
 
-                state.removeSnackbar(currentSnackbarId);
+                state.removeSnackbar(currentSnackbarId!);
 
                 // jQuery already parsed a successful response; parsing a large response again costs as much as the first time
-                let json = jqXHR?.responseJSON ?? JSON.parse(response);
-                /** @type {Object<string, *>} */
-                let data = $.extend({}, getHandlebarsDefaultVariables());
+                let json = jqXHR?.responseJSON ?? JSON.parse(response!);
+                let data: Record<string, any> = $.extend({}, getHandlebarsDefaultVariables());
                 let template = null;
                 if (isLoading) {
                     template = Handlebars.templates['map_heatmapsearch_loader'];
@@ -51,12 +43,12 @@ export class SearchHandlerHeatmap extends SearchHandler {
         }, options));
     }
 
-    getSearchUrl() {
+    protected getSearchUrl(): string {
         console.assert(this instanceof SearchHandlerHeatmap, 'this is not a SearchHandlerHeatmap', this);
         return `/ajax/heatmap/data`;
     }
 
-    getAjaxOptions() {
+    protected getAjaxOptions(): JQuery.AjaxSettings {
         return {
             type: 'GET',
             dataType: 'json'

@@ -1,7 +1,8 @@
 import {SearchFilterSpecializations} from './filterselectspecializations.ts';
+import type {SearchFilterOptions} from './filter.ts';
 
 export class SearchFilterSpecializationsPlayerDeaths extends SearchFilterSpecializations {
-    constructor(selector, onChange, options = {}) {
+    constructor(selector: string, onChange: () => void, options: SearchFilterOptions = {}) {
         super(selector, onChange, options);
     }
 

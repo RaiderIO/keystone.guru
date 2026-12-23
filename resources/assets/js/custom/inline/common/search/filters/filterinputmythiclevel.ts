@@ -9,7 +9,7 @@ export class SearchFilterMythicLevel extends SearchFilterKeyLevel {
         }
     }
 
-    setValueOverride(name, value) {
+    setValueOverride(name: string, value: string) {
         let split = this.getValue().split(';');
 
         if (name === 'minMythicLevel') {
@@ -21,7 +21,7 @@ export class SearchFilterMythicLevel extends SearchFilterKeyLevel {
         }
     }
 
-    getDefaultValueOverride(name) {
+    getDefaultValueOverride(name: string) {
         let result = 0;
 
         if (name === 'minMythicLevel') {

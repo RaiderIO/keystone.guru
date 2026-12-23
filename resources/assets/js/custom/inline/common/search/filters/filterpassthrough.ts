@@ -1,18 +1,21 @@
 import {SearchFilter} from './filter.ts';
+import type {SearchFilterOptions} from './filter.ts';
 
 export class SearchFilterPassThrough extends SearchFilter
 {
-    constructor(options = {}) {
+    declare value: string | number;
+
+    constructor(options: SearchFilterOptions = {}) {
         super(null, null, options);
 
         this.value = '';
     }
 
-    getValue() {
+    getValue(): string | number {
         return this.value;
     }
 
-    setValue(value) {
+    setValue(value: string | number) {
         this.value = value;
     }
 }

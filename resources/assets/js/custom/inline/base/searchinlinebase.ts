@@ -65,9 +65,9 @@ export class SearchInlineBase extends InlineCode {
             for (let filterKey in this.filters) {
                 if (this.filters.hasOwnProperty(filterKey)) {
                     let filter = this.filters[filterKey];
-                    let paramsOverride: Record<string, any> | null = filter.getParamsOverride();
+                    let paramsOverride = filter.getParamsOverride();
                     // Check if this filter wants to claim this key
-                    if (paramsOverride !== null && (filter.getParamsOverride() as unknown as Record<string, any>).hasOwnProperty(filtersKey)) {
+                    if (paramsOverride !== null && filter.getParamsOverride()!.hasOwnProperty(filtersKey)) {
                         // It does! Set the value
                         filter.setValueOverride(filtersKey, queryParams[key]);
                         // The URL asked for this value explicitly, so it must survive a round trip even when it
@@ -183,7 +183,7 @@ export class SearchInlineBase extends InlineCode {
 
         for (let index in searchParams.params) {
             if (searchParams.params.hasOwnProperty(index) && !blacklist.includes(index)) {
-                urlParams.push(`${index}=${encodeURIComponent((searchParams.params as Record<string, any>)[index])}`);
+                urlParams.push(`${index}=${encodeURIComponent(searchParams.params[index])}`);
 
                 if (!this._writtenUrlParamNames.includes(index)) {
                     this._writtenUrlParamNames.push(index);

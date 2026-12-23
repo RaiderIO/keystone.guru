@@ -2,12 +2,16 @@ import {Enemy} from '../../../../models/enemy.ts';
 import {SearchFilter} from './filter.ts';
 
 export class SearchFilterIncludedEnemies extends SearchFilter {
-    constructor(onChange) {
+    declare onChange: () => void;
+    /** Set by the sidebar before it activates its filters. */
+    declare enemyMapObjectGroup: EnemyMapObjectGroup | null;
+    declare onChangeTimeoutId: ReturnType<typeof setTimeout> | null;
+
+    constructor(onChange: () => void) {
         super(null, onChange, {
             array: true
         });
 
-        /** @type {EnemyMapObjectGroup} */
         this.enemyMapObjectGroup = null;
 
         this.onChangeTimeoutId = null;
@@ -16,8 +20,8 @@ export class SearchFilterIncludedEnemies extends SearchFilter {
     activate() {
         super.activate();
 
-        for (let index in this.enemyMapObjectGroup.objects) {
-            let enemy = this.enemyMapObjectGroup.objects[index];
+        for (let index in this.enemyMapObjectGroup!.objects) {
+            let enemy = this.enemyMapObjectGroup!.objects[index];
 
             enemy.register(Enemy.SIGNALS.INCLUDED_CHANGED, this, this._includedChanged.bind(this));
         }
@@ -37,11 +41,11 @@ export class SearchFilterIncludedEnemies extends SearchFilter {
         }, 100);
     }
 
-    getValue() {
-        let includedEnemies = [];
+    getValue(): string[] | null {
+        let includedEnemies: string[] = [];
 
-        for (let index in this.enemyMapObjectGroup.objects) {
-            let enemy = /** @type {SearchEnemy} */ (this.enemyMapObjectGroup.objects[index]);
+        for (let index in this.enemyMapObjectGroup!.objects) {
+            let enemy = this.enemyMapObjectGroup!.objects[index] as SearchEnemy;
 
             if (enemy.isIncluded()) {
                 includedEnemies.push(`${enemy.npc_id};${enemy.mdt_id}`);
@@ -51,14 +55,10 @@ export class SearchFilterIncludedEnemies extends SearchFilter {
         return includedEnemies.length === 0 ? null : includedEnemies;
     }
 
-    /**
-     *
-     * @param value
-     */
-    setValue(value) {
+    setValue(value: string) {
         let enemies = value.split(',').map(item => item.split(';'));
         for (let index in enemies) {
-            let enemy = /** @type {SearchEnemy|null} */ (this.enemyMapObjectGroup.getEnemyByNpcIdAndMdtId(parseInt(enemies[index][0]), parseInt(enemies[index][1])));
+            let enemy = this.enemyMapObjectGroup!.getEnemyByNpcIdAndMdtId(parseInt(enemies[index][0]), parseInt(enemies[index][1])) as SearchEnemy | null;
             if (enemy !== null) {
                 enemy.setIncluded(true);
             }

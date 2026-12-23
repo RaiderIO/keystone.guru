@@ -2,7 +2,11 @@ import {KeyLevelHandler} from '../../dungeonroute/handlers/keylevelhandler.js';
 import {SearchFilterInput} from './filterinput.ts';
 
 export class SearchFilterKeyLevel extends SearchFilterInput {
-    constructor(selector, onChange, levelMin, levelMax) {
+    declare levelMin: number;
+    declare levelMax: number;
+    declare keyLevelHandler: KeyLevelHandler | null;
+
+    constructor(selector: string, onChange: () => void, levelMin: number, levelMax: number) {
         super(selector, onChange);
 
         this.levelMin = levelMin;
@@ -31,15 +35,11 @@ export class SearchFilterKeyLevel extends SearchFilterInput {
             .replace(':value', this.getValue().replace(';', ' - '));
     }
 
-    getDefaultValue() {
+    getDefaultValue(): string {
         return `${this.levelMin};${this.levelMax}`;
     }
 
-    /**
-     *
-     * @param value
-     */
-    setValue(value) {
+    setValue(value: string) {
         if (this.passThrough) {
             super.setValue(value);
         } else {
@@ -50,12 +50,7 @@ export class SearchFilterKeyLevel extends SearchFilterInput {
         }
     }
 
-    /**
-     *
-     * @param {Number} min
-     * @param {Number} max
-     */
-    setKeyLevel(min, max) {
+    setKeyLevel(min: number, max: number) {
         this.levelMin = min;
         this.levelMax = max;
 

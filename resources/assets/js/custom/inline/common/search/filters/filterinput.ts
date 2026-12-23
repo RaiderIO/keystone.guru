@@ -1,35 +1,32 @@
 import {SearchFilter} from './filter.ts';
+import type {SearchFilterOptions} from './filter.ts';
 
-export class SearchFilterInput extends SearchFilter {
+/**
+ * TValue is what the control holds: a string, or an array for a multi-select.
+ */
+export class SearchFilterInput<TValue extends string | string[] = string> extends SearchFilter {
+    declare selector: string;
+    declare onChange: () => void;
+    declare passThrough: boolean;
+    declare passThroughValue: string | TValue;
 
-    constructor(selector, onChange, options = {}) {
+    constructor(selector: string, onChange: () => void, options: SearchFilterOptions = {}) {
         super(selector, onChange, options);
 
         // Passthrough disables reading/writing from the DOM element, and instead uses an internal variable
-        this.passThrough = options.hasOwnProperty('passThrough') ? options.passThrough : false;
+        this.passThrough = options.hasOwnProperty('passThrough') ? options.passThrough! : false;
         this.passThroughValue = '';
     }
 
-    /**
-     *
-     * @returns {*}
-     */
-    getValue() {
-        return this.passThrough ? this.getPassThroughValue() : $(this.selector).val();
+    getValue(): TValue {
+        return this.passThrough ? this.getPassThroughValue() : $(this.selector).val() as TValue;
     }
 
-    /**
-     * @returns {*}
-     */
-    getPassThroughValue() {
-        return this.passThroughValue;
+    getPassThroughValue(): TValue {
+        return this.passThroughValue as TValue;
     }
 
-    /**
-     *
-     * @param value
-     */
-    setValue(value) {
+    setValue(value: string | TValue) {
         if (this.passThrough) {
             this.passThroughValue = value;
         } else {
@@ -37,7 +34,7 @@ export class SearchFilterInput extends SearchFilter {
         }
     }
 
-    setPassThrough(value) {
+    setPassThrough(value: boolean) {
         this.passThrough = value;
     }
 }

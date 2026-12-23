@@ -1,16 +1,16 @@
 import {CarouselHandler} from '../dungeonroute/handlers/carouselhandler.js';
 import {SearchHandler} from './searchhandler.ts';
-
-/** @typedef {import('./searchhandler.ts').SearchHandlerOptions} SearchHandlerOptions */
-/** @typedef {import('./searchhandler.ts').SearchHandlerSearchOptions} SearchHandlerSearchOptions */
+import type {SearchHandlerOptions, SearchHandlerSearchOptions} from './searchhandler.ts';
 
 export class SearchHandlerDungeonRoute extends SearchHandler {
-    /**
-     * @param {string} targetContainerSelector
-     * @param {string} loadMoreSelector
-     * @param {SearchHandlerOptions} options
-     */
-    constructor(targetContainerSelector, loadMoreSelector, options) {
+    declare targetContainerSelector: string;
+    declare loadMoreSelector: string;
+    declare offset: number;
+    declare limit: number;
+    declare hasMore: boolean;
+    declare previousSearchParams: SearchParams | null;
+
+    constructor(targetContainerSelector: string, loadMoreSelector: string, options: SearchHandlerOptions) {
         super(options);
 
         let self = this;
@@ -22,7 +22,6 @@ export class SearchHandlerDungeonRoute extends SearchHandler {
         this.limit = typeof options.limit !== 'undefined' ? options.limit : 10;
         this.hasMore = true;
         this.loading = false;
-        /** {SearchParams} */
         this.previousSearchParams = null;
 
         $(window).on('resize scroll', function () {
@@ -34,20 +33,15 @@ export class SearchHandlerDungeonRoute extends SearchHandler {
         });
     }
 
-    /**
-     * @param {SearchParams} searchParams
-     * @param {SearchHandlerSearchOptions} options
-     */
-    search(searchParams, options = {}) {
+    search(searchParams: SearchParams, options: SearchHandlerSearchOptions = {}) {
         console.assert(this instanceof SearchHandlerDungeonRoute, 'this is not a SearchHandlerDungeonRoute', this);
         let self = this;
 
         // New searches cause the "search more" offset to reset to 0
         let resetOffset = options.resetOffset ?? true;
 
-        /** @type {SearchHandlerSearchOptions} */
-        let extendedOptions = $.extend({}, options, {
-            success: function (html, textStatus, xhr) {
+        let extendedOptions: SearchHandlerSearchOptions = $.extend({}, options, {
+            success: function (html: string, textStatus: string, xhr: JQuery.jqXHR) {
                 self.applySearchResultToContainer(searchParams, html, resetOffset);
 
                 // Only if we actually get results back
@@ -83,11 +77,9 @@ export class SearchHandlerDungeonRoute extends SearchHandler {
     }
 
     /**
-     * @param {SearchParams} searchParams
-     * @param {string} html
-     * @param {boolean} replace False to add to what the container already shows.
+     * @param replace False to add to what the container already shows.
      */
-    applySearchResultToContainer(searchParams, html, replace) {
+    applySearchResultToContainer(searchParams: SearchParams, html: string, replace: boolean) {
         console.assert(this instanceof SearchHandlerDungeonRoute, 'this is not a SearchHandlerDungeonRoute', this);
 
         let $targetContainer = $(this.targetContainerSelector);

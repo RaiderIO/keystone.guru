@@ -1,11 +1,12 @@
 export class SearchParams {
+    declare filters: Record<string, SearchFilter>;
+    declare params: Record<string, any>;
+
     /**
-     *
-     * @param {Object<string, SearchFilter>|SearchFilter[]} filters Keyed by filter name
-     * @param {{}} queryParameters
+     * @param filters Keyed by filter name
      */
-    constructor(filters, queryParameters = {}) {
-        this.filters = filters;
+    constructor(filters: Record<string, SearchFilter> | SearchFilter[], queryParameters: Record<string, any> = {}) {
+        this.filters = filters as Record<string, SearchFilter>;
 
         this.params = {};
         this.addQueryParameters(queryParameters);
@@ -44,16 +45,11 @@ export class SearchParams {
         }
     }
 
-    addQueryParameters(queryParameters = {}) {
+    addQueryParameters(queryParameters: Record<string, any> = {}) {
         this.params = $.extend(this.params, queryParameters);
     }
 
-    /**
-     *
-     * @param searchParams
-     * @returns {boolean}
-     */
-    equals(searchParams) {
+    equals(searchParams: SearchParams): boolean {
         return searchParams instanceof SearchParams &&
             (JSON.stringify(searchParams.params) === JSON.stringify(this.params));
     }

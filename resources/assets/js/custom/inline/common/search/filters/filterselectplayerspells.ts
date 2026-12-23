@@ -1,7 +1,7 @@
 import {SearchFilterSelect} from './filterselect.ts';
 
 export class SearchFilterPlayerSpells extends SearchFilterSelect {
-    constructor(selector, onChange) {
+    constructor(selector: string, onChange: () => void) {
         super(selector, onChange);
     }
 
@@ -18,22 +18,17 @@ export class SearchFilterPlayerSpells extends SearchFilterSelect {
         });
     }
 
-    /**
-     *
-     * @returns {*[]}
-     * @protected
-     */
-    _getSpellNames() {
+    protected _getSpellNames(): string[] {
         let value = this.getValue();
 
-        let spellNames = [];
+        let spellNames: string[] = [];
 
         let spells = getState().getMapContext().getSpells();
 
         for (let index in value) {
             let spellId = parseInt(value[index]);
 
-            let spell = null;
+            let spell: Spell | null = null;
             for (let spellIndex in spells) {
                 let spellCandidate = spells[spellIndex];
                 if (spellCandidate.id === spellId) {

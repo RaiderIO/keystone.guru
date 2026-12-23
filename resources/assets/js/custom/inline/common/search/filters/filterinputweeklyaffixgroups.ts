@@ -1,6 +1,6 @@
 import {SearchFilterInput} from './filterinput.ts';
 
-export class SearchFilterWeeklyAffixGroups extends SearchFilterInput {
+export class SearchFilterWeeklyAffixGroups extends SearchFilterInput<string[]> {
     activate() {
         super.activate();
 
@@ -16,7 +16,7 @@ export class SearchFilterWeeklyAffixGroups extends SearchFilterInput {
         }
     }
 
-    getDefaultValue() {
+    getDefaultValue(): string[] {
         return [];
     }
 
@@ -38,7 +38,7 @@ export class SearchFilterWeeklyAffixGroups extends SearchFilterInput {
         }
     }
 
-    setValueOverride(name, value) {
+    setValueOverride(name: string, value: string) {
         // New value must be brought down to week indices
         let week = this._getWeekForPeriod(parseInt(value));
 
@@ -65,15 +65,15 @@ export class SearchFilterWeeklyAffixGroups extends SearchFilterInput {
         max = Math.max(min, max);
 
         // http://localhost:8008/explore/retail/the-necrotic-wake/4?type=enemy_killed&dataType=player_position&minMythicLevel=2&maxMythicLevel=13&minPeriod=977&maxPeriod=986&minTimerFraction=0.28125&maxTimerFraction=1.125
-        let newVal = [];
+        let newVal: number[] = [];
         for (let i = min; i <= max; i++) {
             newVal.push(i);
         }
 
-        this.setValue(newVal);
+        this.setValue(newVal as unknown as string[]);
     }
 
-    getDefaultValueOverride(name) {
+    getDefaultValueOverride(name: string): number {
         return 0;
     }
 
@@ -82,11 +82,10 @@ export class SearchFilterWeeklyAffixGroups extends SearchFilterInput {
      * rather than derived from the season's start period. minPeriod/maxPeriod are passed straight through to
      * Raider.IO, so they must be true periods, and adding a week index to a start period is neither aligned to
      * the season's first reset nor safe across a DST change.
-     * @param {Number} week
-     * @returns {Number} 0 when the season has no such week, which reads as "no selection".
-     * @private
+     *
+     * @returns 0 when the season has no such week, which reads as "no selection".
      */
-    _getPeriodForWeek(week) {
+    private _getPeriodForWeek(week: number): number {
         let seasonWeek = this._getSeasonWeeks().find(seasonWeek => seasonWeek.week === week);
 
         return seasonWeek === undefined ? 0 : seasonWeek.period;
@@ -94,21 +93,16 @@ export class SearchFilterWeeklyAffixGroups extends SearchFilterInput {
 
     /**
      * The inverse of _getPeriodForWeek().
-     * @param {Number} period
-     * @returns {Number|null} null when no week of the season falls in this period.
-     * @private
+     *
+     * @returns null when no week of the season falls in this period.
      */
-    _getWeekForPeriod(period) {
+    private _getWeekForPeriod(period: number): number | null {
         let seasonWeek = this._getSeasonWeeks().find(seasonWeek => seasonWeek.period === period);
 
         return seasonWeek === undefined ? null : seasonWeek.week;
     }
 
-    /**
-     * @returns {{week: Number, period: Number}[]}
-     * @private
-     */
-    _getSeasonWeeks() {
-        return /** @type {MapContextDungeonExplore} */ (getState().getMapContext()).getSeasonWeeks();
+    private _getSeasonWeeks(): {week: number, period: number}[] {
+        return (getState().getMapContext() as MapContextDungeonExplore).getSeasonWeeks();
     }
 }

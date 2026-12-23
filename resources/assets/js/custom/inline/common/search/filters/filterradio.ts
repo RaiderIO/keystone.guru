@@ -1,7 +1,10 @@
+import type {SearchFilterOptions} from './filter.ts';
 import {SearchFilterInput} from './filterinput.ts';
 
 export class SearchFilterRadio extends SearchFilterInput {
-    constructor(containerSelector, selector, onChange, options = {}) {
+    declare containerSelector: string;
+
+    constructor(containerSelector: string, selector: string, onChange: () => void, options: SearchFilterOptions = {}) {
         super(selector, onChange, options);
 
         this.containerSelector = containerSelector;
@@ -19,23 +22,15 @@ export class SearchFilterRadio extends SearchFilterInput {
         }
     }
 
-    /**
-     *
-     * @returns {string}
-     */
-    getValue() {
+    getValue(): string {
         if (this.passThrough) {
             return super.getValue();
         } else {
-            return /** @type {string} */ ($(`${this.selector}:checked`).val());
+            return $(`${this.selector}:checked`).val() as string;
         }
     }
 
-    /**
-     *
-     * @param value
-     */
-    setValue(value) {
+    setValue(value: string) {
         if (this.passThrough) {
             super.setValue(value);
         } else {

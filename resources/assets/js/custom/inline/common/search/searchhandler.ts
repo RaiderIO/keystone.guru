@@ -1,67 +1,52 @@
 /**
  * Subclasses read further keys of their own.
- * @typedef {{
- *     loaderFn?: (isLoading: boolean, response: any, jqXHR?: any) => void,
- *     loaderSelector?: string,
- *     data?: Object,
- *     offset?: Number,
- *     limit?: Number,
- *     showDataSourceSnackbar?: boolean,
- *     [key: string]: any,
- * }} SearchHandlerOptions
  */
+export interface SearchHandlerOptions {
+    loaderFn?: (isLoading: boolean, response: string | null, jqXHR?: JQuery.jqXHR | null) => void;
+    loaderSelector?: string;
+    data?: Record<string, any>;
+    offset?: number;
+    limit?: number;
+    showDataSourceSnackbar?: boolean;
+    [key: string]: any;
+}
 
-/**
- @typedef {Object} SearchHandlerSearchOptions
- @property {() => void} [beforeSend]
- @property {(html: any, textStatus: string, xhr: any) => void} [success]
- @property {(xhr: any, textStatus: string) => void} [error]
- @property {() => void} [complete]
- @property {boolean} [resetOffset]
- */
+export interface SearchHandlerSearchOptions {
+    beforeSend?: () => void;
+    success?: (html: any, textStatus: string, xhr: JQuery.jqXHR) => void;
+    error?: (xhr: JQuery.jqXHR, textStatus: string) => void;
+    complete?: () => void;
+    resetOffset?: boolean;
+}
 
 export class SearchHandler {
-    /**
-     * @param {SearchHandlerOptions} options
-     */
-    constructor(options) {
+    declare options: SearchHandlerOptions;
+    declare loading: boolean;
+    declare _activeXhr: JQuery.jqXHR | null;
+
+    constructor(options: SearchHandlerOptions) {
         this.options = options;
 
         this.loading = false;
         this._activeXhr = null;
     }
 
-    /**
-     *
-     * @protected
-     */
-    getSearchUrl() {
+    protected getSearchUrl(): string {
         return ``;
     }
 
-    /**
-     *
-     * @protected
-     */
-    getAjaxOptions() {
+    protected getAjaxOptions(): JQuery.AjaxSettings {
         return {};
     }
 
     /**
-     * @param {SearchParams} searchParams
-     * @returns {Object} What is sent to the search url.
-     * @protected
+     * @returns What is sent to the search url.
      */
-    getRequestData(searchParams) {
+    protected getRequestData(searchParams: SearchParams): Record<string, any> {
         return searchParams.params;
     }
 
-    /**
-     *
-     * @param {SearchParams} searchParams
-     * @param {SearchHandlerSearchOptions} options
-     */
-    search(searchParams, options = {}) {
+    search(searchParams: SearchParams, options: SearchHandlerSearchOptions = {}) {
         console.assert(this instanceof SearchHandler, 'this was not a SearchHandler', this);
         console.assert(searchParams instanceof SearchParams, 'searchParams was not null or a SearchParams', searchParams);
 
@@ -86,20 +71,20 @@ export class SearchHandler {
                 }
 
                 if (options.hasOwnProperty('beforeSend')) {
-                    options.beforeSend();
+                    options.beforeSend!();
                 }
             },
-            success: function (html, textStatus, xhr) {
+            success: function (html: any, textStatus: string, xhr: JQuery.jqXHR) {
                 if (options.hasOwnProperty('success')) {
-                    options.success(html, textStatus, xhr);
+                    options.success!(html, textStatus, xhr);
                 }
             },
-            error: function (xhr, textStatus) {
+            error: function (xhr: JQuery.jqXHR, textStatus: string) {
                 if (textStatus !== 'abort' && options.hasOwnProperty('error')) {
-                    options.error(xhr, textStatus);
+                    options.error!(xhr, textStatus);
                 }
             },
-            complete: function (jqXHR, textStatus) {
+            complete: function (jqXHR: JQuery.jqXHR, textStatus: string) {
                 self._activeXhr = null;
                 self.loading = false;
 
@@ -112,7 +97,7 @@ export class SearchHandler {
                 }
 
                 if (options.hasOwnProperty('complete')) {
-                    options.complete();
+                    options.complete!();
                 }
             }
         }, this.getAjaxOptions()));

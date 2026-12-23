@@ -2,7 +2,11 @@ import {MinSamplesRequiredHandler} from '../../dungeonroute/handlers/minsamplesr
 import {SearchFilterInput} from './filterinput.ts';
 
 export class SearchFilterMinSamplesRequired extends SearchFilterInput {
-    constructor(selector, onChange, minSamplesRequiredMin, minSamplesRequiredMax) {
+    declare minSamplesRequiredMin: number;
+    declare minSamplesRequiredMax: number;
+    declare minSamplesRequiredHandler: MinSamplesRequiredHandler | null;
+
+    constructor(selector: string, onChange: () => void, minSamplesRequiredMin: number, minSamplesRequiredMax: number) {
         super(selector, onChange);
 
         this.minSamplesRequiredMin = minSamplesRequiredMin;
@@ -28,11 +32,7 @@ export class SearchFilterMinSamplesRequired extends SearchFilterInput {
             .replace(':value', this.getValue());
     }
 
-    /**
-     *
-     * @param value
-     */
-    setValue(value) {
+    setValue(value: string) {
         $(this.selector).data('rangeSlider').update({
             from: value
         });

@@ -1,12 +1,17 @@
 import {SearchFilter} from './filter.ts';
+import type {SearchFilterOptions} from './filter.ts';
 
 export class SearchFilterImageSelect extends SearchFilter {
+    declare selector: string;
+    declare onChange: () => void;
+    declare passThrough: boolean;
+    declare passThroughValue: string;
 
-    constructor(selector, onChange, options = {}) {
+    constructor(selector: string, onChange: () => void, options: SearchFilterOptions = {}) {
         super(selector, onChange, options);
 
         // Passthrough disables reading/writing from the DOM element, and instead uses an internal variable
-        this.passThrough = options.hasOwnProperty('passThrough') ? options.passThrough : false;
+        this.passThrough = options.hasOwnProperty('passThrough') ? options.passThrough! : false;
         this.passThroughValue = '';
     }
 
@@ -24,15 +29,11 @@ export class SearchFilterImageSelect extends SearchFilter {
         }
     }
 
-    /**
-     *
-     * @returns {Array}
-     */
-    getValue() {
+    getValue(): (string | number)[] {
         if (this.passThrough) {
             return this.passThroughValue.split(',').filter(item => item.length > 0).map(item => item.trim());
         } else {
-            let ids = [];
+            let ids: number[] = [];
 
             $(`${this.selector}.selected`).each(function (index, element) {
                 ids.push($(element).data('id'));
@@ -42,11 +43,7 @@ export class SearchFilterImageSelect extends SearchFilter {
         }
     }
 
-    /**
-     *
-     * @param {string} value
-     */
-    setValue(value) {
+    setValue(value: string) {
         if (this.passThrough) {
             this.passThroughValue = value;
         } else {
@@ -62,7 +59,7 @@ export class SearchFilterImageSelect extends SearchFilter {
         }
     }
 
-    setPassThrough(value) {
+    setPassThrough(value: boolean) {
         this.passThrough = value;
     }
 }

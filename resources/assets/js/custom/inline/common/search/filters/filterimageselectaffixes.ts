@@ -1,7 +1,7 @@
 import {SearchFilterImageSelect} from './filterimageselect.ts';
 
 export class SearchFilterAffixes extends SearchFilterImageSelect {
-    constructor(selector, onChange) {
+    constructor(selector: string, onChange: () => void) {
         super(selector, onChange);
     }
 

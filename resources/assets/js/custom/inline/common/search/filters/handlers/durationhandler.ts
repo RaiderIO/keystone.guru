@@ -1,12 +1,16 @@
 export class DurationHandler {
-    constructor(min, max) {
+    declare min: number;
+    declare max: number;
+    declare rangeSlider: JQuery | null;
+
+    constructor(min: number, max: number) {
         this.min = min;
         this.max = max;
 
         this.rangeSlider = null;
     }
 
-    apply(selector, options) {
+    apply(selector: string, options: Record<string, any>) {
         this.rangeSlider = $(selector).rangeSlider($.extend({
             grid: true,
             grid_snap: true,

@@ -1,17 +1,33 @@
+import type {HeatmapFloorData} from '../../../mapplugins/heatplugin.ts';
 import {SearchHandler} from './searchhandler.ts';
 
+export interface CombatLogRouteEnemyFailuresSearchOptions {
+    routesContainerSelector: string;
+    routesListSelector: string;
+}
+
+/** The enemy failures endpoint's answer. */
+export interface CombatLogRouteEnemyFailuresResponse {
+    data?: HeatmapFloorData[];
+    weight_max: number;
+    grid_size_x: number;
+    grid_size_y: number;
+    /** Some of the routes these happened in; empty unless one npc is selected. */
+    dungeon_routes?: {url: string, title: string}[];
+}
+
 export class SearchHandlerCombatLogRouteEnemyFailures extends SearchHandler {
-    constructor(options) {
+    constructor(options: CombatLogRouteEnemyFailuresSearchOptions) {
         super({
-            loaderFn: function (isLoading, responseText) {
+            loaderFn: function (isLoading: boolean, responseText: string | null) {
                 if (isLoading || responseText === null) {
                     return;
                 }
                 try {
-                    let json = JSON.parse(responseText);
+                    let json: CombatLogRouteEnemyFailuresResponse | null = JSON.parse(responseText);
                     if (json && json.data) {
                         getState().getDungeonMap().pluginHeat.setRawLatLngsPerFloor(
-                            json.data, null, null, json.weight_max, json.grid_size_x, json.grid_size_y
+                            json.data, null!, null!, json.weight_max, json.grid_size_x, json.grid_size_y
                         );
                     }
 
@@ -45,12 +61,12 @@ export class SearchHandlerCombatLogRouteEnemyFailures extends SearchHandler {
         });
     }
 
-    getSearchUrl() {
+    protected getSearchUrl(): string {
         console.assert(this instanceof SearchHandlerCombatLogRouteEnemyFailures, 'this is not a SearchHandlerCombatLogRouteEnemyFailures', this);
         return `/ajax/admin/combatlogroute/enemy-failures`;
     }
 
-    getAjaxOptions() {
+    protected getAjaxOptions(): JQuery.AjaxSettings {
         return {
             type: 'GET',
             dataType: 'json',

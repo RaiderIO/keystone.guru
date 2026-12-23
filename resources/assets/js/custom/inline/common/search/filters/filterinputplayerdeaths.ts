@@ -2,7 +2,11 @@ import {PlayerDeathsHandler} from '../../dungeonroute/handlers/playerdeathshandl
 import {SearchFilterInput} from './filterinput.ts';
 
 export class SearchFilterPlayerDeaths extends SearchFilterInput {
-    constructor(selector, onChange, playerDeathsMin, playerDeathsMax) {
+    declare playerDeathsMin: number;
+    declare playerDeathsMax: number;
+    declare levelHandler: PlayerDeathsHandler | null;
+
+    constructor(selector: string, onChange: () => void, playerDeathsMin: number, playerDeathsMax: number) {
         super(selector, onChange);
 
         this.playerDeathsMin = playerDeathsMin;
@@ -31,15 +35,11 @@ export class SearchFilterPlayerDeaths extends SearchFilterInput {
             .replace(':value', this.getValue().replace(';', ' - '));
     }
 
-    getDefaultValue() {
+    getDefaultValue(): string {
         return `${this.playerDeathsMin};${this.playerDeathsMax}`;
     }
 
-    /**
-     *
-     * @param value
-     */
-    setValue(value) {
+    setValue(value: string) {
         if (this.passThrough) {
             super.setValue(value);
         } else {
@@ -50,12 +50,7 @@ export class SearchFilterPlayerDeaths extends SearchFilterInput {
         }
     }
 
-    /**
-     *
-     * @param {Number} min
-     * @param {Number} max
-     */
-    setPlayerDeaths(min, max) {
+    setPlayerDeaths(min: number, max: number) {
         this.playerDeathsMin = min;
         this.playerDeathsMax = max;
 
@@ -72,7 +67,7 @@ export class SearchFilterPlayerDeaths extends SearchFilterInput {
         }
     }
 
-    setValueOverride(name, value) {
+    setValueOverride(name: string, value: string) {
         let split = this.getValue().split(';');
 
         if (name === 'minPlayerDeaths') {
@@ -84,7 +79,7 @@ export class SearchFilterPlayerDeaths extends SearchFilterInput {
         }
     }
 
-    getDefaultValueOverride(name) {
+    getDefaultValueOverride(name: string) {
         let result = 0;
 
         if (name === 'minPlayerDeaths') {

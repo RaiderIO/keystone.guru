@@ -2,15 +2,18 @@ import {ItemLevelHandler} from '../../dungeonroute/handlers/itemlevelhandler.js'
 import {SearchFilterInput} from './filterinput.ts';
 
 export class SearchFilterItemLevel extends SearchFilterInput {
+    declare itemLevelMin: number;
+    declare itemLevelMax: number;
+    declare sliderBounds: {min: number, max: number} | null;
+    declare levelHandler: ItemLevelHandler | null;
+
     /**
-     * @param {String} selector
-     * @param {Function} onChange
-     * @param {Number} itemLevelMin The default lower bound of the selection.
-     * @param {Number} itemLevelMax The default upper bound of the selection.
-     * @param {{min: Number, max: Number}|null} sliderBounds The item levels the slider offers; null for the
+     * @param itemLevelMin The default lower bound of the selection.
+     * @param itemLevelMax The default upper bound of the selection.
+     * @param sliderBounds The item levels the slider offers; null for the
      * ItemLevelHandler's own.
      */
-    constructor(selector, onChange, itemLevelMin, itemLevelMax, sliderBounds = null) {
+    constructor(selector: string, onChange: () => void, itemLevelMin: number, itemLevelMax: number, sliderBounds: {min: number, max: number} | null = null) {
         super(selector, onChange);
 
         this.itemLevelMin = itemLevelMin;
@@ -43,15 +46,11 @@ export class SearchFilterItemLevel extends SearchFilterInput {
             .replace(':value', this.getValue().replace(';', ' - '));
     }
 
-    getDefaultValue() {
+    getDefaultValue(): string {
         return `${this.itemLevelMin};${this.itemLevelMax}`;
     }
 
-    /**
-     *
-     * @param value
-     */
-    setValue(value) {
+    setValue(value: string) {
         if (this.passThrough) {
             super.setValue(value);
         } else {
@@ -62,12 +61,7 @@ export class SearchFilterItemLevel extends SearchFilterInput {
         }
     }
 
-    /**
-     *
-     * @param {Number} min
-     * @param {Number} max
-     */
-    setItemLevel(min, max) {
+    setItemLevel(min: number, max: number) {
         this.itemLevelMin = min;
         this.itemLevelMax = max;
 
@@ -84,7 +78,7 @@ export class SearchFilterItemLevel extends SearchFilterInput {
         }
     }
 
-    setValueOverride(name, value) {
+    setValueOverride(name: string, value: string) {
         let split = this.getValue().split(';');
 
         if (name === 'minItemLevel') {
@@ -96,7 +90,7 @@ export class SearchFilterItemLevel extends SearchFilterInput {
         }
     }
 
-    getDefaultValueOverride(name) {
+    getDefaultValueOverride(name: string) {
         let result = 0;
 
         if (name === 'minItemLevel') {

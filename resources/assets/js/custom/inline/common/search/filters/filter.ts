@@ -1,5 +1,21 @@
+export interface SearchFilterOptions {
+    /** Sent as `name[]`, once per value. */
+    array?: boolean;
+    /** Several values are sent as one comma separated string. */
+    csv?: boolean;
+    passThrough?: boolean;
+}
+
 export class SearchFilter {
-    constructor(selector, onChange, options = {}) {
+    /** Null when the filter is not tied to one element. */
+    declare selector: string | null;
+    /** Null for a filter that never starts a search itself. */
+    declare onChange: (() => void) | null;
+    declare options: SearchFilterOptions;
+    declare enabled: boolean;
+    declare explicitValueOverrides: Record<string, boolean>;
+
+    constructor(selector: string | null, onChange: (() => void) | null, options: SearchFilterOptions = {}) {
         this.selector = selector;
         this.onChange = onChange;
         this.options = options;
@@ -12,19 +28,19 @@ export class SearchFilter {
 
     }
 
-    toggle(enabled) {
+    toggle(enabled: boolean) {
         this.enabled = enabled;
     }
 
-    isEnabled() {
+    isEnabled(): boolean {
         return this.enabled;
     }
 
-    getFilterHeaderText() {
+    getFilterHeaderText(): string | void {
 
     }
 
-    getFilterHeaderHtml() {
+    getFilterHeaderHtml(): string {
         let template = Handlebars.templates['search_filter_active_badge_template'];
 
         return template({
@@ -33,20 +49,17 @@ export class SearchFilter {
     }
 
     /**
-     * @returns {*} A string for most filters; an array for the multi-selects.
+     * @returns A string for most filters; an array for the multi-selects.
      */
-    getValue() {
+    getValue(): any {
 
     }
 
-    /**
-     * @returns {*}
-     */
-    getDefaultValue() {
+    getDefaultValue(): string | string[] {
         return '';
     }
 
-    setValue(value) {
+    setValue(value: any) {
 
     }
 
@@ -54,20 +67,18 @@ export class SearchFilter {
      * Allows you to override the params that are sent to the server - instead of being hard coded
      * to name => value.
      */
-    getParamsOverride() {
+    getParamsOverride(): Record<string, any> | null {
         return null;
     }
 
     /**
      * Called whenever we have a params override, and we want to restore a value based on the URL params that were overridden
-     * @param name
-     * @param value
      */
-    setValueOverride(name, value) {
+    setValueOverride(name: string, value: string) {
 
     }
 
-    getDefaultValueOverride(name) {
+    getDefaultValueOverride(name: string): number | null {
         return null;
     }
 
@@ -76,18 +87,12 @@ export class SearchFilter {
      *
      * A value that happens to equal its own default is otherwise indistinguishable from "not set" and would be
      * dropped from the URL again on the next search - which silently truncates a shared/embedded link (#3837).
-     *
-     * @param {String} name
      */
-    markValueOverrideExplicit(name) {
+    markValueOverrideExplicit(name: string) {
         this.explicitValueOverrides[name] = true;
     }
 
-    /**
-     * @param {String} name
-     * @returns {boolean}
-     */
-    hasExplicitValueOverride(name) {
+    hasExplicitValueOverride(name: string): boolean {
         return this.explicitValueOverrides.hasOwnProperty(name);
     }
 }

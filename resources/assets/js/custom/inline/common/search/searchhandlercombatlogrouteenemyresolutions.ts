@@ -1,21 +1,42 @@
+import type {HeatmapFloorData} from '../../../mapplugins/heatplugin.ts';
 import {SearchHandler} from './searchhandler.ts';
 
+export interface CombatLogRouteEnemyResolutionsSearchOptions {
+    routesContainerSelector: string;
+    routesListSelector: string;
+    summarySelector: string;
+    /** With :drawn, :total and :max placeholders. */
+    summaryText: string;
+}
+
+/** The enemy resolutions endpoint's answer. */
+export interface CombatLogRouteEnemyResolutionsResponse {
+    data?: HeatmapFloorData[];
+    weight_max: number;
+    grid_size_x: number;
+    grid_size_y: number;
+    drawn_count?: number;
+    resolution_count?: number;
+    /** Some of the routes these happened in; empty unless one npc is selected. */
+    dungeon_routes?: {url: string, title: string}[];
+}
+
 export class SearchHandlerCombatLogRouteEnemyResolutions extends SearchHandler {
-    constructor(options) {
+    constructor(options: CombatLogRouteEnemyResolutionsSearchOptions) {
         super({
-            loaderFn: function (isLoading, responseText) {
+            loaderFn: function (isLoading: boolean, responseText: string | null) {
                 if (isLoading || responseText === null) {
                     return;
                 }
                 try {
-                    let json = JSON.parse(responseText);
+                    let json: CombatLogRouteEnemyResolutionsResponse | null = JSON.parse(responseText);
                     if (!json) {
                         return;
                     }
 
                     if (json.data) {
                         getState().getDungeonMap().pluginHeat.setRawLatLngsPerFloor(
-                            json.data, null, null, json.weight_max, json.grid_size_x, json.grid_size_y
+                            json.data, null!, null!, json.weight_max, json.grid_size_x, json.grid_size_y
                         );
                     }
 
@@ -54,12 +75,12 @@ export class SearchHandlerCombatLogRouteEnemyResolutions extends SearchHandler {
         });
     }
 
-    getSearchUrl() {
+    protected getSearchUrl(): string {
         console.assert(this instanceof SearchHandlerCombatLogRouteEnemyResolutions, 'this is not a SearchHandlerCombatLogRouteEnemyResolutions', this);
         return `/ajax/admin/combatlogroute/enemy-resolutions`;
     }
 
-    getAjaxOptions() {
+    protected getAjaxOptions(): JQuery.AjaxSettings {
         return {
             type: 'GET',
             dataType: 'json',
