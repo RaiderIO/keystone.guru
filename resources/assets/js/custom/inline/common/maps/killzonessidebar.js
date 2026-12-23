@@ -394,6 +394,9 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
     _onNewKillZoneClicked() {
         let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
         let killZone = killZoneMapObjectGroup.createNewPull();
+        if (killZone === null) {
+            return;
+        }
 
         this.map.setMapState(new EditKillZoneEnemySelection(this.map, killZone));
     }
