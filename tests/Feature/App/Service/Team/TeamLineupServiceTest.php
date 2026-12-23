@@ -4,18 +4,23 @@ namespace Tests\Feature\App\Service\Team;
 
 use App\Models\CharacterClass;
 use App\Models\CharacterClassSpecialization;
+use App\Models\Dungeon;
 use App\Models\Team;
+use App\Models\Team\TeamAgreedRoute;
 use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamLineupSlot;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use App\Service\Team\Dtos\TeamLineupSlotAssignment;
 use App\Service\Team\Enums\TeamLineupSlotRefusal;
+use App\Service\Team\Exceptions\TeamLineupOrderOutdatedException;
 use App\Service\Team\Exceptions\TeamLineupRefusedException;
 use App\Service\Team\TeamLineupServiceInterface;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Fixtures\Traits\CreatesTeam;
 use Tests\TestCases\PublicTestCase;
 
@@ -197,6 +202,108 @@ final class TeamLineupServiceTest extends PublicTestCase
         $this->assertSame([$first->id, $second->id], $lineups->pluck('id')->all());
         // Lazy loading throws on models that came out of a query together
         $this->assertSame([$this->member->name, null], $lineups->map(static fn(TeamLineup $lineup): ?string => $lineup->slots->first()?->user?->name)->all());
+    }
+
+    #[Test]
+    public function getLineups_givenLineupsThatWereNeverOrdered_returnsTheOldestFirst(): void
+    {
+        // Arrange
+        $lineups = TeamLineup::factory()->count(3)->create(['team_id' => $this->team->id]);
+
+        // Act
+        $result = $this->service->getLineups($this->team);
+
+        // Assert
+        $this->assertSame($lineups->pluck('id')->all(), $result->pluck('id')->all());
+    }
+
+    #[Test]
+    public function getLineupsWithAgreedRouteCounts_givenRoutesOfTheLineupAndOfTheTeam_returnsOnlyItsOwn(): void
+    {
+        // Arrange
+        [$first, $second] = $this->createLineups(2);
+        $route            = $this->createTeamDungeonRoute($this->team, Dungeon::query()->where('active', true)->firstOrFail()->id);
+        foreach ([[$first, 2], [$first, 3], [null, 4]] as [$lineup, $level]) {
+            TeamAgreedRoute::factory()->create([
+                'team_id'          => $this->team->id,
+                'team_lineup_id'   => $lineup?->id,
+                'dungeon_id'       => $route->dungeon_id,
+                'dungeon_route_id' => $route->id,
+                'level_min'        => $level,
+                'level_max'        => $level,
+            ]);
+        }
+
+        // Act
+        $lineups = $this->service->getLineupsWithAgreedRouteCounts($this->team);
+
+        // Assert
+        $this->assertSame([$first->id => 2, $second->id => 0], $lineups->pluck('agreed_routes_count', 'id')->all());
+    }
+
+    #[Test]
+    public function reorder_givenAnotherOrder_returnsTheLineupsInIt(): void
+    {
+        // Arrange
+        [$first, $second, $third] = $this->createLineups(3);
+
+        // Act
+        $this->service->reorder($this->team, [$third->id, $first->id, $second->id]);
+        $new = $this->service->create($this->team, 'Newest', [$this->slot(1, self::GUARDIAN_DRUID)]);
+
+        // Assert
+        $this->assertSame(
+            [$third->id, $first->id, $second->id, $new->id],
+            $this->service->getLineups($this->team)->pluck('id')->all(),
+        );
+    }
+
+    #[Test]
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function reorder_givenOtherLineupsThanTheTeamHas_throwsAndChangesNothing(bool $withLineupOfAnotherTeam): void
+    {
+        // Arrange
+        [$first, $second, $third] = $this->createLineups(3);
+        $otherLineup              = TeamLineup::factory()->create(['team_id' => $this->createTeam()->id]);
+        $lineupIds                = [$third->id, $second->id, ...($withLineupOfAnotherTeam ? [$first->id, $otherLineup->id] : [])];
+        $exception                = null;
+
+        // Act
+        try {
+            $this->service->reorder($this->team, $lineupIds);
+        } catch (TeamLineupOrderOutdatedException $exception) {
+        }
+
+        // Assert
+        $this->assertNotNull($exception);
+        $this->assertSame([$first->id, $second->id, $third->id], $this->service->getLineups($this->team)->pluck('id')->all());
+        $this->assertSame(0, $otherLineup->fresh()?->position);
+    }
+
+    #[Test]
+    public function reorder_givenLineups_returnsWithTheTeamLockedBeforeTheyAreRead(): void
+    {
+        // Arrange
+        $lineups = $this->createLineups(2);
+        DB::enableQueryLog();
+
+        // Act
+        $this->service->reorder($this->team, [$lineups[1]->id, $lineups[0]->id]);
+
+        // Assert
+        $queries = array_column(DB::getQueryLog(), 'query');
+        DB::disableQueryLog();
+        $this->assertMatchesRegularExpression('/^select .* from `teams` .* for update$/', $queries[0]);
+        $this->assertStringContainsString('from `team_lineups`', $queries[1]);
+    }
+
+    /**
+     * @return array<int, TeamLineup> As they are stored for a team that never ordered them
+     */
+    private function createLineups(int $count): array
+    {
+        return TeamLineup::factory()->count($count)->create(['team_id' => $this->team->id])->all();
     }
 
     private function slot(int $position, int $specializationId, ?User $user = null): TeamLineupSlotAssignment

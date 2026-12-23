@@ -11,6 +11,7 @@ use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Repositories\Interfaces\TeamUserRepositoryInterface;
 use App\Service\Team\Dtos\TeamLineupSlotAssignment;
 use App\Service\Team\Enums\TeamLineupSlotRefusal;
+use App\Service\Team\Exceptions\TeamLineupOrderOutdatedException;
 use App\Service\Team\Exceptions\TeamLineupRefusedException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
@@ -31,6 +32,14 @@ class TeamLineupService implements TeamLineupServiceInterface
     public function getLineups(Team $team): Collection
     {
         return $this->teamLineupRepository->getByTeamId($team->id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getLineupsWithAgreedRouteCounts(Team $team): Collection
+    {
+        return $this->teamLineupRepository->getByTeamIdWithAgreedRouteCounts($team->id);
     }
 
     /**
@@ -76,8 +85,9 @@ class TeamLineupService implements TeamLineupServiceInterface
             $this->lockTeamForSlots($team, $slots);
 
             $lineup = $this->teamLineupRepository->create([
-                'team_id' => $team->id,
-                'name'    => $name,
+                'team_id'  => $team->id,
+                'name'     => $name,
+                'position' => $this->teamLineupRepository->getMaxPosition($team->id) + 1,
             ]);
             $this->createSlots($lineup, $slots);
 
@@ -101,6 +111,26 @@ class TeamLineupService implements TeamLineupServiceInterface
             $this->createSlots($lockedLineup, $slots);
 
             return $lockedLineup;
+        }, 3);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function reorder(Team $team, array $lineupIds): void
+    {
+        DB::transaction(function () use ($team, $lineupIds): void {
+            // No lineup is added, deleted or moved by somebody else until the whole order is stored
+            $this->teamRepository->lockForUpdate($team);
+
+            $currentIds = $this->teamLineupRepository->getByTeamId($team->id)->pluck('id')->sort()->values()->all();
+            if ($currentIds !== collect($lineupIds)->sort()->values()->all()) {
+                throw new TeamLineupOrderOutdatedException();
+            }
+
+            foreach (array_values($lineupIds) as $index => $lineupId) {
+                $this->teamLineupRepository->updatePosition($lineupId, $index + 1);
+            }
         }, 3);
     }
 

@@ -20,9 +20,21 @@ use Illuminate\Support\Collection;
 interface TeamLineupRepositoryInterface extends BaseRepositoryInterface
 {
     /**
-     * @return Collection<int, TeamLineup> Oldest first, with their slots and what a slot shows loaded
+     * @return Collection<int, TeamLineup> In the team's order, with their slots and what a slot shows loaded
      */
     public function getByTeamId(int $teamId): Collection;
+
+    /**
+     * @return Collection<int, TeamLineup> As {@see getByTeamId()}, with `agreed_routes_count`
+     */
+    public function getByTeamIdWithAgreedRouteCounts(int $teamId): Collection;
+
+    /**
+     * @return int The position of the team's last lineup, 0 when it has none
+     */
+    public function getMaxPosition(int $teamId): int;
+
+    public function updatePosition(int $teamLineupId, int $position): void;
 
     /**
      * Must be called in a transaction, which holds the lineup until it ends.

@@ -181,6 +181,60 @@ final class TeamOverviewTest extends PublicTestCase
         $this->assertCount($expected === 0 ? 0 : 1, $page->querySelectorAll('.team_overview_answer_source'));
     }
 
+    /**
+     * @param array<int, string> $expected
+     */
+    #[Test]
+    #[TestWith([TeamUserRole::Collaborator, 0, []])]
+    #[TestWith([TeamUserRole::Collaborator, 1, []])]
+    #[TestWith([TeamUserRole::Collaborator, 2, ['Lineup 1', 'Lineup 2']])]
+    #[TestWith([TeamUserRole::Moderator, 0, ['Different routes when somebody else tanks? Make a lineup for each tank.', 'New lineup']])]
+    #[TestWith([TeamUserRole::Moderator, 1, ['Lineup 1', 'New lineup']])]
+    #[TestWith([TeamUserRole::Moderator, 2, ['Lineup 1', 'Lineup 2', 'New lineup']])]
+    public function edit_givenRole_returnsTheLineupsAndForModeratorsTheWayToMakeOne(TeamUserRole $role, int $lineupCount, array $expected): void
+    {
+        // Arrange
+        $this->createRoute(0);
+        for ($i = 1; $i <= $lineupCount; $i++) {
+            $this->createLineup()->update(['name' => sprintf('Lineup %d', $i)]);
+        }
+        $this->actingAs($this->createTeamUser($this->team, $role));
+
+        // Act
+        $page = $this->getPage();
+
+        // Assert
+        $this->assertSame($expected, $this->texts($page, '.team_overview_lineups > li'));
+        // With a single lineup there is nothing to choose
+        $this->assertCount($lineupCount > 1 ? 2 : 0, $page->querySelectorAll('.team_overview_lineups a'));
+        $this->assertCount($role === TeamUserRole::Moderator ? 1 : 0, $page->querySelectorAll('#team_lineup_modal'));
+    }
+
+    #[Test]
+    #[TestWith([TeamUserRole::Collaborator, 2, null, 0])]
+    #[TestWith([TeamUserRole::Moderator, 0, 'Different routes when somebody else tanks? Make a lineup for each tank.', 0])]
+    #[TestWith([TeamUserRole::Moderator, 1, 'The overview shows the routes of this lineup. Add a second one and everybody can switch between the two there.', 0])]
+    #[TestWith([TeamUserRole::Moderator, 2, 'Everybody can switch between these on the overview. It opens on the lineup you play in, or else on the first one.', 4])]
+    public function edit_givenRole_returnsTheLineupSettingsForModerators(TeamUserRole $role, int $lineupCount, ?string $explanation, int $moveButtons): void
+    {
+        // Arrange
+        for ($i = 0; $i < $lineupCount; $i++) {
+            $this->createLineup(true);
+        }
+        $this->actingAs($this->createTeamUser($this->team, $role));
+
+        // Act
+        $page = $this->getPage();
+
+        // Assert
+        $isModerator = $role === TeamUserRole::Moderator;
+        $this->assertSame($isModerator ? [$explanation] : [], $this->texts($page, '#settings #lineups .team_lineups_content > p'));
+        foreach (['.team_lineups_edit', '.team_lineups_delete', '.team_lineups_party img'] as $selector) {
+            $this->assertCount($isModerator ? $lineupCount : 0, $page->querySelectorAll($selector), $selector);
+        }
+        $this->assertCount($moveButtons, $page->querySelectorAll('.team_lineups_move'));
+    }
+
     #[Test]
     #[TestWith([TeamUserRole::Member, 0])]
     #[TestWith([TeamUserRole::Collaborator, 0])]

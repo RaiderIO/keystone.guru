@@ -4,15 +4,28 @@ namespace App\Http\Controllers\Ajax;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Team\TeamLineupFormRequest;
+use App\Http\Requests\Team\TeamLineupOrderFormRequest;
 use App\Http\Requests\Team\TeamManageAgreedRoutesFormRequest;
 use App\Http\Resources\Team\TeamLineupResource;
 use App\Models\Team;
 use App\Models\Team\TeamLineup;
 use App\Service\Team\TeamLineupServiceInterface;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
 
 class AjaxTeamLineupController extends Controller
 {
+    /**
+     * The team's lineups as the settings show them, to put in place of the ones on the page.
+     */
+    public function index(
+        TeamManageAgreedRoutesFormRequest $request,
+        Team                              $team,
+        TeamLineupServiceInterface        $teamLineupService,
+    ): View {
+        return view('team.lineups.list', ['lineups' => $teamLineupService->getLineupsWithAgreedRouteCounts($team)]);
+    }
+
     public function store(
         TeamLineupFormRequest      $request,
         Team                       $team,
@@ -28,6 +41,16 @@ class AjaxTeamLineupController extends Controller
         TeamLineupServiceInterface $teamLineupService,
     ): TeamLineupResource {
         return new TeamLineupResource($teamLineupService->update($team, $lineup, $request->validated('name'), $request->getSlots()));
+    }
+
+    public function reorder(
+        TeamLineupOrderFormRequest $request,
+        Team                       $team,
+        TeamLineupServiceInterface $teamLineupService,
+    ): Response {
+        $teamLineupService->reorder($team, $request->getLineupIds());
+
+        return response()->noContent();
     }
 
     public function delete(

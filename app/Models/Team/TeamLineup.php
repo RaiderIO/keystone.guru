@@ -20,12 +20,14 @@ use Override;
  * @property int    $id
  * @property int    $team_id
  * @property string $name
+ * @property int    $position   Lowest first; lineups that share one are listed oldest first
  * @property Carbon $created_at
  * @property Carbon $updated_at
  *
  * @property Team                                     $team
  * @property EloquentCollection<int, TeamLineupSlot>  $slots
  * @property EloquentCollection<int, TeamAgreedRoute> $agreedRoutes
+ * @property int|null                                 $agreed_routes_count Only when counted by the query
  *
  * @mixin Eloquent
  */
@@ -39,12 +41,14 @@ class TeamLineup extends Model
     protected $fillable = [
         'team_id',
         'name',
+        'position',
     ];
 
     protected function casts(): array
     {
         return [
-            'team_id' => 'integer',
+            'team_id'  => 'integer',
+            'position' => 'integer',
         ];
     }
 

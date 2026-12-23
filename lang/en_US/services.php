@@ -116,6 +116,9 @@ return [
         'agreed_route' => [
             'gone' => 'Somebody else changed or removed this agreed route in the meantime. Reload the page to see what your team agreed on.',
         ],
+        'lineup' => [
+            'order_outdated' => 'Somebody else added or deleted a lineup in the meantime. The list is up to date now, so you can order it again.',
+        ],
     ],
 
 ];
