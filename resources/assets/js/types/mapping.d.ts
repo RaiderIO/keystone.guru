@@ -147,3 +147,18 @@ export interface MappingVersion {
     enemy_forces_shrouded_zul_gamux: number;
     game_version: GameVersion;
 }
+
+export interface AffixGroup {
+    id: number;
+    seasonal_index?: number | null;
+}
+
+export interface Season {
+    id: number;
+    expansion: {key: string};
+    key_level_min: number;
+    key_level_max: number;
+    dungeons: {id: number}[];
+    season_dungeons: {dungeon_id: number}[];
+    affix_groups: AffixGroup[];
+}

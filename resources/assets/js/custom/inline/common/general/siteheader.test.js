@@ -4,7 +4,7 @@
 // the scroll-anchoring suppression needs one, but only a class on an element.
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../inlinecode.ts';
-import {CommonGeneralSiteHeader, shouldShrinkHeader, calculateNavbarCollapseMaxHeight, installHeaderImageFallback, installSkipLink, HEADER_IMAGE_FALLBACK_SRC} from './siteheader.js';
+import {CommonGeneralSiteHeader, shouldShrinkHeader, calculateNavbarCollapseMaxHeight, installHeaderImageFallback, installSkipLink, HEADER_IMAGE_FALLBACK_SRC} from './siteheader.ts';
 
 describe('shouldShrinkHeader', () => {
     it('shouldShrinkHeader_givenTopOfPageNotShrunk_returnsFalse', () => {

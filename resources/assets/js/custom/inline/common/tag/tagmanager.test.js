@@ -1,5 +1,5 @@
 import {InlineManager} from '../../inlinemanager.ts';
-import {CommonTagTagManager} from './tagmanager.js';
+import {CommonTagTagManager} from './tagmanager.ts';
 
 describe('CommonTagTagManager', () => {
     it('init_givenThePathAndOptionsOfTheBladeView_keepsBoth', () => {

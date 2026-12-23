@@ -58,7 +58,7 @@ $describeViewShare = static function (?float $viewShare): string {
         return __('view_common.dungeon.list.chips.not_viewed');
     }
 
-    // Never "0%" for a dungeon that was viewed, nor "100%" for one that is not the most viewed - dungeonstrip.js words it the same way
+    // Never "0%" for a dungeon that was viewed, nor "100%" for one that is not the most viewed - dungeonstrip.ts words it the same way
     return __('view_common.dungeon.list.chips.view_share', ['percent' => min(99, max(1, (int)round($viewShare * 100)))]);
 };
 // Compact mode has no room for the group names, so an icon keeps the groups apart at a glance

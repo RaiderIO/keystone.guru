@@ -4,7 +4,7 @@
 // installed as the global `$` for the duration of each test.
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../inlinecode.ts';
-import {CommonFormsPasswordInput} from './passwordinput.js';
+import {CommonFormsPasswordInput} from './passwordinput.ts';
 
 const jQuery = require('jquery');
 

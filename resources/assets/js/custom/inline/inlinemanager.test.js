@@ -3,7 +3,7 @@
 // INLINE_CODE_CLASSES from inlineregistry.ts. To exercise InlineManager in isolation, each manager gets a registry of
 // minimal stub classes.
 // ---------------------------------------------------------------------------
-import {CommonFormsPasswordInput} from './common/forms/passwordinput.js';
+import {CommonFormsPasswordInput} from './common/forms/passwordinput.ts';
 import {InlineCode} from './inlinecode.ts';
 import {InlineManager} from './inlinemanager.ts';
 import {INLINE_CODE_CLASSES} from './inlineregistry.ts';

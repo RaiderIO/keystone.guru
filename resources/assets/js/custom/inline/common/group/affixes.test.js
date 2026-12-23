@@ -9,7 +9,7 @@
 // fixture's proven-correct markup avoids subtly wrong test setup.
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../inlinecode.ts';
-import {CommonGroupAffixes} from './affixes.js';
+import {CommonGroupAffixes} from './affixes.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

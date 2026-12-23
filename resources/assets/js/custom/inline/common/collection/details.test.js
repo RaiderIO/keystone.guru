@@ -1,5 +1,5 @@
 import {InlineCode} from '../../inlinecode.ts';
-import {CommonCollectionDetails} from './details.js';
+import {CommonCollectionDetails} from './details.ts';
 
 const jQuery = require('jquery');
 

@@ -1,4 +1,4 @@
-import {KeyLevelHandler} from '../../dungeonroute/handlers/keylevelhandler.js';
+import {KeyLevelHandler} from '../../dungeonroute/handlers/keylevelhandler.ts';
 import {SearchFilterInput} from './filterinput.ts';
 
 export class SearchFilterKeyLevel extends SearchFilterInput {

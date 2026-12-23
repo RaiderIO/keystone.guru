@@ -1,4 +1,4 @@
-import {CarouselHandler} from '../common/dungeonroute/handlers/carouselhandler.js';
+import {CarouselHandler} from '../common/dungeonroute/handlers/carouselhandler.ts';
 import {ThumbnailRefresh} from '../dungeonroute/discover/thumbnailrefresh.ts';
 import {InlineCode} from '../inlinecode.ts';
 

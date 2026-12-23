@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // `bootstrap.Offcanvas` is stubbed, since jsdom has no Bootstrap.
 // ---------------------------------------------------------------------------
-import {DrawerDialog} from './drawerdialog.js';
+import {DrawerDialog} from './drawerdialog.ts';
 
 const jQuery = require('jquery');
 

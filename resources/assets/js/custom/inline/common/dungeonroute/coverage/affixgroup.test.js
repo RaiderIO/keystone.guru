@@ -5,7 +5,7 @@
 // affixes' only once the lazy create route modal has loaded its form.
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../../inlinecode.ts';
-import {CommonDungeonRouteCoverageAffixGroup} from './affixgroup.js';
+import {CommonDungeonRouteCoverageAffixGroup} from './affixgroup.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

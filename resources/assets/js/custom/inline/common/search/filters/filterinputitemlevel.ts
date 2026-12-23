@@ -1,4 +1,4 @@
-import {ItemLevelHandler} from '../../dungeonroute/handlers/itemlevelhandler.js';
+import {ItemLevelHandler} from '../../dungeonroute/handlers/itemlevelhandler.ts';
 import {SearchFilterInput} from './filterinput.ts';
 
 export class SearchFilterItemLevel extends SearchFilterInput {

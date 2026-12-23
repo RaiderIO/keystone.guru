@@ -453,7 +453,7 @@ async function main() {
         // ---------------------------------------------------------------------------------
         // Bonus probe (non-fatal, informational): stale dungeon_difficulty after switching a
         // speedrun dungeon -> a non-speedrun one. See issue #3535.
-        // dungeondifficultyselect.js only *hides* the container on switch-away; it never clears
+        // dungeondifficultyselect.ts only *hides* the container on switch-away; it never clears
         // the select's options/value, so the hidden <select> still submits the stale difficulty.
         // ---------------------------------------------------------------------------------
         try {

@@ -70,7 +70,7 @@ describe('$.fn.rangeSlider (#3596)', () => {
     });
 
     test('rangeSlider_givenNoFromToButExistingInputValue_usesInputValueAsStart', () => {
-        // Mirrors admin/npchealth/edit.js and simulate.js: the input is pre-filled
+        // Mirrors admin/npchealth/edit.ts and simulate.ts: the input is pre-filled
         // from a cookie, then initialised with no `from`.
         const input = createInput('15');
 
@@ -209,7 +209,7 @@ describe('$.fn.rangeSlider (#3596)', () => {
     });
 
     test('rangeSlider_givenNonNumericExistingInputValue_fallsBackToMinInsteadOfNaN', () => {
-        // Guards the fallback-to-.val() path (admin/npchealth/edit.js, simulate.js): malformed/
+        // Guards the fallback-to-.val() path (admin/npchealth/edit.ts, simulate.ts): malformed/
         // stale input content must not flow a NaN start into noUiSlider.
         const input = createInput('not-a-number');
 

@@ -1,4 +1,4 @@
-import {MinSamplesRequiredHandler} from '../../dungeonroute/handlers/minsamplesrequiredhandler.js';
+import {MinSamplesRequiredHandler} from '../../dungeonroute/handlers/minsamplesrequiredhandler.ts';
 import {SearchFilterInput} from './filterinput.ts';
 
 export class SearchFilterMinSamplesRequired extends SearchFilterInput {

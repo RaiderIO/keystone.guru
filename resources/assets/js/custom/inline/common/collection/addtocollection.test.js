@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // `$.ajax`, the Bootstrap modal, Noty and the notifications are replaced per test.
 // ---------------------------------------------------------------------------
-import {CommonCollectionAddToCollection} from './addtocollection.js';
+import {CommonCollectionAddToCollection} from './addtocollection.ts';
 
 const fs         = require('node:fs');
 const path       = require('node:path');

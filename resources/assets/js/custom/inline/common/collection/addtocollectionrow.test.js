@@ -1,4 +1,4 @@
-import {AddToCollectionRow} from './addtocollectionrow.js';
+import {AddToCollectionRow} from './addtocollectionrow.ts';
 
 const Lang = require('lang.js');
 

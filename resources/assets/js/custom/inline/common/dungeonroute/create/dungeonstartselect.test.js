@@ -9,7 +9,7 @@
 // untouched), RETAIL_DUNGEON_BETA_ID has three (exercises the rebuild-and-show branch).
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../../inlinecode.ts';
-import {CommonDungeonRouteCreateDungeonStartSelect} from './dungeonstartselect.js';
+import {CommonDungeonRouteCreateDungeonStartSelect} from './dungeonstartselect.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

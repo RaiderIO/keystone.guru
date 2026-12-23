@@ -12,7 +12,7 @@
 
 // ---- Sentinel dungeon ids -------------------------------------------------
 // Retail: never speedrun. 9001 has exactly one dungeon start (stays untouched/hidden); 9002 has
-// three (exercises the "rebuild + show" branch of dungeonstartselect.js).
+// three (exercises the "rebuild + show" branch of dungeonstartselect.ts).
 const RETAIL_DUNGEON_ALPHA_ID = 9001;
 const RETAIL_DUNGEON_BETA_ID  = 9002;
 // Classic: 9101 is a plain (non-speedrun) dungeon. 9201/9202 are speedrun raids akin to Serpentshrine
@@ -126,7 +126,7 @@ function teamSelectHtml(hasTeams) {
  */
 function dungeonDifficultySelectHtml(id, dungeonSelectId) {
     // create-mode: the container's inline style is always `display: none` on first render
-    // (dungeondifficultyselect.js decides visibility during activate()); options start empty.
+    // (dungeondifficultyselect.ts decides visibility during activate()); options start empty.
     return `
         <div id="${id}_container" class="mb-3" style="display: none;">
             <select id="${id}" name="dungeon_difficulty" class="form-control selectpicker"></select>

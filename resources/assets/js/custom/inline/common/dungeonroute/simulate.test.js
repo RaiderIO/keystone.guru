@@ -6,7 +6,7 @@
 // jQuery's per-element data store and toggles the `disabled` property.
 // ---------------------------------------------------------------------------
 import {guardedAjaxClick} from '../../layouts/app.ts';
-import {CommonDungeonRouteSimulate} from './simulate.js';
+import {CommonDungeonRouteSimulate} from './simulate.ts';
 import {cookieDefaultAttributes} from '../../../constants.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
