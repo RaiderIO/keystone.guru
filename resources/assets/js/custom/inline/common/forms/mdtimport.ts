@@ -181,6 +181,9 @@ export class CommonFormsMdtImport extends InlineCode {
         this.$warnings.html('');
         this.$errors.html('');
 
+        this.$importAsThisWeek.prop('checked', false);
+        this.$importAsThisWeekContainer.hide();
+
         this.$submitBtn.prop('disabled', true);
         this.$resetBtn.hide();
     }
