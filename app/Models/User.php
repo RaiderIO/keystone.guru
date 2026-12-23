@@ -94,6 +94,8 @@ use UnexpectedValueException;
  * @property Dungeon|null               $dungeon
  * @property PatreonAdFreeGiveaway|null $patreonAdFreeGiveaway
  * @property PatreonAdFreeGiveaway|null $activePatreonAdFreeGiveaway
+ * @property UserBattleNetAccount|null  $battleNetAccount
+ * @property UserCharacter|null         $publicCharacter
  *
  * @property bool $is_admin
  *
@@ -118,6 +120,7 @@ use UnexpectedValueException;
  * @property EloquentCollection<int, Tag>                              $tags
  * @property EloquentCollection<int, UserIpAddress>                    $ipAddresses
  * @property EloquentCollection<int, UserSocialLink>                   $socialLinks
+ * @property EloquentCollection<int, UserCharacter>                    $characters
  * @property EloquentCollection<int, UserPinnedDungeonRoute>           $pinnedDungeonRoutes
  * @property EloquentCollection<int, UserPinnedDungeonRouteCollection> $pinnedDungeonRouteCollections
  * @property EloquentCollection<int, DungeonRouteCollection>           $dungeonRouteCollections
@@ -375,6 +378,28 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
     public function socialLinks(): HasMany
     {
         return $this->hasMany(UserSocialLink::class);
+    }
+
+    /** @return HasOne<UserBattleNetAccount, $this> */
+    public function battleNetAccount(): HasOne
+    {
+        return $this->hasOne(UserBattleNetAccount::class);
+    }
+
+    /** @return HasMany<UserCharacter, $this> */
+    public function characters(): HasMany
+    {
+        return $this->hasMany(UserCharacter::class);
+    }
+
+    /**
+     * The one character this user chose to show publicly.
+     *
+     * @return HasOne<UserCharacter, $this>
+     */
+    public function publicCharacter(): HasOne
+    {
+        return $this->hasOne(UserCharacter::class, 'public_user_id');
     }
 
     /** @return HasMany<UserPinnedDungeonRoute, $this> */
@@ -726,6 +751,9 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
         $user->iconFile()->get()->each(static fn(File $file) => $file->delete());
 
         $user->socialLinks()->delete();
+        $user->characters()->delete();
+        // Through the model: UserBattleNetAccount::deleting removes every character on the account, whoever it belongs to
+        $user->battleNetAccount()->first()?->delete();
         $user->pinnedDungeonRoutes()->delete();
         $user->pinnedDungeonRouteCollections()->delete();
         $user->ipAddresses()->delete();
