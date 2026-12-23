@@ -1,0 +1,268 @@
+import {ThumbnailRefresh} from '../../dungeonroute/discover/thumbnailrefresh.ts';
+import {InlineCode} from '../../inlinecode.ts';
+import {defaultAjaxErrorFn, refreshTooltips} from '../../layouts/app.ts';
+import type {AgreedRouteContext} from './agreedroutechanges.ts';
+import {AgreedRouteDialog} from './agreedroutedialog.ts';
+
+export interface TeamEditTabsOverviewOptions {
+    overviewUrl: string;
+    agreedRouteUrl: string;
+    tabSelector: string;
+    rootSelector: string;
+    statusSelector: string;
+    contentSelector: string;
+    choiceSelector: string;
+    levelsSelector: string;
+    answerSelector: string;
+    answerHeadingSelector: string;
+    addRoutesSelector: string;
+    headerAddRoutesSelector: string;
+    agreeSelector: string;
+    dialogSelector: string;
+}
+
+/**
+ * The lineup, dungeon and key level are links to this page with that choice in the address. The server renders the
+ * answer, here only the content of the tab is replaced instead of the whole page.
+ */
+export class TeamEditTabsOverview extends InlineCode {
+    declare options: TeamEditTabsOverviewOptions;
+    declare _dialog: AgreedRouteDialog;
+    declare _thumbnailRefresh: ThumbnailRefresh;
+    declare _request: JQuery.jqXHR | null;
+    declare _shownSearch: string;
+    declare _dialogOpenerId: string;
+
+    constructor(id: string, bladePath: string, options: TeamEditTabsOverviewOptions) {
+        super(id, bladePath, options);
+
+        this._dialog = new AgreedRouteDialog({
+            dialogSelector: options.dialogSelector,
+            agreedRouteUrl: options.agreedRouteUrl,
+            onChanged: () => this.reload(),
+            onHidden: () => this._focus(this._dialogOpenerId),
+        });
+        this._dialogOpenerId = '';
+        this._thumbnailRefresh = new ThumbnailRefresh();
+        this._request = null;
+        this._shownSearch = '';
+    }
+
+    activate() {
+        super.activate();
+
+        this._dialog.activate();
+
+        $(this.options.rootSelector)
+            .on('click', this.options.choiceSelector, clickEvent => this._onChoiceClicked(clickEvent))
+            .on('click', this.options.addRoutesSelector, () => {
+                $(this.options.headerAddRoutesSelector).trigger('click');
+            })
+            .on('click', this.options.agreeSelector, clickEvent => this._openDialog(clickEvent.currentTarget as HTMLElement));
+
+        window.addEventListener('popstate', () => this._onPopState());
+        // Routes can have been added, removed or published on the other tabs
+        $(this.options.tabSelector).on('shown.bs.tab', () => this.reload());
+
+        this._onContentShown();
+        this._replaceAddress();
+        this._showLevel('center');
+    }
+
+    /**
+     * Shows the current choice again, with what changed on the server since.
+     */
+    reload() {
+        this._load(this._shownSearch, () => this._replaceAddress());
+    }
+
+    /**
+     * @private
+     */
+    _onChoiceClicked(clickEvent: JQuery.TriggeredEvent) {
+        // Leave opening a link in another tab or window to the browser
+        if (clickEvent.ctrlKey || clickEvent.metaKey || clickEvent.shiftKey || clickEvent.altKey) {
+            return;
+        }
+        clickEvent.preventDefault();
+
+        let choice = clickEvent.currentTarget as HTMLAnchorElement;
+        let search = new URL(choice.href).search;
+        if (search === this._shownSearch) {
+            this._request?.abort();
+            return;
+        }
+
+        this._load(search, () => {
+            history.pushState(null, '', location.pathname + this._shownSearch);
+            this._scrollToAnswer();
+        }, choice);
+    }
+
+    /**
+     * @private
+     */
+    _onPopState() {
+        // Also fires for a link to an element on this page
+        if (location.search === this._shownSearch) {
+            this._request?.abort();
+            return;
+        }
+
+        this._load(location.search, () => this._replaceAddress());
+
+        let tabs = Array.from(document.querySelectorAll<HTMLElement>('[data-bs-toggle="tab"]'));
+        let tab = tabs.find(tab => tab.getAttribute('href') === location.hash) ?? document.querySelector(this.options.tabSelector);
+        bootstrap.Tab.getOrCreateInstance(tab!).show();
+    }
+
+    /**
+     * @param choice The link to mark as chosen while its answer is on its way
+     * @private
+     */
+    _load(search: string, onShown: () => void, choice: HTMLAnchorElement | null = null) {
+        this._request?.abort();
+
+        let $root = $(this.options.rootSelector);
+        let previousChoice = choice?.closest('ul')?.querySelector('[aria-current]') ?? null;
+        let markChoice = (chosen: Element | null, other: Element | null) => {
+            other?.removeAttribute('aria-current');
+            chosen?.setAttribute('aria-current', 'true');
+        };
+        if (choice !== null) {
+            markChoice(choice, previousChoice);
+        }
+        $root.attr('aria-busy', 'true');
+
+        let request = $.ajax({
+            type: 'GET',
+            url: this.options.overviewUrl + search,
+            dataType: 'html',
+            success: html => {
+                let $content = $('<div>').append($.parseHTML(html)).find(this.options.contentSelector);
+                if ($content.length === 0) {
+                    // Somebody whose session ended gets the login page
+                    location.reload();
+                    return;
+                }
+
+                this._show($content);
+                onShown();
+            },
+            error: (xhr: JQuery.jqXHR, textStatus: string, errorThrown: string) => {
+                if (choice !== null) {
+                    markChoice(previousChoice, choice);
+                }
+                defaultAjaxErrorFn(xhr, textStatus, errorThrown);
+            },
+            complete: () => {
+                // An aborted request has a newer one in its place
+                if (this._request === request) {
+                    this._request = null;
+                    $root.attr('aria-busy', 'false');
+                }
+            },
+        });
+        this._request = request;
+    }
+
+    /**
+     * @private
+     */
+    _show($content: JQuery) {
+        let $root = $(this.options.rootSelector);
+        let scrollLeft = $root.find(this.options.levelsSelector).scrollLeft() ?? 0;
+        let focused = document.activeElement;
+        let focusedId = focused !== null && $root[0]?.contains(focused) ? focused.id : '';
+
+        $root.empty().append($content);
+        $root.find(this.options.levelsSelector).scrollLeft(scrollLeft);
+        this._showLevel('nearest');
+        if (focusedId !== '') {
+            this._focus(focusedId);
+        }
+
+        this._onContentShown();
+        $(this.options.statusSelector).text($(this.options.answerHeadingSelector).toArray()
+            .map(heading => (heading.textContent ?? '').trim().replace(/\s+/g, ' '))
+            .join(': '));
+    }
+
+    /**
+     * The new content may lack the element, such as the button of an agreed route that does not exist any more.
+     * @private
+     */
+    _focus(id: string) {
+        let element = document.getElementById(id) ?? document.querySelector<HTMLElement>(this.options.answerSelector);
+        element?.focus({preventScroll: true});
+    }
+
+    /**
+     * @private
+     */
+    _onContentShown() {
+        let url = $(this.options.rootSelector).find(this.options.contentSelector).attr('data-url');
+        this._shownSearch = url === undefined ? location.search : new URL(url, location.href).search;
+
+        this._thumbnailRefresh.refreshHandlers();
+        refreshTooltips();
+    }
+
+    /**
+     * Puts what is shown in the address, so that it can be shared: it may come from what this page remembers, or be the
+     * nearest thing to an outdated link.
+     * @private
+     */
+    _replaceAddress() {
+        history.replaceState(history.state, '', location.pathname + this._shownSearch + location.hash);
+    }
+
+    /**
+     * On a phone the answer starts below the choices, partly off the screen. Scrolls no further than it takes to show it.
+     * @private
+     */
+    _scrollToAnswer() {
+        document.querySelector(this.options.answerSelector)?.scrollIntoView({
+            block: 'nearest',
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
+    }
+
+    /**
+     * On a phone the levels are a strip that scrolls sideways.
+     * @private
+     */
+    _showLevel(position: 'center' | 'nearest') {
+        let levels = document.querySelector<HTMLElement>(`${this.options.rootSelector} ${this.options.levelsSelector}`);
+        let level = levels?.querySelector<HTMLElement>('[aria-current]') ?? null;
+        if (levels === null || level === null) {
+            return;
+        }
+
+        let start = level.getBoundingClientRect().left - levels.getBoundingClientRect().left + levels.scrollLeft;
+        let end = start + level.offsetWidth;
+        if (position === 'center') {
+            levels.scrollLeft = (start + end - levels.clientWidth) / 2;
+        } else if (start < levels.scrollLeft) {
+            levels.scrollLeft = start;
+        } else if (end > levels.scrollLeft + levels.clientWidth) {
+            levels.scrollLeft = end - levels.clientWidth;
+        }
+    }
+
+    /**
+     * @private
+     */
+    _openDialog(button: HTMLElement) {
+        let context = $(this.options.rootSelector).find(this.options.contentSelector).attr('data-context');
+        let agreedRouteId = button.dataset.agreedRouteId;
+
+        this._dialogOpenerId = button.id;
+        this._dialog.open({
+            publicKey: button.dataset.publicKey!,
+            title: button.dataset.title!,
+            levels: {min: parseInt(button.dataset.levelMin!), max: parseInt(button.dataset.levelMax!)},
+            agreedRouteId: agreedRouteId === undefined ? null : parseInt(agreedRouteId),
+        }, (JSON.parse(context!) as AgreedRouteContext));
+    }
+}

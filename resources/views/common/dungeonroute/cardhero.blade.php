@@ -6,6 +6,7 @@ use App\Models\Laratrust\Role;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
+use Illuminate\Contracts\Support\Htmlable;
 
 /**
  * @var CacheServiceInterface                    $cacheService
@@ -16,6 +17,10 @@ use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
  * @var boolean                                   $cache
  * @var DungeonRouteEnemyForcesPageResolver|null  $pullForcesResolver Batches the per-pull enemy
  *      forces query for every card on the page instead of one per card - see overview.blade.php.
+ * @var Htmlable|null                             $status Takes the place of the archetype label and of the route's own
+ *      key levels. Not part of the cache key, so only with $cache = false.
+ * @var bool                                      $showOpenButton Not part of the cache key either.
+ * @var bool                                      $alwaysShowEnemyForces Also when they are fine. Not part of the cache key either.
  */
 
 $archetype ??= null;
@@ -24,6 +29,9 @@ $archetype ??= null;
 $heroRank ??= null;
 $isAdmin   = Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
 $pullForcesResolver ??= null;
+$status                ??= null;
+$showOpenButton        ??= false;
+$alwaysShowEnemyForces ??= false;
 // Generate a unique string so each card on the page has a stable, unique id
 $uniqueString = uniqid();
 ?>
@@ -38,6 +46,9 @@ use (
     $isAdmin,
     $__env,
     $pullForcesResolver,
+    $status,
+    $showOpenButton,
+    $alwaysShowEnemyForces,
 )
 
 {
@@ -55,8 +66,9 @@ use (
         ? $pullForcesResolver->forRoute($dungeonroute)
         : app(DungeonRouteKillZoneServiceInterface::class)->getEnemyForcesPerKillZone($dungeonroute);
     // The key-level chip is only meaningful when the route deviates from the season's catch-all range
-    $showLevel = $dungeonroute->level_min !== $dungeonroute->season?->key_level_min
-        || $dungeonroute->level_max !== $dungeonroute->season?->key_level_max;
+    $showLevel = $status === null && ($dungeonroute->level_min !== $dungeonroute->season?->key_level_min
+        || $dungeonroute->level_max !== $dungeonroute->season?->key_level_max);
+    $viewUrl = route('dungeonroute.view', ['dungeon' => $dungeonroute->dungeon, 'dungeonroute' => $dungeonroute, 'title' => $dungeonroute->getTitleSlug()]);
     // An archetype maps onto a Raider.IO weekly-route tag; a null archetype is a promoted community
     // route, labelled by its popularity rank ("#1 community route") when one is provided.
     $eyebrow = $archetype === null
@@ -75,9 +87,13 @@ use (
     <div class="d-flex flex-column h-100 hero_scrim">
         <div class="row g-0 p-3 hero_top align-items-start">
             <div class="col">
-                <div class="hero_eyebrow text-uppercase">
-                    {{ $eyebrow }}
-                </div>
+                @if( $status !== null )
+                    {{ $status }}
+                @else
+                    <div class="hero_eyebrow text-uppercase">
+                        {{ $eyebrow }}
+                    </div>
+                @endif
             </div>
             <div class="col-auto ps-2 d-flex align-items-center">
                 @if( !$dungeonroute->mappingVersion->isLatestForDungeon() )
@@ -85,13 +101,13 @@ use (
                        title="{{ __('view_common.dungeonroute.card.outdated_mapping_version') }}"
                        data-bs-toggle="tooltip"></i>
                 @endif
-                <button id="route_menu_button_{{ $dungeonroute->public_key }}"
+                <button id="route_menu_button_hero_{{ $dungeonroute->public_key }}"
                         class="btn btn-sm menu_actions_btn py-0"
                         data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     <i class="fas fa-ellipsis-v"></i>
                 </button>
                 <div class="dropdown-menu dropdown-menu-end"
-                     aria-labelledby="route_menu_button_{{ $dungeonroute->public_key }}">
+                     aria-labelledby="route_menu_button_hero_{{ $dungeonroute->public_key }}">
                     <a class="dropdown-item" href="#" data-bs-toggle="modal"
                        data-bs-target="#userreport_dungeonroute_modal"
                        data-publickey="{{ $dungeonroute->public_key }}">
@@ -114,7 +130,7 @@ use (
             <div class="col">
                 <h3 class="mb-1 hero_title">
                     {{-- The title clamps to two lines (see discover.css); the attribute keeps the full text reachable --}}
-                    <a href="{{ route('dungeonroute.view', ['dungeon' => $dungeonroute->dungeon, 'dungeonroute' => $dungeonroute, 'title' => $dungeonroute->getTitleSlug()]) }}"
+                    <a href="{{ $viewUrl }}"
                        title="{{ $dungeonroute->title }}">
                         {{ $dungeonroute->title }}
                     </a>
@@ -142,6 +158,10 @@ use (
                 @if( $enemyForcesWarning )
                     <span class="hero_enemy_forces text-warning me-3">
                         <i class="fas fa-exclamation-triangle"></i> {{ sprintf('%s%%', $enemyForcesPercentage) }}
+                    </span>
+                @elseif( $alwaysShowEnemyForces )
+                    <span class="hero_enemy_forces me-3">
+                        {{ __('view_common.dungeonroute.cardhero.enemy_forces', ['percentage' => $enemyForcesPercentage]) }}
                     </span>
                 @endif
                 @if( $ratingCount > 0 )
@@ -173,6 +193,14 @@ use (
                 </span>
             </div>
         </div>
+
+        @if( $showOpenButton )
+            <div class="px-3 pb-3">
+                <a href="{{ $viewUrl }}" class="btn btn-accent hero_open">
+                    {{ __('view_common.dungeonroute.cardhero.open_route') }}
+                </a>
+            </div>
+        @endif
     </div>
 </div>
 

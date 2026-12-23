@@ -9,6 +9,7 @@ use App\Models\KillZone\KillZoneEnemy;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcClassification;
 use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\HtmlString;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -421,5 +422,43 @@ final class CardHeroTest extends PublicTestCase
         KillZoneEnemy::query()->whereIn('kill_zone_id', $dungeonroute->killZones()->pluck('id'))->delete();
         $dungeonroute->killZones()->delete();
         $dungeonroute->delete();
+    }
+
+    #[Test]
+    public function render_givenStatusAndOpenButton_returnsThemOnlyWhenAskedFor(): void
+    {
+        // Arrange
+        $dungeonroute = DungeonRoute::factory()->create();
+        $dungeonroute->load(['season', 'mappingVersion']);
+        $dungeonroute->level_min = 7;
+        $dungeonroute->level_max = 9;
+        // Nothing to warn about
+        $dungeonroute->getMappingVersionOrFail()->enemy_forces_required = 100;
+        $dungeonroute->enemy_forces                                     = 100;
+        $enemyForces                                                    = __('view_common.dungeonroute.cardhero.enemy_forces', ['percentage' => 100]);
+        $render                                                         = static fn(array $options): string => view('common.dungeonroute.cardhero', array_merge([
+            'dungeonroute' => $dungeonroute,
+            'archetype'    => 'pug_friendly',
+            'cache'        => false,
+        ], $options))->render();
+
+        try {
+            // Act
+            $html         = $render(['status' => new HtmlString('<b>The status</b>'), 'showOpenButton' => true, 'alwaysShowEnemyForces' => true]);
+            $standardHtml = $render([]);
+
+            // Assert
+            $this->assertStringContainsString('<b>The status</b>', $html);
+            $this->assertStringContainsString('hero_open', $html);
+            $this->assertStringContainsString($enemyForces, $html);
+            $this->assertStringNotContainsString('hero_eyebrow', $html);
+            $this->assertStringNotContainsString('hero_level', $html);
+            $this->assertStringContainsString('hero_eyebrow', $standardHtml);
+            $this->assertStringContainsString('hero_level', $standardHtml);
+            $this->assertStringNotContainsString('hero_open', $standardHtml);
+            $this->assertStringNotContainsString($enemyForces, $standardHtml);
+        } finally {
+            $dungeonroute->delete();
+        }
     }
 }

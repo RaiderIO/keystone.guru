@@ -1,28 +1,49 @@
 <?php
 
 use App\Models\Team;
+use App\Service\Team\Dtos\TeamOverview;
 
 /**
- * @var Team $team
- * @var int  $visibleRouteCount
+ * @var Team              $team
+ * @var TeamOverview|null $teamOverview
+ * @var string            $inlineId
+ * @var bool              $userCanAddRoute
+ * @var bool              $userCanManageAgreedRoutes
  */
 ?>
+@include('common.general.inline', ['path' => 'team/edittabs/overview', 'id' => $inlineId, 'options' => [
+    'overviewUrl' => route('ajax.team.overview', ['team' => $team->public_key]),
+    'agreedRouteUrl' => route('ajax.team.agreedroute.create', ['team' => $team->public_key]),
+    'tabSelector' => '#overview_tab',
+    'rootSelector' => '#team_overview',
+    'statusSelector' => '#team_overview_status',
+    'contentSelector' => '.team_overview_content',
+    'choiceSelector' => '.team_overview_choice',
+    'levelsSelector' => '.team_overview_levels',
+    'answerSelector' => '#team_overview_answer',
+    'answerHeadingSelector' => '#team_overview_answer :is(h2, h3)',
+    'addRoutesSelector' => '.team_overview_add_routes',
+    'headerAddRoutesSelector' => '#add_route_btn',
+    'agreeSelector' => '.team_overview_agree',
+    'dialogSelector' => '#team_agree_modal',
+]])
+
 <div class="tab-pane fade show active" id="overview" role="tabpanel" aria-labelledby="overview_tab">
-    <div class="row g-3">
-        @foreach([
-            'routes' => [__('view_team.edittabs.overview.routes'), $visibleRouteCount],
-            'members' => [__('view_team.edittabs.overview.members'), $team->teamUsers->count()],
-        ] as $target => [$text, $count])
-            <div class="col-sm-6">
-                <div class="card text-center">
-                    <div class="card-header">
-                        {{ $text }}
-                    </div>
-                    <div class="card-body">
-                        <div class="h1">{{ $count }}</div>
-                    </div>
-                </div>
-            </div>
-        @endforeach
+    <div id="team_overview" class="team_overview" aria-busy="false">
+        @include('team.overview.content', [
+            'team' => $team,
+            'teamOverview' => $teamOverview,
+            'userCanAddRoute' => $userCanAddRoute,
+            'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
+        ])
     </div>
+    <div id="team_overview_status" class="visually-hidden" role="status"></div>
 </div>
+
+@if($userCanManageAgreedRoutes && $teamOverview !== null)
+    @include('team.overview.agreemodal', ['season' => $teamOverview->season])
+@endif
+
+@component('common.general.modal', ['id' => 'userreport_dungeonroute_modal'])
+    @include('common.modal.userreport.dungeonroute')
+@endcomponent

@@ -1,0 +1,258 @@
+import {TeamEditTabsOverview} from './overview.ts';
+
+const PAGE = '/team/abc-club';
+const OPTIONS = {
+    overviewUrl: '/ajax/team/abc/overview',
+    agreedRouteUrl: '/ajax/team/abc/agreedroute',
+    tabSelector: '#overview_tab',
+    rootSelector: '#team_overview',
+    statusSelector: '#team_overview_status',
+    contentSelector: '.team_overview_content',
+    choiceSelector: '.team_overview_choice',
+    levelsSelector: '.team_overview_levels',
+    answerSelector: '#team_overview_answer',
+    answerHeadingSelector: '#team_overview_answer h2',
+    addRoutesSelector: '.team_overview_add_routes',
+    headerAddRoutesSelector: '#add_route_btn',
+    agreeSelector: '.team_overview_agree',
+    dialogSelector: '#team_agree_modal',
+};
+
+/**
+ * @param {number} level
+ * @returns {string} The content of the overview for that level
+ */
+function content(level) {
+    const levels = [5, 6, 7].map(choice =>
+        `<li><a id="level_${choice}" class="team_overview_choice" href="${PAGE}?level=${choice}"${choice === level ? ' aria-current="true"' : ''}>${choice}</a></li>`);
+
+    return `<div class="team_overview_content" data-url="${PAGE}?level=${level}" data-context='{"lineup":null,"agreedRoutes":[]}'>
+        <ul class="team_overview_levels">${levels.join('')}</ul>
+        <section id="team_overview_answer" tabindex="-1"><h2>Level ${level}</h2></section>
+        <button class="team_overview_add_routes"></button>
+        <button id="agree_1" class="team_overview_agree" data-public-key="key" data-title="Route" data-level-min="6" data-level-max="8"></button>
+    </div>`;
+}
+
+describe('TeamEditTabsOverview', () => {
+    let previousGlobals;
+    let requests;
+    let tabShow;
+    let overview;
+    let popStateListener;
+
+    beforeEach(() => {
+        previousGlobals = {$: globalThis.$, bootstrap: globalThis.bootstrap, isMobile: globalThis.isMobile};
+        const jQuery = require('jquery');
+        globalThis.$ = jQuery;
+        globalThis.isMobile = () => true;
+        tabShow = vi.fn();
+        globalThis.bootstrap = {
+            Tab: {getOrCreateInstance: tab => ({show: () => tabShow(tab.id)})},
+            Tooltip: {getInstance: () => null, getOrCreateInstance: () => ({})},
+            Modal: {getOrCreateInstance: () => ({show: vi.fn(), hide: vi.fn()})},
+        };
+        Element.prototype.scrollIntoView = vi.fn();
+        globalThis.matchMedia = () => ({matches: false});
+
+        requests = [];
+        vi.spyOn(jQuery, 'ajax').mockImplementation(settings => {
+            const request = {
+                settings,
+                abort: vi.fn(() => {
+                    settings.error(request, 'abort', 'abort');
+                    settings.complete(request, 'abort');
+                }),
+                succeed: html => {
+                    settings.success(html);
+                    settings.complete(request, 'success');
+                },
+            };
+            requests.push(request);
+
+            return request;
+        });
+
+        history.replaceState(null, '', PAGE);
+        document.body.innerHTML = `
+            <a id="overview_tab" data-bs-toggle="tab" href="#overview"></a><a id="routes_tab" data-bs-toggle="tab" href="#routes"></a>
+            <button id="add_route_btn"></button>
+            <div id="team_overview" aria-busy="false">${content(5)}</div><div id="team_overview_status"></div>`;
+        const addEventListener = vi.spyOn(window, 'addEventListener');
+        overview = new TeamEditTabsOverview('team_edit_overview', 'team/edittabs/overview', OPTIONS);
+        overview.activate();
+        popStateListener = addEventListener.mock.calls.find(([type]) => type === 'popstate')[1];
+    });
+
+    afterEach(() => {
+        window.removeEventListener('popstate', popStateListener);
+        Object.assign(globalThis, previousGlobals);
+        delete Element.prototype.scrollIntoView;
+        delete globalThis.matchMedia;
+        document.body.innerHTML = '';
+        history.replaceState(null, '', '/');
+    });
+
+    /**
+     * @param {string} selector
+     * @param {MouseEventInit} options
+     * @returns {boolean} Whether the browser follows the link
+     */
+    function click(selector, options = {}) {
+        const event = new MouseEvent('click', {bubbles: true, cancelable: true, ...options});
+        // jsdom cannot navigate
+        document.addEventListener('click', clickEvent => {
+            clickEvent.isFollowed = !clickEvent.defaultPrevented;
+            clickEvent.preventDefault();
+        }, {once: true});
+        document.querySelector(selector).dispatchEvent(event);
+
+        return event.isFollowed;
+    }
+
+    /**
+     * @returns {string[]}
+     */
+    function chosen() {
+        return [...document.querySelectorAll('[aria-current]')].map(choice => choice.id);
+    }
+
+    it('activate_givenAnAddressWithoutAChoice_putsWhatIsShownInTheAddress', () => {
+        // Assert
+        expect(location.search).toBe('?level=5');
+        expect(requests).toHaveLength(0);
+    });
+
+    it('choice_givenAClick_showsItsAnswerAndAddsItToTheHistory', () => {
+        // Arrange
+        const pushState = vi.spyOn(history, 'pushState');
+        document.querySelector('#level_7').focus();
+
+        // Act
+        const isFollowed = click('#level_7');
+        const whileLoading = [chosen(), document.querySelector('#team_overview').getAttribute('aria-busy'), location.search];
+        requests[0].succeed(content(7));
+
+        // Assert
+        expect(isFollowed).toBe(false);
+        expect(requests[0].settings.url).toBe('/ajax/team/abc/overview?level=7');
+        expect(whileLoading).toEqual([['level_7'], 'true', '?level=5']);
+        expect(chosen()).toEqual(['level_7']);
+        expect(document.querySelector('#team_overview').getAttribute('aria-busy')).toBe('false');
+        expect(pushState).toHaveBeenCalledTimes(1);
+        expect(location.search).toBe('?level=7');
+        expect(document.querySelector('#team_overview_status').textContent).toBe('Level 7');
+        expect(document.activeElement.id).toBe('level_7');
+    });
+
+    it('choice_givenAModifierKey_leavesTheLinkToTheBrowser', () => {
+        // Act
+        const isFollowed = click('#level_7', {ctrlKey: true});
+
+        // Assert
+        expect(isFollowed).toBe(true);
+        expect(requests).toHaveLength(0);
+    });
+
+    it('choice_givenAnotherOneBeforeTheAnswer_showsOnlyTheLast', () => {
+        // Arrange
+        click('#level_6');
+
+        // Act
+        click('#level_7');
+        const whileLoading = chosen();
+        requests[1].succeed(content(7));
+
+        // Assert
+        expect(requests[0].abort).toHaveBeenCalledTimes(1);
+        expect(whileLoading).toEqual(['level_7']);
+        expect(location.search).toBe('?level=7');
+    });
+
+    it('choice_givenTheShownOneAgain_staysThere', () => {
+        // Arrange
+        click('#level_6');
+
+        // Act
+        click('#level_5');
+
+        // Assert
+        expect(requests).toHaveLength(1);
+        expect(requests[0].abort).toHaveBeenCalledTimes(1);
+        expect(chosen()).toEqual(['level_5']);
+    });
+
+    it('popstate_givenAnEarlierChoice_showsItAndTheOverviewTab', () => {
+        // Arrange
+        const pushState = vi.spyOn(history, 'pushState');
+        history.replaceState(null, '', `${PAGE}?level=6`);
+
+        // Act
+        window.dispatchEvent(new PopStateEvent('popstate'));
+        requests[0].succeed(content(6));
+
+        // Assert
+        expect(requests[0].settings.url).toBe('/ajax/team/abc/overview?level=6');
+        expect(chosen()).toEqual(['level_6']);
+        expect(tabShow).toHaveBeenCalledExactlyOnceWith('overview_tab');
+        expect(pushState).not.toHaveBeenCalled();
+    });
+
+    it('popstate_givenTheShownChoice_dropsTheOneOnItsWay', () => {
+        // Arrange
+        click('#level_6');
+
+        // Act
+        window.dispatchEvent(new PopStateEvent('popstate'));
+
+        // Assert
+        expect(requests).toHaveLength(1);
+        expect(requests[0].abort).toHaveBeenCalledTimes(1);
+    });
+
+    it('tab_givenItIsShownAgain_loadsWhatChangedElsewhere', () => {
+        // Act
+        $('#overview_tab').trigger('shown.bs.tab');
+        requests[0]?.succeed(content(5).replace('Level 5', 'Level 5, changed'));
+
+        // Assert
+        expect(requests.map(request => request.settings.url)).toEqual(['/ajax/team/abc/overview?level=5']);
+        expect(document.querySelector('#team_overview_answer').textContent).toBe('Level 5, changed');
+    });
+
+    it('addRoutes_givenAClick_opensTheDrawerOfTheHeader', () => {
+        // Arrange
+        const opened = vi.fn();
+        document.querySelector('#add_route_btn').addEventListener('click', opened);
+
+        // Act
+        click('.team_overview_add_routes');
+
+        // Assert
+        expect(opened).toHaveBeenCalledTimes(1);
+    });
+
+    it('agree_givenAClick_opensTheDialogAndGetsTheFocusBack', () => {
+        // Arrange
+        const open = vi.spyOn(overview._dialog, 'open').mockImplementation(() => undefined);
+
+        // Act
+        click('#agree_1');
+        overview._dialog._options.onHidden();
+
+        // Assert
+        expect(open).toHaveBeenCalledExactlyOnceWith(
+            {publicKey: 'key', title: 'Route', levels: {min: 6, max: 8}, agreedRouteId: null},
+            {lineup: null, agreedRoutes: []},
+        );
+        expect(document.activeElement.id).toBe('agree_1');
+    });
+
+    it('focus_givenTheButtonIsGone_goesToTheAnswer', () => {
+        // Act
+        overview._focus('agree_2');
+
+        // Assert
+        expect(document.activeElement.id).toBe('team_overview_answer');
+    });
+});

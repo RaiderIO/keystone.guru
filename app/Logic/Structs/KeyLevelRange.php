@@ -13,6 +13,11 @@ readonly class KeyLevelRange
     ) {
     }
 
+    public function getLabel(): string
+    {
+        return $this->min === $this->max ? sprintf('+%d', $this->min) : sprintf('+%d – +%d', $this->min, $this->max);
+    }
+
     public function contains(int $keyLevel): bool
     {
         return $keyLevel >= $this->min && $keyLevel <= $this->max;

@@ -429,6 +429,103 @@
     }
 }
 
+/* The leaderboard in a column of ~400-600px, too narrow for the row's one-line desktop layout. The row becomes a tile:
+   the thumbnail spans the row's full height, the title sits beside it and the stats wrap underneath in the same
+   text column. !important beats the row template's .d-flex/.align-items-center utilities and the me-3 margins. */
+.dungeonroute_leaderboard_narrow .card_dungeonroute.leaderboard_row {
+    position: relative;
+}
+
+/* The position rides on the thumbnail's corner, giving its column to the title. Dark scrim and white text in
+   every theme: it sits on route imagery, not on the card surface. */
+.dungeonroute_leaderboard_narrow .card_dungeonroute.leaderboard_row .leaderboard_rank {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.5rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 0.375rem;
+    border-radius: 0.25rem;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: #fff !important;
+    font-size: 0.8125rem;
+    pointer-events: none;
+}
+
+.dungeonroute_leaderboard_narrow .card_dungeonroute.leaderboard_row .leaderboard_row_inner {
+    display: grid !important;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    grid-template-areas:
+        "thumbnail main actions"
+        "thumbnail stats stats";
+    gap: 0.375rem 0.75rem;
+    align-items: start !important;
+    min-width: 0;
+}
+
+.dungeonroute_leaderboard_narrow .card_dungeonroute.leaderboard_row .leaderboard_thumbnail {
+    grid-area: thumbnail;
+    align-self: stretch;
+    width: 96px;
+    height: auto;
+    min-height: 60px;
+    max-height: 96px;
+    margin-right: 0;
+}
+
+.dungeonroute_leaderboard_narrow .card_dungeonroute.leaderboard_row .leaderboard_main {
+    grid-area: main;
+}
+
+.dungeonroute_leaderboard_narrow .card_dungeonroute.leaderboard_row .leaderboard_actions {
+    grid-area: actions;
+}
+
+/* The row's fixed stat slots, packed from the right: always-present stats hold the bottom line and the rarer ones
+   wrap onto a line above, so each stat stays in the same column down the dungeon's list */
+.dungeonroute_leaderboard_narrow .card_dungeonroute.leaderboard_row .leaderboard_stats {
+    grid-area: stats;
+    align-self: end;
+    flex-direction: row-reverse;
+    flex-wrap: wrap-reverse;
+    justify-content: flex-start;
+    gap: 0.25rem 1rem;
+    margin: 0 !important;
+}
+
+.dungeonroute_leaderboard_narrow .card_dungeonroute.leaderboard_row .leaderboard_stats > * {
+    margin-right: 0 !important;
+}
+
+.dungeonroute_leaderboard_narrow .card_dungeonroute.leaderboard_row .leaderboard_views {
+    order: 1;
+}
+
+.dungeonroute_leaderboard_narrow .card_dungeonroute.leaderboard_row .leaderboard_pull_graph {
+    order: 2;
+}
+
+.dungeonroute_leaderboard_narrow .card_dungeonroute.leaderboard_row .leaderboard_level_chip {
+    order: 3;
+}
+
+.dungeonroute_leaderboard_narrow .card_dungeonroute.leaderboard_row .leaderboard_favorites {
+    order: 4;
+}
+
+.dungeonroute_leaderboard_narrow .card_dungeonroute.leaderboard_row .leaderboard_rating {
+    order: 5;
+}
+
+.dungeonroute_leaderboard_narrow .card_dungeonroute.leaderboard_row .leaderboard_enemy_forces {
+    order: 6;
+}
+
 /** Thumbnail carousel (#3595) */
 @media (min-width: 1200px) {
     /* Container is required for the page load to have a proper width */

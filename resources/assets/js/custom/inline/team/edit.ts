@@ -2,6 +2,7 @@ import type {Api, ColumnOptions} from 'datatables.net';
 import {copyToClipboard, getHandlebarsDefaultVariables} from '../../util.ts';
 import {VanityKeyField} from '../../vanitykeyfield.ts';
 import {InlineCode} from '../inlinecode.ts';
+import type {TeamEditTabsOverview} from './edittabs/overview.ts';
 import {guardedAjaxClick, showConfirmYesCancel, showErrorNotification, showInfoNotification, showSuccessNotification, showWarningNotification} from '../layouts/app.ts';
 
 export interface TeamEditMember {
@@ -17,6 +18,7 @@ export interface TeamEditMember {
 }
 
 export interface TeamEditOptions {
+    overviewInlineId: string;
     routesTableInlineId: string;
     /** Null when the user may not add routes to the team. */
     routePickerInlineId: string | null;
@@ -322,6 +324,7 @@ export class TeamEdit extends InlineCode {
      */
     _refreshRoutesTable() {
         $(this.options.dungeonrouteFilterSelector).trigger('click');
+        (_inlineManager.getInlineCodeById(this.options.overviewInlineId) as TeamEditTabsOverview).reload();
     }
 
     /**

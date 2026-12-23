@@ -278,6 +278,8 @@ use App\Service\Team\TeamLineupService;
 use App\Service\Team\TeamLineupServiceInterface;
 use App\Service\Team\TeamMemberService;
 use App\Service\Team\TeamMemberServiceInterface;
+use App\Service\Team\TeamOverviewService;
+use App\Service\Team\TeamOverviewServiceInterface;
 use App\Service\Telemetry\TelemetryService;
 use App\Service\Telemetry\TelemetryServiceInterface;
 use App\Service\Translation\TranslationCatalogService;
@@ -376,6 +378,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(TeamMemberServiceInterface::class, TeamMemberService::class);
         $this->app->bind(TeamLineupServiceInterface::class, TeamLineupService::class);
         $this->app->bind(TeamAgreedRouteServiceInterface::class, TeamAgreedRouteService::class);
+        $this->app->bind(TeamOverviewServiceInterface::class, TeamOverviewService::class);
         $this->app->bind(StructuredLoggingServiceInterface::class, StructuredLoggingService::class);
         $this->app->bind(SpellServiceInterface::class, SpellService::class);
         $this->app->bind(SpellDescriptionParserInterface::class, SpellDescriptionParser::class);
