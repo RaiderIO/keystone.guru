@@ -1,0 +1,154 @@
+/* As wide as the routes table needs, with room left for the ad rails beside it on wide screens. `.container` and
+   `.nav` set the same properties in a stylesheet that loads later. */
+.theme .team_page.container {
+    max-width: 1200px;
+}
+
+/* The open tab is in the address: a full screen of margin keeps the browser from scrolling past the header to it */
+.team_page .tab-pane {
+    scroll-margin-top: 100vh;
+}
+
+.team_header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.team_header_icon {
+    flex: none;
+    align-self: flex-start;
+    width: 56px;
+    height: 56px;
+    border-radius: 0.25rem;
+    object-fit: contain;
+}
+
+/* The basis is what the text keeps before the actions move below it */
+.team_header_text {
+    flex: 1 1 16rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.team_header_description {
+    max-width: 70ch;
+    margin: 0.25rem 0 0;
+}
+
+.team_header_actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.team_header_switcher {
+    flex: 1 1 13rem;
+    min-width: 0;
+}
+
+.theme .team_tabs.nav {
+    gap: 0.25rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.5);
+    overflow-x: auto;
+}
+
+/* .theme outweighs each theme's own link rule */
+.theme .team_tab {
+    display: block;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 3px solid transparent;
+    color: var(--bs-secondary-color);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.theme .team_tab:hover,
+.theme .team_tab.active {
+    color: var(--theme-text-contrast);
+}
+
+.theme .team_tab.active {
+    border-bottom-color: var(--theme-btn-accent);
+}
+
+/* Inset: the strip scrolls, and would clip an outline drawn outside a tab */
+.team_tab:focus-visible {
+    outline: 2px solid var(--theme-btn-accent);
+    outline-offset: -2px;
+}
+
+.team_tab_count {
+    font-variant-numeric: tabular-nums;
+}
+
+.team_settings_section,
+.team_settings_section > span {
+    scroll-margin-top: calc(var(--ksg-header-height, 0px) + 1rem);
+}
+
+.team_settings_section + .team_settings_section {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(128, 128, 128, 0.5);
+}
+
+@media (max-width: 575.98px) {
+    .team_header {
+        gap: 0.75rem;
+    }
+
+    .team_header_icon {
+        width: 44px;
+        height: 44px;
+    }
+
+    /* Beside the icon, whatever the length of the description */
+    .team_header_text {
+        flex-basis: 0;
+    }
+
+    .team_header_actions {
+        flex-basis: 100%;
+    }
+
+    /* Narrow enough to stay on one line with both buttons */
+    .team_header_switcher {
+        flex-basis: 7rem;
+    }
+
+    /* All four tabs fit a phone this way */
+    .theme .team_tab {
+        padding-inline: 0.6rem;
+    }
+
+    /* DataTables pins the columns to widths that together are wider than the screen */
+    #team_members_table > colgroup > col {
+        width: auto !important;
+    }
+
+    #team_members_table td:first-child {
+        overflow-wrap: anywhere;
+    }
+
+    #team_members_table th,
+    #team_members_table td:first-child {
+        padding-inline: 0.4rem;
+    }
+}
+
+.team_header_switcher .ts-control .item {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* `nowrap` on the table makes a long title push the actions off the page */
+.team_page .routes_table .routes_table_title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

@@ -67,6 +67,63 @@ final class TeamControllerMenuSwitcherTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function edit_givenTheOnlyTeamOfTheUser_rendersNoSwitcher(): void
+    {
+        // Arrange
+        $user = null;
+        $team = null;
+
+        try {
+            $user = User::factory()->create();
+            $user->addRole(Role::ROLE_USER);
+            $team = $this->createTeam(sprintf('Only %s', substr(uniqid(), -8)));
+            TeamUser::create(['team_id' => $team->id, 'user_id' => $user->id, 'role' => TeamUserRole::Moderator]);
+
+            // Act
+            $response = $this->actingAs($user)->get(route('team.edit', $team));
+
+            // Assert
+            $response->assertOk();
+            $response->assertSee('data-bs-target="#team_invite_modal"', false);
+            $response->assertDontSee('id="selected_model_id"', false);
+        } finally {
+            TeamUser::query()->where('user_id', $user?->id)->delete();
+            $team?->delete();
+            $user?->delete();
+        }
+    }
+
+    #[Test]
+    public function edit_givenASiteAdminOutsideTheTeam_offersTheirOwnTeamsNextToThisOne(): void
+    {
+        // Arrange
+        $siteAdmin = null;
+        $ownTeam   = null;
+        $otherTeam = null;
+
+        try {
+            $siteAdmin = User::factory()->create();
+            $siteAdmin->addRole(Role::ROLE_ADMIN);
+            $ownTeam   = $this->createTeam(sprintf('Own %s', substr(uniqid(), -8)));
+            $otherTeam = $this->createTeam(sprintf('Other %s', substr(uniqid(), -8)));
+            TeamUser::create(['team_id' => $ownTeam->id, 'user_id' => $siteAdmin->id, 'role' => TeamUserRole::Member]);
+
+            // Act
+            $response = $this->actingAs($siteAdmin)->get(route('team.edit', $otherTeam));
+
+            // Assert
+            $response->assertOk();
+            $response->assertSee(sprintf('data-url="%s"', route('team.edit', $ownTeam)), false);
+            $response->assertSee(sprintf('data-url="%s"', route('team.edit', $otherTeam)), false);
+        } finally {
+            TeamUser::query()->where('user_id', $siteAdmin?->id)->delete();
+            $ownTeam?->delete();
+            $otherTeam?->delete();
+            $siteAdmin?->delete();
+        }
+    }
+
     private function createTeam(string $name): Team
     {
         return Team::create([

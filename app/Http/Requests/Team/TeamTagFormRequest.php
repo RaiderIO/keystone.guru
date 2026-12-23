@@ -19,6 +19,15 @@ class TeamTagFormRequest extends TagFormRequest
         return Gate::forUser($this->user())->inspect('manage-tags', $this->getTeam());
     }
 
+    /**
+     * The tag manager is on the settings tab of the team's page.
+     */
+    #[Override]
+    protected function getRedirectUrl(): string
+    {
+        return sprintf('%s#settings', route('team.edit', $this->getTeam()));
+    }
+
     public function getTeam(): Team
     {
         /** @var Team */

@@ -306,7 +306,7 @@ describe('TeamEdit destructive confirms', () => {
      */
     function buildContext(members) {
         return Object.assign(Object.create(TeamEdit.prototype), {
-            options: {data: members},
+            options: {data: members, teamPublicKey: 'team123'},
             _removeUserFromTeam: vi.fn(),
         });
     }
@@ -368,43 +368,166 @@ describe('TeamEdit destructive confirms', () => {
         }
     });
 
-    it('_confirmRemoveMember_givenConfirmed_removesTheMemberBehindADangerButton', () => {
-        // Arrange
-        const context = buildContext([{user_id: 1}, {user_id: 2}]);
+    /**
+     * Runs the callback with a real jQuery whose removal impact request answers with the given impact.
+     * @param {Object} impact
+     * @param {Function} callback Receives the settings of every request made so far.
+     */
+    function withRemovalImpact(impact, callback) {
+        const jQuery = require('jquery');
+        const previousJquery = globalThis.$;
+        const requests = [];
+        globalThis.$ = jQuery;
+        globalThis.lang = {get: (key, replacements) => replacements ? `${key}:${Object.values(replacements).join(',')}` : key};
+        const ajax = vi.spyOn(jQuery, 'ajax').mockImplementation((settings) => {
+            requests.push(settings);
+            settings.success(impact);
 
-        // Act
-        TeamEdit.prototype._confirmRemoveMember.call(context, 2);
-        clickYes();
-
-        // Assert
-        expect(shownConfirm()).toEqual({
-            text:     'js.remove_member_confirm_label',
-            type:     'error',
-            yesLabel: 'js.remove_member_confirm_yes',
-            ...DANGER_BUTTONS,
+            return jQuery.Deferred().resolve().promise();
         });
-        expect(context._removeUserFromTeam).toHaveBeenCalledExactlyOnceWith(2);
+
+        try {
+            callback(requests);
+        } finally {
+            ajax.mockRestore();
+            globalThis.$ = previousJquery;
+        }
+    }
+
+    it('_confirmRemoveMember_givenConfirmed_namesTheRoutesThatLeaveAndRemovesTheMemberBehindADangerButton', () => {
+        // Arrange - a name is another user's text, and the dialog renders HTML
+        const context = buildContext([{user_id: 1, name: 'Oda'}, {user_id: 2, name: '<b>Pim</b>'}]);
+
+        withRemovalImpact({route_count: 3, new_admin_name: null, disbands_team: false}, (requests) => {
+            // Act
+            TeamEdit.prototype._confirmRemoveMember.call(context, 2);
+            clickYes();
+
+            // Assert
+            expect(requests.map(request => `${request.type} ${request.url}`)).toEqual(['GET /ajax/team/team123/member/2/removalimpact']);
+            expect(shownConfirm()).toEqual({
+                text:     'js.remove_member_confirm_label:&lt;b&gt;Pim&lt;/b&gt;<br><br>js.remove_member_routes_many:3',
+                type:     'error',
+                yesLabel: 'js.remove_member_confirm_yes',
+                ...DANGER_BUTTONS,
+            });
+            expect(context._removeUserFromTeam).toHaveBeenCalledExactlyOnceWith(2);
+        });
     });
 
     it.each([
-        ['OtherMembers', [{user_id: 1}, {user_id: 2}], 'js.leave_team_confirm_label', 'js.leave_team_confirm_yes'],
-        ['NoOtherMembers', [{user_id: 1}], 'js.leave_team_disband_confirm_label', 'js.leave_team_disband_confirm_yes'],
-    ])('_confirmLeaveTeam_given%s_namesWhatLeavingDoesOnADangerButton', (name, members, expectedText, expectedYesLabel) => {
+        [
+            'NoRoutes', {route_count: 0, new_admin_name: null, disbands_team: false},
+            'js.leave_team_confirm_label', 'js.leave_team_confirm_yes',
+        ],
+        [
+            'OneRoute', {route_count: 1, new_admin_name: null, disbands_team: false},
+            'js.leave_team_confirm_label<br><br>js.leave_team_routes_one:1', 'js.leave_team_confirm_yes',
+        ],
+        [
+            'ASuccessor', {route_count: 2, new_admin_name: '<i>Oda</i>', disbands_team: false},
+            'js.leave_team_confirm_label<br><br>js.leave_team_routes_many:2<br><br>js.team_new_admin:&lt;i&gt;Oda&lt;/i&gt;', 'js.leave_team_confirm_yes',
+        ],
+        [
+            'NoOtherMembers', {route_count: 0, new_admin_name: null, disbands_team: true},
+            'js.leave_team_disband_confirm_label', 'js.leave_team_disband_confirm_yes',
+        ],
+    ])('_confirmLeaveTeam_given%s_namesWhatLeavingDoesOnADangerButton', (name, impact, expectedText, expectedYesLabel) => {
         // Arrange
-        const context = buildContext(members);
+        const context = buildContext([{user_id: 1, name: 'Pim'}]);
+
+        withRemovalImpact(impact, () => {
+            // Act
+            TeamEdit.prototype._confirmLeaveTeam.call(context, 1);
+            clickYes();
+
+            // Assert
+            expect(shownConfirm()).toEqual({
+                text:     expectedText,
+                type:     'error',
+                yesLabel: expectedYesLabel,
+                ...DANGER_BUTTONS,
+            });
+            expect(context._removeUserFromTeam).toHaveBeenCalledExactlyOnceWith(1);
+        });
+    });
+});
+
+describe('TeamEdit tabs', () => {
+    const jQuery = require('jquery');
+
+    let previousJquery;
+
+    beforeEach(() => {
+        previousJquery = globalThis.$;
+        globalThis.$ = jQuery;
+        document.body.innerHTML = `
+            <ul id="team_tabs"><li><a id="routes_tab" href="#routes">Routes <span class="count">2</span></a></li><li><a id="members_tab" href="#members"></a></li></ul>
+            <button id="dungeonroute_filter"></button>
+            <table id="routes_table"></table>`;
+        document.querySelectorAll('#team_tabs a').forEach(tab => {
+            tab.scrollIntoView = vi.fn();
+        });
+    });
+
+    afterEach(() => {
+        delete jQuery.fn.dataTable;
+        delete jQuery.fn.DataTable;
+        globalThis.$ = previousJquery;
+        document.body.innerHTML = '';
+        history.replaceState(undefined, undefined, ' ');
+    });
+
+    /**
+     * @returns {Object}
+     */
+    function buildContext() {
+        return Object.assign(Object.create(TeamEdit.prototype), {
+            options: {
+                tabsSelector: '#team_tabs',
+                routesTabSelector: '#routes_tab',
+                routesTableSelector: '#routes_table',
+                routeCountSelector: '#routes_tab .count',
+                dungeonrouteFilterSelector: '#dungeonroute_filter',
+            },
+        });
+    }
+
+    it.each([
+        ['routes', 1],
+        ['members', 0],
+    ])('_bindTabs_givenTheTab_%s_isShownByTheKeyboard_putsItInTheAddress', (tab, expectedRefreshes) => {
+        // Arrange - Bootstrap's arrow keys show a tab without clicking it
+        const adjust = vi.fn();
+        jQuery.fn.dataTable = {tables: () => ({columns: {adjust}})};
+        const filterClicked = vi.fn();
+        jQuery('#dungeonroute_filter').on('click', filterClicked);
+        TeamEdit.prototype._bindTabs.call(buildContext());
 
         // Act
-        TeamEdit.prototype._confirmLeaveTeam.call(context, 1);
-        clickYes();
+        jQuery(`#${tab}_tab`).trigger('shown.bs.tab');
 
         // Assert
-        expect(shownConfirm()).toEqual({
-            text:     expectedText,
-            type:     'error',
-            yesLabel: expectedYesLabel,
-            ...DANGER_BUTTONS,
-        });
-        expect(context._removeUserFromTeam).toHaveBeenCalledExactlyOnceWith(1);
+        expect(window.location.hash).toBe(`#${tab}`);
+        expect(filterClicked).toHaveBeenCalledTimes(expectedRefreshes);
+        expect(adjust).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+        ['NoFilter', {columns: [{search: {value: ''}}], requirements: [], tags: []}, '5'],
+        ['ADungeonFilter', {columns: [{search: {value: '12'}}], requirements: [], tags: []}, '2'],
+        ['ARequirementFilter', {columns: [{search: {value: ''}}], requirements: ['favorite'], tags: []}, '2'],
+        ['ATagFilter', {columns: [{search: {value: ''}}], requirements: [], tags: ['1']}, '2'],
+    ])('_bindRouteCount_given%s_showsTheTotalOnlyWhenEveryRouteWasCounted', (name, params, expectedCount) => {
+        // Arrange
+        jQuery.fn.DataTable = () => ({ajax: {params: () => params}, page: {info: () => ({recordsTotal: 5})}});
+        TeamEdit.prototype._bindRouteCount.call(buildContext());
+
+        // Act
+        jQuery('#routes_table').trigger('draw.dt');
+
+        // Assert
+        expect(document.querySelector('.count').textContent).toBe(expectedCount);
     });
 });
 

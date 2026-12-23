@@ -29,40 +29,42 @@ $isDarkTheme = User::isThemeDark($theme);
             {{ $tagCategoryNameMapping[$categoryId] }}
         </h5>
         <div class="row">
-            <div class="col-6 col-lg-3 fw-bold">
+            <div class="col-5 col-lg-3 fw-bold">
                 {{ __('view_common.tag.manager.name') }}
             </div>
-            <div class="col-4 col-lg-3 fw-bold">
+            <div class="col-3 col-lg-3 fw-bold">
                 {{ __('view_common.tag.manager.color') }}
             </div>
             <div class="col-lg-4 d-none d-lg-block fw-bold">
                 {{ __('view_common.tag.manager.usage') }}
             </div>
-            <div class="col-2 col-lg-2 fw-bold">
+            <div class="col-4 col-lg-2 fw-bold">
                 {{ __('view_common.tag.manager.actions') }}
             </div>
         </div>
         @foreach($categoryTags as $categoryTag)
                 <?php /** @var Tag $categoryTag */ ?>
             <div id="tag_row_{{ $categoryTag->id }}" class="row mt-1">
-                <div class="col-6 col-lg-3">
+                <div class="col-5 col-lg-3">
                     {{ html()->text('tag_name', $categoryTag->name)->id(sprintf('tag_name_%d', $categoryTag->id))->class('form-control') }}
                 </div>
-                <div class="col-4 col-lg-3 ">
+                <div class="col-3 col-lg-3 ">
                     {{ html()->input('color', 'tag_color', $categoryTag->color ?? ($isDarkTheme ? '#375a7f' : '#ebebeb'))->id(sprintf('tag_color_%d', $categoryTag->id))->class('form-control') }}
                 </div>
                 <div class="col-lg-3 d-none d-lg-block">
                     {{ sprintf('%s %s(s)', $context->getUsageCountByName($categoryTag->name), strtolower($tagCategoryNameMapping[$categoryId])) }}
                 </div>
-                <div class="col-2 col-lg-3">
-                    <div class="btn btn-primary tag_save" data-id="{{ $categoryTag->id }}">
+                <div class="col-4 col-lg-3">
+                    <button type="button" class="btn btn-primary tag_save" data-id="{{ $categoryTag->id }}"
+                            aria-label="{{ __('view_common.tag.manager.save') }}">
                         <i class="fas fa-save"></i>
                         <span class="d-none d-xl-inline"> {{ __('view_common.tag.manager.save') }} </span>
-                    </div>
-                    <div class="btn btn-danger tag_delete" data-id="{{ $categoryTag->id }}">
+                    </button>
+                    <button type="button" class="btn btn-danger tag_delete" data-id="{{ $categoryTag->id }}"
+                            aria-label="{{ __('view_common.tag.manager.delete_all') }}">
                         <i class="fas fa-trash"></i>
                         <span class="d-none d-xl-inline"> {{ __('view_common.tag.manager.delete_all') }} </span>
-                    </div>
+                    </button>
                 </div>
             </div>
         @endforeach

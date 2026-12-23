@@ -971,6 +971,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::post('/route', [AjaxTeamController::class, 'addRoutes']);
                 Route::post('/route/{dungeonroute}', [AjaxTeamController::class, 'addRoute']);
                 Route::delete('/member/{user}', [AjaxTeamController::class, 'removeMember']);
+                Route::get('/member/{user}/removalimpact', [AjaxTeamController::class, 'removalImpact'])->name('ajax.team.member.removalimpact');
                 Route::delete('/route/{dungeonroute}', [AjaxTeamController::class, 'removeRoute']);
                 Route::post('/refreshlink', [AjaxTeamController::class, 'refreshInviteLink'])->can('refresh-invite-link', 'team');
                 // Ad-free giveaway

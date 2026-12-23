@@ -569,3 +569,13 @@ div.dt-container .dt-paging .dt-paging-button.disabled, div.dt-container .dt-pag
     }
 }
 
+/* .theme outweighs each theme's own link rule: the whole row opens the route, so its title is not marked as a link */
+.theme .routes_table_title_link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.theme .routes_table_title_link:hover,
+.theme .routes_table_title_link:focus-visible {
+    text-decoration: underline;
+}

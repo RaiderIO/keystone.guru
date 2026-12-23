@@ -333,10 +333,7 @@ export class DungeonRouteTable extends InlineCode {
                 $.ajax({
                     type: 'PUT',
                     url: `/ajax/${publicKey}/scheduledPublish`,
-                    data: {
-                        published_state: $form.find('.scheduled-publish-state select').val(),
-                        publish_at: $form.find('.scheduled-publish-at').val()
-                    },
+                    data: self._getScheduledPublish($form),
                     dataType: 'json',
                     success: function () {
                         showSuccessNotification(lang.get('js.scheduled_publish_saved'));
@@ -364,16 +361,14 @@ export class DungeonRouteTable extends InlineCode {
         });
 
         self._dt.on('click', 'tbody td.clickable', function (clickEvent) {
-            let $currentTarget = $(clickEvent.currentTarget as Element);
-            let key = $currentTarget.data('publickey');
-            let authorId = parseInt($currentTarget.data('authorid'));
+            // The title is a link of its own, for the keyboard
+            if ((clickEvent.target as Element).closest('a') !== null) {
+                return;
+            }
 
-            window.open(
-                // Only link to edit page when YOU are the author of the route.
-                // Maybe you have access to edit the route through a team but we're not checking that here
-                (self._tableView!.getName() === 'profile' && authorId === self.options.currentUserId ?
-                    `/${key}/edit` : `/${key}`)
-            );
+            let $currentTarget = $(clickEvent.currentTarget as Element);
+
+            window.open(self._getRouteUrl($currentTarget.data('publickey'), parseInt($currentTarget.data('authorid'))));
         });
 
         self._dt.on('mouseenter', 'tbody tr', function () {
@@ -720,6 +715,20 @@ export class DungeonRouteTable extends InlineCode {
         }));
     }
 
+    _getScheduledPublish($form: JQuery): Record<string, any> {
+        return {
+            published_state: $form.find('select.scheduled-publish-state').val(),
+            publish_at: $form.find('.scheduled-publish-at').val(),
+        };
+    }
+
+    _getRouteUrl(publicKey: string, authorId: number): string {
+        // Only link to edit page when YOU are the author of the route.
+        // Maybe you have access to edit the route through a team but we're not checking that here
+        return this._tableView!.getName() === 'profile' && authorId === this.options.currentUserId ?
+            `/${publicKey}/edit` : `/${publicKey}`;
+    }
+
     _renderTitle(data: string, type: string, row: DungeonRouteTableRow, meta: object, showDescription: boolean): string {
         let result;
 
@@ -731,7 +740,8 @@ export class DungeonRouteTable extends InlineCode {
 
         // The template renders the composed result unescaped so that the published icon's markup
         // survives; the title is free user text and must be escaped here instead.
-        result = `${published} ${Handlebars.escapeExpression(row.title)}`;
+        let url = Handlebars.escapeExpression(this._getRouteUrl(row.public_key, row.author.id));
+        result = `${published} <a class="routes_table_title_link" href="${url}" target="_blank">${Handlebars.escapeExpression(row.title)}</a>`;
 
         let template = Handlebars.templates['dungeonroute_table_title'];
         let templateData: Record<string, any> = $.extend({}, getHandlebarsDefaultVariables(), {

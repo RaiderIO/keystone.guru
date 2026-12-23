@@ -6,6 +6,7 @@ use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use App\Repositories\Interfaces\TeamRepositoryInterface;
+use App\Service\Team\Dtos\TeamMemberRemovalImpact;
 use App\Service\Team\Exceptions\TeamMemberRemovalFailedException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -68,5 +69,19 @@ class TeamMemberService implements TeamMemberServiceInterface
         if ($team->members->isEmpty()) {
             $team->delete();
         }
+    }
+
+    public function getRemovalImpact(Team $team, User $member): TeamMemberRemovalImpact
+    {
+        $successor = $team->isUserAdmin($member)
+            ? $team->getNewAdminUponAdminAccountDeletion($member)
+            : null;
+
+        return new TeamMemberRemovalImpact(
+            $team->dungeonRoutes()->where('author_id', $member->id)->count(),
+            // A team with a second admin keeps that one, which promotes nobody
+            $successor === null || $team->isUserAdmin($successor) ? null : $successor->name,
+            $team->members()->count() === 1,
+        );
     }
 }

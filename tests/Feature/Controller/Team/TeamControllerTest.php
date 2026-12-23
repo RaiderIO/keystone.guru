@@ -10,8 +10,11 @@ use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
+use Dom\Element;
+use Dom\HTMLDocument;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -70,6 +73,7 @@ final class TeamControllerTest extends PublicTestCase
         ]);
 
         // Assert
+        $response->assertRedirect($this->settingsUrl());
         $response->assertSessionHasErrors(['description']);
         $this->assertSame('', self::freshModel($this->team)->description);
     }
@@ -130,7 +134,7 @@ final class TeamControllerTest extends PublicTestCase
             ]);
 
             // Assert
-            $response->assertOk();
+            $response->assertRedirect($this->settingsUrl());
             $this->assertSame('Changed by a moderator', self::freshModel($this->team)->description);
         } finally {
             $teamUser?->delete();
@@ -153,7 +157,8 @@ final class TeamControllerTest extends PublicTestCase
         ]);
 
         // Assert
-        $response->assertOk();
+        $response->assertRedirect($this->settingsUrl());
+        $response->assertSessionHas('status', __('controller.team.flash.team_updated'));
         $team = $this->team->fresh();
         self::assertNotNull($team);
         $this->assertSame('New description', $team->description);
@@ -393,7 +398,7 @@ final class TeamControllerTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $response->assertSee('id="team_edit_route_picker"', false);
-            $response->assertDontSee(__('view_team.edittabs.routes.add_route_no_collaborator'));
+            $response->assertSee('id="add_route_btn"', false);
         } finally {
             $teamUser?->delete();
             $collaborator?->delete();
@@ -428,63 +433,93 @@ final class TeamControllerTest extends PublicTestCase
         }
     }
 
+    /**
+     * @param list<string> $expectedTabs
+     */
     #[Test]
-    public function edit_givenATeamMemberWithoutCollaboratorRole_putsTheTooltipOnAWrapperOfTheDisabledAddRoutesButton(): void
-    {
-        // Arrange
-        $member   = null;
-        $teamUser = null;
+    #[DataProvider('tabsProvider')]
+    public function edit_givenATeamRole_rendersTheTabsAndHeaderActionsOfThatRole(
+        TeamUserRole $role,
+        array        $expectedTabs,
+        bool         $canAddRoutes,
+        bool         $invitesFromTheHeader,
+    ): void {
+        $user = null;
 
         try {
-            $member = User::factory()->create();
-            $member->addRole(Role::ROLE_USER);
-            $member->legal_agreed = true;
-            $member->save();
-            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $member->id, 'role' => TeamUserRole::Member]);
-            $this->actingAs($member);
-
-            // Act
-            $response = $this->get(route('team.edit', $this->team));
-
-            // Assert - a disabled button fires no hover events, so the tooltip must sit on an element around it
-            $response->assertOk();
-            $response->assertSeeInOrder([
-                'data-bs-toggle="tooltip"',
-                sprintf('title="%s"', e(__('view_team.edittabs.routes.add_route_no_collaborator'))),
-                'id="add_route_btn"',
-            ], false);
-            $response->assertSee('"userCanRemoveOwnRoute":true', false);
-        } finally {
-            $teamUser?->delete();
-            $member?->delete();
-        }
-    }
-
-    #[Test]
-    public function edit_givenATeamMemberWithoutCollaboratorRole_rendersADisabledAddRoutesButton(): void
-    {
-        // Arrange
-        $member   = null;
-        $teamUser = null;
-
-        try {
-            $member = User::factory()->create();
-            $member->addRole(Role::ROLE_USER);
-            $member->legal_agreed = true;
-            $member->save();
-            $teamUser = TeamUser::create(['team_id' => $this->team->id, 'user_id' => $member->id, 'role' => TeamUserRole::Member]);
-            $this->actingAs($member);
+            // Arrange
+            $user = User::factory()->create();
+            $user->addRole(Role::ROLE_USER);
+            $user->legal_agreed = true;
+            $user->save();
+            TeamUser::create(['team_id' => $this->team->id, 'user_id' => $user->id, 'role' => $role]);
+            $this->actingAs($user);
 
             // Act
             $response = $this->get(route('team.edit', $this->team));
 
             // Assert
             $response->assertOk();
-            $response->assertSee(__('view_team.edittabs.routes.add_route_no_collaborator'));
+            $response->assertSee('"userCanRemoveOwnRoute":true', false);
+            $document = HTMLDocument::createFromString((string)$response->getContent(), LIBXML_NOERROR);
+            $tabs     = array_map(
+                static fn(Element $tab): ?string => $tab->getAttribute('href'),
+                iterator_to_array($document->querySelectorAll('#team_tabs [role="tab"]')),
+            );
+            $panes = array_map(
+                static fn(Element $pane): string => sprintf('#%s', $pane->id),
+                iterator_to_array($document->querySelectorAll('.tab-pane[role="tabpanel"]')),
+            );
+            $this->assertSame($expectedTabs, $tabs);
+            $this->assertSame($expectedTabs, array_values(array_intersect($panes, ['#overview', '#routes', '#members', '#settings'])));
+            $this->assertSame($canAddRoutes, $document->querySelector('.team_header #add_route_btn') !== null);
+            $this->assertSame($invitesFromTheHeader, $document->querySelector('.team_header [data-bs-target="#team_invite_modal"]') !== null);
+            $this->assertSame(!$invitesFromTheHeader, $document->querySelector('#members [data-bs-target="#team_invite_modal"]') !== null);
+            $this->assertSame(
+                route('team.invite', ['invitecode' => $this->team->invite_code]),
+                $document->querySelector('#team_invite_modal #team_members_invite_link')?->getAttribute('value'),
+            );
+            $this->assertSame($invitesFromTheHeader, $document->querySelector('#team_invite_modal #team_invite_link_refresh') !== null);
         } finally {
-            $teamUser?->delete();
-            $member?->delete();
+            if ($user !== null) {
+                TeamUser::where('user_id', $user->id)->delete();
+                $user->delete();
+            }
         }
+    }
+
+    /**
+     * @return array<string, array{TeamUserRole, list<string>, bool, bool}>
+     */
+    public static function tabsProvider(): array
+    {
+        $everybody = ['#overview', '#routes', '#members'];
+
+        return [
+            'admin'        => [TeamUserRole::Admin, [...$everybody, '#settings'], true, true],
+            'moderator'    => [TeamUserRole::Moderator, [...$everybody, '#settings'], true, true],
+            'collaborator' => [TeamUserRole::Collaborator, $everybody, true, false],
+            'member'       => [TeamUserRole::Member, $everybody, false, false],
+        ];
+    }
+
+    #[Test]
+    #[TestWith(['details'])]
+    #[TestWith(['team_tags'])]
+    #[TestWith(['teamtags'])]
+    #[TestWith(['route_publishing'])]
+    #[TestWith(['routepublishing'])]
+    public function edit_givenTheAnchorOfAFormerTab_keepsItInsideTheSettingsTab(string $anchor): void
+    {
+        // Arrange - setUp() made user 1 the team's admin
+
+        // Act
+        $response = $this->get(route('team.edit', $this->team));
+
+        // Assert
+        $response->assertOk();
+        $document = HTMLDocument::createFromString((string)$response->getContent(), LIBXML_NOERROR);
+        $this->assertSame('settings', $document->getElementById($anchor)?->closest('.tab-pane')?->id);
     }
 
     #[Test]
@@ -536,7 +571,6 @@ final class TeamControllerTest extends PublicTestCase
             $response->assertSee('id="delete_team"', false);
             $response->assertSee('id="team_invite_link_refresh"', false);
             $response->assertSee('"currentUserRole":"admin"', false);
-            $response->assertSee(sprintf('data-url="%s"', route('team.edit', $this->team)), false);
         } finally {
             $siteAdmin?->delete();
         }
@@ -622,7 +656,7 @@ final class TeamControllerTest extends PublicTestCase
                 ->post(route('team.tag.create', $this->team), ['tag_name_new' => $tagName]);
 
             // Assert
-            $response->assertRedirect();
+            $response->assertRedirect($this->settingsUrl());
             $this->assertDatabaseHas('tags', [
                 'context_id'      => $this->team->id,
                 'context_class'   => Team::class,
@@ -695,7 +729,7 @@ final class TeamControllerTest extends PublicTestCase
             $response = $this->post(route('team.tag.create', $this->team), ['tag_name_new' => $tagName]);
 
             // Assert
-            $response->assertRedirect();
+            $response->assertRedirect($this->settingsUrl());
             $response->assertSessionHasErrors(['tag_name_new' => __('controller.team.flash.tag_already_exists')]);
             $this->assertSame(1, Tag::query()
                 ->where('context_id', $this->team->id)
@@ -755,6 +789,19 @@ final class TeamControllerTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function createTag_givenNoName_returnsToTheSettingsWithAnError(): void
+    {
+        // Arrange - setUp() made user 1 the team's admin
+
+        // Act
+        $response = $this->post(route('team.tag.create', $this->team), ['tag_name_new' => '']);
+
+        // Assert
+        $response->assertRedirect($this->settingsUrl());
+        $response->assertSessionHasErrors(['tag_name_new']);
+    }
+
     private function createTeamMember(TeamUserRole $role): User
     {
         $user = User::factory()->create();
@@ -762,5 +809,10 @@ final class TeamControllerTest extends PublicTestCase
         $this->team->addMember($user, $role);
 
         return $user;
+    }
+
+    private function settingsUrl(): string
+    {
+        return sprintf('%s#settings', route('team.edit', $this->team));
     }
 }

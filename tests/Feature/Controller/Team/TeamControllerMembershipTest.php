@@ -313,7 +313,7 @@ final class TeamControllerMembershipTest extends PublicTestCase
         ]);
 
         // Assert
-        $response->assertOk();
+        $response->assertRedirect(sprintf('%s#settings', route('team.edit', $this->team)));
         $response->assertSessionHas('status', __('controller.team.flash.team_updated'));
         $this->assertSame('Updated description', self::freshModel($this->team)->description);
     }

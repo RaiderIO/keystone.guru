@@ -66,7 +66,6 @@ $headerTitle = sprintf(__('view_profile.edit.menu_title'), $user->name);
     'title' => __('view_profile.edit.title'),
     'showAds' => false,
     'menuItems' => $menuItems,
-    'menuModelEdit' => $user,
 ])
 @section('header-title', $headerTitle)
 

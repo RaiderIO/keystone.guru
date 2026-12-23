@@ -154,6 +154,8 @@ return [
             'team'                     => 'Team',
             'filter'                   => 'Filter',
             'mass_delete_picker_title' => 'Delete multiple routes',
+            'view_mode_biglist'        => 'Show routes with a preview',
+            'view_mode_list'           => 'Show routes as a compact list',
         ],
         'tablefilters' => [
             'affixes'               => 'Affixes',
