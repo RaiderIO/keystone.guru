@@ -39,7 +39,6 @@ export interface HeatmapSearchBaseOptions {
     leafletHeatOptionsPaneSelector: string;
     sidebarSelector: string;
     sidebarToggleSelector: string;
-    sidebarScrollSelector: string;
     anchor: string;
     edit: boolean;
 }

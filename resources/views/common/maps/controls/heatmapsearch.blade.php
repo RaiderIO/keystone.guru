@@ -157,7 +157,6 @@ $selectableSpellsByCategory = $selectableSpellsByCategory->mapWithKeys(static fn
     // Mobile sidebar options
     'sidebarSelector' => '#heatmap_search_sidebar',
     'sidebarToggleSelector' => '#heatmap_search_sidebar_trigger',
-    'sidebarScrollSelector' => '#heatmap_search_sidebar .data_container',
     'anchor' => 'right',
     'edit' => $edit,
 ]])

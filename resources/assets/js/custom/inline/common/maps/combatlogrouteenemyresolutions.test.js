@@ -115,7 +115,6 @@ describe('CommonMapsCombatLogRouteEnemyResolutions', () => {
             dungeonId: 123,
             mappingVersionId: 10,
             pageUrl: '/admin/tools/combatlog/route/enemy-resolutions',
-            getEnemyResolutionsUrl: '/ajax/admin/combatlogroute/enemy-resolutions',
             linesUrl: '/ajax/admin/combatlogroute/enemy-resolutions/lines',
             showLinesSelector: '#show_lines',
             groupsUrl: '/ajax/admin/combatlogroute/enemy-resolutions/groups',

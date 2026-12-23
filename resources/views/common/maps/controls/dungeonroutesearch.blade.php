@@ -60,7 +60,6 @@ $routeCompare                              ??= null;
     // Mobile sidebar options
     'sidebarSelector' => '#dungeonroute_search_sidebar',
     'sidebarToggleSelector' => '#dungeonroute_search_sidebar_trigger',
-    'sidebarScrollSelector' => '#dungeonroute_search_sidebar .data_container',
     'sidebarSearchResultSelector' => '#dungeonroute_search_routes_container',
     'fallbackImageBaseUrl' => trim(ksgAssetImage(), '/'),
     'anchor' => 'right',

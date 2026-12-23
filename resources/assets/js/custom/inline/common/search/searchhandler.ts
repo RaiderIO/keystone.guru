@@ -1,6 +1,3 @@
-/**
- * Subclasses read further keys of their own.
- */
 export interface SearchHandlerOptions {
     loaderFn?: (isLoading: boolean, response: string | null, jqXHR?: JQuery.jqXHR | null) => void;
     loaderSelector?: string;
@@ -8,7 +5,6 @@ export interface SearchHandlerOptions {
     offset?: number;
     limit?: number;
     showDataSourceSnackbar?: boolean;
-    [key: string]: any;
 }
 
 export interface SearchHandlerSearchOptions {
@@ -20,11 +16,12 @@ export interface SearchHandlerSearchOptions {
 }
 
 export class SearchHandler {
-    declare options: SearchHandlerOptions;
+    /** Loose for searchhandlerdungeonroutepicker.js, which has no options type yet. */
+    declare options: SearchHandlerOptions & Record<string, any>;
     declare loading: boolean;
     declare _activeXhr: JQuery.jqXHR | null;
 
-    constructor(options: SearchHandlerOptions) {
+    constructor(options: SearchHandlerOptions & Record<string, any>) {
         this.options = options;
 
         this.loading = false;

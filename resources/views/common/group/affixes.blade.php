@@ -46,7 +46,6 @@ $allAffixGroupsWithSeasons = $allAffixGroups
     'selectSelector'        => '#' . $id,
     'dungeonSelector'       => $dungeonSelector,
     'teemingSelector'       => $teemingSelector,
-    'modal'                 => $modal ?? false,
     'defaultSelected'       => $defaultSelected,
     'allAffixGroups'        => $allAffixGroups,
     'dungeonExpansions'     => $dungeonExpansions,

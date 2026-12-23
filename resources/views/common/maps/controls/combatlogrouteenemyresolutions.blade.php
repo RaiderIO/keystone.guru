@@ -25,7 +25,6 @@ $minDistanceRecorded = (int)config('keystoneguru.enemy_resolution.record_min_dis
     'dungeonId'                      => $dungeon->id,
     'mappingVersionId'               => $mappingVersion->id,
     'pageUrl'                        => route('admin.tools.combatlog.route.enemy_resolutions.view'),
-    'getEnemyResolutionsUrl'         => route('ajax.admin.combatlogroute.enemy_resolutions'),
     'linesUrl'                       => route('ajax.admin.combatlogroute.enemy_resolutions.lines'),
     'showLinesSelector'              => '#combatlogroute_enemy_resolutions_show_lines',
     'linePopupTexts'                 => [

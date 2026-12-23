@@ -71,7 +71,6 @@ describe('CommonMapsCombatLogRouteEnemyFailures', () => {
             dungeonId: 123,
             mappingVersionId: 10,
             pageUrl: '/admin/tools/combatlog/route/enemy-failures',
-            getEnemyFailuresUrl: '/ajax/admin/combatlogroute/enemy-failures',
             clustersUrl: '/ajax/admin/combatlogroute/enemy-failures/clusters',
             showClustersSelector: '#show_clusters',
             verdicts: {npc_not_mapped: {label: 'NPC not mapped', color: '#e74c3c'}},
@@ -82,7 +81,6 @@ describe('CommonMapsCombatLogRouteEnemyFailures', () => {
             clearButtonSelector: '#clear_button',
             routesContainerSelector: '#routes_container',
             routesListSelector: '#routes_list',
-            noMatchingRoutesText: 'No matching routes',
             dependencies: [],
         });
     }

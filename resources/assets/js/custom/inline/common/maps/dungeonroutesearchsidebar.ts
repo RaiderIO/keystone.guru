@@ -10,7 +10,7 @@ import {CommonMapsDungeonRouteCompare} from './dungeonroutecompare.ts';
 import type {DungeonRouteProperties} from '../../../mapcontext/mapcontextdungeonroute.ts';
 import type {SearchHandlerDungeonRouteSearchOptions} from '../search/searchhandlerdungeonroutesearch.ts';
 
-export interface DungeonRouteSearchOptions extends SearchHandlerDungeonRouteSearchOptions {
+export interface DungeonRouteSearchOptions extends Pick<SearchHandlerDungeonRouteSearchOptions, 'gameVersion' | 'dungeon'> {
     stateCookie: string;
     defaultState: number;
     hideOnMove: boolean;
@@ -26,7 +26,6 @@ export interface DungeonRouteSearchOptions extends SearchHandlerDungeonRouteSear
     filterCookiePrefix: string;
     sidebarSelector: string;
     sidebarToggleSelector: string;
-    sidebarScrollSelector: string;
     sidebarSearchResultSelector: string;
     fallbackImageBaseUrl: string;
     anchor: string;

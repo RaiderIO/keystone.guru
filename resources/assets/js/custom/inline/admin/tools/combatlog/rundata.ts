@@ -1,7 +1,7 @@
 import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocessor.ts';
 import type {InlineCodeAjaxBatchProcessorOptions} from '../../../inlinecodeajaxbatchprocessor.ts';
 
-export interface AdminToolsCombatLogRunDataOptions extends InlineCodeAjaxBatchProcessorOptions {
+export interface AdminToolsCombatLogRunDataOptions extends Omit<InlineCodeAjaxBatchProcessorOptions, 'etaSelector'> {
     pruneBatchUrl: string;
     seasonsFormSelector: string;
     minId: number;

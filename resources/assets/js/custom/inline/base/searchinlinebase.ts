@@ -1,11 +1,11 @@
 import {getQueryParams} from '../../util.ts';
 import {InlineCode} from '../inlinecode.ts';
-import type {InlineCodeOptions} from '../inlinecode.ts';
 
-export interface SearchInlineBaseOptions extends InlineCodeOptions {
+/** `object` lets a page pass options that share no key with this type. */
+export type SearchInlineBaseOptions = object & {
     /** Absent when the page does not show the active filters. */
     currentFiltersSelector?: string;
-}
+};
 
 export class SearchInlineBase extends InlineCode {
 

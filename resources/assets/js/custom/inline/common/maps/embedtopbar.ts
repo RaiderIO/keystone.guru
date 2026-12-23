@@ -3,7 +3,8 @@ import {copyToClipboard} from '../../../util.ts';
 import {InlineCode} from '../../inlinecode.ts';
 import type {SidebarNavigationOptions} from './sidebarnavigation.ts';
 
-export interface CommonMapsEmbedTopBarOptions extends SidebarNavigationOptions {
+/** The embeds have no sidebar to open or close: only the floor select is used. */
+export interface CommonMapsEmbedTopBarOptions extends Pick<SidebarNavigationOptions, 'switchDungeonFloorSelect' | 'defaultSelectedFloorId'> {
     mdtStringCopyEnabled: boolean;
 }
 
