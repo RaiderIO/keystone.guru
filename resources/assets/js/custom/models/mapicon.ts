@@ -1,4 +1,4 @@
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {LeafletIconUnknown} from '../iconvisuals/iconvisual.ts';
 import {Attribute} from './attribute.ts';
 import {Icon} from './icon.ts';

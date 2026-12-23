@@ -23,7 +23,7 @@ import {
     NPC_ID_ZUL_GAMUX,
     NPC_TYPE_CRITTER,
 } from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.ts';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.ts';
 import {Signalable} from '../signalable.ts';

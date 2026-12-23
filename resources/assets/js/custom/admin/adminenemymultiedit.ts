@@ -1,4 +1,4 @@
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {EnemyMultiEditEnemySelection} from '../mapstate/enemyselection/enemymultieditenemyselection.ts';
 import {MapObject} from '../models/mapobject.ts';
 import type {Attribute} from '../models/attribute.ts';

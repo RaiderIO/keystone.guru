@@ -1,4 +1,4 @@
-import type {DungeonMap} from '../dungeonmap.js';
+import type {DungeonMap} from '../dungeonmap.ts';
 import {Attribute} from './attribute.ts';
 import {MapObject, type MapObjectOptions} from './mapobject.ts';
 

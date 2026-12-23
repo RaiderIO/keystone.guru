@@ -4,7 +4,7 @@ import {Attribute} from '../models/attribute.ts';
 import {DungeonTransport} from '../models/dungeontransport.ts';
 import {StateManager} from '../statemanager.ts';
 import {LatLng} from '../structs/latlng.ts';
-import type {DungeonMap} from '../dungeonmap.js';
+import type {DungeonMap} from '../dungeonmap.ts';
 import type {PathVertex} from '../models/dungeontransport.ts';
 import type {Floor} from '../../types/mapping.d.ts';
 

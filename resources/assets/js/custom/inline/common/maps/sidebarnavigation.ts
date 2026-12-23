@@ -1,4 +1,4 @@
-import {DungeonMap} from '../../../dungeonmap.js';
+import {DungeonMap} from '../../../dungeonmap.ts';
 import {Sidebar} from './sidebar.ts';
 import type {SidebarOptions} from './sidebar.ts';
 

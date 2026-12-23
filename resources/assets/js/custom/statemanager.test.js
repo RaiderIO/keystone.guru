@@ -348,7 +348,7 @@ describe('StateManager cookie-backed display settings', () => {
     ])('get%sOpacity_givenNoStoredValue_fallsBackToTheDefault', (label, getter, expected) => {
         // Number(undefined) is NaN, and `opacity: NaN%` is dropped by the browser - rendering
         // unkilled enemies fully opaque. Same missing-cookie scenario getKillZonePathWeight()
-        // guards against; these must match the defaults map.js first writes the cookies with.
+        // guards against; these must match the defaults map.ts first writes the cookies with.
         expect(makeStateManager()[getter]()).toBe(expected);
     });
 
@@ -459,7 +459,7 @@ describe('StateManager cookie-backed display settings', () => {
 
     test('getMapZoomSpeed_givenNoStoredValue_returnsTheDefault', () => {
         // Mirrors getKillZonePathWeight()'s isNaN() guard: a missing cookie now falls back to the
-        // same default (50) that map.js/mapsettings.blade.php use when first setting the cookie,
+        // same default (50) that map.ts/mapsettings.blade.php use when first setting the cookie,
         // instead of returning NaN.
         expect(makeStateManager().getMapZoomSpeed()).toBe(50);
     });

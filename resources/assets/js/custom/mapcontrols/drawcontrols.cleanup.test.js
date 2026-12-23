@@ -1,4 +1,4 @@
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {Signalable} from '../signalable.ts';
 import {DrawControls} from './drawcontrols.ts';
 

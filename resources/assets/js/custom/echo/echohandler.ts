@@ -2,7 +2,7 @@ import {ArrowChangedHandler} from './messagehandler/listen/models/arrow/changed.
 import {ArrowDeletedHandler} from './messagehandler/listen/models/arrow/deleted.ts';
 import {BrushlineChangedHandler} from './messagehandler/listen/models/brushline/changed.ts';
 import {BrushlineDeletedHandler} from './messagehandler/listen/models/brushline/deleted.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {EchoUser} from './echouser.ts';
 import {InviteHandler} from './messagehandler/listen/livesession/invite.ts';
 import {KillZoneChangedHandler} from './messagehandler/listen/models/killzone/changed.ts';

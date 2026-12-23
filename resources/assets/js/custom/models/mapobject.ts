@@ -1,5 +1,5 @@
 import {ENEMY_SEASONAL_TYPE_AWAKENED, ENEMY_SEASONAL_TYPE_TORMENTED, TEEMING_HIDDEN, TEEMING_VISIBLE, c} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.ts';
 import {Signalable} from '../signalable.ts';
 import {getHandlebarsDefaultVariables, isNumeric} from '../util.ts';
@@ -138,7 +138,7 @@ export class MapObject extends Signalable {
 
         let self = this;
         let selectFactions: {id: string, name: string}[] = [];
-        let factions = this.map.options.factions;
+        let factions = this.map.options.factions!;
 
         for (let index in factions) {
             if (factions.hasOwnProperty(index)) {
@@ -151,7 +151,7 @@ export class MapObject extends Signalable {
         }
 
         let selectTeemingOptions: {id: string, name: string}[] = [];
-        let teemingOptions = this.map.options.teemingOptions;
+        let teemingOptions = this.map.options.teemingOptions!;
 
         for (let index in teemingOptions) {
             if (teemingOptions.hasOwnProperty(index)) {

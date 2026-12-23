@@ -1,5 +1,5 @@
 import {PlayerPositionVisual} from '../iconvisuals/playerpositionvisual.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {StateManager} from '../statemanager.ts';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';

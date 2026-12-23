@@ -2,7 +2,7 @@ import {c} from '../constants.ts';
 import {Attribute} from '../models/attribute.ts';
 import {Icon} from '../models/icon.ts';
 import {rotateLatLng} from '../util.ts';
-import type {DungeonMap} from '../dungeonmap.js';
+import type {DungeonMap} from '../dungeonmap.ts';
 
 export let LeafletIconFloorUnion = L.divIcon({
     html: '<i class="fas fa-object-group"></i>',

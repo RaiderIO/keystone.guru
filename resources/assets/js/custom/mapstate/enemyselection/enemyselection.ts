@@ -111,7 +111,7 @@ export class EnemySelection<T extends MapObject | null = MapObject> extends MapO
         });
 
         // Ok we're clear, may edit again (there's always something to edit because this EnemySelectionMapState was triggered by one)
-        if (this.map.editableLayers!.getLayers().length > 0) {
+        if (this.map.editableLayers.getLayers().length > 0) {
             $('.leaflet-draw-edit-edit').removeClass('leaflet-disabled').refreshTooltips();
             $('.leaflet-draw-edit-remove').removeClass('leaflet-disabled').refreshTooltips();
         }

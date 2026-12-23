@@ -342,7 +342,7 @@ export class StateManager extends Signalable {
     /**
      * Sets whether the heatmap feature should show tooltips or not.
      */
-    setHeatmapShowTooltips(visible: boolean) {
+    setHeatmapShowTooltips(visible: boolean | string) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         Cookies.set('map_heatmap_show_tooltips', visible ? 1 : 0, cookieDefaultAttributes);
 
@@ -370,14 +370,14 @@ export class StateManager extends Signalable {
 
         // Same hazard as getKillZonePathWeight(): the cookie may be missing on a cookie-less
         // headless render, and `opacity: NaN%` is simply dropped by the browser - rendering
-        // unkilled enemies fully opaque. Fall back to the default map.js first sets it to.
+        // unkilled enemies fully opaque. Fall back to the default map.ts first sets it to.
         return isNaN(opacity) ? 50 : opacity;
     }
 
     /**
      * Sets the opacity at which unkilled enemies should be rendered.
      */
-    setUnkilledEnemyOpacity(unkilledEnemyOpacity: number) {
+    setUnkilledEnemyOpacity(unkilledEnemyOpacity: number | string) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         Cookies.set('map_unkilled_enemy_opacity', unkilledEnemyOpacity, cookieDefaultAttributes);
         this.invalidateCookieCache();
@@ -400,7 +400,7 @@ export class StateManager extends Signalable {
     /**
      * Sets the opacity at which unkilled important enemies should be rendered.
      */
-    setUnkilledImportantEnemyOpacity(unkilledImportantEnemyOpacity: number) {
+    setUnkilledImportantEnemyOpacity(unkilledImportantEnemyOpacity: number | string) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         Cookies.set('map_unkilled_important_enemy_opacity', unkilledImportantEnemyOpacity, cookieDefaultAttributes);
         this.invalidateCookieCache();
@@ -420,7 +420,7 @@ export class StateManager extends Signalable {
     /**
      * Sets whether enemies should feature an aggressiveness border or not.
      */
-    setEnemyAggressivenessBorder(visible: boolean) {
+    setEnemyAggressivenessBorder(visible: boolean | number) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         Cookies.set('map_enemy_aggressiveness_border', visible ? 1 : 0, cookieDefaultAttributes);
         this.invalidateCookieCache();
@@ -534,7 +534,7 @@ export class StateManager extends Signalable {
         let zoomSpeed = parseInt(Cookies.get('map_zoom_speed'));
 
         // The cookie may be missing; fall back to the same default used when it's first set
-        // (see map.js/mapsettings.blade.php) rather than returning NaN.
+        // (see map.ts/mapsettings.blade.php) rather than returning NaN.
         return isNaN(zoomSpeed) ? 50 : zoomSpeed;
     }
 

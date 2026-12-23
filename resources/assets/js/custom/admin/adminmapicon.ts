@@ -1,5 +1,5 @@
 import {MapIcon} from '../models/mapicon.ts';
-import type {DungeonMap} from '../dungeonmap.js';
+import type {DungeonMap} from '../dungeonmap.ts';
 
 export class AdminMapIcon extends MapIcon {
 

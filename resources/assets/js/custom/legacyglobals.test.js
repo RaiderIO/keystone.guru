@@ -31,7 +31,7 @@ import {RaidMarkerSelectMapState} from './mapstate/raidmarkerselectmapstate.ts';
 
 // ---------------------------------------------------------------------------
 // The map states, enemy selections, map controls, input players, canvas enemy renderer and the admin map, enemy and
-// panel controls are constructed or type-checked by their bare global name - by dungeonmap.js, the models, the map
+// panel controls are constructed or type-checked by their bare global name - by dungeonmap.ts, the models, the map
 // object groups, the admin classes and the inline code - which the browser resolves on window when that code runs.
 // Each name must reach the class its module exports.
 // ---------------------------------------------------------------------------

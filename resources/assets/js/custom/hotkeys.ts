@@ -1,4 +1,4 @@
-import {DungeonMap} from './dungeonmap.js';
+import {DungeonMap} from './dungeonmap.ts';
 import {Signalable} from './signalable.ts';
 
 // Leaflet's keyboard zoom-out also listens to keyCode 54, which is the `6` key - a draw tool hotkey.

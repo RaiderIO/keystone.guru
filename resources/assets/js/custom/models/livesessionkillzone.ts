@@ -2,7 +2,7 @@ import {MAP_OBJECT_GROUP_ENEMY} from '../constants.ts';
 import {LiveSessionKillZoneVisual} from '../killzonevisuals/livesessionkillzonevisual.ts';
 import {Enemy} from './enemy.ts';
 import {KillZone} from './killzone.ts';
-import type {DungeonMap} from '../dungeonmap.js';
+import type {DungeonMap} from '../dungeonmap.ts';
 import type {LiveSessionEnemy} from './livesessionenemy.ts';
 
 /**

@@ -1,5 +1,5 @@
 import {AFFIX_AWAKENED, MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {getLeafletIcon} from '../iconvisuals/iconvisual.ts';
 import {MapIconAwakenedObeliskVisual} from '../iconvisuals/mapiconawakenedobeliskvisual.ts';
 import {MapIcon} from './mapicon.ts';

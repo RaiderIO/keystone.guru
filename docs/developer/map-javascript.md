@@ -73,7 +73,7 @@ The map context is read-only data: the dungeon and its floors, the mapping (enem
 
 The map is started by the Inline Code system (`javascript-in-blade-files` skill):
 
-1. `common/maps/map.blade.php` includes the inline path `common/maps/map` and passes the map options (`edit`, `embed`, `hiddenMapObjectGroups`, `showControls`, `canvasEnemyRenderer`, `floorId`, ...). `InlineManager` turns the path into the class name `CommonMapsMap` (`inline/common/maps/map.js`), creates it on `DOMContentLoaded` and calls `activate()`.
+1. `common/maps/map.blade.php` includes the inline path `common/maps/map` and passes the map options (`edit`, `embed`, `hiddenMapObjectGroups`, `showControls`, `canvasEnemyRenderer`, `floorId`, ...). `InlineManager` turns the path into the class name `CommonMapsMap` (`inline/common/maps/map.ts`), creates it on `DOMContentLoaded` and calls `activate()`.
 2. `CommonMapsMap._initDungeonMap()` creates an `AdminDungeonMap` when `isMapAdmin()`, and a `DungeonMap` otherwise. The constructor registers itself with `StateManager.setDungeonMap()`. That call applies the defaults from the options, sets the floor and, when Echo is on, creates and connects the `EchoHandler`. The constructor then creates the `MapObjectGroupManager`, the managers and the plugins, and the Leaflet map.
 3. `_initDungeonMap()` calls `DungeonMap.refreshLeafletMap()`. That adds the floor's tile layer, signals `map:refresh` (the groups load their objects on the first refresh, see below) and adds the map controls.
 4. Sidebar and control inline classes list `common/maps/map` in their `dependencies`, so they are activated only once the map exists.
@@ -100,7 +100,7 @@ Always unregister in `cleanup()`. A signal sent to a listener that has been clea
 
 ### DungeonMap
 
-`dungeonmap.js`, plus `admin/admindungeonmap.ts` for the mapping editor. It owns:
+`dungeonmap.ts`, plus `admin/admindungeonmap.ts` for the mapping editor. It owns:
 
 - `leafletMap` (`L.map` with `L.CRS.Simple`) and `mapTileLayer` (`MapTileLayer`).
 - `drawnLayers` and `editableLayers`, two `L.FeatureGroup`s that are rebuilt on every refresh. leaflet-draw's edit and delete toolbar works on `editableLayers`.

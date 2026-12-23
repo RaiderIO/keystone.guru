@@ -1,5 +1,5 @@
 import {MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH} from './constants.ts';
-import {DungeonMap} from './dungeonmap.js';
+import {DungeonMap} from './dungeonmap.ts';
 import {MapContextLiveSession} from './mapcontext/mapcontextlivesession.ts';
 
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');

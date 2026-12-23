@@ -1,5 +1,5 @@
 import {c} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {DeleteMapState} from '../mapstate/deletemapstate.ts';
 import {EditMapState} from '../mapstate/editmapstate.ts';
 import {EnemySelection} from '../mapstate/enemyselection/enemyselection.ts';

@@ -1,5 +1,5 @@
 import {MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {EnemyForcesCheckpointVisual} from '../enemyvisuals/enemyforcescheckpointvisual.ts';
 import {EnemyForcesCheckpoint} from './enemyforcescheckpoint.ts';
 import {MapObject} from './mapobject.ts';

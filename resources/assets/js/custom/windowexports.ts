@@ -1,4 +1,4 @@
-import {DungeonMap} from './dungeonmap.js';
+import {DungeonMap} from './dungeonmap.ts';
 import {InlineManager} from './inline/inlinemanager.ts';
 import {guardedAjaxClick, refreshTooltips, showErrorNotification, showSuccessNotification} from './inline/layouts/app.ts';
 import {StateManager} from './statemanager.ts';

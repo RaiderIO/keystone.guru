@@ -1,4 +1,4 @@
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {EditMapState} from '../mapstate/editmapstate.ts';
 import {MapObjectMapState} from '../mapstate/mapobjectmapstate.ts';
 import {Enemy} from '../models/enemy.ts';

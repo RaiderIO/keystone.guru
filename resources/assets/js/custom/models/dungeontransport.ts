@@ -1,5 +1,5 @@
 import {c} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {DungeonTransportVisual} from '../iconvisuals/dungeontransportvisual.ts';
 import {LeafletIconUnknown} from '../iconvisuals/iconvisual.ts';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.ts';

@@ -61,7 +61,7 @@ export class Signalable {
      * @param listener Who are you? Pass this.
      * @param fn The function that should be triggered.
      */
-    register(name: string | string[], listener: object | string, fn: SignalListener) {
+    register(name: string | string[], listener: object | string | null, fn: SignalListener) {
         let names = Array.isArray(name) ? name : [name];
 
         if (Signalable.debug) {

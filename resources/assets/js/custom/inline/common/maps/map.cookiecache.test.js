@@ -2,7 +2,7 @@
 // that writes one of those cookies without going through a StateManager setter has to drop that
 // cache itself. _initDefaults() is exactly such a writer - it fills in every map cookie with
 // Cookies.set directly - and it is also where the cross-tab escape hatch is wired up.
-import {CommonMapsMap} from './map.js';
+import {CommonMapsMap} from './map.ts';
 import {ENVIRONMENT_LOCAL, cookieDefaultAttributes} from '../../../constants.ts';
 import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.ts';
 

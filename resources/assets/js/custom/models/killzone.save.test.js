@@ -1,6 +1,6 @@
 import {fakeMapObjectGroupManager} from '#test/fixtures/mapObjectGroupManager';
 import {MAP_OBJECT_GROUP_ENEMY} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {Enemy} from './enemy.ts';
 import {KillZone} from './killzone.ts';
 

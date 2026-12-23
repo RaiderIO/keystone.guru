@@ -1,5 +1,5 @@
 import {c} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.ts';
 import {MapObject} from '../models/mapobject.ts';
 import {Signalable} from '../signalable.ts';

@@ -1,4 +1,4 @@
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {EchoHandler} from '../echo/echohandler.ts';
 import {DungeonFloorSwitchMarkerVisual, LeafletDungeonFloorSwitchIcon} from '../iconvisuals/dungeonfloorswitchmarkervisual.ts';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.ts';

@@ -1,12 +1,12 @@
 import {DUNGEON_THE_NEXUS} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {EchoControls} from '../mapcontrols/echocontrols.ts';
 import {FactionDisplayControls} from '../mapcontrols/factiondisplaycontrols.ts';
 import {AdminDrawControls} from './admindrawcontrols.ts';
 import {AdminEnemyMultiEdit} from './adminenemymultiedit.ts';
 import {AdminPanelControls} from './adminpanelcontrols.ts';
 import {EnemyAttaching} from './enemyattaching.ts';
-import type {DungeonMapOptions} from '../dungeonmap.js';
+import type {DungeonMapOptions} from '../dungeonmap.ts';
 import type {MapControl} from '../mapcontrols/mapcontrol.ts';
 import type {AdminEnemy} from './adminenemy.ts';
 

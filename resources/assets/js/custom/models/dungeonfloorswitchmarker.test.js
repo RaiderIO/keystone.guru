@@ -1,5 +1,5 @@
 import {c, MAP_FACADE_STYLE_FACADE} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {DungeonFloorSwitchMarkerVisual} from '../iconvisuals/dungeonfloorswitchmarkervisual.ts';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.ts';
 import {DungeonFloorSwitchMarker} from './dungeonfloorswitchmarker.ts';

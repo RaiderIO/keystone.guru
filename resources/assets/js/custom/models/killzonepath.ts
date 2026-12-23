@@ -1,5 +1,5 @@
 import {c} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {Polyline} from './polyline.ts';
 
 L.Draw.KillZonePath = L.Draw.Polyline.extend({

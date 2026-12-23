@@ -1,5 +1,5 @@
 import {EnemyPack} from '../models/enemypack.ts';
-import type {DungeonMap} from '../dungeonmap.js';
+import type {DungeonMap} from '../dungeonmap.ts';
 
 export class AdminEnemyPack extends EnemyPack {
 

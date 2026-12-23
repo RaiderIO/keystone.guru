@@ -1,6 +1,6 @@
 // The raid size switch in the map's left rail: picking an entry hands its difficulty to the map context and
 // moves the active marker to it.
-import {CommonMapsMap} from './map.js';
+import {CommonMapsMap} from './map.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

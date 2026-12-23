@@ -1,5 +1,5 @@
 import {TEEMING_HIDDEN, TEEMING_VISIBLE, c} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {DeleteMapState} from '../mapstate/deletemapstate.ts';
 import {EnemyForcesCheckpointEnemySelection} from '../mapstate/enemyselection/enemyforcescheckpointenemyselection.ts';
 import {EnemyPatrolEnemySelection} from '../mapstate/enemyselection/enemypatrolenemyselection.ts';

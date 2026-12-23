@@ -1,4 +1,4 @@
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {Polyline} from './polyline.ts';
 
 L.Draw.Brushline = L.Draw.Polyline.extend({

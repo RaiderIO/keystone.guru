@@ -1,5 +1,5 @@
 import {MAP_OBJECT_GROUP_KILLZONE} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {Enemy} from './enemy.ts';
 import type {EnemyStateOverlay} from './enemy.ts';
 

@@ -14,49 +14,73 @@ import {PatherPlugin} from './mapplugins/patherplugin.ts';
 import {Signalable} from './signalable.ts';
 import {StateManager} from './statemanager.ts';
 import {getHandlebarsDefaultVariables} from './util.ts';
+import type {DrawEvents} from 'leaflet';
+import type {Floor} from '../types/mapping.d.ts';
+import type {MapControl} from './mapcontrols/mapcontrol.ts';
+import type {MapPlugin} from './mapplugins/mapplugin.ts';
+import type {SignalEvent} from './signalable.ts';
 
-/**
- * @typedef {Object} DungeonMapOptions
- * @property {Array} teemingOptions
- * @property {Array} factions
- * @property {boolean} embed
- * @property {boolean} edit
- * @property {boolean} readonly
- * @property {boolean} sandbox
- * @property {String} defaultEnemyDisplayType
- * @property {String} defaultHeatmapShowTooltips
- * @property {String} defaultUnkilledEnemyOpacity
- * @property {String} defaultUnkilledImportantEnemyOpacity
- * @property {String} defaultEnemyAggressivenessBorder
- * @property {String} mapFacadeStyle
- * @property {String} mapFacadeStyleForMappingVersion The style the page's mapping was converted to
- * @property {Boolean} mapFacadeStyleForced Whether mapFacadeStyle is forced for this page only (e.g. by an embed)
- * @property {boolean} noUI
- * @property {Array} showControls
- * @property {boolean} gestureHandling
- * @property {boolean} zoomToContents
- * @property {Array} hiddenMapObjectGroups
- * @property {Number} defaultZoom
- * @property {Number} defaultZoomMax
- * @property {boolean} showAttribution
- * @property {Object} dungeonroute
- * @property {String} assetsBaseUrl
- * @property {String} tilesBaseUrl
- * @property {Number} floorId
- * @property {DungeonMapOptionsParamters} parameters
- * @property {String|null} walkGraphLayerStyle How this map draws the walk graph map object group, null to not offer it
- */
+/** An entry of the faction and teeming selects in the mapping editor's popups */
+export interface DungeonMapSelectOption {
+    key: string;
+    description: string;
+}
 
-/**
- * @typedef {Object} DungeonMapOptionsParamters
- * @property {Number|null} lat
- * @property {Number|null} lng
- * @property {Number|null} z
- */
+/** What to show on the map; the Blade views pass more keys than the map itself reads */
+export interface DungeonMapShowControls {
+    draw: boolean;
+    enemyForces: boolean;
 
-/**
- * @property {DungeonMapOptions} options
- */
+    [key: string]: any;
+}
+
+/** The options as common/maps/map.blade.php passes them; the defaults that come from a cookie are its raw text */
+export interface DungeonMapOptions {
+    /** Mapping editor only */
+    teemingOptions?: DungeonMapSelectOption[];
+    /** Mapping editor only */
+    factions?: DungeonMapSelectOption[];
+    embed: boolean;
+    edit: boolean;
+    readonly: boolean;
+    sandbox: boolean;
+    defaultEnemyDisplayType: string;
+    defaultHeatmapShowTooltips: string;
+    defaultHeatmapShowOnTop: boolean;
+    defaultUnkilledEnemyOpacity: string;
+    defaultUnkilledImportantEnemyOpacity: string;
+    /** 0 or 1 */
+    defaultEnemyAggressivenessBorder: number;
+    mapFacadeStyle: string;
+    /** The style the page's mapping was converted to */
+    mapFacadeStyleForMappingVersion: string;
+    /** Whether mapFacadeStyle is forced for this page only (e.g. by an embed) */
+    mapFacadeStyleForced: boolean;
+    noUI: boolean;
+    /** Null keeps the normal width of the lines between pulls */
+    killZonePathWeightMultiplier: number | null;
+    showControls: DungeonMapShowControls;
+    gestureHandling: boolean;
+    zoomToContents: boolean;
+    hiddenMapObjectGroups: string[];
+    defaultZoom: number;
+    defaultZoomMax: number;
+    showAttribution: boolean;
+    assetsBaseUrl: string;
+    tilesBaseUrl: string;
+    floorId: number;
+    /** Whether this page may draw its enemies on a canvas */
+    canvasEnemyRenderer: boolean;
+    /** How this map draws the walk graph map object group, null to not offer it */
+    walkGraphLayerStyle: string | null;
+}
+
+/** The answer to applying or discarding an upgrade draft */
+interface UpgradeDraftActionResponse {
+    warning?: string;
+    redirect_url: string;
+}
+
 export class DungeonMap extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
@@ -68,13 +92,35 @@ export class DungeonMap extends Signalable {
         ENEMYFORCESCHECKPOINT_MEMBERSCHANGED: 'enemyforcescheckpoint:memberschanged',
     });
 
-    constructor(mapid, options) { // floorID, edit, teeming
+    declare _refreshingMap: boolean;
+    declare _mapSizedRafId: number | null;
+    declare options: DungeonMapOptions;
+    /** Not set on a readonly map */
+    declare hotkeys: Hotkeys | undefined;
+    declare mapObjectGroupManager: MapObjectGroupManager;
+    declare enemyVisualManager: EnemyVisualManager;
+    declare enemyForcesManager: EnemyForcesManager;
+    declare liveSessionStateManager: LiveSessionStateManager | null;
+    declare routeOverlayManager: RouteOverlayManager | null;
+    declare mapObjects: MapObject[];
+    declare mapControls: MapControl[];
+    declare mapPlugins: MapPlugin[];
+    declare pluginPather: PatherPlugin;
+    declare pluginHeat: HeatPlugin;
+    declare pluginFacadeFloorNavigation: FacadeFloorNavigationPlugin;
+    declare mapState: MapState | null;
+    declare mapTileLayer: L.TileLayer | null;
+    declare leafletMap: L.Map;
+    /** Set by the first refreshLeafletMap(), like editableLayers */
+    declare drawnLayers: L.FeatureGroup;
+    declare editableLayers: L.FeatureGroup;
+
+    constructor(mapid: string, options: DungeonMapOptions) { // floorID, edit, teeming
         super();
         let self = this;
 
-        /** @type Boolean */
         this._refreshingMap = false;
-        /** @type {?Number} requestAnimationFrame handle used while waiting for the map container to gain a non-zero size */
+        /** requestAnimationFrame handle used while waiting for the map container to gain a non-zero size */
         this._mapSizedRafId = null;
 
         this.options = options;
@@ -104,7 +150,7 @@ export class DungeonMap extends Signalable {
 
                 state.addSnackbar(template(data));
 
-                this._bindUpgradeDraftSnackbarHandlers(/** @type {MapContextDungeonRoute} */ (mapContext));
+                this._bindUpgradeDraftSnackbarHandlers(mapContext as MapContextDungeonRoute);
             } else if (this.options.edit && mapContext.getMappingVersion().version < mapContext.getDungeonLatestMappingVersion().version) {
                 let template = Handlebars.templates['map_controls_snackbar_mapping_version_upgrade'];
 
@@ -127,10 +173,10 @@ export class DungeonMap extends Signalable {
         state.setDungeonMap(this);
 
         // Listen for floor changes
-        state.register(StateManager.SIGNALS.FLOORID_CHANGED, this, function (floorIdChangedEvent) {
+        state.register(StateManager.SIGNALS.FLOORID_CHANGED, this, function (floorIdChangedEvent: SignalEvent) {
             self.refreshLeafletMap(false, floorIdChangedEvent.data.center, floorIdChangedEvent.data.zoom);
         });
-        state.register(StateManager.SIGNALS.MAPZOOMSPEED_CHANGED, this, function (mapZoomLevelChangedEvent) {
+        state.register(StateManager.SIGNALS.MAPZOOMSPEED_CHANGED, this, function (mapZoomLevelChangedEvent: SignalEvent) {
             self._applyMapZoomSpeed();
         });
 
@@ -146,18 +192,17 @@ export class DungeonMap extends Signalable {
         this.enemyForcesManager = getState().getMapContext() instanceof MapContextLiveSession
             ? new LiveSessionEnemyForcesManager(this)
             : new EnemyForcesManager(this);
-        /** @type {LiveSessionStateManager|null} */
         this.liveSessionStateManager = getState().getMapContext() instanceof MapContextLiveSession
             ? new LiveSessionStateManager(this)
             : null;
-        /** @type {RouteOverlayManager|null} Set by the page when it draws other routes over the map */
+        /** Set by the page when it draws other routes over the map */
         this.routeOverlayManager = null;
 
         // Keep track of all objects that are added to the groups through whatever means; put them in the mapObjects array
         for (let i = 0; i < this.mapObjectGroupManager.mapObjectGroups.length; i++) {
             let mapObjectGroup = this.mapObjectGroupManager.mapObjectGroups[i];
 
-            mapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_ADD, this, function (addEvent) {
+            mapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_ADD, this, function (addEvent: SignalEvent) {
                 let mapObject = addEvent.data.object;
                 self.mapObjects.push(mapObject);
 
@@ -171,7 +216,7 @@ export class DungeonMap extends Signalable {
             });
 
             // Add and remove layers as they are added to the layer
-            mapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_LAYERCHANGED, this, function (layerChangedEvent) {
+            mapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_LAYERCHANGED, this, function (layerChangedEvent: SignalEvent) {
                 let mapObject = layerChangedEvent.data.object;
 
                 // Remove the old layer if there was any
@@ -198,7 +243,7 @@ export class DungeonMap extends Signalable {
                 }
             });
 
-            mapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_DELETED, this, function (deletedEvent) {
+            mapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_DELETED, this, function (deletedEvent: SignalEvent) {
                 let object = deletedEvent.data.object;
                 for (let index in self.mapObjects) {
                     if (self.mapObjects.hasOwnProperty(index)) {
@@ -227,7 +272,7 @@ export class DungeonMap extends Signalable {
 
             // Make sure we don't try to edit layers that aren't visible because they're hidden
             // If we don't do this and we have a hidden object, editing layers will break the moment you try to use it
-            mapObjectGroup.register([MapObjectGroup.SIGNALS.MAPOBJECT_SHOWN, MapObjectGroup.SIGNALS.MAPOBJECT_HIDDEN], this, function (visibilityEvent) {
+            mapObjectGroup.register([MapObjectGroup.SIGNALS.MAPOBJECT_SHOWN, MapObjectGroup.SIGNALS.MAPOBJECT_HIDDEN], this, function (visibilityEvent: SignalEvent) {
                 let mapObject = visibilityEvent.data.object;
                 // If it's visible now and the layer is not added already
                 if (mapObject.layer !== null && !visibilityEvent.data.objectgroup.isCanvasRendered()) {
@@ -248,7 +293,7 @@ export class DungeonMap extends Signalable {
                 }
             });
 
-            mapObjectGroup.register(MapObjectGroup.SIGNALS.VISIBILITY_CHANGED, this, function (visibilityChangedEvent) {
+            mapObjectGroup.register(MapObjectGroup.SIGNALS.VISIBILITY_CHANGED, this, function (visibilityChangedEvent: SignalEvent) {
                 if (visibilityChangedEvent.data.visible) {
                     self.leafletMap.addLayer(visibilityChangedEvent.context.layerGroup);
                 } else {
@@ -257,7 +302,7 @@ export class DungeonMap extends Signalable {
             });
         }
 
-        /** @type MapObject[] Stores all possible objects that are displayed on the map */
+        /** Stores all possible objects that are displayed on the map */
         this.mapObjects = [];
         /** @var Array Stores all UI elements that are drawn on the map */
         this.mapControls = [];
@@ -268,7 +313,6 @@ export class DungeonMap extends Signalable {
             this.pluginHeat = new HeatPlugin(this),
             this.pluginFacadeFloorNavigation = new FacadeFloorNavigationPlugin(this)
         ];
-        /** @type MapState */
         this.mapState = null;
 
         this.mapTileLayer = null;
@@ -277,7 +321,7 @@ export class DungeonMap extends Signalable {
 
         // Create the map object
         this.leafletMap = L.map(mapid, $.extend({
-            center: /** @type {[number, number]} */ ([0, 0]),
+            center: [0, 0] as [number, number],
             // We use a custom draw control, so don't use this
             // drawControl: true,
             // Simple 1:1 coordinates to meters, don't use Mercator or anything like that
@@ -301,10 +345,10 @@ export class DungeonMap extends Signalable {
             refreshTooltips();
         });
         // Set all edited layers to no longer be synced.
-        this.leafletMap.on(L.Draw.Event.EDITED, function (/** @type {import('leaflet').DrawEvents.Edited} */ e) {
-            let layers = e.layers;
+        this.leafletMap.on(L.Draw.Event.EDITED, function (e) {
+            let layers = (e as DrawEvents.Edited).layers;
             layers.eachLayer(function (layer) {
-                let mapObject = /** @type {MapObject} */ (self.findMapObjectByLayer(layer));
+                let mapObject = self.findMapObjectByLayer(layer) as MapObject;
                 console.assert(mapObject instanceof MapObject, 'mapObject is not a MapObject', mapObject);
 
                 // No longer synced
@@ -313,8 +357,8 @@ export class DungeonMap extends Signalable {
             });
         });
 
-        this.leafletMap.on(L.Draw.Event.DELETED, function (/** @type {import('leaflet').DrawEvents.Deleted} */ e) {
-            let layers = e.layers;
+        this.leafletMap.on(L.Draw.Event.DELETED, function (e) {
+            let layers = (e as DrawEvents.Deleted).layers;
             let layersDeleted = 0;
             let layersLength = 0; // No default function for this
 
@@ -326,7 +370,7 @@ export class DungeonMap extends Signalable {
             };
 
             layers.eachLayer(function (layer) {
-                let mapObject = /** @type {MapObject} */ (self.findMapObjectByLayer(layer));
+                let mapObject = self.findMapObjectByLayer(layer) as MapObject;
                 console.assert(mapObject instanceof MapObject, 'mapObject is not a MapObject', mapObject);
 
                 if (typeof mapObject.delete === 'function') {
@@ -366,14 +410,14 @@ export class DungeonMap extends Signalable {
         });
 
         // If we created something
-        this.leafletMap.on(L.Draw.Event.CREATED, function (/** @type {import('leaflet').DrawEvents.Created} */ event) {
+        this.leafletMap.on(L.Draw.Event.CREATED, function (event: DrawEvents.Created) {
             // Find the corresponding map object group
             let mapObjectGroup = self.mapObjectGroupManager.getByName(event.layerType);
             if (mapObjectGroup !== null) {
                 let mapObject;
                 // Catch creating a KillZone - we want to add a layer to an existing KillZone, not create a new KillZone object
                 if (mapObjectGroup instanceof KillZoneMapObjectGroup) {
-                    let mapState = /** @type {AddKillZoneMapState} */ (self.getMapState());
+                    let mapState = self.getMapState() as AddKillZoneMapState;
                     console.assert(mapState instanceof AddKillZoneMapState, 'MapState was not in AddKillZoneMapState!', mapState);
 
                     // Get the killzone that we should add this layer to
@@ -392,7 +436,7 @@ export class DungeonMap extends Signalable {
             } else {
                 console.warn('Unable to find MapObjectGroup after creating a ' + event.layerType);
             }
-        });
+        } as L.LeafletEventHandlerFn);
 
         // Not very pretty but needed for debugging
         let verboseEvents = false;
@@ -464,11 +508,10 @@ export class DungeonMap extends Signalable {
      * installed globally through $.ajaxSetup, so no hand rolled form (and no @csrf) is needed - and both
      * sit behind a confirm, since neither can be undone.
      *
-     * @param {MapContextDungeonRoute} mapContext
      * @private
      */
-    _bindUpgradeDraftSnackbarHandlers(mapContext) {
-        let bindUpgradeDraftAction = function (selector, url, confirmMessage) {
+    _bindUpgradeDraftSnackbarHandlers(mapContext: MapContextDungeonRoute) {
+        let bindUpgradeDraftAction = function (selector: string, url: string | null, confirmMessage: string) {
             // The server emits these urls as null unless the route really is a draft, so a client that
             // somehow reaches this branch anyway still cannot post anything
             if (url === null) {
@@ -489,7 +532,7 @@ export class DungeonMap extends Signalable {
                     type: 'POST',
                     url: url,
                     dataType: 'json',
-                    success: function (json) {
+                    success: function (json: UpgradeDraftActionResponse) {
                         // A refused action answers with a warning and a redirect back to this same draft;
                         // following it would reload the page and drop the warning unseen
                         if (typeof json.warning === 'string' && json.warning !== '') {
@@ -521,10 +564,9 @@ export class DungeonMap extends Signalable {
 
     /**
      * Set the map to be interactive or not. https://gis.stackexchange.com/a/54925
-     * @param enabled
      * @private
      */
-    _setMapInteraction(enabled) {
+    _setMapInteraction(enabled: boolean) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
         if (enabled) {
@@ -535,7 +577,7 @@ export class DungeonMap extends Signalable {
             this.leafletMap.boxZoom.enable();
             this.leafletMap.keyboard.enable();
             if (this.leafletMap.tap) this.leafletMap.tap.enable();
-            document.getElementById('map').style.cursor = 'grab';
+            document.getElementById('map')!.style.cursor = 'grab';
         } else {
             this.leafletMap.dragging.disable();
             this.leafletMap.touchZoom.disable();
@@ -544,7 +586,7 @@ export class DungeonMap extends Signalable {
             this.leafletMap.boxZoom.disable();
             this.leafletMap.keyboard.disable();
             if (this.leafletMap.tap) this.leafletMap.tap.disable();
-            document.getElementById('map').style.cursor = 'default';
+            document.getElementById('map')!.style.cursor = 'default';
         }
     }
 
@@ -565,10 +607,9 @@ export class DungeonMap extends Signalable {
      * Someone clicked on an enemy
      * @private
      */
-    _enemyClicked(enemyClickedEvent) {
+    _enemyClicked(enemyClickedEvent: SignalEvent) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
-        /** @type KillZoneMapObjectGroup */
         let killZoneMapObjectGroup = this.mapObjectGroupManager.getKillZoneMapObjectGroup();
 
         let enemy = enemyClickedEvent.context;
@@ -609,7 +650,7 @@ export class DungeonMap extends Signalable {
                 // Create a new pack instead
 
                 // Add ourselves to this new pull
-                let enemyIds = [];
+                let enemyIds: number[] = [];
                 // Add all buddies in this pack to the list of ids (if any)
                 let packBuddies = enemy.getPackBuddies();
                 packBuddies.push(enemy);
@@ -621,7 +662,7 @@ export class DungeonMap extends Signalable {
                 }
 
                 // Create a new pull; all UI will update based on the events fired here.
-                let selectedKillZoneIndex = currentMapState instanceof EditKillZoneEnemySelection ? /** @type {KillZone} */ (currentMapState.getMapObject()).index : null;
+                let selectedKillZoneIndex = currentMapState instanceof EditKillZoneEnemySelection ? currentMapState.getMapObject().index : null;
                 let newKillZone = killZoneMapObjectGroup.createNewPull(enemyIds, selectedKillZoneIndex);
                 if (newKillZone === null) {
                     return;
@@ -636,14 +677,13 @@ export class DungeonMap extends Signalable {
      * Someone clicked on an enemy pack polygon
      * @private
      */
-    _enemyPackClicked(enemyPackClickedEvent) {
+    _enemyPackClicked(enemyPackClickedEvent: SignalEvent) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
-        /** @type EnemyPack */
-        let enemyPack = enemyPackClickedEvent.context;
+        let enemyPack: EnemyPack = enemyPackClickedEvent.context;
         let clickEvent = enemyPackClickedEvent.data.clickEvent;
 
-        let enemyMapObjectGroup = this.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
         // Find the first visible enemy in the pack to act as a delegate for all click logic
         let representativeEnemy = null;
@@ -669,10 +709,9 @@ export class DungeonMap extends Signalable {
 
     /**
      * Get the current HotKeys object used for binding actions to hotkeys.
-     * @returns {Hotkeys}
      * @private
      */
-    _getHotkeys() {
+    _getHotkeys(): Hotkeys {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
         return new Hotkeys(this);
@@ -689,7 +728,7 @@ export class DungeonMap extends Signalable {
             l = 'leaflet-',
             container = this.leafletMap._controlContainer;
 
-        function createCorner(vSide, hSide) {
+        function createCorner(vSide: string, hSide: string) {
             let className = l + vSide + ' ' + l + hSide;
 
             corners[vSide + hSide] = L.DomUtil.create('div', className, container);
@@ -704,10 +743,9 @@ export class DungeonMap extends Signalable {
 
     /**
      *
-     * @returns {[]}
      * @protected
      */
-    _getMapObjectGroupNames() {
+    _getMapObjectGroupNames(): string[] {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
         let hiddenMapObjectGroups = this.options.hiddenMapObjectGroups ?? [];
@@ -721,14 +759,12 @@ export class DungeonMap extends Signalable {
 
     /**
      * Create instances of all controls that will be added to the map (UI on the map itself)
-     * @param editableLayers
-     * @returns {*[]}
      * @protected
      */
-    _getMapControls(editableLayers) {
+    _getMapControls(editableLayers: L.FeatureGroup): MapControl[] {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
-        let mapControls = [];
+        let mapControls: MapControl[] = [];
         // No UI = no map controls at all
         if (!this.options.noUI) {
             if (this.options.edit && !this.options.readonly && this.options.showControls.draw) {
@@ -774,10 +810,9 @@ export class DungeonMap extends Signalable {
     /**
      * Runs the callback once the Leaflet map has a non-zero size, forcing a re-measure when the
      * container was not laid out yet. Runs synchronously when the map is already sized.
-     * @param {Function} callback
      * @private
      */
-    _whenMapSized(callback) {
+    _whenMapSized(callback: () => void) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
         // Cancel a gate still pending from a previous refresh so a stale callback never runs.
@@ -810,7 +845,7 @@ export class DungeonMap extends Signalable {
         this._mapSizedRafId = window.requestAnimationFrame(attempt);
     }
 
-    _addMapControls(editableLayers) {
+    _addMapControls(editableLayers: L.FeatureGroup) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
         // Remove existing map controls
@@ -825,11 +860,7 @@ export class DungeonMap extends Signalable {
         }
     }
 
-    /**
-     *
-     * @returns {boolean}
-     */
-    hasPopupOpen() {
+    hasPopupOpen(): boolean {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
         let result = false;
         for (let i = 0; i < this.mapObjects.length; i++) {
@@ -847,13 +878,10 @@ export class DungeonMap extends Signalable {
 
     /**
      * Finds a floor by id.
-     * @param floorId
-     * @returns {import('../types/mapping.d.ts').Floor|false}
      */
-    getFloorById(floorId) {
+    getFloorById(floorId: number): Floor | false {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
-        /** @type {import('../types/mapping.d.ts').Floor|false} */
-        let result = false;
+        let result: Floor | false = false;
 
         let floors = getState().getMapContext().getVisibleFloors();
         for (let i = 0; i < floors.length; i++) {
@@ -869,14 +897,12 @@ export class DungeonMap extends Signalable {
 
     /**
      * Finds a map object by means of a Leaflet layer.
-     * @param {L.Layer} layer The layer you want the map object for.
-     * @returns {MapObject|false}
+     * @param layer The layer you want the map object for.
      */
-    findMapObjectByLayer(layer) {
+    findMapObjectByLayer(layer: L.Layer): MapObject | false {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
-        /** @type {MapObject|false} */
-        let result = false;
+        let result: MapObject | false = false;
         for (let i = 0; i < this.mapObjects.length; i++) {
             let mapObject = this.mapObjects[i];
             if (mapObject.layer === layer) {
@@ -889,11 +915,8 @@ export class DungeonMap extends Signalable {
 
     /**
      * Refreshes the leaflet map
-     * @param {Boolean} clearMapState
-     * @param {L.LatLngExpression|null} center
-     * @param {Number|null} zoom
      */
-    refreshLeafletMap(clearMapState = true, center = null, zoom = null) {
+    refreshLeafletMap(clearMapState: boolean = true, center: L.LatLngExpression | null = null, zoom: number | null = null) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
         this._refreshingMap = true;
@@ -911,14 +934,14 @@ export class DungeonMap extends Signalable {
         this.leafletMap.setView(center ?? [-128, 192], zoom ?? this.options.defaultZoom);
 
         let tileSize = L.point(c.map.settings.tileWidth, c.map.settings.tileHeight);
-        let currentFloor = /** @type {import('../types/mapping.d.ts').Floor} */ (getState().getCurrentFloor());
+        let currentFloor = getState().getCurrentFloor() as Floor;
         let floorMaxZoomLevel = currentFloor.zoom_max ?? this.options.defaultZoomMax;
         let zoomSizeFactor = Math.pow(2, floorMaxZoomLevel);
         let southWest = this.leafletMap.unproject([0, tileSize.y * zoomSizeFactor], floorMaxZoomLevel);
         let northEast = this.leafletMap.unproject([tileSize.x * zoomSizeFactor, 0], floorMaxZoomLevel);
 
         let dungeonData = getState().getMapContext().getDungeon();
-        this.mapTileLayer = new MapTileLayer(`${this.options.tilesBaseUrl}/${dungeonData.expansion.key}/${dungeonData.key}/${currentFloor.index}/{z}/{x}_{y}.webp`, {
+        this.mapTileLayer = new MapTileLayer(`${this.options.tilesBaseUrl}/${dungeonData.expansion!.key}/${dungeonData.key}/${currentFloor.index}/{z}/{x}_{y}.webp`, {
             maxNativeZoom: c.map.leafletSettings.maxNativeZoom,
             maxZoom: floorMaxZoomLevel,
             attribution: 'Map data © Blizzard Entertainment',
@@ -992,15 +1015,14 @@ export class DungeonMap extends Signalable {
         this.signal(DungeonMap.SIGNALS.MAP_REFRESH, {dungeonmap: this});
     }
 
-    isRefreshingMap() {
+    isRefreshingMap(): boolean {
         return this._refreshingMap;
     }
 
     /**
      * Gets the current enemy selection instance.
-     * @returns MapState|null
      */
-    getMapState() {
+    getMapState(): MapState | null {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
         return this.mapState;
@@ -1008,9 +1030,8 @@ export class DungeonMap extends Signalable {
 
     /**
      * Sets the current map state to a new state.
-     * @param {MapState|null} mapState
      */
-    setMapState(mapState) {
+    setMapState(mapState: MapState | null) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
         console.assert(mapState instanceof MapState || mapState === null, 'mapState is not a MapState|null', mapState);
 
@@ -1040,9 +1061,8 @@ export class DungeonMap extends Signalable {
 
     /**
      * Checks if sandbox mode is currently enabled or not.
-     * @returns {boolean|*}
      */
-    isSandboxModeEnabled() {
+    isSandboxModeEnabled(): boolean {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
         return this.options.sandbox && this.options.edit;
@@ -1050,9 +1070,8 @@ export class DungeonMap extends Signalable {
 
     /**
      * Toggle pather to be enabled or not.
-     * @param {boolean} enabled
      */
-    togglePather(enabled) {
+    togglePather(enabled: boolean) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
 
         this.pluginPather.toggle(enabled);
@@ -1066,9 +1085,8 @@ export class DungeonMap extends Signalable {
 
     /**
      * Focuses the map on a killzone
-     * @param {KillZone} killZone
      */
-    focusOnKillZone(killZone) {
+    focusOnKillZone(killZone: KillZone) {
         console.assert(this instanceof DungeonMap, 'this is not a DungeonMap', this);
         console.assert(killZone instanceof KillZone, 'killZone is not a KillZone', this);
 
@@ -1079,7 +1097,7 @@ export class DungeonMap extends Signalable {
         let floorIds = killZone.getFloorIds();
 
         let animate = c.map.killzone.selectionSetViewOptions.animate;
-        if (floorIds.length > 0 && !floorIds.includes(/** @type {import('../types/mapping.d.ts').Floor} */ (getState().getCurrentFloor()).id)) {
+        if (floorIds.length > 0 && !floorIds.includes((getState().getCurrentFloor() as Floor).id)) {
             getState().setFloorId(floorIds[0]);
             // Don't animate when we switch floors - we're already disoriented so may as well make it quick
             animate = false;

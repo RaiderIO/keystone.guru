@@ -89,7 +89,7 @@ readonly class MapContextDungeonRouteProperties implements Arrayable
             // are rendered in third party iframes and receive no cookies at all. Minting it
             // here is what stops the endpoint from being walkable straight from a list of public keys.
             // Two urls because useCache is part of the signed query string and this context has no
-            // notion of edit vs view mode - map.js picks the right one from its own edit option.
+            // notion of edit vs view mode - map.ts picks the right one from its own edit option.
             'mdtExportUrl'         => $this->createMdtExportUrl(true),
             'mdtExportUrlUncached' => $this->createMdtExportUrl(false),
 

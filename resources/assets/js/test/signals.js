@@ -10,7 +10,7 @@ const path = require('path');
 
 /** Class name => source file (relative to resources/assets/js/custom) declaring its SIGNALS */
 const SIGNAL_SOURCES = {
-    DungeonMap: 'dungeonmap.js',
+    DungeonMap: 'dungeonmap.ts',
     StateManager: 'statemanager.ts',
     MapContext: 'mapcontext/mapcontext.ts',
     MapContextDungeonRoute: 'mapcontext/mapcontextdungeonroute.ts',

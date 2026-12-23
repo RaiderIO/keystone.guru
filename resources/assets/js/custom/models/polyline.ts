@@ -1,5 +1,5 @@
 import {c} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {PolylineVisual} from '../polylinevisuals/polylinevisual.ts';
 import {Attribute} from './attribute.ts';
 import {MapObject, type MapObjectOptions} from './mapobject.ts';
