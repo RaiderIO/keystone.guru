@@ -55,6 +55,7 @@ class RaidEventPull implements RaidEventOutputInterface, RaidEventPullInterface
         array     $path,
         ?KillZone $previousKillZone = null,
         ?int      $pullNumber = null,
+        bool      $chained = false,
     ): RaidEventPullInterface {
         // If bloodlust is enabled, and if this pull has bloodlust active on it..
         $this->bloodLust = $this->options->hasRaidBuff(SimulationCraftRaidBuffs::Bloodlust) &&
@@ -83,7 +84,7 @@ class RaidEventPull implements RaidEventOutputInterface, RaidEventPullInterface
         }
 
         // Do not calculate a delay for an empty pull as it's impossible to determine a location for such a pull
-        $this->delay       = $this->raidEventPullEnemies->isEmpty() ? 0 : (int)round($this->calculateDelay($path, $previousKillZone));
+        $this->delay       = $this->raidEventPullEnemies->isEmpty() ? 0 : (int)round($this->calculateDelay($path, $previousKillZone, $chained));
         $this->travelYards = $this->raidEventPullEnemies->isEmpty() ? 0.0 : $this->calculateTravelYards($path);
 
         if ($bossMechanics !== null && $this->hasEnemies()) {
@@ -97,8 +98,12 @@ class RaidEventPull implements RaidEventOutputInterface, RaidEventPullInterface
     /**
      * {@inheritDoc}
      */
-    public function calculateDelay(array $path, ?KillZone $previousKillZone = null): float
+    public function calculateDelay(array $path, ?KillZone $previousKillZone = null, bool $chained = false): float
     {
+        if ($chained) {
+            return 0.0;
+        }
+
         if ($previousKillZone === null) {
             return $this->calculateTravelDelay($path);
         }

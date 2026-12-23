@@ -728,6 +728,22 @@ final class RaidEventPullTest extends TestCase
     }
 
     #[Test]
+    public function calculateDelay_givenChainedPull_returnsZero(): void
+    {
+        // Arrange
+        $this->setTravelConfig(0.14, 0.04, 1);
+        $raidEventPull = $this->makeRaidEventPullOverGeometry(0, false);
+        $floor         = $this->makeFloor(1);
+        $path          = [new LatLng(0, 0, $floor), new LatLng(0, 10, $floor)];
+
+        // Act
+        $result = $raidEventPull->calculateDelay(self::walk(...$path), $this->makeKillZoneWithOneEnemy(false), true);
+
+        // Assert
+        Assert::assertSame(0.0, $result);
+    }
+
+    #[Test]
     public function calculateDelay_givenDriftPastTheRangedCompensation_returnsTheOverheadOnly(): void
     {
         // Arrange

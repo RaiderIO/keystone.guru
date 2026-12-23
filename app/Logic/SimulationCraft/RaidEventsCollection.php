@@ -87,6 +87,8 @@ class RaidEventsCollection implements RaidEventOutputInterface, RaidEventsCollec
                     $pathsToKillZones[$killZone->id] ?? [],
                     $previousKillZone,
                     $this->raidEventPulls->count() + 1,
+                    // The first exported pull has no fight to start during, even when an empty pull comes before it
+                    $previousKillZone !== null && $killZone->isEffectivelyChained($this->options->dungeonRoute->killZones),
                 );
 
             // A pull of nothing but NPCs fighting on the party's side is as empty as a pull without enemies
