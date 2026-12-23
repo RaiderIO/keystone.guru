@@ -154,6 +154,7 @@ final class ThumbnailServiceLoggingTest extends PublicTestCase
     {
         return [
             'failed with attempts remaining' => ['doCreateThumbnailErrorWillRetry'],
+            'timed out, attempts remaining'  => ['doCreateThumbnailProcessTimedOutWillRetry'],
             'recovered after a reload'       => ['doCreateThumbnailRecoveredAfterReload'],
         ];
     }
