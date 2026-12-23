@@ -38,7 +38,6 @@ final class AjaxTeamControllerSettingsTest extends AjaxPublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxTeamControllerSettingsTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUserRole::Member,
         ]);
 
         $this->teamAdmin = $this->createTeamMember(TeamUserRole::Admin);

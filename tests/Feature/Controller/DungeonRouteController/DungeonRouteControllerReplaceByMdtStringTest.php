@@ -674,7 +674,6 @@ final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportString
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by DungeonRouteControllerReplaceByMdtStringTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUserRole::Member,
         ]);
         $this->cleanup[] = $team;
 

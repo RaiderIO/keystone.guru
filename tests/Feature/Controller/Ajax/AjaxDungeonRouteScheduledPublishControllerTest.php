@@ -27,11 +27,10 @@ final class AjaxDungeonRouteScheduledPublishControllerTest extends DungeonRouteT
         parent::setUp();
 
         $this->team = Team::create([
-            'public_key'   => Team::generateRandomPublicKey(),
-            'name'         => 'Test Team',
-            'description'  => '',
-            'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
-            'default_role' => TeamUserRole::Member,
+            'public_key'  => Team::generateRandomPublicKey(),
+            'name'        => 'Test Team',
+            'description' => '',
+            'invite_code' => Team::generateRandomPublicKey(12, 'invite_code'),
         ]);
 
         $this->dungeonRoute->team_id            = $this->team->id;

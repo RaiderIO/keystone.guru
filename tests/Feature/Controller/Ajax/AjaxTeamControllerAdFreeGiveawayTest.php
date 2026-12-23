@@ -43,7 +43,6 @@ final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxTeamControllerAdFreeGiveawayTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUserRole::Member,
         ]);
 
         $this->giver    = $this->createTeamMember(TeamUserRole::Admin);

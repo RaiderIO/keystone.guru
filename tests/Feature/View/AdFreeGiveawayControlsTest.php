@@ -43,11 +43,10 @@ final class AdFreeGiveawayControlsTest extends PublicTestCase
         parent::setUp();
 
         $this->team = Team::create([
-            'public_key'   => Team::generateRandomPublicKey(),
-            'name'         => sprintf('test-team-%s', fake()->uuid()),
-            'description'  => '',
-            'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
-            'default_role' => TeamUserRole::Member,
+            'public_key'  => Team::generateRandomPublicKey(),
+            'name'        => sprintf('test-team-%s', fake()->uuid()),
+            'description' => '',
+            'invite_code' => Team::generateRandomPublicKey(12, 'invite_code'),
         ]);
         $this->viewer         = $this->createUser();
         $this->activeGiver    = $this->createUser();

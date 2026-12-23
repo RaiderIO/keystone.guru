@@ -88,7 +88,6 @@ final class NoCurrentSeasonTest extends PublicTestCase
             'name'         => sprintf('ZzNoSeason %s', substr(uniqid(), -8)),
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'icon_file_id' => -1,
-            'default_role' => TeamUserRole::Member,
         ]);
         TeamUser::create(['team_id' => $team->id, 'user_id' => $user->id, 'role' => TeamUserRole::Admin]);
 

@@ -228,7 +228,6 @@ final class PageHeaderTest extends PublicTestCase
             'description'  => null,
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'icon_file_id' => -1,
-            'default_role' => TeamUserRole::Member,
         ]);
         TeamUser::create(['team_id' => $team->id, 'user_id' => $admin->id, 'role' => TeamUserRole::Admin]);
 

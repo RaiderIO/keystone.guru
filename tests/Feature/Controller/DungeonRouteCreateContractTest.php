@@ -885,11 +885,10 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
     private function createTeamFor(User $user): Team
     {
         $team = Team::create([
-            'public_key'   => Team::generateRandomPublicKey(),
-            'name'         => 'Contract Test Team',
-            'description'  => '',
-            'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
-            'default_role' => TeamUserRole::Member,
+            'public_key'  => Team::generateRandomPublicKey(),
+            'name'        => 'Contract Test Team',
+            'description' => '',
+            'invite_code' => Team::generateRandomPublicKey(12, 'invite_code'),
         ]);
 
         TeamUser::create([

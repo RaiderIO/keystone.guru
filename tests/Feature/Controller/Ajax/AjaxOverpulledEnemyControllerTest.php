@@ -1310,11 +1310,10 @@ final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
     private function createTeamOfTheRoute(): Team
     {
         $team = Team::create([
-            'public_key'   => Team::generateRandomPublicKey(),
-            'name'         => fake()->unique()->company(),
-            'description'  => '',
-            'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
-            'default_role' => TeamUserRole::Member,
+            'public_key'  => Team::generateRandomPublicKey(),
+            'name'        => fake()->unique()->company(),
+            'description' => '',
+            'invite_code' => Team::generateRandomPublicKey(12, 'invite_code'),
         ]);
         $this->dungeonRoute->update(['team_id' => $team->id]);
 

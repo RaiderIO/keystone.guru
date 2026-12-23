@@ -349,7 +349,6 @@ final class TeamControllerVanityKeyTest extends PublicTestCase
             'name'                     => sprintf('Vanity Key Test Team %s', Team::generateRandomPublicKey()),
             'description'              => '',
             'invite_code'              => Team::generateRandomPublicKey(12, 'invite_code'),
-            'default_role'             => TeamUserRole::Member,
             'route_publishing_enabled' => false,
         ]);
     }

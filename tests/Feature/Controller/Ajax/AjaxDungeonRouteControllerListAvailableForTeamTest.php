@@ -236,7 +236,6 @@ final class AjaxDungeonRouteControllerListAvailableForTeamTest extends AjaxPubli
             'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
             'description'  => 'Created by AjaxDungeonRouteControllerListAvailableForTeamTest',
             'icon_file_id' => -1,
-            'default_role' => TeamUserRole::Member,
         ]);
     }
 
