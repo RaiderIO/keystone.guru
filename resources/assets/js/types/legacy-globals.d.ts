@@ -348,7 +348,6 @@ import type * as inlineProfileEdit from '../custom/inline/profile/edit.ts';
 import type * as inlineProfileEditTabsCreator from '../custom/inline/profile/edittabs/creator.ts';
 import type * as inlineProfileView from '../custom/inline/profile/view.ts';
 import type * as inlineTeamEdit from '../custom/inline/team/edit.ts';
-import type * as inlineTeamList from '../custom/inline/team/list.ts';
 import type * as inlineInlineregistry from '../custom/inline/inlineregistry.ts';
 import type * as inlineInlinemanager from '../custom/inline/inlinemanager.ts';
 
@@ -2074,10 +2073,6 @@ declare global {
     // inline/team/edit.ts
     var TeamEdit: typeof inlineTeamEdit.TeamEdit;
     type TeamEdit = inlineTeamEdit.TeamEdit;
-
-    // inline/team/list.ts
-    var TeamList: typeof inlineTeamList.TeamList;
-    type TeamList = inlineTeamList.TeamList;
 
     // inline/inlineregistry.ts
     var INLINE_CODE_CLASSES: typeof inlineInlineregistry.INLINE_CODE_CLASSES;

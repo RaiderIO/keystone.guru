@@ -232,12 +232,13 @@ class DungeonRouteCollection extends Model
      * The routes of this collection that the passed user is actually allowed to see. A collection
      * being public never publishes the routes inside it - an unpublished route stays hidden.
      *
+     * @param  list<int>|null                $userTeamIds The teams the user is in. Null looks it up, with a query per route.
      * @return Collection<int, DungeonRoute>
      */
-    public function getViewableDungeonRoutes(?User $user): Collection
+    public function getViewableDungeonRoutes(?User $user, ?array $userTeamIds = null): Collection
     {
         return $this->dungeonRoutes
-            ->filter(static fn(DungeonRoute $dungeonRoute): bool => $dungeonRoute->mayUserView($user))
+            ->filter(static fn(DungeonRoute $dungeonRoute): bool => $dungeonRoute->mayUserView($user, $userTeamIds))
             ->values();
     }
 

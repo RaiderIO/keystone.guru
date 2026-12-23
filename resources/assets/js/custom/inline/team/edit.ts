@@ -39,6 +39,8 @@ export interface TeamEditOptions {
     routesTabSelector: string;
     routesTableSelector: string;
     routeCountSelector: string;
+    allRoutesSelector: string;
+    noRoutesSelector: string;
     memberCountSelector: string;
     inviteLinkCopyButtonSelector: string;
     inviteLinkInputSelector: string;
@@ -137,18 +139,30 @@ export class TeamEdit extends InlineCode {
     }
 
     /**
-     * Keeps the number on the routes tab right while routes are added and removed. The table's own total counts only what
-     * matches its filters, and it opens filtered by season.
+     * Keeps the number on the routes tab right while routes are added and removed, and the table out of sight while the
+     * team has none. The table's own total counts only what matches its filters, and it opens filtered by season.
      * @private
      */
     _bindRouteCount() {
         let self = this;
 
         $(this.options.routesTableSelector).on('draw.dt', function () {
-            let response = ($(this).DataTable().ajax.json() as {teamRouteCount: number} | undefined);
+            let dt = $(this).DataTable();
+            let response = (dt.ajax.json() as {teamRouteCount: number} | undefined);
 
             if (typeof response !== 'undefined') {
-                $(self.options.routeCountSelector).text(response.teamRouteCount);
+                let routeCount = response.teamRouteCount;
+
+                $(self.options.routeCountSelector).text(routeCount);
+                $(self.options.noRoutesSelector).prop('hidden', routeCount > 0);
+
+                let $allRoutes = $(self.options.allRoutesSelector);
+                let wasHidden = $allRoutes.prop('hidden');
+                $allRoutes.prop('hidden', routeCount === 0);
+                if (wasHidden && routeCount > 0) {
+                    // Drawn while hidden, its columns have no width yet
+                    dt.columns.adjust();
+                }
             }
         });
     }

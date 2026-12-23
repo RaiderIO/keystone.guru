@@ -462,6 +462,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
         });
 
         Route::get('teams', [TeamController::class, 'get'])->name('team.list');
+        Route::post('teams/invite', [TeamController::class, 'openInvite'])->name('team.invite.open');
         Route::prefix('team')->group(static function () {
             Route::get('new', [TeamController::class, 'create'])->name('team.new');
             Route::middleware('throttle:create-team')->group(static function () {

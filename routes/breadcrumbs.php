@@ -255,7 +255,7 @@ Breadcrumbs::for('team.edit', static function (Generator $trail, Team $team) {
 
 Breadcrumbs::for('team.invite', static function (Generator $trail, Team $team) {
     $trail->parent('team.list');
-    $trail->push(__('breadcrumbs.home.join_team'), route('team.invite', $team));
+    $trail->push(__('breadcrumbs.home.join_team'), route('team.invite', ['invitecode' => $team->invite_code]));
 });
 
 /**

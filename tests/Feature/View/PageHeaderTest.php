@@ -76,8 +76,8 @@ final class PageHeaderTest extends PublicTestCase
     public function teamList_givenHeaderAddition_rendersTheActionsOnTheHeadingRow(): void
     {
         // Arrange
-        $user = User::factory()->create(['legal_agreed' => true]);
-        $user->addRole(Role::ROLE_USER);
+        $user = $this->createUser();
+        $team = $this->createTeam($user);
 
         try {
             // Act
@@ -98,6 +98,7 @@ final class PageHeaderTest extends PublicTestCase
             $this->assertSame($header, $action->parentElement?->parentElement);
             $this->assertNoCenteredAncestor($heading);
         } finally {
+            $this->deleteTeam($team);
             $user->delete();
         }
     }
@@ -204,6 +205,7 @@ final class PageHeaderTest extends PublicTestCase
     {
         // Arrange
         $user = $this->createUser();
+        $team = $this->createTeam($user);
         Feature::for($user)->activate(CreatorProfiles::class);
 
         try {
@@ -216,6 +218,7 @@ final class PageHeaderTest extends PublicTestCase
             $this->assertContains('btn-success', $this->classesOf($action));
         } finally {
             Feature::for($user)->forget(CreatorProfiles::class);
+            $this->deleteTeam($team);
             $user->delete();
         }
     }
