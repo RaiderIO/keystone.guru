@@ -18,7 +18,6 @@ final class AdminToolsBreadcrumbsTest extends TestCase
             'tools list'                             => ['admin.tools.list'],
             'datadump view exported dungeondata'     => ['admin.tools.datadump.viewexporteddungeondata'],
             'exception select'                       => ['admin.tools.exception.select'],
-            'mdt diff'                               => ['admin.tools.mdt.diff'],
             'mdt string'                             => ['admin.tools.mdt.string'],
             'npc import'                             => ['admin.tools.npc.import'],
             'spells show missing spell info'         => ['admin.tools.spells.showmissingspellinfo'],

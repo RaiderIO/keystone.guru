@@ -92,19 +92,4 @@ class EnemyRepository extends DatabaseRepository implements EnemyRepositoryInter
 
         return $result;
     }
-
-    public function getEnemyCountPerNpc(MappingVersion $mappingVersion): Collection
-    {
-        /** @var Collection<int, int> $enemyCountPerNpc */
-        $enemyCountPerNpc = $mappingVersion->enemies()
-            ->reorder()
-            ->toBase()
-            ->selectRaw('npc_id, COUNT(*) as enemy_count')
-            ->whereNotNull('npc_id')
-            ->groupBy('npc_id')
-            ->pluck('enemy_count', 'npc_id')
-            ->map(static fn(mixed $enemyCount): int => (int)$enemyCount);
-
-        return $enemyCountPerNpc;
-    }
 }

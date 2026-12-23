@@ -44,7 +44,6 @@ final class AdminRouteAccessTest extends PublicTestCase
     /** Admin-only routes outside ADMIN_URI_PREFIXES, swept for the same reason */
     private const array ADMIN_URIS_OUTSIDE_ADMIN_PREFIXES = [
         'phpinfo',
-        'ajax/tools/mdt/diff/apply',
         'ajax/user/{user}/patreon/benefits',
         'ajax/userreport/{userreport}/status',
     ];

@@ -357,25 +357,6 @@ class Npc extends Model implements MappingModelInterface
         return $this->hasMany(NpcHealth::class);
     }
 
-    public function setEnemyForces(int $enemyForces, MappingVersion $mappingVersion): NpcEnemyForces
-    {
-        $npcEnemyForces = $this->enemyForcesByMappingVersion($mappingVersion->id);
-
-        if ($npcEnemyForces === null) {
-            $npcEnemyForces = NpcEnemyForces::create([
-                'mapping_version_id' => $mappingVersion->id,
-                'npc_id'             => $this->id,
-                'enemy_forces'       => $enemyForces,
-            ]);
-        } else {
-            $npcEnemyForces->update([
-                'enemy_forces' => $enemyForces,
-            ]);
-        }
-
-        return $npcEnemyForces;
-    }
-
     public function enemyForcesByMappingVersion(?int $mappingVersionId = null): ?NpcEnemyForces
     {
         return $this->npcEnemyForces->when($mappingVersionId !== null, fn(Collection $collection) => $collection->filter(fn(NpcEnemyForces $npcEnemyForces) => $npcEnemyForces->mapping_version_id === $mappingVersionId))->sortByDesc('mapping_version_id')

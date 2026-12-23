@@ -110,15 +110,6 @@ interface NpcRepositoryInterface extends BaseRepositoryInterface
     public function getWithoutDisplayId(): Collection;
 
     /**
-     * Every NPC with the relations the MDT diff compares against, and the amount of its enemies in `enemies_count`.
-     *
-     * @return Collection<int, Npc>
-     */
-    public function getAllWithMdtDiffRelations(): Collection;
-
-    public function findWithEnemyForces(int $npcId): ?Npc;
-
-    /**
      * @param array<int, string> $relations
      */
     public function findWithRelations(int $npcId, array $relations): ?Npc;

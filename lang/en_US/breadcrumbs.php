@@ -85,7 +85,6 @@ return [
                 'admin_tools'                                => 'Admin tools',
                 'view_exported_dungeondata'                  => 'Exported dungeon data',
                 'select_exception'                           => 'Throw an exception',
-                'mdt_diff'                                   => 'MDT diff',
                 'view_mdt_string_contents'                   => 'View MDT string contents',
                 'import_npcs'                                => 'Mass import NPCs',
                 'spells_missing_info'                        => 'Spells with missing info',
