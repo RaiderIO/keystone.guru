@@ -1,21 +1,24 @@
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- @typedef {Object} CommonFormsAuthFormOptions
- @property {string} formSelector
- @property {string|null} successUrl URL to navigate to on success instead of reloading the current
- page. Set by the blade when the current page is a guest-only page (anything behind the `guest`
- middleware) which the now-authenticated user cannot stay on.
- */
+export interface CommonFormsAuthFormOptions {
+    formSelector: string;
+    /**
+     * URL to navigate to on success instead of reloading the current
+     *  page. Set by the blade when the current page is a guest-only page (anything behind the `guest`
+     *  middleware) which the now-authenticated user cannot stay on.
+     */
+    successUrl: string | null;
+}
 
 /**
  * Submits a login/register form over AJAX so that validation failures render inside the modal the
  * form is in, instead of navigating to a full page and losing the user's page state (route being
  * edited, live session presence etc.).
- *
- * @property {CommonFormsAuthFormOptions} options
  */
 export class CommonFormsAuthForm extends InlineCode {
+
+    declare options: CommonFormsAuthFormOptions;
+    declare _submitInFlight: boolean | undefined;
 
     activate() {
         super.activate();
@@ -24,10 +27,9 @@ export class CommonFormsAuthForm extends InlineCode {
     }
 
     /**
-     * @param {Event} event
      * @private
      */
-    _submit(event) {
+    _submit(event: JQuery.TriggeredEvent) {
         event.preventDefault();
 
         // A double-click (or double-tap) fires two 'submit' events before the first request
@@ -50,11 +52,11 @@ export class CommonFormsAuthForm extends InlineCode {
             headers: {
                 'Accept': 'application/json',
             },
-            success: function () {
+            success: function (this: CommonFormsAuthForm) {
                 this._navigate(this.options.successUrl);
             }.bind(this),
             error: this._onError.bind(this),
-            complete: function () {
+            complete: function (this: CommonFormsAuthForm) {
                 this._submitInFlight = false;
             }.bind(this),
         });
@@ -71,10 +73,9 @@ export class CommonFormsAuthForm extends InlineCode {
      * blade hands us the home page URL in that case so we get there in one hop with the flash
      * intact.
      *
-     * @param {string|null} successUrl
      * @private
      */
-    _navigate(successUrl) {
+    _navigate(successUrl: string | null) {
         if (typeof successUrl === 'string' && successUrl.length > 0) {
             window.location.href = successUrl;
         } else {
@@ -83,12 +84,9 @@ export class CommonFormsAuthForm extends InlineCode {
     }
 
     /**
-     * @param {Object} xhr
-     * @param {string} textStatus
-     * @param {string} errorThrown
      * @private
      */
-    _onError(xhr, textStatus, errorThrown) {
+    _onError(xhr: JQuery.jqXHR, textStatus: string, errorThrown: string) {
         if (xhr.status === 422 && typeof xhr.responseJSON === 'object' && typeof xhr.responseJSON.errors === 'object') {
             this._renderErrors($(this.options.formSelector), xhr.responseJSON.errors);
         } else {
@@ -100,11 +98,9 @@ export class CommonFormsAuthForm extends InlineCode {
     /**
      * Renders Laravel's {errors: {field: [messages]}} 422 response as Bootstrap field-level errors.
      *
-     * @param {JQuery} $form
-     * @param {Object} errors
      * @private
      */
-    _renderErrors($form, errors) {
+    _renderErrors($form: JQuery, errors: Record<string, string | string[]>) {
         let unmatched = [];
 
         for (let key in errors) {
@@ -139,10 +135,9 @@ export class CommonFormsAuthForm extends InlineCode {
     }
 
     /**
-     * @param {JQuery} $form
      * @private
      */
-    _clearErrors($form) {
+    _clearErrors($form: JQuery) {
         $form.find('.is-invalid').removeClass('is-invalid').removeAttr('aria-invalid');
         $form.find('.invalid-feedback').remove();
     }

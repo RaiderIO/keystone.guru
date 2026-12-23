@@ -1,11 +1,15 @@
 export class ItemLevelHandler {
+    declare min: number;
+    declare max: number;
+    declare from: number;
+    declare to: number;
+    declare rangeSlider: any;
+
     /**
-     * @param {Number} from
-     * @param {Number} to
-     * @param {Number} min The lowest item level the slider offers.
-     * @param {Number} max The highest item level the slider offers.
+     * @param min The lowest item level the slider offers.
+     * @param max The highest item level the slider offers.
      */
-    constructor(from, to, min = 240, max = 999) {
+    constructor(from: number, to: number, min: number = 240, max: number = 999) {
         this.min = min;
         this.max = max;
 
@@ -15,7 +19,7 @@ export class ItemLevelHandler {
         this.rangeSlider = null;
     }
 
-    apply(selector, options) {
+    apply(selector: string, options?: Record<string, any>) {
         this.rangeSlider = $(selector).rangeSlider($.extend({
             grid: true,
             grid_snap: true,
@@ -27,7 +31,7 @@ export class ItemLevelHandler {
         }, options)).data('rangeSlider');
     }
 
-    update(min, max) {
+    update(min: number, max: number) {
         this.min = min;
         this.max = max;
 

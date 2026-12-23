@@ -1,15 +1,15 @@
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- * @typedef {Object} CommonDungeonRouteReportOptions
- * @property {string} selectorRoot
- * @property {string} publicKey
- */
+export interface CommonDungeonRouteReportOptions {
+    selectorRoot: string;
+    /** "auto" reads it from the element that opened the modal. */
+    publicKey: string;
+}
 
-/**
- * @property {CommonDungeonRouteReportOptions} options
- */
 export class CommonDungeonRouteReport extends InlineCode {
+
+    declare options: CommonDungeonRouteReportOptions;
+
     activate() {
         super.activate();
         let self = this;
@@ -19,7 +19,7 @@ export class CommonDungeonRouteReport extends InlineCode {
 
         if (this.options.publicKey === 'auto') {
             // Attempt to find the public key from the element that we clicked
-            $('#userreport_dungeonroute_modal').on('show.bs.modal', function (/** @type {any} */ showEvent) {
+            $('#userreport_dungeonroute_modal').on('show.bs.modal', function (showEvent: any) {
                 self.options.publicKey = $(showEvent.relatedTarget).data('publickey');
 
                 // If we're still undefined, let us know since it won't work then

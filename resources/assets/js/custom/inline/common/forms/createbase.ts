@@ -1,19 +1,18 @@
+import type {Season} from '../../../../types/mapping.d.ts';
 import {InlineCode} from '../../inlinecode.ts';
+import type {LevelSliderInitializerOptions} from './shared/levelSliderInitializer.ts';
 
-/**
- * @typedef {Object} CommonFormsCreateBaseOptions
- * @property {string} levelSelector
- * @property {string} dungeonSelector
- * @property {number} keyLevelMinDefault
- * @property {number} keyLevelMaxDefault
- * @property {Object|null} currentSeason
- * @property {Object|null} nextSeason
- */
+export interface CommonFormsCreateBaseOptions extends LevelSliderInitializerOptions {
+    dungeonSelector: string;
+    currentSeason: Season | null;
+    nextSeason: Season | null;
+}
 
-/**
- * @property {CommonFormsCreateBaseOptions} options
- */
 export class CommonFormsCreateBase extends InlineCode {
+
+    declare options: CommonFormsCreateBaseOptions;
+    declare levelSliderInitializer: LevelSliderInitializer | null;
+
     activate() {
         super.activate();
 
@@ -27,7 +26,7 @@ export class CommonFormsCreateBase extends InlineCode {
     }
 
     _dungeonChanged() {
-        let dungeonId = parseInt($(this.options.dungeonSelector).val());
+        let dungeonId = parseInt($(this.options.dungeonSelector).val() as string);
 
         let season = this._getSeasonForDungeon(dungeonId);
 
@@ -41,7 +40,7 @@ export class CommonFormsCreateBase extends InlineCode {
         }
     }
 
-    _getSeasonForDungeon(dungeonId) {
+    _getSeasonForDungeon(dungeonId: number): Season | null {
         let result = null;
         if (this._seasonHasDungeon(this.options.nextSeason, dungeonId)) {
             result = this.options.nextSeason;
@@ -51,7 +50,7 @@ export class CommonFormsCreateBase extends InlineCode {
         return result;
     }
 
-    _seasonHasDungeon(season, dungeonId) {
+    _seasonHasDungeon(season: Season | null, dungeonId: number): boolean {
         if (season === null) {
             return false;
         }

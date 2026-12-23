@@ -337,7 +337,7 @@ describe('createroute.serialization', () => {
     it('serializeForm_givenSpeedrunDungeonSwitchedToNonSpeedrun_clearsDifficultyInsteadOfSubmittingStaleValue', () => {
         // Arrange: dungeondifficultyselect.ts must also clear the select's options on switch-away from a
         // speedrun dungeon: hiding the container alone leaves the selection in place, and the hidden
-        // <select> would still submit the value from the previously-selected dungeon.
+        // <select> would still submit the value of the dungeon picked before it.
         const form    = buildCreateRouteForm({
             gameVersion: 'classic',
             hasTeams: true,

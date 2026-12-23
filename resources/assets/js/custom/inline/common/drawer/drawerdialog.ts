@@ -1,10 +1,12 @@
-/**
- @typedef {Object} DrawerDialogOptions
- @property {string} drawerSelector             The .offcanvas element of the drawer.
- @property {string|null} openButtonSelector    Clicking any matching element opens the drawer.
- @property {string} confirmButtonSelector
- @property {string} statusSelector             Polite live region.
- */
+export interface DrawerDialogOptions {
+    /** The .offcanvas element of the drawer. */
+    drawerSelector: string;
+    /** Clicking any matching element opens the drawer. */
+    openButtonSelector: string | null;
+    confirmButtonSelector: string;
+    /** Polite live region. */
+    statusSelector: string;
+}
 
 /**
  * A side drawer used as a dialog: it opens, the user does something in its body, and confirms or dismisses it. The
@@ -12,10 +14,13 @@
  */
 export class DrawerDialog {
 
-    /**
-     * @param {DrawerDialogOptions} options
-     */
-    constructor(options) {
+    declare options: DrawerDialogOptions;
+    declare _shownBefore: boolean;
+    declare _onFirstShowCallbacks: (() => void)[];
+    declare _onShowCallbacks: (() => void)[];
+    declare _onConfirmCallbacks: (() => void)[];
+
+    constructor(options: DrawerDialogOptions) {
         this.options = options;
 
         this._shownBefore = false;
@@ -58,55 +63,46 @@ export class DrawerDialog {
         bootstrap.Offcanvas.getOrCreateInstance($(this.options.drawerSelector)[0]).hide();
     }
 
-    /**
-     * @returns {boolean}
-     */
-    hasBeenShown() {
+    hasBeenShown(): boolean {
         return this._shownBefore;
     }
 
     /**
-     * @param {Function} callback Called once, when the drawer opens for the first time.
+     * @param callback Called once, when the drawer opens for the first time.
      */
-    onFirstShow(callback) {
+    onFirstShow(callback: () => void) {
         this._onFirstShowCallbacks.push(callback);
     }
 
     /**
-     * @param {Function} callback Called every time the drawer opens after the first time.
+     * @param callback Called every time the drawer opens after the first time.
      */
-    onShow(callback) {
+    onShow(callback: () => void) {
         this._onShowCallbacks.push(callback);
     }
 
     /**
-     * @param {Function} callback Called when the user confirms the dialog; closing it is left to the callback.
+     * @param callback Called when the user confirms the dialog; closing it is left to the callback.
      */
-    onConfirm(callback) {
+    onConfirm(callback: () => void) {
         this._onConfirmCallbacks.push(callback);
     }
 
-    /**
-     * @param {string} text
-     * @param {boolean} enabled
-     */
-    setConfirmButton(text, enabled) {
+    setConfirmButton(text: string, enabled: boolean) {
         $(this.options.confirmButtonSelector).text(text).prop('disabled', !enabled);
     }
 
     /**
-     * @param {string} text Announced to screen readers.
+     * @param text Announced to screen readers.
      */
-    setStatus(text) {
+    setStatus(text: string) {
         $(this.options.statusSelector).text(text);
     }
 
     /**
      * Fires an event on the drawer element, for a host page that only knows the drawer's selector.
-     * @param {string} name
-     * @param {Array} parameters
      */
-    trigger(name, parameters) {
+    trigger(name: string, parameters: any[]) {
         $(this.options.drawerSelector).trigger(name, parameters);
     }
 }

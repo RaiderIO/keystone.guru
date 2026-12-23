@@ -1,25 +1,23 @@
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- @typedef {Object} CommonModalMappingVersionOptions
- @property {string} saveMappingVersionSelector
- @property {string} saveMappingVersionSavingSelector
- @property {string} gameVersionIdSelector
- @property {string} facadeEnabledSelector
- @property {string} enemyForcesRequiredSelector
- @property {string} enemyForcesRequiredTeemingSelector
- @property {string} enemyForcesShroudedSelector
- @property {string} enemyForcesShroudedZulGamuxSelector
- @property {string} timerMaxSecondsSelector
- @property {string} timerMaxMinutesSelector
- @property {Number} lng
- @property {Number} floor_id
- */
+export interface CommonModalMappingVersionOptions {
+    saveMappingVersionSelector: string;
+    saveMappingVersionSavingSelector: string;
+    gameVersionIdSelector: string;
+    facadeEnabledSelector: string;
+    enemyForcesRequiredSelector: string;
+    enemyForcesRequiredTeemingSelector: string;
+    enemyForcesShroudedSelector: string;
+    enemyForcesShroudedZulGamuxSelector: string;
+    timerMaxSecondsSelector: string;
+    timerMaxMinutesSelector: string;
+    lng: number;
+    floor_id: number;
+}
 
-/**
- * @property {CommonModalMappingVersionOptions} options
- */
 export class CommonModalMappingVersion extends InlineCode {
+
+    declare options: CommonModalMappingVersionOptions;
 
     activate() {
         // Save settings in the modal
@@ -27,7 +25,6 @@ export class CommonModalMappingVersion extends InlineCode {
     }
 
     /**
-     *
      * @private
      */
     _saveMappingVersion() {

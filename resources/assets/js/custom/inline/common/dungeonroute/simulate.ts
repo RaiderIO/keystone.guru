@@ -2,20 +2,26 @@ import {cookieDefaultAttributes} from '../../../constants.ts';
 import {copyToClipboard, getKillZoneMapObjectGroup} from '../../../util.ts';
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- * @typedef {Object} SimulateOptions
- * @property {String} keyLevelSelector
- * @property {Number} keyLevelMin
- * @property {Number} keyLevelMax
- */
+export interface SimulateOptions {
+    keyLevelSelector: string;
+    keyLevelMin: number;
+    keyLevelMax: number;
+}
 
-/**
- * @property {SimulateOptions} options
- */
+interface SimulateData {
+    key_level: ReturnType<JQuery['val']>;
+    affix: ReturnType<JQuery['val']>;
+    raid_buffs_mask: number;
+    hp_percent: ReturnType<JQuery['val']>;
+    ranged_pull_compensation_yards: ReturnType<JQuery['val']>;
+    use_mounts: number;
+}
+
 export class CommonDungeonRouteSimulate extends InlineCode {
-    /**
-     *
-     */
+
+    declare options: SimulateOptions;
+    declare _initialized: boolean;
+
     activate() {
         super.activate();
 
@@ -24,7 +30,7 @@ export class CommonDungeonRouteSimulate extends InlineCode {
         // Copy to clipboard functionality
         $('.copy_simulationcraft_string_to_clipboard').unbind('click').bind('click', function () {
             let $exportResult = $('#simulationcraft_export_result');
-            copyToClipboard($exportResult.val(), $exportResult);
+            copyToClipboard($exportResult.val()!, $exportResult);
         });
 
         $('#simulate_get_string').unbind('click').bind('click', this._fetchSimulationCraftString.bind(this));
@@ -38,12 +44,10 @@ export class CommonDungeonRouteSimulate extends InlineCode {
     }
 
     /**
-     *
-     * @returns {object}
      * @private
      */
-    _getData() {
-        let raidBuffs = /** @type {string[]} */ ($('#simulate_raid_buffs').val());
+    _getData(): SimulateData {
+        let raidBuffs = $('#simulate_raid_buffs').val() as string[];
         let raidBuffsMask = 0;
         for (let i = 0; i < raidBuffs.length; i++) {
             raidBuffsMask += parseInt(raidBuffs[i]);
@@ -60,7 +64,6 @@ export class CommonDungeonRouteSimulate extends InlineCode {
     }
 
     /**
-     *
      * @private
      */
     _loadSettings() {
@@ -88,14 +91,13 @@ export class CommonDungeonRouteSimulate extends InlineCode {
     }
 
     /**
-     *
      * @private
      */
     _refreshBloodlustPerPullsPullList() {
 
         // If not filled yet, fill the bloodlust per pull selector
         let $bloodlustPerPullSelect = $('#simulate_bloodlust_per_pull');
-        let previouslySelectedPulls = /** @type {string[]} */ ($bloodlustPerPullSelect.val());
+        let previouslySelectedPulls = $bloodlustPerPullSelect.val() as string[];
 
         // Remove existing options
         $bloodlustPerPullSelect.find('option').remove();
@@ -104,7 +106,7 @@ export class CommonDungeonRouteSimulate extends InlineCode {
 
         let bloodlustySpellIds = getState().getMapContext().getStaticBloodlustySpellIds();
         let killZoneMapObjectGroup = getKillZoneMapObjectGroup();
-        let sortedKillZones = _.sortBy(_.values(killZoneMapObjectGroup.objects), 'index');
+        let sortedKillZones = _.sortBy(_.values(killZoneMapObjectGroup!.objects), 'index');
 
         for (let i = 0; i < sortedKillZones.length; i++) {
             let killZone = sortedKillZones[i];
@@ -135,7 +137,6 @@ export class CommonDungeonRouteSimulate extends InlineCode {
     }
 
     /**
-     *
      * @private
      */
     _saveSettings() {
@@ -143,7 +144,6 @@ export class CommonDungeonRouteSimulate extends InlineCode {
     }
 
     /**
-     *
      * @private
      */
     _simulateModalOpened() {
@@ -184,7 +184,6 @@ export class CommonDungeonRouteSimulate extends InlineCode {
     }
 
     /**
-     *
      * @private
      */
     _fetchSimulationCraftString() {

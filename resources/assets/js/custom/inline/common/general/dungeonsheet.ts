@@ -17,16 +17,24 @@ export class DungeonSheet {
      */
     static REOPEN_MAX_AGE_MS = 30000;
 
+    declare element: HTMLElement;
+    declare body: HTMLElement;
+    declare input: HTMLInputElement;
+    declare rows: HTMLAnchorElement[];
+    declare groups: HTMLElement[];
+    declare empty: HTMLElement;
+    declare desktopMediaQuery: MediaQueryList;
+
     /**
-     * @param {HTMLElement} element The #dungeon_sheet
+     * @param element The #dungeon_sheet
      */
-    constructor(element) {
+    constructor(element: HTMLElement) {
         this.element = element;
-        this.body = /** @type {HTMLElement} */ (element.querySelector('.dungeon_sheet_body'));
-        this.input = /** @type {HTMLInputElement} */ (element.querySelector('.dungeon_sheet_filter_input'));
-        this.rows = /** @type {HTMLAnchorElement[]} */ ([...element.querySelectorAll('.dungeon_sheet_row')]);
-        this.groups = /** @type {HTMLElement[]} */ ([...element.querySelectorAll('.dungeon_sheet_group')]);
-        this.empty = /** @type {HTMLElement} */ (element.querySelector('.dungeon_sheet_empty'));
+        this.body = element.querySelector('.dungeon_sheet_body') as HTMLElement;
+        this.input = element.querySelector('.dungeon_sheet_filter_input') as HTMLInputElement;
+        this.rows = [...element.querySelectorAll('.dungeon_sheet_row')] as HTMLAnchorElement[];
+        this.groups = [...element.querySelectorAll('.dungeon_sheet_group')] as HTMLElement[];
+        this.empty = element.querySelector('.dungeon_sheet_empty') as HTMLElement;
         this.desktopMediaQuery = window.matchMedia(DungeonSheet.DESKTOP_MEDIA_QUERY);
 
         // The sticky header is a stacking context below Bootstrap's body-level backdrop
@@ -36,7 +44,7 @@ export class DungeonSheet {
         this.input.addEventListener('keydown', this._onInputKeyDown.bind(this));
         element.addEventListener('show.bs.offcanvas', this._onShow.bind(this));
         element.addEventListener('hidden.bs.offcanvas', this._onHidden.bind(this));
-        element.querySelectorAll('.game_version_segment').forEach(
+        element.querySelectorAll<HTMLElement>('.game_version_segment').forEach(
             segment => segment.addEventListener('click', this._onGameVersionClick.bind(this))
         );
 
@@ -69,16 +77,14 @@ export class DungeonSheet {
     /**
      * The tapped version takes the selection at once and the list dims, so the tap reads as taken while the
      * page reloads.
-     *
-     * @param {MouseEvent} event
      */
-    _onGameVersionClick(event) {
+    _onGameVersionClick(event: MouseEvent) {
         // A modified click opens the version elsewhere - this page is not reloading
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
             return;
         }
 
-        const segment = /** @type {HTMLElement} */ (event.currentTarget);
+        const segment = event.currentTarget as HTMLElement;
         if (segment.hasAttribute('aria-current')) {
             return;
         }
@@ -98,7 +104,7 @@ export class DungeonSheet {
     _endGameVersionSwitch() {
         this.element.classList.remove('is-switching');
         this.body.removeAttribute('aria-busy');
-        this.element.querySelectorAll('.game_version_segment').forEach((/** @type {HTMLElement} */ segment) => {
+        this.element.querySelectorAll<HTMLElement>('.game_version_segment').forEach((segment) => {
             const isCurrent = segment.dataset.current === 'true';
             segment.classList.toggle('border-accent', isCurrent);
             if (isCurrent) {
@@ -120,12 +126,9 @@ export class DungeonSheet {
         this.show();
     }
 
-    /**
-     * @param {string} query
-     */
-    filter(query) {
+    filter(query: string) {
         for (const row of this.rows) {
-            row.parentElement.hidden = !DungeonSheet.rowMatches(row.dataset.filterText ?? '', query);
+            row.parentElement!.hidden = !DungeonSheet.rowMatches(row.dataset.filterText ?? '', query);
         }
 
         for (const group of this.groups) {
@@ -135,17 +138,11 @@ export class DungeonSheet {
         this.empty.hidden = this.visibleRows().length > 0;
     }
 
-    /**
-     * @returns {HTMLAnchorElement[]}
-     */
-    visibleRows() {
-        return this.rows.filter(row => !row.parentElement.hidden);
+    visibleRows(): HTMLAnchorElement[] {
+        return this.rows.filter(row => !row.parentElement!.hidden);
     }
 
-    /**
-     * @param {KeyboardEvent} event
-     */
-    _onInputKeyDown(event) {
+    _onInputKeyDown(event: KeyboardEvent) {
         // Enter also confirms an IME composition, which must not navigate away
         if (event.key !== 'Enter' || event.isComposing) {
             return;
@@ -183,11 +180,10 @@ export class DungeonSheet {
      * Whether every term of the filter occurs somewhere in a row's filter text, in any order and ignoring case and
      * accents - "zul g" finds Zul'Gurub, "brd" finds Blackrock Depths by its abbreviation.
      *
-     * @param {string} filterText The row's lowercase name and abbreviation
-     * @param {string} query What the visitor typed
-     * @returns {boolean}
+     * @param filterText The row's lowercase name and abbreviation
+     * @param query What the visitor typed
      */
-    static rowMatches(filterText, query) {
+    static rowMatches(filterText: string, query: string): boolean {
         const haystack = DungeonSheet.foldForFilter(filterText);
 
         return DungeonSheet.foldForFilter(query).split(/\s+/)
@@ -195,11 +191,7 @@ export class DungeonSheet {
             .every(term => haystack.includes(term));
     }
 
-    /**
-     * @param {string} text
-     * @returns {string}
-     */
-    static foldForFilter(text) {
+    static foldForFilter(text: string): string {
         return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     }
 }

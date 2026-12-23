@@ -1,27 +1,51 @@
 import {getHandlebarsDefaultVariables} from '../../../util.ts';
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- * @typedef {Object} FormsMdtImportOptions
- * @property {string} temporaryRouteSelector
- * @property {string} mdtImportTeamIdSelector
- */
+export interface FormsMdtImportOptions {
+    temporaryRouteSelector: string;
+    mdtImportTeamIdSelector: string;
+}
 
-/**
- * @property {FormsMdtImportOptions} options
- */
+/** What the MDT details endpoint answers for a pasted string. */
+export interface MdtImportStringDetails {
+    faction?: string;
+    dungeon: string;
+    affixes: string[];
+    has_this_weeks_affix_group: boolean;
+    pulls: number;
+    paths: number;
+    lines: number;
+    arrows: number;
+    notes: number;
+    enemy_forces: number;
+    enemy_forces_max: number;
+    warnings: any[];
+    errors: any[];
+}
+
 export class CommonFormsMdtImport extends InlineCode {
 
-    constructor(id, bladePath, options) {
+    declare options: FormsMdtImportOptions;
+    declare $importStringTextArea: JQuery;
+    declare $root: JQuery;
+    declare $loader: JQuery;
+    declare $details: JQuery;
+    declare $warnings: JQuery;
+    declare $errors: JQuery;
+    declare $importAsThisWeekContainer: JQuery;
+    declare $importAsThisWeek: JQuery;
+    declare $importString: JQuery;
+    declare $submitBtn: JQuery;
+    declare $resetBtn: JQuery;
+    declare _previewGeneration: number;
+
+    constructor(id: string, bladePath: string, options: FormsMdtImportOptions) {
         super(id, bladePath, options);
 
-        /** @type {number} Bumped on every paste and reset, so a details answer for an earlier paste is ignored */
+        /** Bumped on every paste and reset, so a details answer for an earlier paste is ignored */
         this._previewGeneration = 0;
     }
 
-    /**
-     *
-     */
     activate() {
         super.activate();
 
@@ -59,7 +83,7 @@ export class CommonFormsMdtImport extends InlineCode {
     /**
      * Called whenever the MDT import string has been pasted into the text area.
      **/
-    _importStringPasted(typedEvent) {
+    _importStringPasted(typedEvent: JQuery.TriggeredEvent) {
         let self = this;
         let generation = ++this._previewGeneration;
         // https://stackoverflow.com/questions/686995/catch-paste-input
@@ -75,7 +99,7 @@ export class CommonFormsMdtImport extends InlineCode {
             url: '/ajax/mdt/details',
             dataType: 'json',
             data: {
-                'import_string': typedEvent.originalEvent.clipboardData.getData('text')
+                'import_string': (typedEvent.originalEvent as ClipboardEvent).clipboardData!.getData('text')
             },
             beforeSend: function () {
                 self.$loader.show();
@@ -85,7 +109,7 @@ export class CommonFormsMdtImport extends InlineCode {
                     self.$loader.hide();
                 }
             },
-            success: function (responseData) {
+            success: function (responseData: MdtImportStringDetails) {
                 if (generation !== self._previewGeneration) {
                     return;
                 }
@@ -133,7 +157,7 @@ export class CommonFormsMdtImport extends InlineCode {
                 // Tooltips may be added above
                 refreshTooltips();
 
-                self.$importString.val(self.$importStringTextArea.val());
+                self.$importString.val(self.$importStringTextArea.val()!);
                 self.$submitBtn.prop('disabled', responseData.errors.length > 0);
 
                 self.$resetBtn.show();

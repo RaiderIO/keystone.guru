@@ -1,9 +1,21 @@
 import {KeyLevelHandler} from '../../dungeonroute/handlers/keylevelhandler.ts';
 
+export interface LevelSliderInitializerOptions {
+    levelSelector: string;
+    levelMin?: number;
+    levelMax?: number;
+    levelFrom: number;
+    levelTo: number;
+    keyLevelMinDefault: number;
+    keyLevelMaxDefault: number;
+}
+
 export class LevelSliderInitializer {
-    constructor(options) {
+    declare levelHandler: KeyLevelHandler;
+
+    constructor(options: LevelSliderInitializerOptions) {
         // Level
-        this.levelHandler = (new KeyLevelHandler(options.levelMin, options.levelMax));
+        this.levelHandler = (new KeyLevelHandler(options.levelMin!, options.levelMax!));
 
 
         this.levelHandler.apply(options.levelSelector, {
@@ -14,7 +26,7 @@ export class LevelSliderInitializer {
         });
     }
 
-    update(min, max) {
+    update(min: number, max: number) {
         this.levelHandler.update(min, max);
     }
 }

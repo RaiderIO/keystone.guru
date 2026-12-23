@@ -1,18 +1,16 @@
 import {InlineCode} from '../../../inlinecode.ts';
 
-/**
- * @typedef {Object} CommonDungeonrouteCreateDungeondifficultySelectOptions
- * @property {string} dungeonSelectSelector
- * @property {string} dungeonDifficultySelectSelector
- * @property {string} dungeonDifficultySelectContainerSelector
- * @property {Array<Number>} speedrunDungeonIds
- * @property {Object} difficultyByDungeon
- */
+export interface CommonDungeonrouteCreateDungeondifficultySelectOptions {
+    dungeonSelectSelector: string;
+    dungeonDifficultySelectSelector: string;
+    dungeonDifficultySelectContainerSelector: string;
+    speedrunDungeonIds: number[];
+    difficultyByDungeon: Record<string, Record<string, boolean>>;
+}
 
-/**
- * @property {CommonDungeonrouteCreateDungeondifficultySelectOptions} options
- */
 export class CommonDungeonRouteCreateDungeonDifficultySelect extends InlineCode {
+
+    declare options: CommonDungeonrouteCreateDungeondifficultySelectOptions;
 
     activate() {
         super.activate();
@@ -24,7 +22,7 @@ export class CommonDungeonRouteCreateDungeonDifficultySelect extends InlineCode 
             let $dungeonDifficultySelect = $(self.options.dungeonDifficultySelectSelector);
             let $dungeonDifficultySelectContainer = $(self.options.dungeonDifficultySelectContainerSelector);
 
-            let selectedDungeonId = parseInt($dungeonSelect.val());
+            let selectedDungeonId = parseInt($dungeonSelect.val() as string);
             if (self.options.speedrunDungeonIds.includes(selectedDungeonId)) {
                 let enabledDifficultyForDungeon = self.options.difficultyByDungeon[selectedDungeonId];
                 $dungeonDifficultySelect.find('option').remove();
@@ -44,7 +42,7 @@ export class CommonDungeonRouteCreateDungeonDifficultySelect extends InlineCode 
                 // Only touch the select when it actually still holds options from a previously-selected
                 // speedrun dungeon: refreshSelectPickers() is a page-wide sync, so calling it unconditionally
                 // here (even when there is nothing to clear) would prematurely initialize Tom Select on other
-                // not-yet-activated .selectpicker elements on the page (see GitHub issue #3535).
+                // not-yet-activated .selectpicker elements on the page.
                 if ($dungeonDifficultySelect.find('option').length > 0) {
                     $dungeonDifficultySelect.find('option').remove();
                     refreshSelectPickers();

@@ -1,21 +1,21 @@
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- @typedef {Object} CommonCollectionPublishRoutesConfirmOptions
- @property {string} modalSelector
- @property {string} yesButtonSelector
- @property {string} publishUrl
- @property {string} publishedState PublishedState name, e.g. "world". Used to look up its own title translation.
- */
+export interface CommonCollectionPublishRoutesConfirmOptions {
+    modalSelector: string;
+    yesButtonSelector: string;
+    publishUrl: string;
+    /** PublishedState name, e.g. "world". Also the suffix of its title translation key. */
+    publishedState: string;
+}
 
 /**
  * The "make them visible too" confirmation shown after a collection's published state was raised. "Yes" raises
  * every route of the collection that is still less visible than it, computed and authorized server-side - this
  * script never posts a list of routes.
- *
- * @property {CommonCollectionPublishRoutesConfirmOptions} options
  */
 export class CommonCollectionPublishRoutesConfirm extends InlineCode {
+
+    declare options: CommonCollectionPublishRoutesConfirmOptions;
 
     activate() {
         super.activate();

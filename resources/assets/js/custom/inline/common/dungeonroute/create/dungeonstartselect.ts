@@ -1,18 +1,17 @@
 import {InlineCode} from '../../../inlinecode.ts';
 
-/**
- * @typedef {Object} CommonDungeonrouteCreateDungeonstartSelectOptions
- * @property {string}      dungeonSelectId
- * @property {string}      dungeonStartSelectId
- * @property {string}      dungeonStartContainerId
- * @property {Object}      dungeonStartsByDungeonId
- * @property {number|null} selectedDungeonStartId
- */
+export interface CommonDungeonrouteCreateDungeonstartSelectOptions {
+    dungeonSelectId: string;
+    dungeonStartSelectId: string;
+    dungeonStartContainerId: string;
+    dungeonStartsByDungeonId: Record<string, {id: number, text: string}[]>;
+    selectedDungeonStartId: number | null;
+}
 
-/**
- * @property {CommonDungeonrouteCreateDungeonstartSelectOptions} options
- */
 export class CommonDungeonRouteCreateDungeonStartSelect extends InlineCode {
+
+    declare options: CommonDungeonrouteCreateDungeonstartSelectOptions;
+
     activate() {
         super.activate();
 
@@ -28,7 +27,7 @@ export class CommonDungeonRouteCreateDungeonStartSelect extends InlineCode {
         let $select    = $(this.options.dungeonStartSelectId);
         let $container = $(this.options.dungeonStartContainerId);
 
-        let selectedDungeonId = parseInt($(this.options.dungeonSelectId).val());
+        let selectedDungeonId = parseInt($(this.options.dungeonSelectId).val() as string);
         let dungeonStarts     = this.options.dungeonStartsByDungeonId[selectedDungeonId] || [];
 
         if (dungeonStarts.length > 1) {

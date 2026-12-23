@@ -9,14 +9,8 @@ import {DungeonStrip} from './dungeonstrip.ts';
  * header loses when it shrinks: shrinking shortens the document, which nudges the scroll
  * position, and a single threshold would let that nudge immediately re-cross it and flap
  * the header back and forth (#3118, #3851).
- *
- * @param {number} scrollY
- * @param {boolean} currentlyShrunk
- * @param {number} shrinkAt
- * @param {number} unshrinkAt
- * @returns {boolean}
  */
-export function shouldShrinkHeader(scrollY, currentlyShrunk, shrinkAt = 140, unshrinkAt = 40) {
+export function shouldShrinkHeader(scrollY: number, currentlyShrunk: boolean, shrinkAt: number = 140, unshrinkAt: number = 40): boolean {
     if (currentlyShrunk) {
         // Stay shrunk until scrolled back near the top
         return scrollY >= unshrinkAt;
@@ -32,12 +26,11 @@ export function shouldShrinkHeader(scrollY, currentlyShrunk, shrinkAt = 140, uns
  * the brand row, so anything past the viewport bottom is unreachable - the page scroll moves the
  * document, not the pinned header (#4378).
  *
- * @param {number} viewportHeight The dynamic viewport height (window.innerHeight)
- * @param {number} collapseTop The collapse's distance from the top of the viewport
- * @param {number} bottomMargin Breathing room kept below the last menu item
- * @returns {number}
+ * @param viewportHeight The dynamic viewport height (window.innerHeight)
+ * @param collapseTop The collapse's distance from the top of the viewport
+ * @param bottomMargin Breathing room kept below the last menu item
  */
-export function calculateNavbarCollapseMaxHeight(viewportHeight, collapseTop, bottomMargin = 8) {
+export function calculateNavbarCollapseMaxHeight(viewportHeight: number, collapseTop: number, bottomMargin: number = 8): number {
     return Math.max(0, Math.floor(viewportHeight - collapseTop - bottomMargin));
 }
 
@@ -59,11 +52,9 @@ export const HEADER_IMAGE_FALLBACK_SRC = 'data:image/svg+xml,' + encodeURICompon
 /**
  * Swaps every `img[data-image-fallback]` under the root that fails to load - now or later, when its src changes -
  * for the fallback tile, so a missing image never shows the browser's broken-image glyph or raw alt text.
- *
- * @param {HTMLElement} root
  */
-export function installHeaderImageFallback(root) {
-    const useFallback = (image) => {
+export function installHeaderImageFallback(root: HTMLElement) {
+    const useFallback = (image: HTMLImageElement) => {
         if (image.matches('img[data-image-fallback]') && image.getAttribute('src') !== HEADER_IMAGE_FALLBACK_SRC) {
             image.src = HEADER_IMAGE_FALLBACK_SRC;
         }
@@ -77,7 +68,7 @@ export function installHeaderImageFallback(root) {
     }, true);
 
     // An image above the fold can fail ahead of the listener above being attached
-    root.querySelectorAll('img[data-image-fallback]').forEach((/** @type {HTMLImageElement} */ image) => {
+    root.querySelectorAll<HTMLImageElement>('img[data-image-fallback]').forEach((image) => {
         if (image.complete && image.naturalWidth === 0 && image.getAttribute('src')) {
             useFallback(image);
         }
@@ -87,10 +78,8 @@ export function installHeaderImageFallback(root) {
 /**
  * Moves focus to the skip link's target without navigating to its fragment: a fragment navigation adds a history
  * entry and fires popstate, which the map page reads as a floor change. Without JS the plain anchor still works.
- *
- * @param {HTMLAnchorElement} skipLink
  */
-export function installSkipLink(skipLink) {
+export function installSkipLink(skipLink: HTMLAnchorElement) {
     skipLink.addEventListener('click', (event) => {
         const target = document.getElementById(skipLink.hash.slice(1));
         if (target === null) {
@@ -123,6 +112,15 @@ export class CommonGeneralSiteHeader extends InlineCode {
      */
     static NAVBAR_COLLAPSE_BOTTOM_MARGIN = 8;
 
+    declare header: HTMLElement | null;
+    declare shrinkTarget: HTMLElement | null;
+    declare navbarCollapse: Element | null;
+    declare dungeonStrip: DungeonStrip | null;
+    declare dungeonSheet: DungeonSheet | null;
+    declare _resizeObserver: ResizeObserver;
+    declare _scrollTicking: boolean;
+    declare _scrollAnchorRestoreTimer: ReturnType<typeof setTimeout> | undefined;
+
     activate() {
         super.activate();
 
@@ -138,7 +136,7 @@ export class CommonGeneralSiteHeader extends InlineCode {
         this._initNavbarCollapse();
         this._initDungeonStrip();
         this._initDungeonSheet();
-        const skipLink = /** @type {HTMLAnchorElement|null} */ (document.querySelector('a.skip_link'));
+        const skipLink = document.querySelector('a.skip_link') as HTMLAnchorElement | null;
         if (skipLink !== null) {
             installSkipLink(skipLink);
         }
@@ -155,7 +153,7 @@ export class CommonGeneralSiteHeader extends InlineCode {
 
         // The map view renders the header permanently shrunk - no scroll handling there
         this.shrinkTarget = this.header.classList.contains('ksg-header') ?
-            this.header : this.header.querySelector('.ksg-header');
+            this.header : this.header.querySelector<HTMLElement>('.ksg-header');
         if (this.shrinkTarget === null || this.shrinkTarget.classList.contains('ksg-header--shrink-forced')) {
             return;
         }
@@ -187,16 +185,11 @@ export class CommonGeneralSiteHeader extends InlineCode {
     }
 
     _initDungeonStrip() {
-        const element = /** @type {HTMLElement|null} */ (this.header.querySelector('.dungeon_strip'));
+        const element = this.header!.querySelector('.dungeon_strip') as HTMLElement | null;
         this.dungeonStrip = element === null ? null : this._createDungeonStrip(element);
     }
 
-    /**
-     * @param {HTMLElement} element
-     * @returns {DungeonStrip}
-     * @protected
-     */
-    _createDungeonStrip(element) {
+    protected _createDungeonStrip(element: HTMLElement): DungeonStrip {
         return new DungeonStrip(element);
     }
 
@@ -205,25 +198,20 @@ export class CommonGeneralSiteHeader extends InlineCode {
         this.dungeonSheet = element === null ? null : this._createDungeonSheet(element);
     }
 
-    /**
-     * @param {HTMLElement} element
-     * @returns {DungeonSheet}
-     * @protected
-     */
-    _createDungeonSheet(element) {
+    protected _createDungeonSheet(element: HTMLElement): DungeonSheet {
         return new DungeonSheet(element);
     }
 
     _reportHeaderHeight() {
         document.documentElement.style.setProperty(
             '--ksg-header-height',
-            `${Math.ceil(this.header.getBoundingClientRect().height)}px`
+            `${Math.ceil(this.header!.getBoundingClientRect().height)}px`
         );
     }
 
     _updateShrink() {
         const scrollableDistance = document.documentElement.scrollHeight - window.innerHeight;
-        const currentlyShrunk = this.shrinkTarget.classList.contains('ksg-header--shrink');
+        const currentlyShrunk = this.shrinkTarget!.classList.contains('ksg-header--shrink');
 
         const shrunk = (currentlyShrunk || scrollableDistance >= CommonGeneralSiteHeader.MIN_SCROLLABLE_DISTANCE) &&
             shouldShrinkHeader(window.scrollY, currentlyShrunk);
@@ -237,7 +225,7 @@ export class CommonGeneralSiteHeader extends InlineCode {
                 this._suppressScrollAnchoring();
             }
 
-            this.shrinkTarget.classList.toggle('ksg-header--shrink', shrunk);
+            this.shrinkTarget!.classList.toggle('ksg-header--shrink', shrunk);
         }
     }
 
@@ -245,7 +233,7 @@ export class CommonGeneralSiteHeader extends InlineCode {
      * Publishes the mobile main menu's max height (#4378); header.css decides when the cap applies.
      */
     _initNavbarCollapse() {
-        this.navbarCollapse = this.header.querySelector('.navbar-second .navbar-collapse');
+        this.navbarCollapse = this.header!.querySelector('.navbar-second .navbar-collapse');
         if (this.navbarCollapse === null) {
             return;
         }
@@ -275,13 +263,12 @@ export class CommonGeneralSiteHeader extends InlineCode {
 
     /**
      * Where the menu's top edge is (or will be while closed - falls back to the header's bottom edge).
-     * @returns {number}
      */
-    _navbarCollapseTop() {
-        const rect = this.navbarCollapse.getBoundingClientRect();
+    _navbarCollapseTop(): number {
+        const rect = this.navbarCollapse!.getBoundingClientRect();
 
         return rect.width === 0 && rect.height === 0 ?
-            this.header.getBoundingClientRect().bottom : rect.top;
+            this.header!.getBoundingClientRect().bottom : rect.top;
     }
 
     /**

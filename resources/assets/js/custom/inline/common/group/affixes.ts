@@ -1,19 +1,33 @@
+import type {AffixGroup, Season} from '../../../../types/mapping.d.ts';
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- * @typedef {Object} OptionsType
- * @property {string} currentExpansionKey - The current expansion key.
- * @property {string} dungeonroute - The dungeon route.
- * @property {string} seasonalIndexSelector
- */
+export interface CommonGroupAffixesOptions {
+    /** The route being edited; null when a new one is created. */
+    dungeonroute: object | null;
+    selectSelector: string;
+    dungeonSelector: string;
+    teemingSelector: string | null;
+    seasonalIndexSelector: string;
+    /** An expansion without an affix group this week leaves a null. */
+    defaultSelected: (number | null)[];
+    allAffixGroups: AffixGroup[];
+    /** Expansion key per dungeon id. */
+    dungeonExpansions: Record<string, string>;
+    /** This week's affix group per expansion key. */
+    currentAffixes: Record<string, AffixGroup | null>;
+    currentSeason: Season;
+    nextSeason: Season | null;
+}
 
-/**
- * @property {OptionsType} options
- */
 export class CommonGroupAffixes extends InlineCode {
-    /**
-     *
-     */
+
+    declare options: CommonGroupAffixesOptions;
+    /** Ids of the selected affix groups; null until the first dungeon is known. */
+    declare currentSelection: (number | null)[] | null;
+    declare currentSelectionExpansionKey: string | null;
+    declare hasDungeonRoute: boolean;
+    declare _automaticSeasonalIndexChange: boolean;
+
     activate() {
         super.activate();
 
@@ -31,7 +45,7 @@ export class CommonGroupAffixes extends InlineCode {
         });
 
         if (this.options.hasOwnProperty('teemingSelector')) {
-            $(this.options.teemingSelector).bind('change', function () {
+            $(this.options.teemingSelector!).bind('change', function () {
                 self._applyAffixRowSelection();
             });
         }
@@ -48,7 +62,7 @@ export class CommonGroupAffixes extends InlineCode {
      * @private
      */
     _dungeonChanged() {
-        let selectedDungeonId = parseInt(/** @type {string} */ ($(`${this.options.dungeonSelector}`).val()));
+        let selectedDungeonId = parseInt($(`${this.options.dungeonSelector}`).val() as string);
         let expansionKeyOfDungeonAtRelease = this.options.dungeonExpansions[selectedDungeonId];
 
         // Don't mess with it if it's not working for whatever reason
@@ -84,7 +98,7 @@ export class CommonGroupAffixes extends InlineCode {
                     }
 
                     // Try to select the affix based on the currently active expansion + season
-                    if (this._hasNextSeason() && seasonForSelectedDungeon.id === this.options.nextSeason.id) {
+                    if (this._hasNextSeason() && seasonForSelectedDungeon.id === this.options.nextSeason!.id) {
                         this.currentSelection = [seasonForSelectedDungeon.affix_groups[0].id];
                     }
                 }
@@ -109,19 +123,18 @@ export class CommonGroupAffixes extends InlineCode {
 
     /**
      * Checks if teeming is currently selected or not
-     * @returns {*|JQuery}
      * @private
      */
-    _isTeemingSelected() {
+    _isTeemingSelected(): boolean {
         console.assert(this instanceof CommonGroupAffixes, 'this was not a CommonGroupAffixes', this);
-        return $(this.options.teemingSelector).is(':checked');
+        return $(this.options.teemingSelector!).is(':checked');
     }
 
     /**
      * Triggered whenever a user click on a row of affixes.
      * @private
      */
-    _affixRowClicked(clickEvent) {
+    _affixRowClicked(clickEvent: JQuery.TriggeredEvent) {
         console.assert(this instanceof CommonGroupAffixes, 'this was not a CommonGroupAffixes', this);
 
         let $el = $(clickEvent.currentTarget);
@@ -129,35 +142,30 @@ export class CommonGroupAffixes extends InlineCode {
         let id = parseInt($el.data('id'));
 
         // If it exists in the current selection
-        let index = this.currentSelection.indexOf(id);
+        let index = this.currentSelection!.indexOf(id);
         if (index >= 0) {
             // remove it from the list
-            this.currentSelection.splice(index, 1);
+            this.currentSelection!.splice(index, 1);
         }
         // Otherwise add it
         else {
-            this.currentSelection.push(id);
+            this.currentSelection!.push(id);
         }
 
         this._applyAffixRowSelection();
     }
 
     /**
-     *
-     * @returns {boolean}
      * @private
      */
-    _hasNextSeason() {
+    _hasNextSeason(): boolean {
         return typeof this.options.nextSeason !== 'undefined' && this.options.nextSeason !== null;
     }
 
     /**
-     *
-     * @param {Number} id
-     * @returns {Object|null}
      * @private
      */
-    _getSeasonForDungeon(id) {
+    _getSeasonForDungeon(id: number): Season | null {
         let result = null;
 
         for (let i = 0; i < this.options.currentSeason.dungeons.length; i++) {
@@ -168,8 +176,8 @@ export class CommonGroupAffixes extends InlineCode {
         }
 
         if (this._hasNextSeason()) {
-            for (let i = 0; i < this.options.nextSeason.dungeons.length; i++) {
-                if (this.options.nextSeason.dungeons[i].id === id) {
+            for (let i = 0; i < this.options.nextSeason!.dungeons.length; i++) {
+                if (this.options.nextSeason!.dungeons[i].id === id) {
                     result = this.options.nextSeason;
                     break;
                 }
@@ -180,12 +188,9 @@ export class CommonGroupAffixes extends InlineCode {
     }
 
     /**
-     *
-     * @param {Number} id
-     * @returns {Object|null}
      * @private
      */
-    _getAffixGroupById(id) {
+    _getAffixGroupById(id: number): AffixGroup | null {
         let result = null;
 
         // Check seasons first
@@ -222,18 +227,18 @@ export class CommonGroupAffixes extends InlineCode {
         let self = this;
 
         let $list = $(`${this.options.selectSelector}_list_custom`);
-        let selectedSeasonalIndices = [];
+        let selectedSeasonalIndices: number[] = [];
 
         $.each($list.children(), function (index, child) {
             let $child = $(child);
             let found = false;
             let childId = $child.data('id');
 
-            for (let i = 0; i < self.currentSelection.length; i++) {
-                let currentSelection = self.currentSelection[i];
+            for (let i = 0; i < self.currentSelection!.length; i++) {
+                let currentSelection = self.currentSelection![i];
 
                 if (currentSelection === childId) {
-                    let affixGroup = self._getAffixGroupById(childId);
+                    let affixGroup = self._getAffixGroupById(childId)!;
 
                     if (affixGroup.seasonal_index !== null && typeof affixGroup.seasonal_index !== 'undefined') {
                         if (!selectedSeasonalIndices.hasOwnProperty(affixGroup.seasonal_index)) {
@@ -260,8 +265,7 @@ export class CommonGroupAffixes extends InlineCode {
         if (this._automaticSeasonalIndexChange) {
             let max = 0;
             // Ends up holding a for..in key, which is a string
-            /** @type {*} */
-            let maxIndex = -1;
+            let maxIndex: any = -1;
             for (let index in selectedSeasonalIndices) {
                 if (selectedSeasonalIndices.hasOwnProperty(index)) {
                     let seasonalIndexCount = selectedSeasonalIndices[index];
@@ -279,7 +283,7 @@ export class CommonGroupAffixes extends InlineCode {
             }
         }
 
-        $(this.options.selectSelector).val(this.currentSelection);
+        $(this.options.selectSelector).val(this.currentSelection as any);
 
         // Teeming is no longer a thing - this intervenes with the affix selection for expansions, re-instate if Teeming is ever a thing again
         // if (this._isTeemingSelected()) {
@@ -291,11 +295,7 @@ export class CommonGroupAffixes extends InlineCode {
         // }
     }
 
-    /**
-     * @param {Number} dungeonId
-     * @param {Object} newAffixGroups
-     */
-    overrideSelection(dungeonId, newAffixGroups) {
+    overrideSelection(dungeonId: number, newAffixGroups: number[]) {
         console.assert(this instanceof CommonGroupAffixes, 'this was not a CommonGroupAffixes', this)
         console.assert(typeof newAffixGroups === 'object', 'newAffixGroups was not an Object', this);
 

@@ -1,3 +1,21 @@
+/** One collection of the collections endpoint's response. */
+export interface AddToCollectionRowJson {
+    public_key: string;
+    name: string;
+    game_version: string;
+    season: {name: string, name_long: string, dungeon_count: number} | null;
+    covered_dungeon_count: number;
+    route_count: number;
+    max_routes: number;
+    same_dungeon_route_count: number;
+    max_routes_per_dungeon: number;
+    contains_dungeon_route: boolean;
+    /** One of the BLOCKED_* constants. */
+    blocked_reason: string | null;
+    store_url: string;
+    delete_url: string;
+}
+
 /**
  * A collection as the "Add to collection…" dialog lists it, for one dungeon route: what the collection covers, whether
  * the route is in it and, when it is not, whether it may be added. Everything shown is worded here from the data the
@@ -10,38 +28,39 @@ export class AddToCollectionRow {
     static BLOCKED_FULL = 'full';
     static BLOCKED_DUNGEON_FULL = 'dungeon_full';
 
+    declare json: AddToCollectionRowJson;
+    declare publicKey: string;
+    declare name: string;
+    declare dungeonRouteCount: number;
+    declare maxDungeonRoutes: number;
+    declare sameDungeonRouteCount: number;
+    declare maxDungeonRoutesPerDungeon: number;
+    declare containsDungeonRoute: boolean;
+    declare storeUrl: string;
+    declare deleteUrl: string;
+    declare isSaving: boolean;
+
     /**
-     * @param {Object} json One collection of the collections endpoint's response.
+     * @param json One collection of the collections endpoint's response.
      */
-    constructor(json) {
+    constructor(json: AddToCollectionRowJson) {
         this.json = json;
 
-        /** @type {string} */
         this.publicKey = json.public_key;
-        /** @type {string} */
         this.name = json.name;
-        /** @type {Number} */
         this.dungeonRouteCount = json.route_count;
-        /** @type {Number} */
         this.maxDungeonRoutes = json.max_routes;
-        /** @type {Number} How many routes of the route's own dungeon the collection holds */
+        /** How many routes of the route's own dungeon the collection holds */
         this.sameDungeonRouteCount = json.same_dungeon_route_count;
-        /** @type {Number} */
         this.maxDungeonRoutesPerDungeon = json.max_routes_per_dungeon;
-        /** @type {boolean} */
         this.containsDungeonRoute = json.contains_dungeon_route;
-        /** @type {string} */
         this.storeUrl = json.store_url;
-        /** @type {string} */
         this.deleteUrl = json.delete_url;
-        /** @type {boolean} Set while a change to this collection is being saved. */
+        /** Set while a change to this collection is being saved. */
         this.isSaving = false;
     }
 
-    /**
-     * @param {boolean} containsDungeonRoute
-     */
-    setContainsDungeonRoute(containsDungeonRoute) {
+    setContainsDungeonRoute(containsDungeonRoute: boolean) {
         this.containsDungeonRoute = containsDungeonRoute;
         this.dungeonRouteCount += containsDungeonRoute ? 1 : -1;
         this.sameDungeonRouteCount += containsDungeonRoute ? 1 : -1;
@@ -50,9 +69,9 @@ export class AddToCollectionRow {
     /**
      * Why the route cannot be added to this collection; null when it is in it already or may be added.
      *
-     * @returns {string|null} One of the BLOCKED_* constants.
+     * @returns One of the BLOCKED_* constants.
      */
-    getBlockedReason() {
+    getBlockedReason(): string | null {
         if (this.containsDungeonRoute) {
             return null;
         }
@@ -69,17 +88,11 @@ export class AddToCollectionRow {
         return this.sameDungeonRouteCount >= this.maxDungeonRoutesPerDungeon ? AddToCollectionRow.BLOCKED_DUNGEON_FULL : null;
     }
 
-    /**
-     * @returns {boolean}
-     */
-    isBlocked() {
+    isBlocked(): boolean {
         return this.getBlockedReason() !== null;
     }
 
-    /**
-     * @returns {string|null}
-     */
-    getBlockedText() {
+    getBlockedText(): string | null {
         switch (this.getBlockedReason()) {
             case AddToCollectionRow.BLOCKED_GAME_VERSION:
                 return lang.get('js.add_to_collection_blocked_game_version', {game_version: lang.get(this.json.game_version)});
@@ -96,10 +109,8 @@ export class AddToCollectionRow {
 
     /**
      * What the collection covers: the dungeons of its season, or the dungeons its routes are in.
-     *
-     * @returns {string}
      */
-    getKindText() {
+    getKindText(): string {
         let covered = this.json.covered_dungeon_count;
 
         if (this.json.season) {
@@ -118,17 +129,14 @@ export class AddToCollectionRow {
         });
     }
 
-    /**
-     * @returns {string}
-     */
-    getCountText() {
+    getCountText(): string {
         return lang.get('js.add_to_collection_count', {count: this.dungeonRouteCount, max: this.maxDungeonRoutes});
     }
 
     /**
-     * @returns {Object} The variables of the add_to_collection_row template.
+     * @returns The variables of the add_to_collection_row template.
      */
-    toTemplateData() {
+    toTemplateData(): Record<string, string | number | boolean | null> {
         let isBlocked = this.isBlocked();
 
         return {

@@ -13,10 +13,9 @@ export class CommonTagTagManager extends InlineCode {
     }
 
     /**
-     * @this {HTMLElement}
      * @private
      */
-    _onTagSaveClicked() {
+    _onTagSaveClicked(this: HTMLElement) {
         let id = $(this).data('id');
 
         guardedAjaxClick(this, {
@@ -34,10 +33,9 @@ export class CommonTagTagManager extends InlineCode {
     }
 
     /**
-     * @this {HTMLElement}
      * @private
      */
-    _onTagDeleteClicked() {
+    _onTagDeleteClicked(this: HTMLElement) {
         let id = $(this).data('id');
 
         guardedAjaxClick(this, {

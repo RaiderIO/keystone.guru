@@ -1,30 +1,38 @@
 import {InlineCode} from '../../inlinecode.ts';
+import type {AddToCollectionRowJson} from './addtocollectionrow.ts';
 
-/**
- @typedef {Object} CommonCollectionAddToCollectionOptions
- @property {string} triggerSelector    Elements carrying a data-publickey that open the dialog for that route.
- @property {string} modalSelector
- @property {string} statusSelector
- @property {string} listSelector
- @property {string} newSelector
- @property {string} forDungeonRouteUrl
- */
+export interface CommonCollectionAddToCollectionOptions {
+    /** Elements carrying a data-publickey that open the dialog for that route. */
+    triggerSelector: string;
+    modalSelector: string;
+    statusSelector: string;
+    listSelector: string;
+    newSelector: string;
+    forDungeonRouteUrl: string;
+}
+
+interface AddToCollectionJson {
+    collections: AddToCollectionRowJson[];
+    max_collections: number;
+    may_create: boolean;
+    create_url: string;
+}
 
 /**
  * The "Add to collection…" dialog: the current user's collections as checkboxes for one of their own routes. A checkbox
  * saves at once and shows a toast from which the change can be undone. Collections the route may not join are shown
  * disabled with the reason, and the dialog ends with "New collection with this route…".
- *
- * @property {CommonCollectionAddToCollectionOptions} options
  */
 export class CommonCollectionAddToCollection extends InlineCode {
 
-    constructor(id, bladePath, options) {
+    declare options: CommonCollectionAddToCollectionOptions;
+    declare _publicKey: string | null;
+    declare _rows: AddToCollectionRow[];
+
+    constructor(id: string, bladePath: string, options: CommonCollectionAddToCollectionOptions) {
         super(id, bladePath, options);
 
-        /** @type {string|null} */
         this._publicKey = null;
-        /** @type {AddToCollectionRow[]} */
         this._rows = [];
     }
 
@@ -41,10 +49,7 @@ export class CommonCollectionAddToCollection extends InlineCode {
         });
     }
 
-    /**
-     * @param {string} publicKey
-     */
-    open(publicKey) {
+    open(publicKey: string) {
         let self = this;
 
         this._publicKey = publicKey;
@@ -61,7 +66,7 @@ export class CommonCollectionAddToCollection extends InlineCode {
             url: this.options.forDungeonRouteUrl,
             dataType: 'json',
             data: {dungeon_route: publicKey},
-            success: function (json) {
+            success: function (json: AddToCollectionJson) {
                 // Another route may have been opened in the meantime
                 if (self._publicKey !== publicKey) {
                     return;
@@ -77,10 +82,10 @@ export class CommonCollectionAddToCollection extends InlineCode {
     }
 
     /**
-     * @param {Object} json As returned by the collections endpoint.
+     * @param json As returned by the collections endpoint.
      * @private
      */
-    _render(json) {
+    _render(json: AddToCollectionJson) {
         let self = this;
         let $list = $(this.options.listSelector);
 
@@ -95,11 +100,9 @@ export class CommonCollectionAddToCollection extends InlineCode {
     }
 
     /**
-     * @param {AddToCollectionRow} row
-     * @returns {JQuery}
      * @private
      */
-    _renderRow(row) {
+    _renderRow(row: AddToCollectionRow): JQuery {
         let self = this;
         let $row = $(Handlebars.templates['add_to_collection_row'](row.toTemplateData()));
 
@@ -111,10 +114,9 @@ export class CommonCollectionAddToCollection extends InlineCode {
     }
 
     /**
-     * @param {Object} json
      * @private
      */
-    _renderNewCollection(json) {
+    _renderNewCollection(json: AddToCollectionJson) {
         let $new = $(this.options.newSelector).empty();
         let $icon = $('<i>', {'class': 'fas fa-plus'});
         let text = ` ${lang.get('js.add_to_collection_new_collection')}`;
@@ -135,13 +137,11 @@ export class CommonCollectionAddToCollection extends InlineCode {
     }
 
     /**
-     * @param {AddToCollectionRow} row
-     * @param {boolean} isChecked
      * @private
      */
-    _onToggled(row, isChecked) {
+    _onToggled(row: AddToCollectionRow, isChecked: boolean) {
         let self = this;
-        let publicKey = this._publicKey;
+        let publicKey = this._publicKey!;
 
         this._setContainsDungeonRoute(row, isChecked, publicKey, function () {
             let text = lang.get(isChecked ? 'js.add_to_collection_added' : 'js.add_to_collection_removed', {name: self._escape(row.name)});
@@ -158,13 +158,9 @@ export class CommonCollectionAddToCollection extends InlineCode {
      * Adds the route to, or removes it from, the collection and updates its row once saved; a failed save restores
      * the row.
      *
-     * @param {AddToCollectionRow} row
-     * @param {boolean} containsDungeonRoute
-     * @param {string} publicKey
-     * @param {Function} onSaved
      * @private
      */
-    _setContainsDungeonRoute(row, containsDungeonRoute, publicKey, onSaved) {
+    _setContainsDungeonRoute(row: AddToCollectionRow, containsDungeonRoute: boolean, publicKey: string, onSaved: () => void) {
         let self = this;
 
         // One change at a time per collection, so an add and a remove can never race each other
@@ -196,11 +192,10 @@ export class CommonCollectionAddToCollection extends InlineCode {
     }
 
     /**
-     * @param {AddToCollectionRow} row
-     * @param {string} publicKey The route the change was made for; the dialog may show another route by now.
+     * @param publicKey The route the change was made for; the dialog may show another route by now.
      * @private
      */
-    _replaceRow(row, publicKey) {
+    _replaceRow(row: AddToCollectionRow, publicKey: string) {
         if (this._publicKey !== publicKey) {
             return;
         }
@@ -212,11 +207,9 @@ export class CommonCollectionAddToCollection extends InlineCode {
     }
 
     /**
-     * @param {Object} xhr
-     * @returns {string}
      * @private
      */
-    _getErrorMessage(xhr) {
+    _getErrorMessage(xhr: JQuery.jqXHR): string {
         let errors = xhr?.responseJSON?.errors;
         if (errors) {
             for (let key in errors) {
@@ -230,15 +223,13 @@ export class CommonCollectionAddToCollection extends InlineCode {
     }
 
     /**
-     * @param {string} text
-     * @param {Function} undo
      * @private
      */
-    _showUndoableToast(text, undo) {
+    _showUndoableToast(text: string, undo: () => void) {
         showSuccessNotification(text, {
             timeout: 8000,
             buttons: [
-                Noty.button(lang.get('js.add_to_collection_undo'), 'btn btn-sm btn-light add_to_collection_undo', function (noty) {
+                Noty.button(lang.get('js.add_to_collection_undo'), 'btn btn-sm btn-light add_to_collection_undo', function (noty: Noty) {
                     noty.close();
                     undo();
                 }),
@@ -248,11 +239,9 @@ export class CommonCollectionAddToCollection extends InlineCode {
 
     /**
      * Notifications render their text as HTML, and collection names are user input.
-     * @param {string} text
-     * @returns {string}
      * @private
      */
-    _escape(text) {
+    _escape(text: string): string {
         return $('<div>').text(text).html();
     }
 }

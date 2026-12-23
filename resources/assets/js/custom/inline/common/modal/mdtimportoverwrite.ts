@@ -1,44 +1,44 @@
 import {getHandlebarsDefaultVariables} from '../../../util.ts';
 import {InlineCode} from '../../inlinecode.ts';
+import type {MdtImportStringDetails} from '../forms/mdtimport.ts';
 
-/**
- * @typedef {Object} CommonModalMdtImportOverwriteOptions
- * @property {string} modalSelector
- * @property {string} importStringTextAreaSelector
- * @property {string} loaderSelector
- * @property {string} detailsSelector
- * @property {string} warningsSelector
- * @property {string} errorsSelector
- * @property {string} resetSelector
- * @property {string} discardExistingDraftSelector
- * @property {string} submitSelector
- * @property {number|null} pendingDraftId The draft the route had when the page rendered - the one the author is
- *                                        asked to confirm discarding
- * @property {string} detailsUrl
- * @property {string} importUrl
- */
+export interface CommonModalMdtImportOverwriteOptions {
+    modalSelector: string;
+    importStringTextAreaSelector: string;
+    loaderSelector: string;
+    detailsSelector: string;
+    warningsSelector: string;
+    errorsSelector: string;
+    resetSelector: string;
+    discardExistingDraftSelector: string;
+    submitSelector: string;
+    /** The draft the route had when the page rendered - the one the author is asked to confirm discarding. */
+    pendingDraftId: number | null;
+    detailsUrl: string;
+    importUrl: string;
+}
 
 /**
  * Pastes an MDT string, previews it through the MDT details endpoint, and imports it as a draft of the route
  * being edited. The server answers with the draft's edit page, which is where the author reviews and applies it.
- *
- * @property {CommonModalMdtImportOverwriteOptions} options
  */
 export class CommonModalMdtImportOverwrite extends InlineCode {
 
-    constructor(id, bladePath, options) {
+    declare options: CommonModalMdtImportOverwriteOptions;
+    declare _previewedImportString: string | null;
+    declare _submitting: boolean;
+    declare _previewGeneration: number;
+
+    constructor(id: string, bladePath: string, options: CommonModalMdtImportOverwriteOptions) {
         super(id, bladePath, options);
 
-        /** @type {string|null} The pasted string, once its preview came back without errors */
+        /** The pasted string, once its preview came back without errors */
         this._previewedImportString = null;
         this._submitting = false;
-        /** @type {number} Bumped on every paste and reset, so a preview answer for an earlier paste is ignored */
+        /** Bumped on every paste and reset, so a preview answer for an earlier paste is ignored */
         this._previewGeneration = 0;
     }
 
-    /**
-     *
-     */
     activate() {
         super.activate();
 
@@ -46,7 +46,7 @@ export class CommonModalMdtImportOverwrite extends InlineCode {
 
         $(this.options.modalSelector).on('hidden.bs.modal', this._reset.bind(this));
         $(this.options.importStringTextAreaSelector).unbind('paste').bind('paste', function (pasteEvent) {
-            self._importStringPasted(/** @type {ClipboardEvent} */ (pasteEvent.originalEvent).clipboardData.getData('text'));
+            self._importStringPasted((pasteEvent.originalEvent as ClipboardEvent).clipboardData!.getData('text'));
         });
         $(this.options.resetSelector).unbind('click').bind('click', this._reset.bind(this));
         $(this.options.discardExistingDraftSelector).unbind('change').bind('change', this._refreshSubmit.bind(this));
@@ -54,10 +54,9 @@ export class CommonModalMdtImportOverwrite extends InlineCode {
     }
 
     /**
-     * @param {string} importString
      * @private
      */
-    _importStringPasted(importString) {
+    _importStringPasted(importString: string) {
         let self = this;
         let generation = ++this._previewGeneration;
 
@@ -81,7 +80,7 @@ export class CommonModalMdtImportOverwrite extends InlineCode {
                     $(self.options.loaderSelector).hide();
                 }
             },
-            success: function (responseData) {
+            success: function (responseData: MdtImportStringDetails) {
                 if (generation !== self._previewGeneration) {
                     return;
                 }
@@ -105,10 +104,10 @@ export class CommonModalMdtImportOverwrite extends InlineCode {
     }
 
     /**
-     * @param {Object} responseData The MDT details endpoint's answer
+     * @param responseData The MDT details endpoint's answer
      * @private
      */
-    _renderDetails(responseData) {
+    _renderDetails(responseData: MdtImportStringDetails) {
         let detailsTemplate = Handlebars.templates['import_string_details_template'];
 
         let details = [];
@@ -138,10 +137,10 @@ export class CommonModalMdtImportOverwrite extends InlineCode {
     }
 
     /**
-     * @returns {boolean} Whether the import may be submitted: a previewed, error free string, and - when the route
-     *                    already has a draft - the author's confirmation that it may be discarded.
+     * @returns Whether the import may be submitted: a previewed, error free string, and - when the route
+     * already has a draft - the author's confirmation that it may be discarded.
      */
-    canSubmit() {
+    canSubmit(): boolean {
         if (this._previewedImportString === null || this._submitting) {
             return false;
         }
@@ -150,24 +149,23 @@ export class CommonModalMdtImportOverwrite extends InlineCode {
     }
 
     /**
-     * @returns {boolean}
      * @private
      */
-    _hasPendingDraft() {
+    _hasPendingDraft(): boolean {
         return this.options.pendingDraftId !== null && typeof this.options.pendingDraftId !== 'undefined';
     }
 
     /**
-     * @returns {{import_string: string, discard_existing_draft_id?: number}} The discarded draft is named by id, so the
-     *                    server can refuse when the route's current draft differs from the one the author confirmed.
+     * @returns The discarded draft is named by id, so the server can refuse when the route's current draft differs from
+     * the one the author confirmed.
      */
-    buildImportPayload() {
-        let payload = {
-            'import_string': this._previewedImportString
+    buildImportPayload(): {import_string: string, discard_existing_draft_id?: number} {
+        let payload: {import_string: string, discard_existing_draft_id?: number} = {
+            'import_string': this._previewedImportString!
         };
 
         if (this._hasPendingDraft() && $(this.options.discardExistingDraftSelector).is(':checked')) {
-            payload['discard_existing_draft_id'] = this.options.pendingDraftId;
+            payload['discard_existing_draft_id'] = this.options.pendingDraftId!;
         }
 
         return payload;

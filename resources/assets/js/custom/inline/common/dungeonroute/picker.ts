@@ -2,68 +2,108 @@ import {getHandlebarsDefaultVariables} from '../../../util.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
 import {DrawerDialog} from '../drawer/drawerdialog.ts';
 
-/**
- @typedef {Object} CommonDungeonRoutePickerOptions
- @property {string} drawerSelector            The .offcanvas element of the drawer.
- @property {string|null} openButtonSelector   Clicking any matching element opens the drawer.
- @property {string} titleSearchSelector
- @property {string} dungeonSelectSelector
- @property {string} affixSelectSelector
- @property {string} attributesSelectSelector
- @property {string} requirementsSelectSelector
- @property {string} tagsSelectSelector
- @property {string} listSelector              The <ul> the route rows are rendered into.
- @property {string} loadingSelector
- @property {string} emptySelector
- @property {string} clearFiltersSelector      Puts every filter back on the value the drawer started with.
- @property {string} errorSelector
- @property {string} previousSelector
- @property {string} nextSelector
- @property {string} rangeSelector
- @property {string} selectionSelector         Says how many routes are ticked.
- @property {string} fullSelector              Says why no more routes can be ticked.
- @property {string} confirmButtonSelector
- @property {string|null} selectPageSelector   Tick box ticking every route of the listed page; null when the drawer has none.
- @property {string} statusSelector            Polite live region.
- @property {string} listUrl                   Server-side paged route list (DataTables protocol).
- @property {Number} pageSize
- @property {Object} sourceParameters          Sent with every list request, selects where the routes come from.
- @property {Object} lockedParameters          Sent with every list request, the constraints the user cannot change.
- @property {string[]} existingPublicKeys      Routes already in the target.
- @property {Number|null} max                  Most routes the target may hold, null for no limit.
- @property {Number|null} maxPerDungeon        Most routes of one dungeon the target may hold, null for no limit.
- @property {Object<string, Number>} existingDungeonIds The dungeon of each route already in the target, by public key.
- @property {string} actionKeyPrefix          Lang key prefix of the confirm button's wording, e.g. dungeonroute_picker_add.
- @property {string|null} actionUrl           Where the ticked routes are sent; null leaves acting on them to the host.
- @property {string} actionFieldName
- @property {string} actionMethod             HTTP method the ticked routes are sent with.
- @property {boolean} confirmsAction          Whether the user confirms once more before the routes are sent.
- @property {boolean} removesActedRoutes      Whether the action removes the routes from the source, so they are gone
-                                             rather than "already in the target" afterwards.
- @property {string|null} actedFieldName      Field of the response holding the public keys actually acted on; null
-                                             when every sent route is acted on.
- @property {string} fallbackImageBaseUrl
- @property {Object<string, {class: string, name: string}[]>} affixGroups Affixes per affix group id, for the filter's icons.
- */
+export interface CommonDungeonRoutePickerOptions {
+    /** The .offcanvas element of the drawer. */
+    drawerSelector: string;
+    /** Clicking any matching element opens the drawer. */
+    openButtonSelector: string | null;
+    titleSearchSelector: string;
+    dungeonSelectSelector: string;
+    affixSelectSelector: string;
+    attributesSelectSelector: string;
+    requirementsSelectSelector: string;
+    tagsSelectSelector: string;
+    /** The <ul> the route rows are rendered into. */
+    listSelector: string;
+    loadingSelector: string;
+    emptySelector: string;
+    /** Puts every filter back on the value the drawer started with. */
+    clearFiltersSelector: string;
+    errorSelector: string;
+    previousSelector: string;
+    nextSelector: string;
+    rangeSelector: string;
+    /** Says how many routes are ticked. */
+    selectionSelector: string;
+    /** Says why no more routes can be ticked. */
+    fullSelector: string;
+    confirmButtonSelector: string;
+    /** Tick box ticking every route of the listed page; null when the drawer has none. */
+    selectPageSelector: string | null;
+    /** Polite live region. */
+    statusSelector: string;
+    /** Server-side paged route list (DataTables protocol). */
+    listUrl: string;
+    pageSize: number;
+    /** Sent with every list request, selects where the routes come from. */
+    sourceParameters: Record<string, any>;
+    /** Sent with every list request, the constraints the user cannot change. */
+    lockedParameters: Record<string, any>;
+    /** Routes already in the target. */
+    existingPublicKeys: string[];
+    /** Most routes the target may hold, null for no limit. */
+    max: number | null;
+    /** Most routes of one dungeon the target may hold, null for no limit. */
+    maxPerDungeon: number | null;
+    /** The dungeon of each route already in the target, by public key. */
+    existingDungeonIds: Record<string, number>;
+    /** Lang key prefix of the confirm button's wording, e.g. dungeonroute_picker_add. */
+    actionKeyPrefix: string;
+    /** Where the ticked routes are sent; null leaves acting on them to the host. */
+    actionUrl: string | null;
+    actionFieldName: string;
+    /** HTTP method the ticked routes are sent with. */
+    actionMethod: string;
+    /** Whether the user confirms once more before the routes are sent. */
+    confirmsAction: boolean;
+    /** Whether the action removes the routes from the source, so they are gone rather than "already in the target" afterwards. */
+    removesActedRoutes: boolean;
+    /** Field of the response holding the public keys actually acted on; null when every sent route is acted on. */
+    actedFieldName: string | null;
+    fallbackImageBaseUrl: string;
+    /** Whether the rows show the tags of their route. */
+    showTags?: boolean;
+    /** Affixes per affix group id, for the filter's icons. */
+    affixGroups: Record<string, {class: string, name: string}[]>;
+}
 
-/**
- @typedef {Object} CommonDungeonRoutePickerResult
- @property {string[]} publicKeys
- @property {PickerDungeonRoute[]} dungeonRoutes  The listed routes the public keys were ticked on.
- @property {*} response                          What the action url answered; null when the drawer sent nothing.
- */
+export interface CommonDungeonRoutePickerResult {
+    publicKeys: string[];
+    /** The listed routes the public keys were ticked on. */
+    dungeonRoutes: PickerDungeonRoute[];
+    /** What the action url answered; null when the drawer sent nothing. */
+    response: any;
+}
+
+type PickerState = 'loading' | 'loaded' | 'empty' | 'error';
+
+export type CommonDungeonRoutePickerCallback = (result: CommonDungeonRoutePickerResult) => void;
 
 /**
  * Side drawer listing the source's routes, page by page, to tick and act on in one go. It knows nothing about
  * the target beyond the options: it fires `dungeonroutepicker:confirmed` on the drawer element (and calls every
  * onConfirmed() callback) with a CommonDungeonRoutePickerResult, so the host can store the routes and show its
  * toast.
- *
- * @property {CommonDungeonRoutePickerOptions} options
  */
 export class CommonDungeonRoutePicker extends SearchInlineBase {
 
-    constructor(id, bladePath, options) {
+    declare options: CommonDungeonRoutePickerOptions;
+    declare dialog: DrawerDialog;
+    declare _listIsStale: boolean;
+    declare _state: PickerState;
+    declare _page: number;
+    declare _total: number;
+    declare _saving: boolean;
+    declare _failed: boolean;
+    declare _previousFilterParams: string | null;
+    declare _existing: Set<string>;
+    declare _existingDungeonIds: Record<string, number>;
+    declare _selected: string[];
+    declare _dungeonRoutes: Record<string, PickerDungeonRoute>;
+    declare _onConfirmedCallbacks: CommonDungeonRoutePickerCallback[];
+    declare _initialFilterValues: Record<string, string | string[]>;
+
+    constructor(id: string, bladePath: string, options: CommonDungeonRoutePickerOptions) {
         super(new SearchHandlerDungeonRoutePicker(options), id, bladePath, options);
 
         this.dialog = new DrawerDialog({
@@ -84,24 +124,21 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
         };
 
         this._listIsStale = false;
-        /** @type {string} loading|loaded|empty|error */
         this._state = 'empty';
         this._page = 0;
         this._total = 0;
         this._saving = false;
         this._failed = false;
-        /** @type {string|null} The filter values of the last search, without its paging */
+        /** The filter values of the last search, without its paging */
         this._previousFilterParams = null;
-        /** @type {Set<string>} */
         this._existing = new Set(this.options.existingPublicKeys || []);
-        /** @type {Object<string, Number>} */
         this._existingDungeonIds = Object.assign({}, this.options.existingDungeonIds || {});
-        /** @type {string[]} Ticked public keys, in the order they were ticked */
+        /** Ticked public keys, in the order they were ticked */
         this._selected = [];
-        /** @type {Object<string, PickerDungeonRoute>} Every listed or ticked route, by public key */
+        /** Every listed or ticked route, by public key */
         this._dungeonRoutes = {};
         this._onConfirmedCallbacks = [];
-        /** @type {Object<string, string|string[]>} Every filter's value when the drawer was activated, by filter name */
+        /** Every filter's value when the drawer was activated, by filter name */
         this._initialFilterValues = {};
     }
 
@@ -133,10 +170,9 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
 
     /**
      * Opens the drawer; the first open loads the first page.
-     * @param {Object} filters
-     * @param {Number|string|null} [filters.dungeonId] Puts the dungeon filter on this value first.
+     * @param filters dungeonId puts the dungeon filter on this value first.
      */
-    open(filters = {}) {
+    open(filters: {dungeonId?: number | string | null} = {}) {
         if (filters.dungeonId !== null && typeof filters.dungeonId !== 'undefined' &&
             this._setDungeonFilter(filters.dungeonId) && this.dialog.hasBeenShown()) {
             this.reload();
@@ -151,18 +187,16 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
 
     /**
      * Registers a callback called with a CommonDungeonRoutePickerResult after every successful action.
-     * @param {Function} callback
      */
-    onConfirmed(callback) {
+    onConfirmed(callback: CommonDungeonRoutePickerCallback) {
         this._onConfirmedCallbacks.push(callback);
     }
 
     /**
      * Replaces the routes already in the target, e.g. after the host undid an action or removed a route.
-     * @param {string[]} publicKeys
-     * @param {Object<string, Number>|null} [dungeonIds] The dungeon of each of those routes, by public key.
+     * @param dungeonIds The dungeon of each of those routes, by public key.
      */
-    setExistingPublicKeys(publicKeys, dungeonIds = null) {
+    setExistingPublicKeys(publicKeys: string[], dungeonIds: Record<string, number> | null = null) {
         this._existing = new Set(publicKeys);
         if (dungeonIds !== null) {
             this._existingDungeonIds = Object.assign({}, dungeonIds);
@@ -173,10 +207,7 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
         this._refreshSelection();
     }
 
-    /**
-     * @returns {string[]}
-     */
-    getSelectedPublicKeys() {
+    getSelectedPublicKeys(): string[] {
         return this._selected.slice();
     }
 
@@ -187,7 +218,7 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
         for (let name in this.filters) {
             let filter = this.filters[name];
             let value = this._initialFilterValues[name];
-            let select = $(filter.selector)[0];
+            let select = $<HTMLSelectElement>(filter.selector!)[0];
 
             if (typeof select !== 'undefined' && select.tomselect) {
                 // Silent, so every filter's change handler does not load a page of its own - which also skips the
@@ -204,9 +235,9 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
     }
 
     /**
-     * @returns {boolean} Whether any filter is off the value the drawer started with.
+     * @returns Whether any filter is off the value the drawer started with.
      */
-    hasChangedFilters() {
+    hasChangedFilters(): boolean {
         for (let name in this.filters) {
             if (JSON.stringify(this.filters[name].getValue()) !== JSON.stringify(this._initialFilterValues[name])) {
                 return true;
@@ -227,9 +258,9 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
     }
 
     /**
-     * @returns {Number|null} How many more routes may be ticked, null when there is no limit.
+     * @returns How many more routes may be ticked, null when there is no limit.
      */
-    getRemaining() {
+    getRemaining(): number | null {
         if (this.options.max === null || typeof this.options.max === 'undefined') {
             return null;
         }
@@ -238,10 +269,9 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
     }
 
     /**
-     * @param {Number} dungeonId
-     * @returns {Number|null} How many more routes of the dungeon may be ticked, null when there is no limit.
+     * @returns How many more routes of the dungeon may be ticked, null when there is no limit.
      */
-    getRemainingForDungeon(dungeonId) {
+    getRemainingForDungeon(dungeonId: number): number | null {
         if (this.options.maxPerDungeon === null || typeof this.options.maxPerDungeon === 'undefined') {
             return null;
         }
@@ -254,31 +284,25 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
     }
 
     /**
-     * @param {string} publicKey
-     * @returns {boolean} Whether the listed route's dungeon has no room left.
+     * @returns Whether the listed route's dungeon has no room left.
      * @private
      */
-    _isDungeonFull(publicKey) {
+    _isDungeonFull(publicKey: string): boolean {
         let dungeonRoute = this._dungeonRoutes[publicKey];
 
         return typeof dungeonRoute !== 'undefined' && this.getRemainingForDungeon(dungeonRoute.dungeonId) === 0;
     }
 
-    /**
-     * @returns {boolean}
-     * @protected
-     */
-    _syncsWithUrl() {
+    protected _syncsWithUrl(): boolean {
         return false;
     }
 
     /**
-     * @param {Number|string} dungeonId
-     * @returns {boolean} Whether the filter changed.
+     * @returns Whether the filter changed.
      * @private
      */
-    _setDungeonFilter(dungeonId) {
-        let select = $(this.options.dungeonSelectSelector)[0];
+    _setDungeonFilter(dungeonId: number | string): boolean {
+        let select = $<HTMLSelectElement>(this.options.dungeonSelectSelector)[0];
         let value = String(dungeonId);
 
         if (typeof select === 'undefined' || select.value === value) {
@@ -320,29 +344,26 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
     }
 
     /**
-     * @returns {string}
      * @private
      */
-    _getFilterParams() {
+    _getFilterParams(): string {
         return JSON.stringify(new SearchParams(this.filters).params);
     }
 
     /**
-     * @param {Number} direction
      * @private
      */
-    _goToPage(direction) {
+    _goToPage(direction: number) {
         let lastPage = Math.max(0, Math.ceil(this._total / this.options.pageSize) - 1);
         this._page = Math.min(lastPage, Math.max(0, this._page + direction));
         this._search(true);
     }
 
     /**
-     * @param {Boolean} [keepRows] Leaves the listed rows up until the answer arrives, so a page flip does not
+     * @param keepRows Leaves the listed rows up until the answer arrives, so a page flip does not
      * move Previous/Next under the cursor; any other search empties the list first.
-     * @protected
      */
-    _search(keepRows = false) {
+    protected _search(keepRows: boolean = false) {
         let self = this;
 
         this._failed = false;
@@ -356,7 +377,7 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
                 }
                 self._setState('loading');
             },
-            success: function (json) {
+            success: function (json: {recordsFiltered: number, data: any[]}) {
                 self._total = json.recordsFiltered;
                 self._renderRows(json.data.map(row => new PickerDungeonRoute(row)));
                 self._setState(json.data.length === 0 ? 'empty' : 'loaded');
@@ -374,10 +395,9 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
     }
 
     /**
-     * @param {string} state loading|loaded|empty|error
      * @private
      */
-    _setState(state) {
+    _setState(state: PickerState) {
         this._state = state;
         this._refreshSelectPage();
 
@@ -403,16 +423,15 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
     }
 
     /**
-     * @param {PickerDungeonRoute[]} dungeonRoutes
      * @private
      */
-    _renderRows(dungeonRoutes) {
+    _renderRows(dungeonRoutes: PickerDungeonRoute[]) {
         let self = this;
         let template = Handlebars.templates['dungeonroute_picker_row'];
 
         // A ticked route is kept after it leaves the listing: the host page is handed every route it adds,
         // and a selection may span pages and filters
-        let kept = {};
+        let kept: Record<string, PickerDungeonRoute> = {};
         this._selected.forEach(function (publicKey) {
             if (typeof self._dungeonRoutes[publicKey] !== 'undefined') {
                 kept[publicKey] = self._dungeonRoutes[publicKey];
@@ -460,7 +479,7 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
 
         $(this.options.listSelector).find('.route_picker_row').each(function () {
             let $row = $(this);
-            let publicKey = $row.attr('data-public-key');
+            let publicKey = $row.attr('data-public-key')!;
             let isExisting = self._existing.has(publicKey);
             let isSelected = self._selected.includes(publicKey);
 
@@ -476,10 +495,10 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
     }
 
     /**
-     * @returns {string[]} The listed page's routes that are not in the target yet, in listed order.
+     * @returns The listed page's routes that are not in the target yet, in listed order.
      * @private
      */
-    _getPageSelectablePublicKeys() {
+    _getPageSelectablePublicKeys(): string[] {
         let self = this;
 
         return $(this.options.listSelector).find('.route_picker_row').map(function () {
@@ -488,11 +507,10 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
     }
 
     /**
-     * @param {string} publicKey
-     * @returns {boolean} Whether ticking the route now would be accepted.
+     * @returns Whether ticking the route now would be accepted.
      * @private
      */
-    _canTick(publicKey) {
+    _canTick(publicKey: string): boolean {
         return !this._selected.includes(publicKey) && !this._existing.has(publicKey) && this.getRemaining() !== 0 &&
             !this._isDungeonFull(publicKey);
     }
@@ -546,12 +564,11 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
     }
 
     /**
-     * @param {Event} event
      * @private
      */
-    _onCheckboxChanged(event) {
+    _onCheckboxChanged(event: JQuery.TriggeredEvent) {
         let $checkbox = $(event.currentTarget);
-        let publicKey = /** @type {string} */ ($checkbox.val());
+        let publicKey = $checkbox.val() as string;
 
         if ($checkbox.prop('checked')) {
             if (this._canTick(publicKey)) {
@@ -579,8 +596,8 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
 
         $(this.options.fullSelector)
             .text(isFull
-                ? lang.get(this._getFullKey(), {max: this.options.max})
-                : lang.get('js.dungeonroute_picker_dungeon_full', {max: this.options.maxPerDungeon}))
+                ? lang.get(this._getFullKey(), {max: this.options.max!})
+                : lang.get('js.dungeonroute_picker_dungeon_full', {max: this.options.maxPerDungeon!}))
             .prop('hidden', !isFull && !hasFullDungeon);
         this.dialog.setConfirmButton(
             lang.get(`js.${this.options.actionKeyPrefix}_${plural}`, {count: count}),
@@ -589,10 +606,10 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
     }
 
     /**
-     * @returns {string} The action's own wording of the max, or the drawer's general one when it has none.
+     * @returns The action's own wording of the max, or the drawer's general one when it has none.
      * @private
      */
-    _getFullKey() {
+    _getFullKey(): string {
         let actionKey = `js.${this.options.actionKeyPrefix}_full`;
 
         return lang.has(actionKey) ? actionKey : 'js.dungeonroute_picker_full';
@@ -628,10 +645,9 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
     }
 
     /**
-     * @param {string[]} publicKeys
      * @private
      */
-    _sendDungeonRoutes(publicKeys) {
+    _sendDungeonRoutes(publicKeys: string[]) {
         let self = this;
 
         // Without an endpoint of its own the drawer only hands the routes over; the host page acts on them
@@ -645,7 +661,7 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
         this._saving = true;
         this._refreshSelection();
 
-        let data = {};
+        let data: Record<string, string[]> = {};
         data[this.options.actionFieldName] = publicKeys;
 
         $.ajax({
@@ -698,12 +714,9 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
 
     /**
      * The routes the server reports it acted on; every sent route when it reports nothing of its own.
-     * @param {string[]} publicKeys
-     * @param {*} response
-     * @returns {string[]}
      * @private
      */
-    _getActedPublicKeys(publicKeys, response) {
+    _getActedPublicKeys(publicKeys: string[], response: any): string[] {
         let field = this.options.actedFieldName;
 
         if (!field || response === null || typeof response !== 'object' || !Array.isArray(response[field])) {
@@ -715,12 +728,9 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
 
     /**
      * The sent routes a validation error names as unknown, for an action that removes its routes.
-     * @param {string[]} publicKeys
-     * @param {Object} xhr
-     * @returns {string[]}
      * @private
      */
-    _getGonePublicKeys(publicKeys, xhr) {
+    _getGonePublicKeys(publicKeys: string[], xhr: JQuery.jqXHR): string[] {
         let errors = xhr?.responseJSON?.errors;
 
         if (!this.options.removesActedRoutes || xhr?.status !== 422 || errors === null || typeof errors !== 'object') {
@@ -733,11 +743,9 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
     }
 
     /**
-     * @param {string[]} publicKeys
-     * @param {*} response
      * @private
      */
-    _reportConfirmed(publicKeys, response) {
+    _reportConfirmed(publicKeys: string[], response: any) {
         let self = this;
         let dungeonRoutes = publicKeys
             .map(publicKey => self._dungeonRoutes[publicKey])
@@ -757,8 +765,7 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
         this._refreshRows();
         this._refreshSelection();
 
-        /** @type {CommonDungeonRoutePickerResult} */
-        let result = {publicKeys: publicKeys, dungeonRoutes: dungeonRoutes, response: response};
+        let result: CommonDungeonRoutePickerResult = {publicKeys: publicKeys, dungeonRoutes: dungeonRoutes, response: response};
         this.dialog.trigger('dungeonroutepicker:confirmed', [result]);
         this._onConfirmedCallbacks.forEach(callback => callback(result));
     }

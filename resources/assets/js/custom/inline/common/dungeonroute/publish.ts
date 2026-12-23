@@ -3,16 +3,16 @@ import {KillZoneMapObjectGroup} from '../../../mapobjectgroups/killzonemapobject
 import {getKillZoneMapObjectGroup} from '../../../util.ts';
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- * @typedef {Object} CommonDungeonRoutePublishOptions
- * @property {string} publishSelector The server-rendered common.forms.publishedstate select.
- * @property {string[]} publishStatesAvailable
- */
+export interface CommonDungeonRoutePublishOptions {
+    /** The server-rendered common.forms.publishedstate select. */
+    publishSelector: string;
+    publishStatesAvailable: string[];
+}
 
-/**
- * @property {CommonDungeonRoutePublishOptions} options
- */
 export class CommonDungeonRoutePublish extends InlineCode {
+
+    declare options: CommonDungeonRoutePublishOptions;
+
     activate() {
         super.activate();
 
@@ -22,7 +22,7 @@ export class CommonDungeonRoutePublish extends InlineCode {
 
         // When changed, trigger the change in the backend too
         $select.bind('change', function () {
-            self._setPublished($(this).val());
+            self._setPublished($(this).val() as string);
         });
 
         // Only the route editor has a map (and thus kill zones) to check the required enemies against
@@ -54,7 +54,7 @@ export class CommonDungeonRoutePublish extends InlineCode {
      * @private
      */
     _refreshRequiredEnemiesState() {
-        let hasKilledAllRequiredEnemies = getKillZoneMapObjectGroup().hasKilledAllRequiredEnemies();
+        let hasKilledAllRequiredEnemies = getKillZoneMapObjectGroup()!.hasKilledAllRequiredEnemies();
         let $select = $(this.options.publishSelector);
 
         $select.find('option').each((index, option) => {
@@ -76,10 +76,10 @@ export class CommonDungeonRoutePublish extends InlineCode {
     }
 
     /**
-     * @param {string} value Must be one of the available published states
+     * @param value Must be one of the available published states
      * @private
      */
-    _setPublished(value) {
+    _setPublished(value: string) {
         $.ajax({
             type: 'POST',
             url: `/ajax/${getState().getMapContext().getPublicKey()}/publishedState`,

@@ -1,24 +1,39 @@
+import type {Sortable, SortableEventNames} from '@shopify/draggable';
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- @typedef {Object} CommonFormsOrderedSelectOptions
- @property {string} listSelector      The <ol> holding the chosen items, in posting order.
- @property {string} templateSelector  <template> holding one blank list item.
- @property {string} addSelectSelector Select listing every item that may be added.
- @property {string} addButtonSelector Button adding the item chosen in the add select.
- @property {string} emptySelector     Shown instead of the list while it is empty.
- @property {string} countSelector     The "n / max" counter.
- @property {string} fullSelector      The note shown once the list holds max items.
- @property {string} overSelector      The note shown while the list holds more than itemMax items.
- @property {string} statusSelector    Polite live region announcing every change.
- @property {Number} max
- @property {boolean} ajax             Report changes as events on the root instead of adding from the select.
- @property {string} rootSelector      The control's root element, which the ajax mode events are fired on.
- @property {Number|null} fullCount    What counts towards max in ajax mode, when that is more than this list.
- @property {Number|null} itemMax      Most items this list itself may hold, when that is below max.
- @property {string} itemOverKey       Translation key of the over-itemMax note, given :max.
- @property {boolean} showCountMax     Whether the counter reads "n / max" rather than just "n".
- */
+export interface CommonFormsOrderedSelectOptions {
+    /** The <ol> holding the chosen items, in posting order. */
+    listSelector: string;
+    /** <template> holding one blank list item. */
+    templateSelector: string;
+    /** Select listing every item that may be added. */
+    addSelectSelector: string;
+    /** Button adding the item chosen in the add select. */
+    addButtonSelector: string;
+    /** Shown instead of the list while it is empty. */
+    emptySelector: string;
+    /** The "n / max" counter. */
+    countSelector: string;
+    /** The note shown once the list holds max items. */
+    fullSelector: string;
+    /** The note shown while the list holds more than itemMax items. */
+    overSelector: string;
+    /** Polite live region announcing every change. */
+    statusSelector: string;
+    max: number;
+    /** Report changes as events on the root instead of adding from the select. */
+    ajax: boolean;
+    /** The control's root element, which the ajax mode events are fired on. */
+    rootSelector: string;
+    /** What counts towards max in ajax mode, when that is more than this list. */
+    fullCount: number | null;
+    /** Most items this list itself may hold, when that is below max. */
+    itemMax: number | null;
+    /** Translation key of the over-itemMax note, given :max. */
+    itemOverKey: string;
+    /** Whether the counter reads "n / max" rather than just "n". */
+    showCountMax: boolean;
+}
 
 /**
  * Keeps an ordered list of chosen items: add from a select, reorder by dragging or with the up/down
@@ -28,10 +43,11 @@ import {InlineCode} from '../../inlinecode.ts';
  * In ajax mode the host page saves every change itself: a move fires `orderedselect:moved` and a remove
  * `orderedselect:removed` ({id, name, detail, position}) on the root, and the host adds items, undoes changes and
  * tells the control how full it is through addItem(), removeItem(), setIds() and setFullCount().
- *
- * @property {CommonFormsOrderedSelectOptions} options
  */
 export class CommonFormsOrderedSelect extends InlineCode {
+
+    declare options: CommonFormsOrderedSelectOptions;
+    declare _sortable: Sortable<SortableEventNames | 'drag:stopped'>;
 
     activate() {
         super.activate();
@@ -47,11 +63,11 @@ export class CommonFormsOrderedSelect extends InlineCode {
 
         if (typeof Draggable !== 'undefined') {
             // Draggable emits drag:stopped, but its typings leave it out of the event names a Sortable listens to
-            this._sortable = /** @type {import('@shopify/draggable').Sortable<import('@shopify/draggable').SortableEventNames|'drag:stopped'>} */ (new Draggable.Sortable($list[0], {
+            this._sortable = new Draggable.Sortable($list[0], {
                 draggable: '.ordered_select_item',
                 handle: '.ordered_select_handle',
                 mirror: {constrainDimensions: true},
-            }));
+            }) as Sortable<SortableEventNames | 'drag:stopped'>;
             // drag:stopped fires once the original item is back in the DOM at its new position
             this._sortable.on('drag:stopped', this._onDragStopped.bind(this));
         }
@@ -61,12 +77,9 @@ export class CommonFormsOrderedSelect extends InlineCode {
 
     /**
      * Appends an item without announcing it as a change of the user's (ajax mode: the host saved it already).
-     * @param {string|Number} id
-     * @param {string} name
-     * @param {{text: string, isWarning?: boolean}|null} [detail] Secondary text next to the label, as the
-     *        server-rendered items carry; without it the item shows none.
+     * @param detail Secondary text next to the label, as the server-rendered items carry; without it the item shows none.
      */
-    addItem(id, name, detail = null) {
+    addItem(id: string | number, name: string, detail: {text: string, isWarning?: boolean} | null = null) {
         if (this._findItem(id).length > 0) {
             return;
         }
@@ -82,10 +95,9 @@ export class CommonFormsOrderedSelect extends InlineCode {
     }
 
     /**
-     * @param {string|Number} id
-     * @returns {{text: string, isWarning: boolean}|null} What the item shows next to its label, if anything.
+     * @returns What the item shows next to its label, if anything.
      */
-    getDetail(id) {
+    getDetail(id: string | number): {text: string, isWarning: boolean} | null {
         let $detail = this._findItem(id).find('.ordered_select_detail');
 
         if ($detail.length === 0 || $detail.prop('hidden')) {
@@ -100,25 +112,23 @@ export class CommonFormsOrderedSelect extends InlineCode {
 
     /**
      * Removes an item without announcing it as a change of the user's.
-     * @param {string|Number} id
      */
-    removeItem(id) {
+    removeItem(id: string | number) {
         this._findItem(id).remove();
         this._refresh();
     }
 
     /**
-     * @returns {string[]} The ids in list order.
+     * @returns The ids in list order.
      */
-    getIds() {
+    getIds(): string[] {
         return this._getItems().map((index, element) => $(element).attr('data-id')).get();
     }
 
     /**
      * Puts the items in the passed order; ids that are not in the list are ignored.
-     * @param {Array<string|Number>} ids
      */
-    setIds(ids) {
+    setIds(ids: (string | number)[]) {
         let $list = $(this.options.listSelector);
         ids.forEach(id => $list.append(this._findItem(id)));
 
@@ -126,19 +136,17 @@ export class CommonFormsOrderedSelect extends InlineCode {
     }
 
     /**
-     * @param {Number} fullCount What counts towards max, e.g. every item of a group of lists.
+     * @param fullCount What counts towards max, e.g. every item of a group of lists.
      */
-    setFullCount(fullCount) {
+    setFullCount(fullCount: number) {
         this.options.fullCount = fullCount;
         this._refresh();
     }
 
     /**
-     * @param {string|Number} id
-     * @returns {JQuery}
      * @private
      */
-    _findItem(id) {
+    _findItem(id: string | number): JQuery {
         return this._getItems().filter((index, element) => $(element).attr('data-id') === String(id));
     }
 
@@ -158,7 +166,7 @@ export class CommonFormsOrderedSelect extends InlineCode {
      */
     _addSelected() {
         let $select = $(this.options.addSelectSelector);
-        let id = $select.val();
+        let id = $select.val() as string;
 
         if (!id || this._getItems().length >= this.options.max || this._isItemsFull(this._getItems().length)) {
             return;
@@ -194,12 +202,9 @@ export class CommonFormsOrderedSelect extends InlineCode {
     /**
      * Shows the option's secondary text next to its label, flagged when it is a warning.
      *
-     * @param {JQuery} $item
-     * @param {string|undefined} detail
-     * @param {boolean} isWarning
      * @private
      */
-    _applyDetail($item, detail, isWarning) {
+    _applyDetail($item: JQuery, detail: string | undefined, isWarning: boolean) {
         let $detail = $item.find('.ordered_select_detail');
         if (detail === undefined) {
             $detail.prop('hidden', true);
@@ -219,11 +224,10 @@ export class CommonFormsOrderedSelect extends InlineCode {
     }
 
     /**
-     * @param {Number} direction -1 moves the item up, 1 moves it down.
-     * @param {Event} event
+     * @param direction -1 moves the item up, 1 moves it down.
      * @private
      */
-    _onMoveClicked(direction, event) {
+    _onMoveClicked(direction: number, event: JQuery.TriggeredEvent) {
         let $item = $(event.currentTarget).closest('.ordered_select_item');
 
         if (direction < 0) {
@@ -248,10 +252,9 @@ export class CommonFormsOrderedSelect extends InlineCode {
     }
 
     /**
-     * @param {Event} event
      * @private
      */
-    _onRemoveClicked(event) {
+    _onRemoveClicked(event: JQuery.TriggeredEvent) {
         let $item = $(event.currentTarget).closest('.ordered_select_item');
         let $neighbour = $item.next('.ordered_select_item');
         if ($neighbour.length === 0) {
@@ -259,7 +262,7 @@ export class CommonFormsOrderedSelect extends InlineCode {
         }
 
         let name = this._getName($item);
-        let id = $item.attr('data-id');
+        let id = $item.attr('data-id')!;
         let detail = this.getDetail(id);
         let position = this._getItems().index($item) + 1;
         $(this.options.addSelectSelector).find(`option[value="${id}"]`).prop('disabled', false);
@@ -320,12 +323,12 @@ export class CommonFormsOrderedSelect extends InlineCode {
             : lang.get('js.orderedselect_count', {count: count, max: this.options.max})
         );
         $(this.options.fullSelector).text(
-            lang.get('js.orderedselect_full', {max: isListFull ? this.options.max : this.options.itemMax})
+            lang.get('js.orderedselect_full', {max: isListFull ? this.options.max : this.options.itemMax!})
         );
         // An over-full list says so instead, which also explains why nothing can be added
         $(this.options.fullSelector).prop('hidden', !isFull || isItemsOver);
         $(this.options.overSelector)
-            .text(lang.get(this.options.itemOverKey ?? 'js.orderedselect_over', {max: this.options.itemMax}))
+            .text(lang.get(this.options.itemOverKey ?? 'js.orderedselect_over', {max: this.options.itemMax!}))
             .prop('hidden', !isItemsOver);
         $(this.options.addSelectSelector).prop('disabled', isFull);
         $(this.options.addButtonSelector).prop('disabled', isFull);
@@ -334,42 +337,35 @@ export class CommonFormsOrderedSelect extends InlineCode {
     }
 
     /**
-     * @param {Number} count
-     * @returns {boolean}
      * @private
      */
-    _isItemsFull(count) {
+    _isItemsFull(count: number): boolean {
         return typeof this.options.itemMax === 'number' && count >= this.options.itemMax;
     }
 
     /**
      * Items only - Draggable inserts a mirror and keeps the original hidden while a drag is running.
      *
-     * @returns {JQuery}
      * @private
      */
-    _getItems() {
+    _getItems(): JQuery {
         return $(this.options.listSelector)
             .children('.ordered_select_item')
             .not('.draggable-mirror, .draggable--original');
     }
 
     /**
-     * @param {JQuery} $item
-     * @returns {string}
      * @private
      */
-    _getName($item) {
+    _getName($item: JQuery): string {
         return $item.find('.ordered_select_label').text().trim();
     }
 
     /**
-     * @param {string} key Translation key; its text may contain :name and :position.
-     * @param {string} name
-     * @param {Number} position
+     * @param key Translation key; its text may contain :name and :position.
      * @private
      */
-    _announce(key, name, position) {
+    _announce(key: string, name: string, position: number) {
         $(this.options.statusSelector).text(lang.get(key, {name: name, position: position}));
     }
 }

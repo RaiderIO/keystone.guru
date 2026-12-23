@@ -14,21 +14,36 @@ export class DungeonStrip {
      */
     static TYPEAHEAD_RESET_MS = 500;
 
+    declare element: HTMLElement;
+    declare readout: HTMLElement;
+    declare readoutImage: HTMLImageElement;
+    declare readoutName: HTMLElement;
+    declare readoutViews: HTMLElement;
+    declare groups: HTMLElement;
+    declare allButton: HTMLElement;
+    declare searchButton: HTMLElement | null;
+    declare filterInput: HTMLInputElement | null;
+    declare filterEmpty: HTMLElement | null;
+    declare chips: HTMLElement[];
+    declare typeahead: string;
+    declare typeaheadTimer: ReturnType<typeof setTimeout> | null;
+    declare focusBeforeFilter: Element | null;
+
     /**
-     * @param {HTMLElement} element The .dungeon_strip
+     * @param element The .dungeon_strip
      */
-    constructor(element) {
+    constructor(element: HTMLElement) {
         this.element = element;
-        this.readout = /** @type {HTMLElement} */ (element.querySelector('.dungeon_strip_readout'));
-        this.readoutImage = /** @type {HTMLImageElement} */ (element.querySelector('.dungeon_strip_readout_image'));
-        this.readoutName = /** @type {HTMLElement} */ (element.querySelector('.dungeon_strip_readout_name'));
-        this.readoutViews = /** @type {HTMLElement} */ (element.querySelector('.dungeon_strip_readout_views'));
-        this.groups = /** @type {HTMLElement} */ (element.querySelector('.dungeon_strip_groups'));
-        this.allButton = /** @type {HTMLElement} */ (element.querySelector('.dungeon_strip_all'));
-        this.searchButton = /** @type {HTMLElement|null} */ (element.querySelector('.dungeon_strip_search'));
-        this.filterInput = /** @type {HTMLInputElement|null} */ (element.querySelector('.dungeon_strip_filter_input'));
-        this.filterEmpty = /** @type {HTMLElement|null} */ (element.querySelector('.dungeon_strip_filter_empty'));
-        this.chips = /** @type {HTMLElement[]} */ ([...element.querySelectorAll('.dungeon_strip_chip')]);
+        this.readout = element.querySelector('.dungeon_strip_readout') as HTMLElement;
+        this.readoutImage = element.querySelector('.dungeon_strip_readout_image') as HTMLImageElement;
+        this.readoutName = element.querySelector('.dungeon_strip_readout_name') as HTMLElement;
+        this.readoutViews = element.querySelector('.dungeon_strip_readout_views') as HTMLElement;
+        this.groups = element.querySelector('.dungeon_strip_groups') as HTMLElement;
+        this.allButton = element.querySelector('.dungeon_strip_all') as HTMLElement;
+        this.searchButton = element.querySelector('.dungeon_strip_search') as HTMLElement | null;
+        this.filterInput = element.querySelector('.dungeon_strip_filter_input') as HTMLInputElement | null;
+        this.filterEmpty = element.querySelector('.dungeon_strip_filter_empty') as HTMLElement | null;
+        this.chips = [...element.querySelectorAll('.dungeon_strip_chip')] as HTMLElement[];
         this.typeahead = '';
         this.typeaheadTimer = null;
         this.focusBeforeFilter = null;
@@ -48,23 +63,17 @@ export class DungeonStrip {
                 event.preventDefault();
             }
         });
-        this.filterInput?.addEventListener('input', () => this.filter(this.filterInput.value));
+        this.filterInput?.addEventListener('input', () => this.filter(this.filterInput!.value));
         this.filterInput?.addEventListener('keydown', this._onFilterKeyDown.bind(this));
         document.addEventListener('pointerdown', this._onDocumentPointerDown.bind(this));
         document.addEventListener('keydown', this._onDocumentKeyDown.bind(this));
     }
 
-    /**
-     * @returns {boolean}
-     */
-    isOpen() {
+    isOpen(): boolean {
         return this.element.classList.contains('is-open');
     }
 
-    /**
-     * @param {boolean} open
-     */
-    setOpen(open) {
+    setOpen(open: boolean) {
         this.element.classList.toggle('is-open', open);
         this.allButton.setAttribute('aria-expanded', open ? 'true' : 'false');
         this.searchButton?.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -78,9 +87,9 @@ export class DungeonStrip {
     /**
      * Unfolds the strip with the filter focused, remembering where focus came from so Escape can return it there.
      *
-     * @param {Element|null} returnFocusTo Where Escape puts focus back
+     * @param returnFocusTo Where Escape puts focus back
      */
-    openFilter(returnFocusTo = document.activeElement) {
+    openFilter(returnFocusTo: Element | null = document.activeElement) {
         if (this.filterInput === null) {
             return;
         }
@@ -92,10 +101,8 @@ export class DungeonStrip {
 
     /**
      * Hides the chips that do not match, and the groups that leaves empty, with the mobile sheet's matcher.
-     *
-     * @param {string} query
      */
-    filter(query) {
+    filter(query: string) {
         for (const chip of this.chips) {
             chip.hidden = !DungeonSheet.rowMatches(DungeonStrip._filterTextFor(chip), query);
         }
@@ -113,14 +120,12 @@ export class DungeonStrip {
 
     /**
      * Names the given chip's dungeon and its views in the readout, or the selected dungeon's when no chip is given.
-     *
-     * @param {HTMLElement|null} chip
      */
-    showInReadout(chip) {
+    showInReadout(chip: HTMLElement | null) {
         const source = chip === null ? this.readout.dataset : chip.dataset;
 
-        this.readoutName.textContent = chip === null ? source.name : chip.getAttribute('aria-label');
-        this.readoutImage.src = source.image;
+        this.readoutName.textContent = chip === null ? source.name! : chip.getAttribute('aria-label');
+        this.readoutImage.src = source.image!;
         this.readoutViews.textContent = source.viewShare === undefined ? '' : DungeonStrip.describeViewShare(parseFloat(source.viewShare));
         this.fitReadoutName();
     }
@@ -145,10 +150,9 @@ export class DungeonStrip {
     /**
      * Words a dungeon's views as a share of the most viewed dungeon's, the way the chips' titles do.
      *
-     * @param {number} viewShare Between 0 and 1
-     * @returns {string}
+     * @param viewShare Between 0 and 1
      */
-    static describeViewShare(viewShare) {
+    static describeViewShare(viewShare: number): string {
         if (viewShare >= 1) {
             return lang.get('js.dungeon_strip_most_viewed');
         }
@@ -174,15 +178,11 @@ export class DungeonStrip {
         this.element.classList.toggle('dungeon_strip--compact', this.groups.scrollWidth > this.groups.clientWidth);
     }
 
-    /**
-     * @param {EventTarget|null} target
-     * @returns {HTMLElement|null}
-     */
-    _chipFor(target) {
+    _chipFor(target: EventTarget | null): HTMLElement | null {
         return target instanceof Element ? target.closest('.dungeon_strip_chip') : null;
     }
 
-    _onPointerOver(event) {
+    _onPointerOver(event: PointerEvent) {
         const chip = this._chipFor(event.target);
         if (chip !== null) {
             this.showInReadout(chip);
@@ -193,7 +193,7 @@ export class DungeonStrip {
         this.showInReadout(this._chipFor(document.activeElement));
     }
 
-    _onFocusIn(event) {
+    _onFocusIn(event: FocusEvent) {
         const chip = this._chipFor(event.target);
         if (chip === null) {
             return;
@@ -208,7 +208,7 @@ export class DungeonStrip {
         }
     }
 
-    _onFocusOut(event) {
+    _onFocusOut(event: FocusEvent) {
         if (event.relatedTarget instanceof Node && this.element.contains(event.relatedTarget)) {
             return;
         }
@@ -219,15 +219,13 @@ export class DungeonStrip {
 
     /**
      * The flyout's chips come before the button in the tab order, so a keyboard user who unfolds it is moved into it.
-     *
-     * @param {MouseEvent} event
      */
-    _onAllClick(event) {
+    _onAllClick(event: MouseEvent) {
         this.setOpen(!this.isOpen());
 
         // A click from Enter or Space has no pointer behind it
         if (this.isOpen() && event.detail === 0) {
-            /** @type {HTMLElement|null} */ (this.groups.querySelector('.dungeon_strip_chip[aria-current]') ?? this.groups.querySelector('.dungeon_strip_chip'))?.focus();
+            ((this.groups.querySelector('.dungeon_strip_chip[aria-current]') ?? this.groups.querySelector('.dungeon_strip_chip')) as HTMLElement | null)?.focus();
         }
     }
 
@@ -246,10 +244,7 @@ export class DungeonStrip {
         }
     }
 
-    /**
-     * @param {KeyboardEvent} event
-     */
-    _onKeyDown(event) {
+    _onKeyDown(event: KeyboardEvent) {
         if (event.key === 'Escape' && this.isOpen()) {
             event.preventDefault();
             this._close(event.target === this.filterInput ? this.focusBeforeFilter : event.target);
@@ -267,10 +262,8 @@ export class DungeonStrip {
      * Closes the flyout and puts focus where it can stay: back where "/" was pressed or on the search button that
      * opened it, else on the "All" button that reopens the flyout, else on the chip itself when every chip fits the
      * strip and there is no "All" button.
-     *
-     * @param {EventTarget|null} focusFrom
      */
-    _close(focusFrom) {
+    _close(focusFrom: EventTarget | null) {
         const isElement = focusFrom instanceof HTMLElement && focusFrom.isConnected && focusFrom !== document.body;
         let target = null;
         if (isElement && (!this.element.contains(focusFrom) || focusFrom === this.searchButton)) {
@@ -284,17 +277,13 @@ export class DungeonStrip {
         this.setOpen(false);
 
         if (target === null) {
-            /** @type {HTMLElement|null} */ (document.activeElement)?.blur();
+            (document.activeElement as HTMLElement | null)?.blur();
         } else {
             target.focus();
         }
     }
 
-    /**
-     * @param {KeyboardEvent} event
-     * @param {HTMLElement} chip
-     */
-    _onChipKeyDown(event, chip) {
+    _onChipKeyDown(event: KeyboardEvent, chip: HTMLElement) {
         if (event.ctrlKey || event.metaKey || event.altKey) {
             return;
         }
@@ -333,11 +322,9 @@ export class DungeonStrip {
      * The chip in the row above or below with its centre nearest the given chip's. Up from the first group's top row
      * of the open flyout reaches the filter.
      *
-     * @param {HTMLElement} chip
-     * @param {number} direction -1 for up, 1 for down
-     * @returns {HTMLElement|null}
+     * @param direction -1 for up, 1 for down
      */
-    _verticalNeighbour(chip, direction) {
+    _verticalNeighbour(chip: HTMLElement, direction: number): HTMLElement | null {
         const group = this._groupOf(chip);
         const rows = this._rowsOf(group);
         const rowIndex = rows.findIndex(row => row.includes(chip));
@@ -359,13 +346,9 @@ export class DungeonStrip {
     /**
      * The next chip, from any group, whose abbreviation or name starts with what was typed. Typing one letter
      * repeatedly cycles through the chips starting with it.
-     *
-     * @param {HTMLElement} chip
-     * @param {string} key
-     * @returns {HTMLElement|null}
      */
-    _typeaheadTarget(chip, key) {
-        clearTimeout(this.typeaheadTimer);
+    _typeaheadTarget(chip: HTMLElement, key: string): HTMLElement | null {
+        clearTimeout(this.typeaheadTimer!);
         this.typeaheadTimer = setTimeout(() => {
             this.typeahead = '';
         }, DungeonStrip.TYPEAHEAD_RESET_MS);
@@ -389,10 +372,7 @@ export class DungeonStrip {
         return null;
     }
 
-    /**
-     * @param {KeyboardEvent} event
-     */
-    _onFilterKeyDown(event) {
+    _onFilterKeyDown(event: KeyboardEvent) {
         if (event.isComposing) {
             return;
         }
@@ -407,10 +387,7 @@ export class DungeonStrip {
         }
     }
 
-    /**
-     * @param {KeyboardEvent} event
-     */
-    _onDocumentKeyDown(event) {
+    _onDocumentKeyDown(event: KeyboardEvent) {
         if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) {
             return;
         }
@@ -425,8 +402,8 @@ export class DungeonStrip {
         this.openFilter();
     }
 
-    _onDocumentPointerDown(event) {
-        if (this.isOpen() && !this.element.contains(event.target)) {
+    _onDocumentPointerDown(event: PointerEvent) {
+        if (this.isOpen() && !this.element.contains(event.target as Node | null)) {
             this.setOpen(false);
         }
     }
@@ -453,10 +430,7 @@ export class DungeonStrip {
         }
     }
 
-    /**
-     * @param {HTMLElement|undefined} chip
-     */
-    _setTabStop(chip) {
+    _setTabStop(chip: HTMLElement | undefined) {
         if (chip === undefined) {
             return;
         }
@@ -466,46 +440,29 @@ export class DungeonStrip {
         }
     }
 
-    /**
-     * @returns {HTMLElement[]}
-     */
-    _chipGroups() {
-        const groups = /** @type {HTMLElement[]} */ ([...this.groups.querySelectorAll('.dungeon_strip_group')]);
+    _chipGroups(): HTMLElement[] {
+        const groups = [...this.groups.querySelectorAll('.dungeon_strip_group')] as HTMLElement[];
 
         return groups.length > 0 ? groups : [this.groups];
     }
 
-    /**
-     * @param {HTMLElement} chip
-     * @returns {HTMLElement}
-     */
-    _groupOf(chip) {
-        return /** @type {HTMLElement|null} */ (chip.closest('.dungeon_strip_group')) ?? this.groups;
+    _groupOf(chip: HTMLElement): HTMLElement {
+        return (chip.closest('.dungeon_strip_group') as HTMLElement | null) ?? this.groups;
     }
 
-    /**
-     * @param {HTMLElement} group
-     * @returns {HTMLElement[]}
-     */
-    _chipsOf(group) {
-        return /** @type {HTMLElement[]} */ ([...group.querySelectorAll('.dungeon_strip_chip')]);
+    _chipsOf(group: HTMLElement): HTMLElement[] {
+        return [...group.querySelectorAll('.dungeon_strip_chip')] as HTMLElement[];
     }
 
-    /**
-     * @returns {HTMLElement[]}
-     */
-    _visibleChips() {
+    _visibleChips(): HTMLElement[] {
         return this.chips.filter(chip => !chip.hidden);
     }
 
     /**
      * A group's shown chips as they are laid out - top to bottom, each row left to right - whatever their order in
      * the markup. The closed strip flows them down two-row columns, the open flyout wraps them in rows.
-     *
-     * @param {HTMLElement} group
-     * @returns {HTMLElement[][]}
      */
-    _rowsOf(group) {
+    _rowsOf(group: HTMLElement): HTMLElement[][] {
         if (group.hidden) {
             return [];
         }
@@ -528,11 +485,7 @@ export class DungeonStrip {
         return rows.map(row => row.sort((a, b) => a.rect.left - b.rect.left).map(entry => entry.chip));
     }
 
-    /**
-     * @param {HTMLElement} chip
-     * @returns {number}
-     */
-    static _centreX(chip) {
+    static _centreX(chip: HTMLElement): number {
         const rect = chip.getBoundingClientRect();
 
         return rect.left + rect.width / 2;
@@ -540,19 +493,12 @@ export class DungeonStrip {
 
     /**
      * The same name-and-abbreviation text the mobile sheet's rows filter on.
-     *
-     * @param {HTMLElement} chip
-     * @returns {string}
      */
-    static _filterTextFor(chip) {
+    static _filterTextFor(chip: HTMLElement): string {
         return `${chip.getAttribute('aria-label') ?? ''} ${chip.textContent.trim()}`.toLowerCase();
     }
 
-    /**
-     * @param {EventTarget|null} target
-     * @returns {boolean}
-     */
-    static _isTypingTarget(target) {
+    static _isTypingTarget(target: EventTarget | null): boolean {
         return target instanceof HTMLElement &&
             (target.isContentEditable || target.closest('input, textarea, select') !== null);
     }

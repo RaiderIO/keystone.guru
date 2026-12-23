@@ -1,24 +1,40 @@
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- @typedef {Object} CommonCollectionDetailsOptions
- @property {string} formSelector           The details form; its fields sit outside it and name it through their form attribute.
- @property {string} nameSelector           The name field.
- @property {boolean} selectName            Select the name on load: a fresh duplicate's name is the first thing to change.
- @property {string} dungeonRoutesSelector  The routes section, swapped as a whole when the season changes.
- @property {string} loadingSelector        Shown while the section is being rebuilt.
- @property {string} errorSelector          Shown when rebuilding the section failed.
- @property {string} seasonSelector         The season radios; absent on a game version without seasons.
- @property {string|null} formUrl           The new-collection form, which renders the section for the season_id it is given.
-                                           Null for an existing collection, whose season cannot be switched.
- @property {string} seasonNone             The season_id value that asks for a free-form collection.
- @property {Object} formUrlParams          Query the form is rebuilt with, next to the season: the route or tag the collection starts from.
- @property {boolean} confirmFreeForm       A season set being edited: saving it as free-form asks first, since it can't get its season back.
- @property {string} publishedStateSelector The visibility select.
- @property {string} teamPublishedState     The visibility that shares the collection with a team.
- @property {string} teamFieldSelector      The team field, only shown for that visibility; absent when the user has no team.
- @property {string|null} deleteFormSelector The form deleting the collection; null for a new one.
- */
+export interface CommonCollectionDetailsOptions {
+    /** The details form; its fields sit outside it and name it through their form attribute. */
+    formSelector: string;
+    /** The name field. */
+    nameSelector: string;
+    /** Select the name on load: a fresh duplicate's name is the first thing to change. */
+    selectName: boolean;
+    /** The routes section, swapped as a whole when the season changes. */
+    dungeonRoutesSelector: string;
+    /** Shown while the section is being rebuilt. */
+    loadingSelector: string;
+    /** Shown when rebuilding the section failed. */
+    errorSelector: string;
+    /** The season radios; absent on a game version without seasons. */
+    seasonSelector: string;
+    /**
+     * The new-collection form, which renders the section for the season_id it is given. Null for an existing
+     * collection, whose season cannot be switched.
+     */
+    formUrl: string | null;
+    /** The season_id value that asks for a free-form collection. */
+    seasonNone: string;
+    /** Query the form is rebuilt with, next to the season: the route or tag the collection starts from. */
+    formUrlParams: Record<string, string>;
+    /** A season set being edited: saving it as free-form asks first, since it can't get its season back. */
+    confirmFreeForm: boolean;
+    /** The visibility select. */
+    publishedStateSelector: string;
+    /** The visibility that shares the collection with a team. */
+    teamPublishedState: string;
+    /** The team field, only shown for that visibility; absent when the user has no team. */
+    teamFieldSelector: string;
+    /** The form deleting the collection; null for a new one. */
+    deleteFormSelector: string | null;
+}
 
 /**
  * The details form of a collection.
@@ -26,10 +42,11 @@ import {InlineCode} from '../../inlinecode.ts';
  * The season a new collection is created for: the routes section covers the season's dungeons and offers only its
  * routes, so picking another season rebuilds the section from the server rather than the whole page - the details
  * filled in so far stay as they are.
- *
- * @property {CommonCollectionDetailsOptions} options
  */
 export class CommonCollectionDetails extends InlineCode {
+
+    declare options: CommonCollectionDetailsOptions;
+    declare _requestCount: number;
 
     activate() {
         super.activate();
@@ -66,10 +83,9 @@ export class CommonCollectionDetails extends InlineCode {
     }
 
     /**
-     * @param {Event} event
      * @private
      */
-    _onFormSubmit(event) {
+    _onFormSubmit(event: Event) {
         let isFreeForm = String($(`${this.options.seasonSelector}:checked`).val() ?? '') === '';
         if (!isFreeForm) {
             return;
@@ -77,7 +93,7 @@ export class CommonCollectionDetails extends InlineCode {
 
         event.preventDefault();
 
-        let form = /** @type {HTMLFormElement} */ (event.currentTarget);
+        let form = event.currentTarget as HTMLFormElement;
         showConfirmYesCancel(lang.get('js.collection_free_form_confirm'), function () {
             // The native submit skips this handler, so the confirmed save goes through
             form.submit();
@@ -90,13 +106,12 @@ export class CommonCollectionDetails extends InlineCode {
     }
 
     /**
-     * @param {Event} event
      * @private
      */
-    _onDeleteSubmit(event) {
+    _onDeleteSubmit(event: Event) {
         event.preventDefault();
 
-        let form = /** @type {HTMLFormElement} */ (event.currentTarget);
+        let form = event.currentTarget as HTMLFormElement;
         showConfirmYesCancel(lang.get('js.collection_delete_confirm'), function () {
             // The native submit skips this handler, so the confirmed delete goes through
             form.submit();
@@ -120,7 +135,7 @@ export class CommonCollectionDetails extends InlineCode {
         $(this.options.loadingSelector).prop('hidden', false);
         $(this.options.errorSelector).prop('hidden', true);
 
-        let url = new URL(this.options.formUrl, window.location.href);
+        let url = new URL(this.options.formUrl!, window.location.href);
         url.searchParams.set('season_id', seasonId === '' ? this.options.seasonNone : seasonId);
         Object.entries(this.options.formUrlParams ?? {}).forEach(function ([key, value]) {
             url.searchParams.set(key, value);
@@ -167,10 +182,9 @@ export class CommonCollectionDetails extends InlineCode {
      * rebuilt under the id it had before, so the references they hold to one another keep pointing at the
      * live instances.
      *
-     * @param {JQuery} $section
      * @private
      */
-    _activateInlineCode($section) {
+    _activateInlineCode($section: JQuery) {
         let selector = '[data-inline-id][data-inline-path][data-inline-options]';
         // The section's own controller comes last: it looks the others up as it activates. jQuery's add()
         // would sort it back to the front, so the two sets are concatenated by hand.

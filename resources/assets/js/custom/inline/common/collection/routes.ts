@@ -1,30 +1,59 @@
 import {InlineCode} from '../../inlinecode.ts';
+import type {CommonDungeonRoutePickerResult} from '../dungeonroute/picker.ts';
 
-/** @typedef {import('../dungeonroute/picker.ts').CommonDungeonRoutePickerResult} CommonDungeonRoutePickerResult */
+export interface CommonCollectionRoutesSection {
+    /** Inline code id of the section's ordered list. */
+    inlineId: string;
+    /** Root of the section's ordered list. */
+    rootSelector: string;
+    addButtonSelector: string;
+    /** The dungeon of this section; null for the flat list of a free-form collection. */
+    dungeonId: number | null;
+    /** Whether the picker can put routes in this section. */
+    canAdd: boolean;
+    /** Whether items are labelled with their dungeon as well. */
+    withDungeonName: boolean;
+}
 
-/**
- @typedef {Object} CommonCollectionRoutesSection
- @property {string} inlineId            Inline code id of the section's ordered list.
- @property {string} rootSelector        Root of the section's ordered list.
- @property {string} addButtonSelector
- @property {Number|null} dungeonId      The dungeon of this section; null for the flat list of a free-form collection.
- @property {boolean} canAdd             Whether the picker can put routes in this section.
- @property {boolean} withDungeonName    Whether items are labelled with their dungeon as well.
- */
+export interface CommonCollectionRoutesOptions {
+    /** Inline code id of the route picker; null when routes cannot be added. */
+    dungeonRoutePickerInlineId: string | null;
+    dungeonRoutePickerSelector: string;
+    countSelector: string;
+    sections: CommonCollectionRoutesSection[];
+    /** Null on a collection that does not exist yet, which posts its routes with its form. */
+    storeUrl: string | null;
+    deleteUrl: string | null;
+    orderUrl: string | null;
+    max: number;
+    /** The dungeon of every route the page arrived with, by public key. */
+    dungeonIds: Record<string, number>;
+    maxPerDungeon: number;
+}
 
-/**
- @typedef {Object} CommonCollectionRoutesOptions
- @property {string|null} dungeonRoutePickerInlineId   Inline code id of the route picker; null when routes cannot be added.
- @property {string} dungeonRoutePickerSelector
- @property {string} countSelector
- @property {CommonCollectionRoutesSection[]} sections
- @property {string|null} storeUrl       Null on a collection that does not exist yet, which posts its routes with its form.
- @property {string|null} deleteUrl
- @property {string|null} orderUrl
- @property {Number} max
- @property {Object<string, Number>} dungeonIds The dungeon of every route the page arrived with, by public key.
- @property {Number} maxPerDungeon
- */
+/** The secondary text of a route's row. */
+interface EnemyForcesDetail {
+    text: string;
+    isWarning: boolean;
+}
+
+interface CollectionDungeonRoute {
+    publicKey: string;
+    title: string;
+    dungeonId: number;
+    dungeonName: string;
+    detail: EnemyForcesDetail | null;
+}
+
+/** A route as the store endpoint answers it. */
+interface StoredDungeonRoute {
+    public_key: string;
+    title: string;
+    dungeon_id: number;
+    dungeon: string;
+    enemy_forces: number;
+    enemy_forces_required: number;
+}
 
 /**
  * The route lists of a collection, on the page that creates one as well as on the page that edits one. An
@@ -32,23 +61,29 @@ import {InlineCode} from '../../inlinecode.ts';
  * route is removed and a moved route stores the new order of the whole collection, each followed by a toast
  * that adding and removing can be undone from. A collection that does not exist yet only fills its lists;
  * the form that creates it posts them.
- *
- * @property {CommonCollectionRoutesOptions} options
  */
 export class CommonCollectionRoutes extends InlineCode {
 
-    constructor(id, bladePath, options) {
+    declare options: CommonCollectionRoutesOptions;
+    declare _isLocal: boolean;
+    declare _savedOrder: string[];
+    declare _orderTimeout: ReturnType<typeof setTimeout> | null;
+    declare _orderSaving: boolean;
+    declare _orderQueue: (() => void)[] | null;
+    declare _dungeonIds: Record<string, number>;
+
+    constructor(id: string, bladePath: string, options: CommonCollectionRoutesOptions) {
         super(id, bladePath, options);
 
         /** Whether the routes are only collected in the form, to be saved with it */
         this._isLocal = this.options.storeUrl === null || typeof this.options.storeUrl === 'undefined';
-        /** @type {string[]} Route public keys in the order the server last stored */
+        /** Route public keys in the order the server last stored */
         this._savedOrder = [];
         this._orderTimeout = null;
         this._orderSaving  = false;
-        /** @type {Function[]} Callbacks of the saves that came in while one was in flight */
+        /** Callbacks of the saves that came in while one was in flight */
         this._orderQueue = null;
-        /** @type {Object<string, Number>} The dungeon of every route that has been in the lists, by public key */
+        /** The dungeon of every route that has been in the lists, by public key */
         this._dungeonIds = Object.assign({}, this.options.dungeonIds || {});
     }
 
@@ -74,21 +109,18 @@ export class CommonCollectionRoutes extends InlineCode {
     }
 
     /**
-     * @param {CommonCollectionRoutesSection} section
-     * @param {Event} event
      * @private
      */
-    _onAddClicked(section, event) {
+    _onAddClicked(section: CommonCollectionRoutesSection, event: Event) {
         event.preventDefault();
 
-        this._getPicker().open({dungeonId: section.dungeonId});
+        this._getPicker()!.open({dungeonId: section.dungeonId});
     }
 
     /**
-     * @param {CommonDungeonRoutePickerResult} result
      * @private
      */
-    _onAdded(result) {
+    _onAdded(result: CommonDungeonRoutePickerResult) {
         let self = this;
         let dungeonRoutes = this._toDungeonRoutes(result);
 
@@ -116,7 +148,7 @@ export class CommonCollectionRoutes extends InlineCode {
         this._showUndoableToast(text, function () {
             $.ajax({
                 type: 'DELETE',
-                url: self.options.deleteUrl,
+                url: self.options.deleteUrl!,
                 dataType: 'json',
                 data: {dungeon_routes: publicKeys},
                 success: function () {
@@ -132,17 +164,15 @@ export class CommonCollectionRoutes extends InlineCode {
      * The picker reports the routes it picked from; a collection that saves at once reports what it stored
      * instead, which is what the lists are filled from then.
      *
-     * @param {CommonDungeonRoutePickerResult} result
-     * @returns {{publicKey: string, title: string, dungeonId: Number|null, dungeonName: string, detail: Object|null}[]}
      * @private
      */
-    _toDungeonRoutes(result) {
+    _toDungeonRoutes(result: CommonDungeonRoutePickerResult): CollectionDungeonRoute[] {
         let stored = result.response === null || typeof result.response === 'undefined'
             ? null
             : result.response.dungeon_routes;
 
         if (stored) {
-            return stored.map(dungeonRoute => ({
+            return stored.map((dungeonRoute: StoredDungeonRoute) => ({
                 publicKey:   dungeonRoute.public_key,
                 title:       dungeonRoute.title,
                 dungeonId:   dungeonRoute.dungeon_id,
@@ -165,12 +195,10 @@ export class CommonCollectionRoutes extends InlineCode {
      * flagged when it falls short. Mirrors common/collection/routes.blade.php, which renders the same
      * detail for the routes the page arrived with - a freshly added row must read no differently.
      *
-     * @param {Number|string} enemyForces
-     * @param {Number|string} required
-     * @returns {{text: string, isWarning: boolean}|null} Null for a dungeon that requires no enemy forces.
+     * @returns Null for a dungeon that requires no enemy forces.
      * @private
      */
-    _enemyForcesDetail(enemyForces, required) {
+    _enemyForcesDetail(enemyForces: number | string, required: number | string): EnemyForcesDetail | null {
         let forces = parseInt(String(enemyForces)) || 0;
         let needed = parseInt(String(required)) || 0;
 
@@ -182,11 +210,9 @@ export class CommonCollectionRoutes extends InlineCode {
     }
 
     /**
-     * @param {CommonCollectionRoutesSection} section
-     * @param {{id: string, name: string, detail: Object|null, position: Number}} removed
      * @private
      */
-    _onRemoved(section, removed) {
+    _onRemoved(section: CommonCollectionRoutesSection, removed: {id: string, name: string, detail: EnemyForcesDetail | null, position: number}) {
         let self = this;
         let publicKey = removed.id;
 
@@ -204,7 +230,7 @@ export class CommonCollectionRoutes extends InlineCode {
 
         $.ajax({
             type: 'DELETE',
-            url: this.options.deleteUrl,
+            url: this.options.deleteUrl!,
             dataType: 'json',
             data: {dungeon_routes: [publicKey]},
             success: function () {
@@ -236,17 +262,14 @@ export class CommonCollectionRoutes extends InlineCode {
     /**
      * Undoes taking a route out: the server appends the route, so the order it had before is stored afterwards.
      *
-     * @param {string} publicKey
-     * @param {CommonFormsOrderedSelect} orderedSelect
-     * @param {string[]} previousSectionOrder
      * @private
      */
-    _undoRemoval(publicKey, orderedSelect, previousSectionOrder) {
+    _undoRemoval(publicKey: string, orderedSelect: CommonFormsOrderedSelect, previousSectionOrder: string[]) {
         let self = this;
 
         $.ajax({
             type: 'POST',
-            url: this.options.storeUrl,
+            url: this.options.storeUrl!,
             dataType: 'json',
             data: {dungeon_routes: [publicKey]},
             success: function (response) {
@@ -270,15 +293,14 @@ export class CommonCollectionRoutes extends InlineCode {
             return;
         }
 
-        clearTimeout(this._orderTimeout);
+        clearTimeout(this._orderTimeout!);
         this._orderTimeout = setTimeout(this._saveOrder.bind(this, null), 400);
     }
 
     /**
-     * @param {Function|null} onSaved
      * @private
      */
-    _saveOrder(onSaved) {
+    _saveOrder(onSaved: (() => void) | null) {
         let self = this;
 
         // Only the in-flight request decides what is stored, so a save on top of one waits for it - otherwise a list
@@ -306,7 +328,7 @@ export class CommonCollectionRoutes extends InlineCode {
 
         $.ajax({
             type: 'PUT',
-            url: this.options.orderUrl,
+            url: this.options.orderUrl!,
             dataType: 'json',
             data: {dungeon_routes: order},
             success: function () {
@@ -346,10 +368,9 @@ export class CommonCollectionRoutes extends InlineCode {
 
     /**
      * Puts newly added routes in the list they belong in: their dungeon's slot, or the one flat list.
-     * @param {{publicKey: string, title: string, dungeonId: Number|null, dungeonName: string, detail: {text: string, isWarning: boolean}|null}[]} dungeonRoutes
      * @private
      */
-    _insert(dungeonRoutes) {
+    _insert(dungeonRoutes: CollectionDungeonRoute[]) {
         let self = this;
 
         dungeonRoutes.forEach(function (dungeonRoute) {
@@ -374,11 +395,9 @@ export class CommonCollectionRoutes extends InlineCode {
     }
 
     /**
-     * @param {{dungeonId: Number|null}} dungeonRoute
-     * @returns {CommonCollectionRoutesSection|null}
      * @private
      */
-    _findSectionFor(dungeonRoute) {
+    _findSectionFor(dungeonRoute: {dungeonId: number | null}): CommonCollectionRoutesSection | null {
         let candidates = this.options.sections.filter(section => section.canAdd);
 
         return candidates.find(section => section.dungeonId === dungeonRoute.dungeonId) ||
@@ -387,10 +406,9 @@ export class CommonCollectionRoutes extends InlineCode {
     }
 
     /**
-     * @param {string} publicKey
      * @private
      */
-    _removeFromLists(publicKey) {
+    _removeFromLists(publicKey: string) {
         let self = this;
 
         this.options.sections.forEach(section => self._getOrderedSelect(section).removeItem(publicKey));
@@ -401,10 +419,10 @@ export class CommonCollectionRoutes extends InlineCode {
     }
 
     /**
-     * @param {string[]} order Route public keys.
+     * @param order Route public keys.
      * @private
      */
-    _restoreOrder(order) {
+    _restoreOrder(order: string[]) {
         let self = this;
 
         this.options.sections.forEach(section => self._getOrderedSelect(section).setIds(order));
@@ -412,17 +430,17 @@ export class CommonCollectionRoutes extends InlineCode {
 
     /**
      * Read from the page rather than from the lists' inline code, which may not be initialised yet on activate().
-     * @returns {string[]} Every route public key, in page order.
+     * @returns Every route public key, in page order.
      * @private
      */
-    _getOrder() {
-        let order = [];
+    _getOrder(): string[] {
+        let order: string[] = [];
 
         this.options.sections.forEach(function (section) {
             $(section.rootSelector).find('.ordered_select_list > .ordered_select_item')
                 .not('.draggable-mirror, .draggable--original')
                 .each(function () {
-                    order.push($(this).attr('data-id'));
+                    order.push($(this).attr('data-id')!);
                 });
         });
 
@@ -430,11 +448,10 @@ export class CommonCollectionRoutes extends InlineCode {
     }
 
     /**
-     * @param {string} publicKey
-     * @returns {boolean} Whether the route's dungeon has room for it next to the routes in the lists.
+     * @returns Whether the route's dungeon has room for it next to the routes in the lists.
      * @private
      */
-    _hasRoomInDungeonOf(publicKey) {
+    _hasRoomInDungeonOf(publicKey: string): boolean {
         let self = this;
         let dungeonId = this._dungeonIds[publicKey];
 
@@ -478,18 +495,16 @@ export class CommonCollectionRoutes extends InlineCode {
     }
 
     /**
-     * @param {string} text
-     * @param {Function|null} undo
      * @private
      */
-    _showUndoableToast(text, undo) {
+    _showUndoableToast(text: string, undo: (() => void) | null) {
         let opts = {};
 
         if (typeof undo === 'function') {
             opts = {
                 timeout: 8000,
                 buttons: [
-                    Noty.button(lang.get('js.collection_dungeonroutes_undo'), 'btn btn-sm btn-light collection_routes_undo', function (noty) {
+                    Noty.button(lang.get('js.collection_dungeonroutes_undo'), 'btn btn-sm btn-light collection_routes_undo', function (noty: Noty) {
                         noty.close();
                         undo();
                     }),
@@ -502,30 +517,25 @@ export class CommonCollectionRoutes extends InlineCode {
 
     /**
      * Notifications render their text as HTML, and route titles are user input.
-     * @param {string} text
-     * @returns {string}
      * @private
      */
-    _escape(text) {
+    _escape(text: string): string {
         return $('<div>').text(text).html();
     }
 
     /**
-     * @param {CommonCollectionRoutesSection} section
-     * @returns {CommonFormsOrderedSelect}
      * @private
      */
-    _getOrderedSelect(section) {
-        return /** @type {CommonFormsOrderedSelect} */ (_inlineManager.getInlineCodeById(section.inlineId));
+    _getOrderedSelect(section: CommonCollectionRoutesSection): CommonFormsOrderedSelect {
+        return _inlineManager.getInlineCodeById(section.inlineId) as CommonFormsOrderedSelect;
     }
 
     /**
-     * @returns {CommonDungeonRoutePicker|null}
      * @private
      */
-    _getPicker() {
+    _getPicker(): CommonDungeonRoutePicker | null {
         return this.options.dungeonRoutePickerInlineId === null
             ? null
-            : /** @type {CommonDungeonRoutePicker} */ (_inlineManager.getInlineCodeById(this.options.dungeonRoutePickerInlineId));
+            : _inlineManager.getInlineCodeById(this.options.dungeonRoutePickerInlineId) as CommonDungeonRoutePicker;
     }
 }

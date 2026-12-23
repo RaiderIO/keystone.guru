@@ -1,19 +1,20 @@
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- @typedef {Object} CommonFormsPasswordInputOptions
- @property {string} inputSelector  The password input whose contents are revealed.
- @property {string} toggleSelector The button that toggles between hidden and revealed.
- */
+export interface CommonFormsPasswordInputOptions {
+    /** The password input whose contents are revealed. */
+    inputSelector: string;
+    /** The button that toggles between hidden and revealed. */
+    toggleSelector: string;
+}
 
 /**
  * Lets the user reveal what they typed into a password field, so a typo on a phone keyboard can be
  * caught before submitting. The button keeps one fixed accessible name ("Show password") and
  * reports its state through aria-pressed, the pattern screen readers announce as a toggle.
- *
- * @property {CommonFormsPasswordInputOptions} options
  */
 export class CommonFormsPasswordInput extends InlineCode {
+
+    declare options: CommonFormsPasswordInputOptions;
 
     activate() {
         super.activate();
@@ -29,10 +30,9 @@ export class CommonFormsPasswordInput extends InlineCode {
     }
 
     /**
-     * @param {boolean} revealed
      * @private
      */
-    _setRevealed(revealed) {
+    _setRevealed(revealed: boolean) {
         $(this.options.inputSelector).attr('type', revealed ? 'text' : 'password');
 
         $(this.options.toggleSelector)

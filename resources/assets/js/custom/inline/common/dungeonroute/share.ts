@@ -2,34 +2,25 @@ import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW} from '
 import {copyToClipboard} from '../../../util.ts';
 import {InlineCode} from '../../inlinecode.ts';
 
-/**
- * @typedef DungeonRouteShareOptions
- * @property {String} mapShareableLinkSelector
- *
- * @property {String} shareLink
- * @property {String} mapShareableLinkCopyToClipboardSelector
- * @property {String} mapShareableShortLinkSelector
- *
- * @property {String} shareShortLink
- * @property {String} mapShareableShortLinkCopyToClipboardSelector
- * @property {String} mapIncludeLocationCheckboxSelector
- *
- * @property {String} mapEmbeddableLinkSelector
- * @property {String} mapEmbeddableLinkCopyToClipboardSelector
- *
- * @property {String} mdtExportResultSelector
- * @property {String} copyMdtStringToClipboardSelector
- *
- * @property {String|null} modalSelector
- */
+export interface DungeonRouteShareOptions {
+    mapShareableLinkSelector: string;
+    shareLink: string;
+    mapShareableLinkCopyToClipboardSelector: string;
+    mapShareableShortLinkSelector: string;
+    shareShortLink: string;
+    mapShareableShortLinkCopyToClipboardSelector: string;
+    mapIncludeLocationCheckboxSelector: string;
+    mapEmbeddableLinkSelector: string;
+    mapEmbeddableLinkCopyToClipboardSelector: string;
+    mdtExportResultSelector: string;
+    copyMdtStringToClipboardSelector: string;
+    modalSelector: string | null;
+}
 
-/**
- * @property {DungeonRouteShareOptions} options
- */
 export class CommonDungeonRouteShare extends InlineCode {
-    /**
-     *
-     */
+
+    declare options: DungeonRouteShareOptions;
+
     activate() {
         super.activate();
 
@@ -38,22 +29,22 @@ export class CommonDungeonRouteShare extends InlineCode {
         // Copy to clipboard functionality
         $(this.options.mapShareableLinkCopyToClipboardSelector).unbind('click').bind('click', function () {
             let $shareableLink = $(self.options.mapShareableLinkSelector);
-            copyToClipboard($shareableLink.val(), $shareableLink);
+            copyToClipboard($shareableLink.val()!, $shareableLink);
         });
 
         $(this.options.mapShareableShortLinkCopyToClipboardSelector).unbind('click').bind('click', function () {
             let $shareableLink = $(self.options.mapShareableShortLinkSelector);
-            copyToClipboard($shareableLink.val(), $shareableLink);
+            copyToClipboard($shareableLink.val()!, $shareableLink);
         });
 
         $(this.options.mapEmbeddableLinkCopyToClipboardSelector).unbind('click').bind('click', function () {
             let $embeddableLink = $(self.options.mapEmbeddableLinkSelector);
-            copyToClipboard($embeddableLink.val(), $embeddableLink);
+            copyToClipboard($embeddableLink.val()!, $embeddableLink);
         });
 
         $(this.options.copyMdtStringToClipboardSelector).unbind('click').bind('click', function () {
             let $exportResult = $(self.options.mdtExportResultSelector);
-            copyToClipboard($exportResult.val(), $exportResult);
+            copyToClipboard($exportResult.val()!, $exportResult);
 
             getState().sendMetricForDungeonRoute(METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW);
         });
@@ -64,8 +55,7 @@ export class CommonDungeonRouteShare extends InlineCode {
 
             let state = getState();
             let currentZoomLevel = state.getMapZoomLevel();
-            /** @type {L.LatLng} */
-            let center = getState().getDungeonMap().leafletMap.getCenter();
+            let center: L.LatLng = getState().getDungeonMap().leafletMap.getCenter();
 
             // https://stackoverflow.com/a/12830454/771270
             let locationStr = includeLocation ? `?lat=${+center.lat.toFixed(2)}&lng=${+center.lng.toFixed(2)}&z=${+currentZoomLevel.toFixed(2)}` : '';
