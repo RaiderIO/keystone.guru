@@ -8,7 +8,7 @@
 // failures search): it is not a filter, yet it is ours - so it must not be resurrected from the URL once the
 // search stops sending it.
 // ---------------------------------------------------------------------------
-import {SearchFilter} from '../common/search/filters/filter.js';
+import {SearchFilter} from '../common/search/filters/filter.ts';
 import {SearchInlineBase} from './searchinlinebase.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');

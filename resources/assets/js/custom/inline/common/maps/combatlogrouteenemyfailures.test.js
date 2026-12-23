@@ -6,7 +6,7 @@
 // button's DELETE call bypassed that entirely.
 // ---------------------------------------------------------------------------
 import {getQueryParams} from '../../../util.ts';
-import {SearchFilterPassThrough} from '../search/filters/filterpassthrough.js';
+import {SearchFilterPassThrough} from '../search/filters/filterpassthrough.ts';
 import {CommonMapsCombatLogRouteEnemyFailures} from './combatlogrouteenemyfailures.js';
 
 globalThis.$ = globalThis.jQuery = require('jquery');

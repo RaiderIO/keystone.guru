@@ -289,44 +289,44 @@ import type * as inlineCommonMapsSidebar from '../custom/inline/common/maps/side
 import type * as inlineCommonMapsSidebarnavigation from '../custom/inline/common/maps/sidebarnavigation.js';
 import type * as inlineCommonModalMappingVersion from '../custom/inline/common/modal/mappingversion.js';
 import type * as inlineCommonModalMdtImportOverwrite from '../custom/inline/common/modal/mdtimportoverwrite.js';
-import type * as inlineCommonSearchFiltersFilter from '../custom/inline/common/search/filters/filter.js';
-import type * as inlineCommonSearchFiltersFilterexcludedenemies from '../custom/inline/common/search/filters/filterexcludedenemies.js';
-import type * as inlineCommonSearchFiltersFilterimageselect from '../custom/inline/common/search/filters/filterimageselect.js';
-import type * as inlineCommonSearchFiltersFilterimageselectaffixes from '../custom/inline/common/search/filters/filterimageselectaffixes.js';
-import type * as inlineCommonSearchFiltersFilterincludedenemies from '../custom/inline/common/search/filters/filterincludedenemies.js';
-import type * as inlineCommonSearchFiltersFilterinput from '../custom/inline/common/search/filters/filterinput.js';
-import type * as inlineCommonSearchFiltersFilterinputchange from '../custom/inline/common/search/filters/filterinputchange.js';
-import type * as inlineCommonSearchFiltersFilterinputduration from '../custom/inline/common/search/filters/filterinputduration.js';
-import type * as inlineCommonSearchFiltersFilterinputitemlevel from '../custom/inline/common/search/filters/filterinputitemlevel.js';
-import type * as inlineCommonSearchFiltersFilterinputkeylevel from '../custom/inline/common/search/filters/filterinputkeylevel.js';
-import type * as inlineCommonSearchFiltersFilterinputminsamplesrequired from '../custom/inline/common/search/filters/filterinputminsamplesrequired.js';
-import type * as inlineCommonSearchFiltersFilterinputmythiclevel from '../custom/inline/common/search/filters/filterinputmythiclevel.js';
-import type * as inlineCommonSearchFiltersFilterinputplayerdeaths from '../custom/inline/common/search/filters/filterinputplayerdeaths.js';
-import type * as inlineCommonSearchFiltersFilterinputtext from '../custom/inline/common/search/filters/filterinputtext.js';
-import type * as inlineCommonSearchFiltersFilterinputtexttitle from '../custom/inline/common/search/filters/filterinputtexttitle.js';
-import type * as inlineCommonSearchFiltersFilterinputtextuser from '../custom/inline/common/search/filters/filterinputtextuser.js';
-import type * as inlineCommonSearchFiltersFilterinputweeklyaffixgroups from '../custom/inline/common/search/filters/filterinputweeklyaffixgroups.js';
-import type * as inlineCommonSearchFiltersFilterpassthrough from '../custom/inline/common/search/filters/filterpassthrough.js';
-import type * as inlineCommonSearchFiltersFilterradio from '../custom/inline/common/search/filters/filterradio.js';
-import type * as inlineCommonSearchFiltersFilterradiodatatype from '../custom/inline/common/search/filters/filterradiodatatype.js';
-import type * as inlineCommonSearchFiltersFilterradioeventtype from '../custom/inline/common/search/filters/filterradioeventtype.js';
-import type * as inlineCommonSearchFiltersFilterradioregion from '../custom/inline/common/search/filters/filterradioregion.js';
-import type * as inlineCommonSearchFiltersFilterselect from '../custom/inline/common/search/filters/filterselect.js';
-import type * as inlineCommonSearchFiltersFilterselectclasses from '../custom/inline/common/search/filters/filterselectclasses.js';
-import type * as inlineCommonSearchFiltersFilterselectclassesplayerdeaths from '../custom/inline/common/search/filters/filterselectclassesplayerdeaths.js';
-import type * as inlineCommonSearchFiltersFilterselectplayerspells from '../custom/inline/common/search/filters/filterselectplayerspells.js';
-import type * as inlineCommonSearchFiltersFilterselectspecializations from '../custom/inline/common/search/filters/filterselectspecializations.js';
-import type * as inlineCommonSearchFiltersFilterselectspecializationsplayerdeaths from '../custom/inline/common/search/filters/filterselectspecializationsplayerdeaths.js';
-import type * as inlineCommonSearchFiltersHandlersDurationhandler from '../custom/inline/common/search/filters/handlers/durationhandler.js';
-import type * as inlineCommonSearchSearchhandler from '../custom/inline/common/search/searchhandler.js';
-import type * as inlineCommonSearchSearchhandlercombatlogrouteenemyfailures from '../custom/inline/common/search/searchhandlercombatlogrouteenemyfailures.js';
-import type * as inlineCommonSearchSearchhandlercombatlogrouteenemyresolutions from '../custom/inline/common/search/searchhandlercombatlogrouteenemyresolutions.js';
-import type * as inlineCommonSearchSearchhandlerdungeonroute from '../custom/inline/common/search/searchhandlerdungeonroute.js';
-import type * as inlineCommonSearchSearchhandlerdungeonroutecategory from '../custom/inline/common/search/searchhandlerdungeonroutecategory.js';
+import type * as inlineCommonSearchFiltersFilter from '../custom/inline/common/search/filters/filter.ts';
+import type * as inlineCommonSearchFiltersFilterexcludedenemies from '../custom/inline/common/search/filters/filterexcludedenemies.ts';
+import type * as inlineCommonSearchFiltersFilterimageselect from '../custom/inline/common/search/filters/filterimageselect.ts';
+import type * as inlineCommonSearchFiltersFilterimageselectaffixes from '../custom/inline/common/search/filters/filterimageselectaffixes.ts';
+import type * as inlineCommonSearchFiltersFilterincludedenemies from '../custom/inline/common/search/filters/filterincludedenemies.ts';
+import type * as inlineCommonSearchFiltersFilterinput from '../custom/inline/common/search/filters/filterinput.ts';
+import type * as inlineCommonSearchFiltersFilterinputchange from '../custom/inline/common/search/filters/filterinputchange.ts';
+import type * as inlineCommonSearchFiltersFilterinputduration from '../custom/inline/common/search/filters/filterinputduration.ts';
+import type * as inlineCommonSearchFiltersFilterinputitemlevel from '../custom/inline/common/search/filters/filterinputitemlevel.ts';
+import type * as inlineCommonSearchFiltersFilterinputkeylevel from '../custom/inline/common/search/filters/filterinputkeylevel.ts';
+import type * as inlineCommonSearchFiltersFilterinputminsamplesrequired from '../custom/inline/common/search/filters/filterinputminsamplesrequired.ts';
+import type * as inlineCommonSearchFiltersFilterinputmythiclevel from '../custom/inline/common/search/filters/filterinputmythiclevel.ts';
+import type * as inlineCommonSearchFiltersFilterinputplayerdeaths from '../custom/inline/common/search/filters/filterinputplayerdeaths.ts';
+import type * as inlineCommonSearchFiltersFilterinputtext from '../custom/inline/common/search/filters/filterinputtext.ts';
+import type * as inlineCommonSearchFiltersFilterinputtexttitle from '../custom/inline/common/search/filters/filterinputtexttitle.ts';
+import type * as inlineCommonSearchFiltersFilterinputtextuser from '../custom/inline/common/search/filters/filterinputtextuser.ts';
+import type * as inlineCommonSearchFiltersFilterinputweeklyaffixgroups from '../custom/inline/common/search/filters/filterinputweeklyaffixgroups.ts';
+import type * as inlineCommonSearchFiltersFilterpassthrough from '../custom/inline/common/search/filters/filterpassthrough.ts';
+import type * as inlineCommonSearchFiltersFilterradio from '../custom/inline/common/search/filters/filterradio.ts';
+import type * as inlineCommonSearchFiltersFilterradiodatatype from '../custom/inline/common/search/filters/filterradiodatatype.ts';
+import type * as inlineCommonSearchFiltersFilterradioeventtype from '../custom/inline/common/search/filters/filterradioeventtype.ts';
+import type * as inlineCommonSearchFiltersFilterradioregion from '../custom/inline/common/search/filters/filterradioregion.ts';
+import type * as inlineCommonSearchFiltersFilterselect from '../custom/inline/common/search/filters/filterselect.ts';
+import type * as inlineCommonSearchFiltersFilterselectclasses from '../custom/inline/common/search/filters/filterselectclasses.ts';
+import type * as inlineCommonSearchFiltersFilterselectclassesplayerdeaths from '../custom/inline/common/search/filters/filterselectclassesplayerdeaths.ts';
+import type * as inlineCommonSearchFiltersFilterselectplayerspells from '../custom/inline/common/search/filters/filterselectplayerspells.ts';
+import type * as inlineCommonSearchFiltersFilterselectspecializations from '../custom/inline/common/search/filters/filterselectspecializations.ts';
+import type * as inlineCommonSearchFiltersFilterselectspecializationsplayerdeaths from '../custom/inline/common/search/filters/filterselectspecializationsplayerdeaths.ts';
+import type * as inlineCommonSearchFiltersHandlersDurationhandler from '../custom/inline/common/search/filters/handlers/durationhandler.ts';
+import type * as inlineCommonSearchSearchhandler from '../custom/inline/common/search/searchhandler.ts';
+import type * as inlineCommonSearchSearchhandlercombatlogrouteenemyfailures from '../custom/inline/common/search/searchhandlercombatlogrouteenemyfailures.ts';
+import type * as inlineCommonSearchSearchhandlercombatlogrouteenemyresolutions from '../custom/inline/common/search/searchhandlercombatlogrouteenemyresolutions.ts';
+import type * as inlineCommonSearchSearchhandlerdungeonroute from '../custom/inline/common/search/searchhandlerdungeonroute.ts';
+import type * as inlineCommonSearchSearchhandlerdungeonroutecategory from '../custom/inline/common/search/searchhandlerdungeonroutecategory.ts';
 import type * as inlineCommonSearchSearchhandlerdungeonroutepicker from '../custom/inline/common/search/searchhandlerdungeonroutepicker.js';
-import type * as inlineCommonSearchSearchhandlerdungeonroutesearch from '../custom/inline/common/search/searchhandlerdungeonroutesearch.js';
-import type * as inlineCommonSearchSearchhandlerheatmap from '../custom/inline/common/search/searchhandlerheatmap.js';
-import type * as inlineCommonSearchSearchparams from '../custom/inline/common/search/searchparams.js';
+import type * as inlineCommonSearchSearchhandlerdungeonroutesearch from '../custom/inline/common/search/searchhandlerdungeonroutesearch.ts';
+import type * as inlineCommonSearchSearchhandlerheatmap from '../custom/inline/common/search/searchhandlerheatmap.ts';
+import type * as inlineCommonSearchSearchparams from '../custom/inline/common/search/searchparams.ts';
 import type * as inlineCommonTagTagManager from '../custom/inline/common/tag/tagmanager.js';
 import type * as inlineDungeonRouteDiscoverDiscover from '../custom/inline/dungeonroute/discover/discover.ts';
 import type * as inlineDungeonRouteDiscoverSearchLoadMore from '../custom/inline/dungeonroute/discover/searchloadmore.ts';
@@ -1813,139 +1813,139 @@ declare global {
     var CommonModalMdtImportOverwrite: typeof inlineCommonModalMdtImportOverwrite.CommonModalMdtImportOverwrite;
     type CommonModalMdtImportOverwrite = inlineCommonModalMdtImportOverwrite.CommonModalMdtImportOverwrite;
 
-    // inline/common/search/filters/filter.js
+    // inline/common/search/filters/filter.ts
     var SearchFilter: typeof inlineCommonSearchFiltersFilter.SearchFilter;
     type SearchFilter = inlineCommonSearchFiltersFilter.SearchFilter;
 
-    // inline/common/search/filters/filterexcludedenemies.js
+    // inline/common/search/filters/filterexcludedenemies.ts
     var SearchFilterExcludedEnemies: typeof inlineCommonSearchFiltersFilterexcludedenemies.SearchFilterExcludedEnemies;
     type SearchFilterExcludedEnemies = inlineCommonSearchFiltersFilterexcludedenemies.SearchFilterExcludedEnemies;
 
-    // inline/common/search/filters/filterimageselect.js
+    // inline/common/search/filters/filterimageselect.ts
     var SearchFilterImageSelect: typeof inlineCommonSearchFiltersFilterimageselect.SearchFilterImageSelect;
     type SearchFilterImageSelect = inlineCommonSearchFiltersFilterimageselect.SearchFilterImageSelect;
 
-    // inline/common/search/filters/filterimageselectaffixes.js
+    // inline/common/search/filters/filterimageselectaffixes.ts
     var SearchFilterAffixes: typeof inlineCommonSearchFiltersFilterimageselectaffixes.SearchFilterAffixes;
     type SearchFilterAffixes = inlineCommonSearchFiltersFilterimageselectaffixes.SearchFilterAffixes;
 
-    // inline/common/search/filters/filterincludedenemies.js
+    // inline/common/search/filters/filterincludedenemies.ts
     var SearchFilterIncludedEnemies: typeof inlineCommonSearchFiltersFilterincludedenemies.SearchFilterIncludedEnemies;
     type SearchFilterIncludedEnemies = inlineCommonSearchFiltersFilterincludedenemies.SearchFilterIncludedEnemies;
 
-    // inline/common/search/filters/filterinput.js
+    // inline/common/search/filters/filterinput.ts
     var SearchFilterInput: typeof inlineCommonSearchFiltersFilterinput.SearchFilterInput;
     type SearchFilterInput = inlineCommonSearchFiltersFilterinput.SearchFilterInput;
 
-    // inline/common/search/filters/filterinputchange.js
+    // inline/common/search/filters/filterinputchange.ts
     var SearchFilterInputChange: typeof inlineCommonSearchFiltersFilterinputchange.SearchFilterInputChange;
     type SearchFilterInputChange = inlineCommonSearchFiltersFilterinputchange.SearchFilterInputChange;
 
-    // inline/common/search/filters/filterinputduration.js
+    // inline/common/search/filters/filterinputduration.ts
     var SearchFilterDuration: typeof inlineCommonSearchFiltersFilterinputduration.SearchFilterDuration;
     type SearchFilterDuration = inlineCommonSearchFiltersFilterinputduration.SearchFilterDuration;
 
-    // inline/common/search/filters/filterinputitemlevel.js
+    // inline/common/search/filters/filterinputitemlevel.ts
     var SearchFilterItemLevel: typeof inlineCommonSearchFiltersFilterinputitemlevel.SearchFilterItemLevel;
     type SearchFilterItemLevel = inlineCommonSearchFiltersFilterinputitemlevel.SearchFilterItemLevel;
 
-    // inline/common/search/filters/filterinputkeylevel.js
+    // inline/common/search/filters/filterinputkeylevel.ts
     var SearchFilterKeyLevel: typeof inlineCommonSearchFiltersFilterinputkeylevel.SearchFilterKeyLevel;
     type SearchFilterKeyLevel = inlineCommonSearchFiltersFilterinputkeylevel.SearchFilterKeyLevel;
 
-    // inline/common/search/filters/filterinputminsamplesrequired.js
+    // inline/common/search/filters/filterinputminsamplesrequired.ts
     var SearchFilterMinSamplesRequired: typeof inlineCommonSearchFiltersFilterinputminsamplesrequired.SearchFilterMinSamplesRequired;
     type SearchFilterMinSamplesRequired = inlineCommonSearchFiltersFilterinputminsamplesrequired.SearchFilterMinSamplesRequired;
 
-    // inline/common/search/filters/filterinputmythiclevel.js
+    // inline/common/search/filters/filterinputmythiclevel.ts
     var SearchFilterMythicLevel: typeof inlineCommonSearchFiltersFilterinputmythiclevel.SearchFilterMythicLevel;
     type SearchFilterMythicLevel = inlineCommonSearchFiltersFilterinputmythiclevel.SearchFilterMythicLevel;
 
-    // inline/common/search/filters/filterinputplayerdeaths.js
+    // inline/common/search/filters/filterinputplayerdeaths.ts
     var SearchFilterPlayerDeaths: typeof inlineCommonSearchFiltersFilterinputplayerdeaths.SearchFilterPlayerDeaths;
     type SearchFilterPlayerDeaths = inlineCommonSearchFiltersFilterinputplayerdeaths.SearchFilterPlayerDeaths;
 
-    // inline/common/search/filters/filterinputtext.js
+    // inline/common/search/filters/filterinputtext.ts
     var SearchFilterInputText: typeof inlineCommonSearchFiltersFilterinputtext.SearchFilterInputText;
     type SearchFilterInputText = inlineCommonSearchFiltersFilterinputtext.SearchFilterInputText;
 
-    // inline/common/search/filters/filterinputtexttitle.js
+    // inline/common/search/filters/filterinputtexttitle.ts
     var SearchFilterTitle: typeof inlineCommonSearchFiltersFilterinputtexttitle.SearchFilterTitle;
     type SearchFilterTitle = inlineCommonSearchFiltersFilterinputtexttitle.SearchFilterTitle;
 
-    // inline/common/search/filters/filterinputtextuser.js
+    // inline/common/search/filters/filterinputtextuser.ts
     var SearchFilterUser: typeof inlineCommonSearchFiltersFilterinputtextuser.SearchFilterUser;
     type SearchFilterUser = inlineCommonSearchFiltersFilterinputtextuser.SearchFilterUser;
 
-    // inline/common/search/filters/filterinputweeklyaffixgroups.js
+    // inline/common/search/filters/filterinputweeklyaffixgroups.ts
     var SearchFilterWeeklyAffixGroups: typeof inlineCommonSearchFiltersFilterinputweeklyaffixgroups.SearchFilterWeeklyAffixGroups;
     type SearchFilterWeeklyAffixGroups = inlineCommonSearchFiltersFilterinputweeklyaffixgroups.SearchFilterWeeklyAffixGroups;
 
-    // inline/common/search/filters/filterpassthrough.js
+    // inline/common/search/filters/filterpassthrough.ts
     var SearchFilterPassThrough: typeof inlineCommonSearchFiltersFilterpassthrough.SearchFilterPassThrough;
     type SearchFilterPassThrough = inlineCommonSearchFiltersFilterpassthrough.SearchFilterPassThrough;
 
-    // inline/common/search/filters/filterradio.js
+    // inline/common/search/filters/filterradio.ts
     var SearchFilterRadio: typeof inlineCommonSearchFiltersFilterradio.SearchFilterRadio;
     type SearchFilterRadio = inlineCommonSearchFiltersFilterradio.SearchFilterRadio;
 
-    // inline/common/search/filters/filterradiodatatype.js
+    // inline/common/search/filters/filterradiodatatype.ts
     var SearchFilterRadioDataType: typeof inlineCommonSearchFiltersFilterradiodatatype.SearchFilterRadioDataType;
     type SearchFilterRadioDataType = inlineCommonSearchFiltersFilterradiodatatype.SearchFilterRadioDataType;
 
-    // inline/common/search/filters/filterradioeventtype.js
+    // inline/common/search/filters/filterradioeventtype.ts
     var SearchFilterRadioEventType: typeof inlineCommonSearchFiltersFilterradioeventtype.SearchFilterRadioEventType;
     type SearchFilterRadioEventType = inlineCommonSearchFiltersFilterradioeventtype.SearchFilterRadioEventType;
 
-    // inline/common/search/filters/filterradioregion.js
+    // inline/common/search/filters/filterradioregion.ts
     var SearchFilterRadioRegion: typeof inlineCommonSearchFiltersFilterradioregion.SearchFilterRadioRegion;
     type SearchFilterRadioRegion = inlineCommonSearchFiltersFilterradioregion.SearchFilterRadioRegion;
 
-    // inline/common/search/filters/filterselect.js
+    // inline/common/search/filters/filterselect.ts
     var SearchFilterSelect: typeof inlineCommonSearchFiltersFilterselect.SearchFilterSelect;
     type SearchFilterSelect = inlineCommonSearchFiltersFilterselect.SearchFilterSelect;
 
-    // inline/common/search/filters/filterselectclasses.js
+    // inline/common/search/filters/filterselectclasses.ts
     var SearchFilterClasses: typeof inlineCommonSearchFiltersFilterselectclasses.SearchFilterClasses;
     type SearchFilterClasses = inlineCommonSearchFiltersFilterselectclasses.SearchFilterClasses;
 
-    // inline/common/search/filters/filterselectclassesplayerdeaths.js
+    // inline/common/search/filters/filterselectclassesplayerdeaths.ts
     var SearchFilterClassesPlayerDeaths: typeof inlineCommonSearchFiltersFilterselectclassesplayerdeaths.SearchFilterClassesPlayerDeaths;
     type SearchFilterClassesPlayerDeaths = inlineCommonSearchFiltersFilterselectclassesplayerdeaths.SearchFilterClassesPlayerDeaths;
 
-    // inline/common/search/filters/filterselectplayerspells.js
+    // inline/common/search/filters/filterselectplayerspells.ts
     var SearchFilterPlayerSpells: typeof inlineCommonSearchFiltersFilterselectplayerspells.SearchFilterPlayerSpells;
     type SearchFilterPlayerSpells = inlineCommonSearchFiltersFilterselectplayerspells.SearchFilterPlayerSpells;
 
-    // inline/common/search/filters/filterselectspecializations.js
+    // inline/common/search/filters/filterselectspecializations.ts
     var SearchFilterSpecializations: typeof inlineCommonSearchFiltersFilterselectspecializations.SearchFilterSpecializations;
     type SearchFilterSpecializations = inlineCommonSearchFiltersFilterselectspecializations.SearchFilterSpecializations;
 
-    // inline/common/search/filters/filterselectspecializationsplayerdeaths.js
+    // inline/common/search/filters/filterselectspecializationsplayerdeaths.ts
     var SearchFilterSpecializationsPlayerDeaths: typeof inlineCommonSearchFiltersFilterselectspecializationsplayerdeaths.SearchFilterSpecializationsPlayerDeaths;
     type SearchFilterSpecializationsPlayerDeaths = inlineCommonSearchFiltersFilterselectspecializationsplayerdeaths.SearchFilterSpecializationsPlayerDeaths;
 
-    // inline/common/search/filters/handlers/durationhandler.js
+    // inline/common/search/filters/handlers/durationhandler.ts
     var DurationHandler: typeof inlineCommonSearchFiltersHandlersDurationhandler.DurationHandler;
     type DurationHandler = inlineCommonSearchFiltersHandlersDurationhandler.DurationHandler;
 
-    // inline/common/search/searchhandler.js
+    // inline/common/search/searchhandler.ts
     var SearchHandler: typeof inlineCommonSearchSearchhandler.SearchHandler;
     type SearchHandler = inlineCommonSearchSearchhandler.SearchHandler;
 
-    // inline/common/search/searchhandlercombatlogrouteenemyfailures.js
+    // inline/common/search/searchhandlercombatlogrouteenemyfailures.ts
     var SearchHandlerCombatLogRouteEnemyFailures: typeof inlineCommonSearchSearchhandlercombatlogrouteenemyfailures.SearchHandlerCombatLogRouteEnemyFailures;
     type SearchHandlerCombatLogRouteEnemyFailures = inlineCommonSearchSearchhandlercombatlogrouteenemyfailures.SearchHandlerCombatLogRouteEnemyFailures;
 
-    // inline/common/search/searchhandlercombatlogrouteenemyresolutions.js
+    // inline/common/search/searchhandlercombatlogrouteenemyresolutions.ts
     var SearchHandlerCombatLogRouteEnemyResolutions: typeof inlineCommonSearchSearchhandlercombatlogrouteenemyresolutions.SearchHandlerCombatLogRouteEnemyResolutions;
     type SearchHandlerCombatLogRouteEnemyResolutions = inlineCommonSearchSearchhandlercombatlogrouteenemyresolutions.SearchHandlerCombatLogRouteEnemyResolutions;
 
-    // inline/common/search/searchhandlerdungeonroute.js
+    // inline/common/search/searchhandlerdungeonroute.ts
     var SearchHandlerDungeonRoute: typeof inlineCommonSearchSearchhandlerdungeonroute.SearchHandlerDungeonRoute;
     type SearchHandlerDungeonRoute = inlineCommonSearchSearchhandlerdungeonroute.SearchHandlerDungeonRoute;
 
-    // inline/common/search/searchhandlerdungeonroutecategory.js
+    // inline/common/search/searchhandlerdungeonroutecategory.ts
     var SearchHandlerDungeonRouteCategory: typeof inlineCommonSearchSearchhandlerdungeonroutecategory.SearchHandlerDungeonRouteCategory;
     type SearchHandlerDungeonRouteCategory = inlineCommonSearchSearchhandlerdungeonroutecategory.SearchHandlerDungeonRouteCategory;
 
@@ -1953,15 +1953,15 @@ declare global {
     var SearchHandlerDungeonRoutePicker: typeof inlineCommonSearchSearchhandlerdungeonroutepicker.SearchHandlerDungeonRoutePicker;
     type SearchHandlerDungeonRoutePicker = inlineCommonSearchSearchhandlerdungeonroutepicker.SearchHandlerDungeonRoutePicker;
 
-    // inline/common/search/searchhandlerdungeonroutesearch.js
+    // inline/common/search/searchhandlerdungeonroutesearch.ts
     var SearchHandlerDungeonRouteSearch: typeof inlineCommonSearchSearchhandlerdungeonroutesearch.SearchHandlerDungeonRouteSearch;
     type SearchHandlerDungeonRouteSearch = inlineCommonSearchSearchhandlerdungeonroutesearch.SearchHandlerDungeonRouteSearch;
 
-    // inline/common/search/searchhandlerheatmap.js
+    // inline/common/search/searchhandlerheatmap.ts
     var SearchHandlerHeatmap: typeof inlineCommonSearchSearchhandlerheatmap.SearchHandlerHeatmap;
     type SearchHandlerHeatmap = inlineCommonSearchSearchhandlerheatmap.SearchHandlerHeatmap;
 
-    // inline/common/search/searchparams.js
+    // inline/common/search/searchparams.ts
     var SearchParams: typeof inlineCommonSearchSearchparams.SearchParams;
     type SearchParams = inlineCommonSearchSearchparams.SearchParams;
 

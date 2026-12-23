@@ -1,4 +1,4 @@
-import {SearchFilterKeyLevel} from './filterinputkeylevel.js';
+import {SearchFilterKeyLevel} from './filterinputkeylevel.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

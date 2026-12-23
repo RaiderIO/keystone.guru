@@ -1,4 +1,4 @@
-import {SearchHandlerHeatmap} from './searchhandlerheatmap.js';
+import {SearchHandlerHeatmap} from './searchhandlerheatmap.ts';
 
 describe('SearchHandlerHeatmap loaderFn', () => {
     let runCountTemplate;
