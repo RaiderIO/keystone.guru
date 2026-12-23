@@ -9,47 +9,46 @@ import {getDistance, getHandlebarsDefaultVariables, getMapObjectGroup, isNumeric
 import {InlineCode} from '../../inlinecode.ts';
 import {SettingsTabMap} from './editsidebar/settingstabmap.ts';
 import {SettingsTabPull} from './editsidebar/settingstabpull.ts';
+import type {AffixGroup, Floor} from '../../../../types/mapping.d.ts';
+import type {DungeonMapOptions} from '../../../dungeonmap.ts';
+import type {SignalEvent} from '../../../signalable.ts';
+import type {InlineCodeOptions} from '../../inlinecode.ts';
+import type {MdtExportResponse} from './copymdtstring.ts';
 
-/**
- * @typedef {Object} CommonMapsMapOptions
- * @property {boolean} embed
- * @property {boolean} edit
- * @property {boolean} readonly
- * @property {boolean} sandbox
- * @property {string} defaultEnemyDisplayType
- * @property {boolean} defaultHeatmapShowTooltips
- * @property {boolean} defaultHeatmapShowOnTop
- * @property {number} defaultUnkilledEnemyOpacity
- * @property {number} defaultUnkilledImportantEnemyOpacity
- * @property {boolean} defaultEnemyAggressivenessBorder
- * @property {string} mapFacadeStyle
- * @property {string} mapFacadeStyleForMappingVersion The style the page's mapping was converted to
- * @property {boolean} mapFacadeStyleForced Whether mapFacadeStyle is forced for this page only (e.g. by an embed)
- * @property {boolean} noUI
- * @property {?number} killZonePathWeightMultiplier
- * @property {boolean} showControls
- * @property {boolean} gestureHandling
- * @property {boolean} zoomToContents
- * @property {string[]} hiddenMapObjectGroups
- * @property {number} defaultZoom
- * @property {number} defaultZoomMax
- * @property {boolean} showAttribution
- * @property {Object|null} dungeonroute
- * @property {string} assetsBaseUrl
- * @property {string} tilesBaseUrl
- * @property {Object} parameters
- * @property {number} floorId
- * @property {string|null} npcCompendiumBaseUrl Null when the visitor's game version has no compendium
- */
+/** The page's validated query string; its numbers may arrive as text */
+export interface CommonMapsMapParameters {
+    lat?: number;
+    lng?: number;
+    z?: number;
 
-/**
- * @property {CommonMapsMapOptions} options
- */
+    [key: string]: any;
+}
+
+export interface CommonMapsMapOptions extends DungeonMapOptions, InlineCodeOptions {
+    /** Null on a map without a route */
+    dungeonroute: {affixes: AffixGroup[], setup: object} | null;
+    /** An empty array when the page has no query string */
+    parameters: CommonMapsMapParameters;
+    /** Null when the visitor's game version has no compendium */
+    npcCompendiumBaseUrl: string | null;
+}
+
+/** The part of Bootstrap's Popper config for a dropdown that is read here */
+interface PopperConfig {
+    strategy?: string;
+    modifiers: {name: string, options?: object}[];
+}
+
 export class CommonMapsMap extends InlineCode {
 
-    constructor(id, bladePath, options) {
+    declare options: CommonMapsMapOptions;
+    declare _dungeonMap: DungeonMap | null;
+    declare settingsTabMap: SettingsTabMap;
+    declare settingsTabPull: SettingsTabPull;
+    declare _floorIdChangeSource: string | null;
+
+    constructor(id: string, bladePath: string, options: CommonMapsMapOptions) {
         super(id, bladePath, options);
-        /** @type {DungeonMap|AdminDungeonMap|null} */
         this._dungeonMap = null;
 
         this.settingsTabMap = new SettingsTabMap(options);
@@ -58,11 +57,7 @@ export class CommonMapsMap extends InlineCode {
         this._floorIdChangeSource = null;
     }
 
-    /**
-     *
-     * @returns {DungeonMap|AdminDungeonMap|null}
-     */
-    getDungeonMap() {
+    getDungeonMap(): DungeonMap | null {
         return this._dungeonMap;
     }
 
@@ -80,7 +75,7 @@ export class CommonMapsMap extends InlineCode {
         // Make sure that navigating back actually moves the floor that we're on
         window.addEventListener('popstate', function (event) {
             // The popstate event is fired each time when the current history entry changes.
-            let urlParts = /** @type {Window} */ (event.target).location.pathname.split('/');
+            let urlParts = (event.target as Window).location.pathname.split('/');
 
             // We start at 1 since it's possible there is no number found. We then default to the default floor
             let targetFloor = 1;
@@ -99,8 +94,8 @@ export class CommonMapsMap extends InlineCode {
             if (getState().isMapAdmin()) {
                 getState().setFloorId(targetFloor);
             } else {
-                let newFloorId = /** @type {{id: Number}} */ (getState().getMapContext().getFloorByIndex(targetFloor)).id;
-                if (/** @type {{id: Number}} */ (getState().getCurrentFloor()).id !== newFloorId) {
+                let newFloorId = (getState().getMapContext().getFloorByIndex(targetFloor) as Floor).id;
+                if ((getState().getCurrentFloor() as Floor).id !== newFloorId) {
                     getState().setFloorId(newFloorId);
                 }
             }
@@ -157,19 +152,19 @@ export class CommonMapsMap extends InlineCode {
             }
             $('#map_dungeon_route_info_popover').on('inserted.bs.popover', function () {
                 $('#view_dungeonroute_affixes').html(
-                    handlebarsAffixGroupsParse(self.options.dungeonroute.affixes)
+                    handlebarsAffixGroupsParse(self.options.dungeonroute!.affixes)
                 );
 
                 $('#view_dungeonroute_group_setup').html(
-                    handlebarsGroupSetupParse(self.options.dungeonroute.setup)
+                    handlebarsGroupSetupParse(self.options.dungeonroute!.setup)
                 );
 
                 refreshTooltips($('#view_dungeonroute_affixes .select_icon'));
             });
 
             // Enemy info should be set on right click
-            let enemyMapObjectGroup = this._dungeonMap.mapObjectGroupManager.getEnemyMapObjectGroup();
-            let registerEnemyContextMenuFn = function (addEvent) {
+            let enemyMapObjectGroup = this._dungeonMap!.mapObjectGroupManager.getEnemyMapObjectGroup()!;
+            let registerEnemyContextMenuFn = function (addEvent: Pick<SignalEvent, 'data'>) {
                 addEvent.data.object.register(Enemy.SIGNALS.ENEMY_CONTEXTMENU, self, self._onEnemyContextMenu.bind(self));
             };
             enemyMapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_ADD, this, registerEnemyContextMenuFn);
@@ -183,13 +178,13 @@ export class CommonMapsMap extends InlineCode {
 
             $('#userreport_enemy_modal_submit').unbind('click').bind('click', this._submitEnemyUserReport.bind(this));
 
-            this._dungeonMap.leafletMap.on('move', function () {
+            this._dungeonMap!.leafletMap.on('move', function () {
             });
 
             // Live sessions
             if (getState().getMapContext() instanceof MapContextLiveSession) {
                 $('#rating_select').starRating({
-                    onSelect: function (value) {
+                    onSelect: function (value: number) {
                         self._rate(value);
                     }
                 });
@@ -206,7 +201,7 @@ export class CommonMapsMap extends InlineCode {
 
         let defaultHiddenMapObjectGroups = [MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_WALK_GRAPH];
 
-        let cookieDefaults = {
+        let cookieDefaults: Record<string, string | number | null> = {
             polyline_default_weight: 3,
             polyline_default_color: null,
             hidden_map_object_groups: JSON.stringify(defaultHiddenMapObjectGroups),
@@ -276,9 +271,9 @@ export class CommonMapsMap extends InlineCode {
      */
     _initDungeonMap() {
         if (getState().isMapAdmin()) {
-            this._dungeonMap = new AdminDungeonMap('map', /** @type {import('../../../dungeonmap.ts').DungeonMapOptions} */ (this.options));
+            this._dungeonMap = new AdminDungeonMap('map', this.options);
         } else {
-            this._dungeonMap = new DungeonMap('map', /** @type {import('../../../dungeonmap.ts').DungeonMapOptions} */ (this.options));
+            this._dungeonMap = new DungeonMap('map', this.options);
         }
 
         if (this.options.sandbox) {
@@ -332,11 +327,9 @@ export class CommonMapsMap extends InlineCode {
             });
         }
 
-        // refreshLeafletMap()'s JSDoc says Array, but it hands the center to Leaflet, which takes a LatLng
-        /** @type {any} */
         let center = this.options.parameters.hasOwnProperty('lat') && this.options.parameters.hasOwnProperty('lng') ?
-            new L.LatLng(this.options.parameters.lat, this.options.parameters.lng) : null;
-        let zoom = this.options.parameters.hasOwnProperty('z') ? this.options.parameters.z : null;
+            new L.LatLng(this.options.parameters.lat!, this.options.parameters.lng!) : null;
+        let zoom = this.options.parameters.hasOwnProperty('z') ? this.options.parameters.z! : null;
 
         // Refresh the map; draw the layers on it
         this._dungeonMap.refreshLeafletMap(true, center, zoom);
@@ -412,7 +405,7 @@ export class CommonMapsMap extends InlineCode {
         getState().register(StateManager.SIGNALS.ECHOCURSORSENABLED_CHANGED, this, this._mapObjectGroupVisibilityChanged);
 
         let mapObjectGroups = map.mapObjectGroupManager.mapObjectGroups;
-        let cookieHiddenMapObjectGroups = [];
+        let cookieHiddenMapObjectGroups: string[] = [];
         try {
             cookieHiddenMapObjectGroups = JSON.parse(Cookies.get('hidden_map_object_groups'));
         } catch (exception) {
@@ -462,12 +455,12 @@ export class CommonMapsMap extends InlineCode {
 
         let $active = $dropdown.find('a.active:not(.disabled)');
         if ($active.length > 0) {
-            /** @type {MapContextDungeonExplore} */ (getState().getMapContext()).setDungeonDifficulty(parseInt($active.data('value')));
+            (getState().getMapContext() as MapContextDungeonExplore).setDungeonDifficulty(parseInt($active.data('value')));
         }
 
         $dropdown.find('a:not(.disabled)').unbind('click').bind('click', function () {
             let $this = $(this);
-            /** @type {MapContextDungeonExplore} */ (getState().getMapContext()).setDungeonDifficulty(parseInt($this.data('value')));
+            (getState().getMapContext() as MapContextDungeonExplore).setDungeonDifficulty(parseInt($this.data('value')));
 
             $dropdown.find('a:not(.disabled)').removeClass('active');
             $this.addClass('active');
@@ -514,13 +507,13 @@ export class CommonMapsMap extends InlineCode {
         let self = this;
 
         $('#map_map_zoom_out_btn').unbind('click').bind('click', function () {
-            self._dungeonMap.leafletMap.setZoom(
-                self._dungeonMap.leafletMap.getZoom() - c.map.settings.zoomStep
+            self._dungeonMap!.leafletMap.setZoom(
+                self._dungeonMap!.leafletMap.getZoom() - c.map.settings.zoomStep
             );
         });
         $('#map_map_zoom_in_btn').unbind('click').bind('click', function () {
-            self._dungeonMap.leafletMap.setZoom(
-                self._dungeonMap.leafletMap.getZoom() + c.map.settings.zoomStep
+            self._dungeonMap!.leafletMap.setZoom(
+                self._dungeonMap!.leafletMap.getZoom() + c.map.settings.zoomStep
             );
         });
     }
@@ -533,21 +526,19 @@ export class CommonMapsMap extends InlineCode {
         let self = this;
 
         $('.route_manipulation_tools:not(.top) [data-bs-toggle="dropdown"]').each(function (index, toggle) {
-            let rail = toggle.closest('.route_manipulation_tools');
+            let rail = toggle.closest('.route_manipulation_tools')!;
             bootstrap.Dropdown.getOrCreateInstance(toggle, {
-                popperConfig: (defaultConfig) => self._getRailDropdownPopperConfig(rail, defaultConfig),
+                popperConfig: (defaultConfig: PopperConfig) => self._getRailDropdownPopperConfig(rail, defaultConfig),
             });
         });
     }
 
     /**
      * Bootstrap calls this on every show, so the padding follows the rail as the header shrinks or an ad loads.
-     * @param {Element} rail
-     * @param {Object} defaultConfig Bootstrap's own Popper config for the dropdown
-     * @returns {Object}
+     * @param defaultConfig Bootstrap's own Popper config for the dropdown
      * @private
      */
-    _getRailDropdownPopperConfig(rail, defaultConfig) {
+    _getRailDropdownPopperConfig(rail: Element, defaultConfig: PopperConfig): PopperConfig {
         let railRect = rail.getBoundingClientRect();
         let padding = {top: railRect.top, bottom: window.innerHeight - railRect.bottom};
 
@@ -576,7 +567,7 @@ export class CommonMapsMap extends InlineCode {
         }).unbind('click').bind('click', function () {
             // If it was not favorited, it is now
             let $favorite = $('#favorite');
-            let favorited = parseInt(/** @type {string} */ ($favorite.val())) === 0;
+            let favorited = parseInt($favorite.val() as string) === 0;
 
             self._favorite(favorited);
 
@@ -622,10 +613,9 @@ export class CommonMapsMap extends InlineCode {
 
     /**
      *
-     * @param $toggleBtn
      * @private
      */
-    _hideLabels($toggleBtn) {
+    _hideLabels($toggleBtn: JQuery) {
         let $labels = $('.map_controls_element_label_toggle');
         // Align to the center now
         $labels.hide().closest('.btn').removeClass('maximized');
@@ -636,10 +626,9 @@ export class CommonMapsMap extends InlineCode {
 
     /**
      *
-     * @param $toggleBtn
      * @private
      */
-    _showLabels($toggleBtn) {
+    _showLabels($toggleBtn: JQuery) {
         let $labels = $('.map_controls_element_label_toggle');
         // Align to the left now
         $labels.show().closest('.btn').addClass('maximized');
@@ -683,11 +672,10 @@ export class CommonMapsMap extends InlineCode {
 
     /**
      * Called when the enemy context menu was triggered
-     * @param enemyContextMenuEvent
      * @private
      */
-    _onEnemyContextMenu(enemyContextMenuEvent) {
-        let enemy = enemyContextMenuEvent.context;
+    _onEnemyContextMenu(enemyContextMenuEvent: SignalEvent) {
+        let enemy: Enemy = enemyContextMenuEvent.context;
         let visualData = enemy.getVisualData();
 
         // The modal (and the NPC Compendium tab below) is only relevant on route/explore maps -
@@ -700,14 +688,14 @@ export class CommonMapsMap extends InlineCode {
             // `allow-popups` - window.open() then returns null, so fall through to the modal
             // instead of silently doing nothing.
             if (this.options.npcCompendiumBaseUrl !== null &&
-                window.open(`${this.options.npcCompendiumBaseUrl}/${enemy.npc.id}`) !== null) {
+                window.open(`${this.options.npcCompendiumBaseUrl}/${enemy.npc!.id}`) !== null) {
                 return;
             }
 
-            let $title = $('#enemy_details_modal_title_text').html(lang.get(enemy.npc.name));
+            let $title = $('#enemy_details_modal_title_text').html(lang.get(enemy.npc!.name));
             if (getState().isMapAdmin()) {
                 $title.empty().append(
-                    $('<a />').attr('href', `/admin/npc/${enemy.npc.id}`).text(lang.get(enemy.npc.name))
+                    $('<a />').attr('href', `/admin/npc/${enemy.npc!.id}`).text(lang.get(enemy.npc!.name))
                 );
             }
 
@@ -725,10 +713,9 @@ export class CommonMapsMap extends InlineCode {
     /**
      * The report form is only rendered for logged-in users.
      *
-     * @param {Number} enemyId
      * @private
      */
-    _resetEnemyUserReport(enemyId) {
+    _resetEnemyUserReport(enemyId: number) {
         let enemyReportCollapse = document.getElementById('enemy_report_collapse');
         if (enemyReportCollapse === null) {
             return;
@@ -782,13 +769,11 @@ export class CommonMapsMap extends InlineCode {
             return;
         }
 
-        /** @type array */
-        let hiddenInUI = $mapObjectGroupVisibilityDropdown.find('a:not(.active)').map(function (index, element) {
+        let hiddenInUI: string[] = $mapObjectGroupVisibilityDropdown.find('a:not(.active)').map(function (index, element) {
             return $(element).data('group');
         }).get();
 
-        /** @type array */
-        let cookieHiddenMapObjectGroups = [];
+        let cookieHiddenMapObjectGroups: string[] = [];
         try {
             cookieHiddenMapObjectGroups = JSON.parse(Cookies.get('hidden_map_object_groups'));
         } catch (exception) {
@@ -796,8 +781,8 @@ export class CommonMapsMap extends InlineCode {
             console.error('Exception!', exception);
         }
 
-        let hiddenMapObjectGroups = [];
-        let currentlyUnavailableMapObjectGroups = [];
+        let hiddenMapObjectGroups: string[] = [];
+        let currentlyUnavailableMapObjectGroups: string[] = [];
         // Build a list of elements to hide from the UI
         for (let index in MAP_OBJECT_GROUP_NAMES) {
             let mapObjectGroupName = MAP_OBJECT_GROUP_NAMES[index];
@@ -832,10 +817,9 @@ export class CommonMapsMap extends InlineCode {
     /**
      * Shows the tab named by the `data-modal-tab` attribute of the element that opened the modal, if any.
      *
-     * @param {Event & {relatedTarget?: HTMLElement|null}} showModalEvent
      * @private
      */
-    _selectModalTab(showModalEvent) {
+    _selectModalTab(showModalEvent: Event & {relatedTarget?: HTMLElement | null}) {
         let tabSelector = showModalEvent.relatedTarget?.dataset?.modalTab;
         if (!tabSelector) {
             return;
@@ -852,7 +836,7 @@ export class CommonMapsMap extends InlineCode {
      * @private
      */
     _fetchMdtExportString() {
-        let mapContext = /** @type {MapContextDungeonRoute} */ (getState().getMapContext());
+        let mapContext = getState().getMapContext() as MapContextDungeonRoute;
 
         $.ajax({
             type: 'GET',
@@ -864,7 +848,7 @@ export class CommonMapsMap extends InlineCode {
                 $('.mdt_export_loader_container').show();
                 $('.mdt_export_result_container').hide();
             },
-            success: function (json) {
+            success: function (json: MdtExportResponse) {
                 $('#mdt_export_result').val(json.mdt_string);
 
                 // Inject the warnings, if there are any
@@ -884,9 +868,8 @@ export class CommonMapsMap extends InlineCode {
 
     /**
      * Favorites the current dungeon route, or not.
-     * @param value bool
      */
-    _favorite(value) {
+    _favorite(value: boolean) {
         $.ajax({
             type: !value ? 'DELETE' : 'POST',
             url: `/ajax/${getState().getMapContext().getPublicKey()}/favorite`,
@@ -900,9 +883,9 @@ export class CommonMapsMap extends InlineCode {
 
     /**
      * Rates the current dungeon route or unset it.
-     * @param value int
+     * @param value An empty string unsets the rating
      */
-    _rate(value) {
+    _rate(value: number | string) {
         let isDelete = value === '';
         $.ajax({
             type: isDelete ? 'DELETE' : 'POST',
@@ -916,10 +899,9 @@ export class CommonMapsMap extends InlineCode {
 
     /**
      *
-     * @param snackbarAddEvent
      * @private
      */
-    _onSnackbarAdd(snackbarAddEvent) {
+    _onSnackbarAdd(snackbarAddEvent: SignalEvent) {
         console.assert(this instanceof CommonMapsMap, 'this is not a CommonMapsMap', this);
 
         let template = Handlebars.templates[
@@ -941,10 +923,9 @@ export class CommonMapsMap extends InlineCode {
 
     /**
      *
-     * @param snackbarRemoveEvent
      * @private
      */
-    _onSnackbarRemove(snackbarRemoveEvent) {
+    _onSnackbarRemove(snackbarRemoveEvent: SignalEvent) {
         console.assert(this instanceof CommonMapsMap, 'this is not a CommonMapsMap', this);
 
         $(`#${snackbarRemoveEvent.data.id}`).remove();
@@ -952,10 +933,9 @@ export class CommonMapsMap extends InlineCode {
 
     /**
      *
-     * @param floorIdChangedEvent
      * @private
      */
-    _onFloorIdChanged(floorIdChangedEvent) {
+    _onFloorIdChanged(floorIdChangedEvent: SignalEvent) {
         console.assert(this instanceof CommonMapsMap, 'this is not a CommonMapsMap', this);
 
         if (this._floorIdChangeSource === null) {
@@ -970,7 +950,7 @@ export class CommonMapsMap extends InlineCode {
             this._floorIdChangeSource = null;
         }
 
-        let newUrl = this._getFloorUrl(getState().getCurrentFloor());
+        let newUrl = this._getFloorUrl(getState().getCurrentFloor() as Floor);
 
         history.pushState({page: 1}, newUrl, newUrl);
 
@@ -983,21 +963,18 @@ export class CommonMapsMap extends InlineCode {
     }
 
     /**
-     * @param {Object} floorIdPageLoadRequiredEvent
      * @private
      */
-    _onFloorIdPageLoadRequired(floorIdPageLoadRequiredEvent) {
+    _onFloorIdPageLoadRequired(floorIdPageLoadRequiredEvent: SignalEvent) {
         console.assert(this instanceof CommonMapsMap, 'this is not a CommonMapsMap', this);
 
-        window.location.assign(this._getFloorUrl(getState().getMapContext().getFloorById(floorIdPageLoadRequiredEvent.data.floorId)));
+        window.location.assign(this._getFloorUrl(getState().getMapContext().getFloorById(floorIdPageLoadRequiredEvent.data.floorId) as Floor));
     }
 
     /**
-     * @param {Object} floor
-     * @returns {string}
      * @private
      */
-    _getFloorUrl(floor) {
+    _getFloorUrl(floor: Floor): string {
         console.assert(this instanceof CommonMapsMap, 'this is not a CommonMapsMap', this);
 
         let pathname = window.location.pathname;
@@ -1038,7 +1015,7 @@ export class CommonMapsMap extends InlineCode {
 
             let closestValidMdtEnemy = this._getClosestMDTEnemyForEnemy(enemyToSolve);
             if (closestValidMdtEnemy !== null) {
-                console.log(`Auto solving enemy ${enemyToSolve.id} - mapping to MDT enemy ${closestValidMdtEnemy.id}/${lang.get(closestValidMdtEnemy.npc.name)}`);
+                console.log(`Auto solving enemy ${enemyToSolve.id} - mapping to MDT enemy ${closestValidMdtEnemy.id}/${lang.get(closestValidMdtEnemy.npc!.name)}`);
                 closestValidMdtEnemy.connectToEnemy(enemyToSolve);
                 enemyToSolve.save();
             } else {
@@ -1048,17 +1025,16 @@ export class CommonMapsMap extends InlineCode {
     }
 
     /**
-     * @returns {AdminEnemy[]}
      * @private
      */
-    _getMDTUnmappedEnemies() {
-        let result = [];
-        let enemyMapObjectGroup = this._dungeonMap.mapObjectGroupManager.getEnemyMapObjectGroup();
+    _getMDTUnmappedEnemies(): AdminEnemy[] {
+        let result: AdminEnemy[] = [];
+        let enemyMapObjectGroup = this._dungeonMap!.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
         for (let index in enemyMapObjectGroup.objects) {
             let enemy = enemyMapObjectGroup.objects[index];
             if (!enemy.is_mdt && enemy.mdt_id === null) {
-                result.push(enemy);
+                result.push(enemy as AdminEnemy);
             }
         }
 
@@ -1067,13 +1043,11 @@ export class CommonMapsMap extends InlineCode {
 
     /**
      *
-     * @param {AdminEnemy} targetEnemy
-     * @returns {AdminEnemy}
      * @private
      */
-    _getClosestMDTEnemyForEnemy(targetEnemy) {
-        let result = null;
-        let enemyMapObjectGroup = this._dungeonMap.mapObjectGroupManager.getEnemyMapObjectGroup();
+    _getClosestMDTEnemyForEnemy(targetEnemy: AdminEnemy): AdminEnemy | null {
+        let result: AdminEnemy | null = null;
+        let enemyMapObjectGroup = this._dungeonMap!.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
         let closestEnemyDistance = 99999999;
         for (let key in enemyMapObjectGroup.objects) {
@@ -1084,7 +1058,7 @@ export class CommonMapsMap extends InlineCode {
                 targetEnemy.floor_id === enemyCandidate.floor_id &&
                 targetEnemy.teeming === enemyCandidate.teeming &&
                 closestEnemyDistance > distance) {
-                result = enemyCandidate;
+                result = enemyCandidate as AdminEnemy;
                 closestEnemyDistance = distance;
             }
         }
@@ -1102,7 +1076,7 @@ export class CommonMapsMap extends InlineCode {
     cleanup() {
         super.cleanup();
 
-        let enemyMapObjectGroup = this._dungeonMap.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this._dungeonMap!.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         for (let index in enemyMapObjectGroup.objects) {
             enemyMapObjectGroup.objects[index].unregister(Enemy.SIGNALS.ENEMY_CONTEXTMENU, this);
         }

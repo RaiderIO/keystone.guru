@@ -342,7 +342,7 @@ export class StateManager extends Signalable {
     /**
      * Sets whether the heatmap feature should show tooltips or not.
      */
-    setHeatmapShowTooltips(visible: boolean) {
+    setHeatmapShowTooltips(visible: boolean | string) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         Cookies.set('map_heatmap_show_tooltips', visible ? 1 : 0, cookieDefaultAttributes);
 
@@ -377,7 +377,7 @@ export class StateManager extends Signalable {
     /**
      * Sets the opacity at which unkilled enemies should be rendered.
      */
-    setUnkilledEnemyOpacity(unkilledEnemyOpacity: number) {
+    setUnkilledEnemyOpacity(unkilledEnemyOpacity: number | string) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         Cookies.set('map_unkilled_enemy_opacity', unkilledEnemyOpacity, cookieDefaultAttributes);
         this.invalidateCookieCache();
@@ -400,7 +400,7 @@ export class StateManager extends Signalable {
     /**
      * Sets the opacity at which unkilled important enemies should be rendered.
      */
-    setUnkilledImportantEnemyOpacity(unkilledImportantEnemyOpacity: number) {
+    setUnkilledImportantEnemyOpacity(unkilledImportantEnemyOpacity: number | string) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         Cookies.set('map_unkilled_important_enemy_opacity', unkilledImportantEnemyOpacity, cookieDefaultAttributes);
         this.invalidateCookieCache();
@@ -420,7 +420,7 @@ export class StateManager extends Signalable {
     /**
      * Sets whether enemies should feature an aggressiveness border or not.
      */
-    setEnemyAggressivenessBorder(visible: boolean) {
+    setEnemyAggressivenessBorder(visible: boolean | number) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
         Cookies.set('map_enemy_aggressiveness_border', visible ? 1 : 0, cookieDefaultAttributes);
         this.invalidateCookieCache();

@@ -1,6 +1,7 @@
 import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW} from '../../../constants.ts';
 import {InlineCode} from '../../inlinecode.ts';
 import type {InlineCodeOptions} from '../../inlinecode.ts';
+import type {MdtStringNotice} from '../../layouts/mdt/stringnotices.ts';
 
 export interface CommonMapsCopyMdtStringOptions extends InlineCodeOptions {
     buttonSelector: string;
@@ -11,8 +12,7 @@ export interface CommonMapsCopyMdtStringOptions extends InlineCodeOptions {
 /** The MDT export endpoint's answer. */
 export interface MdtExportResponse {
     mdt_string: string;
-    /** Only counted here. */
-    warnings: object[];
+    warnings: MdtStringNotice[];
 }
 
 /**

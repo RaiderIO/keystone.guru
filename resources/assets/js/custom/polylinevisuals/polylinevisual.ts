@@ -107,12 +107,12 @@ export class PolylineVisual {
         }
 
         if (visible) {
-            if (!this.map.drawnLayers!.hasLayer(this.layerAnimated)) {
-                this.map.drawnLayers!.addLayer(this.layerAnimated);
+            if (!this.map.drawnLayers.hasLayer(this.layerAnimated)) {
+                this.map.drawnLayers.addLayer(this.layerAnimated);
             }
         } else {
-            if (this.map.drawnLayers!.hasLayer(this.layerAnimated)) {
-                this.map.drawnLayers!.removeLayer(this.layerAnimated);
+            if (this.map.drawnLayers.hasLayer(this.layerAnimated)) {
+                this.map.drawnLayers.removeLayer(this.layerAnimated);
             }
         }
     }
