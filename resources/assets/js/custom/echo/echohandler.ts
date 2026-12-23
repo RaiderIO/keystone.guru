@@ -211,6 +211,7 @@ export class EchoHandler extends Signalable {
 
         this._echoUserRefollow = this._echoUserFollow;
 
+        // A finger drag fires no mousedown; leaflet-draw's TouchExtend forwards touchstart to the map
         this.map.leafletMap.on('mousedown touchstart', this._unfollowUserListener);
 
         this.signal(EchoHandler.SIGNALS.USER_FOLLOW, {user: this._echoUserFollow});

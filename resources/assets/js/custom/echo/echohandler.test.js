@@ -227,18 +227,23 @@ describe('EchoHandler', () => {
         expect(listeners).toEqual([]);
     });
 
-    // Dragging the map with a finger fires no mousedown
     test.each(['mousedown', 'touchstart'])('followUserByPublicKey_given%sOnTheMap_unfollowsTheUser', (type) => {
         // Arrange
         const {echoHandler} = arrangeEchoHandler();
         const followedUser = {setFollowing: vi.fn(), adjustViewportToThisUser: vi.fn()};
-        echoHandler.map.leafletMap = new L.Evented();
+        const container = document.createElement('div');
+        document.body.appendChild(container);
+        echoHandler.map.leafletMap = L.map(container, {center: [0, 0], zoom: 1});
         vi.spyOn(echoHandler, 'getUserByPublicKey').mockReturnValue(followedUser);
         echoHandler.followUserByPublicKey('someone');
         const followedBefore = echoHandler.isFollowingUser();
 
         // Act
-        echoHandler.map.leafletMap.fire(type);
+        container.dispatchEvent(Object.assign(new Event(type, {bubbles: true}), {
+            clientX: 10,
+            clientY: 10,
+            touches: [{clientX: 10, clientY: 10}],
+        }));
 
         // Assert
         expect(followedBefore).toBe(true);
