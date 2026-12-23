@@ -25,18 +25,24 @@ class CreatorDirectoryController extends Controller
         $dungeon  = $request->dungeon();
         $sort     = $request->sort();
 
-        $gameVersion         = app(RequestViewContextInterface::class)->getCurrentUserGameVersion();
+        $requestViewContext  = app(RequestViewContextInterface::class);
+        $gameVersion         = $requestViewContext->getCurrentUserGameVersion();
         $userOrDefaultRegion = GameServerRegion::getUserOrDefaultRegion($request->user());
 
+        $creators = $creatorDirectoryService->paginateCreators(
+            $gameVersion,
+            $userOrDefaultRegion,
+            $search,
+            $category?->id,
+            $dungeon,
+            $sort,
+        );
+
         return view('creator.directory', [
-            'creators' => $creatorDirectoryService->paginateCreators(
-                $gameVersion,
-                $userOrDefaultRegion,
-                $search,
-                $category?->id,
-                $dungeon,
-                $sort,
-            ),
+            'creators'  => $creators,
+            'timedKeys' => $requestViewContext->isBattleNetCharactersActive()
+                ? $creatorDirectoryService->getHighestTimedKeys(collect($creators->items()), $userOrDefaultRegion)
+                : collect(),
             'search'           => $search,
             'categories'       => DungeonRouteCollectionCategory::all(),
             'selectedCategory' => $category,

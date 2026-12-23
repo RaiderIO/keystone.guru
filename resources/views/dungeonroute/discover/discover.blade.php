@@ -6,6 +6,9 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Expansion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
+use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
+use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
+use App\Service\View\RequestViewContextInterface;
 use Illuminate\Support\Collection;
 
 /**
@@ -14,12 +17,19 @@ use Illuminate\Support\Collection;
  * @var Expansion|null                $expansion
  * @var Season|null                   $season
  * @var Collection<int, Dungeon>      $gridDungeons
- * @var Collection<int, DungeonRoute> $dungeonroutes
+ * @var array{popular: Collection<int, DungeonRoute>, new: Collection<int, DungeonRoute>} $dungeonroutes
  * @var AffixGroup                    $currentAffixGroup
  */
 
 $season ??= null;
 $expansion ??= null;
+
+// One lookup for both panels together
+$authorTimedResolver = new DungeonRouteAuthorTimedPageResolver(
+    app(UserCharacterBestRunRepositoryInterface::class),
+    $dungeonroutes['popular']->toBase()->concat($dungeonroutes['new']),
+    app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
+);
 
 $pageTitle = match (true) {
     $expansion !== null && $season !== null => __('view_dungeonroute.discover.discover.title_named', [
@@ -71,6 +81,7 @@ $pageTitle = match (true) {
         'dungeonroutes' => $dungeonroutes['popular'],
         'showMore' => $dungeonroutes['popular']->count() >= config('keystoneguru.discover.limits.overview'),
         'showDungeonImage' => true,
+        'authorTimedResolver' => $authorTimedResolver,
     ])
 
     @if( !$adFree && !$isMobile)
@@ -89,6 +100,7 @@ $pageTitle = match (true) {
         'dungeonroutes' => $dungeonroutes['new'],
         'showMore' => $dungeonroutes['new']->count() >= config('keystoneguru.discover.limits.overview'),
         'showDungeonImage' => true,
+        'authorTimedResolver' => $authorTimedResolver,
         'cache' => false,
     ])
 

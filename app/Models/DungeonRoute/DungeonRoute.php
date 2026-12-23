@@ -1713,15 +1713,17 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         int    $showDungeonImage,
         int    $isAdmin,
         int    $useFrontPageThumbnail = 0,
+        int    $isTimedByAuthor = 0,
     ): string {
         return sprintf(
-            '%s:%s_%d_%d_%d_%d',
+            '%s:%s_%d_%d_%d_%d_%d',
             $orientation,
             $locale,
             $showAffixes,
             $showDungeonImage,
             $isAdmin,
             $useFrontPageThumbnail,
+            $isTimedByAuthor,
         );
     }
 

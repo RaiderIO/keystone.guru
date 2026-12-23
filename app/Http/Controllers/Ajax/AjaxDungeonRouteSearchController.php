@@ -11,6 +11,8 @@ use App\Models\File;
 use App\Models\GameVersion\GameVersion;
 use App\Repositories\Database\DungeonRoute\Dtos\KillZoneEnemyForces;
 use App\Repositories\Interfaces\DungeonRoute\Dtos\DungeonRouteSearchFilter;
+use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
+use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteSearchServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
@@ -24,11 +26,13 @@ use Teapot\StatusCode;
 class AjaxDungeonRouteSearchController extends Controller
 {
     public function get(
-        AjaxDungeonRouteSearchNewFormRequest $request,
-        GameVersion                          $gameVersion,
-        Dungeon                              $dungeon,
-        DungeonRouteSearchServiceInterface   $dungeonRouteSearchService,
-        DungeonRouteKillZoneServiceInterface $dungeonRouteKillZoneService,
+        AjaxDungeonRouteSearchNewFormRequest    $request,
+        GameVersion                             $gameVersion,
+        Dungeon                                 $dungeon,
+        DungeonRouteSearchServiceInterface      $dungeonRouteSearchService,
+        DungeonRouteKillZoneServiceInterface    $dungeonRouteKillZoneService,
+        UserCharacterBestRunRepositoryInterface $userCharacterBestRunRepository,
+        RequestViewContextInterface             $requestViewContext,
     ): Response {
         try {
             $result = $dungeonRouteSearchService->search(
@@ -44,10 +48,17 @@ class AjaxDungeonRouteSearchController extends Controller
 
             $forcesByRouteId = $dungeonRouteKillZoneService->getEnemyForcesPerKillZoneForRoutes($result);
 
+            $authorTimedResolver = new DungeonRouteAuthorTimedPageResolver(
+                $userCharacterBestRunRepository,
+                $result,
+                $requestViewContext->isBattleNetCharactersActive(),
+            );
+
             return response()->json(
                 $result->map(static fn(DungeonRoute $dungeonRoute): array => self::toSearchResult(
                     $dungeonRoute,
                     $forcesByRouteId->get($dungeonRoute->id, collect()),
+                    $authorTimedResolver->isTimedByAuthor($dungeonRoute),
                 ))->values(),
             );
         } catch (Exception $exception) {
@@ -86,7 +97,7 @@ class AjaxDungeonRouteSearchController extends Controller
      * @param  Collection<int, KillZoneEnemyForces> $pullForces
      * @return array<string, mixed>
      */
-    private static function toSearchResult(DungeonRoute $dungeonRoute, Collection $pullForces): array
+    private static function toSearchResult(DungeonRoute $dungeonRoute, Collection $pullForces, bool $isTimedByAuthor): array
     {
         return [
             'public_key'                    => $dungeonRoute->public_key,
@@ -95,6 +106,7 @@ class AjaxDungeonRouteSearchController extends Controller
             'published'                     => $dungeonRoute->published,
             'level_min'                     => $dungeonRoute->level_min,
             'level_max'                     => $dungeonRoute->level_max,
+            'timed_by_author'               => $isTimedByAuthor,
             'teeming'                       => $dungeonRoute->teeming,
             'views'                         => $dungeonRoute->views,
             'rating'                        => $dungeonRoute->rating,

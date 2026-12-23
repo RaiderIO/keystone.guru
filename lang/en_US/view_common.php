@@ -150,6 +150,11 @@ return [
             'favorites' => '%s favorites',
             'pulls'     => '{1} :count pull|[2,*] :count pulls',
         ],
+        'timedmark' => [
+            'label'           => 'Timed',
+            'accessible_name' => 'Timed by the author',
+            'tooltip'         => 'The author has timed this dungeon at +:level or higher in this route\'s season.',
+        ],
         'table' => [
             'team'                     => 'Team',
             'filter'                   => 'Filter',

@@ -119,10 +119,18 @@ class ProfileController extends Controller
         /** @var Collection<int, int> $pinnedDungeonRouteCollectionCoveredDungeonCounts Keyed by collection id. */
         $pinnedDungeonRouteCollectionCoveredDungeonCounts = collect();
         $creatorStats                                     = null;
+        $timedKey                                         = null;
         $canFollowCreator                                 = false;
         $isFollowingCreator                               = false;
 
         if ($creatorProfileActive) {
+            if (app(RequestViewContextInterface::class)->isBattleNetCharactersActive()) {
+                $timedKey = $creatorDirectoryService->getHighestTimedKeys(
+                    collect([$user]),
+                    GameServerRegion::getUserOrDefaultRegion($request->user()),
+                )->get($user->id);
+            }
+
             $creatorStats = $creatorDirectoryService->getCreatorStats(
                 $user,
                 app(RequestViewContextInterface::class)->getCurrentUserGameVersion(),
@@ -171,6 +179,7 @@ class ProfileController extends Controller
             'pinnedDungeonRouteCollectionDungeonRoutes'        => $pinnedDungeonRouteCollectionDungeonRoutes,
             'pinnedDungeonRouteCollectionCoveredDungeonCounts' => $pinnedDungeonRouteCollectionCoveredDungeonCounts,
             'creatorStats'                                     => $creatorStats,
+            'timedKey'                                         => $timedKey,
             'canFollowCreator'                                 => $canFollowCreator,
             'isFollowingCreator'                               => $isFollowingCreator,
         ]);

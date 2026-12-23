@@ -2,6 +2,8 @@
 
 namespace App\Service\View;
 
+use App\Features\BattleNetCharacters;
+use App\Features\CreatorProfiles;
 use App\Features\WalkGraphKillZonePaths;
 use App\Models\Dungeon;
 use App\Models\Expansion;
@@ -108,6 +110,15 @@ class RequestViewContext implements RequestViewContextInterface
     public function isUserAdmin(): bool
     {
         return $this->isUserAdmin ??= (bool)$this->getUser()?->hasRole(Role::ROLE_ADMIN);
+    }
+
+    public function isBattleNetCharactersActive(): bool
+    {
+        $features = Feature::for($this->getUser());
+        // The site's header asks for the other one on every page, so one query answers both
+        $features->loadMissing([BattleNetCharacters::class, CreatorProfiles::class]);
+
+        return $features->active(BattleNetCharacters::class);
     }
 
     public function isAdFree(): bool

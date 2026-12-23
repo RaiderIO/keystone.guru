@@ -2,6 +2,9 @@
 
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
+use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
+use App\Service\View\RequestViewContextInterface;
 use Illuminate\Support\Collection;
 
 /**
@@ -9,6 +12,7 @@ use Illuminate\Support\Collection;
  * @var AffixGroup|null                                                                 $affixgroup
  * @var AffixGroup|null                                                                 $currentAffixGroup
  * @var array<string, mixed>                                                            $__env
+ * @var DungeonRouteAuthorTimedPageResolver|null                                        $authorTimedResolver Built here when the page has no other cards.
  * @var bool|null                                                                       $showDungeonImage
  * @var bool|null                                                                       $cache
  * @var bool|null                                                                       $useFrontPageThumbnail
@@ -26,12 +30,19 @@ $orientation           ??= 'poster';
 $cardHeaders           ??= collect();
 $useFrontPageThumbnail ??= false;
 $titleHeadingLevel     ??= 4;
+/** @var Collection<int, DungeonRoute> $allDungeonRoutes */
+$allDungeonRoutes = $dungeonroutes->first() instanceof Collection ? $dungeonroutes->flatten(1) : $dungeonroutes;
+$authorTimedResolver ??= new DungeonRouteAuthorTimedPageResolver(
+    app(UserCharacterBestRunRepositoryInterface::class),
+    $allDungeonRoutes,
+    app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
+);
 
 $renderedDungeonRouteCount = 0;
 $i                         = 0;
 
 // @formatter:off
-$renderDungeonRouteCollection = static function (Collection $collection, ?string $header = null) use ($cols, $affixgroup, $currentAffixGroup, $showDungeonImage, $cache, $orientation, $__env, &$renderedDungeonRouteCount, $cardHeaders, $useFrontPageThumbnail, $titleHeadingLevel) {
+$renderDungeonRouteCollection = static function (Collection $collection, ?string $header = null) use ($cols, $affixgroup, $currentAffixGroup, $showDungeonImage, $cache, $orientation, $__env, &$renderedDungeonRouteCount, $cardHeaders, $useFrontPageThumbnail, $titleHeadingLevel, $authorTimedResolver) {
     /** @var Collection<int, DungeonRoute> $collection */
     $count = $collection->count();
     if( $count > 0 && $header !== null ) { ?>
@@ -76,6 +87,7 @@ $renderDungeonRouteCollection = static function (Collection $collection, ?string
                     'cache' => $cache,
                     'useFrontPageThumbnail' => $useFrontPageThumbnail,
                     'titleHeadingLevel' => $titleHeadingLevel,
+                    'authorTimedResolver' => $authorTimedResolver,
                 ])
                 @php($renderedDungeonRouteCount++)
             @endif

@@ -83,6 +83,19 @@
     font-size: 0.875rem;
 }
 
+/* Above the stretched link's overlay as well, for the link to Raider.IO */
+.creator_card .creator_timed_key {
+    margin-top: 0.25rem;
+}
+
+.creator_card .creator_timed_key_character {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: fit-content;
+    margin: 0 auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .creator_card,
     .creator_card_avatar,

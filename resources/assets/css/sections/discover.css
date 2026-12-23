@@ -94,8 +94,36 @@
     text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9);
 }
 
-.card_dungeonroute.poster .poster_trust_badge:empty {
-    display: none;
+/* Inherits its color, so it reads on the posters' dark imagery as well as on a row in every theme */
+.timed_mark {
+    display: inline-block;
+    padding: 0 0.35em;
+    border: 1px solid rgba(128, 128, 128, 0.5);
+    border-radius: 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: help;
+}
+
+.card_dungeonroute.poster .timed_mark,
+.card_dungeonroute.hero .timed_mark {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.card_dungeonroute.poster .timed_mark {
+    margin-right: 0.25rem;
+}
+
+.card_dungeonroute.hero .timed_mark {
+    margin-right: 1rem;
+}
+
+/* The picker's title line is a flex row, which drops the space in front of the mark */
+.route_picker_row .timed_mark {
+    flex-shrink: 0;
+    margin-left: 0.5rem;
 }
 
 /** Hero card - the one cinematic element of the discover page. Map demoted to a scrimmed
@@ -362,6 +390,14 @@
 
 .card_dungeonroute.leaderboard_row .menu_actions_btn i {
     color: var(--bs-secondary-color);
+}
+
+/* Where the stats leave enough room, a long title wraps within its column instead of pushing the ⋮ onto a line of its
+   own. The picker's rows sit in a narrow drawer, whatever the width of the viewport. */
+@media (min-width: 1200px) {
+    .card_dungeonroute.leaderboard_row:not(.route_picker_row) .leaderboard_main {
+        flex-basis: 0;
+    }
 }
 
 @media (max-width: 767.98px) {

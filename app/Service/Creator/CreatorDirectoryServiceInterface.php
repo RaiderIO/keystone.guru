@@ -8,9 +8,11 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Models\User;
 use App\Service\Creator\Dtos\CreatorStats;
+use App\Service\Creator\Dtos\CreatorTimedKey;
 use App\Service\Creator\Enums\CreatorDirectorySort;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 
 interface CreatorDirectoryServiceInterface
 {
@@ -50,6 +52,15 @@ interface CreatorDirectoryServiceInterface
     public function getFeaturedCreators(Dungeon $dungeon, GameServerRegion $region, ?int $limit = null): Collection;
 
     public function getCreatorStats(User $user, GameVersion $gameVersion, GameServerRegion $region): CreatorStats;
+
+    /**
+     * The highest key each user timed in the current season with the character they show publicly. Users who show none, or
+     * whose shown character timed nothing, are absent: what their other characters did is not for a visitor.
+     *
+     * @param  SupportCollection<int, User>            $users
+     * @return SupportCollection<int, CreatorTimedKey> Keyed by user id.
+     */
+    public function getHighestTimedKeys(SupportCollection $users, GameServerRegion $region): SupportCollection;
 
     /**
      * The season "this season" means on the directory and profiles: the current season of the

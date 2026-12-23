@@ -1,14 +1,18 @@
 <?php
 
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
+use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Illuminate\Support\Collection;
 
 /**
  * @var Collection<int, DungeonRoute>            $dungeonroutes
  * @var int                                       $startRank
  * @var bool                                      $cache
+ * @var DungeonRouteAuthorTimedPageResolver|null  $authorTimedResolver Like $pullForcesResolver, for the timed mark.
  * @var DungeonRouteEnemyForcesPageResolver|null  $pullForcesResolver Batches the per-pull enemy
  *      forces query across every card on the page, including any hero cards rendered alongside this
  *      leaderboard - see overview.blade.php. Built locally, scoped to just this leaderboard, when
@@ -20,6 +24,11 @@ $cache     ??= true;
 $pullForcesResolver ??= new DungeonRouteEnemyForcesPageResolver(
     app(DungeonRouteKillZoneServiceInterface::class),
     $dungeonroutes,
+);
+$authorTimedResolver ??= new DungeonRouteAuthorTimedPageResolver(
+    app(UserCharacterBestRunRepositoryInterface::class),
+    $dungeonroutes,
+    app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
 );
 ?>
 @if($dungeonroutes->isEmpty())
@@ -39,6 +48,7 @@ $pullForcesResolver ??= new DungeonRouteEnemyForcesPageResolver(
                 'rank' => $startRank + $loop->index,
                 'cache' => $cache,
                 'pullForcesResolver' => $pullForcesResolver,
+                'authorTimedResolver' => $authorTimedResolver,
             ])
         @endforeach
     </div>

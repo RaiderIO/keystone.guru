@@ -86,16 +86,25 @@ class AjaxDungeonRouteListFormRequest extends FormRequest
     }
 
     /**
+     * Whether every listed route carries whether its author timed it. Like the pull forces, it costs a query over the page.
+     */
+    public function wantsTimedByAuthor(): bool
+    {
+        return (bool)$this->validated('with_timed_by_author');
+    }
+
+    /**
      * @return array<string, array<int, string|Rule>|string|Rule>
      */
     public function rules(): array
     {
         return [
-            'game_version_id'  => ['nullable', 'integer', Rule::exists(GameVersion::class, 'id')],
-            'season_id'        => ['nullable', 'integer', Rule::exists(Season::class, 'id')],
-            'dungeon_ids'      => ['nullable', 'array', 'min:1'],
-            'dungeon_ids.*'    => ['integer', 'distinct', Rule::exists(Dungeon::class, 'id')],
-            'with_pull_forces' => ['nullable', 'boolean'],
+            'game_version_id'      => ['nullable', 'integer', Rule::exists(GameVersion::class, 'id')],
+            'season_id'            => ['nullable', 'integer', Rule::exists(Season::class, 'id')],
+            'dungeon_ids'          => ['nullable', 'array', 'min:1'],
+            'dungeon_ids.*'        => ['integer', 'distinct', Rule::exists(Dungeon::class, 'id')],
+            'with_pull_forces'     => ['nullable', 'boolean'],
+            'with_timed_by_author' => ['nullable', 'boolean'],
         ];
     }
 

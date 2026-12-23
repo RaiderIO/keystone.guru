@@ -139,6 +139,16 @@ class UserCharacter extends Model
         return $this->hasMany(UserCharacterBestRun::class);
     }
 
+    public function getRaiderIOProfileUrl(): string
+    {
+        return sprintf(
+            'https://raider.io/characters/%s/%s/%s',
+            rawurlencode($this->gameServerRegion->short),
+            rawurlencode($this->realm_slug),
+            rawurlencode($this->name),
+        );
+    }
+
     #[Override]
     protected static function boot(): void
     {
