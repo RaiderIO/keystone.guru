@@ -18,14 +18,17 @@ export const MODE_SELECTED = 'selected';
 export const MODE_NONE = 'none';
 
 // Changes every test can observe without executing a covered line: framework boot, the schema and
-// seeded data the test database is provisioned from, and views (compiled outside the coverage filter).
+// seeded data the test database is provisioned from, views (compiled outside the coverage filter), and
+// the workflows, composite action and scripts the PHP test jobs run through.
 const FULL_SUITE_PATTERNS = [
     /^composer\.(json|lock)$/,
     /^phpunit\.xml$/,
     /^artisan$/,
     /^\.env\.ci\.example$/,
     /^docker-compose\.ci\.yml$/,
-    /^\.github\//,
+    /^\.github\/workflows\/(php-tests|php-coverage|ci-db-warm)\.yml$/,
+    /^\.github\/actions\/php-ci-setup\//,
+    /^scripts\/ci\//,
     /^bootstrap\//,
     /^config\//,
     /^routes\//,
@@ -46,13 +49,18 @@ const AUTO_DISCOVERED_APP_PATTERNS = [
     /^app\/Observers\//,
 ];
 
-// Files PHPUnit never loads. A test that reads one by path is still selected (see testsMentioning).
+// Files PHPUnit never loads. A test that reads one by path is still selected (see testsMentioning), and
+// so is one that walks its directory (see testsWalking). FULL_SUITE_PATTERNS is tested first, so a
+// directory listed here covers only what that list leaves over.
 const NO_PHP_IMPACT_PATTERNS = [
     /\.md$/,
     /^docs\//,
     /^\.claude\//,
     /^\.(ai|junie)\//,
     /^\.mcp\.json$/,
+    /^\.impeccable\//,
+    /^\.github\/(workflows|ISSUE_TEMPLATE)\//,
+    /^\.github\/(dependabot|FUNDING)\.yml$/,
     /^resources\/assets\//,
     /^scripts\/build\//,
     /^sh\//,
@@ -60,6 +68,7 @@ const NO_PHP_IMPACT_PATTERNS = [
     /^docker-compose(\.worktree)?\.yml$/,
     /^package(-lock)?\.json$/,
     /^vitest\.config\.js$/,
+    /^tsconfig(\.[\w-]+)?\.json$/,
     /^\.nvmrc$/,
     /^\.(editorconfig|editorinspections\.xml|editorcodestyle\.xml|gitignore|gitattributes|dockerignore|impeccable)$/,
     /^\.env(\.docker)?\.example$/,
@@ -69,6 +78,9 @@ const NO_PHP_IMPACT_PATTERNS = [
     /^public\/(robots\.txt|favicon\.ico)$/,
     /^refresh_db_seed\.sh$/,
 ];
+
+// Directories a test walks as a whole: it names the directory, never the files in it.
+const WALKED_DIRECTORIES = ['.github'];
 
 const TEST_FILE_PATTERN = /^tests\/(Feature|Unit)\/.+Test\.php$/;
 
@@ -195,6 +207,9 @@ export function selectTests({changedFiles, map, now, repository}) {
         if (NO_PHP_IMPACT_PATTERNS.some(pattern => pattern.test(changedFile))) {
             for (const testFile of testsMentioning(changedFile, repository)) {
                 add(testFile, `reads ${changedFile}`);
+            }
+            for (const testFile of testsWalking(changedFile, repository)) {
+                add(testFile, `walks a directory that holds ${changedFile}`);
             }
             continue;
         }
@@ -455,6 +470,20 @@ function testsMentioning(changedFile, repository) {
 
     return repository.testFiles()
         .filter(candidate => candidate.content.includes(tail))
+        .map(candidate => candidate.path);
+}
+
+/**
+ * Tests that name, as a string of its own, a walked directory the changed file lies in.
+ */
+function testsWalking(changedFile, repository) {
+    const directory = WALKED_DIRECTORIES.find(candidate => changedFile.startsWith(`${candidate}/`));
+    if (directory === undefined) {
+        return [];
+    }
+
+    return repository.testFiles()
+        .filter(candidate => [`'${directory}'`, `"${directory}"`].some(literal => candidate.content.includes(literal)))
         .map(candidate => candidate.path);
 }
 

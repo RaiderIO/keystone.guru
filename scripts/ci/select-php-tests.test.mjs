@@ -238,6 +238,11 @@ describe('selectTests', () => {
         ['resources/views/common/layout/footer.blade.php'],
         ['app/Providers/AppServiceProvider.php'],
         ['.github/workflows/php-tests.yml'],
+        ['.github/workflows/php-coverage.yml'],
+        ['.github/workflows/ci-db-warm.yml'],
+        ['.github/actions/php-ci-setup/action.yml'],
+        ['scripts/ci/select-php-tests.mjs'],
+        ['scripts/ci/compose-up.sh'],
         ['bootstrap/app.php'],
         ['tests/TestCase.php'],
         ['tests/Shutdown.php'],
@@ -654,6 +659,117 @@ describe('selectTests', () => {
 
         // Assert
         expect(selection.mode).toBe(MODE_NONE);
+    });
+
+    it.each([
+        ['tsconfig.json'],
+        ['tsconfig.strict.json'],
+        ['.impeccable/design.json'],
+        ['.github/dependabot.yml'],
+        ['.github/FUNDING.yml'],
+        ['.github/ISSUE_TEMPLATE/config.yml'],
+    ])('selectTests_givenFilePhpunitNeverLoads_%s_returnsNone', changedFile => {
+        // Arrange
+        const repository = makeRepository({tests: {[PARSER_TEST]: 'nothing relevant'}});
+
+        // Act
+        const selection = selectTests({changedFiles: [changedFile], map: makeMap({}), now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_NONE);
+    });
+
+    it.each([
+        ['.github/workflows/rust-ingest.yml'],
+        ['.github/workflows/js-tests.yml'],
+        ['.github/workflows/dependabot-auto-merge.yml'],
+        ['.github/workflows/php-lint.yml'],
+        ['.github/workflows/release-deploy.yml'],
+    ])('selectTests_givenWorkflowThePhpTestJobsDoNotRunThrough_%s_returnsNone', changedFile => {
+        // Arrange
+        const repository = makeRepository({tests: {[PARSER_TEST]: 'nothing relevant'}});
+
+        // Act
+        const selection = selectTests({changedFiles: [changedFile], map: makeMap({}), now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_NONE);
+    });
+
+    it.each([
+        ['a composite action the selector does not know', '.github/actions/setup-rust/action.yml'],
+        ['a file directly under .github', '.github/CODEOWNERS'],
+        ['the Rust ingest, whose fixtures PHP tests glob', 'rust/ingest/tests/fixtures/reference.json'],
+    ])('selectTests_givenUnlistedNonPhpFile_%s_returnsFull', (_, changedFile) => {
+        // Arrange
+        const repository = makeRepository({tests: {[PARSER_TEST]: 'nothing relevant'}});
+
+        // Act
+        const selection = selectTests({changedFiles: [changedFile], map: makeMap({}), now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_FULL);
+        expect(selection.reason).toBe(`${changedFile} is not covered by the test impact map`);
+    });
+
+    it.each([
+        ['single quotes', "foreach (['app', 'sh', '.github'] as $directory) {"],
+        ['double quotes', 'new RecursiveDirectoryIterator(base_path(".github"))'],
+    ])('selectTests_givenWorkflowInDirectoryATestWalks_%s_returnsThatTest', (_, content) => {
+        // Arrange
+        const workflow = '.github/workflows/rust-ingest.yml';
+        const walkingTest = 'tests/Feature/Database/Migrations/MigrationConnectionTest.php';
+        const repository = makeRepository({tests: {[walkingTest]: content, [PARSER_TEST]: 'nothing relevant'}});
+
+        // Act
+        const selection = selectTests({changedFiles: [workflow], map: makeMap({}), now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_SELECTED);
+        expect(selection.tests).toEqual([walkingTest]);
+        expect(selection.reasons[walkingTest]).toEqual([`walks a directory that holds ${workflow}`]);
+    });
+
+    it('selectTests_givenFileOutsideTheDirectoryATestWalks_returnsNone', () => {
+        // Arrange
+        const walkingTest = 'tests/Feature/Database/Migrations/MigrationConnectionTest.php';
+        const repository = makeRepository({tests: {[walkingTest]: "foreach (['app', 'sh', '.github'] as $directory) {"}});
+
+        // Act
+        const selection = selectTests({changedFiles: ['tsconfig.json'], map: makeMap({}), now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_NONE);
+    });
+
+    it('selectTests_givenWorkflowAndTheRepositoryTestThatWalksGithub_returnsThatTest', () => {
+        // Arrange
+        const walkingTest = 'tests/Feature/Database/Migrations/MigrationConnectionTest.php';
+        const repository = makeRepository({tests: {[walkingTest]: fs.readFileSync(path.join(rootDir, walkingTest), 'utf8')}});
+
+        // Act
+        const selection = selectTests({changedFiles: ['.github/workflows/js-tests.yml'], map: makeMap({}), now: NOW, repository});
+
+        // Assert
+        expect(selection.tests).toEqual([walkingTest]);
+    });
+
+    it.each([
+        ['.github/workflows/php-tests.yml'],
+        ['.github/workflows/php-coverage.yml'],
+        ['.github/workflows/ci-db-warm.yml'],
+    ])('selectTests_givenLocalActionsOfThePhpWorkflow_%s_returnsFull', workflow => {
+        // Arrange
+        const localActions = [...fs.readFileSync(path.join(rootDir, workflow), 'utf8').matchAll(/uses:\s*\.\/(\.github\/[\w./-]+)/g)]
+            .map(match => (match[1].endsWith('.yml') ? match[1] : `${match[1]}/action.yml`));
+        const repository = makeRepository({tests: {[PARSER_TEST]: 'nothing relevant'}});
+
+        // Act
+        const selections = localActions.map(changedFile => selectTests({changedFiles: [changedFile], map: makeMap({}), now: NOW, repository}));
+
+        // Assert
+        expect(localActions).toContain('.github/actions/php-ci-setup/action.yml');
+        expect(selections.map(selection => selection.reason)).toEqual(localActions.map(changedFile => `${changedFile} can affect every test`));
     });
 
     it.each([
