@@ -127,12 +127,16 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
         // cleared by hand) and refetched with every search
         this._lines = [];
         $(this.options.showLinesSelector).on('change', () => this._redrawLines());
-        getState().register(StateManager.SIGNALS.FLOORID_CHANGED, this, () => this._redrawLines());
 
         // Pack groups: same lifecycle as the lines
         this._groups = [];
         $(this.options.showGroupsSelector).on('change', () => this._redrawGroups());
-        getState().register(StateManager.SIGNALS.FLOORID_CHANGED, this, () => this._redrawGroups());
+
+        // One listener for both: with APP_DEBUG on, a second registration of the same listener is ignored
+        getState().register(StateManager.SIGNALS.FLOORID_CHANGED, this, () => {
+            this._redrawLines();
+            this._redrawGroups();
+        });
 
         this._search();
     }
