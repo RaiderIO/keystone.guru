@@ -260,7 +260,6 @@ import type * as inlineCommonGeneralMenuItemsAnchor from '../custom/inline/commo
 import type * as inlineCommonGeneralSiteHeader from '../custom/inline/common/general/siteheader.ts';
 import type * as inlineCommonGroupAffixes from '../custom/inline/common/group/affixes.ts';
 import type * as inlineCommonGroupComposition from '../custom/inline/common/group/composition.js';
-import type * as inlineCommonMapsAdminEditSidebar from '../custom/inline/common/maps/admineditsidebar.ts';
 import type * as inlineCommonMapsCombatLogRouteEnemyFailures from '../custom/inline/common/maps/combatlogrouteenemyfailures.ts';
 import type * as inlineCommonMapsCombatLogRouteEnemyResolutions from '../custom/inline/common/maps/combatlogrouteenemyresolutions.ts';
 import type * as inlineCommonMapsCopyMdtString from '../custom/inline/common/maps/copymdtstring.ts';
@@ -1696,10 +1695,6 @@ declare global {
     // inline/common/group/composition.js
     var CommonGroupComposition: typeof inlineCommonGroupComposition.CommonGroupComposition;
     type CommonGroupComposition = inlineCommonGroupComposition.CommonGroupComposition;
-
-    // inline/common/maps/admineditsidebar.ts
-    var CommonMapsAdminEditSidebar: typeof inlineCommonMapsAdminEditSidebar.CommonMapsAdminEditSidebar;
-    type CommonMapsAdminEditSidebar = inlineCommonMapsAdminEditSidebar.CommonMapsAdminEditSidebar;
 
     // inline/common/maps/combatlogrouteenemyfailures.ts
     var CommonMapsCombatLogRouteEnemyFailures: typeof inlineCommonMapsCombatLogRouteEnemyFailures.CommonMapsCombatLogRouteEnemyFailures;
