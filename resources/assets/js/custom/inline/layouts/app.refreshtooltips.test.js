@@ -187,6 +187,36 @@ describe('refreshTooltips while a tooltip is on screen', () => {
         expect(target().hasAttribute('title')).toBe(false);
     });
 
+    test('refreshTooltips_givenAnEmptyTitle_showsNoTooltipOnTheNextHover', () => {
+        // Arrange
+        fire('mouseover');
+        expect(bubbleTexts()).toEqual(['Add kill area']);
+        fire('mouseout');
+        target().setAttribute('title', '');
+
+        // Act
+        refreshTooltips();
+        vi.runAllTimers();
+        fire('mouseover');
+
+        // Assert
+        expect(bubbleTexts()).toEqual([]);
+    });
+
+    test('refreshTooltips_givenANewTitleAfterAnEmptyOne_showsTheNewTitleOnTheNextHover', () => {
+        // Arrange
+        target().setAttribute('title', '');
+        refreshTooltips();
+        target().setAttribute('title', 'Remove kill area');
+
+        // Act
+        refreshTooltips();
+        fire('mouseover');
+
+        // Assert
+        expect(bubbleTexts()).toEqual(['Remove kill area']);
+    });
+
     test('refreshTooltips_givenAFocusedElementWithItsTooltipShown_showsItAgainOnTheNextHover', () => {
         // Arrange: focus keeps the tooltip shown, so no mouseout hides it
         target().dispatchEvent(new FocusEvent('focusin', {bubbles: true}));

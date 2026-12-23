@@ -233,9 +233,9 @@ export function refreshTooltips($element: JQuery | null = null): JQuery | null {
                 existingTooltip.enable();
 
                 // Bootstrap reads `title` only when it constructs the tooltip, and each show from
-                // `data-bs-original-title`. Without a new title, the last one stays.
+                // `data-bs-original-title`. No `title` attribute keeps the last text, an empty one means no tooltip.
                 let title = this.getAttribute('title');
-                if (title) {
+                if (title !== null) {
                     this.setAttribute('data-bs-original-title', title);
                     this.removeAttribute('title');
                 }
