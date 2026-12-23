@@ -4,6 +4,7 @@ namespace App\Service\BattleNet;
 
 use App\Service\BattleNet\Dtos\BattleNetGrant;
 use App\Service\BattleNet\Logging\BattleNetOAuthServiceLoggingInterface;
+use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 use Laravel\Socialite\Facades\Socialite;
 use SensitiveParameter;
@@ -14,6 +15,12 @@ use UnexpectedValueException;
 
 class BattleNetOAuthService implements BattleNetOAuthServiceInterface
 {
+    /**
+     * Per request, and a link makes two of them before BattleNetProfileService's 10 seconds: together they have to stay
+     * under the 30 seconds after which Octane stops the request.
+     */
+    private const int TIMEOUT_SECONDS = 5;
+
     public function __construct(
         private readonly BattleNetOAuthServiceLoggingInterface $log,
     ) {
@@ -36,7 +43,7 @@ class BattleNetOAuthService implements BattleNetOAuthServiceInterface
 
             $grant = new BattleNetGrant(
                 $response['access_token'],
-                (int)$user->getId(),
+                $this->parseAccountId($user->getId()),
                 $user->getNickname() ?? throw new UnexpectedValueException('The account has no BattleTag'),
                 $this->parseScopes($response['scope'] ?? null),
             );
@@ -65,7 +72,23 @@ class BattleNetOAuthService implements BattleNetOAuthServiceInterface
         $provider = Socialite::driver('battlenet');
 
         // Stateless: Socialite's own state shares one session key with logging in
-        return $provider->stateless()->redirectUrl(config('services.battlenet.link_redirect'));
+        return $provider
+            ->stateless()
+            ->redirectUrl(config('services.battlenet.link_redirect'))
+            ->setHttpClient(new Client([
+                ...(config('services.battlenet.guzzle') ?? []),
+                'timeout' => self::TIMEOUT_SECONDS,
+            ]));
+    }
+
+    /**
+     * @throws UnexpectedValueException
+     */
+    private function parseAccountId(mixed $accountId): int
+    {
+        $parsedAccountId = is_int($accountId) || is_string($accountId) ? (int)filter_var($accountId, FILTER_VALIDATE_INT) : 0;
+
+        return $parsedAccountId > 0 ? $parsedAccountId : throw new UnexpectedValueException('The account has no usable id');
     }
 
     /**

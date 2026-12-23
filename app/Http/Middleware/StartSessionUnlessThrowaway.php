@@ -7,6 +7,7 @@ use Illuminate\Contracts\Session\Session;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
 use Jenssegers\Agent\Agent;
+use Override;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -54,6 +55,19 @@ class StartSessionUnlessThrowaway extends StartSession
         $this->saveSession($request);
 
         return $response;
+    }
+
+    /**
+     * "Back" must never lead to a Battle.net link callback: its state works once, and its URL holds the code.
+     *
+     * @param Session $session
+     */
+    #[Override]
+    protected function storeCurrentUrl(Request $request, $session): void
+    {
+        if (!$request->routeIs('profile.battlenet.callback')) {
+            parent::storeCurrentUrl($request, $session);
+        }
     }
 
     private function isThrowawaySession(Request $request, Session $session): bool

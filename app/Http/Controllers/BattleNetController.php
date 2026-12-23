@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\BattleNet\BattleNetLinkCallbackFormRequest;
 use App\Http\Requests\BattleNet\BattleNetLinkFormRequest;
 use App\Http\Requests\BattleNet\BattleNetPublicCharacterFormRequest;
+use App\Http\Requests\BattleNet\BattleNetUnlinkFormRequest;
 use App\Http\Requests\BattleNet\PendingBattleNetLink;
 use App\Models\GameServerRegion;
 use App\Models\User;
@@ -13,7 +14,6 @@ use App\Service\BattleNet\BattleNetOAuthServiceInterface;
 use App\Service\BattleNet\Dtos\AccountLinkOutcome;
 use App\Service\BattleNet\Dtos\AccountLinkResult;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
 
 /**
@@ -54,8 +54,10 @@ class BattleNetController extends Controller
         );
     }
 
-    public function unlink(Request $request, BattleNetAccountLinkServiceInterface $battleNetAccountLinkService): RedirectResponse
-    {
+    public function unlink(
+        BattleNetUnlinkFormRequest           $request,
+        BattleNetAccountLinkServiceInterface $battleNetAccountLinkService,
+    ): RedirectResponse {
         /** @var User $user */
         $user = $request->user();
 
@@ -82,13 +84,15 @@ class BattleNetController extends Controller
     private function getLinkMessage(AccountLinkResult $result): string
     {
         return match ($result->outcome) {
-            AccountLinkOutcome::Linked => trans_choice(
-                'controller.battlenet.flash.link_successful',
-                $result->characterCount,
-            ),
-            AccountLinkOutcome::ScopeMissing => __('controller.battlenet.flash.scope_missing'),
-            AccountLinkOutcome::NeedsRelog   => __('controller.battlenet.flash.needs_relog'),
-            AccountLinkOutcome::RegionFailed => __('controller.battlenet.flash.region_failed', [
+            AccountLinkOutcome::Linked => trim(sprintf(
+                '%s %s',
+                trans_choice('controller.battlenet.flash.link_successful', $result->characterCount),
+                $result->isIncomplete ? __('controller.battlenet.flash.characters_skipped') : '',
+            )),
+            AccountLinkOutcome::CharactersUnreadable => __('controller.battlenet.flash.characters_unreadable'),
+            AccountLinkOutcome::ScopeMissing         => __('controller.battlenet.flash.scope_missing'),
+            AccountLinkOutcome::NeedsRelog           => __('controller.battlenet.flash.needs_relog'),
+            AccountLinkOutcome::RegionFailed         => __('controller.battlenet.flash.region_failed', [
                 'regions' => GameServerRegion::query()
                     ->whereIn('key', $result->failedRegions)
                     ->orderBy('id')

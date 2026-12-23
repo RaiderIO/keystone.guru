@@ -12,7 +12,8 @@ interface BattleNetAccountLinkServiceInterface
 {
     /**
      * Links the Battle.net account to the user and replaces their characters with the ones on it, or changes nothing
-     * when the characters of any region cannot be read.
+     * when the characters of any region cannot be read. A stored character that Battle.net still lists, but that cannot be
+     * read, stays as it is.
      *
      * An account or character that belongs to another user moves to this one, as a private character. Linking the same
      * account again keeps the character the user chose to show.

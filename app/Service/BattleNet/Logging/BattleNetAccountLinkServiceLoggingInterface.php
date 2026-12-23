@@ -10,6 +10,7 @@ use Monolog\Level;
  * @method void linkStart(int $userId, string $region)
  * @method void linkScopeMissing()
  * @method void linkRegionsFailed(array<string, string> $failures)
+ * @method void linkCharactersUnreadable(int $skippedCount)
  * @method void linkReplacedAccount(int $previousUserId)
  * @method void linkCharactersStored(int $characterCount, int $deletedCount)
  * @method void linkEnd()
@@ -18,6 +19,7 @@ use Monolog\Level;
 #[LogEvent('linkStart', Level::Info)]
 #[LogEvent('linkScopeMissing', Level::Notice)]
 #[LogEvent('linkRegionsFailed', Level::Warning)]
+#[LogEvent('linkCharactersUnreadable', Level::Warning)]
 #[LogEvent('linkReplacedAccount', Level::Info)]
 #[LogEvent('linkCharactersStored', Level::Info)]
 #[LogEvent('linkEnd', Level::Info)]

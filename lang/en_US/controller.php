@@ -217,6 +217,8 @@ return [
             'scope_missing'            => 'Battle.net did not give permission to read your World of Warcraft characters. Nothing has changed. Please try again and leave the World of Warcraft profile permission checked.',
             'needs_relog'              => 'Battle.net refused to list your characters. Nothing has changed. Log out of Battle.net on its website, log back in and try again.',
             'region_failed'            => 'Battle.net could not list your characters in: :regions. Nothing has changed. Please try again later.',
+            'characters_skipped'       => 'Some of your characters could not be read, so they were not added or updated.',
+            'characters_unreadable'    => 'Battle.net returned your characters, but none of them could be read. Nothing has changed. Please try again later.',
             'battlenet_error_occurred' => 'An error occurred on Battle.net\'s side. Nothing has changed. Please try again later.',
             'public_character_saved'   => ':character is now your public character.',
             'public_character_cleared' => 'All your characters are private.',

@@ -414,13 +414,13 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
             Route::middleware(sprintf('feature_active:%s', CreatorProfiles::class))
                 ->patch('creator', [ProfileController::class, 'updateCreatorProfile'])->name('profile.creator.update');
             // Before the {user} routes below, which would match 'battlenet' as a user
+            Route::delete('battlenet', [BattleNetController::class, 'unlink'])->name('profile.battlenet.unlink');
             Route::middleware(sprintf('feature_active:%s', BattleNetCharacters::class))
                 ->prefix('battlenet')->group(static function () {
                     Route::middleware('throttle:oauth')->group(static function () {
                         Route::post('link', [BattleNetController::class, 'link'])->name('profile.battlenet.link');
                         Route::get('callback', [BattleNetController::class, 'callback'])->name('profile.battlenet.callback');
                     });
-                    Route::delete('/', [BattleNetController::class, 'unlink'])->name('profile.battlenet.unlink');
                     Route::patch('public-character', [BattleNetController::class, 'updatePublicCharacter'])->name('profile.battlenet.publiccharacter.update');
                 });
             Route::middleware('throttle:change-password')->patch('{user}', [ProfileController::class, 'update'])->name('profile.update');

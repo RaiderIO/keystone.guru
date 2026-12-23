@@ -9,6 +9,7 @@ use App\Models\GameServerRegion;
 use App\Service\BattleNet\BattleNetProfileServiceInterface;
 use App\Service\BattleNet\Dtos\AccountCharacter;
 use App\Service\BattleNet\Dtos\AccountCharactersFailure;
+use App\Service\BattleNet\Dtos\SkippedCharacter;
 use App\Service\BattleNet\Logging\BattleNetProfileServiceLoggingInterface;
 use Closure;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -224,7 +225,7 @@ final class BattleNetProfileServiceTest extends PublicTestCase
      */
     #[Test]
     #[DataProvider('getAccountCharacters_givenAnIncompleteCharacter_DataProvider')]
-    public function getAccountCharacters_givenAnIncompleteCharacter_skipsOnlyThatCharacter(array $attributes): void
+    public function getAccountCharacters_givenAnIncompleteCharacter_skipsOnlyThatCharacter(array $attributes, bool $isIdentified = true): void
     {
         // Arrange
         Http::fake([
@@ -240,6 +241,9 @@ final class BattleNetProfileServiceTest extends PublicTestCase
         // Assert
         $this->assertFalse($result->hasFailures());
         $this->assertSame([102], $result->characters->pluck('blizzardCharacterId')->all());
+        $this->assertCount(1, $result->skippedCharacters);
+        $this->assertSame(GameServerRegion::AMERICAS, $result->skippedCharacters[0]->region);
+        $this->assertSame($isIdentified, $result->skippedCharacters[0]->isIdentified());
         $this->assertSame(
             ['region' => GameServerRegion::AMERICAS, 'count' => 1],
             $this->loggedEvents->context('getAccountCharactersIncompleteCharactersSkipped'),
@@ -256,10 +260,46 @@ final class BattleNetProfileServiceTest extends PublicTestCase
             'no race'                   => [['playable_race' => null]],
             'no faction'                => [['faction' => null]],
             'neutral faction'           => [['faction' => ['type' => 'NEUTRAL']]],
-            'no realm'                  => [['realm' => null]],
+            'no realm'                  => [['realm' => null], false],
+            'no id'                     => [['id' => null], false],
+            'an id that is text'        => [['id' => '101'], false],
             'realm name in all locales' => [['realm' => ['slug' => 'area-52', 'name' => ['en_US' => 'Area 52']]]],
             'no name'                   => [['name' => null]],
             'no level'                  => [['level' => null]],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $wowAccount
+     */
+    #[Test]
+    #[DataProvider('getAccountCharacters_givenAnAccountWithoutAListOfCharacters_DataProvider')]
+    public function getAccountCharacters_givenAnAccountWithoutAListOfCharacters_reportsItAsSkipped(array $wowAccount): void
+    {
+        // Arrange
+        Http::fake([self::US_URL => Http::response(['wow_accounts' => [
+            $wowAccount,
+            ['id' => 2, 'characters' => []],
+            ['id' => 3, 'characters' => [$this->character(['id' => 101])]],
+        ]])]);
+
+        // Act
+        $result = $this->createService()->getAccountCharacters(self::ACCESS_TOKEN, [GameServerRegion::AMERICAS]);
+
+        // Assert
+        $this->assertSame([101], $result->characters->pluck('blizzardCharacterId')->all());
+        $this->assertEquals([new SkippedCharacter(GameServerRegion::AMERICAS)], $result->skippedCharacters->all());
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function getAccountCharacters_givenAnAccountWithoutAListOfCharacters_DataProvider(): array
+    {
+        return [
+            'left out' => [['id' => 1]],
+            'null'     => [['id' => 1, 'characters' => null]],
+            'text'     => [['id' => 1, 'characters' => 'none']],
         ];
     }
 
@@ -279,6 +319,10 @@ final class BattleNetProfileServiceTest extends PublicTestCase
         $result = $this->createService()->getAccountCharacters(self::ACCESS_TOKEN, [GameServerRegion::AMERICAS]);
 
         // Assert
+        $this->assertEquals([
+            new SkippedCharacter(GameServerRegion::AMERICAS, 'area-52', 101),
+            new SkippedCharacter(GameServerRegion::AMERICAS, 'area-52', 102),
+        ], $result->skippedCharacters->all());
         $this->assertFalse($result->hasFailures());
         $this->assertSame([103], $result->characters->pluck('blizzardCharacterId')->all());
         $this->assertSame(1, $this->loggedEvents->count('getAccountCharactersUnknownClass'));

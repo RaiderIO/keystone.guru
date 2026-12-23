@@ -11,6 +11,7 @@ use App\Service\BattleNet\Dtos\AccountCharactersFailure;
 use App\Service\BattleNet\Dtos\AccountLinkOutcome;
 use App\Service\BattleNet\Dtos\AccountLinkResult;
 use App\Service\BattleNet\Dtos\BattleNetGrant;
+use App\Service\BattleNet\Dtos\SkippedCharacter;
 use App\Service\BattleNet\Logging\BattleNetAccountLinkServiceLoggingInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -56,17 +57,28 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
                 );
             }
 
+            $skippedCharacters = $accountCharacters->skippedCharacters;
+            if ($accountCharacters->characters->isEmpty() && $skippedCharacters->isNotEmpty()) {
+                $this->log->linkCharactersUnreadable(skippedCount: $skippedCharacters->count());
+
+                return new AccountLinkResult(AccountLinkOutcome::CharactersUnreadable, isIncomplete: true);
+            }
+
             $characters = $this->withoutDuplicateNames($accountCharacters->characters);
 
-            DB::transaction(function () use ($user, $region, $grant, $characters): void {
+            DB::transaction(function () use ($user, $region, $grant, $characters, $skippedCharacters): void {
                 $now                    = now();
                 $userBattleNetAccountId = $this->storeAccount($user, $region, $grant, $now);
-                $this->storeCharacters($user, $userBattleNetAccountId, $characters, $now);
+                $this->storeCharacters($user, $userBattleNetAccountId, $characters, $skippedCharacters, $now);
             }, self::TRANSACTION_ATTEMPTS);
 
             $user->unsetRelation('battleNetAccount')->unsetRelation('characters')->unsetRelation('publicCharacter');
 
-            return new AccountLinkResult(AccountLinkOutcome::Linked, $characters->count());
+            return new AccountLinkResult(
+                AccountLinkOutcome::Linked,
+                $characters->count(),
+                isIncomplete: $skippedCharacters->isNotEmpty(),
+            );
         } finally {
             $this->log->linkEnd();
         }
@@ -152,9 +164,15 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
 
     /**
      * @param Collection<int, AccountCharacter> $characters
+     * @param Collection<int, SkippedCharacter> $skippedCharacters
      */
-    private function storeCharacters(User $user, int $userBattleNetAccountId, Collection $characters, Carbon $now): void
-    {
+    private function storeCharacters(
+        User       $user,
+        int        $userBattleNetAccountId,
+        Collection $characters,
+        Collection $skippedCharacters,
+        Carbon     $now,
+    ): void {
         $rows = $characters->map(static fn(AccountCharacter $character): array => [
             'user_id'                    => $user->id,
             'user_battle_net_account_id' => $userBattleNetAccountId,
@@ -191,7 +209,20 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
             ->whereNotNull('public_user_id')
             ->update(['public_user_id' => null]);
 
-        $gone = $others->where('user_id', $user->id);
+        [$identified, $unidentified] = $skippedCharacters->partition(
+            static fn(SkippedCharacter $skippedCharacter): bool => $skippedCharacter->isIdentified(),
+        );
+        $skippedKeys = $identified->mapWithKeys(fn(SkippedCharacter $skippedCharacter): array => [$this->getCharacterKey([
+            'game_server_region_id' => GameServerRegion::ALL[$skippedCharacter->region],
+            'realm_slug'            => $skippedCharacter->realmSlug,
+            'blizzard_character_id' => $skippedCharacter->blizzardCharacterId,
+        ]) => true]);
+        $incompleteRegionIds = $unidentified->map(static fn(SkippedCharacter $skippedCharacter): int => GameServerRegion::ALL[$skippedCharacter->region]);
+
+        $gone = $others->where('user_id', $user->id)->reject(
+            fn(UserCharacter $userCharacter): bool => $incompleteRegionIds->contains($userCharacter->game_server_region_id)
+                || $skippedKeys->has($this->getCharacterKey($userCharacter->getAttributes())),
+        );
         UserCharacter::query()->whereKey($gone->modelKeys())->delete();
 
         if ($rows->isNotEmpty()) {

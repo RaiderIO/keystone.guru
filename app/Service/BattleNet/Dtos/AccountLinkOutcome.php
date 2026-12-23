@@ -15,4 +15,7 @@ enum AccountLinkOutcome
 
     /** A region could not be read, so the list of characters would be incomplete */
     case RegionFailed;
+
+    /** Battle.net returned characters, but none of them could be read */
+    case CharactersUnreadable;
 }

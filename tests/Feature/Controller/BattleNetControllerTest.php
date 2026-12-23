@@ -11,10 +11,13 @@ use App\Models\User;
 use App\Models\UserBattleNetAccount;
 use App\Models\UserCharacter;
 use App\Models\UserIpAddress;
+use App\Service\BattleNet\BattleNetProfileServiceInterface;
 use App\Service\ReadOnlyMode\ReadOnlyModeServiceInterface;
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\Client\Request as ClientRequest;
@@ -48,10 +51,15 @@ final class BattleNetControllerTest extends PublicTestCase
 
     private const int OTHER_ACCOUNT_ID = 9_000_000_002;
 
+    private const string AUTHORIZATION_CODE = 'secret-authorization-code';
+
     private MockHandler $battleNet;
 
     /** @var list<RequestInterface> */
     private array $battleNetRequests = [];
+
+    /** @var list<int|null> */
+    private array $battleNetTimeouts = [];
 
     /** @var list<User> */
     private array $users = [];
@@ -68,8 +76,9 @@ final class BattleNetControllerTest extends PublicTestCase
 
         $this->battleNet = new MockHandler();
         $handlerStack    = HandlerStack::create($this->battleNet);
-        $handlerStack->push(Middleware::tap(function (RequestInterface $request): void {
+        $handlerStack->push(Middleware::tap(function (RequestInterface $request, array $options): void {
             $this->battleNetRequests[] = $request;
+            $this->battleNetTimeouts[] = $options['timeout'] ?? null;
         }));
 
         config(['services.battlenet.guzzle' => ['handler' => $handlerStack]]);
@@ -208,7 +217,7 @@ final class BattleNetControllerTest extends PublicTestCase
         Provider::setRegion('other');
 
         // Act
-        $this->get(route('profile.battlenet.callback', ['code' => 'some-code', 'state' => $state]));
+        $this->get(route('profile.battlenet.callback', ['code' => self::AUTHORIZATION_CODE, 'state' => $state]));
 
         // Assert
         $this->assertSame(
@@ -216,8 +225,9 @@ final class BattleNetControllerTest extends PublicTestCase
             array_map(static fn(RequestInterface $request): string => (string)$request->getUri(), $this->battleNetRequests),
         );
         $tokenFields = $this->parseQuery((string)$this->battleNetRequests[0]->getBody());
-        $this->assertSame('some-code', $tokenFields['code']);
+        $this->assertSame(self::AUTHORIZATION_CODE, $tokenFields['code']);
         $this->assertStringEndsWith('/profile/battlenet/callback', $tokenFields['redirect_uri']);
+        $this->assertSame([5, 5], $this->battleNetTimeouts);
         $this->assertSame(
             GameServerRegion::ALL[GameServerRegion::KOREA],
             $user->battleNetAccount()->firstOrFail()->game_server_region_id,
@@ -231,7 +241,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $user = $this->createUser();
         $this->fakeCharacters([]);
         $this->fakeGrant();
-        $url = route('profile.battlenet.callback', ['code' => 'some-code', 'state' => $this->startLink($user)]);
+        $url = route('profile.battlenet.callback', ['code' => self::AUTHORIZATION_CODE, 'state' => $this->startLink($user)]);
         $this->get($url)->assertSessionHas('status');
         $requestCount = count($this->battleNetRequests);
         $this->fakeGrant();
@@ -254,7 +264,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->startLink($user);
 
         // Act
-        $response = $this->get(route('profile.battlenet.callback', ['code' => 'some-code', 'state' => 'wrong']));
+        $response = $this->get(route('profile.battlenet.callback', ['code' => self::AUTHORIZATION_CODE, 'state' => 'wrong']));
 
         // Assert
         $response->assertSessionHas('warning', __('controller.battlenet.flash.session_expired'));
@@ -273,7 +283,7 @@ final class BattleNetControllerTest extends PublicTestCase
         // Act
         $response = $this->actingAs($user)
             ->withSession(['state' => 'login-state'])
-            ->get(route('profile.battlenet.callback', ['code' => 'some-code', 'state' => 'login-state']));
+            ->get(route('profile.battlenet.callback', ['code' => self::AUTHORIZATION_CODE, 'state' => 'login-state']));
 
         // Assert
         $response->assertSessionHas('warning', __('controller.battlenet.flash.session_expired'));
@@ -289,7 +299,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $state = $this->startLink($this->createUser());
 
         // Act
-        $response = $this->actingAs($user)->get(route('profile.battlenet.callback', ['code' => 'some-code', 'state' => $state]));
+        $response = $this->actingAs($user)->get(route('profile.battlenet.callback', ['code' => self::AUTHORIZATION_CODE, 'state' => $state]));
 
         // Assert
         $response->assertSessionHas('warning', __('controller.battlenet.flash.session_expired'));
@@ -380,7 +390,7 @@ final class BattleNetControllerTest extends PublicTestCase
 
     #[Test]
     #[DataProvider('callback_givenBattleNetFails_dataProvider')]
-    public function callback_givenBattleNetFails_changesNothing(Response ...$responses): void
+    public function callback_givenBattleNetFails_changesNothing(Response|ConnectException ...$responses): void
     {
         // Arrange
         $user          = $this->createUser();
@@ -389,7 +399,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $state = $this->startLink($user);
 
         // Act
-        $response = $this->get(route('profile.battlenet.callback', ['code' => 'some-code', 'state' => $state]));
+        $response = $this->get(route('profile.battlenet.callback', ['code' => self::AUTHORIZATION_CODE, 'state' => $state]));
 
         // Assert
         $response->assertRedirect($this->getTabUrl());
@@ -398,7 +408,7 @@ final class BattleNetControllerTest extends PublicTestCase
     }
 
     /**
-     * @return array<string, list<Response>>
+     * @return array<string, list<Response|ConnectException>>
      */
     public static function callback_givenBattleNetFails_dataProvider(): array
     {
@@ -409,6 +419,11 @@ final class BattleNetControllerTest extends PublicTestCase
             'not json'              => [new Response(200, [], 'oops')],
             'account unavailable'   => [new Response(200, [], $token), new Response(500)],
             'account without an id' => [new Response(200, [], $token), new Response(200, [], '{"battletag":"Tester#1234"}')],
+            'account id null'       => [new Response(200, [], $token), new Response(200, [], '{"id":null,"battletag":"Tester#1234"}')],
+            'account id text'       => [new Response(200, [], $token), new Response(200, [], '{"id":"abc","battletag":"Tester#1234"}')],
+            'account id zero'       => [new Response(200, [], $token), new Response(200, [], '{"id":0,"battletag":"Tester#1234"}')],
+            'account id negative'   => [new Response(200, [], $token), new Response(200, [], '{"id":-5,"battletag":"Tester#1234"}')],
+            'timeout'               => [new ConnectException('Operation timed out', new GuzzleRequest('POST', 'https://eu.battle.net/oauth/token'))],
         ];
     }
 
@@ -545,6 +560,198 @@ final class BattleNetControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function callback_givenAUserWithAnotherAccountAndTheAccountOfAnotherUser_replacesBoth(): void
+    {
+        // Arrange
+        $user            = $this->createUser();
+        $previousOwner   = $this->createUser();
+        $ownAccount      = $this->createAccount($user, ['battle_net_account_id' => self::OTHER_ACCOUNT_ID]);
+        $previousAccount = $this->createAccount($previousOwner, ['battle_net_account_id' => self::ACCOUNT_ID]);
+        $this->createCharacter($ownAccount, ['blizzard_character_id' => 7, 'public_user_id' => $user->id]);
+        $this->createCharacter($previousAccount, ['blizzard_character_id' => 1, 'realm_slug' => 'area-52', 'public_user_id' => $previousOwner->id]);
+        $this->fakeCharacters([GameServerRegion::EUROPE => [$this->character(['id' => 1])]]);
+
+        // Act
+        $response = $this->linkAccount($user);
+
+        // Assert
+        $response->assertSessionHas('status');
+        $this->assertModelMissing($ownAccount);
+        $this->assertModelMissing($previousAccount);
+        $this->assertSame(self::ACCOUNT_ID, $user->battleNetAccount()->firstOrFail()->battle_net_account_id);
+        $this->assertSame([1], $user->characters()->pluck('blizzard_character_id')->all());
+        $this->assertFalse($user->publicCharacter()->exists());
+        $this->assertFalse($previousOwner->characters()->exists());
+    }
+
+    /**
+     * @param array<string, mixed>|int $answer
+     */
+    #[Test]
+    #[DataProvider('callback_givenAnAccountWithoutCharacters_dataProvider')]
+    public function callback_givenAnAccountWithoutCharacters_deletesTheStoredOnes(array|int $answer): void
+    {
+        // Arrange
+        $user                 = $this->createUser();
+        $userBattleNetAccount = $this->createAccount($user, ['battle_net_account_id' => self::ACCOUNT_ID]);
+        $this->createCharacter($userBattleNetAccount, ['public_user_id' => $user->id]);
+        $this->createCharacter($userBattleNetAccount, ['game_server_region_id' => GameServerRegion::ALL[GameServerRegion::KOREA]]);
+        $this->fakeCharacters(array_fill_keys(BattleNetProfileServiceInterface::ACCOUNT_PROFILE_REGIONS, $answer));
+
+        // Act
+        $response = $this->linkAccount($user);
+
+        // Assert
+        $response->assertSessionHas('status', trans_choice('controller.battlenet.flash.link_successful', 0));
+        $this->assertModelExists($userBattleNetAccount);
+        $this->assertFalse($user->characters()->exists());
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>|int}>
+     */
+    public static function callback_givenAnAccountWithoutCharacters_dataProvider(): array
+    {
+        return [
+            'not found'               => [404],
+            'no World of Warcraft'    => [['wow_accounts' => []]],
+            'an empty character list' => [['wow_accounts' => [['id' => 1, 'characters' => []]]]],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    #[Test]
+    #[DataProvider('callback_givenAStoredCharacterThatCannotBeRead_dataProvider')]
+    public function callback_givenAStoredCharacterThatCannotBeRead_keepsItAndThePublicChoice(array $attributes): void
+    {
+        // Arrange
+        $user                 = $this->createUser();
+        $userBattleNetAccount = $this->createAccount($user, ['battle_net_account_id' => self::ACCOUNT_ID]);
+        $publicCharacter      = $this->createCharacter($userBattleNetAccount, [
+            'blizzard_character_id' => 1,
+            'realm_slug'            => 'area-52',
+            'public_user_id'        => $user->id,
+        ]);
+        $goneCharacter = $this->createCharacter($userBattleNetAccount, ['blizzard_character_id' => 2]);
+        $this->fakeCharacters([GameServerRegion::EUROPE => [
+            $this->character(['id' => 1, ...$attributes]),
+            $this->character(['id' => 3]),
+        ]]);
+
+        // Act
+        $response = $this->linkAccount($user);
+
+        // Assert
+        $this->assertModelExists($publicCharacter);
+        $this->assertSame($user->id, $publicCharacter->refresh()->public_user_id);
+        $this->assertModelMissing($goneCharacter);
+        $this->assertSame([1, 3], $user->characters()->orderBy('blizzard_character_id')->pluck('blizzard_character_id')->all());
+        $response->assertSessionHas('status', sprintf(
+            '%s %s',
+            trans_choice('controller.battlenet.flash.link_successful', 1),
+            __('controller.battlenet.flash.characters_skipped'),
+        ));
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function callback_givenAStoredCharacterThatCannotBeRead_dataProvider(): array
+    {
+        return [
+            'unknown race'              => [['playable_race' => ['id' => 99999]]],
+            'unknown class'             => [['playable_class' => ['id' => 99999]]],
+            'realm name in all locales' => [['realm' => ['slug' => 'area-52', 'name' => ['en_US' => 'Area 52']]]],
+            'no level'                  => [['level' => null]],
+        ];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $wowAccounts
+     */
+    #[Test]
+    #[DataProvider('callback_givenACharacterThatCannotBeIdentified_dataProvider')]
+    public function callback_givenACharacterThatCannotBeIdentified_deletesNothingInThatRegion(array $wowAccounts): void
+    {
+        // Arrange
+        $user                 = $this->createUser();
+        $userBattleNetAccount = $this->createAccount($user, ['battle_net_account_id' => self::ACCOUNT_ID]);
+        $publicCharacter      = $this->createCharacter($userBattleNetAccount, ['blizzard_character_id' => 1, 'public_user_id' => $user->id]);
+        $goneCharacter        = $this->createCharacter($userBattleNetAccount, [
+            'blizzard_character_id' => 2,
+            'game_server_region_id' => GameServerRegion::ALL[GameServerRegion::AMERICAS],
+        ]);
+        $this->fakeCharacters([
+            GameServerRegion::EUROPE   => ['wow_accounts' => $wowAccounts],
+            GameServerRegion::AMERICAS => [$this->character(['id' => 3])],
+        ]);
+
+        // Act
+        $this->linkAccount($user);
+
+        // Assert
+        $this->assertModelExists($publicCharacter);
+        $this->assertSame($user->id, $publicCharacter->refresh()->public_user_id);
+        $this->assertModelMissing($goneCharacter);
+        $this->assertSame([1, 3], $user->characters()->orderBy('blizzard_character_id')->pluck('blizzard_character_id')->all());
+        $this->assertStringContainsString(__('controller.battlenet.flash.characters_skipped'), (string)session('status'));
+    }
+
+    /**
+     * @param list<array<string, mixed>> $wowAccounts
+     */
+    #[Test]
+    #[DataProvider('callback_givenACharacterThatCannotBeIdentified_dataProvider')]
+    #[DataProvider('callback_givenOnlyCharactersThatCannotBeRead_dataProvider')]
+    public function callback_givenOnlyCharactersThatCannotBeRead_changesNothing(array $wowAccounts): void
+    {
+        // Arrange
+        $user                 = $this->createUser();
+        $userBattleNetAccount = $this->createAccount($user, ['battle_net_account_id' => self::ACCOUNT_ID, 'battletag' => 'Old#1']);
+        $publicCharacter      = $this->createCharacter($userBattleNetAccount, ['public_user_id' => $user->id]);
+        $userCharacter        = $this->createCharacter($userBattleNetAccount, [
+            'game_server_region_id' => GameServerRegion::ALL[GameServerRegion::AMERICAS],
+        ]);
+        $this->fakeCharacters([GameServerRegion::EUROPE => ['wow_accounts' => $wowAccounts]]);
+
+        // Act
+        $response = $this->linkAccount($user);
+
+        // Assert
+        $response->assertSessionHas('warning', __('controller.battlenet.flash.characters_unreadable'));
+        $this->assertModelExists($userCharacter);
+        $this->assertSame($user->id, $publicCharacter->refresh()->public_user_id);
+        $this->assertSame('Old#1', $userBattleNetAccount->refresh()->battletag);
+    }
+
+    /**
+     * @return array<string, array{list<array<string, mixed>>}>
+     */
+    public static function callback_givenOnlyCharactersThatCannotBeRead_dataProvider(): array
+    {
+        return [
+            'unknown race' => [[['id' => 1, 'characters' => [
+                ['id' => 1, 'name' => 'Testmage', 'realm' => ['name' => 'Area 52', 'slug' => 'area-52'], 'playable_class' => ['id' => 8], 'playable_race' => ['id' => 99999], 'faction' => ['type' => 'ALLIANCE'], 'level' => 90],
+            ]]]],
+        ];
+    }
+
+    /**
+     * @return array<string, array{list<array<string, mixed>>}>
+     */
+    public static function callback_givenACharacterThatCannotBeIdentified_dataProvider(): array
+    {
+        return [
+            'no id'             => [[['id' => 1, 'characters' => [['name' => 'Testmage', 'realm' => ['name' => 'Area 52', 'slug' => 'area-52']]]]]],
+            'no realm'          => [[['id' => 1, 'characters' => [['id' => 1, 'name' => 'Testmage']]]]],
+            'no character list' => [[['id' => 1]]],
+            'null for the list' => [[['id' => 1, 'characters' => null]]],
+        ];
+    }
+
+    #[Test]
     #[DataProvider('callback_givenTokens_dataProvider')]
     public function callback_givenTokens_leavesThemOutOfTheLogTheSessionAndTheDatabase(bool $hasRefreshToken, int $europeStatus, bool $accountFails): void
     {
@@ -575,7 +782,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $state = $this->startLink($user);
 
         // Act
-        $response = $this->get(route('profile.battlenet.callback', ['code' => 'some-code', 'state' => $state]));
+        $response = $this->get(route('profile.battlenet.callback', ['code' => self::AUTHORIZATION_CODE, 'state' => $state]));
 
         // Assert
         $response->assertSessionHas($europeStatus === 200 && !$accountFails ? 'status' : 'warning');
@@ -585,7 +792,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->assertStringContainsString($accountFails ? 'getGrantFailed' : 'linkStart', $log);
         $this->assertNotSame([], $queries);
 
-        foreach ([self::ACCESS_TOKEN, self::REFRESH_TOKEN] as $token) {
+        foreach ([self::ACCESS_TOKEN, self::REFRESH_TOKEN, self::AUTHORIZATION_CODE] as $token) {
             $this->assertStringNotContainsString($token, $log);
             $this->assertStringNotContainsString($token, print_r(session()->all(), true));
             $this->assertStringNotContainsString($token, implode("\n", $queries));
@@ -696,6 +903,47 @@ final class BattleNetControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function unlink_givenAGuest_isSentToTheLogin(): void
+    {
+        // Act
+        $response = $this->delete(route('profile.battlenet.unlink'));
+
+        // Assert
+        $response->assertRedirect(route('login'));
+    }
+
+    #[Test]
+    public function unlink_givenTheFlagIsOffAndNoLinkedAccount_isNotFound(): void
+    {
+        // Arrange
+        Feature::define(BattleNetCharacters::class, false);
+
+        // Act
+        $response = $this->actingAs($this->createUser())->delete(route('profile.battlenet.unlink'));
+
+        // Assert
+        $response->assertNotFound();
+    }
+
+    #[Test]
+    public function unlink_givenTheFlagIsOffAndALinkedAccount_deletesIt(): void
+    {
+        // Arrange
+        Feature::define(BattleNetCharacters::class, false);
+        $user                 = $this->createUser();
+        $userBattleNetAccount = $this->createAccount($user);
+        $userCharacter        = $this->createCharacter($userBattleNetAccount);
+
+        // Act
+        $response = $this->actingAs($user)->delete(route('profile.battlenet.unlink'));
+
+        // Assert
+        $response->assertSessionHas('status', __('controller.battlenet.flash.unlink_successful'));
+        $this->assertModelMissing($userBattleNetAccount);
+        $this->assertModelMissing($userCharacter);
+    }
+
+    #[Test]
     #[DataProvider('routes_dataProvider')]
     public function route_givenTheFlagIsOff_isNotFound(string $method, string $routeName): void
     {
@@ -720,7 +968,6 @@ final class BattleNetControllerTest extends PublicTestCase
         return [
             'link'             => ['POST', 'profile.battlenet.link'],
             'callback'         => ['GET', 'profile.battlenet.callback'],
-            'unlink'           => ['DELETE', 'profile.battlenet.unlink'],
             'public character' => ['PATCH', 'profile.battlenet.publiccharacter.update'],
         ];
     }
@@ -735,7 +982,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->setReadOnly(true);
 
         // Act
-        $response = $this->get(route('profile.battlenet.callback', ['code' => 'some-code', 'state' => $state]));
+        $response = $this->get(route('profile.battlenet.callback', ['code' => self::AUTHORIZATION_CODE, 'state' => $state]));
 
         // Assert
         $response->assertRedirect($this->getTabUrl());
@@ -876,7 +1123,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->fakeGrant($scope);
         $state = $this->startLink($user, $region);
 
-        return $this->get(route('profile.battlenet.callback', ['code' => 'some-code', 'state' => $state]));
+        return $this->get(route('profile.battlenet.callback', ['code' => self::AUTHORIZATION_CODE, 'state' => $state]));
     }
 
     /**
@@ -932,7 +1179,7 @@ final class BattleNetControllerTest extends PublicTestCase
     }
 
     /**
-     * @param array<string, list<array<string, mixed>>|int> $regions The characters, or the error status, per region; no characters for the others
+     * @param array<string, array<int|string, mixed>|int> $regions The characters, the whole answer or the error status, per region; no characters for the others
      */
     private function fakeCharacters(array $regions): void
     {
@@ -940,9 +1187,11 @@ final class BattleNetControllerTest extends PublicTestCase
             $this->assertTrue($request->hasHeader('Authorization', sprintf('Bearer %s', self::ACCESS_TOKEN)));
             $answer = $regions[explode('.', (string)parse_url($request->url(), PHP_URL_HOST))[0]] ?? 404;
 
-            return is_int($answer) ?
-                Http::response([], $answer) :
-                Http::response(['wow_accounts' => [['id' => 1, 'characters' => $answer]]]);
+            return match (true) {
+                is_int($answer)                => Http::response([], $answer),
+                isset($answer['wow_accounts']) => Http::response($answer),
+                default                        => Http::response(['wow_accounts' => [['id' => 1, 'characters' => $answer]]]),
+            };
         });
     }
 
