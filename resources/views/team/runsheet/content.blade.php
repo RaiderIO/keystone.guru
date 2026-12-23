@@ -57,6 +57,7 @@ $wantedLevels ??= null;
             'levels' => $teamOverview->season->getKeyLevelRange(),
             'rows' => $rows,
             'canFillGaps' => $userCanManageAgreedRoutes,
+            'gapLabel' => __('view_team.runsheet.no_agreed_route'),
             'fallbackLabel' => __('view_team.overview.agree.scope_team'),
             'openDungeon' => $isOpen ? $teamOverview->dungeon : null,
             'openContent' => !$isOpen ? null : new HtmlString(view('team.runsheet.routes', [

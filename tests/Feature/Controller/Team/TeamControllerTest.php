@@ -425,7 +425,7 @@ final class TeamControllerTest extends PublicTestCase
 
             // Assert - the route publishing table is a moderator's; waiting on it would never activate the page
             $response->assertOk();
-            $response->assertSee('"dependenciesById":["team_edit_overview","team_edit_routes_table","team_edit_route_picker"]', false);
+            $response->assertSee('"dependenciesById":["team_edit_overview","team_edit_run_sheet","team_edit_routes_table","team_edit_route_picker"]', false);
             $response->assertSee('"userCanRemoveOwnRoute":true', false);
         } finally {
             $teamUser?->delete();

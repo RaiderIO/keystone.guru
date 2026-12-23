@@ -15,6 +15,7 @@ use Illuminate\Support\Collection;
  * @var KeyLevelRange                        $levels        Of the axis
  * @var Collection<int, KeyLevelCoverageRow> $rows
  * @var bool                                 $canFillGaps   Makes every gap a button
+ * @var string                               $gapLabel      What a gap says when it is not a button
  * @var string|null                          $fallbackLabel What a route is that is there for lack of a more specific one
  * @var Dungeon|null                         $openDungeon
  * @var Htmlable|null                        $openContent   The routes of $openDungeon
@@ -84,7 +85,7 @@ $ticks = array_filter(range($levels->min, $levels->max), static fn(int $level): 
                             @else
                                 <span class="key_level_coverage_gap">
                                     <span class="key_level_coverage_levels">{{ $levelLabel }}</span>
-                                    <span class="key_level_coverage_text">{{ __('view_common.dungeonroute.coverage.keylevel.gap') }}</span>
+                                    <span class="key_level_coverage_text">{{ $gapLabel }}</span>
                                 </span>
                             @endif
                         </li>
