@@ -1006,6 +1006,7 @@ export class KillZone extends MapObject {
         if (this.chained !== chained) {
             this.chained = chained;
             this._chainedRevision++;
+            this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()?.refreshChainedPulls();
         }
     }
 

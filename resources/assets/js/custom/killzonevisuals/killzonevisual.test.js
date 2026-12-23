@@ -3,7 +3,7 @@
 // Handlebars template are recording stand-ins, the outline is stubbed on the real KillZoneGeometry, and the owner and
 // map are hand-rolled fakes.
 // ---------------------------------------------------------------------------
-import {c} from '../constants.ts';
+import {CHAINED_PULL_PANE, c} from '../constants.ts';
 import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.ts';
 import {rawMapContext} from '../../test/fixtures/rawMapContext.js';
 import {KillZoneGeometry} from './killzonegeometry.ts';
@@ -119,7 +119,13 @@ afterEach(() => {
  * @returns {Object}
  */
 function makeFakeMap(options = {}) {
+    const panes = {};
+
     return {
+        leafletMap: {
+            getPane: (name) => panes[name],
+            createPane: (name) => (panes[name] = {style: {}}),
+        },
         options: {edit: false, noUI: false, ...options},
         mapState: null,
         getMapState() {
@@ -250,6 +256,109 @@ describe('KillZoneVisual.redraw', () => {
         // Assert
         expect(visual.enemiesLayer.type).toBe('polygon');
         expect(visual.enemiesLayer.tooltip).not.toBeNull();
+    });
+});
+
+describe('KillZoneVisual.setChained', () => {
+    const bordersOf = (visual) => visual.enemyConnectionsLayerGroup.layers.filter(layer => layer.options.pane === CHAINED_PULL_PANE);
+
+    it('setChained_givenADrawnPull_addsABorderAroundTheOutlineAndKeepsTheOutline', () => {
+        // Arrange
+        const visual = new KillZoneVisual(makeFakeMap(), makeFakeOwner());
+        visual.redraw();
+        const outline = visual.enemiesLayer;
+
+        // Act
+        visual.setChained(true);
+
+        // Assert
+        expect(visual.enemiesLayer).toBe(outline);
+        expect(outline.options.color).toBe('#ff0000');
+        expect(bordersOf(visual)).toHaveLength(1);
+        expect(bordersOf(visual)[0].latLngs).toEqual(outline.latLngs);
+        expect(bordersOf(visual)[0].options.weight).toBeGreaterThan(outline.options.weight);
+    });
+
+    it('setChained_givenNoLongerChained_removesTheBorderOnly', () => {
+        // Arrange
+        const visual = new KillZoneVisual(makeFakeMap(), makeFakeOwner());
+        visual.redraw();
+        visual.setChained(true);
+        const bordersBefore = bordersOf(visual).length;
+
+        // Act
+        visual.setChained(false);
+
+        // Assert
+        expect(bordersBefore).toBe(1);
+        expect(visual.enemyConnectionsLayerGroup.layers).toEqual([visual.enemiesLayer]);
+    });
+
+    it('redraw_givenAChainedPullWithOtherEnemies_movesTheBorderAlong', () => {
+        // Arrange
+        let latLngs = [[-10, 10], [-20, 20], [-10, 30]];
+        const visual = new KillZoneVisual(makeFakeMap(), makeFakeOwner({getVisualPoints: () => ({latLngs, labelDirection: 'center'})}));
+        visual.redraw();
+        visual.setChained(true);
+        const previousLayerGroup = visual.enemyConnectionsLayerGroup;
+
+        // Act
+        latLngs = [[-50, 50], [-60, 60], [-50, 70]];
+        visual.redraw();
+
+        // Assert
+        expect(previousLayerGroup.layers).toEqual([]);
+        expect(bordersOf(visual).map(layer => layer.latLngs)).toEqual([[[-52, 52], [-62, 62], [-52, 72]]]);
+    });
+
+    it('setChained_givenAPullThatLeftTheFloor_drawsNoBorderUntilItIsBack', () => {
+        // Arrange
+        const onThisFloor = [[-10, 10], [-20, 20], [-10, 30]];
+        let latLngs = onThisFloor;
+        const visual = new KillZoneVisual(makeFakeMap(), makeFakeOwner({getVisualPoints: () => ({latLngs, labelDirection: 'center'})}));
+        visual.redraw();
+        latLngs = [];
+        visual.redraw();
+
+        // Act
+        visual.setChained(true);
+        const onOtherFloor = bordersOf(visual).length;
+        latLngs = onThisFloor;
+        visual.redraw();
+
+        // Assert
+        expect(onOtherFloor).toBe(0);
+        expect(bordersOf(visual)).toHaveLength(1);
+    });
+
+    it('redraw_givenASelectedChainedPull_keepsTheAntPathOnTopOfTheBorder', () => {
+        // Arrange
+        const owner = makeFakeOwner();
+        const map = makeFakeMap();
+        map.mapState = new EditKillZoneEnemySelection(map, {id: owner.id});
+        const visual = new KillZoneVisual(map, owner);
+        visual.setChained(true);
+
+        // Act
+        visual.redraw();
+
+        // Assert
+        expect(visual.enemiesLayer.type).toBe('antPath');
+        expect(bordersOf(visual)).toHaveLength(1);
+        expect(Number(map.leafletMap.getPane(CHAINED_PULL_PANE).style.zIndex)).toBeLessThan(400);
+    });
+
+    it('redraw_givenAPullThatIsNotChained_createsNoPane', () => {
+        // Arrange
+        const map = makeFakeMap();
+        const visual = new KillZoneVisual(map, makeFakeOwner());
+
+        // Act
+        visual.redraw();
+
+        // Assert
+        expect(visual.enemiesLayer).not.toBeNull();
+        expect(map.leafletMap.getPane(CHAINED_PULL_PANE)).toBeUndefined();
     });
 });
 

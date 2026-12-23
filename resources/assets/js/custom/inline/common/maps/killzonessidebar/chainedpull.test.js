@@ -23,7 +23,7 @@ describe('chained pull in the sidebar', () => {
         globalThis.lang = {get: (key) => key};
         globalThis.getState = () => ({getKillZonesNumberStyle: () => null, getSanitizeAllowedDomains: () => []});
 
-        group = {objects: {}, findMapObjectById: (id) => group.objects[id] ?? null};
+        group = {objects: {}, findMapObjectById: (id) => group.objects[id] ?? null, refreshChainedPulls: () => {}};
         map = {
             mapObjectGroupManager: {
                 getKillZoneMapObjectGroup: () => group,

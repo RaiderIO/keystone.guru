@@ -145,7 +145,7 @@ final class AjaxKillZonePathsControllerTest extends DungeonRouteTestBase
             $this->assertNotEmpty($paths);
             $firstSegment = $paths[0];
             $this->assertNotEmpty($firstSegment);
-            $firstPoint = $firstSegment[0];
+            $firstPoint = $firstSegment['points'][0];
             $this->assertArrayHasKey('lat', $firstPoint);
             $this->assertArrayHasKey('lng', $firstPoint);
             $this->assertArrayHasKey('floor_id', $firstPoint);

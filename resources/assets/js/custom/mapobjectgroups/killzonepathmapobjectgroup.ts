@@ -13,14 +13,24 @@ export interface KillZonePathPoint {
     lng: number;
 }
 
-/** A walked segment is a bare array of points; a transport ride says so next to its points */
-export type KillZonePathSegment = KillZonePathPoint[] | {points: KillZonePathPoint[], transport: boolean};
+/**
+ * The way from one pull to the next, or a part of it: a transport ride is a segment of its own. The first segments start
+ * at the dungeon start rather than at a pull. A bare array is a walked segment that does not say which pulls it connects.
+ */
+export type KillZonePathSegment = KillZonePathPoint[] | {
+    points: KillZonePathPoint[],
+    transport?: boolean,
+    from_kill_zone_id?: number | null,
+    to_kill_zone_id?: number,
+};
 
 /** The part of a path segment that is drawn as one polyline */
 interface DrawableSegment {
     points: KillZonePathPoint[];
     color: string;
     transport: boolean;
+    fromKillZoneId: number | null;
+    toKillZoneId: number | null;
 }
 
 /** Carries the path the segment was drawn as */
@@ -140,12 +150,15 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup<KillZoneP
         if (killZonePaths !== null && this._renderedSegments !== null && this._renderedSegments.length === segments.length) {
             for (let i = 0; i < segments.length; i++) {
                 if (this._areSegmentsEqual(this._renderedSegments[i], segments[i])) {
+                    // The same line may connect other pulls now
+                    this._renderedSegments[i] = {...segments[i], path: this._renderedSegments[i].path};
                     continue;
                 }
 
                 this._destroySegment(this._renderedSegments[i]);
                 this._renderedSegments[i] = this._createSegment(segments[i]);
             }
+            this._refreshChainedSegments();
 
             return;
         }
@@ -155,11 +168,30 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup<KillZoneP
         this.currentId = 1;
 
         this._renderedSegments = segments.map((segment) => this._createSegment(segment));
+        this._refreshChainedSegments();
     }
 
     /**
-     * Builds the {points, color, transport} descriptor of every path segment that is drawable on the current floor.
-     * A walked segment is a bare array of points, a transport ride {points: [...], transport: true}.
+     * Marks the segments that connect the pulls of a chain.
+     *
+     * @private
+     */
+    _refreshChainedSegments() {
+        let killZoneMapObjectGroup = this.manager.getKillZoneMapObjectGroup();
+        if (!killZoneMapObjectGroup) {
+            return;
+        }
+
+        for (let segment of this._renderedSegments ?? []) {
+            let from = segment.fromKillZoneId === null ? null : killZoneMapObjectGroup.findMapObjectById(segment.fromKillZoneId);
+            let to = segment.toKillZoneId === null ? null : killZoneMapObjectGroup.findMapObjectById(segment.toKillZoneId);
+
+            segment.path.setChained(from !== null && to !== null && killZoneMapObjectGroup.chainedPulls.isConnected(from, to));
+        }
+    }
+
+    /**
+     * Builds the descriptor of every path segment that is drawable on the current floor.
      *
      * @private
      */
@@ -172,6 +204,8 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup<KillZoneP
             let segment = this._killZonePaths[i];
             let transport = !Array.isArray(segment) && segment.transport === true;
             let points = Array.isArray(segment) ? segment : segment.points;
+            let fromKillZoneId = Array.isArray(segment) ? null : (segment.from_kill_zone_id ?? null);
+            let toKillZoneId = Array.isArray(segment) ? null : (segment.to_kill_zone_id ?? null);
             let progress = totalSegments <= 1 ? 100 : (i / (totalSegments - 1)) * 100;
             let color = pickHexFromHandlers(c.map.killZonePath.defaultHandlers, progress);
 
@@ -186,7 +220,13 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup<KillZoneP
                     continue;
                 }
 
-                segments.push({points: floorPoints, color: color, transport: transport});
+                segments.push({
+                    points: floorPoints,
+                    color: color,
+                    transport: transport,
+                    fromKillZoneId: fromKillZoneId,
+                    toKillZoneId: toKillZoneId,
+                });
             }
         }
 
@@ -227,7 +267,7 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup<KillZoneP
         let path = this.createNewPath(segment.points, options);
         this.setMapObjectVisibility(path, true);
 
-        return {points: segment.points, color: segment.color, transport: segment.transport, path: path};
+        return {...segment, path: path};
     }
 
     /**
@@ -279,6 +319,7 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup<KillZoneP
 
         killZoneMapObjectGroup.register(MapObjectGroup.SIGNALS.SAVE_SUCCESS, this, killZoneChangedFn);
         killZoneMapObjectGroup.register(MapObjectGroup.SIGNALS.DELETE_SUCCESS, this, killZoneDeletedFn);
+        killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.CHAINEDPULLS_CHANGED, this, () => this._refreshChainedSegments());
 
         getState().register(StateManager.SIGNALS.KILLZONEPATHWEIGHT_CHANGED, this, () => this.refresh());
         getState().register(StateManager.SIGNALS.KILLZONEPATHWALKED_CHANGED, this, () => this._fetchAndRefreshCurrentRoute());
