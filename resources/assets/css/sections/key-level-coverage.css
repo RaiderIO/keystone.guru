@@ -244,7 +244,7 @@ span.key_level_coverage_toggle {
         }
     }
 
-    @container (max-width: 4rem) {
+    @container (max-width: 5.5rem) {
         span.key_level_coverage_gap .key_level_coverage_text {
             clip-path: inset(50%);
         }

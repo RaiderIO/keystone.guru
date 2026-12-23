@@ -83,7 +83,7 @@ $ticks = array_filter(range($levels->min, $levels->max), static fn(int $level): 
                                     <span class="key_level_coverage_text">{{ __('view_common.dungeonroute.coverage.keylevel.fill_gap') }}</span>
                                 </button>
                             @else
-                                <span class="key_level_coverage_gap">
+                                <span class="key_level_coverage_gap" title="{{ sprintf('%s: %s', $levelLabel, $gapLabel) }}" data-bs-toggle="tooltip">
                                     <span class="key_level_coverage_levels">{{ $levelLabel }}</span>
                                     <span class="key_level_coverage_text">{{ $gapLabel }}</span>
                                 </span>

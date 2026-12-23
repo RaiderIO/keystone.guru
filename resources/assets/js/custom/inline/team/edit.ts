@@ -110,7 +110,7 @@ export class TeamEdit extends InlineCode {
         this._bindRouteCount();
         this._bindTabs();
 
-        // A route that was removed, deleted or unpublished takes its place on the run sheet with it
+        // Removing, deleting or unpublishing a route in the table can open a gap on the run sheet
         $(this.options.routesTableSelector).on('routeschanged', () => this._reloadRunSheet());
     }
 
