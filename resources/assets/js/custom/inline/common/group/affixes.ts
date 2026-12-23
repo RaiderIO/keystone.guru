@@ -97,10 +97,11 @@ export class CommonGroupAffixes extends InlineCode {
                 // Show the affixes for the season that was selected
                 $affixListRows.filter(`.season.season-${seasonForSelectedDungeon.id}`).show();
             }
-            // When initializing, trigger the 'show affix_groups' jquery code
-            else if (initialize) {
-                // Show the affixes for the expansion that was selected
-                $affixListRows.filter(`.${expansionKeyOfDungeonAtRelease}:not(.season)`).show();
+            else {
+                // The next season's rows can be of this same expansion, and the server drops teeming affix groups
+                $affixListRows.filter(`.${expansionKeyOfDungeonAtRelease}`)
+                    .not(`.affix_row_teeming, .season-${this.options.nextSeason?.id ?? 0}`)
+                    .show();
             }
 
             // Show the correct presets for this expansion (if any)

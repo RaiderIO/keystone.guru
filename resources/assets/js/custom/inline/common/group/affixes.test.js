@@ -423,6 +423,41 @@ describe('CommonGroupAffixes._dungeonChanged', () => {
         expect($('#route_select_affixes').val()).toEqual([String(AFFIX_GROUP_ALT_B_ID)]);
     });
 
+    it.each([
+        ['OnLoad', 'other_xpac', false],
+        ['AfterASwitch', RETAIL_EXPANSION_KEY, true],
+    ])('dungeonChanged_givenADungeonOutsideTheSeasons%s_showsOnlyTheRowsOfItsExpansion', (name, firstDungeonExpansion, switches) => {
+        // Arrange
+        const nextSeasonId = CURRENT_SEASON_ID + 1;
+        const row = (id, classes) => `<div class="row affix_list_row expansion other_xpac ${classes}" data-id="${id}"><i class="check"></i></div>`;
+        buildAndActivate({
+            affixGroups: [{id: AFFIX_GROUP_DEFAULT_ID}],
+            defaultSelectedAffixes: [],
+            dungeonIds: [RETAIL_DUNGEON_ALPHA_ID, RETAIL_DUNGEON_BETA_ID],
+            beforeActivate: (options) => {
+                options.currentAffixes    = {[RETAIL_EXPANSION_KEY]: {id: AFFIX_GROUP_DEFAULT_ID}};
+                options.currentSeason     = {...options.currentSeason, dungeons: switches ? [{id: RETAIL_DUNGEON_ALPHA_ID}] : []};
+                options.nextSeason        = {id: nextSeasonId, expansion: {key: 'other_xpac'}, dungeons: [], affix_groups: []};
+                options.dungeonExpansions = {[RETAIL_DUNGEON_ALPHA_ID]: firstDungeonExpansion, [RETAIL_DUNGEON_BETA_ID]: 'other_xpac'};
+                $('#route_select_affixes_list_custom').append(
+                    row(901, 'affix_row_no_teeming season season-1'),
+                    row(902, 'affix_row_teeming season season-1'),
+                    row(903, `affix_row_no_teeming season season-${nextSeasonId}`),
+                );
+            },
+        });
+
+        // Act
+        if (switches) {
+            expect(displayOf('.affix_list_row.other_xpac')).toEqual(['none', 'none', 'none']);
+            pickDungeon(RETAIL_DUNGEON_BETA_ID);
+        }
+
+        // Assert
+        expect(displayOf('.affix_list_row.other_xpac')).toEqual(['', 'none', 'none']);
+        expect(displayOf(`.affix_list_row.season-${CURRENT_SEASON_ID}`)).toEqual(['none']);
+    });
+
     it('dungeonChanged_givenADungeonWithoutAKnownExpansion_leavesTheAffixesAsTheyWere', () => {
         // Arrange
         buildAndActivate({
