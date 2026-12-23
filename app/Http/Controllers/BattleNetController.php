@@ -101,6 +101,6 @@ class BattleNetController extends Controller
 
     private function redirectToTab(): RedirectResponse
     {
-        return redirect()->route('profile.edit', ['#battlenet']);
+        return redirect()->route('profile.edit')->withFragment('battlenet');
     }
 }

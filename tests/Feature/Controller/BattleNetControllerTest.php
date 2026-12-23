@@ -177,7 +177,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $response = $this->linkAccount($user, region: GameServerRegion::EUROPE);
 
         // Assert
-        $response->assertRedirect(route('profile.edit', ['#battlenet']));
+        $response->assertRedirect($this->getTabUrl());
         $response->assertSessionHas('status', trans_choice('controller.battlenet.flash.link_successful', 2));
 
         $userBattleNetAccount = $user->battleNetAccount()->firstOrFail();
@@ -240,7 +240,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $response = $this->get($url);
 
         // Assert
-        $response->assertRedirect(route('profile.edit', ['#battlenet']));
+        $response->assertRedirect($this->getTabUrl());
         $response->assertSessionHas('warning', __('controller.battlenet.flash.session_expired'));
         $this->assertCount($requestCount, $this->battleNetRequests);
     }
@@ -309,7 +309,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $response = $this->get(route('profile.battlenet.callback', ['error' => 'access_denied', 'state' => $state]));
 
         // Assert
-        $response->assertRedirect(route('profile.edit', ['#battlenet']));
+        $response->assertRedirect($this->getTabUrl());
         $response->assertSessionHas('warning', __('controller.battlenet.flash.link_cancelled'));
         $this->assertSame([], $this->battleNetRequests);
         $this->assertModelExists($userCharacter);
@@ -392,7 +392,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $response = $this->get(route('profile.battlenet.callback', ['code' => 'some-code', 'state' => $state]));
 
         // Assert
-        $response->assertRedirect(route('profile.edit', ['#battlenet']));
+        $response->assertRedirect($this->getTabUrl());
         $response->assertSessionHas('warning', __('controller.battlenet.flash.battlenet_error_occurred'));
         $this->assertModelExists($userCharacter);
     }
@@ -498,6 +498,8 @@ final class BattleNetControllerTest extends PublicTestCase
             'public_user_id'        => $user->id,
         ]);
         $goneCharacter = $this->createCharacter($userBattleNetAccount, ['blizzard_character_id' => 2]);
+        // Another character: the id is only unique within a realm
+        $goneCharacterWithTheSameId = $this->createCharacter($userBattleNetAccount, ['blizzard_character_id' => 1, 'realm_slug' => 'draenor']);
         $this->fakeCharacters([GameServerRegion::EUROPE => [
             $this->character(['id' => 1, 'name' => 'Newname', 'level' => 90]),
             $this->character(['id' => 3, 'name' => 'Created']),
@@ -508,12 +510,15 @@ final class BattleNetControllerTest extends PublicTestCase
 
         // Assert
         $response->assertSessionHas('status');
+        $this->assertModelExists($userBattleNetAccount);
+        $this->assertModelExists($publicCharacter);
         $this->assertSame('Tester#1234', $userBattleNetAccount->refresh()->battletag);
         $publicCharacter->refresh();
         $this->assertSame('Newname', $publicCharacter->name);
         $this->assertSame(90, $publicCharacter->level);
         $this->assertSame($user->id, $publicCharacter->public_user_id);
         $this->assertModelMissing($goneCharacter);
+        $this->assertModelMissing($goneCharacterWithTheSameId);
         $this->assertSame([1, 3], $user->characters()->orderBy('blizzard_character_id')->pluck('blizzard_character_id')->all());
     }
 
@@ -622,7 +627,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $response = $this->actingAs($user)->delete(route('profile.battlenet.unlink'));
 
         // Assert
-        $response->assertRedirect(route('profile.edit', ['#battlenet']));
+        $response->assertRedirect($this->getTabUrl());
         $response->assertSessionHas('status', __('controller.battlenet.flash.unlink_successful'));
         $this->assertModelMissing($userBattleNetAccount);
         $this->assertFalse(UserCharacter::query()->where('user_battle_net_account_id', $userBattleNetAccount->id)->exists());
@@ -733,7 +738,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $response = $this->get(route('profile.battlenet.callback', ['code' => 'some-code', 'state' => $state]));
 
         // Assert
-        $response->assertRedirect(route('profile.edit', ['#battlenet']));
+        $response->assertRedirect($this->getTabUrl());
         $response->assertSessionHas('warning', __('controller.battlenet.flash.read_only_mode_enabled'));
         $this->assertSame([], $this->battleNetRequests);
         $this->assertFalse($user->battleNetAccount()->exists());
@@ -958,6 +963,11 @@ final class BattleNetControllerTest extends PublicTestCase
             'level'          => 90,
             ...$attributes,
         ];
+    }
+
+    private function getTabUrl(): string
+    {
+        return sprintf('%s#battlenet', route('profile.edit'));
     }
 
     private function createUser(): User

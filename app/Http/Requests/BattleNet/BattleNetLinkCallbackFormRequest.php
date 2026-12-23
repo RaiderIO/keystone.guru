@@ -86,7 +86,7 @@ class BattleNetLinkCallbackFormRequest extends FormRequest
     private function redirectToProfile(string $warningKey): never
     {
         throw new HttpResponseException(
-            redirect()->route('profile.edit', ['#battlenet'])->with('warning', __($warningKey)),
+            redirect()->route('profile.edit')->withFragment('battlenet')->with('warning', __($warningKey)),
         );
     }
 }
