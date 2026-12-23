@@ -165,6 +165,11 @@ class KillZoneService implements KillZoneServiceInterface
         unset($data['enemies']);
         $data['dungeon_route_id'] = $dungeonroute->id;
 
+        // The mass request passes the submitted "0" or "1" on as a string, which the route's change log compares strictly
+        if (isset($data['chained'])) {
+            $data['chained'] = (bool)$data['chained'];
+        }
+
         $spellIds = $data['spells'] ?? null;
 
         /** @var KillZone $killZone */

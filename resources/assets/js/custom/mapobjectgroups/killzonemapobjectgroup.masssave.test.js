@@ -129,6 +129,25 @@ describe('KillZoneMapObjectGroup massSave', () => {
         expect([first, fourth, fifth].map(killZone => killZone.getIndex())).toEqual([1, 2, 3]);
     });
 
+    it('onObjectDeleted_givenALaterPull_savesOnlyItsIndexAndColor', () => {
+        // Arrange - this client has not received the chained flag and the enemy somebody else just added
+        const deleted = buildKillZone(1, 1);
+        const later = buildKillZone(2, 2);
+        const attributes = {color: '#ff0000', chained: 0, enemies: [], description: ''};
+        later.getSaveData = (fields) => Object.fromEntries(
+            Object.entries({id: later.id, index: later.index, ...attributes})
+                .filter(([name]) => fields === '*' || name === 'id' || fields.includes(name)),
+        );
+        const group = buildGroup([deleted, later]);
+
+        // Act
+        completeDelete(group, deleted);
+
+        // Assert
+        expect(ajaxCalls).toHaveLength(1);
+        expect(ajaxCalls[0].data.killzones).toEqual([{id: 2, index: 1, color: '#ff0000'}]);
+    });
+
     it('onObjectDeleted_givenPullsMassDeletedOutOfIndexOrder_savesNone', () => {
         // Arrange
         const first = buildKillZone(1, 1);

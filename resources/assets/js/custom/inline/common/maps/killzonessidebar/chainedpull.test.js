@@ -1,6 +1,7 @@
 // The chained band of a row and the toggle in the workbench, on the real templates' markup hooks and the real jQuery.
 import {KillZone} from '../../../../models/killzone.ts';
 import {PullWorkBench} from '../editsidebar/pullworkbench.js';
+import {CommonMapsKillZonesSidebar} from '../killzonessidebar.js';
 import {RowElementKillZone} from './rowelementkillzone.js';
 
 const fs = require('fs');
@@ -152,6 +153,39 @@ describe('chained pull in the sidebar', () => {
         expect(whileFirst).toEqual({disabled: true, pressed: 'false'});
         expect($button.prop('disabled')).toBe(false);
         expect($button.attr('aria-pressed')).toBe('true');
+    });
+
+    test.each([
+        ['ARemoteEdit', (first, second) => second.loadRemoteMapObject({chained: false}), {disabled: false, pressed: 'false'}],
+        ['ARemoteReorder', (first, second) => {
+            first.setIndex(2);
+            second.setIndex(1);
+        }, {disabled: true, pressed: 'false'}],
+        ['ARemoteDelete', (first, second) => {
+            delete group.objects[first.id];
+            second.setIndex(1);
+        }, {disabled: true, pressed: 'false'}],
+    ])('updatePullTexts_given%sOfTheOpenPull_refreshesTheToggleInTheWorkbench', (name, change, expected) => {
+        // Arrange
+        const first = addPull(1, 1, false);
+        const second = addPull(2, 2, true);
+        second._getAttributes = () => [{name: 'chained', type: 'bool'}];
+        second._setInitialized = vi.fn();
+        const {$button, workBench} = openWorkBench(second);
+        const sidebar = Object.assign(Object.create(CommonMapsKillZonesSidebar.prototype), {
+            map,
+            pullWorkBench: workBench,
+            rowElements: [first, second].map((killZone) => Object.assign(Object.create(RowElementKillZone.prototype), {killZone, map})),
+        });
+        const pressedBefore = $button.attr('aria-pressed');
+
+        // Act
+        change(first, second);
+        sidebar._updatePullTexts();
+
+        // Assert
+        expect(pressedBefore).toBe('true');
+        expect({disabled: $button.prop('disabled'), pressed: $button.attr('aria-pressed')}).toEqual(expected);
     });
 
     test.each(['edit', 'view'])('rowTemplate_given%sMode_namesTheJoinInTextAndHasNoToggle', (mode) => {
