@@ -123,6 +123,7 @@ const offsetPolygon = require("offset-polygon");
 window.Lang = require('lang.js'); // Javascript translations
 window.d3 = require('d3'); // v3.5.14 since Pather uses an out-of-date version
 window.Pather = require('leaflet-pather');
+require('./leaflet-pather-touch-fix').applyLeafletPatherTouchFix(window.leaflet);
 window.circleMenu = require('zikes-circlemenu');
 window.Noty = require('noty');
 window.Pickr = withPickrDefaultColorFix(Pickr); // See the ESM import above (#3669)

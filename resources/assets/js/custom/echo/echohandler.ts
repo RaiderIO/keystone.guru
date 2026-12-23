@@ -211,7 +211,7 @@ export class EchoHandler extends Signalable {
 
         this._echoUserRefollow = this._echoUserFollow;
 
-        this.map.leafletMap.on('mousedown', this._unfollowUserListener);
+        this.map.leafletMap.on('mousedown touchstart', this._unfollowUserListener);
 
         this.signal(EchoHandler.SIGNALS.USER_FOLLOW, {user: this._echoUserFollow});
     }
@@ -228,7 +228,7 @@ export class EchoHandler extends Signalable {
             this._echoUserFollow.setFollowing(false);
             this._echoUserFollow = null;
 
-            this.map.leafletMap.off('mousedown', this._unfollowUserListener);
+            this.map.leafletMap.off('mousedown touchstart', this._unfollowUserListener);
 
             this.signal(EchoHandler.SIGNALS.USER_UNFOLLOW, {user: previousEchoUserFollow});
         }

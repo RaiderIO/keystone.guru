@@ -223,7 +223,26 @@ describe('EchoHandler', () => {
         echoHandler.unfollowUser();
 
         // Assert
-        expect(eventsWhileFollowing).toEqual(['mousedown']);
+        expect(eventsWhileFollowing).toEqual(['mousedown touchstart']);
         expect(listeners).toEqual([]);
+    });
+
+    // Dragging the map with a finger fires no mousedown
+    test.each(['mousedown', 'touchstart'])('followUserByPublicKey_given%sOnTheMap_unfollowsTheUser', (type) => {
+        // Arrange
+        const {echoHandler} = arrangeEchoHandler();
+        const followedUser = {setFollowing: vi.fn(), adjustViewportToThisUser: vi.fn()};
+        echoHandler.map.leafletMap = new L.Evented();
+        vi.spyOn(echoHandler, 'getUserByPublicKey').mockReturnValue(followedUser);
+        echoHandler.followUserByPublicKey('someone');
+        const followedBefore = echoHandler.isFollowingUser();
+
+        // Act
+        echoHandler.map.leafletMap.fire(type);
+
+        // Assert
+        expect(followedBefore).toBe(true);
+        expect(echoHandler.isFollowingUser()).toBe(false);
+        expect(followedUser.setFollowing).toHaveBeenLastCalledWith(false);
     });
 });
