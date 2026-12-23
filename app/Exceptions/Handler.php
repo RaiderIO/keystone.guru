@@ -87,16 +87,22 @@ class Handler extends ExceptionHandler
             $user = Auth::user();
 
             if ($e instanceof TooManyRequestsHttpException) {
-                $handlerLogging->tooManyRequests($request->ip() ?? 'unknown IP', $this->scrubbedFullUrl($request), $user?->id, $user?->name, $e);
+                $handlerLogging->tooManyRequests(
+                    ip: $request->ip() ?? 'unknown IP',
+                    url: $this->scrubbedFullUrl($request),
+                    userId: $user?->id,
+                    username: $user?->name,
+                    throwable: $e,
+                );
             } elseif ($e instanceof InvalidSignatureException) {
                 $hasSignature = $request->query('signature') !== null;
                 $handlerLogging->invalidSignature(
-                    $request->ip() ?? 'unknown IP',
-                    $this->scrubbedFullUrl($request),
-                    $user?->id,
-                    $user?->name,
-                    $hasSignature,
-                    $hasSignature && !URL::signatureHasNotExpired($request),
+                    ip: $request->ip() ?? 'unknown IP',
+                    url: $this->scrubbedFullUrl($request),
+                    userId: $user?->id,
+                    username: $user?->name,
+                    hasSignature: $hasSignature,
+                    signatureExpired: $hasSignature && !URL::signatureHasNotExpired($request),
                 );
             } elseif (!in_array($e::class, $this->dontReport)) {
                 // parent::report() below also reports the exception itself whenever shouldReport() allows it, so this
