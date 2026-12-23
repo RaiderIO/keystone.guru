@@ -142,17 +142,11 @@ class UpdateRouteSettingsTool extends McpTool
         $this->consumeRateLimit($user, 'edit_pull', (int)config('keystoneguru.api.mcp.edit_pull_per_hour'));
 
         $beforeDungeonRoute = clone $dungeonRoute;
-        DB::transaction(function () use ($dungeonRoute, $validatedFormData, $validated, $party, $user): void {
-            // The save service leaves a collection untouched when it is empty, so the ones this call replaces are
-            // cleared first and the save writes whatever entries remain
+        DB::transaction(function () use ($dungeonRoute, $validatedFormData, $validated, $user): void {
+            // The save service leaves the attributes untouched when there are none, so they are cleared first and the
+            // save writes whatever entries remain
             if (isset($validated['attribute_ids'])) {
                 $dungeonRoute->routeAttributesRaw()->delete();
-            }
-
-            if ($party !== null) {
-                $dungeonRoute->playerClasses()->delete();
-                $dungeonRoute->playerSpecializations()->delete();
-                $dungeonRoute->playerRaces()->delete();
             }
 
             if (!$this->dungeonRouteSaveService->save($dungeonRoute, $validatedFormData, $user)) {
@@ -166,12 +160,14 @@ class UpdateRouteSettingsTool extends McpTool
     }
 
     /**
+     * One entry per party slot, 0 for what is not set: how the editor's form submits it.
+     *
      * @param  array<int, array<string, int|null>> $party
      * @return list<int>
      */
     private function partyColumn(array $party, string $column): array
     {
-        return array_values(array_filter(array_map(static fn(array $member) => $member[$column] ?? null, $party), static fn($id) => $id !== null));
+        return array_pad(array_map(static fn(array $member) => (int)($member[$column] ?? 0), array_values($party)), self::PARTY_SIZE, 0);
     }
 
     /**

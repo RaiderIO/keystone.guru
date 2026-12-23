@@ -342,7 +342,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
     }
 
     /**
-     * Syncs the route's user-selected child collections (attributes, classes, specs, races) from the request.
+     * Syncs the route's user-selected child collections (attributes and party) from the request.
      *
      * @param array<string, mixed> $validated
      */
@@ -359,42 +359,65 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             );
         }
 
-        $newClasses = $validated['class'] ?? [];
-        if (!empty($newClasses)) {
-            $this->syncChildModels(
-                $dungeonRoute,
-                $new,
-                DungeonRoutePlayerClass::class,
-                'character_class_id',
-                CharacterClass::whereIn('id', $newClasses)->pluck('id'),
-            );
+        $this->syncParty($dungeonRoute, $validated, $new);
+    }
+
+    /**
+     * Replaces the route's party when the request carries one. Party slots have no number in the database: readers match
+     * the n-th class, specialization and race, so a value that is missing halfway shifts every later one to another slot.
+     * The most complete slots therefore go first, and a race that would still end up beside another slot is left out.
+     *
+     * @param array<string, mixed> $validated
+     */
+    private function syncParty(DungeonRoute $dungeonRoute, array $validated, bool $new): void
+    {
+        // An unset select submits "0", so clearing the party is a list of zeros and not an empty one
+        if (empty($validated['class']) && empty($validated['specialization']) && empty($validated['race'])) {
+            return;
         }
 
-        $newSpecs = $validated['specialization'] ?? [];
-        if (!empty($newSpecs)) {
-            $this->syncChildModels(
-                $dungeonRoute,
-                $new,
-                DungeonRoutePlayerSpecialization::class,
-                'character_class_specialization_id',
-                CharacterClassSpecialization::whereIn('id', $newSpecs)->pluck('id'),
-            );
+        $submittedClasses         = (array)($validated['class'] ?? []);
+        $submittedSpecializations = (array)($validated['specialization'] ?? []);
+        $submittedRaces           = (array)($validated['race'] ?? []);
+
+        $knownClassIds           = CharacterClass::whereIn('id', $submittedClasses)->pluck('id', 'id');
+        $classIdBySpecialization = CharacterClassSpecialization::whereIn('id', $submittedSpecializations)->pluck('character_class_id', 'id');
+        $knownRaceIds            = CharacterRace::whereIn('id', $submittedRaces)->pluck('id', 'id');
+
+        $slots = [];
+        for ($i = 0; $i < (int)config('keystoneguru.party_size'); $i++) {
+            $specializationId = (int)($submittedSpecializations[$i] ?? 0);
+
+            $slots[] = [
+                'specialization' => $classIdBySpecialization->has($specializationId) ? $specializationId : 0,
+                // A specialization belongs to one class, and the form selects that class with it
+                'class' => (int)($classIdBySpecialization->get($specializationId) ?? $knownClassIds->get((int)($submittedClasses[$i] ?? 0))),
+                'race'  => (int)$knownRaceIds->get((int)($submittedRaces[$i] ?? 0)),
+            ];
         }
 
-        // We don't _really_ care if this doesn't get saved properly, they can just set it again when editing.
-        $newRaces = $validated['race'] ?? [];
-        if (!empty($newRaces)) {
-            // Duplicates are kept on purpose - each one is a group slot. An unset slot submits "0"
-            $knownRaceIds = CharacterRace::whereIn('id', $newRaces)->pluck('id')->map(static fn($id): int => (int)$id);
+        // Equally complete slots stay in the order of the form
+        $slots = collect($slots)->sortByDesc(static fn(array $slot): array => [
+            $slot['specialization'] > 0,
+            $slot['class'] > 0,
+            $slot['race'] > 0,
+        ]);
 
-            $this->syncChildModels(
-                $dungeonRoute,
-                $new,
-                DungeonRoutePlayerRace::class,
-                'character_race_id',
-                array_filter((array)$newRaces, static fn($id): bool => $knownRaceIds->contains((int)$id)),
-            );
-        }
+        $this->syncChildModels($dungeonRoute, $new, DungeonRoutePlayerClass::class, 'character_class_id', $slots->pluck('class')->filter());
+        $this->syncChildModels(
+            $dungeonRoute,
+            $new,
+            DungeonRoutePlayerSpecialization::class,
+            'character_class_specialization_id',
+            $slots->pluck('specialization')->filter(),
+        );
+        $this->syncChildModels(
+            $dungeonRoute,
+            $new,
+            DungeonRoutePlayerRace::class,
+            'character_race_id',
+            $slots->pluck('race')->takeWhile(static fn(int $id): bool => $id > 0),
+        );
     }
 
     /**

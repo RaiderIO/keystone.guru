@@ -3,6 +3,17 @@ import {VanityKeyField} from '../../../../vanitykeyfield.ts';
 import {KeyLevelHandler} from '../../dungeonroute/handlers/keylevelhandler.ts';
 import {SettingsTab} from './settingstab.ts';
 
+/**
+ * @typedef {Object} RouteParty
+ * @property {string} faction_id
+ * @property {string[]} class
+ * @property {string[]} specialization
+ * @property {string[]} race
+ */
+
+// A page can also hold the create route modal, with the same form and the same ids
+const SETTINGS_MODAL_SELECTOR = '#edit_route_settings_modal';
+
 export class SettingsTabRoute extends SettingsTab {
 
     constructor(options) {
@@ -10,6 +21,9 @@ export class SettingsTabRoute extends SettingsTab {
 
         /** @type {VanityKeyField|null} */
         this.vanityKeyField = null;
+
+        /** @type {RouteParty|null} The party as of the last change to it; null until the form has loaded or changed one. */
+        this.party = null;
     }
 
     activate() {
@@ -28,9 +42,36 @@ export class SettingsTabRoute extends SettingsTab {
                 this.vanityKeyField.bind();
             }
 
+            // The form only shows the route's party once the advanced options are opened, and another form on the page can
+            // empty the selects without a change event. Reading them on save would then store an empty party
+            $(SETTINGS_MODAL_SELECTOR).on(
+                'change',
+                '#faction_id, select.classselect, select.specializationselect, select.raceselect',
+                () => {
+                    this.party = this._readParty();
+                },
+            );
+
             // Save settings in the modal
             $('#save_route_settings').unbind('click').bind('click', this._saveRouteSettings.bind(this));
         }
+    }
+
+    /**
+     * @returns {RouteParty}
+     * @private
+     */
+    _readParty() {
+        const $modal = $(SETTINGS_MODAL_SELECTOR);
+        const values = (/** @type {string} */ selector) => $modal.find(selector).get()
+            .map((select) => /** @type {HTMLSelectElement} */ (select).value);
+
+        return {
+            faction_id: /** @type {string} */ ($modal.find('#faction_id').val()),
+            class: values('select.classselect'),
+            specialization: values('select.specializationselect'),
+            race: values('select.raceselect'),
+        };
     }
 
     /**
@@ -43,6 +84,7 @@ export class SettingsTabRoute extends SettingsTab {
             return;
         }
 
+        /** @type {Object<string, any>} */
         let data = {
             team_id: $('#team_id_select').val(),
             dungeon_route_title: $('#dungeon_route_title').val(),
@@ -50,28 +92,14 @@ export class SettingsTabRoute extends SettingsTab {
             dungeon_route_level: $('#dungeon_route_level').val(),
             // teeming: $('#teeming').is(':checked') ? 1 : 0,
             attributes: $('#attributes').val(),
-            faction_id: $('#faction_id').val(),
             seasonal_index: $('#seasonal_index').val(),
-            class:
-                $('.classselect select').map(function () {
-                    return $(this).val();
-                }).get()
-            ,
-            specialization:
-                $('.specializationselect select').map(function () {
-                    return $(this).val();
-                }).get()
-            ,
-            race:
-                $('.raceselect select').map(function () {
-                    return $(this).val();
-                }).get()
-            ,
             dungeon_start_id: $('#dungeon_start_id').val(),
             unlisted: $('#unlisted').is(':checked') ? 1 : 0,
             demo: $('#demo').is(':checked') && isUserAdmin ? 1 : 0,
             route_select_affixes: $('#route_select_affixes').val(),
-            _method: 'PATCH'
+            _method: 'PATCH',
+            // Left out, the server keeps the party the route has
+            ...this.party,
         };
 
         // The field is only rendered for whoever may set a custom URL; sending it empty otherwise would clear it

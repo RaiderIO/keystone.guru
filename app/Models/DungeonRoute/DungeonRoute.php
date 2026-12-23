@@ -466,7 +466,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     /** @return BelongsToMany<CharacterClassSpecialization, $this> */
     public function specializations(): BelongsToMany
     {
-        return $this->belongsToMany(CharacterClassSpecialization::class, 'dungeon_route_player_specializations');
+        return $this->belongsToMany(CharacterClassSpecialization::class, 'dungeon_route_player_specializations')->orderBy('dungeon_route_player_specializations.id');
     }
 
     /** @return HasMany<DungeonRoutePlayerSpecialization, $this> */
@@ -484,7 +484,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     /** @return BelongsToMany<CharacterClass, $this> */
     public function classes(): BelongsToMany
     {
-        return $this->belongsToMany(CharacterClass::class, 'dungeon_route_player_classes');
+        return $this->belongsToMany(CharacterClass::class, 'dungeon_route_player_classes')->orderBy('dungeon_route_player_classes.id');
     }
 
     /** @return HasMany<DungeonRoutePlayerClass, $this> */
@@ -496,7 +496,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     /** @return BelongsToMany<CharacterRace, $this> */
     public function races(): BelongsToMany
     {
-        return $this->belongsToMany(CharacterRace::class, 'dungeon_route_player_races');
+        return $this->belongsToMany(CharacterRace::class, 'dungeon_route_player_races')->orderBy('dungeon_route_player_races.id');
     }
 
     /** @return HasMany<DungeonRoutePlayerRace, $this> */
