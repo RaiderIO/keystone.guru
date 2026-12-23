@@ -295,6 +295,29 @@ final class UserTest extends PublicTestCase
     }
 
     #[Test]
+    public function delete_givenACharacterOfAnotherUserOnTheAccount_leavesNoCharacterWithoutAnAccount(): void
+    {
+        // Arrange
+        $account   = UserBattleNetAccount::factory()->create();
+        $user      = $account->user;
+        $otherUser = User::factory()->create();
+        UserCharacter::factory()->forAccount($account)->create(['user_id' => $otherUser->id]);
+
+        try {
+            // Act
+            $user->delete();
+
+            // Assert
+            $this->assertSame(0, UserBattleNetAccount::query()->whereKey($account->id)->count());
+            $this->assertSame(0, UserCharacter::query()->where('user_battle_net_account_id', $account->id)->count());
+        } finally {
+            UserCharacter::query()->where('user_battle_net_account_id', $account->id)->delete();
+            UserBattleNetAccount::query()->whereKey($account->id)->delete();
+            User::query()->whereKey([$user->id, $otherUser->id])->delete();
+        }
+    }
+
+    #[Test]
     public function delete_givenRowsTiedToOtherRows_deletesThoseToo(): void
     {
         // Arrange

@@ -13,8 +13,10 @@ use Illuminate\Support\Carbon;
  * A World of Warcraft character on a user's linked Battle.net account. Private to its owner, unless the owner chose to
  * show it publicly.
  *
- * Region, realm and Blizzard's id together identify a character. A refresh upserts on those three, so the row and the
- * owner's choice to show it stay.
+ * Region, realm and Blizzard's id together identify a character. A refresh upserts on those three without
+ * `public_user_id`, so the row and the owner's choice to show it stay. When a public character changes owner, that upsert
+ * fails for the whole batch (MySQL error 3819): in the same transaction, first clear `public_user_id` on the incoming
+ * characters that belong to someone else.
  *
  * @property int      $id
  * @property int      $user_id
@@ -30,7 +32,7 @@ use Illuminate\Support\Carbon;
  * @property int      $level
  * @property int|null $public_user_id             The owner's id when they show this character publicly, null when it is
  *                                                private. Unique, so a user shows at most one. The database rejects any
- *                                                other user's id: clear it when the character moves to another user.
+ *                                                id but the owner's.
  * @property Carbon   $synced_at
  *
  * @property User                 $user
@@ -63,6 +65,11 @@ class UserCharacter extends Model
         'level',
         'public_user_id',
         'synced_at',
+    ];
+
+    protected $hidden = [
+        'blizzard_character_id',
+        'public_user_id',
     ];
 
     protected function casts(): array

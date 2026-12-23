@@ -9,6 +9,7 @@ use App\Models\GameServerRegion;
 use App\Models\UserBattleNetAccount;
 use App\Models\UserCharacter;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -197,6 +198,66 @@ final class UserCharacterTest extends PublicTestCase
             $previousUser->delete();
             $newAccount->user->delete();
         }
+    }
+
+    #[Test]
+    public function upsert_givenAPublicCharacterThatMovesToAnotherUser_movesItPrivatelyOnceTheChoiceIsCleared(): void
+    {
+        // Arrange
+        $character    = UserCharacter::factory()->shownPublicly()->create();
+        $previousUser = $character->user;
+        $newAccount   = UserBattleNetAccount::factory()->create();
+        $incoming     = [
+            ...collect($character->getAttributes())->except(['id', 'public_user_id'])->all(),
+            'user_id'                    => $newAccount->user_id,
+            'user_battle_net_account_id' => $newAccount->id,
+        ];
+        $upsert = static fn() => UserCharacter::query()->upsert(
+            [$incoming],
+            ['game_server_region_id', 'realm_slug', 'blizzard_character_id'],
+        );
+
+        try {
+            // Act
+            $rejectedBeforeClearing = $this->getRejectionMessage($upsert);
+            $rejectedAfterClearing  = $this->getRejectionMessage(static fn() => DB::transaction(static function () use ($character, $newAccount, $upsert): void {
+                UserCharacter::query()
+                    ->where('game_server_region_id', $character->game_server_region_id)
+                    ->where('realm_slug', $character->realm_slug)
+                    ->where('blizzard_character_id', $character->blizzard_character_id)
+                    ->where('user_id', '!=', $newAccount->user_id)
+                    ->update(['public_user_id' => null]);
+                $upsert();
+            }));
+
+            // Assert
+            $this->assertStringContainsString('uc_public_user_is_owner_chk', (string)$rejectedBeforeClearing);
+            $this->assertNull($rejectedAfterClearing);
+            $this->assertSame([$character->id], $newAccount->user->characters()->pluck('id')->all());
+            $this->assertNull($newAccount->user->publicCharacter()->first());
+            $this->assertNull($previousUser->publicCharacter()->first());
+        } finally {
+            $previousUser->delete();
+            $newAccount->user->delete();
+        }
+    }
+
+    #[Test]
+    public function toArray_givenAPublicCharacter_leavesOutTheChoiceAndTheBlizzardId(): void
+    {
+        // Arrange
+        $character = UserCharacter::factory()->make([
+            'user_battle_net_account_id' => 1,
+            'user_id'                    => 1,
+            'public_user_id'             => 1,
+        ]);
+
+        // Act
+        $serialized = $character->toArray();
+
+        // Assert
+        $this->assertArrayHasKey('name', $serialized);
+        $this->assertSame([], array_intersect(['blizzard_character_id', 'public_user_id'], array_keys($serialized)));
     }
 
     /**

@@ -752,7 +752,8 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
 
         $user->socialLinks()->delete();
         $user->characters()->delete();
-        $user->battleNetAccount()->delete();
+        // Through the model: UserBattleNetAccount::deleting removes every character on the account, whoever it belongs to
+        $user->battleNetAccount()->first()?->delete();
         $user->pinnedDungeonRoutes()->delete();
         $user->pinnedDungeonRouteCollections()->delete();
         $user->ipAddresses()->delete();

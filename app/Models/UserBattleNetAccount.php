@@ -16,6 +16,10 @@ use Override;
  * The Battle.net account a user linked to read their characters from. Separate from logging in with Battle.net, which
  * only fills the user's `oauth_id`. The access token of the link is never stored.
  *
+ * Never upsert this table: MySQL matches a row on either unique key, so linking an account that belongs to someone else
+ * could overwrite the wrong row. Delete the conflicting rows through the model and insert. Deleting a row deletes the
+ * characters still on it, so first move those that go to another user.
+ *
  * @property int         $id
  * @property int         $user_id
  * @property int         $battle_net_account_id Blizzard's account id
@@ -47,6 +51,12 @@ class UserBattleNetAccount extends Model
         'scope',
         'linked_at',
         'characters_synced_at',
+    ];
+
+    protected $hidden = [
+        'battle_net_account_id',
+        'battletag',
+        'scope',
     ];
 
     protected function casts(): array

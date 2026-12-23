@@ -77,6 +77,20 @@ final class UserBattleNetAccountTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function toArray_givenAnAccount_leavesOutWhatIdentifiesItAtBlizzard(): void
+    {
+        // Arrange
+        $account = UserBattleNetAccount::factory()->make(['user_id' => 1]);
+
+        // Act
+        $serialized = $account->toArray();
+
+        // Assert
+        $this->assertArrayHasKey('user_id', $serialized);
+        $this->assertSame([], array_intersect(['battle_net_account_id', 'battletag', 'scope'], array_keys($serialized)));
+    }
+
     /**
      * @param array<string, mixed> $attributes
      */
