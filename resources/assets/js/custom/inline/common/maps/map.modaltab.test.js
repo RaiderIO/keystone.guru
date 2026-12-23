@@ -1,4 +1,4 @@
-import {CommonMapsMap} from './map.js';
+import {CommonMapsMap} from './map.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

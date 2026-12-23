@@ -3,7 +3,7 @@ import {EnemyPatrol} from '../models/enemypatrol.ts';
 import {MapObject} from '../models/mapobject.ts';
 import {StateManager} from '../statemanager.ts';
 import {AdminEnemyConnections} from './adminenemyconnections.ts';
-import type {DungeonMap} from '../dungeonmap.js';
+import type {DungeonMap} from '../dungeonmap.ts';
 import type {Enemy} from '../models/enemy.ts';
 
 export class AdminEnemyPatrol extends EnemyPatrol {

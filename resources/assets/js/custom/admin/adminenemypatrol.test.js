@@ -1,4 +1,4 @@
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {EnemyPatrol} from '../models/enemypatrol.ts';
 import {AdminEnemyPatrol} from './adminenemypatrol.ts';
 

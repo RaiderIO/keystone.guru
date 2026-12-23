@@ -1,5 +1,5 @@
 import {c} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {Hotkeys} from '../hotkeys.ts';
 import {PatherMapState} from '../mapstate/pathermapstate.ts';
 import {MapControl} from './mapcontrol.ts';

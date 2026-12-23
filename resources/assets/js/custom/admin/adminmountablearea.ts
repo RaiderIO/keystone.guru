@@ -1,5 +1,5 @@
 import {MountableArea} from '../models/mountablearea.ts';
-import type {DungeonMap} from '../dungeonmap.js';
+import type {DungeonMap} from '../dungeonmap.ts';
 
 export class AdminMountableArea extends MountableArea {
     constructor(map: DungeonMap, layer: L.Polyline | null) {

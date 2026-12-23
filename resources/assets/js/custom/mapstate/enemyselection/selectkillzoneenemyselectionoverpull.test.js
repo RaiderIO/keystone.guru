@@ -1,4 +1,4 @@
-import {DungeonMap} from '../../dungeonmap.js';
+import {DungeonMap} from '../../dungeonmap.ts';
 import {Signalable} from '../../signalable.ts';
 import {MapContextLiveSession} from '../../mapcontext/mapcontextlivesession.ts';
 import {LiveSessionEnemy} from '../../models/livesessionenemy.ts';

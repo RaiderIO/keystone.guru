@@ -1,5 +1,5 @@
 import {DungeonFloorSwitchMarker} from '../models/dungeonfloorswitchmarker.ts';
-import type {DungeonMap} from '../dungeonmap.js';
+import type {DungeonMap} from '../dungeonmap.ts';
 
 export class AdminDungeonFloorSwitchMarker extends DungeonFloorSwitchMarker {
 

@@ -55,7 +55,7 @@ import type * as mapcontextdungeonexplore from '../custom/mapcontext/mapcontextd
 import type * as mapcontextdungeonroutesearch from '../custom/mapcontext/mapcontextdungeonroutesearch.ts';
 import type * as mapcontextdungeonroutecompare from '../custom/mapcontext/mapcontextdungeonroutecompare.ts';
 import type * as statemanager from '../custom/statemanager.ts';
-import type * as dungeonmap from '../custom/dungeonmap.js';
+import type * as dungeonmap from '../custom/dungeonmap.ts';
 import type * as echoEchouser from '../custom/echo/echouser.ts';
 import type * as echoEchohandler from '../custom/echo/echohandler.ts';
 import type * as echoMessageMessage from '../custom/echo/message/message.ts';
@@ -283,7 +283,7 @@ import type * as inlineCommonMapsKillZonesSidebar from '../custom/inline/common/
 import type * as inlineCommonMapsKillZonesSidebarRowelement from '../custom/inline/common/maps/killzonessidebar/rowelement.ts';
 import type * as inlineCommonMapsKillZonesSidebarRowelementfloorswitch from '../custom/inline/common/maps/killzonessidebar/rowelementfloorswitch.ts';
 import type * as inlineCommonMapsKillZonesSidebarRowelementkillzone from '../custom/inline/common/maps/killzonessidebar/rowelementkillzone.js';
-import type * as inlineCommonMapsMap from '../custom/inline/common/maps/map.js';
+import type * as inlineCommonMapsMap from '../custom/inline/common/maps/map.ts';
 import type * as inlineCommonMapsRouteLegend from '../custom/inline/common/maps/routelegend.ts';
 import type * as inlineCommonMapsSidebar from '../custom/inline/common/maps/sidebar.ts';
 import type * as inlineCommonMapsSidebarnavigation from '../custom/inline/common/maps/sidebarnavigation.ts';
@@ -831,7 +831,7 @@ declare global {
     var StateManager: typeof statemanager.StateManager;
     type StateManager = statemanager.StateManager;
 
-    // dungeonmap.js
+    // dungeonmap.ts
     var DungeonMap: typeof dungeonmap.DungeonMap;
     type DungeonMap = dungeonmap.DungeonMap;
 
@@ -1789,7 +1789,7 @@ declare global {
     var RowElementKillZone: typeof inlineCommonMapsKillZonesSidebarRowelementkillzone.RowElementKillZone;
     type RowElementKillZone = inlineCommonMapsKillZonesSidebarRowelementkillzone.RowElementKillZone;
 
-    // inline/common/maps/map.js
+    // inline/common/maps/map.ts
     var CommonMapsMap: typeof inlineCommonMapsMap.CommonMapsMap;
     type CommonMapsMap = inlineCommonMapsMap.CommonMapsMap;
 

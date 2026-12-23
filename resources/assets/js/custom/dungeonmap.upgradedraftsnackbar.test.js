@@ -1,4 +1,4 @@
-import {DungeonMap} from './dungeonmap.js';
+import {DungeonMap} from './dungeonmap.ts';
 
 // Renders the real upgrade draft snackbar template that DungeonMap adds for an upgrade draft, so the
 // spacing between the draft notice and its buttons is asserted against the markup that ships.

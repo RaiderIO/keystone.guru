@@ -3,7 +3,7 @@ import {MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_USER_MOUSE_POSITION, MAP_OBJECT
 const fs = require('fs');
 const path = require('path');
 
-// map.js labels every user-toggleable group in the Show/hide dropdown with
+// map.ts labels every user-toggleable group in the Show/hide dropdown with
 // lang.get(`js.${name}_map_object_group_label`); a missing key renders raw.
 const NOT_USER_TOGGLEABLE = [
     MAP_OBJECT_GROUP_USER_MOUSE_POSITION,

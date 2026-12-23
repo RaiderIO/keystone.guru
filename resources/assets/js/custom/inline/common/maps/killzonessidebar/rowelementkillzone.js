@@ -1,5 +1,5 @@
 import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE, c} from '../../../../constants.ts';
-import {DungeonMap} from '../../../../dungeonmap.js';
+import {DungeonMap} from '../../../../dungeonmap.ts';
 import {MapContextLiveSession} from '../../../../mapcontext/mapcontextlivesession.ts';
 import {EditKillZoneEnemySelection} from '../../../../mapstate/enemyselection/editkillzoneenemyselection.ts';
 import {EnemySelection} from '../../../../mapstate/enemyselection/enemyselection.ts';

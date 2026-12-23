@@ -1,6 +1,6 @@
 // #3705: (de-)favoriting a route via the header control gave no feedback. `_favorite()` now shows
 // a success notification once the AJAX call resolves.
-import {CommonMapsMap} from './map.js';
+import {CommonMapsMap} from './map.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

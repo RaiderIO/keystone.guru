@@ -1,4 +1,4 @@
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.ts';
 import {Signalable} from '../signalable.ts';
 import {AdminDungeonMap} from './admindungeonmap.ts';

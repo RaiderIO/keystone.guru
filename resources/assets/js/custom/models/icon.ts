@@ -1,4 +1,4 @@
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {IconVisual} from '../iconvisuals/iconvisual.ts';
 import {StateManager} from '../statemanager.ts';
 import {Attribute} from './attribute.ts';

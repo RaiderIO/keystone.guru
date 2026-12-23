@@ -1,6 +1,6 @@
 import {MAP_OBJECT_GROUP_ENEMY, c} from '../constants.ts';
 import {AdminEnemy as RealAdminEnemy} from '../admin/adminenemy.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {MapContextDungeonRoute} from '../mapcontext/mapcontextdungeonroute.ts';
 import {Enemy} from './enemy.ts';
 

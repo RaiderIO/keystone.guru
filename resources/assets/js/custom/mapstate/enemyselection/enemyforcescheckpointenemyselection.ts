@@ -1,5 +1,5 @@
 import {NUMBER_STYLE_ENEMY_FORCES} from '../../constants.ts';
-import {DungeonMap} from '../../dungeonmap.js';
+import {DungeonMap} from '../../dungeonmap.ts';
 import {Enemy} from '../../models/enemy.ts';
 import {EnemyForcesCheckpoint} from '../../models/enemyforcescheckpoint.ts';
 import {LeafletKillZoneIconEditMode} from '../../models/killzone.ts';

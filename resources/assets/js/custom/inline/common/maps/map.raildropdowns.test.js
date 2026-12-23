@@ -1,6 +1,6 @@
 // The map's left rail is a scroll container that stops at the header and above a bottom ad; its dropdown menus
 // open beside it and Popper has to keep them within that same extent.
-import {CommonMapsMap} from './map.js';
+import {CommonMapsMap} from './map.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

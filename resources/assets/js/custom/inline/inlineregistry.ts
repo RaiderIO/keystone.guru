@@ -37,7 +37,7 @@ import {CommonMapsEmbedMessageApi} from './common/maps/embedmessageapi.ts';
 import {CommonMapsEmbedTopBar} from './common/maps/embedtopbar.ts';
 import {CommonMapsHeatmapSearchSidebar} from './common/maps/heatmapsearchsidebar.ts';
 import {CommonMapsKillZonesSidebar} from './common/maps/killzonessidebar.js';
-import {CommonMapsMap} from './common/maps/map.js';
+import {CommonMapsMap} from './common/maps/map.ts';
 import {CommonMapsRouteLegend} from './common/maps/routelegend.ts';
 import {CommonModalMappingVersion} from './common/modal/mappingversion.ts';
 import {CommonModalMdtImportOverwrite} from './common/modal/mdtimportoverwrite.ts';

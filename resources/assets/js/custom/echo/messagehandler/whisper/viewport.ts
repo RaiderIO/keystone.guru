@@ -1,4 +1,4 @@
-import {DungeonMap} from '../../../dungeonmap.js';
+import {DungeonMap} from '../../../dungeonmap.ts';
 import {MessageHandler} from '../messagehandler.ts';
 import {ViewPortMessage} from '../../message/whisper/viewport.ts';
 import {WhisperMessageHandler} from './whispermessagehandler.ts';

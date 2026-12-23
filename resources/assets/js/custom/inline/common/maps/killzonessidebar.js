@@ -1,5 +1,5 @@
 import {NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from '../../../constants.ts';
-import {DungeonMap} from '../../../dungeonmap.js';
+import {DungeonMap} from '../../../dungeonmap.ts';
 import {MapContextDungeonRoute} from '../../../mapcontext/mapcontextdungeonroute.ts';
 import {KillZoneMapObjectGroup} from '../../../mapobjectgroups/killzonemapobjectgroup.ts';
 import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.ts';

@@ -3,7 +3,7 @@ import {CoordinatesService} from '../coordinates/coordinatesservice.ts';
 import {MapControl} from '../mapcontrols/mapcontrol.ts';
 import {LatLng} from '../structs/latlng.ts';
 import {getHandlebarsDefaultVariables, roundHalfAwayFromZero} from '../util.ts';
-import type {DungeonMap} from '../dungeonmap.js';
+import type {DungeonMap} from '../dungeonmap.ts';
 import type {MapControlOptions} from '../mapcontrols/mapcontrol.ts';
 import type {MapObject} from '../models/mapobject.ts';
 import type {Floor} from '../../types/mapping.d.ts';

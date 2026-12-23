@@ -56,7 +56,7 @@ import * as mapcontextdungeonexplore from './mapcontext/mapcontextdungeonexplore
 import * as mapcontextdungeonroutesearch from './mapcontext/mapcontextdungeonroutesearch.ts';
 import * as mapcontextdungeonroutecompare from './mapcontext/mapcontextdungeonroutecompare.ts';
 import * as statemanager from './statemanager.ts';
-import * as dungeonmap from './dungeonmap.js';
+import * as dungeonmap from './dungeonmap.ts';
 import * as echoEchouser from './echo/echouser.ts';
 import * as echoEchohandler from './echo/echohandler.ts';
 import * as echoMessageMessage from './echo/message/message.ts';
@@ -284,7 +284,7 @@ import * as inlineCommonMapsKillZonesSidebar from './inline/common/maps/killzone
 import * as inlineCommonMapsKillZonesSidebarRowelement from './inline/common/maps/killzonessidebar/rowelement.ts';
 import * as inlineCommonMapsKillZonesSidebarRowelementfloorswitch from './inline/common/maps/killzonessidebar/rowelementfloorswitch.ts';
 import * as inlineCommonMapsKillZonesSidebarRowelementkillzone from './inline/common/maps/killzonessidebar/rowelementkillzone.js';
-import * as inlineCommonMapsMap from './inline/common/maps/map.js';
+import * as inlineCommonMapsMap from './inline/common/maps/map.ts';
 import * as inlineCommonMapsRouteLegend from './inline/common/maps/routelegend.ts';
 import * as inlineCommonMapsSidebar from './inline/common/maps/sidebar.ts';
 import * as inlineCommonMapsSidebarnavigation from './inline/common/maps/sidebarnavigation.ts';

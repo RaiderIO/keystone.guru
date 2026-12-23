@@ -1,5 +1,5 @@
 import {getHandlebarsDefaultVariables} from '../util.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {Attribute} from '../models/attribute.ts';
 import {MapObject} from '../models/mapobject.ts';
 import {Signalable} from '../signalable.ts';

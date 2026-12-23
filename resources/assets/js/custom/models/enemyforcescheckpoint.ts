@@ -1,4 +1,4 @@
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {EnemyForcesCheckpointVisual, LeafletEnemyForcesCheckpointIcon} from '../enemyvisuals/enemyforcescheckpointvisual.ts';
 import {MapContext} from '../mapcontext/mapcontext.ts';
 import {MapObjectGroup} from '../mapobjectgroups/mapobjectgroup.ts';

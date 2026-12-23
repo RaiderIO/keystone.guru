@@ -1,6 +1,6 @@
 import {AdminDungeonMap} from '../../../admin/admindungeonmap.ts';
 import {DISPLAY_TYPE_ENEMY_WORTH, ENVIRONMENT_LOCAL, MAP_FACADE_STYLE_FACADE, MAP_FACADE_STYLE_SPLIT_FLOORS, MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_NAMES, MAP_OBJECT_GROUP_WALK_GRAPH, c, cookieDefaultAttributes, setCookieDefaultAttributes} from '../../../constants.ts';
-import {DungeonMap} from '../../../dungeonmap.js';
+import {DungeonMap} from '../../../dungeonmap.ts';
 import {MapContextLiveSession} from '../../../mapcontext/mapcontextlivesession.ts';
 import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.ts';
 import {Enemy} from '../../../models/enemy.ts';
@@ -276,9 +276,9 @@ export class CommonMapsMap extends InlineCode {
      */
     _initDungeonMap() {
         if (getState().isMapAdmin()) {
-            this._dungeonMap = new AdminDungeonMap('map', /** @type {import('../../../dungeonmap.js').DungeonMapOptions} */ (this.options));
+            this._dungeonMap = new AdminDungeonMap('map', /** @type {import('../../../dungeonmap.ts').DungeonMapOptions} */ (this.options));
         } else {
-            this._dungeonMap = new DungeonMap('map', /** @type {import('../../../dungeonmap.js').DungeonMapOptions} */ (this.options));
+            this._dungeonMap = new DungeonMap('map', /** @type {import('../../../dungeonmap.ts').DungeonMapOptions} */ (this.options));
         }
 
         if (this.options.sandbox) {

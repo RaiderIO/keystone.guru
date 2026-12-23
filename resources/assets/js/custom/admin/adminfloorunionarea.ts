@@ -1,6 +1,6 @@
 import {Attribute} from '../models/attribute.ts';
 import {VersionableMapObject} from '../models/versionablemapobject.ts';
-import type {DungeonMap} from '../dungeonmap.js';
+import type {DungeonMap} from '../dungeonmap.ts';
 import type {Floor, Vertex} from '../../types/mapping.d.ts';
 
 // $(function () {

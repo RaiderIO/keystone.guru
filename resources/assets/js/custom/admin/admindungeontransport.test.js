@@ -1,7 +1,7 @@
 // AdminDungeonTransport extends the real DungeonTransport and its Icon constructor chain, built on a bare DungeonMap and
 // a fake state, so the pair path logic it relies on is the production code.
 import {c} from '../constants.ts';
-import {DungeonMap} from '../dungeonmap.js';
+import {DungeonMap} from '../dungeonmap.ts';
 import {Icon} from '../models/icon.ts';
 import {MapObject} from '../models/mapobject.ts';
 import {LatLng} from '../structs/latlng.ts';

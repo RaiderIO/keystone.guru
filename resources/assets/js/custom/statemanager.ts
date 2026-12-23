@@ -370,7 +370,7 @@ export class StateManager extends Signalable {
 
         // Same hazard as getKillZonePathWeight(): the cookie may be missing on a cookie-less
         // headless render, and `opacity: NaN%` is simply dropped by the browser - rendering
-        // unkilled enemies fully opaque. Fall back to the default map.js first sets it to.
+        // unkilled enemies fully opaque. Fall back to the default map.ts first sets it to.
         return isNaN(opacity) ? 50 : opacity;
     }
 
@@ -534,7 +534,7 @@ export class StateManager extends Signalable {
         let zoomSpeed = parseInt(Cookies.get('map_zoom_speed'));
 
         // The cookie may be missing; fall back to the same default used when it's first set
-        // (see map.js/mapsettings.blade.php) rather than returning NaN.
+        // (see map.ts/mapsettings.blade.php) rather than returning NaN.
         return isNaN(zoomSpeed) ? 50 : zoomSpeed;
     }
 
