@@ -10,7 +10,7 @@
 // 25-man enabled).
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../../inlinecode.ts';
-import {CommonDungeonRouteCreateDungeonDifficultySelect} from './dungeondifficultyselect.js';
+import {CommonDungeonRouteCreateDungeonDifficultySelect} from './dungeondifficultyselect.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

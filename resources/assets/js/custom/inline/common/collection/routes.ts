@@ -1,6 +1,6 @@
 import {InlineCode} from '../../inlinecode.ts';
 
-/** @typedef {import('../dungeonroute/picker.js').CommonDungeonRoutePickerResult} CommonDungeonRoutePickerResult */
+/** @typedef {import('../dungeonroute/picker.ts').CommonDungeonRoutePickerResult} CommonDungeonRoutePickerResult */
 
 /**
  @typedef {Object} CommonCollectionRoutesSection

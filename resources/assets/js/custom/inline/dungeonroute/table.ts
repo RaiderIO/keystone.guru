@@ -2,7 +2,7 @@ import type {Api, ColumnOptions} from 'datatables.net';
 import {isColorDark} from '../../colorutil.ts';
 import {AFFIX_ENCRYPTED, AFFIX_SHROUDED, EXPANSION_SHADOWLANDS, METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED, METRIC_TAG_MDT_COPY_VIEW, cookieDefaultAttributes} from '../../constants.ts';
 import {abbreviateNumber, getHandlebarsDefaultVariables} from '../../util.ts';
-import {CarouselHandler} from '../common/dungeonroute/handlers/carouselhandler.js';
+import {CarouselHandler} from '../common/dungeonroute/handlers/carouselhandler.ts';
 import {InlineCode} from '../inlinecode.ts';
 import {ThumbnailRefresh} from './discover/thumbnailrefresh.ts';
 import type {AnyTableView, TableViewColumn} from './tableview.ts';

@@ -17,7 +17,7 @@ import {refreshSelectPickers} from '../../../../selectpicker.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 globalThis.Handlebars = {templates: {composition_icon_option_template: () => ''}};
-// dungeondifficultyselect.js/dungeonstartselect.js/affixes.js/composition.js all call it as a bare global, which
+// dungeondifficultyselect.ts/dungeonstartselect.ts/affixes.ts/composition.js all call it as a bare global, which
 // bootstrap.ts puts on window in the browser
 globalThis.refreshSelectPickers = refreshSelectPickers;
 
@@ -90,7 +90,7 @@ describe('createroute.serialization', () => {
     });
 
     it('serializeForm_givenThreeAffixRowsClicked_submitsEveryClickedAffixGroup', () => {
-        // Arrange: an awakened season with 3 affix rows. affixes.js only moves the seasonal_index preset
+        // Arrange: an awakened season with 3 affix rows. affixes.ts only moves the seasonal_index preset
         // for an existing route - a new one submits the preset it rendered with.
         const form    = buildCreateRouteForm({
             gameVersion: 'retail',
@@ -335,10 +335,9 @@ describe('createroute.serialization', () => {
     });
 
     it('serializeForm_givenSpeedrunDungeonSwitchedToNonSpeedrun_clearsDifficultyInsteadOfSubmittingStaleValue', () => {
-        // Arrange: regression test for GitHub issue #3535. dungeondifficultyselect.js used to only hide
-        // the container on switch-away from a speedrun dungeon, leaving the select's stale options/
-        // selection in place, so the hidden <select> would still submit the stale value from the
-        // previously-selected dungeon. It now also clears the options.
+        // Arrange: dungeondifficultyselect.ts must also clear the select's options on switch-away from a
+        // speedrun dungeon: hiding the container alone leaves the selection in place, and the hidden
+        // <select> would still submit the value from the previously-selected dungeon.
         const form    = buildCreateRouteForm({
             gameVersion: 'classic',
             hasTeams: true,

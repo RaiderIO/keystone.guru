@@ -1,4 +1,4 @@
-import {DungeonStrip} from './dungeonstrip.js';
+import {DungeonStrip} from './dungeonstrip.ts';
 
 describe('DungeonStrip', () => {
     const messages = {

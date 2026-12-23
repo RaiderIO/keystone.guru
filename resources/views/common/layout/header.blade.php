@@ -36,7 +36,7 @@ $showExpansionNav         ??= true;
 $forceShrink              ??= false;
 $dungeonContextLinks      ??= null;
 // The map view passes false (not null - ??= would overwrite null) - its own #map_header wraps
-// this include, and a stray #site_header would make siteheader.js measure the wrong element.
+// this include, and a stray #site_header would make siteheader.ts measure the wrong element.
 $headerId                 ??= 'site_header';
 $skipLinkTarget           ??= 'main_content';
 $developerEntries         ??= [];

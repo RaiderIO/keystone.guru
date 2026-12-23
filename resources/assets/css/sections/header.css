@@ -1,5 +1,5 @@
 /* The site header: one sticky wrapper whose bars stack in normal flow.
-   Shrinking is a single class toggle on the wrapper (see siteheader.js) —
+   Shrinking is a single class toggle on the wrapper (see siteheader.ts) —
    no fixed-top bars, no hardcoded top offsets, no JS-managed spacer. */
 .ksg-header {
     position: sticky;
@@ -43,7 +43,7 @@
 /* Seasonless dungeon strip: a readout naming the selected (or hovered/focused) dungeon, then the chips in
    two column-flowing rows per group, raids pushed to the far right. Two rows of chips fill the band's
    height in either header state, so the chips scale with it. Where the list is wider than the strip
-   (siteheader.js measures it) it clips, trades the group names for group icons and offers the "All" flyout. */
+   (siteheader.ts measures it) it clips, trades the group names for group icons and offers the "All" flyout. */
 .dungeon_strip {
     --dungeon-strip-chip-height: 2.625rem;
     --dungeon-strip-chip-min-width: 3.5rem;
@@ -222,7 +222,7 @@
 
 /* Padded on every side and pulled back out by the same amount horizontally: the chips stay put, while a focus
    ring around an edge chip lands inside the clipped box instead of being cut off. Clipped rather than hidden: a
-   hidden box scrolls itself to a focused chip, so dungeonstrip.js would find it in view and not unfold the strip,
+   hidden box scrolls itself to a focused chip, so dungeonstrip.ts would find it in view and not unfold the strip,
    and the strip would stay scrolled after focus left. */
 .dungeon_strip_groups {
     display: flex;

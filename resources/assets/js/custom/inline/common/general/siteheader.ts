@@ -1,6 +1,6 @@
 import {InlineCode} from '../../inlinecode.ts';
-import {DungeonSheet} from './dungeonsheet.js';
-import {DungeonStrip} from './dungeonstrip.js';
+import {DungeonSheet} from './dungeonsheet.ts';
+import {DungeonStrip} from './dungeonstrip.ts';
 
 /**
  * Decides if the header should be shrunk for the given scroll position.

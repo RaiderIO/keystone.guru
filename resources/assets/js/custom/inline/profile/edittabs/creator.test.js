@@ -3,7 +3,7 @@
 // `_inlineManager`; the route picker drawer is a stub that only records what
 // it is told.
 // ---------------------------------------------------------------------------
-import {CommonFormsOrderedSelect} from '../../common/forms/orderedselect.js';
+import {CommonFormsOrderedSelect} from '../../common/forms/orderedselect.ts';
 import {PickerDungeonRoute} from '../../common/dungeonroute/pickerdungeonroute.js';
 import {ProfileEditTabsCreator} from './creator.ts';
 

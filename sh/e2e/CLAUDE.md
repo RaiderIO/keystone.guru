@@ -12,7 +12,7 @@ anything in the create-route path (dungeon select, difficulty select, start sele
 composition, the game version switcher) to catch regressions a unit test would miss.
 
 It also runs a **bonus, non-fatal probe** at the end that reproduces the "stale difficulty"
-bug tracked in issue #3535: `dungeondifficultyselect.js` only *hides* the difficulty container
+bug tracked in issue #3535: `dungeondifficultyselect.ts` only *hides* the difficulty container
 when you switch from a speedrun dungeon to a non-speedrun one - it never clears the underlying
 `<select>`'s options/value - so the hidden select still submits its last value. The probe prints
 what `new FormData(form)` would actually submit in that situation.

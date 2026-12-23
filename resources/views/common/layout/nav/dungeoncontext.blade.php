@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
  *
  * The desktop dungeon context is a strip of image cards and chips that cannot lay out at phone widths, so it
  * is hidden below `lg`. This bottom sheet carries the same selection, the same per-page links and the same
- * upcoming-season entry, with the game version switch on top. siteheader.js moves it to the end of <body>:
+ * upcoming-season entry, with the game version switch on top. siteheader.ts moves it to the end of <body>:
  * the sticky header is a stacking context, and Bootstrap's backdrop would otherwise cover the sheet.
  *
  * @var GameVersion                              $gameVersion

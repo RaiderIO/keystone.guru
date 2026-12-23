@@ -498,10 +498,10 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
 
             $dungeonRoute = $this->findCreatedRoute($dungeon, $user);
             $this->assertNotNull($dungeonRoute);
-            // Regression test for GitHub issue #3535: dungeondifficultyselect.js now clears the select's stale
-            // value on switch-away, and DungeonRouteSaveService::resolveDungeonDifficulty() discards any
-            // submitted difficulty for a non-speedrun dungeon as defense in depth, so no stale difficulty
-            // left over from a previously-selected speedrun dungeon survives onto this route.
+            // dungeondifficultyselect.ts clears the select's stale value on switch-away, and
+            // DungeonRouteSaveService::resolveDungeonDifficulty() discards any submitted difficulty for a
+            // non-speedrun dungeon as defense in depth, so no stale difficulty left over from a
+            // previously-selected speedrun dungeon survives onto this route.
             $this->assertNull($dungeonRoute->getRawOriginal('dungeon_difficulty'));
         } finally {
             $dungeonRoute?->delete();

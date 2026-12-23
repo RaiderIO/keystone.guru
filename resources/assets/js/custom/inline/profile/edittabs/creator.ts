@@ -1,4 +1,4 @@
-import type {CommonDungeonRoutePickerResult} from '../../common/dungeonroute/picker.js';
+import type {CommonDungeonRoutePickerResult} from '../../common/dungeonroute/picker.ts';
 import {InlineCode} from '../../inlinecode.ts';
 
 export interface ProfileEditTabsCreatorOptions {

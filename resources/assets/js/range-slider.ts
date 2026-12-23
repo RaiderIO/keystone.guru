@@ -16,7 +16,7 @@
 // <div class="range-slider"> for noUiSlider to own, and keeps the <input>'s
 // value in sync as the exact "from;to" / "from" string every consumer
 // already reads via .val() (form serialization, SearchFilterInput.getValue(),
-// simulate.js._getData(), cookie persistence, etc.) - no blade changes needed.
+// simulate.ts._getData(), cookie persistence, etc.) - no blade changes needed.
 //
 // Two behavioural details that mirror ion-rangeslider exactly, not
 // incidentally:
@@ -29,7 +29,7 @@
 //     (e.g. a search re-fetch) every time a filter's setValue() restores a
 //     value from a URL param/cookie.
 //   - the `change` handler also triggers a native DOM `change` event on the
-//     input, not just `.val()`: simulate.js persists slider state purely via
+//     input, not just `.val()`: simulate.ts persists slider state purely via
 //     `$('#simulate_x').on('change', ...)`, with no `onFinish` at all, so a
 //     `.val()`-only sync would silently break that persistence.
 // ---------------------------------------------------------------------------
@@ -129,7 +129,7 @@ $.fn.rangeSlider = function (options: RangeSliderOptions) {
 
         // When the caller doesn't pass from/to at all, fall back to the input's
         // existing value as the start position (mirrors ion-rangeslider): e.g.
-        // admin/npchealth/edit.js and simulate.js pre-fill the input from a
+        // admin/npchealth/edit.ts and simulate.ts pre-fill the input from a
         // cookie, then init with no `from`, relying on that value being read.
         let [initialFrom, initialTo] = [settings.from, settings.to];
         if (initialFrom === undefined && initialTo === undefined) {

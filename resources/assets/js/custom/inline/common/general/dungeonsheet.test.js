@@ -1,4 +1,4 @@
-import {DungeonSheet} from './dungeonsheet.js';
+import {DungeonSheet} from './dungeonsheet.ts';
 
 describe('DungeonSheet.rowMatches', () => {
     it.each([

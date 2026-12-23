@@ -1,4 +1,4 @@
-import {CommonDungeonRouteReport} from './report.js';
+import {CommonDungeonRouteReport} from './report.ts';
 globalThis.$ = globalThis.jQuery = require('jquery');
 
 describe('CommonDungeonRouteReport._submitDungeonRouteUserReport', () => {

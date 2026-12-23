@@ -1,4 +1,4 @@
-import {CarouselHandler} from '../dungeonroute/handlers/carouselhandler.js';
+import {CarouselHandler} from '../dungeonroute/handlers/carouselhandler.ts';
 import {SearchHandler} from './searchhandler.ts';
 import type {SearchHandlerOptions, SearchHandlerSearchOptions} from './searchhandler.ts';
 

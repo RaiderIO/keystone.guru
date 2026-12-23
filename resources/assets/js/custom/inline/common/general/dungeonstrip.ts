@@ -1,4 +1,4 @@
-import {DungeonSheet} from './dungeonsheet.js';
+import {DungeonSheet} from './dungeonsheet.ts';
 
 /**
  * The seasonless dungeon strip in the header: the readout names whichever chip is hovered or focused, and

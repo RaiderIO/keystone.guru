@@ -1,6 +1,6 @@
 import {getHandlebarsDefaultVariables} from '../../../util.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
-import {DrawerDialog} from '../drawer/drawerdialog.js';
+import {DrawerDialog} from '../drawer/drawerdialog.ts';
 
 /**
  @typedef {Object} CommonDungeonRoutePickerOptions

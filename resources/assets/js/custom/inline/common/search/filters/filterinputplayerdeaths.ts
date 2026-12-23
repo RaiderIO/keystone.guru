@@ -1,4 +1,4 @@
-import {PlayerDeathsHandler} from '../../dungeonroute/handlers/playerdeathshandler.js';
+import {PlayerDeathsHandler} from '../../dungeonroute/handlers/playerdeathshandler.ts';
 import {SearchFilterInput} from './filterinput.ts';
 
 export class SearchFilterPlayerDeaths extends SearchFilterInput {

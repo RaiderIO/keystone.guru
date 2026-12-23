@@ -225,40 +225,40 @@ import type * as inlineAdminToolsTelemetry from '../custom/inline/admin/tools/te
 import type * as inlineBaseSearchinlinebase from '../custom/inline/base/searchinlinebase.ts';
 import type * as inlineBaseSearchinlineheatmapbase from '../custom/inline/base/searchinlineheatmapbase.ts';
 import type * as inlineCollectionView from '../custom/inline/collection/view.ts';
-import type * as inlineCommonCollectionAddToCollection from '../custom/inline/common/collection/addtocollection.js';
-import type * as inlineCommonCollectionAddToCollectionrow from '../custom/inline/common/collection/addtocollectionrow.js';
-import type * as inlineCommonCollectionDetails from '../custom/inline/common/collection/details.js';
-import type * as inlineCommonCollectionPublishRoutesConfirm from '../custom/inline/common/collection/publishroutesconfirm.js';
-import type * as inlineCommonCollectionRoutes from '../custom/inline/common/collection/routes.js';
-import type * as inlineCommonDrawerDrawerdialog from '../custom/inline/common/drawer/drawerdialog.js';
-import type * as inlineCommonDungeonRouteCoverageAffixGroup from '../custom/inline/common/dungeonroute/coverage/affixgroup.js';
-import type * as inlineCommonDungeonRouteCreateDungeonDifficultySelect from '../custom/inline/common/dungeonroute/create/dungeondifficultyselect.js';
-import type * as inlineCommonDungeonRouteCreateDungeonStartSelect from '../custom/inline/common/dungeonroute/create/dungeonstartselect.js';
-import type * as inlineCommonDungeonrouteHandlersCarouselhandler from '../custom/inline/common/dungeonroute/handlers/carouselhandler.js';
-import type * as inlineCommonDungeonrouteHandlersItemlevelhandler from '../custom/inline/common/dungeonroute/handlers/itemlevelhandler.js';
-import type * as inlineCommonDungeonrouteHandlersKeylevelhandler from '../custom/inline/common/dungeonroute/handlers/keylevelhandler.js';
-import type * as inlineCommonDungeonrouteHandlersMinsamplesrequiredhandler from '../custom/inline/common/dungeonroute/handlers/minsamplesrequiredhandler.js';
-import type * as inlineCommonDungeonrouteHandlersPlayerdeathshandler from '../custom/inline/common/dungeonroute/handlers/playerdeathshandler.js';
-import type * as inlineCommonDungeonRoutePicker from '../custom/inline/common/dungeonroute/picker.js';
+import type * as inlineCommonCollectionAddToCollection from '../custom/inline/common/collection/addtocollection.ts';
+import type * as inlineCommonCollectionAddToCollectionrow from '../custom/inline/common/collection/addtocollectionrow.ts';
+import type * as inlineCommonCollectionDetails from '../custom/inline/common/collection/details.ts';
+import type * as inlineCommonCollectionPublishRoutesConfirm from '../custom/inline/common/collection/publishroutesconfirm.ts';
+import type * as inlineCommonCollectionRoutes from '../custom/inline/common/collection/routes.ts';
+import type * as inlineCommonDrawerDrawerdialog from '../custom/inline/common/drawer/drawerdialog.ts';
+import type * as inlineCommonDungeonRouteCoverageAffixGroup from '../custom/inline/common/dungeonroute/coverage/affixgroup.ts';
+import type * as inlineCommonDungeonRouteCreateDungeonDifficultySelect from '../custom/inline/common/dungeonroute/create/dungeondifficultyselect.ts';
+import type * as inlineCommonDungeonRouteCreateDungeonStartSelect from '../custom/inline/common/dungeonroute/create/dungeonstartselect.ts';
+import type * as inlineCommonDungeonrouteHandlersCarouselhandler from '../custom/inline/common/dungeonroute/handlers/carouselhandler.ts';
+import type * as inlineCommonDungeonrouteHandlersItemlevelhandler from '../custom/inline/common/dungeonroute/handlers/itemlevelhandler.ts';
+import type * as inlineCommonDungeonrouteHandlersKeylevelhandler from '../custom/inline/common/dungeonroute/handlers/keylevelhandler.ts';
+import type * as inlineCommonDungeonrouteHandlersMinsamplesrequiredhandler from '../custom/inline/common/dungeonroute/handlers/minsamplesrequiredhandler.ts';
+import type * as inlineCommonDungeonrouteHandlersPlayerdeathshandler from '../custom/inline/common/dungeonroute/handlers/playerdeathshandler.ts';
+import type * as inlineCommonDungeonRoutePicker from '../custom/inline/common/dungeonroute/picker.ts';
 import type * as inlineCommonDungeonRoutePickerdungeonroute from '../custom/inline/common/dungeonroute/pickerdungeonroute.js';
-import type * as inlineCommonDungeonRoutePublish from '../custom/inline/common/dungeonroute/publish.js';
-import type * as inlineCommonDungeonRouteReport from '../custom/inline/common/dungeonroute/report.js';
-import type * as inlineCommonDungeonRouteShare from '../custom/inline/common/dungeonroute/share.js';
-import type * as inlineCommonDungeonRouteSimulate from '../custom/inline/common/dungeonroute/simulate.js';
-import type * as inlineCommonFormsAuthForm from '../custom/inline/common/forms/authform.js';
-import type * as inlineCommonFormsCreateBase from '../custom/inline/common/forms/createbase.js';
-import type * as inlineCommonFormsCreateRoute from '../custom/inline/common/forms/createroute.js';
-import type * as inlineCommonFormsCreateRouteTemporary from '../custom/inline/common/forms/createroutetemporary.js';
-import type * as inlineCommonFormsMdtImport from '../custom/inline/common/forms/mdtimport.js';
-import type * as inlineCommonFormsModalSwap from '../custom/inline/common/forms/modalswap.js';
-import type * as inlineCommonFormsOrderedSelect from '../custom/inline/common/forms/orderedselect.js';
-import type * as inlineCommonFormsPasswordInput from '../custom/inline/common/forms/passwordinput.js';
-import type * as inlineCommonFormsSharedLevelSliderInitializer from '../custom/inline/common/forms/shared/levelSliderInitializer.js';
-import type * as inlineCommonGeneralDungeonsheet from '../custom/inline/common/general/dungeonsheet.js';
-import type * as inlineCommonGeneralDungeonstrip from '../custom/inline/common/general/dungeonstrip.js';
+import type * as inlineCommonDungeonRoutePublish from '../custom/inline/common/dungeonroute/publish.ts';
+import type * as inlineCommonDungeonRouteReport from '../custom/inline/common/dungeonroute/report.ts';
+import type * as inlineCommonDungeonRouteShare from '../custom/inline/common/dungeonroute/share.ts';
+import type * as inlineCommonDungeonRouteSimulate from '../custom/inline/common/dungeonroute/simulate.ts';
+import type * as inlineCommonFormsAuthForm from '../custom/inline/common/forms/authform.ts';
+import type * as inlineCommonFormsCreateBase from '../custom/inline/common/forms/createbase.ts';
+import type * as inlineCommonFormsCreateRoute from '../custom/inline/common/forms/createroute.ts';
+import type * as inlineCommonFormsCreateRouteTemporary from '../custom/inline/common/forms/createroutetemporary.ts';
+import type * as inlineCommonFormsMdtImport from '../custom/inline/common/forms/mdtimport.ts';
+import type * as inlineCommonFormsModalSwap from '../custom/inline/common/forms/modalswap.ts';
+import type * as inlineCommonFormsOrderedSelect from '../custom/inline/common/forms/orderedselect.ts';
+import type * as inlineCommonFormsPasswordInput from '../custom/inline/common/forms/passwordinput.ts';
+import type * as inlineCommonFormsSharedLevelSliderInitializer from '../custom/inline/common/forms/shared/levelSliderInitializer.ts';
+import type * as inlineCommonGeneralDungeonsheet from '../custom/inline/common/general/dungeonsheet.ts';
+import type * as inlineCommonGeneralDungeonstrip from '../custom/inline/common/general/dungeonstrip.ts';
 import type * as inlineCommonGeneralMenuItemsAnchor from '../custom/inline/common/general/menuitemsanchor.js';
-import type * as inlineCommonGeneralSiteHeader from '../custom/inline/common/general/siteheader.js';
-import type * as inlineCommonGroupAffixes from '../custom/inline/common/group/affixes.js';
+import type * as inlineCommonGeneralSiteHeader from '../custom/inline/common/general/siteheader.ts';
+import type * as inlineCommonGroupAffixes from '../custom/inline/common/group/affixes.ts';
 import type * as inlineCommonGroupComposition from '../custom/inline/common/group/composition.js';
 import type * as inlineCommonMapsAdminEditSidebar from '../custom/inline/common/maps/admineditsidebar.js';
 import type * as inlineCommonMapsCombatLogRouteEnemyFailures from '../custom/inline/common/maps/combatlogrouteenemyfailures.js';
@@ -287,8 +287,8 @@ import type * as inlineCommonMapsMap from '../custom/inline/common/maps/map.js';
 import type * as inlineCommonMapsRouteLegend from '../custom/inline/common/maps/routelegend.js';
 import type * as inlineCommonMapsSidebar from '../custom/inline/common/maps/sidebar.js';
 import type * as inlineCommonMapsSidebarnavigation from '../custom/inline/common/maps/sidebarnavigation.js';
-import type * as inlineCommonModalMappingVersion from '../custom/inline/common/modal/mappingversion.js';
-import type * as inlineCommonModalMdtImportOverwrite from '../custom/inline/common/modal/mdtimportoverwrite.js';
+import type * as inlineCommonModalMappingVersion from '../custom/inline/common/modal/mappingversion.ts';
+import type * as inlineCommonModalMdtImportOverwrite from '../custom/inline/common/modal/mdtimportoverwrite.ts';
 import type * as inlineCommonSearchFiltersFilter from '../custom/inline/common/search/filters/filter.ts';
 import type * as inlineCommonSearchFiltersFilterexcludedenemies from '../custom/inline/common/search/filters/filterexcludedenemies.ts';
 import type * as inlineCommonSearchFiltersFilterimageselect from '../custom/inline/common/search/filters/filterimageselect.ts';
@@ -327,7 +327,7 @@ import type * as inlineCommonSearchSearchhandlerdungeonroutepicker from '../cust
 import type * as inlineCommonSearchSearchhandlerdungeonroutesearch from '../custom/inline/common/search/searchhandlerdungeonroutesearch.ts';
 import type * as inlineCommonSearchSearchhandlerheatmap from '../custom/inline/common/search/searchhandlerheatmap.ts';
 import type * as inlineCommonSearchSearchparams from '../custom/inline/common/search/searchparams.ts';
-import type * as inlineCommonTagTagManager from '../custom/inline/common/tag/tagmanager.js';
+import type * as inlineCommonTagTagManager from '../custom/inline/common/tag/tagmanager.ts';
 import type * as inlineDungeonRouteDiscoverDiscover from '../custom/inline/dungeonroute/discover/discover.ts';
 import type * as inlineDungeonRouteDiscoverSearchLoadMore from '../custom/inline/dungeonroute/discover/searchloadmore.ts';
 import type * as inlineDungeonrouteDiscoverThumbnailrefresh from '../custom/inline/dungeonroute/discover/thumbnailrefresh.ts';
@@ -1552,63 +1552,63 @@ declare global {
     var CollectionView: typeof inlineCollectionView.CollectionView;
     type CollectionView = inlineCollectionView.CollectionView;
 
-    // inline/common/collection/addtocollection.js
+    // inline/common/collection/addtocollection.ts
     var CommonCollectionAddToCollection: typeof inlineCommonCollectionAddToCollection.CommonCollectionAddToCollection;
     type CommonCollectionAddToCollection = inlineCommonCollectionAddToCollection.CommonCollectionAddToCollection;
 
-    // inline/common/collection/addtocollectionrow.js
+    // inline/common/collection/addtocollectionrow.ts
     var AddToCollectionRow: typeof inlineCommonCollectionAddToCollectionrow.AddToCollectionRow;
     type AddToCollectionRow = inlineCommonCollectionAddToCollectionrow.AddToCollectionRow;
 
-    // inline/common/collection/details.js
+    // inline/common/collection/details.ts
     var CommonCollectionDetails: typeof inlineCommonCollectionDetails.CommonCollectionDetails;
     type CommonCollectionDetails = inlineCommonCollectionDetails.CommonCollectionDetails;
 
-    // inline/common/collection/publishroutesconfirm.js
+    // inline/common/collection/publishroutesconfirm.ts
     var CommonCollectionPublishRoutesConfirm: typeof inlineCommonCollectionPublishRoutesConfirm.CommonCollectionPublishRoutesConfirm;
     type CommonCollectionPublishRoutesConfirm = inlineCommonCollectionPublishRoutesConfirm.CommonCollectionPublishRoutesConfirm;
 
-    // inline/common/collection/routes.js
+    // inline/common/collection/routes.ts
     var CommonCollectionRoutes: typeof inlineCommonCollectionRoutes.CommonCollectionRoutes;
     type CommonCollectionRoutes = inlineCommonCollectionRoutes.CommonCollectionRoutes;
 
-    // inline/common/drawer/drawerdialog.js
+    // inline/common/drawer/drawerdialog.ts
     var DrawerDialog: typeof inlineCommonDrawerDrawerdialog.DrawerDialog;
     type DrawerDialog = inlineCommonDrawerDrawerdialog.DrawerDialog;
 
-    // inline/common/dungeonroute/coverage/affixgroup.js
+    // inline/common/dungeonroute/coverage/affixgroup.ts
     var CommonDungeonRouteCoverageAffixGroup: typeof inlineCommonDungeonRouteCoverageAffixGroup.CommonDungeonRouteCoverageAffixGroup;
     type CommonDungeonRouteCoverageAffixGroup = inlineCommonDungeonRouteCoverageAffixGroup.CommonDungeonRouteCoverageAffixGroup;
 
-    // inline/common/dungeonroute/create/dungeondifficultyselect.js
+    // inline/common/dungeonroute/create/dungeondifficultyselect.ts
     var CommonDungeonRouteCreateDungeonDifficultySelect: typeof inlineCommonDungeonRouteCreateDungeonDifficultySelect.CommonDungeonRouteCreateDungeonDifficultySelect;
     type CommonDungeonRouteCreateDungeonDifficultySelect = inlineCommonDungeonRouteCreateDungeonDifficultySelect.CommonDungeonRouteCreateDungeonDifficultySelect;
 
-    // inline/common/dungeonroute/create/dungeonstartselect.js
+    // inline/common/dungeonroute/create/dungeonstartselect.ts
     var CommonDungeonRouteCreateDungeonStartSelect: typeof inlineCommonDungeonRouteCreateDungeonStartSelect.CommonDungeonRouteCreateDungeonStartSelect;
     type CommonDungeonRouteCreateDungeonStartSelect = inlineCommonDungeonRouteCreateDungeonStartSelect.CommonDungeonRouteCreateDungeonStartSelect;
 
-    // inline/common/dungeonroute/handlers/carouselhandler.js
+    // inline/common/dungeonroute/handlers/carouselhandler.ts
     var CarouselHandler: typeof inlineCommonDungeonrouteHandlersCarouselhandler.CarouselHandler;
     type CarouselHandler = inlineCommonDungeonrouteHandlersCarouselhandler.CarouselHandler;
 
-    // inline/common/dungeonroute/handlers/itemlevelhandler.js
+    // inline/common/dungeonroute/handlers/itemlevelhandler.ts
     var ItemLevelHandler: typeof inlineCommonDungeonrouteHandlersItemlevelhandler.ItemLevelHandler;
     type ItemLevelHandler = inlineCommonDungeonrouteHandlersItemlevelhandler.ItemLevelHandler;
 
-    // inline/common/dungeonroute/handlers/keylevelhandler.js
+    // inline/common/dungeonroute/handlers/keylevelhandler.ts
     var KeyLevelHandler: typeof inlineCommonDungeonrouteHandlersKeylevelhandler.KeyLevelHandler;
     type KeyLevelHandler = inlineCommonDungeonrouteHandlersKeylevelhandler.KeyLevelHandler;
 
-    // inline/common/dungeonroute/handlers/minsamplesrequiredhandler.js
+    // inline/common/dungeonroute/handlers/minsamplesrequiredhandler.ts
     var MinSamplesRequiredHandler: typeof inlineCommonDungeonrouteHandlersMinsamplesrequiredhandler.MinSamplesRequiredHandler;
     type MinSamplesRequiredHandler = inlineCommonDungeonrouteHandlersMinsamplesrequiredhandler.MinSamplesRequiredHandler;
 
-    // inline/common/dungeonroute/handlers/playerdeathshandler.js
+    // inline/common/dungeonroute/handlers/playerdeathshandler.ts
     var PlayerDeathsHandler: typeof inlineCommonDungeonrouteHandlersPlayerdeathshandler.PlayerDeathsHandler;
     type PlayerDeathsHandler = inlineCommonDungeonrouteHandlersPlayerdeathshandler.PlayerDeathsHandler;
 
-    // inline/common/dungeonroute/picker.js
+    // inline/common/dungeonroute/picker.ts
     var CommonDungeonRoutePicker: typeof inlineCommonDungeonRoutePicker.CommonDungeonRoutePicker;
     type CommonDungeonRoutePicker = inlineCommonDungeonRoutePicker.CommonDungeonRoutePicker;
 
@@ -1616,63 +1616,63 @@ declare global {
     var PickerDungeonRoute: typeof inlineCommonDungeonRoutePickerdungeonroute.PickerDungeonRoute;
     type PickerDungeonRoute = inlineCommonDungeonRoutePickerdungeonroute.PickerDungeonRoute;
 
-    // inline/common/dungeonroute/publish.js
+    // inline/common/dungeonroute/publish.ts
     var CommonDungeonRoutePublish: typeof inlineCommonDungeonRoutePublish.CommonDungeonRoutePublish;
     type CommonDungeonRoutePublish = inlineCommonDungeonRoutePublish.CommonDungeonRoutePublish;
 
-    // inline/common/dungeonroute/report.js
+    // inline/common/dungeonroute/report.ts
     var CommonDungeonRouteReport: typeof inlineCommonDungeonRouteReport.CommonDungeonRouteReport;
     type CommonDungeonRouteReport = inlineCommonDungeonRouteReport.CommonDungeonRouteReport;
 
-    // inline/common/dungeonroute/share.js
+    // inline/common/dungeonroute/share.ts
     var CommonDungeonRouteShare: typeof inlineCommonDungeonRouteShare.CommonDungeonRouteShare;
     type CommonDungeonRouteShare = inlineCommonDungeonRouteShare.CommonDungeonRouteShare;
 
-    // inline/common/dungeonroute/simulate.js
+    // inline/common/dungeonroute/simulate.ts
     var CommonDungeonRouteSimulate: typeof inlineCommonDungeonRouteSimulate.CommonDungeonRouteSimulate;
     type CommonDungeonRouteSimulate = inlineCommonDungeonRouteSimulate.CommonDungeonRouteSimulate;
 
-    // inline/common/forms/authform.js
+    // inline/common/forms/authform.ts
     var CommonFormsAuthForm: typeof inlineCommonFormsAuthForm.CommonFormsAuthForm;
     type CommonFormsAuthForm = inlineCommonFormsAuthForm.CommonFormsAuthForm;
 
-    // inline/common/forms/createbase.js
+    // inline/common/forms/createbase.ts
     var CommonFormsCreateBase: typeof inlineCommonFormsCreateBase.CommonFormsCreateBase;
     type CommonFormsCreateBase = inlineCommonFormsCreateBase.CommonFormsCreateBase;
 
-    // inline/common/forms/createroute.js
+    // inline/common/forms/createroute.ts
     var CommonFormsCreateRoute: typeof inlineCommonFormsCreateRoute.CommonFormsCreateRoute;
     type CommonFormsCreateRoute = inlineCommonFormsCreateRoute.CommonFormsCreateRoute;
 
-    // inline/common/forms/createroutetemporary.js
+    // inline/common/forms/createroutetemporary.ts
     var CommonFormsCreateRouteTemporary: typeof inlineCommonFormsCreateRouteTemporary.CommonFormsCreateRouteTemporary;
     type CommonFormsCreateRouteTemporary = inlineCommonFormsCreateRouteTemporary.CommonFormsCreateRouteTemporary;
 
-    // inline/common/forms/mdtimport.js
+    // inline/common/forms/mdtimport.ts
     var CommonFormsMdtImport: typeof inlineCommonFormsMdtImport.CommonFormsMdtImport;
     type CommonFormsMdtImport = inlineCommonFormsMdtImport.CommonFormsMdtImport;
 
-    // inline/common/forms/modalswap.js
+    // inline/common/forms/modalswap.ts
     var CommonFormsModalSwap: typeof inlineCommonFormsModalSwap.CommonFormsModalSwap;
     type CommonFormsModalSwap = inlineCommonFormsModalSwap.CommonFormsModalSwap;
 
-    // inline/common/forms/orderedselect.js
+    // inline/common/forms/orderedselect.ts
     var CommonFormsOrderedSelect: typeof inlineCommonFormsOrderedSelect.CommonFormsOrderedSelect;
     type CommonFormsOrderedSelect = inlineCommonFormsOrderedSelect.CommonFormsOrderedSelect;
 
-    // inline/common/forms/passwordinput.js
+    // inline/common/forms/passwordinput.ts
     var CommonFormsPasswordInput: typeof inlineCommonFormsPasswordInput.CommonFormsPasswordInput;
     type CommonFormsPasswordInput = inlineCommonFormsPasswordInput.CommonFormsPasswordInput;
 
-    // inline/common/forms/shared/levelSliderInitializer.js
+    // inline/common/forms/shared/levelSliderInitializer.ts
     var LevelSliderInitializer: typeof inlineCommonFormsSharedLevelSliderInitializer.LevelSliderInitializer;
     type LevelSliderInitializer = inlineCommonFormsSharedLevelSliderInitializer.LevelSliderInitializer;
 
-    // inline/common/general/dungeonsheet.js
+    // inline/common/general/dungeonsheet.ts
     var DungeonSheet: typeof inlineCommonGeneralDungeonsheet.DungeonSheet;
     type DungeonSheet = inlineCommonGeneralDungeonsheet.DungeonSheet;
 
-    // inline/common/general/dungeonstrip.js
+    // inline/common/general/dungeonstrip.ts
     var DungeonStrip: typeof inlineCommonGeneralDungeonstrip.DungeonStrip;
     type DungeonStrip = inlineCommonGeneralDungeonstrip.DungeonStrip;
 
@@ -1680,7 +1680,7 @@ declare global {
     var CommonGeneralMenuItemsAnchor: typeof inlineCommonGeneralMenuItemsAnchor.CommonGeneralMenuItemsAnchor;
     type CommonGeneralMenuItemsAnchor = inlineCommonGeneralMenuItemsAnchor.CommonGeneralMenuItemsAnchor;
 
-    // inline/common/general/siteheader.js
+    // inline/common/general/siteheader.ts
     var shouldShrinkHeader: typeof inlineCommonGeneralSiteHeader.shouldShrinkHeader;
     var calculateNavbarCollapseMaxHeight: typeof inlineCommonGeneralSiteHeader.calculateNavbarCollapseMaxHeight;
     var HEADER_IMAGE_FALLBACK_SRC: typeof inlineCommonGeneralSiteHeader.HEADER_IMAGE_FALLBACK_SRC;
@@ -1689,7 +1689,7 @@ declare global {
     var CommonGeneralSiteHeader: typeof inlineCommonGeneralSiteHeader.CommonGeneralSiteHeader;
     type CommonGeneralSiteHeader = inlineCommonGeneralSiteHeader.CommonGeneralSiteHeader;
 
-    // inline/common/group/affixes.js
+    // inline/common/group/affixes.ts
     var CommonGroupAffixes: typeof inlineCommonGroupAffixes.CommonGroupAffixes;
     type CommonGroupAffixes = inlineCommonGroupAffixes.CommonGroupAffixes;
 
@@ -1805,11 +1805,11 @@ declare global {
     var SidebarNavigation: typeof inlineCommonMapsSidebarnavigation.SidebarNavigation;
     type SidebarNavigation = inlineCommonMapsSidebarnavigation.SidebarNavigation;
 
-    // inline/common/modal/mappingversion.js
+    // inline/common/modal/mappingversion.ts
     var CommonModalMappingVersion: typeof inlineCommonModalMappingVersion.CommonModalMappingVersion;
     type CommonModalMappingVersion = inlineCommonModalMappingVersion.CommonModalMappingVersion;
 
-    // inline/common/modal/mdtimportoverwrite.js
+    // inline/common/modal/mdtimportoverwrite.ts
     var CommonModalMdtImportOverwrite: typeof inlineCommonModalMdtImportOverwrite.CommonModalMdtImportOverwrite;
     type CommonModalMdtImportOverwrite = inlineCommonModalMdtImportOverwrite.CommonModalMdtImportOverwrite;
 
@@ -1965,7 +1965,7 @@ declare global {
     var SearchParams: typeof inlineCommonSearchSearchparams.SearchParams;
     type SearchParams = inlineCommonSearchSearchparams.SearchParams;
 
-    // inline/common/tag/tagmanager.js
+    // inline/common/tag/tagmanager.ts
     var CommonTagTagManager: typeof inlineCommonTagTagManager.CommonTagTagManager;
     type CommonTagTagManager = inlineCommonTagTagManager.CommonTagTagManager;
 
