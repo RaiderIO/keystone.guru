@@ -63,6 +63,19 @@ describe('beforeSend of the Sentry browser snippet', () => {
     it('beforeSend_givenAnErrorWithoutAStack_dropsTheError', () => {
         expect(beforeSend({exception: {values: [{type: 'Error', value: 'no stack'}]}})).toBeNull();
     });
+
+    it('beforeSend_givenAPageStuckInALoop_reportsOnlyTheFirstFiveErrorsOfOurs', () => {
+        // Arrange: errors that are not ours must not use up the limit
+        const foreign = Array.from({length: 20}, () => errorEvent('https://ads.example.net/ad.js'));
+        const ours = Array.from({length: 20}, () => errorEvent(`${ASSETS_ORIGIN}/compiled/${REVISION}/js/app-${REVISION}.js`));
+
+        // Act
+        const reported = [...foreign, ...ours].filter(event => beforeSend(event) !== null);
+
+        // Assert
+        expect(reported).toEqual(ours.slice(0, 5));
+        expect(reported).toHaveLength(5);
+    });
 });
 
 /**

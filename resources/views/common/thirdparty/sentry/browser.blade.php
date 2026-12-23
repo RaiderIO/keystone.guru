@@ -57,8 +57,13 @@ use App\Http\View\Composers\SentryBrowserComposer;
 
             config.allowUrls = ownOrigins;
             config.denyUrls = [/^(chrome|moz|safari|safari-web|ms-browser)-extension:\/\//];
+            <?php
+            // sampleRate lowers the share that is sent, not the amount: without a limit, one page stuck in a loop of
+            // changing errors can use up the organization's monthly quota, which the server errors share.
+            ?>
+            let eventsLeft = 5;
             config.beforeSend = function (event) {
-                if (!isFromOurBundles(event)) {
+                if (!isFromOurBundles(event) || eventsLeft-- <= 0) {
                     return null;
                 }
                 ['request', 'extra', 'tags', 'breadcrumbs'].forEach(part => scrub(event[part], 0));
