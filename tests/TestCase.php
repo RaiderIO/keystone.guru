@@ -11,6 +11,8 @@ use Illuminate\Contracts\Console\Kernel as ConsoleKernelContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Foundation\Testing\WithCachedConfig;
+use Illuminate\Foundation\Testing\WithCachedRoutes;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\PendingCommand;
@@ -26,6 +28,8 @@ abstract class TestCase extends BaseTestCase
     use DetectsLeakedRows;
     use Shutdown;
     use UsesParallelTestToken;
+    use WithCachedConfig;
+    use WithCachedRoutes;
 
     private const float WARN_TEST_DURATION_SECONDS = 1.0;
 
@@ -101,6 +105,8 @@ abstract class TestCase extends BaseTestCase
             $this->prepareParallelProcessEnvironment($parallelTestToken);
         }
 
+        // The first test of a process snapshots its config and routes in here, and every later application of that
+        // process boots from the snapshot: config changed ahead of this call would reach all of them.
         parent::setUp();
 
         $this->testStartTime = microtime(true);
