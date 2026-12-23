@@ -18,9 +18,6 @@ use Monolog\Level;
  * @method void getAccountCharactersUnknownRace(string $region, int $raceId)
  * @method void getAccountCharactersRegionRead(string $region, int $characterCount)
  * @method void getAccountCharactersEnd()
- * @method void getCharacterTimedRunsRequestFailed(int $userCharacterId, string $exceptionClass)
- * @method void getCharacterTimedRunsErrorStatus(int $userCharacterId, int $status)
- * @method void getCharacterTimedRunsLeftOut(int $userCharacterId, int $incompleteCount, int $otherCharacterCount)
  */
 #[LogEvent('getAccountCharactersStart', Level::Info)]
 #[LogEvent('getAccountCharactersRegionNotSupported', Level::Notice)]
@@ -33,9 +30,6 @@ use Monolog\Level;
 #[LogEvent('getAccountCharactersUnknownRace', Level::Warning)]
 #[LogEvent('getAccountCharactersRegionRead', Level::Debug)]
 #[LogEvent('getAccountCharactersEnd', Level::Info)]
-#[LogEvent('getCharacterTimedRunsRequestFailed', Level::Info)]
-#[LogEvent('getCharacterTimedRunsErrorStatus', Level::Info)]
-#[LogEvent('getCharacterTimedRunsLeftOut', Level::Info)]
 interface BattleNetProfileServiceLoggingInterface extends EventStructuredLoggingInterface
 {
 }

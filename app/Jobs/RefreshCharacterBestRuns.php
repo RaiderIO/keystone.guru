@@ -3,8 +3,8 @@
 namespace App\Jobs;
 
 use App\Jobs\Enums\QueueName;
-use App\Service\BattleNet\BattleNetBestRunsServiceInterface;
-use App\Service\BattleNet\Dtos\BestRunsPass;
+use App\Service\UserCharacter\Dtos\BestRunsPass;
+use App\Service\UserCharacter\UserCharacterBestRunsServiceInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -12,7 +12,7 @@ use Illuminate\Queue\InteractsWithQueue;
 
 /**
  * Refreshes the best timed Mythic+ runs of linked characters, one short batch at a time: each job queues the next one, so
- * the calls to Blizzard stay in a row whatever the number of characters. Running it twice only repeats reads.
+ * the calls to Raider.IO stay in a row whatever the number of characters. Running it twice only repeats reads.
  *
  * Not on the default queue: that has one worker in production, which also broadcasts live map edits.
  */
@@ -36,12 +36,12 @@ class RefreshCharacterBestRuns implements ShouldQueue
         $this->queue = QueueName::LongRunning->queueName();
     }
 
-    public function handle(BattleNetBestRunsServiceInterface $battleNetBestRunsService): void
+    public function handle(UserCharacterBestRunsServiceInterface $userCharacterBestRunsService): void
     {
-        $continuation = $battleNetBestRunsService->refreshBestRuns($this->pass);
+        $nextPass = $userCharacterBestRunsService->refreshBestRuns($this->pass);
 
-        if ($continuation !== null) {
-            self::dispatch($continuation->pass)->delay($continuation->delaySeconds);
+        if ($nextPass !== null) {
+            self::dispatch($nextPass);
         }
     }
 }

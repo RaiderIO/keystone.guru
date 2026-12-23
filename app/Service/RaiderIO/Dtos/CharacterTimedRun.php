@@ -1,14 +1,16 @@
 <?php
 
-namespace App\Service\BattleNet\Dtos;
+namespace App\Service\RaiderIO\Dtos;
 
 use Illuminate\Support\Carbon;
 
-/** The best run of a character in one dungeon and season that was completed within the time limit. */
+/**
+ * A Mythic+ run that a character completed within the time limit.
+ */
 readonly class CharacterTimedRun
 {
     /**
-     * @param int $challengeModeId Blizzard's Mythic Keystone dungeon id, our Dungeon::$challenge_mode_id
+     * @param int $challengeModeId As Dungeon::$challenge_mode_id
      */
     public function __construct(
         public int    $challengeModeId,

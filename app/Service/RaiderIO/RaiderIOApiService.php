@@ -6,8 +6,11 @@ use App\Logging\SensitiveDataRedactor;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Season;
 use App\Models\User;
+use App\Models\UserCharacter;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\RaiderIO\Dtos\CharacterTimedRun;
+use App\Service\RaiderIO\Dtos\CharacterTimedRunsResult;
 use App\Service\RaiderIO\Dtos\CombatLogSegment;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResult;
@@ -17,21 +20,36 @@ use App\Service\RaiderIO\Dtos\RaiderIOHeatmapGridResponse;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRun;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsFilter;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsResponse;
+use App\Service\RaiderIO\Enums\CharacterTimedRunsFailure;
 use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
 use App\Service\RaiderIO\Enums\RaiderIOFaction;
 use App\Service\RaiderIO\Exceptions\InvalidApiResponseException;
 use App\Service\RaiderIO\Logging\RaiderIOApiServiceLoggingInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\Traits\Curl;
+use Illuminate\Support\Carbon;
 use RuntimeException;
 use Str;
 use Teapot\StatusCode\Http;
+use Teapot\StatusCode\RFC\RFC6585;
 
 class RaiderIOApiService implements RaiderIOApiServiceInterface
 {
     private const string SEARCH_ADVANCED_URL = 'https://raider.io/api/search-advanced';
 
     private const string SEGMENTS_URL = 'https://raider.io/api/v1/live-tracking/mythic-plus/combatlog-segments';
+
+    private const string CHARACTER_PROFILE_URL = 'https://raider.io/api/v1/characters/profile';
+
+    /** A queued job makes many of these requests in a row; an answer took 2.2 seconds at most when measured. */
+    private const int CHARACTER_PROFILE_TIMEOUT_SECONDS = 5;
+
+    /** The messages Raider.IO answers with, as a 400 or 403, when it has no profile of a character to show. */
+    private const array CHARACTER_NOT_FOUND_MESSAGES = [
+        'Could not find requested character',
+        'Failed to find realm',
+        'Profile is private',
+    ];
 
     /** The 404 messages Raider.IO answers with while a run's combat log has not (fully) reached it yet. */
     private const array SEGMENTS_NOT_UPLOADED_YET_MESSAGES = [
@@ -255,6 +273,82 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         } finally {
             $this->log->getCombatLogSegmentsForRunEnd(runId: $runId);
         }
+    }
+
+    public function getCharacterTimedRuns(UserCharacter $userCharacter, Season $season): CharacterTimedRunsResult
+    {
+        $curlResponse = $this->curlGetResponse(sprintf('%s?%s', self::CHARACTER_PROFILE_URL, http_build_query([
+            'region' => $userCharacter->gameServerRegion->key,
+            'realm'  => $userCharacter->realm_slug,
+            'name'   => $userCharacter->name,
+            // Best is the highest score, which can be a run over time that hides a lower one within it. The ten highest
+            // runs show some of those.
+            'fields'     => sprintf('mythic_plus_best_runs:%s:all,mythic_plus_highest_level_runs', RaiderIOSeasonSlug::forSeason($season)),
+            'access_key' => config('keystoneguru.raiderio.api_key'),
+        ])), [
+            CURLOPT_CONNECTTIMEOUT => self::CHARACTER_PROFILE_TIMEOUT_SECONDS,
+            CURLOPT_TIMEOUT        => self::CHARACTER_PROFILE_TIMEOUT_SECONDS,
+        ]);
+
+        $httpCode = $curlResponse['httpCode'];
+        $json     = json_decode((string)$curlResponse['body'], true);
+        $message  = is_array($json) && is_string($json['message'] ?? null) ? $json['message'] : '';
+
+        if ($httpCode === Http::OK && $curlResponse['errorNumber'] === CURLE_OK) {
+            $result = $this->parseCharacterTimedRuns($json);
+        } elseif (Str::contains($message, self::CHARACTER_NOT_FOUND_MESSAGES)) {
+            return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::NotFound);
+        } else {
+            $canWorkNextTime = $curlResponse['errorNumber'] !== CURLE_OK
+                || $httpCode === RFC6585::TOO_MANY_REQUESTS
+                || $httpCode >= Http::INTERNAL_SERVER_ERROR;
+            $result = CharacterTimedRunsResult::failed($canWorkNextTime ? CharacterTimedRunsFailure::RequestFailed : CharacterTimedRunsFailure::Unusable);
+        }
+
+        if ($result->failure !== null) {
+            $this->log->getCharacterTimedRunsFailed(
+                userCharacterId: $userCharacter->id,
+                failure: $result->failure->value,
+                httpCode: $httpCode,
+                curlErrorNumber: $curlResponse['errorNumber'],
+                message: $message,
+            );
+        }
+
+        return $result;
+    }
+
+    private function parseCharacterTimedRuns(mixed $json): CharacterTimedRunsResult
+    {
+        if (!is_array($json) || !is_string($json['class'] ?? null) || !is_array($json['mythic_plus_best_runs'] ?? null)) {
+            return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::Unusable);
+        }
+
+        $highestRuns  = $json['mythic_plus_highest_level_runs'] ?? null;
+        $runs         = [...$json['mythic_plus_best_runs'], ...(is_array($highestRuns) ? $highestRuns : [])];
+        $readableRuns = array_filter($runs, static fn(mixed $run): bool => is_array($run)
+            && is_int($run['map_challenge_mode_id'] ?? null)
+            && is_int($run['mythic_level'] ?? null)
+            && is_int($run['num_keystone_upgrades'] ?? null)
+            && is_string($run['completed_at'] ?? null)
+            && strtotime($run['completed_at']) !== false);
+
+        if ($runs !== [] && $readableRuns === []) {
+            return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::Unusable);
+        }
+
+        return CharacterTimedRunsResult::answered(
+            Str::slug($json['class']),
+            collect($readableRuns)
+                // 0 upgrades is a run over time
+                ->filter(static fn(array $run): bool => $run['num_keystone_upgrades'] > 0)
+                ->map(static fn(array $run): CharacterTimedRun => new CharacterTimedRun(
+                    challengeModeId: $run['map_challenge_mode_id'],
+                    keyLevel:        $run['mythic_level'],
+                    completedAt:     Carbon::parse($run['completed_at']),
+                ))
+                ->values(),
+        );
     }
 
     /**

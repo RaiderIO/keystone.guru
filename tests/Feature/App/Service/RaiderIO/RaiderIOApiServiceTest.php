@@ -11,10 +11,13 @@ use App\Models\Faction;
 use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Models\User;
+use App\Models\UserCharacter;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\RaiderIO\Dtos\CharacterTimedRun;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsFilter;
+use App\Service\RaiderIO\Enums\CharacterTimedRunsFailure;
 use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
 use App\Service\RaiderIO\Exceptions\InvalidApiResponseException;
 use App\Service\RaiderIO\Logging\RaiderIOApiServiceLoggingInterface;
@@ -25,6 +28,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http as HttpClient;
 use Illuminate\Support\Sleep;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -824,6 +828,156 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $this->assertSame((string)self::CHALLENGE_MODE_ID, $query['challengeModeId']);
         $this->assertSame('season-mn-1', $query['season']);
         $this->assertArrayNotHasKey('injected', $query);
+    }
+
+    #[Test]
+    public function getCharacterTimedRuns_givenACharacter_asksForItsRunsInTheSeasonWithEveryPartEncoded(): void
+    {
+        // Arrange
+        $capturedUrl = null;
+        $service     = $this->makeService(function (string $url) use (&$capturedUrl): string {
+            $capturedUrl = $url;
+
+            return $this->makeCharacterProfile([]);
+        });
+
+        // Act
+        $service->getCharacterTimedRuns($this->makeUserCharacter('Tëst&er'), $this->makeSeason());
+
+        // Assert
+        $this->assertStringStartsWith('https://raider.io/api/v1/characters/profile?', (string)$capturedUrl);
+        $this->assertStringContainsString('name=T%C3%ABst%26er&', (string)$capturedUrl);
+        $this->assertSame([
+            'region'     => GameServerRegion::EUROPE,
+            'realm'      => 'tarren-mill',
+            'name'       => 'Tëst&er',
+            'fields'     => 'mythic_plus_best_runs:season-mn-1:all,mythic_plus_highest_level_runs',
+            'access_key' => self::ACCESS_KEY,
+        ], $this->parseQuery((string)$capturedUrl));
+    }
+
+    #[Test]
+    public function getCharacterTimedRuns_givenTimedAndUntimedRuns_returnsTheTimedOnesOfBothLists(): void
+    {
+        // Arrange
+        $service = $this->makeService(fn(): string => $this->makeCharacterProfile(
+            bestRuns: [$this->makeKeystoneRun(249, 12, 2), $this->makeKeystoneRun(250, 14, 0), ['mythic_level' => 30]],
+            highestRuns: [$this->makeKeystoneRun(250, 14, 0), $this->makeKeystoneRun(250, 9, 1)],
+        ));
+
+        // Act
+        $result = $service->getCharacterTimedRuns($this->makeUserCharacter(), $this->makeSeason());
+
+        // Assert
+        $this->assertNull($result->failure);
+        $this->assertSame('demon-hunter', $result->classSlug);
+        $this->assertSame([
+            [249, 12, '2026-09-21T14:13:20+00:00'],
+            [250, 9, '2026-09-21T14:13:20+00:00'],
+        ], $result->runs->map(static fn(CharacterTimedRun $run): array => [
+            $run->challengeModeId,
+            $run->keyLevel,
+            $run->completedAt->toIso8601String(),
+        ])->all());
+    }
+
+    #[Test]
+    public function getCharacterTimedRuns_givenNoRuns_isNotAFailure(): void
+    {
+        // Arrange
+        $service = $this->makeService(fn(): string => $this->makeCharacterProfile([]));
+
+        // Act
+        $result = $service->getCharacterTimedRuns($this->makeUserCharacter(), $this->makeSeason());
+
+        // Assert
+        $this->assertNull($result->failure);
+        $this->assertSame('demon-hunter', $result->classSlug);
+        $this->assertCount(0, $result->runs);
+    }
+
+    /**
+     * @param array<string, mixed> $response
+     */
+    #[Test]
+    #[DataProvider('getCharacterTimedRuns_givenAFailure_dataProvider')]
+    public function getCharacterTimedRuns_givenAFailure_tellsWhichKindItIs(array $response, CharacterTimedRunsFailure $expectedFailure): void
+    {
+        // Arrange
+        $events        = LoggingFixtures::recordEvents($this->log);
+        $service       = $this->makeService(static fn(): array => $response);
+        $userCharacter = $this->makeUserCharacter();
+
+        // Act
+        $result = $service->getCharacterTimedRuns($userCharacter, $this->makeSeason());
+
+        // Assert
+        $this->assertSame($expectedFailure, $result->failure);
+        $this->assertCount(0, $result->runs);
+        // A character that Raider.IO does not know is normal
+        $this->assertSame($expectedFailure === CharacterTimedRunsFailure::NotFound ? [] : ['getCharacterTimedRunsFailed'], $events->names());
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>, CharacterTimedRunsFailure}>
+     */
+    public static function getCharacterTimedRuns_givenAFailure_dataProvider(): array
+    {
+        return [
+            'unknown character' => [['httpCode' => 400, 'body' => '{"statusCode":400,"error":"Bad Request","message":"Could not find requested character"}'], CharacterTimedRunsFailure::NotFound],
+            'unknown realm'     => [['httpCode' => 400, 'body' => '{"message":"Failed to find realm nowhere in region eu"}'], CharacterTimedRunsFailure::NotFound],
+            'private profile'   => [['httpCode' => 403, 'body' => '{"message":"Profile is private"}'], CharacterTimedRunsFailure::NotFound],
+            'timeout'           => [['httpCode' => 0, 'errorNumber' => CURLE_OPERATION_TIMEDOUT, 'body' => false], CharacterTimedRunsFailure::RequestFailed],
+            'half an answer'    => [['httpCode' => 200, 'errorNumber' => CURLE_OPERATION_TIMEDOUT, 'body' => false], CharacterTimedRunsFailure::RequestFailed],
+            'rate limit'        => [['httpCode' => 429, 'body' => '{"message":"Rate limit exceeded"}'], CharacterTimedRunsFailure::RequestFailed],
+            'outage'            => [['httpCode' => 503, 'body' => '<html></html>'], CharacterTimedRunsFailure::RequestFailed],
+            'invalid key'       => [['httpCode' => 403, 'body' => '{"message":"Invalid API key"}'], CharacterTimedRunsFailure::Unusable],
+            'other request'     => [['httpCode' => 400, 'body' => '{"message":"Invalid request query input"}'], CharacterTimedRunsFailure::Unusable],
+            'not JSON'          => [['httpCode' => 200, 'body' => '<html></html>'], CharacterTimedRunsFailure::Unusable],
+            'no list of runs'   => [['httpCode' => 200, 'body' => '{"class":"Mage"}'], CharacterTimedRunsFailure::Unusable],
+            'no class'          => [['httpCode' => 200, 'body' => '{"mythic_plus_best_runs":[]}'], CharacterTimedRunsFailure::Unusable],
+            'other runs'        => [['httpCode' => 200, 'body' => '{"class":"Mage","mythic_plus_best_runs":[{"level":12}]}'], CharacterTimedRunsFailure::Unusable],
+        ];
+    }
+
+    private function makeUserCharacter(string $name = 'Tester'): UserCharacter
+    {
+        $gameServerRegion      = new GameServerRegion();
+        $gameServerRegion->key = GameServerRegion::EUROPE;
+
+        $userCharacter             = new UserCharacter();
+        $userCharacter->id         = 1;
+        $userCharacter->realm_slug = 'tarren-mill';
+        $userCharacter->name       = $name;
+        $userCharacter->setRelation('gameServerRegion', $gameServerRegion);
+
+        return $userCharacter;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $bestRuns
+     * @param list<array<string, mixed>> $highestRuns
+     */
+    private function makeCharacterProfile(array $bestRuns, array $highestRuns = []): string
+    {
+        return json_encode([
+            'class'                          => 'Demon Hunter',
+            'mythic_plus_best_runs'          => $bestRuns,
+            'mythic_plus_highest_level_runs' => $highestRuns,
+        ], JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function makeKeystoneRun(int $challengeModeId, int $keyLevel, int $upgrades): array
+    {
+        return [
+            'map_challenge_mode_id' => $challengeModeId,
+            'mythic_level'          => $keyLevel,
+            'num_keystone_upgrades' => $upgrades,
+            'completed_at'          => '2026-09-21T14:13:20.000Z',
+        ];
     }
 
     private function makeHeatmapDataFilter(): HeatmapDataFilter

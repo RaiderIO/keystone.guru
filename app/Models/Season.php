@@ -84,27 +84,6 @@ class Season extends Model
         self::SEASON_MIDNIGHT_S2,
     ];
 
-    /** Blizzard's Mythic Keystone season id, by season. A counter of its own: it has a 16 that is none of ours. */
-    const array BLIZZARD_SEASON_IDS = [
-        self::SEASON_BFA_S1      => 1,
-        self::SEASON_BFA_S2      => 2,
-        self::SEASON_BFA_S3      => 3,
-        self::SEASON_BFA_S4      => 4,
-        self::SEASON_SL_S1       => 5,
-        self::SEASON_SL_S2       => 6,
-        self::SEASON_SL_S3       => 7,
-        self::SEASON_SL_S4       => 8,
-        self::SEASON_DF_S1       => 9,
-        self::SEASON_DF_S2       => 10,
-        self::SEASON_DF_S3       => 11,
-        self::SEASON_DF_S4       => 12,
-        self::SEASON_TWW_S1      => 13,
-        self::SEASON_TWW_S2      => 14,
-        self::SEASON_TWW_S3      => 15,
-        self::SEASON_MIDNIGHT_S1 => 17,
-        self::SEASON_MIDNIGHT_S2 => 18,
-    ];
-
     protected $fillable = [
         'expansion_id',
         'seasonal_affix_id',

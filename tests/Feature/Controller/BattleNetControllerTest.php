@@ -475,9 +475,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $movingRun           = UserCharacterBestRun::factory()->create(['user_character_id' => $movingCharacter->id]);
         $otherRealmRun       = UserCharacterBestRun::factory()->create(['user_character_id' => $otherRealmCharacter->id]);
         UserCharacter::query()->whereKey([$movingCharacter->id, $otherRealmCharacter->id])->update([
-            'best_runs_attempted_at'       => now(),
-            'best_runs_checked_at'         => now(),
-            'best_runs_history_checked_at' => now(),
+            'best_runs_checked_at' => now(),
         ]);
         $this->fakeCharacters([GameServerRegion::EUROPE => [$this->character(['id' => 1])]]);
 
@@ -491,9 +489,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->assertSame($user->battleNetAccount()->firstOrFail()->id, $movingCharacter->user_battle_net_account_id);
         $this->assertNull($movingCharacter->public_user_id);
         $this->assertModelMissing($movingRun);
-        $this->assertNull($movingCharacter->best_runs_attempted_at);
         $this->assertNull($movingCharacter->best_runs_checked_at);
-        $this->assertNull($movingCharacter->best_runs_history_checked_at);
         $this->assertModelExists($previousAccount);
         $this->assertSame([$otherRealmCharacter->id], $previousOwner->characters()->pluck('id')->all());
         $this->assertModelExists($otherRealmRun);
@@ -1160,7 +1156,7 @@ final class BattleNetControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertSee('BattleTag');
-        $response->assertSee('the highest key it timed');
+        $response->assertSee('to look up its Mythic+ runs there');
     }
 
     /**

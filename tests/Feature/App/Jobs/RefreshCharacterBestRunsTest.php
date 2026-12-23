@@ -4,9 +4,8 @@ namespace Tests\Feature\App\Jobs;
 
 use App\Jobs\Enums\QueueName;
 use App\Jobs\RefreshCharacterBestRuns;
-use App\Service\BattleNet\BattleNetBestRunsServiceInterface;
-use App\Service\BattleNet\Dtos\BestRunsContinuation;
-use App\Service\BattleNet\Dtos\BestRunsPass;
+use App\Service\UserCharacter\Dtos\BestRunsPass;
+use App\Service\UserCharacter\UserCharacterBestRunsServiceInterface;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -16,21 +15,21 @@ use Tests\TestCases\PublicTestCase;
 final class RefreshCharacterBestRunsTest extends PublicTestCase
 {
     #[Test]
-    public function handle_givenMoreToRead_queuesTheNextBatchWithTheDelay(): void
+    public function handle_givenMoreToRead_queuesTheNextBatch(): void
     {
         // Arrange
         Queue::fake();
-        $pass    = BestRunsPass::forUser(12);
-        $next    = new BestRunsPass(12, $pass->startedAt, pauses: 2, answered: 34);
-        $service = $this->createMock(BattleNetBestRunsServiceInterface::class);
-        $service->expects($this->once())->method('refreshBestRuns')->with($pass)->willReturn(new BestRunsContinuation($next, 120));
+        $pass     = new BestRunsPass(12);
+        $nextPass = new BestRunsPass(12, lastCharacterId: 34);
+        $service  = $this->createMock(UserCharacterBestRunsServiceInterface::class);
+        $service->expects($this->once())->method('refreshBestRuns')->with($pass)->willReturn($nextPass);
 
         // Act
         new RefreshCharacterBestRuns($pass)->handle($service);
 
         // Assert
         Queue::assertPushed(RefreshCharacterBestRuns::class, 1);
-        Queue::assertPushed(static fn(RefreshCharacterBestRuns $job): bool => $job->pass === $next && $job->delay === 120);
+        Queue::assertPushed(static fn(RefreshCharacterBestRuns $job): bool => $job->pass === $nextPass);
     }
 
     #[Test]
@@ -38,11 +37,11 @@ final class RefreshCharacterBestRunsTest extends PublicTestCase
     {
         // Arrange
         Queue::fake();
-        $service = $this->createMock(BattleNetBestRunsServiceInterface::class);
+        $service = $this->createMock(UserCharacterBestRunsServiceInterface::class);
         $service->expects($this->once())->method('refreshBestRuns')->willReturn(null);
 
         // Act
-        new RefreshCharacterBestRuns(BestRunsPass::forEveryone())->handle($service);
+        new RefreshCharacterBestRuns(new BestRunsPass())->handle($service);
 
         // Assert
         Queue::assertNothingPushed();
@@ -55,7 +54,7 @@ final class RefreshCharacterBestRunsTest extends PublicTestCase
         Queue::fake();
 
         // Act
-        RefreshCharacterBestRuns::dispatch(BestRunsPass::forEveryone());
+        RefreshCharacterBestRuns::dispatch(new BestRunsPass());
 
         // Assert
         Queue::assertPushedOn(QueueName::LongRunning->queueName(), RefreshCharacterBestRuns::class);
@@ -65,38 +64,16 @@ final class RefreshCharacterBestRunsTest extends PublicTestCase
     }
 
     #[Test]
-    public function command_givenCharactersToRefresh_queuesOneJobForEveryone(): void
+    public function command_givenTheDailyRun_queuesOneJobForEveryone(): void
     {
         // Arrange
         Queue::fake();
-        $this->fakeHasCharactersToRefresh(true);
 
         // Act
-        $this->artisan('battlenet:refreshbestruns')->assertSuccessful()->run();
+        $this->artisan('raiderio:refreshbestruns')->assertSuccessful()->run();
 
         // Assert
         Queue::assertPushed(RefreshCharacterBestRuns::class, 1);
         Queue::assertPushed(static fn(RefreshCharacterBestRuns $job): bool => $job->pass->userId === null);
-    }
-
-    #[Test]
-    public function command_givenNoCharactersToRefresh_queuesNothing(): void
-    {
-        // Arrange
-        Queue::fake();
-        $this->fakeHasCharactersToRefresh(false);
-
-        // Act
-        $this->artisan('battlenet:refreshbestruns')->assertSuccessful()->run();
-
-        // Assert
-        Queue::assertNothingPushed();
-    }
-
-    private function fakeHasCharactersToRefresh(bool $hasCharactersToRefresh): void
-    {
-        $service = $this->createStub(BattleNetBestRunsServiceInterface::class);
-        $service->method('hasCharactersToRefresh')->willReturn($hasCharactersToRefresh);
-        app()->instance(BattleNetBestRunsServiceInterface::class, $service);
     }
 }
