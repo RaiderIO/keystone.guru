@@ -4,9 +4,12 @@ namespace Tests\Feature\App\Jobs;
 
 use App\Jobs\Enums\QueueName;
 use App\Jobs\RefreshCharacterBestRuns;
+use App\Models\UserCharacter;
 use App\Service\UserCharacter\Dtos\BestRunsPass;
 use App\Service\UserCharacter\UserCharacterBestRunsServiceInterface;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -64,16 +67,39 @@ final class RefreshCharacterBestRunsTest extends PublicTestCase
     }
 
     #[Test]
-    public function command_givenTheDailyRun_queuesOneJobForEveryone(): void
+    #[DataProvider('command_givenTheDailyRun_dataProvider')]
+    public function command_givenTheDailyRun_queuesOneJobForEveryoneIfThereAreCharacters(bool $hasCharacters, int $expectedJobs): void
     {
         // Arrange
         Queue::fake();
+        DB::beginTransaction();
 
-        // Act
-        $this->artisan('raiderio:refreshbestruns')->assertSuccessful()->run();
+        try {
+            UserCharacter::query()->delete();
+            if ($hasCharacters) {
+                UserCharacter::factory()->create();
+            }
 
-        // Assert
-        Queue::assertPushed(RefreshCharacterBestRuns::class, 1);
-        Queue::assertPushed(static fn(RefreshCharacterBestRuns $job): bool => $job->pass->userId === null);
+            // Act
+            $this->artisan('raiderio:refreshbestruns')->assertSuccessful()->run();
+
+            // Assert
+            $jobs = Queue::pushed(RefreshCharacterBestRuns::class);
+            $this->assertCount($expectedJobs, $jobs);
+            $this->assertCount($expectedJobs, $jobs->filter(static fn(RefreshCharacterBestRuns $job): bool => $job->pass->userId === null));
+        } finally {
+            DB::rollBack();
+        }
+    }
+
+    /**
+     * @return array<string, array{bool, int}>
+     */
+    public static function command_givenTheDailyRun_dataProvider(): array
+    {
+        return [
+            'linked characters'    => [true, 1],
+            'no linked characters' => [false, 0],
+        ];
     }
 }

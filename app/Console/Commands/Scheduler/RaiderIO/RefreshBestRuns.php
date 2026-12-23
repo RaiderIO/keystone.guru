@@ -4,6 +4,7 @@ namespace App\Console\Commands\Scheduler\RaiderIO;
 
 use App\Console\Commands\Scheduler\SchedulerCommand;
 use App\Jobs\RefreshCharacterBestRuns;
+use App\Models\UserCharacter;
 use App\Service\UserCharacter\Dtos\BestRunsPass;
 
 class RefreshBestRuns extends SchedulerCommand
@@ -25,7 +26,10 @@ class RefreshBestRuns extends SchedulerCommand
     public function handle(): int
     {
         return $this->trackTime(static function (): void {
-            RefreshCharacterBestRuns::dispatch(new BestRunsPass());
+            // Staging has no worker for this queue: without linked characters no job may pile up there
+            if (UserCharacter::query()->exists()) {
+                RefreshCharacterBestRuns::dispatch(new BestRunsPass());
+            }
         });
     }
 }

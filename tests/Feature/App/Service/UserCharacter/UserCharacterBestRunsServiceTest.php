@@ -468,13 +468,17 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         $this->assertSame(0, UserCharacterBestRun::query()->where('user_character_id', $userCharacter->id)->count());
     }
 
+    /**
+     * @param array<string, int|string> $change
+     */
     #[Test]
-    public function refreshBestRuns_givenTheCharacterMovesToAnotherUserWhileRaiderIOAnswers_storesNothing(): void
+    #[DataProvider('refreshBestRuns_givenTheCharacterChangesWhileRaiderIOAnswers_dataProvider')]
+    public function refreshBestRuns_givenTheCharacterChangesWhileRaiderIOAnswers_storesNothing(array $change): void
     {
         // Arrange
         $userCharacter = $this->createCharacter(['best_runs_checked_at' => null]);
-        $this->fakeRaiderIO(function (UserCharacter $askedCharacter, Season $season): CharacterTimedRunsResult {
-            UserCharacter::query()->whereKey($askedCharacter->id)->update(['user_id' => 1]);
+        $this->fakeRaiderIO(function (UserCharacter $askedCharacter, Season $season) use ($change): CharacterTimedRunsResult {
+            UserCharacter::query()->whereKey($askedCharacter->id)->update($change);
 
             return $this->answer($season->id === Season::SEASON_MIDNIGHT_S2 ? [$this->timedRun(12)] : []);
         });
@@ -486,6 +490,17 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         $this->assertCount(2, $this->requests);
         $this->assertSame(0, UserCharacterBestRun::query()->where('user_character_id', $userCharacter->id)->count());
         $this->assertNull(UserCharacter::query()->findOrFail($userCharacter->id)->best_runs_checked_at);
+    }
+
+    /**
+     * @return array<string, array{array<string, int|string>}>
+     */
+    public static function refreshBestRuns_givenTheCharacterChangesWhileRaiderIOAnswers_dataProvider(): array
+    {
+        return [
+            'moved to another user' => [['user_id' => 1]],
+            'renamed'               => [['name' => 'Renamed']],
+        ];
     }
 
     /**

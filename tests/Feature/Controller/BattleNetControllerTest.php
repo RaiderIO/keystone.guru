@@ -529,7 +529,6 @@ final class BattleNetControllerTest extends PublicTestCase
             'public_user_id'        => $user->id,
         ]);
         $goneCharacter = $this->createCharacter($userBattleNetAccount, ['blizzard_character_id' => 2]);
-        $publicRun     = UserCharacterBestRun::factory()->create(['user_character_id' => $publicCharacter->id]);
         $goneRun       = UserCharacterBestRun::factory()->create(['user_character_id' => $goneCharacter->id]);
         // Another character: the id is only unique within a realm
         $goneCharacterWithTheSameId = $this->createCharacter($userBattleNetAccount, ['blizzard_character_id' => 1, 'realm_slug' => 'draenor']);
@@ -552,9 +551,45 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->assertSame($user->id, $publicCharacter->public_user_id);
         $this->assertModelMissing($goneCharacter);
         $this->assertModelMissing($goneCharacterWithTheSameId);
-        $this->assertModelExists($publicRun);
         $this->assertModelMissing($goneRun);
         $this->assertSame([1, 3], $user->characters()->orderBy('blizzard_character_id')->pluck('blizzard_character_id')->all());
+    }
+
+    #[Test]
+    #[DataProvider('callback_givenACharacterWithRuns_dataProvider')]
+    public function callback_givenACharacterWithRuns_keepsThemOnlyUnderTheSameName(string $newName, bool $isKept): void
+    {
+        // Arrange
+        $user                 = $this->createUser();
+        $userBattleNetAccount = $this->createAccount($user, ['battle_net_account_id' => self::ACCOUNT_ID]);
+        $userCharacter        = $this->createCharacter($userBattleNetAccount, [
+            'blizzard_character_id' => 1,
+            'realm_slug'            => 'area-52',
+            'name'                  => 'Oldname',
+            'best_runs_checked_at'  => now(),
+        ]);
+        UserCharacterBestRun::factory()->create(['user_character_id' => $userCharacter->id]);
+        $this->fakeCharacters([GameServerRegion::EUROPE => [$this->character(['id' => 1, 'name' => $newName])]]);
+
+        // Act
+        $this->linkAccount($user);
+
+        // Assert
+        $userCharacter->refresh();
+        $this->assertSame($newName, $userCharacter->name);
+        $this->assertSame($isKept, $userCharacter->bestRuns()->exists());
+        $this->assertSame($isKept, $userCharacter->best_runs_checked_at !== null);
+    }
+
+    /**
+     * @return array<string, array{string, bool}>
+     */
+    public static function callback_givenACharacterWithRuns_dataProvider(): array
+    {
+        return [
+            'same name' => ['Oldname', true],
+            'renamed'   => ['Newname', false],
+        ];
     }
 
     #[Test]

@@ -193,7 +193,7 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
             'level'                      => $character->level,
             'synced_at'                  => $now,
         ]);
-        $keys = $rows->mapWithKeys(fn(array $row): array => [$this->getCharacterKey($row) => true]);
+        $names = $rows->mapWithKeys(fn(array $row): array => [$this->getCharacterKey($row) => $row['name']]);
 
         // Every stored character that is in the answer, whoever it belongs to, plus the rest of this user's
         $storedCharacters = UserCharacter::query()
@@ -206,17 +206,23 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
             ->get();
 
         [$incoming, $others] = $storedCharacters->partition(
-            fn(UserCharacter $userCharacter): bool => $keys->has($this->getCharacterKey($userCharacter->getAttributes())),
+            fn(UserCharacter $userCharacter): bool => $names->has($this->getCharacterKey($userCharacter->getAttributes())),
         );
 
-        // The new owner starts without the previous one's choice and runs, which are read from Raider.IO again. The
-        // database would also reject the whole upsert when a public character changes owner
-        $movedIds = $incoming->where('user_id', '!=', $user->id)->modelKeys();
-        UserCharacter::query()->whereKey($movedIds)->update([
-            'public_user_id'       => null,
-            'best_runs_checked_at' => null,
-        ]);
-        UserCharacterBestRun::query()->whereIn('user_character_id', $movedIds)->delete();
+        // The new owner starts without the previous one's choice. The database would also reject the whole upsert when a
+        // public character changes owner
+        UserCharacter::query()
+            ->whereKey($incoming->where('user_id', '!=', $user->id)->modelKeys())
+            ->whereNotNull('public_user_id')
+            ->update(['public_user_id' => null]);
+
+        // Raider.IO is asked by name, so runs read under an old name can be those of the character that has it now
+        $rereadIds = $incoming->filter(
+            fn(UserCharacter $userCharacter): bool => $userCharacter->user_id !== $user->id
+                || $userCharacter->name !== $names->get($this->getCharacterKey($userCharacter->getAttributes())),
+        )->modelKeys();
+        UserCharacter::query()->whereKey($rereadIds)->update(['best_runs_checked_at' => null]);
+        UserCharacterBestRun::query()->whereIn('user_character_id', $rereadIds)->delete();
 
         [$identified, $unidentified] = $skippedCharacters->partition(
             static fn(SkippedCharacter $skippedCharacter): bool => $skippedCharacter->isIdentified(),

@@ -120,6 +120,7 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
             UserCharacter::query()
                 ->whereKey($userCharacter->id)
                 ->where('user_id', $userCharacter->user_id)
+                ->where('name', $userCharacter->name)
                 ->update(['best_runs_checked_at' => now()]);
         }
 
@@ -235,10 +236,11 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
             ]);
 
         DB::transaction(static function () use ($userCharacter, $season, $rows): void {
-            // Locked, and gone when the user unlinked or the character moved to another user while Raider.IO answered
+            // Locked, and gone when the user unlinked, or the character moved to another user or name, while Raider.IO answered
             $lockedCharacter = UserCharacter::query()
                 ->whereKey($userCharacter->id)
                 ->where('user_id', $userCharacter->user_id)
+                ->where('name', $userCharacter->name)
                 ->lockForUpdate()
                 ->first(['id']);
             if ($lockedCharacter === null) {
