@@ -50,8 +50,9 @@ jobs:
         run: npm --output_version="${RELEASE_VERSION}" run production
 
       # Sentry only makes browser stack traces readable, so nothing below may fail or hold up a release:
-      # every step is bounded in time and may fail. The steps run before the AWS credentials exist, and
-      # before the JS upload, because the debug IDs change the bundles that are served.
+      # every step is bounded in time and may fail. The steps run before the JS upload, because the debug IDs
+      # change the bundles that are served. Any step in this job can request AWS credentials (id-token: write),
+      # so the pinned checksum is what keeps a tampered sentry-cli from running here.
       - name: Warn about a missing Sentry token
         if: env.HAS_SENTRY_TOKEN != 'true'
         run: echo "::warning::No SENTRY_AUTH_TOKEN secret - browser stack traces of ${RELEASE_VERSION} stay minified in Sentry"
@@ -66,7 +67,7 @@ jobs:
           SENTRY_CLI_VERSION: 3.8.4
           SENTRY_CLI_SHA256: a5adb21837465fad4ac0b12648d2f8b82456cd55f2a80c293f6a342ee8b51374
         run: |
-          curl --proto '=https' -sSfL --max-time 60 -o "${RUNNER_TEMP}/sentry-cli" \
+          curl --proto '=https' -sSfL --max-time 25 --retry 2 --retry-connrefused --retry-max-time 50 -o "${RUNNER_TEMP}/sentry-cli" \
             "https://downloads.sentry-cdn.com/sentry-cli/${SENTRY_CLI_VERSION}/sentry-cli-Linux-x86_64"
           echo "${SENTRY_CLI_SHA256}  ${RUNNER_TEMP}/sentry-cli" | sha256sum --check --strict
           chmod +x "${RUNNER_TEMP}/sentry-cli"
