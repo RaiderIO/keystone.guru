@@ -25,7 +25,7 @@ class PatreonController extends Controller
 
         Session::flash('status', __('controller.patreon.flash.unlink_successful'));
 
-        return redirect()->route('profile.edit', ['#patreon']);
+        return redirect()->route('profile.edit')->withFragment('patreon');
     }
 
     /**
@@ -45,7 +45,7 @@ class PatreonController extends Controller
             if (empty($code)) {
                 Session::flash('warning', __('controller.patreon.flash.link_cancelled'));
 
-                return redirect()->route('profile.edit', ['#patreon']);
+                return redirect()->route('profile.edit')->withFragment('patreon');
             }
 
             // Replace http://localhost:5000/oauth/redirect with your own uri
@@ -67,7 +67,7 @@ class PatreonController extends Controller
             Session::flash('warning', __('controller.patreon.flash.session_expired'));
         }
 
-        return redirect()->route('profile.edit', ['#patreon']);
+        return redirect()->route('profile.edit')->withFragment('patreon');
     }
 
     /**
