@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Service\Season\SeasonServiceInterface;
 use Dom\Element;
 use Dom\HTMLDocument;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
@@ -92,6 +93,30 @@ final class TeamCollectionsTest extends PublicTestCase
         $this->assertSame([sprintf('by %s', $this->author->name)], $this->texts($page, self::TILE . ' .collection_card_author'));
         $this->assertStringNotContainsString('For another team', (string)$page->documentElement?->textContent);
         $this->assertStringNotContainsString('Taken back', (string)$page->documentElement?->textContent);
+    }
+
+    #[Test]
+    public function edit_givenAuthorWhoLeftTheTeam_returnsOnlyTheCollectionsOfMembers(): void
+    {
+        // Arrange
+        $formerMember = $this->createTeamUser($this->team, TeamUserRole::Member);
+        $this->createCollection('By a member', $this->team);
+        $this->createCollection('By a former member', $this->team, author: $formerMember);
+        $member     = $this->createViewer(TeamUserRole::Member);
+        $whileInIt  = $this->getPage($member);
+        $collection = DungeonRouteCollection::query()->where('user_id', $formerMember->id)->firstOrFail();
+
+        // Act
+        $removed   = Team::query()->findOrFail($this->team->id)->removeMember($formerMember);
+        $afterward = $this->getPage($member);
+
+        // Assert
+        $this->assertTrue($removed);
+        $this->assertEqualsCanonicalizing(['By a member', 'By a former member'], $this->texts($whileInIt, self::TILE . ' .collection_card_name'));
+        $this->assertSame(['By a member'], $this->texts($afterward, self::TILE . ' .collection_card_name'));
+        $collection->refresh();
+        $this->assertSame($this->team->id, $collection->team_id);
+        $this->assertSame(PublishedState::ALL[PublishedState::TEAM], $collection->published_state_id);
     }
 
     #[Test]
@@ -198,6 +223,23 @@ final class TeamCollectionsTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function mayUserView_givenTemporaryRouteOfATeam_returnsTrueForEverybody(): void
+    {
+        // Arrange
+        $outsider       = $this->createViewer(null);
+        $temporaryRoute = $this->createRoute($this->team, expiresAt: Carbon::now()->addHour());
+        $keptRoute      = $this->createRoute($this->team);
+
+        // Act
+        $temporary = [$temporaryRoute->mayUserView($outsider, []), $temporaryRoute->mayUserView($outsider), $temporaryRoute->mayUserView(null, []), $temporaryRoute->mayUserView(null)];
+        $kept      = [$keptRoute->mayUserView($outsider, []), $keptRoute->mayUserView($outsider), $keptRoute->mayUserView(null, []), $keptRoute->mayUserView(null)];
+
+        // Assert
+        $this->assertSame([true, true, true, true], $temporary);
+        $this->assertSame([false, false, false, false], $kept);
+    }
+
     private function createViewer(?TeamUserRole $role): User
     {
         $user = $this->createTeamUser($this->team, $role);
@@ -206,21 +248,22 @@ final class TeamCollectionsTest extends PublicTestCase
         return $user;
     }
 
-    private function createRoute(Team $team, string $publishedState = PublishedState::TEAM): DungeonRoute
+    private function createRoute(Team $team, string $publishedState = PublishedState::TEAM, ?Carbon $expiresAt = null): DungeonRoute
     {
         return $this->createTeamDungeonRoute($team, $this->dungeon->id, [
             'author_id'          => $this->author->id,
             'published_state_id' => PublishedState::ALL[$publishedState],
+            'expires_at'         => $expiresAt,
         ]);
     }
 
     /**
      * @param array<int, DungeonRoute> $dungeonRoutes
      */
-    private function createCollection(string $name, Team $team, string $publishedState = PublishedState::TEAM, array $dungeonRoutes = []): void
+    private function createCollection(string $name, Team $team, string $publishedState = PublishedState::TEAM, array $dungeonRoutes = [], ?User $author = null): void
     {
         $dungeonRouteCollection = $this->dungeonRouteCollections[] = DungeonRouteCollection::factory()->create([
-            'user_id'            => $this->author->id,
+            'user_id'            => ($author ?? $this->author)->id,
             'team_id'            => $team->id,
             'published_state_id' => PublishedState::ALL[$publishedState],
             'name'               => $name,

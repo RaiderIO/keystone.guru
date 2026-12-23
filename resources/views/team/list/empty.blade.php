@@ -9,6 +9,8 @@ use Illuminate\Support\ViewErrorBag;
  * @var ViewErrorBag $errors
  */
 $inviteLinkError = $errors->getBag(TeamOpenInviteFormRequest::ERROR_BAG)->first('invite_link');
+// A request with invite_link[] flashes an array
+$inviteLink = is_string(old('invite_link')) ? old('invite_link') : '';
 ?>
 <p class="team_none_intro">{{ __('view_team.list.none_intro') }}</p>
 
@@ -28,7 +30,7 @@ $inviteLinkError = $errors->getBag(TeamOpenInviteFormRequest::ERROR_BAG)->first(
             @csrf
             <label for="team_invite_link" class="form-label">{{ __('view_team.list.invite_link') }}</label>
             <div class="team_none_join_field">
-                <input type="text" id="team_invite_link" name="invite_link" value="{{ old('invite_link') }}"
+                <input type="text" id="team_invite_link" name="invite_link" value="{{ $inviteLink }}"
                        class="form-control {{ $inviteLinkError === '' ? '' : 'is-invalid' }}"
                        maxlength="255" autocomplete="off" spellcheck="false" required
                        @if($inviteLinkError !== '') aria-invalid="true" aria-describedby="team_invite_link_error" @endif/>

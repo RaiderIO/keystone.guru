@@ -51,7 +51,8 @@ interface DungeonRouteCollectionRepositoryInterface extends BaseRepositoryInterf
     ): LengthAwarePaginator;
 
     /**
-     * The collections published to the team, with everything the collection tile and its author line read eager loaded.
+     * The collections its current members published to the team, with everything the collection tile and its author line
+     * read eager loaded. Leaving the team does not change the stored state of a collection.
      *
      * @return Collection<int, DungeonRouteCollection>
      */

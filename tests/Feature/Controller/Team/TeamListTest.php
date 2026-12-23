@@ -134,6 +134,50 @@ final class TeamListTest extends PublicTestCase
     }
 
     #[Test]
+    public function openInvite_givenArray_returnsToAnEmptyFieldWithAReason(): void
+    {
+        // Arrange
+        $user = $this->createTeamUser($this->createTeam(), null);
+        $this->actingAs($user);
+
+        // Act
+        $response = $this->from(route('team.list'))->post(route('team.invite.open'), ['invite_link' => ['x']]);
+        $page     = $this->getPage($user);
+
+        // Assert
+        $response->assertRedirect(route('team.list'));
+        $this->assertNotSame('', $this->text($page, '#team_invite_link_error'));
+        $this->assertSame('', (string)$page->querySelector('#team_invite_link')?->getAttribute('value'));
+    }
+
+    #[Test]
+    #[TestWith(['https://keystone.guru/team/invite/no-such-code', 1])]
+    #[TestWith(['https://keystone.guru/team/invite/', 0])]
+    #[TestWith(['https://keystone.guru/team/invite/ /', 0])]
+    #[TestWith(['?x', 0])]
+    public function openInvite_givenLinkWithoutCode_returnsNotFoundWithoutLookingItUp(string $link, int $expectedLookups): void
+    {
+        // Arrange
+        $user = $this->createTeamUser($this->createTeam(), null);
+        $this->actingAs($user);
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        // Act
+        try {
+            $this->from(route('team.list'))->post(route('team.invite.open'), ['invite_link' => $link]);
+            $lookups = array_filter(DB::getQueryLog(), static fn(array $query): bool => str_contains($query['query'], '`invite_code` = ?'));
+        } finally {
+            DB::disableQueryLog();
+        }
+        $page = $this->getPage($user);
+
+        // Assert
+        $this->assertCount($expectedLookups, $lookups);
+        $this->assertStringStartsWith('This invite link does not work.', $this->text($page, '#team_invite_link_error'));
+    }
+
+    #[Test]
     public function openInvite_givenGuest_redirectsToLogin(): void
     {
         // Act

@@ -64,7 +64,11 @@ class TeamOpenInviteFormRequest extends FormRequest
 
     private function findTeam(): ?Team
     {
-        return once(fn(): ?Team => Team::query()->where('invite_code', $this->getInviteCode())->first());
+        $inviteCode = $this->getInviteCode();
+
+        return $inviteCode === ''
+            ? null
+            : once(static fn(): ?Team => Team::query()->where('invite_code', $inviteCode)->first());
     }
 
     private function getInviteCode(): string
@@ -72,7 +76,7 @@ class TeamOpenInviteFormRequest extends FormRequest
         $link = Str::of($this->string('invite_link')->toString())->before('?')->before('#')->trim();
 
         return $link->contains('/invite/')
-            ? $link->after('/invite/')->before('/')->toString()
+            ? $link->after('/invite/')->before('/')->trim()->toString()
             : $link->toString();
     }
 }
