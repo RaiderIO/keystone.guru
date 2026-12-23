@@ -1,6 +1,6 @@
 import {copyToClipboard} from '../../util.ts';
 import {InlineCode} from '../inlinecode.ts';
-import {defaultAjaxErrorFn, showSuccessNotification} from '../layouts/app.ts';
+import {defaultAjaxErrorFn, showConfirmYesCancel, showSuccessNotification} from '../layouts/app.ts';
 
 export interface ProfileEditOptions {
     userReportsTableSelector: string;
@@ -13,6 +13,7 @@ export interface ProfileEditOptions {
     subscriptionsTableSelector: string;
     subscriptionsEmptySelector: string;
     subscriptionUnfollowSelector: string;
+    battleNetUnlinkFormSelector: string;
 }
 
 export class ProfileEdit extends InlineCode {
@@ -34,6 +35,7 @@ export class ProfileEdit extends InlineCode {
         });
 
         this._setupSubscriptions();
+        this._setupBattleNetUnlink();
 
         $(this.options.userReportsTableSelector).DataTable({
             'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {})
@@ -98,6 +100,26 @@ export class ProfileEdit extends InlineCode {
 
                     defaultAjaxErrorFn(xhr, textStatus, errorThrown);
                 }
+            });
+        });
+    }
+
+    /**
+     * Unlinking deletes the characters, so it waits for a confirmation.
+     */
+    _setupBattleNetUnlink(): void {
+        let $form = $<HTMLFormElement>(this.options.battleNetUnlinkFormSelector);
+
+        $form.off('submit').on('submit', (e) => {
+            e.preventDefault();
+
+            showConfirmYesCancel(lang.get('js.battlenet_unlink_confirm'), () => {
+                // The native submit skips this handler
+                $form.get(0)!.submit();
+            }, null, {
+                yesLabel: lang.get('js.battlenet_unlink_confirm_yes'),
+                yesClass: 'btn btn-danger me-1',
+                cancelClass: 'btn btn-secondary',
             });
         });
     }

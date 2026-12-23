@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Email\EmailChangedEmail;
 use App\Email\PasswordChangedEmail;
 use App\Events\UserColorChangedEvent;
+use App\Features\BattleNetCharacters;
 use App\Features\CreatorProfiles;
 use App\Features\Notifications;
 use App\Http\Requests\CreatorProfileFormRequest;
@@ -23,6 +24,8 @@ use App\Models\Notification\Enums\NotificationChannel;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\User;
+use App\Models\UserBattleNetAccount;
+use App\Models\UserCharacter;
 use App\Models\UserPinnedDungeonRoute;
 use App\Models\UserPinnedDungeonRouteCollection;
 use App\Models\UserSocialLink;
@@ -35,6 +38,7 @@ use App\Repositories\Interfaces\UserPinnedDungeonRouteCollectionRepositoryInterf
 use App\Repositories\Interfaces\UserPinnedDungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Repositories\Interfaces\UserSocialLinkRepositoryInterface;
+use App\Service\BattleNet\BattleNetAccountLinkServiceInterface;
 use App\Service\Creator\CreatorDirectoryServiceInterface;
 use App\Service\Creator\CreatorFollowServiceInterface;
 use App\Service\DungeonRoute\CoverageServiceInterface;
@@ -72,9 +76,10 @@ class ProfileController extends Controller
      * @return View
      */
     public function edit(
-        Request                       $request,
-        NotificationServiceInterface  $notificationService,
-        CreatorFollowServiceInterface $creatorFollowService,
+        Request                              $request,
+        NotificationServiceInterface         $notificationService,
+        CreatorFollowServiceInterface        $creatorFollowService,
+        BattleNetAccountLinkServiceInterface $battleNetAccountLinkService,
     ): View {
         /** @var User $user */
         $user = Auth::user();
@@ -84,6 +89,7 @@ class ProfileController extends Controller
             'creatorFollows' => Feature::active(CreatorProfiles::class) ? $creatorFollowService->getFollows($user) : collect(),
             ...$this->apiTokensEditViewData(),
             ...$this->notificationPreferencesEditViewData($notificationService),
+            ...$this->battleNetCharactersEditViewData($user, $battleNetAccountLinkService),
         ]);
     }
 
@@ -502,6 +508,20 @@ class ProfileController extends Controller
         }
 
         return redirect()->route('home');
+    }
+
+    /**
+     * @return array{battleNetCharactersActive: bool, userBattleNetAccount: UserBattleNetAccount|null, userCharacters: Collection<int, UserCharacter>}
+     */
+    private function battleNetCharactersEditViewData(User $user, BattleNetAccountLinkServiceInterface $battleNetAccountLinkService): array
+    {
+        $battleNetCharactersActive = Feature::active(BattleNetCharacters::class);
+
+        return [
+            'battleNetCharactersActive' => $battleNetCharactersActive,
+            'userBattleNetAccount'      => $battleNetCharactersActive ? $user->battleNetAccount : null,
+            'userCharacters'            => $battleNetCharactersActive ? $battleNetAccountLinkService->getListedCharacters($user) : collect(),
+        ];
     }
 
     /**

@@ -7,6 +7,8 @@ use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\GameServerRegion;
 use App\Models\Notification\Enums\NotificationChannel;
 use App\Models\User;
+use App\Models\UserBattleNetAccount;
+use App\Models\UserCharacter;
 use Illuminate\Support\Collection;
 
 /**
@@ -18,6 +20,9 @@ use Illuminate\Support\Collection;
  * @var array<int, int>                   $pinnedDungeonRouteIds
  * @var Collection<int, DungeonRouteCollection> $ownDungeonRouteCollections
  * @var array<int, int>                   $pinnedDungeonRouteCollectionIds
+ * @var bool                              $battleNetCharactersActive
+ * @var UserBattleNetAccount|null         $userBattleNetAccount
+ * @var Collection<int, UserCharacter>    $userCharacters
  * @var bool                              $notificationsActive
  * @var array<string, array<string, bool>> $notificationPreferences
  * @var array<int, NotificationChannel>   $availableNotificationChannels
@@ -32,6 +37,9 @@ $menuItems = [
     ['icon' => 'fa-cog', 'text' => __('view_profile.edit.account'), 'target' => '#account'],
     ['icon' => 'fab fa-patreon', 'text' => __('view_profile.edit.patreon'), 'target' => '#patreon'],
 ];
+if ($battleNetCharactersActive) {
+    $menuItems[] = ['icon' => 'fab fa-battle-net', 'text' => __('view_profile.edit.battlenet'), 'target' => '#battlenet'];
+}
 // Optionally add this menu item
 if (!$isOAuth) {
     $menuItems[] = ['icon' => 'fa-key', 'text' => __('view_profile.edit.change_password'), 'target' => '#change-password'];
@@ -73,6 +81,7 @@ $headerTitle = sprintf(__('view_profile.edit.menu_title'), $user->name);
     'subscriptionsTableSelector' => '#profile_subscriptions_table',
     'subscriptionsEmptySelector' => '#profile_subscriptions_empty',
     'subscriptionUnfollowSelector' => '.profile_subscription_unfollow',
+    'battleNetUnlinkFormSelector' => '#profile_battlenet_unlink_form',
 ]])
 
 @section('scripts')
@@ -101,6 +110,15 @@ $headerTitle = sprintf(__('view_profile.edit.menu_title'), $user->name);
         @include('profile.edittabs.account', ['user' => $user])
 
         @include('profile.edittabs.patreon', ['user' => $user])
+
+        @if($battleNetCharactersActive)
+            @include('profile.edittabs.battlenet', [
+                'user' => $user,
+                'allRegions' => $allRegions,
+                'userBattleNetAccount' => $userBattleNetAccount,
+                'userCharacters' => $userCharacters,
+            ])
+        @endif
 
         @if($creatorProfileActive)
             @include('profile.edittabs.creator', [

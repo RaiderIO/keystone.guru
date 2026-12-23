@@ -502,6 +502,8 @@ return [
     'dungeonroute_favorite_removed_success'    => 'Route removed from your favorites',
     'creator_follow_added_success'             => 'You now follow this creator',
     'creator_follow_removed_success'           => 'You no longer follow this creator',
+    'battlenet_unlink_confirm'                 => 'Unlink your Battle.net account? Your characters are deleted from Keystone.guru. You can link it again later.',
+    'battlenet_unlink_confirm_yes'             => 'Unlink',
     'thumbnail_carousel_label'                 => 'Route thumbnails',
     'thumbnail_carousel_previous'              => 'Previous thumbnail',
     'thumbnail_carousel_next'                  => 'Next thumbnail',

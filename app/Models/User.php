@@ -581,6 +581,10 @@ class User extends Authenticatable implements LaratrustUser, OAuthenticatable
             'patreon' => [
                 'unlinked' => $this->patreonUserLink !== null,
             ],
+            'battle_net' => [
+                'unlinked'               => $this->battleNetAccount !== null,
+                'character_delete_count' => $this->characters()->count(),
+            ],
             'dungeonroutes' => [
                 'delete_count' => ($this->dungeonRoutes()->count() - $this->dungeonRoutes()->isSandbox()->count()),
             ],
