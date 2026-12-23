@@ -72,13 +72,15 @@ $characters = $userCharacters->map(static fn(UserCharacter $userCharacter): arra
                 // validate its contents, we restore the sent data back to the form
                 $oldFactionId = old('faction_id', null);
                 if(isset($dungeonroute) || !is_null($oldFactionId)) {
-                if( isset($dungeonroute) ){ ?>
+                if( isset($dungeonroute) ){
+                    $partySlots = $dungeonroute->getPartySlots();
+                    ?>
 
             inlineCode.setDefaults(
                 '{{ $dungeonroute->faction_id }}',
-                @json($dungeonroute->classes ?? collect()),
-                @json($dungeonroute->specializations ?? collect()),
-                @json($dungeonroute->races ?? collect())
+                @json($partySlots->map(static fn(array $slot): array => ['id' => $slot['class']->id ?? 0])),
+                @json($partySlots->map(static fn(array $slot): array => ['id' => $slot['specialization']->id ?? 0])),
+                @json($partySlots->map(static fn(array $slot): array => ['id' => $slot['race']->id ?? 0]))
             );
 
 

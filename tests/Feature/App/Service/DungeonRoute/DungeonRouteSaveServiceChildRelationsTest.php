@@ -155,33 +155,25 @@ final class DungeonRouteSaveServiceChildRelationsTest extends DungeonRouteSaveSe
                 ['warrior fury orc', 'priest holy undead', 'mage frost troll', 'warrior arms tauren', 'warrior fury orc'],
                 ['warrior fury orc', 'priest holy undead', 'mage frost troll', 'warrior arms tauren', 'warrior fury orc'],
             ],
-            'empty slots at the start and in the middle' => [
+            'empty slots at the start, in the middle and at the end' => [
                 ['- - -', 'warrior fury orc', '- - -', 'mage frost troll', '- - -'],
-                ['warrior fury orc', 'mage frost troll'],
+                ['- - -', 'warrior fury orc', '- - -', 'mage frost troll'],
             ],
-            'a party that is incomplete the way it was stored before' => [
-                ['warrior fury orc', 'priest holy -', 'mage - -'],
-                ['warrior fury orc', 'priest holy -', 'mage - -'],
+            'a member without a race before one without a specialization' => [
+                ['warrior fury -', 'mage - troll'],
+                ['warrior fury -', 'mage - troll'],
             ],
-            'a slot without a specialization before a complete one' => [
+            'a member without a specialization before a complete one' => [
                 ['warrior - -', 'priest holy undead'],
-                ['priest holy undead', 'warrior - -'],
+                ['warrior - -', 'priest holy undead'],
             ],
-            'a slot without a race before a complete one' => [
-                ['priest holy -', 'warrior fury orc'],
-                ['warrior fury orc', 'priest holy -'],
-            ],
-            'only classes and races' => [
-                ['warrior - -', 'priest - undead', 'mage - troll'],
-                ['priest - undead', 'mage - troll', 'warrior - -'],
-            ],
-            'a race that would end up beside another slot' => [
-                ['mage - troll', 'priest holy -'],
-                ['priest holy -', 'mage - -'],
+            'a member with only a race before a complete one' => [
+                ['- - orc', 'priest holy undead'],
+                ['- - orc', 'priest holy undead'],
             ],
             'a specialization without its class' => [
                 ['mage - -', '- fury orc'],
-                ['warrior fury orc', 'mage - -'],
+                ['mage - -', 'warrior fury orc'],
             ],
         ];
     }
@@ -310,6 +302,8 @@ final class DungeonRouteSaveServiceChildRelationsTest extends DungeonRouteSaveSe
     }
 
     /**
+     * Stores a party without slots.
+     *
      * @param list<string> $slots
      */
     private function insertParty(DungeonRoute $route, array $slots): void
@@ -327,25 +321,18 @@ final class DungeonRouteSaveServiceChildRelationsTest extends DungeonRouteSaveSe
     }
 
     /**
-     * The party the way the edit form and the group setup read it: the n-th row of each relation makes up slot n.
-     *
      * @return list<string>
      */
     private function partyAsRead(DungeonRoute $route): array
     {
-        $route = DungeonRoute::query()->with(['classes', 'specializations', 'races'])->findOrFail($route->id);
+        $route = DungeonRoute::query()->findOrFail($route->id);
 
-        $slots = [];
-        for ($i = 0; $i < max($route->classes->count(), $route->specializations->count(), $route->races->count()); $i++) {
-            $slots[] = sprintf(
-                '%s %s %s',
-                $route->classes[$i]->key ?? '-',
-                $route->specializations[$i]->key ?? '-',
-                $route->races[$i]->key ?? '-',
-            );
-        }
-
-        return $slots;
+        return array_values($route->getPartySlots()->map(static fn(array $slot): string => sprintf(
+            '%s %s %s',
+            $slot['class']->key ?? '-',
+            $slot['specialization']->key ?? '-',
+            $slot['race']->key ?? '-',
+        ))->all());
     }
 
     /**

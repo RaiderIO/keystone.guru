@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property int          $id
  * @property int          $dungeon_route_id
  * @property int          $character_class_specialization_id
- * @property int          $index
+ * @property int|null     $slot                              The party member this belongs to, from 0; null when it was saved without one
  * @property DungeonRoute $dungeonRoute
  *
  * @mixin Eloquent
@@ -24,6 +24,7 @@ class DungeonRoutePlayerSpecialization extends Model
     protected $fillable = [
         'character_class_specialization_id',
         'dungeon_route_id',
+        'slot',
     ];
 
     public $timestamps = false;

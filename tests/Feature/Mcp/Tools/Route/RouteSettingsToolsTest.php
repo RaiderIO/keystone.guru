@@ -114,7 +114,7 @@ final class RouteSettingsToolsTest extends McpTestCase
     #[Test]
     public function updateRouteSettings_givenMembersThatMissAValue_keepsEveryMemberTogether(): void
     {
-        // Arrange - the last member is the only complete one
+        // Arrange
         [$dungeon, $mappingVersion] = $this->findPackDungeon();
         $user                       = $this->actingAsMcpUser($this->createUser());
         $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
@@ -134,9 +134,9 @@ final class RouteSettingsToolsTest extends McpTestCase
         // Assert
         $response->assertHasNoErrors();
         $party = $this->structuredContent($response)['party'];
-        $this->assertSame([(int)$specialization->character_class_id, $otherClass->id], $party['class_ids']);
-        $this->assertSame([$specialization->id], $party['specialization_ids']);
-        $this->assertSame([$race->id], $party['race_ids']);
+        $this->assertSame([$otherClass->id, (int)$specialization->character_class_id], $party['class_ids']);
+        $this->assertSame([null, $specialization->id], $party['specialization_ids']);
+        $this->assertSame([null, $race->id], $party['race_ids']);
     }
 
     #[Test]

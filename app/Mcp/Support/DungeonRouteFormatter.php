@@ -55,15 +55,16 @@ readonly class DungeonRouteFormatter
             'mappingVersion',
             'affixes.affixes',
             'routeAttributesRaw',
-            'playerClasses',
-            'playerSpecializations',
-            'playerRaces',
+            'classes',
+            'specializations',
+            'races',
             'killZones.killZoneEnemies',
             'killZones.spells',
             'killZones.floor',
         ]);
 
         $mappingVersion = $dungeonRoute->getMappingVersionOrFail();
+        $partySlots     = $dungeonRoute->getPartySlots();
 
         return array_merge($this->formatSummary($dungeonRoute), [
             'description'                => $dungeonRoute->description,
@@ -79,10 +80,11 @@ readonly class DungeonRouteFormatter
                 'affixes' => $affixGroup->affixes->map(static fn(Affix $affix) => $affix->key)->values()->all(),
             ])->values()->all(),
             'attribute_ids' => $dungeonRoute->routeAttributesRaw->pluck('route_attribute_id')->map(static fn($id) => (int)$id)->values()->all(),
-            'party'         => [
-                'class_ids'          => $dungeonRoute->playerClasses->pluck('character_class_id')->map(static fn($id) => (int)$id)->values()->all(),
-                'specialization_ids' => $dungeonRoute->playerSpecializations->pluck('character_class_specialization_id')->map(static fn($id) => (int)$id)->values()->all(),
-                'race_ids'           => $dungeonRoute->playerRaces->pluck('character_race_id')->map(static fn($id) => (int)$id)->values()->all(),
+            // One entry per party member in each list, null for what is not set
+            'party' => [
+                'class_ids'          => $partySlots->map(static fn(array $slot): ?int => $slot['class']?->id)->all(),
+                'specialization_ids' => $partySlots->map(static fn(array $slot): ?int => $slot['specialization']?->id)->all(),
+                'race_ids'           => $partySlots->map(static fn(array $slot): ?int => $slot['race']?->id)->all(),
             ],
             'dungeon_start_id'              => $dungeonRoute->dungeon_start_id,
             'dungeon_difficulty'            => $dungeonRoute->dungeon_difficulty,

@@ -351,19 +351,71 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     {
         // Telescope has an issue where somehow it doesn't have these relations loaded and causes crashes.
         // loadMissing keeps that guarantee without re-querying when the relations were already eager loaded.
-        $this->loadMissing([
-            'faction',
-            'specializations',
-            'classes',
-            'races',
-        ]);
+        $this->loadMissing('faction');
+        $partySlots = $this->getPartySlots();
 
+        // Keyed by slot, without the ones that are not set: the front-end looks up a member's class and race by that key
         return [
             'faction'         => $this->faction,
-            'specializations' => $this->specializations,
-            'classes'         => $this->classes,
-            'races'           => $this->races,
+            'specializations' => $partySlots->pluck('specialization')->filter(),
+            'classes'         => $partySlots->pluck('class')->filter(),
+            'races'           => $partySlots->pluck('race')->filter(),
         ];
+    }
+
+    /**
+     * The party by member, up to the last one with anything set.
+     *
+     * @return Collection<int, array{class: CharacterClass|null, specialization: CharacterClassSpecialization|null, race: CharacterRace|null}>
+     */
+    public function getPartySlots(): Collection
+    {
+        $this->loadMissing(['classes', 'specializations', 'races']);
+
+        $classes         = $this->keyByPartySlot($this->classes);
+        $specializations = $this->keyByPartySlot($this->specializations);
+        $races           = $this->keyByPartySlot($this->races);
+
+        $slots    = collect();
+        $lastSlot = max([-1, ...array_keys($classes + $specializations + $races)]);
+        for ($slot = 0; $slot <= $lastSlot; $slot++) {
+            $slots->push([
+                'class'          => $classes[$slot] ?? null,
+                'specialization' => $specializations[$slot] ?? null,
+                'race'           => $races[$slot] ?? null,
+            ]);
+        }
+
+        return $slots;
+    }
+
+    /**
+     * Rows without a slot take the free ones in the order they were saved, so the n-th row belongs to the n-th member.
+     *
+     * @template TModel of Model
+     *
+     * @param  EloquentCollection<int, TModel> $models
+     * @return array<int, TModel>
+     */
+    private function keyByPartySlot(EloquentCollection $models): array
+    {
+        [$withoutSlot, $withSlot] = $models->partition(static fn(Model $model): bool => $model->getRelationValue('pivot')->getAttribute('slot') === null);
+
+        $result = [];
+        foreach ($withSlot as $model) {
+            $result[(int)$model->getRelationValue('pivot')->getAttribute('slot')] = $model;
+        }
+
+        $slot = 0;
+        foreach ($withoutSlot as $model) {
+            while (isset($result[$slot])) {
+                $slot++;
+            }
+
+            $result[$slot] = $model;
+        }
+
+        return $result;
     }
 
     public function getTitleSlug(): string
@@ -466,7 +518,9 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     /** @return BelongsToMany<CharacterClassSpecialization, $this> */
     public function specializations(): BelongsToMany
     {
-        return $this->belongsToMany(CharacterClassSpecialization::class, 'dungeon_route_player_specializations')->orderBy('dungeon_route_player_specializations.id');
+        return $this->belongsToMany(CharacterClassSpecialization::class, 'dungeon_route_player_specializations')
+            ->withPivot('slot')
+            ->orderBy('dungeon_route_player_specializations.id');
     }
 
     /** @return HasMany<DungeonRoutePlayerSpecialization, $this> */
@@ -484,7 +538,9 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     /** @return BelongsToMany<CharacterClass, $this> */
     public function classes(): BelongsToMany
     {
-        return $this->belongsToMany(CharacterClass::class, 'dungeon_route_player_classes')->orderBy('dungeon_route_player_classes.id');
+        return $this->belongsToMany(CharacterClass::class, 'dungeon_route_player_classes')
+            ->withPivot('slot')
+            ->orderBy('dungeon_route_player_classes.id');
     }
 
     /** @return HasMany<DungeonRoutePlayerClass, $this> */
@@ -496,7 +552,9 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     /** @return BelongsToMany<CharacterRace, $this> */
     public function races(): BelongsToMany
     {
-        return $this->belongsToMany(CharacterRace::class, 'dungeon_route_player_races')->orderBy('dungeon_route_player_races.id');
+        return $this->belongsToMany(CharacterRace::class, 'dungeon_route_player_races')
+            ->withPivot('slot')
+            ->orderBy('dungeon_route_player_races.id');
     }
 
     /** @return HasMany<DungeonRoutePlayerRace, $this> */
