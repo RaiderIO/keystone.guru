@@ -51,7 +51,7 @@ class CharacterRacesSeeder extends Seeder implements TableSeederInterface
                 'faction_id' => $factionAllianceId,
             ],
             CharacterRace::CHARACTER_RACE_PANDAREN_ALLIANCE => [
-                'race_id'    => 24,
+                'race_id'    => 25,
                 'name'       => 'races.pandarenalliance',
                 'key'        => 'pandarenalliance',
                 'faction_id' => $factionAllianceId,
@@ -75,7 +75,7 @@ class CharacterRacesSeeder extends Seeder implements TableSeederInterface
                 'faction_id' => $factionAllianceId,
             ],
             CharacterRace::CHARACTER_RACE_DRACTHYR_ALLIANCE => [
-                'race_id'    => 70,
+                'race_id'    => 52,
                 'name'       => 'races.dracthyralliance',
                 'key'        => 'dracthyralliance',
                 'faction_id' => $factionAllianceId,
@@ -118,7 +118,7 @@ class CharacterRacesSeeder extends Seeder implements TableSeederInterface
                 'faction_id' => $factionHordeId,
             ],
             CharacterRace::CHARACTER_RACE_PANDAREN_HORDE => [
-                'race_id'    => 24,
+                'race_id'    => 26,
                 'name'       => 'races.pandarenhorde',
                 'key'        => 'pandarenhorde',
                 'faction_id' => $factionHordeId,
@@ -142,7 +142,7 @@ class CharacterRacesSeeder extends Seeder implements TableSeederInterface
                 'faction_id' => $factionHordeId,
             ],
             CharacterRace::CHARACTER_RACE_DRACTHYR_HORDE => [
-                'race_id'    => 52,
+                'race_id'    => 70,
                 'name'       => 'races.dracthyrhorde',
                 'key'        => 'dracthyrhorde',
                 'faction_id' => $factionHordeId,
