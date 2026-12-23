@@ -1,6 +1,7 @@
 import {InlineCode} from '../../inlinecode.ts';
 import {DungeonSheet} from './dungeonsheet.ts';
 import {DungeonStrip} from './dungeonstrip.ts';
+import type {InlineCodeOptions} from '../../inlinecode.ts';
 
 /**
  * Decides if the header should be shrunk for the given scroll position.
@@ -92,6 +93,8 @@ export function installSkipLink(skipLink: HTMLAnchorElement) {
 }
 
 export class CommonGeneralSiteHeader extends InlineCode {
+    declare options: InlineCodeOptions;
+
     /**
      * Never start shrinking when the page barely scrolls - the height change itself would make up
      * most of the scrollable distance. Only checked while the header is at full size: shrinking

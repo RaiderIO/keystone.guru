@@ -34,7 +34,6 @@ $npcSuffixes = $npcs->mapWithKeys(static function (Npc $npc) use ($npcFailureCou
     'dungeonId'                      => $dungeon->id,
     'mappingVersionId'               => $mappingVersion->id,
     'pageUrl'                        => route('admin.tools.combatlog.route.enemy_failures.view'),
-    'getEnemyFailuresUrl'            => route('ajax.admin.combatlogroute.enemy_failures'),
     'clustersUrl'                    => route('ajax.admin.combatlogroute.enemy_failures.clusters'),
     'showClustersSelector'           => '#combatlogroute_enemy_failures_show_clusters',
     'verdicts'                       => collect(EnemyFailureVerdict::cases())
@@ -54,7 +53,6 @@ $npcSuffixes = $npcs->mapWithKeys(static function (Npc $npc) use ($npcFailureCou
     'clearButtonSelector'            => '#combatlogroute_enemy_failures_clear',
     'routesContainerSelector'        => '#combatlogroute_enemy_failures_routes',
     'routesListSelector'             => '#combatlogroute_enemy_failures_routes_list',
-    'noMatchingRoutesText'           => __('view_common.maps.controls.combatlogrouteenemyfailures.no_matching_routes'),
     'dependencies'                   => ['common/maps/map'],
 ]])
 

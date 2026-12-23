@@ -56,7 +56,6 @@ export interface CommonMapsCombatLogRouteEnemyResolutionsOptions extends CombatL
     dungeonId: number;
     mappingVersionId: number;
     pageUrl: string;
-    getEnemyResolutionsUrl: string;
     linesUrl: string;
     showLinesSelector: string;
     linePopupTexts: Record<'npc' | 'distance' | 'weighted' | 'route' | 'importedRoute' | 'noRoute', string>;

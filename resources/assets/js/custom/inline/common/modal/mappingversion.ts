@@ -11,8 +11,6 @@ export interface CommonModalMappingVersionOptions {
     enemyForcesShroudedZulGamuxSelector: string;
     timerMaxSecondsSelector: string;
     timerMaxMinutesSelector: string;
-    lng: number;
-    floor_id: number;
 }
 
 export class CommonModalMappingVersion extends InlineCode {

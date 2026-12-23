@@ -1,6 +1,8 @@
 import {InlineCode} from '../../inlinecode.ts';
+import type {InlineCodeOptions} from '../../inlinecode.ts';
 
 export class CommonTagTagManager extends InlineCode {
+    declare options: InlineCodeOptions;
 
     activate() {
         super.activate();

@@ -29,7 +29,6 @@ export interface CommonMapsCombatLogRouteEnemyFailuresOptions extends CombatLogR
     dungeonId: number;
     mappingVersionId: number;
     pageUrl: string;
-    getEnemyFailuresUrl: string;
     clustersUrl: string;
     showClustersSelector: string;
     /** By verdict key. */
@@ -39,7 +38,6 @@ export interface CommonMapsCombatLogRouteEnemyFailuresOptions extends CombatLogR
     filterMappingVersionIdSelector: string;
     filterNpcIdSelector: string;
     clearButtonSelector: string;
-    noMatchingRoutesText: string;
 }
 
 export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {

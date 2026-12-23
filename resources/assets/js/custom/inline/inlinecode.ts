@@ -1,23 +1,22 @@
 import {Signalable} from '../signalable.ts';
 
-/** What a Blade view passes to common.general.inline; every class narrows it to the keys it reads. */
+/** What inlinemanager.ts reads itself; each class names the keys that it reads in an options type of its own. */
 export interface InlineCodeOptions {
     /** Blade paths that must be activated first. */
     dependencies?: string[];
     /** Inline code ids that must be activated first. */
     dependenciesById?: string[];
-
-    [key: string]: any;
 }
 
 export class InlineCode {
 
     declare id: string;
     declare bladePath: string;
-    declare options: InlineCodeOptions;
+    /** A class that does not declare its own type reads `any`: scripts/build/inline-options.mjs refuses that. */
+    declare options: Record<string, any>;
     declare _activated: boolean;
 
-    constructor(id: string, bladePath: string, options: InlineCodeOptions) {
+    constructor(id: string, bladePath: string, options: Record<string, any>) {
         this.id = id;
         this.bladePath = bladePath;
         this.options = options;

@@ -25,7 +25,7 @@ export interface OrphanAuditResult {
     message: string | null;
 }
 
-export interface AdminToolsDatabaseOrphanAuditOptions extends InlineCodeAjaxBatchProcessorOptions {
+export interface AdminToolsDatabaseOrphanAuditOptions extends Omit<InlineCodeAjaxBatchProcessorOptions, 'etaSelector'> {
     batchUrl: string;
     relations: OrphanAuditRelation[];
     includeCombatLogSelector: string;

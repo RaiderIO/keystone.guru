@@ -5,7 +5,6 @@ export interface DungeonRouteEditOptions {
     dungeonroute: {level_min: number, level_max: number};
     levelMin: number;
     levelMax: number;
-    noUI?: boolean;
 }
 
 export class DungeonRouteEdit extends InlineCode {
@@ -22,8 +21,6 @@ export class DungeonRouteEdit extends InlineCode {
     activate() {
         super.activate();
 
-        if (!this.options.noUI) {
-            this.settingsTabRoute.activate();
-        }
+        this.settingsTabRoute.activate();
     }
 }
