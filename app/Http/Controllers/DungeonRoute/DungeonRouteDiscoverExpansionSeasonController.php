@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\DungeonRoute\DungeonRouteDiscoverExpansionSeasonFormRequest;
 use App\Models\Expansion;
 use App\Service\DungeonRoute\DiscoverServiceInterface;
+use App\Service\DungeonRoute\Enums\DiscoverCategory;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use Exception;
 use Illuminate\Contracts\Foundation\Application;
@@ -75,7 +76,7 @@ class DungeonRouteDiscoverExpansionSeasonController extends Controller
         $dungeonRoutes = $discoverService
             ->withGameVersion($gameVersion)
             ->withLimit(config('keystoneguru.discover.limits.category'))
-            ->popularBySeason($season);
+            ->category(DiscoverCategory::Popular, $season);
         $thumbnailService->dungeonRoutesDisplayed($dungeonRoutes);
 
         return view('dungeonroute.discover.season.category', [
@@ -113,7 +114,7 @@ class DungeonRouteDiscoverExpansionSeasonController extends Controller
         $dungeonRoutes = $discoverService
             ->withGameVersion($gameVersion)
             ->withLimit(config('keystoneguru.discover.limits.category'))
-            ->newBySeason($season);
+            ->category(DiscoverCategory::New, $season);
         $thumbnailService->dungeonRoutesDisplayed($dungeonRoutes);
 
         return view('dungeonroute.discover.season.category', [

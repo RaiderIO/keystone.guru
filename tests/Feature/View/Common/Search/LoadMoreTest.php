@@ -17,6 +17,7 @@ final class LoadMoreTest extends PublicTestCase
         $view = view('common.search.loadmore', [
             'category'                   => 'new',
             'gameVersion'                => GameVersion::firstOrFail(),
+            'shownDungeonRoutes'         => collect(),
             'routeListContainerSelector' => '#category_route_list',
         ]);
 

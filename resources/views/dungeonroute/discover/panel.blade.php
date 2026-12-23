@@ -3,10 +3,12 @@
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Season;
 use Illuminate\Support\Collection;
 
 /**
  * @var GameVersion                   $gameVersion
+ * @var Season|null                   $season
  * @var string                        $title
  * @var string|null                   $link
  * @var array<string, string>|null    $linkOptions
@@ -16,10 +18,10 @@ use Illuminate\Support\Collection;
  */
 
 $dungeon          ??= null;
+$season           ??= null;
 $cols             ??= 4;
 $showMore         ??= false;
 $loadMore         ??= false;
-$loadMoreOffset   ??= 0;
 $showDungeonImage ??= false;
 $affixgroup       ??= null;
 $cache            ??= true;
@@ -82,7 +84,8 @@ $linkOptions      ??= [];
             'category' => $category,
             'gameVersion' => $gameVersion,
             'dungeon' => $dungeon,
-            'offset' => $loadMoreOffset,
+            'season' => $season,
+            'shownDungeonRoutes' => $dungeonroutes,
             'routeListContainerSelector' => '#category_route_list',
         ])
     @endif

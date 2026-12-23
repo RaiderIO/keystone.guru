@@ -10,6 +10,7 @@ use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Models\Team;
+use App\Service\DungeonRoute\Enums\DiscoverCategory;
 use Closure;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -59,6 +60,15 @@ interface DiscoverServiceInterface
     | The result of these queries should be a list of DungeonRoutes.
     |
     */
+
+    /**
+     * The routes of a discover category page. Loading more on that page runs this too, with an offset through
+     * withBuilder(), so that both list the same routes in the same order.
+     *
+     * @param  Season|null            $season The season the page is about, null for all routes of the game version.
+     * @return Collection<int, mixed>
+     */
+    public function category(DiscoverCategory $category, ?Season $season = null): Collection;
 
     /** @return Collection<int, mixed> */
     public function popular(): Collection;

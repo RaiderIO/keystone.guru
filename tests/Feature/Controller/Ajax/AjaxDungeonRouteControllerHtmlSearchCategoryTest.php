@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\Laratrust\Role;
 use App\Models\User;
 use App\Service\DungeonRoute\DiscoverServiceInterface;
+use App\Service\DungeonRoute\Enums\DiscoverCategory;
 use Mockery;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -47,7 +48,7 @@ final class AjaxDungeonRouteControllerHtmlSearchCategoryTest extends AjaxPublicT
         $dungeon         = Dungeon::active()->orderBy('id')->firstOrFail();
         $discoverService = $this->mockDiscoverService();
         $discoverService->shouldReceive('newByDungeon')->once()->withArgs(static fn(Dungeon $given) => $given->id === $dungeon->id)->andReturn(collect());
-        $discoverService->shouldNotReceive('new');
+        $discoverService->shouldNotReceive('category');
 
         // Act
         $response = $this->get(sprintf('/ajax/search/new?dungeon=%d', $dungeon->id));
@@ -61,7 +62,7 @@ final class AjaxDungeonRouteControllerHtmlSearchCategoryTest extends AjaxPublicT
     {
         // Arrange
         $discoverService = $this->mockDiscoverService();
-        $discoverService->shouldReceive('new')->once()->andReturn(collect());
+        $discoverService->shouldReceive('category')->once()->with(DiscoverCategory::New, null)->andReturn(collect());
         $discoverService->shouldNotReceive('newByDungeon');
 
         // Act
@@ -76,7 +77,7 @@ final class AjaxDungeonRouteControllerHtmlSearchCategoryTest extends AjaxPublicT
     {
         // Arrange
         $discoverService = $this->mockDiscoverService();
-        $discoverService->shouldNotReceive('new', 'newByDungeon', 'popular', 'popularByDungeon');
+        $discoverService->shouldNotReceive('category', 'newByDungeon', 'popularByDungeon');
 
         // Act
         $response = $this->get('/ajax/search/not-a-category');

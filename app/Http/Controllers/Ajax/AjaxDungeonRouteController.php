@@ -16,6 +16,7 @@ use App\Http\Requests\DungeonRoute\AjaxDungeonRouteMigrateToSeasonalTypeFormRequ
 use App\Http\Requests\DungeonRoute\AjaxDungeonRoutePullGradientFormRequest;
 use App\Http\Requests\DungeonRoute\AjaxDungeonRouteRateFormRequest;
 use App\Http\Requests\DungeonRoute\AjaxDungeonRouteScheduledPublishDestroyFormRequest;
+use App\Http\Requests\DungeonRoute\AjaxDungeonRouteSearchCategoryFormRequest;
 use App\Http\Requests\DungeonRoute\AjaxDungeonRouteSimulateFormRequest;
 use App\Http\Requests\DungeonRoute\AjaxDungeonRouteUpdateFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteViewFormRequest;
@@ -53,6 +54,7 @@ use App\Service\DungeonRoute\DiscoverServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteSaveServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteSeasonContinuationServiceInterface;
+use App\Service\DungeonRoute\Enums\DiscoverCategory;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\MDT\MDTExportStringServiceInterface;
@@ -360,11 +362,11 @@ class AjaxDungeonRouteController extends Controller
      * @return Response|string
      */
     public function htmlsearchcategory(
-        Request                   $request,
-        string                    $category,
-        DiscoverServiceInterface  $discoverService,
-        ExpansionServiceInterface $expansionService,
-        ThumbnailServiceInterface $thumbnailService,
+        AjaxDungeonRouteSearchCategoryFormRequest $request,
+        string                                    $category,
+        DiscoverServiceInterface                  $discoverService,
+        ExpansionServiceInterface                 $expansionService,
+        ThumbnailServiceInterface                 $thumbnailService,
     ) {
         $result = collect();
 
@@ -373,6 +375,7 @@ class AjaxDungeonRouteController extends Controller
         $limit         = min($request->get('limit', 10), 20);
         $dungeonId     = (int)$request->get('dungeon');
         $gameVersionId = (int)$request->get('gameVersion');
+        $exclude       = $request->getExcludedPublicKeys();
 
         // Fetch the dungeon if it was set, and only if it is active
         $dungeon = $dungeonId !== 0 ? Dungeon::active()->where('id', $dungeonId)->first() : null;
@@ -386,14 +389,13 @@ class AjaxDungeonRouteController extends Controller
         }
 
         // Apply an offset and a limit by default for all subsequent queries
-        $closure = static function (Builder $builder) use ($offset, $limit) {
-            $builder->offset($offset)->limit($limit);
+        $closure = static function (Builder $builder) use ($offset, $limit, $exclude) {
+            $builder->offset($offset)->limit($limit)
+                ->when($exclude !== [], static fn(Builder $builder) => $builder->whereNotIn('dungeon_routes.public_key', $exclude));
         };
 
         // Prime the discover service
-        $discoverService = $discoverService
-            ->excludeTeam(Team::getRaiderIOTeam())
-            ->withBuilder($closure);
+        $discoverService = $discoverService->withBuilder($closure);
 
         if ($gameVersion !== null) {
             $discoverService = $discoverService->withGameVersion($gameVersion);
@@ -405,23 +407,13 @@ class AjaxDungeonRouteController extends Controller
 
         $currentAffixGroup = $expansion !== null ? $expansionService->getCurrentAffixGroup($expansion, $region) : null;
 
-        switch ($category) {
-            case 'popular':
-                if ($dungeon instanceof Dungeon) {
-                    $result = $discoverService->popularByDungeon($dungeon);
-                } else {
-                    $result = $discoverService->popular();
-                }
-
-                break;
-            case 'new':
-                if ($dungeon instanceof Dungeon) {
-                    $result = $discoverService->newByDungeon($dungeon);
-                } else {
-                    $result = $discoverService->new();
-                }
-
-                break;
+        $discoverCategory = DiscoverCategory::tryFrom($category);
+        if ($discoverCategory !== null) {
+            $result = match (true) {
+                $dungeon === null                               => $discoverService->category($discoverCategory, $request->getSeason()),
+                $discoverCategory === DiscoverCategory::Popular => $discoverService->excludeTeam(Team::getRaiderIOTeam())->popularByDungeon($dungeon),
+                default                                         => $discoverService->newByDungeon($dungeon),
+            };
         }
 
         if ($result->isEmpty()) {

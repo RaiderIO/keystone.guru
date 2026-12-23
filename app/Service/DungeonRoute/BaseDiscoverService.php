@@ -12,6 +12,7 @@ use App\Repositories\Database\DungeonRoute\Dtos\WeeklyRoute;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\GameVersion\GameVersionRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
+use App\Service\DungeonRoute\Enums\DiscoverCategory;
 use App\Service\Expansion\ExpansionServiceInterface;
 use Closure;
 use Illuminate\Support\Collection;
@@ -127,6 +128,22 @@ abstract class BaseDiscoverService implements DiscoverServiceInterface
         $this->excludeTeam = $team;
 
         return $this;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function category(DiscoverCategory $category, ?Season $season = null): Collection
+    {
+        $this->withSeason($season);
+
+        if ($category === DiscoverCategory::New) {
+            return $this->new();
+        }
+
+        return $this
+            ->excludeTeam($season === null ? Team::getRaiderIOTeam() : null)
+            ->popular();
     }
 
     /**
