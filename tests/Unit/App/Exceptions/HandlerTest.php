@@ -23,6 +23,7 @@ use Psr\Log\LogLevel;
 use ReflectionProperty;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 use Throwable;
 
@@ -256,17 +257,17 @@ class HandlerTest extends PublicTestCase
         $this->markApplicationAsNotRunningInConsole();
         $this->app->instance('request', Request::create('/ajax/heatmap/data?token=heatmaptoken123&floor=1'));
         $exception      = new TooManyRequestsHttpException();
-        $handlerLogging = $this->createMock(HandlerLoggingInterface::class);
-        $handlerLogging->expects(self::once())
-            ->method('tooManyRequests')
-            ->with(self::anything(), 'http://localhost/ajax/heatmap/data?floor=1&token=[Filtered]', null, null, $exception);
+        $handlerLogging = $this->createStub(HandlerLoggingInterface::class);
+        $events         = LoggingFixtures::recordEvents($handlerLogging);
         $this->instance(HandlerLoggingInterface::class, $handlerLogging);
         $handler = app()->make(Handler::class);
 
         // Act
         $handler->report($exception);
 
-        // Assert - the mock expectation
+        // Assert
+        self::assertSame(['tooManyRequests'], $events->names());
+        self::assertSame('http://localhost/ajax/heatmap/data?floor=1&token=[Filtered]', $events->context('tooManyRequests')['url']);
     }
 
     /**
@@ -282,16 +283,20 @@ class HandlerTest extends PublicTestCase
         $exception      = new TooManyRequestsHttpException();
         $handlerLogging = $this->createMock(HandlerLoggingInterface::class);
         $handlerLogging->expects(self::never())->method('uncaughtException');
-        $handlerLogging->expects(self::once())
-            ->method('tooManyRequests')
-            ->with(self::anything(), 'http://localhost/ajax/i2zrVoe/mdtExport', null, null, $exception);
+        $events = LoggingFixtures::recordEvents($handlerLogging);
         $this->instance(HandlerLoggingInterface::class, $handlerLogging);
         $handler = app()->make(Handler::class);
 
         // Act
         $handler->report($exception);
 
-        // Assert - the mock expectations
+        // Assert - besides the mock expectation
+        self::assertSame(['tooManyRequests'], $events->names());
+        $context = $events->context('tooManyRequests');
+        self::assertSame('http://localhost/ajax/i2zrVoe/mdtExport', $context['url']);
+        self::assertNull($context['userId']);
+        self::assertNull($context['username']);
+        self::assertSame($exception, $context['throwable']);
     }
 
     /**
@@ -326,16 +331,21 @@ class HandlerTest extends PublicTestCase
         $this->app->instance('request', Request::create('/ajax/i2zrVoe/mdtExport'));
         $handlerLogging = $this->createMock(HandlerLoggingInterface::class);
         $handlerLogging->expects(self::never())->method('uncaughtException');
-        $handlerLogging->expects(self::once())
-            ->method('invalidSignature')
-            ->with(self::anything(), 'http://localhost/ajax/i2zrVoe/mdtExport', null, null, false, false);
+        $events = LoggingFixtures::recordEvents($handlerLogging);
         $this->instance(HandlerLoggingInterface::class, $handlerLogging);
         $handler = app()->make(Handler::class);
 
         // Act
         $handler->report(new InvalidSignatureException());
 
-        // Assert - the mock expectations
+        // Assert - besides the mock expectation
+        self::assertSame(['invalidSignature'], $events->names());
+        $context = $events->context('invalidSignature');
+        self::assertSame('http://localhost/ajax/i2zrVoe/mdtExport', $context['url']);
+        self::assertNull($context['userId']);
+        self::assertNull($context['username']);
+        self::assertFalse($context['hasSignature']);
+        self::assertFalse($context['signatureExpired']);
     }
 
     #[Test]
@@ -345,17 +355,18 @@ class HandlerTest extends PublicTestCase
         $this->markApplicationAsNotRunningInConsole();
         $expires = now()->subHour()->getTimestamp();
         $this->app->instance('request', Request::create(sprintf('/ajax/i2zrVoe/mdtExport?expires=%d&signature=abc', $expires)));
-        $handlerLogging = $this->createMock(HandlerLoggingInterface::class);
-        $handlerLogging->expects(self::once())
-            ->method('invalidSignature')
-            ->with(self::anything(), self::anything(), null, null, true, true);
+        $handlerLogging = $this->createStub(HandlerLoggingInterface::class);
+        $events         = LoggingFixtures::recordEvents($handlerLogging);
         $this->instance(HandlerLoggingInterface::class, $handlerLogging);
         $handler = app()->make(Handler::class);
 
         // Act
         $handler->report(new InvalidSignatureException());
 
-        // Assert - the mock expectation
+        // Assert
+        self::assertSame(['invalidSignature'], $events->names());
+        self::assertTrue($events->context('invalidSignature')['hasSignature']);
+        self::assertTrue($events->context('invalidSignature')['signatureExpired']);
     }
 
     #[Test]
@@ -365,17 +376,80 @@ class HandlerTest extends PublicTestCase
         $this->markApplicationAsNotRunningInConsole();
         $expires = now()->addHour()->getTimestamp();
         $this->app->instance('request', Request::create(sprintf('/ajax/i2zrVoe/mdtExport?expires=%d&signature=abc', $expires)));
-        $handlerLogging = $this->createMock(HandlerLoggingInterface::class);
-        $handlerLogging->expects(self::once())
-            ->method('invalidSignature')
-            ->with(self::anything(), self::anything(), null, null, true, false);
+        $handlerLogging = $this->createStub(HandlerLoggingInterface::class);
+        $events         = LoggingFixtures::recordEvents($handlerLogging);
         $this->instance(HandlerLoggingInterface::class, $handlerLogging);
         $handler = app()->make(Handler::class);
 
         // Act
         $handler->report(new InvalidSignatureException());
 
-        // Assert - the mock expectation
+        // Assert
+        self::assertSame(['invalidSignature'], $events->names());
+        self::assertTrue($events->context('invalidSignature')['hasSignature']);
+        self::assertFalse($events->context('invalidSignature')['signatureExpired']);
+    }
+
+    /**
+     * An exception thrown while logging would replace the exception being reported, so these two events are also
+     * reported through the real logger: a missing #[LogEvent] or a positional argument throws there, not on a mock.
+     *
+     * @param array<string, mixed> $expectedContext
+     */
+    #[Test]
+    #[DataProvider('realHandlerLoggingProvider')]
+    public function report_givenRealHandlerLogging_logsTheEventWithItsLevelAndContext(
+        Throwable $exception,
+        string    $expectedLevel,
+        string    $expectedMessage,
+        array     $expectedContext,
+    ): void {
+        // Arrange
+        config(['app.log_level' => 'debug', 'app.type' => 'production', 'app.debug' => true]);
+        $this->markApplicationAsNotRunningInConsole();
+        $this->app->instance('request', Request::create('/ajax/i2zrVoe/mdtExport'));
+        $logged     = [];
+        $logManager = LoggingFixtures::createLogManagerStub($this);
+        $logManager->method('log')->willReturnCallback(static function (string $level, string $message, array $context) use (&$logged): void {
+            $logged[] = [$level, $message, $context];
+        });
+        $this->app->instance('log', $logManager);
+        $handler = app()->make(Handler::class);
+
+        // Act
+        $handler->report($exception);
+
+        // Assert
+        self::assertSame([[$expectedLevel, $expectedMessage, $expectedContext]], $logged);
+    }
+
+    /**
+     * @return array<string, array{Throwable, string, string, array<string, mixed>}>
+     */
+    public static function realHandlerLoggingProvider(): array
+    {
+        $tooManyRequestsException = new TooManyRequestsHttpException();
+        $requestContext           = [
+            'ip'       => '127.0.0.1',
+            'url'      => 'http://localhost/ajax/i2zrVoe/mdtExport',
+            'userId'   => null,
+            'username' => null,
+        ];
+
+        return [
+            'too many requests' => [
+                $tooManyRequestsException,
+                'ERROR',
+                'HandlerLogging::tooManyRequests',
+                [...$requestContext, 'throwable' => $tooManyRequestsException, 'depth' => 0],
+            ],
+            'invalid signature' => [
+                new InvalidSignatureException(),
+                'WARNING',
+                'HandlerLogging::invalidSignature',
+                [...$requestContext, 'hasSignature' => false, 'signatureExpired' => false, 'depth' => 0],
+            ],
+        ];
     }
 
     #[Test]

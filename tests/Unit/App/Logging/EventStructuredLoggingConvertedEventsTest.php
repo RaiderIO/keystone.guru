@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\App\Logging;
 
+use App\Exceptions\Logging\HandlerLoggingInterface;
 use App\Http\Middleware\Api\Logging\ApiAuthenticationLoggingInterface;
 use App\Http\Middleware\Logging\DebugInfoContextLoggerLoggingInterface;
 use App\Jobs\Logging\ProcessRouteFloorThumbnailCustomLoggingInterface;
@@ -319,6 +320,8 @@ class EventStructuredLoggingConvertedEventsTest extends PublicTestCase
             'ZoneChangeSplitter::parseCombatLogEventCombatLogVersionEvent'                             => [ZoneChangeSplitterLoggingInterface::class, 'parseCombatLogEventCombatLogVersionEvent', [], Level::Debug],
             'ZoneChangeSplitter::resetCurrentZone'                                                     => [ZoneChangeSplitterLoggingInterface::class, 'resetCurrentZone', [], Level::Debug],
             'ZoneChangeSplitter::reset'                                                                => [ZoneChangeSplitterLoggingInterface::class, 'reset', [], Level::Debug],
+            'Handler::tooManyRequests'                                                                 => [HandlerLoggingInterface::class, 'tooManyRequests', ['ip' => 'value', 'url' => 'value', 'userId' => 1, 'username' => 'value', 'throwable' => new RuntimeException('failure')], Level::Error],
+            'Handler::invalidSignature'                                                                => [HandlerLoggingInterface::class, 'invalidSignature', ['ip' => 'value', 'url' => 'value', 'userId' => 1, 'username' => 'value', 'hasSignature' => true, 'signatureExpired' => true], Level::Warning],
             'CacheService::getFailedRedisConnection'                                                   => [CacheServiceLoggingInterface::class, 'getFailedRedisConnection', ['key' => 'value', 'e' => new RuntimeException('failure')], Level::Error],
             'CacheService::rememberFailedToSetCache'                                                   => [CacheServiceLoggingInterface::class, 'rememberFailedToSetCache', ['key' => 'value', 'e' => new RuntimeException('failure')], Level::Error],
             'CacheService::rememberFailedToAcquireLock'                                                => [CacheServiceLoggingInterface::class, 'rememberFailedToAcquireLock', ['key' => 'value', 'e' => new RuntimeException('failure')], Level::Error],

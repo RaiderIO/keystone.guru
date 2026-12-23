@@ -2,32 +2,23 @@
 
 namespace App\Exceptions\Logging;
 
-use Throwable;
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
 
-interface HandlerLoggingInterface
+/**
+ * invalidSignature is a warning, not an error: the error-level Sentry and Discord channels would otherwise alert on
+ * every scraper the signed-url gate turns away. Its $hasSignature is false for a url that carries no signature at all:
+ * a scraper, or a tab still running front-end code from before the signed-url gate. Its $signatureExpired marks a
+ * signature that was valid once - typically a page left open past its expiry.
+ *
+ * @method void tooManyRequests(string $ip, ?string $url, ?int $userId, ?string $username, \Throwable $throwable)
+ * @method void invalidSignature(string $ip, ?string $url, ?int $userId, ?string $username, bool $hasSignature, bool $signatureExpired)
+ */
+#[LogEvent('tooManyRequests', Level::Error)]
+#[LogEvent('invalidSignature', Level::Warning)]
+interface HandlerLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function tooManyRequests(
-        string    $ip,
-        ?string   $url,
-        ?int      $userId,
-        ?string   $username,
-        Throwable $throwable,
-    ): void;
-
-    /**
-     * @param bool $hasSignature     False for a url that carries no signature at all: a scraper, or a tab still
-     *                               running front-end code from before the signed-url gate.
-     * @param bool $signatureExpired A signature that was valid once - typically a page left open past its expiry.
-     */
-    public function invalidSignature(
-        string  $ip,
-        ?string $url,
-        ?int    $userId,
-        ?string $username,
-        bool    $hasSignature,
-        bool    $signatureExpired,
-    ): void;
-
     /**
      * @param array<string, mixed>|null $body
      * @param bool                      $reportedByErrorTracker Whether the exception handler also reports this
