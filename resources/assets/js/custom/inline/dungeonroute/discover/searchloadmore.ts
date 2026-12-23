@@ -1,4 +1,4 @@
-import {SearchHandlerDungeonRouteCategory} from '../../common/search/searchhandlerdungeonroutecategory.js';
+import {SearchHandlerDungeonRouteCategory} from '../../common/search/searchhandlerdungeonroutecategory.ts';
 import {InlineCode} from '../../inlinecode.ts';
 
 export interface DungeonRouteDiscoverSearchLoadMoreOptions {

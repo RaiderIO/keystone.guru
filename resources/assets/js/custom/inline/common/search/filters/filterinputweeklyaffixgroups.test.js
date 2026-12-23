@@ -5,7 +5,7 @@
 // Midnight season 2 (start_period 1076, week 1 also period 1076) then asked for week 2's data under week 1's
 // label. The filter now looks both directions up in the list SeasonService::getSeasonWeeks() computed.
 // ---------------------------------------------------------------------------
-import {SearchFilterWeeklyAffixGroups} from './filterinputweeklyaffixgroups.js';
+import {SearchFilterWeeklyAffixGroups} from './filterinputweeklyaffixgroups.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

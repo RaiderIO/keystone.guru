@@ -1,4 +1,4 @@
-import {SearchHandler} from './searchhandler.js';
+import {SearchHandler} from './searchhandler.ts';
 
 /**
  * Lists routes through /ajax/routes, which speaks the DataTables server-side protocol: the filters' flat search params
