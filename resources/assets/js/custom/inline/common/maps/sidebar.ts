@@ -1,5 +1,5 @@
 export interface SidebarOptions {
-    /** Of the cookie that remembers whether the sidebar was open. */
+    /** Of the cookie that remembers whether the sidebar was open; without one nothing is remembered. */
     stateCookie?: string;
     /** 1 shows the sidebar, 0 hides it, null restores the state from the cookie. */
     defaultState?: number | null;
@@ -77,6 +77,11 @@ export class Sidebar {
      * @private
      */
     _setCookie(value: boolean) {
+        // js-cookie would write a cookie named "undefined"
+        if (this.options.stateCookie === undefined) {
+            return;
+        }
+
         // Save the state
         Cookies.set(this.options.stateCookie, value ? 1 : 0);
     }
