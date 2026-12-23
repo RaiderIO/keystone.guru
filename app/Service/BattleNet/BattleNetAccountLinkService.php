@@ -87,8 +87,9 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
     public function unlink(User $user): void
     {
         DB::transaction(static function () use ($user): void {
-            // Through the model, whose `deleting` hook deletes the characters
-            $user->battleNetAccount()->first()?->delete();
+            // Through the model, whose `deleting` hook deletes the characters. Locked before that: a refresh at the same
+            // moment would otherwise store new ones in between, which stay behind without an account
+            $user->battleNetAccount()->lockForUpdate()->first()?->delete();
         }, self::TRANSACTION_ATTEMPTS);
 
         $this->log->unlinkAccount(userId: $user->id);

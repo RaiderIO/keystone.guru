@@ -842,6 +842,30 @@ final class BattleNetControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function unlink_givenALinkedAccount_locksTheAccountBeforeDeletingItsCharacters(): void
+    {
+        // Arrange
+        $user = $this->createUser();
+        $this->createCharacter($this->createAccount($user));
+        /** @var list<string> $queries */
+        $queries = [];
+        DB::listen(static function (QueryExecuted $query) use (&$queries): void {
+            if ($query->connection->transactionLevel() > 0 && preg_match('/`user_(battle_net_accounts|characters)`/', $query->sql) === 1) {
+                $queries[] = $query->sql;
+            }
+        });
+
+        // Act
+        $this->actingAs($user)->delete(route('profile.battlenet.unlink'));
+
+        // Assert
+        $this->assertCount(3, $queries);
+        $this->assertMatchesRegularExpression('/^select .* from `user_battle_net_accounts` .* for update$/', $queries[0]);
+        $this->assertStringStartsWith('delete from `user_characters`', $queries[1]);
+        $this->assertStringStartsWith('delete from `user_battle_net_accounts`', $queries[2]);
+    }
+
+    #[Test]
     public function updatePublicCharacter_givenAnotherChoice_showsOnlyThatCharacter(): void
     {
         // Arrange
