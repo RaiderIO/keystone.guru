@@ -12,6 +12,12 @@ inputs:
       one per paratest worker. 0 provisions none.
     required: false
     default: '0'
+  coverage:
+    description: >-
+      Coverage driver setup-php loads: `pcov` or `none`. A loaded pcov slows every PHP process down,
+      also when nothing collects coverage.
+    required: false
+    default: 'pcov'
 
 runs:
   using: "composite"
@@ -42,7 +48,7 @@ runs:
         # Same Composer as docker-compose/app/Dockerfile's composer-bin stage
         tools: composer:2.11.3
         extensions: mbstring, intl, pdo_mysql, bcmath, gd
-        coverage: pcov
+        coverage: ${{ inputs.coverage }}
 
     # Ask composer for its real cache dir: on a fresh runner it is ~/.cache/composer/files, not
     # the legacy ~/.composer/cache/files, and caching the wrong path caches nothing.
