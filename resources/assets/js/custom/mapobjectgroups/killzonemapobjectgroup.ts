@@ -258,17 +258,17 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
             return null;
         }
 
-        let toSave: KillZone[] = [];
+        let movedKillZones: KillZone[] = [];
         let lastKillZone = this._findLastKillZone();
         let previousKillZone = afterKillZone ?? lastKillZone;
         // If we're inserting it last - we don't affect existing killzones
         if (afterKillZone !== null) {
             // But we do if it was inserted half way - we need to update all indices of everything that's after this pull
-            toSave = this._getKillZonesInOrder().filter(killZone => compareKillZoneOrder(killZone, afterKillZone) > 0);
+            movedKillZones = this._getKillZonesInOrder().filter(killZone => compareKillZoneOrder(killZone, afterKillZone) > 0);
 
             // A pull that shares the index of the pull we insert after must end up behind the new pull too
-            let shift = toSave[0]?.index === afterKillZone.index ? 2 : 1;
-            for (let killZone of toSave) {
+            let shift = movedKillZones[0]?.index === afterKillZone.index ? 2 : 1;
+            for (let killZone of movedKillZones) {
                 killZone.index += shift;
             }
         }
@@ -285,15 +285,17 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
             local: true
         });
 
+        let recoloredKillZones: KillZone[] = [];
         // Change the color as necessary - but don't save if we will do it later on
         if ((getState().getMapContext() as MapContextDungeonRoute).getPullGradientApplyAlways()) {
-            // Also save the index we just changed up above
-            this.applyPullGradient();
+            recoloredKillZones = this.applyPullGradient();
         }
 
-        // Save both the color and the index
+        // The new pull has no id yet, its own save below sends its color
+        let toSave = [...new Set([...movedKillZones, ...recoloredKillZones])].filter(candidate => candidate !== killZone);
         if (toSave.length > 0) {
-            this.massSave(['color', 'index'], null, toSave);
+            // Without a move the index stays out: it could undo a reorder of somebody else that is still arriving
+            this.massSave(movedKillZones.length > 0 ? ['color', 'index'] : ['color'], null, toSave);
         }
 
         killZone.save();
@@ -304,20 +306,29 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
 
     /**
      * Applies the pull gradient to killzones
+     * @returns The pulls that got another color
      */
-    applyPullGradient(save: boolean = false, saveOnComplete: (() => void) | null = null, saveAdditionalFields: string[] = []) {
+    applyPullGradient(save: boolean = false, saveOnComplete: (() => void) | null = null, saveAdditionalFields: string[] = []): KillZone[] {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
 
         let killZones = this._getKillZonesInOrder();
         let handlers = getState().getPullGradientHandlers();
+        let recoloredKillZones: KillZone[] = [];
         for (let [position, killZone] of killZones.entries()) {
             // Prevent division by 0
-            killZone.color = pickHexFromHandlers(handlers, killZones.length === 1 ? 50 : (position / killZones.length) * 100);
+            let color = pickHexFromHandlers(handlers, killZones.length === 1 ? 50 : (position / killZones.length) * 100);
+            // The gradient is always lower case, a color somebody picked need not be
+            if (killZone.color.toLowerCase() !== color) {
+                recoloredKillZones.push(killZone);
+            }
+            killZone.color = color;
         }
 
         if (save) {
             this.massSave(['color'].concat(saveAdditionalFields), saveOnComplete);
         }
+
+        return recoloredKillZones;
     }
 
     /**
