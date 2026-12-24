@@ -2,7 +2,6 @@
 
 $providers = [
     App\Providers\AppServiceProvider::class,
-    App\Providers\ControllerServiceProvider::class,
     App\Providers\HelperServiceProvider::class,
     App\Providers\KeystoneGuruServiceProvider::class,
     App\Providers\PathFindingServiceProvider::class,

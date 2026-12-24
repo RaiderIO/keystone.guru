@@ -4,8 +4,8 @@ namespace App\Exceptions;
 
 use App\Exceptions\Logging\HandlerLoggingInterface;
 use App\Logging\SensitiveDataRedactor;
+use App\Logic\Utils\ApiRequestPath;
 use App\Models\User;
-use App\Service\Request\ApiRequestServiceInterface;
 use Auth;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -220,13 +220,8 @@ class Handler extends ExceptionHandler
      * (#3806, #3903). Force JSON for those - except ValidationException, which render() above
      * already carves out since it never renders an HTML error view in the first place.
      *
-     * Whether the request is an API request is ApiRequestService's call, not something derived from
-     * the view layer: it is resolved here rather than constructor-injected, matching how this class
-     * already resolves HandlerLoggingInterface. The previous hand-rolled check
-     * (str_starts_with($path, 'api/') || str_starts_with($path, 'ajax/')) that the service replaces
-     * had drifted in two ways: it never covered '/benchmark' at all, and Request::decodedPath()
-     * trims the trailing slash, so a bare "/api/" request decoded to "api" and silently failed
-     * "starts with 'api/'" (#3903).
+     * Whether the request is an API request is ApiRequestPath's call, not something derived from
+     * the view layer.
      */
     #[Override]
     protected function shouldReturnJson($request, Throwable $e): bool
@@ -239,7 +234,7 @@ class Handler extends ExceptionHandler
             return parent::shouldReturnJson($request, $e);
         }
 
-        return app(ApiRequestServiceInterface::class)->isApiRequest($request)
+        return ApiRequestPath::matches($request->getPathInfo())
             || parent::shouldReturnJson($request, $e);
     }
 

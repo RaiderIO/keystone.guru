@@ -18,7 +18,7 @@ final class ErrorResponseTest extends PublicTestCase
     public function fallback_givenGetRequestToDeleteOnlyAjaxRoute_returns405Json(): void
     {
         // Act - /ajax/profile/adfree/{user} is registered for POST and DELETE, but not GET. It is an
-        // API request (ApiRequestService), so no view composers run for it and this must never
+        // API request (ApiRequestPath), so no view composers run for it and this must never
         // render an HTML error view - it would crash on a missing view variable (#3806).
         $response = $this->get('/ajax/profile/adfree/1');
 
@@ -78,7 +78,7 @@ final class ErrorResponseTest extends PublicTestCase
     {
         // Act - "/api/" has no trailing segment, so it falls through to the public short-link
         // route (`{dungeonRoute}`, bound to "api") instead of any /api/* route, and 404s when that
-        // model isn't found. The hand-rolled check the Handler used before ApiRequestService missed
+        // model isn't found. The hand-rolled check the Handler used before ApiRequestPath missed
         // this exact shape - it compared Request::decodedPath() (trailing slash trimmed to "api")
         // against 'api/', which never matches - so this rendered an HTML error view with every view
         // composer skipped, since ViewService keys composer registration off the raw, slash-
@@ -103,7 +103,7 @@ final class ErrorResponseTest extends PublicTestCase
     public function fallback_givenPlainGetRequestToBareApiPathWithoutTrailingSlash_returns404HtmlPage(): void
     {
         // Act - "/api" (no trailing slash) is a different shape from "/api/" above: its raw pathInfo
-        // is "/api", which ApiRequestService does NOT consider an API request (only the
+        // is "/api", which ApiRequestPath does NOT consider an API request (only the
         // slash-suffixed '/api/' prefix is), and ViewService therefore runs composers for it. This
         // never crashed even before #3903, so it's the ordinary HTML 404 page rather than a
         // forced-JSON response - not a regression to fix, just the other half of the boundary the
@@ -121,7 +121,7 @@ final class ErrorResponseTest extends PublicTestCase
         // Act - '/ajax/search/{category}' falls under the '/ajax/search' prefix ViewService whitelists
         // back into loading view variables, because it renders an HTML fragment on success. That
         // whitelist is a view-layer concern only: the route is still an API request as far as
-        // ApiRequestService is concerned, so its errors are still forced to JSON exactly as they
+        // ApiRequestPath is concerned, so its errors are still forced to JSON exactly as they
         // were before #3903 - same as the '/ajax/profile/adfree/1' case above.
         $response = $this->post('/ajax/search/popular');
 
