@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Laratrust\Role;
 use App\Models\Npc\NpcAggressiveness;
+use App\Models\Spell\Spell;
 use Auth;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -42,7 +43,9 @@ class NpcFormRequest extends FormRequest
             'sanguine'                  => 'bool',
             'runs_away_in_fear'         => 'bool',
             'bolstering_whitelist_npcs' => 'array',
-            'spells'                    => 'array',
+            // On the list and not on 'spells.*', which would run one query per spell
+            'spells'   => ['array', Rule::exists(Spell::class, 'id')],
+            'spells.*' => 'integer',
         ];
     }
 
