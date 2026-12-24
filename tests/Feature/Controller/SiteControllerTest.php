@@ -388,8 +388,8 @@ final class SiteControllerTest extends PublicTestCase
     #[Test]
     public function index_givenEuropeanUserBetweenTheAmericasAndEuropeSeasonStarts_showsEuropesCurrentSeason(): void
     {
-        // Arrange - Tuesday 2026-08-11 20:00 UTC
-        $this->travelTo(Carbon::create(2026, 8, 11, 20, 0, 0, 'UTC'));
+        // Arrange - Tuesday 2026-08-18 20:00 UTC
+        $this->travelTo(Carbon::create(2026, 8, 18, 20, 0, 0, 'UTC'));
 
         $europe       = GameServerRegion::where('key', GameServerRegion::EUROPE)->firstOrFail();
         $europeanUser = User::factory()->create(['game_server_region_id' => $europe->id]);

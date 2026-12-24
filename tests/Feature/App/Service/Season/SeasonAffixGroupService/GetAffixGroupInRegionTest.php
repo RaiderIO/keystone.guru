@@ -14,8 +14,8 @@ use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
 
 /**
- * Midnight season 2 starts on 2026-08-11 15:00 UTC in the Americas and on 2026-08-12 07:00 UTC in Europe, at affix
- * group index 0 of 8.
+ * Midnight season 2 starts on 2026-08-18 15:00 UTC in the Americas and on 2026-08-19 07:00 UTC in Europe, at affix
+ * group index 1 of 8.
  */
 #[Group('SeasonAffixGroupService')]
 #[Group('GetAffixGroupInRegion')]
@@ -72,10 +72,10 @@ final class GetAffixGroupInRegionTest extends PublicTestCase
     public static function affixGroupInRegion_provider(): array
     {
         return [
-            'americas, three weeks in'            => [Carbon::parse('2026-09-01 20:00:00', 'UTC'), GameServerRegion::AMERICAS, 3],
+            'americas, two weeks in'              => [Carbon::parse('2026-09-01 20:00:00', 'UTC'), GameServerRegion::AMERICAS, 3],
             'americas, a minute before its reset' => [Carbon::parse('2026-09-01 14:59:00', 'UTC'), GameServerRegion::AMERICAS, 2],
             'europe, before its reset'            => [Carbon::parse('2026-09-01 20:00:00', 'UTC'), GameServerRegion::EUROPE, 2],
-            'europe, three weeks in'              => [Carbon::parse('2026-09-02 08:00:00', 'UTC'), GameServerRegion::EUROPE, 3],
+            'europe, two weeks in'                => [Carbon::parse('2026-09-02 08:00:00', 'UTC'), GameServerRegion::EUROPE, 3],
         ];
     }
 }
