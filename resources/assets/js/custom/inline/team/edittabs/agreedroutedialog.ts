@@ -72,12 +72,23 @@ export class AgreedRouteDialog {
         this._find('#team_agree_scope_team').prop('checked', isForTeam);
         this._find('#team_agree_scope_lineup').prop('checked', !isForTeam);
 
-        this._find('[name="level_min"]').val(target.levels.min);
-        this._find('[name="level_max"]').val(target.levels.max);
+        this._setLevel('level_min', target.levels.min);
+        this._setLevel('level_max', target.levels.max);
 
         this._showError(null);
         this._refreshChanges();
         this._getModal().show();
+    }
+
+    /**
+     * An agreed route can be for levels that are not in the season, those have no option.
+     * @private
+     */
+    _setLevel(name: 'level_min' | 'level_max', level: number) {
+        let $level = this._find(`[name="${name}"]`);
+        let options = $level.find('option').toArray().map(option => parseInt((option as HTMLOptionElement).value));
+
+        $level.val(Math.min(Math.max(level, options[0]), options[options.length - 1]));
     }
 
     /**

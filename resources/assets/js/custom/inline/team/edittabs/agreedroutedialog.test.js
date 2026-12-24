@@ -83,6 +83,17 @@ describe('AgreedRouteDialog', () => {
         expect(impact()).toEqual([]);
     });
 
+    it.each([
+        [{min: 1, max: 30}, ['2', '25']],
+        [{min: 27, max: 30}, ['25', '25']],
+    ])('open_givenLevels%jOutsideTheSeason_prefillsTheNearestOnes', (levels, expected) => {
+        // Act
+        open({levels});
+
+        // Assert
+        expect(['level_min', 'level_max'].map(field => document.querySelector(`[name="${field}"]`).value)).toEqual(expected);
+    });
+
     it('open_givenNoLineup_hidesTheScopeAndAgreesForTheTeam', () => {
         // Act
         open({}, {lineup: null});
