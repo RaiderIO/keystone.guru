@@ -9,14 +9,18 @@ use App\Models\EnemyForcesCheckpoint;
 use App\Models\Floor\FloorUnion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
+use App\Models\Season;
+use App\Repositories\Interfaces\SeasonRepositoryInterface;
 use App\Service\MDT\MDTAddonVersionServiceInterface;
 use Illuminate\Support\Carbon;
 use UnexpectedValueException;
 
 class MappingService implements MappingServiceInterface
 {
-    public function __construct(private readonly MDTAddonVersionServiceInterface $mdtAddonVersionService)
-    {
+    public function __construct(
+        private readonly MDTAddonVersionServiceInterface $mdtAddonVersionService,
+        private readonly SeasonRepositoryInterface       $seasonRepository,
+    ) {
     }
 
     public function createNewBareMappingVersion(Dungeon $dungeon, GameVersion $gameVersion): MappingVersion
@@ -256,6 +260,30 @@ class MappingService implements MappingServiceInterface
         // Re-fetch as a single model (mirroring getCurrentMappingVersion) so downstream lazy-loads such as
         // ->enemies are permitted; models pulled from the candidate collection above would trip the guard.
         return $dungeon->mappingVersions()->without('dungeon')->find($match->id) ?? $fallbackMappingVersion;
+    }
+
+    public function getMappingVersionForSeason(Season $season, MappingVersion $currentMappingVersion): MappingVersion
+    {
+        /** @var Dungeon $dungeon */
+        $dungeon    = $currentMappingVersion->dungeon;
+        $nextSeason = $this->seasonRepository->getNextSeasonForDungeon($dungeon, $season);
+        if ($nextSeason === null) {
+            return $currentMappingVersion;
+        }
+
+        $mappingVersions = MappingVersion::query()
+            ->where('dungeon_id', $currentMappingVersion->dungeon_id)
+            ->where('game_version_id', $currentMappingVersion->game_version_id);
+
+        $pinnedMappingVersionId = $season->seasonDungeons()
+            ->where('dungeon_id', $currentMappingVersion->dungeon_id)
+            ->value('mapping_version_id');
+
+        return ($pinnedMappingVersionId === null ? null : (clone $mappingVersions)->whereKey($pinnedMappingVersionId)->first())
+            ?? (clone $mappingVersions)->where('created_at', '<', $nextSeason->start)->orderByDesc('version')->first()
+            // Mapped after the season was over: the oldest version is the closest there is
+            ?? (clone $mappingVersions)->orderBy('version')->first()
+            ?? $currentMappingVersion;
     }
 
     public function getNewestMdtSyncedMappingVersion(Dungeon $dungeon, int $gameVersionId): ?MappingVersion

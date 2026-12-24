@@ -6,6 +6,8 @@ use App\Models\Dungeon;
 use App\Models\Expansion;
 use App\Models\Season;
 use App\Repositories\Interfaces\SeasonRepositoryInterface;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 class SeasonRepository extends DatabaseRepository implements SeasonRepositoryInterface
@@ -74,6 +76,26 @@ class SeasonRepository extends DatabaseRepository implements SeasonRepositoryInt
             ->first();
 
         return $season;
+    }
+
+    public function getStartedSeasonsForDungeon(Dungeon $dungeon, ?Carbon $startedFrom = null): Collection
+    {
+        return Season::query()
+            ->with(['expansion'])
+            ->whereHas('seasonDungeons', static fn(Builder $query) => $query->where('dungeon_id', $dungeon->id))
+            ->where('start', '<=', now())
+            ->when($startedFrom !== null, static fn(Builder $query) => $query->where('start', '>=', $startedFrom))
+            ->orderByDesc('start')
+            ->get();
+    }
+
+    public function getNextSeasonForDungeon(Dungeon $dungeon, Season $season): ?Season
+    {
+        return Season::query()
+            ->whereHas('seasonDungeons', static fn(Builder $query) => $query->where('dungeon_id', $dungeon->id))
+            ->where('start', '>', $season->start)
+            ->orderBy('start')
+            ->first();
     }
 
     public function getNewestSeasonsForDungeons(Collection $dungeonIds): Collection

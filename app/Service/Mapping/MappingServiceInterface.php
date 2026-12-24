@@ -5,6 +5,7 @@ namespace App\Service\Mapping;
 use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
+use App\Models\Season;
 
 interface MappingServiceInterface
 {
@@ -43,6 +44,15 @@ interface MappingServiceInterface
      * A null $gameVersion means the default game version, never the viewer's.
      */
     public function getMappingVersionForMdtAddonVersion(Dungeon $dungeon, ?int $addonVersion, ?GameVersion $gameVersion = null): ?MappingVersion;
+
+    /**
+     * The mapping version a dungeon had during a season, of the same dungeon and game version as the given current one.
+     *
+     * That is the current one until a later season contains the dungeon again. From then on it is the version pinned on
+     * the season's dungeon (`season_dungeons.mapping_version_id`), else the last one made before that later season
+     * started. The date alone picks the wrong version when the later season was mapped before it started.
+     */
+    public function getMappingVersionForSeason(Season $season, MappingVersion $currentMappingVersion): MappingVersion;
 
     /**
      * The dungeon's newest mapping version for the game version that matches what MDT ships (not

@@ -378,9 +378,10 @@ class Save extends Command
             ->orderBy('id')
             ->get()
             ->map(static fn(SeasonDungeon $seasonDungeon): array => [
-                'id'         => $seasonDungeon->id,
-                'season_id'  => $seasonDungeon->season_id,
-                'dungeon_id' => $seasonDungeon->dungeon_id,
+                'id'                 => $seasonDungeon->id,
+                'season_id'          => $seasonDungeon->season_id,
+                'dungeon_id'         => $seasonDungeon->dungeon_id,
+                'mapping_version_id' => $seasonDungeon->mapping_version_id,
             ]);
 
         $this->saveDataToJsonFile($seasonDungeons->all(), $seasonDataDir, 'season_dungeons.json');

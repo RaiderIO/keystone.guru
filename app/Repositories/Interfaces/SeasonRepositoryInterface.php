@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\Expansion;
 use App\Models\Season;
 use App\Repositories\BaseRepositoryInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -34,6 +35,19 @@ interface SeasonRepositoryInterface extends BaseRepositoryInterface
      * The next of the dungeon's seasons to start, when one starts within three years.
      */
     public function getUpcomingSeasonForDungeon(Dungeon $dungeon): ?Season;
+
+    /**
+     * The dungeon's seasons that have started, newest first.
+     *
+     * @param  Carbon|null             $startedFrom Leaves out the seasons that started before it
+     * @return Collection<int, Season>
+     */
+    public function getStartedSeasonsForDungeon(Dungeon $dungeon, ?Carbon $startedFrom = null): Collection;
+
+    /**
+     * The first of the dungeon's seasons to start after the given one, whether or not it has started yet.
+     */
+    public function getNextSeasonForDungeon(Dungeon $dungeon, Season $season): ?Season;
 
     /**
      * Per dungeon, the season a new route for it is created in: the next of its seasons to start, else the one that

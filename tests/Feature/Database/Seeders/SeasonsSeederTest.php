@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Database\Seeders;
 
+use App\Models\Mapping\MappingVersion;
 use App\Models\Season;
+use App\Models\SeasonDungeon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -78,5 +80,22 @@ final class SeasonsSeederTest extends PublicTestCase
 
         // Assert
         $this->assertSame([], $seasonsWithoutDungeons, 'Every season must have at least one dungeon assigned.');
+    }
+
+    #[Test]
+    public function run_givenSeededDatabase_pinsOnlyMappingVersionsOfTheSameDungeon(): void
+    {
+        // Arrange & Act
+        $pinnedSeasonDungeons = SeasonDungeon::query()->whereNotNull('mapping_version_id')->get();
+
+        // Assert
+        $this->assertNotEmpty($pinnedSeasonDungeons);
+        foreach ($pinnedSeasonDungeons as $seasonDungeon) {
+            $this->assertSame(
+                $seasonDungeon->dungeon_id,
+                MappingVersion::query()->find($seasonDungeon->mapping_version_id)?->dungeon_id,
+                sprintf('Season dungeon %d is pinned to a mapping version that is not of its dungeon.', $seasonDungeon->id),
+            );
+        }
     }
 }

@@ -167,6 +167,8 @@ class Season extends Model
      */
     public function syncDungeons(array $dungeonIds): void
     {
+        $mappingVersionIdsByDungeonId = $this->seasonDungeons()->pluck('mapping_version_id', 'dungeon_id');
+
         // Individually deleted so each SeasonDungeon's cache is properly invalidated (a mass query
         // delete would bypass model events and leave stale cached results behind).
         foreach ($this->seasonDungeons()->get() as $seasonDungeon) {
@@ -174,7 +176,10 @@ class Season extends Model
         }
 
         foreach (array_unique($dungeonIds) as $dungeonId) {
-            $this->seasonDungeons()->create(['dungeon_id' => $dungeonId]);
+            $this->seasonDungeons()->create([
+                'dungeon_id'         => $dungeonId,
+                'mapping_version_id' => $mappingVersionIdsByDungeonId->get($dungeonId),
+            ]);
         }
     }
 

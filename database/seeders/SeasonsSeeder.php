@@ -52,9 +52,10 @@ class SeasonsSeeder extends Seeder implements TableSeederInterface
 
         foreach ($this->loadSeasonDataFile('season_dungeons.json') as $seasonDungeonData) {
             $seasonDungeonAttributes[] = [
-                'id'         => $seasonDungeonData['id'],
-                'season_id'  => $seasonDungeonData['season_id'],
-                'dungeon_id' => $seasonDungeonData['dungeon_id'],
+                'id'                 => $seasonDungeonData['id'],
+                'season_id'          => $seasonDungeonData['season_id'],
+                'dungeon_id'         => $seasonDungeonData['dungeon_id'],
+                'mapping_version_id' => $seasonDungeonData['mapping_version_id'] ?? null,
             ];
         }
 
