@@ -224,6 +224,23 @@ final class SaveDemoRoutesTest extends PublicTestCase
         $this->assertSame($enemyRaidMarkerCount, DungeonRouteEnemyRaidMarker::query()->count());
     }
 
+    #[Test]
+    public function saveDungeonDungeonRoutes_givenDemoRouteUnchangedSinceTheSeed_exportsTheSameFile(): void
+    {
+        // Arrange
+        $this->exportDemoRoute();
+        $exportedJson = File::get($this->getExportFilePath());
+        $this->travelTo(now()->addDay()->startOfSecond());
+        $this->loadDemoRoute();
+
+        // Act
+        $this->exportDemoRoute();
+
+        // Assert
+        $this->assertSame($exportedJson, File::get($this->getExportFilePath()));
+        $this->assertEquals(now(), $this->findReloadedDemoRoute()->content_updated_at);
+    }
+
     private function exportAndLoadTwice(): void
     {
         $this->exportDemoRoute();
