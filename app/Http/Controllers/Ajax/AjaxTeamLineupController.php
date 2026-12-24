@@ -43,7 +43,13 @@ class AjaxTeamLineupController extends Controller
         TeamLineup                 $lineup,
         TeamLineupServiceInterface $teamLineupService,
     ): TeamLineupResource {
-        return new TeamLineupResource($teamLineupService->update($team, $lineup, $request->validated('name'), $request->getSlots()));
+        return new TeamLineupResource($teamLineupService->update(
+            $team,
+            $lineup,
+            $request->validated('name'),
+            $request->getSlots(),
+            $request->getVersion(),
+        ));
     }
 
     public function reorder(

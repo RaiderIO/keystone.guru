@@ -12,6 +12,7 @@ use App\Repositories\Interfaces\TeamUserRepositoryInterface;
 use App\Service\Team\Dtos\TeamLineupSlotAssignment;
 use App\Service\Team\Enums\TeamLineupSlotRefusal;
 use App\Service\Team\Exceptions\TeamLineupOrderOutdatedException;
+use App\Service\Team\Exceptions\TeamLineupOutdatedException;
 use App\Service\Team\Exceptions\TeamLineupRefusedException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
@@ -98,14 +99,19 @@ class TeamLineupService implements TeamLineupServiceInterface
     /**
      * {@inheritDoc}
      */
-    public function update(Team $team, TeamLineup $lineup, string $name, array $slots): TeamLineup
+    public function update(Team $team, TeamLineup $lineup, string $name, array $slots, ?string $version = null): TeamLineup
     {
-        return DB::transaction(function () use ($team, $lineup, $name, $slots): TeamLineup {
+        return DB::transaction(function () use ($team, $lineup, $name, $slots, $version): TeamLineup {
             $this->lockTeamForSlots($team, $slots);
 
             $lockedLineup = $this->teamLineupRepository->findByTeamIdForUpdate($team->id, $lineup->id) ??
                 throw (new ModelNotFoundException())->setModel(TeamLineup::class, $lineup->id);
 
+            if ($version !== null && $version !== $lockedLineup->getVersion()) {
+                throw new TeamLineupOutdatedException();
+            }
+
+            $lockedLineup->unsetRelation('slots');
             $lockedLineup->update(['name' => $name]);
             $lockedLineup->slots()->delete();
             $this->createSlots($lockedLineup, $slots);

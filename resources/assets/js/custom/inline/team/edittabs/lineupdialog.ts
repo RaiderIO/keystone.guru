@@ -30,6 +30,7 @@ export interface LineupSlot {
 export interface Lineup {
     id: number;
     name: string;
+    version: string;
     slots: LineupSlot[];
 }
 
@@ -39,8 +40,8 @@ export interface LineupDialogOptions {
     classes: LineupClass[];
     /** Called with the lineup as the server stored it. */
     onSaved: (lineup: Lineup, isNew: boolean) => void;
-    /** Called when the lineup does not exist any more. */
-    onGone: () => void;
+    /** Called when somebody else changed or deleted the lineup. */
+    onOutdated: () => void;
     /** Called when the dialog is gone, to put the focus back on the page. */
     onHidden: () => void;
 }
@@ -282,7 +283,7 @@ export class LineupDialog {
             url: isNew ? this._options.lineupUrl : `${this._options.lineupUrl}/${this._lineup!.id}`,
             dataType: 'json',
             data: {
-                ...(isNew ? {} : {_method: 'PUT'}),
+                ...(isNew ? {} : {_method: 'PUT', version: this._lineup!.version}),
                 name: this._getName(),
                 // An empty field reads as null
                 slots: slots.map(slot => ({...slot, user_id: slot.user_id ?? ''})),
@@ -302,8 +303,11 @@ export class LineupDialog {
     _onSaveFailed(xhr: JQuery.jqXHR, slots: LineupSlot[]) {
         if (xhr.status === 404 && this._lineup !== null) {
             this._showError(lang.get('js.team_lineup_gone'));
-            this._options.onGone();
+            this._options.onOutdated();
             return;
+        }
+        if (xhr.status === 409) {
+            this._options.onOutdated();
         }
 
         let messages: string[] = [];

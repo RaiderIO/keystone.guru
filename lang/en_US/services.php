@@ -117,6 +117,7 @@ return [
             'gone' => 'Somebody else changed or removed this agreed route in the meantime. Reload the page to see what your team agreed on.',
         ],
         'lineup' => [
+            'outdated'       => 'Somebody else changed this lineup in the meantime. Close this and edit it again to start from what they saved.',
             'order_outdated' => 'Somebody else added or deleted a lineup in the meantime. The list is up to date now, so you can order it again.',
         ],
     ],

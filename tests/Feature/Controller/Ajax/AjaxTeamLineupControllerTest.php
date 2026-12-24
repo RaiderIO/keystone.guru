@@ -2,17 +2,18 @@
 
 namespace Tests\Feature\Controller\Ajax;
 
-use Dom\HTMLDocument;
 use App\Models\CharacterClassSpecialization;
 use App\Models\Team;
 use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamLineupSlot;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
+use Dom\HTMLDocument;
 use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Fixtures\Traits\CreatesTeam;
 use Tests\TestCases\AjaxPublicTestCase;
 
@@ -73,6 +74,37 @@ final class AjaxTeamLineupControllerTest extends AjaxPublicTestCase
         // Assert
         $response->assertStatus($allowed ? 200 : $deniedStatus);
         $this->assertSame($allowed ? 'New name' : 'Old name', $lineup->fresh()?->name);
+    }
+
+    #[Test]
+    #[TestWith(['nothing', 200])]
+    #[TestWith(['name', 409])]
+    #[TestWith(['slot', 409])]
+    public function update_givenWhatAnotherModeratorChangedSinceTheDialogOpened_returnsConflictWhenAnythingDid(string $changed, int $status): void
+    {
+        // Arrange
+        $member = $this->createTeamUser($this->team, TeamUserRole::Member);
+        $lineup = $this->lineup($this->team);
+        $this->actAs(TeamUserRole::Moderator->value);
+        $version = $this->putJson($this->url($lineup), $this->body())->assertOk()->json('data.version');
+        $theirs  = match ($changed) {
+            'name'  => array_merge($this->body(), ['name' => 'Their name']),
+            'slot'  => $this->body(['user_id' => $member->id]),
+            default => $this->body(),
+        };
+        $this->putJson($this->url($lineup), $theirs)->assertOk();
+
+        // Act
+        $response = $this->putJson($this->url($lineup), array_merge($this->body(), ['name' => 'My name', 'version' => $version]));
+
+        // Assert
+        $response->assertStatus($status);
+        $lineup->refresh();
+        $this->assertSame($status === 200 ? 'My name' : $theirs['name'], $lineup->name);
+        $this->assertSame($changed === 'slot' ? $member->id : null, $lineup->slots->firstOrFail()->user_id);
+        if ($status === 409) {
+            $response->assertJsonPath('message', __('services.team.lineup.outdated'));
+        }
     }
 
     #[Test]

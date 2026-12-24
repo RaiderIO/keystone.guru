@@ -11,6 +11,7 @@ const MEMBERS = [{userId: 7, name: '<b>Oda</b>'}, {userId: 8, name: 'Pim'}];
 const LINEUP = {
     id: 5,
     name: 'Our own name',
+    version: 'abc',
     slots: [
         {position: 1, character_class_id: 3, character_class_specialization_id: 31, user_id: 7},
         {position: 3, character_class_id: 2, character_class_specialization_id: 22, user_id: null},
@@ -55,7 +56,7 @@ describe('LineupDialog', () => {
                 </form>
             </div>`;
         ajax = vi.spyOn(jQuery, 'ajax').mockImplementation(() => undefined);
-        callbacks = {onSaved: vi.fn(), onGone: vi.fn(), onHidden: vi.fn()};
+        callbacks = {onSaved: vi.fn(), onOutdated: vi.fn(), onHidden: vi.fn()};
         dialog = new LineupDialog({dialogSelector: '#dialog', lineupUrl: URL, classes: CLASSES, ...callbacks});
         dialog.activate();
     });
@@ -265,6 +266,7 @@ describe('LineupDialog', () => {
         expect(ajax.mock.calls[0][0]).toMatchObject({type: 'POST', url: `${URL}/5`});
         expect(ajax.mock.calls[0][0].data).toEqual({
             _method: 'PUT',
+            version: 'abc',
             name: 'Our own name',
             slots: [
                 {position: 1, character_class_id: 3, character_class_specialization_id: 31, user_id: 7},
@@ -357,7 +359,23 @@ describe('LineupDialog', () => {
 
         // Assert
         expect(document.querySelector('.team_lineup_error').textContent).toBe('js.team_lineup_gone');
-        expect(callbacks.onGone).toHaveBeenCalledTimes(1);
+        expect(callbacks.onOutdated).toHaveBeenCalledTimes(1);
+    });
+
+    it('save_givenSomebodyElseChangedTheLineup_keepsTheDialogOpenAndRefreshesTheList', () => {
+        // Arrange
+        dialog.open(LINEUP, MEMBERS);
+        submit();
+
+        // Act
+        const {version} = ajax.mock.calls[0][0].data;
+        ajax.mock.calls[0][0].error({status: 409, responseJSON: {message: 'Somebody was first'}});
+
+        // Assert
+        expect(version).toBe('abc');
+        expect(document.querySelector('.team_lineup_error').textContent).toBe('Somebody was first');
+        expect(callbacks.onOutdated).toHaveBeenCalledTimes(1);
+        expect(modal.hide).not.toHaveBeenCalled();
     });
 
     it('togglingTheParty_givenItIsFolded_unfoldsAndFoldsIt', () => {

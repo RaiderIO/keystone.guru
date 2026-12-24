@@ -38,7 +38,7 @@ export class TeamEditTabsLineups extends InlineCode {
             lineupUrl: options.lineupUrl,
             classes: options.classes,
             onSaved: (lineup, isNew) => this._onSaved(lineup, isNew),
-            onGone: () => this.reload(),
+            onOutdated: () => this.reload(),
             onHidden: () => this._focus(this._opener?.id ?? ''),
         });
         this._opener = null;

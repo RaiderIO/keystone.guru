@@ -74,6 +74,22 @@ class TeamLineup extends Model
         return $this->hasMany(TeamAgreedRoute::class);
     }
 
+    /**
+     * Another one for every change to the name or the slots.
+     */
+    public function getVersion(): string
+    {
+        return md5((string)json_encode([
+            $this->name,
+            $this->slots->map(static fn(TeamLineupSlot $slot): array => [
+                $slot->position,
+                $slot->character_class_id,
+                $slot->character_class_specialization_id,
+                $slot->user_id,
+            ]),
+        ]));
+    }
+
     #[Override]
     protected static function boot(): void
     {

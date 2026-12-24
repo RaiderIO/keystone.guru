@@ -7,6 +7,7 @@ use App\Models\Team\TeamLineup;
 use App\Service\Team\Dtos\TeamLineupSlotAssignment;
 use App\Service\Team\Enums\TeamLineupSlotRefusal;
 use App\Service\Team\Exceptions\TeamLineupOrderOutdatedException;
+use App\Service\Team\Exceptions\TeamLineupOutdatedException;
 use App\Service\Team\Exceptions\TeamLineupRefusedException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
@@ -45,12 +46,14 @@ interface TeamLineupServiceInterface
     /**
      * Renames the lineup and replaces all of its slots. Its agreed routes stay.
      *
-     * @param array<int, TeamLineupSlotAssignment> $slots One per position at most, the tank's among them
+     * @param array<int, TeamLineupSlotAssignment> $slots   One per position at most, the tank's among them
+     * @param string|null                          $version TeamLineup::getVersion() of what the change started from, null to overwrite whatever is there
      *
      * @throws TeamLineupRefusedException
+     * @throws TeamLineupOutdatedException             When somebody else changed the lineup first
      * @throws ModelNotFoundException<Team|TeamLineup> When either was deleted in the meantime
      */
-    public function update(Team $team, TeamLineup $lineup, string $name, array $slots): TeamLineup;
+    public function update(Team $team, TeamLineup $lineup, string $name, array $slots, ?string $version = null): TeamLineup;
 
     /**
      * Puts the team's lineups in the given order. The order is replaced as a whole, so of two people who do this at once
