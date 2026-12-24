@@ -43,7 +43,7 @@ describe('MapTextDeletedHandler', () => {
     });
 
     const change = () => changedHandler.onReceive({model: {id: 5, floor_id: 1}, user: OTHER});
-    const answer = (request) => request.success({text: 'Wait here', model_data: {coordinates: {}}});
+    const answer = (request) => request.success({model: {id: 5, text: 'Wait here'}, model_data: {coordinates: {}}});
 
     it('onReceive_givenATextDeletedByAnother_deletesOnlyThatText', () => {
         // Arrange

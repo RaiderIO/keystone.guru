@@ -31,12 +31,17 @@ export class MapText extends MapObject implements MapTextStyle {
     declare text: string;
     declare color: string;
     declare font_size: number;
+    declare font_scale: number;
     declare align: MapTextAlign;
     declare background: boolean;
     declare rotation: number | null;
     declare _label: HTMLElement;
     /** Whether the user just placed this text, and has yet to write it */
     declare _isJustPlaced: boolean;
+    /** What the server last said the text looks like */
+    declare _savedStyle: Partial<MapTextStyle>;
+    declare _savesInFlight: number;
+    declare _afterSaving: (() => void) | null;
 
     constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer, {name: 'map_text', route_suffix: 'maptext', has_route_model_binding: true});
@@ -44,9 +49,16 @@ export class MapText extends MapObject implements MapTextStyle {
         this.label = 'MapText';
         this._label = createMapTextLabel();
         this._isJustPlaced = false;
+        this._savedStyle = {};
+        this._savesInFlight = 0;
+        this._afterSaving = null;
 
         this.setSynced(false);
         this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, this._refreshLabel.bind(this));
+        this.register(MapObject.SIGNALS.SAVE_BEFORESEND, this, this._onSaveBeforeSend.bind(this));
+        this.register(MapObject.SIGNALS.SAVE_COMPLETE, this, this._onSaveComplete.bind(this));
+        // The popup keeps what the user entered, to be corrected
+        this.register(MapObject.SIGNALS.SAVE_ERROR, this, this._restoreSavedStyle.bind(this));
     }
 
     static getDefaultStyle(): MapTextStyle {
@@ -96,6 +108,13 @@ export class MapText extends MapObject implements MapTextStyle {
                 values: c.map.mapText.fontSizes.map((fontSize) => ({id: fontSize, name: `${fontSize}`})),
                 show_default: false,
                 default: defaultStyle.font_size
+            }),
+            new Attribute({
+                name: 'font_scale',
+                type: 'float',
+                edit: false,
+                save: false,
+                default: 1
             }),
             new Attribute({
                 name: 'align',
@@ -186,11 +205,65 @@ export class MapText extends MapObject implements MapTextStyle {
         let $text = $(`#map_${this.options.name}_edit_popup_text_${this.id}`).attr('maxlength', c.map.mapText.maxLength);
         // The popup is made anew every time it opens, and takes these listeners with it when it closes
         $text.closest('.leaflet-popup-content').off('.maptext').on('input.maptext change.maptext', this._previewLabel.bind(this));
+        // Pickr fills in the colour's input without an event
+        this._findAttributeByName('color', this._getAttributes())?._pickr?.on('save', this._previewLabel.bind(this));
         this.layer!.off('popupclose').once('popupclose', this._refreshLabel.bind(this));
 
         if (this._isJustPlaced) {
             $text.trigger('focus').trigger('select');
         }
+    }
+
+    /**
+     * @inheritDoc
+     */
+    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
+        super.loadRemoteMapObject(remoteMapObject, parentAttribute);
+
+        this._savedStyle = {
+            text: this.text,
+            color: this.color,
+            font_size: this.font_size,
+            align: this.align,
+            background: this.background,
+            rotation: this.rotation,
+        };
+    }
+
+    /**
+     * @returns Whether an answer to a save of this text is still to come
+     */
+    isSaving(): boolean {
+        return this._savesInFlight > 0;
+    }
+
+    /**
+     * Calls back once every save of this text was answered, at once when they all were. The last callback wins.
+     */
+    afterSaving(callback: () => void): void {
+        if (this.isSaving()) {
+            this._afterSaving = callback;
+        } else {
+            callback();
+        }
+    }
+
+    _onSaveBeforeSend(): void {
+        this._savesInFlight++;
+    }
+
+    _onSaveComplete(): void {
+        this._savesInFlight--;
+
+        if (!this.isSaving()) {
+            let afterSaving = this._afterSaving;
+            this._afterSaving = null;
+            afterSaving?.();
+        }
+    }
+
+    _restoreSavedStyle(): void {
+        Object.assign(this, this._savedStyle);
     }
 
     _refreshLabel(): void {
@@ -201,7 +274,7 @@ export class MapText extends MapObject implements MapTextStyle {
      * Shows what the user is entering in the popup before it is saved.
      */
     _previewLabel(): void {
-        let style: Record<string, any> = {};
+        let style: Record<string, any> = {font_scale: this.font_scale};
         for (let attribute of this._getAttributes()) {
             if (attribute.isEditable()) {
                 style[attribute.name] = this._readPopupValue(attribute, this.id);
@@ -221,6 +294,8 @@ export class MapText extends MapObject implements MapTextStyle {
     cleanup(): void {
         super.cleanup();
 
-        this.unregister(MapObject.SIGNALS.OBJECT_CHANGED, this);
+        this.unregister([
+            MapObject.SIGNALS.OBJECT_CHANGED, MapObject.SIGNALS.SAVE_BEFORESEND, MapObject.SIGNALS.SAVE_COMPLETE, MapObject.SIGNALS.SAVE_ERROR
+        ], this);
     }
 }

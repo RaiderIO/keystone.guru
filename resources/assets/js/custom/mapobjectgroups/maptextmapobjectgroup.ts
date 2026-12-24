@@ -17,8 +17,8 @@ export class MapTextMapObjectGroup extends MapObjectGroup<MapText> {
         // The first layer group is made before there is a map; the group makes another one once there is
         let leafletMap = this.manager.map.leafletMap as L.Map | undefined;
         if (leafletMap && !leafletMap.getPane(MAP_TEXT_PANE)) {
-            // Above the lines and the enemy canvas, below the markers so that those stay clickable
-            leafletMap.createPane(MAP_TEXT_PANE).style.zIndex = '595';
+            // Above the lines, below the enemies: they are on a canvas at 590 or among the markers at 600
+            leafletMap.createPane(MAP_TEXT_PANE).style.zIndex = '585';
         }
         if (leafletMap) {
             trackMapTextScale(leafletMap);
