@@ -7,6 +7,13 @@ use App\Service\Cache\CacheService;
 use App\Service\RaiderIO\Exceptions\InvalidApiResponseException;
 use App\Service\RaiderIO\Logging\RaiderIOApiServiceLoggingInterface;
 use App\Service\RaiderIO\RaiderIOHeatmapGridService;
+use Closure;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Promise\PromiseInterface;
+use GuzzleHttp\Psr7\Response;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -23,6 +30,8 @@ final class RaiderIOHeatmapGridServiceTest extends PublicTestCase
     private const string URL = 'https://raider.test/grid?challengeModeId=501&minMythicLevel=10';
 
     private const string OTHER_URL = 'https://raider.test/grid?challengeModeId=501&minMythicLevel=11';
+
+    private const string URL_WITH_TOKEN = 'https://raider.test/grid?challengeModeId=501&token=abc123';
 
     private const array GRID = ['gridsByFloor' => [2093 => [1, 2, 3]], 'numRuns' => 5, 'maxSamplesInGrid' => 3];
 
@@ -116,11 +125,15 @@ final class RaiderIOHeatmapGridServiceTest extends PublicTestCase
         ];
     }
 
+    /**
+     * @param Closure(Request): PromiseInterface $failure
+     */
     #[Test]
-    public function getGrid_givenNoConnection_throwsLogsAndAsksAgainTheNextTime(): void
+    #[DataProvider('getGrid_givenNoCompleteAnswer_dataProvider')]
+    public function getGrid_givenNoCompleteAnswer_throwsLogsAndAsksAgainTheNextTime(Closure $failure, string $expectedMessage): void
     {
         // Arrange
-        Http::fakeSequence()->pushFailedConnection('cURL error 28: Operation timed out')->push(self::GRID);
+        Http::fakeSequence()->pushResponse($failure)->push(self::GRID);
         $log       = $this->createStubPublic(RaiderIOApiServiceLoggingInterface::class);
         $events    = LoggingFixtures::recordEvents($log);
         $service   = $this->makeService($log);
@@ -128,16 +141,47 @@ final class RaiderIOHeatmapGridServiceTest extends PublicTestCase
 
         // Act
         try {
-            $service->getGrid(self::URL, $this->makeDungeon());
-        } catch (InvalidApiResponseException $e) {
+            $service->getGrid(self::URL_WITH_TOKEN, $this->makeDungeon());
+        } catch (InvalidApiResponseException|HttpClientException $e) {
             $exception = $e;
         }
-        $grid = $service->getGrid(self::URL, $this->makeDungeon());
+        $grid = $service->getGrid(self::URL_WITH_TOKEN, $this->makeDungeon());
 
         // Assert
-        $this->assertSame('Unable to get a response from the Raider.IO API', $exception?->getMessage());
+        $this->assertInstanceOf(InvalidApiResponseException::class, $exception);
+        $this->assertSame('Unable to get a response from the Raider.IO API', $exception->getMessage());
         $this->assertSame(1, $events->count('getHeatmapDataRequestFailed'));
+        $this->assertSame([
+            'url'     => 'https://raider.test/grid?challengeModeId=501&token=[Filtered]',
+            'message' => $expectedMessage,
+        ], $events->context('getHeatmapDataRequestFailed'));
         $this->assertSame(self::GRID, $grid);
+    }
+
+    /**
+     * The exceptions Guzzle's curl handler rejects with, which Laravel turns into its own.
+     *
+     * @return array<string, array{Closure(Request): PromiseInterface, string}>
+     */
+    public static function getGrid_givenNoCompleteAnswer_dataProvider(): array
+    {
+        return [
+            'no connection' => [
+                static fn(Request $request): PromiseInterface => Create::rejectionFor(new ConnectException(
+                    sprintf('cURL error 28: Operation timed out for %s', $request->url()),
+                    $request->toPsrRequest(),
+                )),
+                'cURL error 28: Operation timed out for https://raider.test/grid?challengeModeId=501&token=[Filtered]',
+            ],
+            'server error of which the body breaks off' => [
+                static fn(Request $request): PromiseInterface => Create::rejectionFor(new RequestException(
+                    sprintf('cURL error 18: transfer closed with 90 bytes remaining to read for %s', $request->url()),
+                    $request->toPsrRequest(),
+                    new Response(StatusCode::BAD_GATEWAY, [], '<html>'),
+                )),
+                "HTTP request returned status code 502:\n<html>\n",
+            ],
+        ];
     }
 
     #[Test]

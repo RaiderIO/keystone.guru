@@ -2,11 +2,13 @@
 
 namespace App\Service\RaiderIO;
 
+use App\Logging\SensitiveDataRedactor;
 use App\Models\Dungeon;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\RaiderIO\Exceptions\InvalidApiResponseException;
 use App\Service\RaiderIO\Logging\RaiderIOApiServiceLoggingInterface;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 
 class RaiderIOHeatmapGridService implements RaiderIOHeatmapGridServiceInterface
@@ -44,8 +46,12 @@ class RaiderIOHeatmapGridService implements RaiderIOHeatmapGridServiceInterface
                 // Guzzle does not ask for a compressed response by itself; an empty string asks for all that curl supports
                 ->withOptions(['curl' => [CURLOPT_ENCODING => '']])
                 ->get($url);
-        } catch (ConnectionException $exception) {
-            $this->log->getHeatmapDataRequestFailed(url: $url, message: $exception->getMessage());
+        } catch (ConnectionException|RequestException $exception) {
+            // Without throw(), a RequestException means that the body of a 4xx or 5xx answer broke off
+            $this->log->getHeatmapDataRequestFailed(
+                url: SensitiveDataRedactor::scrubString($url),
+                message: SensitiveDataRedactor::scrubString($exception->getMessage()),
+            );
 
             throw new InvalidApiResponseException('Unable to get a response from the Raider.IO API', $url);
         }
