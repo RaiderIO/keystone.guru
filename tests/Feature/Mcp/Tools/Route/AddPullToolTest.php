@@ -65,6 +65,47 @@ final class AddPullToolTest extends McpTestCase
         $this->assertSame($expectedEnemyIds, $pull['enemy_ids']);
     }
 
+    /**
+     * @param array<int, array{int, string}> $pulls The index and color of each pull, in the order they were added.
+     */
+    #[Test]
+    #[DataProvider('lastPullColorProvider')]
+    public function handle_givenNoColor_contrastsWithTheLastPull(array $pulls, bool $expectedDark): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $user                       = $this->actingAsMcpUser($this->createUser());
+        $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
+        [$pack]                     = $this->getPacksWithEnemies($mappingVersion, 1);
+        foreach ($pulls as [$index, $color]) {
+            $this->createPull($dungeonRoute, $index, [], $color);
+        }
+
+        // Act
+        $response = KeystoneGuruServer::tool(AddPullTool::class, [
+            'route'    => $dungeonRoute->public_key,
+            'pack_ids' => [$pack->id],
+        ]);
+
+        // Assert
+        $response->assertHasNoErrors();
+        $killZone = KillZone::query()->whereKey($this->structuredContent($response)['pull']['id'])->firstOrFail();
+        $this->assertSame($expectedDark, isHexColorDark($killZone->color), sprintf('The new pull is %s', $killZone->color));
+    }
+
+    /**
+     * @return array<string, array{array<int, array{int, string}>, bool}>
+     */
+    public static function lastPullColorProvider(): array
+    {
+        return [
+            'dark last pull'                        => [[[1, '#ffffff'], [2, '#000000']], false],
+            'light last pull'                       => [[[1, '#000000'], [2, '#ffffff']], true],
+            'dark last pull that shares its index'  => [[[1, '#ffffff'], [2, '#ffffff'], [2, '#000000']], false],
+            'light last pull that shares its index' => [[[1, '#000000'], [2, '#000000'], [2, '#ffffff']], true],
+        ];
+    }
+
     #[Test]
     public function handle_givenPlainUser_returnsThePacksReachableWithEveryPulledEnemyKilled(): void
     {
