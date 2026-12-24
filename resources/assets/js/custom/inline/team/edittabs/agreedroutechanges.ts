@@ -74,6 +74,14 @@ export function describeAgreedRouteChanges(context: AgreedRouteContext, proposal
                 lang.get('js.team_agree_shortens', {title: title, levels: formatKeyLevels(remaining)});
         });
 
+    let replaced = context.agreedRoutes.find(agreedRoute => agreedRoute.id === proposal.replacesId);
+    if (replaced !== undefined && replaced.lineupId === null && proposal.lineupId !== null) {
+        changes.unshift(lang.get('js.team_agree_leaves_team', {
+            title: replaced.title ?? lang.get('js.team_agree_unpublished_route'),
+            levels: formatKeyLevels([replaced.levels]),
+        }));
+    }
+
     // An unpublished route of the lineup does not get in the way of the team's
     let lineup = context.lineup;
     let own = others.filter(agreedRoute => agreedRoute.lineupId !== null && agreedRoute.title !== null);

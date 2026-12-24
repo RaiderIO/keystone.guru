@@ -83,6 +83,21 @@ describe('describeAgreedRouteChanges', () => {
         expect(result).toEqual([]);
     });
 
+    it.each([
+        ['ALineup', {}, LINEUP.id, ['js.team_agree_leaves_team|Old|+5 – +10']],
+        ['TheWholeTeamStill', {}, null, []],
+        ['TheWholeTeamInsteadOfALineup', {lineupId: LINEUP.id}, null, []],
+    ])('describeAgreedRouteChanges_givenAnExistingAgreementIsChangedTo%s_saysWhatTheRestOfTheTeamLoses', (name, existing, lineupId, expected) => {
+        // Act - the levels change too, but the whole agreement is taken away from the others
+        const result = describeAgreedRouteChanges(
+            {lineup: LINEUP, agreedRoutes: [agreedRoute(existing)]},
+            proposal({publicKey: 'old', replacesId: 1, lineupId, levels: {min: 7, max: 12}}),
+        );
+
+        // Assert
+        expect(result).toEqual(expected);
+    });
+
     it('describeAgreedRouteChanges_givenAnUnpublishedRoute_doesNotNameIt', () => {
         // Act
         const result = describeAgreedRouteChanges({lineup: null, agreedRoutes: [agreedRoute({title: null})]}, proposal());

@@ -694,6 +694,7 @@ return [
     'team_agree_unpublished_route'                         => 'A route that is not published right now',
     'team_agree_replaces'                                  => ':title is no longer the agreed route for :levels.',
     'team_agree_shortens'                                  => ':title stays the agreed route for :levels only.',
+    'team_agree_leaves_team'                               => 'The rest of the team no longer has :title as its agreed route for :levels.',
     'team_agree_lineup_keeps_own'                          => ':lineup keeps its own route for :levels.',
     'team_new_admin'                                       => ':name becomes the admin of the team.',
     'leave_team_confirm_yes'                               => 'Leave team',
