@@ -48,13 +48,15 @@ function makeMap(files, generatedAt = '2026-12-03T03:00:00+00:00') {
     };
 }
 
-function makeRepository({tests = {}, source = {}, blobs = {}, ranges = {}, changedOnMaster = []} = {}) {
+function makeRepository({tests = {}, source = {}, unrecorded = {}, base = {}, blobs = {}, ranges = {}, changedOnMaster = []} = {}) {
     const existing = new Set([...Object.keys(tests), ...Object.keys(source)]);
 
     return {
         exists: file => existing.has(file),
         testFiles: () => Object.entries(tests).map(([file, content]) => ({path: file, content})),
         sourceFiles: () => Object.entries(source).map(([file, content]) => ({path: file, content})),
+        unrecordedFiles: () => Object.entries(unrecorded).map(([file, content]) => ({path: file, content})),
+        baseContent: file => base[file] ?? null,
         baseBlob: file => blobs[file] ?? BLOB,
         changedRanges: file => ranges[file] ?? null,
         filesChangedSince: () => changedOnMaster,
@@ -236,7 +238,6 @@ describe('selectTests', () => {
         ['database/seeders/dungeondata/khaz_algar/the_rookery/npcs.json'],
         ['database/data/spell_description/import_state.json'],
         ['resources/views/common/layout/footer.blade.php'],
-        ['app/Providers/AppServiceProvider.php'],
         ['.github/workflows/php-tests.yml'],
         ['.github/workflows/php-coverage.yml'],
         ['.github/workflows/ci-db-warm.yml'],
@@ -833,6 +834,442 @@ describe('selectTests', () => {
         // Assert
         expect(selection.mode).toBe(MODE_FULL);
         expect(selection.reason).toBe(reason);
+    });
+});
+
+describe('selectTests for a provider', () => {
+    const PROVIDER = 'app/Providers/FooServiceProvider.php';
+    const SMOKE_TEST = 'tests/Feature/App/Providers/ContainerBindingsTest.php';
+    const FOO_INTERFACE = 'app/Service/Foo/FooServiceInterface.php';
+    const FOO = 'app/Service/Foo/FooService.php';
+    const OTHER_FOO = 'app/Service/Foo/OtherFooService.php';
+    const FOO_USER = 'app/Http/Controllers/FooController.php';
+    const FOO_TEST = 'tests/Feature/Service/Foo/FooServiceTest.php';
+    const OTHER_FOO_TEST = 'tests/Feature/Service/Foo/OtherFooServiceTest.php';
+    const FOO_USER_TEST = 'tests/Feature/Controller/FooControllerTest.php';
+    const UNRELATED_TEST = 'tests/Feature/Service/Bar/BarServiceTest.php';
+
+    const FOO_IMPORTS = ['use App\\Service\\Foo\\FooService;', 'use App\\Service\\Foo\\FooServiceInterface;'];
+    const BAR_IMPORTS = ['use App\\Service\\Bar\\BarService;', 'use App\\Service\\Bar\\BarServiceInterface;'];
+    const BIND_FOO = '$this->app->bind(FooServiceInterface::class, FooService::class);';
+    const BIND_BAR = '$this->app->bind(BarServiceInterface::class, BarService::class);';
+
+    const provider = (imports, register, {boot = '', members = ''} = {}) => `<?php
+
+namespace App\\Providers;
+
+${imports.join('\n')}
+
+class FooServiceProvider extends ServiceProvider
+{
+    ${members}
+    public function register(): void
+    {
+        ${register.join('\n        ')}
+    }
+
+    public function boot(): void
+    {
+        ${boot}
+    }
+}
+`;
+    const WITHOUT_FOO = provider(BAR_IMPORTS, [BIND_BAR]);
+    const WITH_FOO = provider([...BAR_IMPORTS, ...FOO_IMPORTS], [BIND_BAR, BIND_FOO]);
+
+    const map = makeMap({
+        [PROVIDER]: {tests: [FOO_TEST, OTHER_FOO_TEST, FOO_USER_TEST, UNRELATED_TEST]},
+        [FOO]: {tests: [FOO_TEST]},
+        [OTHER_FOO]: {tests: [OTHER_FOO_TEST]},
+        [FOO_USER]: {tests: [FOO_USER_TEST]},
+        'app/Service/Bar/BarService.php': {tests: [UNRELATED_TEST]},
+    });
+    const TESTS = {[SMOKE_TEST]: '', [FOO_TEST]: '', [OTHER_FOO_TEST]: '', [FOO_USER_TEST]: '', [UNRELATED_TEST]: ''};
+    const SOURCE = {
+        [FOO_INTERFACE]: 'interface FooServiceInterface\n{',
+        [FOO]: '',
+        [OTHER_FOO]: '',
+        [FOO_USER]: 'use App\\Service\\Foo\\FooServiceInterface;',
+        'app/Service/Bar/BarServiceInterface.php': 'interface BarServiceInterface extends BaseInterface\n{',
+        'app/Service/Bar/BarService.php': '',
+    };
+    const select = (base, head, {source = {}, tests = TESTS, changedFiles = [], ...rest} = {}) => selectTests({
+        changedFiles: [PROVIDER, ...changedFiles],
+        map,
+        now: NOW,
+        repository: makeRepository({
+            tests,
+            source: Object.fromEntries(Object.entries({...SOURCE, [PROVIDER]: head, ...source}).filter(([, content]) => content !== null)),
+            base: {[PROVIDER]: base},
+            ...rest,
+        }),
+    });
+    const expectFull = (selection, reason) => {
+        expect(selection.mode).toBe(MODE_FULL);
+        expect(selection.reason).toContain(reason);
+    };
+
+    it.each([
+        ['an added binding', WITHOUT_FOO, WITH_FOO],
+        ['a removed binding', WITH_FOO, WITHOUT_FOO],
+        ['an added scoped binding', WITHOUT_FOO, WITH_FOO.replace(BIND_FOO, BIND_FOO.replace('bind', 'scoped'))],
+        ['an added singleton binding', WITHOUT_FOO, WITH_FOO.replace(BIND_FOO, BIND_FOO.replace('bind', 'singleton'))],
+        ['an added binding with a comment', WITHOUT_FOO, WITH_FOO.replace(BIND_FOO, `// Depends on Bar\n        ${BIND_FOO}`)],
+        ['an added binding over several lines', WITHOUT_FOO, WITH_FOO.replace(BIND_FOO, BIND_FOO.replace('(', '(\n            ').replace(', ', ',\n            ').replace(')', ',\n        )'))],
+        ['an added binding of aliased classes', WITHOUT_FOO, provider(
+            [...BAR_IMPORTS, 'use App\\Service\\Foo\\FooService as Impl;', 'use App\\Service\\Foo\\FooServiceInterface as Contract;'],
+            [BIND_BAR, '$this->app->bind(Contract::class, Impl::class);'],
+        )],
+        ['an added binding of fully qualified classes', WITHOUT_FOO, provider(
+            BAR_IMPORTS,
+            [BIND_BAR, '$this->app->bind(\\App\\Service\\Foo\\FooServiceInterface::class, \\App\\Service\\Foo\\FooService::class);'],
+        )],
+        ['an added binding below a condition', provider(BAR_IMPORTS, ['if ($x) {', '}', BIND_BAR]), provider([...BAR_IMPORTS, ...FOO_IMPORTS], ['if ($x) {', '}', BIND_FOO, BIND_BAR])],
+    ])('selectTests_given_%s_returnsTheTestsAroundTheBoundClasses', (_, base, head) => {
+        // Act
+        const selection = select(base, head);
+
+        // Assert
+        expect(selection.mode).toBe(MODE_SELECTED);
+        expect(selection.tests).toEqual([SMOKE_TEST, FOO_USER_TEST, FOO_TEST].sort());
+    });
+
+    it.each([
+        ['another class in the binding', WITH_FOO.replaceAll('FooService;', 'OtherFooService;').replace('FooService::class);', 'OtherFooService::class);')],
+        ['another class behind an unchanged binding line', WITH_FOO.replace('use App\\Service\\Foo\\FooService;', 'use App\\Service\\Foo\\OtherFooService as FooService;')],
+    ])('selectTests_given_%s_returnsTheTestsOfTheOldAndTheNewClass', (_, head) => {
+        // Act
+        const selection = select(WITH_FOO, head);
+
+        // Assert
+        expect(selection.tests).toEqual([SMOKE_TEST, FOO_USER_TEST, FOO_TEST, OTHER_FOO_TEST].sort());
+    });
+
+    it('selectTests_givenDeletedImplementation_returnsTheTestsThatExecutedIt', () => {
+        // Act
+        const selection = select(
+            WITH_FOO,
+            WITH_FOO.replaceAll('FooService;', 'OtherFooService;').replace('FooService::class);', 'OtherFooService::class);'),
+            {source: {[FOO]: null}, changedFiles: [FOO]},
+        );
+
+        // Assert
+        expect(selection.tests).toEqual([SMOKE_TEST, FOO_USER_TEST, FOO_TEST, OTHER_FOO_TEST].sort());
+        expect(selection.reasons[FOO_TEST]).toContain(`executes ${FOO}, whose binding in ${PROVIDER} changed`);
+    });
+
+    it('selectTests_givenBoundClassesNotInTheMap_returnsTheTestsThatNameThemAndTheSmokeTest', () => {
+        // Arrange
+        const newService = 'app/Service/New/NewService.php';
+        const newInterface = 'app/Service/New/NewServiceInterface.php';
+        const newTest = 'tests/Feature/Service/New/NewServiceTest.php';
+
+        // Act
+        const selection = select(WITHOUT_FOO, provider(
+            [...BAR_IMPORTS, 'use App\\Service\\New\\NewService;', 'use App\\Service\\New\\NewServiceInterface;'],
+            [BIND_BAR, '$this->app->bind(NewServiceInterface::class, NewService::class);'],
+        ), {
+            source: {[newService]: '', [newInterface]: 'interface NewServiceInterface\n{'},
+            tests: {...TESTS, [newTest]: 'use App\\Service\\New\\NewServiceInterface;'},
+        });
+
+        // Assert
+        expect(selection.tests).toEqual([SMOKE_TEST, newTest].sort());
+    });
+
+    it('selectTests_givenOnlyCommentsAndUnusedImportsChanged_returnsTheSmokeTestAndTheTestsOfTheProvider', () => {
+        // Arrange
+        const providerTest = 'tests/Unit/App/Providers/FooServiceProviderTest.php';
+
+        // Act
+        const selection = select(WITH_FOO, WITH_FOO.replace(BIND_FOO, `# Foo\n        /* Foo */ ${BIND_FOO}`).replace('\n\nclass', '\nuse App\\Unused;\n\nclass'), {
+            tests: {...TESTS, [providerTest]: 'use App\\Providers\\FooServiceProvider;'},
+        });
+
+        // Assert
+        expect(selection.tests).toEqual([SMOKE_TEST, providerTest].sort());
+    });
+
+    it('selectTests_givenTestMergedSinceTheMap_returnsItAlongsideTheTestsAroundTheBoundClasses', () => {
+        // Arrange
+        const mergedTest = 'tests/Feature/Service/New/MergedTest.php';
+
+        // Act
+        const selection = select(WITHOUT_FOO, WITH_FOO, {tests: {...TESTS, [mergedTest]: ''}, changedOnMaster: [mergedTest]});
+
+        // Assert
+        expect(selection.tests).toEqual([SMOKE_TEST, FOO_USER_TEST, FOO_TEST, mergedTest].sort());
+    });
+
+    it('selectTests_givenProviderChangedTogetherWithAnotherFile_returnsTheTestsOfBoth', () => {
+        // Act
+        const selection = select(WITHOUT_FOO, WITH_FOO, {changedFiles: ['app/Service/Bar/BarService.php']});
+
+        // Assert
+        expect(selection.tests).toEqual([SMOKE_TEST, FOO_USER_TEST, FOO_TEST, UNRELATED_TEST].sort());
+    });
+
+    it('selectTests_givenProviderChangedTogetherWithAGlobalFile_returnsFull', () => {
+        // Act
+        const selection = select(WITHOUT_FOO, WITH_FOO, {changedFiles: ['routes/web.php']});
+
+        // Assert
+        expectFull(selection, 'routes/web.php can affect every test');
+    });
+
+    it.each([
+        ['a new provider', null, WITH_FOO],
+        ['a deleted provider', WITH_FOO, null],
+    ])('selectTests_given_%s_returnsFull', (_, base, head) => {
+        // Act
+        const selection = select(base, head);
+
+        // Assert
+        expectFull(selection, 'is a new or deleted provider');
+    });
+
+    it('selectTests_givenNoSmokeTest_returnsFull', () => {
+        // Act
+        const selection = select(WITHOUT_FOO, WITH_FOO, {tests: {[FOO_TEST]: ''}});
+
+        // Assert
+        expectFull(selection, `changed without ${SMOKE_TEST}`);
+    });
+
+    it.each([
+        ['bind to scoped', 'bind', 'scoped'],
+        ['bind to singleton', 'bind', 'singleton'],
+        ['scoped to bind', 'scoped', 'bind'],
+    ])('selectTests_givenLifetimeChangedFrom_%s_returnsFull', (_, from, to) => {
+        // Act
+        const selection = select(
+            WITH_FOO.replace(BIND_FOO, BIND_FOO.replace('bind', from)),
+            WITH_FOO.replace(BIND_FOO, BIND_FOO.replace('bind', to)),
+        );
+
+        // Assert
+        expectFull(selection, 'changes the lifetime of App\\Service\\Foo\\FooServiceInterface');
+    });
+
+    it.each([
+        ['a binding inside a condition', ['if (app()->runningUnitTests()) {', BIND_FOO, '}']],
+        ['a binding behind a condition without braces', ['if (app()->runningUnitTests())', BIND_FOO]],
+        ['a binding in an else branch without braces', ['if ($x) { $y(); } else', BIND_FOO]],
+        ['a binding inside a loop', ['foreach ($x as $y) {', BIND_FOO, '}']],
+        ['a contextual binding', ['$this->app->when(FooService::class)->needs(FooServiceInterface::class)->give(OtherFooService::class);']],
+        ['a binding to a closure', ['$this->app->bind(FooServiceInterface::class, static fn() => new FooService());']],
+        ['a binding inside a closure', ['$this->app->booted(function () {', BIND_FOO, '});']],
+        ['a binding of one class to itself', ['$this->app->scoped(FooService::class);']],
+        ['a binding with a third argument', ['$this->app->bind(FooServiceInterface::class, FooService::class, true);']],
+        ['a conditional binding method', ['$this->app->bindIf(FooServiceInterface::class, FooService::class);']],
+        ['a binding by string', ["$this->app->bind('foo', FooService::class);"]],
+        ['a chained call on a binding', ['$this->app->bind(FooServiceInterface::class, FooService::class)->foo();']],
+        ['another statement', ['$this->app->tag([FooService::class], \'foo\');']],
+    ])('selectTests_givenAdded_%s_returnsFull', (_, statements) => {
+        // Act
+        const selection = select(WITHOUT_FOO, provider([...BAR_IMPORTS, ...FOO_IMPORTS], [BIND_BAR, ...statements]));
+
+        // Assert
+        expectFull(selection, 'changes more than plain interface bindings');
+    });
+
+    it.each([
+        ['a condition', bind => ['if ($x) {', '$this->foo();', bind, '}']],
+        ['a condition without braces', bind => ['if ($x)', bind]],
+        ['an else branch without braces', bind => ['if ($x) { $this->foo(); } else', bind]],
+        ['a loop', bind => ['foreach ($x as $y) {', '$this->foo();', bind, '}']],
+        ['a closure', bind => ['$this->app->booted(function () {', bind, '});']],
+        ['a chained call', bind => [bind.replace(';', '->foo();')]],
+    ])('selectTests_givenAnotherClassBoundIn_%s_returnsFull', (_, wrap) => {
+        // Arrange
+        const imports = [...BAR_IMPORTS, ...FOO_IMPORTS, 'use App\\Service\\Foo\\OtherFooService;'];
+        const bindOther = BIND_FOO.replace('FooService::class);', 'OtherFooService::class);');
+
+        // Act
+        const selection = select(provider(imports, [BIND_BAR, ...wrap(BIND_FOO)]), provider(imports, [BIND_BAR, ...wrap(bindOther)]));
+
+        // Assert
+        expectFull(selection, 'changes more than plain interface bindings');
+    });
+
+    it.each([
+        ['an array of bindings', {members: 'public array $bindings = [FooServiceInterface::class => FooService::class];'}],
+        ['a binding in boot', {boot: BIND_FOO}],
+        ['a binding in another method', {members: `public function extra(): void { ${BIND_FOO} }`}],
+    ])('selectTests_givenOutsideRegister_%s_returnsFull', (_, parts) => {
+        // Act
+        const selection = select(WITHOUT_FOO, provider([...BAR_IMPORTS, ...FOO_IMPORTS], [BIND_BAR], parts));
+
+        // Assert
+        expectFull(selection, 'changes more than plain interface bindings');
+    });
+
+    it.each([
+        ['a grouped import', provider([...BAR_IMPORTS, 'use App\\Service\\Foo\\{FooService, FooServiceInterface};'], [BIND_BAR, BIND_FOO])],
+        ['a function import', provider([...BAR_IMPORTS, ...FOO_IMPORTS, 'use function App\\foo;'], [BIND_BAR, BIND_FOO])],
+        ['a constant import', provider([...BAR_IMPORTS, ...FOO_IMPORTS, 'use const App\\FOO;'], [BIND_BAR, BIND_FOO])],
+        ['an early return', provider([...BAR_IMPORTS, ...FOO_IMPORTS], ['if (app()->runningUnitTests()) { return; }', BIND_BAR, BIND_FOO])],
+        ['a condition closed by a keyword', provider([...BAR_IMPORTS, ...FOO_IMPORTS], ['if ($x):', BIND_BAR, BIND_FOO, 'endif;'])],
+        ['one interface bound twice', provider([...BAR_IMPORTS, ...FOO_IMPORTS], [BIND_BAR, BIND_FOO, BIND_FOO.replace('FooService::class);', 'OtherFooService::class);')])],
+        ['a second class in the file', `${WITH_FOO}\nclass Extra {}\n`],
+        ['a heredoc', provider([...BAR_IMPORTS, ...FOO_IMPORTS], [`$x = <<<X\n${BIND_BAR}\nX;`, BIND_FOO])],
+        ['a closing tag in a comment', provider([...BAR_IMPORTS, ...FOO_IMPORTS], [BIND_BAR, `// ?> ${BIND_FOO}`])],
+    ])('selectTests_givenProviderHolding_%s_returnsFull', (_, content) => {
+        // Act
+        const introduced = select(WITHOUT_FOO, content);
+        const present = select(content, `${content}\n`);
+
+        // Assert
+        expectFull(introduced, 'is not a provider whose bindings can be read');
+        expectFull(present, 'is not a provider whose bindings can be read');
+    });
+
+    it('selectTests_givenImportThatChangesAClassOutsideTheBindings_returnsFull', () => {
+        // Arrange
+        const base = provider([...FOO_IMPORTS, 'use App\\View\\FooComposer;'], [BIND_FOO], {boot: "view()->composer('*', FooComposer::class);"});
+
+        // Act
+        const selection = select(base, base.replace('App\\View\\FooComposer', 'App\\View\\Other\\FooComposer'));
+
+        // Assert
+        expectFull(selection, 'changes more than plain interface bindings');
+    });
+
+    it('selectTests_givenRemovedImportOfAClassOutsideTheBindings_returnsFull', () => {
+        // Arrange
+        const base = provider([...FOO_IMPORTS, 'use App\\View\\FooComposer;'], [BIND_FOO], {boot: "view()->composer('*', FooComposer::class);"});
+
+        // Act
+        const selection = select(base, base.replace('use App\\View\\FooComposer;', ''));
+
+        // Assert
+        expectFull(selection, 'changes more than plain interface bindings');
+    });
+
+    it('selectTests_givenBindingMovedPastOtherCode_returnsFull', () => {
+        // Arrange
+        const imports = [...BAR_IMPORTS, ...FOO_IMPORTS];
+
+        // Act
+        const selection = select(provider(imports, [BIND_FOO, '$this->foo();']), provider(imports, ['$this->foo();', BIND_FOO]));
+
+        // Assert
+        expectFull(selection, 'moves the binding of App\\Service\\Foo\\FooServiceInterface past other code');
+    });
+
+    it('selectTests_givenBindingsReordered_returnsOnlyTheSmokeTest', () => {
+        // Arrange
+        const imports = [...BAR_IMPORTS, ...FOO_IMPORTS];
+
+        // Act
+        const selection = select(provider(imports, [BIND_FOO, BIND_BAR]), provider(imports, [BIND_BAR, BIND_FOO]));
+
+        // Assert
+        expect(selection.tests).toEqual([SMOKE_TEST]);
+    });
+
+    it.each([
+        ['a type', 'FooServiceInterface::class'],
+        ['a string', "'App\\\\Service\\\\Foo\\\\FooServiceInterface'"],
+    ])('selectTests_givenBoundInterfaceUsedElsewhereInTheProviderAs_%s_returnsFull', (_, usage) => {
+        // Arrange
+        const boot = `$this->app->make(${usage});`;
+
+        // Act
+        const selection = select(provider([...BAR_IMPORTS, ...FOO_IMPORTS], [BIND_BAR], {boot}), provider([...BAR_IMPORTS, ...FOO_IMPORTS], [BIND_BAR, BIND_FOO], {boot}));
+
+        // Assert
+        expectFull(selection, 'also uses App\\Service\\Foo\\FooServiceInterface outside its plain interface bindings');
+    });
+
+    it('selectTests_givenBoundInterfaceAnotherBindingResolvesTo_returnsFull', () => {
+        // Arrange
+        const imports = [...BAR_IMPORTS, ...FOO_IMPORTS];
+        const chained = '$this->app->bind(BarServiceInterface::class, FooServiceInterface::class);';
+
+        // Act
+        const selection = select(provider(imports, [chained]), provider(imports, [chained, BIND_FOO]));
+
+        // Assert
+        expectFull(selection, 'which another binding resolves to');
+    });
+
+    it.each([
+        ['another provider', {source: {'app/Providers/BarServiceProvider.php': 'use App\\Service\\Foo\\FooServiceInterface;'}}, 'app/Providers/BarServiceProvider.php'],
+        ['a view', {unrecorded: {'resources/views/foo.blade.php': "app('App\\Service\\Foo\\FooServiceInterface')"}}, 'resources/views/foo.blade.php'],
+    ])('selectTests_givenBoundInterfaceUsedBy_%s_returnsFull', (_, options, user) => {
+        // Act
+        const selection = select(WITHOUT_FOO, WITH_FOO, options);
+
+        // Assert
+        expectFull(selection, `which ${user} uses`);
+    });
+
+    it.each([
+        ['an implementation outside the application', provider([...BAR_IMPORTS, 'use Vendor\\FooService;', FOO_IMPORTS[1]], [BIND_BAR, BIND_FOO]), {}, 'binds Vendor\\FooService, which has no file under app/'],
+        ['an implementation without a file', WITH_FOO, {source: {[FOO]: null}}, 'binds App\\Service\\Foo\\FooService, which has no file under app/'],
+        ['a class in place of the interface', WITH_FOO, {source: {[FOO_INTERFACE]: 'class FooServiceInterface\n{'}}, 'which is not an interface'],
+    ])('selectTests_givenAddedBindingOf_%s_returnsFull', (_, head, options, reason) => {
+        // Act
+        const selection = select(WITHOUT_FOO, head, options);
+
+        // Assert
+        expectFull(selection, reason);
+    });
+
+    describe('that changed on master since the map', () => {
+        const selectFoo = providerContent => selectTests({
+            changedFiles: [FOO],
+            map,
+            now: NOW,
+            repository: makeRepository({tests: TESTS, source: {...SOURCE, [PROVIDER]: providerContent}, changedOnMaster: [PROVIDER]}),
+        });
+
+        it('selectTests_givenChangedClassInAPlainBinding_returnsTheTestsAroundThatBinding', () => {
+            // Act
+            const selection = selectFoo(WITH_FOO);
+
+            // Assert
+            expect(selection.tests).toEqual([FOO_USER_TEST, FOO_TEST].sort());
+        });
+
+        it.each([
+            ['another statement', provider(FOO_IMPORTS, [BIND_FOO, '$this->app->scoped(FooService::class);'])],
+            ['a binding of a class outside the application', provider([FOO_IMPORTS[0], 'use Vendor\\FooServiceInterface;'], [BIND_FOO])],
+        ])('selectTests_givenChangedClassIn_%s_returnsEveryTestThatExecutesTheProvider', (_, content) => {
+            // Act
+            const selection = selectFoo(content);
+
+            // Assert
+            expect(selection.tests).toEqual([FOO_USER_TEST, FOO_TEST, OTHER_FOO_TEST, UNRELATED_TEST].sort());
+        });
+    });
+
+    it('selectTests_givenTheRepositorysSmokeTest_hasItWhereTheSelectorLooks', () => {
+        // Act
+        const exists = fs.existsSync(path.join(rootDir, SMOKE_TEST));
+
+        // Assert
+        expect(exists).toBe(true);
+    });
+
+    it.each(['KeystoneGuruServiceProvider', 'RepositoryServiceProvider', 'PathFindingServiceProvider'])('selectTests_givenBindingAddedToTheRealProvider_%s_returnsASelection', name => {
+        // Arrange
+        const file = `app/Providers/${name}.php`;
+        const base = fs.readFileSync(path.join(rootDir, file), 'utf8');
+        const register = 'public function register(): void\n    {\n';
+        const head = base.replace(register, `${register}        $this->app->bind(\\App\\Service\\Foo\\FooServiceInterface::class, \\App\\Service\\Foo\\FooService::class);\n`);
+
+        // Act
+        const selection = selectTests({
+            changedFiles: [file],
+            map,
+            now: NOW,
+            repository: makeRepository({tests: TESTS, source: {...SOURCE, [file]: head}, base: {[file]: base}}),
+        });
+
+        // Assert
+        expect(selection.tests).toEqual([SMOKE_TEST, FOO_USER_TEST, FOO_TEST].sort());
     });
 });
 

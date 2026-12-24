@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {compareProviderBindings, parseProvider} from './provider-bindings.mjs';
 
 export const MAP_VERSION = 2;
 export const MAX_MAP_AGE_DAYS = 3;
@@ -34,9 +35,15 @@ const FULL_SUITE_PATTERNS = [
     /^routes\//,
     /^database\/(?!factories\/)/,
     /^resources\/views\//,
-    /^app\/Providers\//,
     /^tests\/(TestCase|Bootstrap|Shutdown)\.php$/,
 ];
+
+// A provider runs in every test, so the map cannot narrow a change to one. A change to its plain interface
+// bindings only is narrowed to the tests around the bound classes instead (see selectBindingChanges).
+const PROVIDER_PATTERN = /^app\/Providers\//;
+
+// Resolves every binding of the application's own providers, so it joins every selection a provider change makes.
+const CONTAINER_BINDINGS_TEST = 'tests/Feature/App/Providers/ContainerBindingsTest.php';
 
 // PHP the coverage run records, so the map knows which tests executed it.
 const MAP_BACKED_PATTERN = /^(app|lang|database\/factories|tests)\/.+\.php$/;
@@ -99,14 +106,18 @@ const ATTRIBUTED_PER_FILE_PATTERN = /^tests\//;
  *     exists: (file: string) => boolean,
  *     testFiles: () => {path: string, content: string}[],
  *     sourceFiles: () => {path: string, content: string}[],
+ *     unrecordedFiles: () => {path: string, content: string}[],
+ *     baseContent: (file: string) => ?string,
  *     baseBlob: (file: string) => ?string,
  *     changedRanges: (file: string) => ?Array<[number, number]>,
  *     filesChangedSince: (commit: string) => ?string[],
  * }} Repository
  *
- * `baseBlob` is the git blob id of the file before the change; `changedRanges` are the line ranges of
- * that version the change modifies, an insertion between lines n and n+1 being [n, n+1];
- * `filesChangedSince` lists what changed between a commit and that base, null when it cannot tell.
+ * `unrecordedFiles` are the PHP files the coverage run does not record (views, routes, config);
+ * `baseContent` and `baseBlob` are the content and the git blob id of the file before the change;
+ * `changedRanges` are the line ranges of that version the change modifies, an insertion between lines n
+ * and n+1 being [n, n+1]; `filesChangedSince` lists what changed between a commit and that base, null
+ * when it cannot tell.
  *
  * @typedef {{mode: string, reason: string, tests: string[], reasons: Object<string, string[]>}} Selection
  */
@@ -161,6 +172,20 @@ export function selectTests({changedFiles, map, now, repository}) {
             }
         }
     };
+    // Whoever is handed the interface now gets another class, so its readers count even when the interface
+    // itself ran (a constant in it).
+    const addBindingTests = ({abstract, concretes}, reason) => {
+        const abstractFile = classToAppFile(abstract);
+        for (const file of [abstractFile, ...concretes.map(classToAppFile)]) {
+            for (const testFile of testsReferencing(file, repository)) {
+                add(testFile, `references ${file}, ${reason}`);
+            }
+            for (const testClass of testClassNames(map.files[file]?.tests ?? [])) {
+                add(testClassToFile(testClass), `executes ${file}, ${reason}`);
+            }
+        }
+        addReaderTests(abstractFile, new Set([abstractFile]));
+    };
     const mapBackedChanges = [];
 
     for (const changedFile of [...new Set(changedFiles)].sort()) {
@@ -171,6 +196,26 @@ export function selectTests({changedFiles, map, now, repository}) {
 
         if (FULL_SUITE_PATTERNS.some(pattern => pattern.test(changedFile))) {
             return full(`${changedFile} can affect every test`);
+        }
+
+        if (PROVIDER_PATTERN.test(changedFile)) {
+            const {problem, changes} = selectBindingChanges(changedFile, changedFiles, repository);
+            if (problem !== undefined) {
+                return full(`${changedFile} ${problem}`);
+            }
+
+            add(CONTAINER_BINDINGS_TEST, `resolves the bindings of ${changedFile}`);
+            for (const change of changes) {
+                addBindingTests(change, `whose binding in ${changedFile} changed`);
+                mapBackedChanges.push(...[change.abstract, ...change.concretes].map(classToAppFile));
+            }
+            for (const testFile of testsReferencing(changedFile, repository)) {
+                add(testFile, `references ${changedFile}`);
+            }
+            for (const testFile of testsWalking(changedFile, repository)) {
+                add(testFile, `walks a directory that holds ${changedFile}`);
+            }
+            continue;
         }
 
         if (MAP_BACKED_PATTERN.test(changedFile)) {
@@ -239,7 +284,13 @@ export function selectTests({changedFiles, map, now, repository}) {
             if (source === undefined || !mapBackedChanges.some(changed => fileToClass(changed) !== null && referencesClass(source, changed))) {
                 continue;
             }
-            for (const testClass of testClassNames(map.files[masterFile]?.tests ?? [])) {
+
+            // Every test executes a provider: take the tests around the bindings that name a changed class
+            const bindings = PROVIDER_PATTERN.test(masterFile) ? bindingsNaming(mapBackedChanges, source) : null;
+            for (const binding of bindings ?? []) {
+                addBindingTests(binding, `bound in ${masterFile}, which changed on master since the test impact map was built`);
+            }
+            for (const testClass of bindings === null ? testClassNames(map.files[masterFile]?.tests ?? []) : []) {
                 add(testClassToFile(testClass), `executes ${masterFile}, which changed on master since the map and uses a changed file`);
             }
             for (const testFile of testsReferencing(masterFile, repository)) {
@@ -261,6 +312,77 @@ export function selectTests({changedFiles, map, now, repository}) {
         tests,
         reasons,
     };
+}
+
+/**
+ * The interfaces a provider change binds, unbinds or binds to another class, or why it needs the whole
+ * suite: anything but plain bindings of application interfaces, and an interface that code the map does
+ * not follow asks the container for.
+ *
+ * @returns {{problem?: string, changes?: import('./provider-bindings.mjs').BindingChange[]}}
+ */
+function selectBindingChanges(provider, changedFiles, repository) {
+    const base = repository.baseContent(provider);
+    const head = repository.sourceFiles().find(source => source.path === provider)?.content ?? null;
+    if (base === null || head === null) {
+        return {problem: 'is a new or deleted provider'};
+    }
+    if (!repository.exists(CONTAINER_BINDINGS_TEST)) {
+        return {problem: `changed without ${CONTAINER_BINDINGS_TEST} to resolve its bindings`};
+    }
+
+    const comparison = compareProviderBindings(base, head);
+    if ('problem' in comparison) {
+        return comparison;
+    }
+
+    for (const {abstract, concretes} of comparison.changes) {
+        for (const boundClass of [abstract, ...concretes]) {
+            const file = classToAppFile(boundClass);
+            if (file === null || !(repository.exists(file) || changedFiles.includes(file))) {
+                return {problem: `binds ${boundClass}, which has no file under app/`};
+            }
+        }
+
+        const abstractFile = classToAppFile(abstract);
+        const abstractContent = repository.sourceFiles().find(source => source.path === abstractFile)?.content
+            ?? repository.baseContent(abstractFile) ?? '';
+        if (!new RegExp(`^interface\\s+${path.posix.basename(abstractFile, '.php')}\\b`, 'm').test(abstractContent)) {
+            return {problem: `binds ${abstract}, which is not an interface`};
+        }
+
+        const otherUser = [
+            ...repository.sourceFiles().filter(source => PROVIDER_PATTERN.test(source.path) && source.path !== provider),
+            ...repository.unrecordedFiles(),
+        ].find(source => mentionsClass(source.content, abstract));
+        if (otherUser !== undefined) {
+            return {problem: `changes the binding of ${abstract}, which ${otherUser.path} uses`};
+        }
+    }
+
+    return {changes: comparison.changes};
+}
+
+/**
+ * The plain bindings of a provider that name one of the files; null when one of them is named elsewhere in
+ * it, or bound to or from a class outside the application.
+ *
+ * @returns {?import('./provider-bindings.mjs').BindingChange[]}
+ */
+function bindingsNaming(files, provider) {
+    const parsed = parseProvider(provider.content);
+    const classes = files.map(fileToClass);
+    if (parsed === null || classes.some(name => parsed.restNames.has(name))) {
+        return null;
+    }
+
+    const bindings = [...parsed.bindings.values()]
+        .filter(({abstract, concrete}) => classes.includes(abstract) || classes.includes(concrete));
+    if (bindings.some(({abstract, concrete}) => classToAppFile(abstract) === null || classToAppFile(concrete) === null)) {
+        return null;
+    }
+
+    return bindings.map(({abstract, concrete}) => ({abstract, concretes: [concrete]}));
 }
 
 /**
@@ -358,8 +480,12 @@ export function fileToClass(file) {
     return null;
 }
 
-// A provider binding an interface runs for every test without exercising the interface.
-const NOT_A_READER_PATTERN = /^app\/Providers\//;
+/**
+ * `App\Foo\Bar` => `app/Foo/Bar.php`; null for a class outside the application.
+ */
+function classToAppFile(className) {
+    return className.startsWith('App\\') ? `app/${className.slice('App\\'.length).replaceAll('\\', '/')}.php` : null;
+}
 
 function filesReferencing(changedFile, repository) {
     if (fileToClass(changedFile) === null) {
@@ -368,7 +494,8 @@ function filesReferencing(changedFile, repository) {
 
     return repository.sourceFiles()
         .filter(candidate => candidate.path !== changedFile
-            && !NOT_A_READER_PATTERN.test(candidate.path)
+            // A provider binding an interface runs for every test without exercising the interface
+            && !PROVIDER_PATTERN.test(candidate.path)
             && referencesClass(candidate, changedFile));
 }
 
@@ -560,6 +687,15 @@ function fileRepository(rootDir, base) {
             ...phpFilesUnder('database/factories'),
             ...phpFilesUnder('tests').filter(file => !TEST_FILE_PATTERN.test(file.path)),
         ],
+        unrecordedFiles: () => ['bootstrap', 'config', 'database', 'resources/views', 'routes'].flatMap(phpFilesUnder)
+            .filter(file => !MAP_BACKED_PATTERN.test(file.path)),
+        baseContent: file => {
+            try {
+                return git(['show', `${base}:${file}`]);
+            } catch {
+                return null;
+            }
+        },
         baseBlob: file => {
             try {
                 return git(['rev-parse', `${base}:${file}`]).trim();
