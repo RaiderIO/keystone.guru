@@ -65,6 +65,7 @@ class NpcController extends Controller
         NpcDungeonRepositoryInterface             $npcDungeonRepository,
         NpcEnemyForcesRepositoryInterface         $npcEnemyForcesRepository,
         NpcSpellRepositoryInterface               $npcSpellRepository,
+        NpcServiceInterface                       $npcService,
         ?Npc                                      $npc = null,
     ) {
         $oldId         = null;
@@ -80,8 +81,9 @@ class NpcController extends Controller
 
         $npcBefore = $oldId === null ? null : clone $npc;
 
-        $validated  = $request->validated();
-        $attributes = [
+        $removedSpellIds = $request->getRemovedSpellIds();
+        $validated       = $request->validated();
+        $attributes      = [
             'id'                => $validated['id'],
             'game_version_id'   => $validated['game_version_id'],
             'classification_id' => $validated['classification_id'],
@@ -98,7 +100,7 @@ class NpcController extends Controller
             'runs_away_in_fear' => $validated['runs_away_in_fear'] ?? 0,
         ];
 
-        DB::transaction(function () use ($dungeonRepository, $enemyRepository, $npcBolsteringWhitelistRepository, $npcDungeonRepository, $npcEnemyForcesRepository, $npcSpellRepository, $npc, $npcBefore, $oldId, $oldDungeonIds, $attributes, $validated) {
+        DB::transaction(function () use ($dungeonRepository, $enemyRepository, $npcBolsteringWhitelistRepository, $npcDungeonRepository, $npcEnemyForcesRepository, $npcSpellRepository, $npcService, $npc, $npcBefore, $oldId, $oldDungeonIds, $attributes, $validated, $removedSpellIds) {
             if ($oldId === null) {
                 $attributes['display_id'] = null;
                 $npc->setRawAttributes($attributes);
@@ -140,8 +142,15 @@ class NpcController extends Controller
 
             // Spells, if set
             $spells = $validated['spells'] ?? [];
-            // Clear current spells
-            $npc->npcSpells()->delete();
+            if ($removedSpellIds === null) {
+                $npc->npcSpells()->delete();
+            }
+
+            if ($oldId !== null) {
+                $npcSpellRepository->updateNpcId($oldId, $npc->id);
+            }
+
+            $npc->npcSpells()->whereIn('spell_id', $removedSpellIds ?? [])->delete();
             $npcSpellAttributes = [];
             foreach ($spells as $spellId) {
                 $npcSpellAttributes[] = [
@@ -178,6 +187,11 @@ class NpcController extends Controller
 
             // Trigger mapping changed event so the mapping gets saved across all environments
             $this->mappingChanged($npcBefore, $npc);
+
+            // Last, because what it writes to the combatlog connection does not roll back with this transaction
+            if ($oldId !== null && $oldId !== $npc->id) {
+                $npcService->moveCombatLogData($oldId, $npc->id);
+            }
         });
 
         // Re-load the relations so we're echoing/broadcasting back a fully updated npc - the front-end
@@ -299,10 +313,10 @@ class NpcController extends Controller
         Npc                                       $npc,
     ) {
         if ($this->isSaveAsNew($request)) {
-            return $this->savenew($request, $dungeonRepository, $enemyRepository, $npcBolsteringWhitelistRepository, $npcDungeonRepository, $npcEnemyForcesRepository, $npcSpellRepository);
+            return $this->savenew($request, $dungeonRepository, $enemyRepository, $npcBolsteringWhitelistRepository, $npcDungeonRepository, $npcEnemyForcesRepository, $npcSpellRepository, $npcService);
         } else {
             // Store it and show the edit page again
-            $npc = $this->store($request, $dungeonRepository, $enemyRepository, $npcBolsteringWhitelistRepository, $npcDungeonRepository, $npcEnemyForcesRepository, $npcSpellRepository, $npc);
+            $npc = $this->store($request, $dungeonRepository, $enemyRepository, $npcBolsteringWhitelistRepository, $npcDungeonRepository, $npcEnemyForcesRepository, $npcSpellRepository, $npcService, $npc);
 
             // Message to the user
             Session::flash('status', __('view_admin.npc.flash.npc_updated'));
@@ -323,9 +337,10 @@ class NpcController extends Controller
         NpcDungeonRepositoryInterface             $npcDungeonRepository,
         NpcEnemyForcesRepositoryInterface         $npcEnemyForcesRepository,
         NpcSpellRepositoryInterface               $npcSpellRepository,
+        NpcServiceInterface                       $npcService,
     ): RedirectResponse {
         // Store it and show the edit page
-        $npc = $this->store($request, $dungeonRepository, $enemyRepository, $npcBolsteringWhitelistRepository, $npcDungeonRepository, $npcEnemyForcesRepository, $npcSpellRepository);
+        $npc = $this->store($request, $dungeonRepository, $enemyRepository, $npcBolsteringWhitelistRepository, $npcDungeonRepository, $npcEnemyForcesRepository, $npcSpellRepository, $npcService);
 
         // Message to the user
         Session::flash('status', sprintf(__('view_admin.npc.flash.npc_created'), __($npc->name)));

@@ -34,4 +34,18 @@ class NpcSpellRepository extends DatabaseRepository implements NpcSpellRepositor
     {
         return NpcSpell::query()->insertOrIgnore($rows);
     }
+
+    public function updateNpcId(int $oldNpcId, int $newNpcId): int
+    {
+        if ($oldNpcId === $newNpcId) {
+            return 0;
+        }
+
+        NpcSpell::query()
+            ->where('npc_id', $oldNpcId)
+            ->whereIn('spell_id', NpcSpell::query()->where('npc_id', $newNpcId)->pluck('spell_id'))
+            ->delete();
+
+        return NpcSpell::query()->where('npc_id', $oldNpcId)->update(['npc_id' => $newNpcId]);
+    }
 }

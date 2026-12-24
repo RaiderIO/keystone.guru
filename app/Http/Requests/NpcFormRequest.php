@@ -46,7 +46,26 @@ class NpcFormRequest extends FormRequest
             // On the list and not on 'spells.*', which would run one query per spell
             'spells'   => ['array', Rule::exists(Spell::class, 'id')],
             'spells.*' => 'integer',
+            // The spells the form was opened with, comma separated
+            'original_spells' => ['nullable', 'string', 'regex:/^\d+(,\d+)*$/'],
         ];
+    }
+
+    /**
+     * The spells the admin deselected, or null when the form did not say which spells it was opened with.
+     *
+     * @return array<int, int>|null
+     */
+    public function getRemovedSpellIds(): ?array
+    {
+        $validated = $this->validated();
+        if (!array_key_exists('original_spells', $validated)) {
+            return null;
+        }
+
+        $originalSpellIds = array_filter(explode(',', $validated['original_spells'] ?? ''));
+
+        return array_values(array_map(intval(...), array_diff($originalSpellIds, $validated['spells'] ?? [])));
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Models\CombatLog\CombatLogNpcCharacteristicObservation;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\CombatLog\CombatLogNpcCharacteristicObservationRepositoryInterface;
 use App\Service\CombatLog\Dtos\ObservationDensity;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -127,5 +128,18 @@ class CombatLogNpcCharacteristicObservationRepository extends DatabaseRepository
             (int)($row->subject_days ?? 0),
             (int)($row->recent_subject_days ?? 0),
         );
+    }
+
+    public function updateNpcId(int $oldNpcId, int $newNpcId): int
+    {
+        $query = CombatLogNpcCharacteristicObservation::query()->where('npc_id', $oldNpcId);
+
+        foreach ($this->getHistory($newNpcId) as $characteristicId => $observedOn) {
+            $query->whereNot(static fn(Builder $builder) => $builder
+                ->where('characteristic_id', $characteristicId)
+                ->whereIn('observed_on', $observedOn->map(static fn(Carbon $date) => $date->toDateString())));
+        }
+
+        return $query->update(['npc_id' => $newNpcId]);
     }
 }

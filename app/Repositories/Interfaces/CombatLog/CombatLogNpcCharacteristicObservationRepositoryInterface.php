@@ -31,4 +31,12 @@ interface CombatLogNpcCharacteristicObservationRepositoryInterface extends Comba
      * @param Carbon|null $recentSince Also count the NPC's observed days on or after this date.
      */
     public function getDensity(int $npcId, int $characteristicId, ?Carbon $before = null, ?Carbon $recentSince = null): ObservationDensity;
+
+    /**
+     * Re-point every observation from one NPC id to another. An observation the new id already has for that day stays
+     * behind under the old id, where combatlog:detectstaledata prunes it by age.
+     *
+     * @return int The number of rows updated
+     */
+    public function updateNpcId(int $oldNpcId, int $newNpcId): int;
 }

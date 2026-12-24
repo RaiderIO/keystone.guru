@@ -3,12 +3,21 @@
 namespace Tests\Feature\Controller;
 
 use App\Events\Models\Npc\NpcChangedEvent;
+use App\Models\Characteristic;
+use App\Models\CombatLog\CombatLogNpcCharacteristicObservation;
+use App\Models\CombatLog\CombatLogNpcEvent;
+use App\Models\CombatLog\CombatLogNpcEventType;
 use App\Models\Dungeon;
 use App\Models\Mapping\MappingChangeLog;
 use App\Models\Npc\Npc;
+use App\Models\Npc\NpcCharacteristic;
 use App\Models\Npc\NpcDungeon;
+use App\Models\Npc\NpcEnemyForces;
 use App\Models\Npc\NpcSpell;
+use App\Models\Spell\Spell;
 use App\Models\User;
+use App\Repositories\Interfaces\Npc\NpcCharacteristicRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcSpellRepositoryInterface;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -37,6 +46,8 @@ final class NpcControllerSpellsTest extends PublicTestCase
 
     private Npc $npc;
 
+    private int $newNpcId;
+
     private int $lastMappingChangeLogId;
 
     protected function setUp(): void
@@ -48,6 +59,7 @@ final class NpcControllerSpellsTest extends PublicTestCase
         $this->lastMappingChangeLogId = (int)MappingChangeLog::query()->max('id');
         $this->dungeon                = $this->createDungeon();
         $this->npc                    = $this->createNpcInDatabase();
+        $this->newNpcId               = $this->npc->id + 1;
         NpcDungeon::query()->insert(['npc_id' => $this->npc->id, 'dungeon_id' => $this->dungeon->id]);
 
         $this->be(User::findOrFail(self::ADMIN_USER_ID));
@@ -55,8 +67,14 @@ final class NpcControllerSpellsTest extends PublicTestCase
 
     protected function tearDown(): void
     {
-        NpcSpell::query()->where('npc_id', $this->npc->id)->delete();
-        NpcDungeon::query()->where('npc_id', $this->npc->id)->delete();
+        $npcIds = [$this->npc->id, $this->newNpcId];
+        Npc::query()->whereKey($this->newNpcId)->delete();
+        NpcSpell::query()->whereIn('npc_id', $npcIds)->delete();
+        NpcCharacteristic::query()->whereIn('npc_id', $npcIds)->delete();
+        NpcDungeon::query()->whereIn('npc_id', $npcIds)->delete();
+        NpcEnemyForces::query()->whereIn('npc_id', $npcIds)->delete();
+        CombatLogNpcCharacteristicObservation::query()->whereIn('npc_id', $npcIds)->delete();
+        CombatLogNpcEvent::query()->whereIn('npc_id', $npcIds)->delete();
         MappingChangeLog::query()->where('id', '>', $this->lastMappingChangeLogId)->delete();
 
         parent::tearDown();
@@ -120,6 +138,197 @@ final class NpcControllerSpellsTest extends PublicTestCase
         $this->assertSame(1, $existsQueryCount);
     }
 
+    #[Test]
+    public function edit_givenAnNpcWithSpells_sendsTheSpellsItWasOpenedWith(): void
+    {
+        // Arrange
+        $visible = $this->createSpell();
+        $hidden  = $this->createSpell(['hidden_on_map' => true]);
+        $this->assignSpells($this->npc->id, [$visible->id, $hidden->id]);
+
+        // Act
+        $response = $this->get(route('admin.npc.edit', ['npc' => $this->npc->id]));
+
+        // Assert
+        $response->assertOk();
+        $response->assertSee(sprintf('<input type="hidden" name="original_spells" value="%d,%d">', $visible->id, $hidden->id), false);
+    }
+
+    #[Test]
+    public function update_givenASpellIngestedAfterTheFormWasOpened_deletesOnlyTheDeselectedSpell(): void
+    {
+        // Arrange
+        $kept       = $this->createSpell();
+        $deselected = $this->createSpell();
+        $added      = $this->createSpell();
+        $ingested   = $this->createSpell();
+        $this->assignSpells($this->npc->id, [$kept->id, $deselected->id, $ingested->id]);
+        $keptRowId = NpcSpell::query()->where('npc_id', $this->npc->id)->where('spell_id', $kept->id)->value('id');
+
+        // Act
+        $response = $this->patch(route('admin.npc.update', ['npc' => $this->npc->id]), $this->getPayload([
+            'original_spells' => sprintf('%d,%d', $kept->id, $deselected->id),
+            'spells'          => [$kept->id, $added->id],
+        ]));
+
+        // Assert
+        $response->assertSessionHasNoErrors()->assertOk();
+        $this->assertSame([$kept->id, $added->id, $ingested->id], $this->getSpellIds($this->npc->id));
+        $this->assertSame($keptRowId, NpcSpell::query()->where('npc_id', $this->npc->id)->where('spell_id', $kept->id)->value('id'));
+    }
+
+    #[Test]
+    public function update_givenTheFormWasOpenedWithoutSpells_keepsASpellIngestedSince(): void
+    {
+        // Arrange
+        $ingested = $this->createSpell();
+        $this->assignSpells($this->npc->id, [$ingested->id]);
+
+        // Act
+        $response = $this->patch(
+            route('admin.npc.update', ['npc' => $this->npc->id]),
+            $this->getPayload(['original_spells' => '']),
+        );
+
+        // Assert
+        $response->assertSessionHasNoErrors()->assertOk();
+        $this->assertSame([$ingested->id], $this->getSpellIds($this->npc->id));
+    }
+
+    #[Test]
+    public function update_givenNoOriginalSpells_replacesAllSpells(): void
+    {
+        // Arrange
+        $selected = $this->createSpell();
+        $other    = $this->createSpell();
+        $this->assignSpells($this->npc->id, [$other->id]);
+
+        // Act
+        $response = $this->patch(
+            route('admin.npc.update', ['npc' => $this->npc->id]),
+            $this->getPayload(['spells' => [$selected->id]]),
+        );
+
+        // Assert
+        $response->assertSessionHasNoErrors()->assertOk();
+        $this->assertSame([$selected->id], $this->getSpellIds($this->npc->id));
+    }
+
+    #[Test]
+    public function update_givenMalformedOriginalSpells_returnsAValidationErrorAndKeepsTheSpells(): void
+    {
+        // Arrange
+        $spell = $this->createSpell();
+        $this->assignSpells($this->npc->id, [$spell->id]);
+
+        // Act
+        $response = $this->patch(
+            route('admin.npc.update', ['npc' => $this->npc->id]),
+            $this->getPayload(['original_spells' => sprintf('%d,abc', $spell->id)]),
+        );
+
+        // Assert
+        $response->assertSessionHasErrors('original_spells');
+        $this->assertSame([$spell->id], $this->getSpellIds($this->npc->id));
+    }
+
+    #[Test]
+    public function update_givenANewNpcId_movesTheSpellsAlongExceptTheDeselectedOne(): void
+    {
+        // Arrange
+        $kept       = $this->createSpell();
+        $deselected = $this->createSpell();
+        $ingested   = $this->createSpell();
+        $this->assignSpells($this->npc->id, [$kept->id, $deselected->id, $ingested->id]);
+        $this->assignSpells($this->newNpcId, [$ingested->id]);
+
+        // Act
+        $response = $this->patch(route('admin.npc.update', ['npc' => $this->npc->id]), $this->getPayload([
+            'id'              => $this->newNpcId,
+            'original_spells' => sprintf('%d,%d', $kept->id, $deselected->id),
+            'spells'          => [$kept->id],
+        ]));
+
+        // Assert
+        $response->assertSessionHasNoErrors()->assertOk();
+        $this->assertSame([], $this->getSpellIds($this->npc->id));
+        $this->assertSame([$kept->id, $ingested->id], $this->getSpellIds($this->newNpcId));
+    }
+
+    #[Test]
+    public function update_givenANewNpcIdAndNoOriginalSpells_deletesNoneOfTheOldIdsSpells(): void
+    {
+        // Arrange
+        $selected = $this->createSpell();
+        $other    = $this->createSpell();
+        $this->assignSpells($this->npc->id, [$selected->id, $other->id]);
+
+        // Act
+        $response = $this->patch(
+            route('admin.npc.update', ['npc' => $this->npc->id]),
+            $this->getPayload(['id' => $this->newNpcId, 'spells' => [$selected->id]]),
+        );
+
+        // Assert
+        $response->assertSessionHasNoErrors()->assertOk();
+        $this->assertSame([$selected->id, $other->id], $this->getSpellIds($this->newNpcId));
+    }
+
+    #[Test]
+    public function update_givenANewNpcId_movesTheCharacteristicsWithTheirObservationsAndEvents(): void
+    {
+        // Arrange
+        [$both, $onlyOld] = Characteristic::query()->orderBy('id')->limit(2)->pluck('id')->all();
+        $spell            = $this->createSpell();
+        $this->assignCharacteristics($this->npc->id, [$both, $onlyOld]);
+        $this->assignCharacteristics($this->newNpcId, [$both]);
+        $this->observeCharacteristic($this->npc->id, $both, '2026-12-01');
+        $this->observeCharacteristic($this->npc->id, $both, '2026-12-02');
+        $this->observeCharacteristic($this->npc->id, $onlyOld, '2026-12-01');
+        $this->observeCharacteristic($this->newNpcId, $both, '2026-12-01');
+        $eventId = CombatLogNpcEvent::query()->create([
+            'npc_id'      => $this->npc->id,
+            'event_type'  => CombatLogNpcEventType::SpellAssigned,
+            'model_class' => Spell::class,
+            'model_id'    => $spell->id,
+        ])->id;
+
+        // Act
+        $response = $this->patch(
+            route('admin.npc.update', ['npc' => $this->npc->id]),
+            $this->getPayload(['id' => $this->newNpcId]),
+        );
+
+        // Assert
+        $response->assertSessionHasNoErrors()->assertOk();
+        $this->assertSame([], $this->getCharacteristicIds($this->npc->id));
+        $this->assertSame([$both, $onlyOld], $this->getCharacteristicIds($this->newNpcId));
+        $this->assertSame([
+            sprintf('%d 2026-12-01', $both),
+            sprintf('%d 2026-12-02', $both),
+            sprintf('%d 2026-12-01', $onlyOld),
+        ], $this->getObservations($this->newNpcId));
+        $this->assertSame($this->newNpcId, CombatLogNpcEvent::query()->whereKey($eventId)->value('npc_id'));
+    }
+
+    #[Test]
+    public function updateNpcId_givenTheSameNpcId_keepsEveryRow(): void
+    {
+        // Arrange
+        $spell            = $this->createSpell();
+        $characteristicId = (int)Characteristic::query()->min('id');
+        $this->assignSpells($this->npc->id, [$spell->id]);
+        $this->assignCharacteristics($this->npc->id, [$characteristicId]);
+
+        // Act
+        app(NpcSpellRepositoryInterface::class)->updateNpcId($this->npc->id, $this->npc->id);
+        app(NpcCharacteristicRepositoryInterface::class)->updateNpcId($this->npc->id, $this->npc->id);
+
+        // Assert
+        $this->assertSame([$spell->id], $this->getSpellIds($this->npc->id));
+        $this->assertSame([$characteristicId], $this->getCharacteristicIds($this->npc->id));
+    }
+
     /**
      * @param  array<string, mixed> $attributes
      * @return array<string, mixed>
@@ -157,5 +366,52 @@ final class NpcControllerSpellsTest extends PublicTestCase
     private function getSpellIds(int $npcId): array
     {
         return NpcSpell::query()->where('npc_id', $npcId)->orderBy('spell_id')->pluck('spell_id')->all();
+    }
+
+    /**
+     * @param array<int, int> $characteristicIds
+     */
+    private function assignCharacteristics(int $npcId, array $characteristicIds): void
+    {
+        NpcCharacteristic::query()->insert(array_map(static fn(int $characteristicId): array => [
+            'npc_id'            => $npcId,
+            'characteristic_id' => $characteristicId,
+        ], $characteristicIds));
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function getCharacteristicIds(int $npcId): array
+    {
+        return NpcCharacteristic::query()->where('npc_id', $npcId)->orderBy('characteristic_id')->pluck('characteristic_id')->all();
+    }
+
+    private function observeCharacteristic(int $npcId, int $characteristicId, string $observedOn): void
+    {
+        CombatLogNpcCharacteristicObservation::query()->create([
+            'npc_id'            => $npcId,
+            'characteristic_id' => $characteristicId,
+            'observed_on'       => $observedOn,
+            'combat_log_path'   => 'test.txt',
+        ]);
+    }
+
+    /**
+     * @return array<int, string> The characteristic id and the day of each observation.
+     */
+    private function getObservations(int $npcId): array
+    {
+        return CombatLogNpcCharacteristicObservation::query()
+            ->where('npc_id', $npcId)
+            ->orderBy('characteristic_id')
+            ->orderBy('observed_on')
+            ->get()
+            ->map(static fn(CombatLogNpcCharacteristicObservation $observation): string => sprintf(
+                '%d %s',
+                $observation->characteristic_id,
+                $observation->observed_on->toDateString(),
+            ))
+            ->all();
     }
 }

@@ -3,11 +3,22 @@
 namespace App\Service\Npc;
 
 use App\Models\Npc\Npc;
+use App\Repositories\Interfaces\CombatLog\CombatLogNpcCharacteristicObservationRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\CombatLogNpcEventRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcCharacteristicRepositoryInterface;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class NpcService implements NpcServiceInterface
 {
+    public function __construct(
+        private readonly NpcCharacteristicRepositoryInterface                     $npcCharacteristicRepository,
+        private readonly CombatLogNpcCharacteristicObservationRepositoryInterface $npcCharacteristicObservationRepository,
+        private readonly CombatLogNpcEventRepositoryInterface                     $npcEventRepository,
+    ) {
+    }
+
     /**
      * {@inheritDoc}
      * @param Collection<int, \App\Models\Dungeon> $dungeons
@@ -37,5 +48,15 @@ class NpcService implements NpcServiceInterface
         }
 
         return $npcIds;
+    }
+
+    public function moveCombatLogData(int $oldNpcId, int $newNpcId): void
+    {
+        $this->npcCharacteristicRepository->updateNpcId($oldNpcId, $newNpcId);
+
+        DB::connection('combatlog')->transaction(function () use ($oldNpcId, $newNpcId): void {
+            $this->npcCharacteristicObservationRepository->updateNpcId($oldNpcId, $newNpcId);
+            $this->npcEventRepository->updateNpcId($oldNpcId, $newNpcId);
+        });
     }
 }
