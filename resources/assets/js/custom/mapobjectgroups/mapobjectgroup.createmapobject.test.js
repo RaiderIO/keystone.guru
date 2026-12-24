@@ -30,6 +30,7 @@ import {MapIcon} from '../models/mapicon.ts';
 import {MapIconAwakenedObelisk} from '../models/mapiconawakenedobelisk.ts';
 import {MountableArea} from '../models/mountablearea.ts';
 import {Path} from '../models/path.ts';
+import {Polygon} from '../models/polygon.ts';
 import {PlayerPosition} from '../models/playerposition.ts';
 import {SearchEnemy} from '../models/searchenemy.ts';
 import {UserMousePosition} from '../models/usermouseposition.ts';
@@ -53,6 +54,7 @@ import {MapIconMapObjectGroup} from './mapiconmapobjectgroup.ts';
 import {MountableAreaMapObjectGroup} from './mountableareamapobjectgroup.ts';
 import {PathMapObjectGroup} from './pathmapobjectgroup.ts';
 import {PlayerPositionMapObjectGroup} from './playerpositionmapobjectgroup.ts';
+import {PolygonRouteMapObjectGroup} from './polygonroutemapobjectgroup.ts';
 import {UserMousePositionMapObjectGroup} from './usermousepositionmapobjectgroup.ts';
 
 // ---------------------------------------------------------------------------
@@ -64,7 +66,7 @@ import {UserMousePositionMapObjectGroup} from './usermousepositionmapobjectgroup
 const MODEL_NAMES = [
     'Arrow', 'Brushline', 'DungeonFloorSwitchMarker', 'DungeonStart', 'DungeonTransport', 'Enemy', 'LiveSessionEnemy',
     'SearchEnemy', 'EnemyForcesCheckpoint', 'EnemyPack', 'EnemyPatrol', 'KillZone', 'LiveSessionKillZone', 'KillZonePath',
-    'MapIcon', 'MapIconAwakenedObelisk', 'MountableArea', 'Path', 'PlayerPosition', 'UserMousePosition',
+    'MapIcon', 'MapIconAwakenedObelisk', 'MountableArea', 'Path', 'PlayerPosition', 'Polygon', 'UserMousePosition',
     'AdminDungeonFloorSwitchMarker', 'AdminDungeonStart', 'AdminDungeonTransport', 'AdminEnemy', 'AdminEnemyForcesCheckpoint',
     'AdminEnemyPack', 'AdminEnemyPatrol', 'AdminMapIcon', 'AdminMountableArea', 'FloorUnion', 'FloorUnionArea',
 ];
@@ -108,6 +110,7 @@ describe('MapObjectGroup._createMapObject', () => {
         ['MountableArea', MountableAreaMapObjectGroup, MountableArea, MapContextDungeonRoute, {}],
         ['Path', PathMapObjectGroup, Path, MapContextDungeonRoute, {}],
         ['PlayerPosition', PlayerPositionMapObjectGroup, PlayerPosition, MapContextDungeonRoute, {}],
+        ['Polygon', PolygonRouteMapObjectGroup, Polygon, MapContextDungeonRoute, {}],
         ['UserMousePosition', UserMousePositionMapObjectGroup, UserMousePosition, MapContextDungeonRoute, {}],
         ['AdminDungeonFloorSwitchMarker', DungeonFloorSwitchMarkerMapObjectGroup, AdminDungeonFloorSwitchMarker, MapContextDungeonRoute, {}, true],
         ['AdminDungeonStart', DungeonStartMapObjectGroup, AdminDungeonStart, MapContextDungeonRoute, {}, true],
