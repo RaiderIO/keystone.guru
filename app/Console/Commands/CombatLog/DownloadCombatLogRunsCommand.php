@@ -9,7 +9,7 @@ use App\Service\RaiderIO\Dtos\SearchAdvancedRun;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\Traits\CombatLogSegmentFile;
-use App\Service\Traits\Curl;
+use App\Service\Traits\SendsHttpRequests;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
@@ -24,9 +24,12 @@ use RuntimeException;
  */
 class DownloadCombatLogRunsCommand extends Command
 {
-    use Curl;
+    use SendsHttpRequests;
     use ResolvesCombatLogSearchFilter;
     use CombatLogSegmentFile;
+
+    /** Combat log segments are too large for the default timeout. */
+    private const int DOWNLOAD_TIMEOUT_SECONDS = 120;
 
     /**
      * The name and signature of the console command.
@@ -121,7 +124,7 @@ class DownloadCombatLogRunsCommand extends Command
                     $this->resolveSegmentExtension($segment->downloadUrl),
                 );
 
-                if (!$this->downloadSegmentToFile($segment->downloadUrl, $filePath)) {
+                if (!$this->httpSaveToFile($segment->downloadUrl, $filePath, $this->http()->timeout(self::DOWNLOAD_TIMEOUT_SECONDS))) {
                     $this->error(sprintf('Run %d segment %d — download failed', $runId, $segment->id));
                     $runHadFailure = true;
                     continue;
@@ -156,16 +159,6 @@ class DownloadCombatLogRunsCommand extends Command
         $this->comment('Feed the downloaded files to: php artisan combatlog:extractdata <path>');
 
         return self::SUCCESS;
-    }
-
-    /**
-     * Fetches a single segment to disk. Extracted as its own method (rather than calling
-     * {@see Curl::curlSaveToFile()} directly from handle()) so tests can partial-mock this one network
-     * boundary instead of faking HTTP end-to-end.
-     */
-    protected function downloadSegmentToFile(string $downloadUrl, string $filePath): bool
-    {
-        return $this->curlSaveToFile($downloadUrl, $filePath);
     }
 
     /**

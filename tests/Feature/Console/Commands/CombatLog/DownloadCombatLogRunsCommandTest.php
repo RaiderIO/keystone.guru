@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Console\Commands\CombatLog;
 
-use App\Console\Commands\CombatLog\DownloadCombatLogRunsCommand;
 use App\Models\Season;
 use App\Service\RaiderIO\Dtos\CombatLogSegment;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
@@ -10,9 +9,13 @@ use App\Service\RaiderIO\Dtos\CombatLogSegmentsResult;
 use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
+use GuzzleHttp\Promise\PromiseInterface;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Mockery;
 use Mockery\Expectation;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -23,8 +26,6 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
 {
     private Season $season;
 
-    private SeasonServiceInterface $seasonService;
-
     private string $outputDir;
 
     private string $outputDirPath;
@@ -34,6 +35,8 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
     {
         parent::setUp();
 
+        Http::preventStrayRequests();
+
         $this->season        = Season::query()->firstOrFail();
         $this->outputDir     = sprintf('test-downloadruns-%s', uniqid());
         $this->outputDirPath = storage_path(sprintf('app/%s', $this->outputDir));
@@ -42,8 +45,7 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
         $seasonServiceMock->shouldReceive('getCurrentSeason')->andReturn($this->season);
 
         /** @var SeasonServiceInterface $seasonService */
-        $seasonService       = $seasonServiceMock;
-        $this->seasonService = $seasonService;
+        $seasonService = $seasonServiceMock;
         app()->instance(SeasonServiceInterface::class, $seasonService);
     }
 
@@ -79,8 +81,7 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
         $raiderIOService = $raiderIOServiceMock;
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOService);
 
-        $command = $this->stubbedDownloadCommand($raiderIOService);
-        app()->instance(DownloadCombatLogRunsCommand::class, $command);
+        Http::fake(['https://example.test/logs/*' => static fn(): PromiseInterface => Http::response("fixture-combat-log-content\n")]);
 
         // Act
         // Note: expectsOutputToContain() matches one written line per assertion — the summary is a single
@@ -124,8 +125,7 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
         $raiderIOService = $raiderIOServiceMock;
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOService);
 
-        $command = $this->stubbedDownloadCommand($raiderIOService);
-        app()->instance(DownloadCombatLogRunsCommand::class, $command);
+        Http::fake(['https://example.test/logs/*' => static fn(): PromiseInterface => Http::response("fixture-combat-log-content\n")]);
 
         // Act + Assert
         $this->artisan('combatlog:downloadruns', [
@@ -155,8 +155,7 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
         $raiderIOService = $raiderIOServiceMock;
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOService);
 
-        $command = $this->stubbedDownloadCommand($raiderIOService);
-        app()->instance(DownloadCombatLogRunsCommand::class, $command);
+        Http::fake(['https://example.test/logs/*' => static fn(): PromiseInterface => Http::response("fixture-combat-log-content\n")]);
 
         // Act + Assert
         $this->artisan('combatlog:downloadruns', [
@@ -174,15 +173,11 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
         // Arrange - an error document served with a 200
         $runId = 5003;
 
-        $raiderIOService = $this->mockSegmentsForRun($runId, [
+        $this->mockSegmentsForRun($runId, [
             new CombatLogSegment(id: 1, type: 'part', downloadUrl: 'https://example.test/logs/part1.txt.gz?sig=abc'),
         ]);
 
-        $command = $this->stubbedDownloadCommand(
-            $raiderIOService,
-            static fn(string $downloadUrl, string $filePath): bool => file_put_contents($filePath, "<Error><Code>AccessDenied</Code></Error>\n") !== false,
-        );
-        app()->instance(DownloadCombatLogRunsCommand::class, $command);
+        Http::fake(['https://example.test/logs/*' => Http::response("<Error><Code>AccessDenied</Code></Error>\n")]);
 
         // Act
         $this->artisan('combatlog:downloadruns', [
@@ -198,22 +193,23 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
     }
 
     #[Test]
-    public function handle_givenOneSegmentDownloadFails_countsTheRunAsFailedAndKeepsTheOtherSegments(): void
+    #[DataProvider('failedDownloadProvider')]
+    public function handle_givenOneSegmentDownloadFails_countsTheRunAsFailedAndKeepsTheOtherSegments(?int $status): void
     {
         // Arrange
         $runId = 5004;
 
-        $raiderIOService = $this->mockSegmentsForRun($runId, [
+        $this->mockSegmentsForRun($runId, [
             new CombatLogSegment(id: 1, type: 'part', downloadUrl: 'https://example.test/logs/part1.txt.gz?sig=abc'),
             new CombatLogSegment(id: 2, type: 'part', downloadUrl: 'https://example.test/logs/part2.txt.gz?sig=def'),
         ]);
 
-        $command = $this->stubbedDownloadCommand(
-            $raiderIOService,
-            static fn(string $downloadUrl, string $filePath): bool => !str_contains($downloadUrl, 'part1') &&
-                file_put_contents($filePath, "fixture-combat-log-content\n") !== false,
-        );
-        app()->instance(DownloadCombatLogRunsCommand::class, $command);
+        Http::fake([
+            'https://example.test/logs/part1*' => $status === null
+                ? Http::failedConnection('cURL error 28: Operation timed out')
+                : Http::response('fixture-combat-log-content', $status),
+            'https://example.test/logs/part2*' => Http::response("fixture-combat-log-content\n"),
+        ]);
 
         // Act
         $this->artisan('combatlog:downloadruns', [
@@ -230,9 +226,46 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
     }
 
     /**
+     * @return array<string, array{int|null}>
+     */
+    public static function failedDownloadProvider(): array
+    {
+        return [
+            'timed out'                 => [null],
+            'expired or denied request' => [403],
+        ];
+    }
+
+    #[Test]
+    public function handle_givenSegment_allowsMoreTimeThanTheDefault(): void
+    {
+        // Arrange
+        $runId = 5005;
+        $this->mockSegmentsForRun($runId, [
+            new CombatLogSegment(id: 1, type: 'part', downloadUrl: 'https://example.test/logs/part1.txt.gz?sig=abc'),
+        ]);
+        $sentOptions = [];
+        Http::fake(function (Request $request, array $options) use (&$sentOptions): PromiseInterface {
+            $sentOptions = $options;
+
+            return Http::response("fixture-combat-log-content\n");
+        });
+
+        // Act
+        $this->artisan('combatlog:downloadruns', [
+            '--run'        => [$runId],
+            '--output-dir' => $this->outputDir,
+        ])->assertSuccessful()->run();
+
+        // Assert
+        $this->assertSame(3, $sentOptions['connect_timeout']);
+        $this->assertSame(120, $sentOptions['timeout']);
+    }
+
+    /**
      * @param array<int, CombatLogSegment> $segments
      */
-    private function mockSegmentsForRun(int $runId, array $segments): RaiderIOApiServiceInterface
+    private function mockSegmentsForRun(int $runId, array $segments): void
     {
         $raiderIOServiceMock = Mockery::mock(RaiderIOApiServiceInterface::class);
         /** @var Expectation $expectation */
@@ -244,30 +277,5 @@ final class DownloadCombatLogRunsCommandTest extends PublicTestCase
         /** @var RaiderIOApiServiceInterface $raiderIOService */
         $raiderIOService = $raiderIOServiceMock;
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOService);
-
-        return $raiderIOService;
-    }
-
-    /**
-     * Builds the command with its network boundary (downloadSegmentToFile) stubbed to write a small local
-     * fixture instead of performing a real curl request - the segment download URLs are presigned/short-lived
-     * so faking HTTP end-to-end is impractical in a unit test. `createPartialMock()` disables the original
-     * constructor, which leaves the underlying Symfony Command uninitialized (it needs the signature-driven
-     * setup `parent::__construct()` does), so the constructor is invoked explicitly here instead.
-     */
-    private function stubbedDownloadCommand(
-        RaiderIOApiServiceInterface $raiderIOService,
-        ?callable                   $downloadSegmentToFile = null,
-    ): DownloadCombatLogRunsCommand {
-        $command = $this->getStubBuilderPublic(DownloadCombatLogRunsCommand::class)
-            ->setConstructorArgs([$raiderIOService, $this->seasonService])
-            ->onlyMethods(['downloadSegmentToFile'])
-            ->getStub();
-
-        $command->method('downloadSegmentToFile')->willReturnCallback(
-            $downloadSegmentToFile ?? static fn(string $downloadUrl, string $filePath): bool => file_put_contents($filePath, "fixture-combat-log-content\n") !== false,
-        );
-
-        return $command;
     }
 }
