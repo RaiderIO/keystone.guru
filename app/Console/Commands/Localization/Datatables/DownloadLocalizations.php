@@ -55,7 +55,7 @@ class DownloadLocalizations extends Command
                 $localeMapping[$locale['long']] ?? $localeDt,
             );
 
-            $response = $this->httpGet($url);
+            $response = $this->httpGet($url, $this->http()->throw());
 
             if (empty($response)) {
                 $this->error(sprintf('Failed to download localizations for %s', $locale['long']));
