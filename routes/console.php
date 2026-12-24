@@ -18,19 +18,22 @@ $appType = config('app.type');
 
 $commands = [];
 
-$commands[] = Schedule::command('combatlog:detectstaledata')->hourly();
+// withoutOverlapping() expires in minutes. A killed container leaves its lock behind until then, and a lock shorter than the
+// interval never stops the next run: up to hourly take about 1.5 times the interval, above that just outlast the run.
+
+$commands[] = Schedule::command('combatlog:detectstaledata')->hourly()->withoutOverlapping(90);
 $commands[] = Schedule::command('combatlog:pruneparsedlogs')->daily();
 $commands[] = Schedule::command('combatlog:pruneencounterobservations')->daily();
 $commands[] = Schedule::command('combatlog:pruneworthobservations')->daily();
-$commands[] = Schedule::command('combatlog:buildwalkgraphs')->dailyAt('04:00');
-$commands[] = Schedule::command('combatlog:buildencountermechanics')->dailyAt('04:30');
-$commands[] = Schedule::command('combatlog:buildnpcworthmetrics')->dailyAt('05:05');
+$commands[] = Schedule::command('combatlog:buildwalkgraphs')->dailyAt('04:00')->withoutOverlapping(60);
+$commands[] = Schedule::command('combatlog:buildencountermechanics')->dailyAt('04:30')->withoutOverlapping(60);
+$commands[] = Schedule::command('combatlog:buildnpcworthmetrics')->dailyAt('05:05')->withoutOverlapping(60);
 $commands[] = Schedule::command('combatlog:pruneenemyresolutions')->daily();
 if (in_array($appType, [
     'staging',
     'production',
 ])) {
-    $commands[] = Schedule::command('combatlog:pollruns')->hourly()->withoutOverlapping()->onOneServer();
+    $commands[] = Schedule::command('combatlog:pollruns')->hourly()->withoutOverlapping(90)->onOneServer();
     // Ten past the hour: late enough that the jobs combatlog:pollruns dispatched at the top of the
     // previous hour have run and recorded their outcome, and it is the previous hour it reports on.
     $commands[] = Schedule::command('combatlog:reportpollinghealth')->hourlyAt(10);
@@ -39,7 +42,7 @@ if (in_array($appType, [
 $commands[] = Schedule::command('dungeonroute:updatepopularity')->hourly();
 $commands[] = Schedule::command('dungeonroute:updaterating')->everyFifteenMinutes();
 
-$commands[] = Schedule::command('dungeonroute:deleteexpired')->hourly();
+$commands[] = Schedule::command('dungeonroute:deleteexpired')->hourly()->withoutOverlapping(90);
 $commands[] = Schedule::command('dungeonroute:publishscheduled')->everyFiveMinutes();
 $commands[] = Schedule::command('dungeonroute:touch', ['teamId' => config('keystoneguru.raider_io.team_id')])->weeklyOn(3, '0');
 
@@ -47,10 +50,10 @@ $commands[] = Schedule::command('notification:scanroutechanges')->everyThirtyMin
 
 // If thumbnails are needed locally, move this command
 if (!app()->environment('local')) {
-    $commands[] = Schedule::command('dungeonroute:refreshoutdatedthumbnails')->everyFifteenMinutes();
+    $commands[] = Schedule::command('dungeonroute:refreshoutdatedthumbnails')->everyFifteenMinutes()->withoutOverlapping(25);
 }
 
-$commands[] = Schedule::command('affixgroupeasetiers:refresh')->cron('0 */8 * * *'); // Every 8 hours
+$commands[] = Schedule::command('affixgroupeasetiers:refresh')->cron('0 */8 * * *')->withoutOverlapping(60); // Every 8 hours
 
 // https://laravel.com/docs/8.x/horizon
 if (app()->environment('local', 'testing')) {
@@ -58,9 +61,9 @@ if (app()->environment('local', 'testing')) {
 }
 
 if ($appType === 'production') {
-    $commands[] = Schedule::command('scheduler:telemetry')->everyFiveMinutes();
+    $commands[] = Schedule::command('scheduler:telemetry')->everyFiveMinutes()->withoutOverlapping(8);
     // S3 publishes the upload bucket's storage metrics once a day, some hours after midnight UTC
-    $commands[] = Schedule::command('scheduler:telemetrydaily')->dailyAt('08:00');
+    $commands[] = Schedule::command('scheduler:telemetrydaily')->dailyAt('08:00')->withoutOverlapping(60);
 }
 
 // https://laravel.com/docs/8.x/telescope#data-pruning
@@ -94,28 +97,28 @@ $commands[] = Schedule::command('metric:aggregate')->everyFiveMinutes();
 $commands[] = Schedule::command('metric:savepending')->everyMinute();
 
 // Cleanup the generated custom thumbnails
-$commands[] = Schedule::command('thumbnail:deleteexpiredjobs')->everyFifteenMinutes();
+$commands[] = Schedule::command('thumbnail:deleteexpiredjobs')->everyFifteenMinutes()->withoutOverlapping(25);
 
 // Thumbnails of routes nobody edits or looks at are deleted and rendered again if the route is ever displayed.
 // The stored files live on the production disk, so skip it locally.
 if (!app()->environment('local')) {
-    $commands[] = Schedule::command('thumbnail:expireinactive')->hourly()->withoutOverlapping()->onOneServer();
+    $commands[] = Schedule::command('thumbnail:expireinactive')->hourly()->withoutOverlapping(90)->onOneServer();
 }
 
 // Cleanup relation data for expired live sessions
-$commands[] = Schedule::command('livesession:cleanup-expired')->hourly()->withoutOverlapping()->onOneServer();
+$commands[] = Schedule::command('livesession:cleanup-expired')->hourly()->withoutOverlapping(90)->onOneServer();
 
 // Keep the wide hero-band thumbnails fresh for the routes shown as heroes on the discovery pages.
 // Rendering needs headless chrome, so skip it locally like the other thumbnail refreshers.
 if (!app()->environment('local')) {
-    $commands[] = Schedule::command('thumbnail:ensureheroes')->hourly();
+    $commands[] = Schedule::command('thumbnail:ensureheroes')->hourly()->withoutOverlapping(90);
 }
 
 // A game patch is a trigger for a manual re-import (#4021), not a release - files a GitHub issue when
 // it fires. Only production runs it: staging isn't guaranteed to have a cron running it in the future,
 // and there's no need for both environments to check and potentially file the same issue.
 if ($appType === 'production') {
-    $commands[] = Schedule::command('wagotools:checkforspelldescriptionpatch')->daily();
+    $commands[] = Schedule::command('wagotools:checkforspelldescriptionpatch')->daily()->withoutOverlapping(60);
 }
 
 // PID 1's stdout is used to ensure that the output is always logged, even when running in a Docker
