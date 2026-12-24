@@ -7,14 +7,26 @@ use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcType;
 use App\Service\Wowhead\WowheadService;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\TestCase;
 
 #[Group('Wowhead')]
 final class WowheadServiceTest extends TestCase
 {
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Http::preventStrayRequests();
+    }
+
     #[Test]
     #[DataProvider('npcPageUrlProvider')]
     public function getNpcPageHtml_givenGameVersion_requestsThatGameVersionsWowheadPage(string $gameVersionKey, string $expectedUrl): void
@@ -28,15 +40,16 @@ final class WowheadServiceTest extends TestCase
             'id'   => 7800,
             'name' => 'Mekgineer Thermaplugg',
         ]);
-        $wowheadService = $this->partialMock(WowheadService::class, function ($mock) use ($expectedUrl) {
-            $mock->shouldReceive('curlGet')->once()->with($expectedUrl)->andReturn('<html></html>');
-        });
+        $wowheadService = app(WowheadService::class);
+        Http::fake(['*' => Http::response('<html></html>')]);
 
         // Act
         $html = $wowheadService->getNpcPageHtml($gameVersion, $npc);
 
         // Assert
         $this->assertSame('<html></html>', $html);
+        Http::assertSentCount(1);
+        Http::assertSent(static fn(Request $request): bool => $request->url() === $expectedUrl);
     }
 
     /**
@@ -62,15 +75,68 @@ final class WowheadServiceTest extends TestCase
             'id'  => GameVersion::ALL[GameVersion::GAME_VERSION_RETAIL],
             'key' => GameVersion::GAME_VERSION_RETAIL,
         ]);
-        $wowheadService = $this->partialMock(WowheadService::class, function ($mock) {
-            $mock->shouldReceive('curlGet')->once()->with('https://wowhead.com/npc=448/hogger')->andReturn('<html></html>');
-        });
+        $wowheadService = app(WowheadService::class);
+        Http::fake(['*' => Http::response('<html></html>')]);
 
         // Act
         $html = $wowheadService->getNpcPageHtmlByNpcId($gameVersion, 448, 'Hogger');
 
         // Assert
         $this->assertSame('<html></html>', $html);
+        Http::assertSentCount(1);
+        Http::assertSent(static fn(Request $request): bool => $request->url() === 'https://wowhead.com/npc=448/hogger');
+    }
+
+    #[Test]
+    public function getSpellTooltipText_givenTimedOutRequest_throws(): void
+    {
+        // Arrange
+        $wowheadService = app(WowheadService::class);
+        Http::fake(['*' => Http::failedConnection('cURL error 28: Operation timed out')]);
+
+        // Assert
+        $this->expectExceptionObject(new RuntimeException('Unable to fetch https://nether.wowhead.com/tooltip/spell/133?dataEnv=1&locale=0'));
+
+        // Act
+        $wowheadService->getSpellTooltipText(133);
+    }
+
+    #[Test]
+    public function downloadIcon_givenIcon_savesItInTheTargetFolder(): void
+    {
+        // Arrange
+        $targetFolder = $this->createTargetFolder();
+        Http::fake(['https://wow.zamimg.com/images/wow/icons/large/inv_misc_web_02.jpg' => Http::response('jpg')]);
+
+        try {
+            // Act
+            $result = app(WowheadService::class)->downloadIcon('inv_misc_web_02', $targetFolder);
+
+            // Assert
+            $this->assertTrue($result);
+            $this->assertStringEqualsFile(sprintf('%s/inv_misc_web_02.jpg', $targetFolder), 'jpg');
+        } finally {
+            File::deleteDirectory($targetFolder);
+        }
+    }
+
+    #[Test]
+    public function downloadIcon_givenTimedOutRequest_returnsFalseAndSavesNothing(): void
+    {
+        // Arrange
+        $targetFolder = $this->createTargetFolder();
+        Http::fake(['*' => Http::failedConnection('cURL error 28: Operation timed out')]);
+
+        try {
+            // Act
+            $result = app(WowheadService::class)->downloadIcon('inv_misc_web_02', $targetFolder);
+
+            // Assert
+            $this->assertFalse($result);
+            $this->assertSame([], File::files($targetFolder));
+        } finally {
+            File::deleteDirectory($targetFolder);
+        }
     }
 
     #[Test]
@@ -182,6 +248,14 @@ final class WowheadServiceTest extends TestCase
     /**
      * The two lines of a real Wowhead NPC page that carry its data, around some unrelated markup.
      */
+    private function createTargetFolder(): string
+    {
+        $targetFolder = sprintf('%s/wowhead-icons-%s', sys_get_temp_dir(), uniqid());
+        File::ensureDirectoryExists($targetFolder);
+
+        return $targetFolder;
+    }
+
     private static function npcPageHtml(int $npcId, string $npcJson): string
     {
         return implode(PHP_EOL, [

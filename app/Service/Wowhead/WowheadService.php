@@ -12,7 +12,7 @@ use App\Models\Spell\SpellCooldownGroup;
 use App\Models\Spell\SpellDispelType;
 use App\Models\Spell\SpellMechanic;
 use App\Models\Spell\SpellSchool;
-use App\Service\Traits\Curl;
+use App\Service\Traits\SendsHttpRequests;
 use App\Service\Wowhead\Dtos\NpcDataResult;
 use App\Service\Wowhead\Dtos\SpellDataResult;
 use App\Service\Wowhead\Logging\WowheadServiceLoggingInterface;
@@ -29,7 +29,7 @@ use RuntimeException;
 
 class WowheadService implements WowheadServiceInterface
 {
-    use Curl;
+    use SendsHttpRequests;
 
     private const string ICON_URL_FORMAT = 'https://wow.zamimg.com/images/wow/icons/large/%s';
 
@@ -170,7 +170,7 @@ class WowheadService implements WowheadServiceInterface
      * Downloads an icon by its file name off `wow.zamimg.com` - Wowhead's asset CDN, NOT wowhead.com.
      *
      * Worth stating explicitly because the two behave differently for us: the CDN serves us normally, while
-     * wowhead.com's pages answer 403 to {@see \App\Service\Traits\Curl}'s spoofed Chrome user agent. So an
+     * wowhead.com's pages answer 403 to the spoofed Chrome {@see SendsHttpRequests::BROWSER_USER_AGENT}. So an
      * icon can always be fetched given its file name - but the name itself cannot be scraped off Wowhead, and
      * is resolved from a texture FileDataID via wago.tools' ManifestInterfaceData DB2 instead (#3993).
      */
@@ -179,7 +179,7 @@ class WowheadService implements WowheadServiceInterface
         $fileName       = sprintf('%s.jpg', $iconName);
         $targetFilePath = sprintf('%s/%s', $targetFolder, $fileName);
 
-        $result = $this->curlSaveToFile(
+        $result = $this->httpSaveToFile(
             sprintf(self::ICON_URL_FORMAT, $fileName),
             $targetFilePath,
         );
@@ -404,7 +404,7 @@ class WowheadService implements WowheadServiceInterface
         $wowheadDomain = GameVersion::getWowheadDomain($gameVersion->id)
             ?? ($gameVersion->key === GameVersion::GAME_VERSION_RETAIL ? null : $gameVersion->key);
 
-        return $this->curlGet(
+        return $this->httpGet(
             sprintf(
                 'https://wowhead.com/%snpc=%s/%s',
                 $wowheadDomain === null ? '' : $wowheadDomain . '/',
@@ -416,7 +416,7 @@ class WowheadService implements WowheadServiceInterface
 
     public function getSpellTooltipText(int $spellId): ?string
     {
-        $response = $this->curlGet(sprintf(self::SPELL_TOOLTIP_URL, $spellId));
+        $response = $this->httpGet(sprintf(self::SPELL_TOOLTIP_URL, $spellId));
 
         $tooltip = json_decode($response, true)['tooltip'] ?? null;
 
@@ -432,7 +432,7 @@ class WowheadService implements WowheadServiceInterface
 
     public function getSpellPageHtml(GameVersion $gameVersion, int $spellId): string
     {
-        return $this->curlGet(
+        return $this->httpGet(
             Spell::getWowheadLink($gameVersion->id, $spellId),
         );
     }
