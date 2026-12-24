@@ -1,7 +1,5 @@
-@inject('seasonService', 'App\Service\Season\SeasonService')
 <?php
 
-use App\Models\Affix;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Season;
@@ -14,14 +12,11 @@ use Illuminate\Support\Collection;
  * @var DungeonRoute                   $dungeonroute
  * @var array<int, int>                $defaultSelected
  * @var string|null                    $dungeonSelector
- * @var Collection<int, Affix>         $affixes
  * @var Collection<int, ExpansionData> $expansionsData
- * @var Collection<int, AffixGroup>    $allAffixGroups
- * @var Collection<int, AffixGroup>    $currentAffixes
- * @var array<string, int>             $dungeonExpansions
- * @var Season                         $currentSeason
- * @var Season|null                    $nextSeason
- * @var Collection<int, AffixGroup>    $affixGroups
+ * @var Collection<int, string|null>   $presetExpansions     Expansion key per dungeon id
+ * @var Collection<int, int>           $dungeonSeasonIds     Season id per dungeon id
+ * @var Collection<int, Season>        $seasons
+ * @var Collection<int, int|null>      $defaultAffixGroupIds Affix group id per season id
  */
 // If route was set, initialize with the affixes of the current route so that the user may adjust its selection.
 // Otherwise the inline code selects the current week's affix group of the dungeon that is selected
@@ -34,9 +29,15 @@ $teemingSelector ??= null;
 $names           ??= true;
 $id              ??= 'route_select_affixes';
 
-$allAffixGroupsWithSeasons = $allAffixGroups
-    ->merge($currentSeason->affixGroups)
-    ->merge($nextSeason !== null ? $nextSeason->affixGroups : collect());
+$seasonOptions = $seasons->mapWithKeys(static fn(Season $season): array => [$season->id => [
+    'id'                     => $season->id,
+    'default_affix_group_id' => $defaultAffixGroupIds->get($season->id),
+    'affix_groups'           => $season->getSelectableAffixGroups()->map(static fn(AffixGroup $affixGroup): array => [
+        'id'             => $affixGroup->id,
+        'seasonal_index' => $affixGroup->seasonal_index,
+    ]),
+]]);
+$affixGroupIds = $seasons->flatMap(static fn(Season $season): Collection => $season->getSelectableAffixGroups()->pluck('id'));
 ?>
 
 @include('common.general.inline', ['path' => 'common/group/affixes', 'options' => [
@@ -45,28 +46,19 @@ $allAffixGroupsWithSeasons = $allAffixGroups
     'dungeonSelector'       => $dungeonSelector,
     'teemingSelector'       => $teemingSelector,
     'defaultSelected'       => $defaultSelected,
-    'allAffixGroups'        => $allAffixGroups,
-    'dungeonExpansions'     => $dungeonExpansions,
-    'currentAffixes'        => $currentAffixes,
-    'currentSeason'         => $currentSeason,
-    'nextSeason'            => $nextSeason,
+    'dungeonSeasonIds'      => $dungeonSeasonIds,
+    'seasons'               => $seasonOptions,
+    'presetExpansions'      => $presetExpansions,
     'seasonalIndexSelector' => '#seasonal_index',
 ]])
 
 <?php // @formatter:off ?>
 <div class="mb-3">
-    {{ html()->multiselect($id . '[]', $allAffixGroupsWithSeasons->pluck('id', 'id'))->id($id)->class('form-control affixselect d-none') }}
+    {{ html()->multiselect($id . '[]', $affixGroupIds->combine($affixGroupIds))->id($id)->class('form-control affixselect d-none') }}
     <div id="{{ $id }}_list_custom" class="affix_list col-lg-12">
-        @if($nextSeason !== null)
-            @foreach($nextSeason->affixGroups as $affixGroup)
-                @include('common.group.affixrow', ['affixGroup' => $affixGroup, 'season' => $nextSeason, 'expansionKey' => $nextSeason->expansion->key])
-            @endforeach
-        @endif
-
-        @foreach($expansionsData as $expansionData)
-            @php($expansionSeason = $expansionData->getExpansionSeason())
-            @foreach($expansionSeason->getAffixGroups()->getAllAffixGroups() as $affixGroup)
-                @include('common.group.affixrow', ['affixGroup' => $affixGroup, 'season' => $expansionSeason->getSeason(), 'expansionKey' => $expansionData->getExpansion()->key])
+        @foreach($seasons as $season)
+            @foreach($season->getSelectableAffixGroups() as $affixGroup)
+                @include('common.group.affixrow', ['affixGroup' => $affixGroup, 'season' => $season, 'expansionKey' => $season->expansion->key])
             @endforeach
         @endforeach
     </div>

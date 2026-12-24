@@ -132,7 +132,7 @@ final class ViewComposerTest extends PublicTestCase
     public function affixesComposer_givenView_setsAffixKeys(): void
     {
         $this->assertComposerSetsKeys(AffixesComposer::class, 'common.group.affixes', [
-            'allExpansions', 'dungeonExpansions', 'affixes', 'currentSeason', 'nextSeason', 'allAffixGroups', 'expansionsData', 'currentAffixes',
+            'expansionsData', 'presetExpansions', 'dungeonSeasonIds', 'seasons', 'defaultAffixGroupIds',
         ]);
     }
 

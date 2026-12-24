@@ -66,6 +66,15 @@ interface SeasonServiceInterface
     public function getUpcomingSeasonForDungeon(Dungeon $dungeon): ?Season;
 
     /**
+     * The upcoming season of each given dungeon, else its most recent one: the season whose affix groups a route of the
+     * dungeon is saved with. Dungeons without a season are left out.
+     *
+     * @param  Collection<int, int>    $dungeonIds
+     * @return Collection<int, Season> Keyed by dungeon id; dungeons of the same season share the instance.
+     */
+    public function getNewestSeasonsForDungeons(Collection $dungeonIds): Collection;
+
+    /**
      * The current season, but only if the given dungeon is part of it. Returns null for dungeons
      * that are not in the currently active season (such as legacy dungeons).
      */

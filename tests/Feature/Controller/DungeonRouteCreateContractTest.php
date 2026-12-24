@@ -629,7 +629,7 @@ final class DungeonRouteCreateContractTest extends PublicTestCase
             $response->assertOk();
             $json    = Str::match("/'common\/group\/affixes', (\{.*\})\);/", (string)$response->getContent());
             $options = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
-            $this->assertNotEmpty(array_filter($options['currentAffixes']));
+            $this->assertNotEmpty(array_filter(array_column($options['seasons'], 'default_affix_group_id')));
             $this->assertSame([], $options['defaultSelected']);
         } finally {
             $user->delete();

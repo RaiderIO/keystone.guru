@@ -2,6 +2,11 @@
 
 namespace App\Http\View\Composers;
 
+use App\Models\Dungeon;
+use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Season;
+use App\Service\Season\SeasonAffixGroupServiceInterface;
+use App\Service\Season\SeasonServiceInterface;
 use App\Service\View\RequestViewContextInterface;
 use App\Service\View\ViewServiceInterface;
 use Illuminate\View\View;
@@ -9,24 +14,43 @@ use Illuminate\View\View;
 readonly class AffixesComposer implements ViewComposerInterface
 {
     public function __construct(
-        private ViewServiceInterface        $viewService,
-        private RequestViewContextInterface $requestViewContext,
+        private ViewServiceInterface             $viewService,
+        private RequestViewContextInterface      $requestViewContext,
+        private SeasonServiceInterface           $seasonService,
+        private SeasonAffixGroupServiceInterface $seasonAffixGroupService,
     ) {
     }
 
     public function compose(View $view): void
     {
-        $gameServerRegion = $this->requestViewContext->getUserOrDefaultRegion();
+        $gameServerRegion  = $this->requestViewContext->getUserOrDefaultRegion();
+        $dungeonExpansions = $this->viewService->getDungeonExpansions();
 
-        $currentSeason = $this->viewService->getCurrentSeasonForRegion($gameServerRegion)?->load(['dungeons', 'dungeons.floors']);
-        $currentSeason?->dungeons->makeHidden(['floors']);
-        $view->with('allExpansions', $this->viewService->getAllExpansions()->pluck('id', 'key'));
-        $view->with('dungeonExpansions', $this->viewService->getDungeonExpansions());
-        $view->with('affixes', $this->viewService->getAllAffixes());
-        $view->with('currentSeason', $currentSeason);
-        $view->with('nextSeason', $this->viewService->getNextSeasonForRegion($gameServerRegion));
-        $view->with('allAffixGroups', $this->viewService->getAllAffixGroupsForRegion($gameServerRegion));
+        // The dungeon of an existing route cannot be changed, a new route may be of any dungeon
+        $dungeonRoute   = $view->getData()['dungeonroute'] ?? null;
+        $dungeonSeasons = $this->seasonService->getNewestSeasonsForDungeons(
+            $dungeonRoute instanceof DungeonRoute ? collect([$dungeonRoute->dungeon_id]) : $dungeonExpansions->keys(),
+        );
+        $seasons = $dungeonSeasons->unique('id')->sortByDesc('start')->values();
+
+        // The enemy presets of a dungeon of the current or next season go by the expansion of that season
+        $presetExpansions = $dungeonExpansions;
+        $listedSeasons    = array_filter([
+            $this->viewService->getCurrentSeasonForRegion($gameServerRegion),
+            $this->viewService->getNextSeasonForRegion($gameServerRegion),
+        ]);
+        foreach ($listedSeasons as $season) {
+            $presetExpansions = $presetExpansions->replace(
+                $season->dungeons->mapWithKeys(static fn(Dungeon $dungeon): array => [$dungeon->id => $season->expansion->key]),
+            );
+        }
+
         $view->with('expansionsData', $this->viewService->getExpansionsData($gameServerRegion));
-        $view->with('currentAffixes', $this->viewService->getAllCurrentAffixesForRegion($gameServerRegion));
+        $view->with('presetExpansions', $presetExpansions);
+        $view->with('dungeonSeasonIds', $dungeonSeasons->map(static fn(Season $season): int => $season->id));
+        $view->with('seasons', $seasons);
+        $view->with('defaultAffixGroupIds', $seasons->mapWithKeys(fn(Season $season): array => [
+            $season->id => $this->seasonAffixGroupService->getDefaultAffixGroup($season, $gameServerRegion)?->id,
+        ]));
     }
 }
