@@ -48,7 +48,7 @@ class NpcCharacteristicFactsPersister
                     return true;
                 }
 
-                $this->log->constructSpellEvidenceNotConclusive($spell->id, $this->characteristicKey($spell->characteristic_id));
+                $this->log->constructSpellEvidenceNotConclusive(spellId: $spell->id, characteristicKey: $this->characteristicKey($spell->characteristic_id));
 
                 return false;
             });
@@ -162,14 +162,14 @@ class NpcCharacteristicFactsPersister
             if ($npc === null) {
                 if (!isset($loggedMissingNpcIds[$npcId])) {
                     $loggedMissingNpcIds[$npcId] = true;
-                    $this->log->extractDataNpcNotFound($npcId);
+                    $this->log->extractDataNpcNotFound(npcId: $npcId);
                 }
 
                 continue;
             }
 
             if (!CharacteristicEvidenceRule::isConclusiveOn($sighting['spell'], $npc)) {
-                $this->log->extractDataEvidenceNotConclusiveOnNpc($npcId, $characteristicKey);
+                $this->log->extractDataEvidenceNotConclusiveOnNpc(npcId: $npcId, characteristicKey: $characteristicKey);
 
                 continue;
             }
@@ -178,11 +178,11 @@ class NpcCharacteristicFactsPersister
             $observations[] = ['npc_id' => $npcId, 'characteristic_id' => $characteristicId];
 
             if ($npc->npcCharacteristics->contains('characteristic_id', $characteristicId)) {
-                $this->log->extractDataCharacteristicAlreadyAssigned($npcId, $characteristicKey);
+                $this->log->extractDataCharacteristicAlreadyAssigned(npcId: $npcId, characteristicKey: $characteristicKey);
             } else {
                 $newNpcCharacteristics[] = ['npc_id' => $npcId, 'characteristic_id' => $characteristicId];
 
-                $this->log->extractDataAssignedCharacteristicToNpc($npcId, $characteristicKey, $sighting['spell']->id);
+                $this->log->extractDataAssignedCharacteristicToNpc(npcId: $npcId, characteristicKey: $characteristicKey, spellId: $sighting['spell']->id);
             }
         }
 

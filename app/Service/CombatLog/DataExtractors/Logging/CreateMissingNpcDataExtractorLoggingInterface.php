@@ -2,13 +2,20 @@
 
 namespace App\Service\CombatLog\DataExtractors\Logging;
 
-interface CreateMissingNpcDataExtractorLoggingInterface
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
+
+/**
+ * @method void extractDataNpcNameNotFound(int $npcId)
+ * @method void extractDataNpcWasAPet(int $npcId, string $name)
+ * @method void extractDataCreatedNpc(int $npcId, string $name, int $dungeonId)
+ * @method void extractDataNpcCreatedElsewhere(int $npcId, string $name)
+ */
+#[LogEvent('extractDataNpcNameNotFound', Level::Warning)]
+#[LogEvent('extractDataNpcWasAPet', Level::Debug)]
+#[LogEvent('extractDataCreatedNpc')]
+#[LogEvent('extractDataNpcCreatedElsewhere')]
+interface CreateMissingNpcDataExtractorLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function extractDataNpcNameNotFound(int $npcId): void;
-
-    public function extractDataNpcWasAPet(int $npcId, string $name): void;
-
-    public function extractDataCreatedNpc(int $npcId, string $name, int $dungeonId): void;
-
-    public function extractDataNpcCreatedElsewhere(int $npcId, string $name): void;
 }

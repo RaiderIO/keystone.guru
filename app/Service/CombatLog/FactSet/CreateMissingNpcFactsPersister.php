@@ -43,13 +43,13 @@ class CreateMissingNpcFactsPersister
             }
 
             if ($sighting->name === null) {
-                $this->log->extractDataNpcNameNotFound($sighting->npcId);
+                $this->log->extractDataNpcNameNotFound(npcId: $sighting->npcId);
 
                 continue;
             }
 
             if ($sighting->hasOwner) {
-                $this->log->extractDataNpcWasAPet($sighting->npcId, $sighting->name);
+                $this->log->extractDataNpcWasAPet(npcId: $sighting->npcId, name: $sighting->name);
 
                 continue;
             }
@@ -82,13 +82,13 @@ class CreateMissingNpcFactsPersister
             });
         } catch (UniqueConstraintViolationException) {
             // Another worker created the NPC between the existence check and this insert
-            $this->log->extractDataNpcCreatedElsewhere($npcId, $name);
+            $this->log->extractDataNpcCreatedElsewhere(npcId: $npcId, name: $name);
 
             return;
         }
 
         $result->createdNpc();
 
-        $this->log->extractDataCreatedNpc($npcId, $name, $dungeonId);
+        $this->log->extractDataCreatedNpc(npcId: $npcId, name: $name, dungeonId: $dungeonId);
     }
 }
