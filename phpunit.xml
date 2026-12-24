@@ -24,6 +24,11 @@
              the container - an env_file, a compose environment: block, an exported shell variable -
              therefore silently wins, and no test fails when it does.
              Tests\Feature\Environment\TestEnvironmentTest is what makes that loud. -->
+        <!-- What a test runs on when it declares no tier (Tests\Tier\Tier): "full" is the booted application,
+             "light" the container of Tests\Tier\LightApplication. One tier is run with PHPUnit's group options
+             (paratest takes the same): while this says "full", the light tests are group=light and the full ones
+             exclude-group=light; once it says "light", exclude-group=full and group=full. -->
+        <env name="TEST_DEFAULT_TIER" value="full"/>
         <env name="DEBUGBAR_ENABLED" value="false"/>
         <env name="APP_DEBUG" value="false"/>
         <env name="APP_ENV" value="testing"/>

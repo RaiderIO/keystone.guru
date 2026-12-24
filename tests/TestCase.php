@@ -9,6 +9,7 @@ use App\Models\Mapping\MappingVersion;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernelContract;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\WithCachedConfig;
@@ -19,6 +20,9 @@ use Illuminate\Testing\PendingCommand;
 use PHPUnit\Event;
 use Tests\Attributes\Repeat;
 use Tests\Attributes\SlowTest;
+use Tests\Tier\LightApplication;
+use Tests\Tier\NeedsFullApplicationException;
+use Tests\Tier\Tier;
 use Tests\Traits\DetectsLeakedRows;
 use Tests\Traits\UsesParallelTestToken;
 
@@ -28,14 +32,24 @@ abstract class TestCase extends BaseTestCase
     use DetectsLeakedRows;
     use Shutdown;
     use UsesParallelTestToken;
-    use WithCachedConfig;
-    use WithCachedRoutes;
+    use WithCachedConfig {
+        setUpWithCachedConfig as private snapshotConfig;
+    }
+    use WithCachedRoutes {
+        setUpWithCachedRoutes as private snapshotRoutes;
+    }
 
     private const float WARN_TEST_DURATION_SECONDS = 1.0;
 
     private const float MAX_TEST_DURATION_SECONDS = 10.0;
 
     private float $testStartTime;
+
+    #[\Override]
+    public function createApplication(): Application
+    {
+        return $this->isLightTest() ? LightApplication::forTest() : parent::createApplication();
+    }
 
     /**
      * Switching the acting user stands in for a sign-in, and a real sign-in never carries the previous account's
@@ -62,6 +76,11 @@ abstract class TestCase extends BaseTestCase
     #[\Override]
     public function artisan($command, $parameters = []): PendingCommand
     {
+        // The pending command would only reach the missing kernel later, from its destructor
+        if ($this->isLightTest()) {
+            throw NeedsFullApplicationException::refuse(sprintf('an Artisan command (%s)', $command));
+        }
+
         $pendingCommand = parent::artisan($command, $parameters);
         if (!$pendingCommand instanceof PendingCommand) {
             throw new \LogicException('Console output mocking is disabled; artisan() returned an exit code');
@@ -100,6 +119,15 @@ abstract class TestCase extends BaseTestCase
     #[\Override]
     protected function setUp(): void
     {
+        // Left behind by a light test whose tearDown() threw before it got to them
+        NeedsFullApplicationException::takeRaised();
+
+        if ($this->isLightTest()) {
+            $this->setUpLightTest();
+
+            return;
+        }
+
         $parallelTestToken = self::parallelTestToken();
         if ($parallelTestToken !== null) {
             $this->prepareParallelProcessEnvironment($parallelTestToken);
@@ -133,18 +161,7 @@ abstract class TestCase extends BaseTestCase
             $this->isolateParallelTestProcess($parallelTestToken);
         }
 
-        // StructuredLogging caches config values in statics that survive across tests - a config() change made by a
-        // previous test must not leak into this one. enable() is used instead of flushConfigCache() alone because
-        // it also resets the $ENABLED latch: a disable() left unwound by some other test would otherwise silence
-        // structured logging for the rest of the shard, and the CI leak-guard would then pass for the wrong reason.
-        StructuredLogging::enable();
-
-        // An explicit channel is the one input resolveChannel() honours before any of its "am I running tests"
-        // checks, so a setChannel() a previous test failed to unwind would send every later test's log lines to
-        // that channel - the #3782 leak again, through the one door the guard there cannot close. Not folded into
-        // flushConfigCache() because that is also called from StructuredLogging::enable(), where clearing a
-        // deliberately-set channel would be wrong.
-        StructuredLogging::setChannel(null);
+        $this->resetStructuredLogging();
 
         // Use a hacky global so that we really only execute this once
         global $initialized;
@@ -166,6 +183,56 @@ abstract class TestCase extends BaseTestCase
         $this->snapshotRowCountsForLeakGuard();
     }
 
+    /**
+     * Every later full test of the process boots from the config and routes these two take from the running
+     * application, and a light one has neither the packages' config nor routes.
+     */
+    protected function setUpWithCachedConfig(): void
+    {
+        if (!$this->isLightTest()) {
+            $this->snapshotConfig();
+        }
+    }
+
+    protected function setUpWithCachedRoutes(): void
+    {
+        if (!$this->isLightTest()) {
+            $this->snapshotRoutes();
+        }
+    }
+
+    /**
+     * No schema selection, migration or leak guard: LightConnection refuses every query, so there is nothing to guard.
+     */
+    private function setUpLightTest(): void
+    {
+        parent::setUp();
+
+        $this->testStartTime = microtime(true);
+
+        $this->resetStructuredLogging();
+    }
+
+    private function resetStructuredLogging(): void
+    {
+        // StructuredLogging caches config values in statics that survive across tests - a config() change made by a
+        // previous test must not leak into this one. enable() is used instead of flushConfigCache() alone because
+        // it also resets the $ENABLED latch: a disable() left unwound by some other test would otherwise silence
+        // structured logging for the rest of the shard, and the CI leak-guard would then pass for the wrong reason.
+        StructuredLogging::enable();
+
+        // An explicit channel is the one input resolveChannel() honours before any of its "am I running tests"
+        // checks, so a setChannel() a previous test failed to unwind would send every later test's log lines to
+        // that channel. Not folded into flushConfigCache() because that is also called from
+        // StructuredLogging::enable(), where clearing a deliberately-set channel would be wrong.
+        StructuredLogging::setChannel(null);
+    }
+
+    private function isLightTest(): bool
+    {
+        return Tier::fromGroups($this->groups()) === Tier::LIGHT;
+    }
+
     #[\Override]
     protected function tearDown(): void
     {
@@ -177,6 +244,12 @@ abstract class TestCase extends BaseTestCase
         parent::tearDown();
 
         $this->reportLeakedRows();
+
+        // PHPUnit drops this when the test itself failed, so it shows when the code under test caught the refusal
+        $refusal = NeedsFullApplicationException::takeRaised()[0] ?? null;
+        if ($refusal !== null) {
+            throw $refusal;
+        }
 
         if ($excludedFromTimingCheck) {
             return;

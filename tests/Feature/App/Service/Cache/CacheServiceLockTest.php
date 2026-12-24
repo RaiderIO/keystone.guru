@@ -8,9 +8,11 @@ use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Cache')]
 #[Group('CacheServiceLock')]
+#[Group(Tier::LIGHT)]
 final class CacheServiceLockTest extends PublicTestCase
 {
     private const string LOCK_KEY = 'cache-service-lock-test';

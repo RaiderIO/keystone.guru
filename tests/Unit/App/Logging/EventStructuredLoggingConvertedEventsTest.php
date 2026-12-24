@@ -79,6 +79,7 @@ use PHPUnit\Framework\MockObject\Exception;
 use RuntimeException;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Pins every log event converted to EventStructuredLogging to the level, message and context keys its hand-written
@@ -87,6 +88,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Logging')]
 #[Group('StructuredLogging')]
 #[Group('EventStructuredLogging')]
+#[Group(Tier::LIGHT)]
 class EventStructuredLoggingConvertedEventsTest extends PublicTestCase
 {
     /**
