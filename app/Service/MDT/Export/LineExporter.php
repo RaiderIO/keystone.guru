@@ -7,6 +7,7 @@ use App\Logic\MDT\Exception\ImportWarning;
 use App\Models\Brushline;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Path;
+use App\Models\Polygon;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use Illuminate\Support\Collection;
 
@@ -18,6 +19,8 @@ class LineExporter implements MDTObjectExporterInterface
     }
 
     /**
+     * MDT has no filled shape, so a polygon is exported as its outline: a line that ends where it started.
+     *
      * @param  Collection<int, ImportWarning> $warnings
      * @return array<int, mixed>
      */
@@ -25,15 +28,17 @@ class LineExporter implements MDTObjectExporterInterface
     {
         $objects = [];
 
-        /** @var Collection<int, Path|Brushline> $brushlines */
+        /** @var Collection<int, Path|Brushline|Polygon> $brushlines */
         $brushlines = $dungeonRoute->brushLines()->with(['floor'])->get()->toBase();
 
         $lines = $brushlines->merge(
             $dungeonRoute->paths()->with(['floor'])->get()->toBase(),
+        )->merge(
+            $dungeonRoute->polygons()->with(['floor'])->get()->toBase(),
         );
 
         foreach ($lines as $line) {
-            /** @var Path|Brushline $line */
+            /** @var Path|Brushline|Polygon $line */
             $polyline = $line->polyline;
             if ($polyline === null) {
                 continue;
@@ -59,6 +64,10 @@ class LineExporter implements MDTObjectExporterInterface
             $vertexIndex            = 1;
             $verticesLatLngs        = $polyline->getDecodedLatLngs($line->floor);
             $previousMdtCoordinates = null;
+
+            if ($line instanceof Polygon && $verticesLatLngs->isNotEmpty()) {
+                $verticesLatLngs->push(clone $verticesLatLngs->first());
+            }
 
             foreach ($verticesLatLngs as $vertexLatLng) {
                 if ($dungeonRoute->getMappingVersionOrFail()->facade_enabled) {

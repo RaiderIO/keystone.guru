@@ -14,6 +14,7 @@ enum DungeonRouteLimitType: string
     case Brushlines = 'brushlines';
     case Paths      = 'paths';
     case Arrows     = 'arrows';
+    case Polygons   = 'polygons';
     case MapIcons   = 'map_icons';
 
     public function getLimit(): int
@@ -36,6 +37,7 @@ enum DungeonRouteLimitType: string
             self::Brushlines => 'add_brushline_limit_reached',
             self::Paths      => 'add_path_limit_reached',
             self::Arrows     => 'add_arrow_limit_reached',
+            self::Polygons   => 'add_polygon_limit_reached',
             self::MapIcons   => 'add_map_icon_limit_reached',
         };
 
@@ -52,6 +54,7 @@ enum DungeonRouteLimitType: string
             self::Brushlines => $dungeonRoute->brushLines(),
             self::Paths      => $dungeonRoute->paths(),
             self::Arrows     => $dungeonRoute->arrows(),
+            self::Polygons   => $dungeonRoute->polygons(),
             self::MapIcons   => $dungeonRoute->mapIcons(),
         };
     }
