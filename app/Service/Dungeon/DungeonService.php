@@ -11,7 +11,6 @@ use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\PageViewCountRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Cookies\GuestContext;
-use App\Service\Dungeon\Logging\DungeonServiceLoggingInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Closure;
@@ -24,64 +23,11 @@ class DungeonService implements DungeonServiceInterface
 {
     public function __construct(
         private readonly SeasonServiceInterface           $seasonService,
-        private readonly DungeonServiceLoggingInterface   $log,
         private readonly GameVersionServiceInterface      $gameVersionService,
         private readonly DungeonRepositoryInterface       $dungeonRepository,
         private readonly PageViewCountRepositoryInterface $pageViewCountRepository,
         private readonly CacheServiceInterface            $cacheService,
     ) {
-    }
-
-    public function importInstanceIdsFromCsv(string $filePath): bool
-    {
-        try {
-            $this->log->importInstanceIdsFromCsvStart(filePath: $filePath);
-
-            $csvContents = file_get_contents($filePath);
-
-            if ($csvContents === false) {
-                $this->log->importInstanceIdsFromCsvUnableToParseFile();
-
-                return false;
-            }
-
-            $csv = str_getcsv_assoc($csvContents);
-
-            $headers = array_shift($csv);
-
-            $indexId    = array_search('ID', $headers ?? []);
-            $indexMapId = array_search('MapID', $headers ?? []);
-
-            $dungeons = Dungeon::whereNotNull('map_id')->get()->keyBy('map_id');
-
-            foreach ($csv as $index => $row) {
-                $instanceId = $row[$indexId];
-
-                if (empty($instanceId) || !is_numeric($instanceId)) {
-                    $this->log->importInstanceIdsFromCsvInstanceIdEmpty(index: $index);
-
-                    continue;
-                }
-
-                /** @var Dungeon|null $dungeon */
-                $dungeon = $dungeons->get($row[$indexMapId]);
-                if ($dungeon === null) {
-                    // Don't log - there's going to be MANY dungeons we don't know about
-
-                    continue;
-                }
-
-                if ($dungeon->instance_id === null && $dungeon->update([
-                    'instance_id' => $instanceId,
-                ])) {
-                    $this->log->importInstanceIdsFromCsvUpdatedZoneId(dungeonKey: $dungeon->key, instanceId: (int)$instanceId);
-                }
-            }
-        } finally {
-            $this->log->importInstanceIdsFromCsvEnd();
-        }
-
-        return true;
     }
 
     public function setDungeonContext(Dungeon $dungeon, ?User $user, GuestContext $guestContext): void

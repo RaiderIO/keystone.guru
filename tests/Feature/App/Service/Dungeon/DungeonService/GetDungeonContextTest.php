@@ -13,7 +13,6 @@ use App\Service\Cache\CacheServiceInterface;
 use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonService;
 use App\Service\Dungeon\DungeonServiceInterface;
-use App\Service\Dungeon\Logging\DungeonServiceLoggingInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Events\QueryExecuted;
@@ -37,9 +36,8 @@ final class GetDungeonContextTest extends PublicTestCase
      * purely on what getDungeonContext returns without dealing with its save side-effects.
      */
     private function buildService(
-        ?GameVersionServiceInterface    $gameVersionService = null,
-        ?SeasonServiceInterface         $seasonService = null,
-        ?DungeonServiceLoggingInterface $log = null,
+        ?GameVersionServiceInterface $gameVersionService = null,
+        ?SeasonServiceInterface      $seasonService = null,
     ): MockObject&DungeonService {
         if ($seasonService === null) {
             $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
@@ -50,7 +48,6 @@ final class GetDungeonContextTest extends PublicTestCase
         $service = $this->getMockBuilderPublic(DungeonService::class)
             ->setConstructorArgs([
                 $seasonService,
-                $log ?? $this->createStubPublic(DungeonServiceLoggingInterface::class),
                 $gameVersionService ?? $this->createMockPublic(GameVersionServiceInterface::class),
                 app(DungeonRepositoryInterface::class),
                 $this->createStubPublic(PageViewCountRepositoryInterface::class),

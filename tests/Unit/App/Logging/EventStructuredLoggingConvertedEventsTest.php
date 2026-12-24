@@ -35,7 +35,6 @@ use App\Service\CombatLog\Splitters\Logging\CombatLogSplitterLoggingInterface;
 use App\Service\CombatLog\Splitters\Logging\ZoneChangeSplitterLoggingInterface;
 use App\Service\CombatLogEvent\Logging\CombatLogEventServiceLoggingInterface;
 use App\Service\Database\Logging\OrphanAuditServiceLoggingInterface;
-use App\Service\Dungeon\Logging\DungeonServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteSaveServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteSeasonContinuationServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteServiceLoggingInterface;
@@ -628,11 +627,6 @@ class EventStructuredLoggingConvertedEventsTest extends PublicTestCase
             'EnemyForcesDb2Service::writeEnemyForcesRequired'                                          => [EnemyForcesDb2ServiceLoggingInterface::class, 'writeEnemyForcesRequired', ['ourEnemyForcesRequired' => 1, 'db2EnemyForcesRequired' => 1], Level::Info],
             'EnemyForcesDb2Service::writeEnemyForcesUpdateNpc'                                         => [EnemyForcesDb2ServiceLoggingInterface::class, 'writeEnemyForcesUpdateNpc', ['npcId' => 1, 'ourEnemyForces' => 1, 'db2EnemyForces' => 1], Level::Info],
             'EnemyForcesDb2Service::writeEnemyForcesCreateNpc'                                         => [EnemyForcesDb2ServiceLoggingInterface::class, 'writeEnemyForcesCreateNpc', ['npcId' => 1, 'db2EnemyForces' => 1], Level::Info],
-            'DungeonService::importInstanceIdsFromCsvStart'                                            => [DungeonServiceLoggingInterface::class, 'importInstanceIdsFromCsvStart', ['filePath' => 'value'], Level::Info],
-            'DungeonService::importInstanceIdsFromCsvUnableToParseFile'                                => [DungeonServiceLoggingInterface::class, 'importInstanceIdsFromCsvUnableToParseFile', [], Level::Error],
-            'DungeonService::importInstanceIdsFromCsvInstanceIdEmpty'                                  => [DungeonServiceLoggingInterface::class, 'importInstanceIdsFromCsvInstanceIdEmpty', ['index' => 1], Level::Warning],
-            'DungeonService::importInstanceIdsFromCsvUpdatedZoneId'                                    => [DungeonServiceLoggingInterface::class, 'importInstanceIdsFromCsvUpdatedZoneId', ['dungeonKey' => 'value', 'instanceId' => 1], Level::Debug],
-            'DungeonService::importInstanceIdsFromCsvEnd'                                              => [DungeonServiceLoggingInterface::class, 'importInstanceIdsFromCsvEnd', [], Level::Info, ['importInstanceIdsFromCsvStart', ['filePath' => 'value']]],
             'WalkGraphService::buildGraphNoRuns'                                                       => [WalkGraphServiceLoggingInterface::class, 'buildGraphNoRuns', ['uiMapId' => 1], Level::Debug],
             'WalkGraphService::buildGraphKeptSeededGraph'                                              => [WalkGraphServiceLoggingInterface::class, 'buildGraphKeptSeededGraph', ['uiMapId' => 1, 'runCount' => 1, 'seededRunCount' => 1, 'minRuns' => 1, 'prunedContributionCount' => 1], Level::Info],
             'WalkGraphService::buildGraphBuilt'                                                        => [WalkGraphServiceLoggingInterface::class, 'buildGraphBuilt', ['uiMapId' => 1, 'runCount' => 1, 'nodeCount' => 1, 'edgeCount' => 1, 'largestComponentNodeCount' => 1, 'prunedContributionCount' => 1], Level::Info],
