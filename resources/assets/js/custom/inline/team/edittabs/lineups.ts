@@ -30,6 +30,8 @@ export class TeamEditTabsLineups extends InlineCode {
     declare _isOrdering: boolean;
     declare _isOrderChanged: boolean;
     declare _moveCount: number;
+    /** Of the buttons that open something: only the last one clicked still does so once the list is there. */
+    declare _clickCount: number;
 
     constructor(id: string, bladePath: string, options: TeamEditTabsLineupsOptions) {
         super(id, bladePath, options);
@@ -47,6 +49,7 @@ export class TeamEditTabsLineups extends InlineCode {
         this._isOrdering = false;
         this._isOrderChanged = false;
         this._moveCount = 0;
+        this._clickCount = 0;
     }
 
     activate() {
@@ -123,6 +126,7 @@ export class TeamEditTabsLineups extends InlineCode {
      * @private
      */
     _openDialog(opener: HTMLElement, lineup: Lineup | null) {
+        this._clickCount++;
         this._opener = opener;
         this._isOpenedFromOverview = opener.closest(this.options.overviewSelector) !== null;
 
@@ -135,8 +139,13 @@ export class TeamEditTabsLineups extends InlineCode {
      */
     _withFreshLineup(button: HTMLElement, callback: (lineup: Lineup, item: HTMLElement) => void) {
         let lineupId = this._getLineup(this._getItem(button)).id;
+        let clickCount = ++this._clickCount;
 
         this.reload(() => {
+            if (clickCount !== this._clickCount) {
+                return;
+            }
+
             let item = this._getItems().find(candidate => this._getLineup(candidate).id === lineupId);
             if (item === undefined) {
                 showErrorNotification(lang.get('js.team_lineup_gone'));

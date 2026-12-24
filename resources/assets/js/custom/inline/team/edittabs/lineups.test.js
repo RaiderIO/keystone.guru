@@ -143,6 +143,29 @@ describe('TeamEditTabsLineups', () => {
         expect(document.activeElement.id).toBe('team_lineup_edit_2');
     });
 
+    it('delete_givenADoubleClick_asksOnce', () => {
+        // Act
+        click('team_lineup_delete_2');
+        click('team_lineup_delete_2');
+        requests.slice().forEach(request => succeed(request, list([1, 2, 3])));
+
+        // Assert
+        expect(notifications.map(notification => notification.type)).toEqual(['confirm']);
+    });
+
+    it.each([
+        ['TheSameLineup', 'team_lineup_edit_2', 2],
+        ['ANewLineup', 'team_lineups_new', null],
+    ])('edit_givenAClickOn%sBeforeTheListIsThere_opensOnlyThatOne', (name, secondButton, expectedId) => {
+        // Act
+        click('team_lineup_edit_2');
+        click(secondButton);
+        requests.slice().forEach(request => succeed(request, list([1, 2, 3])));
+
+        // Assert
+        expect(lineups._dialog.open.mock.calls.map(([lineup]) => lineup?.id ?? null)).toEqual([expectedId]);
+    });
+
     it('edit_givenALineupThatIsGone_saysSoAndShowsTheRest', () => {
         // Act
         click('team_lineup_edit_2');
