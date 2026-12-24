@@ -38,6 +38,8 @@ class TeamLineup extends Model
 
     public const int NAME_MAX_LENGTH = 80;
 
+    public const int MAX_PER_TEAM = 25;
+
     protected $fillable = [
         'team_id',
         'name',

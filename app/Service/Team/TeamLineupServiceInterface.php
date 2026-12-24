@@ -6,6 +6,7 @@ use App\Models\Team;
 use App\Models\Team\TeamLineup;
 use App\Service\Team\Dtos\TeamLineupSlotAssignment;
 use App\Service\Team\Enums\TeamLineupSlotRefusal;
+use App\Service\Team\Exceptions\TeamLineupLimitReachedException;
 use App\Service\Team\Exceptions\TeamLineupOrderOutdatedException;
 use App\Service\Team\Exceptions\TeamLineupOutdatedException;
 use App\Service\Team\Exceptions\TeamLineupRefusedException;
@@ -39,7 +40,8 @@ interface TeamLineupServiceInterface
      * @param array<int, TeamLineupSlotAssignment> $slots One per position at most, the tank's among them
      *
      * @throws TeamLineupRefusedException
-     * @throws ModelNotFoundException<Team> When the team was deleted in the meantime
+     * @throws TeamLineupLimitReachedException When the team has TeamLineup::MAX_PER_TEAM lineups already
+     * @throws ModelNotFoundException<Team>    When the team was deleted in the meantime
      */
     public function create(Team $team, string $name, array $slots): TeamLineup;
 

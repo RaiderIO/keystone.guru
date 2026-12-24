@@ -11,6 +11,9 @@ use Override;
  */
 class TeamLineupOrderFormRequest extends TeamManageAgreedRoutesFormRequest
 {
+    /** Every lineup is looked up in the database: not for a list that is too long. */
+    protected $stopOnFirstFailure = true;
+
     /**
      * @return array<string, mixed>
      */
@@ -18,7 +21,7 @@ class TeamLineupOrderFormRequest extends TeamManageAgreedRoutesFormRequest
     public function rules(): array
     {
         return [
-            'lineups'   => ['required', 'list'],
+            'lineups'   => ['required', 'list', sprintf('max:%d', TeamLineup::MAX_PER_TEAM)],
             'lineups.*' => ['required', 'integer', 'distinct', Rule::exists(TeamLineup::class, 'id')->where('team_id', $this->getTeam()->id)],
         ];
     }

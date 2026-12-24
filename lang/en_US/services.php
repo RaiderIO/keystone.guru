@@ -118,6 +118,7 @@ return [
         ],
         'lineup' => [
             'outdated'       => 'Somebody else changed this lineup in the meantime. Close this and edit it again to start from what they saved.',
+            'limit_reached'  => 'A team can have up to :max lineups. Delete one you no longer use to make room.',
             'order_outdated' => 'Somebody else added or deleted a lineup in the meantime. The list is up to date now, so you can order it again.',
         ],
     ],

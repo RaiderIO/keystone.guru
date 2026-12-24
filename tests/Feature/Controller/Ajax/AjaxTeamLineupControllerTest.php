@@ -10,6 +10,7 @@ use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use Dom\HTMLDocument;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -210,6 +211,44 @@ final class AjaxTeamLineupControllerTest extends AjaxPublicTestCase
             'character_class_specialization_id' => $this->tank->id,
             'user_id'                           => $member->id,
         ]]);
+    }
+
+    #[Test]
+    public function store_givenATeamWithAsManyLineupsAsItCanHave_returnsUnprocessableUntilOneIsDeleted(): void
+    {
+        // Arrange
+        $lineups = TeamLineup::factory()->count(TeamLineup::MAX_PER_TEAM)->create(['team_id' => $this->team->id]);
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        // Act
+        $refused = $this->postJson($this->url(), $this->body());
+        $count   = $this->team->lineups()->count();
+        $lineups->firstOrFail()->delete();
+        $accepted = $this->postJson($this->url(), $this->body());
+
+        // Assert
+        $refused->assertUnprocessable()
+            ->assertJsonPath('message', __('services.team.lineup.limit_reached', ['max' => TeamLineup::MAX_PER_TEAM]));
+        $this->assertSame(TeamLineup::MAX_PER_TEAM, $count);
+        $accepted->assertCreated();
+    }
+
+    #[Test]
+    public function reorder_givenMoreLineupsThanATeamCanHave_returnsUnprocessableWithoutLookingThemUp(): void
+    {
+        // Arrange
+        $this->actAs(TeamUserRole::Moderator->value);
+        DB::enableQueryLog();
+
+        // Act
+        $response = $this->putJson($this->orderUrl(), ['lineups' => range(1, TeamLineup::MAX_PER_TEAM + 1)]);
+
+        // Assert
+        $queries = array_column(DB::getQueryLog(), 'query');
+        DB::disableQueryLog();
+        $this->assertSame(['lineups'], array_keys($response->assertUnprocessable()->json('errors')));
+        $this->assertNotEmpty($queries);
+        $this->assertSame([], preg_grep('/`team_lineups`/', $queries));
     }
 
     #[Test]

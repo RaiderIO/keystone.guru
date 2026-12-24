@@ -11,6 +11,7 @@ use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Repositories\Interfaces\TeamUserRepositoryInterface;
 use App\Service\Team\Dtos\TeamLineupSlotAssignment;
 use App\Service\Team\Enums\TeamLineupSlotRefusal;
+use App\Service\Team\Exceptions\TeamLineupLimitReachedException;
 use App\Service\Team\Exceptions\TeamLineupOrderOutdatedException;
 use App\Service\Team\Exceptions\TeamLineupOutdatedException;
 use App\Service\Team\Exceptions\TeamLineupRefusedException;
@@ -84,6 +85,10 @@ class TeamLineupService implements TeamLineupServiceInterface
     {
         return DB::transaction(function () use ($team, $name, $slots): TeamLineup {
             $this->lockTeamForSlots($team, $slots);
+
+            if ($team->lineups()->count() >= TeamLineup::MAX_PER_TEAM) {
+                throw new TeamLineupLimitReachedException();
+            }
 
             $lineup = $this->teamLineupRepository->create([
                 'team_id'  => $team->id,
