@@ -246,7 +246,6 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         // Instantly generate a placeholder thumbnail for new routes.
         if ($new) {
             $this->thumbnailService->queueThumbnailRefresh($dungeonRoute);
-            $this->applyTemplateClone($dungeonRoute, $validated);
         }
 
         // Refresh the cards for this route
@@ -486,44 +485,6 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
 
         // Reload the affixes relation
         $dungeonRoute->load('affixes');
-    }
-
-    /**
-     * Clones a demo route's drawn relations into the route when the request asks for a template.
-     *
-     * @param array<string, mixed> $validated
-     */
-    private function applyTemplateClone(DungeonRoute $dungeonRoute, array $validated): void
-    {
-        // If the user requested a template route..
-        if (!($validated['template'] ?? false)) {
-            return;
-        }
-
-        // Check if there's a route that we can use as a template..
-        $templateRoute = DungeonRoute::where('demo', true)
-            ->where('dungeon_id', $dungeonRoute->dungeon_id)
-            ->where('teeming', $dungeonRoute->teeming)
-            ->first();
-
-        // Only if the route was found!
-        if ($templateRoute === null) {
-            return;
-        }
-
-        $this->log->saveTemplateCloneStart(dungeonRouteId: $dungeonRoute->id, templateRouteId: $templateRoute->id);
-        $templateRoute->cloneRelationsInto($dungeonRoute, [
-            $templateRoute->paths,
-            $templateRoute->brushLines,
-            $templateRoute->arrows,
-            $templateRoute->polygons,
-            $templateRoute->mapTexts,
-            $templateRoute->killZones,
-            $templateRoute->enemyRaidMarkers,
-            $templateRoute->routeMapIcons,
-        ]);
-        $dungeonRoute->update(['enemy_forces' => $dungeonRoute->getEnemyForces()]);
-        $this->log->saveTemplateCloneEnd(dungeonRouteId: $dungeonRoute->id);
     }
 
     /**

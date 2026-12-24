@@ -505,7 +505,6 @@ final class DungeonRouteControllerSaveNewTest extends DungeonRouteControllerCrea
             'dungeon_route_description'  => ['dungeon_route_description'],
             'team_id'                    => ['team_id'],
             'teeming'                    => ['teeming'],
-            'template'                   => ['template'],
             'pull_gradient'              => ['pull_gradient'],
             'pull_gradient_apply_always' => ['pull_gradient_apply_always'],
             'seasonal_index'             => ['seasonal_index'],

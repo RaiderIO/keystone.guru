@@ -13,8 +13,6 @@ use App\Models\DungeonRoute\DungeonRouteAttribute;
 use App\Models\DungeonRoute\DungeonRoutePlayerClass;
 use App\Models\DungeonRoute\DungeonRoutePlayerRace;
 use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
-use App\Models\KillZone\KillZone;
-use App\Models\MapText;
 use App\Models\RouteAttribute;
 use App\Models\Season;
 use App\Models\User;
@@ -27,7 +25,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Stub;
-use Tests\Fixtures\LoggingFixtures;
 
 #[Group('DungeonRouteSaveService')]
 final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestCase
@@ -910,100 +907,6 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
             );
         } finally {
             $this->cleanupRoute($route);
-        }
-    }
-
-    // -------------------------------------------------------------------------
-    // save — template clone
-    // -------------------------------------------------------------------------
-
-    #[Test]
-    public function save_givenNewRouteWithTemplateFlag_clonesTemplateRelations(): void
-    {
-        // Arrange — a dungeon without a demo route of its own, so the demo route below is the only template
-        $dungeon = $this->getDungeonWithNonFacadeFloor(
-            fn(Builder $query) => $query
-                ->whereNotNull('challenge_mode_id')
-                ->whereDoesntHave('dungeonRoutes', fn(Builder $sub) => $sub->where('demo', true)),
-        );
-        $demoRoute = DungeonRoute::factory()->create([
-            'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersionOrFail()->id,
-            'demo'               => true,
-            'teeming'            => false,
-        ]);
-        KillZone::create([
-            'dungeon_route_id' => $demoRoute->id,
-            'color'            => '#ff0000',
-            'index'            => 1,
-        ]);
-        MapText::factory()->create(['dungeon_route_id' => $demoRoute->id, 'text' => 'Wait here']);
-
-        $log    = LoggingFixtures::createDungeonRouteSaveServiceLogging($this);
-        $events = LoggingFixtures::recordEvents($log);
-
-        $service   = $this->buildService(seasonService: $this->noSeasonService(), thumbnailService: $this->thumbnailServiceAllowingRefresh(), log: $log);
-        $newRoute  = new DungeonRoute();
-        $validated = [
-            'dungeon_id'          => $demoRoute->dungeon_id,
-            'faction_id'          => 1,
-            'dungeon_route_title' => 'Template Test',
-            'template'            => true,
-        ];
-
-        try {
-            // Act
-            $result = $service->save($newRoute, $validated, $this->user);
-
-            // Assert
-            $this->assertTrue($result);
-            $this->assertSame(1, KillZone::where('dungeon_route_id', $newRoute->id)->count(), 'The template\'s pulls must be cloned into the new route');
-            $this->assertSame(['Wait here'], $newRoute->mapTexts()->pluck('text')->all());
-            $this->assertSame(1, $events->count('saveTemplateCloneStart'));
-            $this->assertSame(1, $events->count('saveTemplateCloneEnd'));
-        } finally {
-            if ($newRoute->exists) {
-                $this->cleanupRoute($newRoute);
-            }
-            $this->cleanupRoute($demoRoute);
-        }
-    }
-
-    #[Test]
-    public function save_givenTemplateFlagButNoDemoRoute_doesNotClone(): void
-    {
-        // Arrange — pick a retail dungeon that has no demo route to use as a template
-        $dungeon = $this->getDungeonWithNonFacadeFloor(
-            fn(Builder $query) => $query
-                ->whereNotNull('challenge_mode_id')
-                ->whereDoesntHave('dungeonRoutes', fn(Builder $sub) => $sub->where('demo', true)),
-        );
-
-        $log    = LoggingFixtures::createDungeonRouteSaveServiceLogging($this);
-        $events = LoggingFixtures::recordEvents($log);
-
-        $service   = $this->buildService(seasonService: $this->noSeasonService(), thumbnailService: $this->thumbnailServiceAllowingRefresh(), log: $log);
-        $route     = new DungeonRoute();
-        $validated = [
-            'dungeon_id'          => $dungeon->id,
-            'faction_id'          => 1,
-            'dungeon_route_title' => 'No Template Test',
-            'template'            => true,
-        ];
-
-        try {
-            // Act
-            $result = $service->save($route, $validated, $this->user);
-
-            // Assert
-            $this->assertTrue($result);
-            $this->assertSame(1, $events->count('saveStart'));
-            $this->assertSame(0, $events->count('saveTemplateCloneStart'));
-            $this->assertSame(0, $events->count('saveTemplateCloneEnd'));
-        } finally {
-            if ($route->exists) {
-                $this->cleanupRoute($route);
-            }
         }
     }
 
