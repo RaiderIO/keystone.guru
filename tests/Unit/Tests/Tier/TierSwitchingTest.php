@@ -18,6 +18,7 @@ use Mockery\Exception\InvalidCountException;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 use Tests\Tier\LightApplication;
@@ -73,6 +74,16 @@ final class TierSwitchingTest extends TestCase
     public static function roundProvider(): array
     {
         return ['first' => [], 'second' => []];
+    }
+
+    #[Test]
+    #[Group(Tier::FULL)]
+    #[RunInSeparateProcess]
+    public function createApplication_givenAFullTestInASeparateProcess_returnsTheBootedApplication(): void
+    {
+        // Assert
+        $this->assertNotInstanceOf(LightApplication::class, $this->app);
+        $this->assertTrue($this->app->isBooted());
     }
 
     #[Test]
