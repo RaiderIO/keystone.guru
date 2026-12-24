@@ -30,12 +30,14 @@ const slotHtml = (slot: number): string => `
     <select class="raceselect" data-id="${slot}"></select>
     <div class="characterselect_hint" data-id="${slot}"></div>`;
 
-const formHtml = (id: string): string => `<div id="${id}"><select id="faction_id"></select>${slotHtml(1)}${slotHtml(2)}</div>`;
+const formHtml = (id: string): string => `<div id="${id}"><select id="${id}_faction_id"></select>${slotHtml(1)}${slotHtml(2)}</div>`;
 
 /** The form around `rootId`, with the choices a user makes on it. */
 function activateForm(characters: PartyCharacter[], rootId = 'composition') {
     new CommonGroupComposition(rootId, 'common/group/composition', {
         rootSelector: `#${rootId}`,
+        factionSelector: `#${rootId}_faction_id`,
+        undoSelector: `#${rootId}_reload_button`,
         unspecifiedFactionId: UNSPECIFIED,
         factions: [
             {id: UNSPECIFIED, key: 'unspecified', name: 'Unspecified'},
@@ -81,14 +83,14 @@ function activateForm(characters: PartyCharacter[], rootId = 'composition') {
         },
         pickerValue: (slot: number) => slotSelect('character', slot).value,
         choose: (kind: string, slot: number, value: number) => choose(slotSelect(kind, slot), value),
-        chooseFaction: (value: number) => choose(select('#faction_id'), value),
+        chooseFaction: (value: number) => choose(select(`#${rootId}_faction_id`), value),
         slot: (slot: number) => ({
             character: Number(slotSelect('character', slot).value),
             class: Number(slotSelect('class', slot).value),
             specialization: Number(slotSelect('specialization', slot).value),
             race: Number(slotSelect('race', slot).value),
         }),
-        faction: () => Number(select('#faction_id').value),
+        faction: () => Number(select(`#${rootId}_faction_id`).value),
         offeredCharacters: (slot: number) => offered('character', slot),
         offeredSpecializations: (slot: number) => offered('specialization', slot),
         hint: (slot: number) => root.querySelector(`.characterselect_hint[data-id="${slot}"]`)!.textContent,

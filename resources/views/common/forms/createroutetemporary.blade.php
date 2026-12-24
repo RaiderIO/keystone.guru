@@ -35,7 +35,7 @@ $dungeonSelectId = 'dungeon_id_select_temporary';
 
     @if($currentUserGameVersion->has_seasons)
         <div class="mb-3">
-            <label for="dungeon_route_level">
+            <label for="temporary_dungeon_route_level">
                 {{ __('view_common.forms.createroutetemporary.key_levels') }}
                 <i class="fas fa-info-circle" data-bs-toggle="tooltip"
                    title="{{ __('view_common.forms.createroutetemporary.key_levels_title') }}"></i>

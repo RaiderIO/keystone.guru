@@ -20,7 +20,7 @@ if (!$required) {
 ?>
 <div class="mb-3">
     @if($label !== false)
-        {{ html()->label($label . ($required ? '<span class="form-required">*</span>' : ''), $name) }}
+        {{ html()->label($label . ($required ? '<span class="form-required">*</span>' : ''), $id) }}
     @endif
     <div class="row">
         @if(!$teams->isEmpty())

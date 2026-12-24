@@ -8,4 +8,4 @@ use App\Models\DungeonRoute\DungeonRoute;
 ?>
 <h3 class="card-title">{{ __('view_common.modal.routesettings.title') }}</h3>
 
-@include('common.forms.createroute', ['dungeonroute' => $dungeonroute])
+@include('common.forms.createroute', ['idPrefix' => 'route_settings_', 'dungeonroute' => $dungeonroute])

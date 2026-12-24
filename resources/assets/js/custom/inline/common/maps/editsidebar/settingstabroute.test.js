@@ -4,8 +4,8 @@ import {SettingsTabRoute} from './settingstabroute.js';
 
 const {buildInlineOptions} = require('#test/fixtures/createRouteForm');
 
-const SETTINGS = 'edit_route_settings_modal';
-const CREATE = 'create_route_modal';
+const SETTINGS = 'route_settings_';
+const CREATE = 'create_route_';
 
 /**
  * @returns {Object} The options as dungeonroute/edit.blade.php passes them.
@@ -15,38 +15,37 @@ function buildOptions() {
         dungeonroute:           {level_min: 10, level_max: 15},
         levelMin:               2,
         levelMax:               30,
-        teamSelector:           `#${SETTINGS} #team_id_select`,
-        titleSelector:          `#${SETTINGS} #dungeon_route_title`,
-        descriptionSelector:    `#${SETTINGS} #dungeon_route_description`,
-        vanityKeySelector:      `#${SETTINGS} #dungeon_route_vanity_key`,
-        levelSelector:          `#${SETTINGS} #dungeon_route_level`,
-        attributesSelector:     `#${SETTINGS} #attributes`,
-        seasonalIndexSelector:  `#${SETTINGS} #seasonal_index`,
-        dungeonStartSelector:   `#${SETTINGS} #dungeon_start_id`,
-        teemingSelector:        `#${SETTINGS} #teeming`,
-        unlistedSelector:       `#${SETTINGS} #unlisted`,
-        demoSelector:           `#${SETTINGS} #demo`,
-        affixesSelector:        `#${SETTINGS} #route_select_affixes`,
-        factionSelector:        `#${SETTINGS} #faction_id`,
-        classSelector:          `#${SETTINGS} select.classselect`,
-        specializationSelector: `#${SETTINGS} select.specializationselect`,
-        raceSelector:           `#${SETTINGS} select.raceselect`,
-        undoPartySelector:      `#${SETTINGS} #reload_button`,
-        saveSelector:           `#${SETTINGS} #save_route_settings`,
-        savingSelector:         `#${SETTINGS} #save_route_settings_saving`,
+        teamSelector:           `#${SETTINGS}team_id_select`,
+        titleSelector:          `#${SETTINGS}dungeon_route_title`,
+        descriptionSelector:    `#${SETTINGS}dungeon_route_description`,
+        vanityKeySelector:      `#${SETTINGS}dungeon_route_vanity_key`,
+        levelSelector:          `#${SETTINGS}dungeon_route_level`,
+        attributesSelector:     `#${SETTINGS}attributes`,
+        seasonalIndexSelector:  `#${SETTINGS}seasonal_index`,
+        dungeonStartSelector:   `#${SETTINGS}dungeon_start_id`,
+        demoSelector:           `#${SETTINGS}demo`,
+        affixesSelector:        `#${SETTINGS}route_select_affixes`,
+        factionSelector:        `#${SETTINGS}faction_id`,
+        classSelector:          `#${SETTINGS}composition select.classselect`,
+        specializationSelector: `#${SETTINGS}composition select.specializationselect`,
+        raceSelector:           `#${SETTINGS}composition select.raceselect`,
+        undoPartySelector:      `#${SETTINGS}reload_button`,
+        saveSelector:           '#save_route_settings',
+        savingSelector:         '#save_route_settings_saving',
     };
 }
 
 /**
+ * @param {string} idPrefix
  * @param {string} title
  * @param {string} level
- * @returns {string} The fields every route form has, with the same ids in every form.
+ * @returns {string} The fields every route form has.
  */
-function routeFieldsHtml(title, level) {
+function routeFieldsHtml(idPrefix, title, level) {
     return `
-        <input id="dungeon_route_title" value="${title}">
-        <textarea id="dungeon_route_description"></textarea>
-        <input id="dungeon_route_level" value="${level}">`;
+        <input id="${idPrefix}dungeon_route_title" value="${title}">
+        <textarea id="${idPrefix}dungeon_route_description"></textarea>
+        <input id="${idPrefix}dungeon_route_level" value="${level}">`;
 }
 
 describe('SettingsTabRoute._saveRouteSettings', () => {
@@ -73,7 +72,7 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
         document.body.innerHTML = `
             <h5 id="route_title">Old title</h5>
             <span id="killzones_description"></span>
-            <div id="${SETTINGS}">${routeFieldsHtml('Old title', '10;15')}</div>
+            ${routeFieldsHtml(SETTINGS, 'Old title', '10;15')}
         `;
     });
 
@@ -125,7 +124,7 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
 
     test('_saveRouteSettings_givenACreateRouteModalBeforeTheSettings_sendsTheValuesOfTheSettings', () => {
         // Arrange
-        document.body.insertAdjacentHTML('afterbegin', `<div id="${CREATE}">${routeFieldsHtml('Another route', '2;5')}</div>`);
+        document.body.insertAdjacentHTML('afterbegin', routeFieldsHtml(CREATE, 'Another route', '2;5'));
         let sent = null;
         globalThis.$.ajax = (options) => {
             sent = options.data;
@@ -151,32 +150,31 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
         };
 
         /**
-         * @param {string} modalId
-         * @returns {string} The party form as common/group/composition.blade.php renders it, with the same ids in every form.
+         * @param {string} idPrefix
+         * @returns {string} The party form as common/group/composition.blade.php renders it.
          */
-        function partyFormHtml(modalId) {
+        function partyFormHtml(idPrefix) {
             const slots = [1, 2, 3, 4, 5].map((slot) => ['class', 'specialization', 'race'].map((name) =>
                 `<select name="${name}[]" class="selectpicker ${name}select" data-id="${slot}"></select>`,
             ).join('')).join('');
 
-            return `<div id="${modalId}_composition">
-                <select id="faction_id"></select><button id="reload_button"></button>${slots}
+            return `<div id="${idPrefix}composition">
+                <select id="${idPrefix}faction_id"></select><button id="${idPrefix}reload_button"></button>${slots}
             </div>`;
         }
 
         /**
-         * @param {string} modalId
+         * @param {string} idPrefix
          * @param {Object[]} characters The user's own characters.
          * @returns {CommonGroupComposition}
          */
-        function activateComposition(modalId, characters = []) {
+        function activateComposition(idPrefix, characters = []) {
             const classes = [
                 {id: WARRIOR, key: 'warrior', name: 'warrior', specializations: [{id: FURY}, {id: ARMS}]},
                 {id: MAGE, key: 'mage', name: 'mage', specializations: [{id: FROST}]},
             ];
-            const composition = new CommonGroupComposition(modalId, 'common/group/composition', {
-                ...buildInlineOptions().composition,
-                rootSelector:         `#${modalId}_composition`,
+            const composition = new CommonGroupComposition(idPrefix, 'common/group/composition', {
+                ...buildInlineOptions({idPrefix}).composition,
                 unspecifiedFactionId: UNSPECIFIED,
                 factions:             [UNSPECIFIED, HORDE, ALLIANCE].map((id) => ({id, key: `faction${id}`, name: `faction${id}`})),
                 classDetails:         classes,
@@ -209,13 +207,13 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
         }
 
         /**
-         * @param {string} modalId
+         * @param {string} idPrefix
          * @param {string} name
          * @param {number} slot
          * @param {number} value
          */
-        function choose(modalId, name, slot, value) {
-            const select = document.querySelector(`#${modalId} select.${name}select[data-id="${slot}"]`);
+        function choose(idPrefix, name, slot, value) {
+            const select = document.querySelector(`#${idPrefix}composition select.${name}select[data-id="${slot}"]`);
             select.value = String(value);
             select.dispatchEvent(new Event('change', {bubbles: true}));
         }
@@ -260,8 +258,7 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
             globalThis.$.fn.rangeSlider = function () {
                 return this;
             };
-            document.getElementById(SETTINGS).insertAdjacentHTML('beforeend', partyFormHtml(SETTINGS));
-            document.body.insertAdjacentHTML('beforeend', `<div id="${CREATE}">${partyFormHtml(CREATE)}</div>`);
+            document.body.insertAdjacentHTML('beforeend', partyFormHtml(SETTINGS) + partyFormHtml(CREATE));
         });
 
         test('_saveRouteSettings_givenAPartyWithADuplicateClassAndAGap_sendsEverySlotInOrder', () => {
@@ -289,7 +286,7 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
             // Arrange
             const orcMage = {id: 101, name: 'Garona', level: 90, realm: 'Realm', region: 'eu', character_class_id: MAGE, character_race_id: ORC};
             globalThis.Handlebars.templates.composition_character_option_template = () => '';
-            document.getElementById(`${SETTINGS}_composition`).insertAdjacentHTML('beforeend', `
+            document.getElementById(`${SETTINGS}composition`).insertAdjacentHTML('beforeend', `
                 <select class="characterselect" data-id="3"></select><div class="characterselect_hint" data-id="3"></div>`);
             const save = activateTab();
             openAdvancedOptions(activateComposition(SETTINGS, [orcMage]), {class: [WARRIOR], specialization: [FURY], race: [ORC]});
@@ -359,7 +356,7 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
 
             // Assert
             expectNoPartyIn(data);
-            expect(document.querySelector(`#${CREATE} #faction_id`).value).toBe(String(HORDE));
+            expect(document.getElementById(`${CREATE}faction_id`).value).toBe(String(HORDE));
         });
 
         test('_saveRouteSettings_givenACreateRouteModalUsedAfterThePartyWasShown_keepsTheOtherMembers', () => {
@@ -389,7 +386,7 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
             openAdvancedOptions(activateComposition(SETTINGS), {class: [WARRIOR], specialization: [FURY], race: [HUMAN]});
             choose(SETTINGS, 'specialization', 3, FROST);
             choose(SETTINGS, 'race', 3, HUMAN);
-            document.querySelector(`#${SETTINGS} #reload_button`).click();
+            document.querySelector(`#${SETTINGS}reload_button`).click();
 
             // Act
             const data = save();

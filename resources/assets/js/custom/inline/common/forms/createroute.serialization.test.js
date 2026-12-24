@@ -380,4 +380,53 @@ describe('createroute.serialization', () => {
             key_level_max: KEY_LEVEL_MAX,
         }));
     });
+
+    describe('with the route settings on the same page', () => {
+        const LEVEL_FROM = 5;
+        const LEVEL_TO   = 12;
+
+        /**
+         * @param {string} idPrefix
+         * @returns {Object} What the form shows and would submit.
+         */
+        function readForm(idPrefix) {
+            return {
+                level: document.getElementById(`${idPrefix}dungeon_route_level`).value,
+                hasSlider: $(`#${idPrefix}dungeon_route_level`).data('rangeSlider') !== undefined,
+                affixes: $(`#${idPrefix}route_select_affixes`).val(),
+                selectedRows: document.querySelectorAll(`#${idPrefix}route_select_affixes_list_custom .affix_list_row_selected`).length,
+                preset: document.getElementById(`${idPrefix}seasonal_index`).value,
+                presetDisplay: document.querySelector(`#${idPrefix}route_select_affixes_presets .presets`).style.display,
+            };
+        }
+
+        it('activate_givenTheSettingsOfARouteWithoutAffixes_leavesThemUntouched', () => {
+            // Arrange
+            const config = {gameVersion: 'retail', affixGroups: [{id: AFFIX_GROUP_DEFAULT_ID}, {id: AFFIX_GROUP_ALT_A_ID}], withSeasonalIndexPreset: true};
+            const seasonAffixGroups = [{id: AFFIX_GROUP_DEFAULT_ID, seasonalIndex: 2}, {id: AFFIX_GROUP_ALT_A_ID, seasonalIndex: 0}];
+            const settingsForm = buildCreateRouteForm({...config, idPrefix: 'route_settings_'});
+            const settingsOptions = buildInlineOptions({idPrefix: 'route_settings_', defaultSelectedAffixes: [], seasonAffixGroups});
+            settingsOptions.affixes.dungeonroute = {};
+            Object.assign(settingsOptions.createbase, {levelFrom: LEVEL_FROM, levelTo: LEVEL_TO});
+            activateCreateRouteForm(settingsForm, settingsOptions);
+            document.querySelector('#route_settings_route_select_affixes_presets .presets').style.display = 'none';
+            const settingsBefore = readForm('route_settings_');
+            expect(settingsBefore).toMatchObject({level: `${LEVEL_FROM};${LEVEL_TO}`, affixes: [], selectedRows: 0, preset: '0'});
+
+            // Act
+            const createForm = buildCreateRouteForm({...config, idPrefix: 'create_route_', append: true});
+            activateCreateRouteForm(createForm, buildInlineOptions({idPrefix: 'create_route_', seasonAffixGroups}));
+
+            // Assert
+            expect(readForm('route_settings_')).toEqual(settingsBefore);
+            expect(readForm('create_route_')).toEqual({
+                level: `${KEY_LEVEL_MIN};${KEY_LEVEL_MAX}`,
+                hasSlider: true,
+                affixes: [String(AFFIX_GROUP_DEFAULT_ID)],
+                selectedRows: 1,
+                preset: '2',
+                presetDisplay: '',
+            });
+        });
+    });
 });
