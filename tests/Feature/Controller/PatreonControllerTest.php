@@ -10,6 +10,7 @@ use App\Service\Patreon\Logging\PatreonApiServiceLoggingInterface;
 use App\Service\Patreon\PatreonApiService;
 use App\Service\Patreon\PatreonApiServiceInterface;
 use App\Service\Patreon\PatreonServiceInterface;
+use Closure;
 use Illuminate\Support\Facades\Lang;
 use Patreon\API;
 use Patreon\OAuth;
@@ -22,6 +23,13 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Patreon')]
 final class PatreonControllerTest extends PublicTestCase
 {
+    private const array TOKENS = [
+        'scope'         => 'identity',
+        'access_token'  => 'access-token',
+        'refresh_token' => 'refresh-token',
+        'expires_in'    => 3600,
+    ];
+
     #[Test]
     public function link_givenNoCodeParameter_redirectsWithCancelledFlashAndDoesNotThrow(): void
     {
@@ -121,27 +129,7 @@ final class PatreonControllerTest extends PublicTestCase
         $state = 'test-csrf-token';
         $user->addRole(Role::ROLE_USER);
 
-        $oAuthClient = $this->createStubPublic(OAuth::class);
-        $oAuthClient->method('get_tokens')->willReturn($tokens);
-        $apiClient = $this->createStubPublic(API::class);
-        $apiClient->method('get_data')->willReturn($identityBody);
-
-        app()->instance(PatreonApiServiceInterface::class, new class($this->createStubPublic(PatreonApiServiceLoggingInterface::class), $apiClient, $oAuthClient) extends PatreonApiService {
-            public function __construct(PatreonApiServiceLoggingInterface $log, private readonly API $apiClient, private readonly OAuth $oAuthClient)
-            {
-                parent::__construct($log);
-            }
-
-            protected function getApiClient(string $accessToken): API
-            {
-                return $this->apiClient;
-            }
-
-            protected function getOAuthClient(): OAuth
-            {
-                return $this->oAuthClient;
-            }
-        });
+        $this->fakePatreon($tokens, static fn(): string|false => $identityBody);
 
         try {
             // Act
@@ -163,19 +151,96 @@ final class PatreonControllerTest extends PublicTestCase
      */
     public static function patreonErrorStatusProvider(): array
     {
-        $tokens = [
-            'scope'         => 'identity',
-            'access_token'  => 'access-token',
-            'refresh_token' => 'refresh-token',
-            'expires_in'    => 3600,
-        ];
-
         return [
             'token request: html page'      => [null, ''],
             'token request: json errors'    => [['errors' => [['detail' => 'Unavailable']]], ''],
-            'identity request: html page'   => [$tokens, '<html><body>502 Bad Gateway</body></html>'],
-            'identity request: json errors' => [$tokens, '{"errors":[{"detail":"Unauthorized"}]}'],
-            'identity request: no answer'   => [$tokens, false],
+            'token request: invalid client' => [['error' => 'invalid_client'], ''],
+            'identity request: html page'   => [self::TOKENS, '<html><body>502 Bad Gateway</body></html>'],
+            'identity request: json errors' => [self::TOKENS, '{"errors":[{"detail":"Unauthorized"}]}'],
+            'identity request: no answer'   => [self::TOKENS, false],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed>|string|null $benefitsAnswer The library hands over the raw body for an error status, and null for an answer that is not JSON
+     * @param array<string, mixed>|string|null $tiersAnswer
+     */
+    #[Test]
+    #[DataProvider('campaignNotLoadedProvider')]
+    public function link_givenACampaignThatDoesNotLoad_redirectsWithTheMatchingFlash(
+        array|string|null $benefitsAnswer,
+        array|string|null $tiersAnswer,
+        string            $expectedTranslationKey,
+    ): void {
+        // Arrange
+        $user           = null;
+        $adminLink      = null;
+        $admin          = User::findOrFail(1);
+        $previousLinkId = $admin->patreon_user_link_id;
+        $state          = 'test-csrf-token';
+        config(['keystoneguru.patreon.campaign_id' => 2102279]);
+
+        $identity = [
+            'data'     => ['id' => 'user-1', 'type' => 'user', 'attributes' => ['email' => 'patreoncontrollertest@keystone.guru', 'is_email_verified' => true]],
+            'included' => [[
+                'id'            => 'our-member',
+                'type'          => 'member',
+                'attributes'    => [],
+                'relationships' => ['campaign' => ['data' => ['id' => '2102279', 'type' => 'campaign']]],
+            ]],
+        ];
+        $campaignAnswers = [$benefitsAnswer, $tiersAnswer];
+        $this->fakePatreon(self::TOKENS, static function (string $suffix) use ($identity, &$campaignAnswers): array|string|null {
+            return str_starts_with($suffix, 'identity') ? $identity : array_shift($campaignAnswers);
+        });
+
+        try {
+            $user = User::factory()->create();
+            $user->addRole(Role::ROLE_USER);
+            $adminLink = PatreonUserLink::factory()->create(['user_id' => $admin->id, 'expires_at' => now()->addDay()]);
+            $admin->update(['patreon_user_link_id' => $adminLink->id]);
+
+            // Act
+            $response = $this->actingAs($user)
+                ->withSession(['_token' => $state])
+                ->get(sprintf('/patreon-link?state=%s&code=some-code', $state));
+
+            // Assert
+            $response->assertSessionHas('warning', __($expectedTranslationKey));
+            $this->assertSame(0, PatreonUserLink::query()->where('user_id', $user->id)->count());
+        } finally {
+            $admin->update(['patreon_user_link_id' => $previousLinkId]);
+            if ($adminLink !== null) {
+                PatreonUserLink::query()->whereKey($adminLink->id)->delete();
+            }
+            $this->deleteUserWithPatreonLink($user);
+        }
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>|string|null, array<string, mixed>|string|null, string}>
+     */
+    public static function campaignNotLoadedProvider(): array
+    {
+        $patreonError  = 'controller.patreon.flash.patreon_error_occurred';
+        $internalError = 'controller.patreon.flash.internal_error_occurred';
+
+        $forbidden   = '{"errors":[{"status":"403","detail":"Forbidden"}]}';
+        $rateLimited = '{"message":"Too many requests"}';
+        $unavailable = '<html><body>503 Service Unavailable</body></html>';
+        $errors      = ['errors' => [['detail' => 'Unavailable']]];
+        $loaded      = ['data' => ['id' => '2102279', 'type' => 'campaign'], 'included' => []];
+        $noIncluded  = ['data' => ['id' => '2102279', 'type' => 'campaign']];
+
+        return [
+            '403 with json errors'           => [$forbidden, $forbidden, $patreonError],
+            '429 that names no errors'       => [$rateLimited, $rateLimited, $patreonError],
+            '503 with a html page'           => [$unavailable, $unavailable, $patreonError],
+            'errors without an error status' => [$errors, $errors, $patreonError],
+            'only the benefits fail'         => [$unavailable, $loaded, $patreonError],
+            'only the tiers fail'            => [$loaded, $unavailable, $patreonError],
+            'an answer that is not json'     => [null, null, $internalError],
+            'an answer without the tiers'    => [$noIncluded, $noIncluded, $internalError],
         ];
     }
 
@@ -232,6 +297,35 @@ final class PatreonControllerTest extends PublicTestCase
             'patreon session expired' => [LinkToUserIdResult::PatreonSessionExpired, 'warning', 'controller.patreon.flash.patreon_session_expired'],
             'email not verified'      => [LinkToUserIdResult::EmailNotVerified, 'warning', 'controller.patreon.flash.email_not_verified'],
         ];
+    }
+
+    /**
+     * @param array<string, mixed>|null $tokens  The token response, null when Patreon's answer was not JSON.
+     * @param Closure                   $getData Answers the API requests, given the suffix of the request.
+     */
+    private function fakePatreon(?array $tokens, Closure $getData): void
+    {
+        $oAuthClient = $this->createStubPublic(OAuth::class);
+        $oAuthClient->method('get_tokens')->willReturn($tokens);
+        $apiClient = $this->createStubPublic(API::class);
+        $apiClient->method('get_data')->willReturnCallback($getData);
+
+        app()->instance(PatreonApiServiceInterface::class, new class($this->createStubPublic(PatreonApiServiceLoggingInterface::class), $apiClient, $oAuthClient) extends PatreonApiService {
+            public function __construct(PatreonApiServiceLoggingInterface $log, private readonly API $apiClient, private readonly OAuth $oAuthClient)
+            {
+                parent::__construct($log);
+            }
+
+            protected function getApiClient(string $accessToken): API
+            {
+                return $this->apiClient;
+            }
+
+            protected function getOAuthClient(): OAuth
+            {
+                return $this->oAuthClient;
+            }
+        });
     }
 
     private function createUserWithPatreonLink(): User

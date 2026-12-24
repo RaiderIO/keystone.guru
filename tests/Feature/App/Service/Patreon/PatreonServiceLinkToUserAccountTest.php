@@ -148,6 +148,8 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         // Arrange
         $this->user = User::factory()->create();
 
+        $events = LoggingFixtures::recordEvents($this->log);
+
         $patreonService = $this->createPatreonService([], tokens: ['error' => 'invalid_grant']);
 
         // Act
@@ -155,6 +157,28 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
 
         // Assert
         $this->assertSame(LinkToUserIdResult::PatreonSessionExpired, $result);
+        $this->assertSame(1, $events->count('linkToUserAccountSessionExpired'));
+        $this->assertSame(0, $events->count('linkToUserAccountInvalidClient'));
+        $this->assertDatabaseMissing('patreon_user_links', ['user_id' => $this->user->id]);
+    }
+
+    #[Test]
+    public function linkToUserAccount_givenATokenResponseRejectingOurClient_returnsPatreonErrorWithoutLinking(): void
+    {
+        // Arrange
+        $this->user = User::factory()->create();
+
+        $events = LoggingFixtures::recordEvents($this->log);
+
+        $patreonService = $this->createPatreonService([], tokens: ['error' => 'invalid_client']);
+
+        // Act
+        $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(LinkToUserIdResult::PatreonErrorOccurred, $result);
+        $this->assertSame(1, $events->count('linkToUserAccountInvalidClient'));
+        $this->assertSame(0, $events->count('linkToUserAccountSessionExpired'));
         $this->assertDatabaseMissing('patreon_user_links', ['user_id' => $this->user->id]);
     }
 
@@ -289,19 +313,22 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         }
     }
 
+    /**
+     * @param array<string, mixed> $tokens
+     * @param array<string, mixed> $expectedContext
+     */
     #[Test]
     #[DataProvider('incompleteAdminTokensProvider')]
-    public function loadCampaignMembers_givenAnIncompleteTokenRefresh_logsTheKeysOfTheResponseOnly(string $missingKey, string $expectedEvent): void
-    {
+    public function loadCampaignMembers_givenAnIncompleteTokenRefresh_logsTheKeysAndTheErrorCodeOnly(
+        array  $tokens,
+        string $expectedEvent,
+        array  $expectedContext,
+    ): void {
         // Arrange
-        $admin          = User::query()->findOrFail(1);
-        $previousLinkId = $admin->patreon_user_link_id;
-        $adminLink      = PatreonUserLink::factory()->create(['user_id' => $admin->id, 'expires_at' => now()->subDay()]);
-        $events         = LoggingFixtures::recordEvents($this->log);
-        $tokens         = array_diff_key(
-            ['access_token' => 'access-token', 'refresh_token' => 'refresh-token', 'expires_in' => 3600],
-            [$missingKey => true],
-        );
+        $admin             = User::query()->findOrFail(1);
+        $previousLinkId    = $admin->patreon_user_link_id;
+        $adminLink         = PatreonUserLink::factory()->create(['user_id' => $admin->id, 'expires_at' => now()->subDay()]);
+        $events            = LoggingFixtures::recordEvents($this->log);
         $patreonApiService = $this->createStubPublic(PatreonApiServiceInterface::class);
         $patreonApiService->method('getAccessTokenFromRefreshToken')->willReturn($tokens);
 
@@ -317,7 +344,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
 
             // Assert
             $this->assertNull($result);
-            $this->assertSame(['responseKeys' => array_keys($tokens)], $events->context($expectedEvent));
+            $this->assertSame($expectedContext, $events->context($expectedEvent));
         } finally {
             $admin->update(['patreon_user_link_id' => $previousLinkId]);
             PatreonUserLink::query()->whereKey($adminLink->id)->delete();
@@ -325,14 +352,36 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
     }
 
     /**
-     * @return array<string, array{string, string}>
+     * @return array<string, array{array<string, mixed>, string, array<string, mixed>}>
      */
     public static function incompleteAdminTokensProvider(): array
     {
         return [
-            'no access token'  => ['access_token', 'loadAdminUserAccessTokenNotSet'],
-            'no refresh token' => ['refresh_token', 'loadAdminUserRefreshTokenNotSet'],
-            'no expiry'        => ['expires_in', 'loadAdminUserExpiresInNotSet'],
+            'no access token' => [
+                ['refresh_token' => 'refresh-token', 'expires_in' => 3600],
+                'loadAdminUserAccessTokenNotSet',
+                ['responseKeys' => ['refresh_token', 'expires_in'], 'error' => null],
+            ],
+            'an error code' => [
+                ['error' => 'invalid_grant', 'error_description' => 'A description'],
+                'loadAdminUserAccessTokenNotSet',
+                ['responseKeys' => ['error', 'error_description'], 'error' => 'invalid_grant'],
+            ],
+            'an error that is not a code' => [
+                ['error' => ['detail' => 'A description']],
+                'loadAdminUserAccessTokenNotSet',
+                ['responseKeys' => ['error'], 'error' => null],
+            ],
+            'no refresh token' => [
+                ['access_token' => 'access-token', 'expires_in' => 3600],
+                'loadAdminUserRefreshTokenNotSet',
+                ['responseKeys' => ['access_token', 'expires_in']],
+            ],
+            'no expiry' => [
+                ['access_token' => 'access-token', 'refresh_token' => 'refresh-token'],
+                'loadAdminUserExpiresInNotSet',
+                ['responseKeys' => ['access_token', 'refresh_token']],
+            ],
         ];
     }
 

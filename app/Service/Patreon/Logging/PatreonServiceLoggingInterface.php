@@ -43,6 +43,7 @@ use Monolog\Level;
  * @method void linkToUserAccountIdentityEmailNotVerified()
  * @method void linkToUserAccountIdentityEmailVerificationUnknown()
  * @method void linkToUserAccountNotAMemberOfCampaign()
+ * @method void linkToUserAccountInvalidClient()
  * @method void linkToUserAccountSessionExpired()
  * @method void linkToUserAccountException(\Exception $e)
  * @method void linkToUserAccountEnd(LinkToUserIdResult $result)
@@ -52,7 +53,7 @@ use Monolog\Level;
  * @method void loadAdminUserPatreonUserLinkNotSet()
  * @method void loadAdminUserTokenExpired()
  * @method void loadAdminUserTokenRefreshError(array<int, mixed> $errors)
- * @method void loadAdminUserAccessTokenNotSet(array<int, string> $responseKeys)
+ * @method void loadAdminUserAccessTokenNotSet(array<int, string> $responseKeys, ?string $error)
  * @method void loadAdminUserRefreshTokenNotSet(array<int, string> $responseKeys)
  * @method void loadAdminUserExpiresInNotSet(array<int, string> $responseKeys)
  * @method void loadAdminUserUpdatedTokenSuccessfully(string $expiresAt)
@@ -101,6 +102,7 @@ use Monolog\Level;
 #[LogEvent('linkToUserAccountIdentityEmailNotVerified', Level::Info)]
 #[LogEvent('linkToUserAccountIdentityEmailVerificationUnknown', Level::Error)]
 #[LogEvent('linkToUserAccountNotAMemberOfCampaign', Level::Info)]
+#[LogEvent('linkToUserAccountInvalidClient', Level::Error)]
 #[LogEvent('linkToUserAccountSessionExpired', Level::Info)]
 #[LogEvent('linkToUserAccountException', Level::Error)]
 #[LogEvent('linkToUserAccountEnd')]

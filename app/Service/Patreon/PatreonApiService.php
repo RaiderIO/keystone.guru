@@ -152,6 +152,7 @@ class PatreonApiService implements PatreonApiServiceInterface
         $resultData     = [];
         $resultIncluded = [];
         $truncated      = false;
+        $requestFailed  = false;
         /** @var array<string, mixed>|null $requestResult */
         $requestResult = null;
         /** @var array<int, mixed> $errors */
@@ -165,7 +166,8 @@ class PatreonApiService implements PatreonApiServiceInterface
             $originalResponse = $pageResult;
             // Insane workaround if you get a 4xx error it won't do json_decode
             if (is_string($pageResult)) {
-                $pageResult = json_decode($pageResult, true);
+                $requestFailed = true;
+                $pageResult    = json_decode($pageResult, true);
                 if (is_array($pageResult)) {
                     $pageResult['errors'] ??= self::UNNAMED_ERRORS;
                 }
@@ -203,8 +205,9 @@ class PatreonApiService implements PatreonApiServiceInterface
                 }
             } else {
                 // Found an error - just stop it now
-                $next      = null;
-                $truncated = true;
+                $next          = null;
+                $truncated     = true;
+                $requestFailed = true;
                 /** @var array<int, mixed> $pageErrors */
                 $pageErrors = is_array($pageResult['errors']) ? $pageResult['errors'] : [$pageResult['errors']];
                 $errors     = array_merge($errors, $pageErrors);
@@ -229,6 +232,7 @@ class PatreonApiService implements PatreonApiServiceInterface
             pageCount: $count,
             rowCount: count($resultData),
             truncated: $truncated,
+            requestFailed: $requestFailed,
         );
     }
 
