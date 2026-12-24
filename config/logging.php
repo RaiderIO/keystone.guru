@@ -3,6 +3,7 @@
 use App\Logging\Handlers\ColoredLineFormatter;
 use App\Logging\Handlers\DeduplicateHandlers;
 use App\Logging\Handlers\FingerprintsStructuredErrors;
+use App\Logging\Handlers\IgnoresDeliveryFailures;
 use App\Logging\Handlers\RedactsExceptionMessages;
 use App\Logging\Handlers\SkipsExceptionMirrors;
 use App\Logging\Handlers\ThrottlesRepeatedEvents;
@@ -86,8 +87,9 @@ return [
             'via'    => MarvinLabs\DiscordLogger\Logger::class,
             'level'  => 'error',
             // Each tap wraps the handlers the previous one produced: the redaction runs on the Discord handler itself,
-            // and the same error repeated within the dedup window is sent to Discord only once
-            'tap' => [RedactsExceptionMessages::class, DeduplicateHandlers::class],
+            // a failed delivery is caught before the deduplication, which would otherwise keep the record buffered and
+            // resend it with the next one, and the same error repeated within the dedup window is sent only once
+            'tap' => [RedactsExceptionMessages::class, IgnoresDeliveryFailures::class, DeduplicateHandlers::class],
             //            'formatter' => Monolog\Formatter\LineFormatter::class,
             //            'formatter_with' => [
             //                'format' => "[%datetime%] %channel%.%level_name%: %message% %context% %extra%\n",

@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
+use Tests\Fixtures\Traits\StallsHttpConnections;
 use Tests\TestCase;
 use Throwable;
 
@@ -18,6 +19,8 @@ use Throwable;
 #[Group('Webhook')]
 final class GithubWebhookControllerTest extends TestCase
 {
+    use StallsHttpConnections;
+
     private const string SECRET = 'test-webhook-secret';
 
     private const string INVALID_SIGNATURE_HASH = '0123456789abcdef0123456789abcdef01234567';
@@ -40,6 +43,39 @@ final class GithubWebhookControllerTest extends TestCase
     {
         // Arrange
         $this->expectDiscordEmbeds(1);
+
+        // Act
+        $response = $this->postWebhook('refs/heads/master', [$this->distinctCommit()]);
+
+        // Assert
+        $response->assertNoContent();
+    }
+
+    #[Test]
+    public function github_givenDiscordDoesNotAnswer_returnsNoContentWithinTheTimeout(): void
+    {
+        // Arrange
+        config([
+            'keystoneguru.webhook.github.url'      => $this->openStalledServer(),
+            'keystoneguru.webhook.discord.timeout' => 0.3,
+        ]);
+
+        // Act
+        $startedAt = microtime(true);
+        $response  = $this->postWebhook('refs/heads/master', [$this->distinctCommit()]);
+        $elapsed   = microtime(true) - $startedAt;
+
+        // Assert
+        $response->assertNoContent();
+        $this->assertGreaterThanOrEqual(0.3, $elapsed, 'The post must have waited for Discord.');
+        $this->assertLessThan(1.5, $elapsed);
+    }
+
+    #[Test]
+    public function github_givenNoWebhookUrlConfigured_returnsNoContent(): void
+    {
+        // Arrange
+        config(['keystoneguru.webhook.github.url' => null]);
 
         // Act
         $response = $this->postWebhook('refs/heads/master', [$this->distinctCommit()]);

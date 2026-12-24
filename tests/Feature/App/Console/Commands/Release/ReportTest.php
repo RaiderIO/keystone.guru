@@ -187,7 +187,7 @@ final class ReportTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
-    public function handle_givenDiscordRejectsTheEmbeds_returnsFailureWithoutLoggingTheReport(): void
+    public function handle_givenDiscordRejectsTheEmbeds_warnsAndDoesNotLogTheReport(): void
     {
         // Arrange
         $this->mockGithubReleases([
@@ -204,7 +204,35 @@ final class ReportTest extends PublicTestCase
         app()->instance(ReleaseReportLogRepositoryInterface::class, $releaseReportLogRepository);
 
         // Act & Assert
-        $this->artisan('release:report', ['version' => 'v15.3.3'])->assertExitCode(1);
+        $this->artisan('release:report', ['version' => 'v15.3.3'])
+            ->expectsOutputToContain('Discord did not accept the release announcement')
+            ->assertExitCode(0);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenDiscordDoesNotAnswer_warnsToCheckTheChannelAndDoesNotLogTheReport(): void
+    {
+        // Arrange
+        $this->mockGithubReleases([
+            $this->githubRelease('v15.3.3', '* #1234 Fixed a bug.'),
+            $this->githubRelease('v15.3.2', '* #1230 Some other change.'),
+        ]);
+
+        $discordApiService = $this->createMockPublic(DiscordApiServiceInterface::class);
+        $discordApiService->expects($this->once())->method('sendEmbeds')->willReturn(null);
+        app()->instance(DiscordApiServiceInterface::class, $discordApiService);
+
+        $releaseReportLogRepository = RepositoryFixtures::getReleaseReportLogRepositoryMock($this);
+        $releaseReportLogRepository->expects($this->never())->method('create');
+        app()->instance(ReleaseReportLogRepositoryInterface::class, $releaseReportLogRepository);
+
+        // Act & Assert
+        $this->artisan('release:report', ['version' => 'v15.3.3'])
+            ->expectsOutputToContain('may have arrived; check the channel before running this command again')
+            ->assertExitCode(0);
     }
 
     /**
@@ -256,6 +284,37 @@ final class ReportTest extends PublicTestCase
                 $this->assertLessThanOrEqual(4096, strlen($description));
                 $this->assertMatchesRegularExpression('/ \(\d+ more\) /', $description);
                 $this->assertStringEndsWith('(https://keystone.guru/new)', $description);
+
+                return true;
+            });
+        app()->instance(DiscordApiServiceInterface::class, $discordApiService);
+
+        $releaseReportLogRepository = $this->createStubPublic(ReleaseReportLogRepositoryInterface::class);
+        app()->instance(ReleaseReportLogRepositoryInterface::class, $releaseReportLogRepository);
+
+        // Act & Assert
+        $this->artisan('release:report', ['version' => 'v15.3.3'])->assertExitCode(0);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenLongMultibyteBody_truncatesItOnWholeCharacters(): void
+    {
+        // Arrange
+        $this->mockGithubReleases([
+            $this->githubRelease('v15.3.3', str_repeat('€', 5000)),
+            $this->githubRelease('v15.3.2', '* #1230 Some other change.'),
+        ]);
+
+        $discordApiService = $this->createMockPublic(DiscordApiServiceInterface::class);
+        $discordApiService->expects($this->once())->method('sendEmbeds')
+            ->willReturnCallback(function (string $webhookUrl, array $embeds): bool {
+                $description = $embeds[0]['description'];
+                $this->assertTrue(mb_check_encoding($description, 'UTF-8'), 'A character was cut in half.');
+                $this->assertLessThanOrEqual(4096, mb_strlen($description));
+                $this->assertStringContainsString(sprintf(' (%d more) ', 5000 - mb_substr_count($description, '€')), $description);
 
                 return true;
             });

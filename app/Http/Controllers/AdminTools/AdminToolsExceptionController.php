@@ -10,6 +10,7 @@ use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use MarvinLabs\DiscordLogger\Discord\Exceptions\MessageCouldNotBeSent;
 
 class AdminToolsExceptionController extends Controller
 {
@@ -28,7 +29,7 @@ class AdminToolsExceptionController extends Controller
      * @throws TokenMismatchException
      * @throws Exception
      *
-     * @return array<string, mixed>
+     * @return array<string, bool>
      */
     public function exceptionselectsubmit(Request $request): array
     {
@@ -40,7 +41,7 @@ class AdminToolsExceptionController extends Controller
             case 'DiscordException':
                 Log::error('Manual Generic test log from web');
 
-                Log::channel('discord')->error('Manual Discord test log from web');
+                $discordDelivered = $this->sendDiscordTestLog();
 
                 Log::stack([
                     'daily',
@@ -62,14 +63,29 @@ class AdminToolsExceptionController extends Controller
                     false,
                 );
 
-                return [
-                    'logging.default' => Config::get('logging.default'),
-                    'stack_channels'  => Config::get('logging.channels.stack.channels'),
-                    'discord_config'  => Config::get('logging.channels.discord'),
-                    'sentry_config'   => Config::get('logging.channels.sentry'),
-                ];
+                return ['discord_delivered' => $discordDelivered];
         }
 
         return [];
+    }
+
+    /**
+     * @return bool Whether Discord accepted the message; false as well when no webhook is configured
+     */
+    private function sendDiscordTestLog(): bool
+    {
+        $channel = Config::array('logging.channels.discord');
+        if (empty($channel['url'])) {
+            return false;
+        }
+
+        try {
+            // An on-demand channel applies no taps, so a failed delivery throws here instead of being ignored
+            Log::build($channel)->error('Manual Discord test log from web');
+        } catch (MessageCouldNotBeSent) {
+            return false;
+        }
+
+        return true;
     }
 }

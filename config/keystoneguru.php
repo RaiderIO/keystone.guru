@@ -635,7 +635,11 @@ return [
         ],
 
         'discord' => [
-            'new_release' => [
+            // Seconds, for every call to Discord: the webhooks here and the `discord` log channel, which is called
+            // inline by whatever request, job or command logs an error
+            'connect_timeout' => 2,
+            'timeout'         => 5,
+            'new_release'     => [
                 'url' => env('DISCORD_NEW_RELEASE_WEBHOOK'),
             ],
         ],
