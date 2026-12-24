@@ -23,6 +23,12 @@ final class GenerateTestRoutesTest extends PublicTestCase
 {
     use ProvidesDungeon;
 
+    /** Has a walk graph and few enemies: planning a route takes seconds on the larger dungeons */
+    private const DungeonKey SMALL_WALK_GRAPH_DUNGEON = DungeonKey::KINGS_REST;
+
+    /** Plans a route in a fraction of the time, for a test that only needs routes to exist */
+    private const DungeonKey DUNGEON_WITHOUT_WALK_GRAPH = DungeonKey::GRIMRAIL_DEPOT;
+
     private int $maxDungeonRouteIdBefore;
 
     #[\Override]
@@ -49,7 +55,7 @@ final class GenerateTestRoutesTest extends PublicTestCase
     public function handle_givenDungeonAndCount_generatesThatManyRoutes(): void
     {
         // Arrange
-        $dungeon = $this->getDungeonWithCurrentMappingVersionWithEnemies();
+        $dungeon = Dungeon::query()->where('key', self::DUNGEON_WITHOUT_WALK_GRAPH->value)->firstOrFail();
 
         // Act
         $this->artisan('dungeonroute:generatetest', ['--dungeon' => [$dungeon->key], '--count' => 2])
@@ -66,7 +72,7 @@ final class GenerateTestRoutesTest extends PublicTestCase
     public function handle_givenTheSameSeedTwice_generatesTheSameRouteTwice(): void
     {
         // Arrange
-        $options = ['--dungeon' => [DungeonKey::DEN_OF_NALORAKK->value], '--count' => 1, '--key-level' => 12];
+        $options = ['--dungeon' => [self::SMALL_WALK_GRAPH_DUNGEON->value], '--count' => 1, '--key-level' => 12];
 
         // Act
         $this->artisan('dungeonroute:generatetest', [...$options, '--seed' => 7])->assertSuccessful();
@@ -89,7 +95,7 @@ final class GenerateTestRoutesTest extends PublicTestCase
     public function handle_givenDungeon_printsTheStatisticsOfEachRoute(): void
     {
         // Arrange
-        $dungeon = Dungeon::query()->where('key', DungeonKey::DEN_OF_NALORAKK->value)->firstOrFail();
+        $dungeon = Dungeon::query()->where('key', self::SMALL_WALK_GRAPH_DUNGEON->value)->firstOrFail();
 
         // Act
         $result = $this->artisan('dungeonroute:generatetest', ['--dungeon' => [$dungeon->key], '--count' => 1, '--seed' => 7]);
@@ -205,7 +211,7 @@ final class GenerateTestRoutesTest extends PublicTestCase
     public function handle_givenDeleteWithAuthor_deletesOnlyThatAuthorsGeneratedRoutes(): void
     {
         // Arrange
-        $dungeon = $this->getDungeonWithCurrentMappingVersionWithEnemies();
+        $dungeon = Dungeon::query()->where('key', self::DUNGEON_WITHOUT_WALK_GRAPH->value)->firstOrFail();
         $author  = null;
 
         try {

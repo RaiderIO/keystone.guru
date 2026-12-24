@@ -10,7 +10,6 @@ use App\Models\Mapping\MappingVersion;
 use Illuminate\Support\Facades\Artisan;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\Attributes\SlowTest;
 use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
 use ZipArchive;
@@ -67,7 +66,6 @@ final class OutputCombatLogRouteJsonTest extends PublicTestCase
     }
 
     #[Test]
-    #[SlowTest]
     public function handle_givenAZippedCombatLog_writesARequestBodyDescribingTheRun(): void
     {
         // Arrange
@@ -98,7 +96,6 @@ final class OutputCombatLogRouteJsonTest extends PublicTestCase
     }
 
     #[Test]
-    #[SlowTest]
     public function handle_givenACombatLog_resolvesMetadataFromTheRunRatherThanHardcodingIt(): void
     {
         // Arrange
@@ -121,7 +118,6 @@ final class OutputCombatLogRouteJsonTest extends PublicTestCase
     }
 
     #[Test]
-    #[SlowTest]
     public function handle_givenAnUnzippedCombatLog_writesARequestBodyAllTheSame(): void
     {
         // Arrange

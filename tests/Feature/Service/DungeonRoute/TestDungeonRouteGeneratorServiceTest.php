@@ -49,6 +49,12 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
 {
     use ProvidesDungeon;
 
+    /** Has a walk graph and few enemies: planning a route takes seconds on the larger dungeons */
+    private const DungeonKey SMALL_WALK_GRAPH_DUNGEON = DungeonKey::KINGS_REST;
+
+    /** Plans a route in a fraction of the time, for a test that only needs routes to exist */
+    private const DungeonKey DUNGEON_WITHOUT_WALK_GRAPH = DungeonKey::GRIMRAIL_DEPOT;
+
     /** Measured up to 2.2 on Den of Nalorakk over 60 routes at +5, +12 and +20; a route that wanders off goes past 3. */
     private const float MAX_WALKED_TO_BACKBONE_RATIO = 3.0;
 
@@ -117,7 +123,7 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
     public function generate_givenADungeonWithAWalkGraph_createsRoutesThatOnlyPullWhatTheyCanWalkTo(): void
     {
         // Arrange
-        $dungeon        = Dungeon::query()->where('key', DungeonKey::DEN_OF_NALORAKK->value)->firstOrFail();
+        $dungeon        = Dungeon::query()->where('key', self::SMALL_WALK_GRAPH_DUNGEON->value)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersionOrDefault(null);
         $this->assertNotNull($mappingVersion);
         $generatedTestRoutes = collect();
@@ -173,7 +179,7 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
     public function generate_givenAKeyLevel_createsARouteFromTheDungeonStartWhoseLevelRangeHoldsIt(): void
     {
         // Arrange
-        $dungeon        = Dungeon::query()->where('key', DungeonKey::DEN_OF_NALORAKK->value)->firstOrFail();
+        $dungeon        = Dungeon::query()->where('key', self::SMALL_WALK_GRAPH_DUNGEON->value)->firstOrFail();
         $mappingVersion = $dungeon->getCurrentMappingVersionOrDefault(null);
         $this->assertNotNull($mappingVersion);
         $dungeonStartId      = DungeonStart::query()->where('mapping_version_id', $mappingVersion->id)->sole()->id;
@@ -310,7 +316,7 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
     public function deleteGenerated_givenGeneratedAndRegularRoutes_deletesOnlyTheAuthorsGeneratedRoutes(): void
     {
         // Arrange
-        $dungeon       = $this->getDungeonWithCurrentMappingVersionWithEnemies();
+        $dungeon       = Dungeon::query()->where('key', self::DUNGEON_WITHOUT_WALK_GRAPH->value)->firstOrFail();
         $author        = null;
         $otherUser     = null;
         $dungeonRoutes = collect();
