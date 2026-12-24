@@ -43,7 +43,7 @@ class MapTextExporter implements MDTObjectExporterInterface
                 2 => $mdtCoordinate['y'],
                 3 => $latLng->getFloor()->mdt_sub_level ?? $latLng->getFloor()?->index,
                 4 => true,
-                5 => $mapText->text,
+                5 => $this->escapePipes($mapText->text),
                 6 => ltrim($mapText->color, '#'),
                 7 => $mapText->font_size,
                 8 => strtoupper($mapText->align->value),
@@ -66,5 +66,31 @@ class MapTextExporter implements MDTObjectExporterInterface
         }
 
         return $objects;
+    }
+
+    /**
+     * The game reads a single pipe as the start of an escape code and hides it along with the character behind it, while
+     * the site shows every pipe that is not part of a colour run. Those go out escaped, so that MDT shows them as well.
+     * Has to agree with maptextmarkup.ts on which ones they are: both are tested with tests/Fixtures/map_text_pipes.json.
+     */
+    private function escapePipes(string $text): string
+    {
+        $isInColorRun = false;
+
+        return (string)preg_replace_callback('/\|\||\|c[0-9a-fA-F]{8}|\|r|\|/', static function (array $match) use (&$isInColorRun): string {
+            $isMarkup = match ($match[0]) {
+                '|'     => false,
+                '|r'    => $isInColorRun,
+                default => true,
+            };
+
+            $isInColorRun = match ($match[0]) {
+                '|', '||' => $isInColorRun,
+                '|r'      => false,
+                default   => true,
+            };
+
+            return $isMarkup ? $match[0] : sprintf('|%s', $match[0]);
+        }, $text);
     }
 }

@@ -6,8 +6,11 @@ use App\Logic\MDT\Conversion;
 use App\Logic\MDT\Exception\ImportWarning;
 use App\Models\Dungeon;
 use App\Models\Enemy;
+use App\Models\Floor\Floor;
 use App\Models\Mapping\MappingVersion;
 use App\Models\MapText;
+use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\MDT\Import\MapTextImporter;
 use App\Service\MDT\Import\ObjectImporter;
 use App\Service\MDT\Models\ImportStringObjects;
 use Illuminate\Support\Collection;
@@ -156,6 +159,7 @@ final class MapTextImporterTest extends PublicTestCase
             'position as a table'          => [[2 => [1]]],
             'position that is infinite'    => [[1 => INF]],
             'position far off the map'     => [[1 => 100000]],
+            'position past any integer'    => [[1 => 1.0E+300]],
             'sublevel that does not exist' => [[3 => 99]],
             'sublevel as a table'          => [[3 => []]],
             'text as a table'              => [[5 => ['Wait']]],
@@ -254,6 +258,66 @@ final class MapTextImporterTest extends PublicTestCase
     }
 
     #[Test]
+    public function parseMapTexts_givenMoreMapTextsThanARouteHolds_stopsConvertingOnceTheLimitIsReached(): void
+    {
+        // Arrange
+        $limit                          = config('keystoneguru.dungeon_route_limits.map_texts');
+        [$mappingVersion, $facadeFloor] = $this->mappingVersionAndFacadeFloor();
+        $importStringObjects            = $this->importStringObjects($mappingVersion, []);
+        $mapText                        = $this->mapText([3 => $facadeFloor->mdt_sub_level ?? $facadeFloor->index]);
+
+        $coordinatesService = $this->createMock(CoordinatesServiceInterface::class);
+        $coordinatesService->expects($this->exactly($limit))
+            ->method('convertFacadeMapLocationToMapLocation')
+            ->willReturnArgument(1);
+
+        // Act
+        new MapTextImporter($coordinatesService)->parseMapTexts($importStringObjects, collect(array_fill(0, $limit + 5, $mapText)), collect([$facadeFloor]));
+
+        // Assert
+        $this->assertCount($limit, $importStringObjects->getMapTexts());
+    }
+
+    #[Test]
+    public function parseObjects_givenAMapTextBehindTooManyOthers_countsItAsOverTheLimit(): void
+    {
+        // Arrange
+        $hidden = $this->mapText([4 => false]);
+
+        // Act
+        $lastOneRead = $this->parse([...array_fill(0, 499, $hidden), $this->mapText()]);
+        $firstUnread = $this->parse([...array_fill(0, 500, $hidden), $this->mapText()]);
+
+        // Assert
+        $this->assertCount(1, $lastOneRead->getMapTexts());
+        $this->assertSame([], $this->warningsOf($lastOneRead));
+        $this->assertCount(0, $firstUnread->getMapTexts());
+        $this->assertSame(
+            [trans_choice('services.mdt.io.import_string.map_texts_over_limit', 1, ['limit' => config('keystoneguru.dungeon_route_limits.map_texts')])],
+            $this->warningsOf($firstUnread),
+        );
+    }
+
+    #[Test]
+    public function parseObjects_givenAMapTextBesideTheRoomsOfAFacade_keepsItThereOnTheFacade(): void
+    {
+        // Arrange
+        [$mappingVersion, $facadeFloor] = $this->mappingVersionAndFacadeFloor();
+        $mapText                        = $this->mapText([1 => -109.25, 2 => 218.5, 3 => $facadeFloor->mdt_sub_level ?? $facadeFloor->index]);
+
+        // Act
+        $result = app()->make(ObjectImporter::class)->parseObjects($this->importStringObjects($mappingVersion, [$mapText]), false);
+
+        // Assert
+        $this->assertSame([], $this->warningsOf($result));
+        $this->assertCount(1, $result->getMapTexts());
+        $imported = $result->getMapTexts()->firstOrFail();
+        $this->assertSame($facadeFloor->id, $imported['floor_id']);
+        $this->assertEqualsWithDelta(100, $imported['lat'], 0.001);
+        $this->assertEqualsWithDelta(-50, $imported['lng'], 0.001);
+    }
+
+    #[Test]
     public function parseObjects_givenTheMaximumOfNotesAndAMapText_doesNotCountTheMapTextAsANote(): void
     {
         // Arrange
@@ -286,16 +350,26 @@ final class MapTextImporterTest extends PublicTestCase
      */
     private function parse(array $mdtObjects, ?Collection $killZoneAttributes = null, bool $assignNotesToPulls = false): ImportStringObjects
     {
-        $mappingVersion = $this->mappingVersionAndEnemy()[0];
+        return app()->make(ObjectImporter::class)->parseObjects(
+            $this->importStringObjects($this->mappingVersionAndEnemy()[0], $mdtObjects, $killZoneAttributes),
+            $assignNotesToPulls,
+        );
+    }
 
-        return app()->make(ObjectImporter::class)->parseObjects(new ImportStringObjects(
+    /**
+     * @param array<int, mixed>           $mdtObjects
+     * @param Collection<int, mixed>|null $killZoneAttributes
+     */
+    private function importStringObjects(MappingVersion $mappingVersion, array $mdtObjects, ?Collection $killZoneAttributes = null): ImportStringObjects
+    {
+        return new ImportStringObjects(
             new Collection(),
             new Collection(),
             $mappingVersion->dungeon,
             $mappingVersion,
             $killZoneAttributes ?? new Collection(),
             $mdtObjects,
-        ), $assignNotesToPulls);
+        );
     }
 
     /** @return list<string> */
@@ -320,5 +394,22 @@ final class MapTextImporterTest extends PublicTestCase
 
             return [$mappingVersion, $enemy];
         });
+    }
+
+    /**
+     * @return array{0: MappingVersion, 1: Floor}
+     */
+    private function mappingVersionAndFacadeFloor(): array
+    {
+        [, $mappingVersion, $facadeFloor] = $this->findDungeon(
+            facadeEnabled: true,
+            resolve: static function (Dungeon $dungeon, MappingVersion $mappingVersion): ?Floor {
+                $facadeFloor = $dungeon->loadMissing('floors')->getFacadeFloor();
+
+                return $facadeFloor !== null && $mappingVersion->getFloorUnionsOnFloor($facadeFloor->id)->isNotEmpty() ? $facadeFloor : null;
+            },
+        );
+
+        return [$mappingVersion, $facadeFloor];
     }
 }

@@ -1,6 +1,9 @@
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import {createMapTextContent} from './maptextmarkup.ts';
 
 const ICON = 'https://assets.test/';
+const PIPES = JSON.parse(readFileSync(resolve(process.cwd(), 'tests/Fixtures/map_text_pipes.json'), 'utf8'));
 const UNKNOWN_ICON = `${ICON}unknown.png`;
 
 let originalGetState;
@@ -82,6 +85,21 @@ describe('createMapTextContent', () => {
         // Assert
         expect(content.textContent).toBe(`a ${text} b`);
         expect(content.children).toHaveLength(0);
+    });
+
+    // The same table as in MapTextExporterTest.php
+    it.each(PIPES)('createMapTextContent_givenPipes_$name_showsTheSameAsItsExport', ({text, mdt, shown}) => {
+        expect(createMapTextContent(text).textContent).toBe(shown);
+        expect(createMapTextContent(mdt).textContent).toBe(shown);
+    });
+
+    it('createMapTextContent_givenMoreIconsThanTheMaximum_leavesTheRestAsWritten', () => {
+        // Act
+        const content = createMapTextContent('{foo}'.repeat(5) + '{tank}'.repeat(103));
+
+        // Assert
+        expect(content.querySelectorAll('img')).toHaveLength(100);
+        expect(content.textContent).toBe('{foo}'.repeat(5) + '{tank}'.repeat(3));
     });
 
     it('createMapTextContent_givenHtmlAroundMarkup_createsOnlyRunsAndIcons', () => {
