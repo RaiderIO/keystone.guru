@@ -4,6 +4,51 @@ import {SettingsTabRoute} from './settingstabroute.js';
 
 const {buildInlineOptions} = require('#test/fixtures/createRouteForm');
 
+const SETTINGS = 'edit_route_settings_modal';
+const CREATE = 'create_route_modal';
+
+/**
+ * @returns {Object} The options as dungeonroute/edit.blade.php passes them.
+ */
+function buildOptions() {
+    return {
+        dungeonroute:           {level_min: 10, level_max: 15},
+        levelMin:               2,
+        levelMax:               30,
+        teamSelector:           `#${SETTINGS} #team_id_select`,
+        titleSelector:          `#${SETTINGS} #dungeon_route_title`,
+        descriptionSelector:    `#${SETTINGS} #dungeon_route_description`,
+        vanityKeySelector:      `#${SETTINGS} #dungeon_route_vanity_key`,
+        levelSelector:          `#${SETTINGS} #dungeon_route_level`,
+        attributesSelector:     `#${SETTINGS} #attributes`,
+        seasonalIndexSelector:  `#${SETTINGS} #seasonal_index`,
+        dungeonStartSelector:   `#${SETTINGS} #dungeon_start_id`,
+        teemingSelector:        `#${SETTINGS} #teeming`,
+        unlistedSelector:       `#${SETTINGS} #unlisted`,
+        demoSelector:           `#${SETTINGS} #demo`,
+        affixesSelector:        `#${SETTINGS} #route_select_affixes`,
+        factionSelector:        `#${SETTINGS} #faction_id`,
+        classSelector:          `#${SETTINGS} select.classselect`,
+        specializationSelector: `#${SETTINGS} select.specializationselect`,
+        raceSelector:           `#${SETTINGS} select.raceselect`,
+        undoPartySelector:      `#${SETTINGS} #reload_button`,
+        saveSelector:           `#${SETTINGS} #save_route_settings`,
+        savingSelector:         `#${SETTINGS} #save_route_settings_saving`,
+    };
+}
+
+/**
+ * @param {string} title
+ * @param {string} level
+ * @returns {string} The fields every route form has, with the same ids in every form.
+ */
+function routeFieldsHtml(title, level) {
+    return `
+        <input id="dungeon_route_title" value="${title}">
+        <textarea id="dungeon_route_description"></textarea>
+        <input id="dungeon_route_level" value="${level}">`;
+}
+
 describe('SettingsTabRoute._saveRouteSettings', () => {
     const previousGlobals = {};
     let mapContext;
@@ -28,9 +73,7 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
         document.body.innerHTML = `
             <h5 id="route_title">Old title</h5>
             <span id="killzones_description"></span>
-            <input id="dungeon_route_title">
-            <textarea id="dungeon_route_description"></textarea>
-            <input id="dungeon_route_level" value="10;15">
+            <div id="${SETTINGS}">${routeFieldsHtml('Old title', '10;15')}</div>
         `;
     });
 
@@ -49,7 +92,7 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
             options.complete();
         };
 
-        new SettingsTabRoute({})._saveRouteSettings();
+        new SettingsTabRoute(buildOptions())._saveRouteSettings();
     }
 
     test.each([
@@ -80,9 +123,22 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
         expect(mapContext.setDescription).toHaveBeenCalledWith(description);
     });
 
+    test('_saveRouteSettings_givenACreateRouteModalBeforeTheSettings_sendsTheValuesOfTheSettings', () => {
+        // Arrange
+        document.body.insertAdjacentHTML('afterbegin', `<div id="${CREATE}">${routeFieldsHtml('Another route', '2;5')}</div>`);
+        let sent = null;
+        globalThis.$.ajax = (options) => {
+            sent = options.data;
+        };
+
+        // Act
+        new SettingsTabRoute(buildOptions())._saveRouteSettings();
+
+        // Assert
+        expect(sent).toMatchObject({dungeon_route_title: 'Old title', dungeon_route_level: '10;15'});
+    });
+
     describe('the party', () => {
-        const SETTINGS = 'edit_route_settings_modal';
-        const CREATE = 'create_route_modal';
         const UNSPECIFIED = 1, HORDE = 2, ALLIANCE = 3;
         const WARRIOR = 11, MAGE = 12;
         const FURY = 21, ARMS = 22, FROST = 23;
@@ -96,16 +152,16 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
 
         /**
          * @param {string} modalId
-         * @returns {string} A route form as common/group/composition.blade.php renders it, with the same ids in every form.
+         * @returns {string} The party form as common/group/composition.blade.php renders it, with the same ids in every form.
          */
-        function routeFormHtml(modalId) {
+        function partyFormHtml(modalId) {
             const slots = [1, 2, 3, 4, 5].map((slot) => ['class', 'specialization', 'race'].map((name) =>
                 `<select name="${name}[]" class="selectpicker ${name}select" data-id="${slot}"></select>`,
             ).join('')).join('');
 
-            return `<div id="${modalId}"><div id="${modalId}_composition">
+            return `<div id="${modalId}_composition">
                 <select id="faction_id"></select><button id="reload_button"></button>${slots}
-            </div></div>`;
+            </div>`;
         }
 
         /**
@@ -168,7 +224,7 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
          * @returns {() => Object} Saves the settings, and returns what was sent.
          */
         function activateTab() {
-            const tab = new SettingsTabRoute({dungeonroute: {level_min: 10, level_max: 15}, levelMin: 2, levelMax: 30});
+            const tab = new SettingsTabRoute(buildOptions());
             tab.activate();
 
             return () => {
@@ -204,7 +260,8 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
             globalThis.$.fn.rangeSlider = function () {
                 return this;
             };
-            document.body.insertAdjacentHTML('beforeend', routeFormHtml(SETTINGS) + routeFormHtml(CREATE));
+            document.getElementById(SETTINGS).insertAdjacentHTML('beforeend', partyFormHtml(SETTINGS));
+            document.body.insertAdjacentHTML('beforeend', `<div id="${CREATE}">${partyFormHtml(CREATE)}</div>`);
         });
 
         test('_saveRouteSettings_givenAPartyWithADuplicateClassAndAGap_sendsEverySlotInOrder', () => {

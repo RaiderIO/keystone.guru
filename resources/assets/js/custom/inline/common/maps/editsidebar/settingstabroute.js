@@ -11,13 +11,42 @@ import {SettingsTab} from './settingstab.ts';
  * @property {string[]} race
  */
 
-// A page can also hold the create route modal, with the same form and the same ids
-const SETTINGS_MODAL_SELECTOR = '#edit_route_settings_modal';
+/**
+ * @typedef {Object} SettingsTabRouteOptions
+ * @property {{level_min: number, level_max: number}} dungeonroute
+ * @property {number} levelMin
+ * @property {number} levelMax
+ * @property {string} teamSelector
+ * @property {string} titleSelector
+ * @property {string} descriptionSelector
+ * @property {string} vanityKeySelector
+ * @property {string} levelSelector
+ * @property {string} attributesSelector
+ * @property {string} seasonalIndexSelector
+ * @property {string} dungeonStartSelector
+ * @property {string} teemingSelector
+ * @property {string} unlistedSelector
+ * @property {string} demoSelector
+ * @property {string} affixesSelector
+ * @property {string} factionSelector
+ * @property {string} classSelector
+ * @property {string} specializationSelector
+ * @property {string} raceSelector
+ * @property {string} undoPartySelector
+ * @property {string} saveSelector
+ * @property {string} savingSelector
+ */
 
 export class SettingsTabRoute extends SettingsTab {
 
+    /**
+     * @param {SettingsTabRouteOptions} options
+     */
     constructor(options) {
         super(options);
+
+        /** @type {SettingsTabRouteOptions} */
+        this.options = options;
 
         /** @type {VanityKeyField|null} */
         this.vanityKeyField = null;
@@ -30,12 +59,12 @@ export class SettingsTabRoute extends SettingsTab {
         if (this.options.hasOwnProperty('dungeonroute') && this.options.dungeonroute !== null) {
             // Level
             (new KeyLevelHandler(this.options.levelMin, this.options.levelMax)
-                .apply('#dungeon_route_level', {
+                .apply(this.options.levelSelector, {
                     from: this.options.dungeonroute.level_min,
                     to: this.options.dungeonroute.level_max,
                 }));
 
-            let vanityKeyInput = /** @type {HTMLInputElement|null} */ (document.getElementById('dungeon_route_vanity_key'));
+            let vanityKeyInput = /** @type {HTMLInputElement|null} */ (document.querySelector(this.options.vanityKeySelector));
             if (vanityKeyInput !== null) {
                 this.vanityKeyField = new VanityKeyField(vanityKeyInput);
                 this.vanityKeyField.bind();
@@ -43,22 +72,22 @@ export class SettingsTabRoute extends SettingsTab {
 
             // The form only shows the route's party once the advanced options are opened, and loading it triggers changes
             // through jQuery, without an originalEvent. Only a choice of the user may replace the stored party
-            $(SETTINGS_MODAL_SELECTOR)
-                .on(
-                    'change',
-                    '#faction_id, select.classselect, select.specializationselect, select.raceselect',
-                    (changeEvent) => {
-                        if (changeEvent.originalEvent) {
-                            this.partyChangedByUser = true;
-                        }
-                    },
-                )
-                .on('click', '#reload_button', () => {
+            $([
+                this.options.factionSelector,
+                this.options.classSelector,
+                this.options.specializationSelector,
+                this.options.raceSelector,
+            ].join(', ')).on('change', (changeEvent) => {
+                if (changeEvent.originalEvent) {
                     this.partyChangedByUser = true;
-                });
+                }
+            });
+            $(this.options.undoPartySelector).on('click', () => {
+                this.partyChangedByUser = true;
+            });
 
             // Save settings in the modal
-            $('#save_route_settings').unbind('click').bind('click', this._saveRouteSettings.bind(this));
+            $(this.options.saveSelector).unbind('click').bind('click', this._saveRouteSettings.bind(this));
         }
     }
 
@@ -67,15 +96,14 @@ export class SettingsTabRoute extends SettingsTab {
      * @private
      */
     _readParty() {
-        const $modal = $(SETTINGS_MODAL_SELECTOR);
-        const values = (/** @type {string} */ selector) => $modal.find(selector).get()
+        const values = (/** @type {string} */ selector) => $(selector).get()
             .map((select) => /** @type {HTMLSelectElement} */ (select).value);
 
         return {
-            faction_id: /** @type {string} */ ($modal.find('#faction_id').val()),
-            class: values('select.classselect'),
-            specialization: values('select.specializationselect'),
-            race: values('select.raceselect'),
+            faction_id: /** @type {string} */ ($(this.options.factionSelector).val()),
+            class: values(this.options.classSelector),
+            specialization: values(this.options.specializationSelector),
+            race: values(this.options.raceSelector),
         };
     }
 
@@ -91,24 +119,24 @@ export class SettingsTabRoute extends SettingsTab {
 
         /** @type {Object<string, any>} */
         let data = {
-            team_id: $('#team_id_select').val(),
-            dungeon_route_title: $('#dungeon_route_title').val(),
-            dungeon_route_description: c.map.sanitizeText($('#dungeon_route_description').val()),
-            dungeon_route_level: $('#dungeon_route_level').val(),
-            // teeming: $('#teeming').is(':checked') ? 1 : 0,
-            attributes: $('#attributes').val(),
-            seasonal_index: $('#seasonal_index').val(),
-            dungeon_start_id: $('#dungeon_start_id').val(),
-            unlisted: $('#unlisted').is(':checked') ? 1 : 0,
-            demo: $('#demo').is(':checked') && isUserAdmin ? 1 : 0,
-            route_select_affixes: $('#route_select_affixes').val(),
+            team_id: $(this.options.teamSelector).val(),
+            dungeon_route_title: $(this.options.titleSelector).val(),
+            dungeon_route_description: c.map.sanitizeText($(this.options.descriptionSelector).val()),
+            dungeon_route_level: $(this.options.levelSelector).val(),
+            // teeming: $(this.options.teemingSelector).is(':checked') ? 1 : 0,
+            attributes: $(this.options.attributesSelector).val(),
+            seasonal_index: $(this.options.seasonalIndexSelector).val(),
+            dungeon_start_id: $(this.options.dungeonStartSelector).val(),
+            unlisted: $(this.options.unlistedSelector).is(':checked') ? 1 : 0,
+            demo: $(this.options.demoSelector).is(':checked') && isUserAdmin ? 1 : 0,
+            route_select_affixes: $(this.options.affixesSelector).val(),
             _method: 'PATCH',
             // Left out, the server keeps the party the route has
             ...(this.partyChangedByUser ? this._readParty() : {}),
         };
 
         // The field is only rendered for whoever may set a custom URL; sending it empty otherwise would clear it
-        let $vanityKey = $('#dungeon_route_vanity_key');
+        let $vanityKey = $(this.options.vanityKeySelector);
         if ($vanityKey.length > 0) {
             data.dungeon_route_vanity_key = $vanityKey.val();
         }
@@ -118,11 +146,11 @@ export class SettingsTabRoute extends SettingsTab {
             url: `/ajax/${getState().getMapContext().getPublicKey()}`,
             dataType: 'json',
             data: data,
-            beforeSend: function () {
-                $('#save_route_settings').hide();
-                $('#save_route_settings_saving').show();
+            beforeSend: () => {
+                $(this.options.saveSelector).hide();
+                $(this.options.savingSelector).show();
             },
-            success: function (json) {
+            success: (json) => {
                 showSuccessNotification(lang.get('js.settings_saved'));
 
                 // Every server-rendered link on this page still carries the old route key, so continue on the new URL
@@ -146,16 +174,16 @@ export class SettingsTabRoute extends SettingsTab {
 
                 let mapContext = /** @type {MapContextDungeonRoute} */ (getState().getMapContext());
 
-                let $seasonalIndex = $('#seasonal_index');
+                let $seasonalIndex = $(this.options.seasonalIndexSelector);
                 if ($seasonalIndex.length > 0) {
                     mapContext.setSeasonalIndex(parseInt(/** @type {string} */ ($seasonalIndex.val())));
                 }
-                let $teeming = $('#teeming');
+                let $teeming = $(this.options.teemingSelector);
                 if ($teeming.length > 0) {
                     mapContext.setTeeming($teeming.is(':checked'));
                 }
 
-                let levelSplit = /** @type {string} */ ($('#dungeon_route_level').val()).split(';');
+                let levelSplit = /** @type {string} */ ($(this.options.levelSelector).val()).split(';');
 
                 mapContext.setLevelMin(parseInt(levelSplit[0]));
                 mapContext.setLevelMax(parseInt(levelSplit[1]));
@@ -163,9 +191,9 @@ export class SettingsTabRoute extends SettingsTab {
 
                 $('#killzones_description').html(json.description);
             },
-            complete: function () {
-                $('#save_route_settings').show();
-                $('#save_route_settings_saving').hide();
+            complete: () => {
+                $(this.options.saveSelector).show();
+                $(this.options.savingSelector).hide();
             }
         });
     }
