@@ -223,7 +223,31 @@ describe('EchoHandler', () => {
         echoHandler.unfollowUser();
 
         // Assert
-        expect(eventsWhileFollowing).toEqual(['mousedown']);
+        expect(eventsWhileFollowing).toEqual(['mousedown touchstart']);
         expect(listeners).toEqual([]);
+    });
+
+    test.each(['mousedown', 'touchstart'])('followUserByPublicKey_given%sOnTheMap_unfollowsTheUser', (type) => {
+        // Arrange
+        const {echoHandler} = arrangeEchoHandler();
+        const followedUser = {setFollowing: vi.fn(), adjustViewportToThisUser: vi.fn()};
+        const container = document.createElement('div');
+        document.body.appendChild(container);
+        echoHandler.map.leafletMap = L.map(container, {center: [0, 0], zoom: 1});
+        vi.spyOn(echoHandler, 'getUserByPublicKey').mockReturnValue(followedUser);
+        echoHandler.followUserByPublicKey('someone');
+        const followedBefore = echoHandler.isFollowingUser();
+
+        // Act
+        container.dispatchEvent(Object.assign(new Event(type, {bubbles: true}), {
+            clientX: 10,
+            clientY: 10,
+            touches: [{clientX: 10, clientY: 10}],
+        }));
+
+        // Assert
+        expect(followedBefore).toBe(true);
+        expect(echoHandler.isFollowingUser()).toBe(false);
+        expect(followedUser.setFollowing).toHaveBeenLastCalledWith(false);
     });
 });

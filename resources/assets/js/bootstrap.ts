@@ -36,6 +36,7 @@ import Pusher from 'pusher-js';
 import Pickr from '@simonwep/pickr';
 import {registerTranslationHelper} from './handlebars-translation-helper.ts';
 import {applyLeafletDrawFlatFix} from './leaflet-draw-flat-fix.ts';
+import {applyLeafletPatherTouchFix} from './leaflet-pather-touch-fix.ts';
 import {applyLeafletTooltipFocusFix} from './leaflet-tooltip-focus-fix.ts';
 import {registerLeavingLinks} from './leaving-link.ts';
 import {registerNotificationBell} from './notification-bell.ts';
@@ -123,6 +124,7 @@ const offsetPolygon = require("offset-polygon");
 window.Lang = require('lang.js'); // Javascript translations
 window.d3 = require('d3'); // v3.5.14 since Pather uses an out-of-date version
 window.Pather = require('leaflet-pather');
+applyLeafletPatherTouchFix(window.leaflet);
 window.circleMenu = require('zikes-circlemenu');
 window.Noty = require('noty');
 window.Pickr = withPickrDefaultColorFix(Pickr); // See the ESM import above (#3669)
