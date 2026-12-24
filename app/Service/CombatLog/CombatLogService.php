@@ -113,34 +113,6 @@ readonly class CombatLogService implements CombatLogServiceInterface
     }
 
     /**
-     * @return Collection<int, ChallengeMode>
-     *
-     * @throws Exception
-     */
-    public function getChallengeModes(string $filePath): Collection
-    {
-        $events = new Collection();
-
-        $this->parseCombatLog($filePath, function (
-            int    $combatLogVersion,
-            bool   $advancedLoggingEnabled,
-            string $rawEvent,
-        ) use ($events) {
-            $parsedEvent = new CombatLogEntry($rawEvent)->parseEvent(
-                [SpecialEvent::SPECIAL_EVENT_CHALLENGE_MODE_START],
-                $combatLogVersion,
-            );
-            if ($parsedEvent instanceof ChallengeModeStartEvent) {
-                $events->push($this->createChallengeMode($parsedEvent));
-            }
-
-            return $parsedEvent;
-        });
-
-        return $events;
-    }
-
-    /**
      * @throws DungeonNotSupportedException
      */
     public function createChallengeMode(ChallengeModeStartEvent $challengeModeStartEvent): ChallengeMode

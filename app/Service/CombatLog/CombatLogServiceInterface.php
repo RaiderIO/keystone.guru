@@ -33,11 +33,6 @@ interface CombatLogServiceInterface
     public function parseCombatLogStreaming(string $filePath, callable $callable, ?callable $onUnparsableLine = null): void;
 
     /**
-     * @return Collection<int, ChallengeMode>
-     */
-    public function getChallengeModes(string $filePath): Collection;
-
-    /**
      * @throws DungeonNotSupportedException When no dungeon carries the event's challenge mode id
      */
     public function createChallengeMode(ChallengeModeStartEvent $challengeModeStartEvent): ChallengeMode;

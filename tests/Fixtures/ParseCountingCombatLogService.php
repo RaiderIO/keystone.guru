@@ -12,7 +12,7 @@ use ArrayObject;
 
 /**
  * A real CombatLogService that appends the path of every parseCombatLog() call - including the ones it makes to
- * itself, such as from getChallengeModes() - to $parsedFilePaths.
+ * itself, such as from getResultEventsForChallengeMode() - to $parsedFilePaths.
  */
 readonly class ParseCountingCombatLogService extends CombatLogService
 {
