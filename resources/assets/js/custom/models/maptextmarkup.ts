@@ -4,15 +4,20 @@ const MARKUP = /\|\||\|c[0-9a-fA-F]{2}([0-9a-fA-F]{6})|\|r|\{([^{}|]+)\}/g;
 const RAID_MARKER_NAMES = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'cross', 'skull'];
 const ROLE_NAMES = ['tank', 'healer', 'dps'];
 
+const MAX_ICONS = 100;
+
 /**
  * Turns the inline markup of a text into elements. The text is another user's: it only ever ends up in text nodes, in
- * the alt text of an icon and, once it is known to be six hex digits, in a colour. Markup that is not understood stays
- * in the text as it was written.
+ * the alt text of an icon and, once it is known to be six hex digits, in a colour. Markup that is not understood, and
+ * any icon past the first MAX_ICONS, stays in the text as it was written.
+ *
+ * MapTextExporter.php has to agree on which pipes are shown: both are tested with tests/Fixtures/map_text_pipes.json.
  */
 export function createMapTextContent(text: string): DocumentFragment {
     let content = document.createDocumentFragment();
     let colorRun: HTMLElement | null = null;
     let position = 0;
+    let iconCount = 0;
 
     let append = (node: Node | string): void => (colorRun ?? content).append(node);
 
@@ -30,7 +35,9 @@ export function createMapTextContent(text: string): DocumentFragment {
             colorRun.style.color = `#${color}`;
             content.append(colorRun);
         } else if (tag) {
-            append(createTagIcon(markup, tag) ?? markup);
+            let icon = iconCount < MAX_ICONS ? createTagIcon(markup, tag) : null;
+            iconCount += icon ? 1 : 0;
+            append(icon ?? markup);
         } else if (markup === '||') {
             append('|');
         } else if (colorRun) {

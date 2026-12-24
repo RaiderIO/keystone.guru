@@ -1,0 +1,21 @@
+[
+    {"name": "a single pipe", "text": "tank|rogue", "mdt": "tank||rogue", "shown": "tank|rogue"},
+    {"name": "a pipe between spaces", "text": "left | right", "mdt": "left || right", "shown": "left | right"},
+    {"name": "a pipe at the end", "text": "left|", "mdt": "left||", "shown": "left|"},
+    {"name": "an escaped pipe", "text": "left || right", "mdt": "left || right", "shown": "left | right"},
+    {"name": "three pipes", "text": "a|||b", "mdt": "a||||b", "shown": "a||b"},
+    {"name": "a colour run", "text": "|cffff3030Kick|r this", "mdt": "|cffff3030Kick|r this", "shown": "Kick this"},
+    {"name": "a colour run without an end", "text": "|cFFFF3030Kick", "mdt": "|cFFFF3030Kick", "shown": "Kick"},
+    {"name": "a pipe in a colour run", "text": "|cffff3030a|b|r|c", "mdt": "|cffff3030a||b|r||c", "shown": "a|b|c"},
+    {"name": "an escaped pipe in a colour run", "text": "|cffff3030a||b|rc", "mdt": "|cffff3030a||b|rc", "shown": "a|bc"},
+    {"name": "one end for two colour runs", "text": "|cffff3030a|cff00ff00b|rc|rd", "mdt": "|cffff3030a|cff00ff00b|rc||rd", "shown": "abc|rd"},
+    {"name": "an end without a colour run", "text": "a|rb", "mdt": "a||rb", "shown": "a|rb"},
+    {"name": "a second end", "text": "|cffff3030a|r|rb", "mdt": "|cffff3030a|r||rb", "shown": "a|rb"},
+    {"name": "an escaped pipe before a colour", "text": "||cffff3030a|r", "mdt": "||cffff3030a||r", "shown": "|cffff3030a|r"},
+    {"name": "a colour that is too short", "text": "|cff12 a|r", "mdt": "||cff12 a||r", "shown": "|cff12 a|r"},
+    {"name": "a colour that is not one", "text": "|cffzz0000a", "mdt": "||cffzz0000a", "shown": "|cffzz0000a"},
+    {"name": "capitals", "text": "|Cffff3030a|R", "mdt": "||Cffff3030a||R", "shown": "|Cffff3030a|R"},
+    {"name": "another escape code", "text": "|T134400:16|t|n", "mdt": "||T134400:16||t||n", "shown": "|T134400:16|t|n"},
+    {"name": "a pipe in a tag", "text": "{a|b}", "mdt": "{a||b}", "shown": "{a|b}"},
+    {"name": "no pipe", "text": "Débuff 你好", "mdt": "Débuff 你好", "shown": "Débuff 你好"}
+]

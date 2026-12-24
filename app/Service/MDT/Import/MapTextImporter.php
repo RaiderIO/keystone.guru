@@ -26,6 +26,9 @@ class MapTextImporter
 
     private const int DEFAULT_FONT_SIZE = 12;
 
+    /** @var int Text objects of one string that are looked at, the ones MDT does not show included */
+    private const int MAX_OBJECTS_READ = 500;
+
     public function __construct(
         private readonly CoordinatesServiceInterface $coordinatesService,
     ) {
@@ -45,9 +48,9 @@ class MapTextImporter
         $limit          = config('keystoneguru.dungeon_route_limits.map_texts');
         $leftOutCount   = 0;
         $shortenedCount = 0;
-        $overLimitCount = 0;
+        $overLimitCount = max(0, $mdtMapTexts->count() - self::MAX_OBJECTS_READ);
 
-        foreach ($mdtMapTexts as $mdtMapText) {
+        foreach ($mdtMapTexts->take(self::MAX_OBJECTS_READ) as $mdtMapText) {
             $details = $this->getDetails($mdtMapText);
             $text    = $this->parseText($details[5] ?? '');
 
@@ -56,15 +59,15 @@ class MapTextImporter
                 continue;
             }
 
-            $latLng = $text === null ? null : $this->parseLatLng($importStringObjects->getMappingVersion(), $details, $floors);
-            if ($text === null || $latLng === null) {
-                $leftOutCount++;
+            if ($importStringObjects->getMapTexts()->count() >= $limit) {
+                $overLimitCount++;
 
                 continue;
             }
 
-            if ($importStringObjects->getMapTexts()->count() >= $limit) {
-                $overLimitCount++;
+            $latLng = $text === null ? null : $this->parseLatLng($importStringObjects->getMappingVersion(), $details, $floors);
+            if ($text === null || $latLng === null) {
+                $leftOutCount++;
 
                 continue;
             }
@@ -133,10 +136,13 @@ class MapTextImporter
             return null;
         }
 
-        $latLng = Conversion::convertMDTCoordinateToLatLng(['x' => $x, 'y' => $y], $floor);
-        if (max(abs($latLng->getLat()), abs($latLng->getLng())) > MapText::MAX_COORDINATE) {
+        // Before the conversion, which only copes with numbers that fit in an integer
+        $maxMdtCoordinate = Conversion::convertLatLngToMDTCoordinate(new LatLng(MapText::MAX_COORDINATE, MapText::MAX_COORDINATE))['x'];
+        if (max(abs($x), abs($y)) > $maxMdtCoordinate) {
             return null;
         }
+
+        $latLng = Conversion::convertMDTCoordinateToLatLng(['x' => $x, 'y' => $y], $floor);
 
         // A text next to the rooms stays on the facade, as it does when it is placed there in the route editor
         return $floor->facade ?

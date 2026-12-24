@@ -41,7 +41,8 @@ class MapContextStaticData implements Arrayable
      */
     public function toArray(): array
     {
-        $staticKey = sprintf('static_data_%s', $this->locale);
+        // Raise the number when the payload gets another shape: an entry of an earlier release lives on for a day
+        $staticKey = sprintf('static_data_2_%s', $this->locale);
 
         $static = $this->rememberLocal($staticKey, 86400, function () use (
             $staticKey,
