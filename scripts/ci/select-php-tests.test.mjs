@@ -496,6 +496,8 @@ describe('selectTests', () => {
 
             it.each([
                 ['by its import', `${importRequest}?>\n{{ DeleteBulkFormRequest::MAX }}`],
+                ['by an indented import', '<?php\n    use App\\Http\\Requests\\DungeonRoute\\DeleteBulkFormRequest;\n?>\n{{ DeleteBulkFormRequest::MAX }}'],
+                ['by injection', "@inject('request', 'App\\Http\\Requests\\DungeonRoute\\DeleteBulkFormRequest')"],
                 ['by an alias', '<?php\nuse App\\Http\\Requests\\DungeonRoute\\DeleteBulkFormRequest as Bulk;\n?>\n{{ Bulk::MAX }}'],
                 ['by its full name', '{{ \\App\\Http\\Requests\\DungeonRoute\\DeleteBulkFormRequest::MAX }}'],
             ])('selectTests_givenChangeOutsideAMethodOfAClassAViewUses_%s_returnsTheRenderingTestsToo', (_, view) => {

@@ -531,7 +531,7 @@ function namesOfClass(content, contentPath, changedFile) {
     const shortName = path.posix.basename(changedFile, '.php');
     const names = [new RegExp(`${escapedFqcn}(?![\\w\\\\])`)];
 
-    const importMatch = content.match(new RegExp(`^use\\s+\\\\?${escapedFqcn}(?:\\s+as\\s+(\\w+))?\\s*;`, 'm'));
+    const importMatch = content.match(new RegExp(`^\\s*use\\s+\\\\?${escapedFqcn}(?:\\s+as\\s+(\\w+))?\\s*;`, 'm'));
     if (importMatch !== null) {
         names.push(new RegExp(`\\b${importMatch[1] ?? shortName}\\b`));
     } else if (path.posix.dirname(contentPath) === path.posix.dirname(changedFile)) {
