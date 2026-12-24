@@ -98,8 +98,7 @@ class AdFreeGiveawayNotificationService implements AdFreeGiveawayNotificationSer
                 NotificationType::AdFreeGiveawayChanged,
                 ['active' => $isActive],
                 sprintf('%s#patreon', route('profile.edit')),
-                // Keyed on the receiver: two giveaways of one receiver that change in the same run are one change to them
-                sprintf('%s:%d:%d:%d', NotificationType::AdFreeGiveawayChanged->value, $receiver->id, (int)$isActive, $unsettledSince->getTimestamp()),
+                sprintf('%s:%d:%d:%d', NotificationType::AdFreeGiveawayChanged->value, $giveaway->id, (int)$isActive, $unsettledSince->getTimestamp()),
             );
 
             $this->log->notifyChangesNotified(giveawayId: $giveaway->id, receiverUserId: $receiver->id, active: $isActive);
@@ -113,8 +112,9 @@ class AdFreeGiveawayNotificationService implements AdFreeGiveawayNotificationSer
     }
 
     /**
-     * Whether the receiver is ad-free without $giveaway. When it becomes active again, only another giveaway that was
-     * active already counts: one that returned at the same time is the same news.
+     * Whether the receiver is ad-free without $giveaway. Another giveaway counts while its state is settled as active,
+     * also when it paused moments ago: the last one to settle is the one that notifies. On a pause, one that is active
+     * but has not settled yet counts too; on a return it does not, since it is the same news.
      */
     private function isAdFreeAnotherWay(PatreonAdFreeGiveaway $giveaway, User $receiver, bool $isActive): bool
     {
@@ -122,9 +122,19 @@ class AdFreeGiveawayNotificationService implements AdFreeGiveawayNotificationSer
             return true;
         }
 
-        return $receiver->activePatreonAdFreeGiveaway()
-            ->whereKeyNot($giveaway->id)
-            ->when($isActive, static fn($query) => $query->where('settled_active', true))
-            ->exists();
+        if ($isActive) {
+            return $receiver->activePatreonAdFreeGiveaway()
+                ->whereKeyNot($giveaway->id)
+                ->where('settled_active', true)
+                ->exists();
+        }
+
+        // Without its giver a giveaway is never compared again, so its settled state says nothing
+        return $receiver->activePatreonAdFreeGiveaway()->whereKeyNot($giveaway->id)->exists()
+            || $receiver->patreonAdFreeGiveaway()
+                ->whereKeyNot($giveaway->id)
+                ->whereHas('giver')
+                ->where('settled_active', true)
+                ->exists();
     }
 }

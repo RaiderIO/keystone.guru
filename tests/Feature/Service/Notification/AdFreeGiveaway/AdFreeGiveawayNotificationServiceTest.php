@@ -470,6 +470,45 @@ final class AdFreeGiveawayNotificationServiceTest extends PublicTestCase
         $this->assertCount(0, $this->getMessages());
     }
 
+    #[Test]
+    public function notifyChanges_givenTwoGiveawaysOfOneReceiverThatPauseHoursApart_notifiesOnceForTheLastOne(): void
+    {
+        // Arrange
+        $this->giveAdFree($this->giver);
+        PatreonAdFreeGiveaway::create(['giver_user_id' => $this->otherGiver->id, 'receiver_user_id' => $this->receiver->id]);
+        $this->scanHours(0, 0);
+        $this->loseBenefit($this->giver);
+        $this->scanHours(1, 3);
+        $this->loseBenefit($this->otherGiver);
+
+        // Act
+        $this->scanHours(4, 9);
+        $afterTheFirstPause = $this->getNotifiedStates();
+        $this->scanHours(10, 24);
+
+        // Assert
+        $this->assertSame([], $afterTheFirstPause);
+        $this->assertSame([false], $this->getNotifiedStates());
+    }
+
+    #[Test]
+    public function notifyChanges_givenAnotherGiveawayOfADeletedGiver_stillNotifiesThePause(): void
+    {
+        // Arrange
+        $this->giveAdFree($this->giver);
+        PatreonAdFreeGiveaway::create(['giver_user_id' => $this->otherGiver->id, 'receiver_user_id' => $this->receiver->id]);
+        $this->scanHours(0, 0);
+        User::query()->whereKey($this->otherGiver->id)->delete();
+        $this->loseBenefit($this->giver);
+
+        // Act
+        $this->scanHours(1, 12);
+
+        // Assert
+        $this->assertTrue($this->getGiveaway($this->otherGiver)->settled_active);
+        $this->assertSame([false], $this->getNotifiedStates());
+    }
+
     private function giveAdFree(User $giver): void
     {
         app(PatreonServiceInterface::class)->grantAdFreeGiveaway(self::freshModel($giver), self::freshModel($this->receiver));
