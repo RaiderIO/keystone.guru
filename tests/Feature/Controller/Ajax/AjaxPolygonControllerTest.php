@@ -3,6 +3,7 @@
 namespace Tests\Feature\Controller\Ajax;
 
 use App\Events\Models\Polygon\PolygonChangedEvent;
+use App\Events\Models\Polygon\PolygonDeletedEvent;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
 use App\Models\Polygon;
@@ -82,6 +83,15 @@ final class AjaxPolygonControllerTest extends DungeonRouteTestBase
             'fill opacity not an int' => [['fill_opacity' => 'half'], 'fill_opacity'],
             'two vertices'            => [['polyline' => ['vertices_json' => self::verticesJson(2)]], 'polyline.vertices_json'],
             '101 vertices'            => [['polyline' => ['vertices_json' => self::verticesJson(101)]], 'polyline.vertices_json'],
+            'vertices not a string'   => [['polyline' => ['vertices_json' => [['lat' => 1, 'lng' => 2]]]], 'polyline.vertices_json'],
+            'numbers for vertices'    => [['polyline' => ['vertices_json' => '[1,2,3]']], 'polyline.vertices_json'],
+            'vertices in an object'   => [['polyline' => ['vertices_json' => '{"a":{"lat":1,"lng":1},"b":{"lat":2,"lng":2},"c":{"lat":3,"lng":1}}']], 'polyline.vertices_json'],
+            'a vertex without lng'    => [['polyline' => ['vertices_json' => '[{"lat":1,"lng":1},{"lat":2,"lng":2},{"lat":3}]']], 'polyline.vertices_json'],
+            'color not a hex color'   => [['polyline' => ['color' => 'red']], 'polyline.color'],
+            'no color'                => [['polyline' => ['color' => null]], 'polyline.color'],
+            'weight below 1'          => [['polyline' => ['weight' => 0]], 'polyline.weight'],
+            'weight above 5'          => [['polyline' => ['weight' => 6]], 'polyline.weight'],
+            'weight not an int'       => [['polyline' => ['weight' => 'thick']], 'polyline.weight'],
             'no vertices'             => [['polyline' => ['vertices_json' => null]], 'polyline.vertices_json'],
         ];
     }
@@ -165,9 +175,10 @@ final class AjaxPolygonControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
-    public function delete_givenExistingPolygon_deletesItAndItsPolyline(): void
+    public function delete_givenExistingPolygon_deletesItWithItsPolylineAndBroadcastsIt(): void
     {
         // Arrange
+        Event::fake([PolygonDeletedEvent::class]);
         $polygon = $this->createPolygon();
 
         // Act
@@ -175,6 +186,12 @@ final class AjaxPolygonControllerTest extends DungeonRouteTestBase
 
         // Assert
         $response->assertNoContent();
+        Event::assertDispatched(PolygonDeletedEvent::class, function (PolygonDeletedEvent $event) use ($polygon): bool {
+            $this->assertSame($polygon->id, $event->broadcastWith()['model_id']);
+            $this->assertSame('polygon-deleted', $event->broadcastAs());
+
+            return true;
+        });
         $this->assertSame(0, $this->dungeonRoute->polygons()->count());
         $this->assertNull(Polyline::query()->find($polygon->polyline_id));
     }
