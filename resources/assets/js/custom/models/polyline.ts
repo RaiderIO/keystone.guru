@@ -6,17 +6,14 @@ import {MapObject, type MapObjectOptions} from './mapobject.ts';
 import type {Floor, Vertex} from '../../types/mapping.d.ts';
 import {VersionableMapObject} from './versionablemapobject.ts';
 
-/** Weights come from a cookie as a string, or from the server and the weight select as a number */
-type PolylineWeight = number | string;
-
 export interface PolylineProperties {
     color: string;
     color_animated: string | null;
-    weight: PolylineWeight;
+    weight: number;
 }
 
 export class Polyline extends VersionableMapObject {
-    declare weight: PolylineWeight;
+    declare weight: number;
     declare visual: PolylineVisual;
     declare polyline: PolylineProperties;
     declare layer: L.Polyline | null;
@@ -25,7 +22,7 @@ export class Polyline extends VersionableMapObject {
         super(map, layer, options);
         let self = this;
 
-        this.weight = c.map.polyline.defaultWeight;
+        this.weight = c.map.polyline.defaultWeight();
 
         this.visual = this._createVisual(map);
 
@@ -145,8 +142,8 @@ export class Polyline extends VersionableMapObject {
         return c.map.polyline.defaultColor;
     }
 
-    _getPolylineWeightDefault(): PolylineWeight {
-        return c.map.polyline.defaultWeight;
+    _getPolylineWeightDefault(): number {
+        return c.map.polyline.defaultWeight();
     }
 
     /**
@@ -216,14 +213,14 @@ export class Polyline extends VersionableMapObject {
         this.visual.setAnimated(this.polyline.color_animated !== null && this._isAnimatable() ? {
             color: this.polyline.color,
             colorAnimated: this.polyline.color_animated,
-            weight: this.polyline.weight as number
+            weight: this.polyline.weight
         } : null);
     }
 
     /**
      * Sets the weight for the polyline
      */
-    setPolylineWeight(weight: PolylineWeight): void {
+    setPolylineWeight(weight: number): void {
         console.assert(this instanceof Polyline, 'this was not a Polyline', this);
 
         this.polyline.weight = weight;
@@ -232,7 +229,7 @@ export class Polyline extends VersionableMapObject {
             return;
         }
 
-        this.visual.setWeight(this.polyline.weight as number);
+        this.visual.setWeight(this.polyline.weight);
     }
 
     /**

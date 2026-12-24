@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Mapping\MapFacadeStyle;
+use App\Models\Polyline;
 use App\Models\User;
 use App\Service\View\RequestViewContextInterface;
 use Illuminate\Support\Facades\Auth;
@@ -19,6 +20,7 @@ $mapUnkilledEnemyOpacity          = $_COOKIE['map_unkilled_enemy_opacity'] ?? '5
 $mapUnkilledImportantEnemyOpacity = $_COOKIE['map_unkilled_important_enemy_opacity'] ?? '80';
 $mapEnemyAggressivenessBorder     = $_COOKIE['map_enemy_aggressiveness_border'] ?? 0;
 $mapEnemyDangerousBorder          = $_COOKIE['map_enemy_dangerous_border'] ?? 0;
+$polylineWeights                  = array_combine(range(Polyline::WEIGHT_MIN, Polyline::WEIGHT_MAX), range(Polyline::WEIGHT_MIN, Polyline::WEIGHT_MAX));
 ?>
 <div class="draw_settings_tools container">
 
@@ -259,7 +261,7 @@ $mapEnemyDangerousBorder          = $_COOKIE['map_enemy_dangerous_border'] ?? 0;
             <div class="row">
                 <div class="col line_weight_selection">
                         <?php // Select floor thing is a place holder because otherwise the selectpicker will complain on an empty select ?>
-                    {{ html()->select('edit_route_freedraw_options_weight', [1, 2, 3, 4, 5], $_COOKIE['polyline_default_weight'] ?? 0)->id('edit_route_freedraw_options_weight')->class('form-control selectpicker') }}
+                    {{ html()->select('edit_route_freedraw_options_weight', $polylineWeights, $_COOKIE['polyline_default_weight'] ?? 3)->id('edit_route_freedraw_options_weight')->class('form-control selectpicker') }}
                 </div>
             </div>
             <div class="row">

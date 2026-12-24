@@ -56,23 +56,6 @@ describe('Polygon', () => {
         expect(polygon.layer.options.maxVertices).toBe(100);
     });
 
-    it.each([
-        ['0', 1],
-        ['4', 4],
-        [undefined, 3],
-    ])('getPolylineWeightDefault_givenLineWeightSetting%s_returns%i', (setting, expected) => {
-        // Arrange
-        const originalDefaultWeight = c.map.polyline.defaultWeight;
-        c.map.polyline.defaultWeight = setting;
-
-        // Act
-        const weight = buildPolygon(L.polygon(TRIANGLE))._getPolylineWeightDefault();
-
-        // Assert
-        c.map.polyline.defaultWeight = originalDefaultWeight;
-        expect(weight).toBe(expected);
-    });
-
     it('isAnimatable_givenPolygon_returnsFalse', () => {
         // Arrange, Act, Assert
         expect(buildPolygon(L.polygon(TRIANGLE))._isAnimatable()).toBe(false);

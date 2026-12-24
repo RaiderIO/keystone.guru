@@ -33,6 +33,10 @@ class Polyline extends Model implements HasVerticesInterface, ConvertsVerticesIn
     /** The vertices_json TEXT column holds 65,535 bytes, and the JSON of coordinates is plain ASCII. */
     public const int VERTICES_JSON_MAX_LENGTH = 65535;
 
+    /** Must match minWeight and maxWeight of c.map.polyline */
+    public const int WEIGHT_MIN = 1;
+    public const int WEIGHT_MAX = 5;
+
     public $timestamps = false;
 
     public $visible = [

@@ -17,15 +17,10 @@ export class SettingsTabMap extends SettingsTab {
 
         // Setup line weight
         $('#edit_route_freedraw_options_weight').bind('change', function () {
-            let weight = $('#edit_route_freedraw_options_weight :selected').val() as string;
-
-            c.map.polyline.defaultWeight = weight;
-
-            Cookies.set('polyline_default_weight', weight, cookieDefaultAttributes);
+            Cookies.set('polyline_default_weight', $(this).val() as string, cookieDefaultAttributes);
 
             getState().getDungeonMap().refreshPather();
-        })// -1 for value to index conversion
-            .val(c.map.polyline.defaultWeight);
+        }).val(c.map.polyline.defaultWeight());
 
         // Setup polygon fill opacity
         $('#edit_route_polygon_options_fill_opacity').on('change', function () {
