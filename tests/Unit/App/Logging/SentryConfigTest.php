@@ -5,6 +5,7 @@ namespace Tests\Unit\App\Logging;
 use App\Logging\Sentry\BeforeSend;
 use App\Logging\Sentry\ExceptionLevelOverride;
 use App\Logging\Sentry\ScheduledCommandFingerprint;
+use App\Logging\Sentry\SensitiveDataScrubber;
 use App\Service\CombatLog\Exceptions\CombatLogSegmentDownloadFailedException;
 use Closure;
 use Exception;
@@ -264,5 +265,20 @@ final class SentryConfigTest extends PublicTestCase
 
         // Assert
         self::assertSame(config('sentry.before_send'), $options->getBeforeSendCallback());
+    }
+
+    #[Test]
+    public function beforeSendTransaction_givenTheConfig_isSerializableAndAcceptedBySentryOptions(): void
+    {
+        // Act
+        $beforeSendTransaction = config('sentry.before_send_transaction');
+
+        // Assert
+        self::assertSame([SensitiveDataScrubber::class, 'apply'], $beforeSendTransaction);
+        self::assertSame($beforeSendTransaction, eval(sprintf('return %s;', var_export($beforeSendTransaction, true))));
+        self::assertSame(
+            $beforeSendTransaction,
+            new Options(['before_send_transaction' => $beforeSendTransaction])->getBeforeSendTransactionCallback(),
+        );
     }
 }
