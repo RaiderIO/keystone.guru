@@ -3,13 +3,16 @@
 namespace Tests\Feature\App\Logic\MapContext;
 
 use App\Models\Dungeon;
+use App\Models\DungeonKey;
 use App\Models\DungeonStart;
 use App\Models\DungeonTransport;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MapFacadeStyle;
+use App\Models\Season;
 use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\Season\Dtos\SeasonWeek;
+use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Database\Factories\FloorFactory;
 use Illuminate\Support\Facades\Cache;
@@ -105,6 +108,32 @@ final class MapContextDungeonExploreTest extends PublicTestCase
 
         // Assert
         $this->assertSame($expected, $seasonWeeks);
+    }
+
+    #[Test]
+    public function toArray_givenAnEarlierSeason_exposesTheWeeksAndAffixesOfThatSeason(): void
+    {
+        // Arrange
+        $seasonService  = app(SeasonServiceInterface::class);
+        $region         = GameServerRegion::getDefaultRegion();
+        $dungeon        = Dungeon::query()->where('key', DungeonKey::ARA_KARA_CITY_OF_ECHOES->value)->firstOrFail();
+        $mappingVersion = $dungeon->getCurrentMappingVersionOrFail();
+        $season         = Season::query()->findOrFail(Season::SEASON_TWW_S1);
+
+        // Act
+        $result = app(MapContextServiceInterface::class)
+            ->createMapContextDungeonExplore($dungeon, $mappingVersion, MapFacadeStyle::SplitFloors, $region, season: $season)
+            ->toArray();
+
+        // Assert
+        $this->assertSame(
+            $seasonService->getSeasonWeeks($season, $region)->map(static fn(SeasonWeek $seasonWeek): int => $seasonWeek->period)->values()->all(),
+            array_column($result['seasonWeeks'], 'period'),
+        );
+        $this->assertSame(
+            app(SeasonAffixGroupServiceInterface::class)->getFeaturedAffixes($season)->pluck('id')->all(),
+            array_column($result['featuredAffixes']->toArray(), 'id'),
+        );
     }
 
     /**

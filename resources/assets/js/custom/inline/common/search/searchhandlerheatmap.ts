@@ -21,7 +21,8 @@ export class SearchHandlerHeatmap extends SearchHandler {
                 } else if (json === null || json.hasOwnProperty('message')) {
                     template = Handlebars.templates['map_heatmapsearch_error_loading_data'];
                     if (json !== null && json.hasOwnProperty('message') && json.message === 'Invalid response from Raider.IO API') {
-                        data.error = lang.get('js.too_much_data_label');
+                        // Raider.IO answers a season it has no data of with the same error as a search over too many runs
+                        data.error = lang.get(this.isPastSeason ? 'js.no_data_for_season_label' : 'js.too_much_data_label');
                     } else {
                         data.error = lang.get('js.error_loading_data_label');
                     }

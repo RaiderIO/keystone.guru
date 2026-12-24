@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dungeon;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Heatmap\HeatmapEmbedUrlFormRequest;
 use App\Http\Requests\Heatmap\HeatmapUrlFormRequest;
+use App\Models\Affix;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\GameServerRegion;
@@ -17,6 +18,8 @@ use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\Floor\FloorResolutionServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
+use App\Service\Mapping\MappingServiceInterface;
+use App\Service\Season\Dtos\WeeklyAffixGroup;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\View\RequestViewContextInterface;
@@ -24,6 +27,7 @@ use Auth;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 
 class DungeonHeatmapController extends Controller
@@ -88,26 +92,28 @@ class DungeonHeatmapController extends Controller
 
     public function viewDungeon(
         SeasonServiceInterface          $seasonService,
-        Request                         $request,
+        MappingServiceInterface         $mappingService,
+        HeatmapUrlFormRequest           $request,
         FloorResolutionServiceInterface $floorResolutionService,
         GameVersion                     $gameVersion,
         Dungeon                         $dungeon,
     ): RedirectResponse {
-        $currentMappingVersion = $dungeon->getCurrentMappingVersionForGameVersion($gameVersion);
+        $season         = $this->resolveSeason($request, $seasonService, $dungeon);
+        $mappingVersion = $this->resolveMappingVersion($mappingService, $gameVersion, $dungeon, $season);
 
-        $redirect = $this->guardAgainstInvalidAccess($gameVersion, $dungeon, $currentMappingVersion, $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user())));
+        $redirect = $this->guardAgainstInvalidAccess($gameVersion, $dungeon, $mappingVersion, $season);
         if ($redirect instanceof RedirectResponse) {
             return $redirect;
         }
 
-        /** @var MappingVersion $currentMappingVersion guardAgainstInvalidAccess() rejects a missing mapping version */
-        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeon, $currentMappingVersion, app(RequestViewContextInterface::class)->getMapFacadeStyle());
+        /** @var MappingVersion $mappingVersion guardAgainstInvalidAccess() rejects a missing mapping version */
+        $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeon, $mappingVersion, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         return redirect()->route('dungeon.heatmap.gameversion.view.floor', [
             'gameVersion' => $gameVersion,
             'dungeon'     => $dungeon,
             'floorIndex'  => $defaultFloor->index,
-        ]);
+        ] + $request->validated());
     }
 
     public function viewDungeonFloorMechagonWorkshopCorrection(
@@ -126,25 +132,23 @@ class DungeonHeatmapController extends Controller
         MapContextServiceInterface       $mapContextService,
         SeasonServiceInterface           $seasonService,
         SeasonAffixGroupServiceInterface $seasonAffixGroupService,
+        MappingServiceInterface          $mappingService,
         DungeonServiceInterface          $dungeonService,
         FloorResolutionServiceInterface  $floorResolutionService,
         GameVersion                      $gameVersion,
         Dungeon                          $dungeon,
         string                           $floorIndex = '1',
     ): View|RedirectResponse {
-        $currentMappingVersion = $dungeon->loadMappingVersions()->getCurrentMappingVersionForGameVersion($gameVersion);
+        $season         = $this->resolveSeason($request, $seasonService, $dungeon);
+        $mappingVersion = $this->resolveMappingVersion($mappingService, $gameVersion, $dungeon, $season);
 
-        $seasonString     = $request->get('season');
-        $mostRecentSeason = $seasonService->getSeasonFromShortString($seasonString) ??
-            $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user()));
-
-        $redirect = $this->guardAgainstInvalidAccess($gameVersion, $dungeon, $currentMappingVersion, $mostRecentSeason);
+        $redirect = $this->guardAgainstInvalidAccess($gameVersion, $dungeon, $mappingVersion, $season);
         if ($redirect instanceof RedirectResponse) {
             return $redirect;
         }
 
-        /** @var MappingVersion $currentMappingVersion guardAgainstInvalidAccess() rejects a missing mapping version */
-        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $currentMappingVersion, $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
+        /** @var MappingVersion $mappingVersion guardAgainstInvalidAccess() rejects a missing mapping version */
+        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $mappingVersion, $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         if (!$resolvedFloor->isCanonical) {
             return redirect()->route('dungeon.heatmap.gameversion.view.floor', [
@@ -162,17 +166,14 @@ class DungeonHeatmapController extends Controller
 
             $dungeonService->setDungeonContext($dungeon, $user, app(GuestContext::class));
 
-            return view('dungeon.heatmap.gameversion.view', array_merge($this->getFilterSettings($mostRecentSeason), [
-                'gameVersion'             => $gameVersion,
-                'mappingVersion'          => $currentMappingVersion,
-                'season'                  => $mostRecentSeason,
-                'dungeon'                 => $dungeon,
-                'floor'                   => $floor,
-                'title'                   => __($dungeon->name),
-                'mapContext'              => $mapContextService->createMapContextDungeonExplore($dungeon, $currentMappingVersion, app(RequestViewContextInterface::class)->getMapFacadeStyle(), GameServerRegion::getUserOrDefaultRegion($request->user())),
-                'seasonWeeklyAffixGroups' => $dungeon->hasMappingVersionWithSeasons() && $mostRecentSeason !== null ?
-                    $seasonAffixGroupService->getWeeklyAffixGroupsSinceStart($mostRecentSeason, GameServerRegion::getUserOrDefaultRegion($request->user())) :
-                    collect(),
+            return view('dungeon.heatmap.gameversion.view', array_merge($this->getFilterSettings($season), $this->getSeasonViewData($request, $seasonService, $seasonAffixGroupService, $dungeon, $season), [
+                'gameVersion'         => $gameVersion,
+                'mappingVersion'      => $mappingVersion,
+                'requestedSeason'     => $request->getSeason(),
+                'dungeon'             => $dungeon,
+                'floor'               => $floor,
+                'title'               => __($dungeon->name),
+                'mapContext'          => $mapContextService->createMapContextDungeonExplore($dungeon, $mappingVersion, app(RequestViewContextInterface::class)->getMapFacadeStyle(), GameServerRegion::getUserOrDefaultRegion($request->user()), season: $season),
                 'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($gameVersion, GameServerRegion::getUserOrDefaultRegion($request->user()))->filter(fn(Dungeon $dungeon) => $dungeon->heatmap_enabled),
             ]));
         }
@@ -194,12 +195,14 @@ class DungeonHeatmapController extends Controller
         MapContextServiceInterface       $mapContextService,
         SeasonServiceInterface           $seasonService,
         SeasonAffixGroupServiceInterface $seasonAffixGroupService,
+        MappingServiceInterface          $mappingService,
         FloorResolutionServiceInterface  $floorResolutionService,
         GameVersion                      $gameVersion,
         Dungeon                          $dungeon,
         string                           $floorIndex = '1',
     ): View|RedirectResponse {
-        $currentMappingVersion = $dungeon->loadMappingVersions()->getCurrentMappingVersionForGameVersion($gameVersion);
+        $season         = $this->resolveSeason($request, $seasonService, $dungeon);
+        $mappingVersion = $this->resolveMappingVersion($mappingService, $gameVersion, $dungeon, $season);
 
         // Applied before the guard so the "unsupported" view honors the embed's requested locale too
         $locale = $request->get('locale', App::getLocale());
@@ -207,17 +210,17 @@ class DungeonHeatmapController extends Controller
             config('language.short_to_long')[$locale] ?? $locale,
         );
 
-        $unsupported = $this->guardAgainstInvalidAccess($gameVersion, $dungeon, $currentMappingVersion, $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user())), embed: true);
+        $unsupported = $this->guardAgainstInvalidAccess($gameVersion, $dungeon, $mappingVersion, $season, embed: true);
         if ($unsupported !== null) {
             return $unsupported;
         }
 
-        /** @var MappingVersion $currentMappingVersion guardAgainstInvalidAccess() rejects a missing mapping version */
+        /** @var MappingVersion $mappingVersion guardAgainstInvalidAccess() rejects a missing mapping version */
         // Ensure that app(RequestViewContextInterface::class)->getMapFacadeStyle() returns the wanted map facade style
         $mapFacadeStyle = $request->enum('mapFacadeStyle', MapFacadeStyle::class) ?? app(RequestViewContextInterface::class)->getMapFacadeStyle();
         app(RequestViewContextInterface::class)->forceMapFacadeStyle($mapFacadeStyle);
 
-        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $currentMappingVersion, $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
+        $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeon, $mappingVersion, $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         $validated = $request->validated();
 
@@ -253,28 +256,22 @@ class DungeonHeatmapController extends Controller
             $validated['defaultZoom'],
         );
 
-        $mostRecentSeason = $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user()));
-
         $heatmapActive = $dungeon->heatmap_enabled || isset($validated['token']);
 
         $dungeon->trackPageView($request->user(), $request->session()->getId(), Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON_HEATMAP_EMBED);
 
-        return view('dungeon.heatmap.gameversion.embed', array_merge($this->getFilterSettings($mostRecentSeason), [
-            'gameVersion'             => $gameVersion,
-            'mappingVersion'          => $currentMappingVersion,
-            'season'                  => $mostRecentSeason,
-            'dungeon'                 => $dungeon,
-            'floor'                   => $floor,
-            'title'                   => __($dungeon->name),
-            'mapFacadeStyle'          => $mapFacadeStyle,
-            'mapContext'              => $mapContextService->createMapContextDungeonExplore($dungeon, $currentMappingVersion, $mapFacadeStyle, GameServerRegion::getUserOrDefaultRegion($request->user())),
-            'showHeatmapSearch'       => $heatmapActive,
-            'seasonWeeklyAffixGroups' => $dungeon->hasMappingVersionWithSeasons() && $mostRecentSeason !== null ?
-                $seasonAffixGroupService->getWeeklyAffixGroupsSinceStart($mostRecentSeason, GameServerRegion::getUserOrDefaultRegion($request->user())) :
-                collect(),
-            'parameters'   => $validated,
-            'defaultZoom'  => $defaultZoom,
-            'embedOptions' => [
+        return view('dungeon.heatmap.gameversion.embed', array_merge($this->getFilterSettings($season), $this->getSeasonViewData($request, $seasonService, $seasonAffixGroupService, $dungeon, $season), [
+            'gameVersion'       => $gameVersion,
+            'mappingVersion'    => $mappingVersion,
+            'dungeon'           => $dungeon,
+            'floor'             => $floor,
+            'title'             => __($dungeon->name),
+            'mapFacadeStyle'    => $mapFacadeStyle,
+            'mapContext'        => $mapContextService->createMapContextDungeonExplore($dungeon, $mappingVersion, $mapFacadeStyle, GameServerRegion::getUserOrDefaultRegion($request->user()), season: $season),
+            'showHeatmapSearch' => $heatmapActive,
+            'parameters'        => $validated,
+            'defaultZoom'       => $defaultZoom,
+            'embedOptions'      => [
                 'style'                 => $style,
                 'headerBackgroundColor' => $headerBackgroundColor,
                 'mapBackgroundColor'    => $mapBackgroundColor,
@@ -290,6 +287,50 @@ class DungeonHeatmapController extends Controller
                 ],
             ],
         ]));
+    }
+
+    /**
+     * The season the page is about: the one in the URL, else the one the dungeon is in now.
+     */
+    private function resolveSeason(HeatmapUrlFormRequest $request, SeasonServiceInterface $seasonService, Dungeon $dungeon): ?Season
+    {
+        return $request->getSeason()
+            ?? $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user()));
+    }
+
+    private function resolveMappingVersion(MappingServiceInterface $mappingService, GameVersion $gameVersion, Dungeon $dungeon, ?Season $season): ?MappingVersion
+    {
+        $currentMappingVersion = $dungeon->loadMappingVersions()->getCurrentMappingVersionForGameVersion($gameVersion);
+
+        return $currentMappingVersion === null || $season === null
+            ? $currentMappingVersion
+            : $mappingService->getMappingVersionForSeason($season, $currentMappingVersion);
+    }
+
+    /**
+     * @return array{season: Season|null, heatmapSeasons: Collection<int, Season>, featuredAffixes: Collection<int, Affix>, seasonWeeklyAffixGroups: Collection<int, WeeklyAffixGroup>}
+     */
+    private function getSeasonViewData(
+        HeatmapUrlFormRequest            $request,
+        SeasonServiceInterface           $seasonService,
+        SeasonAffixGroupServiceInterface $seasonAffixGroupService,
+        Dungeon                          $dungeon,
+        ?Season                          $season,
+    ): array {
+        $heatmapSeasons = $seasonService->getHeatmapSeasonsForDungeon($dungeon);
+        // A link can name a season that is not offered; without it the select would show another season than the page does
+        if ($request->getSeason() !== null && !$heatmapSeasons->contains('id', $request->getSeason()->id)) {
+            $heatmapSeasons = $heatmapSeasons->push($request->getSeason())->sortByDesc('start')->values();
+        }
+
+        return [
+            'season'                  => $season,
+            'heatmapSeasons'          => $heatmapSeasons,
+            'featuredAffixes'         => $season === null ? collect() : $seasonAffixGroupService->getFeaturedAffixes($season),
+            'seasonWeeklyAffixGroups' => $season !== null && $dungeon->hasMappingVersionWithSeasons() ?
+                $seasonAffixGroupService->getWeeklyAffixGroupsSinceStart($season, GameServerRegion::getUserOrDefaultRegion($request->user())) :
+                collect(),
+        ];
     }
 
     /**

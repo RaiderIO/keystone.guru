@@ -112,6 +112,7 @@ const OPTIONS = {
     filterSpecializationsPlayerDeathsContainerSelector: '#filter_specializations_player_deaths_container',
     filterSpecializationsPlayerDeathsSelector: '#filter_specializations_player_deaths',
     filterKeyLevelSelector: '#filter_key_level',
+    filterSeasonSelector: '#filter_season',
     keyLevelMin: KEY_LEVEL_MIN,
     keyLevelMax: KEY_LEVEL_MAX,
 };
@@ -151,6 +152,11 @@ function buildSidebarDom() {
             <input type="radio" name="region" class="btn-check world" value="world" checked>
             <input type="radio" name="region" class="btn-check us" value="us">
         </div>
+
+        <select id="filter_season">
+            <option value="season-tww-3" selected>The War Within Season 3</option>
+            <option value="season-tww-1">The War Within Season 1</option>
+        </select>
 
         <input type="text" id="filter_key_level" value="${KEY_LEVEL_MIN};${KEY_LEVEL_MAX}">
     `;
@@ -440,5 +446,42 @@ describe('CommonMapsHeatmapSearchSidebar - preserving embed params in the URL', 
         expect(Object.fromEntries(new URLSearchParams(pushedUrl))).toEqual({type: COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_DEATH, region: 'world'});
         expect(writtenParams()).not.toHaveProperty('minMythicLevel');
         expect(writtenParams()).not.toHaveProperty('maxMythicLevel');
+    });
+});
+
+describe('CommonMapsHeatmapSearchSidebar - season', () => {
+    test('changeSeason_givenFiltersInUrl_opensThePageOfThatSeasonWithoutTheSeasonsOwnFilters', () => {
+        // Arrange
+        const sidebar = activateSidebar(`?type=${COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_DEATH}&region=us&defaultZoom=2&season=season-tww-3`);
+        const query = new URLSearchParams(window.location.search);
+        ['minPeriod', 'maxPeriod', 'includeAffixIds', 'excludeAffixIds', 'minItemLevel', 'maxItemLevel'].forEach((name) => query.set(name, '9'));
+        window.history.replaceState({}, '', `?${query}`);
+        const navigateTo = vi.spyOn(sidebar, '_navigateTo').mockImplementation(() => {});
+
+        // Act
+        $('#filter_season').val('season-tww-1').trigger('change');
+
+        // Assert
+        expect(navigateTo).toHaveBeenCalledTimes(1);
+        const url = new URL(navigateTo.mock.calls[0][0]);
+        expect(url.pathname).toBe(window.location.pathname);
+        expect(Object.fromEntries(url.searchParams)).toEqual({
+            type: COMBAT_LOG_EVENT_EVENT_TYPE_PLAYER_DEATH,
+            region: 'us',
+            defaultZoom: '2',
+            season: 'season-tww-1',
+        });
+    });
+
+    test('activate_givenSeasonInUrl_searchesThatSeason', () => {
+        // Arrange
+        searchSpy.mockClear();
+
+        // Act
+        activateSidebar('?season=season-tww-1', {passThroughEverything: true});
+
+        // Assert
+        expect(searchSpy).toHaveBeenCalledTimes(1);
+        expect(searchSpy.mock.calls[0][0].params.season).toBe('season-tww-1');
     });
 });

@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Affix;
-use App\Models\AffixGroup\AffixGroup;
 use App\Models\CharacterClass;
 use App\Models\CharacterClassSpecialization;
 use App\Models\CombatLog\CombatLogEventDataType;
@@ -12,6 +11,7 @@ use App\Models\Laratrust\Role;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Season;
 use App\Models\Spell\Spell;
+use App\Service\RaiderIO\RaiderIOSeasonSlug;
 use App\Service\Season\Dtos\WeeklyAffixGroup;
 use Illuminate\Support\Collection;
 
@@ -28,8 +28,8 @@ use Illuminate\Support\Collection;
  * @var integer|null                                    $defaultState
  * @var bool                                            $hideOnMove
  * @var bool                                            $showAllEnabled
- * @var Collection<string, Collection<int, AffixGroup>> $allAffixGroupsByActiveExpansion
- * @var Collection<string, Collection<int, Affix>>      $featuredAffixesByActiveExpansion
+ * @var Collection<int, Season>                         $heatmapSeasons
+ * @var Collection<int, Affix>                          $featuredAffixes
  * @var Collection<string, Collection<int, Spell>>      $selectableSpellsByCategory
  * @var int                                             $keyLevelMin
  * @var int                                             $keyLevelMax
@@ -54,10 +54,6 @@ $filterExpandedCookiePrefix = 'heatmap_search_expanded';
 $isHeatmapSearchSidebarDefaultVisible = $defaultState === 1;
 $hideOnMove                           ??= $isMobile;
 $showAds                              ??= true;
-/** @var Collection<int, AffixGroup> $affixGroups */
-$affixGroups = $allAffixGroupsByActiveExpansion->get($season->expansion->key);
-/** @var Collection<int, Affix> $featuredAffixes */
-$featuredAffixes = $featuredAffixesByActiveExpansion->get($season->expansion->key);
 
 $allRegions = $allRegions->sort(function (GameServerRegion $a, GameServerRegion $b) {
     // If one of them is "World", it comes first
@@ -106,6 +102,7 @@ $selectableSpellsByCategory = $selectableSpellsByCategory->mapWithKeys(static fn
     // If the sidebar is hidden from view, ignore all UI options and just show the map
     'passThroughEverything' => !$showSidebar,
     'showDataSourceSnackbar' => $showDataSourceSnackbar ?? true,
+    'isPastSeason' => $heatmapSeasons->isNotEmpty() && $heatmapSeasons->first()->id !== $season->id,
 
     'keyLevelMin' => $keyLevelMin,
     'keyLevelMax' => $keyLevelMax,
@@ -132,6 +129,7 @@ $selectableSpellsByCategory = $selectableSpellsByCategory->mapWithKeys(static fn
     'filterItemLevelSelector' => '#filter_item_level',
     'filterPlayerDeathsSelector' => '#filter_player_deaths',
     'filterAffixesSelector' => '.select_icon.class_icon.selectable',
+    'filterSeasonSelector' => '#filter_season',
     'filterWeeklyAffixGroupsSelector' => '#filter_weekly_affix_groups',
     'filterClassesSelector' => '#filter_classes',
     'filterSpecializationsSelector' => '#filter_specializations',
@@ -341,6 +339,27 @@ $selectableSpellsByCategory = $selectableSpellsByCategory->mapWithKeys(static fn
                     <input id="filter_duration" type="text" name="duration" value="{{ old('duration') }}"/>
                 @endcomponent
 
+                @if($heatmapSeasons->count() > 1 && $mappingVersion->gameVersion->has_seasons)
+                    @component('common.forms.labelinput', [
+                        'name' => 'filter_season',
+                        'label' => __('view_common.maps.controls.heatmapsearch.season'),
+                        'title' => __('view_common.maps.controls.heatmapsearch.season_title'),
+                    ])
+                        {{
+                            html()
+                            ->select(
+                                'filter_season',
+                                $heatmapSeasons->mapWithKeys(static fn(Season $heatmapSeason): array => [
+                                    RaiderIOSeasonSlug::forSeason($heatmapSeason) => $heatmapSeason->name_long,
+                                ]),
+                                RaiderIOSeasonSlug::forSeason($season),
+                            )
+                            ->id('filter_season')
+                            ->class('form-control selectpicker')
+                        }}
+                    @endcomponent
+                @endif
+
                 @component('common.forms.labelinput', [
                     'name' => 'weekly_affix_groups',
                     'label' => __('view_common.maps.controls.heatmapsearch.weekly_affix_groups'),
@@ -363,22 +382,6 @@ $selectableSpellsByCategory = $selectableSpellsByCategory->mapWithKeys(static fn
                 @endcomponent
 
                 @if($mappingVersion->gameVersion->has_seasons)
-                    {{--                    @component('common.forms.labelinput', ['key' => 'season', 'text' => __('view_common.maps.controls.heatmapsearch.season'), 'expanded' => $expandedAffixWeek])--}}
-                    {{--                        <div class="filter_affix">--}}
-                    {{--                            <div class="row">--}}
-                    {{--                                <div class="col">--}}
-                    {{--                                    {!! Form::select('filter_season[]',--}}
-                    {{--                                        $seasonWeeklyAffixGroups->mapWithKeys(function(WeeklyAffixGroup $seasonWeeklyAffixGroup){--}}
-                    {{--                                            return [$seasonWeeklyAffixGroup->week => $seasonWeeklyAffixGroup->affixGroup->text];--}}
-                    {{--                                        }), [],--}}
-                    {{--                                        ['id' => 'filter_season',--}}
-                    {{--                                        'class' => 'form-control affixselect selectpicker',--}}
-                    {{--                                        'title' => __('view_common.maps.controls.heatmapsearch.season_title')]) !!}--}}
-                    {{--                                </div>--}}
-                    {{--                            </div>--}}
-                    {{--                        </div>--}}
-                    {{--                    @endcomponent--}}
-
                     @component('common.forms.labelinput', [
                         'name' => 'affixes',
                         'label' => __('view_common.maps.controls.heatmapsearch.affixes'),

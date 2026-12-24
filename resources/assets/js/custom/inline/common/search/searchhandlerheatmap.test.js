@@ -28,6 +28,22 @@ describe('SearchHandlerHeatmap loaderFn', () => {
         expect(addSnackbar).toHaveBeenCalledWith('run count snackbar', {compact: true});
     });
 
+    it.each([
+        [true, 'js.no_data_for_season_label'],
+        [false, 'js.too_much_data_label'],
+    ])('loaderFn_givenRaiderIOHasNoAnswerAndIsPastSeason%s_shows_%s', (isPastSeason, expectedLabel) => {
+        // Arrange
+        const errorTemplate = vi.fn(() => 'error snackbar');
+        global.Handlebars.templates.map_heatmapsearch_error_loading_data = errorTemplate;
+        const searchHandler = new SearchHandlerHeatmap({isPastSeason: isPastSeason});
+
+        // Act
+        searchHandler.options.loaderFn(false, '{"message": "Invalid response from Raider.IO API"}', {});
+
+        // Assert
+        expect(errorTemplate).toHaveBeenCalledWith(expect.objectContaining({error: `${expectedLabel}:undefined`}));
+    });
+
     it('loaderFn_givenOnlyTheResponseText_parsesIt', () => {
         // Arrange
         const searchHandler = new SearchHandlerHeatmap({});

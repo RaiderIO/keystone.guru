@@ -2,6 +2,9 @@ import {COMBAT_LOG_EVENT_EVENT_TYPE_NPC_DEATH, COMBAT_LOG_EVENT_EVENT_TYPE_PLAYE
 import {SearchInlineHeatmapBase} from '../../base/searchinlineheatmapbase.ts';
 import type {HeatmapSearchBaseOptions} from '../../base/searchinlineheatmapbase.ts';
 
+/** The filters whose values only mean something within one season. */
+const SEASON_BOUND_PARAMS = ['minPeriod', 'maxPeriod', 'includeAffixIds', 'includeAffixIds[]', 'excludeAffixIds', 'minItemLevel', 'maxItemLevel'];
+
 export interface HeatmapSearchOptions extends HeatmapSearchBaseOptions {
     keyLevelMin: number;
     keyLevelMax: number;
@@ -23,6 +26,8 @@ export interface HeatmapSearchOptions extends HeatmapSearchBaseOptions {
     filterItemLevelSelector: string;
     filterPlayerDeathsSelector: string;
     filterAffixesSelector: string;
+    isPastSeason: boolean;
+    filterSeasonSelector: string;
     filterWeeklyAffixGroupsSelector: string;
     filterClassesSelector: string;
     filterSpecializationsSelector: string;
@@ -78,6 +83,32 @@ export class CommonMapsHeatmapSearchSidebar extends SearchInlineHeatmapBase<Heat
             'token': new SearchFilterPassThrough(),
             'season': new SearchFilterPassThrough(),
         };
+    }
+
+    activate() {
+        super.activate();
+
+        $(this.options.filterSeasonSelector).on('change', (event) => {
+            this._navigateTo(this._getSeasonUrl($(event.currentTarget).val() as string));
+        });
+    }
+
+    /**
+     * The server renders the map, the weeks and the affixes of a season, so another season is another page.
+     *
+     * @returns The current page for another season, with every filter that still applies.
+     */
+    protected _getSeasonUrl(season: string): string {
+        let url = new URL(window.location.href);
+
+        SEASON_BOUND_PARAMS.forEach((name) => url.searchParams.delete(name));
+        url.searchParams.set('season', season);
+
+        return url.toString();
+    }
+
+    protected _navigateTo(url: string) {
+        window.location.assign(url);
     }
 
     /**

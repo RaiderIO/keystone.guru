@@ -1,16 +1,19 @@
 <?php
 
 use App\Logic\MapContext\Map\MapContextBase;
+use App\Models\Affix;
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
+use App\Models\Season;
 use App\Service\Season\Dtos\WeeklyAffixGroup;
 use Illuminate\Support\Collection;
 
 /**
  * @var GameVersion                       $gameVersion
  * @var Dungeon                           $dungeon
+ * @var Season|null                       $season
  * @var Floor                             $floor
  * @var MappingVersion                    $mappingVersion
  * @var string                            $title
@@ -22,6 +25,8 @@ use Illuminate\Support\Collection;
  * @var int                               $itemLevelMax
  * @var int                               $playerDeathsMin
  * @var int                               $playerDeathsMax
+ * @var Collection<int, Season>           $heatmapSeasons
+ * @var Collection<int, Affix>            $featuredAffixes
  * @var Collection<int, WeeklyAffixGroup> $seasonWeeklyAffixGroups
  * @var array<string, mixed>              $embedOptions
  * @var array<string, mixed>              $parameters
@@ -96,6 +101,8 @@ $showHeader = !isset($embedOptions['show']['header']) || $embedOptions['show']['
                     'itemLevelMax' => $itemLevelMax,
                     'playerDeathsMin' => $playerDeathsMin,
                     'playerDeathsMax' => $playerDeathsMax,
+                    'heatmapSeasons' => $heatmapSeasons,
+                    'featuredAffixes' => $featuredAffixes,
                     'seasonWeeklyAffixGroups' => $seasonWeeklyAffixGroups,
                 ],
             ],

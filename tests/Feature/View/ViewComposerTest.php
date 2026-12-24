@@ -196,8 +196,7 @@ final class ViewComposerTest extends PublicTestCase
     public function heatmapSearchComposer_givenView_setsHeatmapKeys(): void
     {
         $this->assertComposerSetsKeys(HeatmapSearchComposer::class, 'common.maps.controls.heatmapsearch', [
-            'showAllEnabled', 'allAffixGroupsByActiveExpansion', 'featuredAffixesByActiveExpansion',
-            'characterClassSpecializations', 'characterClasses', 'selectableSpellsByCategory', 'allRegions',
+            'showAllEnabled', 'characterClassSpecializations', 'characterClasses', 'selectableSpellsByCategory', 'allRegions',
         ]);
     }
 

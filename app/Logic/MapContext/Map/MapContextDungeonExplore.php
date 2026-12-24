@@ -7,6 +7,7 @@ use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
+use App\Models\Season;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\DungeonStart\Dtos\DungeonStartNavigation;
@@ -40,6 +41,7 @@ class MapContextDungeonExplore extends MapContextMappingVersion
         private readonly GameServerRegion                           $region,
         private readonly ?GameVersion                               $navigationGameVersion = null,
         private readonly ?int                                       $focusedDungeonTransportId = null,
+        private readonly ?Season                                    $season = null,
     ) {
         parent::__construct($cacheService, $coordinatesService, $dungeon, $mappingVersion, $mapFacadeStyle);
     }
@@ -81,7 +83,7 @@ class MapContextDungeonExplore extends MapContextMappingVersion
     #[Override]
     public function toArray(): array
     {
-        $activeSeason = $this->seasonService->getActiveSeasonForDungeon($this->dungeon, $this->region);
+        $activeSeason = $this->season ?? $this->seasonService->getActiveSeasonForDungeon($this->dungeon, $this->region);
 
         return array_merge(parent::toArray(), [
             'featuredAffixes'            => $activeSeason == null ? [] : $this->seasonAffixGroupService->getFeaturedAffixes($activeSeason),
@@ -146,9 +148,8 @@ class MapContextDungeonExplore extends MapContextMappingVersion
 
     /**
      * The week index to keystone leaderboard period mapping the heatmap's week filter translates its selection
-     * with. Resolved against the most recent season rather than getActiveSeasonForDungeon(), because that is the season the
-     * week dropdown's options are built from - getActiveSeasonForDungeon() prefers an upcoming season, whose weeks are not
-     * in the dropdown at all.
+     * with. Without a season being viewed that is the most recent one rather than getActiveSeasonForDungeon(), which
+     * prefers an upcoming season that has no weeks yet.
      *
      * @return array<int, array{week: int, period: int, start: string}>
      */
@@ -156,7 +157,7 @@ class MapContextDungeonExplore extends MapContextMappingVersion
     {
         $region = $this->region;
 
-        $season = $this->seasonService->getMostRecentSeasonForDungeon($this->dungeon);
+        $season = $this->season ?? $this->seasonService->getMostRecentSeasonForDungeon($this->dungeon);
 
         if ($season === null) {
             return [];

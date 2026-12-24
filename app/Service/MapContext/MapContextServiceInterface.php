@@ -18,6 +18,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\LiveSession\LiveSession;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
+use App\Models\Season;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 use Illuminate\Support\Collection;
 
@@ -87,6 +88,7 @@ interface MapContextServiceInterface
      * @param GameVersion|null $navigationGameVersion     The game version being viewed, to make dungeon starts and
      *                                                    transports navigate between dungeons; null leaves them inert.
      * @param int|null         $focusedDungeonTransportId The transport to centre the map on once it has loaded.
+     * @param Season|null      $season                    The season being viewed; null for the one the dungeon is in now.
      */
     public function createMapContextDungeonExplore(
         Dungeon          $dungeon,
@@ -95,6 +97,7 @@ interface MapContextServiceInterface
         GameServerRegion $region,
         ?GameVersion     $navigationGameVersion = null,
         ?int             $focusedDungeonTransportId = null,
+        ?Season          $season = null,
     ): MapContextDungeonExplore;
 
     public function createMapContextMappingVersionEdit(

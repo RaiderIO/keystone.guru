@@ -5,6 +5,8 @@ export interface SearchHandlerOptions {
     offset?: number;
     limit?: number;
     showDataSourceSnackbar?: boolean;
+    /** Whether the page shows an earlier season than the dungeon's latest one. */
+    isPastSeason?: boolean;
 }
 
 export interface SearchHandlerSearchOptions {

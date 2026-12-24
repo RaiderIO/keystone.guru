@@ -723,6 +723,7 @@ return [
     'race_select'                                              => 'Race...',
     'week_label'                                               => 'Week',
     'too_much_data_label'                                      => 'Too much runs found - please further refine your search',
+    'no_data_for_season_label'                                 => 'There is no heatmap data for this season',
     'error_loading_data_label'                                 => 'Error loading data - please try again',
     'run_count_label'                                          => 'Showing data from :count runs',
     'search_results_label'                                     => 'Search results',

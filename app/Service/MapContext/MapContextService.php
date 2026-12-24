@@ -18,6 +18,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\LiveSession\LiveSession;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
+use App\Models\Season;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -166,6 +167,7 @@ readonly class MapContextService implements MapContextServiceInterface
         GameServerRegion $region,
         ?GameVersion     $navigationGameVersion = null,
         ?int             $focusedDungeonTransportId = null,
+        ?Season          $season = null,
     ): MapContextDungeonExplore {
         return new MapContextDungeonExplore(
             $this->cacheService,
@@ -180,6 +182,7 @@ readonly class MapContextService implements MapContextServiceInterface
             $region,
             $navigationGameVersion,
             $focusedDungeonTransportId,
+            $season,
         );
     }
 

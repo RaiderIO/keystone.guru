@@ -570,6 +570,8 @@ return [
                 'affixes'                => 'Affixes',
                 'affixes_title'          => 'Affixes',
                 'affixes_selected'       => '{0} affixes selected',
+                'season'                 => 'Season',
+                'season_title'           => 'Changing the season also changes the map, the weeks and the affixes to those of that season',
                 'weekly_affix_groups'    => 'Week',
                 'date_range'             => 'Date range',
                 'date_range_from'        => 'From',
