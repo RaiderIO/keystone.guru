@@ -51,6 +51,7 @@ export class SettingsTabRoute extends SettingsTab {
         this.vanityKeyField = null;
 
         this.partyChangedByUser = false;
+        this.teamChangedByUser = false;
     }
 
     activate() {
@@ -83,6 +84,13 @@ export class SettingsTabRoute extends SettingsTab {
             });
             $(this.options.undoPartySelector).on('click', () => {
                 this.partyChangedByUser = true;
+            });
+
+            // The select shows no team when the route is on a team of somebody else, which is not a choice to take it off
+            $(this.options.teamSelector).on('change', (changeEvent) => {
+                if (changeEvent.originalEvent) {
+                    this.teamChangedByUser = true;
+                }
             });
 
             // Save settings in the modal
@@ -118,7 +126,6 @@ export class SettingsTabRoute extends SettingsTab {
 
         /** @type {Object<string, any>} */
         let data = {
-            team_id: $(this.options.teamSelector).val(),
             dungeon_route_title: $(this.options.titleSelector).val(),
             dungeon_route_description: c.map.sanitizeText($(this.options.descriptionSelector).val()),
             dungeon_route_level: $(this.options.levelSelector).val(),
@@ -131,6 +138,8 @@ export class SettingsTabRoute extends SettingsTab {
             demo: $(this.options.demoSelector).is(':checked') && isUserAdmin ? 1 : 0,
             route_select_affixes: $(this.options.affixesSelector).val(),
             _method: 'PATCH',
+            // Left out, the server keeps the team the route is on
+            ...(this.teamChangedByUser ? {team_id: $(this.options.teamSelector).val()} : {}),
             // Left out, the server keeps the party the route has
             ...(this.partyChangedByUser ? this._readParty() : {}),
         };

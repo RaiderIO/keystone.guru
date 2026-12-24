@@ -156,22 +156,6 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
         expect(sent).not.toHaveProperty('dungeon_start_id');
     });
 
-    test('_saveRouteSettings_givenNoTeamChosen_sendsThatChoice', () => {
-        // Arrange
-        document.body.insertAdjacentHTML('beforeend', `
-            <select id="${SETTINGS}team_id_select"><option value="-1" selected></option><option value="5"></option></select>`);
-        let sent = null;
-        globalThis.$.ajax = (options) => {
-            sent = options.data;
-        };
-
-        // Act
-        new SettingsTabRoute(buildOptions())._saveRouteSettings();
-
-        // Assert
-        expect(sent).toMatchObject({team_id: '-1'});
-    });
-
     /**
      * @param {string} html The select under test.
      * @returns {Object} What a save sends.
@@ -187,6 +171,54 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
 
         return sent;
     }
+
+    describe('the team', () => {
+        const TEAMS = `<select id="${SETTINGS}team_id_select"><option value="-1" selected></option><option value="5"></option></select>`;
+
+        /**
+         * @param {function(HTMLSelectElement): void} act
+         * @returns {Object} What a save sends after it.
+         */
+        function sentAfter(act) {
+            document.body.insertAdjacentHTML('beforeend', TEAMS);
+            let sent = null;
+            globalThis.$.ajax = (options) => {
+                sent = options.data;
+            };
+            globalThis.$.fn.rangeSlider = function () {
+                return this;
+            };
+            const tab = new SettingsTabRoute(buildOptions());
+            tab.activate();
+
+            act(/** @type {HTMLSelectElement} */ (document.getElementById(`${SETTINGS}team_id_select`)));
+            tab._saveRouteSettings();
+
+            return sent;
+        }
+
+        function choose(select, value) {
+            select.value = value;
+            select.dispatchEvent(new Event('change', {bubbles: true}));
+        }
+
+        test('_saveRouteSettings_givenAnUntouchedTeam_leavesItOut', () => {
+            // Act - a refresh of the select pickers triggers through jQuery
+            const sent = sentAfter((select) => $(select).trigger('change'));
+
+            // Assert
+            expect(sent).toMatchObject({dungeon_route_title: 'Old title'});
+            expect(sent).not.toHaveProperty('team_id');
+        });
+
+        test.each([['ATeam', ['5'], '5'], ['NoTeam', ['5', '-1'], '-1']])('_saveRouteSettings_given%sChosen_sendsIt', (label, choices, expected) => {
+            // Act
+            const sent = sentAfter((select) => choices.forEach((value) => choose(select, value)));
+
+            // Assert
+            expect(sent).toMatchObject({team_id: expected});
+        });
+    });
 
     test('_saveRouteSettings_givenADifficulty_sendsIt', () => {
         // Arrange
