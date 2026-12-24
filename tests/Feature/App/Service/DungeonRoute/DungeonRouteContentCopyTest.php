@@ -17,6 +17,7 @@ use App\Models\DungeonRoute\DungeonRoutePlayerClass;
 use App\Models\DungeonRoute\DungeonRoutePlayerRace;
 use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
 use App\Models\Enemy;
+use App\Models\GameVersion\GameVersion;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
 use App\Models\KillZone\KillZoneSpell;
@@ -32,6 +33,7 @@ use App\Models\RaidMarker;
 use App\Models\RouteAttribute;
 use App\Models\Season;
 use App\Models\Spell\Spell;
+use App\Models\Team;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteServiceInterface;
@@ -39,6 +41,7 @@ use App\Service\DungeonRoute\DungeonRouteUpgradeDraftService;
 use App\Service\DungeonRoute\Logging\DungeonRouteUpgradeDraftServiceLoggingInterface;
 use App\Service\Mapping\MappingServiceInterface;
 use App\Service\MDT\MDTImportStringServiceInterface;
+use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
@@ -107,21 +110,26 @@ final class DungeonRouteContentCopyTest extends DungeonRouteSaveServiceTestCase
         'expires_at',
     ];
 
-    /** The tables holding what is on the map of a route and its settings; a copy of the route gets its own rows. */
-    private const array CONTENT_TABLES = [
+    /** The tables holding what is on the map of a route; a copy of the route and a route from a template get their own rows. */
+    private const array MAP_TABLES = [
         'arrows',
         'brushlines',
-        'dungeon_route_affix_groups',
-        'dungeon_route_attributes',
         'dungeon_route_enemy_raid_markers',
-        'dungeon_route_player_classes',
-        'dungeon_route_player_races',
-        'dungeon_route_player_specializations',
         'kill_zones',
         'map_icons',
         'map_texts',
         'paths',
         'polygons',
+    ];
+
+    /** With the settings of a route that have their own table, which a route from a template gets from the form instead. */
+    private const array CONTENT_TABLES = [
+        ...self::MAP_TABLES,
+        'dungeon_route_affix_groups',
+        'dungeon_route_attributes',
+        'dungeon_route_player_classes',
+        'dungeon_route_player_races',
+        'dungeon_route_player_specializations',
     ];
 
     /** What happened to one route, and what users did with it. */
@@ -195,7 +203,7 @@ final class DungeonRouteContentCopyTest extends DungeonRouteSaveServiceTestCase
         $this->assertEqualsCanonicalizing(
             [...self::CONTENT_TABLES, ...self::OTHER_TABLES],
             $routeTables,
-            'Is a new table part of the content of a route? Then add it to CONTENT_TABLES, and copy and delete its rows with those of the route.',
+            'Is a new table part of the content of a route? Then add it to MAP_TABLES or CONTENT_TABLES, and copy and delete its rows with those of the route.',
         );
         $this->assertEqualsCanonicalizing(
             [...self::KILL_ZONE_CONTENT_TABLES, ...self::KILL_ZONE_OTHER_TABLES],
@@ -258,6 +266,47 @@ final class DungeonRouteContentCopyTest extends DungeonRouteSaveServiceTestCase
         $this->assertSame($rowCounts, $rowCountsAfterApply, 'Applying a draft must leave no rows of the draft or of the replaced content');
     }
 
+    #[Test]
+    public function save_givenATemplateWithAllContentOnATeam_returnsARouteWithEverythingOnItsMap(): void
+    {
+        // Arrange
+        $template = $this->createRouteWithAllContent();
+        $team     = Team::create([
+            'public_key'  => Team::generateRandomPublicKey(),
+            'name'        => 'Route template test team',
+            'description' => 'Route template test team',
+            'invite_code' => Team::generateRandomPublicKey(12, 'invite_code'),
+        ]);
+        $this->cleanup[] = $team;
+        $this->cleanup[] = MapIcon::factory()->create([
+            'mapping_version_id' => null,
+            'dungeon_route_id'   => null,
+            'team_id'            => $team->id,
+            'floor_id'           => $template->routeMapIcons()->sole()->floor_id,
+            'comment'            => 'Only for the team',
+        ]);
+        // Only a route that is not teeming is a template for a new route
+        $template->update(['team_id' => $team->id, 'teeming' => 0]);
+        $content = $this->contentOf($template);
+
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
+        $seasonService->method('getUpcomingSeasonForDungeon')->willReturn(null);
+        $seasonService->method('getMostRecentSeasonForDungeon')->willReturn(null);
+        $newRoute        = new DungeonRoute();
+        $this->cleanup[] = $newRoute;
+
+        // Act
+        $this->buildService(seasonService: $seasonService, thumbnailService: $this->thumbnailServiceAllowingRefresh())
+            ->save($newRoute, ['dungeon_id' => $template->dungeon_id, 'template' => 1], User::findOrFail(1));
+
+        // Assert
+        $fromTemplate = array_flip(self::MAP_TABLES);
+        $this->assertSame(
+            array_intersect_key($content, $fromTemplate),
+            array_intersect_key($this->contentOf($newRoute), $fromTemplate),
+        );
+    }
+
     /**
      * Every content column and every content table of the route is filled, which is asserted here: a column left at its
      * default would be equal in every copy.
@@ -267,6 +316,10 @@ final class DungeonRouteContentCopyTest extends DungeonRouteSaveServiceTestCase
         /** @var Enemy $enemy */
         [$dungeon, $mappingVersion, $enemy] = $this->findDungeon(
             challengeMode: true,
+            gameVersion: GameVersion::getUserOrDefaultGameVersion(User::findOrFail(1)),
+            // The first example route of a dungeon is its template
+            constraint: static fn($query) => $query
+                ->whereDoesntHave('dungeonRoutes', static fn($query) => $query->where('demo', true)),
             resolve: static fn($dungeon, MappingVersion $mappingVersion): ?Enemy => $mappingVersion->enemies()
                 ->whereNotNull('mdt_id')
                 ->whereNull('teeming')
