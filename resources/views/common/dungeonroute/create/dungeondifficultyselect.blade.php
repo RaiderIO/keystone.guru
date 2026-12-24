@@ -29,6 +29,7 @@ $difficultyByDungeon = $allSpeedrunDungeons->mapWithKeys(fn(Dungeon $dungeon) =>
         'dungeonDifficultySelectContainerSelector' => sprintf('#%s_container', $id),
         'speedrunDungeonIds'                      => $allSpeedrunDungeons->pluck('id'),
         'difficultyByDungeon'                     => $difficultyByDungeon,
+        'selectedDungeonDifficulty'               => $dungeonroute === null ? null : (int)$dungeonroute->dungeon_difficulty,
     ],
 ])
 

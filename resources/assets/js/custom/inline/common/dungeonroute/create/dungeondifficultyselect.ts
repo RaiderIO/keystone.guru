@@ -6,6 +6,8 @@ export interface CommonDungeonrouteCreateDungeondifficultySelectOptions {
     dungeonDifficultySelectContainerSelector: string;
     speedrunDungeonIds: number[];
     difficultyByDungeon: Record<string, Record<string, boolean>>;
+    /** What the edited route has, 0 for none; null when creating one. */
+    selectedDungeonDifficulty: number | null;
 }
 
 export class CommonDungeonRouteCreateDungeonDifficultySelect extends InlineCode {
@@ -27,11 +29,18 @@ export class CommonDungeonRouteCreateDungeonDifficultySelect extends InlineCode 
                 let enabledDifficultyForDungeon = self.options.difficultyByDungeon[selectedDungeonId];
                 $dungeonDifficultySelect.find('option').remove();
 
+                let selectedDifficulty = self.options.selectedDungeonDifficulty;
+                if (selectedDifficulty !== null && !enabledDifficultyForDungeon[selectedDifficulty]) {
+                    // An existing route without a difficulty; the first option would pass for a choice
+                    $dungeonDifficultySelect.append(jQuery('<option>', {value: '', text: ''}));
+                }
+
                 for (let difficultyId in enabledDifficultyForDungeon) {
                     if (enabledDifficultyForDungeon[difficultyId]) {
                         $dungeonDifficultySelect.append(jQuery('<option>', {
                             value: difficultyId,
-                            text: lang.get(`dungeons.difficulty.${difficultyId}`)
+                            text: lang.get(`dungeons.difficulty.${difficultyId}`),
+                            selected: parseInt(difficultyId) === selectedDifficulty
                         }));
                     }
                 }

@@ -24,6 +24,7 @@ import {SettingsTab} from './settingstab.ts';
  * @property {string} attributesSelector
  * @property {string} seasonalIndexSelector
  * @property {string} dungeonStartSelector
+ * @property {string} dungeonDifficultySelector
  * @property {string} demoSelector
  * @property {string} affixesSelector
  * @property {string} factionSelector
@@ -124,6 +125,8 @@ export class SettingsTabRoute extends SettingsTab {
             attributes: $(this.options.attributesSelector).val(),
             seasonal_index: $(this.options.seasonalIndexSelector).val(),
             dungeon_start_id: $(this.options.dungeonStartSelector).val(),
+            // Empty while the route has no difficulty and none is chosen
+            dungeon_difficulty: $(this.options.dungeonDifficultySelector).val() || undefined,
             unlisted: 0,
             demo: $(this.options.demoSelector).is(':checked') && isUserAdmin ? 1 : 0,
             route_select_affixes: $(this.options.affixesSelector).val(),
@@ -168,12 +171,18 @@ export class SettingsTabRoute extends SettingsTab {
                     }
                 }
 
+                let mapContext = /** @type {MapContextDungeonRoute} */ (getState().getMapContext());
+
+                // The enemies and required NPCs on the map are those of the difficulty the page was loaded with
+                if (data.dungeon_difficulty !== undefined && parseInt(data.dungeon_difficulty) !== mapContext.getDungeonDifficulty()) {
+                    window.location.reload();
+                    return;
+                }
+
                 let $title = $('#route_title');
                 if ($title.length > 0) {
                     $title.text(json.title);
                 }
-
-                let mapContext = /** @type {MapContextDungeonRoute} */ (getState().getMapContext());
 
                 let $seasonalIndex = $(this.options.seasonalIndexSelector);
                 if ($seasonalIndex.length > 0) {

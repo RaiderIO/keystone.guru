@@ -3,6 +3,7 @@
 namespace Tests\Feature\View;
 
 use App\Models\Dungeon;
+use App\Models\DungeonDifficulty;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\Team;
@@ -34,22 +35,23 @@ final class DungeonRouteEditSettingsSelectorsTest extends PublicTestCase
         $dungeonRoute = null;
         $partySize    = config('keystoneguru.party_size');
         $expected     = [
-            'teamSelector'           => 1,
-            'titleSelector'          => 1,
-            'descriptionSelector'    => 1,
-            'vanityKeySelector'      => 1,
-            'levelSelector'          => 1,
-            'attributesSelector'     => 1,
-            'dungeonStartSelector'   => 1,
-            'demoSelector'           => 1,
-            'affixesSelector'        => 1,
-            'factionSelector'        => 1,
-            'classSelector'          => $partySize,
-            'specializationSelector' => $partySize,
-            'raceSelector'           => $partySize,
-            'undoPartySelector'      => 1,
-            'saveSelector'           => 1,
-            'savingSelector'         => 1,
+            'teamSelector'              => 1,
+            'titleSelector'             => 1,
+            'descriptionSelector'       => 1,
+            'vanityKeySelector'         => 1,
+            'levelSelector'             => 1,
+            'attributesSelector'        => 1,
+            'dungeonStartSelector'      => 1,
+            'dungeonDifficultySelector' => 1,
+            'demoSelector'              => 1,
+            'affixesSelector'           => 1,
+            'factionSelector'           => 1,
+            'classSelector'             => $partySize,
+            'specializationSelector'    => $partySize,
+            'raceSelector'              => $partySize,
+            'undoPartySelector'         => 1,
+            'saveSelector'              => 1,
+            'savingSelector'            => 1,
         ];
 
         try {
@@ -75,6 +77,7 @@ final class DungeonRouteEditSettingsSelectorsTest extends PublicTestCase
                 'dungeon_id'         => $dungeon->id,
                 'mapping_version_id' => $mappingVersion->id,
                 'expires_at'         => null,
+                'dungeon_difficulty' => DungeonDifficulty::TWENTY_FIVE_MAN->value,
             ]);
 
             // Act
@@ -104,6 +107,13 @@ final class DungeonRouteEditSettingsSelectorsTest extends PublicTestCase
                 $found[$option] = isset($options[$option]) ? $document->querySelectorAll($options[$option])->length : null;
             }
             $this->assertSame($expected, $found);
+
+            $difficultySelect = 'common/dungeonroute/create/dungeondifficultyselect';
+            $this->assertSame(
+                DungeonDifficulty::TWENTY_FIVE_MAN->value,
+                $this->findInlineOptions((string)$editPage->content(), $difficultySelect)['selectedDungeonDifficulty'] ?? null,
+            );
+            $this->assertNull($this->findInlineOptions((string)$createModal->content(), $difficultySelect)['selectedDungeonDifficulty']);
 
             foreach (['edit_route_settings_modal' => $editPage, 'create' => $createModal] as $formId => $response) {
                 $content = (string)$response->content();
