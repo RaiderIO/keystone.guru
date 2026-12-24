@@ -10,6 +10,7 @@ use App\Repositories\Interfaces\Patreon\PatreonAdFreeGiveawayRepositoryInterface
 use App\Service\Notification\AdFreeGiveaway\Logging\AdFreeGiveawayNotificationServiceLoggingInterface;
 use App\Service\Notification\NotificationServiceInterface;
 use Illuminate\Support\Carbon;
+use Throwable;
 
 class AdFreeGiveawayNotificationService implements AdFreeGiveawayNotificationServiceInterface
 {
@@ -30,17 +31,29 @@ class AdFreeGiveawayNotificationService implements AdFreeGiveawayNotificationSer
         $settledBefore = $now->copy()->subHours((int)config('keystoneguru.notifications.ad_free_giveaway_settle_hours'));
 
         $notifiedCount = 0;
+        $firstFailure  = null;
 
         try {
             $this->log->notifyChangesStart(giveawayCount: $giveaways->count(), activeCount: count($activeIds));
 
             foreach ($giveaways as $giveaway) {
-                if ($this->processGiveaway($giveaway, isset($activeIds[$giveaway->id]), $now, $settledBefore)) {
-                    $notifiedCount++;
+                try {
+                    if ($this->processGiveaway($giveaway, isset($activeIds[$giveaway->id]), $now, $settledBefore)) {
+                        $notifiedCount++;
+                    }
+                } catch (Throwable $throwable) {
+                    $firstFailure ??= $throwable;
+
+                    $this->log->notifyChangesGiveawayException(giveawayId: $giveaway->id, exception: $throwable);
                 }
             }
         } finally {
             $this->log->notifyChangesEnd();
+        }
+
+        // Thrown only after every other giveaway had its turn; the next run retries the failed one
+        if ($firstFailure !== null) {
+            throw $firstFailure;
         }
 
         return $notifiedCount;
@@ -69,8 +82,12 @@ class AdFreeGiveawayNotificationService implements AdFreeGiveawayNotificationSer
 
         $giveaway->loadMissing('receiver');
 
-        /** @var User $receiver */
-        $receiver     = $giveaway->receiver;
+        $receiver = $giveaway->receiver;
+        // The account can be deleted after the giveaways were loaded
+        if ($receiver === null) {
+            return false;
+        }
+
         $isNotifiable = !$this->isAdFreeAnotherWay($giveaway, $receiver, $isActive);
 
         if ($isNotifiable) {
