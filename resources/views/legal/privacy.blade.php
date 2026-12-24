@@ -58,8 +58,8 @@
         we store its Blizzard ID, name, realm, region, class, race, faction and level. We read these from Blizzard only
         when you link or refresh, and we do not store the access token Blizzard gives us for it.</p>
     <p>After linking and once a day, we send the name, realm and region of each linked character near the level cap to
-        Raider.IO, to look up its Mythic+ runs there. We store the highest key it timed in each dungeon and season, and
-        when.</p>
+        Raider.IO, to look up its Mythic+ runs there. Raider.IO may then add or update the character on its own site. We
+        store the highest key it timed in each dungeon and season, and when.</p>
     <p>Your characters are private, unless you choose one to show publicly. Linking is optional: unlinking your
         Battle.net account, or deleting your Keystone Guru account, permanently deletes all of this. If somebody else
         links the same Battle.net account, it moves to them.</p>
