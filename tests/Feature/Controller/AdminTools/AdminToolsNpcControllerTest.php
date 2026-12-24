@@ -8,18 +8,24 @@ use App\Models\Npc\Npc;
 use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcDungeon;
+use App\Models\Npc\NpcSpell;
 use App\Models\Npc\NpcType;
+use App\Models\Spell\SpellDungeon;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\CreatesNpc;
+use Tests\Fixtures\Traits\CreatesSpell;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Controller')]
 #[Group('AdminTools')]
 final class AdminToolsNpcControllerTest extends PublicTestCase
 {
+    use CreatesDungeon;
     use CreatesNpc;
+    use CreatesSpell;
 
     private const int ADMIN_USER_ID     = 1;
     private const int NON_ADMIN_USER_ID = 3;
@@ -183,6 +189,41 @@ final class AdminToolsNpcControllerTest extends PublicTestCase
         } finally {
             Npc::find(self::TEST_NPC_ID)?->delete();
             MappingChangeLog::query()->where('model_id', self::TEST_NPC_ID)->where('model_class', Npc::class)->delete();
+        }
+    }
+
+    #[Test]
+    public function manageSpellVisibility_givenNpcSpellMissingFromTheDungeonsSpells_showsTheNotFoundRow(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+
+        $dungeon      = $this->createDungeon();
+        $npc          = $this->createNpcInDatabase();
+        $listedSpell  = $this->createSpell(['name' => 'Test Spell Listed']);
+        $missingSpell = $this->createSpell(['name' => 'Test Spell Missing']);
+
+        try {
+            NpcDungeon::create(['npc_id' => $npc->id, 'dungeon_id' => $dungeon->id]);
+            NpcSpell::create(['npc_id' => $npc->id, 'spell_id' => $listedSpell->id]);
+            NpcSpell::create(['npc_id' => $npc->id, 'spell_id' => $missingSpell->id]);
+            SpellDungeon::create(['spell_id' => $listedSpell->id, 'dungeon_id' => $dungeon->id]);
+
+            // Act
+            $response = $this->get(route('admin.tools.npc.managespellvisibility', ['dungeon' => $dungeon]));
+
+            // Assert
+            $response->assertOk();
+            $response->assertSeeTextInOrder([
+                __('view_admin.tools.npc.managespellvisibility.spell_not_found'),
+                sprintf('(%d)', $missingSpell->id),
+            ]);
+            $response->assertSee(sprintf('name="spell-%d"', $listedSpell->id), false);
+            $response->assertDontSee(sprintf('name="spell-%d"', $missingSpell->id), false);
+        } finally {
+            SpellDungeon::query()->where('spell_id', $listedSpell->id)->delete();
+            NpcSpell::query()->where('npc_id', $npc->id)->delete();
+            NpcDungeon::query()->where('npc_id', $npc->id)->delete();
         }
     }
 
