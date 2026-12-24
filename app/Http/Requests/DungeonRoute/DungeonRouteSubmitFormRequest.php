@@ -81,8 +81,7 @@ class DungeonRouteSubmitFormRequest extends FormRequest
                     ]),
                 ),
             ],
-            'teeming'  => 'nullable|int',
-            'template' => 'nullable|int',
+            'teeming' => 'nullable|int',
 
             'pull_gradient'              => 'nullable|string|max:2000',
             'pull_gradient_apply_always' => 'nullable|boolean',

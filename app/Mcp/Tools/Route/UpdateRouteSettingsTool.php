@@ -137,7 +137,7 @@ class UpdateRouteSettingsTool extends McpTool
 
         $validatedFormData = $this->validateWithFormRequest(AjaxDungeonRouteSubmitFormRequest::class, $user, $formData);
         // Never move the route to another team or flag it a demo from an AI client
-        unset($validatedFormData['team_id'], $validatedFormData['demo'], $validatedFormData['template']);
+        unset($validatedFormData['team_id'], $validatedFormData['demo']);
 
         $this->consumeRateLimit($user, 'edit_pull', (int)config('keystoneguru.api.mcp.edit_pull_per_hour'));
 
