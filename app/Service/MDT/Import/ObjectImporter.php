@@ -21,6 +21,7 @@ use App\Models\Polyline;
 use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\MDT\FacadeFloorHint;
 use App\Service\MDT\Import\Traits\NormalizesMdtColor;
 use App\Service\MDT\Logging\MDTImportStringServiceLoggingInterface;
 use App\Service\MDT\Models\ImportStringObjects;
@@ -76,6 +77,7 @@ class ObjectImporter
 
     public function __construct(
         private readonly CoordinatesServiceInterface            $coordinatesService,
+        private readonly FacadeFloorHint                        $facadeFloorHint,
         private readonly MDTImportStringServiceLoggingInterface $log,
     ) {
     }
@@ -178,7 +180,7 @@ class ObjectImporter
                     // Also, ignore lines which are less than 2 points, and those with uneven coordinates (malformed)
                     if ($lineCount >= 4 && $lineCount % 2 === 0) {
                         // Convert all the line points to LatLngs
-                        $latLngs = $this->convertLineToLatLngs($mappingVersion, $floor, $object['l']);
+                        $latLngs = $this->convertLineToLatLngs($mappingVersion, $floor, $object);
 
                         $isArrow = isset($object['t']) && $object['t'];
 
@@ -225,6 +227,7 @@ class ObjectImporter
                         $objectIndex,
                         $mappingVersion,
                         $floor,
+                        $object,
                         $details,
                         $assignNotesToPulls,
                         $spellIdsByName,
@@ -239,16 +242,17 @@ class ObjectImporter
     }
 
     /**
-     * Converts an MDT line (flat x, y pairs) to lat/lngs. On the facade, the first point that lands on a floor behind
-     * it decides the floor of the whole line, and every other point is converted onto that same floor - including the
-     * points before it, which would otherwise keep their facade coordinates. When no point lands on a floor, every
-     * point stays on the facade.
+     * Converts the line of an MDT object (flat x, y pairs) to lat/lngs. On the facade, the object's floor hint or else
+     * the first point that lands on a floor behind it decides the floor of the whole line, and every other point is
+     * converted onto that same floor - including the points before it, which would otherwise keep their facade
+     * coordinates. When no point lands on a floor, every point stays on the facade.
      *
-     * @param  array<int, mixed> $line
+     * @param  array<mixed> $object
      * @return list<LatLng>
      */
-    private function convertLineToLatLngs(MappingVersion $mappingVersion, Floor $floor, array $line): array
+    private function convertLineToLatLngs(MappingVersion $mappingVersion, Floor $floor, array $object): array
     {
+        $line       = $object['l'];
         $mapLatLngs = [];
         for ($i = 0; $i < count($line); $i += 2) {
             $mapLatLngs[] = Conversion::convertMDTCoordinateToLatLng(
@@ -264,7 +268,7 @@ class ObjectImporter
             return $mapLatLngs;
         }
 
-        $dominantFloor = null;
+        $dominantFloor = $this->facadeFloorHint->import($mappingVersion, $floor, $object, $line[0], $line[1]);
         $latLngs       = [];
         foreach ($mapLatLngs as $mapLatLng) {
             $latLng = $this->coordinatesService->convertFacadeMapLocationToMapLocation($mappingVersion, $mapLatLng, $dominantFloor);
@@ -416,6 +420,7 @@ class ObjectImporter
     }
 
     /**
+     * @param array<mixed>       $object
      * @param array<int, mixed>  $details
      * @param array<string, int> $spellIdsByName
      */
@@ -424,6 +429,7 @@ class ObjectImporter
         int                 $objectIndex,
         MappingVersion      $mappingVersion,
         Floor               $floor,
+        array               $object,
         array               $details,
         bool                $assignNotesToPulls,
         array               $spellIdsByName,
@@ -437,6 +443,7 @@ class ObjectImporter
             $latLng = $this->coordinatesService->convertFacadeMapLocationToMapLocation(
                 $mappingVersion,
                 $latLng,
+                $this->facadeFloorHint->import($mappingVersion, $floor, $object, $details[0], $details[1]),
             );
         }
 

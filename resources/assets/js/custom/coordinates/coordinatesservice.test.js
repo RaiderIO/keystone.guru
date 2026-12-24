@@ -350,6 +350,81 @@ describe('CoordinatesService.convertFacadeMapLocationToMapLocation', () => {
         // Assert
         expect(result.getFloor()).toBe(TARGET_FLOOR);
     });
+
+    test('convertFacadeMapLocationToMapLocation_givenForcedFloorAndPointInAnotherFloorsArea_usesTheForcedFloor', () => {
+        // Arrange
+        let otherFloor = Object.assign({}, TARGET_FLOOR, {id: 3, name: 'floor.other'});
+        let rightUnion = createFloorUnion({
+            id: 11,
+            target_floor_id: otherFloor.id,
+            target_floor: otherFloor,
+            lat: -192,
+            lng: 288,
+            floor_union_areas: [{
+                id: 101,
+                floor_union_id: 11,
+                vertices_json: JSON.stringify([
+                    {lat: -128, lng: 192},
+                    {lat: -128, lng: 384},
+                    {lat: -256, lng: 384},
+                    {lat: -256, lng: 192}
+                ])
+            }]
+        });
+        let coordinatesService = new CoordinatesService(createMapContext([createFloorUnion(), rightUnion], true, [FACADE_FLOOR, TARGET_FLOOR, otherFloor]));
+        // In the area of the first union
+        let latLng = new LatLng(-120, 180, FACADE_FLOOR);
+
+        // Act
+        let result = coordinatesService.convertFacadeMapLocationToMapLocation(latLng, otherFloor);
+
+        // Assert
+        expect(result.getFloor()).toBe(otherFloor);
+        expect(result.getLat()).toBeCloseTo(16, 9);
+        expect(result.getLng()).toBeCloseTo(-24, 9);
+    });
+
+    test('convertFacadeMapLocationToMapLocation_givenForcedFloorWithTwoUnions_usesTheOneWhoseAreaContainsThePoint', () => {
+        // Arrange
+        let rightUnion = createFloorUnion({
+            id: 11,
+            target_floor_id: TARGET_FLOOR.id,
+            target_floor: TARGET_FLOOR,
+            lat: -192,
+            lng: 288,
+            floor_union_areas: [{
+                id: 101,
+                floor_union_id: 11,
+                vertices_json: JSON.stringify([
+                    {lat: -128, lng: 192},
+                    {lat: -128, lng: 384},
+                    {lat: -256, lng: 384},
+                    {lat: -256, lng: 192}
+                ])
+            }]
+        });
+        let coordinatesService = new CoordinatesService(createMapContext([createFloorUnion(), rightUnion]));
+
+        // Act
+        let result = coordinatesService.convertFacadeMapLocationToMapLocation(new LatLng(-192, 288, FACADE_FLOOR), TARGET_FLOOR);
+
+        // Assert
+        expect(result.getFloor()).toBe(TARGET_FLOOR);
+        expect(result.getLat()).toBeCloseTo(-128, 9);
+        expect(result.getLng()).toBeCloseTo(192, 9);
+    });
+
+    test('convertFacadeMapLocationToMapLocation_givenForcedFloorWithoutUnion_usesTheAreas', () => {
+        // Arrange
+        let otherFloor = Object.assign({}, TARGET_FLOOR, {id: 3, name: 'floor.other'});
+        let coordinatesService = new CoordinatesService(createMapContext([createFloorUnion()], true, [FACADE_FLOOR, TARGET_FLOOR, otherFloor]));
+
+        // Act
+        let result = coordinatesService.convertFacadeMapLocationToMapLocation(new LatLng(-64, 96, FACADE_FLOOR), otherFloor);
+
+        // Assert
+        expect(result.getFloor()).toBe(TARGET_FLOOR);
+    });
 });
 
 describe('CoordinatesService.convertMapLocationToFacadeMapLocation', () => {
