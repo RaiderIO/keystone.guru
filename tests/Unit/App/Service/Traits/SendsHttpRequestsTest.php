@@ -134,6 +134,29 @@ final class SendsHttpRequestsTest extends PublicTestCase
     }
 
     #[Test]
+    public function httpSaveToFile_givenSameFileTwice_streamsToAFileOfItsOwnEachTime(): void
+    {
+        // Arrange
+        $filePath = $this->createFile();
+        $this->fakeAndRecordOptions();
+        $consumer = new SendsHttpRequestsConsumer();
+
+        try {
+            // Act
+            $consumer->httpSaveToFile(self::URL, $filePath);
+            $firstSink = $this->sentOptions['sink'];
+            $consumer->httpSaveToFile(self::URL, $filePath);
+            $secondSink = $this->sentOptions['sink'];
+
+            // Assert
+            $this->assertNotSame($firstSink, $secondSink);
+            $this->assertSame([dirname($filePath), dirname($filePath)], [dirname($firstSink), dirname($secondSink)]);
+        } finally {
+            File::delete($filePath);
+        }
+    }
+
+    #[Test]
     #[DataProvider('failedResponseProvider')]
     public function httpSaveToFile_givenFailure_returnsFalseAndKeepsTheFile(?int $status): void
     {

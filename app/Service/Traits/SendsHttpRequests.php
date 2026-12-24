@@ -5,6 +5,7 @@ namespace App\Service\Traits;
 use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -58,7 +59,8 @@ trait SendsHttpRequests
      */
     protected function httpSaveToFile(string $url, string $filePath, ?PendingRequest $request = null): bool
     {
-        $temporaryFilePath = sprintf('%s.download', $filePath);
+        // A name of its own, so two downloads to the same file cannot write to or remove each other's
+        $temporaryFilePath = sprintf('%s.%s.download', $filePath, Str::random(16));
 
         try {
             return ($request ?? $this->http())->sink($temporaryFilePath)->get($url)->successful()
