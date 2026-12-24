@@ -72,7 +72,7 @@ export interface KillZoneChangedPayload extends ModelChangedPayload {
     order_revision?: number | null;
 }
 
-/** Brushline, path, arrow and polygon changed events carry no model_data: the handler fetches it. */
+/** Brushline, path and arrow changed events carry no model_data: the handler fetches it. */
 export type PolylineChangedPayload = ModelChangedPayload<EchoPolylineModel, MessageCoordinate[]>;
 
 /** ModelDeletedEvent::broadcastWith() */
