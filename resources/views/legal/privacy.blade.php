@@ -60,9 +60,13 @@
     <p>After linking and once a day, we send the name, realm and region of each linked character near the level cap to
         Raider.IO, to look up its Mythic+ runs there. Raider.IO may then add or update the character on its own site. We
         store the highest key it timed in each dungeon and season, and when.</p>
-    <p>Your characters are private, unless you choose one to show publicly. Linking is optional: unlinking your
-        Battle.net account, or deleting your Keystone Guru account, permanently deletes all of this. If somebody else
-        links the same Battle.net account, it moves to them.</p>
+    <p>Others only see the name of a character if you choose to show it publicly. Your creator card and profile can then
+        show its name, class color and highest timed key of the season, with a link to its Raider.IO profile.</p>
+    <p>Your routes can show others that you timed the dungeon at the route's lowest key level or higher. This counts all
+        your linked characters, including the ones you do not show publicly. The route does not show which character
+        timed it or the exact key level.</p>
+    <p>Linking is optional: unlinking your Battle.net account, or deleting your Keystone Guru account, permanently
+        deletes all of this. If somebody else links the same Battle.net account, it moves to them.</p>
 
     <h4>Tracking & Cookies Data</h4>
     <p>We use cookies and similar tracking technologies to track the activity on our Service and hold certain
