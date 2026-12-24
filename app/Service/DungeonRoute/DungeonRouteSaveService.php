@@ -108,14 +108,17 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
                 'dungeon_start_id' => $source->dungeon_start_id,
 
                 // Do not clone team_id, user assigns the team himself
-                'team_id'        => null,
-                'title'          => __('models.dungeonroute.title_clone', ['routeTitle' => $source->title]),
-                'description'    => $source->description,
-                'seasonal_index' => $source->seasonal_index,
-                'teeming'        => $source->teeming,
-                'enemy_forces'   => $source->enemy_forces,
-                'level_min'      => $source->level_min,
-                'level_max'      => $source->level_max,
+                'team_id'                    => null,
+                'title'                      => __('models.dungeonroute.title_clone', ['routeTitle' => $source->title]),
+                'description'                => $source->description,
+                'seasonal_index'             => $source->seasonal_index,
+                'teeming'                    => $source->teeming,
+                'enemy_forces'               => $source->enemy_forces,
+                'level_min'                  => $source->level_min,
+                'level_max'                  => $source->level_max,
+                'dungeon_difficulty'         => $source->dungeon_difficulty,
+                'pull_gradient'              => $source->pull_gradient,
+                'pull_gradient_apply_always' => $source->pull_gradient_apply_always,
             ]);
 
             $source->cloneRelationsInto($clone, [
@@ -517,8 +520,9 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             $templateRoute->mapTexts,
             $templateRoute->killZones,
             $templateRoute->enemyRaidMarkers,
-            $templateRoute->mapIcons,
+            $templateRoute->routeMapIcons,
         ]);
+        $dungeonRoute->update(['enemy_forces' => $dungeonRoute->getEnemyForces()]);
         $this->log->saveTemplateCloneEnd(dungeonRouteId: $dungeonRoute->id);
     }
 

@@ -1282,6 +1282,15 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                 $model->setAttribute('dungeon_route_id', $dungeonRoute->id);
                 $model->save();
 
+                if ($model instanceof MapIcon || $model instanceof Path) {
+                    foreach ($model->linkedAwakenedObelisks as $linkedAwakenedObelisk) {
+                        $linkedAwakenedObelisk->id                   = 0;
+                        $linkedAwakenedObelisk->exists               = false;
+                        $linkedAwakenedObelisk->source_map_object_id = $model->id;
+                        $linkedAwakenedObelisk->save();
+                    }
+                }
+
                 // KillZone, save the enemies that were attached to them
                 if ($model instanceof KillZone) {
                     foreach ($model->killZoneEnemies as $killZoneEnemy) {

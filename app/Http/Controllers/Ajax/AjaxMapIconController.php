@@ -31,7 +31,8 @@ class AjaxMapIconController extends AjaxMappingModelBaseController
     ): bool {
         /** @var MapIcon|null $beforeModel */
         /** @var MapIcon|null $afterModel */
-        return $beforeModel?->dungeon_route_id === null || $afterModel?->dungeon_route_id === null;
+        // An icon that is shared with a team has no route either, so only its mapping version tells it is part of the mapping
+        return $beforeModel?->mapping_version_id !== null || $afterModel?->mapping_version_id !== null;
     }
 
     /**
@@ -62,11 +63,12 @@ class AjaxMapIconController extends AjaxMappingModelBaseController
                 return false;
             }
 
-            // Only when icons that are sticky to the map are saved
-            if ($dungeonRoute === null) {
-                // Trigger mapping changed event so the mapping gets saved across all environments
+            // Trigger mapping changed event so the mapping gets saved across all environments
+            if ($this->shouldCallMappingChanged($mapIcon, null)) {
                 $this->mappingChanged($mapIcon, null);
-            } else {
+            }
+
+            if ($dungeonRoute !== null) {
                 $this->dungeonRouteChanged($dungeonRoute, $mapIcon, null);
 
                 $dungeonRoute->touch();
