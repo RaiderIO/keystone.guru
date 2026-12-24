@@ -12,6 +12,8 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use RuntimeException;
+use Tests\Fixtures\LoggedEvents;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 use Throwable;
 
@@ -49,12 +51,8 @@ final class ProcessCombatLogPartTest extends PublicTestCase
             });
         app()->instance(CombatLogDataExtractionServiceInterface::class, $extractionService);
 
-        $log = $this->createMockPublic(ProcessCombatLogPartLoggingInterface::class);
-        $log->expects($this->once())->method('handleStart')->with(self::S3_BUCKET, self::S3_FILE_PATH, self::COMBAT_LOG_VERSION);
-        $log->expects($this->once())->method('handleDownloaded')->with(self::tempPath());
-        $log->expects($this->never())->method('handleFileWriteFailed');
-        $log->expects($this->never())->method('handleParseError');
-        $log->expects($this->once())->method('handleEnd')->with(true);
+        $log    = $this->createStubPublic(ProcessCombatLogPartLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         app()->instance(ProcessCombatLogPartLoggingInterface::class, $log);
 
         // Act
@@ -64,6 +62,13 @@ final class ProcessCombatLogPartTest extends PublicTestCase
         $this->assertSame('combat log content', $extractedContents);
         $this->assertFileDoesNotExist(self::tempPath());
         $this->assertFileDoesNotExist(self::tempTxtPath());
+        $this->assertSame(['handleStart', 'handleDownloaded', 'handleEnd'], $events->names());
+        $this->assertSame(
+            ['s3Bucket' => self::S3_BUCKET, 's3FilePath' => self::S3_FILE_PATH, 'combatLogVersion' => self::COMBAT_LOG_VERSION],
+            $events->context('handleStart'),
+        );
+        $this->assertSame(['tempPath' => self::tempPath()], $events->context('handleDownloaded'));
+        $this->assertSame(['result' => true], $events->context('handleEnd'));
     }
 
     /**
@@ -86,14 +91,8 @@ final class ProcessCombatLogPartTest extends PublicTestCase
             });
         app()->instance(CombatLogDataExtractionServiceInterface::class, $extractionService);
 
-        $log = $this->createMockPublic(ProcessCombatLogPartLoggingInterface::class);
-        $log->expects($this->once())->method('handleParseError')->with(
-            self::COMBAT_LOG_VERSION,
-            'Unexpected token on line 42',
-            RuntimeException::class,
-            self::S3_FILE_PATH,
-        );
-        $log->expects($this->once())->method('handleEnd')->with(false);
+        $log    = $this->createStubPublic(ProcessCombatLogPartLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         app()->instance(ProcessCombatLogPartLoggingInterface::class, $log);
 
         // Act
@@ -102,6 +101,14 @@ final class ProcessCombatLogPartTest extends PublicTestCase
         // Assert
         $this->assertTrue($downloadedFileExisted);
         $this->assertFileDoesNotExist(self::tempPath());
+        $this->assertSame(['handleStart', 'handleDownloaded', 'handleParseError', 'handleEnd'], $events->names());
+        $this->assertSame([
+            'combatLogVersion' => self::COMBAT_LOG_VERSION,
+            'message'          => 'Unexpected token on line 42',
+            'exceptionClass'   => RuntimeException::class,
+            'filePath'         => self::S3_FILE_PATH,
+        ], $events->context('handleParseError'));
+        $this->assertSame(['result' => false], $events->context('handleEnd'));
     }
 
     /**
@@ -118,11 +125,8 @@ final class ProcessCombatLogPartTest extends PublicTestCase
         $extractionService->expects($this->never())->method('extractData');
         app()->instance(CombatLogDataExtractionServiceInterface::class, $extractionService);
 
-        $log = $this->createMockPublic(ProcessCombatLogPartLoggingInterface::class);
-        $log->expects($this->once())->method('handleFileWriteFailed')->with(self::tempPath());
-        $log->expects($this->never())->method('handleDownloaded');
-        $log->expects($this->never())->method('handleParseError');
-        $log->expects($this->once())->method('handleEnd')->with(false);
+        $log    = $this->createStubPublic(ProcessCombatLogPartLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         app()->instance(ProcessCombatLogPartLoggingInterface::class, $log);
 
         // Act
@@ -145,6 +149,9 @@ final class ProcessCombatLogPartTest extends PublicTestCase
 
         // Assert
         $this->assertFileDoesNotExist(self::tempPath());
+        $this->assertSame(['handleStart', 'handleFileWriteFailed', 'handleEnd'], $events->names());
+        $this->assertSame(['tempPath' => self::tempPath()], $events->context('handleFileWriteFailed'));
+        $this->assertSame(['result' => false], $events->context('handleEnd'));
     }
 
     /**
@@ -156,13 +163,14 @@ final class ProcessCombatLogPartTest extends PublicTestCase
         // Arrange
         Storage::fake('s3_combat_logs');
 
-        $this->expectMissingFileLogged(UnableToReadFile::class, sprintf('Unable to read file from location: %s', self::S3_FILE_PATH));
+        $events = $this->recordEventsWithoutExtraction();
 
         // Act
         app()->call([new ProcessCombatLogFromS3(self::S3_BUCKET, self::S3_FILE_PATH, self::COMBAT_LOG_VERSION), 'handle']);
 
         // Assert
         $this->assertFileDoesNotExist(self::tempPath());
+        $this->assertMissingFileLogged($events, UnableToReadFile::class, sprintf('Unable to read file from location: %s', self::S3_FILE_PATH));
     }
 
     /**
@@ -174,37 +182,45 @@ final class ProcessCombatLogPartTest extends PublicTestCase
         // Arrange
         Storage::fake('combat_logs_no_throw', ['throw' => false]);
 
-        $this->expectMissingFileLogged(RuntimeException::class, sprintf('Unable to read %s', self::S3_FILE_PATH));
+        $events = $this->recordEventsWithoutExtraction();
 
         // Act
         app()->call([new ProcessCombatLogFromS3(self::S3_BUCKET, self::S3_FILE_PATH, self::COMBAT_LOG_VERSION, 'combat_logs_no_throw'), 'handle']);
 
         // Assert
         $this->assertFileDoesNotExist(self::tempPath());
+        $this->assertMissingFileLogged($events, RuntimeException::class, sprintf('Unable to read %s', self::S3_FILE_PATH));
     }
 
     /**
-     * @param class-string<Throwable> $exceptionClass
-     * @param non-empty-string        $messagePrefix
-     *
      * @throws Exception
      */
-    private function expectMissingFileLogged(string $exceptionClass, string $messagePrefix): void
+    private function recordEventsWithoutExtraction(): LoggedEvents
     {
         $extractionService = $this->createMockPublic(CombatLogDataExtractionServiceInterface::class);
         $extractionService->expects($this->never())->method('extractData');
         app()->instance(CombatLogDataExtractionServiceInterface::class, $extractionService);
 
-        $log = $this->createMockPublic(ProcessCombatLogPartLoggingInterface::class);
-        $log->expects($this->once())->method('handleParseError')->with(
-            self::COMBAT_LOG_VERSION,
-            $this->stringStartsWith($messagePrefix),
-            $exceptionClass,
-            self::S3_FILE_PATH,
-        );
-        $log->expects($this->never())->method('handleDownloaded');
-        $log->expects($this->once())->method('handleEnd')->with(false);
+        $log    = $this->createStubPublic(ProcessCombatLogPartLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         app()->instance(ProcessCombatLogPartLoggingInterface::class, $log);
+
+        return $events;
+    }
+
+    /**
+     * @param class-string<Throwable> $exceptionClass
+     * @param non-empty-string        $messagePrefix
+     */
+    private function assertMissingFileLogged(LoggedEvents $events, string $exceptionClass, string $messagePrefix): void
+    {
+        $this->assertSame(['handleStart', 'handleParseError', 'handleEnd'], $events->names());
+        $parseError = $events->context('handleParseError');
+        $this->assertSame(self::COMBAT_LOG_VERSION, $parseError['combatLogVersion']);
+        $this->assertStringStartsWith($messagePrefix, $parseError['message']);
+        $this->assertSame($exceptionClass, $parseError['exceptionClass']);
+        $this->assertSame(self::S3_FILE_PATH, $parseError['filePath']);
+        $this->assertSame(['result' => false], $events->context('handleEnd'));
     }
 
     private static function tempPath(): string

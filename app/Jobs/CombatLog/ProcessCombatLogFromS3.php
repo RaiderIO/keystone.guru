@@ -38,7 +38,7 @@ class ProcessCombatLogFromS3 implements ShouldQueue
         ProcessCombatLogPartLoggingInterface    $log,
         CombatLogDataExtractionServiceInterface $extractionService,
     ): void {
-        $log->handleStart($this->s3Bucket, $this->s3FilePath, $this->combatLogVersion);
+        $log->handleStart(s3Bucket: $this->s3Bucket, s3FilePath: $this->s3FilePath, combatLogVersion: $this->combatLogVersion);
 
         $tempPath = sprintf('%s/%s', sys_get_temp_dir(), basename($this->s3FilePath));
         $resource = null;
@@ -48,15 +48,15 @@ class ProcessCombatLogFromS3 implements ShouldQueue
             $resource = Storage::disk($this->diskName)->readStream($this->s3FilePath)
                 ?? throw new RuntimeException(sprintf('Unable to read %s', $this->s3FilePath));
             if ($this->writeResourceToDisk($resource, $tempPath) !== false) {
-                $log->handleDownloaded($tempPath);
+                $log->handleDownloaded(tempPath: $tempPath);
 
                 $extractionService->extractData($tempPath, runContext: $this->runContext);
                 $result = true;
             } else {
-                $log->handleFileWriteFailed($tempPath);
+                $log->handleFileWriteFailed(tempPath: $tempPath);
             }
         } catch (Throwable $e) {
-            $log->handleParseError($this->combatLogVersion, $e->getMessage(), $e::class, $this->s3FilePath);
+            $log->handleParseError(combatLogVersion: $this->combatLogVersion, message: $e->getMessage(), exceptionClass: $e::class, filePath: $this->s3FilePath);
         } finally {
             if (is_resource($resource)) {
                 fclose($resource);
@@ -69,7 +69,7 @@ class ProcessCombatLogFromS3 implements ShouldQueue
             if (file_exists($txtFilePath)) {
                 unlink($txtFilePath);
             }
-            $log->handleEnd($result);
+            $log->handleEnd(result: $result);
         }
     }
 
