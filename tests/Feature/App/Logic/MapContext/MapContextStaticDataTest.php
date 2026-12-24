@@ -56,6 +56,21 @@ final class MapContextStaticDataTest extends PublicTestCase
     }
 
     #[Test]
+    public function toArray_givenSpecializations_serializesIconUrlWithoutClass(): void
+    {
+        // Arrange
+        $mapContextStaticData = app(MapContextServiceInterface::class)->createMapContextStaticData('en_US');
+
+        // Act
+        $static = json_decode(json_encode($mapContextStaticData->toArray()['static'], JSON_THROW_ON_ERROR), true);
+
+        // Assert
+        $specialization = array_column($static['characterClassSpecializations'], null, 'specialization_id')[581] ?? [];
+        $this->assertSame(ksgAssetImage('/specializations/demonhunter/demonhunter_vengeance.png'), $specialization['icon_url'] ?? null);
+        $this->assertArrayNotHasKey('class', $specialization);
+    }
+
+    #[Test]
     public function toArray_givenFactions_excludesUnspecifiedFaction(): void
     {
         // Arrange

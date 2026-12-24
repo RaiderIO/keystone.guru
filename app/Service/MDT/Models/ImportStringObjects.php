@@ -31,6 +31,11 @@ class ImportStringObjects
     private readonly Collection $mapIcons;
 
     /**
+     * @var Collection<int, array<string, mixed>>
+     */
+    private readonly Collection $mapTexts;
+
+    /**
      * @param Collection<int, ImportWarning> $warnings
      * @param Collection<int, ImportError>   $errors
      * @param Collection<int, mixed>         $killZoneAttributes
@@ -48,6 +53,7 @@ class ImportStringObjects
         $this->paths    = collect();
         $this->arrows   = collect();
         $this->mapIcons = collect();
+        $this->mapTexts = collect();
     }
 
     /**
@@ -122,5 +128,13 @@ class ImportStringObjects
     public function getMapIcons(): Collection
     {
         return $this->mapIcons;
+    }
+
+    /**
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function getMapTexts(): Collection
+    {
+        return $this->mapTexts;
     }
 }
