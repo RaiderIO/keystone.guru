@@ -208,6 +208,40 @@ final class TeamRunSheetTest extends PublicTestCase
         $this->assertStringNotContainsString('Not for your eyes', (string)$sheet->body?->innerHTML);
     }
 
+    /**
+     * @param array{0: int, 1: int}|null $lineupLevels
+     */
+    #[Test]
+    #[TestWith([null, false, '+5 – +12'])]
+    #[TestWith([[5, 12], false, null])]
+    #[TestWith([[7, 9], false, '+5 – +6, +10 – +12'])]
+    #[TestWith([[7, 9], true, '+5 – +6, +7 – +9, +10 – +12'])]
+    public function view_givenTheTeamsRouteIsUnpublished_returnsTheHintOnlyWhereTheLineupHasNoRoute(
+        ?array  $lineupLevels,
+        bool    $isLineupRouteUnpublished,
+        ?string $expected,
+    ): void {
+        // Arrange
+        $unpublished = ['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]];
+        $lineup      = $this->createLineup();
+        $this->agree($this->createRoute(0, $unpublished), 5, 12);
+        $this->createRoute(1);
+        if ($lineupLevels !== null) {
+            $this->agree($this->createRoute(0, $isLineupRouteUnpublished ? $unpublished : []), $lineupLevels[0], $lineupLevels[1], $lineup);
+        }
+        $this->actingAs($this->createTeamUser($this->team, TeamUserRole::Moderator));
+
+        // Act
+        $sheet = $this->parse($this->getRunSheet(['lineup' => $lineup->id]));
+
+        // Assert
+        $this->assertCount($this->dungeons->count(), $sheet->querySelectorAll('.key_level_coverage_row'));
+        $this->assertSame(
+            $expected === null ? null : __('view_common.dungeonroute.coverage.keylevel.hidden_levels', ['levels' => $expected]),
+            $sheet->querySelector('.key_level_coverage_hidden')?->getAttribute('title'),
+        );
+    }
+
     #[Test]
     public function view_givenDungeonOutsideTheSeason_returnsTheSheetWithEveryRowClosed(): void
     {

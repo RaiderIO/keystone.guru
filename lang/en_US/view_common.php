@@ -105,7 +105,7 @@ return [
                 'routes'          => '{0} No routes|{1} 1 route|[2,*] :count routes',
                 'fill_gap'        => 'Choose a route',
                 'fill_gap_levels' => 'Choose a route for :levels',
-                'hidden_levels'   => 'The route for :levels is not published, so nobody sees it. Choosing another route for these levels replaces it.',
+                'hidden_levels'   => 'The route for :levels is not published, so nobody sees it. Publish it, or choose another route for these levels.',
             ],
         ],
         'search' => [

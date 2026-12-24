@@ -97,12 +97,6 @@ readonly class TeamOverview
      */
     public function getKeyLevelCoverageRows(): Collection
     {
-        $hiddenLevels = $this->agreedRoutes
-            ->reject(static fn(TeamAgreedRoute $agreedRoute): bool => self::isOpenToTeam($agreedRoute->dungeonRoute))
-            ->groupBy('dungeon_id')
-            ->map(static fn(Collection $agreedRoutes): Collection => $agreedRoutes
-                ->map(static fn(TeamAgreedRoute $agreedRoute): KeyLevelRange => $agreedRoute->getKeyLevelRange()));
-
         return $this->dungeons->map(fn(Dungeon $dungeon): KeyLevelCoverageRow => KeyLevelCoverageRow::fromCovered(
             $dungeon,
             $this->season->getKeyLevelRange(),
@@ -113,7 +107,7 @@ readonly class TeamOverview
                 $this->hasLineupChoice() && $coverage->isTeamDefault(),
             )),
             $this->dungeonRouteCounts->get($dungeon->id, 0),
-            $hiddenLevels->get($dungeon->id, collect()),
+            $this->getHiddenLevels($dungeon),
         ))->values();
     }
 
@@ -149,6 +143,30 @@ readonly class TeamOverview
             ($dungeon ?? $this->dungeon)->slug,
             $keyLevel ?? $this->keyLevel,
         );
+    }
+
+    /**
+     * The levels that lack their agreed route only because it is not published. The team's default is not missed where the
+     * lineup has a route of its own.
+     *
+     * @return Collection<int, KeyLevelRange>
+     */
+    private function getHiddenLevels(Dungeon $dungeon): Collection
+    {
+        [$defaults, $own] = $this->agreedRoutes
+            ->where('dungeon_id', $dungeon->id)
+            ->partition(static fn(TeamAgreedRoute $agreedRoute): bool => $agreedRoute->isTeamDefault());
+        $isHidden = static fn(TeamAgreedRoute $agreedRoute): bool => !self::isOpenToTeam($agreedRoute->dungeonRoute);
+        $getRange = static fn(TeamAgreedRoute $agreedRoute): KeyLevelRange => $agreedRoute->getKeyLevelRange();
+
+        return $own->filter($isHidden)->map($getRange)->values()
+            ->concat($own->reduce(
+                static fn(Collection $levels, TeamAgreedRoute $agreedRoute): Collection => $levels
+                    ->flatMap(static fn(KeyLevelRange $range): array => $range->subtract($agreedRoute->getKeyLevelRange())),
+                $defaults->filter($isHidden)->map($getRange)->values(),
+            ))
+            ->sortBy(static fn(KeyLevelRange $range): int => $range->min)
+            ->values();
     }
 
     private static function isOpenToTeam(DungeonRoute $dungeonRoute): bool
