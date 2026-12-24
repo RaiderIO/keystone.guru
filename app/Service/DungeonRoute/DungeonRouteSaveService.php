@@ -516,6 +516,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             $templateRoute->enemyRaidMarkers,
             $templateRoute->routeMapIcons,
         ]);
+        $dungeonRoute->update(['enemy_forces' => $dungeonRoute->getEnemyForces()]);
         $this->log->saveTemplateCloneEnd(dungeonRouteId: $dungeonRoute->id);
     }
 
