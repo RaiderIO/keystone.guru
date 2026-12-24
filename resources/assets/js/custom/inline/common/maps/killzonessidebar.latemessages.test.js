@@ -331,6 +331,22 @@ describe('CommonMapsKillZonesSidebar late messages', () => {
         expect(shownOrder()).toEqual(both(sentOrder(requests[0])));
     });
 
+    test('save_givenColorAndEnemiesChangedWhileASaveIsInFlight_keepsAndSendsThatColor', () => {
+        // Arrange
+        pull(4).color = '#333333';
+        pull(4).save();
+        pull(4).color = '#555555';
+        pull(4)._enemiesRevision++;
+
+        // Act
+        requests[0].success(pullAsSent(4, 4, {color: '#333333', order_revision: 1000}));
+        requests[0].complete();
+
+        // Assert
+        expect(pull(4).color).toBe('#555555');
+        expect(requests[1].sent).toMatchObject({id: 4, color: '#555555'});
+    });
+
     test('save_givenOtherColorReceivedWhileTheSaveFails_takesThatColorAndDrawsThePull', () => {
         // Arrange
         vi.stubGlobal('defaultAjaxErrorFn', () => {});

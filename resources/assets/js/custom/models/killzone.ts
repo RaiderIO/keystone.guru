@@ -1028,19 +1028,19 @@ export class KillZone extends MapObject {
         let isIndexSent = sentIndex !== undefined;
         let isColorSent = sentColor !== undefined;
         if (isIndexSent) {
-            this._newestIndex.startSave();
+            this._newestIndex.startSave(sentIndex);
         }
         if (isColorSent) {
-            this._newestColor.startSave();
+            this._newestColor.startSave(sentColor);
         }
 
         return (revision) => {
             let {index: previousIndex, color: previousColor} = this;
             if (isIndexSent) {
-                this.setIndex(this._newestIndex.endSave(sentIndex, revision) ?? this.index);
+                this.setIndex(this._newestIndex.endSave(sentIndex, revision, this.index) ?? this.index);
             }
             if (isColorSent) {
-                this._setColor(this._newestColor.endSave(sentColor, revision) ?? this.color);
+                this._setColor(this._newestColor.endSave(sentColor, revision, this.color) ?? this.color);
             }
 
             return this.index !== previousIndex || this.color !== previousColor;

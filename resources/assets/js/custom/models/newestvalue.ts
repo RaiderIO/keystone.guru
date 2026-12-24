@@ -6,6 +6,7 @@
 export class NewestValue<T> {
     private _revision: number | null = null;
     private _savesInFlight: number = 0;
+    private _lastSentValue: T | null = null;
     /** The newest value that is known but not applied yet */
     private _candidate: {value: T, revision: number} | null = null;
 
@@ -23,18 +24,22 @@ export class NewestValue<T> {
     /**
      * The field already has the value that is being saved. Whether it may keep it is known when the save has ended.
      */
-    startSave(): void {
+    startSave(value: T): void {
         this._savesInFlight++;
+        this._lastSentValue = value;
     }
 
     /**
+     * @param value What this save sent
      * @param revision Null when the save failed, or when the server does not number its writes
+     * @param currentValue An edit that no save has sent yet is newer than anything the server knows, so it stays
      * @returns The value to apply, null to keep the current one
      */
-    endSave(value: T, revision: number | null): T | null {
+    endSave(value: T, revision: number | null, currentValue: T): T | null {
         this._savesInFlight--;
+        let newestValue = revision === null ? this._takeCandidate() : this.receive(value, revision);
 
-        return revision === null ? this._takeCandidate() : this.receive(value, revision);
+        return currentValue === this._lastSentValue ? newestValue : null;
     }
 
     private _takeCandidate(): T | null {
