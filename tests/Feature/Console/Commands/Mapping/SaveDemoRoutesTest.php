@@ -7,12 +7,14 @@ use App\Models\Arrow;
 use App\Models\Brushline;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\DungeonRoute\DungeonRouteEnemyRaidMarker;
 use App\Models\Enemy;
 use App\Models\Floor\Floor;
 use App\Models\MapText;
 use App\Models\MapTextAlign;
 use App\Models\Polygon;
 use App\Models\Polyline;
+use App\Models\RaidMarker;
 use App\SeederHelpers\RelationImport\Mapping\DungeonRouteRelationMapping;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DungeonDataSeeder;
@@ -26,13 +28,13 @@ use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
 
 /**
- * What mapping:save writes for the drawings on a demo route has to come back out of DungeonDataSeeder. Both run here for
+ * What mapping:save writes for a demo route has to come back out of DungeonDataSeeder. Both run here for
  * one dungeon only: the whole command rewrites the committed seeder files, and the whole seeder every mapping table.
  */
 #[Group('MappingSave')]
 #[Group('DungeonDataSeeder')]
 #[Group('full')]
-final class SaveDemoRouteDrawingsTest extends PublicTestCase
+final class SaveDemoRoutesTest extends PublicTestCase
 {
     use CreatesDungeon;
 
@@ -51,7 +53,7 @@ final class SaveDemoRouteDrawingsTest extends PublicTestCase
     {
         parent::setUp();
 
-        $this->exportDirectory = sprintf('%s/%s', sys_get_temp_dir(), uniqid('demo_route_drawings_'));
+        $this->exportDirectory = sprintf('%s/%s', sys_get_temp_dir(), uniqid('demo_routes_'));
 
         // The kill zone parser looks its enemies up in the table that only exists during a seed
         $enemiesTempTable = DatabaseSeeder::getTempTableName(Enemy::class);
@@ -177,23 +179,97 @@ final class SaveDemoRouteDrawingsTest extends PublicTestCase
         $this->assertEquals($attributes, $mapTexts->firstOrFail()->only(array_keys($attributes)));
     }
 
-    /**
-     * Exports the demo routes of the dungeon, then does twice what a seed does: delete them and load the file.
-     */
+    #[Test]
+    public function saveDungeonDungeonRoutes_givenDemoRouteWithEnemyRaidMarker_loadsTheSameRaidMarkerOnEverySeed(): void
+    {
+        // Arrange
+        /** @var Enemy $enemy */
+        $enemy = Enemy::query()->whereNotNull('mdt_id')->whereNotNull('npc_id')->firstOrFail();
+        DB::statement(sprintf(
+            'INSERT INTO %s SELECT * FROM %s WHERE id = ?;',
+            DatabaseSeeder::getTempTableName(Enemy::class),
+            $enemy->getTable(),
+        ), [$enemy->id]);
+        DungeonRouteEnemyRaidMarker::create([
+            'dungeon_route_id' => $this->demoRoute->id,
+            'raid_marker_id'   => RaidMarker::ALL['skull'],
+            'enemy_id'         => $enemy->id,
+        ]);
+        $enemyRaidMarkerCount = DungeonRouteEnemyRaidMarker::query()->count();
+
+        // Act
+        $exportedDemoRoute = $this->exportDemoRoute();
+
+        // Assert - any other key would reach the insert of the loader, which aborts the seed on an unknown column
+        $this->assertSame(
+            [['enemy_id' => $enemy->id, 'raid_marker_id' => RaidMarker::ALL['skull']]],
+            $exportedDemoRoute['enemy_raid_markers'],
+        );
+
+        // Act
+        $this->loadDemoRoute();
+        $this->loadDemoRoute();
+
+        // Assert
+        $enemyRaidMarkers = DungeonRouteEnemyRaidMarker::query()
+            ->where('dungeon_route_id', $this->findReloadedDemoRoute()->id)
+            ->get();
+        $this->assertCount(1, $enemyRaidMarkers);
+        $this->assertSame([
+            'raid_marker_id' => RaidMarker::ALL['skull'],
+            'enemy_id'       => $enemy->id,
+            'npc_id'         => $enemy->getMdtNpcId(),
+            'mdt_id'         => $enemy->mdt_id,
+        ], $enemyRaidMarkers->firstOrFail()->only(['raid_marker_id', 'enemy_id', 'npc_id', 'mdt_id']));
+        $this->assertSame($enemyRaidMarkerCount, DungeonRouteEnemyRaidMarker::query()->count());
+    }
+
     private function exportAndLoadTwice(): void
     {
+        $this->exportDemoRoute();
+        $this->loadDemoRoute();
+        $this->loadDemoRoute();
+    }
+
+    /**
+     * @return array<string, mixed> The demo route as it is in the file
+     */
+    private function exportDemoRoute(): array
+    {
+        $this->dungeon->unsetRelation('dungeonRoutesForExport');
         new ReflectionMethod(Save::class, 'saveDungeonDungeonRoutes')->invoke(app(Save::class), $this->dungeon, $this->exportDirectory);
 
-        $relationMapping    = new DungeonRouteRelationMapping();
-        $loadModelsFromFile = new ReflectionMethod(DungeonDataSeeder::class, 'loadModelsFromFile');
-        for ($i = 0; $i < 2; $i++) {
-            $this->deleteDemoRoutes();
-            $loadModelsFromFile->invoke(
-                new DungeonDataSeeder(),
-                sprintf('%s/%s', $this->exportDirectory, $relationMapping->getFileName()),
-                $relationMapping,
-            );
-        }
+        $exportedDemoRoutes = json_decode(File::get($this->getExportFilePath()), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertCount(1, $exportedDemoRoutes);
+
+        return $exportedDemoRoutes[0];
+    }
+
+    /**
+     * Does what a seed does: delete the demo routes, then load the file.
+     */
+    private function loadDemoRoute(): void
+    {
+        $this->deleteDemoRoutes();
+
+        new ReflectionMethod(DungeonDataSeeder::class, 'loadModelsFromFile')->invoke(
+            new DungeonDataSeeder(),
+            $this->getExportFilePath(),
+            new DungeonRouteRelationMapping(),
+        );
+    }
+
+    private function getExportFilePath(): string
+    {
+        return sprintf('%s/%s', $this->exportDirectory, new DungeonRouteRelationMapping()->getFileName());
+    }
+
+    private function findReloadedDemoRoute(): DungeonRoute
+    {
+        $reloadedDemoRoute = DungeonRoute::query()->where('public_key', $this->demoRoute->public_key)->firstOrFail();
+        $this->assertNotSame($this->demoRoute->id, $reloadedDemoRoute->id);
+
+        return $reloadedDemoRoute;
     }
 
     private function deleteDemoRoutes(): void
@@ -217,10 +293,7 @@ final class SaveDemoRouteDrawingsTest extends PublicTestCase
 
     private function assertBelongsToReloadedDemoRoute(Arrow|Brushline|Polygon|MapText $model): void
     {
-        $reloadedDemoRoute = DungeonRoute::query()->where('public_key', $this->demoRoute->public_key)->firstOrFail();
-
-        $this->assertNotSame($this->demoRoute->id, $reloadedDemoRoute->id);
-        $this->assertSame($reloadedDemoRoute->id, $model->dungeon_route_id);
+        $this->assertSame($this->findReloadedDemoRoute()->id, $model->dungeon_route_id);
     }
 
     private function assertPolylineRestored(Arrow|Brushline|Polygon $model): void

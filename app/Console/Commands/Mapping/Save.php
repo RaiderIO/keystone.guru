@@ -563,6 +563,11 @@ class Save extends Command
             }
 
             foreach ($demoRoute->enemyRaidMarkers as $item) {
+                // The loader takes npc_id and mdt_id from the enemy
+                $item->setVisible([
+                    'enemy_id',
+                    'raid_marker_id',
+                ]);
                 $toHide->add($item);
             }
 
