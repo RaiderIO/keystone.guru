@@ -4,7 +4,6 @@ namespace Tests\Fixtures;
 
 use App\Models\Season;
 use App\Repositories\Interfaces\SeasonRepositoryInterface;
-use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\AffixGroup\AffixGroupEaseTierService;
 use App\Service\AffixGroup\AffixGroupEaseTierServiceInterface;
 use App\Service\AffixGroup\Logging\AffixGroupEaseTierServiceLoggingInterface;
@@ -25,8 +24,6 @@ use App\Service\Season\SeasonAffixGroupService;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonService;
 use App\Service\Season\SeasonServiceInterface;
-use App\Service\Spell\Logging\SpellServiceLoggingInterface;
-use App\Service\Spell\SpellService;
 use App\Service\View\ViewService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -213,43 +210,6 @@ class ServiceFixtures
      * @param  list<non-empty-string> $methodsToMock
      * @throws Exception
      */
-    public static function getSpellServiceMock(
-        PublicTestCase                $testCase,
-        array                         $methodsToMock = [],
-        ?SpellRepositoryInterface     $spellRepository = null,
-        ?SpellServiceLoggingInterface $log = null,
-    ): MockObject&SpellService {
-        return $testCase
-            ->getMockBuilderPublic(SpellService::class)
-            ->onlyMethods($methodsToMock)
-            ->setConstructorArgs(self::spellServiceConstructorArgs($testCase, $spellRepository, $log))
-            ->getMock();
-    }
-
-    /**
-     * @param  list<non-empty-string> $methodsToMock
-     * @throws Exception
-     */
-    public static function getSpellServiceStub(
-        PublicTestCase                $testCase,
-        array                         $methodsToMock = [],
-        ?SpellRepositoryInterface     $spellRepository = null,
-        ?SpellServiceLoggingInterface $log = null,
-    ): Stub&SpellService {
-        return $testCase
-            ->getStubBuilderPublic(SpellService::class)
-            ->onlyMethods($methodsToMock)
-            ->setConstructorArgs(self::spellServiceConstructorArgs($testCase, $spellRepository, $log))
-            ->getStub();
-    }
-
-    /**
-     * @throws Exception
-     */
-    /**
-     * @param  list<non-empty-string> $methodsToMock
-     * @throws Exception
-     */
     public static function getCombatLogEventServiceMock(
         PublicTestCase                         $testCase,
         array                                  $methodsToMock = [],
@@ -372,21 +332,6 @@ class ServiceFixtures
             $seasonService ?? self::getSeasonServiceMock($testCase),
             $seasonAffixGroupService ?? self::getSeasonAffixGroupServiceMock($testCase),
             $log ?? LoggingFixtures::createAffixGroupEaseTierServiceLogging($testCase),
-        ];
-    }
-
-    /**
-     * @return list<mixed>
-     * @throws Exception
-     */
-    private static function spellServiceConstructorArgs(
-        PublicTestCase                $testCase,
-        ?SpellRepositoryInterface     $spellRepository,
-        ?SpellServiceLoggingInterface $log,
-    ): array {
-        return [
-            $spellRepository ?? RepositoryFixtures::getSpellRepositoryMock($testCase),
-            $log ?? LoggingFixtures::createSpellServiceLogging($testCase),
         ];
     }
 

@@ -9,7 +9,6 @@ use App\Service\Cloudflare\Logging\CloudflareServiceLoggingInterface;
 use App\Service\CombatLog\Logging\CombatLogPollingBandServiceLoggingInterface;
 use App\Service\CombatLogEvent\Logging\CombatLogEventServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteSaveServiceLoggingInterface;
-use App\Service\Spell\Logging\SpellServiceLoggingInterface;
 use Illuminate\Log\LogManager;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -66,15 +65,6 @@ class LoggingFixtures
         PublicTestCase $testCase,
     ): Stub&CombatLogPollingBandServiceLoggingInterface {
         return $testCase->createStubPublic(CombatLogPollingBandServiceLoggingInterface::class);
-    }
-
-    /**
-     * @throws Exception
-     */
-    public static function createSpellServiceLogging(
-        PublicTestCase $testCase,
-    ): Stub&SpellServiceLoggingInterface {
-        return $testCase->createStubPublic(SpellServiceLoggingInterface::class);
     }
 
     /**
