@@ -348,7 +348,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
 
         let self = this;
         let savedKillZones: KillZone[] = [];
-        let killZonesData = [];
+        let killZonesData: Record<string, any>[] = [];
         let endSaves: ((revision: number | null) => boolean)[] = [];
         for (let key in killZones) {
             let killZone = (killZones as Record<string, KillZone>)[key];
@@ -379,6 +379,9 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
             success: function (json) {
                 endAllSaves(json.killzone_order_revisions ?? []);
 
+                // The total was counted without a pull whose own save was still on its way, and that answer has no total
+                let answer = killZonesData.some(data => data.enemies !== undefined) ? json : _.omit(json, 'enemy_forces');
+
                 let deletedIds: number[] = [];
                 let deletedByOthers: KillZone[] = [];
                 for (let [position, killZone] of savedKillZones.entries()) {
@@ -396,7 +399,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
                     }
 
                     killZone.setSynced(true, true);
-                    killZone.onSaveSuccess(json, true);
+                    killZone.onSaveSuccess(answer, true);
                 }
 
                 // A new order runs the lines between other pulls. Lines to a deleted pull are older than the ones its
