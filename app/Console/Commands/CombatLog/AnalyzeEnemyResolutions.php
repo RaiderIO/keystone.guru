@@ -39,7 +39,7 @@ class AnalyzeEnemyResolutions extends Command
      *
      * @var string
      */
-    protected $description = 'Groups and classifies the long combat log route enemy resolutions of a dungeon per mapped pack into a ranked list of packs to review.';
+    protected $description = 'Groups and classifies the long combat log route enemy resolutions of a dungeon per mapped pack into a ranked list of packs to review. Run by hand on a developer machine, after combatlog:importenemyresolutions.';
 
     public function handle(CombatLogRouteEnemyResolutionAnalysisServiceInterface $analysisService): int
     {

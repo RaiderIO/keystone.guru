@@ -27,7 +27,7 @@ class SyncNpcTypeNames extends BaseSyncCommand
      *
      * @var string
      */
-    protected $description = 'Fetches the names of all NPC (creature) types from the game data and updates the localizations.';
+    protected $description = 'Fetches the names of all NPC (creature) types from the game data and updates the localizations. Run by hand after adding an NPC type or a locale.';
 
     /**
      * Execute the console command.

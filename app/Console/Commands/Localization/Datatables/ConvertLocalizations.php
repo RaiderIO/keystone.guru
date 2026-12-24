@@ -24,7 +24,7 @@ class ConvertLocalizations extends Command
      *
      * @var string
      */
-    protected $description = 'Converts all fetched Datatables localizations to translations Laravel understands.';
+    protected $description = 'Converts all fetched Datatables localizations to translations Laravel understands. Run by hand after localization:dt-download.';
 
     /**
      * Execute the console command.

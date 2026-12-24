@@ -31,7 +31,7 @@ class ExportMapping extends Command
      *
      * @var string
      */
-    protected $description = 'Exports the current mapping of all dungeons to MDT';
+    protected $description = 'Exports the current mapping of all dungeons to MDT. Run by hand on a developer machine, to contribute our mapping to the MDT repository.';
 
     /**
      * Execute the console command.

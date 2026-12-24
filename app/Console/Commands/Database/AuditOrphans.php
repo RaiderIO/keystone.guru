@@ -15,7 +15,7 @@ class AuditOrphans extends Command
         {--relation=* : Only audit relations whose key contains this text}
         {--timeout=300 : Seconds a single relation may take before it is reported as timed out}';
 
-    protected $description = 'Counts the rows whose belongsTo / belongsToMany column points at a row that does not exist';
+    protected $description = 'Counts the rows whose belongsTo / belongsToMany column points at a row that does not exist. Run by hand to judge referential damage; the admin panel has the same audit.';
 
     public function handle(OrphanAuditServiceInterface $orphanAuditService): int
     {
