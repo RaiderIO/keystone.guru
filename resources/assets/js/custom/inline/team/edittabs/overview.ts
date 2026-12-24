@@ -71,9 +71,14 @@ export class TeamEditTabsOverview extends InlineCode {
     }
 
     /**
-     * Shows the current choice again, with what changed on the server since.
+     * Shows the current choice again, with what changed on the server since. A hidden overview does that once its tab is
+     * shown.
      */
     reload() {
+        if (!this._isShown()) {
+            return;
+        }
+
         this._load(this._shownSearch, () => this._replaceAddress());
     }
 
@@ -123,12 +128,19 @@ export class TeamEditTabsOverview extends InlineCode {
         let tabs = Array.from(document.querySelectorAll<HTMLElement>('[data-bs-toggle="tab"]'));
         let overviewTab = document.querySelector<HTMLElement>(this.options.tabSelector)!;
         let tab = tabs.find(tab => tab.getAttribute('href') === location.hash) ?? overviewTab;
-        if (tab === overviewTab && tab.classList.contains('active')) {
+        if (tab === overviewTab && this._isShown()) {
             this._loadAddress();
         } else {
             // The overview loads the address once its tab is shown
             bootstrap.Tab.getOrCreateInstance(tab).show();
         }
+    }
+
+    /**
+     * @private
+     */
+    _isShown(): boolean {
+        return document.querySelector(this.options.tabSelector)!.classList.contains('active');
     }
 
     /**
@@ -169,7 +181,10 @@ export class TeamEditTabsOverview extends InlineCode {
                 }
 
                 this._show($content);
-                onShown();
+                // The address is of the tab that is shown now
+                if (this._isShown()) {
+                    onShown();
+                }
             },
             error: (xhr: JQuery.jqXHR, textStatus: string, errorThrown: string) => {
                 if (choice !== null) {
