@@ -171,6 +171,7 @@ class KillZoneService implements KillZoneServiceInterface
         array        $data,
         ?User        $user,
         bool         $recalculateEnemyForces = true,
+        bool         $enemiesSavedByCaller = false,
     ): KillZone {
         $enemyIds = $data['enemies'] ?? null;
         unset($data['enemies']);
@@ -310,7 +311,14 @@ class KillZoneService implements KillZoneServiceInterface
             // Not a column, so it may never be part of a later update of this model
             $killZone->syncOriginalAttribute('order_revision');
 
-            if ($user !== null) {
+            // Submitted enemies and spells always count as a change: they are written again without a comparison
+            $isChanged = !$beforeModel->exists
+                || $killZone->wasChanged()
+                || $enemyIds !== null
+                || $spellIds !== null
+                || $enemiesSavedByCaller;
+
+            if ($user !== null && $isChanged) {
                 // Something's updated; broadcast it
                 // afterCommit: collaborators must not be told about a pull that a rollback (or a
                 // retried attempt) then took away again - they would render enemies that are not
