@@ -2,41 +2,44 @@
 
 namespace App\Service\CombatLog\Logging;
 
-use App\Logging\StructuredLoggingInterface;
-use Exception;
-use Throwable;
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
 
-interface CombatLogDataExtractionServiceLoggingInterface extends StructuredLoggingInterface
+/**
+ * @method void extractDataTimestampNotSet()
+ * @method void extractDataDungeonNotSet()
+ * @method void extractDataSetDungeon(string $dungeonName, ?int $keyLevel, ?string $affixGroup)
+ * @method void extractDataSetZoneFailedChallengeModeActive()
+ * @method void extractDataZoneChangeDungeonNotFound(int $zoneId, string $zoneName)
+ * @method void extractDataZoneChangeSetZone(string $dungeonName)
+ * @method void extractSpellAuraIdsDungeonNotSet()
+ * @method void extractSpellAuraIdsFoundSpellId(int $spellId)
+ * @method void extractDataAsyncStart(string $filePath, int $id)
+ * @method void extractDataAsyncVerifying()
+ * @method void extractDataAsyncVerifyError(\Exception $e)
+ * @method void extractDataAsyncProcessing()
+ * @method void extractDataAsyncAnalyzeProgress(int $progressPercent, int $lineNr, int $totalLines)
+ * @method void extractDataAsyncAnalyzeError(\Throwable $e)
+ * @method void extractDataAsyncCompleted()
+ * @method void extractDataAsyncEnd()
+ */
+#[LogEvent('extractDataTimestampNotSet', Level::Warning)]
+#[LogEvent('extractDataDungeonNotSet')]
+#[LogEvent('extractDataSetDungeon', Level::Debug)]
+#[LogEvent('extractDataSetZoneFailedChallengeModeActive')]
+#[LogEvent('extractDataZoneChangeDungeonNotFound', Level::Warning)]
+#[LogEvent('extractDataZoneChangeSetZone', Level::Debug)]
+#[LogEvent('extractSpellAuraIdsDungeonNotSet', Level::Debug)]
+#[LogEvent('extractSpellAuraIdsFoundSpellId')]
+#[LogEvent('extractDataAsyncStart')]
+#[LogEvent('extractDataAsyncVerifying', Level::Debug)]
+#[LogEvent('extractDataAsyncVerifyError', Level::Error)]
+#[LogEvent('extractDataAsyncProcessing', Level::Debug)]
+#[LogEvent('extractDataAsyncAnalyzeProgress', Level::Debug)]
+#[LogEvent('extractDataAsyncAnalyzeError', Level::Error)]
+#[LogEvent('extractDataAsyncCompleted', Level::Debug)]
+#[LogEvent('extractDataAsyncEnd')]
+interface CombatLogDataExtractionServiceLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function extractDataTimestampNotSet(): void;
-
-    public function extractDataDungeonNotSet(): void;
-
-    public function extractDataSetDungeon(string $dungeonName, ?int $keyLevel, ?string $affixGroup): void;
-
-    public function extractDataSetZoneFailedChallengeModeActive(): void;
-
-    public function extractDataZoneChangeDungeonNotFound(int $zoneId, string $zoneName): void;
-
-    public function extractDataZoneChangeSetZone(string $dungeonName): void;
-
-    public function extractSpellAuraIdsDungeonNotSet(): void;
-
-    public function extractSpellAuraIdsFoundSpellId(int $spellId): void;
-
-    public function extractDataAsyncStart(string $filePath, int $id): void;
-
-    public function extractDataAsyncVerifying(): void;
-
-    public function extractDataAsyncVerifyError(Exception $e): void;
-
-    public function extractDataAsyncProcessing(): void;
-
-    public function extractDataAsyncAnalyzeProgress(int $progressPercent, int $lineNr, int $totalLines): void;
-
-    public function extractDataAsyncAnalyzeError(Throwable $e): void;
-
-    public function extractDataAsyncCompleted(): void;
-
-    public function extractDataAsyncEnd(): void;
 }
