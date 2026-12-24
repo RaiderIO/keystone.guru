@@ -21,6 +21,8 @@ use App\Service\Patreon\PatreonApiServiceInterface;
 use App\Service\Patreon\PatreonService;
 use App\Service\Patreon\PatreonServiceInterface;
 use Illuminate\Console\Command;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Override;
@@ -394,6 +396,18 @@ final class AdFreeGiveawayNotificationServiceTest extends PublicTestCase
 
         // Assert
         $this->assertSame([false], $this->getNotifiedStates());
+    }
+
+    #[Test]
+    public function scanCommand_givenTheSchedule_neverRunsTwiceAtOnce(): void
+    {
+        // Act
+        $event = collect(app(Schedule::class)->events())
+            ->sole(static fn(Event $event): bool => str_contains((string)$event->command, self::SCAN_SIGNATURE));
+
+        // Assert
+        $this->assertTrue($event->withoutOverlapping);
+        $this->assertTrue($event->onOneServer);
     }
 
     private function giveAdFree(User $giver): void

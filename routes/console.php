@@ -45,7 +45,7 @@ $commands[] = Schedule::command('dungeonroute:touch', ['teamId' => config('keyst
 
 $commands[] = Schedule::command('notification:scanroutechanges')->everyThirtyMinutes();
 // Half past the hour, clear of the hourly patreon:refreshmembers, which writes the benefits this scan reads
-$commands[] = Schedule::command('notification:scanadfreegiveaways')->hourlyAt(30);
+$commands[] = Schedule::command('notification:scanadfreegiveaways')->hourlyAt(30)->withoutOverlapping()->onOneServer();
 
 // If thumbnails are needed locally, move this command
 if (!app()->environment('local')) {
