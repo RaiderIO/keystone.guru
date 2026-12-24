@@ -1,5 +1,7 @@
 import {ArrowChangedMessage} from './listen/models/arrow/changed.ts';
 import {ArrowDeletedMessage} from './listen/models/arrow/deleted.ts';
+import {PolygonChangedMessage} from './listen/models/polygon/changed.ts';
+import {PolygonDeletedMessage} from './listen/models/polygon/deleted.ts';
 import {BrushlineChangedMessage} from './listen/models/brushline/changed.ts';
 import {BrushlineDeletedMessage} from './listen/models/brushline/deleted.ts';
 import {KillZoneChangedMessage} from './listen/models/killzone/changed.ts';
@@ -35,6 +37,13 @@ export class MessageFactory {
                 break;
             case ArrowDeletedMessage.getName():
                 result = new ArrowDeletedMessage(props);
+                break;
+            // Polygon
+            case PolygonChangedMessage.getName():
+                result = new PolygonChangedMessage(props);
+                break;
+            case PolygonDeletedMessage.getName():
+                result = new PolygonDeletedMessage(props);
                 break;
             // KillZone
             case KillZoneChangedMessage.getName():

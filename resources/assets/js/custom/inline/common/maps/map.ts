@@ -204,6 +204,7 @@ export class CommonMapsMap extends InlineCode {
         let cookieDefaults: Record<string, string | number | null> = {
             polyline_default_weight: 3,
             polyline_default_color: null,
+            polygon_default_fill_opacity: 20,
             hidden_map_object_groups: JSON.stringify(defaultHiddenMapObjectGroups),
             ...Object.fromEntries(defaultHiddenMapObjectGroups.map(
                 groupName => [`hidden_map_object_groups_added_${groupName}`, 0]

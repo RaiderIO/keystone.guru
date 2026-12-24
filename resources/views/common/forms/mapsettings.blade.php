@@ -281,5 +281,20 @@ $mapEnemyDangerousBorder          = $_COOKIE['map_enemy_dangerous_border'] ?? 0;
                 </div>
             </div>
         </div>
+        <!-- Default polygon fill opacity -->
+        <div class="mb-3">
+            <label for="edit_route_polygon_options_fill_opacity">
+                {{ __('view_common.forms.mapsettings.default_polygon_fill_opacity') }}
+                <i class="fas fa-info-circle"
+                   data-bs-toggle="tooltip"
+                   title="{{ __('view_common.forms.mapsettings.default_polygon_fill_opacity_title') }}">
+                </i>
+            </label>
+            {{ html()->select(
+                'edit_route_polygon_options_fill_opacity',
+                collect(range(0, 100, 10))->mapWithKeys(static fn(int $percentage) => [$percentage => sprintf('%d%%', $percentage)]),
+                20
+            )->id('edit_route_polygon_options_fill_opacity')->class('form-control selectpicker') }}
+        </div>
     @endif
 </div>

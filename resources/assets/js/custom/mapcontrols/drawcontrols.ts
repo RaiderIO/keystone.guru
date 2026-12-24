@@ -1,4 +1,4 @@
-import {c} from '../constants.ts';
+import {POLYGON_PANE, c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.ts';
 import {Hotkeys} from '../hotkeys.ts';
 import {PatherMapState} from '../mapstate/pathermapstate.ts';
@@ -210,6 +210,26 @@ export class DrawControls extends MapControl {
                     color: c.map.polyline.defaultColor(),
                     weight: c.map.polyline.defaultWeight,
                     opacity: 1.0
+                },
+                zIndexOffset: 1000,
+            },
+        }, {
+            id: 'polygon',
+            icon: 'fa-draw-polygon',
+            label: 'js.polygon',
+            title: 'js.polygon_title',
+            keys: ['7', 'g'],
+            handler: L.Draw.RoutePolygon,
+            options: {
+                allowIntersection: false,
+                showArea: false,
+                drawError: c.map.polygon.drawError,
+                shapeOptions: {
+                    color: c.map.polyline.defaultColor(),
+                    weight: c.map.polyline.defaultWeight,
+                    opacity: 1.0,
+                    fillOpacity: c.map.polygon.defaultFillOpacity() / 100,
+                    pane: POLYGON_PANE,
                 },
                 zIndexOffset: 1000,
             },

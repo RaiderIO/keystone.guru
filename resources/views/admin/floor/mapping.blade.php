@@ -62,6 +62,7 @@ $mappingFacadeToggleUrl = $facadeToggleAvailable ? route('admin.floor.edit.mappi
             'walkGraphLayerStyle' => WalkGraphLayerStyle::Segments->value,
             'hiddenMapObjectGroups' => [
                 'arrow',
+                'polygon',
                 'brushline',
                 'path',
                 'killzone',

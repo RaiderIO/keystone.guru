@@ -1,5 +1,7 @@
 import {ArrowChangedHandler} from './messagehandler/listen/models/arrow/changed.ts';
 import {ArrowDeletedHandler} from './messagehandler/listen/models/arrow/deleted.ts';
+import {PolygonChangedHandler} from './messagehandler/listen/models/polygon/changed.ts';
+import {PolygonDeletedHandler} from './messagehandler/listen/models/polygon/deleted.ts';
 import {BrushlineChangedHandler} from './messagehandler/listen/models/brushline/changed.ts';
 import {BrushlineDeletedHandler} from './messagehandler/listen/models/brushline/deleted.ts';
 import {DungeonMap} from '../dungeonmap.ts';
@@ -70,6 +72,9 @@ export class EchoHandler extends Signalable {
             // Arrow
             new ArrowChangedHandler(this),
             new ArrowDeletedHandler(this),
+            // Polygon
+            new PolygonChangedHandler(this),
+            new PolygonDeletedHandler(this),
             // KillZone
             new KillZoneChangedHandler(this),
             new KillZoneDeletedHandler(this),
