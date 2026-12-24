@@ -220,6 +220,20 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
         });
     });
 
+    test.each([
+        ['Attributes', 'selected', ['3']],
+        ['NoAttributes', '', ['0']],
+    ])('_saveRouteSettings_given%s_sendsAListThatIsNotEmpty', (label, selected, expected) => {
+        // Arrange
+        const html = `<select multiple id="${SETTINGS}attributes"><option value="3" ${selected}></option></select>`;
+
+        // Act
+        const sent = sentWith(html);
+
+        // Assert
+        expect(sent).toMatchObject({attributes: expected});
+    });
+
     test('_saveRouteSettings_givenADifficulty_sendsIt', () => {
         // Arrange
         const html = `<select id="${SETTINGS}dungeon_difficulty_select"><option value="1"></option><option value="2" selected></option></select>`;

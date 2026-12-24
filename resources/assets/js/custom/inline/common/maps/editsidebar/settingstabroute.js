@@ -124,12 +124,15 @@ export class SettingsTabRoute extends SettingsTab {
             return;
         }
 
+        let attributes = /** @type {string[]|undefined} */ ($(this.options.attributesSelector).val());
+
         /** @type {Object<string, any>} */
         let data = {
             dungeon_route_title: $(this.options.titleSelector).val(),
             dungeon_route_description: c.map.sanitizeText($(this.options.descriptionSelector).val()),
             dungeon_route_level: $(this.options.levelSelector).val(),
-            attributes: $(this.options.attributesSelector).val(),
+            // jQuery leaves an empty list out, which keeps the stored attributes; no attribute has id 0
+            attributes: attributes?.length === 0 ? ['0'] : attributes,
             seasonal_index: $(this.options.seasonalIndexSelector).val(),
             dungeon_start_id: $(this.options.dungeonStartSelector).val(),
             // Empty while the route has no difficulty and none is chosen
