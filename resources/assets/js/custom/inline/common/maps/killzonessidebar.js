@@ -7,6 +7,7 @@ import {EditKillZoneEnemySelection} from '../../../mapstate/enemyselection/editk
 import {EnemySelection} from '../../../mapstate/enemyselection/enemyselection.ts';
 import {ViewKillZoneEnemySelection} from '../../../mapstate/enemyselection/viewkillzoneenemyselection.ts';
 import {KillZone} from '../../../models/killzone.ts';
+import {compareKillZoneOrder} from '../../../models/killzoneorder.ts';
 import {MapObject} from '../../../models/mapobject.ts';
 import {StateManager} from '../../../statemanager.ts';
 import {InlineCode} from '../../inlinecode.ts';
@@ -229,7 +230,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             let killZoneFloorIds = [];
 
             /** @type KillZone[] */
-            let sortedObjects = _.sortBy(_.values(killZoneMapObjectGroup.objects), 'index');
+            let sortedObjects = _.values(killZoneMapObjectGroup.objects).sort(compareKillZoneOrder);
             for (let i = 0; i < sortedObjects.length; i++) {
                 let killZone = sortedObjects[i];
 
@@ -512,7 +513,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
 
         // Not simply the order of the rows: that misses what another user reordered during the drag
-        placePullId(sortPullIds(shownIds, indexes), pullId, shownIds.slice(0, shownIds.indexOf(pullId)))
+        placePullId(sortPullIds(shownIds, indexes), pullId, shownIds)
             .forEach((id, position) => killZoneMapObjectGroup.findMapObjectById(id).setIndex(position + 1));
 
         // After all indices are set, otherwise cumulative enemy forces will not be correct
@@ -675,7 +676,14 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             for (let key in killZoneMapObjectGroup.objects) {
                 self._onKillZoneSaved(killZoneMapObjectGroup.objects[key]);
             }
-            this._appliedPullIndexes = [...this._getPullIndexes()].join(';');
+
+            // Each row went behind the pull with the index before it, which is not the right place when pulls share one
+            let indexes = this._getPullIndexes();
+            let rows = this._getPullRows();
+            if (movePullRows(rows, sortPullIds([...rows.keys()], indexes))) {
+                this._rebuildFloorSwitches();
+            }
+            this._appliedPullIndexes = [...indexes].join(';');
         }
 
         $('#killzones_new_pull').on('click', this._onNewKillZoneClicked.bind(this));
@@ -757,7 +765,8 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
      * @private
      */
     _getAdjacentKillZone(currentKillZone, direction) {
-        let killZones = _.sortBy(_.values(this.map.mapObjectGroupManager.getKillZoneMapObjectGroup().objects), 'index');
+        /** @type {KillZone[]} */
+        let killZones = _.values(this.map.mapObjectGroupManager.getKillZoneMapObjectGroup().objects).sort(compareKillZoneOrder);
 
         if (currentKillZone === null) {
             return (direction > 0 ? _.first(killZones) : _.last(killZones)) ?? null;
@@ -765,9 +774,9 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
         let result = null;
         if (direction > 0) {
-            result = _.find(killZones, (killZone) => killZone.index > currentKillZone.index);
+            result = _.find(killZones, (killZone) => compareKillZoneOrder(killZone, currentKillZone) > 0);
         } else {
-            result = _.findLast(killZones, (killZone) => killZone.index < currentKillZone.index);
+            result = _.findLast(killZones, (killZone) => compareKillZoneOrder(killZone, currentKillZone) < 0);
         }
 
         return result ?? null;

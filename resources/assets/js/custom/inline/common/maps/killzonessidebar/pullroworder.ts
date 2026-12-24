@@ -1,22 +1,28 @@
+import {compareKillZoneOrder} from '../../../../models/killzoneorder.ts';
+
 /**
- * The order the rows should be in. Pulls that share an index, which happens while another user's reorder is still coming
- * in one pull at a time, keep the order they are shown in.
+ * The order the rows should be in.
  * @param shownIds The pulls in the order of their rows. Those without an index are gone, and are left out.
  */
 export function sortPullIds(shownIds: number[], indexes: Map<number, number>): number[] {
     return shownIds
         .filter((id) => indexes.has(id))
-        .sort((a, b) => indexes.get(a)! - indexes.get(b)!);
+        .sort((a, b) => compareKillZoneOrder({id: a, index: indexes.get(a)!}, {id: b, index: indexes.get(b)!}));
 }
 
 /**
- * Puts a pull behind the closest of the given pulls that still exists, or first when there is none.
+ * Puts a pull in its dropped place in the given order: behind the closest pull above it that was not moved, or first
+ * when there is none. A pull that somebody else moved during the drag is not where the user dropped this one.
  * @param ids The order to place the pull in
- * @param precedingIds The pulls in front of the place to put it, from first to last
+ * @param droppedIds The order of the rows after the drop, which includes the pull
  */
-export function placePullId(ids: number[], pullId: number, precedingIds: number[]): number[] {
+export function placePullId(ids: number[], pullId: number, droppedIds: number[]): number[] {
     let result = ids.filter((id) => id !== pullId);
-    let previousId = precedingIds.filter((id) => result.includes(id)).pop();
+    let movedIds = getPullIdsToMove(droppedIds.filter((id) => result.includes(id)), result);
+    let previousId = droppedIds
+        .slice(0, droppedIds.indexOf(pullId))
+        .filter((id) => result.includes(id) && !movedIds.has(id))
+        .pop();
 
     result.splice(previousId === undefined ? 0 : result.indexOf(previousId) + 1, 0, pullId);
 

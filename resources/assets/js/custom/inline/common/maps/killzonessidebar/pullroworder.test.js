@@ -24,12 +24,12 @@ describe('sortPullIds', () => {
         expect(result).toEqual([11, 12, 10]);
     });
 
-    test('sortPullIds_givenSharedIndex_keepsShownOrder', () => {
+    test('sortPullIds_givenSharedIndex_returnsIdOrder', () => {
         // Act
         const result = sortPullIds([12, 10, 11], new Map([[10, 2], [11, 1], [12, 2]]));
 
         // Assert
-        expect(result).toEqual([11, 12, 10]);
+        expect(result).toEqual([11, 10, 12]);
     });
 
     test('sortPullIds_givenRowOfDeletedPull_leavesItOut', () => {
@@ -42,28 +42,18 @@ describe('sortPullIds', () => {
 });
 
 describe('placePullId', () => {
-    test('placePullId_givenPrecedingPull_returnsPullBehindIt', () => {
+    test.each([
+        ['BehindAnotherPull', [14, 10, 11, 12, 13], [11, 12, 10, 13, 14], [14, 11, 12, 10, 13]],
+        ['BehindAPullThatIsGone', [10, 11, 13], [11, 12, 10, 13], [11, 10, 13]],
+        ['AtTheTop', [11, 12, 10], [10, 11, 12], [10, 11, 12]],
+        ['BehindAPullThatWasMovedAway', [13, 11, 12, 14, 10], [11, 12, 13, 10, 14], [13, 11, 12, 10, 14]],
+        ['BehindTheFirstPullThatWasMovedAway', [10, 12, 13, 11], [11, 10, 12, 13], [10, 12, 13, 11]],
+    ])('placePullId_givenDropped%s_returnsItsPlaceBetweenThePullsThatStayed', (_name, ids, droppedIds, expected) => {
         // Act
-        const result = placePullId([14, 10, 11, 12, 13], 10, [11, 12]);
+        const result = placePullId(ids, 10, droppedIds);
 
         // Assert
-        expect(result).toEqual([14, 11, 12, 10, 13]);
-    });
-
-    test('placePullId_givenClosestPrecedingPullIsGone_returnsPullBehindTheOneBeforeIt', () => {
-        // Act
-        const result = placePullId([10, 11, 13], 10, [11, 12]);
-
-        // Assert
-        expect(result).toEqual([11, 10, 13]);
-    });
-
-    test('placePullId_givenDroppedAtTheTop_returnsPullFirst', () => {
-        // Act
-        const result = placePullId([10, 11, 12], 12, []);
-
-        // Assert
-        expect(result).toEqual([12, 10, 11]);
+        expect(result).toEqual(expected);
     });
 });
 
