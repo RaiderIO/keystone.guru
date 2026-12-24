@@ -35,6 +35,7 @@ export const MAP_OBJECT_GROUP_MOUNTABLE_AREA = 'mountablearea';
 export const MAP_OBJECT_GROUP_PATH = 'path';
 export const MAP_OBJECT_GROUP_ARROW = 'arrow';
 export const MAP_OBJECT_GROUP_POLYGON = 'polygon';
+export const MAP_OBJECT_GROUP_MAP_TEXT = 'maptext';
 export const MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER = 'dungeonfloorswitchmarker';
 export const MAP_OBJECT_GROUP_DUNGEON_START = 'dungeonstart';
 export const MAP_OBJECT_GROUP_DUNGEON_TRANSPORT = 'dungeontransport';
@@ -63,6 +64,7 @@ export const MAP_OBJECT_GROUP_NAMES = [
     MAP_OBJECT_GROUP_ARROW,
     MAP_OBJECT_GROUP_POLYGON,
     MAP_OBJECT_GROUP_MAPICON,
+    MAP_OBJECT_GROUP_MAP_TEXT,
     // MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK is missing on purpose; it's an alias for MAPICON
     // Depends on MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER
     MAP_OBJECT_GROUP_KILLZONE,
@@ -83,6 +85,7 @@ export const MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE = [
     MAP_OBJECT_GROUP_ARROW,
     MAP_OBJECT_GROUP_POLYGON,
     MAP_OBJECT_GROUP_MAPICON,
+    MAP_OBJECT_GROUP_MAP_TEXT,
     MAP_OBJECT_GROUP_KILLZONE,
     MAP_OBJECT_GROUP_KILLZONE_PATH,
 ];
@@ -315,6 +318,7 @@ export const LEAFLET_PANE_TOOLTIP = 'tooltipPane';
 export const LEAFLET_PANE_POPUP = 'popupPane';
 export const ENEMY_CANVAS_PANE = 'enemyCanvasPane';
 export const POLYGON_PANE = 'polygonPane';
+export const MAP_TEXT_PANE = 'mapTextPane';
 
 /**
  * Returns a function which returns the polyline_default_color cookie value or a random color if none was set.
@@ -617,6 +621,18 @@ export const c = {
                 color: '#e1e100',
                 timeout: 2500,
             },
+        },
+        mapText: {
+            // Must match MapText::FONT_SIZES
+            fontSizes: [6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48],
+            defaultFontSize: 12,
+            defaultColor: '#ffffff',
+            // Must match MapText::TEXT_MAX_LENGTH
+            maxLength: 2000,
+            // A font size is in the pixels of Mythic Dungeon Tools' map, which has this many to a map unit
+            pixelsPerMapUnit: 2.185,
+            // The height of the page's header, and what the popup grows by once its selects are in place
+            popupPanPadding: [5, 160] as L.PointTuple,
         },
         polyline: {
             defaultColor: polylineDefaultColor,

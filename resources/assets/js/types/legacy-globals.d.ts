@@ -23,6 +23,7 @@ import type * as polylinemapobjectgroup from '../custom/mapobjectgroups/polyline
 import type * as brushlinemapobjectgroup from '../custom/mapobjectgroups/brushlinemapobjectgroup.ts';
 import type * as arrowmapobjectgroup from '../custom/mapobjectgroups/arrowmapobjectgroup.ts';
 import type * as polygonroutemapobjectgroup from '../custom/mapobjectgroups/polygonroutemapobjectgroup.ts';
+import type * as maptextmapobjectgroup from '../custom/mapobjectgroups/maptextmapobjectgroup.ts';
 import type * as dungeonfloorswitchmarkermapobjectgroup from '../custom/mapobjectgroups/dungeonfloorswitchmarkermapobjectgroup.ts';
 import type * as dungeonstartmapobjectgroup from '../custom/mapobjectgroups/dungeonstartmapobjectgroup.ts';
 import type * as dungeontransportmapobjectgroup from '../custom/mapobjectgroups/dungeontransportmapobjectgroup.ts';
@@ -71,6 +72,8 @@ import type * as echoMessageArrowChanged from '../custom/echo/message/listen/mod
 import type * as echoMessageArrowDeleted from '../custom/echo/message/listen/models/arrow/deleted.ts';
 import type * as echoMessagePolygonChanged from '../custom/echo/message/listen/models/polygon/changed.ts';
 import type * as echoMessagePolygonDeleted from '../custom/echo/message/listen/models/polygon/deleted.ts';
+import type * as echoMessageMaptextChanged from '../custom/echo/message/listen/models/maptext/changed.ts';
+import type * as echoMessageMaptextDeleted from '../custom/echo/message/listen/models/maptext/deleted.ts';
 import type * as echoMessageKillzoneChanged from '../custom/echo/message/listen/models/killzone/changed.ts';
 import type * as echoMessageKillzoneDeleted from '../custom/echo/message/listen/models/killzone/deleted.ts';
 import type * as echoMessageMapiconChanged from '../custom/echo/message/listen/models/mapicon/changed.ts';
@@ -96,6 +99,8 @@ import type * as echoMessagehandlerArrowChanged from '../custom/echo/messagehand
 import type * as echoMessagehandlerArrowDeleted from '../custom/echo/messagehandler/listen/models/arrow/deleted.ts';
 import type * as echoMessagehandlerPolygonChanged from '../custom/echo/messagehandler/listen/models/polygon/changed.ts';
 import type * as echoMessagehandlerPolygonDeleted from '../custom/echo/messagehandler/listen/models/polygon/deleted.ts';
+import type * as echoMessagehandlerMaptextChanged from '../custom/echo/messagehandler/listen/models/maptext/changed.ts';
+import type * as echoMessagehandlerMaptextDeleted from '../custom/echo/messagehandler/listen/models/maptext/deleted.ts';
 import type * as echoMessagehandlerKillzoneChanged from '../custom/echo/messagehandler/listen/models/killzone/changed.ts';
 import type * as echoMessagehandlerKillzoneDeleted from '../custom/echo/messagehandler/listen/models/killzone/deleted.ts';
 import type * as echoMessagehandlerMapiconChanged from '../custom/echo/messagehandler/listen/models/mapicon/changed.ts';
@@ -153,6 +158,7 @@ import type * as modelsDungeontransport from '../custom/models/dungeontransport.
 import type * as modelsBrushline from '../custom/models/brushline.ts';
 import type * as modelsArrow from '../custom/models/arrow.ts';
 import type * as modelsPolygon from '../custom/models/polygon.ts';
+import type * as modelsMaptext from '../custom/models/maptext.ts';
 import type * as modelsUsermouseposition from '../custom/models/usermouseposition.ts';
 import type * as modelsPlayerposition from '../custom/models/playerposition.ts';
 import type * as modelsMountablearea from '../custom/models/mountablearea.ts';
@@ -411,6 +417,7 @@ declare global {
     var getBrushlineMapObjectGroup: typeof util.getBrushlineMapObjectGroup;
     var getArrowMapObjectGroup: typeof util.getArrowMapObjectGroup;
     var getPolygonRouteMapObjectGroup: typeof util.getPolygonRouteMapObjectGroup;
+    var getMapTextMapObjectGroup: typeof util.getMapTextMapObjectGroup;
     var getMapIconMapObjectGroup: typeof util.getMapIconMapObjectGroup;
     var getKillZoneMapObjectGroup: typeof util.getKillZoneMapObjectGroup;
     var getKillZonePathMapObjectGroup: typeof util.getKillZonePathMapObjectGroup;
@@ -476,7 +483,9 @@ declare global {
     var MAP_OBJECT_GROUP_PATH: typeof constants.MAP_OBJECT_GROUP_PATH;
     var MAP_OBJECT_GROUP_ARROW: typeof constants.MAP_OBJECT_GROUP_ARROW;
     var MAP_OBJECT_GROUP_POLYGON: typeof constants.MAP_OBJECT_GROUP_POLYGON;
+    var MAP_OBJECT_GROUP_MAP_TEXT: typeof constants.MAP_OBJECT_GROUP_MAP_TEXT;
     var POLYGON_PANE: typeof constants.POLYGON_PANE;
+    var MAP_TEXT_PANE: typeof constants.MAP_TEXT_PANE;
     var polygonDefaultFillOpacity: typeof constants.polygonDefaultFillOpacity;
     var MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER: typeof constants.MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER;
     var MAP_OBJECT_GROUP_DUNGEON_START: typeof constants.MAP_OBJECT_GROUP_DUNGEON_START;
@@ -709,6 +718,10 @@ declare global {
     var PolygonRouteMapObjectGroup: typeof polygonroutemapobjectgroup.PolygonRouteMapObjectGroup;
     type PolygonRouteMapObjectGroup = polygonroutemapobjectgroup.PolygonRouteMapObjectGroup;
 
+    // mapobjectgroups/maptextmapobjectgroup.ts
+    var MapTextMapObjectGroup: typeof maptextmapobjectgroup.MapTextMapObjectGroup;
+    type MapTextMapObjectGroup = maptextmapobjectgroup.MapTextMapObjectGroup;
+
     // mapobjectgroups/dungeonfloorswitchmarkermapobjectgroup.ts
     var DungeonFloorSwitchMarkerMapObjectGroup: typeof dungeonfloorswitchmarkermapobjectgroup.DungeonFloorSwitchMarkerMapObjectGroup;
     type DungeonFloorSwitchMarkerMapObjectGroup = dungeonfloorswitchmarkermapobjectgroup.DungeonFloorSwitchMarkerMapObjectGroup;
@@ -901,9 +914,17 @@ declare global {
     var PolygonChangedMessage: typeof echoMessagePolygonChanged.PolygonChangedMessage;
     type PolygonChangedMessage = echoMessagePolygonChanged.PolygonChangedMessage;
 
+    // echo/message/listen/models/maptext/changed.ts
+    var MapTextChangedMessage: typeof echoMessageMaptextChanged.MapTextChangedMessage;
+    type MapTextChangedMessage = echoMessageMaptextChanged.MapTextChangedMessage;
+
     // echo/message/listen/models/polygon/deleted.ts
     var PolygonDeletedMessage: typeof echoMessagePolygonDeleted.PolygonDeletedMessage;
     type PolygonDeletedMessage = echoMessagePolygonDeleted.PolygonDeletedMessage;
+
+    // echo/message/listen/models/maptext/deleted.ts
+    var MapTextDeletedMessage: typeof echoMessageMaptextDeleted.MapTextDeletedMessage;
+    type MapTextDeletedMessage = echoMessageMaptextDeleted.MapTextDeletedMessage;
 
     // echo/message/listen/models/killzone/changed.ts
     var KillZoneChangedMessage: typeof echoMessageKillzoneChanged.KillZoneChangedMessage;
@@ -1001,9 +1022,17 @@ declare global {
     var PolygonChangedHandler: typeof echoMessagehandlerPolygonChanged.PolygonChangedHandler;
     type PolygonChangedHandler = echoMessagehandlerPolygonChanged.PolygonChangedHandler;
 
+    // echo/messagehandler/listen/models/maptext/changed.ts
+    var MapTextChangedHandler: typeof echoMessagehandlerMaptextChanged.MapTextChangedHandler;
+    type MapTextChangedHandler = echoMessagehandlerMaptextChanged.MapTextChangedHandler;
+
     // echo/messagehandler/listen/models/polygon/deleted.ts
     var PolygonDeletedHandler: typeof echoMessagehandlerPolygonDeleted.PolygonDeletedHandler;
     type PolygonDeletedHandler = echoMessagehandlerPolygonDeleted.PolygonDeletedHandler;
+
+    // echo/messagehandler/listen/models/maptext/deleted.ts
+    var MapTextDeletedHandler: typeof echoMessagehandlerMaptextDeleted.MapTextDeletedHandler;
+    type MapTextDeletedHandler = echoMessagehandlerMaptextDeleted.MapTextDeletedHandler;
 
     // echo/messagehandler/listen/models/killzone/changed.ts
     var KillZoneChangedHandler: typeof echoMessagehandlerKillzoneChanged.KillZoneChangedHandler;
@@ -1261,6 +1290,10 @@ declare global {
     // models/polygon.ts
     var Polygon: typeof modelsPolygon.Polygon;
     type Polygon = modelsPolygon.Polygon;
+
+    // models/maptext.ts
+    var MapText: typeof modelsMaptext.MapText;
+    type MapText = modelsMaptext.MapText;
 
     // models/usermouseposition.js
     var UserMousePosition: typeof modelsUsermouseposition.UserMousePosition;

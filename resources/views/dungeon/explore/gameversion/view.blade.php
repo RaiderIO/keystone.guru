@@ -69,6 +69,7 @@ use Illuminate\Support\Collection;
             'hiddenMapObjectGroups' => [
                 'arrow',
                 'polygon',
+                'maptext',
                 'brushline',
                 'path',
                 'killzone',

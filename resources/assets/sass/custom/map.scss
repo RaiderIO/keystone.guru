@@ -258,3 +258,70 @@
 .route_manipulation_tools.right {
   right: 0;
 }
+
+// A text on the map: the icon sits at the text's position without a size of its own. Scaling the laid out text rather
+// than its font size keeps it in proportion to the map, whatever the browser's minimum font size is.
+.map_text_icon {
+  width: 0;
+  height: 0;
+}
+
+.map_text_scale {
+  width: 0;
+  height: 0;
+  transform: scale(var(--map-text-scale, 1));
+  transform-origin: 0 0;
+
+  .leaflet-zoom-anim & {
+    // Leaflet's own zoom animation
+    transition: transform 0.25s cubic-bezier(0, 0, 0.25, 1);
+  }
+}
+
+.map_text_label {
+  --map-text-halo: #000;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: pre;
+  user-select: none;
+  // The transform turns the text around its centre, wherever the alignment puts that
+  transform: translateX(var(--map-text-shift, 0%)) rotate(var(--map-text-rotation, 0deg));
+
+  &_center {
+    --map-text-shift: -50%;
+    text-align: center;
+  }
+
+  &_right {
+    --map-text-shift: -100%;
+    text-align: right;
+  }
+
+  &_halo_light {
+    --map-text-halo: #fff;
+  }
+
+  &_halo_light,
+  &_halo_dark {
+    $w: 0.07em;
+    $color: var(--map-text-halo);
+    text-shadow: (-$w) (-$w) 0 $color, 0 (-$w) 0 $color, $w (-$w) 0 $color, $w 0 0 $color,
+      $w $w 0 $color, 0 $w 0 $color, (-$w) $w 0 $color, (-$w) 0 0 $color;
+  }
+
+  &_background {
+    // As wide as the box Mythic Dungeon Tools draws, without moving the text
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.7);
+    background-color: rgba(0, 0, 0, 0.7);
+  }
+
+  .leaflet-edit-marker-selected & {
+    outline: 2px dashed rgba(254, 87, 161, 0.8);
+    outline-offset: 2px;
+  }
+}

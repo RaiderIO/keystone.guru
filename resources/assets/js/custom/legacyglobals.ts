@@ -24,6 +24,7 @@ import * as polylinemapobjectgroup from './mapobjectgroups/polylinemapobjectgrou
 import * as brushlinemapobjectgroup from './mapobjectgroups/brushlinemapobjectgroup.ts';
 import * as arrowmapobjectgroup from './mapobjectgroups/arrowmapobjectgroup.ts';
 import * as polygonroutemapobjectgroup from './mapobjectgroups/polygonroutemapobjectgroup.ts';
+import * as maptextmapobjectgroup from './mapobjectgroups/maptextmapobjectgroup.ts';
 import * as dungeonfloorswitchmarkermapobjectgroup from './mapobjectgroups/dungeonfloorswitchmarkermapobjectgroup.ts';
 import * as dungeonstartmapobjectgroup from './mapobjectgroups/dungeonstartmapobjectgroup.ts';
 import * as dungeontransportmapobjectgroup from './mapobjectgroups/dungeontransportmapobjectgroup.ts';
@@ -72,6 +73,8 @@ import * as echoMessageArrowChanged from './echo/message/listen/models/arrow/cha
 import * as echoMessageArrowDeleted from './echo/message/listen/models/arrow/deleted.ts';
 import * as echoMessagePolygonChanged from './echo/message/listen/models/polygon/changed.ts';
 import * as echoMessagePolygonDeleted from './echo/message/listen/models/polygon/deleted.ts';
+import * as echoMessageMaptextChanged from './echo/message/listen/models/maptext/changed.ts';
+import * as echoMessageMaptextDeleted from './echo/message/listen/models/maptext/deleted.ts';
 import * as echoMessageKillzoneChanged from './echo/message/listen/models/killzone/changed.ts';
 import * as echoMessageKillzoneDeleted from './echo/message/listen/models/killzone/deleted.ts';
 import * as echoMessageMapiconChanged from './echo/message/listen/models/mapicon/changed.ts';
@@ -97,6 +100,8 @@ import * as echoMessagehandlerArrowChanged from './echo/messagehandler/listen/mo
 import * as echoMessagehandlerArrowDeleted from './echo/messagehandler/listen/models/arrow/deleted.ts';
 import * as echoMessagehandlerPolygonChanged from './echo/messagehandler/listen/models/polygon/changed.ts';
 import * as echoMessagehandlerPolygonDeleted from './echo/messagehandler/listen/models/polygon/deleted.ts';
+import * as echoMessagehandlerMaptextChanged from './echo/messagehandler/listen/models/maptext/changed.ts';
+import * as echoMessagehandlerMaptextDeleted from './echo/messagehandler/listen/models/maptext/deleted.ts';
 import * as echoMessagehandlerKillzoneChanged from './echo/messagehandler/listen/models/killzone/changed.ts';
 import * as echoMessagehandlerKillzoneDeleted from './echo/messagehandler/listen/models/killzone/deleted.ts';
 import * as echoMessagehandlerMapiconChanged from './echo/messagehandler/listen/models/mapicon/changed.ts';
@@ -154,6 +159,7 @@ import * as modelsDungeontransport from './models/dungeontransport.ts';
 import * as modelsBrushline from './models/brushline.ts';
 import * as modelsArrow from './models/arrow.ts';
 import * as modelsPolygon from './models/polygon.ts';
+import * as modelsMaptext from './models/maptext.ts';
 import * as modelsUsermouseposition from './models/usermouseposition.ts';
 import * as modelsPlayerposition from './models/playerposition.ts';
 import * as modelsMountablearea from './models/mountablearea.ts';
@@ -381,6 +387,7 @@ Object.assign(
     brushlinemapobjectgroup,
     arrowmapobjectgroup,
     polygonroutemapobjectgroup,
+    maptextmapobjectgroup,
     dungeonfloorswitchmarkermapobjectgroup,
     dungeonstartmapobjectgroup,
     dungeontransportmapobjectgroup,
@@ -429,6 +436,8 @@ Object.assign(
     echoMessageArrowDeleted,
     echoMessagePolygonChanged,
     echoMessagePolygonDeleted,
+    echoMessageMaptextChanged,
+    echoMessageMaptextDeleted,
     echoMessageKillzoneChanged,
     echoMessageKillzoneDeleted,
     echoMessageMapiconChanged,
@@ -454,6 +463,8 @@ Object.assign(
     echoMessagehandlerArrowDeleted,
     echoMessagehandlerPolygonChanged,
     echoMessagehandlerPolygonDeleted,
+    echoMessagehandlerMaptextChanged,
+    echoMessagehandlerMaptextDeleted,
     echoMessagehandlerKillzoneChanged,
     echoMessagehandlerKillzoneDeleted,
     echoMessagehandlerMapiconChanged,
@@ -511,6 +522,7 @@ Object.assign(
     modelsBrushline,
     modelsArrow,
     modelsPolygon,
+    modelsMaptext,
     modelsUsermouseposition,
     modelsPlayerposition,
     modelsMountablearea,

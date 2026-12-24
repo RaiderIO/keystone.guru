@@ -1,5 +1,6 @@
 import {c} from '../constants.ts';
 import {KillZoneVisual} from '../killzonevisuals/killzonevisual.ts';
+import {createMapTextIcon, createMapTextLabel, renderMapTextLabel, trackMapTextScale, type MapTextStyle} from '../models/maptextlabel.ts';
 import {Signalable} from '../signalable.ts';
 import {StateManager} from '../statemanager.ts';
 import {RouteOverlayPolyline} from './routeoverlaypolyline.ts';
@@ -21,7 +22,7 @@ export interface RouteOverlayStyle {
 
 /**
  * One route drawn read-only on a map from its map context: its pulls as outlines with number chips, the lines between
- * its pulls, and its own paths, brushlines, arrows, polygons and map icons, all in the route's colour. It holds no map objects,
+ * its pulls, and its own paths, brushlines, arrows, polygons, map icons and texts, all in the route's colour. It holds no map objects,
  * so nothing it draws can be selected, edited or saved, nor collide with the ids of the map's own objects.
  *
  * It is on the map while it is both visible (the route is switched on) and active (its manager draws overlays at all).
@@ -54,6 +55,8 @@ export class RouteOverlay extends Signalable {
 
         this._pane = RouteOverlay._getOrCreatePane(this.map.leafletMap, `${c.map.routeOverlay.pane}${style.slot}`, 'route_overlay_pane');
         this._labelPane = RouteOverlay._getOrCreatePane(this.map.leafletMap, `${c.map.routeOverlay.labelPane}${style.slot}`, 'route_overlay_label_pane');
+
+        trackMapTextScale(this.map.leafletMap);
 
         this._visible = true;
         this._active = active;
@@ -243,6 +246,7 @@ export class RouteOverlay extends Signalable {
         this._drawPolylines(this.dungeonRoute.brushlines ?? [], floorId, false);
         this._drawArrows(this.dungeonRoute.arrows ?? [], floorId);
         this._drawMapIcons(this.dungeonRoute.mapIcons ?? [], floorId);
+        this._drawMapTexts(this.dungeonRoute.mapTexts ?? [], floorId);
     }
 
     /**
@@ -431,6 +435,26 @@ export class RouteOverlay extends Signalable {
                 marker.bindTooltip(document.createTextNode(comment) as Node as HTMLElement, {direction: 'top'});
             }
             this._addLayer(marker);
+        }
+    }
+
+    /**
+     * @private
+     */
+    _drawMapTexts(mapTexts: RemoteMapObject[], floorId: number) {
+        for (let mapText of mapTexts) {
+            if (mapText.floor_id !== floorId) {
+                continue;
+            }
+
+            let label = createMapTextLabel();
+            renderMapTextLabel(label, {...(mapText as unknown as MapTextStyle), color: this.style.color});
+            this._addLayer(L.marker([mapText.lat, mapText.lng], {
+                icon: createMapTextIcon(label),
+                interactive: false,
+                keyboard: false,
+                pane: this._labelPane,
+            }));
         }
     }
 

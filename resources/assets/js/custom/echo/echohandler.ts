@@ -2,6 +2,8 @@ import {ArrowChangedHandler} from './messagehandler/listen/models/arrow/changed.
 import {ArrowDeletedHandler} from './messagehandler/listen/models/arrow/deleted.ts';
 import {PolygonChangedHandler} from './messagehandler/listen/models/polygon/changed.ts';
 import {PolygonDeletedHandler} from './messagehandler/listen/models/polygon/deleted.ts';
+import {MapTextChangedHandler} from './messagehandler/listen/models/maptext/changed.ts';
+import {MapTextDeletedHandler} from './messagehandler/listen/models/maptext/deleted.ts';
 import {BrushlineChangedHandler} from './messagehandler/listen/models/brushline/changed.ts';
 import {BrushlineDeletedHandler} from './messagehandler/listen/models/brushline/deleted.ts';
 import {DungeonMap} from '../dungeonmap.ts';
@@ -60,6 +62,7 @@ export class EchoHandler extends Signalable {
         this._unfollowUserListener = this.unfollowUser.bind(this);
 
         let polygonChangedHandler = new PolygonChangedHandler(this);
+        let mapTextChangedHandler = new MapTextChangedHandler(this);
 
         this._handlers = [
             // Live Session
@@ -77,6 +80,9 @@ export class EchoHandler extends Signalable {
             // Polygon
             polygonChangedHandler,
             new PolygonDeletedHandler(this, polygonChangedHandler),
+            // MapText
+            mapTextChangedHandler,
+            new MapTextDeletedHandler(this, mapTextChangedHandler),
             // KillZone
             new KillZoneChangedHandler(this),
             new KillZoneDeletedHandler(this),
