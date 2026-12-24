@@ -30,6 +30,7 @@ class APIBrushlineFormRequest extends FormRequest
         return [
             'floor_id' => [
                 'required',
+                'integer',
                 $this->getDungeonRouteFloorExistsRule(),
             ],
             ...$this->drawnLineRules(new JsonStringCountRule(2)),
