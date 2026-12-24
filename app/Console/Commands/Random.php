@@ -18,6 +18,9 @@ use App\Service\Season\SeasonServiceInterface;
 use App\Service\Wowhead\WowheadServiceInterface;
 use Illuminate\Console\Command;
 
+/**
+ * DO NOT DELETE: the owner's scratchpad for one-off code. That nothing references it is intended.
+ */
 class Random extends Command
 {
     /**
