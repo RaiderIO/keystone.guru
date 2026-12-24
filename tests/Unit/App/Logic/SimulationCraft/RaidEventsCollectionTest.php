@@ -206,12 +206,13 @@ final class RaidEventsCollectionTest extends TestCase
     }
 
     /**
-     * @param list<bool|null> $chained        The flag of each pull; null is an empty pull.
-     * @param list<string>    $expectedDelays
+     * @param list<bool>   $chained          The flag of each pull.
+     * @param list<int>    $emptyPullIndexes
+     * @param list<string> $expectedDelays
      */
     #[Test]
     #[DataProvider('chainedPullsProvider')]
-    public function toString_givenChainedPulls_returnsNoDelayForThePullsThatChainIntoAnother(array $chained, array $expectedDelays): void
+    public function toString_givenChainedPulls_returnsNoDelayForThePullsThatChainIntoAnother(array $chained, array $emptyPullIndexes, array $expectedDelays): void
     {
         // Arrange - every pull is a walk of 70 yards at 7 yards per second away from the one before it
         config([
@@ -222,8 +223,8 @@ final class RaidEventsCollectionTest extends TestCase
         $killZones = [];
         $paths     = [];
         foreach ($chained as $i => $isChained) {
-            $killZone          = $this->makeKillZone($i + 1, $isChained === null ? null : $this->makeNpc(self::TRASH_NPC_ID, 'Trash'));
-            $killZone->chained = $isChained ?? false;
+            $killZone          = $this->makeKillZone($i + 1, in_array($i + 1, $emptyPullIndexes, true) ? null : $this->makeNpc(self::TRASH_NPC_ID, 'Trash'));
+            $killZone->chained = $isChained;
             $killZones[]       = $killZone;
 
             $floor                = new Floor();
@@ -247,15 +248,19 @@ final class RaidEventsCollectionTest extends TestCase
     }
 
     /**
-     * @return array<string, array{list<bool|null>, list<string>}>
+     * @return array<string, array{list<bool>, list<int>, list<string>}>
      */
     public static function chainedPullsProvider(): array
     {
         return [
-            'no chained pulls'                                => [[false, false, false], ['010', '011', '011']],
-            'a chained pull in the middle'                    => [[false, true, false], ['010', '000', '011']],
-            'a chained first pull is still walked to'         => [[true, false], ['010', '011']],
-            'chained into an empty pull that is not exported' => [[null, true, false], ['010', '011']],
+            'no chained pulls'                                       => [[false, false, false], [], ['010', '011', '011']],
+            'a chained pull in the middle'                           => [[false, true, false], [], ['010', '000', '011']],
+            'a chained first pull is still walked to'                => [[true, false], [], ['010', '011']],
+            'chained into an empty first pull'                       => [[false, true, false], [1], ['010', '011']],
+            'chained into an empty pull that is not chained itself'  => [[false, false, true], [2], ['010', '011']],
+            'chained into an empty pull that is chained itself'      => [[false, true, true], [2], ['010', '000']],
+            'not chained into an empty pull that is chained itself'  => [[false, true, false], [2], ['010', '011']],
+            'chained behind two empty pulls of which one is chained' => [[false, false, true, true], [2, 3], ['010', '011']],
         ];
     }
 
