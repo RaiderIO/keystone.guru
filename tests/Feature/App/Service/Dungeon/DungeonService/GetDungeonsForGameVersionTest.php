@@ -16,7 +16,6 @@ use App\Repositories\Interfaces\PageViewCountRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Dungeon\DungeonService;
 use App\Service\Dungeon\DungeonServiceInterface;
-use App\Service\Dungeon\Logging\DungeonServiceLoggingInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Events\QueryExecuted;
@@ -106,7 +105,6 @@ final class GetDungeonsForGameVersionTest extends PublicTestCase
     {
         return new DungeonService(
             $seasonService,
-            $this->createStubPublic(DungeonServiceLoggingInterface::class),
             $this->createStubPublic(GameVersionServiceInterface::class),
             app(DungeonRepositoryInterface::class),
             $this->createStubPublic(PageViewCountRepositoryInterface::class),

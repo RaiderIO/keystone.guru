@@ -31,23 +31,6 @@ interface DungeonRouteThumbnailRepositoryInterface extends BaseRepositoryInterfa
     public function hasFreshThumbnailForVariant(DungeonRoute $dungeonRoute, DungeonRouteThumbnailVariant $variant): bool;
 
     /**
-     * Thumbnail rows not backed by a usable File - either file_id is null, or it points at a File
-     * row that no longer exists.
-     *
-     * @param  array<int, int|string>         $dungeonRouteIds Optional dungeon route IDs to restrict to; empty scans every route.
-     * @return Builder<DungeonRouteThumbnail>
-     */
-    public function filelessThumbnailsQuery(array $dungeonRouteIds = []): Builder;
-
-    /**
-     * Thumbnail rows whose File still exists, for checking whether the underlying disk object does too.
-     *
-     * @param  array<int, int|string>         $dungeonRouteIds Optional dungeon route IDs to restrict to; empty scans every route.
-     * @return Builder<DungeonRouteThumbnail>
-     */
-    public function fileBackedThumbnailsQuery(array $dungeonRouteIds = []): Builder;
-
-    /**
      * The IDs of routes that already have at least one thumbnail of this variant, so a bulk refresh can
      * regenerate the variants a route actually has without producing new ones for routes that never had
      * them (a hero render is far more expensive than the standard one, and only the discovery hero band

@@ -7,7 +7,6 @@ use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\PageViewCountRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Dungeon\DungeonService;
-use App\Service\Dungeon\Logging\DungeonServiceLoggingInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Carbon;
@@ -129,7 +128,6 @@ final class GetViewSharesTest extends PublicTestCase
 
         return new DungeonService(
             $this->createStubPublic(SeasonServiceInterface::class),
-            $this->createStubPublic(DungeonServiceLoggingInterface::class),
             $this->createStubPublic(GameVersionServiceInterface::class),
             $this->createStubPublic(DungeonRepositoryInterface::class),
             $pageViewCountRepository,

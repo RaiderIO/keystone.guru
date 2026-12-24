@@ -51,7 +51,7 @@ class ImportEnemyResolutions extends Command
      *
      * @var string
      */
-    protected $description = 'Replaces the local combat log route enemy resolutions of a dungeon previously imported from a keystone.guru deployment with that deployment\'s current ones.';
+    protected $description = 'Replaces the local combat log route enemy resolutions of a dungeon previously imported from a keystone.guru deployment with that deployment\'s current ones. Run by hand on a developer machine, before looking at them in the admin distance heatmap or combatlog:analyzeenemyresolutions.';
 
     public function handle(): int
     {

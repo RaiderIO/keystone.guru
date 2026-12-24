@@ -23,7 +23,7 @@ class ConvertLocalizations extends Command
      *
      * @var string
      */
-    protected $description = 'Converts all Validation localizations to translations Laravel understands.';
+    protected $description = 'Converts all Validation localizations to translations Laravel understands. Run by hand after updating laravel-lang/lang.';
 
     /**
      * Execute the console command.

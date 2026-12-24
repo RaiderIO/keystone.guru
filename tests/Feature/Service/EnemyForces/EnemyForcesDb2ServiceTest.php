@@ -56,7 +56,6 @@ final class EnemyForcesDb2ServiceTest extends PublicTestCase
         $this->assertSame(self::FORCES_CRITERIA_TREE_ID, $dungeonDiff->criteriaTreeId);
         $this->assertSame($mappingVersion->enemy_forces_required, $dungeonDiff->db2EnemyForcesRequired);
         $this->assertTrue($dungeonDiff->matches());
-        $this->assertSame([], $report->getDivergingDungeonDiffs());
     }
 
     #[Test]
@@ -76,7 +75,6 @@ final class EnemyForcesDb2ServiceTest extends PublicTestCase
         $this->assertSame($mappingVersion->enemy_forces_required + 31, $dungeonDiff->db2EnemyForcesRequired);
         $this->assertFalse($dungeonDiff->hasMatchingEnemyForcesRequired());
         $this->assertSame([], $dungeonDiff->getMismatchedNpcDiffs());
-        $this->assertArrayHasKey($dungeon->id, $report->getDungeonDiffsWithDivergingEnemyForcesRequired());
     }
 
     #[Test]
@@ -199,7 +197,6 @@ final class EnemyForcesDb2ServiceTest extends PublicTestCase
 
         $this->assertFalse($dungeonDiff->isResolved());
         $this->assertStringContainsString('2 enemy forces nodes', (string)$dungeonDiff->unresolvedReason);
-        $this->assertSame([], $report->getResolvedDungeonDiffs());
     }
 
     #[Test]

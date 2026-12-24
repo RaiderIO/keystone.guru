@@ -12,8 +12,6 @@ use Illuminate\Support\Collection;
 
 interface DungeonServiceInterface
 {
-    public function importInstanceIdsFromCsv(string $filePath): bool;
-
     /**
      * The saved dungeon context, or - when it is not usable in the user's current game version - that game
      * version's default dungeon, which is then saved as the new context. The game version's dungeon list follows the
