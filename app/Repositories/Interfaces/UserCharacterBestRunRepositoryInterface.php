@@ -20,13 +20,13 @@ use Illuminate\Support\Collection;
 interface UserCharacterBestRunRepositoryInterface extends BaseRepositoryInterface
 {
     /**
-     * The highest key each user timed with any of their characters, public or not, in a single query. Never hand these
-     * levels to a visitor: they say something about characters their owner keeps private.
+     * The highest key each user timed with the character they show publicly, in a single query. Users who show none, or
+     * whose shown character timed nothing here, are absent.
      *
      * @param  Collection<int, int>                    $userIds
      * @param  Collection<int, int>                    $seasonIds
      * @param  Collection<int, int>                    $dungeonIds
      * @return array<int, array<int, array<int, int>>> Key levels by user id, season id and dungeon id.
      */
-    public function getHighestKeyLevels(Collection $userIds, Collection $seasonIds, Collection $dungeonIds): array;
+    public function getPublicCharacterKeyLevels(Collection $userIds, Collection $seasonIds, Collection $dungeonIds): array;
 }

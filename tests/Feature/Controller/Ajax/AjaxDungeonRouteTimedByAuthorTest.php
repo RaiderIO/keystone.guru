@@ -51,12 +51,37 @@ final class AjaxDungeonRouteTimedByAuthorTest extends AjaxPublicTestCase
 
     #[Test]
     #[DataProvider('endpoint_DataProvider')]
+    public function get_givenOnlyAHiddenCharacterTimedIt_saysNo(string $endpoint): void
+    {
+        // Arrange
+        $viewer = $this->createViewer();
+        $author = $this->createAuthor();
+        $shown  = $this->createCharacter($author, isPublic: true);
+        $this->createTimedRun($this->createCharacter($author), 27);
+        $route = $this->createRouteBy($author, ['title' => 'ZzTimed']);
+
+        try {
+            // Act
+            $onlyHidden = $this->timedByAuthor($this->request($endpoint, $viewer, $author)->assertOk());
+            $this->createTimedRun($shown, 27);
+            $alsoShown = $this->timedByAuthor($this->request($endpoint, $viewer, $author)->assertOk());
+
+            // Assert
+            $this->assertFalse($onlyHidden[$route->public_key]);
+            $this->assertTrue($alsoShown[$route->public_key]);
+        } finally {
+            $this->deleteRoutesAndUsers([$route], [$author, $viewer]);
+        }
+    }
+
+    #[Test]
+    #[DataProvider('endpoint_DataProvider')]
     public function get_givenTheFeatureIsOffForTheViewer_saysNoWithoutAQuery(string $endpoint): void
     {
         // Arrange
         $viewer = $this->createViewer(battleNetCharacters: false);
         $author = $this->createAuthor();
-        $this->createTimedRun($this->createCharacter($author), 27);
+        $this->createTimedRun($this->createCharacter($author, isPublic: true), 27);
         $route = $this->createRouteBy($author, ['title' => 'ZzTimed']);
 
         try {
@@ -87,7 +112,7 @@ final class AjaxDungeonRouteTimedByAuthorTest extends AjaxPublicTestCase
         // Arrange
         $viewer = $this->createViewer();
         $author = $this->createAuthor();
-        $this->createTimedRun($this->createCharacter($author), 27);
+        $this->createTimedRun($this->createCharacter($author, isPublic: true), 27);
         $route = $this->createRouteBy($author, ['title' => 'ZzTimed']);
 
         try {

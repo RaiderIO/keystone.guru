@@ -7,6 +7,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\User;
 use App\Models\UserCharacter;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
+use App\Service\BattleNet\BattleNetAccountLinkServiceInterface;
 use App\Service\Cache\CacheService;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
@@ -69,6 +70,37 @@ final class TimedMarkTest extends PublicTestCase
     /** @param view-string $view */
     #[Test]
     #[DataProvider('card_DataProvider')]
+    public function render_givenACachedCard_followsTheShownCharacterAtOnce(string $view): void
+    {
+        // Arrange
+        $author       = $this->createAuthor();
+        $timedIt      = $this->createCharacter($author, isPublic: true);
+        $timedNothing = $this->createCharacter($author);
+        $this->createTimedRun($timedIt, 20);
+        $route = $this->createRouteBy($author);
+        // Outside production the bound service caches nothing
+        app()->instance(CacheServiceInterface::class, app(CacheService::class));
+
+        try {
+            $marked = ['shown at first' => str_contains($this->renderCard($view, $route), 'timed_mark')];
+
+            // Act
+            foreach (['switched' => $timedNothing, 'switched back' => $timedIt, 'hidden' => null] as $step => $userCharacter) {
+                app(BattleNetAccountLinkServiceInterface::class)->setPublicCharacter($author, $userCharacter);
+                $marked[$step] = str_contains($this->renderCard($view, $route), 'timed_mark');
+            }
+
+            // Assert
+            $this->assertSame(['shown at first' => true, 'switched' => false, 'switched back' => true, 'hidden' => false], $marked);
+        } finally {
+            DungeonRoute::dropCaches($route->id);
+            $this->deleteRoutesAndUsers([$route], [$author]);
+        }
+    }
+
+    /** @param view-string $view */
+    #[Test]
+    #[DataProvider('card_DataProvider')]
     public function render_givenATimedRoute_explainsTheMarkWithoutSayingMoreThanTheRule(string $view): void
     {
         // Arrange
@@ -113,7 +145,7 @@ final class TimedMarkTest extends PublicTestCase
         $timedRoutes = [];
         $otherRoutes = [];
         foreach ($authors as $author) {
-            $this->createTimedRun($this->createCharacter($author), 12);
+            $this->createTimedRun($this->createCharacter($author, isPublic: true), 12);
             $timedRoutes[] = $this->createRouteBy($author, ['level_min' => 12]);
             $otherRoutes[] = $this->createRouteBy($author, ['level_min' => 13]);
         }
@@ -180,7 +212,7 @@ final class TimedMarkTest extends PublicTestCase
         // Arrange
         $viewer = $this->createViewer(battleNetCharacters: false);
         $author = $this->createAuthor();
-        $this->createTimedRun($this->createCharacter($author), 12);
+        $this->createTimedRun($this->createCharacter($author, isPublic: true), 12);
         $routes = $this->createTopRoutes($author);
 
         try {

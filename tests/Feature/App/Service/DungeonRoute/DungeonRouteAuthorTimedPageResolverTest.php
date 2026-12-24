@@ -6,6 +6,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Season;
 use App\Models\UserCharacter;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
+use App\Service\BattleNet\BattleNetAccountLinkServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -25,7 +26,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
     {
         // Arrange
         $author = $this->createAuthor();
-        $this->createTimedRun($this->createCharacter($author), $timedLevel);
+        $this->createTimedRun($this->createCharacter($author, isPublic: true), $timedLevel);
         $route = $this->createRouteBy($author, ['level_min' => 10, 'level_max' => 15]);
 
         try {
@@ -56,7 +57,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
     {
         // Arrange
         $author = $this->createAuthor();
-        $this->createTimedRun($this->createCharacter($author), 20);
+        $this->createTimedRun($this->createCharacter($author, isPublic: true), 20);
         $matching = $this->createRouteBy($author);
         $route    = $this->createRouteBy($author, match ($case) {
             'another season'  => ['season_id' => Season::query()->where('id', '!=', $this->currentSeason()->id)->firstOrFail()->id],
@@ -95,7 +96,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
         // Arrange
         $author      = $this->createAuthor();
         $otherAuthor = $this->createAuthor();
-        $this->createTimedRun($this->createCharacter($author), 20);
+        $this->createTimedRun($this->createCharacter($author, isPublic: true), 20);
         $route      = $this->createRouteBy($author);
         $otherRoute = $this->createRouteBy($otherAuthor);
         $resolver   = $this->resolver([$route, $otherRoute]);
@@ -112,13 +113,24 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
         }
     }
 
+    /**
+     * @param int|null $shownLevel  What the shown character timed. Null when it timed nothing, or when none is shown.
+     * @param int|null $hiddenLevel The same for the hidden character.
+     */
     #[Test]
-    public function isTimedByAuthor_givenSeveralCharacters_countsTheHighestOfThem(): void
+    #[DataProvider('isTimedByAuthor_givenAHiddenCharacter_countsOnlyTheShownOne_DataProvider')]
+    public function isTimedByAuthor_givenAHiddenCharacter_countsOnlyTheShownOne(bool $showsCharacter, ?int $shownLevel, ?int $hiddenLevel, bool $expected): void
     {
         // Arrange
         $author = $this->createAuthor();
-        $this->createTimedRun($this->createCharacter($author), 12);
-        $this->createTimedRun($this->createCharacter($author), 5);
+        $hidden = $this->createCharacter($author);
+        $shown  = $showsCharacter ? $this->createCharacter($author, isPublic: true) : null;
+        if ($hiddenLevel !== null) {
+            $this->createTimedRun($hidden, $hiddenLevel);
+        }
+        if ($shown !== null && $shownLevel !== null) {
+            $this->createTimedRun($shown, $shownLevel);
+        }
         $route = $this->createRouteBy($author, ['level_min' => 12]);
 
         try {
@@ -126,7 +138,46 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
             $result = $this->isTimed($route);
 
             // Assert
-            $this->assertTrue($result);
+            $this->assertSame($expected, $result);
+        } finally {
+            $this->deleteRoutesAndUsers([$route], [$author]);
+        }
+    }
+
+    /** @return array<string, array{bool, int|null, int|null, bool}> */
+    public static function isTimedByAuthor_givenAHiddenCharacter_countsOnlyTheShownOne_DataProvider(): array
+    {
+        return [
+            'none shown, hidden one timed it'               => [false, null, 20, false],
+            'shown one timed nothing, hidden one timed it'  => [true, null, 20, false],
+            'shown one timed it lower, hidden one timed it' => [true, 11, 20, false],
+            'shown one timed it, hidden one timed it lower' => [true, 12, 5, true],
+            'shown one timed it, hidden one timed nothing'  => [true, 12, null, true],
+        ];
+    }
+
+    #[Test]
+    public function isTimedByAuthor_givenAnotherOrNoCharacterIsShown_followsTheChoiceAtOnce(): void
+    {
+        // Arrange
+        $author     = $this->createAuthor();
+        $timedIt    = $this->createCharacter($author, isPublic: true);
+        $timedLower = $this->createCharacter($author);
+        $this->createTimedRun($timedIt, 20);
+        $this->createTimedRun($timedLower, 5);
+        $route = $this->createRouteBy($author);
+
+        try {
+            $results = ['shown at first' => $this->isTimed($route)];
+
+            // Act
+            foreach (['switched' => $timedLower, 'switched back' => $timedIt, 'hidden' => null] as $step => $userCharacter) {
+                app(BattleNetAccountLinkServiceInterface::class)->setPublicCharacter($author, $userCharacter);
+                $results[$step] = $this->isTimed($route);
+            }
+
+            // Assert
+            $this->assertSame(['shown at first' => true, 'switched' => false, 'switched back' => true, 'hidden' => false], $results);
         } finally {
             $this->deleteRoutesAndUsers([$route], [$author]);
         }
@@ -137,7 +188,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
     {
         // Arrange
         $author = $this->createAuthor();
-        $this->createTimedRun($this->createCharacter($author), 20);
+        $this->createTimedRun($this->createCharacter($author, isPublic: true), 20);
         $route = $this->createRouteBy($author);
 
         try {
@@ -161,7 +212,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
         $authors = [$this->createAuthor(), $this->createAuthor(), $this->createAuthor()];
         $routes  = [];
         foreach ($authors as $author) {
-            $this->createTimedRun($this->createCharacter($author), 12);
+            $this->createTimedRun($this->createCharacter($author, isPublic: true), 12);
             $routes[] = $this->createRouteBy($author);
             $routes[] = $this->createRouteBy($author, ['level_min' => 15]);
         }
@@ -184,7 +235,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
     {
         // Arrange
         $author = $this->createAuthor();
-        $this->createTimedRun($this->createCharacter($author), 20);
+        $this->createTimedRun($this->createCharacter($author, isPublic: true), 20);
         $route    = $this->createRouteBy($author);
         $resolver = $this->resolver([$route], isActive: false);
 

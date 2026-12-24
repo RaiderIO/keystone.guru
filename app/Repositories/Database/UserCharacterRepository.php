@@ -19,7 +19,7 @@ class UserCharacterRepository extends DatabaseRepository implements UserCharacte
         $inSeason = static fn(Builder $query): Builder => $query->where('season_id', $seasonId);
 
         return UserCharacter::query()
-            ->whereIn('public_user_id', $userIds)
+            ->shownPubliclyBy($userIds)
             ->whereHas('bestRuns', $inSeason)
             ->with(['characterClass', 'gameServerRegion'])
             ->withMax(['bestRuns as highest_key_level' => $inSeason], 'key_level')

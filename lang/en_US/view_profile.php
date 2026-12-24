@@ -114,7 +114,7 @@ return [
         ],
         'battlenet' => [
             'title'                   => 'Battle.net',
-            'description'             => 'Link your Battle.net account to bring your World of Warcraft characters to Keystone.guru. We only read your characters, and others only see the name of a character here if you choose to show it. We send the name, realm and region of those near the level cap to Raider.IO to look up their Mythic+ runs. Raider.IO may then add or update them on its own site. Your routes can show others that you timed the dungeon. This counts all your characters, but we do not show the name or exact key level of the ones you keep hidden.',
+            'description'             => 'Link your Battle.net account to bring your World of Warcraft characters to Keystone.guru. We only read your characters, and others only see a character here if you choose to show it. We send the name, realm and region of those near the level cap to Raider.IO to look up their Mythic+ runs. Raider.IO may then add or update them on its own site. If you show a character, your routes can also show others that you timed the dungeon with it. We show nothing about your other characters.',
             'login_unaffected'        => 'This does not change how you log in.',
             'region'                  => 'Region',
             'link'                    => 'Link Battle.net',
@@ -124,7 +124,7 @@ return [
             'unlink'                  => 'Unlink',
             'public_character_title'  => 'Public character',
             'public_character'        => 'Character others can see',
-            'public_character_help'   => 'You can show one character publicly. Your creator card and profile can then show its name and highest timed key this season. The names of your other characters stay hidden. Your routes can still show that you timed the dungeon with any of your characters, but not with which one or at which exact key level.',
+            'public_character_help'   => 'You can show one character publicly. Your creator card and profile can then show its name and highest timed key this season, and your routes can show that you timed the dungeon with it. Your other characters stay hidden and do not count for any of this.',
             'public_character_none'   => 'None, do not show any of my characters',
             'public_character_option' => ':name - :realm (:region)',
             'public_character_save'   => 'Save',

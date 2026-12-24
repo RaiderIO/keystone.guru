@@ -4,7 +4,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 
 /**
  * Says that the route's author timed the dungeon at the route's key level. Only include it for a route
- * DungeonRouteAuthorTimedPageResolver says yes to. Never name the character: it is the author's private data.
+ * DungeonRouteAuthorTimedPageResolver says yes to.
  * The dungeonroute_picker_row template has the same mark; timedmark.ts shows its tooltip.
  *
  * @var DungeonRoute $dungeonroute
