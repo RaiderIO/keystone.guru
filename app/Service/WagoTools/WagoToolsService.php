@@ -2,14 +2,21 @@
 
 namespace App\Service\WagoTools;
 
+use App\Service\Traits\SendsHttpRequests;
 use App\Service\WagoTools\Exceptions\WagoToolsDownloadException;
 use App\Service\WagoTools\Logging\WagoToolsServiceLoggingInterface;
 use Carbon\Exceptions\InvalidFormatException;
 use Generator;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Support\Carbon;
 
 class WagoToolsService implements WagoToolsServiceInterface
 {
+    use SendsHttpRequests;
+
+    /** A DB2 table export runs to tens of megabytes. */
+    private const int TABLE_DOWNLOAD_TIMEOUT_SECONDS = 600;
+
     private const string BUILDS_URL = 'https://wago.tools/api/builds';
 
     private const string BUILD_CREATED_AT_FORMAT = 'Y-m-d H:i:s';
@@ -121,7 +128,7 @@ class WagoToolsService implements WagoToolsServiceInterface
         try {
             $this->log->downloadTableStart(table: $table, build: $build);
 
-            if (!$this->curlDownloadToFile(sprintf(self::TABLE_CSV_URL, $table, $build, $locale->value), $temporaryFile)) {
+            if (!$this->downloadToFile(sprintf(self::TABLE_CSV_URL, $table, $build, $locale->value), $temporaryFile)) {
                 throw new WagoToolsDownloadException(sprintf('Unable to download DB2 table %s for build %s', $table, $build));
             }
 
@@ -211,83 +218,31 @@ class WagoToolsService implements WagoToolsServiceInterface
         }
     }
 
-    protected function curlGetContents(string $url): ?string
-    {
-        if ($url === '') {
-            return null;
-        }
-
-        $curlHandle = curl_init();
-
-        curl_setopt_array($curlHandle, [
-            CURLOPT_URL            => $url,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_MAXREDIRS      => 10,
-            CURLOPT_ENCODING       => '',
-            CURLOPT_CONNECTTIMEOUT => 30,
-            CURLOPT_TIMEOUT        => 60,
-        ]);
-
-        try {
-            $response = curl_exec($curlHandle);
-            $httpCode = (int)curl_getinfo($curlHandle, CURLINFO_RESPONSE_CODE);
-
-            if (!is_string($response) || $httpCode < 200 || $httpCode >= 300) {
-                return null;
-            }
-        } finally {
-            curl_close($curlHandle);
-        }
-
-        return $response;
-    }
-
     private function getTableCsvTargetPath(string $table, string $build, GameLocale $locale): string
     {
         return storage_path(sprintf('app/db2/%s/%s/%s.csv', $build, $locale->value, $table));
     }
 
     /**
-     * Streams the response straight to disk - these CSVs run to tens of megabytes, and the shared Curl
-     * trait buffers the entire body in memory.
+     * Streams the response straight to disk - these CSVs run to tens of megabytes.
      */
-    private function curlDownloadToFile(string $url, string $targetFile): bool
+    private function downloadToFile(string $url, string $targetFile): bool
     {
-        if ($url === '') {
-            return false;
-        }
-
-        $fileHandle = fopen($targetFile, 'w');
-
-        if ($fileHandle === false) {
-            return false;
-        }
-
-        $curlHandle = curl_init();
-
-        curl_setopt_array($curlHandle, [
-            CURLOPT_URL            => $url,
-            CURLOPT_FILE           => $fileHandle,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_MAXREDIRS      => 10,
-            CURLOPT_ENCODING       => '',
-            CURLOPT_CONNECTTIMEOUT => 30,
-            CURLOPT_TIMEOUT        => 600,
-        ]);
-
         try {
-            $success  = curl_exec($curlHandle) !== false;
-            $httpCode = (int)curl_getinfo($curlHandle, CURLINFO_RESPONSE_CODE);
+            $response = $this->http(null)
+                ->timeout(self::TABLE_DOWNLOAD_TIMEOUT_SECONDS)
+                ->sink($targetFile)
+                ->get($url);
+        } catch (HttpClientException $e) {
+            $this->log->downloadTableFailed(url: $url, httpCode: 0, curlError: $e->getMessage());
 
-            if (!$success || $httpCode < 200 || $httpCode >= 300) {
-                $this->log->downloadTableFailed(url: $url, httpCode: $httpCode, curlError: curl_error($curlHandle));
+            return false;
+        }
 
-                return false;
-            }
-        } finally {
-            curl_close($curlHandle);
-            fclose($fileHandle);
+        if (!$response->successful()) {
+            $this->log->downloadTableFailed(url: $url, httpCode: $response->status(), curlError: '');
+
+            return false;
         }
 
         return true;
@@ -300,13 +255,17 @@ class WagoToolsService implements WagoToolsServiceInterface
      */
     private function fetchBuilds(): ?array
     {
-        $response = $this->curlGetContents(self::BUILDS_URL);
-
-        if ($response === null) {
+        try {
+            $response = $this->http(null)->get(self::BUILDS_URL);
+        } catch (HttpClientException) {
             return null;
         }
 
-        $builds = json_decode($response, true);
+        if (!$response->successful()) {
+            return null;
+        }
+
+        $builds = json_decode($response->body(), true);
 
         return is_array($builds) ? $builds : null;
     }
