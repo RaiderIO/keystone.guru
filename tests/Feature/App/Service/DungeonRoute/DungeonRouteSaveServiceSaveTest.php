@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\App\Service\DungeonRoute;
 
+use App\Models\Affix;
+use App\Models\AffixGroup\AffixGroup;
 use App\Models\CharacterClass;
 use App\Models\CharacterClassSpecialization;
 use App\Models\CharacterRace;
@@ -13,13 +15,16 @@ use App\Models\DungeonRoute\DungeonRouteAttribute;
 use App\Models\DungeonRoute\DungeonRoutePlayerClass;
 use App\Models\DungeonRoute\DungeonRoutePlayerRace;
 use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
+use App\Models\GameServerRegion;
 use App\Models\KillZone\KillZone;
 use App\Models\RouteAttribute;
 use App\Models\Season;
 use App\Models\User;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
+use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -804,31 +809,97 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
         }
     }
 
+    /**
+     * @param list<string> $selected Any of 'valid', 'other season', 'teeming' and 'unknown'
+     */
     #[Test]
-    public function save_givenInvalidAffixId_skipsAffix(): void
+    #[DataProvider('save_givenASelectionOfAffixGroups_DataProvider')]
+    public function save_givenASelectionOfAffixGroups_savesOnlyTheValidOnesElseKeepsOrDefaults(
+        bool    $new,
+        ?string $current,
+        array   $selected,
+        string  $expected,
+    ): void {
+        // Arrange
+        $season        = Season::with('affixGroups.affixes')->findOrFail(Season::SEASON_BFA_S4);
+        $default       = app(SeasonAffixGroupServiceInterface::class)->getDefaultAffixGroup($season, GameServerRegion::getUserOrDefaultRegion($this->user));
+        $selectable    = $season->getSelectableAffixGroups()->where('id', '!=', $default?->id)->values();
+        $affixGroupIds = [
+            'default'      => $default?->id,
+            'valid'        => $selectable->get(0)?->id,
+            'kept'         => $selectable->get(1)?->id,
+            'teeming'      => $season->affixGroups->first(static fn(AffixGroup $affixGroup): bool => $affixGroup->hasAffix(Affix::AFFIX_TEEMING))?->id,
+            'other season' => $this->loadTwwS3Season()->affixGroups->first()?->id,
+            'unknown'      => PHP_INT_MAX,
+        ];
+        $this->assertNotContains(null, $affixGroupIds);
+
+        $route = $new ? new DungeonRoute() : DungeonRoute::factory()->create();
+        if ($current !== null) {
+            DungeonRouteAffixGroup::create(['dungeon_route_id' => $route->id, 'affix_group_id' => $affixGroupIds[$current]]);
+        }
+
+        $service   = $this->buildService(seasonService: $this->seasonServiceReturning($season), thumbnailService: $this->thumbnailServiceAllowingRefresh());
+        $validated = [
+            'dungeon_id'           => $new ? $this->getRetailDungeon()->id : $route->dungeon_id,
+            'faction_id'           => 1,
+            'dungeon_route_title'  => 'Affix selection test',
+            'route_select_affixes' => array_map(static fn(string $key): string => (string)$affixGroupIds[$key], $selected),
+        ];
+
+        try {
+            // Act
+            $this->assertTrue($service->save($route, $validated, $this->user));
+
+            // Assert
+            $this->assertSame(
+                [$affixGroupIds[$expected]],
+                DungeonRouteAffixGroup::query()->where('dungeon_route_id', $route->id)->pluck('affix_group_id')->all(),
+            );
+        } finally {
+            if ($route->exists) {
+                $this->cleanupRoute($route);
+            }
+        }
+    }
+
+    /** @return array<string, array{bool, string|null, list<string>, string}> */
+    public static function save_givenASelectionOfAffixGroups_DataProvider(): array
+    {
+        return [
+            'new route, another season\'s group'                     => [true, null, ['other season'], 'default'],
+            'new route, unknown group'                               => [true, null, ['unknown'], 'default'],
+            'new route, teeming group'                               => [true, null, ['teeming'], 'default'],
+            'new route, one valid group'                             => [true, null, ['other season', 'valid'], 'valid'],
+            'existing route, another season\'s group'                => [false, 'kept', ['other season'], 'kept'],
+            'existing route, teeming group'                          => [false, 'kept', ['teeming'], 'kept'],
+            'existing route, one valid group'                        => [false, 'kept', ['teeming', 'valid', 'unknown'], 'valid'],
+            'existing route, nothing selected'                       => [false, 'kept', [], 'kept'],
+            'existing route without groups, another season\'s group' => [false, null, ['other season'], 'default'],
+            'existing route without groups, nothing selected'        => [false, null, [], 'default'],
+        ];
+    }
+
+    #[Test]
+    public function save_givenASeasonWithoutAffixGroups_savesTheRouteWithoutOne(): void
     {
         // Arrange
-        $dungeon   = $this->getRetailDungeon();
-        $season    = $this->loadTwwS3Season();
+        $season    = $this->loadTwwS3Season()->setRelation('affixGroups', new EloquentCollection());
         $service   = $this->buildService(seasonService: $this->seasonServiceReturning($season), thumbnailService: $this->thumbnailServiceAllowingRefresh());
         $route     = new DungeonRoute();
         $validated = [
-            'dungeon_id'           => $dungeon->id,
-            'faction_id'           => 1,
-            'dungeon_route_title'  => 'Invalid Affix Test',
-            'route_select_affixes' => [(string)PHP_INT_MAX],
+            'dungeon_id'          => $this->getRetailDungeon()->id,
+            'faction_id'          => 1,
+            'dungeon_route_title' => 'No affix groups test',
         ];
 
         try {
             // Act
-            $service->save($route, $validated, $this->user);
+            $result = $service->save($route, $validated, $this->user);
 
             // Assert
-            $this->assertEquals(
-                0,
-                DungeonRouteAffixGroup::where('dungeon_route_id', $route->id)->count(),
-                'An affix group not belonging to the active season must be skipped',
-            );
+            $this->assertTrue($result);
+            $this->assertSame(0, DungeonRouteAffixGroup::query()->where('dungeon_route_id', $route->id)->count());
         } finally {
             if ($route->exists) {
                 $this->cleanupRoute($route);
@@ -837,52 +908,12 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
     }
 
     #[Test]
-    public function save_givenTeemingMismatchAffix_skipsAffix(): void
-    {
-        // Arrange — saved routes always have teeming = false, so a teeming affix group must be skipped
-        $season = Season::with('affixGroups.affixes')
-            ->whereHas('affixGroups.affixes', fn(Builder $query) => $query->where('key', 'teeming'))
-            ->first();
-        $this->assertNotNull($season, 'Expected a season containing a teeming affix group');
-
-        $teemingGroup = $season->affixGroups->first(fn($ag) => $ag->id > 0 && $ag->hasAffix('Teeming'));
-        $this->assertNotNull($teemingGroup, 'Expected a teeming affix group in the selected season');
-
-        $dungeon   = $this->getRetailDungeon();
-        $service   = $this->buildService(seasonService: $this->seasonServiceReturning($season), thumbnailService: $this->thumbnailServiceAllowingRefresh());
-        $route     = new DungeonRoute();
-        $validated = [
-            'dungeon_id'           => $dungeon->id,
-            'faction_id'           => 1,
-            'dungeon_route_title'  => 'Teeming Mismatch Test',
-            'route_select_affixes' => [(string)$teemingGroup->id],
-        ];
-
-        try {
-            // Act
-            $service->save($route, $validated, $this->user);
-
-            // Assert
-            $this->assertEquals(
-                0,
-                DungeonRouteAffixGroup::where('dungeon_route_id', $route->id)->count(),
-                'A teeming affix group must not be assigned to a non-teeming route',
-            );
-        } finally {
-            if ($route->exists) {
-                $this->cleanupRoute($route);
-            }
-        }
-    }
-
-    #[Test]
-    public function save_givenAffixSelectionButNoActiveSeason_clearsExistingAffixes(): void
+    public function save_givenAffixSelectionButNoActiveSeason_keepsExistingAffixes(): void
     {
         // Arrange
         $route      = DungeonRoute::factory()->create();
-        $season     = $this->loadTwwS3Season();
-        $affixGroup = $season->affixGroups->first(fn($ag) => !$ag->hasAffix('Teeming') && $ag->id > 0);
-        $this->assertNotNull($affixGroup, 'Expected at least one non-teeming affix group in TWW S3');
+        $affixGroup = $this->loadTwwS3Season()->getSelectableAffixGroups()->first();
+        $this->assertNotNull($affixGroup, 'Expected at least one selectable affix group in TWW S3');
 
         DungeonRouteAffixGroup::create([
             'dungeon_route_id' => $route->id,
@@ -902,10 +933,9 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
             $service->save($route, $validated, $this->user);
 
             // Assert
-            $this->assertEquals(
-                0,
-                DungeonRouteAffixGroup::where('dungeon_route_id', $route->id)->count(),
-                'Selecting affixes without an active season must clear existing affix groups',
+            $this->assertSame(
+                [$affixGroup->id],
+                DungeonRouteAffixGroup::query()->where('dungeon_route_id', $route->id)->pluck('affix_group_id')->all(),
             );
         } finally {
             $this->cleanupRoute($route);

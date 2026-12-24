@@ -145,6 +145,18 @@ class Season extends Model
         return $this->hasMany(AffixGroup::class);
     }
 
+    /**
+     * The affix groups a route may be given; a route is always saved without Teeming.
+     *
+     * @return EloquentCollection<int, AffixGroup>
+     */
+    public function getSelectableAffixGroups(): EloquentCollection
+    {
+        return $this->affixGroups
+            ->reject(static fn(AffixGroup $affixGroup): bool => $affixGroup->hasAffix(Affix::AFFIX_TEEMING))
+            ->values();
+    }
+
     /** @return BelongsToMany<Dungeon, $this> */
     public function dungeons(): BelongsToMany
     {
