@@ -13,13 +13,17 @@ use App\Models\Patreon\PatreonSyncRun;
 use App\Models\Patreon\PatreonUserLink;
 use App\Models\Telemetry\TelemetryMetric;
 use App\Models\User;
+use App\Repositories\Database\Patreon\PatreonAdFreeGiveawayRepository;
+use App\Repositories\Interfaces\Patreon\PatreonAdFreeGiveawayRepositoryInterface;
 use App\Repositories\Interfaces\Patreon\PatreonManualGrantRepositoryInterface;
 use App\Service\Notification\AdFreeGiveaway\AdFreeGiveawayNotificationServiceInterface;
+use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Patreon\Dtos\PatreonCampaignMembers;
 use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
 use App\Service\Patreon\PatreonApiServiceInterface;
 use App\Service\Patreon\PatreonService;
 use App\Service\Patreon\PatreonServiceInterface;
+use Closure;
 use Illuminate\Console\Command;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
@@ -28,9 +32,11 @@ use Illuminate\Support\Carbon;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\Fixtures\Traits\GrantsPatreonBenefits;
 use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
+use Throwable;
 
 #[Group('Notification')]
 #[Group('Patreon')]
@@ -410,6 +416,60 @@ final class AdFreeGiveawayNotificationServiceTest extends PublicTestCase
         $this->assertTrue($event->onOneServer);
     }
 
+    #[Test]
+    public function notifyChanges_givenGiveawayThatFails_stillNotifiesTheOtherReceivers(): void
+    {
+        // Arrange - the failing giveaway is the oldest, so it is compared first
+        PatreonAdFreeGiveaway::create([
+            'giver_user_id'    => $this->giver->id,
+            'receiver_user_id' => $this->otherGiver->id,
+            'settled_active'   => true,
+        ]);
+        $this->giveAdFree($this->giver);
+        $this->loseBenefit($this->giver);
+        $this->loseBenefit($this->otherGiver);
+        $this->scanHours(0, 5);
+
+        $notificationService        = app(NotificationServiceInterface::class);
+        $failingNotificationService = $this->createStubPublic(NotificationServiceInterface::class);
+        $failingNotificationService->method('notifyUser')->willReturnCallback(
+            fn(User $user, NotificationType $type, array $params, ?string $url, ?string $dedupeKey): NotificationMessage => $user->id === $this->otherGiver->id ?
+                throw new RuntimeException('Delivery failed') :
+                $notificationService->notifyUser($user, $type, $params, $url, $dedupeKey),
+        );
+        $this->app->instance(NotificationServiceInterface::class, $failingNotificationService);
+
+        // Act
+        $failure = $this->catchThrowable(fn() => $this->scanHours(6, 6));
+
+        // Assert
+        $this->assertSame([false], $this->getNotifiedStates());
+        $this->assertSame('Delivery failed', $failure?->getMessage());
+    }
+
+    #[Test]
+    public function notifyChanges_givenReceiverDeletedDuringTheRun_doesNotFail(): void
+    {
+        // Arrange
+        $this->giveAdFree($this->giver);
+        $this->loseBenefit($this->giver);
+        $this->scanHours(0, 5);
+
+        $loadedGiveaways = PatreonAdFreeGiveaway::query()->where('receiver_user_id', $this->receiver->id)->get();
+        $repository      = $this->getStubBuilderPublic(PatreonAdFreeGiveawayRepository::class)->onlyMethods(['getWithExistingUsers'])->getStub();
+        $repository->method('getWithExistingUsers')->willReturn($loadedGiveaways);
+        $this->app->instance(PatreonAdFreeGiveawayRepositoryInterface::class, $repository);
+        self::freshModel($this->receiver)->delete();
+
+        // Act
+        $failure = $this->catchThrowable(fn() => $this->scanHours(6, 6));
+
+        // Assert
+        $this->assertNull($failure);
+        $this->assertCount(1, $loadedGiveaways);
+        $this->assertCount(0, $this->getMessages());
+    }
+
     private function giveAdFree(User $giver): void
     {
         app(PatreonServiceInterface::class)->grantAdFreeGiveaway(self::freshModel($giver), self::freshModel($this->receiver));
@@ -472,6 +532,17 @@ final class AdFreeGiveawayNotificationServiceTest extends PublicTestCase
             $this->artisan(RefreshMembershipStatus::class)->assertExitCode($expectedExitCode);
             $this->scanHours($hour, $hour);
         }
+    }
+
+    private function catchThrowable(Closure $callback): ?Throwable
+    {
+        try {
+            $callback();
+        } catch (Throwable $throwable) {
+            return $throwable;
+        }
+
+        return null;
     }
 
     private function getGiveaway(User $giver): PatreonAdFreeGiveaway
