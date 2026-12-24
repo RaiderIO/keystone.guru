@@ -22,7 +22,6 @@ use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Http\Response;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -113,11 +112,12 @@ class AjaxKillZoneController extends Controller
 
         // The pull's enemies and spells are written as a delete followed by an insert, so a failure in between
         // must roll the delete back. Retried because `kill_zone_enemies` is one of the most contended tables.
-        $user        = $request->user();
-        $creationKey = Arr::pull($data, 'creation_key');
-        $result      = $data['id'] === null && $creationKey !== null
-            ? $killZoneService->createKillZoneOnce($dungeonRoute, $data, $user, $creationKey)
-            : DB::transaction(fn(): KillZone => $killZoneService->saveKillZone($dungeonRoute, $data, $user), 3);
+        $user   = $request->user();
+        $result = DB::transaction(fn(): KillZone => $killZoneService->saveKillZone(
+            $dungeonRoute,
+            $data,
+            $user,
+        ), 3);
 
         $result->setAttribute('killzone_paths', $this->getKillZonePathsAfterTheWrite($killZonePathService, $requestViewContext, $dungeonRoute));
 

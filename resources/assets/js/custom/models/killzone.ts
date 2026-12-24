@@ -84,8 +84,8 @@ export class KillZone extends MapObject {
     /** What to save once this new pull has an id */
     declare _fieldsChangedDuringCreate: string[];
     declare _isCreateInFlight: boolean;
-    /** The same in every attempt to create this pull: the server may have stored it although its answer never arrived */
-    declare _creationKey: string;
+    /** Whether creating this pull failed in a way that leaves open if the server stored it */
+    declare _isPossiblyStored: boolean;
     declare lat: number | null;
     declare lng: number | null;
     declare killzone_paths: unknown[] | undefined;
@@ -114,8 +114,7 @@ export class KillZone extends MapObject {
         this._newestColor = new NewestValue();
         this._fieldsChangedDuringCreate = [];
         this._isCreateInFlight = false;
-        // Not crypto.randomUUID(), which does not exist on a page without https
-        this._creationKey = _.times(32, () => _.random(15).toString(16)).join('');
+        this._isPossiblyStored = false;
 
         this.setSynced(false);
 
@@ -1082,18 +1081,51 @@ export class KillZone extends MapObject {
     }
 
     /**
+     * @inheritDoc
+     */
+    _onSaveFailed(xhr: JQuery.jqXHR, textStatus: string, errorThrown: string): void {
+        // Anything else is no answer at all, or one of a server in between: the route may have the pull already
+        let isRefused = xhr.status >= 400 && xhr.status <= 500;
+        if (this.id > 0 || isRefused) {
+            super._onSaveFailed(xhr, textStatus, errorThrown);
+            return;
+        }
+
+        this._isPossiblyStored = true;
+        this._showPossiblyStored();
+    }
+
+    /**
+     * @private
+     */
+    _showPossiblyStored(): void {
+        showErrorNotification(lang.get('js.killzone_possibly_stored'));
+    }
+
+    /**
+     * Saves this new pull again when creating it failed. Not when the server may have stored it: that would add it twice.
+     */
+    retryFailedCreate(): void {
+        if (this.id > 0 || this._isCreateInFlight) {
+            return;
+        }
+
+        if (this._isPossiblyStored) {
+            this._showPossiblyStored();
+        } else {
+            this.save();
+        }
+    }
+
+    /**
      * Saving a pull leaves out its index: it is outdated while somebody else's reorder is still arriving. Only a reorder
      * names it, and a new pull.
      * @inheritDoc
      */
     getSaveData(fields: string | string[] = '*'): Record<string, any> {
         let data = super.getSaveData(fields);
-        if (fields === '*') {
-            if (this.id > 0) {
-                delete data.index;
-            } else {
-                data.creation_key = this._creationKey;
-            }
+        if (fields === '*' && this.id > 0) {
+            delete data.index;
         }
 
         return data;

@@ -995,6 +995,14 @@ export class MapObject extends Signalable {
     }
 
     /**
+     * Called when a request of save() failed, to tell the user.
+     * @protected
+     */
+    _onSaveFailed(xhr: JQuery.jqXHR, textStatus: string, errorThrown: string): void {
+        (defaultAjaxErrorFn as (...args: unknown[]) => void)(xhr, textStatus, errorThrown);
+    }
+
+    /**
      * Get the data that should be sent to the server.
      */
     getSaveData(fields: string | string[] = '*'): Record<string, any> {
@@ -1157,7 +1165,7 @@ export class MapObject extends Signalable {
                     // Route has been removed! Show a modal to the user
                     bootstrap.Modal.getOrCreateInstance(document.getElementById('dungeonroute_removed_modal')).show();
                 } else {
-                    (defaultAjaxErrorFn as (...args: unknown[]) => void)(xhr, textStatus, errorThrown);
+                    self._onSaveFailed(xhr, textStatus, errorThrown);
                 }
 
                 self.signal(MapObject.SIGNALS.SAVE_ERROR);

@@ -246,13 +246,11 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
     }
 
     /**
-     * Saves the new pull again when creating it failed. Until it is saved, no other pull can be added.
+     * Saves the new pull again when creating it failed, see KillZone.retryFailedCreate(). No other pull can be added before
+     * it has an id.
      */
     retryFailedCreate(): void {
-        let killZone = this.objects[this._getMapObjectKey(-1)];
-        if (killZone !== undefined && !killZone._isCreateInFlight) {
-            killZone.save();
-        }
+        this.objects[this._getMapObjectKey(-1)]?.retryFailedCreate();
     }
 
     /**

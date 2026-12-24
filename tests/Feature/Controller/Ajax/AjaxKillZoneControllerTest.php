@@ -20,8 +20,6 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\Spell\Spell;
 use App\Models\User;
-use App\Service\Cache\CacheService;
-use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesService;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
@@ -400,94 +398,6 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             $this->assertSame(1, $this->dungeonRoute->killZones()->count());
         } finally {
             $this->dungeonRoute->killZones()->delete();
-        }
-    }
-
-    #[Test]
-    public function store_givenTheCreationKeyOfAStoredPull_updatesThatPullInsteadOfCreatingAnother(): void
-    {
-        // Arrange
-        $enemyIds = $this->getRouteEnemies(2)->pluck('id')->all();
-
-        try {
-            // Act
-            $first = $this->postNewPull('a1b2c3', ['enemies' => [$enemyIds[0]]]);
-            $this->travel(10)->minutes();
-            $repeated = $this->postNewPull('a1b2c3', ['enemies' => $enemyIds, 'color' => '#00ff00']);
-
-            // Assert
-            $first->assertCreated();
-            $repeated->assertOk();
-            $repeated->assertJsonPath('id', $first->json('id'));
-
-            /** @var KillZone $killZone */
-            $killZone = $this->dungeonRoute->killZones()->sole();
-            $this->assertSame('#00ff00', $killZone->color);
-            $this->assertEqualsCanonicalizing(
-                $enemyIds,
-                KillZoneEnemy::query()->where('kill_zone_id', $killZone->id)->pluck('enemy_id')->all(),
-            );
-        } finally {
-            $this->travelBack();
-            $this->deleteKillZones();
-        }
-    }
-
-    #[Test]
-    public function store_givenAnotherCreationKey_createsAnotherPull(): void
-    {
-        try {
-            // Act
-            $first  = $this->postNewPull('a1b2c3');
-            $second = $this->postNewPull('d4e5f6');
-
-            // Assert
-            $first->assertCreated();
-            $second->assertCreated();
-            $this->assertSame(2, $this->dungeonRoute->killZones()->count());
-        } finally {
-            $this->deleteKillZones();
-        }
-    }
-
-    #[Test]
-    public function store_givenTheCreationKeyOfADeletedPull_createsItAgain(): void
-    {
-        try {
-            // Arrange
-            $first = $this->postNewPull('a1b2c3');
-            KillZone::query()->whereKey($first->json('id'))->delete();
-
-            // Act
-            $repeated = $this->postNewPull('a1b2c3');
-
-            // Assert
-            $repeated->assertCreated();
-            $this->assertSame([$repeated->json('id')], $this->dungeonRoute->killZones()->pluck('id')->all());
-        } finally {
-            $this->deleteKillZones();
-        }
-    }
-
-    #[Test]
-    public function store_givenTheCreationKeyCannotBeStored_storesNoPull(): void
-    {
-        // Arrange
-        $cacheService = Mockery::mock(app(CacheService::class));
-        /** @var Mockery\Expectation $expectation */
-        $expectation = $cacheService->shouldReceive('set');
-        $expectation->once()->andThrow(new \RedisException('gone'));
-        app()->instance(CacheServiceInterface::class, $cacheService);
-
-        try {
-            // Act
-            $response = $this->postNewPull('a1b2c3');
-
-            // Assert
-            $response->assertInternalServerError();
-            $this->assertSame(0, $this->dungeonRoute->killZones()->count());
-        } finally {
-            $this->deleteKillZones();
         }
     }
 
@@ -2195,20 +2105,6 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
         app()->afterResolving($formRequestClass, static function () use ($killZone): void {
             KillZone::query()->whereKey($killZone->id)->firstOrFail()->delete();
         });
-    }
-
-    /**
-     * @param  array<string, mixed>                                     $data
-     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
-     */
-    private function postNewPull(string $creationKey, array $data = []): TestResponse
-    {
-        return $this->postJson(sprintf('/ajax/%s/killzone', $this->dungeonRoute->public_key), [
-            'creation_key' => $creationKey,
-            'color'        => '#ff0000',
-            'index'        => 1,
-            ...$data,
-        ]);
     }
 
     private function deleteKillZones(): void
