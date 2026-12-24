@@ -52,26 +52,6 @@ class DungeonRouteThumbnailRepository extends DatabaseRepository implements Dung
             && Carbon::parse($oldestRenderedAt)->greaterThanOrEqualTo($dungeonRoute->updated_at);
     }
 
-    public function filelessThumbnailsQuery(array $dungeonRouteIds = []): Builder
-    {
-        // whereDoesntHave('file') covers both a null file_id and a file_id pointing at a missing row.
-        return $this->scopeToDungeonRoutes(
-            DungeonRouteThumbnail::query()->whereDoesntHave('file'),
-            $dungeonRouteIds,
-        );
-    }
-
-    public function fileBackedThumbnailsQuery(array $dungeonRouteIds = []): Builder
-    {
-        // The model's default $with would also hydrate the unused floor relation for every row.
-        return $this->scopeToDungeonRoutes(
-            DungeonRouteThumbnail::query()
-                ->whereHas('file')
-                ->without('floor'),
-            $dungeonRouteIds,
-        );
-    }
-
     /**
      * {@inheritDoc}
      */
@@ -127,19 +107,5 @@ class DungeonRouteThumbnailRepository extends DatabaseRepository implements Dung
                         });
                 });
             });
-    }
-
-    /**
-     * @param  Builder<DungeonRouteThumbnail> $query
-     * @param  array<int, int|string>         $dungeonRouteIds
-     * @return Builder<DungeonRouteThumbnail>
-     */
-    private function scopeToDungeonRoutes(Builder $query, array $dungeonRouteIds): Builder
-    {
-        if ($dungeonRouteIds === []) {
-            return $query;
-        }
-
-        return $query->whereIn('dungeon_route_id', $dungeonRouteIds);
     }
 }
