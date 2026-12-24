@@ -6,9 +6,7 @@ use App\Logging\EventStructuredLoggingInterface;
 use App\Service\AffixGroup\Logging\AffixGroupEaseTierServiceLoggingInterface;
 use App\Service\Cache\Logging\CacheServiceLoggingInterface;
 use App\Service\Cloudflare\Logging\CloudflareServiceLoggingInterface;
-use App\Service\CombatLog\Logging\CombatLogDungeonRouteServiceLoggingInterface;
 use App\Service\CombatLog\Logging\CombatLogPollingBandServiceLoggingInterface;
-use App\Service\CombatLog\Logging\CombatLogServiceLoggingInterface;
 use App\Service\CombatLogEvent\Logging\CombatLogEventServiceLoggingInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteSaveServiceLoggingInterface;
 use App\Service\Spell\Logging\SpellServiceLoggingInterface;
@@ -59,24 +57,6 @@ class LoggingFixtures
         PublicTestCase $testCase,
     ): Stub&AffixGroupEaseTierServiceLoggingInterface {
         return $testCase->createStubPublic(AffixGroupEaseTierServiceLoggingInterface::class);
-    }
-
-    /**
-     * @throws Exception
-     */
-    public static function createCombatLogServiceLogging(
-        PublicTestCase $testCase,
-    ): MockObject&CombatLogServiceLoggingInterface {
-        return $testCase->createMockPublic(CombatLogServiceLoggingInterface::class);
-    }
-
-    /**
-     * @throws Exception
-     */
-    public static function createCombatLogDungeonRouteServiceLogging(
-        PublicTestCase $testCase,
-    ): MockObject&CombatLogDungeonRouteServiceLoggingInterface {
-        return $testCase->createMockPublic(CombatLogDungeonRouteServiceLoggingInterface::class);
     }
 
     /**
