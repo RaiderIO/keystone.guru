@@ -30,8 +30,6 @@ use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Expansion\ExpansionService;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\Metric\MetricService;
-use App\Service\Request\ApiRequestService;
-use App\Service\Request\ApiRequestServiceInterface;
 use App\Service\Season\SeasonAffixGroupService;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonService;
@@ -101,7 +99,6 @@ class ServiceFixtures
         ?AffixGroupEaseTierServiceInterface $easeTierService = null,
         array                               $methodsToMock = [],
         ?SeasonAffixGroupServiceInterface   $seasonAffixGroupService = null,
-        ?ApiRequestServiceInterface         $apiRequestService = null,
         ?SeasonServiceInterface             $seasonService = null,
     ): Stub&ViewService {
         return $testCase
@@ -113,7 +110,6 @@ class ServiceFixtures
                 $seasonService ?? self::getSeasonServiceMock($testCase),
                 $seasonAffixGroupService ?? self::getSeasonAffixGroupServiceMock($testCase),
                 $easeTierService ?? self::getAffixGroupEaseTierServiceStub($testCase),
-                $apiRequestService ?? new ApiRequestService(),
             ])
             ->getStub();
     }

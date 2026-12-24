@@ -84,6 +84,49 @@ final class ThumbnailServiceQueueThumbnailRefreshForApiTest extends PublicTestCa
         }
     }
 
+    #[Test]
+    public function queueThumbnailRefreshForApi_givenCustomDimensions_returnsQueuedJobsCarryingThem(): void
+    {
+        // Arrange
+        Bus::fake();
+        $dungeon      = $this->getDungeonWithActiveAndInactiveFloors();
+        $dungeonRoute = $this->createDungeonRoute($dungeon);
+
+        try {
+            // Act
+            $result = app(ThumbnailServiceInterface::class)->queueThumbnailRefreshForApi(
+                $dungeonRoute,
+                1200,
+                800,
+                600,
+                400,
+                2.5,
+                70,
+            );
+
+            // Assert
+            $activeFloorCount = $dungeon->floors()->active()->count();
+            $this->assertCount($activeFloorCount, $result);
+            $this->assertSame(
+                $activeFloorCount,
+                DungeonRouteThumbnailJob::query()
+                    ->where('dungeon_route_id', $dungeonRoute->id)
+                    ->where('status', DungeonRouteThumbnailJobStatus::Queued)
+                    ->where('viewport_width', 1200)
+                    ->where('viewport_height', 800)
+                    ->where('image_width', 600)
+                    ->where('image_height', 400)
+                    ->where('zoom_level', 2.5)
+                    ->where('quality', 70)
+                    ->count(),
+            );
+            Bus::assertDispatchedTimes(ProcessRouteFloorThumbnailCustom::class, $activeFloorCount);
+        } finally {
+            DungeonRouteThumbnailJob::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $dungeonRoute->delete();
+        }
+    }
+
     private function getDungeonWithActiveAndInactiveFloors(): Dungeon
     {
         return Dungeon::query()

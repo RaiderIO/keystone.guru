@@ -10,7 +10,6 @@ use App\Http\Resources\DungeonRoute\DungeonRouteResource;
 use App\Http\Resources\DungeonRoute\DungeonRouteSummaryEnvelopeResource;
 use App\Http\Resources\DungeonRouteThumbnailJob\DungeonRouteThumbnailJobEnvelopeResource;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Service\Controller\Api\V1\APIDungeonRouteControllerServiceInterface;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use Auth;
 use Illuminate\Database\Eloquent\Builder;
@@ -119,14 +118,14 @@ class APIDungeonRouteController extends Controller
      * )
      */
     public function storeThumbnails(
-        DungeonRouteThumbnailRequest              $request,
-        APIDungeonRouteControllerServiceInterface $apiDungeonRouteControllerService,
-        DungeonRoute                              $dungeonRoute,
+        DungeonRouteThumbnailRequest $request,
+        ThumbnailServiceInterface    $thumbnailService,
+        DungeonRoute                 $dungeonRoute,
     ): DungeonRouteThumbnailJobEnvelopeResource {
         $dto = $request->getDto();
 
         return new DungeonRouteThumbnailJobEnvelopeResource(
-            $apiDungeonRouteControllerService->createThumbnails(
+            $thumbnailService->queueThumbnailRefreshForApi(
                 $dungeonRoute,
                 $dto->viewportWidth,
                 $dto->viewportHeight,

@@ -2,6 +2,7 @@
 
 namespace App\Service\View;
 
+use App\Logic\Utils\ApiRequestPath;
 use App\Models\Affix;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\CharacterClass;
@@ -26,7 +27,6 @@ use App\Service\Cache\CacheServiceInterface;
 use App\Service\Cache\Traits\RemembersToFile;
 use App\Service\Expansion\ExpansionData;
 use App\Service\Expansion\ExpansionServiceInterface;
-use App\Service\Request\ApiRequestServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use ArrayObject;
@@ -44,7 +44,7 @@ class ViewService implements ViewServiceInterface
 
     /**
      * The handful of API-surface paths that DO render a view back to the user, and therefore need
-     * their view variables loaded even though ApiRequestService classifies them as API requests.
+     * their view variables loaded even though ApiRequestPath classifies them as API requests.
      *
      * @var array<int, string>
      */
@@ -66,7 +66,6 @@ class ViewService implements ViewServiceInterface
         private readonly SeasonServiceInterface             $seasonService,
         private readonly SeasonAffixGroupServiceInterface   $seasonAffixGroupService,
         private readonly AffixGroupEaseTierServiceInterface $easeTierService,
-        private readonly ApiRequestServiceInterface         $apiRequestService,
     ) {
         // Load the release version from the file, this is used to cache view variables
         // We want to cache view variables per release so we don't mix up view variables between releases
@@ -611,7 +610,7 @@ class ViewService implements ViewServiceInterface
     /**
      * An API request produces JSON and never renders a view, so it needs no view variables - unless
      * it's one of the few whitelisted paths that deliberately render a view anyway. Whether a
-     * request is an API request is not this service's call to make; ApiRequestService owns it.
+     * request is an API request is not this service's call to make; ApiRequestPath owns it.
      */
     public function shouldLoadViewVariables(string $pathInfo): bool
     {
@@ -619,7 +618,7 @@ class ViewService implements ViewServiceInterface
             return true;
         }
 
-        return !$this->apiRequestService->isApiRequestPath($pathInfo);
+        return !ApiRequestPath::matches($pathInfo);
     }
 
     /**

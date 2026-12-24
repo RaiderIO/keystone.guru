@@ -7,7 +7,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\User;
-use App\Service\Controller\Api\V1\APIDungeonRouteControllerServiceInterface;
+use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -215,9 +215,9 @@ final class APIDungeonRouteControllerTest extends APIPublicTestCase
                 'author_id'  => 1,
                 'expires_at' => null,
             ]);
-            $apiDungeonRouteControllerService = $this->createMockPublic(APIDungeonRouteControllerServiceInterface::class);
-            $apiDungeonRouteControllerService->expects($this->never())->method('createThumbnails');
-            app()->instance(APIDungeonRouteControllerServiceInterface::class, $apiDungeonRouteControllerService);
+            $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+            $thumbnailService->expects($this->never())->method('queueThumbnailRefreshForApi');
+            app()->instance(ThumbnailServiceInterface::class, $thumbnailService);
 
             // Act
             $response = $this->postJson(route('api.v1.route.thumbnail.store', ['dungeonRoute' => $dungeonRoute]), [
@@ -243,9 +243,9 @@ final class APIDungeonRouteControllerTest extends APIPublicTestCase
                 'author_id'  => 1,
                 'expires_at' => null,
             ]);
-            $apiDungeonRouteControllerService = $this->createMockPublic(APIDungeonRouteControllerServiceInterface::class);
-            $apiDungeonRouteControllerService->expects($this->once())
-                ->method('createThumbnails')
+            $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+            $thumbnailService->expects($this->once())
+                ->method('queueThumbnailRefreshForApi')
                 ->with(
                     $this->callback(static fn(DungeonRoute $passed): bool => $passed->id === $dungeonRoute->id),
                     800,
@@ -256,7 +256,7 @@ final class APIDungeonRouteControllerTest extends APIPublicTestCase
                     90,
                 )
                 ->willReturn(collect());
-            app()->instance(APIDungeonRouteControllerServiceInterface::class, $apiDungeonRouteControllerService);
+            app()->instance(ThumbnailServiceInterface::class, $thumbnailService);
 
             // Act
             $response = $this->postJson(route('api.v1.route.thumbnail.store', ['dungeonRoute' => $dungeonRoute]), [
@@ -288,9 +288,9 @@ final class APIDungeonRouteControllerTest extends APIPublicTestCase
                 'author_id'  => 1,
                 'expires_at' => null,
             ]);
-            $apiDungeonRouteControllerService = $this->createMockPublic(APIDungeonRouteControllerServiceInterface::class);
-            $apiDungeonRouteControllerService->expects($this->once())
-                ->method('createThumbnails')
+            $thumbnailService = $this->createMockPublic(ThumbnailServiceInterface::class);
+            $thumbnailService->expects($this->once())
+                ->method('queueThumbnailRefreshForApi')
                 ->with(
                     $this->callback(static fn(DungeonRoute $passed): bool => $passed->id === $dungeonRoute->id),
                     null,
@@ -301,7 +301,7 @@ final class APIDungeonRouteControllerTest extends APIPublicTestCase
                     null,
                 )
                 ->willReturn(collect());
-            app()->instance(APIDungeonRouteControllerServiceInterface::class, $apiDungeonRouteControllerService);
+            app()->instance(ThumbnailServiceInterface::class, $thumbnailService);
 
             // Act
             $response = $this->postJson(route('api.v1.route.thumbnail.store', ['dungeonRoute' => $dungeonRoute]));
