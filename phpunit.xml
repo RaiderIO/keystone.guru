@@ -17,6 +17,9 @@
             <directory suffix="Test.php">./tests/Unit</directory>
         </testsuite>
     </testsuites>
+    <extensions>
+        <bootstrap class="Tests\Tier\UndeclaredFullTestsExtension"/>
+    </extensions>
     <php>
         <!-- These only apply when the variable is not already set in the process environment: PHPUnit
              leaves an existing one alone, and Laravel's Env reads $_SERVER (where a container's

@@ -6,7 +6,8 @@ use LogicException;
 
 /**
  * What a test runs on. A test that needs the booted application declares it, on the class or on the method, with
- * `#[Group(Tier::FULL)]`; phpunit.xml's TEST_DEFAULT_TIER says what a test without a declaration gets.
+ * `#[Group(Tier::FULL)]`; phpunit.xml's TEST_DEFAULT_TIER says what a test without a declaration gets, unless
+ * UndeclaredFullTests lists its class.
  *
  * The declaration is PHPUnit's own Group attribute, so --group and --exclude-group select by the same fact the
  * runtime is chosen by. PHPUnit reads it from the test's own class and method only: on a base class it does nothing.
