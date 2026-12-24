@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Throwable;
 
 #[Group('RemoteApi')]
 final class RemoteApiClientTest extends PublicTestCase
@@ -169,6 +170,21 @@ final class RemoteApiClientTest extends PublicTestCase
     }
 
     #[Test]
+    public function get_givenRedirectThatIsNotFollowed_throwsWithTheStatus(): void
+    {
+        // Arrange
+        Http::fake([sprintf('%s/*', self::BASE_URL) => Http::response('', 304)]);
+
+        // Act
+        $exception = $this->catchFailure();
+
+        // Assert
+        $this->assertSame(304, $exception->status);
+        $this->assertSame('HTTP 304', $exception->getMessage());
+        Http::assertSentCount(1);
+    }
+
+    #[Test]
     public function get_givenSuccessfulResponseWithoutData_throws(): void
     {
         // Arrange
@@ -204,7 +220,9 @@ final class RemoteApiClientTest extends PublicTestCase
     {
         try {
             $this->client()->get('api/v1/things');
-        } catch (RemoteApiException $exception) {
+        } catch (Throwable $exception) {
+            $this->assertInstanceOf(RemoteApiException::class, $exception);
+
             return $exception;
         }
 

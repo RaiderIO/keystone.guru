@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\App\Console\Commands\Patreon;
 
+use App\Console\Commands\Patreon\DiagnosePatreonSync;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\File;
@@ -9,6 +10,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Patreon')]
@@ -99,5 +102,51 @@ final class DiagnosePatreonSyncTest extends PublicTestCase
 
         // Assert
         Http::assertNothingSent();
+    }
+
+    #[Test]
+    public function handle_givenDirectoryAsCredentialsFile_failsWithoutRequests(): void
+    {
+        // Arrange
+        $directory = sys_get_temp_dir();
+        Http::fake();
+
+        // Act
+        $this->artisan('patreon:diagnose', ['--runs' => true, '--credentials-file' => $directory])
+            ->expectsOutput(sprintf('Credentials file %s does not exist or is not readable', $directory))
+            ->assertExitCode(1)
+            ->run();
+
+        // Assert
+        Http::assertNothingSent();
+    }
+
+    #[Test]
+    public function handle_givenCredentialsOnStdin_sendsThemAsBasicAuth(): void
+    {
+        // Arrange
+        Http::fake([sprintf('%s/api/v1/patreon/sync-runs*', self::BASE_URL) => Http::response(['data' => []])]);
+        $stdin = fopen($this->credentialsFile, 'r');
+        $this->assertIsResource($stdin);
+        $input = new ArrayInput(['--runs' => true, '--json' => true]);
+        $input->setStream($stdin);
+        $output  = new BufferedOutput();
+        $command = $this->app->make(DiagnosePatreonSync::class);
+        $command->setLaravel($this->app);
+
+        // Act
+        try {
+            $exitCode = $command->run($input, $output);
+        } finally {
+            fclose($stdin);
+        }
+
+        // Assert
+        $this->assertSame(0, $exitCode, $output->fetch());
+        Http::assertSentCount(1);
+        Http::assertSent(static fn(Request $request): bool => $request->hasHeader(
+            'Authorization',
+            sprintf('Basic %s', base64_encode('agent@example.com:se:cret')),
+        ));
     }
 }

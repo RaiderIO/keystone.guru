@@ -92,7 +92,12 @@ class RemoteApiClient
                 ->retry(
                     self::MAX_ATTEMPTS,
                     static fn(int $attempt, Throwable $exception): int => self::retryDelayInMilliseconds($exception),
-                    static function (Throwable $exception) use (&$hasFailed): bool {
+                    // Laravel passes null for an answer that is neither successful nor an error, such as a 304.
+                    static function (?Throwable $exception) use (&$hasFailed): bool {
+                        if ($exception === null) {
+                            return false;
+                        }
+
                         if (self::isRateLimited($exception)) {
                             return true;
                         }

@@ -4,6 +4,7 @@ namespace App\Console\Commands\Traits;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+use Symfony\Component\Console\Input\StreamableInputInterface;
 
 /**
  * @mixin Command
@@ -21,7 +22,7 @@ trait ReadsAuthorizationCredentials
     private function readBasicAuthorization(?string $credentialsFile, string $exampleArguments): ?string
     {
         if ($credentialsFile !== null) {
-            if (!is_readable($credentialsFile)) {
+            if (!is_file($credentialsFile) || !is_readable($credentialsFile)) {
                 $this->error(sprintf('Credentials file %s does not exist or is not readable', $credentialsFile));
 
                 return null;
@@ -55,13 +56,14 @@ trait ReadsAuthorizationCredentials
      */
     private function readPipedCredentials(string $nothingPipedError): ?string
     {
-        if (function_exists('posix_isatty') && posix_isatty(STDIN)) {
+        $stdin = ($this->input instanceof StreamableInputInterface ? $this->input->getStream() : null) ?? STDIN;
+        if (function_exists('posix_isatty') && posix_isatty($stdin)) {
             $this->error($nothingPipedError);
 
             return null;
         }
 
-        return (string)stream_get_contents(STDIN);
+        return (string)stream_get_contents($stdin);
     }
 
     /**
