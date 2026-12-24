@@ -67,7 +67,6 @@ class SmokeFixtures
                 'description'  => null,
                 'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
                 'icon_file_id' => -1,
-                'default_role' => TeamUserRole::Member,
             ]);
             $team->addMember($user, TeamUserRole::Admin);
 

@@ -9,7 +9,7 @@ use App\Models\Feature\Feature;
 use App\Models\GameServerRegion;
 use App\Models\Team;
 use App\Models\User;
-use App\Service\Season\SeasonServiceInterface;
+use App\Service\Expansion\ExpansionServiceInterface;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -69,17 +69,17 @@ final class SmokeFixturesTest extends PublicTestCase
         // Arrange
         $storedFeature = $this->getStoredCompareFeature();
         $releasedAt    = Carbon::parse((string)Expansion::query()->max('released_at'))->addYear();
-        $this->createExpansion(['released_at' => $releasedAt]);
+        $expansion     = $this->createExpansion(['released_at' => $releasedAt]);
         Carbon::setTestNow($releasedAt->copy()->addDays(3));
 
         try {
-            $currentSeason = app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion());
+            $currentExpansion = app(ExpansionServiceInterface::class)->getCurrentExpansion(GameServerRegion::getDefaultRegion());
 
             // Act
             $state = app(SmokeFixtures::class)->create();
 
             // Assert
-            $this->assertNull($currentSeason);
+            $this->assertSame($expansion->id, $currentExpansion->id);
             $dungeonRoutes = DungeonRoute::query()->where('author_id', $state['userId'])->get();
             $this->assertCount(2, $dungeonRoutes);
             $this->assertNotNull($dungeonRoutes->firstOrFail()->season_id);
