@@ -742,16 +742,61 @@ describe('selectTests', () => {
         expect(selection.mode).toBe(MODE_NONE);
     });
 
-    it('selectTests_givenWorkflowAndTheRepositoryTestThatWalksGithub_returnsThatTest', () => {
+    it.each([
+        ['.github', '.github/workflows/js-tests.yml'],
+        ['sh', 'sh/setup_lua.sh'],
+        ['docker-compose/app', 'docker-compose/app/startup.sh'],
+        ['app', 'app/Service/Cache/CacheService.php'],
+    ])('selectTests_givenFileInDirectoryTheRepositoryTestWalks_%s_returnsThatTest', (_, changedFile) => {
+        // Arrange
+        const walkingTest = 'tests/Feature/Database/Migrations/MigrationConnectionTest.php';
+        const repository = makeRepository({
+            tests: {[walkingTest]: fs.readFileSync(path.join(rootDir, walkingTest), 'utf8'), [PARSER_TEST]: 'nothing relevant'},
+        });
+
+        // Act
+        const selection = selectTests({changedFiles: [changedFile], map: makeMap({}), now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_SELECTED);
+        expect(selection.tests).toEqual([walkingTest]);
+        expect(selection.reasons[walkingTest]).toEqual([`walks a directory that holds ${changedFile}`]);
+    });
+
+    it.each([
+        ['docker-compose/app/Dockerfile'],
+        ['sh/e2e/create-route.e2e.js'],
+        ['.github/ISSUE_TEMPLATE/add-new-dungeon.md'],
+    ])('selectTests_givenFileOfAKindTheRepositoryTestDoesNotRead_%s_returnsNone', changedFile => {
         // Arrange
         const walkingTest = 'tests/Feature/Database/Migrations/MigrationConnectionTest.php';
         const repository = makeRepository({tests: {[walkingTest]: fs.readFileSync(path.join(rootDir, walkingTest), 'utf8')}});
 
         // Act
-        const selection = selectTests({changedFiles: ['.github/workflows/js-tests.yml'], map: makeMap({}), now: NOW, repository});
+        const selection = selectTests({changedFiles: [changedFile], map: makeMap({}), now: NOW, repository});
 
         // Assert
-        expect(selection.tests).toEqual([walkingTest]);
+        expect(selection.mode).toBe(MODE_NONE);
+    });
+
+    it('selectTests_givenMappedAppFileInDirectoryATestWalks_returnsItAlongsideTheMappedTests', () => {
+        // Arrange
+        const walkingTest = 'tests/Unit/App/Logging/EventStructuredLoggingDeclarationTest.php';
+        const repository = makeRepository({
+            tests: {
+                [walkingTest]: fs.readFileSync(path.join(rootDir, walkingTest), 'utf8'),
+                [ROUTE_SERVICE_TEST]: '',
+                [PARSER_TEST]: "base_path('app/Service')",
+            },
+            source: {[ROUTE_SERVICE]: ''},
+        });
+        const map = makeMap({[ROUTE_SERVICE]: {tests: [ROUTE_SERVICE_TEST]}});
+
+        // Act
+        const selection = selectTests({changedFiles: [ROUTE_SERVICE], map, now: NOW, repository});
+
+        // Assert
+        expect(selection.tests).toEqual([ROUTE_SERVICE_TEST, walkingTest]);
     });
 
     it.each([

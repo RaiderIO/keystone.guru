@@ -79,8 +79,14 @@ const NO_PHP_IMPACT_PATTERNS = [
     /^refresh_db_seed\.sh$/,
 ];
 
-// Directories a test walks as a whole: it names the directory, never the files in it.
-const WALKED_DIRECTORIES = ['.github'];
+// Directories a test walks as a whole: it names the directory, never the files in it. `extensions` are
+// the kinds of file the walking tests read there; a change to any other kind selects none of them.
+const WALKED_DIRECTORIES = [
+    {directory: '.github', extensions: ['php', 'sh', 'yml', 'yaml']},
+    {directory: 'app', extensions: ['php', 'sh', 'yml', 'yaml']},
+    {directory: 'docker-compose/app', extensions: ['php', 'sh', 'yml', 'yaml']},
+    {directory: 'sh', extensions: ['php', 'sh', 'yml', 'yaml']},
+];
 
 const TEST_FILE_PATTERN = /^tests\/(Feature|Unit)\/.+Test\.php$/;
 
@@ -189,6 +195,9 @@ export function selectTests({changedFiles, map, now, repository}) {
 
             for (const testFile of testsReferencing(changedFile, repository)) {
                 add(testFile, `references ${changedFile}`);
+            }
+            for (const testFile of testsWalking(changedFile, repository)) {
+                add(testFile, `walks a directory that holds ${changedFile}`);
             }
             continue;
         }
@@ -474,16 +483,18 @@ function testsMentioning(changedFile, repository) {
 }
 
 /**
- * Tests that name, as a string of its own, a walked directory the changed file lies in.
+ * Tests that name, as a string of its own, a walked directory the changed file lies in, when it is of a
+ * kind they read there.
  */
 function testsWalking(changedFile, repository) {
-    const directory = WALKED_DIRECTORIES.find(candidate => changedFile.startsWith(`${candidate}/`));
-    if (directory === undefined) {
+    const extension = path.posix.extname(changedFile).slice(1);
+    const walked = WALKED_DIRECTORIES.find(({directory, extensions}) => changedFile.startsWith(`${directory}/`) && extensions.includes(extension));
+    if (walked === undefined) {
         return [];
     }
 
     return repository.testFiles()
-        .filter(candidate => [`'${directory}'`, `"${directory}"`].some(literal => candidate.content.includes(literal)))
+        .filter(candidate => [`'${walked.directory}'`, `"${walked.directory}"`].some(literal => candidate.content.includes(literal)))
         .map(candidate => candidate.path);
 }
 
