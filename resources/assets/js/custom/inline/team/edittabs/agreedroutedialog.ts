@@ -109,12 +109,19 @@ export class AgreedRouteDialog {
      */
     _save() {
         let proposal = this._getProposal();
-        let data: Record<string, string | number> = {
+        let seenAgreedRoutes = this._context!.agreedRoutes.map(agreedRoute => ({
+            id: agreedRoute.id,
+            level_min: agreedRoute.levels.min,
+            level_max: agreedRoute.levels.max,
+        }));
+        let data: Record<string, string | number | object[]> = {
             dungeon_route: proposal.publicKey,
             // An empty field reads as null
             team_lineup_id: proposal.lineupId ?? '',
             level_min: proposal.levels.min,
             level_max: proposal.levels.max,
+            // jQuery leaves out an empty array
+            seen_agreed_routes: seenAgreedRoutes.length === 0 ? '' : seenAgreedRoutes,
         };
         if (proposal.replacesId !== null) {
             data._method = 'PUT';
@@ -133,7 +140,7 @@ export class AgreedRouteDialog {
     /**
      * @private
      */
-    _send($trigger: JQuery, url: string, data: Record<string, string | number>, successKey: string) {
+    _send($trigger: JQuery, url: string, data: Record<string, string | number | object[]>, successKey: string) {
         this._showError(null);
 
         guardedAjaxClick($trigger, {

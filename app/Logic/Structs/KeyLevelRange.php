@@ -18,6 +18,11 @@ readonly class KeyLevelRange
         return $this->min === $this->max ? sprintf('+%d', $this->min) : sprintf('+%d – +%d', $this->min, $this->max);
     }
 
+    public function equals(?KeyLevelRange $other): bool
+    {
+        return $other !== null && $this->min === $other->min && $this->max === $other->max;
+    }
+
     public function contains(int $keyLevel): bool
     {
         return $keyLevel >= $this->min && $keyLevel <= $this->max;

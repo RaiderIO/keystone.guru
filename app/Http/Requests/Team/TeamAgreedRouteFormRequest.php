@@ -34,6 +34,11 @@ class TeamAgreedRouteFormRequest extends TeamManageAgreedRoutesFormRequest
             'team_lineup_id' => $this->teamLineupIdRules($this->getTeam()),
             'level_min'      => ['nullable', 'integer'],
             'level_max'      => ['nullable', 'integer'],
+            // What the moderator chose from: a change somebody else made since is refused instead of overwritten
+            'seen_agreed_routes'             => ['nullable', 'array'],
+            'seen_agreed_routes.*.id'        => ['required', 'integer'],
+            'seen_agreed_routes.*.level_min' => ['required', 'integer'],
+            'seen_agreed_routes.*.level_max' => ['required', 'integer'],
         ];
     }
 
@@ -105,5 +110,22 @@ class TeamAgreedRouteFormRequest extends TeamManageAgreedRoutesFormRequest
             $this->filled('level_min') ? $this->integer('level_min') : $default->min,
             $this->filled('level_max') ? $this->integer('level_max') : $default->max,
         );
+    }
+
+    /**
+     * @return array<int, KeyLevelRange>|null By agreed route id, null when the client did not tell
+     */
+    public function getSeenLevels(): ?array
+    {
+        if (!$this->has('seen_agreed_routes')) {
+            return null;
+        }
+
+        /** @var array<int, array{id: int|string, level_min: int|string, level_max: int|string}> $seenAgreedRoutes */
+        $seenAgreedRoutes = $this->input('seen_agreed_routes') ?? [];
+
+        return collect($seenAgreedRoutes)->mapWithKeys(static fn(array $agreedRoute): array => [
+            (int)$agreedRoute['id'] => new KeyLevelRange((int)$agreedRoute['level_min'], (int)$agreedRoute['level_max']),
+        ])->all();
     }
 }

@@ -88,6 +88,9 @@ class TeamAgreedRouteService implements TeamAgreedRouteServiceInterface
         return null;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function agree(
         Team             $team,
         DungeonRoute     $dungeonRoute,
@@ -95,8 +98,9 @@ class TeamAgreedRouteService implements TeamAgreedRouteServiceInterface
         ?TeamLineup      $lineup,
         KeyLevelRange    $levels,
         ?TeamAgreedRoute $replaces = null,
+        ?array           $seenLevels = null,
     ): TeamAgreedRoute {
-        return DB::transaction(function () use ($team, $dungeonRoute, $season, $lineup, $levels, $replaces): TeamAgreedRoute {
+        return DB::transaction(function () use ($team, $dungeonRoute, $season, $lineup, $levels, $replaces, $seenLevels): TeamAgreedRoute {
             // Two moderators agreeing at once take turns here: no index can refuse overlapping ranges, and without this
             // they deadlock on the gap between rows that do not exist yet
             $this->teamRepository->lockForUpdate($team);
@@ -112,6 +116,12 @@ class TeamAgreedRouteService implements TeamAgreedRouteServiceInterface
             $refusal = $this->getRefusal($team, $lockedDungeonRoute, $season, $lockedLineup, $levels);
             if ($refusal !== null) {
                 throw new TeamAgreedRouteRefusedException($refusal);
+            }
+
+            if ($seenLevels !== null) {
+                $this->assertSeen($seenLevels, $this->teamAgreedRouteRepository
+                    ->getOverlappingForUpdate($team->id, $lockedLineup?->id, $lockedDungeonRoute->dungeon_id, $levels)
+                    ->concat($replaces === null ? [] : $team->agreedRoutes()->whereKey($replaces->id)->get()));
             }
 
             if ($replaces !== null && $team->agreedRoutes()->whereKey($replaces->id)->delete() === 0) {
@@ -134,6 +144,21 @@ class TeamAgreedRouteService implements TeamAgreedRouteServiceInterface
     public function remove(TeamAgreedRoute $agreedRoute): void
     {
         $this->teamAgreedRouteRepository->delete($agreedRoute);
+    }
+
+    /**
+     * @param array<int, KeyLevelRange>        $seenLevels
+     * @param Collection<int, TeamAgreedRoute> $agreedRoutes About to be changed
+     *
+     * @throws TeamAgreedRouteGoneException
+     */
+    private function assertSeen(array $seenLevels, Collection $agreedRoutes): void
+    {
+        foreach ($agreedRoutes as $agreedRoute) {
+            if (!$agreedRoute->getKeyLevelRange()->equals($seenLevels[$agreedRoute->id] ?? null)) {
+                throw new TeamAgreedRouteGoneException();
+            }
+        }
     }
 
     /**

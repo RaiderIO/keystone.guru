@@ -131,11 +131,28 @@ describe('AgreedRouteDialog', () => {
 
         // Assert
         expect(request.url).toBe(URL);
-        expect(request.data).toEqual({dungeon_route: 'new', team_lineup_id: 7, level_min: 6, level_max: 9});
+        expect(request.data).toEqual({
+            dungeon_route: 'new',
+            team_lineup_id: 7,
+            level_min: 6,
+            level_max: 9,
+            seen_agreed_routes: [{id: 3, level_min: 2, level_max: 10}],
+        });
         expect(changesBeforeTheAnswer).toBe(0);
         expect(onChanged).toHaveBeenCalledTimes(1);
         expect(modal.hide).toHaveBeenCalledTimes(1);
         expect(shownTexts(notifications, 'success')).toEqual(['js.team_agree_saved']);
+    });
+
+    it('save_givenNothingAgreedOnYet_stillTellsThatNothingWasThere', () => {
+        // Arrange
+        open({}, {agreedRoutes: []});
+
+        // Act
+        $('form').trigger('submit');
+
+        // Assert
+        expect($.param(ajax.mock.calls[0][0].data)).toContain('seen_agreed_routes=');
     });
 
     it('save_givenAnExistingAgreement_changesOrRemovesThatOne', () => {
