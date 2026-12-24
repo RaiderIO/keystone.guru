@@ -44,6 +44,12 @@ declare module 'leaflet' {
         disable(): void;
     }
 
+    namespace Control {
+        interface Draw {
+            _toolbars: {draw: Toolbar};
+        }
+    }
+
     interface EditToolbar {
         _checkDisabled(): void;
 
