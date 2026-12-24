@@ -8,6 +8,7 @@ use App\Models\DungeonRoute\DungeonRouteLimitType;
 use App\Models\Polygon;
 use App\Models\Polyline;
 use App\Rules\JsonStringCountRule;
+use App\Rules\VerticesJsonRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class APIPolygonFormRequest extends FormRequest
@@ -48,12 +49,15 @@ class APIPolygonFormRequest extends FormRequest
             ],
             'polyline.weight' => [
                 'int',
+                'between:1,5',
             ],
             'polyline.vertices_json' => [
+                'bail',
                 'required',
                 'json',
                 sprintf('max:%d', Polyline::VERTICES_JSON_MAX_LENGTH),
                 new JsonStringCountRule(minCount: Polygon::VERTICES_MIN, maxCount: Polygon::VERTICES_MAX),
+                new VerticesJsonRule(),
             ],
         ];
     }

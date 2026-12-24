@@ -37,6 +37,9 @@ return [
     'valid_utf8_rule' => [
         'invalid' => 'This text contains characters that cannot be read. Type it again or paste it from another source.',
     ],
+    'vertices_json_rule' => [
+        'message' => 'Every point must have a numeric latitude and longitude.',
+    ],
     'vanity_key_rule' => [
         'invalid'  => 'A custom URL may only contain lowercase letters, numbers and dashes.',
         'length'   => 'A custom URL must be between :min and :max characters long.',
