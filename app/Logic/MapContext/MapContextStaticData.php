@@ -69,6 +69,7 @@ class MapContextStaticData implements Arrayable
                 ->all();
 
             $characterClasses = CharacterClass::all();
+            $specializations  = CharacterClassSpecialization::query()->with('class')->get()->append('icon_url')->makeHidden('class');
             $mapIconTypes     = MapIconType::all()->keyBy('id');
 
             return $this->cacheService->remember($staticKey, static fn() => [
@@ -77,7 +78,7 @@ class MapContextStaticData implements Arrayable
                 'awakenedObeliskGatewayMapIconType' => $mapIconTypes->get(MapIconType::ALL[MapIconType::MAP_ICON_TYPE_GATEWAY]),
                 'classColors'                       => $characterClasses->pluck('color'),
                 'characterClasses'                  => $characterClasses,
-                'characterClassSpecializations'     => CharacterClassSpecialization::all(),
+                'characterClassSpecializations'     => $specializations,
                 'raidMarkers'                       => RaidMarker::all(),
                 'factions'                          => Faction::where('key', '<>', Faction::FACTION_UNSPECIFIED)->get(),
                 'publishStates'                     => PublishedState::all(),

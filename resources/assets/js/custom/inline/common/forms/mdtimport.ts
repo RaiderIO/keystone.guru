@@ -17,6 +17,7 @@ export interface MdtImportStringDetails {
     lines: number;
     arrows: number;
     notes: number;
+    map_texts: number;
     enemy_forces: number;
     enemy_forces_max: number;
     warnings: any[];
@@ -127,6 +128,7 @@ export class CommonFormsMdtImport extends InlineCode {
                 details.push({key: lang.get('js.mdt_drawn_lines'), value: responseData.lines});
                 details.push({key: lang.get('js.mdt_arrows'), value: responseData.arrows});
                 details.push({key: lang.get('js.mdt_notes'), value: responseData.notes});
+                details.push({key: lang.get('js.mdt_map_texts'), value: responseData.map_texts});
                 details.push({
                     key: lang.get('js.mdt_enemy_forces'),
                     value: `${responseData.enemy_forces}/${responseData.enemy_forces_max}`

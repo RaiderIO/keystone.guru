@@ -659,6 +659,7 @@ return [
     'mdt_drawn_lines'                 => 'Drawn lines',
     'mdt_arrows'                      => 'Arrows',
     'mdt_notes'                       => 'Notes',
+    'mdt_map_texts'                   => 'Texts on the map',
     'mdt_enemy_forces'                => 'Enemy forces',
     'mdt_export_url_expired'          => 'This page has been open too long to export to MDT. Please reload the page and try again.',
     'copy_mdt_string_copying'         => 'Copying…',

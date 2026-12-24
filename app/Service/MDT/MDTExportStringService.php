@@ -14,6 +14,7 @@ use App\Service\MDT\Export\KillZoneDescriptionExporter;
 use App\Service\MDT\Export\KillZoneSpellsExporter;
 use App\Service\MDT\Export\LineExporter;
 use App\Service\MDT\Export\MapIconExporter;
+use App\Service\MDT\Export\MapTextExporter;
 use App\Service\MDT\Export\MDTObjectExporterInterface;
 use App\Service\MDT\Export\PullExporter;
 use App\Service\MDT\Logging\MDTExportStringServiceLoggingInterface;
@@ -43,6 +44,7 @@ class MDTExportStringService extends MDTBaseService implements MDTExportStringSe
         ArrowExporter                            $arrowExporter,
         KillZoneDescriptionExporter              $killZoneDescriptionExporter,
         KillZoneSpellsExporter                   $killZoneSpellsExporter,
+        MapTextExporter                          $mapTextExporter,
         private readonly PullExporter            $pullExporter,
         private readonly EnemyAssignmentExporter $enemyAssignmentExporter,
         MDTExportStringServiceLoggingInterface   $log,
@@ -55,6 +57,7 @@ class MDTExportStringService extends MDTBaseService implements MDTExportStringSe
             $arrowExporter,
             $killZoneDescriptionExporter,
             $killZoneSpellsExporter,
+            $mapTextExporter,
         ];
     }
 

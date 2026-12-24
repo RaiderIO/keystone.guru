@@ -775,7 +775,7 @@ return [
             'reset_title'             => 'Reset',
             'parsing_your_string'     => 'Parsing your string...',
             'full_replace_warning'    => 'Applying the draft replaces everything on this route with the contents of the string.',
-            'content_loss_intro'      => 'This route currently has the following, which an MDT string cannot carry and which will be lost:',
+            'content_loss_intro'      => 'Applying the draft also replaces the following on this route. Whatever of it the string does not hold is lost:',
             'content_loss'            => [
                 'paths'                  => '{1} :count path|[2,*] :count paths',
                 'brushlines'             => '{1} :count free-drawn line|[2,*] :count free-drawn lines',

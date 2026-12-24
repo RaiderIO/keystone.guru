@@ -118,7 +118,7 @@ test('importStringPasted_givenEarlierPreviewAnsweringAfterResetAndNewPaste_submi
     global.csrfToken = 'csrf';
     global.lang = {get: (key) => key};
     global.refreshTooltips = () => {};
-    const answer = {dungeon: 'd', pulls: 1, paths: 0, lines: 0, arrows: 0, notes: 0, enemy_forces: 1, enemy_forces_max: 2, warnings: [], errors: []};
+    const answer = {dungeon: 'd', pulls: 1, paths: 0, lines: 0, arrows: 0, notes: 0, map_texts: 0, enemy_forces: 1, enemy_forces_max: 2, warnings: [], errors: []};
 
     try {
         modal._importStringPasted('!~MDT2~A');
@@ -134,6 +134,20 @@ test('importStringPasted_givenEarlierPreviewAnsweringAfterResetAndNewPaste_submi
     } finally {
         $.ajax = ajax;
     }
+});
+
+test('renderDetails_givenMapTexts_showsTheirCount', () => {
+    // Arrange
+    const modal    = makeModal(null);
+    const rendered = [];
+    global.Handlebars = {templates: {import_string_details_template: (data) => rendered.push(...data.details) && ''}};
+    global.lang = {get: (key) => key};
+
+    // Act
+    modal._renderDetails({dungeon: 'd', pulls: 1, paths: 0, lines: 0, arrows: 0, notes: 0, map_texts: 7, enemy_forces: 1, enemy_forces_max: 2, warnings: [], errors: []});
+
+    // Assert
+    expect(rendered).toContainEqual({key: 'js.mdt_map_texts', value: 7});
 });
 
 test('importStringPasted_givenPreviewFailing_hidesLoader', () => {
@@ -167,7 +181,7 @@ test('importStringPasted_givenPreviewAnsweringAfterReset_keepsSubmitDisabled', (
     const requests = [];
     const ajax     = $.ajax;
     $.ajax         = (options) => requests.push(options);
-    const answer = {dungeon: 'd', pulls: 1, paths: 0, lines: 0, arrows: 0, notes: 0, enemy_forces: 1, enemy_forces_max: 2, warnings: [], errors: []};
+    const answer = {dungeon: 'd', pulls: 1, paths: 0, lines: 0, arrows: 0, notes: 0, map_texts: 0, enemy_forces: 1, enemy_forces_max: 2, warnings: [], errors: []};
 
     try {
         modal._importStringPasted('!~MDT2~A');

@@ -32,6 +32,7 @@ use App\Service\DungeonRoute\Exceptions\UpgradeDraftException;
 use App\Service\DungeonRoute\Logging\DungeonRouteUpgradeDraftServiceLoggingInterface;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Mapping\MappingServiceInterface;
+use App\Service\MDT\Import\MapTextImporter;
 use App\Service\MDT\Import\ObjectImporter;
 use App\Service\MDT\Logging\MDTImportStringServiceLoggingInterface;
 use App\Service\MDT\MDTImportStringService;
@@ -266,6 +267,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
                 $dungeon,
                 collect(),
                 false,
+                0,
                 0,
                 0,
                 0,
@@ -701,6 +703,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $objectImporter = $this->getStubBuilder(ObjectImporter::class)
                 ->setConstructorArgs([
                     app(CoordinatesServiceInterface::class),
+                    app(MapTextImporter::class),
                     app(MDTImportStringServiceLoggingInterface::class),
                 ])
                 ->onlyMethods(['applyObjectsToDungeonRoute'])
@@ -1079,6 +1082,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $dungeon,
             collect(),
             false,
+            0,
             0,
             0,
             0,

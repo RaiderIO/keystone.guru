@@ -32,6 +32,7 @@ class ImportStringDetails implements Arrayable
         private readonly int             $lines,
         private readonly int             $arrows,
         private readonly int             $notes,
+        private readonly int             $mapTexts,
         private readonly int             $enemyForces,
         private readonly int             $enemyForcesMax,
         private readonly ?MappingVersion $mappingVersion = null,
@@ -89,6 +90,11 @@ class ImportStringDetails implements Arrayable
         return $this->notes;
     }
 
+    public function getMapTexts(): int
+    {
+        return $this->mapTexts;
+    }
+
     public function getEnemyForces(): int
     {
         return $this->enemyForces;
@@ -130,6 +136,7 @@ class ImportStringDetails implements Arrayable
             'lines'                      => $this->lines,
             'arrows'                     => $this->arrows,
             'notes'                      => $this->notes,
+            'map_texts'                  => $this->mapTexts,
             'enemy_forces'               => $this->enemyForces,
             'enemy_forces_max'           => $this->enemyForcesMax,
             'warnings'                   => $this->warnings,

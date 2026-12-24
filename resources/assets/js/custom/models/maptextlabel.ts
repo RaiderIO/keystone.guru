@@ -1,5 +1,6 @@
 import {isColorDark} from '../colorutil.ts';
 import {c} from '../constants.ts';
+import {createMapTextContent} from './maptextmarkup.ts';
 
 export type MapTextAlign = 'left' | 'center' | 'right';
 
@@ -58,7 +59,7 @@ export function createMapTextLabel(): HTMLElement {
 }
 
 /**
- * Makes the label show the text in its style. The text is another user's: it only ever goes in as text nodes.
+ * Makes the label show the text in its style.
  */
 export function renderMapTextLabel(label: HTMLElement, style: MapTextStyle): void {
     label.className = [
@@ -70,7 +71,7 @@ export function renderMapTextLabel(label: HTMLElement, style: MapTextStyle): voi
     label.style.fontSize = `${style.font_size * (style.font_scale ?? 1)}px`;
     // CSS turns clockwise
     label.style.setProperty('--map-text-rotation', `${-(style.rotation ?? 0)}deg`);
-    label.textContent = style.text;
+    label.replaceChildren(createMapTextContent(style.text));
 }
 
 /**

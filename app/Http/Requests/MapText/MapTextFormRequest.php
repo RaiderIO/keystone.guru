@@ -22,9 +22,8 @@ class MapTextFormRequest extends FormRequest
                 'integer',
                 $this->getDungeonRouteFloorExistsRule(),
             ],
-            // Generous: the map is 256 by 384, and nothing stops a text from starting next to it
-            'lat'  => 'required|numeric|between:-1024,1024',
-            'lng'  => 'required|numeric|between:-1024,1024',
+            'lat'  => sprintf('required|numeric|between:-%1$d,%1$d', MapText::MAX_COORDINATE),
+            'lng'  => sprintf('required|numeric|between:-%1$d,%1$d', MapText::MAX_COORDINATE),
             'text' => [
                 'required',
                 'string',
