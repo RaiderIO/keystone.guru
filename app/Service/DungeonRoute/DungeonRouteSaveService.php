@@ -514,7 +514,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             $templateRoute->mapTexts,
             $templateRoute->killZones,
             $templateRoute->enemyRaidMarkers,
-            $templateRoute->mapIcons,
+            $templateRoute->routeMapIcons,
         ]);
         $this->log->saveTemplateCloneEnd(dungeonRouteId: $dungeonRoute->id);
     }
