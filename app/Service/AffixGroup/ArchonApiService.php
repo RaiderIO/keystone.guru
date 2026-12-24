@@ -3,18 +3,18 @@
 namespace App\Service\AffixGroup;
 
 use App\Service\AffixGroup\Exceptions\InvalidResponseException;
-use App\Service\Traits\Curl;
+use App\Service\Traits\SendsHttpRequests;
 
 class ArchonApiService implements ArchonApiServiceInterface
 {
-    use Curl;
+    use SendsHttpRequests;
 
     /**
      * {@inheritDoc}
      */
     public function getDungeonEaseTierListOverall(): array
     {
-        $responseStr = $this->curlGet('https://www.archon.gg/wow/tier-list/dps-rankings/mythic-plus/10/all-dungeons/this-week/data.json');
+        $responseStr = $this->httpGet('https://www.archon.gg/wow/tier-list/dps-rankings/mythic-plus/10/all-dungeons/this-week/data.json');
 
         $response = json_decode($responseStr, true);
 
