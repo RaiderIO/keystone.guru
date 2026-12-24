@@ -24,7 +24,7 @@ export class KillZoneDeletedHandler extends ModelDeletedHandler {
                 mapObject.cleanup();
 
                 let killZonePathMapObjectGroup = this.echo.map.mapObjectGroupManager.getKillZonePathMapObjectGroup()!;
-                killZonePathMapObjectGroup.fetchAndRefresh(e.context_route_key);
+                killZonePathMapObjectGroup.scheduleFetchAndRefresh(e.context_route_key);
 
                 this._showDeletedFromEcho(mapObject, e.user);
             }
