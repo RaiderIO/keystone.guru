@@ -371,7 +371,7 @@ describe('KillZone.save', () => {
         expect(killZone.index).toBe(4);
     });
 
-    it('save_givenColorAndIndexMassSavedWhileInFlight_resavesTheLocalColorAndIndex', () => {
+    it('save_givenColorAndIndexMassSavedWhileInFlight_resavesTheLocalColorAndLeavesTheIndexToTheMassSave', () => {
         // Arrange
         const {killZone, enemies} = makeSavedKillZone();
         killZone.save();
@@ -385,7 +385,8 @@ describe('KillZone.save', () => {
         // Assert
         expect(ajaxRequests).toHaveLength(2);
         expect(ajaxRequests[1].sentData.color).toBe('#222222');
-        expect(ajaxRequests[1].sentData.index).toBe(4);
+        expect(ajaxRequests[1].sentData).not.toHaveProperty('index');
+        expect(killZone.index).toBe(4);
     });
 
     it('save_givenEnemyAddedWhileInFlight_keepsThePullVisibleByDefault', () => {

@@ -347,8 +347,9 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
         }
 
         let self = this;
-        let savedKillZones = [];
+        let savedKillZones: KillZone[] = [];
         let killZonesData = [];
+        let endPlaceSaves: ((revision: number | null) => boolean)[] = [];
         for (let key in killZones) {
             let killZone = (killZones as Record<string, KillZone>)[key];
 
@@ -356,8 +357,18 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
             if (killZone.id > 0 && !killZone._deleted && !killZone._isDeleteInFlight) {
                 savedKillZones.push(killZone);
                 killZonesData.push(killZone.getSaveData(fields));
+                if (fields.includes('index')) {
+                    endPlaceSaves.push(killZone.startPlaceSave());
+                }
             }
         }
+
+        let announceNewerPlaces = (revisions: (number | null)[]) => {
+            let replaced = savedKillZones.filter((killZone, position) => endPlaceSaves[position]?.(revisions[position] ?? null));
+            endPlaceSaves = [];
+            // Not as part of the mass save: that keeps the sidebar from putting the rows in the new order
+            replaced.filter(killZone => !killZone._deleted).forEach(killZone => killZone.setSynced(true));
+        };
 
         $.ajax({
             type: 'PUT',
@@ -367,6 +378,8 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
                 killzones: killZonesData
             },
             success: function (json) {
+                announceNewerPlaces(json.killzone_order_revisions ?? []);
+
                 let deletedIds: number[] = [];
                 let deletedByOthers: KillZone[] = [];
                 for (let [position, killZone] of savedKillZones.entries()) {
@@ -403,6 +416,9 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
                 }
             },
             complete: function () {
+                // Still there when the save failed
+                announceNewerPlaces([]);
+
                 if (typeof onComplete === 'function') {
                     onComplete();
                 }

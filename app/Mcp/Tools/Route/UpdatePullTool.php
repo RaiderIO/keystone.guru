@@ -127,7 +127,6 @@ class UpdatePullTool extends McpTool
             $data = [
                 'color'       => $validated['color'] ?? $killZone->color,
                 'description' => array_key_exists('description', $validated) ? $validated['description'] : $killZone->description,
-                'index'       => $killZone->index,
                 'chained'     => $validated['chained'] ?? $killZone->chained,
                 'enemies'     => $this->resolveEnemyIds($dungeonRoute, $killZone, $validated),
                 'spells'      => array_key_exists('spell_ids', $validated) && $validated['spell_ids'] !== null ?

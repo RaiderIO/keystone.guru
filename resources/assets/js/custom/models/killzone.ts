@@ -10,6 +10,7 @@ import {Attribute} from './attribute.ts';
 import {Enemy} from './enemy.ts';
 import {compareKillZoneOrder} from './killzoneorder.ts';
 import {MapObject} from './mapobject.ts';
+import {NewestPullPlace} from './pullplace.ts';
 import type {Spell} from './static/spell.ts';
 import type {Floor} from '../../types/mapping.d.ts';
 
@@ -78,6 +79,7 @@ export class KillZone extends MapObject {
     declare _enemiesRevision: number;
     // Bumped on every local change to this.chained
     declare _chainedRevision: number;
+    declare _newestPlace: NewestPullPlace;
     declare lat: number | null;
     declare lng: number | null;
     declare killzone_paths: unknown[] | undefined;
@@ -102,6 +104,7 @@ export class KillZone extends MapObject {
         // Bumped on every change to this.enemies
         this._enemiesRevision = 0;
         this._chainedRevision = 0;
+        this._newestPlace = new NewestPullPlace();
 
         this.setSynced(false);
 
@@ -249,6 +252,12 @@ export class KillZone extends MapObject {
      * @inheritDoc
      **/
     loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
+        if (parentAttribute === null && typeof remoteMapObject?.order_revision === 'number') {
+            let {index, color, order_revision} = remoteMapObject;
+            let place = this._newestPlace.receive({index, color}, order_revision);
+            remoteMapObject = {...remoteMapObject, ...(place ?? {index: this.index, color: this.color})};
+        }
+
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         // Hide the layer of the killzone
@@ -1001,6 +1010,43 @@ export class KillZone extends MapObject {
         this.index = index;
 
         // this.bindTooltip();
+    }
+
+    /**
+     * Call it when a request leaves that saves the current place of this pull, and the returned function once when that
+     * request has ended.
+     * @returns Takes the revision the server gave the save, null for none. Returns whether the pull got another place,
+     *          because somebody else's save turned out to be the newest.
+     */
+    startPlaceSave(): (revision: number | null) => boolean {
+        let sentPlace = {index: this.index, color: this.color};
+        this._newestPlace.startSave();
+
+        return (revision) => {
+            let place = this._newestPlace.endSave(sentPlace, revision);
+            if (place === null || (place.index === this.index && place.color === this.color)) {
+                return false;
+            }
+
+            this.setIndex(place.index);
+            this._setColor(place.color);
+
+            return true;
+        };
+    }
+
+    /**
+     * Saving a pull leaves out its index: it is outdated while somebody else's reorder is still arriving. Only a reorder
+     * names it, and a new pull.
+     * @inheritDoc
+     */
+    getSaveData(fields: string | string[] = '*'): Record<string, any> {
+        let data = super.getSaveData(fields);
+        if (fields === '*' && this.id > 0) {
+            delete data.index;
+        }
+
+        return data;
     }
 
     /**

@@ -601,6 +601,39 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
+    public function store_givenExistingPullWithoutItsIndex_keepsItsPlaceAndNumbersTheSave(): void
+    {
+        // Arrange
+        Event::fake([KillZoneChangedEvent::class]);
+        $user     = User::factory()->create();
+        $killZone = KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 4]);
+
+        try {
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->put(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id), [
+                'color'   => '#ff0000',
+                'enemies' => [],
+                'spells'  => [],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertSame(4, self::freshModel($killZone)->index);
+            $this->assertSame(4, $response->json('index'));
+            $this->assertIsInt($response->json('order_revision'));
+            Event::assertDispatched(
+                KillZoneChangedEvent::class,
+                static fn(KillZoneChangedEvent $event): bool => $event->broadcastWith()['order_revision'] === $response->json('order_revision'),
+            );
+        } finally {
+            $this->deleteKillZones();
+            $user->delete();
+        }
+    }
+
+    #[Test]
     public function delete_givenLoggedInUser_returnsSuccessAndBroadcastsDeleteByThatUser(): void
     {
         // Arrange
@@ -1360,6 +1393,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             $this->assertSame([$third->id, $first->id], $killZones->take(2)->pluck('id')->all());
             $this->assertSame(['#ff0000', '#ff0000', '#00ff00'], $killZones->pluck('color')->all());
             $this->assertSame([$first->id, null, $third->id, $killZones->last()?->id], $response->json('killzone_ids'));
+            $this->assertSame(['integer', 'NULL', 'integer', 'integer'], array_map(gettype(...), $response->json('killzone_order_revisions')));
             $this->assertEqualsCanonicalizing(
                 [[$first->id, $enemyIds[0]], [$third->id, $enemyIds[2]]],
                 KillZoneEnemy::query()->whereIn('kill_zone_id', [$deleted->id, ...$killZones->pluck('id')])->get()

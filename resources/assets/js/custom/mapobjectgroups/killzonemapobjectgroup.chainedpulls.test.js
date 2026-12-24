@@ -30,6 +30,7 @@ function buildGroup(chained) {
             },
         },
         getSaveData: () => ({}),
+        startPlaceSave: () => () => false,
         unregister: () => {},
     }));
 
