@@ -30,6 +30,7 @@ use App\Models\KillZone\KillZone;
 use App\Models\LiveSession\LiveSession;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
+use App\Models\MapText;
 use App\Models\MDTImport;
 use App\Models\Metrics\Metric;
 use App\Models\Metrics\MetricAggregation;
@@ -209,6 +210,7 @@ final class DungeonRouteDeleteCleansUpRelationshipsTest extends PublicTestCase
         Brushline::create(['dungeon_route_id' => $route->id, 'floor_id' => $floorId, 'polyline_id' => -1]);
         Path::create(['dungeon_route_id' => $route->id, 'floor_id' => $floorId, 'polyline_id' => -1]);
         Arrow::create(['dungeon_route_id' => $route->id, 'floor_id' => $floorId, 'polyline_id' => -1]);
+        MapText::factory()->create(['dungeon_route_id' => $route->id, 'floor_id' => $floorId]);
         Polygon::create(['dungeon_route_id' => $route->id, 'floor_id' => $floorId, 'polyline_id' => -1]);
         KillZone::create(['dungeon_route_id' => $route->id, 'floor_id' => null, 'color' => '#ff0000', 'index' => 1]);
         MapIcon::factory()->create([

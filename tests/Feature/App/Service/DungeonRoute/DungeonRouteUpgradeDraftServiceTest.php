@@ -17,6 +17,7 @@ use App\Models\LiveSession\LiveSession;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
 use App\Models\Mapping\MappingVersion;
+use App\Models\MapText;
 use App\Models\Polygon;
 use App\Models\PublishedState;
 use App\Models\Tags\Tag;
@@ -652,6 +653,29 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
             // Assert
             $this->assertSame(1, KillZone::query()->where('dungeon_route_id', $applied->id)->count());
             $this->assertSame(0, KillZone::query()->where('dungeon_route_id', $draft->id)->count());
+        } finally {
+            $this->tearDownCleanup();
+        }
+    }
+
+    #[Test]
+    public function apply_givenRouteWithMapText_carriesTheTextThroughTheDraftOntoOriginal(): void
+    {
+        try {
+            // Arrange
+            [$original] = $this->createOutdatedRoute();
+            MapText::factory()->create(['dungeon_route_id' => $original->id, 'text' => 'Wait here']);
+            $service = $this->buildUpgradeDraftService();
+            $draft   = $service->findOrCreateDraft($original);
+
+            // Act
+            $draftText = $draft->mapTexts()->first()?->text;
+            $draft->mapTexts()->update(['text' => 'Changed in the draft']);
+            $applied = $service->apply($draft, enforcePublishInvariant: false);
+
+            // Assert
+            $this->assertSame('Wait here', $draftText);
+            $this->assertSame(['Changed in the draft'], $applied->mapTexts()->pluck('text')->all());
         } finally {
             $this->tearDownCleanup();
         }

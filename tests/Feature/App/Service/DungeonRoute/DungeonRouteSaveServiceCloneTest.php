@@ -8,6 +8,7 @@ use App\Models\DungeonRoute\DungeonRouteAiProvider;
 use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
+use App\Models\MapText;
 use App\Models\Polygon;
 use App\Models\PublishedState;
 use App\Models\Team;
@@ -296,6 +297,36 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             $cloneSpecializations = DungeonRoutePlayerSpecialization::query()->where('dungeon_route_id', $clone->id)->get();
             $this->assertCount(1, $cloneSpecializations, 'The clone must keep the source\'s player specializations');
             $this->assertEquals($specialization->id, $cloneSpecializations->firstOrFail()->character_class_specialization_id);
+        } finally {
+            if ($clone?->id !== null) {
+                $this->cleanupRoute($clone);
+            }
+            $this->cleanupRoute($source);
+        }
+    }
+
+    #[Test]
+    public function cloneRoute_givenSourceWithMapText_copiesTheText(): void
+    {
+        // Arrange
+        $source  = DungeonRoute::factory()->create();
+        $mapText = MapText::factory()->create(['dungeon_route_id' => $source->id, 'text' => 'Wait here', 'rotation' => 45]);
+
+        $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
+        $thumbnailService->method('copyThumbnails')->willReturn(null);
+
+        $service = $this->buildService(thumbnailService: $thumbnailService);
+        $clone   = null;
+
+        try {
+            // Act
+            $clone = $service->cloneRoute($source, User::findOrFail(1));
+
+            // Assert
+            $this->assertSame(1, $clone->mapTexts()->count());
+            $clonedMapText = $clone->mapTexts()->sole();
+            $this->assertSame(['Wait here', 45, $mapText->lat], [$clonedMapText->text, $clonedMapText->rotation, $clonedMapText->lat]);
+            $this->assertSame($mapText->id, $source->mapTexts()->sole()->id);
         } finally {
             if ($clone?->id !== null) {
                 $this->cleanupRoute($clone);
