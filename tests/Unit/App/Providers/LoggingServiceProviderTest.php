@@ -187,12 +187,40 @@ class LoggingServiceProviderTest extends PublicTestCase
 
         try {
             $application = new Application($basePath);
+            $application->instance('config_loaded_from_cache', true);
 
             // Act
             (new LoggingServiceProvider($application))->register();
 
             // Assert
             self::assertTrue($application->runningInConsole());
+            self::assertSame(
+                ['App\Jobs\Logging\OnDiskLoggingInterface'],
+                $this->getBoundLoggingInterfaces($application),
+            );
+        } finally {
+            Container::setInstance($testApplication);
+            File::deleteDirectory($basePath);
+        }
+    }
+
+    #[Test]
+    public function register_givenManifestWithoutCachedConfiguration_bindsTheInterfacesOnDisk(): void
+    {
+        // Arrange
+        $testApplication = Container::getInstance();
+        $basePath        = $this->createBasePath(
+            ['Jobs/Logging/OnDiskLoggingInterface.php'],
+            "<?php return ['App\\\\Jobs\\\\Logging\\\\RemovedLoggingInterface'];",
+        );
+
+        try {
+            $application = $this->createWebApplication($basePath, configurationIsCached: false);
+
+            // Act
+            (new LoggingServiceProvider($application))->register();
+
+            // Assert
             self::assertSame(
                 ['App\Jobs\Logging\OnDiskLoggingInterface'],
                 $this->getBoundLoggingInterfaces($application),
@@ -232,21 +260,26 @@ class LoggingServiceProviderTest extends PublicTestCase
     public static function unusableManifestProvider(): array
     {
         return [
-            'empty file'   => [''],
-            'half written' => ["<?php return array (\n  0 => 'App\\\\Jobs"],
-            'empty list'   => ['<?php return [];'],
+            'empty file'    => [''],
+            'half written'  => ["<?php return array (\n  0 => 'App\\\\Jobs"],
+            'missing class' => ['<?php return [App\Jobs\Logging\Removed::NAME];'],
+            'empty list'    => ['<?php return [];'],
         ];
     }
 
-    private function createWebApplication(string $basePath): Application
+    /** Sets what LoadConfiguration sets before the providers register, so no test has to write a configuration cache. */
+    private function createWebApplication(string $basePath, bool $configurationIsCached = true): Application
     {
-        return new class($basePath) extends Application {
+        $application = new class($basePath) extends Application {
             #[Override]
             public function runningInConsole(): bool
             {
                 return false;
             }
         };
+        $application->instance('config_loaded_from_cache', $configurationIsCached);
+
+        return $application;
     }
 
     /**

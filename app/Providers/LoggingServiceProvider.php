@@ -4,7 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Override;
-use ParseError;
+use Throwable;
 
 class LoggingServiceProvider extends ServiceProvider
 {
@@ -40,14 +40,16 @@ class LoggingServiceProvider extends ServiceProvider
     }
 
     /**
-     * A web process reads the manifest that logging:cache wrote when there is one. A console process always reads the
-     * disk: with an interface missing from the manifest artisan cannot boot, so nor could logging:cache and logging:clear.
+     * A web process with a cached configuration reads the manifest that logging:cache wrote when there is one. Without
+     * a cached configuration this is a development checkout, where a leftover manifest misses the interfaces added since.
+     * A console process always reads the disk: with an interface missing from the manifest artisan cannot boot, so nor
+     * could logging:cache and logging:clear.
      *
      * @return array<int, class-string>
      */
     public static function getLoggingInterfaces(): array
     {
-        return self::$loggingInterfacesByAppPath[app_path()] ??= (app()->runningInConsole() ? null : self::readManifest())
+        return self::$loggingInterfacesByAppPath[app_path()] ??= (self::usesManifest() ? self::readManifest() : null)
             ?? self::discoverLoggingInterfaces();
     }
 
@@ -81,6 +83,11 @@ class LoggingServiceProvider extends ServiceProvider
         return app()->bootstrapPath('cache/logging.php');
     }
 
+    private static function usesManifest(): bool
+    {
+        return !app()->runningInConsole() && app()->configurationIsCached();
+    }
+
     /** @return array<int, class-string>|null Null when there is no usable manifest */
     private static function readManifest(): ?array
     {
@@ -92,7 +99,7 @@ class LoggingServiceProvider extends ServiceProvider
 
         try {
             $loggingInterfaces = require $manifestPath;
-        } catch (ParseError) {
+        } catch (Throwable) {
             // Throwing here would fail every request, the globs only make it slower
             return null;
         }
