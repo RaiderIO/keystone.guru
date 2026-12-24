@@ -2,6 +2,7 @@
 
 namespace App\Logging;
 
+use App\Logging\Attributes\StripSecret;
 use App\Logic\Utils\Stopwatch;
 use Illuminate\Foundation\Application;
 use Illuminate\Log\LogManager;
@@ -10,6 +11,8 @@ use Illuminate\Support\Str;
 use LogicException;
 use Monolog\Level;
 use Psr\Log\LoggerInterface;
+use ReflectionMethod;
+use ReflectionParameter;
 use ValueError;
 
 abstract class StructuredLogging implements StructuredLoggingInterface
@@ -38,6 +41,9 @@ abstract class StructuredLogging implements StructuredLoggingInterface
     ];
 
     private static ?string $CHANNEL = null;
+
+    /** @var array<string, array<int, string>> Function name => names of its #[StripSecret] parameters. Immutable once built, so safe under Octane. */
+    private static array $STRIP_SECRET_PARAMETERS = [];
 
     /** @var array<string, array<string, mixed>> Every begin call that was made, a new key => [] is added to this array. */
     private array $groupedContexts = [];
@@ -108,6 +114,7 @@ abstract class StructuredLogging implements StructuredLoggingInterface
         $this->assertFunctionNameEndsWith($functionName, 'Start');
 
         $targetKey = Str::replaceEnd('start', '', strtolower($functionName));
+        $context   = self::stripSecrets($functionName, $context);
 
         if (isset($this->groupedContexts[$targetKey])) {
             $this->log(
@@ -135,6 +142,7 @@ abstract class StructuredLogging implements StructuredLoggingInterface
         $this->assertFunctionNameEndsWith($functionName, 'End');
 
         $targetKey = Str::replaceEnd('end', '', strtolower($functionName));
+        $context   = self::stripSecrets($functionName, $context);
 
         // Additional check here to prevent doing array_merge if it's not needed
         if ($this->shouldLog($level)) {
@@ -245,7 +253,7 @@ abstract class StructuredLogging implements StructuredLoggingInterface
         }
         $message = $this->cachedConvertedFunctionNames[$cacheKey];
 
-        $context = empty($context) ? $this->cachedContext : array_merge($this->cachedContext, $context);
+        $context = empty($context) ? $this->cachedContext : array_merge($this->cachedContext, self::stripSecrets($functionName, $context));
         if ($prettyPrint) {
             $message = sprintf('%s%s', self::$START_PADDING[$level->value], $message);
         } else {
@@ -298,6 +306,62 @@ abstract class StructuredLogging implements StructuredLoggingInterface
         if (!str_ends_with($functionName, $suffix) && config('app.debug')) {
             throw new LogicException(sprintf('Structured log function name %s must end with "%s"!', $functionName, $suffix));
         }
+    }
+
+    /**
+     * @param  array<string, mixed> $context
+     * @return array<string, mixed>
+     */
+    private static function stripSecrets(string $functionName, array $context): array
+    {
+        foreach (self::$STRIP_SECRET_PARAMETERS[$functionName] ??= self::resolveStripSecretParameters($functionName) as $name) {
+            if (isset($context[$name])) {
+                $context[$name] = self::stripSecret($context[$name]);
+            }
+        }
+
+        return $context;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private static function resolveStripSecretParameters(string $functionName): array
+    {
+        [$class, $method] = array_pad(explode('::', $functionName, 2), 2, '');
+        if (!method_exists($class, $method)) {
+            return [];
+        }
+
+        return array_values(array_map(
+            static fn(ReflectionParameter $parameter): string => $parameter->getName(),
+            array_filter(
+                new ReflectionMethod($class, $method)->getParameters(),
+                static fn(ReflectionParameter $parameter): bool => $parameter->getAttributes(StripSecret::class) !== [],
+            ),
+        ));
+    }
+
+    /**
+     * Removes every `secret` query parameter from a URL, command line or block of text, leaving the rest of the
+     * query string intact. Masking only the value is not enough: Sentry's server-side scrubber replaces any logged
+     * value that still contains `secret=` with "[Filtered]", which discards the whole field.
+     */
+    private static function stripSecret(mixed $value): mixed
+    {
+        if (is_array($value)) {
+            return array_map(self::stripSecret(...), $value);
+        }
+
+        if (!is_string($value)) {
+            return $value;
+        }
+
+        return preg_replace_callback(
+            '/([?&])secret=[^&\s\'"]*(&?)/',
+            static fn(array $matches): string => $matches[1] === '?' && $matches[2] === '&' ? '?' : $matches[2],
+            $value,
+        ) ?? $value;
     }
 
     private static function getGlobalContextKey(string $key): string

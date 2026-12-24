@@ -19,6 +19,10 @@ use Tests\TestCases\PublicTestCase;
 #[Group('StructuredLogging')]
 class StructuredLoggingTest extends PublicTestCase
 {
+    private const string URL_WITH_SECRET = 'http://nginx/preview/4?dungeonroute=abc&secret=preview-value&z=1';
+
+    private const string URL_WITHOUT_SECRET = 'http://nginx/preview/4?dungeonroute=abc&z=1';
+
     /**
      * @throws Exception
      */
@@ -374,6 +378,132 @@ class StructuredLoggingTest extends PublicTestCase
         self::assertArrayHasKey('once', self::itemAt($lines->getArrayCopy(), 0)['context']);
         self::assertArrayNotHasKey('once', self::itemAt($lines->getArrayCopy(), 1)['context']);
         self::assertArrayNotHasKey('once', self::itemAt($lines->getArrayCopy(), 2)['context']);
+    }
+
+    #[Test]
+    #[DataProvider('log_givenParameterMarkedStripSecret_removesTheSecretFromThatParameterOnly_dataProvider')]
+    public function log_givenParameterMarkedStripSecret_removesTheSecretFromThatParameterOnly(string $level): void
+    {
+        // Arrange
+        config(['app.log_level' => 'debug', 'app.type' => 'production']);
+
+        $logger = LoggingFixtures::createLogManagerStub($this);
+        $lines  = $this->collectLogLines($logger);
+        $log    = new TestableStripSecretLogging($logger);
+
+        // Act
+        $log->somethingHappened($level, self::URL_WITH_SECRET, self::URL_WITH_SECRET);
+
+        // Assert
+        $logged = $lines->getArrayCopy();
+        $this->assertCount(1, $logged);
+        $this->assertSame(self::URL_WITHOUT_SECRET, $logged[0]['context']['marked']);
+        $this->assertSame(self::URL_WITH_SECRET, $logged[0]['context']['unmarked']);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function log_givenParameterMarkedStripSecret_removesTheSecretFromThatParameterOnly_dataProvider(): array
+    {
+        return [
+            'debug'     => ['debug'],
+            'info'      => ['info'],
+            'notice'    => ['notice'],
+            'warning'   => ['warning'],
+            'error'     => ['error'],
+            'critical'  => ['critical'],
+            'alert'     => ['alert'],
+            'emergency' => ['emergency'],
+        ];
+    }
+
+    /**
+     * @param array<array-key, mixed>|null $value
+     * @param array<array-key, mixed>|null $expectedValue
+     */
+    #[Test]
+    #[DataProvider('log_givenMarkedValueThatIsNotAString_keepsItsShape_dataProvider')]
+    public function log_givenMarkedValueThatIsNotAString_keepsItsShape(?array $value, ?array $expectedValue): void
+    {
+        // Arrange
+        config(['app.log_level' => 'debug', 'app.type' => 'production']);
+
+        $logger = LoggingFixtures::createLogManagerStub($this);
+        $lines  = $this->collectLogLines($logger);
+        $log    = new TestableStripSecretLogging($logger);
+
+        // Act
+        $log->somethingHappened('info', $value, '');
+
+        // Assert
+        $logged = $lines->getArrayCopy();
+        $this->assertCount(1, $logged);
+        $this->assertArrayHasKey('marked', $logged[0]['context']);
+        $this->assertSame($expectedValue, $logged[0]['context']['marked']);
+    }
+
+    /**
+     * @return array<string, array{array<array-key, mixed>|null, array<array-key, mixed>|null}>
+     */
+    public static function log_givenMarkedValueThatIsNotAString_keepsItsShape_dataProvider(): array
+    {
+        return [
+            'null'         => [null, null],
+            'nested array' => [
+                ['request' => ['url' => self::URL_WITH_SECRET, 'attempt' => 2], 'referer' => null],
+                ['request' => ['url' => self::URL_WITHOUT_SECRET, 'attempt' => 2], 'referer' => null],
+            ],
+        ];
+    }
+
+    #[Test]
+    public function start_givenParameterMarkedStripSecret_removesTheSecretFromTheWholeGroup(): void
+    {
+        // Arrange
+        config(['app.log_level' => 'debug', 'app.type' => 'production']);
+
+        $logger = LoggingFixtures::createLogManagerStub($this);
+        $lines  = $this->collectLogLines($logger);
+        $log    = new TestableStripSecretLogging($logger);
+
+        // Act
+        $log->jobStart(self::URL_WITH_SECRET, self::URL_WITH_SECRET);
+        $mirroredContext = Context::get('structured:testablestripsecretlogging::job');
+        $log->debug('detail');
+        $log->jobEnd(self::URL_WITH_SECRET);
+
+        // Assert
+        $logged = $lines->getArrayCopy();
+        $this->assertSame(['marked' => self::URL_WITHOUT_SECRET, 'unmarked' => self::URL_WITH_SECRET], $mirroredContext);
+        $this->assertCount(3, $logged);
+        $this->assertSame(
+            [self::URL_WITHOUT_SECRET, self::URL_WITHOUT_SECRET, self::URL_WITHOUT_SECRET],
+            array_map(static fn(array $line): mixed => $line['context']['marked'], $logged),
+        );
+        $this->assertSame(self::URL_WITHOUT_SECRET, $logged[2]['context']['markedResult']);
+    }
+
+    #[Test]
+    public function startAndEnd_givenUnbalancedGroupAndParameterMarkedStripSecret_removesTheSecretFromTheErrorLine(): void
+    {
+        // Arrange
+        config(['app.log_level' => 'error', 'app.type' => 'production']);
+
+        $logger = LoggingFixtures::createLogManagerStub($this);
+        $lines  = $this->collectLogLines($logger);
+        $log    = new TestableStripSecretLogging($logger);
+
+        // Act
+        $log->jobEnd(self::URL_WITH_SECRET);
+        $log->jobStart(self::URL_WITH_SECRET, '');
+        $log->jobStart(self::URL_WITH_SECRET, '');
+
+        // Assert
+        $logged = $lines->getArrayCopy();
+        $this->assertCount(2, $logged);
+        $this->assertSame(self::URL_WITHOUT_SECRET, $logged[0]['context']['markedResult']);
+        $this->assertSame(self::URL_WITHOUT_SECRET, $logged[1]['context']['marked']);
     }
 
     /**
