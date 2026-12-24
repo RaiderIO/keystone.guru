@@ -163,6 +163,11 @@ export class EditKillZoneEnemySelection extends EnemySelection<KillZone> {
             killZone?.save();
         }
 
+        // Not found by its id above
+        if (this._changedKillZoneIds.includes(-1)) {
+            killZoneMapObjectGroup.retryFailedCreate();
+        }
+
         this.cleanup();
     }
 

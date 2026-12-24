@@ -16,6 +16,7 @@ use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
 use App\Models\KillZone\KillZoneSpell;
 use App\Models\User;
+use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZone\Exceptions\KillZoneDeleteRefusedException;
 use App\Service\KillZone\Exceptions\KillZoneNotFoundException;
@@ -29,8 +30,11 @@ class KillZoneService implements KillZoneServiceInterface
 {
     use ChangesDungeonRoute;
 
+    private const int CREATION_KEY_TTL_SECONDS = 24 * 60 * 60;
+
     public function __construct(
         private readonly CoordinatesServiceInterface $coordinatesService,
+        private readonly CacheServiceInterface       $cacheService,
     ) {
     }
 
@@ -337,6 +341,30 @@ class KillZoneService implements KillZoneServiceInterface
         }
 
         return $killZone;
+    }
+
+    public function createKillZoneOnce(DungeonRoute $dungeonRoute, array $data, ?User $user, string $creationKey): KillZone
+    {
+        $cacheKey = sprintf('killzone-creation:%d:%s', $dungeonRoute->id, $creationKey);
+
+        // Locked: the first request may still be running when the client repeats it
+        return $this->cacheService->lock(
+            sprintf('%s:lock', $cacheKey),
+            fn(): KillZone => DB::transaction(function () use ($dungeonRoute, $data, $user, $cacheKey): KillZone {
+                $killZoneId = $this->cacheService->get($cacheKey);
+
+                $killZone = $this->saveKillZone($dungeonRoute, [
+                    ...$data,
+                    // Null when it was deleted since, or when the transaction that created it was rolled back
+                    'id' => $killZoneId === null ? null : $dungeonRoute->killZones()->whereKey($killZoneId)->value('id'),
+                ], $user);
+
+                // Before the commit: when this fails the kill zone is not stored either, so a repeat cannot double it
+                $this->cacheService->set($cacheKey, $killZone->id, self::CREATION_KEY_TTL_SECONDS);
+
+                return $killZone;
+            }, 3),
+        );
     }
 
     public function deleteKillZone(DungeonRoute $dungeonRoute, KillZone $killZone, ?User $user): int

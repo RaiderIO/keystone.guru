@@ -22,6 +22,15 @@ class AjaxKillZoneFormRequest extends APIKillZoneFormRequest
         return Gate::forUser($this->user())->inspect('edit', $dungeonRoute);
     }
 
+    #[Override]
+    public function rules(): array
+    {
+        return array_merge(parent::rules(), [
+            // Names the pull that is being created, so that a repeated request does not create it twice
+            'creation_key' => 'nullable|string|alpha_num:ascii|max:64',
+        ]);
+    }
+
     /**
      * An id in the body is ignored: without a kill zone in the URL a new one is created.
      */

@@ -36,6 +36,19 @@ interface KillZoneServiceInterface
     ): KillZone;
 
     /**
+     * Creates a kill zone of the route in its own transaction. Called again with the same key it updates the kill zone
+     * of the first call instead, for a client that never got the answer to that call.
+     *
+     * @param array<string, mixed> $data        See saveKillZone(), without an id.
+     * @param ?User                $user        The user making the change; collaborators are told about it only when set.
+     * @param string               $creationKey Chosen by the client, unique within the route.
+     *
+     * @throws HttpException when the route's kill zone limit is reached, or a facade location belongs to no floor
+     * @throws Exception
+     */
+    public function createKillZoneOnce(DungeonRoute $dungeonRoute, array $data, ?User $user, string $creationKey): KillZone;
+
+    /**
      * Deletes a single kill zone of the route in its own transaction and returns the route's new enemy forces.
      *
      * @param ?User $user The user making the change; collaborators are told about it only when set.

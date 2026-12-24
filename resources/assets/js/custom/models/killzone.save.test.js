@@ -642,7 +642,7 @@ describe('Editing the enemies of a pull', () => {
     });
 });
 
-describe('A new pull that changes while it is being created', () => {
+describe('A new pull that has no id yet', () => {
     /**
      * Pulls 1 and 2 are saved, and pull 3 has been sent to the server.
      *
@@ -713,5 +713,72 @@ describe('A new pull that changes while it is being created', () => {
         // Assert
         expect(created.id).toBe(103);
         expect(ajaxRequests).toHaveLength(1);
+    });
+
+    it('createNewPull_givenCreatingThePreviousPullFailed_savesThatPullAgain', () => {
+        // Arrange
+        const {group, created} = makeRouteWithPendingPull();
+        respondWithServerError(ajaxRequests[0]);
+
+        // Act
+        const newPull = group.createNewPull();
+
+        // Assert
+        expect(newPull).toBeNull();
+        expect(ajaxRequests.map(({type}) => type)).toEqual(['POST', 'POST']);
+        expect(ajaxRequests[1].sentData.index).toBe(3);
+
+        respondWithSentKillZone(ajaxRequests[1], {id: 103, order_revision: 10});
+        expect(created.id).toBe(103);
+        expect(group.hasPendingObject()).toBe(false);
+    });
+
+    it('createNewPull_givenThePreviousPullIsStillBeingCreated_sendsNothing', () => {
+        // Arrange
+        const {group} = makeRouteWithPendingPull();
+
+        // Act
+        const newPull = group.createNewPull();
+
+        // Assert
+        expect(newPull).toBeNull();
+        expect(ajaxRequests).toHaveLength(1);
+    });
+
+    it('stop_givenThePullChangedAfterCreatingItFailed_savesItWithTheChange', () => {
+        // Arrange
+        const {created} = makeRouteWithPendingPull();
+        respondWithServerError(ajaxRequests[0]);
+        const enemy = created.map.mapObjectGroupManager.getEnemyMapObjectGroup().objects[4];
+
+        // Act
+        const selection = new EditKillZoneEnemySelection(created.map, created);
+        selection.start();
+        created._addEnemy(enemy);
+        selection.stop();
+
+        // Assert
+        expect(ajaxRequests.map(({type}) => type)).toEqual(['POST', 'POST']);
+        expect(ajaxRequests[1].sentData.enemies).toEqual([4]);
+    });
+
+    it('save_givenSeveralAttemptsToCreateAPull_sendsAKeyThatOnlyThatPullHas', () => {
+        // Arrange
+        const {created} = makeRouteWithPendingPull();
+        const {created: other} = makeRouteWithPendingPull();
+        respondWithServerError(ajaxRequests[0]);
+
+        // Act
+        created.save();
+        respondWithSentKillZone(ajaxRequests[2], {id: 103, order_revision: 10});
+        created.save();
+
+        // Assert
+        const [first, ofOther, second, afterwards] = ajaxRequests.map(({sentData}) => sentData.creation_key);
+        expect(other).not.toBe(created);
+        expect(first).toMatch(/^[0-9a-f]{32}$/);
+        expect(second).toBe(first);
+        expect(ofOther).not.toBe(first);
+        expect(afterwards).toBeUndefined();
     });
 });

@@ -83,6 +83,9 @@ export class KillZone extends MapObject {
     declare _newestColor: NewestValue<string>;
     /** What to save once this new pull has an id */
     declare _fieldsChangedDuringCreate: string[];
+    declare _isCreateInFlight: boolean;
+    /** The same in every attempt to create this pull: the server may have stored it although its answer never arrived */
+    declare _creationKey: string;
     declare lat: number | null;
     declare lng: number | null;
     declare killzone_paths: unknown[] | undefined;
@@ -110,6 +113,9 @@ export class KillZone extends MapObject {
         this._newestIndex = new NewestValue();
         this._newestColor = new NewestValue();
         this._fieldsChangedDuringCreate = [];
+        this._isCreateInFlight = false;
+        // Not crypto.randomUUID(), which does not exist on a page without https
+        this._creationKey = _.times(32, () => _.random(15).toString(16)).join('');
 
         this.setSynced(false);
 
@@ -1056,8 +1062,11 @@ export class KillZone extends MapObject {
     _onSaveSent(data: Record<string, any>): (json: Record<string, any> | null) => void {
         let endSave = this.trackSave(data);
         let isCreate = this.id <= 0;
+        this._isCreateInFlight = isCreate;
 
         return (json) => {
+            this._isCreateInFlight = false;
+
             // After an answer the pull is drawn again anyway
             if (endSave(json?.order_revision ?? null) && json === null && !this._deleted) {
                 this.signal(MapObject.SIGNALS.OBJECT_CHANGED, {mass_save: false});
@@ -1079,8 +1088,12 @@ export class KillZone extends MapObject {
      */
     getSaveData(fields: string | string[] = '*'): Record<string, any> {
         let data = super.getSaveData(fields);
-        if (fields === '*' && this.id > 0) {
-            delete data.index;
+        if (fields === '*') {
+            if (this.id > 0) {
+                delete data.index;
+            } else {
+                data.creation_key = this._creationKey;
+            }
         }
 
         return data;

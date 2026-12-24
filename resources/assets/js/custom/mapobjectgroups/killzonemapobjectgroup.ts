@@ -246,7 +246,17 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
     }
 
     /**
-     * Creates a whole new pull.
+     * Saves the new pull again when creating it failed. Until it is saved, no other pull can be added.
+     */
+    retryFailedCreate(): void {
+        let killZone = this.objects[this._getMapObjectKey(-1)];
+        if (killZone !== undefined && !killZone._isCreateInFlight) {
+            killZone.save();
+        }
+    }
+
+    /**
+     * Creates a whole new pull. When creating the previous one failed, that one is saved again instead.
      * @param enemyIds Any enemies that must be in the pull from the start
      * @param afterKillZone Insert the pull directly behind this pull. Null to insert as the last pull
      */
@@ -255,6 +265,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
 
         if (this.hasPendingObject()) {
             console.warn('KillZoneMapObjectGroup: ignoring createNewPull, a pull is still being synced');
+            this.retryFailedCreate();
             return null;
         }
 
