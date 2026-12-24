@@ -54,7 +54,7 @@ function makeMap(files, generatedAt = '2026-12-03T03:00:00+00:00', views = {}) {
     };
 }
 
-function makeRepository({tests = {}, source = {}, views = {}, blobs = {}, ranges = {}, changedOnMaster = []} = {}) {
+function makeRepository({tests = {}, source = {}, views = {}, blobs = {}, ranges = {}, changedOnMaster = [], contentInMap = {}} = {}) {
     const existing = new Set([...Object.keys(tests), ...Object.keys(source), ...Object.keys(views)]);
 
     return {
@@ -65,6 +65,7 @@ function makeRepository({tests = {}, source = {}, views = {}, blobs = {}, ranges
         baseBlob: file => file in blobs ? blobs[file] : BLOB,
         changedRanges: file => ranges[file] ?? null,
         filesChangedSince: () => changedOnMaster,
+        contentAt: (commit, file) => commit === 'abc' ? contentInMap[file] ?? null : null,
     };
 }
 
@@ -289,7 +290,7 @@ describe('selectTests', () => {
         const modal = 'resources/views/common/general/modal.blade.php';
         const pageTest = 'tests/Feature/Controller/DungeonRouteEditControllerTest.php';
         const otherPageTest = 'tests/Feature/Controller/ProfileControllerTest.php';
-        const select = ({changedFiles = [modal], tests = {}, source = {}, views = {}, mapFiles = {}, mapViews = {[modal]: [pageTest]}, blobs, changedOnMaster}) => selectTests({
+        const select = ({changedFiles = [modal], tests = {}, source = {}, views = {}, mapFiles = {}, mapViews = {[modal]: [pageTest]}, blobs, changedOnMaster, contentInMap}) => selectTests({
             changedFiles,
             map: makeMap(mapFiles, undefined, mapViews),
             now: NOW,
@@ -299,6 +300,7 @@ describe('selectTests', () => {
                 views: {[page]: '', [modal]: '', ...views},
                 blobs,
                 changedOnMaster,
+                contentInMap,
             }),
         });
 
@@ -401,6 +403,12 @@ describe('selectTests', () => {
             ['walks the resources directory', '->in(resource_path())'],
             ['reads the view directories from the config', "config('view.paths')"],
             ['compiles every view', "$this->artisan('view:cache')"],
+            ['asks the view finder', "app('view.finder')->find($name)"],
+            ['formats a name into a resource path', "file_get_contents(resource_path(sprintf('views/common/%s/modal.blade.php', $name)))"],
+            ['formats a name into a path', "sprintf('%s/resources/views/common/general/%s.blade.php', $root, $name)"],
+            ['formats the end of a name into a path', "base_path(sprintf('resources/views/common/general/mo%s', $name))"],
+            ['interpolates a name into a path', 'base_path("resources/views/common/{$name}.blade.php")'],
+            ['concatenates a name to a path', "resource_path('views/common/gen' . $name)"],
         ])('selectTests_givenViewOfATestThat_%s_returnsThatTestToo', (_, content) => {
             // Arrange
             const readingTest = 'tests/Unit/View/InlineIncludeTest.php';
@@ -415,6 +423,8 @@ describe('selectTests', () => {
         it.each([
             ['another directory', "File::allFiles(resource_path('views/admin'))"],
             ['a sibling with a longer name', "File::allFiles(resource_path('views/common/generals'))"],
+            ['a name completed in another directory', "resource_path(sprintf('views/admin/%s.blade.php', $name))"],
+            ['a view directory whose name starts alike', "base_path('resources/views/common/gen')"],
             ['a views column', "['views' => 100]"],
         ])('selectTests_givenViewAndATestThatNames_%s_returnsOnlyTheRenderingTest', (_, content) => {
             // Act
@@ -455,6 +465,7 @@ describe('selectTests', () => {
         it.each([
             ['#[RunInSeparateProcess]'],
             ['#[RunTestsInSeparateProcesses]'],
+            ['#[Test, RunInSeparateProcess]'],
             ['#[\\PHPUnit\\Framework\\Attributes\\RunInSeparateProcess]'],
         ])('selectTests_givenViewAndATestWithItsOwnProcess_%s_returnsThatTestToo', attribute => {
             // Arrange
@@ -465,6 +476,93 @@ describe('selectTests', () => {
 
             // Assert
             expect(selection.tests).toEqual([pageTest, isolatedTest]);
+        });
+
+        describe('a class the views use', () => {
+            const request = 'app/Http/Requests/DungeonRoute/DeleteBulkFormRequest.php';
+            const importRequest = '<?php\nuse App\\Http\\Requests\\DungeonRoute\\DeleteBulkFormRequest;\n';
+            const selectFor = ({view = '', ranges = {[request]: [[3, 3]]}, mapViews = {[modal]: [pageTest]}, ...rest}) => selectTests({
+                changedFiles: [request],
+                map: makeMap({[request]: {tests: [ROUTE_SERVICE_TEST], functions: [[10, 20, [ROUTE_SERVICE_TEST]]]}}, undefined, mapViews),
+                now: NOW,
+                repository: makeRepository({
+                    tests: {[pageTest]: '', [otherPageTest]: '', [ROUTE_SERVICE_TEST]: ''},
+                    source: {[request]: ''},
+                    views: {[page]: '', [modal]: view},
+                    ranges,
+                }),
+                ...rest,
+            });
+
+            it.each([
+                ['by its import', `${importRequest}?>\n{{ DeleteBulkFormRequest::MAX }}`],
+                ['by an alias', '<?php\nuse App\\Http\\Requests\\DungeonRoute\\DeleteBulkFormRequest as Bulk;\n?>\n{{ Bulk::MAX }}'],
+                ['by its full name', '{{ \\App\\Http\\Requests\\DungeonRoute\\DeleteBulkFormRequest::MAX }}'],
+            ])('selectTests_givenChangeOutsideAMethodOfAClassAViewUses_%s_returnsTheRenderingTestsToo', (_, view) => {
+                // Act
+                const selection = selectFor({view});
+
+                // Assert
+                expect(selection.tests).toEqual([pageTest, ROUTE_SERVICE_TEST]);
+                expect(selection.reasons[pageTest]).toEqual([`renders ${modal}, which uses ${request}`]);
+            });
+
+            it('selectTests_givenChangeInsideAMethodOfAClassAViewUses_returnsOnlyTheExecutingTests', () => {
+                // Act
+                const selection = selectFor({view: `${importRequest}?>\n{{ DeleteBulkFormRequest::MAX }}`, ranges: {[request]: [[12, 12]]}});
+
+                // Assert
+                expect(selection.tests).toEqual([ROUTE_SERVICE_TEST]);
+            });
+
+            it.each([
+                ['only documents', `${importRequest}/**\n * @var DeleteBulkFormRequest $request\n */\n?>`],
+                ['only imports', `${importRequest}?>`],
+                ['names a longer class than', '{{ \\App\\Http\\Requests\\DungeonRoute\\DeleteBulkFormRequestFactory::MAX }}'],
+            ])('selectTests_givenClassAView_%s_returnsOnlyTheExecutingTests', (_, view) => {
+                // Act
+                const selection = selectFor({view});
+
+                // Assert
+                expect(selection.tests).toEqual([ROUTE_SERVICE_TEST]);
+            });
+
+            it('selectTests_givenClassAnUnrenderedViewUses_returnsFull', () => {
+                // Act
+                const selection = selectFor({view: `${importRequest}?>\n{{ DeleteBulkFormRequest::MAX }}`, mapViews: {[page]: [pageTest]}});
+
+                // Assert
+                expect(selection.mode).toBe(MODE_FULL);
+                expect(selection.reason).toBe(`no test renders ${modal}, which uses ${request}`);
+            });
+
+            it('selectTests_givenOldMapAndClassAViewUses_returnsFull', () => {
+                // Arrange
+                const {views: _, ...mapWithoutViews} = makeMap({[request]: {tests: [ROUTE_SERVICE_TEST]}});
+
+                // Act
+                const selection = selectFor({view: `${importRequest}?>\n{{ DeleteBulkFormRequest::MAX }}`, map: {...mapWithoutViews, version: 2}});
+
+                // Assert
+                expect(selection.mode).toBe(MODE_FULL);
+                expect(selection.reason).toBe(`no test renders ${modal}, which uses ${request}`);
+            });
+
+            it('selectTests_givenViewUsingAnUnexecutedReaderOfTheChangedClass_returnsTheRenderingTests', () => {
+                // Arrange
+                const parent = 'app/Models/WalkGraph/BaseLayerStyle.php';
+                const child = 'app/Models/WalkGraph/LayerStyle.php';
+
+                // Act
+                const selection = select({
+                    changedFiles: [parent],
+                    source: {[parent]: '', [child]: 'interface LayerStyle extends BaseLayerStyle'},
+                    views: {[modal]: '{{ \\App\\Models\\WalkGraph\\LayerStyle::AREA }}'},
+                });
+
+                // Assert
+                expect(selection.tests).toEqual([pageTest]);
+            });
         });
 
         describe('changes merged on master since the map', () => {
@@ -527,6 +625,84 @@ describe('selectTests', () => {
                 expect(selection.tests).toEqual([pageTest]);
             });
 
+            it.each([
+                ['a view', page, "@include('profile.section')", {}, {[page]: [otherPageTest]}],
+                ['an app file', controller, "return view('profile.section');", {[controller]: {tests: [otherPageTest]}}, {}],
+            ])('selectTests_givenFileChangedOnMasterThatStartsToLeadToTheViewThroughAnother_%s_returnsItsTestsToo', (_, file, content, mapFiles, mapViews) => {
+                // Arrange
+                const section = 'resources/views/profile/section.blade.php';
+                const inner = 'resources/views/profile/inner.blade.php';
+
+                // Act
+                const selection = select({
+                    source: file === controller ? {[file]: content} : {},
+                    views: {
+                        [section]: "@include('profile.inner')",
+                        [inner]: "@include('common.general.modal')",
+                        ...(file === page ? {[file]: content} : {}),
+                    },
+                    mapFiles,
+                    mapViews: {[modal]: [pageTest], ...mapViews},
+                    changedOnMaster: [file],
+                    contentInMap: {[file]: "view('profile.other')"},
+                });
+
+                // Assert
+                expect(selection.tests).toEqual([pageTest, otherPageTest]);
+            });
+
+            it.each([
+                ['through another view', "@include('profile.section')", [pageTest]],
+                ['directly', "@include('common.general.modal')", [pageTest, otherPageTest]],
+            ])('selectTests_givenViewChangedOnMasterThatLedToTheViewBefore_%s_returns', (_, content, expected) => {
+                // Arrange
+                const section = 'resources/views/profile/section.blade.php';
+
+                // Act
+                const selection = select({
+                    views: {[section]: "@include('common.general.modal')", [page]: `${content} changed`},
+                    mapViews: {[modal]: [pageTest], [page]: [otherPageTest]},
+                    changedOnMaster: [page],
+                    contentInMap: {[page]: content},
+                });
+
+                // Assert
+                expect(selection.tests).toEqual(expected);
+            });
+
+            it('selectTests_givenViewChangedOnMasterThatIncludesAViewUsingAChangedClass_returnsItsTestsToo', () => {
+                // Arrange
+                const layerStyle = 'app/Models/WalkGraph/WalkGraphLayerStyle.php';
+
+                // Act
+                const selection = select({
+                    changedFiles: [layerStyle],
+                    source: {[layerStyle]: ''},
+                    views: {[modal]: '{{ \\App\\Models\\WalkGraph\\WalkGraphLayerStyle::Area->value }}', [page]: "@include('common.general.modal')"},
+                    mapFiles: {[layerStyle]: {tests: []}},
+                    mapViews: {[modal]: [pageTest], [page]: [otherPageTest]},
+                    changedOnMaster: [page],
+                });
+
+                // Assert
+                expect(selection.tests).toEqual([pageTest, otherPageTest]);
+            });
+
+            it('selectTests_givenSharedTestCodeNewOnMasterThatNamesTheView_returnsTheTestsUsingItToo', () => {
+                // Arrange
+                const fixtures = 'tests/Browser/SmokeFixtures.php';
+
+                // Act
+                const selection = select({
+                    tests: {[otherPageTest]: 'use Tests\\Browser\\SmokeFixtures;'},
+                    source: {[fixtures]: "['common.general.modal', $parameters]"},
+                    changedOnMaster: [fixtures],
+                });
+
+                // Assert
+                expect(selection.tests).toEqual([pageTest, otherPageTest]);
+            });
+
             it('selectTests_givenViewNewOnMasterThatIncludesTheChangedView_returnsFull', () => {
                 // Arrange
                 const newView = 'resources/views/profile/new.blade.php';
@@ -536,7 +712,7 @@ describe('selectTests', () => {
 
                 // Assert
                 expect(selection.mode).toBe(MODE_FULL);
-                expect(selection.reason).toBe(`${newView} names a changed view and is not in the test impact map yet`);
+                expect(selection.reason).toBe(`${newView} leads to an affected view and is not in the test impact map yet`);
             });
         });
     });

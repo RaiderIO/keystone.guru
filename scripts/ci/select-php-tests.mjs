@@ -47,10 +47,10 @@ const MAP_BACKED_PATTERN = /^(app|lang|database\/factories|tests)\/.+\.php$/;
 const VIEW_PATTERN = /^resources\/views\/.+\.blade\.php$/;
 
 // A test that names one of these reads templates without creating them as a view.
-const VIEW_DIRECTORY_READ_PATTERN = /view\.paths|getFinder\(\)|view:cache/;
+const VIEW_DIRECTORY_READ_PATTERN = /view\.(paths|finder)|getFinder\(\)|view:cache/;
 
 // PHPUnit loads no extension in the child process such a test runs in, so its views are not recorded.
-const SEPARATE_PROCESS_PATTERN = /#\[\\?[\w\\]*InSeparateProcess(es)?\b/;
+const SEPARATE_PROCESS_PATTERN = /\bRun(Tests|Class)?InSeparateProcess(es)?\b/;
 
 // app/ files Laravel discovers by location: a new one is wired in without any changed caller.
 const AUTO_DISCOVERED_APP_PATTERNS = [
@@ -114,6 +114,7 @@ const ATTRIBUTED_PER_FILE_PATTERN = /^tests\//;
  *     baseBlob: (file: string) => ?string,
  *     changedRanges: (file: string) => ?Array<[number, number]>,
  *     filesChangedSince: (commit: string) => ?string[],
+ *     contentAt: (commit: string, file: string) => ?string,
  * }} Repository
  *
  * `baseBlob` is the git blob id of the file before the change; `changedRanges` are the line ranges of
@@ -150,6 +151,27 @@ export function selectTests({changedFiles, map, now, repository}) {
         selected.get(testFile).add(reason);
     };
     const testClassNames = indexes => indexes.map(index => map.testClasses[index]);
+    const renderingTests = view => testClassNames(map.views?.[view] ?? []).map(testClassToFile).filter(repository.exists);
+
+    const mapBackedChanges = [];
+    // Changed views, and views that name a changed class.
+    const affectedViews = [];
+    /** @type {?string} */
+    let unrenderedReader = null;
+
+    // Coverage records no line for a constant or an enum case a view uses, so the views are searched.
+    const addViewReaderTests = file => {
+        for (const view of viewsUsing(file, repository)) {
+            const testFiles = renderingTests(view.path);
+            if (testFiles.length === 0) {
+                unrenderedReader ??= `no test renders ${view.path}, which uses ${file}`;
+            }
+            affectedViews.push(view.path);
+            for (const testFile of testFiles) {
+                add(testFile, `renders ${view.path}, which uses ${file}`);
+            }
+        }
+    };
 
     // A reader nothing executed either (an interface extending another) is followed to its own readers.
     const addReaderTests = (unexecutedFile, visited) => {
@@ -164,6 +186,7 @@ export function selectTests({changedFiles, map, now, repository}) {
                 for (const testFile of testsReferencing(reader.path, repository)) {
                     add(testFile, `references ${reader.path}, which uses ${unexecutedFile}`);
                 }
+                addViewReaderTests(reader.path);
                 addReaderTests(reader.path, visited);
                 continue;
             }
@@ -173,8 +196,6 @@ export function selectTests({changedFiles, map, now, repository}) {
             }
         }
     };
-    const mapBackedChanges = [];
-    const viewChanges = [];
 
     for (const changedFile of [...new Set(changedFiles)].sort()) {
         if (TEST_FILE_PATTERN.test(changedFile)) {
@@ -192,13 +213,13 @@ export function selectTests({changedFiles, map, now, repository}) {
                 return full(`${changedFile} is new or deleted, which can change what any view name resolves to`);
             }
 
-            const renderingTests = testClassNames(map.views[changedFile] ?? []).map(testClassToFile).filter(repository.exists);
-            if (renderingTests.length === 0) {
+            const testFiles = renderingTests(changedFile);
+            if (testFiles.length === 0) {
                 return full(`no test renders ${changedFile}`);
             }
 
-            viewChanges.push(changedFile);
-            for (const testFile of renderingTests) {
+            affectedViews.push(changedFile);
+            for (const testFile of testFiles) {
                 add(testFile, `renders ${changedFile}`);
             }
             const readsView = viewReaderPredicate(changedFile);
@@ -229,7 +250,7 @@ export function selectTests({changedFiles, map, now, repository}) {
                 return full(`${changedFile} is new in a directory Laravel discovers by location`);
             }
 
-            const executed = entry === undefined ? {tests: [], reason: ''} : testsExecutingChange(entry, changedFile, repository);
+            const executed = entry === undefined ? {tests: [], reason: '', insideMethods: false} : testsExecutingChange(entry, changedFile, repository);
             for (const testClass of testClassNames(executed.tests)) {
                 add(testClassToFile(testClass), executed.reason);
             }
@@ -238,6 +259,12 @@ export function selectTests({changedFiles, map, now, repository}) {
             // Its readers did run, so take theirs.
             if ((entry?.tests ?? []).length === 0) {
                 addReaderTests(changedFile, new Set([changedFile]));
+            }
+            if (!executed.insideMethods) {
+                addViewReaderTests(changedFile);
+            }
+            if (unrenderedReader !== null) {
+                return full(unrenderedReader);
             }
 
             for (const testFile of testsReferencing(changedFile, repository)) {
@@ -275,7 +302,8 @@ export function selectTests({changedFiles, map, now, repository}) {
 
     // The map predates what master merged since: a new test, or a caller that now reaches a changed
     // file, is not in it yet.
-    if (mapBackedChanges.length > 0 || viewChanges.length > 0) {
+    if (mapBackedChanges.length > 0 || affectedViews.length > 0) {
+        const leadsToAffectedView = affectedViewPredicate(affectedViews, map.commit, repository);
         for (const masterFile of changedOnMaster) {
             if (TEST_FILE_PATTERN.test(masterFile)) {
                 add(masterFile, `${masterFile} changed on master since the test impact map was built`);
@@ -285,13 +313,17 @@ export function selectTests({changedFiles, map, now, repository}) {
             const renderer = [...repository.sourceFiles(), ...repository.viewFiles()].find(candidate => candidate.path === masterFile);
             if (renderer !== undefined
                 && !NOT_A_READER_PATTERN.test(masterFile)
-                && viewChanges.some(changed => mentionsView(renderer.content, changed))) {
+                && leadsToAffectedView(renderer)) {
                 const executing = (map.files[masterFile]?.tests ?? []).concat(map.views[masterFile] ?? []);
-                if (executing.length === 0) {
-                    return full(`${masterFile} names a changed view and is not in the test impact map yet`);
+                const users = masterFile.startsWith('tests/') ? testsReferencing(masterFile, repository) : [];
+                if (executing.length === 0 && users.length === 0) {
+                    return full(`${masterFile} leads to an affected view and is not in the test impact map yet`);
+                }
+                for (const testFile of users) {
+                    add(testFile, `references ${masterFile}, which changed on master since the map and leads to an affected view`);
                 }
                 for (const testClass of testClassNames(executing)) {
-                    add(testClassToFile(testClass), `executes ${masterFile}, which changed on master since the map and names a changed view`);
+                    add(testClassToFile(testClass), `executes ${masterFile}, which changed on master since the map and leads to an affected view`);
                 }
             }
 
@@ -327,10 +359,10 @@ export function selectTests({changedFiles, map, now, repository}) {
  * The tests that executed the changed methods when every change lies inside a method of the version
  * the map was built from; otherwise every test that executed the file.
  *
- * @returns {{tests: number[], reason: string}}
+ * @returns {{tests: number[], reason: string, insideMethods: boolean}}
  */
 export function testsExecutingChange(entry, changedFile, repository) {
-    const wholeFile = {tests: entry.tests, reason: `executes ${changedFile}`};
+    const wholeFile = {tests: entry.tests, reason: `executes ${changedFile}`, insideMethods: false};
     if (ATTRIBUTED_PER_FILE_PATTERN.test(changedFile) || repository.baseBlob(changedFile) !== entry.blob) {
         return wholeFile;
     }
@@ -354,6 +386,7 @@ export function testsExecutingChange(entry, changedFile, repository) {
     return {
         tests: [...tests],
         reason: `executes the changed method(s) of ${changedFile} (lines ${[...new Set(methods)].join(', ')})`,
+        insideMethods: true,
     };
 }
 
@@ -433,6 +466,24 @@ function filesReferencing(changedFile, repository) {
         .filter(candidate => candidate.path !== changedFile
             && !NOT_A_READER_PATTERN.test(candidate.path)
             && referencesClass(candidate, changedFile));
+}
+
+/**
+ * The views that use the class in a changed app/ file. An import or a docblock alone is no use: most
+ * views document their variables with the models they get.
+ */
+function viewsUsing(changedFile, repository) {
+    if (!changedFile.startsWith('app/')) {
+        return [];
+    }
+
+    const shortName = path.posix.basename(changedFile, '.php');
+
+    return repository.viewFiles().filter(({content}) => content.includes(shortName)).filter(({path: viewPath, content}) => {
+        const code = content.replace(/\/\*\*[\s\S]*?\*\/|^\s*use\s[^;]*;/gm, '');
+
+        return namesOfClass(content, viewPath, changedFile).some(name => name.test(code));
+    });
 }
 
 /**
@@ -563,25 +614,67 @@ function testsWalking(changedFile, repository) {
 
 /**
  * Whether a file reads the view without creating it as one: it names its last two path segments (see
- * testsMentioning) or, as the end of a path (`'%s/resources/views'`, `resource_path('views/common')`), a
- * directory it lies in, or it asks for the view directories some other way.
+ * testsMentioning), a directory it lies in, or the start of its path completed at runtime
+ * (`resource_path(sprintf('views/common/%s', ...))`), or it asks for the view directories some other way.
  *
  * @returns {(candidate: {content: string}) => boolean}
  */
 function viewReaderPredicate(changedView) {
-    const segments = changedView.split('/');
-    const tail = segments.slice(-2).join('/');
-    const nested = segments.slice(2, -1).reduceRight((inner, directory) => `(?:/${escapeRegExp(directory)}${inner})?`, '');
-    const directoryPattern = new RegExp(`(?:['"/]resources(?:/views${nested})?|resource_path\\(\\s*['"]/?views${nested})/?['"]|resource_path\\(\\s*\\)`);
+    const tail = changedView.split('/').slice(-2).join('/');
+    const pathInViews = changedView.slice('resources/views'.length);
+    const viewPathPattern = /(?:resources\/|resource_path\(\s*(?:sprintf\(\s*)?['"]\/?)views((?:\/[^'"%{$]*)?)(['"]\s*\.|['"%{$])/g;
+    const namesPath = content => [...content.matchAll(viewPathPattern)].some(([, start, end]) => pathInViews.startsWith(
+        /^['"]$/.test(end) ? `${start.replace(/\/$/, '')}/` : start,
+    ));
 
-    return ({content}) => content.includes(tail) || directoryPattern.test(content) || VIEW_DIRECTORY_READ_PATTERN.test(content);
+    return ({content}) => content.includes(tail)
+        || /['"/]resources\/?['"]|resource_path\(\s*\)/.test(content)
+        || namesPath(content)
+        || VIEW_DIRECTORY_READ_PATTERN.test(content);
 }
 
 /**
- * Whether the content names the view (`common.general.modal`, `mail::button`, `<x-card>`), or its directory
+ * Whether a file changed since the map's commit names one of the views, or started to name a view that
+ * leads to one of them through the views it includes. An older name of that kind does not count: a layout
+ * leads to almost every partial, and the map holds what those tests render.
+ *
+ * @returns {(candidate: {path: string, content: string}) => boolean}
+ */
+function affectedViewPredicate(affectedViews, mapCommit, repository) {
+    const reached = new Set(affectedViews);
+    const direct = [...reached].map(viewNamePattern);
+    const indirect = [];
+    for (const view of reached) {
+        const pattern = viewNamePattern(view);
+        if (!affectedViews.includes(view)) {
+            indirect.push(pattern);
+        }
+        for (const candidate of repository.viewFiles()) {
+            if (!reached.has(candidate.path) && pattern.test(candidate.content)) {
+                reached.add(candidate.path);
+            }
+        }
+    }
+
+    return ({path: file, content}) => {
+        if (direct.some(pattern => pattern.test(content))) {
+            return true;
+        }
+        const named = indirect.filter(pattern => pattern.test(content));
+        if (named.length === 0) {
+            return false;
+        }
+        const contentInMap = repository.contentAt(mapCommit, file) ?? '';
+
+        return named.some(pattern => !pattern.test(contentInMap));
+    };
+}
+
+/**
+ * Matches content that names the view (`common.general.modal`, `mail::button`, `<x-card>`), or its directory
  * as the start of a name completed at runtime (`common.general.%s`).
  */
-function mentionsView(content, view) {
+function viewNamePattern(view) {
     const segments = view.replace(/^resources\/views\//, '').replace(/\.blade\.php$/, '').split('/');
     const name = segments.pop();
     const separators = '[./]';
@@ -594,7 +687,7 @@ function mentionsView(content, view) {
         patterns.push(`<x-(?:${escapeRegExp([...segments.slice(1), name].join('.').replace(/\.index$/, ''))}(?![\\w-])|dynamic-component)`);
     }
 
-    return new RegExp(patterns.join('|')).test(content);
+    return new RegExp(patterns.join('|'));
 }
 
 function escapeRegExp(text) {
@@ -674,6 +767,13 @@ function fileRepository(rootDir, base) {
         changedRanges: file => {
             try {
                 return changedRangesFromDiff(git(['diff', '-U0', '--no-renames', base, 'HEAD', '--', file]));
+            } catch {
+                return null;
+            }
+        },
+        contentAt: (commit, file) => {
+            try {
+                return git(['show', `${commit}:${file}`]);
             } catch {
                 return null;
             }
