@@ -245,9 +245,11 @@ class AjaxKillZoneController extends Controller
             // first attempt and issue no SQL at all
             $now = Carbon::now();
             DungeonRoute::query()->whereKey($dungeonRoute->id)->update([
-                'enemy_forces'       => $enemyForces,
                 'updated_at'         => $now,
                 'content_updated_at' => $now,
+                // Counted from what this transaction saw when it started, so without a pull that was added since. Only
+                // a save that changes enemies may replace the total
+                ...($killZoneEnemies !== [] ? ['enemy_forces' => $enemyForces] : []),
             ]);
 
             return $enemyForces;

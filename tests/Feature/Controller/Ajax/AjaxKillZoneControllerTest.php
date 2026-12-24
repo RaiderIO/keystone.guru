@@ -1852,6 +1852,54 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
+    public function storeAll_givenOnlyColors_leavesTheEnemyForcesOfTheRouteToWhoeverChangesEnemies(): void
+    {
+        // Arrange
+        // Stands for the total of a pull that somebody added after this save read the route
+        $killZone = KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 1]);
+        DungeonRoute::query()->whereKey($this->dungeonRoute->id)->toBase()->update(['enemy_forces' => 123]);
+        $this->backdateRouteTimestamps();
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/mass', $this->dungeonRoute->public_key), [
+                'killzones' => [['id' => $killZone->id, 'color' => '#ff0000']],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertSame('#ff0000', self::freshModel($killZone)->color);
+            $this->assertDatabaseHas('dungeon_routes', ['id' => $this->dungeonRoute->id, 'enemy_forces' => 123]);
+            $this->assertRouteContentUpdatedNow();
+        } finally {
+            Carbon::setTestNow();
+            $this->dungeonRoute->killZones()->delete();
+        }
+    }
+
+    #[Test]
+    public function storeAll_givenEnemies_savesTheRoutesEnemyForces(): void
+    {
+        // Arrange
+        $enemies  = $this->getRouteEnemies(3);
+        $killZone = $this->createKillZoneWithEnemies($enemies);
+        DungeonRoute::query()->whereKey($this->dungeonRoute->id)->toBase()->update(['enemy_forces' => 12345]);
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/mass', $this->dungeonRoute->public_key), [
+                'killzones' => [['id' => $killZone->id, 'color' => '#ff0000', 'enemies' => $enemies->pluck('id')->toArray()]],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertDatabaseHas('dungeon_routes', ['id' => $this->dungeonRoute->id, 'enemy_forces' => $this->dungeonRoute->getEnemyForces()]);
+        } finally {
+            $this->deleteKillZones();
+        }
+    }
+
+    #[Test]
     public function store_givenAnExistingKillZone_movesTheRoutesContentUpdatedAt(): void
     {
         // Arrange
