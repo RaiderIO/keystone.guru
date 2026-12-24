@@ -1,6 +1,6 @@
 // Global stubs ($, L, lang, getState) are provided by the shared Vitest setup
 // file (resources/assets/js/test/setup.js), so util.ts can be required directly.
-import {convertToSlug, createOffsetPolygon, slugify, trimEnd, getFormattedPercentage, abbreviateNumber, isNumeric, isPolygonClockwise, getDistance, getDistanceSquared, getLatLngDistance, getLatLngDistanceSquared, rotateLatLng, getCenteroid, filterHTML, getQueryParams, isElementFullyVisible, getMapObjectGroup, getUserMousePositionMapObjectGroup, getEnemyPatrolMapObjectGroup, getEnemyMapObjectGroup, getEnemyPackMapObjectGroup, getEnemyForcesCheckpointMapObjectGroup, getPathMapObjectGroup, getDungeonFloorSwitchMarkerMapObjectGroup, getDungeonStartMapObjectGroup, getDungeonTransportMapObjectGroup, getBrushlineMapObjectGroup, getArrowMapObjectGroup, getMapIconMapObjectGroup, getKillZoneMapObjectGroup, getKillZonePathMapObjectGroup, getMountableAreaMapObjectGroup, getPlayerPositionMapObjectGroup, getFloorUnionMapObjectGroup, getFloorUnionAreaMapObjectGroup, getWalkGraphMapObjectGroup, getKillZones} from './util.ts';
+import {convertToSlug, createOffsetPolygon, slugify, trimEnd, getFormattedPercentage, abbreviateNumber, isNumeric, isPolygonClockwise, getDistance, getDistanceSquared, getLatLngDistance, getLatLngDistanceSquared, rotateLatLng, getCenteroid, filterHTML, getQueryParams, isElementFullyVisible, getMapObjectGroup, getUserMousePositionMapObjectGroup, getEnemyPatrolMapObjectGroup, getEnemyMapObjectGroup, getEnemyPackMapObjectGroup, getEnemyForcesCheckpointMapObjectGroup, getPathMapObjectGroup, getDungeonFloorSwitchMarkerMapObjectGroup, getDungeonStartMapObjectGroup, getDungeonTransportMapObjectGroup, getBrushlineMapObjectGroup, getArrowMapObjectGroup, getPolygonRouteMapObjectGroup, getMapIconMapObjectGroup, getKillZoneMapObjectGroup, getKillZonePathMapObjectGroup, getMountableAreaMapObjectGroup, getPlayerPositionMapObjectGroup, getFloorUnionMapObjectGroup, getFloorUnionAreaMapObjectGroup, getWalkGraphMapObjectGroup, getKillZones} from './util.ts';
 import * as MAP_OBJECT_GROUP_CONSTANTS from './constants.ts';
 
 // The real constants, so the accessor tests below assert against the values the site actually uses
@@ -352,6 +352,7 @@ describe('getMapObjectGroup', () => {
         ['getDungeonTransportMapObjectGroup', getDungeonTransportMapObjectGroup, MAP_OBJECT_GROUP_CONSTANTS.MAP_OBJECT_GROUP_DUNGEON_TRANSPORT],
         ['getBrushlineMapObjectGroup', getBrushlineMapObjectGroup, MAP_OBJECT_GROUP_CONSTANTS.MAP_OBJECT_GROUP_BRUSHLINE],
         ['getArrowMapObjectGroup', getArrowMapObjectGroup, MAP_OBJECT_GROUP_CONSTANTS.MAP_OBJECT_GROUP_ARROW],
+        ['getPolygonRouteMapObjectGroup', getPolygonRouteMapObjectGroup, MAP_OBJECT_GROUP_CONSTANTS.MAP_OBJECT_GROUP_POLYGON],
         ['getMapIconMapObjectGroup', getMapIconMapObjectGroup, MAP_OBJECT_GROUP_CONSTANTS.MAP_OBJECT_GROUP_MAPICON],
         ['getKillZoneMapObjectGroup', getKillZoneMapObjectGroup, MAP_OBJECT_GROUP_CONSTANTS.MAP_OBJECT_GROUP_KILLZONE],
         ['getKillZonePathMapObjectGroup', getKillZonePathMapObjectGroup, MAP_OBJECT_GROUP_CONSTANTS.MAP_OBJECT_GROUP_KILLZONE_PATH],

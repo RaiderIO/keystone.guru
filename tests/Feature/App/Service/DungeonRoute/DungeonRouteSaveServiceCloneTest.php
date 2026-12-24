@@ -11,6 +11,7 @@ use App\Models\DungeonRoute\DungeonRoutePlayerRace;
 use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
+use App\Models\Polygon;
 use App\Models\PublishedState;
 use App\Models\Team;
 use App\Models\User;
@@ -329,6 +330,38 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             $this->assertSame([3], $clone->playerClasses()->pluck('slot')->all());
             $this->assertSame([3], $clone->playerSpecializations()->pluck('slot')->all());
             $this->assertSame([1], $clone->playerRaces()->pluck('slot')->all());
+        } finally {
+            if ($clone?->id !== null) {
+                $this->cleanupRoute($clone);
+            }
+            $this->cleanupRoute($source);
+        }
+    }
+
+    #[Test]
+    public function cloneRoute_givenSourceWithPolygon_copiesThePolygonWithItsOwnPolyline(): void
+    {
+        // Arrange
+        $source  = DungeonRoute::factory()->create();
+        $polygon = Polygon::factory()->withPolyline()->create(['dungeon_route_id' => $source->id, 'fill_opacity' => 70]);
+
+        $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
+        $thumbnailService->method('copyThumbnails')->willReturn(null);
+
+        $service = $this->buildService(thumbnailService: $thumbnailService);
+        $clone   = null;
+
+        try {
+            // Act
+            $clone = $service->cloneRoute($source, User::findOrFail(1));
+
+            // Assert
+            $this->assertSame(1, $clone->polygons()->count());
+            $clonedPolygon = $clone->polygons()->sole();
+            $this->assertSame(70, $clonedPolygon->fill_opacity);
+            $this->assertNotSame($polygon->polyline_id, $clonedPolygon->polyline_id);
+            $this->assertSame($polygon->polyline?->vertices_json, $clonedPolygon->polyline?->vertices_json);
+            $this->assertSame($polygon->id, $source->polygons()->sole()->id);
         } finally {
             if ($clone?->id !== null) {
                 $this->cleanupRoute($clone);
