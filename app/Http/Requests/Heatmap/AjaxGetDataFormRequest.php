@@ -85,4 +85,10 @@ class AjaxGetDataFormRequest extends ExploreUrlFormRequest
             'includePlayerSpellIds.*' => ['integer', Rule::exists(Spell::class, 'id')],
         ]);
     }
+
+    #[Override]
+    protected function getDungeon(): ?Dungeon
+    {
+        return once(fn(): ?Dungeon => Dungeon::query()->find((int)$this->input('dungeonId')));
+    }
 }

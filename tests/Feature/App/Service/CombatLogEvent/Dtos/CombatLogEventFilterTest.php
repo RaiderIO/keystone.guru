@@ -24,12 +24,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Fixtures\Traits\CreatesDungeon;
+use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('CombatLogEvent')]
 final class CombatLogEventFilterTest extends PublicTestCase
 {
     use CreatesDungeon;
+    use CreatesSeason;
     use ProvidesDungeon;
 
     /**
@@ -564,5 +566,29 @@ final class CombatLogEventFilterTest extends PublicTestCase
         $dungeon->unsetRelation('mappingVersions');
 
         return $mappingVersion;
+    }
+
+    #[Test]
+    public function fromHeatmapDataFilter_givenAnEarlierSeason_filtersOnTheWeeksOfThatSeason(): void
+    {
+        // Arrange
+        $seasonService = App::make(SeasonServiceInterface::class);
+        $region        = GameServerRegion::getDefaultRegion();
+        $dungeon       = $this->createDungeon();
+        $olderSeason   = $this->createSeason(['start' => now()->subYears(2)->toDateTimeString()], [$dungeon->id]);
+        $this->createSeason(['start' => now()->subYear()->toDateTimeString()], [$dungeon->id]);
+        $seasonWeek = $seasonService->getSeasonWeeks($olderSeason, $region)->firstOrFail();
+
+        $heatmapDataFilter = new HeatmapDataFilter($dungeon, CombatLogEventEventType::NpcDeath, CombatLogEventDataType::PlayerPosition, $region);
+        $heatmapDataFilter->setSeason($olderSeason);
+        $heatmapDataFilter->setMinPeriod($seasonWeek->period);
+        $heatmapDataFilter->setMaxPeriod($seasonWeek->period);
+
+        // Act
+        $range = $this->findStartRange(CombatLogEventFilter::fromHeatmapDataFilter($seasonService, $heatmapDataFilter));
+
+        // Assert
+        $this->assertNotNull($range, 'Expected a start date range for the requested period range');
+        $this->assertSame($seasonWeek->start->getTimestamp(), $range['gte']);
     }
 }

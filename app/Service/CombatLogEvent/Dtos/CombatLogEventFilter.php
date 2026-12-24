@@ -10,6 +10,7 @@ use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\Mapping\MappingVersion;
+use App\Models\Season;
 use App\Service\CombatLogEvent\Exceptions\MappingVersionMissingTimerException;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
 use App\Service\Season\Dtos\SeasonWeek;
@@ -57,9 +58,11 @@ class CombatLogEventFilter implements Arrayable
     private ?int $periodMax = null;
     /** The mapping version whose map the results are placed on; null for the dungeon's default */
     private ?MappingVersion $mappingVersion = null;
-    private ?int $durationMin               = null;
-    private ?int $durationMax               = null;
-    private ?int $minSamplesRequired        = null;
+    /** The season that periodMin/periodMax are weeks of; null for the dungeon's most recent one */
+    private ?Season $season          = null;
+    private ?int $durationMin        = null;
+    private ?int $durationMax        = null;
+    private ?int $minSamplesRequired = null;
 
     /**
      * @param GameServerRegion $periodRegion The region whose leaderboard periods periodMin/periodMax are counted in.
@@ -302,6 +305,13 @@ class CombatLogEventFilter implements Arrayable
         return $this->mappingVersion ??= $this->getDungeon()->getCurrentMappingVersionOrFail();
     }
 
+    public function setSeason(?Season $season): CombatLogEventFilter
+    {
+        $this->season = $season;
+
+        return $this;
+    }
+
     public function setMappingVersion(?MappingVersion $mappingVersion): CombatLogEventFilter
     {
         $this->mappingVersion = $mappingVersion;
@@ -473,10 +483,10 @@ class CombatLogEventFilter implements Arrayable
 
         if ($this->getPeriodMin() !== null && $this->getPeriodMax() !== null) {
             // Add an AffixGroup filter
-            $mostRecentSeason = $this->seasonService->getMostRecentSeasonForDungeon($dungeon);
-            if ($mostRecentSeason !== null) {
+            $season = $this->season ?? $this->seasonService->getMostRecentSeasonForDungeon($dungeon);
+            if ($season !== null) {
                 $seasonWeeks = $this->seasonService->getSeasonWeeks(
-                    $mostRecentSeason,
+                    $season,
                     $this->periodRegion,
                 );
 
@@ -534,6 +544,7 @@ class CombatLogEventFilter implements Arrayable
         $combatLogEventFilter->setPeriodMin($heatmapDataFilter->getMinPeriod());
         $combatLogEventFilter->setPeriodMax($heatmapDataFilter->getMaxPeriod());
         $combatLogEventFilter->setMappingVersion($heatmapDataFilter->getMappingVersion());
+        $combatLogEventFilter->setSeason($heatmapDataFilter->getSeason());
 
         if ($heatmapDataFilter->getTimerFractionMin() !== null && $heatmapDataFilter->getTimerFractionMax() !== null) {
             $timerSeconds = $combatLogEventFilter->getMappingVersion()->timer_max_seconds;

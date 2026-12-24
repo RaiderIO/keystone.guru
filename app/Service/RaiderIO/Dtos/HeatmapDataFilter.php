@@ -10,7 +10,9 @@ use App\Models\CombatLog\CombatLogEventEventType;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\Mapping\MappingVersion;
+use App\Models\Season;
 use App\Models\Spell\Spell;
+use App\Service\RaiderIO\RaiderIOSeasonSlug;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
 
@@ -55,7 +57,9 @@ class HeatmapDataFilter implements Arrayable
     private ?string $excludePlayerDeathSpecIds  = null;
     private ?string $excludePlayerDeathClassIds = null;
     private ?string $token                      = null;
-    private ?string $season                     = null;
+
+    /** The season the results are of; null for the dungeon's most recent one */
+    private ?Season $season = null;
 
     /**
      * @param GameServerRegion $periodRegion The region whose leaderboard periods minPeriod/maxPeriod are counted in.
@@ -439,12 +443,12 @@ class HeatmapDataFilter implements Arrayable
         return $this;
     }
 
-    public function getSeason(): ?string
+    public function getSeason(): ?Season
     {
         return $this->season;
     }
 
-    public function setSeason(?string $season): HeatmapDataFilter
+    public function setSeason(?Season $season): HeatmapDataFilter
     {
         $this->season = $season;
 
@@ -482,7 +486,7 @@ class HeatmapDataFilter implements Arrayable
             'excludePlayerDeathSpecIds'  => $this->getExcludePlayerDeathSpecIds(),
             'excludePlayerDeathClassIds' => $this->getExcludePlayerDeathClassIds(),
             'token'                      => $this->getToken(),
-            'season'                     => $this->getSeason(),
+            'season'                     => $this->season === null ? null : RaiderIOSeasonSlug::forSeason($this->season),
         ];
 
         if ($this->getIncludePlayerSpellIds()->isNotEmpty()) {
@@ -619,7 +623,6 @@ class HeatmapDataFilter implements Arrayable
         $heatmapDataFilter->setExcludePlayerDeathSpecIds($requestArray['excludePlayerDeathSpecIds'] ?? null);
         $heatmapDataFilter->setExcludePlayerDeathClassIds($requestArray['excludePlayerDeathClassIds'] ?? null);
         $heatmapDataFilter->setToken($requestArray['token'] ?? null);
-        $heatmapDataFilter->setSeason($requestArray['season'] ?? null);
 
         return $heatmapDataFilter;
     }

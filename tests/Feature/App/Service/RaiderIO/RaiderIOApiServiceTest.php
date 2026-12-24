@@ -845,7 +845,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
 
         return new HeatmapDataFilter($dungeon, CombatLogEventEventType::NpcDeath, CombatLogEventDataType::PlayerPosition, GameServerRegion::getDefaultRegion())
             ->setIncludePlayerSpellIds(collect())
-            ->setSeason('season-mn-1');
+            ->setSeason($this->makeSeason());
     }
 
     private function getHeatmapDataIgnoringInvalidResponse(RaiderIOApiService $service, HeatmapDataFilter $heatmapDataFilter): void

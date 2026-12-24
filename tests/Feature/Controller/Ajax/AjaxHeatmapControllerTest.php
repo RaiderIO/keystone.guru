@@ -17,6 +17,7 @@ use App\Service\CombatLogEvent\Dtos\CombatLogEventGridAggregationResult;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
 use App\Service\RaiderIO\Exceptions\InvalidApiResponseException;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
+use App\Service\RaiderIO\RaiderIOSeasonSlug;
 use App\Service\Season\SeasonServiceInterface;
 use ArrayObject;
 use Illuminate\Support\Facades\Auth;
@@ -29,6 +30,7 @@ use Tests\Feature\Controller\DungeonRouteTestBase;
 use Tests\Fixtures\ServiceFixtures;
 use Tests\Fixtures\Traits\CreatesCombatLogEvent;
 use Tests\Fixtures\Traits\CreatesDungeon;
+use Tests\Fixtures\Traits\CreatesSeason;
 
 #[Group('Controller')]
 #[Group('HeatmapController')]
@@ -36,6 +38,7 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
 {
     use CreatesCombatLogEvent;
     use CreatesDungeon;
+    use CreatesSeason;
 
     const EVENT_TYPE = CombatLogEventEventType::NpcDeath;
     const DATA_TYPE  = CombatLogEventDataType::PlayerPosition;
@@ -228,6 +231,51 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
 
         // Assert
         $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
+    }
+
+    #[Test]
+    public function getData_givenAnEarlierSeason_passesThatSeasonAndItsMappingVersion(): void
+    {
+        // Arrange
+        $dungeon             = $this->createDungeon(mappingVersionAttributes: ['created_at' => now()->subMonths(20)->toDateTimeString()]);
+        $olderMappingVersion = $dungeon->getCurrentMappingVersionOrFail();
+        $olderMappingVersion->replicate()->fill(['version' => 2, 'created_at' => now()->toDateTimeString()])->save();
+        $olderSeason = $this->createSeason(['start' => now()->subYears(2)->toDateTimeString()], [$dungeon->id]);
+        $this->createSeason(['start' => now()->subYear()->toDateTimeString()], [$dungeon->id]);
+        $captured = $this->captureHeatmapDataFilter();
+
+        // Act
+        $this->getJson(route('ajax.heatmap.data', [
+            'dungeonId' => $dungeon->id,
+            'season'    => RaiderIOSeasonSlug::forSeason($olderSeason),
+        ]));
+
+        // Assert
+        $filter = $captured['filter'] ?? null;
+        $this->assertNotNull($filter);
+        $this->assertSame($olderSeason->id, $filter->getSeason()?->id);
+        $this->assertSame($olderMappingVersion->id, $filter->getMappingVersion()?->id);
+    }
+
+    #[Test]
+    public function getData_givenASeasonWithoutTheDungeon_returnsUnprocessableEntity(): void
+    {
+        // Arrange
+        $dungeon            = $this->createDungeon();
+        $season             = $this->createSeason();
+        $raiderIOApiService = $this->createMock(RaiderIOApiServiceInterface::class);
+        $raiderIOApiService->expects($this->never())->method('getHeatmapData');
+        app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
+
+        // Act
+        $response = $this->getJson(route('ajax.heatmap.data', [
+            'dungeonId' => $dungeon->id,
+            'season'    => RaiderIOSeasonSlug::forSeason($season),
+        ]));
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['season']);
     }
 
     #[Test]

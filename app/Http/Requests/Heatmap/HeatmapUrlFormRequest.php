@@ -5,7 +5,12 @@ namespace App\Http\Requests\Heatmap;
 use App\Http\Requests\DungeonRoute\DungeonRouteBaseUrlFormRequest;
 use App\Models\CombatLog\CombatLogEventDataType;
 use App\Models\CombatLog\CombatLogEventEventType;
+use App\Models\Dungeon;
 use App\Models\GameServerRegion;
+use App\Models\Season;
+use App\Service\Season\SeasonServiceInterface;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 use Override;
 
@@ -75,5 +80,62 @@ class HeatmapUrlFormRequest extends DungeonRouteBaseUrlFormRequest
             'transport'          => ['nullable', 'integer', ],
         ]);
         // @formatter:on
+    }
+
+    /**
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->hasAny(['season', 'dungeonId']) || !$this->filled('season')) {
+                    return;
+                }
+
+                $season  = $this->getSeason();
+                $dungeon = $this->getDungeon();
+                if ($season === null || ($dungeon !== null && !$season->hasDungeon($dungeon))) {
+                    $validator->errors()->add('season', __('validation.exists', ['attribute' => 'season']));
+                }
+            },
+        ];
+    }
+
+    /**
+     * @return Season|null The season that was asked for; null when the request leaves the choice to us
+     */
+    public function getSeason(): ?Season
+    {
+        return once(function (): ?Season {
+            $season = $this->input('season');
+
+            return is_string($season) ? app(SeasonServiceInterface::class)->getSeasonFromShortString($season) : null;
+        });
+    }
+
+    /**
+     * @return Dungeon|null Null on the routes that redirect to a fixed dungeon
+     */
+    protected function getDungeon(): ?Dungeon
+    {
+        $dungeon = $this->route('dungeon');
+
+        return $dungeon instanceof Dungeon ? $dungeon : null;
+    }
+
+    /**
+     * The default sends the visitor back to where they came from, which inside an embed is the site embedding us.
+     *
+     * @throws HttpResponseException
+     */
+    #[Override]
+    protected function failedValidation(Validator $validator): void
+    {
+        if (!$this->expectsJson() && $validator->errors()->has('season')) {
+            throw new HttpResponseException(redirect()->to($this->fullUrlWithoutQuery(['season'])));
+        }
+
+        parent::failedValidation($validator);
     }
 }

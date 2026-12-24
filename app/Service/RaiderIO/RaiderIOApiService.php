@@ -53,10 +53,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
     {
         // Ensure a season is set, even if it wasn't passed
         if ($heatmapDataFilter->getSeason() === null) {
-            $mostRecentSeason = $this->seasonService->getMostRecentSeasonForDungeon($heatmapDataFilter->getDungeon());
-            if ($mostRecentSeason !== null) {
-                $heatmapDataFilter->setSeason(RaiderIOSeasonSlug::forSeason($mostRecentSeason));
-            }
+            $heatmapDataFilter->setSeason($this->seasonService->getMostRecentSeasonForDungeon($heatmapDataFilter->getDungeon()));
         }
 
         $parameters = [];
