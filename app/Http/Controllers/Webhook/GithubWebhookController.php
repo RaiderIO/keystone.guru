@@ -130,7 +130,8 @@ class GithubWebhookController extends Controller
                     'text'     => 'Keystone.guru Discord Bot',
                 ];
 
-                $discordApiService->sendEmbeds(config('keystoneguru.webhook.github.url'), $embeds);
+                // GitHub only needs to know that the push was received; the service logs a post Discord did not accept
+                $discordApiService->sendEmbeds((string)config('keystoneguru.webhook.github.url'), $embeds);
             }
         }
 

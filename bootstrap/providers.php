@@ -7,6 +7,7 @@ $providers = [
     App\Providers\KeystoneGuruServiceProvider::class,
     App\Providers\PathFindingServiceProvider::class,
     App\Providers\LoggingServiceProvider::class,
+    App\Providers\DiscordServiceProvider::class,
     App\Providers\OctaneServiceProvider::class,
     App\Providers\RepositoryServiceProvider::class,
     App\Providers\TelescopeServiceProvider::class,

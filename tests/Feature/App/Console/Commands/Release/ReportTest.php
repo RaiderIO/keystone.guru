@@ -187,7 +187,7 @@ final class ReportTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
-    public function handle_givenDiscordRejectsTheEmbeds_returnsFailureWithoutLoggingTheReport(): void
+    public function handle_givenDiscordRejectsTheEmbeds_warnsAndDoesNotLogTheReport(): void
     {
         // Arrange
         $this->mockGithubReleases([
@@ -204,7 +204,9 @@ final class ReportTest extends PublicTestCase
         app()->instance(ReleaseReportLogRepositoryInterface::class, $releaseReportLogRepository);
 
         // Act & Assert
-        $this->artisan('release:report', ['version' => 'v15.3.3'])->assertExitCode(1);
+        $this->artisan('release:report', ['version' => 'v15.3.3'])
+            ->expectsOutputToContain('Discord did not accept the release announcement')
+            ->assertExitCode(0);
     }
 
     /**

@@ -89,44 +89,47 @@ class Report extends Command
             $previousGithubRelease,
         );
 
-        $isDiscordReported = $this->reportOnDiscord(
+        $this->reportOnDiscord(
             $discordApiService,
             $releaseReportLogRepository,
             $githubRelease,
             $previousGithubRelease,
         );
 
-        return $isDiscordReported ? self::SUCCESS : self::FAILURE;
+        return self::SUCCESS;
     }
 
     /**
      * Posts the release to the Discord release channel, once per version outside of local.
      *
+     * A post Discord did not accept does not fail the command: the production deploy chains further commands after
+     * this one, and those would be skipped.
+     *
      * @param array<string, mixed>      $githubRelease
      * @param array<string, mixed>|null $previousGithubRelease
-     *
-     * @return bool False when Discord rejected the post.
      */
     private function reportOnDiscord(
         DiscordApiServiceInterface          $discordApiService,
         ReleaseReportLogRepositoryInterface $releaseReportLogRepository,
         array                               $githubRelease,
         ?array                              $previousGithubRelease,
-    ): bool {
+    ): void {
         if (config('app.type') !== 'local' &&
             $releaseReportLogRepository->hasReportedVersionOnPlatform($githubRelease['tag_name'], self::PLATFORM_DISCORD)) {
             $this->info('Not reporting release on Discord; it was already reported there!');
 
-            return true;
+            return;
         }
 
         $result = $discordApiService->sendEmbeds(
-            config('keystoneguru.webhook.discord.new_release.url'),
+            (string)config('keystoneguru.webhook.discord.new_release.url'),
             $this->getDiscordEmbeds($githubRelease, $previousGithubRelease),
         );
 
         if (!$result) {
-            return false;
+            $this->warn('Discord did not accept the release announcement; run this command again to retry!');
+
+            return;
         }
 
         // Log this release so that we don't mention things multiple times
@@ -134,8 +137,6 @@ class Report extends Command
             'version'  => $githubRelease['tag_name'],
             'platform' => self::PLATFORM_DISCORD,
         ]);
-
-        return true;
     }
 
     /**
