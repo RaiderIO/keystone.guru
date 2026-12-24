@@ -974,7 +974,10 @@ export class KillZone extends MapObject {
         // Subclasses remove what they draw along with the outline here
         this.removeExistingConnectionsToEnemies();
 
-        this.visual.redraw();
+        // A save that was still in flight when the pull was deleted ends here too
+        if (!this._deleted) {
+            this.visual.redraw();
+        }
     }
 
     /**

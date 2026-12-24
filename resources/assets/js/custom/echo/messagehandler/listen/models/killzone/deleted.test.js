@@ -129,4 +129,20 @@ describe('KillZoneDeletedHandler.onReceive', () => {
         expect(drawnByRefreshBeforeDelete).toBe(true);
         expect(visual.isDrawn).toBe(false);
     });
+
+    it('onReceive_givenASaveOfThePullIsStillInFlight_doesNotDrawItAgainWhenThatEnds', () => {
+        // Arrange
+        const {handler, killZone, visual} = makePullWithTwoEnemies();
+        visual.remove();
+        killZone.onSaveSuccess({enemy_forces: 0});
+        const drawnBySaveBeforeDelete = visual.isDrawn;
+        handler.onReceive(deletedByAnotherUser);
+
+        // Act
+        killZone.onSaveSuccess({enemy_forces: 0});
+
+        // Assert
+        expect(drawnBySaveBeforeDelete).toBe(true);
+        expect(visual.isDrawn).toBe(false);
+    });
 });
