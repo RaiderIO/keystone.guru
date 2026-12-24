@@ -14,8 +14,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
+#[Group(Tier::FULL)]
 final class TranslationControllerTest extends PublicTestCase
 {
     private const string LOCALE = 'de_DE';

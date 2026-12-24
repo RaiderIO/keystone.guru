@@ -9,8 +9,10 @@ use PDOException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('Database')]
+#[Group(Tier::FULL)]
 final class DatabaseConnectionOptionsTest extends TestCase
 {
     private const string CONNECTION_NAME = 'database_connection_options_test';

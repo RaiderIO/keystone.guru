@@ -12,9 +12,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Dungeon')]
+#[Group(Tier::FULL)]
 final class DungeonControllerTest extends PublicTestCase
 {
     #[\Override]

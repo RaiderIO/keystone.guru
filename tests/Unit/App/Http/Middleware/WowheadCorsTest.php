@@ -9,12 +9,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Middleware')]
 #[Group('WowheadCors')]
 final class WowheadCorsTest extends PublicTestCase
 {
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenOptionsPreflight_returnsNoContentWithoutCallingNext(): void
     {
         // Arrange
@@ -51,6 +53,7 @@ final class WowheadCorsTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('allowedOriginProvider')]
     public function handle_givenAllowedOrigin_returnsCorsHeadersForThatOrigin(string $method, string $origin): void
     {
@@ -81,6 +84,7 @@ final class WowheadCorsTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('disallowedOriginProvider')]
     public function handle_givenDisallowedOrMissingOrigin_returnsNoCorsHeaders(?string $origin): void
     {

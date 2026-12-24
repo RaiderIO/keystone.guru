@@ -18,9 +18,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('Mapping')]
 #[Group('EasternKingdoms')]
+#[Group(Tier::FULL)]
 final class EasternKingdomsMappingTest extends TestCase
 {
     #[Test]

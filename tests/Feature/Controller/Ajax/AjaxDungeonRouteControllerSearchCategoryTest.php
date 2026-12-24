@@ -15,9 +15,11 @@ use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('AjaxDungeonRoute')]
 #[Group('Discover')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteControllerSearchCategoryTest extends PublicTestCase
 {
     #[Test]

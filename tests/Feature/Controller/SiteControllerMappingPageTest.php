@@ -11,10 +11,12 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('SiteController')]
 #[Group('GetCurrentMappingVersion')]
+#[Group(Tier::FULL)]
 final class SiteControllerMappingPageTest extends PublicTestCase
 {
     use CreatesDungeon;

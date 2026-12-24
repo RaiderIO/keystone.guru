@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Teapot\StatusCode;
 use Tests\Feature\Traits\UsesPassportKeys;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Fixtures sit in March 2010, long before any notification the seeded test database can hold, with the
@@ -28,6 +29,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('API')]
 #[Group('Notification')]
 #[Group('APINotificationVolume')]
+#[Group(Tier::FULL)]
 final class APINotificationVolumeControllerTest extends PublicTestCase
 {
     use UsesPassportKeys;

@@ -23,6 +23,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\ServiceFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Every test named after a case in resources/assets/js/custom/coordinates/coordinatesservice.test.js
@@ -783,6 +784,7 @@ final class CoordinatesServiceTest extends PublicTestCase
      * @throws \Exception
      */
     #[Test]
+    #[Group(Tier::FULL)]
     #[Group('UsesLua')]
     public function checkConvertMapLocationToFacadeMapLocationAccuracy_GivenMappingVersion_ShouldBeWithinMargin(): void
     {

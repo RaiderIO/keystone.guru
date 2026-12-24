@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('User')]
 final class UserSlugServiceTest extends PublicTestCase
@@ -49,6 +50,7 @@ final class UserSlugServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function findAvailableSlug_givenCollidingNames_returnsSuffixedSlug(): void
     {
         // Arrange
@@ -71,6 +73,7 @@ final class UserSlugServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function findAvailableSlug_givenSuffixAlsoTaken_returnsNextFreeSuffix(): void
     {
         // Arrange
@@ -93,6 +96,7 @@ final class UserSlugServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function findAvailableSlug_givenTheUserHoldingTheSlug_returnsTheSameSlug(): void
     {
         // Arrange
@@ -117,6 +121,7 @@ final class UserSlugServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function isBaseSlugTaken_givenNameReducingToAnotherUsersSlug_returnsTrue(): void
     {
         // Arrange

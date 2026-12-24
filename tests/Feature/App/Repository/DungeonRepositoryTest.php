@@ -10,8 +10,10 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('DungeonRepository')]
+#[Group(Tier::FULL)]
 final class DungeonRepositoryTest extends PublicTestCase
 {
     private DungeonRepository $repository;

@@ -8,8 +8,10 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('GameServerRegion')]
+#[Group(Tier::FULL)]
 final class GameServerRegionTest extends PublicTestCase
 {
     #[Test]

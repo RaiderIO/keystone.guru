@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Accessibility of the login/register forms (page and modal copies) and the password reset form, read
@@ -15,6 +16,7 @@ use Tests\TestCases\PublicTestCase;
  * toggle, help text is visible and linked, and links out of the form do not destroy it.
  */
 #[Group('Auth')]
+#[Group(Tier::FULL)]
 final class AuthFormAccessibilityTest extends PublicTestCase
 {
     #[Test]

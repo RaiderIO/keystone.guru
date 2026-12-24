@@ -8,10 +8,12 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('UsesLua')]
 #[Group('MDTExportStringService')]
 #[Group('MDTExportStringServiceExtractArrows')]
+#[Group(Tier::FULL)]
 class MDTExportStringServiceExtractArrowsTest extends MDTImportStringServiceTestBase
 {
     #[Test]

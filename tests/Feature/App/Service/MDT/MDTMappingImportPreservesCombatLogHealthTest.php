@@ -15,9 +15,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\RestoresNpcsImportedFromMdt;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('UsesLua')]
 #[Group('MDT')]
+#[Group(Tier::FULL)]
 final class MDTMappingImportPreservesCombatLogHealthTest extends PublicTestCase
 {
     use RestoresNpcsImportedFromMdt;

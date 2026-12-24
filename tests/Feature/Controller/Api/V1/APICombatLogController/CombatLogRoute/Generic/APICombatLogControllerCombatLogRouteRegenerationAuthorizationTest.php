@@ -9,6 +9,7 @@ use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Controller\Api\V1\APICombatLogController\CombatLogRoute\APICombatLogControllerCombatLogRouteTestBase;
+use Tests\Tier\Tier;
 
 /**
  * Posting a combat log with settings.publicKey regenerates the existing combat log route with that key. Only the
@@ -20,6 +21,7 @@ use Tests\Feature\Controller\Api\V1\APICombatLogController\CombatLogRoute\APICom
 #[Group('CombatLogRoute')]
 #[Group('CombatLogRouteGeneric')]
 #[Group('CombatLogRouteRegenerationAuthorization')]
+#[Group(Tier::FULL)]
 class APICombatLogControllerCombatLogRouteRegenerationAuthorizationTest extends APICombatLogControllerCombatLogRouteTestBase
 {
     private const FIXTURE = 'BFA/midnight_s2_kings_rest';

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeonInSeveralSeasons;
+use Tests\Tier\Tier;
 
 #[Group('DungeonRouteSeasonContinuationService')]
 final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveServiceTestCase
@@ -32,6 +33,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function continueInNewerSeason_givenRouteInOlderSeason_returnsCopyInNewestSeason(): void
     {
         // Arrange
@@ -56,6 +58,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function continueInNewerSeason_givenANonOwnerWhileAnotherUserIsAuthenticated_attributesTheCopyToThePassedUser(): void
     {
         // Arrange
@@ -86,6 +89,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function continueInNewerSeason_givenACollaboratorWhileAPlainMemberIsAuthenticated_putsTheCopyOnThatTeam(): void
     {
         // Arrange
@@ -116,6 +120,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function continueInNewerSeason_givenACollaboratorContinuingATeamRoute_putsTheCopyOnThatTeam(): void
     {
         // Arrange
@@ -140,6 +145,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function continueInNewerSeason_givenAPlainMemberContinuingATeamRoute_leavesTheCopyOffThatTeam(): void
     {
         // Arrange
@@ -165,6 +171,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function continueInNewerSeason_givenAffixGroupOfOlderSeason_keepsOnlyAffixGroupsOfNewestSeason(): void
     {
         // Arrange
@@ -196,6 +203,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function continueInNewerSeason_givenRouteOnOlderMappingVersion_movesOnlyTheCopyToTheLatestMappingVersion(): void
     {
         // Arrange
@@ -221,6 +229,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function continueInNewerSeason_givenRouteInNewestSeason_throwsSeasonContinuationException(): void
     {
         // Arrange
@@ -240,6 +249,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function continueInNewerSeason_givenRouteAlreadyContinued_throwsSeasonContinuationException(): void
     {
         // Arrange
@@ -261,6 +271,7 @@ final class DungeonRouteSeasonContinuationServiceTest extends DungeonRouteSaveSe
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getContinuationSeasons_givenRoutesInOlderNewestAndNoSeason_returnsOnlyTheOlderSeasonRoute(): void
     {
         // Arrange

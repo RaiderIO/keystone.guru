@@ -28,12 +28,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The endpoints the collection edit page saves its routes through: add, remove and reorder, each immediately.
  */
 #[Group('Controller')]
 #[Group('DungeonRouteCollection')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteCollectionControllerTest extends PublicTestCase
 {
     use CreatesSeason;

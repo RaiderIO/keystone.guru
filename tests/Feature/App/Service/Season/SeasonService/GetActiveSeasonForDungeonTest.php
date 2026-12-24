@@ -16,10 +16,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Tests\Fixtures\RepositoryFixtures;
 use Tests\Fixtures\ServiceFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('SeasonService')]
 #[Group('GetActiveSeasonForDungeon')]
 #[AllowMockObjectsWithoutExpectations]
+#[Group(Tier::FULL)]
 final class GetActiveSeasonForDungeonTest extends PublicTestCase
 {
     /**

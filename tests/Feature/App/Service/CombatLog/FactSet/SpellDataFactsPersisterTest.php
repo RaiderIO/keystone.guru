@@ -22,9 +22,11 @@ use Mockery;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CombatLog')]
 #[Group('SpellDataFactsPersister')]
+#[Group(Tier::FULL)]
 final class SpellDataFactsPersisterTest extends PublicTestCase
 {
     private const int    NPC_ID          = 999641;

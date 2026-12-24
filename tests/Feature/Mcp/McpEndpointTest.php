@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Teapot\StatusCode;
+use Tests\Tier\Tier;
 
 /**
  * The /mcp endpoint over HTTP: OAuth bearer tokens only, behind the Mcp feature, plus the OAuth discovery documents
@@ -18,6 +19,7 @@ use Teapot\StatusCode;
  */
 #[Group('Mcp')]
 #[Group('McpEndpoint')]
+#[Group(Tier::FULL)]
 final class McpEndpointTest extends McpTestCase
 {
     #[Test]

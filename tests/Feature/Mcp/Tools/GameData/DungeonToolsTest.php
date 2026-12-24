@@ -25,9 +25,11 @@ use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Mcp\McpTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Mcp')]
 #[Group('McpDungeonTools')]
+#[Group(Tier::FULL)]
 final class DungeonToolsTest extends McpTestCase
 {
     #[Test]

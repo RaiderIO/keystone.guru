@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('SeederHelpers')]
 final class PivotRelationParserTest extends PublicTestCase
@@ -21,6 +22,7 @@ final class PivotRelationParserTest extends PublicTestCase
     private const FAKE_ID_OFFSET = 1000000;
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function parseRelation_givenParentKeyColumnAndRows_insertsEveryRowWithTheParentId(): void
     {
         // Arrange
@@ -47,6 +49,7 @@ final class PivotRelationParserTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function parseRelation_givenParentKeyColumnAndStaleKeyInRow_overwritesItWithTheParentId(): void
     {
         // Arrange
@@ -69,6 +72,7 @@ final class PivotRelationParserTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function parseRelation_givenParentKeyColumnAndNoRows_insertsNothing(): void
     {
         // Arrange
@@ -99,6 +103,7 @@ final class PivotRelationParserTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function parseRelation_givenNoParentKeyColumn_insertsTheRowsUntouchedIntoTheStagingTable(): void
     {
         // Arrange
@@ -123,6 +128,7 @@ final class PivotRelationParserTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function parseRelation_givenNoParentKeyColumnAndNoRows_insertsNothing(): void
     {
         // Arrange

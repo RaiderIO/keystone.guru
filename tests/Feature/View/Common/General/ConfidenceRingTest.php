@@ -6,9 +6,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('View')]
 #[Group('ConfidenceRing')]
+#[Group(Tier::FULL)]
 final class ConfidenceRingTest extends PublicTestCase
 {
     #[Test]

@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\RestoresNpcsImportedFromMdt;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #4121: MDTMappingImportService::importNpcsDataFromMDT() now defaults a newly-created NPC's
@@ -23,6 +24,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('UsesLua')]
 #[Group('MDT')]
+#[Group(Tier::FULL)]
 final class MDTMappingImportPreservesExistingClassificationTest extends PublicTestCase
 {
     use RestoresNpcsImportedFromMdt;

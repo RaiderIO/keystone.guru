@@ -8,9 +8,11 @@ use App\Service\Wowhead\WowheadServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Wowhead')]
+#[Group(Tier::FULL)]
 final class CalibrateSpellDamageTest extends PublicTestCase
 {
     private const int SPELL_TO_CALIBRATE = 961440301;

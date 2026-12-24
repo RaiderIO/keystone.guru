@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards the backfill that points users.game_server_region_id = -1 (the register form's old
@@ -18,6 +19,7 @@ use Tests\TestCases\PublicTestCase;
  * fixture user too.
  */
 #[Group('Auth')]
+#[Group(Tier::FULL)]
 final class FixDanglingGameServerRegionIdOnUsersTableTest extends PublicTestCase
 {
     private const MIGRATION = 'migrations/2026_08_13_210000_fix_dangling_game_server_region_id_on_users_table.php';

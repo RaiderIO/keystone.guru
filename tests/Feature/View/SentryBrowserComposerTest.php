@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('View')]
 #[Group('SentryBrowserComposer')]
@@ -19,6 +20,7 @@ final class SentryBrowserComposerTest extends PublicTestCase
     private const string DSN = 'https://public-key@o0.ingest.us.sentry.io/0';
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function compose_givenNoDsn_rendersNoSnippet(): void
     {
         // Arrange
@@ -32,6 +34,7 @@ final class SentryBrowserComposerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function compose_givenDsn_rendersPinnedSdkWithIntegrity(): void
     {
         // Arrange
@@ -48,6 +51,7 @@ final class SentryBrowserComposerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function compose_givenDsn_rendersDsnEnvironmentReleaseAndSampling(): void
     {
         // Arrange
@@ -103,6 +107,7 @@ final class SentryBrowserComposerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function compose_givenDsn_passesTheRedactorScrubFields(): void
     {
         // Arrange
@@ -117,6 +122,7 @@ final class SentryBrowserComposerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function compose_givenGuest_rendersNoUser(): void
     {
         // Arrange
@@ -131,6 +137,7 @@ final class SentryBrowserComposerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function compose_givenLoggedInUser_rendersUserIdAndName(): void
     {
         // Arrange
@@ -151,6 +158,7 @@ final class SentryBrowserComposerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function compose_givenUserNameWithScriptTag_escapesItInTheSnippet(): void
     {
         // Arrange
@@ -173,6 +181,7 @@ final class SentryBrowserComposerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function compose_givenAbsoluteAssetsBaseUrl_allowsItsOrigin(): void
     {
         // Arrange
@@ -190,6 +199,7 @@ final class SentryBrowserComposerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function compose_givenRelativeAssetsBaseUrl_allowsNoExtraOrigin(): void
     {
         // Arrange
@@ -207,6 +217,7 @@ final class SentryBrowserComposerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function index_givenDsn_includesTheSnippetInTheLayout(): void
     {
         // Arrange
@@ -222,6 +233,7 @@ final class SentryBrowserComposerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function index_givenNoDsn_leavesTheSnippetOutOfTheLayout(): void
     {
         // Arrange

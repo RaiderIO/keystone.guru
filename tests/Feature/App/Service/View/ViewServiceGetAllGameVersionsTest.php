@@ -8,9 +8,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\ServiceFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('ViewService')]
 #[Group('GameVersion')]
+#[Group(Tier::FULL)]
 final class ViewServiceGetAllGameVersionsTest extends PublicTestCase
 {
     /**

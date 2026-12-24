@@ -6,11 +6,13 @@ use App\Models\Expansion;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Expansion')]
 final class ExpansionTest extends PublicTestCase
 {
     #[Test]
+    #[Group(Tier::FULL)]
     public function Expansion_givenSeededRows_haveTheirKey(): void
     {
         // Arrange

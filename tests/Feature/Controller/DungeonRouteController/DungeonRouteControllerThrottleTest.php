@@ -5,10 +5,12 @@ namespace Tests\Feature\Controller\DungeonRouteController;
 use App\Models\DungeonRoute\DungeonRoute;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('DungeonRoute')]
 #[Group('Throttle')]
+#[Group(Tier::FULL)]
 final class DungeonRouteControllerThrottleTest extends DungeonRouteControllerCreateTestBase
 {
     #[Test]

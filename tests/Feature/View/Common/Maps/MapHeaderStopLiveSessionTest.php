@@ -9,9 +9,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Controller\DungeonRouteTestBase;
+use Tests\Tier\Tier;
 
 #[Group('LiveSession')]
 #[Group('MapHeader')]
+#[Group(Tier::FULL)]
 final class MapHeaderStopLiveSessionTest extends DungeonRouteTestBase
 {
     #[Test]

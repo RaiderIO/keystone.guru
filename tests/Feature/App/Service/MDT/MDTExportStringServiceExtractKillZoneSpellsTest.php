@@ -18,10 +18,12 @@ use App\Service\MDT\MDTExportStringServiceInterface;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('UsesLua')]
 #[Group('MDTExportStringService')]
 #[Group('MDTExportStringServiceExtractKillZoneSpells')]
+#[Group(Tier::FULL)]
 final class MDTExportStringServiceExtractKillZoneSpellsTest extends MDTExportStringServiceTestBase
 {
     /** @var float The importer attaches a note to a pull when one of the pull's enemies is closer than this */

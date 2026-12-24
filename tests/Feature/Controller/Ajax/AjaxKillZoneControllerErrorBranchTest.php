@@ -18,9 +18,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
 use Tests\Feature\Traits\GeneratesDungeonRoutes;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('KillZone')]
+#[Group(Tier::FULL)]
 final class AjaxKillZoneControllerErrorBranchTest extends AjaxPublicTestCase
 {
     use GeneratesDungeonRoutes;

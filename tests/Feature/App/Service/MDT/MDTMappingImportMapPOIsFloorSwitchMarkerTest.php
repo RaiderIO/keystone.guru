@@ -14,6 +14,7 @@ use App\Service\MDT\Import\Mapping\MapPOIImporter;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #3762 (second review round): Wotuu corrected the earlier decision to leave DungeonFloorSwitchMarker uncloned
@@ -33,6 +34,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('MDT')]
 #[Group('MappingVersion')]
+#[Group(Tier::FULL)]
 final class MDTMappingImportMapPOIsFloorSwitchMarkerTest extends PublicTestCase
 {
     #[Test]

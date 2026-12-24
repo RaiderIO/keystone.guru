@@ -10,10 +10,12 @@ use Mockery;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Scheduler')]
 #[Group('Telemetry')]
+#[Group(Tier::FULL)]
 final class RedisSizeTest extends PublicTestCase
 {
     #[Test]

@@ -29,9 +29,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Routes')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class DungeonRouteChannelAuthorizationTest extends PublicTestCase
 {
     #[Test]

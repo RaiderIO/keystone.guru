@@ -9,8 +9,10 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('DungeonRouteRepository')]
+#[Group(Tier::FULL)]
 final class DungeonRouteRepositoryKeyLookupTest extends PublicTestCase
 {
     #[Test]

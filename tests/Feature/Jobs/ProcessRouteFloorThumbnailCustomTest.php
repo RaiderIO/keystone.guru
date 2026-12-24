@@ -16,9 +16,11 @@ use ReflectionProperty;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Jobs')]
 #[Group('Thumbnail')]
+#[Group(Tier::FULL)]
 final class ProcessRouteFloorThumbnailCustomTest extends PublicTestCase
 {
     use ProvidesDungeon;

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * MySQL commits every ALTER on its own, so each test removes its rows and puts the indexes back itself, without the
@@ -20,6 +21,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Migrations')]
 #[Group('DungeonRouteRating')]
+#[Group(Tier::FULL)]
 final class AddUniqueIndexToDungeonRouteRatingsTableTest extends PublicTestCase
 {
     private const string MIGRATION = 'migrations/2026_12_22_000000_add_unique_index_to_dungeon_route_ratings_table.php';

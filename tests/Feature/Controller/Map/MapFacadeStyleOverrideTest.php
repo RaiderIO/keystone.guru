@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The embeds take a `mapFacadeStyle` query parameter that overrides the viewer's own style for the whole request. The
@@ -22,6 +23,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Controller')]
 #[Group('MapFacadeStyle')]
+#[Group(Tier::FULL)]
 final class MapFacadeStyleOverrideTest extends PublicTestCase
 {
     use ProvidesDungeon;

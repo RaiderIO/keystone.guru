@@ -9,8 +9,10 @@ use App\Repositories\Swoole\FloorRepositorySwoole;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('FloorRepositorySwoole')]
+#[Group(Tier::FULL)]
 final class FloorRepositorySwooleTest extends PublicTestCase
 {
     private const string MAGISTERS_TERRACE_FLOOR_PREFIX = 'dungeons.midnight.magisters_terrace_midnight.floors.';

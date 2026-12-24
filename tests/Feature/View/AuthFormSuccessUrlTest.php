@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The auth modals must navigate to the home page instead of reloading whenever the page they were
@@ -20,6 +21,7 @@ use Tests\TestCases\PublicTestCase;
  * `guest` middleware, and that extra hop ages out the flashed status message (issue #4003).
  */
 #[Group('Auth')]
+#[Group(Tier::FULL)]
 final class AuthFormSuccessUrlTest extends PublicTestCase
 {
     #[Test]

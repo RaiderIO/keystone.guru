@@ -51,6 +51,7 @@ use Tests\Fixtures\FillingDiskStreamWrapper;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\Fixtures\Traits\FailsBroadcasts;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Wotuu\WowCombatLog\CombatEvents\Advanced\AdvancedDataInterface;
 use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
 use Wotuu\WowCombatLog\CombatEvents\GenericData\GenericDataInterface;
@@ -101,6 +102,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     // -------------------------------------------------------------------------
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function store_givenValidBuffer_dispatchesJob(): void
     {
         // Arrange
@@ -136,6 +138,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     // -------------------------------------------------------------------------
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenOnlyACheckpointAndNoPendingBatch_parsesNothing(): void
     {
         // Arrange
@@ -159,6 +162,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenACheckpointAndAPendingBatch_parsesThem(): void
     {
         // Arrange - the same setup as above, plus one pending batch
@@ -184,6 +188,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenRealPitOfSaronLog_persistsKilledEnemies(): void
     {
         $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
@@ -237,6 +242,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenRealPitOfSaronLog_persistsPlayerClassAndSpecialization(): void
     {
         $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
@@ -288,6 +294,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenARunThatCrashedBeforeCommitting_rerunDoesNotDuplicateKills(): void
     {
         $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
@@ -363,6 +370,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenLogSplitIntoChunks_accumulatesKillsToMatchFullLog(): void
     {
         $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
@@ -449,6 +457,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenChunksAppendedToReducedBuffer_matchesFullLogKills(): void
     {
         $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
@@ -528,6 +537,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     // -------------------------------------------------------------------------
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenRealPitOfSaronLog_broadcastsOneStateWithTheKilledEnemiesAndPlayers(): void
     {
         $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
@@ -581,6 +591,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenAPassThatChangesNothing_broadcastsNoNewState(): void
     {
         $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
@@ -608,6 +619,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenTheRememberedStateWasLost_broadcastsTheUnchangedStateOnceMore(): void
     {
         $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
@@ -635,6 +647,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenAPassThatKillsMoreEnemies_broadcastsTheNewState(): void
     {
         $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
@@ -668,6 +681,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenARunThatCrashedBeforeCommitting_rerunBroadcastsNoNewState(): void
     {
         $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
@@ -730,6 +744,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenNoPendingBatchesAndAStateNeverDelivered_broadcastsIt(): void
     {
         // Arrange
@@ -751,6 +766,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenNoPendingBatchesAndTheStateAlreadyDelivered_broadcastsNothing(): void
     {
         // Arrange
@@ -773,6 +789,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenAFailedBroadcast_reportsItAndOnlyTheNextPassDeliversTheState(): void
     {
         // Arrange
@@ -801,6 +818,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenPendingBatchesAndAFailedBroadcast_consumesThemAndReportsTheFailure(): void
     {
         // Arrange
@@ -831,6 +849,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     // -------------------------------------------------------------------------
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenExpiredLiveSession_doesNotCallService(): void
     {
         // Arrange
@@ -854,6 +873,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenNonExistentLiveSession_doesNotCallService(): void
     {
         // Arrange
@@ -869,6 +889,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenBatchesHeldBackBehindAGap_releasesTheJobUntilOneSecondAfterTheGracePeriodLapses(): void
     {
         // Arrange
@@ -896,6 +917,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenNothingHeldBackAndTheStateDeliveredOrUnchanged_doesNotReleaseTheJob(): void
     {
         // Arrange
@@ -921,6 +943,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenAFailedBroadcast_releasesTheJobForTheBroadcastRetryDelay(): void
     {
         // Arrange
@@ -948,6 +971,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('heldBatchesAndFailedBroadcastProvider')]
     public function handle_givenHeldBatchesAndAFailedBroadcast_releasesTheJobUntilTheSoonerOfTheTwo(int $heldForSeconds, int $expectedReleaseSeconds): void
     {
@@ -1028,6 +1052,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenAWorkerRunWhoseFirstPassThrows_retriesItAfterTheBackoffAndSucceeds(): void
     {
         // Arrange
@@ -1055,6 +1080,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenAWorkerRunWhosePassesKeepThrowing_failsTheJobOnTheThirdException(): void
     {
         // Arrange
@@ -1086,6 +1112,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     // -------------------------------------------------------------------------
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenPendingBatches_consumesThemAndStoresTheCheckpoint(): void
     {
         // Arrange
@@ -1124,6 +1151,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
      * start of the batch.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenADiskThatFillsUpWhileWritingTheCombatLog_throwsAndLeavesTheBatchAndTheCheckpointUntouched(): void
     {
         // Arrange
@@ -1178,6 +1206,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenABatchStoredWhileRunning_leavesItPendingForTheNextRun(): void
     {
         // Arrange - a batch arrives right after the run read the pending batches
@@ -1231,6 +1260,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenBatchesStoredOutOfOrder_replaysThemBySequence(): void
     {
         // Arrange - two COMBATANT_INFO lines, both kept in the checkpoint, stored with the later sequence first
@@ -1268,6 +1298,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     // -------------------------------------------------------------------------
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenTheBatchWithTheKillsProcessedBeforeTheBatchWithTheSightings_recordsTheKills(): void
     {
         $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
@@ -1308,6 +1339,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenABatchBehindAGap_consumesTheBatchesBeforeTheGapAndHoldsItBack(): void
     {
         // Arrange
@@ -1344,6 +1376,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenAGapOlderThanTheGracePeriod_skipsItAndConsumesTheHeldBatch(): void
     {
         // Arrange
@@ -1384,6 +1417,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('firstSequenceProvider')]
     public function processBuffer_givenNothingConsumedYetAndTheLowestPendingSequenceZeroOrOne_consumesFromThere(int $firstSequence): void
     {
@@ -1424,6 +1458,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenNothingConsumedYetAndTheLowestPendingSequenceAboveOne_holdsItBack(): void
     {
         // Arrange
@@ -1448,6 +1483,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenOnlyBatchesHeldBack_parsesNothingLeavesTheCheckpointAloneAndDeliversTheState(): void
     {
         // Arrange - the checkpoint covers sequence 1; sequence 3 waits for 2
@@ -1476,6 +1512,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenUnsequencedBatchesBesideABatchHeldBack_consumesTheUnsequencedOnes(): void
     {
         // Arrange
@@ -1508,6 +1545,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenABatchBelowTheHighestConsumedSequence_consumesIt(): void
     {
         // Arrange - sequence 2 arrives after its gap was skipped and 3 consumed
@@ -1536,6 +1574,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenSpamHeavyBatch_keepsOnlyTheRelevantLinesInTheCheckpoint(): void
     {
         $this->assertFileExists(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, 'Pit of Saron events file not found');
@@ -1596,6 +1635,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     // -------------------------------------------------------------------------
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenAnUnparsableBatchFollowedByAValidBatch_consumesBothAndRecordsTheValidBatchsKills(): void
     {
         // Arrange
@@ -1630,6 +1670,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenUnparsableLinesInsideABatch_dropsThemAndProcessesTheLinesAroundThem(): void
     {
         // Arrange
@@ -1699,6 +1740,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenUnparsableLines_logsOneSummaryWithTheCountAndTheFirstLine(): void
     {
         // Arrange
@@ -1738,6 +1780,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     // -------------------------------------------------------------------------
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenARetainedCastFollowedByMovementAndAPassWithoutThePlayer_keepsTheMovedPosition(): void
     {
         // Arrange
@@ -1781,6 +1824,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processBuffer_givenAPositionInALaterBatchThanTheCombatantInfo_storesTheClassAndSpecialization(): void
     {
         // Arrange
@@ -1811,6 +1855,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processPlayerPositions_givenAnAliasedUiMapId_storesThePositionOnTheAliasTargetFloor(): void
     {
         // Arrange
@@ -1836,6 +1881,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processPlayerPositions_givenAnAliasedUiMapIdWithAFloorOfItsOwn_storesThePositionOnItsOwnFloor(): void
     {
         // Arrange
@@ -1860,6 +1906,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function processPlayerPositions_givenPlayersOnTheSameAliasedUiMapId_queriesItsFloorOnce(): void
     {
         // Arrange

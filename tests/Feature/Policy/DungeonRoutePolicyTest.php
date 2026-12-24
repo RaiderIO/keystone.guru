@@ -18,9 +18,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Policy')]
 #[Group('DungeonRoutePolicy')]
+#[Group(Tier::FULL)]
 final class DungeonRoutePolicyTest extends PublicTestCase
 {
     private DungeonRoutePolicy $policy;

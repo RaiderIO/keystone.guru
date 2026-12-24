@@ -13,8 +13,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('PageView')]
+#[Group(Tier::FULL)]
 final class PageViewCountRepositoryTest extends PublicTestCase
 {
     private PageViewCountRepository $repository;

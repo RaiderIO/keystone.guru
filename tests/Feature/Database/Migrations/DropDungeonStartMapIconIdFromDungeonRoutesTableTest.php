@@ -14,6 +14,7 @@ use Mockery;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Each test adds dungeon_routes.dungeon_start_map_icon_id to the migrated test schema for its own duration and
@@ -21,6 +22,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Migrations')]
 #[Group('DungeonStart')]
+#[Group(Tier::FULL)]
 final class DropDungeonStartMapIconIdFromDungeonRoutesTableTest extends PublicTestCase
 {
     private const string MIGRATION = 'migrations/2026_10_12_000000_drop_dungeon_start_map_icon_id_from_dungeon_routes_table.php';

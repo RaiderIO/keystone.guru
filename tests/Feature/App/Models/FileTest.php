@@ -10,6 +10,7 @@ use League\Flysystem\UnableToDeleteFile;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('File')]
 final class FileTest extends PublicTestCase
@@ -44,6 +45,7 @@ final class FileTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function deleteFromDisk_givenLocalEnvironmentAndRemoteDisk_leavesTheDiskObjectUntouched(): void
     {
         // Arrange - a local environment restoring a production database backup can have File rows
@@ -69,6 +71,7 @@ final class FileTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function deleteFromDisk_givenLocalEnvironmentAndLocalDisk_deletesTheDiskObject(): void
     {
         // Arrange - the guard only protects remote disks; local-driver disks are never a real
@@ -94,6 +97,7 @@ final class FileTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function deleteFromDisk_givenProductionEnvironmentAndRemoteDisk_deletesTheDiskObject(): void
     {
         // Arrange - the guard only protects local environments; production must keep deleting for real.
@@ -118,6 +122,7 @@ final class FileTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function deleteFromDisk_givenADiskThatThrowsOnDelete_reportsTheExceptionAndReturnsFalse(): void
     {
         // Arrange - an S3 disk is configured to throw, e.g. on a 403 from DeleteObject
@@ -139,6 +144,7 @@ final class FileTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function delete_givenADiskThatThrowsOnDelete_stillDeletesTheRow(): void
     {
         // Arrange

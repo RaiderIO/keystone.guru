@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * MDT 6.2.1 shipped a `TheBlindingVale.lua` that was a duplicate of Den of Nalorakk's, and the import
@@ -32,6 +33,7 @@ final class MDTMappingImportNpcSetGuardTest extends PublicTestCase
     private const string SENTINEL_MAPPING_HASH = 'sentinel-hash-3995';
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function assertMDTNpcSetIsPlausible_givenMDTNpcsDisjointFromCurrentMapping_throws(): void
     {
         // Arrange
@@ -65,6 +67,7 @@ final class MDTMappingImportNpcSetGuardTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function findDungeonKeyOwningNpcs_givenAnotherDungeonsNpcs_returnsThatDungeonsKey(): void
     {
         // Arrange - the #3995 signature: the NPCs MDT handed us for one dungeon are another dungeon's.
@@ -89,6 +92,7 @@ final class MDTMappingImportNpcSetGuardTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function findDungeonKeyOwningNpcs_givenTheDungeonsOwnNpcs_returnsNull(): void
     {
         // Arrange
@@ -111,6 +115,7 @@ final class MDTMappingImportNpcSetGuardTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function assertMDTNpcSetIsPlausible_givenForceImport_doesNotThrow(): void
     {
         // Arrange
@@ -128,6 +133,7 @@ final class MDTMappingImportNpcSetGuardTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function assertMDTNpcSetIsPlausible_givenMDTNpcsMatchingCurrentMapping_doesNotThrow(): void
     {
         // Arrange
@@ -143,6 +149,7 @@ final class MDTMappingImportNpcSetGuardTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function assertMDTNpcSetIsPlausible_givenNoCurrentMappingVersion_doesNotThrow(): void
     {
         // Arrange - a first-ever import has nothing to compare against
@@ -158,6 +165,7 @@ final class MDTMappingImportNpcSetGuardTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function assertMDTNpcSetIsPlausible_givenOverlapBelowTheMinimum_throws(): void
     {
         // Arrange - 2 of the dungeon's own NPCs and 8 foreign ones: 20% survives, under the 50% minimum.
@@ -177,6 +185,7 @@ final class MDTMappingImportNpcSetGuardTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function assertMDTNpcSetIsPlausible_givenOverlapExactlyAtTheMinimum_doesNotThrow(): void
     {
         // Arrange - 5 of the dungeon's own NPCs and 5 foreign ones: exactly the 50% minimum survives
@@ -205,6 +214,7 @@ final class MDTMappingImportNpcSetGuardTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function assertMDTNpcSetIsPlausible_givenOverlapAboveTheMinimum_doesNotThrow(): void
     {
         // Arrange - 6 of the dungeon's own NPCs and 4 foreign ones: 60% survives, which is roughly the
@@ -228,6 +238,7 @@ final class MDTMappingImportNpcSetGuardTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function importMappingVersionFromMDT_givenMDTNpcsDisjointFromCurrentMapping_createsNothingAndLeavesTheHashUntouched(): void
     {
         // Arrange - a current mapping version holding another dungeon's NPCs, which is what MDT 6.2.1

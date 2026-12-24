@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesNpclessCombatLogDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #4354: creating a mapping version from a combat log for a dungeon that has no NPCs attached to it
@@ -23,6 +24,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('MappingVersion')]
 #[Group('CombatLog')]
+#[Group(Tier::FULL)]
 final class CombatLogMappingVersionServiceNoNpcsTest extends PublicTestCase
 {
     use CreatesNpclessCombatLogDungeon;

@@ -9,11 +9,13 @@ use App\Models\RaidMarker;
 use App\Service\MDT\Export\EnemyAssignmentExporter;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('UsesLua')]
 #[Group('MDTImportStringService')]
 #[Group('MDTExportStringService')]
 #[Group('MDTRaidMarker')]
+#[Group(Tier::FULL)]
 class MDTRaidMarkerTest extends MDTImportStringServiceTestBase
 {
     #[Test]

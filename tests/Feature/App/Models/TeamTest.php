@@ -15,8 +15,10 @@ use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Team')]
+#[Group(Tier::FULL)]
 final class TeamTest extends PublicTestCase
 {
     private const string BACKDATED_AT = '2026-01-01 00:00:00';

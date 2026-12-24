@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * What each role in a team may do with that team's tags, on a team route somebody else wrote and on their own.
@@ -25,6 +26,7 @@ use Tests\TestCases\AjaxPublicTestCase;
 #[Group('Controller')]
 #[Group('Tag')]
 #[Group('Team')]
+#[Group(Tier::FULL)]
 final class AjaxTagControllerTeamRoleTest extends AjaxPublicTestCase
 {
     private const SITE_ADMIN = 'site admin';

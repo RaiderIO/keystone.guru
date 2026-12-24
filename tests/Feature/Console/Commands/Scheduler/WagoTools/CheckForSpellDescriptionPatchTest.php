@@ -20,9 +20,11 @@ use PHPUnit\Framework\MockObject\Exception;
 use RuntimeException;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Tests\Traits\RestoresSpellDescriptionImportState;
 
 #[Group('SpellDescription')]
+#[Group(Tier::FULL)]
 final class CheckForSpellDescriptionPatchTest extends PublicTestCase
 {
     use RestoresSpellDescriptionImportState;

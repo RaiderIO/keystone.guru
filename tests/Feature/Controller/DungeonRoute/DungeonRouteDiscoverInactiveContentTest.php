@@ -18,9 +18,11 @@ use Tests\Fixtures\Traits\CreatesExpansion;
 use Tests\Fixtures\Traits\CreatesNpclessCombatLogDungeon;
 use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class DungeonRouteDiscoverInactiveContentTest extends PublicTestCase
 {
     use CreatesExpansion;

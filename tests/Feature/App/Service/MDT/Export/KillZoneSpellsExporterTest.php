@@ -10,9 +10,11 @@ use App\Service\MDT\Export\KillZoneSpellsExporter;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\App\Service\MDT\MDTExportStringServiceTestBase;
+use Tests\Tier\Tier;
 
 #[Group('MDT')]
 #[Group('KillZoneSpellsExporter')]
+#[Group(Tier::FULL)]
 final class KillZoneSpellsExporterTest extends MDTExportStringServiceTestBase
 {
     #[Test]

@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\GrantsPatreonBenefits;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 use Tests\Traits\AssertsAdFreeGiveawayLocking;
 
 /**
@@ -21,6 +22,7 @@ use Tests\Traits\AssertsAdFreeGiveawayLocking;
  */
 #[Group('Controller')]
 #[Group('Team')]
+#[Group(Tier::FULL)]
 final class AjaxTeamControllerAdFreeGiveawayTest extends AjaxPublicTestCase
 {
     use AssertsAdFreeGiveawayLocking;

@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Composition of the shared login/register partials: the OAuth column may only offer regions
@@ -14,6 +15,7 @@ use Tests\TestCases\PublicTestCase;
  * the Bootstrap 3 classes that have styled nothing since the BS5 migration must be gone (#4004).
  */
 #[Group('Auth')]
+#[Group(Tier::FULL)]
 final class AuthFormCompositionTest extends PublicTestCase
 {
     #[Test]

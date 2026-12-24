@@ -19,6 +19,7 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Exercises the enemy resolution half of CombatLogRouteEnemyRecordingsBuilder::buildAndSave(): the rows recorded for
@@ -28,6 +29,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('CombatLogRouteEnemyRecordingsBuilder')]
+#[Group(Tier::FULL)]
 final class CombatLogRouteEnemyRecordingsBuilderResolutionsTest extends PublicTestCase
 {
     /** Comfortably above the configured recording threshold, whatever it is tuned to. */

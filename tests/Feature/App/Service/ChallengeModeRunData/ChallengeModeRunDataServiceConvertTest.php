@@ -12,12 +12,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\LoadsJsonFiles;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * convert() walks every unprocessed row in the table, and the seeded combat log database holds some of its own, so
  * each test runs inside a combatlog transaction that is rolled back afterwards.
  */
 #[Group('ChallengeModeRunData')]
+#[Group(Tier::FULL)]
 final class ChallengeModeRunDataServiceConvertTest extends PublicTestCase
 {
     use LoadsJsonFiles;

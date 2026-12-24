@@ -8,11 +8,13 @@ use App\Models\Expansion;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 /**
  * Takes the seeded Kalimdor row out of the database so the command has one missing dungeon to add, and puts it back.
  */
 #[Group('CreateMissing')]
+#[Group(Tier::FULL)]
 final class CreateMissingTest extends TestCase
 {
     #[Test]

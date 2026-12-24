@@ -15,8 +15,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('DungeonRouteService')]
+#[Group(Tier::FULL)]
 final class DungeonRouteServiceUpdatePopularityTest extends PublicTestCase
 {
     use CreatesDungeon;

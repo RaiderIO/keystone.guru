@@ -11,8 +11,10 @@ use PDOException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('UpsertsWithDeadlockRetry')]
+#[Group(Tier::FULL)]
 final class UpsertsWithDeadlockRetryTest extends PublicTestCase
 {
     private const int    SPELL_ID_LOW    = 999701;

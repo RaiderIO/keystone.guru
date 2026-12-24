@@ -12,8 +12,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CharacterRace')]
+#[Group(Tier::FULL)]
 final class CharacterRacesSeederTest extends PublicTestCase
 {
     /** dungeon_route_player_races refers to these ids: a race that is on the site never gets another one */

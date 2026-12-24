@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Other routes in the persistent test DB may be outdated too, so assertions only ever look at this class' own ids.
@@ -17,6 +18,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Console')]
 #[Group('DungeonRoute')]
 #[Group('RefreshOutdatedThumbnails')]
+#[Group(Tier::FULL)]
 final class RefreshOutdatedThumbnailsTest extends PublicTestCase
 {
     /** @var array<int, DungeonRoute> */

@@ -11,6 +11,7 @@ use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Where "Add to collection…" is offered: on the route page and on My routes, to the route's owner only, and never in
@@ -18,6 +19,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Controller')]
 #[Group('DungeonRouteCollection')]
+#[Group(Tier::FULL)]
 final class DungeonRouteAddToCollectionEntryTest extends PublicTestCase
 {
     private const string BUTTON_ID = 'id="add_to_collection_button"';

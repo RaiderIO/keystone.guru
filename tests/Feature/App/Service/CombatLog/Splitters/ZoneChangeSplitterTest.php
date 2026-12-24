@@ -9,10 +9,12 @@ use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use ZipArchive;
 
 #[Group('CombatLog')]
 #[Group('ZoneChangeSplitter')]
+#[Group(Tier::FULL)]
 final class ZoneChangeSplitterTest extends PublicTestCase
 {
     private const int VORTEX_PINNACLE_MAP_ID = 657;

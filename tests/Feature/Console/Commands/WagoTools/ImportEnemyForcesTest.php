@@ -8,8 +8,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\WritesEnemyForcesDb2Tables;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('EnemyForces')]
+#[Group(Tier::FULL)]
 final class ImportEnemyForcesTest extends PublicTestCase
 {
     use WritesEnemyForcesDb2Tables;

@@ -7,8 +7,10 @@ use App\Models\CharacterClassSpecialization;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CharacterClass')]
+#[Group(Tier::FULL)]
 final class CharacterClassTest extends PublicTestCase
 {
     #[Test]

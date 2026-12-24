@@ -20,9 +20,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Fixtures\Traits\CreatesSpell;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Npc')]
+#[Group(Tier::FULL)]
 final class NpcControllerTest extends PublicTestCase
 {
     use CreatesSpell;

@@ -10,9 +10,11 @@ use App\Repositories\Interfaces\LiveSession\LiveSessionOverpulledEnemyRepository
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('LiveSession')]
 #[Group('LiveSessionOverpulledEnemyRepository')]
+#[Group(Tier::FULL)]
 final class LiveSessionOverpulledEnemyRepositoryTest extends PublicTestCase
 {
     private const int NPC_ID       = 999_100_001;

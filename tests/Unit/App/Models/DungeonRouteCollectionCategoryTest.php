@@ -7,6 +7,7 @@ use App\Models\DungeonRoute\DungeonRouteCollectionCategoryType;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Models')]
 final class DungeonRouteCollectionCategoryTest extends PublicTestCase
@@ -16,6 +17,7 @@ final class DungeonRouteCollectionCategoryTest extends PublicTestCase
      * between the enum and the table means a category silently changes meaning.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function cases_givenTheSeededTable_matchTheEnum(): void
     {
         // Arrange
@@ -34,6 +36,7 @@ final class DungeonRouteCollectionCategoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getTranslatedName_givenASeededCategory_returnsItsTranslation(): void
     {
         // Arrange
@@ -57,6 +60,7 @@ final class DungeonRouteCollectionCategoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function DungeonRouteCollectionCategory_givenSeededRows_haveTheirKey(): void
     {
         // Arrange

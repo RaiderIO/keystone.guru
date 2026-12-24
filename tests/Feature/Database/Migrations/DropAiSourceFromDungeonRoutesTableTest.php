@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Each test adds dungeon_routes.ai_source to the migrated test schema for its own duration and drops it again
@@ -16,6 +17,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Migrations')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class DropAiSourceFromDungeonRoutesTableTest extends PublicTestCase
 {
     private const string MIGRATION = 'migrations/2026_12_14_000000_drop_ai_source_from_dungeon_routes_table.php';

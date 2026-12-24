@@ -17,10 +17,12 @@ use App\Service\MDT\Import\Mapping\MapPOIImporter;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MDT')]
 #[Group('MappingVersion')]
 #[Group('DungeonStart')]
+#[Group(Tier::FULL)]
 final class MDTMappingImportMapPOIsDungeonStartTest extends PublicTestCase
 {
     #[Test]

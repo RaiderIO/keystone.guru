@@ -11,9 +11,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Auth')]
 #[Group('RateLimiting')]
+#[Group(Tier::FULL)]
 final class ForgotPasswordControllerTest extends PublicTestCase
 {
     #[Test]

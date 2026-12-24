@@ -6,8 +6,10 @@ use App\Models\Tags\TagCategory;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('TagCategory')]
+#[Group(Tier::FULL)]
 final class TagCategoryTest extends PublicTestCase
 {
     #[Test]

@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
 use Tests\Feature\Traits\UsesPassportKeys;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * API v1 accepts OAuth bearer tokens, scoped per route group, and keeps accepting the deprecated Basic
@@ -22,6 +23,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Api')]
 #[Group('ApiAuthentication')]
+#[Group(Tier::FULL)]
 final class ApiAuthenticationTest extends PublicTestCase
 {
     use UsesPassportKeys;

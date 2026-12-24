@@ -7,6 +7,7 @@ use App\Models\Npc\NpcId;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\App\Service\CombatLog\ResultEventDungeonRouteService\ResultEventDungeonRouteServiceTestBase;
+use Tests\Tier\Tier;
 
 /**
  * KingsRestDespawningEnemiesRule on the combat-log parsing path (#4275) - the only one of the three rules that
@@ -19,6 +20,7 @@ use Tests\Feature\App\Service\CombatLog\ResultEventDungeonRouteService\ResultEve
 #[Group('CombatLog')]
 #[Group('ResultEventDungeonRouteService')]
 #[Group('KingsRest')]
+#[Group(Tier::FULL)]
 final class ResultEventDungeonRouteServiceKingsRestTest extends ResultEventDungeonRouteServiceTestBase
 {
     /** @var int ui_map_id of floor 44 - the only real floor of the dungeon, floor 458 is a facade */

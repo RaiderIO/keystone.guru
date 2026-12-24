@@ -12,9 +12,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('User')]
+#[Group(Tier::FULL)]
 final class AjaxUserControllerTest extends AjaxPublicTestCase
 {
     use ActsAsNonAdmin;

@@ -9,9 +9,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class DungeonRouteDiscoverSearchTest extends PublicTestCase
 {
     #[Test]

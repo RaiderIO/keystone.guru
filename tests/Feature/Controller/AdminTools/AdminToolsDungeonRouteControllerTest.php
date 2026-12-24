@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Tests use dungeon_id=1, game_version_id=7 which has:
@@ -19,6 +20,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Controller')]
 #[Group('AdminTools')]
+#[Group(Tier::FULL)]
 final class AdminToolsDungeonRouteControllerTest extends PublicTestCase
 {
     private const int OLD_MAPPING_VERSION_ID    = 612;

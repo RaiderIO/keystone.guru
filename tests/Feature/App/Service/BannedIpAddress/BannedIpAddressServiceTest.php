@@ -10,9 +10,11 @@ use App\Service\Cache\CacheService;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Service')]
 #[Group('BannedIpAddressService')]
+#[Group(Tier::FULL)]
 final class BannedIpAddressServiceTest extends PublicTestCase
 {
     private BannedIpAddressServiceInterface $service;

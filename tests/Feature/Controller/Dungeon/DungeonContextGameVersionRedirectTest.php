@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The game version entry routes of explore, heatmap and route search open a dungeon of that game version, never the
@@ -18,6 +19,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Controller')]
 #[Group('DungeonContext')]
+#[Group(Tier::FULL)]
 final class DungeonContextGameVersionRedirectTest extends PublicTestCase
 {
     use CreatesDungeon;

@@ -8,8 +8,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('AffixGroupRepository')]
+#[Group(Tier::FULL)]
 final class AffixGroupRepositoryTest extends PublicTestCase
 {
     use CreatesSeason;

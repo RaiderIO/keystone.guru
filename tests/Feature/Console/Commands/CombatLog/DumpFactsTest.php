@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The committed facts next to each synthetic fixture are what PHP writes; the Rust crate's own test holds its output
@@ -15,6 +16,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('CombatLog')]
 #[Group('NpcWorth')]
 #[Group('WalkGraph')]
+#[Group(Tier::FULL)]
 final class DumpFactsTest extends PublicTestCase
 {
     private const string FIXTURES = 'rust/ingest/tests/fixtures';

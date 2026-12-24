@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\RestoresNpcsImportedFromMdt;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #4281: once we correct a mapping ourselves the mapping version is flagged `mdt_changes_pending` (#4280),
@@ -31,6 +32,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('UsesLua')]
 #[Group('MDT')]
 #[Group('MappingVersion')]
+#[Group(Tier::FULL)]
 final class MDTMappingAcceptPendingMappingVersionTest extends PublicTestCase
 {
     use RestoresNpcsImportedFromMdt;

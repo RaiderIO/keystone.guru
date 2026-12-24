@@ -8,8 +8,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionFunction;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('Routes')]
+#[Group(Tier::FULL)]
 final class RouteActionSerializationTest extends TestCase
 {
     /**

@@ -17,6 +17,7 @@ use App\Service\MDT\Import\Mapping\MapPOIImporter;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #4112 (MDT 6.2.3 update, The Blinding Vale): importMapPOIs() unconditionally clears every "generic item"
@@ -30,6 +31,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('MDT')]
 #[Group('MappingVersion')]
+#[Group(Tier::FULL)]
 final class MDTMappingImportMapPOIsGenericItemMapIconTest extends PublicTestCase
 {
     #[Test]

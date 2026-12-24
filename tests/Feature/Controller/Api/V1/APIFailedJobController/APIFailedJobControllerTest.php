@@ -20,6 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Teapot\StatusCode;
 use Tests\Feature\Traits\UsesPassportKeys;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Fixtures sit in March 2010, long before any failure the seeded test database can hold, with the requested range
@@ -29,6 +30,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('API')]
 #[Group('Queue')]
 #[Group('APIFailedJob')]
+#[Group(Tier::FULL)]
 final class APIFailedJobControllerTest extends PublicTestCase
 {
     use UsesPassportKeys;

@@ -19,9 +19,11 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Thumbnail')]
+#[Group(Tier::FULL)]
 final class EnsureHeroThumbnailsTest extends PublicTestCase
 {
     use ProvidesDungeon;

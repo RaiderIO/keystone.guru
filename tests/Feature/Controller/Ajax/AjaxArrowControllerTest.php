@@ -18,8 +18,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
 use Tests\Feature\Controller\DungeonRouteTestBase;
 use Tests\Feature\Fixtures\PolylineFixtures;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
+#[Group(Tier::FULL)]
 final class AjaxArrowControllerTest extends DungeonRouteTestBase
 {
     #[Test]

@@ -9,9 +9,11 @@ use Illuminate\Support\Facades\Artisan;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('AdminTools')]
+#[Group(Tier::FULL)]
 final class AdminToolsArtisanCommandsControllerTest extends PublicTestCase
 {
     public const string WHITELISTED_COMMAND = 'ksg:whitelisted-test-command';

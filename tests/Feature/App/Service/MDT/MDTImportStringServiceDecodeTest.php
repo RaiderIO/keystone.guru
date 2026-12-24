@@ -5,12 +5,14 @@ namespace Tests\Feature\App\Service\MDT;
 use App\Service\MDT\MDTImportStringServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('UsesLua')]
 #[Group('MDTImportStringService')]
 class MDTImportStringServiceDecodeTest extends MDTImportStringServiceTestBase
 {
     #[Test]
+    #[Group(Tier::FULL)]
     #[Group('MDTImportStringServiceDecode')]
     public function getDecoded_givenValidEncodedString_returnsArray(): void
     {

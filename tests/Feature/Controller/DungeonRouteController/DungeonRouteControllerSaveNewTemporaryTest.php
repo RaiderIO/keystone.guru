@@ -12,10 +12,12 @@ use Illuminate\Database\Eloquent\Builder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('DungeonRoute')]
 #[Group('SaveNewTemporary')]
+#[Group(Tier::FULL)]
 final class DungeonRouteControllerSaveNewTemporaryTest extends DungeonRouteControllerCreateTestBase
 {
     #[Test]

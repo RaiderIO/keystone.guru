@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The OAuth sign-in routes and the Patreon link route each lead to an outbound call to the provider, so they share a
@@ -19,6 +20,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('RateLimiting')]
 #[Group('OAuth')]
+#[Group(Tier::FULL)]
 final class OAuthRateLimitTest extends PublicTestCase
 {
     #[Test]

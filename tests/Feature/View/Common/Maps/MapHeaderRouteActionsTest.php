@@ -16,12 +16,14 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The route header keeps one accent action visible next to Route settings; every other action sits in the "More"
  * menu.
  */
 #[Group('View')]
+#[Group(Tier::FULL)]
 final class MapHeaderRouteActionsTest extends PublicTestCase
 {
     use ProvidesDungeon;

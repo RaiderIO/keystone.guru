@@ -8,12 +8,14 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Only up() is exercised: down() would shift the seeded enemies the migration renumbered back out of place.
  */
 #[Group('Enemy')]
 #[Group('RenumberLeakedEnemyIdsMigration')]
+#[Group(Tier::FULL)]
 final class RenumberLeakedEnemyIdsTest extends PublicTestCase
 {
     private const int LEAKED_ENEMY_ID = 999999200;

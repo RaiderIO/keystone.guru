@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Each test drops the slug column and re-runs the backfill over the whole users table, so the created users'
@@ -14,6 +15,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('User')]
 #[Group('AddSlugToUsersTableMigration')]
+#[Group(Tier::FULL)]
 final class AddSlugToUsersTableTest extends PublicTestCase
 {
     #[Test]

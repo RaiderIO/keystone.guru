@@ -17,8 +17,10 @@ use RuntimeException;
 use Tests\Browser\SmokeFixtures;
 use Tests\Fixtures\Traits\CreatesExpansion;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Browser')]
+#[Group(Tier::FULL)]
 final class SmokeFixturesTest extends PublicTestCase
 {
     use CreatesExpansion;

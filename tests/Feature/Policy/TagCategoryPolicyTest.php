@@ -12,6 +12,7 @@ use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The 'create-tag' ability is invoked as
@@ -22,6 +23,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Policy')]
 #[Group('TagCategoryPolicy')]
+#[Group(Tier::FULL)]
 final class TagCategoryPolicyTest extends PublicTestCase
 {
     #[Test]

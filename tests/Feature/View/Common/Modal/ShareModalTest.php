@@ -12,8 +12,10 @@ use DOMXPath;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('ShareModal')]
+#[Group(Tier::FULL)]
 final class ShareModalTest extends PublicTestCase
 {
     #[Test]

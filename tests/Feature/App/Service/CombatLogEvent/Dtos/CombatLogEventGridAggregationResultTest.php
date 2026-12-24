@@ -18,8 +18,10 @@ use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Fixtures\Traits\CreatesCombatLogEvent;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CombatLogEvent')]
+#[Group(Tier::FULL)]
 final class CombatLogEventGridAggregationResultTest extends PublicTestCase
 {
     use CreatesDungeon;

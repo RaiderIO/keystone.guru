@@ -11,10 +11,12 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('UsesLua')]
 #[Group('MDTExportStringService')]
 #[Group('MDTExportStringServiceQueryCount')]
+#[Group(Tier::FULL)]
 final class MDTExportStringServiceQueryCountTest extends MDTImportStringServiceTestBase
 {
     private const int PULL_COUNT = 4;

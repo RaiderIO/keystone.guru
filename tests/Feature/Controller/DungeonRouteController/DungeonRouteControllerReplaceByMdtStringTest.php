@@ -28,11 +28,13 @@ use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
 use Tests\Feature\App\Service\MDT\MDTImportStringServiceTestBase;
 use Tests\Fixtures\MDTPasteFixtures;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('DungeonRoute')]
 #[Group('UsesLua')]
 #[Group('DungeonRouteControllerReplaceByMdtString')]
+#[Group(Tier::FULL)]
 final class DungeonRouteControllerReplaceByMdtStringTest extends MDTImportStringServiceTestBase
 {
     private const string EXCEPTION_MESSAGE = 'Thrown by the mocked import';

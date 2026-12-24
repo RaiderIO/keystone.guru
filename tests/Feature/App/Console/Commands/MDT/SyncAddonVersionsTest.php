@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards that mdt:syncaddonversions --refresh authenticates its GitHub calls when a token is configured.
@@ -19,6 +20,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('MDT')]
 #[Group('MDTAddonVersion')]
+#[Group(Tier::FULL)]
 final class SyncAddonVersionsTest extends PublicTestCase
 {
     private const DATA_PATH = 'data/mdt/addon_versions.json';

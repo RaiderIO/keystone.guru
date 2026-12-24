@@ -14,9 +14,11 @@ use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Policy')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class DungeonRoutePolicyTeamDraftTest extends PublicTestCase
 {
     /**

@@ -11,11 +11,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Compendium')]
 final class NpcHeaderTest extends PublicTestCase
 {
     #[Test]
+    #[Group(Tier::FULL)]
     public function render_givenNpc_linksToItsWowheadPage(): void
     {
         // Arrange
@@ -29,6 +31,7 @@ final class NpcHeaderTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function render_givenNpcWithType_showsTheTranslatedType(): void
     {
         // Arrange
@@ -52,6 +55,7 @@ final class NpcHeaderTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function render_givenDangerousNpc_showsTheTranslatedFlag(): void
     {
         // Arrange
@@ -193,6 +197,7 @@ final class NpcHeaderTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function render_givenMistsOfPandariaNpc_linksToTheMopClassicWowheadDatabase(): void
     {
         // Arrange - the compendium page has no mapping version in scope, so the stored column decides

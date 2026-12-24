@@ -11,9 +11,11 @@ use App\Models\Mapping\MappingVersion;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Mapping')]
+#[Group(Tier::FULL)]
 final class AssignPackGroupsTest extends TestCase
 {
     private const string DUNGEON_KEY       = 'assign_pack_groups_test';

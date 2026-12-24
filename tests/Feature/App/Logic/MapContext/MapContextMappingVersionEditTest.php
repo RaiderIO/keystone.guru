@@ -16,8 +16,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MapContext')]
+#[Group(Tier::FULL)]
 final class MapContextMappingVersionEditTest extends PublicTestCase
 {
     use CreatesDungeon;

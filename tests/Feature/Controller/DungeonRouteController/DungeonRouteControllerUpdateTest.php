@@ -8,6 +8,7 @@ use App\Models\PublishedState;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 /**
  * Route settings are saved through `PATCH /ajax/{dungeonroute}` (`api.dungeonroute.update`); the
@@ -16,6 +17,7 @@ use PHPUnit\Framework\Attributes\Test;
 #[Group('Controller')]
 #[Group('DungeonRoute')]
 #[Group('DungeonRouteUpdate')]
+#[Group(Tier::FULL)]
 final class DungeonRouteControllerUpdateTest extends DungeonRouteControllerCreateTestBase
 {
     #[Test]

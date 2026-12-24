@@ -8,8 +8,10 @@ use App\Repositories\Interfaces\Patreon\PatreonManualGrantRepositoryInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('PatreonManualGrantRepository')]
+#[Group(Tier::FULL)]
 final class PatreonManualGrantRepositoryTest extends PublicTestCase
 {
     #[Test]

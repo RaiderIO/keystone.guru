@@ -26,10 +26,12 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Service')]
 #[Group('DungeonRoute')]
 #[Group('WalkedRoutePlanner')]
+#[Group(Tier::FULL)]
 final class DatabaseRoutePlanningWorldTest extends PublicTestCase
 {
     use CreatesDungeon;

@@ -10,8 +10,10 @@ use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Translation')]
+#[Group(Tier::FULL)]
 final class PullTranslationSuggestionsTest extends PublicTestCase
 {
     private const string BASE_URL = 'https://translation-suggestions.test';

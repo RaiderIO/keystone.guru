@@ -16,9 +16,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Jobs')]
 #[Group('Thumbnail')]
+#[Group(Tier::FULL)]
 final class ProcessRouteFloorThumbnailTest extends PublicTestCase
 {
     /**

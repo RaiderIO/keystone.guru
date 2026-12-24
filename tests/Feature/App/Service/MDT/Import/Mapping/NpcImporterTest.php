@@ -14,9 +14,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MDT')]
 #[Group('NpcImporter')]
+#[Group(Tier::FULL)]
 final class NpcImporterTest extends PublicTestCase
 {
     private const int UNKNOWN_NPC_ID = 999999901;

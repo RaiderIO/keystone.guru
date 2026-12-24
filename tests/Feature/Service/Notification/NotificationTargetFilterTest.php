@@ -14,9 +14,11 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Service')]
 #[Group('Notification')]
+#[Group(Tier::FULL)]
 final class NotificationTargetFilterTest extends PublicTestCase
 {
     /** @var array<int, User> */

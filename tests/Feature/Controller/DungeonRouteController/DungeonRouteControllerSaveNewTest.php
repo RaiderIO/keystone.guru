@@ -12,10 +12,12 @@ use App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('DungeonRoute')]
 #[Group('SaveNew')]
+#[Group(Tier::FULL)]
 final class DungeonRouteControllerSaveNewTest extends DungeonRouteControllerCreateTestBase
 {
     #[Test]

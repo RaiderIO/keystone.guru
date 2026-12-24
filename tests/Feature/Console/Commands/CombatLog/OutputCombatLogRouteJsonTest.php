@@ -12,10 +12,12 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Attributes\SlowTest;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use ZipArchive;
 
 #[Group('CombatLog')]
 #[Group('OutputCombatLogRouteJson')]
+#[Group(Tier::FULL)]
 final class OutputCombatLogRouteJsonTest extends PublicTestCase
 {
     /** A +14 The Underrot run - CHALLENGE_MODE_START,"The Underrot",1841,251,14,[9,124,6] */

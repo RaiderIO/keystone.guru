@@ -16,8 +16,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('WalkGraph')]
+#[Group(Tier::FULL)]
 final class WalkGraphSeederTest extends PublicTestCase
 {
     use CreatesDungeon;

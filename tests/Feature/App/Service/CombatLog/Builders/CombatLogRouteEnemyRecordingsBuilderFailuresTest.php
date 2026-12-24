@@ -16,6 +16,7 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Exercises CombatLogRouteEnemyRecordingsBuilder::buildAndSave() directly rather than through the full
@@ -28,6 +29,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('CombatLogRouteEnemyRecordingsBuilder')]
+#[Group(Tier::FULL)]
 final class CombatLogRouteEnemyRecordingsBuilderFailuresTest extends PublicTestCase
 {
     /**

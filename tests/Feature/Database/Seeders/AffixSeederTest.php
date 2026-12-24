@@ -9,6 +9,7 @@ use App\Models\Season;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards the invariants of the affix data that AffixSeeder imports from database/seeders/seasondata/.
@@ -19,6 +20,7 @@ use Tests\TestCases\PublicTestCase;
  * application resolves affixes by.
  */
 #[Group('AffixSeeder')]
+#[Group(Tier::FULL)]
 final class AffixSeederTest extends PublicTestCase
 {
     /**

@@ -14,8 +14,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('WalkGraph')]
+#[Group(Tier::FULL)]
 final class FloorWalkDistanceRepositoryTest extends PublicTestCase
 {
     private const int MAPPING_VERSION_ID = 9_990_601;

@@ -15,11 +15,13 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Teapot\StatusCode;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('API')]
 #[Group('CombatLog')]
 #[Group('APICombatLogRun')]
+#[Group(Tier::FULL)]
 final class APICombatLogRunControllerTest extends PublicTestCase
 {
     private const int RUN_ID = 123456789;

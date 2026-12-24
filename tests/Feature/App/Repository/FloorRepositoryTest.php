@@ -10,12 +10,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Magisters' Terrace (Midnight) maps two areas the party revisits in a Void phase as floors of their own that share
  * the original's ui_map_id: the terrace (2511, index 2 and 5) and the Grand Magister's Asylum (2516, index 3 and 4).
  */
 #[Group('FloorRepository')]
+#[Group(Tier::FULL)]
 final class FloorRepositoryTest extends PublicTestCase
 {
     private const string MAGISTERS_TERRACE_FLOOR_PREFIX = 'dungeons.midnight.magisters_terrace_midnight.floors.';

@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Artisan;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 /**
  * Authoritative real-world coverage for #3735: two genuine `!~MDT2~` strings exported by the actual
@@ -49,6 +50,7 @@ final class MDTImportStringServiceMDT2AuthoritativeTest extends MDTImportStringS
     private const FIXTURE_RUBY_LIFE_POOLS = __DIR__ . '/Fixtures/mdt_import_mdt2_real_rubylifepools.txt';
 
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('realMdt2String_Provider')]
     public function getDecoded_givenRealMdt2String_returnsPreset(string $fixture, string $expectedText, string $expectedDungeonKey): void
     {
@@ -69,6 +71,7 @@ final class MDTImportStringServiceMDT2AuthoritativeTest extends MDTImportStringS
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('realMdt2String_Provider')]
     public function getDungeonRoute_givenRealMdt2String_returnsRouteWithPulls(string $fixture, string $expectedText, string $expectedDungeonKey): void
     {
@@ -157,6 +160,7 @@ final class MDTImportStringServiceMDT2AuthoritativeTest extends MDTImportStringS
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('realMdt2Fixture_Provider')]
     public function getMappingVersionForMdtAddonVersion_givenRealMdt2String_returnsNewestMdtMatchingMappingVersion(string $fixture): void
     {
@@ -192,6 +196,7 @@ final class MDTImportStringServiceMDT2AuthoritativeTest extends MDTImportStringS
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('realMdt2Fixture_Provider')]
     public function getDetails_givenRealMdt2String_returnsSameDetailsAsLegacyFormat(string $fixture): void
     {

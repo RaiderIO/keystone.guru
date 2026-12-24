@@ -17,6 +17,7 @@ use ReflectionClassConstant;
 use Symfony\Component\HttpFoundation\Response;
 use Teapot\StatusCode;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Verifying credentials that miss the user cache costs a password hash comparison, and the api middleware group
@@ -34,6 +35,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
     private const string PASSWORD = 'a-password-for-this-test';
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function apiMiddlewareGroup_givenTheStackTheRouterExecutes_throttlesBeforeAuthenticating(): void
     {
         // Arrange - the middleware groups are registered while the http kernel handles a request, not on boot
@@ -54,6 +56,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenRepeatedRejectedCredentials_stopsPassingThemOn(): void
     {
         // Arrange - the authentication behind the middleware answers 401 for every attempt
@@ -85,6 +88,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenTheAccountEmailSpelledDifferently_sharesOneBucket(): void
     {
         // Arrange - a full bucket for the account, then the same email with an accent, other case and a trailing
@@ -120,6 +124,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenRejectedCredentialsForManyUsernames_stopsPassingThemOnAtTheIpCeiling(): void
     {
         // Arrange - every attempt uses a username of its own, so no per-account bucket ever fills
@@ -154,6 +159,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenSuccessfulAuthentication_keepsTheIpFailures(): void
     {
         // Arrange - one account that authenticates must not reset the ceiling for every other username
@@ -177,6 +183,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenSuccessfulAuthentication_forgetsEarlierFailures(): void
     {
         // Arrange
@@ -201,6 +208,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenAlreadyVerifiedCredentials_isNotThrottled(): void
     {
         // Arrange - a full bucket, and a caller whose credentials a previous request already verified
@@ -284,6 +292,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenRepeatedRejectedBearerTokens_stopsPassingThemOn(): void
     {
         // Arrange - every rejected bearer token costs a signature check and a warning log line
@@ -334,6 +343,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function apiRoute_givenAlreadyVerifiedCredentialsWhileTheBucketIsFull_stillAuthenticates(): void
     {
         // Arrange - the buckets are shared by everyone resolving to the same IP, so a caller whose credentials
@@ -376,6 +386,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function apiRoute_givenDifferentlyCapitalisedVerifiedEmailWhileTheBucketIsFull_stillAuthenticates(): void
     {
         // Arrange - the email lookup is case-insensitive, so a differently capitalised email is the same caller
@@ -408,6 +419,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenRejectedCredentialsFromAddressesInOneIpv6Network_stopsPassingThemOnForTheWholeNetwork(): void
     {
         // Arrange - every failure comes from a different address inside 2001:db8:1:2::/64
@@ -444,6 +456,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenRejectedCredentialsForDifferentUsernamesFromOneIpv6Network_countsThemInOneIpBucket(): void
     {
         // Arrange
@@ -468,6 +481,7 @@ final class ApiAuthenticationThrottleTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenRejectedBearerTokensFromAddressesInOneIpv6Network_stopsPassingThemOnForTheWholeNetwork(): void
     {
         // Arrange - every failure comes from a different address inside 2001:db8:1:2::/64

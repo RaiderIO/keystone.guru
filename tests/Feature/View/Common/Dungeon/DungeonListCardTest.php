@@ -5,9 +5,11 @@ namespace Tests\Feature\View\Common\Dungeon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('View')]
 #[Group('DungeonListCard')]
+#[Group(Tier::FULL)]
 final class DungeonListCardTest extends PublicTestCase
 {
     /** @var array<string, mixed> */

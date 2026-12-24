@@ -14,9 +14,11 @@ use Exception;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Wowhead')]
+#[Group(Tier::FULL)]
 final class FetchDisplayIdsTest extends PublicTestCase
 {
     private const string DUNGEON_KEY            = 'fetch_display_ids_test';

@@ -39,9 +39,11 @@ use Pusher\Pusher;
 use Tests\Feature\Traits\GeneratesDungeonRoutes;
 use Tests\Fixtures\Traits\FailsBroadcasts;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('LiveSession')]
 #[Group('LiveSessionState')]
+#[Group(Tier::FULL)]
 final class LiveSessionStateServiceTest extends PublicTestCase
 {
     use FailsBroadcasts;

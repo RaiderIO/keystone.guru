@@ -14,6 +14,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Tests\Fixtures\RepositoryFixtures;
 use Tests\Fixtures\ServiceFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('SeasonService')]
 #[Group('GetMostRecentSeasonForDungeon')]
@@ -43,6 +44,7 @@ final class GetMostRecentSeasonForDungeonTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function getMostRecentSeasonForDungeon_GivenDungeonWithMappingVersionWithSeasons_ShouldDelegateToRepository(): void
     {
         // Arrange
@@ -110,6 +112,7 @@ final class GetMostRecentSeasonForDungeonTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function getMostRecentSeasonForDungeon_givenDungeonWithNoMappingVersionWithSeasons_neverAsksTheRepository(): void
     {
         // Arrange

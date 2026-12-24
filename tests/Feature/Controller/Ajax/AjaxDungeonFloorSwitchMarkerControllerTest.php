@@ -12,9 +12,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('DungeonFloorSwitchMarker')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonFloorSwitchMarkerControllerTest extends AjaxPublicTestCase
 {
     use CreatesDungeon;

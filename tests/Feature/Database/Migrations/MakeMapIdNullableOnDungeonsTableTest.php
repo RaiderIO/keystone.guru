@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use stdClass;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The migration alters the schema, which MySQL commits implicitly, so a transaction cannot undo it.
@@ -24,6 +25,7 @@ final class MakeMapIdNullableOnDungeonsTableTest extends PublicTestCase
     private const string NEGATIVE_DUNGEON_KEY  = 'orgrimmarhorrificvision';
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function up_givenDefaultedAndNegativeMapIds_convertsThemToNullButKeepsEasternKingdoms(): void
     {
         // Arrange
@@ -56,6 +58,7 @@ final class MakeMapIdNullableOnDungeonsTableTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function down_givenNullMapIds_restoresTheNotNullColumnDefaultingToZero(): void
     {
         // Arrange

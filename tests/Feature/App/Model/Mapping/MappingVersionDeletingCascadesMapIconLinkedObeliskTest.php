@@ -10,6 +10,7 @@ use App\Models\Mapping\MappingVersion;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards #3873: {@see MappingVersion::boot()}'s `deleting` listener used to mass-delete its
@@ -17,6 +18,7 @@ use Tests\TestCases\PublicTestCase;
  * the `HasLinkedAwakenedObelisk` trait) and silently orphaned any linked obelisk row.
  */
 #[Group('MappingVersion')]
+#[Group(Tier::FULL)]
 final class MappingVersionDeletingCascadesMapIconLinkedObeliskTest extends PublicTestCase
 {
     #[Test]

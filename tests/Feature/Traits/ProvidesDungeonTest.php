@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Locks the guarantees {@see ProvidesDungeon} makes.
@@ -24,6 +25,7 @@ use Tests\TestCases\PublicTestCase;
  * intermittent failure in one of the ~40 tests that pick a dungeon.
  */
 #[Group('ProvidesDungeon')]
+#[Group(Tier::FULL)]
 final class ProvidesDungeonTest extends PublicTestCase
 {
     use CreatesDungeon;

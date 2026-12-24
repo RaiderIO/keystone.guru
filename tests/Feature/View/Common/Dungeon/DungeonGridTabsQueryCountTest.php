@@ -13,9 +13,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('View')]
 #[Group('DungeonGridTabs')]
+#[Group(Tier::FULL)]
 final class DungeonGridTabsQueryCountTest extends PublicTestCase
 {
     /**

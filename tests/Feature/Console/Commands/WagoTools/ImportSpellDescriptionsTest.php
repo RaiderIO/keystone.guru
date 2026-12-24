@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Attributes\SlowTest;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Tests\Traits\RestoresSpellDescriptionImportState;
 
 /**
@@ -21,6 +22,7 @@ use Tests\Traits\RestoresSpellDescriptionImportState;
  */
 #[Group('SpellDescription')]
 #[SlowTest]
+#[Group(Tier::FULL)]
 final class ImportSpellDescriptionsTest extends PublicTestCase
 {
     use RestoresSpellDescriptionImportState;

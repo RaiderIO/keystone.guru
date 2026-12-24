@@ -16,10 +16,12 @@ use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('AdminTools')]
 #[Group('Discord')]
+#[Group(Tier::FULL)]
 final class AdminToolsExceptionControllerTest extends PublicTestCase
 {
     private const array SILENT_CHANNEL = ['driver' => 'monolog', 'handler' => NoopHandler::class];

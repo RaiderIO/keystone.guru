@@ -23,6 +23,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The collections the "Add to collection…" dialog lists for one of the user's own routes, and whether the route may
@@ -30,6 +31,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Controller')]
 #[Group('DungeonRouteCollection')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteCollectionForDungeonRouteTest extends PublicTestCase
 {
     use CreatesSeason;

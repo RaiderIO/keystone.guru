@@ -8,12 +8,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Controller\Api\V1\APICombatLogController\CombatLogRoute\APICombatLogControllerCombatLogRouteTestBase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('API')]
 #[Group('APICombatLog')]
 #[Group('CombatLogRoute')]
 #[Group('CombatLogRouteGeneric')]
+#[Group(Tier::FULL)]
 class APICombatLogControllerCombatLogRouteValidationTest extends APICombatLogControllerCombatLogRouteTestBase
 {
     private const string FIXTURE = 'TWW/tww_s1_the_stonevault_2';

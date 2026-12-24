@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Both halves of Dawn of the Infinite list the same instance map, so their floors share ui_map_ids; Galakrond's Fall
@@ -34,6 +35,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('DungeonRouteBuilder')]
+#[Group(Tier::FULL)]
 final class CombatLogRouteCorrectionBuilderFloorScopingTest extends PublicTestCase
 {
     private const int UI_MAP_ID_DAWN_OF_THE_INFINITE = 2191;

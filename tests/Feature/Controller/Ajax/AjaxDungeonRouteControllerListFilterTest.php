@@ -12,12 +12,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The requirement, tag and favourite filters of /ajax/routes for a logged-in, non-admin user's own routes.
  */
 #[Group('Controller')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteControllerListFilterTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;

@@ -11,10 +11,12 @@ use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\APIPublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('API')]
 #[Group('APIDungeonRouteThumbnailJob')]
+#[Group(Tier::FULL)]
 final class APIDungeonRouteThumbnailJobControllerTest extends APIPublicTestCase
 {
     #[Test]

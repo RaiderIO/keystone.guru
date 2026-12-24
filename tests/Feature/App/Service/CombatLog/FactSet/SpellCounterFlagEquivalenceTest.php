@@ -59,6 +59,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * One synthetic combat log, applied once with the facts subprocess flag off (the per-line PHP extractors) and once with
@@ -67,6 +68,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('SpellCounterDataExtractor')]
+#[Group(Tier::FULL)]
 final class SpellCounterFlagEquivalenceTest extends PublicTestCase
 {
     use CreatesDungeon;

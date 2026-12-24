@@ -9,6 +9,7 @@ use Exception;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Wotuu\WowCombatLog\CombatLogEntry;
 use Wotuu\WowCombatLog\CombatLogVersion;
 
@@ -25,6 +26,7 @@ final class BaseCombatFilterEncounterEndTest extends PublicTestCase
     private const string LADY_WAYCREST_GUID = 'Creature-0-4252-1862-51410-131545-00022C86B3';
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function parse_givenDefeatedEncounter_returnsEnemyKilledForEveryEngagedEncounterNpc(): void
     {
         // Arrange

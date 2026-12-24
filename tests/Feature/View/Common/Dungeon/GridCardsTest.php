@@ -11,9 +11,11 @@ use DOMXPath;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('View')]
 #[Group('GridCards')]
+#[Group(Tier::FULL)]
 final class GridCardsTest extends PublicTestCase
 {
     private const string PUG_FRIENDLY_HREF = '/route/test/pug-friendly';

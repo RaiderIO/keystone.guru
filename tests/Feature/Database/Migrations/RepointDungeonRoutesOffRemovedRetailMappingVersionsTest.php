@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards the data repair that lets Cathedral of Eternal Night and Maw of Souls lose their retail mapping
@@ -24,6 +25,7 @@ use Tests\TestCases\PublicTestCase;
  * disposes of the fixture route.
  */
 #[Group('MappingVersion')]
+#[Group(Tier::FULL)]
 final class RepointDungeonRoutesOffRemovedRetailMappingVersionsTest extends PublicTestCase
 {
     private const MIGRATION = 'migrations/2026_07_30_000000_repoint_dungeon_routes_off_removed_retail_mapping_versions.php';

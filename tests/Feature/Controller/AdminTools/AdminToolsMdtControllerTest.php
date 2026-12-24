@@ -12,9 +12,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\MDTPasteFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('AdminTools')]
+#[Group(Tier::FULL)]
 final class AdminToolsMdtControllerTest extends PublicTestCase
 {
     private const int ADMIN_USER_ID = 1;

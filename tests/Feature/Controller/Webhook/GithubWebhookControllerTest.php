@@ -13,10 +13,12 @@ use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Fixtures\Traits\StallsHttpConnections;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 use Throwable;
 
 #[Group('Controller')]
 #[Group('Webhook')]
+#[Group(Tier::FULL)]
 final class GithubWebhookControllerTest extends TestCase
 {
     use StallsHttpConnections;

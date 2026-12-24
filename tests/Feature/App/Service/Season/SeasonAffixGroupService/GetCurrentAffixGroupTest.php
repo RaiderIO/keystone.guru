@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Between the Americas' Tuesday reset and Europe's Wednesday reset the two regions are a week apart, so the current
@@ -18,6 +19,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('SeasonAffixGroupService')]
 #[Group('GetCurrentAffixGroup')]
+#[Group(Tier::FULL)]
 final class GetCurrentAffixGroupTest extends PublicTestCase
 {
     /**

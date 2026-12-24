@@ -12,8 +12,10 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use ReflectionMethod;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CombatLogEventService')]
+#[Group(Tier::FULL)]
 final class CombatLogEventServiceTest extends PublicTestCase
 {
     /**

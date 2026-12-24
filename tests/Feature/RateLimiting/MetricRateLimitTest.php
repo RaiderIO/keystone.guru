@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The endpoint takes no session and writes a row per call, so it is bounded for the callers that are not exempt -
@@ -17,6 +18,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('RateLimiting')]
 #[Group('Metric')]
+#[Group(Tier::FULL)]
 final class MetricRateLimitTest extends PublicTestCase
 {
     #[Test]

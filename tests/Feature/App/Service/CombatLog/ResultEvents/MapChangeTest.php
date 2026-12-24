@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Wotuu\WowCombatLog\CombatLogEntry;
 use Wotuu\WowCombatLog\CombatLogVersion;
 use Wotuu\WowCombatLog\SpecialEvents\MapChange as MapChangeEvent;
@@ -19,6 +20,7 @@ use Wotuu\WowCombatLog\SpecialEvents\MapChange as MapChangeEvent;
  */
 #[Group('CombatLog')]
 #[Group('MapChange')]
+#[Group(Tier::FULL)]
 final class MapChangeTest extends PublicTestCase
 {
     private const int UI_MAP_ID_NAXXRAMAS = 162;

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards that MDTAddonVersionSeeder imports the committed database/data/mdt/addon_versions.json into the
@@ -17,6 +18,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('MDT')]
 #[Group('MDTAddonVersion')]
+#[Group(Tier::FULL)]
 final class MDTAddonVersionSeederTest extends PublicTestCase
 {
     private const DATA_PATH = 'data/mdt/addon_versions.json';

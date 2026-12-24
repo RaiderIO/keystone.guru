@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Context;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Pins the two properties the Sentry triage workflow depends on, both of which would break silently:
@@ -22,6 +23,7 @@ use Tests\TestCases\PublicTestCase;
  * link of that chain stops carrying the context.
  */
 #[Group('Logging')]
+#[Group(Tier::FULL)]
 final class SentryStructuredContextTest extends PublicTestCase
 {
     use ResolvesDsnShapedSentryChannel;

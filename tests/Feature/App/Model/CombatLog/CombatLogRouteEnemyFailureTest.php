@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CombatLog')]
 final class CombatLogRouteEnemyFailureTest extends PublicTestCase
@@ -19,6 +20,7 @@ final class CombatLogRouteEnemyFailureTest extends PublicTestCase
     use ProvidesDungeon;
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function create_givenValidData_persistsAndRetrievesRecord(): void
     {
         // Arrange
@@ -54,6 +56,7 @@ final class CombatLogRouteEnemyFailureTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function create_givenKnownNpcId_storesNpcId(): void
     {
         // Arrange
@@ -106,6 +109,7 @@ final class CombatLogRouteEnemyFailureTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function with_givenPersistedFailure_loadsMainDatabaseRelations(): void
     {
         // Arrange

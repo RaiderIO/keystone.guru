@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
 use RuntimeException;
 use Tests\Fixtures\MDTPasteFixtures;
+use Tests\Tier\Tier;
 
 #[Group('UsesLua')]
 #[Group('MDTImportStringService')]
@@ -79,6 +80,7 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getDetails_givenMdt2StringPastedTwiceInARow_returnsPastedTwiceWarning(): void
     {
         // Arrange
@@ -94,6 +96,7 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getDetails_givenMdt2StringPastedOnce_returnsNoPastedTwiceWarning(): void
     {
         // Arrange
@@ -109,6 +112,7 @@ class MDTImportStringServicePasteDefectTest extends MDTImportStringServiceTestBa
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getDungeonRoute_givenMdt2StringPastedTwiceInARow_addsPastedTwiceWarning(): void
     {
         $dungeonRoute = null;

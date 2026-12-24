@@ -9,9 +9,11 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Mapping')]
+#[Group(Tier::FULL)]
 final class RotateIngameCoordsTest extends TestCase
 {
     private const string DUNGEON_KEY       = 'rotate_ingame_coords_test';

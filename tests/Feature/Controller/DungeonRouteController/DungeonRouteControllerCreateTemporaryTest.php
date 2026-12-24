@@ -7,9 +7,11 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('DungeonRouteController')]
+#[Group(Tier::FULL)]
 final class DungeonRouteControllerCreateTemporaryTest extends PublicTestCase
 {
     #[Test]

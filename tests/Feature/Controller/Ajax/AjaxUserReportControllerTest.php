@@ -12,9 +12,11 @@ use Illuminate\Database\Eloquent\Builder;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('UserReport')]
+#[Group(Tier::FULL)]
 final class AjaxUserReportControllerTest extends AjaxPublicTestCase
 {
     #[Test]

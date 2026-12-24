@@ -13,8 +13,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Auth')]
+#[Group(Tier::FULL)]
 final class RegisterControllerTest extends PublicTestCase
 {
     #[Test]

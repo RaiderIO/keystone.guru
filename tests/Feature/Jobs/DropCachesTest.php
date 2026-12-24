@@ -9,9 +9,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Jobs')]
 #[Group('Cache')]
+#[Group(Tier::FULL)]
 final class DropCachesTest extends PublicTestCase
 {
     #[Test]

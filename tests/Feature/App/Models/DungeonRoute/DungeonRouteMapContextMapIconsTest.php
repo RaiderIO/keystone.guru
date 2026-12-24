@@ -9,9 +9,11 @@ use App\Service\Coordinates\CoordinatesServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('DungeonRoute')]
 #[Group('DungeonRouteMapContextMapIcons')]
+#[Group(Tier::FULL)]
 final class DungeonRouteMapContextMapIconsTest extends PublicTestCase
 {
     #[Test]

@@ -9,9 +9,11 @@ use App\Service\Dungeon\DungeonServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('DungeonService')]
 #[Group('GetExclusiveDungeonIds')]
+#[Group(Tier::FULL)]
 final class GetExclusiveDungeonIdsTest extends PublicTestCase
 {
     #[Test]

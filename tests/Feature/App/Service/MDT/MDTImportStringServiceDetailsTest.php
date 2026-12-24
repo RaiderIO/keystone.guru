@@ -8,9 +8,11 @@ use App\Models\MapIcon;
 use App\Service\MDT\MDTImportStringServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('UsesLua')]
 #[Group('MDTImportStringService')]
+#[Group(Tier::FULL)]
 class MDTImportStringServiceDetailsTest extends MDTImportStringServiceTestBase
 {
     #[Test]

@@ -6,6 +6,7 @@ use App\Models\DungeonKey;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\App\Service\CombatLog\ResultEventDungeonRouteService\ResultEventDungeonRouteServiceTestBase;
+use Tests\Tier\Tier;
 
 /**
  * BossKillFloorCutoffRule on the combat-log parsing path (#4275). The #4140 cutoff never applied here - not even
@@ -15,6 +16,7 @@ use Tests\Feature\App\Service\CombatLog\ResultEventDungeonRouteService\ResultEve
 #[Group('CombatLog')]
 #[Group('ResultEventDungeonRouteService')]
 #[Group('VoidscarArena')]
+#[Group(Tier::FULL)]
 final class ResultEventDungeonRouteServiceVoidscarArenaTest extends ResultEventDungeonRouteServiceTestBase
 {
     /** @var int Taz'Rah - the first boss, mapped on floor 455 (index 2) */

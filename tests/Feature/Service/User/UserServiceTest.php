@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Service')]
 #[Group('User')]
@@ -60,6 +61,7 @@ final class UserServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function loginAsUserFromAuthenticationHeader_givenPasswordContainingColon_returnsSuccess(): void
     {
         // Arrange
@@ -80,6 +82,7 @@ final class UserServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function loginAsUserFromAuthenticationHeader_givenWrongPassword_returnsCredentialsRejected(): void
     {
         // Arrange
@@ -98,6 +101,7 @@ final class UserServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function loginAsUserFromAuthenticationHeader_givenUnknownUser_returnsCredentialsRejected(): void
     {
         // Arrange
@@ -113,6 +117,7 @@ final class UserServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function loginAsUser_givenUnknownEmail_stillChecksOnePasswordHash(): void
     {
         // Arrange - a known email costs one hash comparison, so an unknown one has to cost the same
@@ -129,6 +134,7 @@ final class UserServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function loginAsUserFromAuthenticationHeader_givenPreviouslyVerifiedCredentials_returnsSuccess(): void
     {
         // Arrange
@@ -152,6 +158,7 @@ final class UserServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function loginAsUserFromAuthenticationHeader_givenPasswordChangedAfterVerification_returnsCredentialsRejected(): void
     {
         // Arrange
@@ -175,6 +182,7 @@ final class UserServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function loginAsUserFromAuthenticationHeader_givenUserDeletedAfterVerification_returnsCredentialsRejected(): void
     {
         // Arrange
@@ -198,6 +206,7 @@ final class UserServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function hasVerifiedCredentialsCached_givenPreviouslyVerifiedCredentials_returnsTrue(): void
     {
         // Arrange
@@ -220,6 +229,7 @@ final class UserServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function hasVerifiedCredentialsCached_givenPasswordChangedAfterVerification_returnsFalse(): void
     {
         // Arrange
@@ -243,6 +253,7 @@ final class UserServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function hasVerifiedCredentialsCached_givenDifferentlyCapitalisedEmail_returnsTrue(): void
     {
         // Arrange
@@ -265,6 +276,7 @@ final class UserServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function loginAsUserFromAuthenticationHeader_givenDifferentlyCapitalisedEmailVerifiedBefore_returnsSuccess(): void
     {
         // Arrange
@@ -289,6 +301,7 @@ final class UserServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function loginAsUserFromAuthenticationHeader_givenUserObjectCachedUnderUnversionedKey_returnsCredentialsRejected(): void
     {
         // Arrange - an entry in the shape an earlier release cached, for a password the account does not have
@@ -313,6 +326,7 @@ final class UserServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function loginAsUserFromAuthenticationHeader_givenCorrectCredentials_leavesUnversionedKeyUntouched(): void
     {
         // Arrange - a worker of an earlier release reads this key and expects a User object in it

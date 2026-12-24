@@ -15,9 +15,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('MapIcon')]
+#[Group(Tier::FULL)]
 final class AjaxMapIconControllerAdminStoreTest extends AjaxPublicTestCase
 {
     use CreatesDungeon;

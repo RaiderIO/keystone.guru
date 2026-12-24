@@ -11,11 +11,13 @@ use Override;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Nothing may query the legacy `overpulled_enemies` table.
  */
 #[Group('LiveSession')]
+#[Group(Tier::FULL)]
 final class LiveSessionOverpulledEnemyTest extends PublicTestCase
 {
     private ?LiveSession $liveSession = null;

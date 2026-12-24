@@ -6,9 +6,11 @@ use App\Models\DungeonRoute\DungeonRoute;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('View')]
 #[Group('Leaderboard')]
+#[Group(Tier::FULL)]
 final class LeaderboardTest extends PublicTestCase
 {
     #[Test]

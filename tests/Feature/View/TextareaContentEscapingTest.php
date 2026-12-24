@@ -16,12 +16,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Stored user text rendered inside a textarea is escaped once, so it cannot close the textarea and the browser
  * decodes it back to exactly what was stored.
  */
 #[Group('View')]
+#[Group(Tier::FULL)]
 final class TextareaContentEscapingTest extends PublicTestCase
 {
     use ProvidesDungeon;

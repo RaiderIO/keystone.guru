@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards #4587: getSeasonAt() resolves the date against the expansion's seasons in memory instead of
@@ -18,6 +19,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('SeasonService')]
 #[Group('GetSeasonAt')]
+#[Group(Tier::FULL)]
 final class GetSeasonAtMatchesDatabaseTest extends PublicTestCase
 {
     #[Test]

@@ -12,9 +12,11 @@ use Illuminate\Support\Facades\Process;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Tests\Traits\RestoresSpellDescriptionImportState;
 
 #[Group('SpellTuning')]
+#[Group(Tier::FULL)]
 final class SpellTuningSnapshotLoaderTest extends PublicTestCase
 {
     use RestoresSpellDescriptionImportState;

@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The rule can only exclude an enemy for as long as its unique key still resolves to one, and an import that drops or
@@ -18,6 +19,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('CombatLog')]
 #[Group('DungeonRouteBuilderRules')]
 #[Group('TheBlindingValeBridgeRule')]
+#[Group(Tier::FULL)]
 class TheBlindingValeBridgeRuleMappingTest extends PublicTestCase
 {
     #[Test]

@@ -14,9 +14,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\App\Service\MDT\MDTExportStringServiceTestBase;
+use Tests\Tier\Tier;
 
 #[Group('MDT')]
 #[Group('KillZoneDescriptionExporter')]
+#[Group(Tier::FULL)]
 final class KillZoneDescriptionExporterTest extends MDTExportStringServiceTestBase
 {
     #[Test]

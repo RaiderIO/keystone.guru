@@ -10,6 +10,7 @@ use App\Service\Mapping\MappingServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #4280: a mapping version created by us (mapping editor, copy) diverges from what MDT ships and must be
@@ -19,6 +20,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('MDT')]
 #[Group('MappingVersion')]
 #[Group('CombatLog')]
+#[Group(Tier::FULL)]
 final class MappingServiceMdtChangesPendingTest extends PublicTestCase
 {
     #[Test]

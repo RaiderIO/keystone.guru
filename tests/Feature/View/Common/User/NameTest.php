@@ -8,8 +8,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('BetaTesterRole')]
+#[Group(Tier::FULL)]
 final class NameTest extends PublicTestCase
 {
     #[Test]

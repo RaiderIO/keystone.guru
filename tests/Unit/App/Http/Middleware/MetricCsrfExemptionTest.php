@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Asserts on the middleware's exemption list directly: Laravel skips CSRF verification entirely under the
@@ -17,6 +18,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Middleware')]
 #[Group('Metric')]
 #[Group('MetricCsrfExemption')]
+#[Group(Tier::FULL)]
 class MetricCsrfExemptionTest extends PublicTestCase
 {
     #[Test]

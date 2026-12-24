@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The tag's own user sends each payload, so authorization passes and only validation can refuse it.
@@ -18,6 +19,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Controller')]
 #[Group('Tag')]
 #[Group('Validation')]
+#[Group(Tier::FULL)]
 final class AjaxTagValidationTest extends PublicTestCase
 {
     private User $owner;

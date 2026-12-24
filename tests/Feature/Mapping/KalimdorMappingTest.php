@@ -19,9 +19,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('Mapping')]
 #[Group('Kalimdor')]
+#[Group(Tier::FULL)]
 final class KalimdorMappingTest extends TestCase
 {
     #[Test]

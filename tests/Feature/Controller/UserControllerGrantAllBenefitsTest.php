@@ -14,10 +14,12 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Admin')]
 #[Group('Patreon')]
+#[Group(Tier::FULL)]
 final class UserControllerGrantAllBenefitsTest extends PublicTestCase
 {
     private const string REASON = 'Bought the top tier but it never applied';

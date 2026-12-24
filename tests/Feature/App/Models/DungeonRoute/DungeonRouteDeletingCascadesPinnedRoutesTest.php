@@ -8,6 +8,7 @@ use App\Models\UserPinnedDungeonRoute;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards that deleting a route cleans up any {@see UserPinnedDungeonRoute} pointing at it, the same
@@ -16,6 +17,7 @@ use Tests\TestCases\PublicTestCase;
  * from dangling.
  */
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class DungeonRouteDeletingCascadesPinnedRoutesTest extends PublicTestCase
 {
     #[Test]

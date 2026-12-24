@@ -9,9 +9,11 @@ use App\Models\Mapping\MappingChangeLog;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Mapping')]
+#[Group(Tier::FULL)]
 final class RestoreTest extends TestCase
 {
     private const int TEST_MAPPING_VERSION_ID = -61380001;

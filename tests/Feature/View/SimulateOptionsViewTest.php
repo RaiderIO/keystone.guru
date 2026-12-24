@@ -5,9 +5,11 @@ namespace Tests\Feature\View;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('View')]
 #[Group('SimulationCraft')]
+#[Group(Tier::FULL)]
 final class SimulateOptionsViewTest extends PublicTestCase
 {
     #[Test]

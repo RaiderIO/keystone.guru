@@ -10,10 +10,12 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSpell;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Admin')]
 #[Group('Spell')]
+#[Group(Tier::FULL)]
 final class AdminSpellControllerTest extends PublicTestCase
 {
     use CreatesSpell;

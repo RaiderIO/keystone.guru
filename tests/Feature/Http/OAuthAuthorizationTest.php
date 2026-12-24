@@ -17,12 +17,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Teapot\StatusCode;
 use Tests\Feature\Traits\UsesPassportKeys;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Any signed-in user can grant an OAuth client access; a guest is sent through the login first.
  */
 #[Group('Api')]
 #[Group('ApiAuthentication')]
+#[Group(Tier::FULL)]
 final class OAuthAuthorizationTest extends PublicTestCase
 {
     use UsesPassportKeys;

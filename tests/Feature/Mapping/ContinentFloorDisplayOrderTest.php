@@ -13,9 +13,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('Mapping')]
 #[Group('Floor')]
+#[Group(Tier::FULL)]
 final class ContinentFloorDisplayOrderTest extends TestCase
 {
     #[Test]

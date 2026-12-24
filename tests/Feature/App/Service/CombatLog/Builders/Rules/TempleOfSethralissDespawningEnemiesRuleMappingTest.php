@@ -9,6 +9,7 @@ use App\Models\Npc\NpcId;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * TempleOfSethralissDespawningEnemiesRule awards kills by npc_id, and an award for an npc_id that is not mapped
@@ -20,6 +21,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('CombatLog')]
 #[Group('DungeonRouteBuilderRules')]
 #[Group('TempleOfSethralissDespawningEnemiesRule')]
+#[Group(Tier::FULL)]
 class TempleOfSethralissDespawningEnemiesRuleMappingTest extends PublicTestCase
 {
     #[Test]

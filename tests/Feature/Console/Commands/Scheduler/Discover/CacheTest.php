@@ -12,12 +12,14 @@ use Illuminate\Support\Facades\Bus;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * DiscoverService is stubbed, so the command never rewrites the real discover caches.
  */
 #[Group('Console')]
 #[Group('DiscoverCache')]
+#[Group(Tier::FULL)]
 final class CacheTest extends PublicTestCase
 {
     /** @var list<string> */

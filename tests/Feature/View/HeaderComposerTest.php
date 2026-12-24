@@ -25,6 +25,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\IsolatesSeededUpcomingSeasons;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The dungeon context bar follows the current season only. The upcoming season is advertised next to it
@@ -34,6 +35,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('ViewComposers')]
 #[Group('HeaderComposer')]
+#[Group(Tier::FULL)]
 final class HeaderComposerTest extends PublicTestCase
 {
     use IsolatesSeededUpcomingSeasons;

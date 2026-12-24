@@ -18,12 +18,14 @@ use ReflectionMethod;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('MapContext')]
 final class ResolvesMapContextScopeTest extends PublicTestCase
 {
     #[Test]
+    #[Group(Tier::FULL)]
     public function resolveDungeonIdsForScope_givenPriority_returnsNonEmptyStrictSubsetOfAllDungeons(): void
     {
         // Arrange
@@ -41,6 +43,7 @@ final class ResolvesMapContextScopeTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function resolveDungeonIdsForScope_givenPriorityAndNextSeasonKnown_includesNextSeasonDungeons(): void
     {
         // Arrange - stub the season service so this doesn't depend on which season line is
@@ -76,6 +79,7 @@ final class ResolvesMapContextScopeTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function resolveDungeonIdsForScope_givenPriorityAndASeasonOnANonSeasonalGameVersion_leavesItsDungeonsOut(): void
     {
         // Arrange - every active game version's expansion gets a season from the stub; only the ones on a
@@ -109,6 +113,7 @@ final class ResolvesMapContextScopeTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function resolveDungeonIdsForScope_givenRest_returnsExactComplementOfPriority(): void
     {
         // Arrange
@@ -135,6 +140,7 @@ final class ResolvesMapContextScopeTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function resolveDungeonIdsForScope_givenAll_returnsAllDungeons(): void
     {
         // Arrange
@@ -163,6 +169,7 @@ final class ResolvesMapContextScopeTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenInvalidScopeOption_failsWithNonZeroExitCode(): void
     {
         // Act + Assert

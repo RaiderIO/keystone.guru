@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\IsolatesSeededUpcomingSeasons;
+use Tests\Tier\Tier;
 
 /**
  * The Create Route dungeon-selection popup is composed by two separate view composers that both
@@ -18,6 +19,7 @@ use Tests\Feature\Traits\IsolatesSeededUpcomingSeasons;
  */
 #[Group('DungeonRouteController')]
 #[Group('CreateRouteSeasonGate')]
+#[Group(Tier::FULL)]
 final class DungeonRouteControllerCreateSeasonGateTest extends DungeonRouteControllerCreateTestBase
 {
     use IsolatesSeededUpcomingSeasons;

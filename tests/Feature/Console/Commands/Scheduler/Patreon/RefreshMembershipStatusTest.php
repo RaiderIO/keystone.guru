@@ -22,10 +22,12 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Scheduler')]
 #[Group('Patreon')]
+#[Group(Tier::FULL)]
 final class RefreshMembershipStatusTest extends PublicTestCase
 {
     private int $lastPatreonSyncRunIdBeforeTheTest;

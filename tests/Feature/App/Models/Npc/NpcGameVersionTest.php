@@ -15,6 +15,7 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #3987: an NPC id can be shared across game versions - Naxxramas exists in both Classic and Wrath - so
@@ -22,6 +23,7 @@ use Tests\TestCases\PublicTestCase;
  * version being viewed decides whenever its game version is one the NPC actually appears in.
  */
 #[Group('Npc')]
+#[Group(Tier::FULL)]
 final class NpcGameVersionTest extends PublicTestCase
 {
     private const int TEST_NPC_ID = 900010;

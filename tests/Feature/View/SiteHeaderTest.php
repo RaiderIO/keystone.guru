@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The header carries a fixed set of category toggles, never destinations - a new feature lands inside a
@@ -20,6 +21,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('View')]
 #[Group('SiteHeader')]
+#[Group(Tier::FULL)]
 final class SiteHeaderTest extends PublicTestCase
 {
     use GeneratesRetailCompendiumUrls;

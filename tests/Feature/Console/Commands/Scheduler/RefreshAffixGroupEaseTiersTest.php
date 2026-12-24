@@ -10,6 +10,7 @@ use App\Service\Telemetry\TelemetryServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Both services are stubbed: the Archon API is external, and parsing a tier list writes a new tier pull every other
@@ -17,6 +18,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Console')]
 #[Group('AffixGroupEaseTier')]
+#[Group(Tier::FULL)]
 final class RefreshAffixGroupEaseTiersTest extends PublicTestCase
 {
     /** @var list<array{tierLists: array<string, mixed>, regionId: int}> */

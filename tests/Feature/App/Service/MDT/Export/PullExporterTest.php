@@ -14,9 +14,11 @@ use App\Service\MDT\Export\PullExporter;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\App\Service\MDT\MDTExportStringServiceTestBase;
+use Tests\Tier\Tier;
 
 #[Group('MDT')]
 #[Group('PullExporter')]
+#[Group(Tier::FULL)]
 final class PullExporterTest extends MDTExportStringServiceTestBase
 {
     #[Test]

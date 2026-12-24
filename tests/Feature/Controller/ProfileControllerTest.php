@@ -45,9 +45,11 @@ use ReflectionProperty;
 use RuntimeException;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Profile')]
+#[Group(Tier::FULL)]
 final class ProfileControllerTest extends PublicTestCase
 {
     use ProvidesDungeon;

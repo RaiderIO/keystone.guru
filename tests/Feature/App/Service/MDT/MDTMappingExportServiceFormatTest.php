@@ -7,6 +7,7 @@ use App\Service\MDT\MDTMappingExportServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Pins the shape of the Lua we hand to MDT. Every assertion here corresponds to something MDT's own
@@ -16,6 +17,7 @@ use Tests\TestCases\PublicTestCase;
  * packs change with every mapping pass, so a whole file fixture would only ever be churn.
  */
 #[Group('MDT')]
+#[Group(Tier::FULL)]
 final class MDTMappingExportServiceFormatTest extends PublicTestCase
 {
     #[Test]

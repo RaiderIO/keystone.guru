@@ -9,12 +9,14 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcEnemyForces;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('API')]
 #[Group('APICombatLog')]
 #[Group('CombatLogRoute')]
 #[Group('CombatLogRouteEnemyFailures')]
+#[Group(Tier::FULL)]
 final class APICombatLogControllerCombatLogRouteEnemyFailuresTest extends APICombatLogControllerCombatLogRouteTestBase
 {
     protected const string FIXTURES_ROOT_DIR = '../';

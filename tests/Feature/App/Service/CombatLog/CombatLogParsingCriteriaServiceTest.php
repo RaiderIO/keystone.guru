@@ -18,9 +18,11 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Wotuu\WowCombatLog\CombatLogVersion;
 
 #[Group('CombatLogParsingCriteriaService')]
+#[Group(Tier::FULL)]
 final class CombatLogParsingCriteriaServiceTest extends PublicTestCase
 {
     private const int VERSION       = CombatLogVersion::RETAIL_12_0_5;

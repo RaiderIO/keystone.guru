@@ -19,12 +19,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The route lists of the collection edit page, which save on their own and add routes through the route picker.
  */
 #[Group('Controller')]
 #[Group('DungeonRouteCollection')]
+#[Group(Tier::FULL)]
 final class DungeonRouteCollectionControllerRoutesTest extends PublicTestCase
 {
     use CreatesSeason;

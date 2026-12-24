@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Covers the Redis-hash card cache: every card variant of a route lives as a field in a single hash keyed
@@ -17,6 +18,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Cache')]
 #[Group('CacheServiceHash')]
+#[Group(Tier::FULL)]
 final class CacheServiceHashTest extends PublicTestCase
 {
     private function prefix(): string

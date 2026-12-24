@@ -19,8 +19,10 @@ use Override;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MapContext')]
+#[Group(Tier::FULL)]
 final class MapContextDungeonDataTest extends PublicTestCase
 {
     private const int NPC_ID = 999999301;

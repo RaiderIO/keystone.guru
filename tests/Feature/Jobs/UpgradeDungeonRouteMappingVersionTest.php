@@ -11,9 +11,11 @@ use App\Models\Mapping\MappingVersion;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\App\Service\DungeonRoute\DungeonRouteSaveServiceTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Jobs')]
 #[Group('DungeonRouteService')]
+#[Group(Tier::FULL)]
 final class UpgradeDungeonRouteMappingVersionTest extends DungeonRouteSaveServiceTestCase
 {
     private const int ORPHAN_NPC_ID = 987654321;

@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * POST /ajax/team/{team}/route: the route picker adds a list of routes to a team in one request, under
@@ -25,6 +26,7 @@ use Tests\TestCases\AjaxPublicTestCase;
  */
 #[Group('Controller')]
 #[Group('Team')]
+#[Group(Tier::FULL)]
 final class AjaxTeamControllerAddRoutesTest extends AjaxPublicTestCase
 {
     private Team $team;

@@ -8,9 +8,11 @@ use App\Models\LiveSession\LiveSession;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('LiveSession')]
+#[Group(Tier::FULL)]
 final class LiveSessionControllerMayMarkOverpullsTest extends DungeonRouteTestBase
 {
     #[Test]

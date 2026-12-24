@@ -12,8 +12,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\GeneratesDungeonRoutes;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MDTMappingVersionService')]
+#[Group(Tier::FULL)]
 final class MDTMappingVersionServiceTest extends PublicTestCase
 {
     use GeneratesDungeonRoutes;

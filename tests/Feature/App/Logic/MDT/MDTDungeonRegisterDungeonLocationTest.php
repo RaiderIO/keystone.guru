@@ -9,6 +9,7 @@ use App\Service\Coordinates\CoordinatesServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * MDT 6.2.17 opens every dungeon file with an `MDT:RegisterDungeonLocation(...)` call to support automatic dungeon
@@ -17,6 +18,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('UsesLua')]
 #[Group('MDT')]
+#[Group(Tier::FULL)]
 final class MDTDungeonRegisterDungeonLocationTest extends PublicTestCase
 {
     #[Test]

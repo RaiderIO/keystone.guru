@@ -15,9 +15,11 @@ use Exception;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Wowhead')]
+#[Group(Tier::FULL)]
 final class FetchHealthTest extends PublicTestCase
 {
     private const string DUNGEON_KEY        = 'fetch_health_test';

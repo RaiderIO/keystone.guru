@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The combat log half of the Season of Discovery Ahn'Qiraj merge. Runs on the combatlog connection, the
@@ -16,6 +17,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('MergeSodAhnQiraj')]
+#[Group(Tier::FULL)]
 final class MergeSodAhnQirajRaidsIntoTheirClassicDungeonsCombatLogTest extends PublicTestCase
 {
     private const string MIGRATION = 'migrations_combatlog/2026_10_02_200000_merge_sod_ahnqiraj_raids_into_their_classic_dungeons.php';

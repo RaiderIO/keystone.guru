@@ -6,9 +6,11 @@ use App\Models\Spell\Spell;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Localization')]
+#[Group(Tier::FULL)]
 final class ImportSpellNamesTest extends PublicTestCase
 {
     private const int SPELL_IN_LANG_FILE     = 961440211;

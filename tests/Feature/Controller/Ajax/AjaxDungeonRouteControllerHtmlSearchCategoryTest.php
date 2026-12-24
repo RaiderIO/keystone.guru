@@ -12,12 +12,14 @@ use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Which discover query htmlsearchcategory() runs per category, and its empty result.
  */
 #[Group('Controller')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteControllerHtmlSearchCategoryTest extends AjaxPublicTestCase
 {
     private User $user;

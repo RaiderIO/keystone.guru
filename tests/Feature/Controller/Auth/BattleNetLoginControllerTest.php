@@ -18,8 +18,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\RequestInterface;
 use SocialiteProviders\Battlenet\Provider;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Auth')]
+#[Group(Tier::FULL)]
 final class BattleNetLoginControllerTest extends PublicTestCase
 {
     private MockHandler $battleNet;

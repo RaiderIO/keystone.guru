@@ -14,8 +14,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Attributes\SlowTest;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('AssignMissingSpellDungeons')]
+#[Group(Tier::FULL)]
 final class AssignMissingSpellDungeonsTest extends PublicTestCase
 {
     private const int NPC_ID     = 9995097;

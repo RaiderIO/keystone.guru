@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards that every MySQL connection runs in strict mode. Without it MySQL silently truncates over-long strings,
@@ -58,6 +59,7 @@ final class DatabaseStrictModeTest extends TestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('sessionConnectionProvider')]
     public function sqlMode_givenTestConnection_containsTheStrictModes(string $connectionName): void
     {

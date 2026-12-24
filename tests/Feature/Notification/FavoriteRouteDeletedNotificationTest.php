@@ -12,11 +12,13 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesFavoritedRoutes;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Every path that deletes a route on someone's behalf tells its favoriters; a system clean-up does not.
  */
 #[Group('Notification')]
+#[Group(Tier::FULL)]
 final class FavoriteRouteDeletedNotificationTest extends PublicTestCase
 {
     use CreatesFavoritedRoutes;

@@ -9,9 +9,11 @@ use App\Policies\UserPolicy;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Policy')]
 #[Group('UserPolicy')]
+#[Group(Tier::FULL)]
 final class UserPolicyTest extends PublicTestCase
 {
     private UserPolicy $policy;

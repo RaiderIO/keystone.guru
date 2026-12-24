@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The pull-cycling keyboard hint sits right-aligned after the enemy forces counter, away from the
@@ -18,6 +19,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('View')]
 #[Group('PullsSidebar')]
+#[Group(Tier::FULL)]
 final class PullsSidebarKeyboardHintTest extends PublicTestCase
 {
     use ProvidesDungeon;

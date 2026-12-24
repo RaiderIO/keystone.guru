@@ -24,6 +24,7 @@ use League\Flysystem\UnableToDeleteFile;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The endpoint behind the route picker drawer's delete mode: it deletes several of the caller's own routes at
@@ -31,6 +32,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Controller')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteControllerDeleteBulkTest extends PublicTestCase
 {
     /** @var array<int, User> */

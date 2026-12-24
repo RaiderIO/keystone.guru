@@ -15,9 +15,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CombatLog')]
 #[Group('AnalyzeEnemyResolutionsCommand')]
+#[Group(Tier::FULL)]
 final class AnalyzeEnemyResolutionsCommandTest extends PublicTestCase
 {
     use CreatesDungeon;

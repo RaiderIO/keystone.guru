@@ -15,9 +15,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('PageView')]
+#[Group(Tier::FULL)]
 final class PruneTest extends PublicTestCase
 {
     private const int UNKNOWN_ID = 999999999;

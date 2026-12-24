@@ -10,9 +10,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Admin')]
+#[Group(Tier::FULL)]
 final class FloorControllerEnemyPackMarginTest extends PublicTestCase
 {
     #[\Override]

@@ -11,12 +11,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The migration only moves rows, so each run is wrapped in a transaction that is always rolled back; that
  * also disposes of the fixtures.
  */
 #[Group('GameVersion')]
+#[Group(Tier::FULL)]
 final class MoveRetiredGameVersionsIntoRetailTest extends PublicTestCase
 {
     private const string MIGRATION = 'migrations/2026_09_30_000000_move_retired_game_versions_into_retail.php';

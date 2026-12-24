@@ -6,8 +6,10 @@ use App\Models\PublishedState;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('PublishedState')]
+#[Group(Tier::FULL)]
 final class PublishedStateTest extends PublicTestCase
 {
     #[Test]

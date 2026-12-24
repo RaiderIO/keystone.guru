@@ -9,12 +9,14 @@ use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Ownership, favorite and rating lookups answer for the user that is passed in, never for whoever
  * happens to be authenticated.
  */
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class DungeonRouteViewerStateTest extends PublicTestCase
 {
     private User $author;

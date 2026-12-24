@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\HoldsTableLock;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Covers #4250 - the same unprotected bulk-insert-into-`polylines` shape that #4239 fixed for
@@ -23,6 +24,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('MDT')]
 #[Group('RiftOffsetImporter')]
 #[Group('HoldsTableLock')]
+#[Group(Tier::FULL)]
 final class RiftOffsetImporterTransactionRetryTest extends PublicTestCase
 {
     use HoldsTableLock;

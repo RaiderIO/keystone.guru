@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * isReadOnly() runs on every rendered page (AppLayoutComposer, bound to layouts.app/sitepage/map)
@@ -73,6 +74,7 @@ final class ReadOnlyModeServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('isReadOnlyForUserProvider')]
     public function isReadOnlyForUser_givenAUser_returnsWhetherThatUserIsLockedOut(
         bool    $readOnly,

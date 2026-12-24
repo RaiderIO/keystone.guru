@@ -9,8 +9,10 @@ use App\Rules\MapIconTypeRoleCheckRule;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Rules')]
+#[Group(Tier::FULL)]
 final class MapIconTypeRoleCheckRuleTest extends PublicTestCase
 {
     #[Test]

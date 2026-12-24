@@ -15,9 +15,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('RaiderIO')]
 #[Group('RaiderIOHeatmapGridResponse')]
+#[Group(Tier::FULL)]
 final class RaiderIOHeatmapGridResponseTest extends PublicTestCase
 {
     use CreatesDungeon;

@@ -18,9 +18,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\GeneratesDungeonRoutes;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MapContext')]
 #[Group('MapContextLiveSession')]
+#[Group(Tier::FULL)]
 final class MapContextLiveSessionHydrationTest extends PublicTestCase
 {
     use GeneratesDungeonRoutes;

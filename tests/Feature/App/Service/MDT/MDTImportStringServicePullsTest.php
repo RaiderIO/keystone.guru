@@ -12,9 +12,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\LoggingFixtures;
+use Tests\Tier\Tier;
 
 #[Group('UsesLua')]
 #[Group('MDTImportStringService')]
+#[Group(Tier::FULL)]
 class MDTImportStringServicePullsTest extends MDTImportStringServiceTestBase
 {
     #[Test]

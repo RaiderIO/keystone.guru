@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Telemetry')]
 final class TelemetryServiceTest extends PublicTestCase
@@ -26,6 +27,7 @@ final class TelemetryServiceTest extends PublicTestCase
     private const string SLOW_RUN_STARTED_AT = '2020-03-08 12:00:00';
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function recordCommandRun_givenSuccessfulRun_persistsSuccessfulRow(): void
     {
         // Arrange
@@ -52,6 +54,7 @@ final class TelemetryServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function recordCommandRun_givenFailedRun_persistsSuccessFalseRow(): void
     {
         // Arrange
@@ -76,6 +79,7 @@ final class TelemetryServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function recordCommandRun_givenAStartTime_recordsTheRunAtThatTime(): void
     {
         // Arrange
@@ -100,6 +104,7 @@ final class TelemetryServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function recordDataPoints_givenMultipleDataPoints_persistsAllRows(): void
     {
         // Arrange
@@ -179,6 +184,7 @@ final class TelemetryServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function recordCommandRun_givenRunAtTheFactorOfTheMedian_logsSlowRun(): void
     {
         // Arrange
@@ -205,6 +211,7 @@ final class TelemetryServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function recordCommandRun_givenRunJustBelowTheFactorOfTheMedian_doesNotLogSlowRun(): void
     {
         // Arrange
@@ -230,6 +237,7 @@ final class TelemetryServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function recordCommandRun_givenSlowRunUnderTheAbsoluteFloor_doesNotLogSlowRun(): void
     {
         // Arrange - 100x the median, but shorter than the 10 s floor
@@ -255,6 +263,7 @@ final class TelemetryServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function recordCommandRun_givenTooFewRunsInTheWindow_doesNotLogSlowRun(): void
     {
         // Arrange - nine runs in the window; the tenth is older than the 7 day window and the eleventh failed
@@ -291,6 +300,7 @@ final class TelemetryServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function recordCommandRun_givenTwoSlowRunsWithinTheCooldown_logsSlowRunOnce(): void
     {
         // Arrange
@@ -317,6 +327,7 @@ final class TelemetryServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function recordCommandRun_givenFailedSlowRun_doesNotLogSlowRun(): void
     {
         // Arrange

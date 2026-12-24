@@ -11,11 +11,13 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The team page's inline script reads team roles as their stored strings.
  */
 #[Group('Team')]
+#[Group(Tier::FULL)]
 final class TeamControllerEditTeamUserRoleTest extends PublicTestCase
 {
     #[Test]

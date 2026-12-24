@@ -36,10 +36,12 @@ use ReflectionClass;
 use RuntimeException;
 use Tests\Feature\Traits\TravelsToSeasonlessExpansion;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('CombatLog')]
 #[AllowMockObjectsWithoutExpectations]
+#[Group(Tier::FULL)]
 final class PollCombatLogRunsCommandTest extends PublicTestCase
 {
     use TravelsToSeasonlessExpansion;

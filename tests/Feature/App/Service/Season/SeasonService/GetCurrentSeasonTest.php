@@ -11,9 +11,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\TravelsToSeasonlessExpansion;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('SeasonService')]
 #[Group('GetCurrentSeason')]
+#[Group(Tier::FULL)]
 final class GetCurrentSeasonTest extends PublicTestCase
 {
     use TravelsToSeasonlessExpansion;

@@ -8,8 +8,10 @@ use Illuminate\Support\Facades\Redis;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('Health')]
+#[Group(Tier::FULL)]
 final class HealthCheckServiceTest extends TestCase
 {
     /** Nothing listens on port 1, so a connection to it is refused at once instead of timing out. */

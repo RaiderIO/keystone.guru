@@ -9,12 +9,14 @@ use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Every actor here is a plain site user, so the outcome comes from the team role alone and never from the
  * site admin bypass.
  */
 #[Group('Team')]
+#[Group(Tier::FULL)]
 final class TeamUserRoleAuthorizationTest extends PublicTestCase
 {
     #[Test]

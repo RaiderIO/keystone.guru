@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * changeRole() used to read `role` straight off the request with no validation, so a missing or
@@ -26,6 +27,7 @@ use Tests\TestCases\AjaxPublicTestCase;
  */
 #[Group('Controller')]
 #[Group('Team')]
+#[Group(Tier::FULL)]
 final class AjaxTeamControllerTest extends AjaxPublicTestCase
 {
     private Team $team;

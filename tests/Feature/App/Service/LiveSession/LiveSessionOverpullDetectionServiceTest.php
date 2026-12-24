@@ -19,6 +19,7 @@ use Illuminate\Contracts\Cache\LockTimeoutException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Uses Freehold (challenge_mode_id = 245, mapping_version_id = 186) for consistent test data:
@@ -29,6 +30,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('LiveSession')]
 #[Group('LiveSessionOverpullDetection')]
+#[Group(Tier::FULL)]
 final class LiveSessionOverpullDetectionServiceTest extends PublicTestCase
 {
     private const int FREEHOLD_CHALLENGE_MODE_ID = 245;

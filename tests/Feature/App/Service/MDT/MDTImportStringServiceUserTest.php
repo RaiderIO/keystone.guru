@@ -10,9 +10,11 @@ use App\Service\MDT\MDTImportStringServiceInterface;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('UsesLua')]
 #[Group('MDT')]
+#[Group(Tier::FULL)]
 final class MDTImportStringServiceUserTest extends MDTImportStringServiceTestBase
 {
     #[Test]

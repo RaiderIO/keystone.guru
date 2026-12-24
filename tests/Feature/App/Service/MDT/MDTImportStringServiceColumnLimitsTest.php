@@ -13,12 +13,14 @@ use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 /**
  * Values an MDT string can carry that do not fit the column they are imported into.
  */
 #[Group('UsesLua')]
 #[Group('MDTImportStringService')]
+#[Group(Tier::FULL)]
 final class MDTImportStringServiceColumnLimitsTest extends MDTImportStringServiceTestBase
 {
     #[Test]

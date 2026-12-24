@@ -11,9 +11,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MappingVersion')]
 #[Group('DungeonStart')]
+#[Group(Tier::FULL)]
 final class DungeonStartMappingVersionTest extends PublicTestCase
 {
     /** Sentinel lat that doesn't occur in the seeded mapping, so the clone can be found unambiguously */

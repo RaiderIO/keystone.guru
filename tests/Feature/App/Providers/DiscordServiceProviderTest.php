@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Discord')]
 final class DiscordServiceProviderTest extends PublicTestCase
@@ -45,6 +46,7 @@ final class DiscordServiceProviderTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function register_givenDiscordRedirectsTheLoggerPackage_throwsMessageCouldNotBeSent(): void
     {
         // Act
@@ -55,6 +57,7 @@ final class DiscordServiceProviderTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function register_givenDiscordAcceptsTheLoggerPackage_sendsTheMessage(): void
     {
         // Act

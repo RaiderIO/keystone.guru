@@ -20,12 +20,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Tests\Fixtures\Traits\CreatesExpansion;
 use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * What a discover category page loads on scroll, with the parameters that page itself passes to its script.
  */
 #[Group('Controller')]
 #[Group('Discover')]
+#[Group(Tier::FULL)]
 final class DungeonRouteDiscoverLoadMoreTest extends PublicTestCase
 {
     use CreatesExpansion;

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The ai_agent role (#4227) exists with internal_team's permissions - via the migration on staging/production, via
@@ -16,6 +17,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Laratrust')]
 #[Group('AiAgentRole')]
+#[Group(Tier::FULL)]
 final class AiAgentRoleTest extends PublicTestCase
 {
     #[Test]

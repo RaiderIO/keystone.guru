@@ -21,6 +21,7 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The MDT side of a pull is the dungeon's MDT clone list, which the importer reads through the cache service; the
@@ -28,6 +29,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('MDT')]
 #[Group('PullImporter')]
+#[Group(Tier::FULL)]
 final class PullImporterTest extends PublicTestCase
 {
     private const int MDT_NPC_INDEX   = 3;

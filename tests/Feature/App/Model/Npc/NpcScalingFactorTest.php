@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Pins Npc::getScalingFactor() to what real combat logs show (#4094): Murder Row, one Raider.IO run per key level,
@@ -162,6 +163,7 @@ final class NpcScalingFactorTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function calculateHealthForKey_givenMeasuredBase_reproducesObservedMaxHp(): void
     {
         // Arrange - Demon Fly's seeded base and its observed +8 max HP (Fortified week)

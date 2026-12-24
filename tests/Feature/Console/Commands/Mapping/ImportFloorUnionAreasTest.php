@@ -13,9 +13,11 @@ use Illuminate\Support\Facades\Artisan;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Mapping')]
 #[Group('FloorUnion')]
+#[Group(Tier::FULL)]
 final class ImportFloorUnionAreasTest extends PublicTestCase
 {
     private const string DUNGEON_KEY = 'siege_of_niu_zao_temple';

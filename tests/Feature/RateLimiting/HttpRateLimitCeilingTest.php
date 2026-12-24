@@ -15,12 +15,14 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use ReflectionProperty;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 /**
  * Each ceiling stays at or above the whole site's busiest hour, so only abuse reaches it, even behind
  * an address shared by many visitors.
  */
 #[Group('RateLimiting')]
+#[Group(Tier::FULL)]
 final class HttpRateLimitCeilingTest extends TestCase
 {
     #[Test]

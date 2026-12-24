@@ -15,12 +15,14 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Feature\Traits\TravelsToSeasonlessExpansion;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * An expansion is released before its first season starts. Pages show the previous season until it does.
  */
 #[Group('Controller')]
 #[Group('NoCurrentSeason')]
+#[Group(Tier::FULL)]
 final class NoCurrentSeasonTest extends PublicTestCase
 {
     use ProvidesDungeon;

@@ -11,8 +11,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('SeasonRepository')]
+#[Group(Tier::FULL)]
 final class SeasonRepositoryTest extends PublicTestCase
 {
     use CreatesDungeon;

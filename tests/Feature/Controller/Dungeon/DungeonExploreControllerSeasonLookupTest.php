@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards #4587: the affix table on the explore page walks every week since the season started and asked
@@ -23,6 +24,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Controller')]
 #[Group('DungeonExplore')]
+#[Group(Tier::FULL)]
 final class DungeonExploreControllerSeasonLookupTest extends PublicTestCase
 {
     use ProvidesDungeon;

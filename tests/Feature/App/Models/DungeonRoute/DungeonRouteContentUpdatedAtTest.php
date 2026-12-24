@@ -7,8 +7,10 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class DungeonRouteContentUpdatedAtTest extends PublicTestCase
 {
     private const string BACKDATED_AT = '2026-01-01 00:00:00';

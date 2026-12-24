@@ -9,6 +9,7 @@ use App\Service\Mapping\MappingServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #3720 follow-up: MappingService::copyMappingVersionToDungeon() derived its target's game_version_id
@@ -20,6 +21,7 @@ use Tests\TestCases\PublicTestCase;
  * game version's counter.
  */
 #[Group('MappingVersion')]
+#[Group(Tier::FULL)]
 final class CopyMappingVersionToDungeonGameVersionScopingTest extends PublicTestCase
 {
     #[Test]

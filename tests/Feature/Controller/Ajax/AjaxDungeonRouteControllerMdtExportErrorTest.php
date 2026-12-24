@@ -18,6 +18,7 @@ use RuntimeException;
 use Teapot\StatusCode;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 use Throwable;
 
 /**
@@ -26,6 +27,7 @@ use Throwable;
 #[Group('Controller')]
 #[Group('DungeonRoute')]
 #[Group('MDT')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteControllerMdtExportErrorTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;

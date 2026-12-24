@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Patreon')]
 final class PatreonServiceTest extends PublicTestCase
@@ -49,6 +50,7 @@ final class PatreonServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function applyPaidBenefitsForMember_givenOnlyKnownBenefitTitles_appliesThem(): void
     {
         // Arrange
@@ -71,6 +73,7 @@ final class PatreonServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function applyPaidBenefitsForMember_givenOnlyKnownBenefitTitles_revokesTheBenefitsTheTierNoLongerGrants(): void
     {
         // Arrange
@@ -98,6 +101,7 @@ final class PatreonServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function applyPaidBenefitsForMember_givenKnownAndUnknownBenefitTitles_grantsTheKnownOnes(): void
     {
         // Arrange - a perk added on patreon.com before the site knows about it
@@ -124,6 +128,7 @@ final class PatreonServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function applyPaidBenefitsForMember_givenARenamedBenefitTitle_doesNotRevokeTheBenefitItWasRenamedFrom(): void
     {
         // Arrange
@@ -151,6 +156,7 @@ final class PatreonServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function applyPaidBenefitsForMember_givenAnUnknownBenefitTitleAlongsideAKnownOne_revokesNothing(): void
     {
         // Arrange - the patron holds animated polylines, which the tier does not grant under that title. With an
@@ -181,6 +187,7 @@ final class PatreonServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function applyPaidBenefitsForMember_givenUserWithActiveManualGrant_doesNotRevokeTheirBenefits(): void
     {
         // Arrange - a real patron (real tokens, so the permanent-token exception does not apply) who was
@@ -217,6 +224,7 @@ final class PatreonServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function applyPaidBenefitsForMember_givenUserWithRevokedManualGrant_syncsThemNormally(): void
     {
         // Arrange - the same setup, except the grant has been revoked; the user is back to being an

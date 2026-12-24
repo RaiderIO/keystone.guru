@@ -15,8 +15,10 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Tests\Fixtures\RepositoryFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Release')]
+#[Group(Tier::FULL)]
 final class ReportTest extends PublicTestCase
 {
     /**

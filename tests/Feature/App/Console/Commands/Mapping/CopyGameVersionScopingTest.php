@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Artisan;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #3720 follow-up: `mapping:copy`'s "move the freshly created mapping version onto the target
@@ -18,6 +19,7 @@ use Tests\TestCases\PublicTestCase;
  * so that ambient lookup could pick an entirely unrelated game version's counter.
  */
 #[Group('MappingVersion')]
+#[Group(Tier::FULL)]
 final class CopyGameVersionScopingTest extends PublicTestCase
 {
     #[Test]

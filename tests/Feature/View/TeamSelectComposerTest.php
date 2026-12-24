@@ -11,9 +11,11 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('View')]
 #[Group('TeamSelectComposer')]
+#[Group(Tier::FULL)]
 final class TeamSelectComposerTest extends PublicTestCase
 {
     #[Test]

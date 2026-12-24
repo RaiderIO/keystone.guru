@@ -18,8 +18,10 @@ use App\Repositories\Interfaces\Tags\TagRepositoryInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('DungeonRouteCollection')]
+#[Group(Tier::FULL)]
 final class DungeonRouteCollectionQueriesTest extends PublicTestCase
 {
     /** @var array<int, DungeonRoute> */

@@ -13,9 +13,11 @@ use DOMXPath;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('View')]
 #[Group('UserReport')]
+#[Group(Tier::FULL)]
 final class UserReportModalTest extends PublicTestCase
 {
     #[Test]

@@ -9,8 +9,10 @@ use App\Service\Mapping\MappingServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MappingVersion')]
+#[Group(Tier::FULL)]
 final class MappingVersionCloneGameVersionScopingTest extends PublicTestCase
 {
     #[Test]

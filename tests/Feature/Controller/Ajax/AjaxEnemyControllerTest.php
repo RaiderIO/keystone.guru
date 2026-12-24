@@ -9,9 +9,11 @@ use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Controller\DungeonRouteTestBase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Enemy')]
+#[Group(Tier::FULL)]
 final class AjaxEnemyControllerTest extends DungeonRouteTestBase
 {
     #[Test]

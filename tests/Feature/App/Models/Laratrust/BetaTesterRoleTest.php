@@ -9,9 +9,11 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Laratrust')]
 #[Group('BetaTesterRole')]
+#[Group(Tier::FULL)]
 final class BetaTesterRoleTest extends PublicTestCase
 {
     private const string MIGRATION = 'database/migrations/2026_10_25_000000_add_beta_tester_role.php';

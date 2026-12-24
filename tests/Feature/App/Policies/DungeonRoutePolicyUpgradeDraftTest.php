@@ -10,8 +10,10 @@ use App\Policies\DungeonRoutePolicy;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Policy')]
+#[Group(Tier::FULL)]
 class DungeonRoutePolicyUpgradeDraftTest extends PublicTestCase
 {
     private function createUser(): User

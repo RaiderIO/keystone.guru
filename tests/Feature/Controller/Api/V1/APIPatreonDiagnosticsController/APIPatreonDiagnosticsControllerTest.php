@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The read-only Patreon sync diagnostics (#4373).
@@ -28,6 +29,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('API')]
 #[Group('Patreon')]
 #[Group('APIPatreonDiagnostics')]
+#[Group(Tier::FULL)]
 final class APIPatreonDiagnosticsControllerTest extends PublicTestCase
 {
     private const string CAMPAIGN_EMAIL = 'patron-4373@example.test';

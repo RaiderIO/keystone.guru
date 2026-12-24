@@ -8,9 +8,11 @@ use App\Service\MDT\MDTExportStringServiceInterface;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('MDT')]
 #[Group('MDTExportStringService')]
+#[Group(Tier::FULL)]
 final class MDTExportStringServiceNonAsciiTest extends MDTExportStringServiceTestBase
 {
     private const string NON_ASCII_TITLE = 'Маршрут «Тест» — 路线 ✓';

@@ -7,8 +7,10 @@ use App\Models\Npc\Npc;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Compendium')]
+#[Group(Tier::FULL)]
 final class NpcLinkTest extends PublicTestCase
 {
     #[Test]

@@ -10,6 +10,7 @@ use App\Service\MDT\MDTImportStringServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Integration coverage for #3380: a real MDT export string carries an `addonVersion`, and the importer
@@ -22,6 +23,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('UsesLua')]
 #[Group('MDT')]
 #[Group('MDTAddonVersion')]
+#[Group(Tier::FULL)]
 final class MDTImportStringMappingVersionTest extends PublicTestCase
 {
     private const FIXTURE = __DIR__ . '/Fixtures/mdt_import_v507_mistsoftirnescithe.txt';

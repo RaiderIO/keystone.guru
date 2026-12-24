@@ -17,8 +17,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSpell;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('Mapping')]
+#[Group(Tier::FULL)]
 class MappingExportServiceTest extends TestCase
 {
     use CreatesSpell;
