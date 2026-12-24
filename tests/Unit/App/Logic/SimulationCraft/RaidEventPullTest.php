@@ -26,8 +26,10 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('SimulationCraft')]
+#[Group(Tier::LIGHT)]
 #[AllowMockObjectsWithoutExpectations]
 final class RaidEventPullTest extends TestCase
 {

@@ -11,8 +11,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('UrlThreat')]
+#[Group(Tier::LIGHT)]
 final class UrlThreatServiceTest extends PublicTestCase
 {
     private const string DNS_QUERY_URL = 'security.cloudflare-dns.com/dns-query*';

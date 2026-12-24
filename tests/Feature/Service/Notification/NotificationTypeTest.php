@@ -8,12 +8,14 @@ use App\Service\Notification\NotificationRenderServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The contract every notification type has to keep: a translated title, a renderer, an icon and at
  * least one channel. Looping the enum means a type added later cannot ship half-wired.
  */
 #[Group('Notification')]
+#[Group(Tier::LIGHT)]
 final class NotificationTypeTest extends PublicTestCase
 {
     #[Test]

@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Models')]
 #[Group('DungeonRoute')]
@@ -16,6 +17,7 @@ final class DungeonRouteSanitizedDescriptionTest extends PublicTestCase
     private const string SANITISED_DESCRIPTION   = 'Pull left<b>now</b>x()';
 
     #[Test]
+    #[Group(Tier::LIGHT)]
     #[DataProvider('getSanitizedDescription_dataProvider')]
     public function getSanitizedDescription_givenStoredDescription_returnsSafeHtml(string $stored, string $expected): void
     {
@@ -46,6 +48,7 @@ final class DungeonRouteSanitizedDescriptionTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function attributesToArray_givenUnsanitisedDescription_returnsSanitisedDescription(): void
     {
         // Arrange
@@ -62,6 +65,7 @@ final class DungeonRouteSanitizedDescriptionTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function attributesToArray_givenHiddenDescription_returnsNoDescription(): void
     {
         // Arrange

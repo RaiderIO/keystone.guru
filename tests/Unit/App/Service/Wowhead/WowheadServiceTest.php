@@ -11,8 +11,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('Wowhead')]
+#[Group(Tier::LIGHT)]
 final class WowheadServiceTest extends TestCase
 {
     #[Test]
