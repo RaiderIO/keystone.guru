@@ -14,6 +14,7 @@ use App\Models\DungeonRoute\DungeonRoutePlayerClass;
 use App\Models\DungeonRoute\DungeonRoutePlayerRace;
 use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
 use App\Models\KillZone\KillZone;
+use App\Models\MapText;
 use App\Models\RouteAttribute;
 use App\Models\Season;
 use App\Models\User;
@@ -936,6 +937,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
             'color'            => '#ff0000',
             'index'            => 1,
         ]);
+        MapText::factory()->create(['dungeon_route_id' => $demoRoute->id, 'text' => 'Wait here']);
 
         $log    = LoggingFixtures::createDungeonRouteSaveServiceLogging($this);
         $events = LoggingFixtures::recordEvents($log);
@@ -956,6 +958,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
             // Assert
             $this->assertTrue($result);
             $this->assertSame(1, KillZone::where('dungeon_route_id', $newRoute->id)->count(), 'The template\'s pulls must be cloned into the new route');
+            $this->assertSame(['Wait here'], $newRoute->mapTexts()->pluck('text')->all());
             $this->assertSame(1, $events->count('saveTemplateCloneStart'));
             $this->assertSame(1, $events->count('saveTemplateCloneEnd'));
         } finally {
