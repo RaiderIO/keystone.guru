@@ -38,6 +38,7 @@ jobs:
         uses: ./.github/actions/php-ci-setup
         with:
           run-migrations: 'false'
+          coverage: 'none'
 
       # Both tools keep a per-file result cache and invalidate stale entries themselves (the
       # cs-fixer one on a rules/version/PHP change as well). Only the master push saves them: a PR
