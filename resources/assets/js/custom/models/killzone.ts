@@ -81,6 +81,8 @@ export class KillZone extends MapObject {
     declare _chainedRevision: number;
     declare _newestIndex: NewestValue<number>;
     declare _newestColor: NewestValue<string>;
+    /** What to save once this new pull has an id */
+    declare _fieldsChangedDuringCreate: string[];
     declare lat: number | null;
     declare lng: number | null;
     declare killzone_paths: unknown[] | undefined;
@@ -107,6 +109,7 @@ export class KillZone extends MapObject {
         this._chainedRevision = 0;
         this._newestIndex = new NewestValue();
         this._newestColor = new NewestValue();
+        this._fieldsChangedDuringCreate = [];
 
         this.setSynced(false);
 
@@ -1052,11 +1055,19 @@ export class KillZone extends MapObject {
      */
     _onSaveSent(data: Record<string, any>): (json: Record<string, any> | null) => void {
         let endSave = this.trackSave(data);
+        let isCreate = this.id <= 0;
 
         return (json) => {
             // After an answer the pull is drawn again anyway
             if (endSave(json?.order_revision ?? null) && json === null && !this._deleted) {
                 this.signal(MapObject.SIGNALS.OBJECT_CHANGED, {mass_save: false});
+            }
+
+            // KillZoneMapObjectGroup.massSave() skips a pull without an id, so these have not been sent to the server
+            if (isCreate && json !== null) {
+                let isMoved = this.index !== data.index;
+                // The mass save requires the color
+                this._fieldsChangedDuringCreate = isMoved || this.color !== data.color ? ['color', ...(isMoved ? ['index'] : [])] : [];
             }
         };
     }
@@ -1209,6 +1220,12 @@ export class KillZone extends MapObject {
         this.redrawConnectionsToEnemies();
 
         this.signal(KillZone.SIGNALS.KILLZONE_CHANGED, {enemy_forces: json.enemy_forces, mass_save: massSave});
+
+        if (this._fieldsChangedDuringCreate.length > 0) {
+            let fields = this._fieldsChangedDuringCreate;
+            this._fieldsChangedDuringCreate = [];
+            this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()?.massSave(fields, null, [this]);
+        }
     }
 
     /**
