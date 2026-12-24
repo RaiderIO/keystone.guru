@@ -723,6 +723,7 @@ return [
     'race_select'                                              => 'Race...',
     'composition_character_select'                             => 'My character...',
     'composition_character_details'                            => ':class :level, :realm (:region)',
+    'composition_character_blocked'                            => ':race :class cannot be chosen here yet.',
     'composition_character_specialization'                     => 'Choose a specialization for :name.',
     'week_label'                                               => 'Week',
     'too_much_data_label'                                      => 'Too much runs found - please further refine your search',

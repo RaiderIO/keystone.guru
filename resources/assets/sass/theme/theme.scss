@@ -117,6 +117,16 @@ body {
     display: none;
   }
 
+  /* Tom Select fades an option that cannot be chosen, and with it the reason why; only the character is faded here */
+  .ts-wrapper.characterselect .ts-dropdown .option[aria-disabled='true'] {
+    opacity: 1;
+    cursor: not-allowed;
+
+    .select_icon, .composition_character_name, .composition_character_details {
+      opacity: 0.5;
+    }
+  }
+
   /* A party member's column is too narrow for a character with its realm, so the list is wider than the control. The
      last two columns grow to the left, to stay within the modal. Below md the columns stack and are wide enough. */
   @media (min-width: 768px) {

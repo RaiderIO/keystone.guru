@@ -70,6 +70,7 @@ export class CommonGroupComposition extends InlineCode {
                 classDetails: this.options.classDetails,
                 races: this.options.races,
                 unspecifiedFactionId: this.options.unspecifiedFactionId,
+                isClassPartOfRace: this._isClassPartOfRace.bind(this),
             }, this._fillSlot.bind(this));
         }
     }
@@ -90,14 +91,14 @@ export class CommonGroupComposition extends InlineCode {
 
     /**
      * Gives a party member the class and race of a character, as if the user chose both by hand. The race brings its
-     * faction along.
+     * faction along. A class and race the form cannot hold together leave the party member as it was.
      *
      * @param {string} slotId
      * @param {import('./characterpicker.ts').PartyCharacter|null} character
      * @private
      */
     _fillSlot(slotId, character) {
-        if (character !== null) {
+        if (character !== null && this._isClassPartOfRace(character.character_race_id, character.character_class_id)) {
             this._updatingInBulk = true;
             // Cleared first: the filters of the previous class and race would otherwise apply to the new ones
             this._choose('specializationselect', slotId, 0);

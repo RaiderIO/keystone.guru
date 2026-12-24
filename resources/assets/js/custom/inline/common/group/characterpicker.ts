@@ -13,8 +13,10 @@ export interface PartyCharacter {
 export interface CharacterPickerOptions {
     characters: PartyCharacter[];
     classDetails: Array<{id: number, key: string, name: string}>;
-    races: Array<{id: number, faction_id: number}>;
+    races: Array<{id: number, faction_id: number, name: string}>;
     unspecifiedFactionId: number;
+    /** Whether the form can hold this class and race together. */
+    isClassPartOfRace: (raceId: number, classId: number) => boolean;
 }
 
 /** The value of the option that picks no character. */
@@ -86,16 +88,25 @@ export class CharacterPicker {
                 realm: character.realm,
                 region: lang.get(character.region),
             });
+            const isSelectable = this.options.isClassPartOfRace(character.character_race_id, character.character_class_id);
 
             // The text is what the search of the select picker looks through
             const option = new Option(`${character.name} ${details}`, String(character.id));
+            option.disabled = !isSelectable;
             option.dataset.content = Handlebars.templates.composition_character_option_template!({
                 name: character.name,
                 details: details,
+                blocked_text: isSelectable ? null : this.getBlockedText(character, characterClass.name),
                 css_class: `class_icon_${characterClass.key.replace(/_/g, '').toLowerCase()}`,
             });
             select.append(option);
         }
+    }
+
+    private getBlockedText(character: PartyCharacter, className: string): string {
+        const race = this.options.races.find((race) => race.id === character.character_race_id)!;
+
+        return lang.get('js.composition_character_blocked', {race: lang.get(race.name), class: lang.get(className)});
     }
 
     private showSpecializationHint(select: HTMLSelectElement): void {

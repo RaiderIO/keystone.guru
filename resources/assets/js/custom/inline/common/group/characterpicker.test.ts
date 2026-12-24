@@ -20,6 +20,8 @@ const HUMAN = 32;
 const ORC_WARRIOR: PartyCharacter = {id: 101, name: 'Grommash', level: 90, realm: 'Tarren Mill', region: 'gameserverregions.eu', character_class_id: WARRIOR, character_race_id: ORC};
 const HUMAN_MAGE: PartyCharacter = {id: 102, name: 'Khadgar', level: 90, realm: 'Silvermoon', region: 'gameserverregions.eu', character_class_id: MAGE, character_race_id: HUMAN};
 const HUMAN_WARRIOR: PartyCharacter = {id: 103, name: 'Anduin', level: 84, realm: 'Silvermoon', region: 'gameserverregions.eu', character_class_id: WARRIOR, character_race_id: HUMAN};
+/** The table of races and classes of the form does not have this pair. */
+const ORC_MAGE: PartyCharacter = {id: 104, name: 'Garona', level: 90, realm: 'Tarren Mill', region: 'gameserverregions.eu', character_class_id: MAGE, character_race_id: ORC};
 
 const slotHtml = (slot: number): string => `
     <select class="characterselect" data-id="${slot}"></select>
@@ -64,6 +66,8 @@ function activateForm(characters: PartyCharacter[], rootId = 'composition') {
         element.value = String(value);
         element.dispatchEvent(new Event('change', {bubbles: true}));
     };
+    const characterOption = (character: PartyCharacter): HTMLOptionElement => slotSelect('character', 1)
+        .querySelector<HTMLOptionElement>(`option[value="${character.id}"]`)!;
     const offered = (kind: string, slot: number): number[] => Array.from(slotSelect(kind, slot).options)
         .filter((option) => !option.hidden && option.style.display !== 'none' && option.value !== '0')
         .map((option) => Number(option.value));
@@ -88,7 +92,8 @@ function activateForm(characters: PartyCharacter[], rootId = 'composition') {
         offeredCharacters: (slot: number) => offered('character', slot),
         offeredSpecializations: (slot: number) => offered('specialization', slot),
         hint: (slot: number) => root.querySelector(`.characterselect_hint[data-id="${slot}"]`)!.textContent,
-        optionContent: (character: PartyCharacter) => slotSelect('character', 1).querySelector<HTMLOptionElement>(`option[value="${character.id}"]`)!.dataset.content!,
+        isSelectable: (character: PartyCharacter) => !characterOption(character).disabled,
+        optionContent: (character: PartyCharacter) => characterOption(character).dataset.content!,
     };
 }
 
@@ -170,6 +175,32 @@ describe('CharacterPicker', () => {
         expect(hintAfterPick).toBe('js.composition_character_specialization Grommash');
         expect(form.hint(1)).toBe('');
         expect(form.slot(1)).toEqual({character: ORC_WARRIOR.id, class: WARRIOR, specialization: FURY, race: ORC});
+    });
+
+    it('pick_givenAClassAndRaceTheFormCannotHold_leavesTheSlotAndFactionAsTheyWere', () => {
+        // Arrange
+        const form = activateForm([HUMAN_WARRIOR, ORC_MAGE]);
+        form.pick(1, HUMAN_WARRIOR);
+        form.choose('specialization', 1, FURY);
+
+        // Act
+        form.pick(1, ORC_MAGE);
+
+        // Assert
+        expect(form.slot(1)).toEqual({character: 0, class: WARRIOR, specialization: FURY, race: HUMAN});
+        expect(form.faction()).toBe(ALLIANCE);
+    });
+
+    it('fill_givenAClassAndRaceTheFormCannotHold_showsTheCharacterAsNotSelectableWithTheReason', () => {
+        // Arrange + Act
+        const form = activateForm([ORC_WARRIOR, ORC_MAGE]);
+
+        // Assert
+        expect(form.offeredCharacters(1)).toEqual([ORC_WARRIOR.id, ORC_MAGE.id]);
+        expect(form.isSelectable(ORC_MAGE)).toBe(false);
+        expect(form.optionContent(ORC_MAGE)).toContain('js.composition_character_blocked Orc Mage');
+        expect(form.isSelectable(ORC_WARRIOR)).toBe(true);
+        expect(form.optionContent(ORC_WARRIOR)).not.toContain('js.composition_character_blocked');
     });
 
     it('pick_givenACharacterInAnotherSlot_isNotOfferedThereUntilTheSlotTakesSomeoneElse', () => {
