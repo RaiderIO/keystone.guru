@@ -17,6 +17,7 @@ const GETTER_TO_GROUP = {
     getBrushlines:    constants.MAP_OBJECT_GROUP_BRUSHLINE,
     getArrows:        constants.MAP_OBJECT_GROUP_ARROW,
     getPolygons:      constants.MAP_OBJECT_GROUP_POLYGON,
+    getMapTexts:      constants.MAP_OBJECT_GROUP_MAP_TEXT,
     getKillZones:     constants.MAP_OBJECT_GROUP_KILLZONE,
     getMapIcons:      constants.MAP_OBJECT_GROUP_MAPICON,
     getKillZonePaths: constants.MAP_OBJECT_GROUP_KILLZONE_PATH,

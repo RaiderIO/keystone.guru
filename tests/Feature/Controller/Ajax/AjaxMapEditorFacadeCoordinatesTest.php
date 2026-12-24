@@ -217,6 +217,44 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function store_givenMapTextOnFacadeFloor_savesItOnTheRealFloorAndEchoesTheFacadeLocation(): void
+    {
+        // Arrange
+        [$mappingVersion, $facadeFloor, $facadeLatLng, $expectedFloor] = $this->findConvertibleFacadeLocation();
+
+        $dungeonRoute = $this->createFacadeDungeonRoute($mappingVersion);
+
+        try {
+            // Act
+            $response = $this->postJson(route('ajax.dungeonroute.maptext.create', ['dungeonRoute' => $dungeonRoute]), [
+                'floor_id'   => $facadeFloor->id,
+                'lat'        => $facadeLatLng->getLat(),
+                'lng'        => $facadeLatLng->getLng(),
+                'text'       => 'Wait here',
+                'color'      => '#ffffff',
+                'font_size'  => 12,
+                'align'      => 'left',
+                'background' => 0,
+            ]);
+
+            // Assert
+            $response->assertCreated();
+            $response->assertJsonPath('floor_id', $facadeFloor->id);
+            $this->assertEqualsWithDelta($facadeLatLng->getLat(), $response->json('lat'), 0.001);
+
+            $mapText = $dungeonRoute->mapTexts()->sole();
+            $this->assertSame($expectedFloor->id, $mapText->floor_id);
+
+            // The page that shows the facade gets it back on the facade
+            $contextMapText = $dungeonRoute->mapContextMapTexts(app(CoordinatesServiceInterface::class), true)->sole();
+            $this->assertSame($facadeFloor->id, $contextMapText->floor_id);
+            $this->assertEqualsWithDelta($facadeLatLng->getLat(), $contextMapText->lat, 0.001);
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
     public function store_givenPolygonOnFacadeFloor_savesVerticesOnRealFloorAndEchoesFacadeVertices(): void
     {
         // Arrange
