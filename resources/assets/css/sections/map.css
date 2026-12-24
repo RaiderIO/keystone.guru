@@ -1267,6 +1267,8 @@ ul.enemy_worth_legend {
 
 #map.mode-create {
     cursor: crosshair;
+    /* Leaflet allows page panning while map dragging is off, which scrolls the page along with a finger stroke */
+    touch-action: none;
 }
 
 #map div.elbow {

@@ -9,21 +9,22 @@
 // listeners when Pather leaves the map.
 //
 // Hand the touches to Pather's own handlers only; they read touches[0]
-// themselves. Must run after leaflet-pather has been required.
+// themselves. They know one finger only: during a pinch zoom they would draw
+// along with touches[0], so a second finger drops the line. Must run after
+// leaflet-pather has been required.
 // leaflet-pather-touch-fix.test.js goes red once Pather stops needing this.
 // ---------------------------------------------------------------------------
 
 /**
  * Makes Pather consume touches itself instead of re-firing them on the map.
  *
- * @param {Object} leaflet The leaflet module (`require('leaflet')`), with leaflet-pather installed on it.
- * @returns {void}
+ * @param leaflet The leaflet module (`require('leaflet')`), with leaflet-pather installed on it.
  */
-function applyLeafletPatherTouchFix(leaflet) {
-    const originalOnRemove = leaflet.Pather.prototype.onRemove;
+export function applyLeafletPatherTouchFix(leaflet: typeof L): void {
+    const originalOnRemove = (leaflet.Pather.prototype as any).onRemove;
 
     leaflet.Pather.include({
-        attachEvents: function () {
+        attachEvents: function (this: any) {
             this.eventHandlers = {
                 mouseDown:  this.events.mouseDown.bind(this),
                 mouseMove:  this.events.mouseMove.bind(this),
@@ -35,22 +36,30 @@ function applyLeafletPatherTouchFix(leaflet) {
             this.map.on('mousemove', this.eventHandlers.mouseMove);
             this.map.on('mouseup', this.eventHandlers.mouseUp);
 
-            const container = this.map.getContainer();
+            const container: HTMLElement = this.map.getContainer();
             container.addEventListener('mouseleave', this.eventHandlers.mouseLeave);
-            container.addEventListener('touchstart', this.eventHandlers.mouseDown);
-            container.addEventListener('touchmove', this.eventHandlers.mouseMove);
-            container.addEventListener('touchend', this.eventHandlers.mouseUp);
+
+            this.touchHandlers = {
+                // Dropping the line also ignores the fingers left on the map: only a touchstart begins a new one
+                touchstart: (event: TouchEvent) => event.touches.length > 1
+                    ? this.eventHandlers.mouseLeave()
+                    : this.eventHandlers.mouseDown(event),
+                touchmove: this.eventHandlers.mouseMove,
+                touchend: this.eventHandlers.mouseUp,
+                touchcancel: this.eventHandlers.mouseLeave,
+            };
+            for (const type in this.touchHandlers) {
+                container.addEventListener(type, this.touchHandlers[type]);
+            }
         },
 
-        onRemove: function (map) {
-            const container = this.map.getContainer();
-            container.removeEventListener('touchstart', this.eventHandlers.mouseDown);
-            container.removeEventListener('touchmove', this.eventHandlers.mouseMove);
-            container.removeEventListener('touchend', this.eventHandlers.mouseUp);
+        onRemove: function (this: any, map: L.Map) {
+            const container: HTMLElement = this.map.getContainer();
+            for (const type in this.touchHandlers) {
+                container.removeEventListener(type, this.touchHandlers[type]);
+            }
 
             originalOnRemove.call(this, map);
         },
     });
 }
-
-module.exports = {applyLeafletPatherTouchFix};
