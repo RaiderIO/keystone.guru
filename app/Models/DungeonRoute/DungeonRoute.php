@@ -35,6 +35,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\MDTImport;
 use App\Models\PageView;
 use App\Models\Path;
+use App\Models\Polygon;
 use App\Models\Polyline;
 use App\Models\PublishedState;
 use App\Models\RouteAttribute;
@@ -156,6 +157,7 @@ use UnexpectedValueException;
  * @property EloquentCollection<int, Brushline>                        $brushLines
  * @property EloquentCollection<int, Path>                             $paths
  * @property EloquentCollection<int, Arrow>                            $arrows
+ * @property EloquentCollection<int, Polygon>                          $polygons
  * @property EloquentCollection<int, KillZone>                         $killZones
  * @property EloquentCollection<int, LiveSessionOverpulledEnemy>       $overpulledEnemies
  * @property EloquentCollection<int, DungeonRouteEnemyRaidMarker>      $enemyRaidMarkers
@@ -546,6 +548,12 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     public function arrows(): HasMany
     {
         return $this->hasMany(Arrow::class)->orderBy('id');
+    }
+
+    /** @return HasMany<Polygon, $this> */
+    public function polygons(): HasMany
+    {
+        return $this->hasMany(Polygon::class)->orderBy('id');
     }
 
     /** @return BelongsTo<Season, $this> */
@@ -940,6 +948,30 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         }
 
         return $arrows;
+    }
+
+    /** @return Collection<int, Polygon> */
+    public function mapContextPolygons(CoordinatesServiceInterface $coordinatesService, bool $useFacade): Collection
+    {
+        /** @var Collection<int, Polygon> $polygons */
+        $polygons = $this->polygons()->with(['floor'])->get();
+
+        if ($useFacade) {
+            $polygons = $polygons
+                ->filter(static fn(Polygon $polygon) => $polygon->polyline !== null)->map(function (
+                    Polygon $polygon,
+                ) use ($coordinatesService) {
+                    /** @var Polyline $polyline Models without a polyline are filtered out above */
+                    $polyline = $polygon->polyline;
+                    $newFloor = $coordinatesService->convertVerticesForFacade($this->getMappingVersionOrFail(), $polyline, $polygon->floor);
+                    $polygon->setRelation('floor', $newFloor);
+                    $polygon->floor_id = $newFloor->id;
+
+                    return $polygon;
+                });
+        }
+
+        return $polygons;
     }
 
     public function getChallengeModeRun(): ?ChallengeModeRun
@@ -1924,6 +1956,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
             'brushLines',
             'paths',
             'arrows',
+            'polygons',
             'killZones',
         ]);
 
@@ -1939,6 +1972,10 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
         foreach ($this->arrows as $arrow) {
             $arrow->delete();
+        }
+
+        foreach ($this->polygons as $polygon) {
+            $polygon->delete();
         }
 
         foreach ($this->killZones as $killZone) {
