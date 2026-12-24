@@ -33,6 +33,9 @@ enum NotificationType: string
      */
     case MappingVersionUpgradable = 'mapping_version_upgradable';
 
+    /** The ad-free giveaway the recipient was given has paused, or is active again; params: `active`. */
+    case AdFreeGiveawayChanged = 'ad_free_giveaway_changed';
+
     public function titleLangKey(): string
     {
         return sprintf('notifications.%s.title', $this->value);
@@ -60,6 +63,7 @@ enum NotificationType: string
             self::FavoriteRouteUnavailable => 'fa-heart-broken',
             self::CreatorRouteChanged      => 'fa-user-check',
             self::MappingVersionUpgradable => 'fa-sync',
+            self::AdFreeGiveawayChanged    => 'fa-gift',
         };
     }
 
@@ -75,6 +79,7 @@ enum NotificationType: string
             self::FavoriteRouteUnavailable => false,
             self::CreatorRouteChanged      => false,
             self::MappingVersionUpgradable => false,
+            self::AdFreeGiveawayChanged    => false,
         };
     }
 
@@ -90,7 +95,7 @@ enum NotificationType: string
     public function supportedChannels(): array
     {
         return match ($this) {
-            self::AdminCustom, self::MajorRelease, self::FavoriteRouteChanged, self::FavoriteRouteUnavailable, self::CreatorRouteChanged, self::MappingVersionUpgradable => [NotificationChannel::Internal],
+            self::AdminCustom, self::MajorRelease, self::FavoriteRouteChanged, self::FavoriteRouteUnavailable, self::CreatorRouteChanged, self::MappingVersionUpgradable, self::AdFreeGiveawayChanged => [NotificationChannel::Internal],
         };
     }
 }

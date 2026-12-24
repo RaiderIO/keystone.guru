@@ -32,4 +32,11 @@ return [
         'body_without_reader' => 'The mapping of :dungeon was updated; routes on its previous mapping can be upgraded.',
         'preference'          => 'Mapping updates for dungeons you have routes in',
     ],
+    'ad_free_giveaway_changed' => [
+        'title'        => 'Your ad-free giveaway has paused',
+        'title_active' => 'Your ad-free giveaway is active again',
+        'body'         => 'The ad-free giveaway you received has paused, so you see ads again.',
+        'body_active'  => 'The ad-free giveaway you received is active again, so you no longer see ads.',
+        'preference'   => 'Your ad-free giveaway pausing or becoming active again',
+    ],
 ];

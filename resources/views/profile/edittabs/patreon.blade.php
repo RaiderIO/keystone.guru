@@ -8,6 +8,14 @@ use App\Models\User;
 /**
  * @var User $user
  */
+$receivedGiveawayLangKey = null;
+if (!$user->hasPatreonBenefit(PatreonBenefit::AD_FREE)) {
+    if ($user->hasAdFreeGiveaway()) {
+        $receivedGiveawayLangKey = 'view_profile.edit.ad_free_giveaway.received_active';
+    } elseif ($user->patreonAdFreeGiveaway()->whereHas('giver')->exists()) {
+        $receivedGiveawayLangKey = 'view_profile.edit.ad_free_giveaway.received_paused';
+    }
+}
 ?>
 <div class="tab-pane fade" id="patreon" role="tabpanel" aria-labelledby="patreon-tab">
     <h2 class="h4">
@@ -15,6 +23,12 @@ use App\Models\User;
     </h2>
 
     @include('common.general.messages')
+
+    @if($receivedGiveawayLangKey !== null)
+        @component('common.general.alert', ['type' => 'info', 'name' => 'ad-free-giveaway-received', 'dismiss' => false])
+            {{ __($receivedGiveawayLangKey) }}
+        @endcomponent
+    @endif
 
     @if(isset($user->patreonUserLink))
         @php(ob_start())
@@ -83,6 +97,7 @@ use App\Models\User;
                 @else
                     {!! __('view_profile.edit.ad_free_giveaway.ad_free_giveaway_description_not_available', ['patreon' => $patreonLink, 'max' => $maxAdFreeGiveaways]) !!}
                 @endif
+                {{ __('view_profile.edit.ad_free_giveaway.pauses') }}
             </div>
 
             <table id="profile_ad_free_giveaway_table" class="default_table table-striped w-100">
