@@ -9,6 +9,7 @@ use App\Models\Season;
 use App\Repositories\Interfaces\SeasonRepositoryInterface;
 use App\Service\Cache\Traits\RemembersToFile;
 use App\Service\Expansion\ExpansionService;
+use App\Service\RaiderIO\RaiderIOSeasonSlug;
 use App\Service\Season\Dtos\SeasonWeek;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -278,6 +279,18 @@ class SeasonService implements SeasonServiceInterface
             $this->getCurrentSeason($region, $dungeon->expansion);
     }
 
+    public function getHeatmapSeasonsForDungeon(Dungeon $dungeon): Collection
+    {
+        if (!$dungeon->hasMappingVersionWithSeasons()) {
+            return collect();
+        }
+
+        /** @var Season|null $firstSeason */
+        $firstSeason = $this->getAllSeasons()->firstWhere('id', config('keystoneguru.heatmap.first_season_id'));
+
+        return $this->seasonRepository->getStartedSeasonsForDungeon($dungeon, $firstSeason?->start);
+    }
+
     public function getSeasonFromShortString(?string $season): ?Season
     {
         if ($season === null) {
@@ -291,7 +304,7 @@ class SeasonService implements SeasonServiceInterface
             $expansionShortName = $split[1];
             $seasonIndex        = (int)$split[2];
 
-            $expansion = Expansion::where('key', $expansionShortName)->first();
+            $expansion = Expansion::where('key', RaiderIOSeasonSlug::toExpansionKey($expansionShortName))->first();
             if ($expansion !== null) {
                 $result = Season::where('expansion_id', $expansion->id)
                     ->where('index', $seasonIndex)

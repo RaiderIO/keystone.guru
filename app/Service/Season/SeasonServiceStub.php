@@ -83,6 +83,11 @@ class SeasonServiceStub implements SeasonServiceInterface
         return null;
     }
 
+    public function getHeatmapSeasonsForDungeon(Dungeon $dungeon): Collection
+    {
+        return collect();
+    }
+
     public function getSeasonFromShortString(string $season): ?Season
     {
         return null;

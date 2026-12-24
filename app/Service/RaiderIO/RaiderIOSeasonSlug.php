@@ -57,6 +57,16 @@ final class RaiderIOSeasonSlug
         return $slug;
     }
 
+    /**
+     * @return string The key of the expansion that a season identifier names, in either Raider.IO's spelling or ours
+     */
+    public static function toExpansionKey(string $expansionShortname): string
+    {
+        $expansionShortname = strtolower($expansionShortname);
+
+        return array_flip(self::EXPANSION_SHORTNAME_OVERRIDE)[$expansionShortname] ?? $expansionShortname;
+    }
+
     public static function build(string $expansionShortname, int $seasonIndex): string
     {
         return sprintf(

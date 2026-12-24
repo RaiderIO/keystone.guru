@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Season;
+
 return [
     // User ids of the admins that may grant or revoke the admin role and delete other admins
     'super_admin_user_ids' => [
@@ -701,7 +703,9 @@ return [
     ],
 
     'heatmap' => [
-        'service' => [
+        /** The first season Raider.IO has heatmaps of; earlier seasons are not offered on the heatmap pages */
+        'first_season_id' => Season::SEASON_TWW_S1,
+        'service'         => [
             'data' => [
                 // Player data can get away with less accurate positioning
                 'player' => [

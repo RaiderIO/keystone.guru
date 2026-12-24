@@ -77,6 +77,18 @@ interface SeasonServiceInterface
      */
     public function getActiveSeasonForDungeon(Dungeon $dungeon, GameServerRegion $region): ?Season;
 
+    /**
+     * The seasons a visitor can pick on the heatmap of a dungeon: those that started, from the first one Raider.IO has
+     * heatmaps of.
+     *
+     * @return Collection<int, Season> Newest first
+     */
+    public function getHeatmapSeasonsForDungeon(Dungeon $dungeon): Collection;
+
+    /**
+     * @param string $season A season identifier such as `season-tww-3`. The expansion is either its key in our database
+     *                       or Raider.IO's own name for it: `season-midnight-1` and `season-mn-1` are the same season.
+     */
     public function getSeasonFromShortString(string $season): ?Season;
 
     /**

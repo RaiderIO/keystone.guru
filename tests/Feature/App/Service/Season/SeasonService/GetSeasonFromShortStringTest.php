@@ -110,6 +110,9 @@ final class GetSeasonFromShortStringTest extends PublicTestCase
             'BFA S4'      => ['s4-bfa-4', Season::SEASON_BFA_S4],
             'TWW S1'      => ['s14-tww-1', Season::SEASON_TWW_S1],
             'Midnight S1' => ['s17-midnight-1', Season::SEASON_MIDNIGHT_S1],
+
+            'Midnight S1, as Raider.IO names it'               => ['season-mn-1', Season::SEASON_MIDNIGHT_S1],
+            'Midnight S1, as Raider.IO names it, in uppercase' => ['season-MN-1', Season::SEASON_MIDNIGHT_S1],
         ];
     }
 
