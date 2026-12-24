@@ -11,13 +11,15 @@ use RuntimeException;
 final readonly class TestImpactMapWriter implements ExecutionFinishedSubscriber
 {
     /**
-     * @param Closure(): (list<FileCoverage>|null) $fileCoverages Null when no coverage was collected
+     * @param Closure(): (list<FileCoverage>|null)   $fileCoverages         Null when no coverage was collected
+     * @param Closure(): array<string, list<string>> $testClassesByViewPath
      */
     public function __construct(
         private string  $outputPath,
         private string  $rootDir,
         private string  $commit,
         private Closure $fileCoverages,
+        private Closure $testClassesByViewPath,
     ) {
     }
 
@@ -36,7 +38,16 @@ final readonly class TestImpactMapWriter implements ExecutionFinishedSubscriber
             throw new RuntimeException('No code coverage was collected: run with a coverage driver and a --coverage-* option');
         }
 
-        $map = new TestImpactMapBuilder()->build($fileCoverages, $this->rootDir, $this->commit, new DateTimeImmutable());
+        $map = new TestImpactMapBuilder()->build(
+            $fileCoverages,
+            ($this->testClassesByViewPath)(),
+            $this->rootDir,
+            $this->commit,
+            new DateTimeImmutable(),
+        );
+        if ($map['views'] === []) {
+            throw new RuntimeException('No rendered view was recorded: run tests that render pages, or see why RecordingViewServiceProvider is not registered');
+        }
 
         file_put_contents($this->outputPath, json_encode($map, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
     }

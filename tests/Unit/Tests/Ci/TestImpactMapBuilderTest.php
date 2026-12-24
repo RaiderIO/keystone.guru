@@ -39,11 +39,11 @@ class TestImpactMapBuilderTest extends TestCase
         );
 
         // Act
-        $map = new TestImpactMapBuilder()->build([$file], self::ROOT, 'abc123', new DateTimeImmutable('2026-12-03T03:00:00+00:00'));
+        $map = new TestImpactMapBuilder()->build([$file], [], self::ROOT, 'abc123', new DateTimeImmutable('2026-12-03T03:00:00+00:00'));
 
         // Assert
         $this->assertSame([
-            'version'     => 2,
+            'version'     => 3,
             'commit'      => 'abc123',
             'generatedAt' => '2026-12-03T03:00:00+00:00',
             'testClasses' => [self::ROUTE_CONTROLLER_TEST, self::ROUTE_SERVICE_TEST],
@@ -58,7 +58,49 @@ class TestImpactMapBuilderTest extends TestCase
                     ],
                 ],
             ],
+            'views' => [],
         ], $map);
+    }
+
+    #[Test]
+    public function build_givenRenderedViews_returnsTestClassesPerViewOfTheViewsDirectory(): void
+    {
+        // Arrange
+        $file  = new FileCoverage(sprintf('%s/app/Bar.php', self::ROOT), '', [1 => [sprintf('%s::a', self::ROUTE_SERVICE_TEST)]], []);
+        $views = [
+            sprintf('%s/resources/views/vendor/l5-swagger/index.blade.php', self::ROOT) => [self::ROUTE_SERVICE_TEST],
+            sprintf('%s/resources/views/dungeonroute/edit.blade.php', self::ROOT)       => [self::ROUTE_SERVICE_TEST, self::ROUTE_CONTROLLER_TEST],
+            sprintf('%s/vendor/laravel/framework/views/401.blade.php', self::ROOT)      => ['Tests\Feature\PackageViewTest'],
+            sprintf('%s/storage/framework/views/abc.blade.php', self::ROOT)             => ['Tests\Feature\BladeRenderTest'],
+            '/tmp/resources/views/elsewhere.blade.php'                                  => ['Tests\Feature\ElsewhereTest'],
+        ];
+
+        // Act
+        $map = new TestImpactMapBuilder()->build([$file], $views, self::ROOT, 'abc123', new DateTimeImmutable());
+
+        // Assert
+        $this->assertSame([self::ROUTE_CONTROLLER_TEST, self::ROUTE_SERVICE_TEST], $map['testClasses']);
+        $this->assertSame([
+            'resources/views/dungeonroute/edit.blade.php'       => [0, 1],
+            'resources/views/vendor/l5-swagger/index.blade.php' => [1],
+        ], $map['views']);
+    }
+
+    #[Test]
+    public function build_givenTwoPathsToOneView_returnsItsTestClassesOnce(): void
+    {
+        // Arrange
+        $rootDir = dirname(__DIR__, 4);
+        $views   = [
+            sprintf('%s/resources/views/layouts/app.blade.php', $rootDir)          => [self::ROUTE_SERVICE_TEST],
+            sprintf('%s/resources/views/../views/layouts/app.blade.php', $rootDir) => [self::ROUTE_SERVICE_TEST, self::ROUTE_CONTROLLER_TEST],
+        ];
+
+        // Act
+        $map = new TestImpactMapBuilder()->build([], $views, $rootDir, 'abc123', new DateTimeImmutable());
+
+        // Assert
+        $this->assertSame(['resources/views/layouts/app.blade.php' => [0, 1]], $map['views']);
     }
 
     #[Test]
@@ -68,7 +110,7 @@ class TestImpactMapBuilderTest extends TestCase
         $file = new FileCoverage(sprintf('%s/app/Models/Unused.php', self::ROOT), '', [5 => [], 6 => null], [[4, 7]]);
 
         // Act
-        $map = new TestImpactMapBuilder()->build([$file], self::ROOT, 'abc123', new DateTimeImmutable());
+        $map = new TestImpactMapBuilder()->build([$file], [], self::ROOT, 'abc123', new DateTimeImmutable());
 
         // Assert
         $this->assertSame([], $map['testClasses']);
@@ -90,7 +132,7 @@ class TestImpactMapBuilderTest extends TestCase
         ];
 
         // Act
-        $map = new TestImpactMapBuilder()->build($files, sprintf('%s/', self::ROOT), 'abc123', new DateTimeImmutable());
+        $map = new TestImpactMapBuilder()->build($files, [], sprintf('%s/', self::ROOT), 'abc123', new DateTimeImmutable());
 
         // Assert
         $this->assertSame(['app/Bar.php', 'tests/Fixtures/Helper.php'], array_keys($map['files']));
@@ -108,7 +150,7 @@ class TestImpactMapBuilderTest extends TestCase
         );
 
         // Act
-        $map = new TestImpactMapBuilder()->build([$file], self::ROOT, 'abc123', new DateTimeImmutable());
+        $map = new TestImpactMapBuilder()->build([$file], [], self::ROOT, 'abc123', new DateTimeImmutable());
 
         // Assert
         $this->assertSame(['Tests\Unit\BarTest'], $map['testClasses']);

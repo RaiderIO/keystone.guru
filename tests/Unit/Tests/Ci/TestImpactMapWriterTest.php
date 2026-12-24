@@ -24,6 +24,7 @@ class TestImpactMapWriterTest extends TestCase
             self::ROOT,
             'abc123',
             static fn() => [new FileCoverage(sprintf('%s/app/Foo.php', self::ROOT), '', [3 => ['Tests\Unit\FooTest::a_givenB_returnsC']], [])],
+            static fn() => [sprintf('%s/resources/views/foo.blade.php', self::ROOT) => ['Tests\Unit\FooTest']],
         );
 
         try {
@@ -35,6 +36,7 @@ class TestImpactMapWriterTest extends TestCase
             $this->assertSame('abc123', $map['commit']);
             $this->assertSame(['Tests\Unit\FooTest'], $map['testClasses']);
             $this->assertSame([0], $map['files']['app/Foo.php']['tests']);
+            $this->assertSame(['resources/views/foo.blade.php' => [0]], $map['views']);
         } finally {
             @unlink($outputPath);
         }
@@ -45,11 +47,29 @@ class TestImpactMapWriterTest extends TestCase
     {
         // Arrange
         $outputPath = sprintf('%s/test-impact-map-%s.json', sys_get_temp_dir(), uniqid());
-        $writer     = new TestImpactMapWriter($outputPath, self::ROOT, 'abc123', static fn() => null);
+        $writer     = new TestImpactMapWriter($outputPath, self::ROOT, 'abc123', static fn() => null, static fn() => []);
 
         try {
             // Act & Assert
             $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('No code coverage was collected');
+            $writer->write();
+        } finally {
+            $this->assertFileDoesNotExist($outputPath);
+        }
+    }
+
+    #[Test]
+    public function write_givenNoViewRecorded_throws(): void
+    {
+        // Arrange
+        $outputPath = sprintf('%s/test-impact-map-%s.json', sys_get_temp_dir(), uniqid());
+        $writer     = new TestImpactMapWriter($outputPath, self::ROOT, 'abc123', static fn() => [], static fn() => []);
+
+        try {
+            // Act & Assert
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('No rendered view was recorded');
             $writer->write();
         } finally {
             $this->assertFileDoesNotExist($outputPath);

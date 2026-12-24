@@ -10,7 +10,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-export const MAP_VERSION = 2;
+export const MAP_VERSION = 3;
+// Lists no rendered views, so it answers for every change but one to a view.
+export const MAP_VERSION_WITHOUT_VIEWS = 2;
 export const MAX_MAP_AGE_DAYS = 3;
 
 export const MODE_FULL = 'full';
@@ -18,8 +20,8 @@ export const MODE_SELECTED = 'selected';
 export const MODE_NONE = 'none';
 
 // Changes every test can observe without executing a covered line: framework boot, the schema and
-// seeded data the test database is provisioned from, views (compiled outside the coverage filter), and
-// the workflows, composite action and scripts the PHP test jobs run through.
+// seeded data the test database is provisioned from, and the workflows, composite action and scripts the
+// PHP test jobs run through. VIEW_PATTERN is tested first, so `resources/views/` covers what is no template.
 const FULL_SUITE_PATTERNS = [
     /^composer\.(json|lock)$/,
     /^phpunit\.xml$/,
@@ -40,6 +42,15 @@ const FULL_SUITE_PATTERNS = [
 
 // PHP the coverage run records, so the map knows which tests executed it.
 const MAP_BACKED_PATTERN = /^(app|lang|database\/factories|tests)\/.+\.php$/;
+
+// Templates, for which the map lists the tests that created them (tests/Ci/RecordingViewFactory.php).
+const VIEW_PATTERN = /^resources\/views\/.+\.blade\.php$/;
+
+// A test that names one of these reads templates without creating them as a view.
+const VIEW_DIRECTORY_READ_PATTERN = /view\.paths|getFinder\(\)|view:cache/;
+
+// PHPUnit loads no extension in the child process such a test runs in, so its views are not recorded.
+const SEPARATE_PROCESS_PATTERN = /#\[\\?[\w\\]*InSeparateProcess(es)?\b/;
 
 // app/ files Laravel discovers by location: a new one is wired in without any changed caller.
 const AUTO_DISCOVERED_APP_PATTERNS = [
@@ -99,6 +110,7 @@ const ATTRIBUTED_PER_FILE_PATTERN = /^tests\//;
  *     exists: (file: string) => boolean,
  *     testFiles: () => {path: string, content: string}[],
  *     sourceFiles: () => {path: string, content: string}[],
+ *     viewFiles: () => {path: string, content: string}[],
  *     baseBlob: (file: string) => ?string,
  *     changedRanges: (file: string) => ?Array<[number, number]>,
  *     filesChangedSince: (commit: string) => ?string[],
@@ -162,10 +174,45 @@ export function selectTests({changedFiles, map, now, repository}) {
         }
     };
     const mapBackedChanges = [];
+    const viewChanges = [];
 
     for (const changedFile of [...new Set(changedFiles)].sort()) {
         if (TEST_FILE_PATTERN.test(changedFile)) {
             add(changedFile, `${changedFile} changed`);
+            continue;
+        }
+
+        if (VIEW_PATTERN.test(changedFile)) {
+            if (map.version === MAP_VERSION_WITHOUT_VIEWS) {
+                return full(`the test impact map predates the recording of rendered views, and ${changedFile} changed`);
+            }
+            // A lookup that found nothing, or another file, is not in the map: `view()->first()`, an error
+            // page, an override of a package's view.
+            if (!repository.exists(changedFile) || repository.baseBlob(changedFile) === null) {
+                return full(`${changedFile} is new or deleted, which can change what any view name resolves to`);
+            }
+
+            const renderingTests = testClassNames(map.views[changedFile] ?? []).map(testClassToFile).filter(repository.exists);
+            if (renderingTests.length === 0) {
+                return full(`no test renders ${changedFile}`);
+            }
+
+            viewChanges.push(changedFile);
+            for (const testFile of renderingTests) {
+                add(testFile, `renders ${changedFile}`);
+            }
+            const readsView = viewReaderPredicate(changedFile);
+            for (const testFile of repository.testFiles().filter(readsView)) {
+                add(testFile.path, `reads ${changedFile} or a directory that holds it`);
+            }
+            for (const reader of repository.sourceFiles().filter(readsView)) {
+                for (const testClass of testClassNames(map.files[reader.path]?.tests ?? [])) {
+                    add(testClassToFile(testClass), `executes ${reader.path}, which reads ${changedFile} or a directory that holds it`);
+                }
+            }
+            for (const testFile of repository.testFiles().filter(({content}) => SEPARATE_PROCESS_PATTERN.test(content))) {
+                add(testFile.path, 'runs in a separate process, where rendered views are not recorded');
+            }
             continue;
         }
 
@@ -228,11 +275,24 @@ export function selectTests({changedFiles, map, now, repository}) {
 
     // The map predates what master merged since: a new test, or a caller that now reaches a changed
     // file, is not in it yet.
-    if (mapBackedChanges.length > 0) {
+    if (mapBackedChanges.length > 0 || viewChanges.length > 0) {
         for (const masterFile of changedOnMaster) {
             if (TEST_FILE_PATTERN.test(masterFile)) {
                 add(masterFile, `${masterFile} changed on master since the test impact map was built`);
                 continue;
+            }
+
+            const renderer = [...repository.sourceFiles(), ...repository.viewFiles()].find(candidate => candidate.path === masterFile);
+            if (renderer !== undefined
+                && !NOT_A_READER_PATTERN.test(masterFile)
+                && viewChanges.some(changed => mentionsView(renderer.content, changed))) {
+                const executing = (map.files[masterFile]?.tests ?? []).concat(map.views[masterFile] ?? []);
+                if (executing.length === 0) {
+                    return full(`${masterFile} names a changed view and is not in the test impact map yet`);
+                }
+                for (const testClass of testClassNames(executing)) {
+                    add(testClassToFile(testClass), `executes ${masterFile}, which changed on master since the map and names a changed view`);
+                }
             }
 
             const source = repository.sourceFiles().find(candidate => candidate.path === masterFile);
@@ -319,8 +379,11 @@ export function validateMap(map, now) {
         || !Array.isArray(map.testClasses)) {
         return 'no test impact map is available';
     }
-    if (map.version !== MAP_VERSION) {
+    if (map.version !== MAP_VERSION && map.version !== MAP_VERSION_WITHOUT_VIEWS) {
         return `the test impact map has version ${map.version}, expected ${MAP_VERSION}`;
+    }
+    if (map.version === MAP_VERSION && (typeof map.views !== 'object' || map.views === null)) {
+        return 'the test impact map has no views';
     }
 
     const generatedAt = Date.parse(map.generatedAt);
@@ -498,6 +561,46 @@ function testsWalking(changedFile, repository) {
         .map(candidate => candidate.path);
 }
 
+/**
+ * Whether a file reads the view without creating it as one: it names its last two path segments (see
+ * testsMentioning) or, as the end of a path (`'%s/resources/views'`, `resource_path('views/common')`), a
+ * directory it lies in, or it asks for the view directories some other way.
+ *
+ * @returns {(candidate: {content: string}) => boolean}
+ */
+function viewReaderPredicate(changedView) {
+    const segments = changedView.split('/');
+    const tail = segments.slice(-2).join('/');
+    const nested = segments.slice(2, -1).reduceRight((inner, directory) => `(?:/${escapeRegExp(directory)}${inner})?`, '');
+    const directoryPattern = new RegExp(`(?:['"/]resources(?:/views${nested})?|resource_path\\(\\s*['"]/?views${nested})/?['"]|resource_path\\(\\s*\\)`);
+
+    return ({content}) => content.includes(tail) || directoryPattern.test(content) || VIEW_DIRECTORY_READ_PATTERN.test(content);
+}
+
+/**
+ * Whether the content names the view (`common.general.modal`, `mail::button`, `<x-card>`), or its directory
+ * as the start of a name completed at runtime (`common.general.%s`).
+ */
+function mentionsView(content, view) {
+    const segments = view.replace(/^resources\/views\//, '').replace(/\.blade\.php$/, '').split('/');
+    const name = segments.pop();
+    const separators = '[./]';
+    const directory = segments.map(segment => `${escapeRegExp(segment)}${separators}`).join('');
+    const patterns = [`(?<![\\w-])${directory}(?:${escapeRegExp(name)}(?![\\w-])${directory === '' ? '' : `|['"%{$]`})`];
+    if (segments[0] === 'vendor' && segments.length > 1) {
+        patterns.push(`${escapeRegExp(segments[1])}::`);
+    }
+    if (segments[0] === 'components') {
+        patterns.push(`<x-(?:${escapeRegExp([...segments.slice(1), name].join('.').replace(/\.index$/, ''))}(?![\\w-])|dynamic-component)`);
+    }
+
+    return new RegExp(patterns.join('|')).test(content);
+}
+
+function escapeRegExp(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function full(reason) {
     return {mode: MODE_FULL, reason, tests: [], reasons: {}};
 }
@@ -560,6 +663,7 @@ function fileRepository(rootDir, base) {
             ...phpFilesUnder('database/factories'),
             ...phpFilesUnder('tests').filter(file => !TEST_FILE_PATTERN.test(file.path)),
         ],
+        viewFiles: () => phpFilesUnder('resources/views'),
         baseBlob: file => {
             try {
                 return git(['rev-parse', `${base}:${file}`]).trim();
