@@ -29,6 +29,7 @@ export class TeamEditTabsLineups extends InlineCode {
     declare _isOpenedFromOverview: boolean;
     declare _isOrdering: boolean;
     declare _isOrderChanged: boolean;
+    declare _moveCount: number;
 
     constructor(id: string, bladePath: string, options: TeamEditTabsLineupsOptions) {
         super(id, bladePath, options);
@@ -45,6 +46,7 @@ export class TeamEditTabsLineups extends InlineCode {
         this._isOpenedFromOverview = false;
         this._isOrdering = false;
         this._isOrderChanged = false;
+        this._moveCount = 0;
     }
 
     activate() {
@@ -66,6 +68,8 @@ export class TeamEditTabsLineups extends InlineCode {
     }
 
     reload(onShown: () => void = () => {}) {
+        let moveCount = this._moveCount;
+
         $.ajax({
             type: 'GET',
             url: this.options.lineupUrl,
@@ -78,8 +82,12 @@ export class TeamEditTabsLineups extends InlineCode {
                     return;
                 }
 
-                // This list is from before a move that is still being saved
+                // This list is from before a move that is still being saved, or that has been saved since
                 if (!this._isOrdering) {
+                    if (moveCount !== this._moveCount) {
+                        this.reload(onShown);
+                        return;
+                    }
                     this._show($content);
                 }
                 onShown();
@@ -235,6 +243,7 @@ export class TeamEditTabsLineups extends InlineCode {
      * @private
      */
     _saveOrder() {
+        this._moveCount++;
         this._isOrderChanged = true;
         if (this._isOrdering) {
             return;

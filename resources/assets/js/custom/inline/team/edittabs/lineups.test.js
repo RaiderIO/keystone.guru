@@ -262,6 +262,22 @@ describe('TeamEditTabsLineups', () => {
         expect(ids()).toEqual([2, 1, 3]);
     });
 
+    it('move_givenAListFromBeforeAMoveThatIsSavedByNow_keepsTheMoveAndShowsANewerList', () => {
+        // Arrange
+        $('#settings_tab').trigger('shown.bs.tab');
+        click('team_lineup_down_1');
+        succeed(requests[1]);
+
+        // Act
+        succeed(requests[0], list([1, 2, 3]));
+        const afterOldList = ids();
+        succeed(requests.at(-1), list([2, 1, 3, 4]));
+
+        // Assert
+        expect(afterOldList).toEqual([2, 1, 3]);
+        expect(ids()).toEqual([2, 1, 3, 4]);
+    });
+
     it('move_givenSomebodyElseAddedALineup_saysSoAndShowsTheListOfTheServer', () => {
         // Arrange
         click('team_lineup_down_1');
