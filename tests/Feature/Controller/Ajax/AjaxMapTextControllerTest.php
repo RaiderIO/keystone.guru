@@ -42,7 +42,7 @@ final class AjaxMapTextControllerTest extends DungeonRouteTestBase
 
     #[Test]
     #[DataProvider('store_givenMarkup_dataProvider')]
-    public function store_givenMarkup_storesTheTextWithoutItsTags(string $text, string $expectedText): void
+    public function store_givenMarkup_storesAndReturnsTheTextAsTyped(string $text): void
     {
         // Arrange, Act
         $response = $this->postJson(
@@ -52,17 +52,18 @@ final class AjaxMapTextControllerTest extends DungeonRouteTestBase
 
         // Assert
         $response->assertCreated();
-        $this->assertSame($expectedText, $this->dungeonRoute->mapTexts()->sole()->text);
+        $response->assertJsonPath('text', $text);
+        $this->assertSame($text, $this->dungeonRoute->mapTexts()->sole()->text);
     }
 
     /**
-     * @return array<string, array{string, string}>
+     * @return array<string, array{string}>
      */
     public static function store_givenMarkup_dataProvider(): array
     {
         return [
-            'tags'            => ['<script>alert(1)</script>Pull <b>both</b>', 'alert(1)Pull both'],
-            'not quite a tag' => ['a < b && c > d', 'a < b && c > d'],
+            'tags'   => ['<script>alert(1)</script>Pull <b>both</b>'],
+            'arrows' => ['pull <boss then <-- go left'],
         ];
     }
 
@@ -122,7 +123,6 @@ final class AjaxMapTextControllerTest extends DungeonRouteTestBase
         return [
             'no text'               => [['text' => null], 'text'],
             'blank text'            => [['text' => " \n "], 'text'],
-            'nothing but tags'      => [['text' => '<b></b>'], 'text'],
             '2001 characters'       => [['text' => str_repeat('é', 2001)], 'text'],
             'text not a string'     => [['text' => ['a']], 'text'],
             'colour not a colour'   => [['color' => 'red'], 'color'],
@@ -132,7 +132,11 @@ final class AjaxMapTextControllerTest extends DungeonRouteTestBase
             'background not a bool' => [['background' => 'dark'], 'background'],
             'rotation over a turn'  => [['rotation' => 361], 'rotation'],
             'no latitude'           => [['lat' => null], 'lat'],
+            'latitude off the map'  => [['lat' => -1025], 'lat'],
+            'infinite latitude'     => [['lat' => '1e999'], 'lat'],
             'longitude not numeric' => [['lng' => 'east'], 'lng'],
+            'longitude off the map' => [['lng' => 1025], 'lng'],
+            'infinite longitude'    => [['lng' => '-1e999'], 'lng'],
         ];
     }
 
@@ -152,6 +156,20 @@ final class AjaxMapTextControllerTest extends DungeonRouteTestBase
         $response->assertUnprocessable();
         $response->assertOnlyJsonValidationErrors(['floor_id']);
         $this->assertSame(0, $this->dungeonRoute->mapTexts()->count());
+    }
+
+    #[Test]
+    public function store_givenAFloorIdFollowedByLetters_returnsValidationError(): void
+    {
+        // Arrange
+        $payload = $this->payload(['floor_id' => sprintf('%dabc', $this->nonFacadeFloor()->id)]);
+
+        // Act
+        $response = $this->postJson(route('ajax.dungeonroute.maptext.create', ['dungeonRoute' => $this->dungeonRoute]), $payload);
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertOnlyJsonValidationErrors(['floor_id']);
     }
 
     #[Test]
@@ -178,7 +196,7 @@ final class AjaxMapTextControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
-    public function show_givenExistingText_returnsItsTextAndCoordinates(): void
+    public function show_givenExistingText_returnsAllOfItAndItsCoordinates(): void
     {
         // Arrange
         $mapText = $this->createMapText();
@@ -188,7 +206,18 @@ final class AjaxMapTextControllerTest extends DungeonRouteTestBase
 
         // Assert
         $response->assertOk();
-        $response->assertJsonPath('text', 'Original');
+        $response->assertJsonPath('model', [
+            'id'         => $mapText->id,
+            'floor_id'   => $mapText->floor_id,
+            'lat'        => -100,
+            'lng'        => 100,
+            'text'       => 'Original',
+            'color'      => $mapText->color,
+            'font_size'  => $mapText->font_size,
+            'align'      => $mapText->align->value,
+            'background' => $mapText->background,
+            'rotation'   => $mapText->rotation,
+        ]);
         $response->assertJsonPath('model_data.coordinates.split_floors.lat', -100);
         $response->assertJsonPath('model_data.coordinates.split_floors.floor_id', $mapText->floor_id);
     }

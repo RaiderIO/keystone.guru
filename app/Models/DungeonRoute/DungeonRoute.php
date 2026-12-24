@@ -873,14 +873,18 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     public function mapContextMapTexts(CoordinatesServiceInterface $coordinatesService, bool $useFacade): Collection
     {
         /** @var Collection<int, MapText> $mapTexts */
-        $mapTexts = $this->mapTexts()->with(['floor'])->get();
+        $mapTexts       = $this->mapTexts()->with(['floor'])->get();
+        $mappingVersion = $this->getMappingVersionOrFail();
 
-        if ($this->getMappingVersionOrFail()->facade_enabled && $useFacade) {
-            foreach ($mapTexts as $mapText) {
-                $mapText->setLatLng(
-                    $coordinatesService->convertMapLocationToFacadeMapLocation($this->getMappingVersionOrFail(), $mapText->getLatLng()),
-                );
+        foreach ($mapTexts as $mapText) {
+            if ($mappingVersion->facade_enabled && $useFacade) {
+                $facadeLatLng = $coordinatesService->convertMapLocationToFacadeMapLocation($mappingVersion, $mapText->getLatLng());
+
+                $mapText->setLatLng($facadeLatLng);
+                $mapText->setRelation('floor', $facadeLatLng->getFloor());
             }
+
+            $mapText->addFontScale($coordinatesService, $mappingVersion);
         }
 
         return $mapTexts;
