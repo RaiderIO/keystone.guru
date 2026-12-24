@@ -28,36 +28,60 @@ export class MapTextChangedHandler extends ModelChangedHandler {
 
         console.log(`MapTextChangedHandler::onReceive:`, shouldHandle, e);
         if (shouldHandle) {
-            let self = this;
-            let mapTextMapObjectGroup = this.echo.map.mapObjectGroupManager.getMapTextMapObjectGroup()!;
-
-            this.invalidateRequests(e.model.id);
-            let requestId = this._latestRequestIdByModelId[e.model.id];
-
-            // The broadcast carries neither text nor coordinates: a long text exceeds Reverb's message size cap
-            $.ajax({
-                type: 'GET',
-                url: `/ajax/${getState().getMapContext().getPublicKey()}/maptext/${e.model.id}`,
-                dataType: 'json',
-                success: function (json) {
-                    // A newer changed or deleted event for this text arrived while this request
-                    // was in flight - let that one win instead.
-                    if (self._latestRequestIdByModelId[e.model.id] !== requestId) {
-                        return;
-                    }
-
-                    e.model_data = json.model_data;
-
-                    // Apply the correct coordinates for our choice of facade
-                    let coordinates = self._getCorrectLatLngFromEvent(e);
-                    e.model = $.extend({}, e.model, {text: json.text}, coordinates === false ? {} : coordinates);
-
-                    let mapObject = mapTextMapObjectGroup.loadMapObject(e.model, null, e.user);
-                    mapTextMapObjectGroup.setMapObjectVisibility(mapObject, mapObject.shouldBeVisible());
-                }
-            });
+            this._fetch(e.model.id, e.user);
         }
 
         return shouldHandle;
+    }
+
+    /**
+     * The broadcast carries no text: a long one exceeds Reverb's message size cap. The whole text is fetched, so that
+     * its parts always belong together.
+     * @protected
+     */
+    _fetch(modelId: number, user: ModelChangedPayload['user']): void {
+        let self = this;
+        let mapTextMapObjectGroup = this.echo.map.mapObjectGroupManager.getMapTextMapObjectGroup()!;
+        let mapTextAtRequest = mapTextMapObjectGroup.findMapObjectById(modelId);
+        let saveSequence = mapTextAtRequest?._saveSequence;
+
+        this.invalidateRequests(modelId);
+        let requestId = this._latestRequestIdByModelId[modelId];
+
+        $.ajax({
+            type: 'GET',
+            url: `/ajax/${getState().getMapContext().getPublicKey()}/maptext/${modelId}`,
+            dataType: 'json',
+            success: function (json) {
+                // A newer changed or deleted event for this text arrived while this request
+                // was in flight - let that one win instead.
+                if (self._latestRequestIdByModelId[modelId] !== requestId) {
+                    return;
+                }
+
+                let mapText = mapTextMapObjectGroup.findMapObjectById(modelId);
+                // Deleted here, of which the event has yet to arrive
+                if (mapTextAtRequest !== null && mapText === null) {
+                    return;
+                }
+
+                // The answer may predate a save of our own, which only a new answer tells
+                if (mapText !== null && (mapText.isSaving() || mapText._saveSequence !== saveSequence)) {
+                    mapText.afterSaving(() => {
+                        if (self._latestRequestIdByModelId[modelId] === requestId) {
+                            self._fetch(modelId, user);
+                        }
+                    });
+                    return;
+                }
+
+                // Apply the correct coordinates for our choice of facade
+                let coordinates = self._getCorrectLatLngFromEvent(json);
+                let model = $.extend({}, json.model, coordinates === false ? {} : coordinates);
+
+                let mapObject = mapTextMapObjectGroup.loadMapObject(model, null, user);
+                mapTextMapObjectGroup.setMapObjectVisibility(mapObject, mapObject.shouldBeVisible());
+            }
+        });
     }
 }
