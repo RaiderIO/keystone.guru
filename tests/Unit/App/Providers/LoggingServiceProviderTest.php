@@ -9,15 +9,20 @@ use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
 use Illuminate\Container\Container;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\File;
+use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Finder\Finder;
+use Tests\Fixtures\Traits\CreatesApplicationDirectory;
 use Tests\TestCases\PublicTestCase;
 
 #[Group('Providers')]
 #[Group('LoggingServiceProvider')]
 class LoggingServiceProviderTest extends PublicTestCase
 {
+    use CreatesApplicationDirectory;
+
     private const string LOGGING_INTERFACE_PATTERN = '/^App\\\\(?:\w+\\\\)+Logging\\\\\w+LoggingInterface$/';
 
     #[Test]
@@ -140,22 +145,108 @@ class LoggingServiceProviderTest extends PublicTestCase
         }
     }
 
-    /**
-     * @param  array<int, string> $relativeAppFilePaths
-     * @return string             The base path of an application whose app directory holds the given empty files
-     */
-    private function createBasePath(array $relativeAppFilePaths): string
+    #[Test]
+    public function register_givenManifest_bindsTheListOfTheManifest(): void
     {
-        $basePath = sprintf('%s/logging-service-provider-test-%s', sys_get_temp_dir(), uniqid());
+        // Arrange
+        $testApplication = Container::getInstance();
+        $basePath        = $this->createBasePath(
+            ['Jobs/Logging/OnDiskLoggingInterface.php'],
+            sprintf('<?php return %s;', var_export([
+                PatreonServiceLoggingInterface::class,
+                'App\Jobs\Logging\RemovedLoggingInterface',
+            ], true)),
+        );
 
-        foreach ($relativeAppFilePaths as $relativeAppFilePath) {
-            $filePath = sprintf('%s/app/%s', $basePath, $relativeAppFilePath);
+        try {
+            $application = $this->createWebApplication($basePath);
 
-            File::ensureDirectoryExists(dirname($filePath));
-            touch($filePath);
+            // Act
+            (new LoggingServiceProvider($application))->register();
+
+            // Assert
+            self::assertSame(
+                [PatreonServiceLoggingInterface::class, 'App\Jobs\Logging\RemovedLoggingInterface'],
+                $this->getBoundLoggingInterfaces($application),
+            );
+        } finally {
+            Container::setInstance($testApplication);
+            File::deleteDirectory($basePath);
         }
+    }
 
-        return $basePath;
+    #[Test]
+    public function register_givenManifestInConsoleProcess_bindsTheInterfacesOnDisk(): void
+    {
+        // Arrange
+        $testApplication = Container::getInstance();
+        $basePath        = $this->createBasePath(
+            ['Jobs/Logging/OnDiskLoggingInterface.php'],
+            "<?php return ['App\\\\Jobs\\\\Logging\\\\RemovedLoggingInterface'];",
+        );
+
+        try {
+            $application = new Application($basePath);
+
+            // Act
+            (new LoggingServiceProvider($application))->register();
+
+            // Assert
+            self::assertTrue($application->runningInConsole());
+            self::assertSame(
+                ['App\Jobs\Logging\OnDiskLoggingInterface'],
+                $this->getBoundLoggingInterfaces($application),
+            );
+        } finally {
+            Container::setInstance($testApplication);
+            File::deleteDirectory($basePath);
+        }
+    }
+
+    #[Test]
+    #[DataProvider('unusableManifestProvider')]
+    public function register_givenUnusableManifest_bindsTheInterfacesOnDisk(string $manifest): void
+    {
+        // Arrange
+        $testApplication = Container::getInstance();
+        $basePath        = $this->createBasePath(['Jobs/Logging/OnDiskLoggingInterface.php'], $manifest);
+
+        try {
+            $application = $this->createWebApplication($basePath);
+
+            // Act
+            (new LoggingServiceProvider($application))->register();
+
+            // Assert
+            self::assertSame(
+                ['App\Jobs\Logging\OnDiskLoggingInterface'],
+                $this->getBoundLoggingInterfaces($application),
+            );
+        } finally {
+            Container::setInstance($testApplication);
+            File::deleteDirectory($basePath);
+        }
+    }
+
+    /** @return array<string, array{string}> */
+    public static function unusableManifestProvider(): array
+    {
+        return [
+            'empty file'   => [''],
+            'half written' => ["<?php return array (\n  0 => 'App\\\\Jobs"],
+            'empty list'   => ['<?php return [];'],
+        ];
+    }
+
+    private function createWebApplication(string $basePath): Application
+    {
+        return new class($basePath) extends Application {
+            #[Override]
+            public function runningInConsole(): bool
+            {
+                return false;
+            }
+        };
     }
 
     /**
