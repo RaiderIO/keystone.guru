@@ -20,4 +20,14 @@ readonly class KeyLevelCoverageSegment
         public bool          $isFallback = false,
     ) {
     }
+
+    /**
+     * The part of this segment that is in $levels, null when there is none.
+     */
+    public function intersect(KeyLevelRange $levels): ?KeyLevelCoverageSegment
+    {
+        $intersection = $this->levels->intersect($levels);
+
+        return $intersection === null ? null : new KeyLevelCoverageSegment($intersection, $this->dungeonRoute, $this->isFallback);
+    }
 }

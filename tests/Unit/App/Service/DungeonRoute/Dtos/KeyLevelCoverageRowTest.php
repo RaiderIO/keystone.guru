@@ -39,7 +39,7 @@ final class KeyLevelCoverageRowTest extends PublicTestCase
             $segment->levels->min,
             $segment->levels->max,
         ))->all());
-        $this->assertSame($covered !== [], $row->hasRoute());
+        $this->assertSame($expected !== ['gap 2-20'], $row->hasRoute());
     }
 
     /**
@@ -48,12 +48,27 @@ final class KeyLevelCoverageRowTest extends PublicTestCase
     public static function fromCoveredProvider(): array
     {
         return [
-            'nothing covered'        => [[], ['gap 2-20']],
-            'everything covered'     => [[[2, 20]], ['route 2-20']],
-            'before, between, after' => [[[4, 9], [12, 15]], ['gap 2-3', 'route 4-9', 'gap 10-11', 'route 12-15', 'gap 16-20']],
-            'routes next to another' => [[[2, 9], [10, 20]], ['route 2-9', 'route 10-20']],
-            'gap of a single level'  => [[[2, 9], [11, 20]], ['route 2-9', 'gap 10-10', 'route 11-20']],
-            'highest levels first'   => [[[11, 20], [2, 9]], ['route 2-9', 'gap 10-10', 'route 11-20']],
+            'nothing covered'         => [[], ['gap 2-20']],
+            'everything covered'      => [[[2, 20]], ['route 2-20']],
+            'before, between, after'  => [[[4, 9], [12, 15]], ['gap 2-3', 'route 4-9', 'gap 10-11', 'route 12-15', 'gap 16-20']],
+            'routes next to another'  => [[[2, 9], [10, 20]], ['route 2-9', 'route 10-20']],
+            'gap of a single level'   => [[[2, 9], [11, 20]], ['route 2-9', 'gap 10-10', 'route 11-20']],
+            'partly outside the axis' => [[[1, 4], [18, 30]], ['route 2-4', 'gap 5-17', 'route 18-20']],
+            'wholly outside the axis' => [[[26, 30]], ['gap 2-20']],
+            'highest levels first'    => [[[11, 20], [2, 9]], ['route 2-9', 'gap 10-10', 'route 11-20']],
         ];
+    }
+
+    #[Test]
+    public function fromCovered_givenHiddenLevelsOutsideTheAxis_returnsOnlyThoseOnIt(): void
+    {
+        // Arrange
+        $hiddenLevels = collect([new KeyLevelRange(18, 30), new KeyLevelRange(26, 30)]);
+
+        // Act
+        $row = KeyLevelCoverageRow::fromCovered(new Dungeon(), new KeyLevelRange(2, 20), collect(), 3, $hiddenLevels);
+
+        // Assert
+        $this->assertSame(['+18 – +20'], $row->hiddenLevels->map(static fn(KeyLevelRange $range): string => $range->getLabel())->all());
     }
 }

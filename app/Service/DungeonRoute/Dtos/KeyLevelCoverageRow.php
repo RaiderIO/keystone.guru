@@ -30,7 +30,7 @@ readonly class KeyLevelCoverageRow
     }
 
     /**
-     * Adds a segment for every range of $levels that no route covers.
+     * Cuts everything to $levels, and adds a segment for every range of them that no route covers.
      *
      * @param Collection<int, KeyLevelCoverageSegment> $covered      Must not overlap
      * @param Collection<int, KeyLevelRange>           $hiddenLevels
@@ -42,6 +42,15 @@ readonly class KeyLevelCoverageRow
         int           $dungeonRouteCount,
         Collection    $hiddenLevels,
     ): self {
+        $covered = $covered
+            ->map(static fn(KeyLevelCoverageSegment $segment): ?KeyLevelCoverageSegment => $segment->intersect($levels))
+            ->filter()
+            ->values();
+        $hiddenLevels = $hiddenLevels
+            ->map(static fn(KeyLevelRange $hidden): ?KeyLevelRange => $hidden->intersect($levels))
+            ->filter()
+            ->values();
+
         $gaps = [$levels];
         foreach ($covered as $segment) {
             $gaps = array_merge(...array_map(
