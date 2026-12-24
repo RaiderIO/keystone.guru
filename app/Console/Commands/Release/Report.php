@@ -126,6 +126,12 @@ class Report extends Command
             $this->getDiscordEmbeds($githubRelease, $previousGithubRelease),
         );
 
+        if ($result === null) {
+            $this->warn('Discord did not answer, so the release announcement may have arrived; check the channel before running this command again!');
+
+            return;
+        }
+
         if (!$result) {
             $this->warn('Discord did not accept the release announcement; run this command again to retry!');
 
@@ -227,12 +233,12 @@ class Report extends Command
             'newRouteUrl' => $this->publicRoute('dungeonroute.new'),
             'patreonUrl'  => 'https://www.patreon.com/keystoneguru',
         ])->render());
-        $footerLength = strlen($footer);
+        $footerLength = mb_strlen($footer);
 
         // Subtract additional characters to account for the strings added below, to make sure the footer doesn't get cut into
-        $bodyLength          = strlen($body);
-        $truncatedBody       = substr($body, 0, self::DISCORD_EMBED_DESCRIPTION_LIMIT - 50 - $footerLength);
-        $truncatedBodyLength = strlen($truncatedBody);
+        $bodyLength          = mb_strlen($body);
+        $truncatedBody       = mb_substr($body, 0, self::DISCORD_EMBED_DESCRIPTION_LIMIT - 50 - $footerLength);
+        $truncatedBodyLength = mb_strlen($truncatedBody);
 
         if ($bodyLength !== $truncatedBodyLength) {
             $description = sprintf("%s (%d more) \n\n %s", $truncatedBody, $bodyLength - $truncatedBodyLength, $footer);

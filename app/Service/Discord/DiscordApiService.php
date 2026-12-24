@@ -14,6 +14,9 @@ class DiscordApiService implements DiscordApiServiceInterface
 {
     private const int LOGGED_BODY_LENGTH = 500;
 
+    /** The cURL errors that can follow after Discord has received the whole post */
+    private const array UNANSWERED_CURL_ERRORS = [CURLE_OPERATION_TIMEDOUT, CURLE_GOT_NOTHING, CURLE_RECV_ERROR];
+
     /**
      * @param Client $client Guzzle rather than the Http facade: Telescope and Sentry record the URL of every facade
      *                       request, and a webhook's URL is its credential
@@ -27,7 +30,7 @@ class DiscordApiService implements DiscordApiServiceInterface
     /**
      * @param array<int, array<string, mixed>> $embeds
      */
-    public function sendMessage(string $webhookUrl, string $message, ?string $username = null, array $embeds = []): bool
+    public function sendMessage(string $webhookUrl, string $message, ?string $username = null, array $embeds = []): ?bool
     {
         $payload = ['content' => $message];
         if ($username !== null) {
@@ -43,7 +46,7 @@ class DiscordApiService implements DiscordApiServiceInterface
     /**
      * @param array<int, array<string, mixed>> $embeds
      */
-    public function sendEmbeds(string $webhookUrl, array $embeds): bool
+    public function sendEmbeds(string $webhookUrl, array $embeds): ?bool
     {
         return $this->post($webhookUrl, ['embeds' => $embeds]);
     }
@@ -51,7 +54,7 @@ class DiscordApiService implements DiscordApiServiceInterface
     /**
      * @param array<string, mixed> $payload
      */
-    private function post(string $webhookUrl, array $payload): bool
+    private function post(string $webhookUrl, array $payload): ?bool
     {
         if ($webhookUrl === '') {
             $this->log->postWithoutWebhookUrl();
@@ -65,10 +68,11 @@ class DiscordApiService implements DiscordApiServiceInterface
                 RequestOptions::HTTP_ERRORS => false,
             ]);
         } catch (GuzzleException|InvalidArgumentException $e) {
+            $context = $this->getTransportContext($e);
             // The exception's own message quotes the webhook URL
-            $this->log->postFailed(exceptionClass: $e::class, transportError: $this->getTransportError($e));
+            $this->log->postFailed(exceptionClass: $e::class, transportError: $context['error'] ?? null);
 
-            return false;
+            return in_array($context['errno'] ?? null, self::UNANSWERED_CURL_ERRORS, true) ? null : false;
         }
 
         $status = $response->getStatusCode();
@@ -84,12 +88,11 @@ class DiscordApiService implements DiscordApiServiceInterface
         return true;
     }
 
-    private function getTransportError(GuzzleException|InvalidArgumentException $e): ?string
+    /**
+     * @return array<string, mixed>
+     */
+    private function getTransportContext(GuzzleException|InvalidArgumentException $e): array
     {
-        if (!$e instanceof ConnectException && !$e instanceof RequestException) {
-            return null;
-        }
-
-        return $e->getHandlerContext()['error'] ?? null;
+        return $e instanceof ConnectException || $e instanceof RequestException ? $e->getHandlerContext() : [];
     }
 }

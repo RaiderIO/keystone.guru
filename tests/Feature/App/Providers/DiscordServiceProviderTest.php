@@ -4,7 +4,11 @@ namespace Tests\Feature\App\Providers;
 
 use App\Service\Discord\DiscordApiService;
 use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\Psr7\Response;
 use MarvinLabs\DiscordLogger\Contracts\DiscordWebHook;
+use MarvinLabs\DiscordLogger\Discord\Exceptions\MessageCouldNotBeSent;
+use MarvinLabs\DiscordLogger\Discord\Message;
 use MarvinLabs\DiscordLogger\ServiceProvider as DiscordLoggerServiceProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -17,7 +21,7 @@ final class DiscordServiceProviderTest extends PublicTestCase
     private const string WEBHOOK_URL = 'https://discord.example/api/webhooks/1/webhook-token';
 
     #[Test]
-    public function register_givenLoggerPackageRegistersAgain_returnsWebHookWithTimeouts(): void
+    public function register_givenLoggerPackageRegistersAgain_returnsWebHookWithClientOptions(): void
     {
         // Arrange - the package's provider binding after ours is the order that overwrites a plain bind()
         $this->app->register(DiscordLoggerServiceProvider::class, true);
@@ -27,17 +31,37 @@ final class DiscordServiceProviderTest extends PublicTestCase
 
         // Assert
         self::assertSame(self::WEBHOOK_URL, $webHook->getUrl());
-        $this->assertHasTimeouts($this->readClient($webHook, 'http'));
+        $this->assertHasClientOptions($this->readClient($webHook, 'http'));
     }
 
     #[Test]
-    public function register_givenDiscordApiService_returnsServiceWithTimeouts(): void
+    public function register_givenDiscordApiService_returnsServiceWithClientOptions(): void
     {
         // Act
         $service = $this->app->make(DiscordApiService::class);
 
         // Assert
-        $this->assertHasTimeouts($this->readClient($service, 'client'));
+        $this->assertHasClientOptions($this->readClient($service, 'client'));
+    }
+
+    #[Test]
+    public function register_givenDiscordRedirectsTheLoggerPackage_throwsMessageCouldNotBeSent(): void
+    {
+        // Act
+        $failure = $this->sendThroughLoggerPackage(new Response(302, ['Location' => 'https://discord.example/elsewhere']));
+
+        // Assert
+        self::assertSame('Discord answered with a redirect (302)', $failure?->getPrevious()?->getMessage());
+    }
+
+    #[Test]
+    public function register_givenDiscordAcceptsTheLoggerPackage_sendsTheMessage(): void
+    {
+        // Act
+        $failure = $this->sendThroughLoggerPackage(new Response(204));
+
+        // Assert
+        self::assertNull($failure);
     }
 
     #[Test]
@@ -47,10 +71,25 @@ final class DiscordServiceProviderTest extends PublicTestCase
         self::assertFalse($this->app->bound(Client::class));
     }
 
-    private function assertHasTimeouts(Client $client): void
+    private function sendThroughLoggerPackage(Response $answer): ?MessageCouldNotBeSent
+    {
+        $webHook = $this->app->make(DiscordWebHook::class, ['url' => self::WEBHOOK_URL]);
+        $this->readClient($webHook, 'http')->getConfig('handler')->setHandler(new MockHandler([$answer]));
+
+        try {
+            $webHook->send(Message::make('Something broke'));
+        } catch (MessageCouldNotBeSent $e) {
+            return $e;
+        }
+
+        return null;
+    }
+
+    private function assertHasClientOptions(Client $client): void
     {
         self::assertSame(2, $client->getConfig('connect_timeout'));
         self::assertSame(5, $client->getConfig('timeout'));
+        self::assertFalse($client->getConfig('allow_redirects'));
     }
 
     private function readClient(object $owner, string $property): Client

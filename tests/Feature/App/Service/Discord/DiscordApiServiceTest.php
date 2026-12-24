@@ -7,6 +7,7 @@ use App\Service\Discord\DiscordApiServiceInterface;
 use App\Service\Discord\Logging\DiscordApiServiceLoggingInterface;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Request;
@@ -96,6 +97,7 @@ final class DiscordApiServiceTest extends PublicTestCase
     public static function rejectedStatuses(): array
     {
         return [
+            'redirect'     => [302],
             'bad request'  => [400],
             'rate limited' => [429],
             'server error' => [503],
@@ -140,7 +142,7 @@ final class DiscordApiServiceTest extends PublicTestCase
     }
 
     #[Test]
-    public function sendEmbeds_givenDiscordDoesNotAnswer_returnsFalseWithinTheTimeout(): void
+    public function sendEmbeds_givenDiscordDoesNotAnswer_returnsNullWithinTheTimeout(): void
     {
         // Arrange
         config(['keystoneguru.webhook.discord.timeout' => 0.3]);
@@ -153,9 +155,39 @@ final class DiscordApiServiceTest extends PublicTestCase
         $elapsed   = microtime(true) - $startedAt;
 
         // Assert
-        self::assertFalse($result);
+        self::assertNull($result);
         self::assertGreaterThanOrEqual(0.3, $elapsed, 'The post must have waited for Discord.');
         self::assertLessThan(1.5, $elapsed);
+    }
+
+    #[Test]
+    #[DataProvider('lostAnswers')]
+    public function sendEmbeds_givenAnswerIsLost_returnsNull(int $curlError): void
+    {
+        // Arrange
+        $service = $this->createService(new RequestException(
+            'The answer was lost',
+            new Request('POST', self::WEBHOOK_URL),
+            handlerContext: ['errno' => $curlError, 'error' => 'The answer was lost'],
+        ));
+
+        // Act
+        $result = $service->sendEmbeds(self::WEBHOOK_URL, [['title' => 'An embed']]);
+
+        // Assert
+        self::assertNull($result);
+        self::assertSame(['postFailed'], $this->events->names());
+    }
+
+    /**
+     * @return array<string, array{int}>
+     */
+    public static function lostAnswers(): array
+    {
+        return [
+            'empty reply'      => [CURLE_GOT_NOTHING],
+            'connection reset' => [CURLE_RECV_ERROR],
+        ];
     }
 
     private function createService(Response|Throwable $answer): DiscordApiService
