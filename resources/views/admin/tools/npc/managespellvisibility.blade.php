@@ -74,14 +74,14 @@ use Illuminate\Support\Collection;
             </h4>
             <?php
                 $sortedNpcSpells = $npc->npcSpells->sortBy(function(NpcSpell $npcSpell) use($spells) {
-                    /** @var Spell $spell */
+                    /** @var Spell|null $spell */
                     $spell = $spells->get($npcSpell->spell_id);
-                    return __($spell->name);
+                    return $spell === null ? (string)$npcSpell->spell_id : __($spell->name);
                 })->values();
                 ?>
             @foreach($sortedNpcSpells as $npcSpell)
                     <?php
-                    /** @var Spell $spell */
+                    /** @var Spell|null $spell */
                     $spell = $spells->get($npcSpell->spell_id);
                     ?>
                 <div class="row">
