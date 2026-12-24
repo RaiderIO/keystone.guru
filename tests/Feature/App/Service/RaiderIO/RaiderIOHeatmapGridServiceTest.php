@@ -56,13 +56,12 @@ final class RaiderIOHeatmapGridServiceTest extends PublicTestCase
     public function getGrid_givenSameUrlAfterTheTtl_asksRaiderIOAgain(): void
     {
         // Arrange
-        config(['keystoneguru.cache.raiderio_heatmap_grid.ttl' => '15 minutes']);
         Http::fake(['*' => Http::response(self::GRID)]);
         $service = $this->makeService();
 
         // Act
         $service->getGrid(self::URL, $this->makeDungeon());
-        $this->travel(16)->minutes();
+        $this->travel(6)->minutes();
         $service->getGrid(self::URL, $this->makeDungeon());
 
         // Assert

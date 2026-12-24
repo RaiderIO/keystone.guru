@@ -136,9 +136,9 @@ return [
         'raider_io_team' => [
             'ttl' => '1 hour',
         ],
-        // Raider.IO lets its own edge serve an answer for 6 hours, so this adds little to how old a heatmap can be
+        // Raider.IO caches its answers itself, for up to 6 hours; this only saves repeated requests to it
         'raiderio_heatmap_grid' => [
-            'ttl' => '15 minutes',
+            'ttl' => '5 minutes',
         ],
         'mdt_export_strings' => [
             'ttl' => 1800, // 30 minutes
