@@ -8,6 +8,8 @@ export interface MapTextStyle {
     text: string;
     color: string;
     font_size: number;
+    /** What the server says the font size is to be multiplied by on the floor shown */
+    font_scale?: number;
     align: MapTextAlign;
     background: boolean;
     rotation: number | null;
@@ -65,7 +67,7 @@ export function renderMapTextLabel(label: HTMLElement, style: MapTextStyle): voi
         style.background ? 'map_text_label_background' : (isColorDark(style.color) ? 'map_text_label_halo_light' : 'map_text_label_halo_dark'),
     ].join(' ');
     label.style.color = style.color;
-    label.style.fontSize = `${style.font_size}px`;
+    label.style.fontSize = `${style.font_size * (style.font_scale ?? 1)}px`;
     // CSS turns clockwise
     label.style.setProperty('--map-text-rotation', `${-(style.rotation ?? 0)}deg`);
     label.textContent = style.text;

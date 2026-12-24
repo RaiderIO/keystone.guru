@@ -3,7 +3,6 @@
 namespace App\Http\Requests\MapText;
 
 use App\Http\Requests\Traits\StoresDungeonRouteMapObject;
-use App\Logic\Utils\HtmlSanitizer;
 use App\Models\DungeonRoute\DungeonRouteLimitType;
 use App\Models\MapText;
 use App\Models\MapTextAlign;
@@ -14,27 +13,18 @@ class MapTextFormRequest extends FormRequest
 {
     use StoresDungeonRouteMapObject;
 
-    /**
-     * A text that consists of tags only has nothing left once it is stored, so the rules must see it without them.
-     */
-    protected function prepareForValidation(): void
-    {
-        $text = $this->input('text');
-        if (is_string($text)) {
-            $this->merge(['text' => trim(new HtmlSanitizer()->stripAllTags($text) ?? '')]);
-        }
-    }
-
     /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
             'floor_id' => [
                 'required',
+                'integer',
                 $this->getDungeonRouteFloorExistsRule(),
             ],
-            'lat'  => 'required|numeric',
-            'lng'  => 'required|numeric',
+            // Generous: the map is 256 by 384, and nothing stops a text from starting next to it
+            'lat'  => 'required|numeric|between:-1024,1024',
+            'lng'  => 'required|numeric|between:-1024,1024',
             'text' => [
                 'required',
                 'string',

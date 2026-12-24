@@ -3,6 +3,7 @@
 namespace Tests\Feature\Controller\DungeonRoute;
 
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\MapText;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
@@ -57,6 +58,40 @@ final class DungeonRoutePreviewTest extends PublicTestCase
             $this->assertNotFalse($wrapperOpensAt, 'The preview page must render a .wrapper - without it #map has no height and the thumbnail renders blank.');
             $this->assertNotFalse($mapOpensAt, 'The preview page must render #map.');
             $this->assertLessThan($mapOpensAt, $wrapperOpensAt, 'The .wrapper must enclose #map, not follow it.');
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function preview_givenAMapTextWithMarkup_onlyHasItAsEscapedJson(): void
+    {
+        // Arrange
+        config(['keystoneguru.thumbnail.preview_secret' => self::PREVIEW_SECRET]);
+
+        [$dungeon, $mappingVersion] = $this->findDungeon();
+
+        $dungeonRoute = DungeonRoute::factory()->create([
+            'dungeon_id'         => $dungeon->id,
+            'mapping_version_id' => $mappingVersion->id,
+        ]);
+
+        try {
+            MapText::factory()->create(['dungeon_route_id' => $dungeonRoute->id, 'text' => '</script><b>pull</b> <-- left']);
+
+            // Act
+            $response = $this->get(route('dungeonroute.preview', [
+                'dungeon'      => $dungeon,
+                'dungeonroute' => $dungeonRoute->public_key,
+                'title'        => $dungeonRoute->getTitleSlug(),
+                'floorIndex'   => $dungeon->floors()->active()->firstOrFail()->index,
+                'secret'       => self::PREVIEW_SECRET,
+            ]));
+
+            // Assert
+            $response->assertOk();
+            $response->assertSee('\u003Cb\u003Epull\u003C\/b\u003E \u003C-- left', false);
+            $response->assertDontSee('<b>pull', false);
         } finally {
             $dungeonRoute->delete();
         }

@@ -31,6 +31,12 @@ interface CoordinatesServiceInterface
     ): LatLng;
 
     /**
+     * How many times larger the facade draws the surroundings of a location than the location's own floor does. 1 when
+     * the location has no other place on the facade.
+     */
+    public function getFacadeScale(MappingVersion $mappingVersion, LatLng $latLng): float;
+
+    /**
      * Rewrites the vertices_json of $hasVertices in place with its vertices converted onto the facade. Leaves
      * $hasVertices untouched when $mappingVersion has no facade enabled. A vertex outside every floor union, such as
      * one already on the facade floor, keeps its location and floor.

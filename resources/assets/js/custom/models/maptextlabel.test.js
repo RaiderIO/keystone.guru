@@ -36,6 +36,10 @@ describe('renderMapTextLabel', () => {
         expect(label.style.getPropertyValue('--map-text-rotation')).toBe('-30deg');
     });
 
+    it('renderMapTextLabel_givenAFontScale_multipliesTheFontSizeByIt', () => {
+        expect(render({font_size: 24, font_scale: 2.5}).style.fontSize).toBe('60px');
+    });
+
     it.each([
         ['#ffffff', false, 'map_text_label_halo_dark'],
         ['#101040', false, 'map_text_label_halo_light'],

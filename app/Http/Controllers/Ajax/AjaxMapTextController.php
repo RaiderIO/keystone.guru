@@ -8,6 +8,7 @@ use App\Events\Models\ModelChangedEvent;
 use App\Exceptions\Model\ModelNotPersistedException;
 use App\Http\Requests\MapText\MapTextFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Mapping\MappingVersion;
 use App\Models\MapText;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -47,14 +48,14 @@ class AjaxMapTextController extends AjaxMappingModelBaseController
     }
 
     /**
-     * What the changed event of a map text leaves out: clients fetch it here on receiving the event.
+     * The changed event of a map text leaves its text out: clients fetch the whole text here on receiving the event.
      *
      * @return array<string, mixed>
      */
     public function show(CoordinatesServiceInterface $coordinatesService, DungeonRoute $dungeonRoute, MapText $mapText): array
     {
         return [
-            'text'       => $mapText->text,
+            'model'      => $mapText,
             'model_data' => $mapText->getCoordinatesData($coordinatesService),
         ];
     }
@@ -98,6 +99,18 @@ class AjaxMapTextController extends AjaxMappingModelBaseController
         }
 
         return $result;
+    }
+
+    /**
+     * @param MapText $model
+     */
+    #[Override]
+    protected function addFacadeAttributes(
+        CoordinatesServiceInterface $coordinatesService,
+        MappingVersion              $mappingVersion,
+        Model                       $model,
+    ): void {
+        $model->addFontScale($coordinatesService, $mappingVersion);
     }
 
     #[Override]
