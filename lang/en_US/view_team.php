@@ -14,7 +14,7 @@ return [
             'refresh_invite_link_title'                  => 'Refresh invite link',
             'ad_free_giveaway_description_not_available' => 'Subscribing to :patreon allows you to give away up to :max ad-free experiences to Keystone.guru to any team member.',
             'ad_free_giveaway_description_available'     => 'Thank you for subscribing to Keystone.guru\'s :patreon! You can give away :current more ad-free experiences to Keystone.guru to any team member.',
-            'ad_free_giveaway_pauses'                    => 'A giveaway pauses when your subscription ends. It comes back when your subscription includes ad-free giveaways again, unless somebody else gave the team member ad-free in the meantime.',
+            'ad_free_giveaway_pauses'                    => 'A giveaway pauses when your linked Patreon subscription no longer includes it. It comes back when it does again, unless somebody else gave the team member ad-free in the meantime or they left the team.',
         ],
         'overview' => [
             'title'   => 'Overview',
