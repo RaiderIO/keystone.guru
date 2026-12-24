@@ -3,13 +3,13 @@
 namespace App\Console\Commands\Localization;
 
 use App\Console\Commands\Traits\ReadsAuthorizationCredentials;
+use App\Service\RemoteApi\Exceptions\RemoteApiException;
+use App\Service\RemoteApi\RemoteApiClient;
 use App\Service\Translation\Dtos\TranslationSuggestionCursor;
 use App\Service\Translation\TranslationCatalogServiceInterface;
 use Illuminate\Console\Command;
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -88,7 +88,7 @@ class PullTranslationSuggestions extends Command
         }
 
         $afterId = $cursor->id ?? 0;
-        $fetched = $this->fetchSuggestions($baseUrl, $authorization, $project, $afterId);
+        $fetched = $this->fetchSuggestions(new RemoteApiClient($baseUrl, $authorization), $project, $afterId);
         if ($fetched === null) {
             $this->error('No lang files were written');
 
@@ -190,32 +190,26 @@ class PullTranslationSuggestions extends Command
      *                                                        suggestion after the cursor in ascending id order, or
      *                                                        null (after printing why) when a page could not be fetched.
      */
-    private function fetchSuggestions(string $baseUrl, string $authorization, string $project, int $cursor): ?array
+    private function fetchSuggestions(RemoteApiClient $client, string $project, int $cursor): ?array
     {
-        $url         = sprintf('%s/api/v1/translation-suggestions', $baseUrl);
+        $path        = 'api/v1/translation-suggestions';
+        $url         = $client->url($path);
         $deployment  = null;
         $suggestions = [];
 
         for ($page = 0; $page < self::MAX_PAGES; $page++) {
             try {
-                $response = Http::withHeaders(['Authorization' => $authorization])
-                    ->acceptJson()
-                    ->timeout(120)
-                    ->get($url, ['project' => $project, 'after_id' => $cursor]);
-            } catch (ConnectionException $exception) {
-                $this->error(sprintf('The suggestions could not be fetched from %s: %s', $url, $exception->getMessage()));
+                $body = $client->get($path, ['project' => $project, 'after_id' => $cursor]);
+            } catch (RemoteApiException $exception) {
+                $this->error($exception->isConnectionFailure()
+                    ? sprintf('The suggestions could not be fetched from %s: %s', $url, $exception->getMessage())
+                    : sprintf('The suggestions could not be fetched from %s (HTTP %d)', $url, $exception->status));
 
                 return null;
             }
 
-            $data = $response->json('data');
-            if (!$response->successful() || !is_array($data)) {
-                $this->error(sprintf('The suggestions could not be fetched from %s (HTTP %d)', $url, $response->status()));
-
-                return null;
-            }
-
-            $pageDeployment = $response->json('deployment');
+            $data           = $body['data'];
+            $pageDeployment = $body['deployment'] ?? null;
             if (!is_string($pageDeployment) || $pageDeployment === '' || ($deployment !== null && $pageDeployment !== $deployment)) {
                 $this->error(sprintf('%s did not answer which deployment it is, or answered another one than on its first page', $url));
 
