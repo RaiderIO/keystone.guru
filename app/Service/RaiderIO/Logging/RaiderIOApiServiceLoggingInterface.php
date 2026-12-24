@@ -9,6 +9,7 @@ use Monolog\Level;
 /**
  * @method void getHeatmapDataStart(string $url)
  * @method void getHeatmapDataInvalidResponse(string $dungeonName, string $url, string $response)
+ * @method void getHeatmapDataRequestFailed(string $url, string $message)
  * @method void getHeatmapDataEnd()
  * @method void searchAdvancedRunsStart(string $url)
  * @method void searchAdvancedRunsInvalidResponse(string $url, string $response)
@@ -23,6 +24,7 @@ use Monolog\Level;
 #[LogEvent('getHeatmapDataStart')]
 // Debug only: invalid responses flood the logs, and the caller throws right after.
 #[LogEvent('getHeatmapDataInvalidResponse', Level::Debug)]
+#[LogEvent('getHeatmapDataRequestFailed', Level::Warning)]
 #[LogEvent('getHeatmapDataEnd')]
 #[LogEvent('searchAdvancedRunsStart')]
 // A single bad response from Raider.IO - typically a Cloudflare 5xx page - is transient and

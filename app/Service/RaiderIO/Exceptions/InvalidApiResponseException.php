@@ -3,12 +3,8 @@
 namespace App\Service\RaiderIO\Exceptions;
 
 use Exception;
-use Illuminate\Contracts\Support\Arrayable;
 
-/**
- * @implements Arrayable<string, mixed>
- */
-class InvalidApiResponseException extends Exception implements Arrayable
+class InvalidApiResponseException extends Exception
 {
     public function __construct(
         string                  $message = '',
@@ -26,14 +22,5 @@ class InvalidApiResponseException extends Exception implements Arrayable
     public function getResponse(): string
     {
         return $this->response;
-    }
-
-    public function toArray(): array
-    {
-        return array_filter([
-            'message'  => $this->getMessage(),
-            'url'      => config('app.debug') ? $this->getUrl() : null,
-            'response' => config('app.debug') ? $this->getResponse() : null,
-        ]);
     }
 }

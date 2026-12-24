@@ -136,6 +136,10 @@ return [
         'raider_io_team' => [
             'ttl' => '1 hour',
         ],
+        // Raider.IO lets its own edge serve an answer for 6 hours, so this adds little to how old a heatmap can be
+        'raiderio_heatmap_grid' => [
+            'ttl' => '15 minutes',
+        ],
         'mdt_export_strings' => [
             'ttl' => 1800, // 30 minutes
         ],
@@ -736,6 +740,13 @@ return [
             /** The Raider.IO endpoint that returns the heatmap grid for a dungeon */
             'grid_url' => env('RAIDERIO_HEATMAP_GRID_URL') ?: 'https://raider.io/api/v1/live-tracking/heatmaps/grid',
 
+            'connect_timeout_seconds' => 3,
+
+            /**
+             * Raider.IO took 17 to 24 seconds for filters it had not cached yet, so a lower limit turns those heatmaps
+             * into errors. It has to stay below Octane's max_execution_time, which ends the request without an answer.
+             */
+            'timeout_seconds' => 25,
         ],
 
     ],

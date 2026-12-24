@@ -239,6 +239,8 @@ use App\Service\Patreon\PatreonService;
 use App\Service\Patreon\PatreonServiceInterface;
 use App\Service\RaiderIO\RaiderIOApiService;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
+use App\Service\RaiderIO\RaiderIOHeatmapGridService;
+use App\Service\RaiderIO\RaiderIOHeatmapGridServiceInterface;
 use App\Service\RaiderIO\RaiderIOKeystoneGuruApiService;
 use App\Service\ReadOnlyMode\ReadOnlyModeService;
 use App\Service\ReadOnlyMode\ReadOnlyModeServiceInterface;
@@ -334,6 +336,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         } else {
             $this->app->bind(RaiderIOApiServiceInterface::class, RaiderIOApiService::class);
         }
+        $this->app->bind(RaiderIOHeatmapGridServiceInterface::class, RaiderIOHeatmapGridService::class);
         $this->app->bind(CloudflareServiceInterface::class, CloudflareService::class);
 
         // Bind the interface to the actual service
