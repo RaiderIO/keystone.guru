@@ -130,20 +130,18 @@ export class TeamEdit extends InlineCode {
     }
 
     /**
-     * Keeps the number on the routes tab right while routes are added and removed. A filtered table does not know it:
-     * the server counts only what matches.
+     * Keeps the number on the routes tab right while routes are added and removed. The table's own total counts only what
+     * matches its filters, and it opens filtered by season.
      * @private
      */
     _bindRouteCount() {
         let self = this;
 
         $(this.options.routesTableSelector).on('draw.dt', function () {
-            let dt = $(this).DataTable();
-            let params = (dt.ajax.params() as {columns: {search: {value: string}}[], requirements: string[], tags: string[]} | undefined);
+            let response = ($(this).DataTable().ajax.json() as {teamRouteCount: number} | undefined);
 
-            if (typeof params !== 'undefined' && params.requirements.length === 0 && params.tags.length === 0 &&
-                params.columns.every(column => column.search.value === '')) {
-                $(self.options.routeCountSelector).text(dt.page.info().recordsTotal);
+            if (typeof response !== 'undefined') {
+                $(self.options.routeCountSelector).text(response.teamRouteCount);
             }
         });
     }
@@ -431,6 +429,8 @@ export class TeamEdit extends InlineCode {
 
                     self.refreshTeamMembersTable();
                     $(self.options.memberCountSelector).text(self.options.data.length);
+                    // The member's routes left the team with them
+                    self._refreshRoutesTable();
                 }
             }
         });

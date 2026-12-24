@@ -304,6 +304,11 @@ class AjaxDungeonRouteController extends Controller
             }
         }
 
+        if ($team !== null) {
+            // The totals above only count what matches the filters
+            $result['teamRouteCount'] = $team->getVisibleRouteCount();
+        }
+
         return $result;
     }
 

@@ -513,21 +513,22 @@ describe('TeamEdit tabs', () => {
         expect(adjust).toHaveBeenCalledTimes(1);
     });
 
-    it.each([
-        ['NoFilter', {columns: [{search: {value: ''}}], requirements: [], tags: []}, '5'],
-        ['ADungeonFilter', {columns: [{search: {value: '12'}}], requirements: [], tags: []}, '2'],
-        ['ARequirementFilter', {columns: [{search: {value: ''}}], requirements: ['favorite'], tags: []}, '2'],
-        ['ATagFilter', {columns: [{search: {value: ''}}], requirements: [], tags: ['1']}, '2'],
-    ])('_bindRouteCount_given%s_showsTheTotalOnlyWhenEveryRouteWasCounted', (name, params, expectedCount) => {
+    it('_bindRouteCount_givenAFilteredTable_showsTheNumberOfRoutesOfTheTeam', () => {
         // Arrange
-        jQuery.fn.DataTable = () => ({ajax: {params: () => params}, page: {info: () => ({recordsTotal: 5})}});
+        let response;
+        jQuery.fn.DataTable = () => ({ajax: {json: () => response}, page: {info: () => ({recordsTotal: 1})}});
         TeamEdit.prototype._bindRouteCount.call(buildContext());
 
         // Act
-        jQuery('#routes_table').trigger('draw.dt');
+        const shown = [undefined, {teamRouteCount: 5}, {teamRouteCount: 0}].map(json => {
+            response = json;
+            jQuery('#routes_table').trigger('draw.dt');
+
+            return document.querySelector('.count').textContent;
+        });
 
         // Assert
-        expect(document.querySelector('.count').textContent).toBe(expectedCount);
+        expect(shown).toEqual(['2', '5', '0']);
     });
 });
 
@@ -628,6 +629,21 @@ describe('TeamEdit members table', () => {
 
         // Assert
         expect(context[handler]).toHaveBeenCalledExactlyOnceWith(...expectedArguments);
+    });
+
+    it('_removeUserFromTeam_givenAnotherMember_refreshesTheRoutesThatLeftWithThem', () => {
+        // Arrange
+        const context = buildContext({currentUserId: 1, memberCountSelector: '#member_count'});
+        context.refreshTeamMembersTable = vi.fn();
+        context._refreshRoutesTable = vi.fn();
+        vi.spyOn(jQuery, 'ajax').mockImplementation(options => options.success());
+
+        // Act
+        TeamEdit.prototype._removeUserFromTeam.call(context, 2);
+
+        // Assert
+        expect(context.options.data.map(member => member.user_id)).toEqual([1]);
+        expect(context._refreshRoutesTable).toHaveBeenCalledTimes(1);
     });
 
     it('_bindTeamMembersTable_givenADraw_stylesTheDropdownsOfTheNewRows', () => {
