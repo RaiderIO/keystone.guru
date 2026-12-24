@@ -100,7 +100,7 @@ final class PatreonServiceLoggingTest extends PublicTestCase
 
         try {
             // Act
-            $log->applyPaidBenefitsForMemberUnknownPatreonBenefits(benefits: ['a-perk-the-site-does-not-know-yet'], email: 'patron@example.test');
+            $log->applyPaidBenefitsForMemberUnknownPatreonBenefits(benefits: ['a-perk-the-site-does-not-know-yet'], userId: 1);
         } finally {
             StructuredLogging::flushConfigCache();
         }

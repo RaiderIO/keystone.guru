@@ -114,6 +114,29 @@ final class PatreonApiServiceGetAllPagesTest extends PublicTestCase
     }
 
     #[Test]
+    public function getAllPages_givenAnErrorStatusThatNamesNoErrors_stopsAndReportsErrors(): void
+    {
+        // Arrange - the library hands over the raw body for an error status
+        $apiClient = $this->createStubPublic(API::class);
+        $apiClient->method('get_data')->willReturnOnConsecutiveCalls(
+            [
+                'data'  => [['id' => '1', 'type' => 'member']],
+                'links' => ['next' => 'https://patreon.test/next'],
+                'meta'  => ['pagination' => ['cursors' => ['next' => 'cursor-2']]],
+            ],
+            '{"message":"Too many requests"}',
+        );
+
+        // Act
+        $result = $this->getAllPages($apiClient);
+
+        // Assert
+        $this->assertTrue($result->truncated);
+        $this->assertTrue($result->hasErrors());
+        $this->assertSame(1, $result->rowCount);
+    }
+
+    #[Test]
     public function getAllPages_givenANextLinkWithoutACursor_treatsItAsTruncated(): void
     {
         // Arrange - a next page we are told about but cannot ask for

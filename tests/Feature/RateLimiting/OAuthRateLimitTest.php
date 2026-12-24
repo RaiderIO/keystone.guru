@@ -98,7 +98,7 @@ final class OAuthRateLimitTest extends PublicTestCase
                 ->get(route('patreon.link', ['state' => 'some-other-token', 'code' => 'some-code']));
 
             // Assert
-            $firstResponse->assertRedirect(route('profile.edit', ['#patreon']));
+            $firstResponse->assertRedirect(sprintf('%s#patreon', route('profile.edit')));
             $secondResponse->assertStatus(429);
         } finally {
             $this->overrideHttpRateLimit(null);

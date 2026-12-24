@@ -29,6 +29,11 @@ body {
   background-color: var($--theme-darker) !important;
 }
 
+/* A URL fragment that names a tab scrolls to its pane, which would end up behind the sticky header */
+.tab-pane {
+  scroll-margin-top: calc(var(--ksg-header-height, 0px) + 1rem);
+}
+
 /* Required to give these things a bump over the .darkly and .lux selectors */
 .theme {
   .nav-item-divider {

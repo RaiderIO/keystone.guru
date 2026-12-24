@@ -10,18 +10,18 @@ use Monolog\Level;
 /**
  * @method void loadCampaignBenefitsAdminUserNull()
  * @method void loadCampaignBenefitsStart()
- * @method void loadCampaignBenefitsRetrieveTiersErrors(array<string, mixed> $tiersAndBenefitsResponse)
- * @method void loadCampaignBenefitsRetrieveTiersIncludedNotSet(array<string, mixed> $tiersAndBenefitsResponse)
+ * @method void loadCampaignBenefitsRetrieveTiersErrors(array<int, mixed> $errors)
+ * @method void loadCampaignBenefitsRetrieveTiersIncludedNotSet(array<int, string> $responseKeys)
  * @method void loadCampaignBenefitsEnd()
  * @method void loadCampaignTiersAdminUserNull()
  * @method void loadCampaignTiersStart()
- * @method void loadCampaignTiersRetrieveTiersAndBenefitsErrors(array<string, mixed> $tiersAndBenefitsResponse)
- * @method void loadCampaignTiersRetrieveMembersIncludedNotSet(array<string, mixed> $tiersAndBenefitsResponse)
+ * @method void loadCampaignTiersRetrieveTiersAndBenefitsErrors(array<int, mixed> $errors)
+ * @method void loadCampaignTiersRetrieveMembersIncludedNotSet(array<int, string> $responseKeys)
  * @method void loadCampaignTiersEnd()
  * @method void loadCampaignMembersAdminUserNull()
  * @method void loadCampaignMembersStart()
- * @method void loadCampaignTiersRetrieveMembersErrors(array<string, mixed> $membersResponse)
- * @method void loadCampaignTiersRetrieveMembersDataNotSet(array<string, mixed> $membersResponse)
+ * @method void loadCampaignTiersRetrieveMembersErrors(array<int, mixed> $errors)
+ * @method void loadCampaignTiersRetrieveMembersDataNotSet(array<int, string> $responseKeys)
  * @method void loadCampaignMembersEnd()
  * @method void applyPaidBenefitsForMemberEmptyMemberEmail()
  * @method void applyPaidBenefitsForMemberStart(string $memberId)
@@ -29,19 +29,21 @@ use Monolog\Level;
  * @method void applyPaidBenefitsForMemberCannotFindUserForPatreonUserLink()
  * @method void applyPaidBenefitsForMemberUserManuallyAssignedAllBenefits()
  * @method void applyPaidBenefitsForMemberRemovedAllBenefits()
- * @method void applyPaidBenefitsAddedPatreonBenefit(string $benefit, ?string $email)
- * @method void applyPaidBenefitsRevokedPatreonBenefit(string $removedBenefit, ?string $email)
- * @method void applyPaidBenefitsForMemberUnknownPatreonBenefits(array<int, string> $benefits, ?string $email)
- * @method void applyPaidBenefitsForMemberUnknownPatreonTiers(array<int, string> $tierIds, string $email)
+ * @method void applyPaidBenefitsAddedPatreonBenefit(string $benefit, ?int $userId)
+ * @method void applyPaidBenefitsRevokedPatreonBenefit(string $removedBenefit, ?int $userId)
+ * @method void applyPaidBenefitsForMemberUnknownPatreonBenefits(array<int, string> $benefits, ?int $userId)
+ * @method void applyPaidBenefitsForMemberUnknownPatreonTiers(array<int, string> $tierIds, int $userId)
  * @method void applyPaidBenefitsForMemberEnd()
  * @method void linkToUserAccountStart(int $id, string $redirectUri)
+ * @method void linkToUserAccountTokensError(array<int, mixed> $errors)
  * @method void linkToUserAccountAdminUser()
- * @method void linkToUserAccountIdentityResponse(array<string, mixed>|null $identityResponse)
+ * @method void linkToUserAccountIdentityResponse(array<int, string> $responseKeys)
  * @method void linkToUserAccountIdentityError(array<int, mixed> $errors)
  * @method void linkToUserAccountIdentityEmailNotSet()
  * @method void linkToUserAccountIdentityEmailNotVerified()
  * @method void linkToUserAccountIdentityEmailVerificationUnknown()
  * @method void linkToUserAccountNotAMemberOfCampaign()
+ * @method void linkToUserAccountInvalidClient()
  * @method void linkToUserAccountSessionExpired()
  * @method void linkToUserAccountException(\Exception $e)
  * @method void linkToUserAccountEnd(LinkToUserIdResult $result)
@@ -50,10 +52,10 @@ use Monolog\Level;
  * @method void loadAdminUserAdminUserNotFound()
  * @method void loadAdminUserPatreonUserLinkNotSet()
  * @method void loadAdminUserTokenExpired()
- * @method void loadAdminUserTokenRefreshError(array<string, mixed> $errors)
- * @method void loadAdminUserAccessTokenNotSet(array<string, mixed> $tokens)
- * @method void loadAdminUserRefreshTokenNotSet(array<string, mixed> $tokens)
- * @method void loadAdminUserExpiresInNotSet(array<string, mixed> $tokens)
+ * @method void loadAdminUserTokenRefreshError(array<int, mixed> $errors)
+ * @method void loadAdminUserAccessTokenNotSet(array<int, string> $responseKeys, ?string $error)
+ * @method void loadAdminUserRefreshTokenNotSet(array<int, string> $responseKeys)
+ * @method void loadAdminUserExpiresInNotSet(array<int, string> $responseKeys)
  * @method void loadAdminUserUpdatedTokenSuccessfully(string $expiresAt)
  * @method void loadAdminUserEnd()
  * @method void createPatreonUserLinkSuccessful(int $userId, int $patreonUserLinkId)
@@ -92,13 +94,15 @@ use Monolog\Level;
 #[LogEvent('applyPaidBenefitsForMemberUnknownPatreonTiers', Level::Error)]
 #[LogEvent('applyPaidBenefitsForMemberEnd')]
 #[LogEvent('linkToUserAccountStart')]
+#[LogEvent('linkToUserAccountTokensError', Level::Error)]
 #[LogEvent('linkToUserAccountAdminUser', Level::Debug)]
 #[LogEvent('linkToUserAccountIdentityResponse', Level::Debug)]
 #[LogEvent('linkToUserAccountIdentityError', Level::Error)]
 #[LogEvent('linkToUserAccountIdentityEmailNotSet', Level::Error)]
 #[LogEvent('linkToUserAccountIdentityEmailNotVerified', Level::Info)]
-#[LogEvent('linkToUserAccountIdentityEmailVerificationUnknown', Level::Warning)]
+#[LogEvent('linkToUserAccountIdentityEmailVerificationUnknown', Level::Error)]
 #[LogEvent('linkToUserAccountNotAMemberOfCampaign', Level::Info)]
+#[LogEvent('linkToUserAccountInvalidClient', Level::Error)]
 #[LogEvent('linkToUserAccountSessionExpired', Level::Info)]
 #[LogEvent('linkToUserAccountException', Level::Error)]
 #[LogEvent('linkToUserAccountEnd')]

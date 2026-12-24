@@ -8,6 +8,7 @@ use App\Models\Patreon\PatreonUserLink;
 use App\Models\User;
 use App\Repositories\Interfaces\Patreon\PatreonManualGrantRepositoryInterface;
 use App\Service\Patreon\Dtos\LinkToUserIdResult;
+use App\Service\Patreon\Dtos\PatreonPagedResponse;
 use App\Service\Patreon\Logging\PatreonApiServiceLoggingInterface;
 use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
 use App\Service\Patreon\PatreonApiService;
@@ -19,6 +20,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Stub;
 use RuntimeException;
+use Tests\Fixtures\LoggedEvents;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 use Throwable;
@@ -146,6 +148,8 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         // Arrange
         $this->user = User::factory()->create();
 
+        $events = LoggingFixtures::recordEvents($this->log);
+
         $patreonService = $this->createPatreonService([], tokens: ['error' => 'invalid_grant']);
 
         // Act
@@ -153,7 +157,232 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
 
         // Assert
         $this->assertSame(LinkToUserIdResult::PatreonSessionExpired, $result);
+        $this->assertSame(1, $events->count('linkToUserAccountSessionExpired'));
+        $this->assertSame(0, $events->count('linkToUserAccountInvalidClient'));
         $this->assertDatabaseMissing('patreon_user_links', ['user_id' => $this->user->id]);
+    }
+
+    #[Test]
+    public function linkToUserAccount_givenATokenResponseRejectingOurClient_returnsPatreonErrorWithoutLinking(): void
+    {
+        // Arrange
+        $this->user = User::factory()->create();
+
+        $events = LoggingFixtures::recordEvents($this->log);
+
+        $patreonService = $this->createPatreonService([], tokens: ['error' => 'invalid_client']);
+
+        // Act
+        $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(LinkToUserIdResult::PatreonErrorOccurred, $result);
+        $this->assertSame(1, $events->count('linkToUserAccountInvalidClient'));
+        $this->assertSame(0, $events->count('linkToUserAccountSessionExpired'));
+        $this->assertDatabaseMissing('patreon_user_links', ['user_id' => $this->user->id]);
+    }
+
+    /**
+     * @param array<string, mixed> $tokens
+     */
+    #[Test]
+    #[DataProvider('failedTokensProvider')]
+    public function linkToUserAccount_givenATokenResponseWithoutTokens_returnsPatreonErrorWithoutLinking(array $tokens): void
+    {
+        // Arrange
+        $this->user = User::factory()->create();
+
+        $events = LoggingFixtures::recordEvents($this->log);
+
+        $patreonService = $this->createPatreonService([], tokens: $tokens);
+
+        // Act
+        $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(LinkToUserIdResult::PatreonErrorOccurred, $result);
+        $this->assertSame(['errors' => $tokens['errors'] ?? []], $events->context('linkToUserAccountTokensError'));
+        $this->assertDatabaseMissing('patreon_user_links', ['user_id' => $this->user->id]);
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function failedTokensProvider(): array
+    {
+        return [
+            'errors'     => [['errors' => [['detail' => 'Service unavailable']]]],
+            'other keys' => [['message' => 'Service unavailable']],
+        ];
+    }
+
+    #[Test]
+    public function linkToUserAccount_givenAMemberOfOurCampaign_logsIdsInsteadOfEmailAddresses(): void
+    {
+        // Arrange
+        $this->user = User::factory()->create();
+
+        $events = LoggingFixtures::recordEvents($this->log);
+
+        $patreonService = $this->createPatreonService([$this->member('our-member', self::CAMPAIGN_ID, self::OUR_TIER_ID)]);
+
+        // Act
+        $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(['responseKeys' => ['data', 'included']], $events->context('linkToUserAccountIdentityResponse'));
+        $this->assertSame(
+            ['benefit' => PatreonBenefit::AD_FREE, 'userId' => $this->user->id],
+            $events->context('applyPaidBenefitsAddedPatreonBenefit'),
+        );
+        $this->assertNoEmailAddressLogged($events);
+    }
+
+    #[Test]
+    public function applyPaidBenefitsForMember_givenChangedAndUnknownBenefits_logsTheUserId(): void
+    {
+        // Arrange - the link holds a benefit the tier does not grant
+        $this->user      = User::factory()->create();
+        $patreonUserLink = PatreonUserLink::factory()->create(['user_id' => $this->user->id, 'email' => self::PATRON_EMAIL]);
+        $this->user->update(['patreon_user_link_id' => $patreonUserLink->id]);
+        PatreonUserBenefit::create([
+            'patreon_user_link_id' => $patreonUserLink->id,
+            'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::ANIMATED_POLYLINES],
+        ]);
+
+        $events          = LoggingFixtures::recordEvents($this->log);
+        $patreonService  = $this->createPatreonService([]);
+        $unknownBenefits = [['id' => '367345', 'type' => 'benefit', 'attributes' => ['title' => 'a-new-perk']]];
+        $benefits        = $patreonService->loadCampaignBenefits() ?? [];
+        $tiers           = $patreonService->loadCampaignTiers() ?? [];
+
+        // Act
+        $patreonService->applyPaidBenefitsForMember($benefits, $tiers, $this->member('our-member', self::CAMPAIGN_ID, self::OUR_TIER_ID));
+        $patreonService->applyPaidBenefitsForMember($unknownBenefits, $tiers, $this->member('our-member', self::CAMPAIGN_ID, self::OUR_TIER_ID));
+        $patreonService->applyPaidBenefitsForMember($benefits, $tiers, $this->member('our-member', self::CAMPAIGN_ID, 'other-tier'));
+
+        // Assert
+        $this->assertSame(
+            ['removedBenefit' => PatreonBenefit::ANIMATED_POLYLINES, 'userId' => $this->user->id],
+            $events->context('applyPaidBenefitsRevokedPatreonBenefit'),
+        );
+        $this->assertSame(
+            ['benefits' => ['a-new-perk'], 'userId' => $this->user->id],
+            $events->context('applyPaidBenefitsForMemberUnknownPatreonBenefits'),
+        );
+        $this->assertSame(
+            ['tierIds' => ['other-tier'], 'userId' => $this->user->id],
+            $events->context('applyPaidBenefitsForMemberUnknownPatreonTiers'),
+        );
+        $this->assertNoEmailAddressLogged($events);
+    }
+
+    #[Test]
+    public function loadCampaignMembers_givenAFetchThatFailedHalfway_logsTheErrorsWithoutTheMembers(): void
+    {
+        // Arrange
+        $admin             = User::query()->findOrFail(1);
+        $previousLinkId    = $admin->patreon_user_link_id;
+        $adminLink         = PatreonUserLink::factory()->create(['user_id' => $admin->id, 'expires_at' => now()->addDay()]);
+        $events            = LoggingFixtures::recordEvents($this->log);
+        $errors            = [['detail' => 'Rate limited']];
+        $patreonApiService = $this->createStubPublic(PatreonApiServiceInterface::class);
+        $patreonApiService->method('getCampaignMembers')->willReturn(new PatreonPagedResponse(
+            response: ['data' => [$this->member('our-member', self::CAMPAIGN_ID, self::OUR_TIER_ID)], 'errors' => $errors],
+            pageCount: 2,
+            rowCount: 1,
+            truncated: true,
+        ));
+
+        try {
+            $admin->update(['patreon_user_link_id' => $adminLink->id]);
+
+            // Act
+            $result = new PatreonService(
+                $patreonApiService,
+                $this->app->make(PatreonManualGrantRepositoryInterface::class),
+                $this->log,
+            )->loadCampaignMembers();
+
+            // Assert
+            $this->assertTrue($result?->truncated);
+            $this->assertSame(['errors' => $errors], $events->context('loadCampaignTiersRetrieveMembersErrors'));
+        } finally {
+            $admin->update(['patreon_user_link_id' => $previousLinkId]);
+            PatreonUserLink::query()->whereKey($adminLink->id)->delete();
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $tokens
+     * @param array<string, mixed> $expectedContext
+     */
+    #[Test]
+    #[DataProvider('incompleteAdminTokensProvider')]
+    public function loadCampaignMembers_givenAnIncompleteTokenRefresh_logsTheKeysAndTheErrorCodeOnly(
+        array  $tokens,
+        string $expectedEvent,
+        array  $expectedContext,
+    ): void {
+        // Arrange
+        $admin             = User::query()->findOrFail(1);
+        $previousLinkId    = $admin->patreon_user_link_id;
+        $adminLink         = PatreonUserLink::factory()->create(['user_id' => $admin->id, 'expires_at' => now()->subDay()]);
+        $events            = LoggingFixtures::recordEvents($this->log);
+        $patreonApiService = $this->createStubPublic(PatreonApiServiceInterface::class);
+        $patreonApiService->method('getAccessTokenFromRefreshToken')->willReturn($tokens);
+
+        try {
+            $admin->update(['patreon_user_link_id' => $adminLink->id]);
+
+            // Act
+            $result = new PatreonService(
+                $patreonApiService,
+                $this->app->make(PatreonManualGrantRepositoryInterface::class),
+                $this->log,
+            )->loadCampaignMembers();
+
+            // Assert
+            $this->assertNull($result);
+            $this->assertSame($expectedContext, $events->context($expectedEvent));
+        } finally {
+            $admin->update(['patreon_user_link_id' => $previousLinkId]);
+            PatreonUserLink::query()->whereKey($adminLink->id)->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>, string, array<string, mixed>}>
+     */
+    public static function incompleteAdminTokensProvider(): array
+    {
+        return [
+            'no access token' => [
+                ['refresh_token' => 'refresh-token', 'expires_in' => 3600],
+                'loadAdminUserAccessTokenNotSet',
+                ['responseKeys' => ['refresh_token', 'expires_in'], 'error' => null],
+            ],
+            'an error code' => [
+                ['error' => 'invalid_grant', 'error_description' => 'A description'],
+                'loadAdminUserAccessTokenNotSet',
+                ['responseKeys' => ['error', 'error_description'], 'error' => 'invalid_grant'],
+            ],
+            'an error that is not a code' => [
+                ['error' => ['detail' => 'A description']],
+                'loadAdminUserAccessTokenNotSet',
+                ['responseKeys' => ['error'], 'error' => null],
+            ],
+            'no refresh token' => [
+                ['access_token' => 'access-token', 'expires_in' => 3600],
+                'loadAdminUserRefreshTokenNotSet',
+                ['responseKeys' => ['access_token', 'expires_in']],
+            ],
+            'no expiry' => [
+                ['access_token' => 'access-token', 'refresh_token' => 'refresh-token'],
+                'loadAdminUserExpiresInNotSet',
+                ['responseKeys' => ['access_token', 'refresh_token']],
+            ],
+        ];
     }
 
     #[Test]
@@ -292,6 +521,59 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         $this->assertSame(1, $events->count('linkToUserAccountException'));
         $this->assertSame(LinkToUserIdResult::InternalErrorOccurred, $result);
         $this->assertExistingLinkIsIntact($existingLink);
+    }
+
+    #[Test]
+    #[DataProvider('campaignNotLoadedProvider')]
+    public function linkToUserAccount_givenAnExistingLinkAndACampaignThatDoesNotLoad_returnsInternalErrorAndKeepsTheExistingLink(
+        bool   $benefitsLoad,
+        bool   $tiersLoad,
+        string $expectedMessage,
+    ): void {
+        // Arrange
+        $existingLink   = $this->createUserWithExistingLinkAndBenefit();
+        $events         = LoggingFixtures::recordEvents($this->log);
+        $patreonService = $this->createPatreonService(
+            [$this->member('our-member', self::CAMPAIGN_ID, self::OUR_TIER_ID)],
+            benefitsLoad: $benefitsLoad,
+            tiersLoad: $tiersLoad,
+        );
+
+        // Act
+        $result = $patreonService->linkToUserAccount($this->user(), 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(LinkToUserIdResult::InternalErrorOccurred, $result);
+        $exception = $events->context('linkToUserAccountException')['e'] ?? null;
+        $this->assertInstanceOf(RuntimeException::class, $exception);
+        $this->assertSame($expectedMessage, $exception->getMessage());
+        $this->assertExistingLinkIsIntact($existingLink);
+    }
+
+    /**
+     * @return array<string, array{bool, bool, string}>
+     */
+    public static function campaignNotLoadedProvider(): array
+    {
+        return [
+            'no benefits' => [false, true, 'Unable to load the Patreon campaign benefits'],
+            'no tiers'    => [true, false, 'Unable to load the Patreon campaign tiers'],
+        ];
+    }
+
+    #[Test]
+    public function linkToUserAccount_givenNoMembershipOfOurCampaignAndACampaignThatDoesNotLoad_linksWithoutBenefits(): void
+    {
+        // Arrange
+        $this->user     = User::factory()->create();
+        $patreonService = $this->createPatreonService([], benefitsLoad: false, tiersLoad: false);
+
+        // Act
+        $result = $patreonService->linkToUserAccount($this->user, 'code', 'https://keystone.guru/patreon-link');
+
+        // Assert
+        $this->assertSame(LinkToUserIdResult::LinkSuccessful, $result);
+        $this->assertDatabaseHas('patreon_user_links', ['user_id' => $this->user->id, 'email' => self::PATRON_EMAIL]);
     }
 
     /**
@@ -458,6 +740,8 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
      * @param bool                             $identityResponseIsNull    Whether getIdentity() returns null instead
      * @param Throwable|null                   $identityException         Thrown by getIdentity() instead of returning, when set
      * @param bool                             $identityResponseIsFromApi Whether the API client answers with $identityResponse and the real getIdentity() handles it
+     * @param bool                             $benefitsLoad              Whether the campaign's benefits load
+     * @param bool                             $tiersLoad                 Whether the campaign's tiers load
      */
     private function createPatreonService(
         array      $memberships,
@@ -466,6 +750,8 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         bool       $identityResponseIsNull = false,
         ?Throwable $identityException = null,
         bool       $identityResponseIsFromApi = false,
+        bool       $benefitsLoad = true,
+        bool       $tiersLoad = true,
     ): PatreonService&Stub {
         $patreonApiService = $identityResponseIsFromApi
             ? $this->createPatreonApiServiceWithRealGetIdentity($identityResponse)
@@ -499,10 +785,10 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
             ->onlyMethods(['loadCampaignBenefits', 'loadCampaignTiers'])
             ->getStub();
 
-        $patreonService->method('loadCampaignBenefits')->willReturn([
+        $patreonService->method('loadCampaignBenefits')->willReturn(!$benefitsLoad ? null : [
             ['id' => '367345', 'type' => 'benefit', 'attributes' => ['title' => PatreonBenefit::AD_FREE]],
         ]);
-        $patreonService->method('loadCampaignTiers')->willReturn([
+        $patreonService->method('loadCampaignTiers')->willReturn(!$tiersLoad ? null : [
             [
                 'id'            => self::OUR_TIER_ID,
                 'type'          => 'tier',
@@ -528,6 +814,17 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         $patreonApiService->method('getApiClient')->willReturn($apiClient);
 
         return $patreonApiService;
+    }
+
+    private function assertNoEmailAddressLogged(LoggedEvents $events): void
+    {
+        foreach (array_count_values($events->names()) as $name => $count) {
+            for ($i = 0; $i < $count; $i++) {
+                $context = json_encode($events->context($name, $i), JSON_THROW_ON_ERROR);
+                $this->assertStringNotContainsString(self::PATRON_EMAIL, $context, $name);
+                $this->assertStringNotContainsString($this->user()->email, $context, $name);
+            }
+        }
     }
 
     private function createUserWithExistingLinkAndBenefit(): PatreonUserLink

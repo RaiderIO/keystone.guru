@@ -32,10 +32,14 @@ class PatreonService implements PatreonServiceInterface
     }
 
     /**
+     * @param-out bool $requestFailed Whether Patreon refused the campaign request, as opposed to an answer that makes no sense
+     *
      * @return array<int, array{id: int, type: string, attributes: array{title: string}}>|null
      */
-    public function loadCampaignBenefits(): ?array
+    public function loadCampaignBenefits(?bool &$requestFailed = null): ?array
     {
+        $requestFailed = false;
+
         if (($adminUser = $this->loadAdminUser()) === null) {
             $this->log->loadCampaignBenefitsAdminUserNull();
 
@@ -46,15 +50,17 @@ class PatreonService implements PatreonServiceInterface
             $this->log->loadCampaignBenefitsStart();
 
             // Fetch the tiers and benefits of a campaign
-            $tiersAndBenefitsResponse = $this->patreonApiService->getCampaignTiersAndBenefits($this->getAdminAccessToken($adminUser))->response;
+            $pagedResponse            = $this->patreonApiService->getCampaignTiersAndBenefits($this->getAdminAccessToken($adminUser));
+            $tiersAndBenefitsResponse = $pagedResponse->response;
+            $requestFailed            = $pagedResponse->requestFailed;
             if (isset($tiersAndBenefitsResponse['errors'])) {
-                $this->log->loadCampaignBenefitsRetrieveTiersErrors(tiersAndBenefitsResponse: $tiersAndBenefitsResponse);
+                $this->log->loadCampaignBenefitsRetrieveTiersErrors(errors: $tiersAndBenefitsResponse['errors']);
 
                 return null;
             }
 
             if (!isset($tiersAndBenefitsResponse['included'])) {
-                $this->log->loadCampaignBenefitsRetrieveTiersIncludedNotSet(tiersAndBenefitsResponse: $tiersAndBenefitsResponse);
+                $this->log->loadCampaignBenefitsRetrieveTiersIncludedNotSet(responseKeys: array_keys($tiersAndBenefitsResponse));
 
                 return null;
             }
@@ -71,10 +77,14 @@ class PatreonService implements PatreonServiceInterface
     }
 
     /**
+     * @param-out bool $requestFailed Whether Patreon refused the campaign request, as opposed to an answer that makes no sense
+     *
      * @return array<int, array<string, mixed>>|null
      */
-    public function loadCampaignTiers(): ?array
+    public function loadCampaignTiers(?bool &$requestFailed = null): ?array
     {
+        $requestFailed = false;
+
         if (($adminUser = $this->loadAdminUser()) === null) {
             $this->log->loadCampaignTiersAdminUserNull();
 
@@ -85,15 +95,17 @@ class PatreonService implements PatreonServiceInterface
             $this->log->loadCampaignTiersStart();
 
             // Fetch the tiers and benefits of a campaign
-            $tiersAndBenefitsResponse = $this->patreonApiService->getCampaignTiersAndBenefits($this->getAdminAccessToken($adminUser))->response;
+            $pagedResponse            = $this->patreonApiService->getCampaignTiersAndBenefits($this->getAdminAccessToken($adminUser));
+            $tiersAndBenefitsResponse = $pagedResponse->response;
+            $requestFailed            = $pagedResponse->requestFailed;
             if (isset($tiersAndBenefitsResponse['errors'])) {
-                $this->log->loadCampaignTiersRetrieveTiersAndBenefitsErrors(tiersAndBenefitsResponse: $tiersAndBenefitsResponse);
+                $this->log->loadCampaignTiersRetrieveTiersAndBenefitsErrors(errors: $tiersAndBenefitsResponse['errors']);
 
                 return null;
             }
 
             if (!isset($tiersAndBenefitsResponse['included'])) {
-                $this->log->loadCampaignTiersRetrieveMembersIncludedNotSet(tiersAndBenefitsResponse: $tiersAndBenefitsResponse);
+                $this->log->loadCampaignTiersRetrieveMembersIncludedNotSet(responseKeys: array_keys($tiersAndBenefitsResponse));
 
                 return null;
             }
@@ -127,13 +139,13 @@ class PatreonService implements PatreonServiceInterface
             // A truncated fetch comes back memberless rather than as null, so the caller can still record
             // how far it got - a failure on page 5 is not the same as one on page 1
             if (isset($membersResponse['errors'])) {
-                $this->log->loadCampaignTiersRetrieveMembersErrors(membersResponse: $membersResponse);
+                $this->log->loadCampaignTiersRetrieveMembersErrors(errors: $membersResponse['errors']);
 
                 return new PatreonCampaignMembers([], $pagedResponse->pageCount, $pagedResponse->rowCount, truncated: true);
             }
 
             if (!isset($membersResponse['data'])) {
-                $this->log->loadCampaignTiersRetrieveMembersDataNotSet(membersResponse: $membersResponse);
+                $this->log->loadCampaignTiersRetrieveMembersDataNotSet(responseKeys: array_keys($membersResponse));
 
                 return new PatreonCampaignMembers([], $pagedResponse->pageCount, $pagedResponse->rowCount, truncated: true);
             }
@@ -197,7 +209,7 @@ class PatreonService implements PatreonServiceInterface
                         'patreon_user_link_id' => $patreonUserLink->id,
                         'patreon_benefit_id'   => PatreonBenefit::ALL[$benefit],
                     ]);
-                    $this->log->applyPaidBenefitsAddedPatreonBenefit(benefit: $benefit, email: $user?->email);
+                    $this->log->applyPaidBenefitsAddedPatreonBenefit(benefit: $benefit, userId: $user?->id);
                 }
 
                 foreach ($plan->benefitsToRevoke as $removedBenefit) {
@@ -205,7 +217,7 @@ class PatreonService implements PatreonServiceInterface
                     // (PatreonBenefit::ALL is the source of truth) has no id to delete by. Defensive only - every
                     // key currently seeded into patreon_benefits is present in PatreonBenefit::ALL
                     if (!isset(PatreonBenefit::ALL[$removedBenefit])) {
-                        $this->log->applyPaidBenefitsForMemberUnknownPatreonBenefits(benefits: [$removedBenefit], email: $user?->email);
+                        $this->log->applyPaidBenefitsForMemberUnknownPatreonBenefits(benefits: [$removedBenefit], userId: $user?->id);
 
                         continue;
                     }
@@ -214,7 +226,7 @@ class PatreonService implements PatreonServiceInterface
                         ->where('patreon_benefit_id', PatreonBenefit::ALL[$removedBenefit])
                         ->delete();
 
-                    $this->log->applyPaidBenefitsRevokedPatreonBenefit(removedBenefit: $removedBenefit, email: $user?->email);
+                    $this->log->applyPaidBenefitsRevokedPatreonBenefit(removedBenefit: $removedBenefit, userId: $user?->id);
                 }
             }
         } finally {
@@ -318,7 +330,7 @@ class PatreonService implements PatreonServiceInterface
         // A tier the campaign response does not describe leaves an incomplete benefit set behind: with every
         // tier unresolved it computes to empty, which reads as "unsubscribed" below and revokes everything
         if ($unresolvedTierIds !== []) {
-            $this->log->applyPaidBenefitsForMemberUnknownPatreonTiers(tierIds: $unresolvedTierIds, email: $user->email);
+            $this->log->applyPaidBenefitsForMemberUnknownPatreonTiers(tierIds: $unresolvedTierIds, userId: $user->id);
 
             return new PatreonMemberSyncPlan(
                 memberId: $memberId,
@@ -344,7 +356,7 @@ class PatreonService implements PatreonServiceInterface
         $knownBenefits   = $resolvedBenefits->filter(static fn(string $benefit) => isset(PatreonBenefit::ALL[$benefit]))->values();
         $unknownBenefits = $resolvedBenefits->diff($knownBenefits)->values();
         if ($unknownBenefits->isNotEmpty()) {
-            $this->log->applyPaidBenefitsForMemberUnknownPatreonBenefits(benefits: $unknownBenefits->all(), email: $user->email);
+            $this->log->applyPaidBenefitsForMemberUnknownPatreonBenefits(benefits: $unknownBenefits->all(), userId: $user->id);
         }
 
         return new PatreonMemberSyncPlan(
@@ -373,7 +385,10 @@ class PatreonService implements PatreonServiceInterface
             $tokens = $this->patreonApiService->getAccessTokenFromCode($code, $redirectUri);
             $this->log->linkToUserAccountTokens($tokens);
 
-            if (!isset($tokens['error'])) {
+            if (isset($tokens['errors']) || (!isset($tokens['error']) && !isset($tokens['access_token']))) {
+                $result = LinkToUserIdResult::PatreonErrorOccurred;
+                $this->log->linkToUserAccountTokensError(errors: $tokens['errors'] ?? []);
+            } elseif (!isset($tokens['error'])) {
                 // Save new tokens to database
                 $patreonUserLinkAttributes = [
                     'user_id'       => $user->id,
@@ -392,11 +407,11 @@ class PatreonService implements PatreonServiceInterface
                     $this->createPatreonUserLink($patreonUserLinkAttributes, $user);
                 } else {
                     // Fetch info we need to construct the PatreonData object/be able to link paid benefits
-                    $campaignBenefits = $this->loadCampaignBenefits();
-                    $campaignTiers    = $this->loadCampaignTiers();
+                    $campaignBenefits = $this->loadCampaignBenefits($benefitsRequestFailed);
+                    $campaignTiers    = $this->loadCampaignTiers($tiersRequestFailed);
 
                     $identityResponse = $this->patreonApiService->getIdentity($tokens['access_token']);
-                    $this->log->linkToUserAccountIdentityResponse(identityResponse: $identityResponse);
+                    $this->log->linkToUserAccountIdentityResponse(responseKeys: array_keys($identityResponse ?? []));
                     if (isset($identityResponse['errors'])) {
                         $result = LinkToUserIdResult::PatreonErrorOccurred;
                         // Not sure if this is an array - make it so
@@ -420,6 +435,16 @@ class PatreonService implements PatreonServiceInterface
                         $identityResponseIncluded = $identityResponse['included'] ?? [];
                         $member                   = $this->findCampaignMember($identityResponseIncluded);
 
+                        // Before the link is created, so a campaign that did not load leaves an existing link as it was
+                        if ($member !== null) {
+                            if ($benefitsRequestFailed || $tiersRequestFailed) {
+                                return $result = LinkToUserIdResult::PatreonErrorOccurred;
+                            }
+
+                            $campaignBenefits ?? throw new RuntimeException('Unable to load the Patreon campaign benefits');
+                            $campaignTiers ?? throw new RuntimeException('Unable to load the Patreon campaign tiers');
+                        }
+
                         $patreonUserLinkAttributes['email'] = $identityResponse['data']['attributes']['email'];
                         $this->createPatreonUserLink($patreonUserLinkAttributes, $user);
 
@@ -429,14 +454,13 @@ class PatreonService implements PatreonServiceInterface
                             $this->log->linkToUserAccountNotAMemberOfCampaign();
                         } else {
                             // Now that the PatreonData object was created, apply the correct paid benefits to the account
-                            $this->applyPaidBenefitsForMember(
-                                $campaignBenefits ?? throw new RuntimeException('Unable to load the Patreon campaign benefits'),
-                                $campaignTiers ?? throw new RuntimeException('Unable to load the Patreon campaign tiers'),
-                                $member,
-                            );
+                            $this->applyPaidBenefitsForMember($campaignBenefits, $campaignTiers, $member);
                         }
                     }
                 }
+            } elseif ($tokens['error'] === 'invalid_client') {
+                $result = LinkToUserIdResult::PatreonErrorOccurred;
+                $this->log->linkToUserAccountInvalidClient();
             } else {
                 $result = LinkToUserIdResult::PatreonSessionExpired;
                 $this->log->linkToUserAccountSessionExpired();
@@ -640,19 +664,20 @@ class PatreonService implements PatreonServiceInterface
                 $tokens = $this->patreonApiService->getAccessTokenFromRefreshToken($adminUser->patreonUserLink->refresh_token);
 
                 if (isset($tokens['errors'])) {
-                    $this->log->loadAdminUserTokenRefreshError(errors: $tokens);
+                    $this->log->loadAdminUserTokenRefreshError(errors: $tokens['errors']);
 
                     return null;
                 } elseif (!isset($tokens['access_token'])) {
-                    $this->log->loadAdminUserAccessTokenNotSet(tokens: $tokens);
+                    $error = $tokens['error'] ?? null;
+                    $this->log->loadAdminUserAccessTokenNotSet(responseKeys: array_keys($tokens), error: is_string($error) ? $error : null);
 
                     return null;
                 } elseif (!isset($tokens['refresh_token'])) {
-                    $this->log->loadAdminUserRefreshTokenNotSet(tokens: $tokens);
+                    $this->log->loadAdminUserRefreshTokenNotSet(responseKeys: array_keys($tokens));
 
                     return null;
                 } elseif (!isset($tokens['expires_in'])) {
-                    $this->log->loadAdminUserExpiresInNotSet(tokens: $tokens);
+                    $this->log->loadAdminUserExpiresInNotSet(responseKeys: array_keys($tokens));
 
                     return null;
                 } else {
