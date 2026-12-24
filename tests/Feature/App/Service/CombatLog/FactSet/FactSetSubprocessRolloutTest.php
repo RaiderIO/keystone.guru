@@ -22,11 +22,11 @@ use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResult;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
 use App\Service\Traits\Dtos\CurlDownloadResult;
-use ArrayObject;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Attributes\SlowTest;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 
 /**
@@ -180,30 +180,9 @@ final class FactSetSubprocessRolloutTest extends PublicTestCase
     {
         // Arrange
         config(['keystoneguru.combat_log_facts_subprocess.binary_path' => '/nonexistent/ingest']);
-        $log = new ArrayObject();
-        app()->instance(FactSetSubprocessDataExtractorLoggingInterface::class, new class($log) implements FactSetSubprocessDataExtractorLoggingInterface {
-            /**
-             * @param ArrayObject<int, string> $log
-             */
-            public function __construct(private readonly ArrayObject $log)
-            {
-            }
-
-            public function extractFileSubprocessFailedFallingBack(string $combatLogFilePath, string $cause): void
-            {
-                $this->log->append(sprintf('warning %s: %s', basename($combatLogFilePath), $cause));
-            }
-
-            public function extractFileBinaryMissingFallingBack(string $combatLogFilePath, string $cause): void
-            {
-                $this->log->append(sprintf('error %s: %s', basename($combatLogFilePath), $cause));
-            }
-
-            public function extractFileSchemaUnavailableFallingBack(string $combatLogFilePath, string $cause): void
-            {
-                $this->log->append(sprintf('error %s: %s', basename($combatLogFilePath), $cause));
-            }
-        });
+        $log    = $this->createStubPublic(FactSetSubprocessDataExtractorLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
+        app()->instance(FactSetSubprocessDataExtractorLoggingInterface::class, $log);
         $npcIds   = [900_000_000 + random_int(1, 49_999_999), 950_000_000 + random_int(1, 49_999_999)];
         $logPaths = array_map($this->createCombatLogWithMissingNpc(...), $npcIds);
 
@@ -216,10 +195,11 @@ final class FactSetSubprocessRolloutTest extends PublicTestCase
             }
 
             // Assert - the PHP fallback created each file's missing NPC
-            $this->assertSame(
-                [sprintf('error %s: ingest binary /nonexistent/ingest is missing or not executable', basename($logPaths[0]))],
-                $log->getArrayCopy(),
-            );
+            $this->assertSame(['extractFileBinaryMissingFallingBack'], $events->names());
+            $this->assertSame([
+                'combatLogFilePath' => $logPaths[0],
+                'cause'             => 'ingest binary /nonexistent/ingest is missing or not executable',
+            ], $events->context('extractFileBinaryMissingFallingBack'));
             $this->assertEqualsCanonicalizing($npcIds, Npc::query()->whereIn('id', $npcIds)->pluck('id')->all());
         } finally {
             NpcDungeon::query()->whereIn('npc_id', $npcIds)->delete();

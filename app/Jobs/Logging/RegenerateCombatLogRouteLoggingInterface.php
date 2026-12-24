@@ -2,19 +2,26 @@
 
 namespace App\Jobs\Logging;
 
-interface RegenerateCombatLogRouteLoggingInterface
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
+
+/**
+ * @method void handleStart(int $dungeonRouteId)
+ * @method void handleDungeonRouteNotFound()
+ * @method void handleChallengeModeRunNotSet()
+ * @method void handleSuccess()
+ * @method void handleCredentialsNotConfigured()
+ * @method void handleRequestError(string $message)
+ * @method void handleEnd(bool $result)
+ */
+#[LogEvent('handleStart')]
+#[LogEvent('handleDungeonRouteNotFound', Level::Error)]
+#[LogEvent('handleChallengeModeRunNotSet', Level::Error)]
+#[LogEvent('handleSuccess')]
+#[LogEvent('handleCredentialsNotConfigured', Level::Error)]
+#[LogEvent('handleRequestError', Level::Error)]
+#[LogEvent('handleEnd')]
+interface RegenerateCombatLogRouteLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function handleStart(int $dungeonRouteId): void;
-
-    public function handleDungeonRouteNotFound(): void;
-
-    public function handleChallengeModeRunNotSet(): void;
-
-    public function handleSuccess(): void;
-
-    public function handleCredentialsNotConfigured(): void;
-
-    public function handleRequestError(string $message): void;
-
-    public function handleEnd(bool $result): void;
 }

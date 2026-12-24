@@ -5,8 +5,10 @@ namespace Tests\Unit\App\Logging;
 use App\Exceptions\Logging\HandlerLoggingInterface;
 use App\Http\Middleware\Api\Logging\ApiAuthenticationLoggingInterface;
 use App\Http\Middleware\Logging\DebugInfoContextLoggerLoggingInterface;
+use App\Jobs\Logging\ProcessCombatLogPartLoggingInterface;
 use App\Jobs\Logging\ProcessRouteFloorThumbnailCustomLoggingInterface;
 use App\Jobs\Logging\ProcessRouteFloorThumbnailLoggingInterface;
+use App\Jobs\Logging\RegenerateCombatLogRouteLoggingInterface;
 use App\Logging\EventStructuredLoggingInterface;
 use App\Service\AffixGroup\Logging\AffixGroupEaseTierServiceLoggingInterface;
 use App\Service\Aws\Logging\AwsMetricsServiceLoggingInterface;
@@ -19,10 +21,14 @@ use App\Service\CombatLog\Builders\Logging\CombatLogRouteDungeonRouteBuilderLogg
 use App\Service\CombatLog\Builders\Logging\CombatLogRouteEnemyRecordingsBuilderLoggingInterface;
 use App\Service\CombatLog\Builders\Logging\DungeonRouteBuilderLoggingInterface;
 use App\Service\CombatLog\Builders\Logging\ResultEventDungeonRouteBuilderLoggingInterface;
+use App\Service\CombatLog\DataExtractors\Logging\CreateMissingNpcDataExtractorLoggingInterface;
+use App\Service\CombatLog\DataExtractors\Logging\NpcCharacteristicDataExtractorLoggingInterface;
+use App\Service\CombatLog\FactSet\Logging\FactSetSubprocessDataExtractorLoggingInterface;
 use App\Service\CombatLog\Filters\Logging\BaseCombatFilterLoggingInterface;
 use App\Service\CombatLog\Filters\Logging\DungeonRouteCombatFilterLoggingInterface;
 use App\Service\CombatLog\Filters\Logging\MappingVersionCombatFilterLoggingInterface;
 use App\Service\CombatLog\Logging\CombatLogActivityEventServiceLoggingInterface;
+use App\Service\CombatLog\Logging\CombatLogDataExtractionServiceLoggingInterface;
 use App\Service\CombatLog\Logging\CombatLogDungeonRouteServiceLoggingInterface;
 use App\Service\CombatLog\Logging\CombatLogMappingVersionServiceLoggingInterface;
 use App\Service\CombatLog\Logging\CombatLogPollingBandServiceLoggingInterface;
@@ -320,6 +326,46 @@ class EventStructuredLoggingConvertedEventsTest extends PublicTestCase
             'ZoneChangeSplitter::parseCombatLogEventCombatLogVersionEvent'                             => [ZoneChangeSplitterLoggingInterface::class, 'parseCombatLogEventCombatLogVersionEvent', [], Level::Debug],
             'ZoneChangeSplitter::resetCurrentZone'                                                     => [ZoneChangeSplitterLoggingInterface::class, 'resetCurrentZone', [], Level::Debug],
             'ZoneChangeSplitter::reset'                                                                => [ZoneChangeSplitterLoggingInterface::class, 'reset', [], Level::Debug],
+            'CombatLogDataExtractionService::extractDataTimestampNotSet'                               => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractDataTimestampNotSet', [], Level::Warning],
+            'CombatLogDataExtractionService::extractDataDungeonNotSet'                                 => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractDataDungeonNotSet', [], Level::Info],
+            'CombatLogDataExtractionService::extractDataSetDungeon'                                    => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractDataSetDungeon', ['dungeonName' => 'value', 'keyLevel' => 1, 'affixGroup' => 'value'], Level::Debug],
+            'CombatLogDataExtractionService::extractDataSetZoneFailedChallengeModeActive'              => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractDataSetZoneFailedChallengeModeActive', [], Level::Info],
+            'CombatLogDataExtractionService::extractDataZoneChangeDungeonNotFound'                     => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractDataZoneChangeDungeonNotFound', ['zoneId' => 1, 'zoneName' => 'value'], Level::Warning],
+            'CombatLogDataExtractionService::extractDataZoneChangeSetZone'                             => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractDataZoneChangeSetZone', ['dungeonName' => 'value'], Level::Debug],
+            'CombatLogDataExtractionService::extractSpellAuraIdsDungeonNotSet'                         => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractSpellAuraIdsDungeonNotSet', [], Level::Debug],
+            'CombatLogDataExtractionService::extractSpellAuraIdsFoundSpellId'                          => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractSpellAuraIdsFoundSpellId', ['spellId' => 1], Level::Info],
+            'CombatLogDataExtractionService::extractDataAsyncStart'                                    => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractDataAsyncStart', ['filePath' => 'value', 'id' => 1], Level::Info],
+            'CombatLogDataExtractionService::extractDataAsyncVerifying'                                => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractDataAsyncVerifying', [], Level::Debug],
+            'CombatLogDataExtractionService::extractDataAsyncVerifyError'                              => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractDataAsyncVerifyError', ['e' => new RuntimeException('failure')], Level::Error],
+            'CombatLogDataExtractionService::extractDataAsyncProcessing'                               => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractDataAsyncProcessing', [], Level::Debug],
+            'CombatLogDataExtractionService::extractDataAsyncAnalyzeProgress'                          => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractDataAsyncAnalyzeProgress', ['progressPercent' => 1, 'lineNr' => 1, 'totalLines' => 1], Level::Debug],
+            'CombatLogDataExtractionService::extractDataAsyncAnalyzeError'                             => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractDataAsyncAnalyzeError', ['e' => new RuntimeException('failure')], Level::Error],
+            'CombatLogDataExtractionService::extractDataAsyncCompleted'                                => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractDataAsyncCompleted', [], Level::Debug],
+            'CombatLogDataExtractionService::extractDataAsyncEnd'                                      => [CombatLogDataExtractionServiceLoggingInterface::class, 'extractDataAsyncEnd', [], Level::Info, ['extractDataAsyncStart', ['filePath' => 'value', 'id' => 1]]],
+            'FactSetSubprocessDataExtractor::extractFileSubprocessFailedFallingBack'                   => [FactSetSubprocessDataExtractorLoggingInterface::class, 'extractFileSubprocessFailedFallingBack', ['combatLogFilePath' => 'value', 'cause' => 'value'], Level::Warning],
+            'FactSetSubprocessDataExtractor::extractFileBinaryMissingFallingBack'                      => [FactSetSubprocessDataExtractorLoggingInterface::class, 'extractFileBinaryMissingFallingBack', ['combatLogFilePath' => 'value', 'cause' => 'value'], Level::Error],
+            'FactSetSubprocessDataExtractor::extractFileSchemaUnavailableFallingBack'                  => [FactSetSubprocessDataExtractorLoggingInterface::class, 'extractFileSchemaUnavailableFallingBack', ['combatLogFilePath' => 'value', 'cause' => 'value'], Level::Error],
+            'CreateMissingNpcDataExtractor::extractDataNpcNameNotFound'                                => [CreateMissingNpcDataExtractorLoggingInterface::class, 'extractDataNpcNameNotFound', ['npcId' => 1], Level::Warning],
+            'CreateMissingNpcDataExtractor::extractDataNpcWasAPet'                                     => [CreateMissingNpcDataExtractorLoggingInterface::class, 'extractDataNpcWasAPet', ['npcId' => 1, 'name' => 'value'], Level::Debug],
+            'CreateMissingNpcDataExtractor::extractDataCreatedNpc'                                     => [CreateMissingNpcDataExtractorLoggingInterface::class, 'extractDataCreatedNpc', ['npcId' => 1, 'name' => 'value', 'dungeonId' => 1], Level::Info],
+            'CreateMissingNpcDataExtractor::extractDataNpcCreatedElsewhere'                            => [CreateMissingNpcDataExtractorLoggingInterface::class, 'extractDataNpcCreatedElsewhere', ['npcId' => 1, 'name' => 'value'], Level::Info],
+            'NpcCharacteristicDataExtractor::constructSpellEvidenceNotConclusive'                      => [NpcCharacteristicDataExtractorLoggingInterface::class, 'constructSpellEvidenceNotConclusive', ['spellId' => 1, 'characteristicKey' => 'value'], Level::Debug],
+            'NpcCharacteristicDataExtractor::extractDataAssignedCharacteristicToNpc'                   => [NpcCharacteristicDataExtractorLoggingInterface::class, 'extractDataAssignedCharacteristicToNpc', ['npcId' => 1, 'characteristicKey' => 'value', 'spellId' => 1], Level::Info],
+            'NpcCharacteristicDataExtractor::extractDataEvidenceNotConclusiveOnNpc'                    => [NpcCharacteristicDataExtractorLoggingInterface::class, 'extractDataEvidenceNotConclusiveOnNpc', ['npcId' => 1, 'characteristicKey' => 'value'], Level::Debug],
+            'NpcCharacteristicDataExtractor::extractDataNpcNotFound'                                   => [NpcCharacteristicDataExtractorLoggingInterface::class, 'extractDataNpcNotFound', ['npcId' => 1], Level::Debug],
+            'NpcCharacteristicDataExtractor::extractDataCharacteristicAlreadyAssigned'                 => [NpcCharacteristicDataExtractorLoggingInterface::class, 'extractDataCharacteristicAlreadyAssigned', ['npcId' => 1, 'characteristicKey' => 'value'], Level::Debug],
+            'ProcessCombatLogPart::handleStart'                                                        => [ProcessCombatLogPartLoggingInterface::class, 'handleStart', ['s3Bucket' => 'value', 's3FilePath' => 'value', 'combatLogVersion' => 1], Level::Info],
+            'ProcessCombatLogPart::handleDownloaded'                                                   => [ProcessCombatLogPartLoggingInterface::class, 'handleDownloaded', ['tempPath' => 'value'], Level::Info],
+            'ProcessCombatLogPart::handleFileWriteFailed'                                              => [ProcessCombatLogPartLoggingInterface::class, 'handleFileWriteFailed', ['tempPath' => 'value'], Level::Error],
+            'ProcessCombatLogPart::handleParseError'                                                   => [ProcessCombatLogPartLoggingInterface::class, 'handleParseError', ['combatLogVersion' => 1, 'message' => 'value', 'exceptionClass' => 'value', 'filePath' => 'value'], Level::Error],
+            'ProcessCombatLogPart::handleEnd'                                                          => [ProcessCombatLogPartLoggingInterface::class, 'handleEnd', ['result' => true], Level::Info, ['handleStart', ['s3Bucket' => 'value', 's3FilePath' => 'value', 'combatLogVersion' => 1]]],
+            'RegenerateCombatLogRoute::handleStart'                                                    => [RegenerateCombatLogRouteLoggingInterface::class, 'handleStart', ['dungeonRouteId' => 1], Level::Info],
+            'RegenerateCombatLogRoute::handleDungeonRouteNotFound'                                     => [RegenerateCombatLogRouteLoggingInterface::class, 'handleDungeonRouteNotFound', [], Level::Error],
+            'RegenerateCombatLogRoute::handleChallengeModeRunNotSet'                                   => [RegenerateCombatLogRouteLoggingInterface::class, 'handleChallengeModeRunNotSet', [], Level::Error],
+            'RegenerateCombatLogRoute::handleSuccess'                                                  => [RegenerateCombatLogRouteLoggingInterface::class, 'handleSuccess', [], Level::Info],
+            'RegenerateCombatLogRoute::handleCredentialsNotConfigured'                                 => [RegenerateCombatLogRouteLoggingInterface::class, 'handleCredentialsNotConfigured', [], Level::Error],
+            'RegenerateCombatLogRoute::handleRequestError'                                             => [RegenerateCombatLogRouteLoggingInterface::class, 'handleRequestError', ['message' => 'value'], Level::Error],
+            'RegenerateCombatLogRoute::handleEnd'                                                      => [RegenerateCombatLogRouteLoggingInterface::class, 'handleEnd', ['result' => true], Level::Info, ['handleStart', ['dungeonRouteId' => 1]]],
             'Handler::tooManyRequests'                                                                 => [HandlerLoggingInterface::class, 'tooManyRequests', ['ip' => 'value', 'url' => 'value', 'userId' => 1, 'username' => 'value', 'throwable' => new RuntimeException('failure')], Level::Error],
             'Handler::invalidSignature'                                                                => [HandlerLoggingInterface::class, 'invalidSignature', ['ip' => 'value', 'url' => 'value', 'userId' => 1, 'username' => 'value', 'hasSignature' => true, 'signatureExpired' => true], Level::Warning],
             'CacheService::getFailedRedisConnection'                                                   => [CacheServiceLoggingInterface::class, 'getFailedRedisConnection', ['key' => 'value', 'e' => new RuntimeException('failure')], Level::Error],

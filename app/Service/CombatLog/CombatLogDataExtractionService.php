@@ -205,9 +205,9 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
             $result = new DataExtractionCurrentDungeon($dungeon, $keyLevel, $affixGroup, $affixIds);
 
             $this->log->extractDataSetDungeon(
-                __($dungeon->name, [], 'en_US'),
-                $keyLevel,
-                $affixGroup?->getTextAttribute(),
+                dungeonName: __($dungeon->name, [], 'en_US'),
+                keyLevel: $keyLevel,
+                affixGroup: $affixGroup?->getTextAttribute(),
             );
         } elseif ($parsedEvent instanceof ZoneChange) {
             if ($currentDungeon?->keyLevel !== null) {
@@ -216,11 +216,11 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
                 $dungeon = $this->gameVersionResolver->findDungeon('map_id', $parsedEvent->getZoneId(), $projectId);
 
                 if ($dungeon === null) {
-                    $this->log->extractDataZoneChangeDungeonNotFound($parsedEvent->getZoneId(), $parsedEvent->getZoneName());
+                    $this->log->extractDataZoneChangeDungeonNotFound(zoneId: $parsedEvent->getZoneId(), zoneName: $parsedEvent->getZoneName());
                 } else {
                     $result = new DataExtractionCurrentDungeon($dungeon);
 
-                    $this->log->extractDataZoneChangeSetZone(__($dungeon->name, [], 'en_US'));
+                    $this->log->extractDataZoneChangeSetZone(dungeonName: __($dungeon->name, [], 'en_US'));
                 }
             }
         }
@@ -233,7 +233,7 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
         $result = null;
 
         try {
-            $this->log->extractDataAsyncStart($filePath, $combatLogAnalyze->id);
+            $this->log->extractDataAsyncStart(filePath: $filePath, id: $combatLogAnalyze->id);
 
             $this->log->extractDataAsyncVerifying();
             $combatLogAnalyze->update([
@@ -243,7 +243,7 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
             try {
                 $totalLines = $this->combatLogService->countCombatLogLines($filePath);
             } catch (Exception $e) {
-                $this->log->extractDataAsyncVerifyError($e);
+                $this->log->extractDataAsyncVerifyError(e: $e);
 
                 $combatLogAnalyze->update([
                     'status' => CombatLogAnalyzeStatus::Error,
@@ -264,7 +264,7 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
                 $result = $this->extractData($filePath, false, function (int $lineNr) use ($totalLines, $combatLogAnalyze) {
                     $progressPercent = (int)(($lineNr / $totalLines) * 100);
                     if ($progressPercent !== $combatLogAnalyze->percent_completed && $progressPercent % 5 === 0) {
-                        $this->log->extractDataAsyncAnalyzeProgress($progressPercent, $lineNr, $totalLines);
+                        $this->log->extractDataAsyncAnalyzeProgress(progressPercent: $progressPercent, lineNr: $lineNr, totalLines: $totalLines);
 
                         $combatLogAnalyze->update([
                             'percent_completed' => $progressPercent,
@@ -282,7 +282,7 @@ class CombatLogDataExtractionService implements CombatLogDataExtractionServiceIn
                 // Throwable, not Exception: lazy AdvancedData parsing surfaces malformed-GUID
                 // TypeErrors here (on first getter access during extraction) rather than in the
                 // verify pass above, and those must mark the analysis as errored too
-                $this->log->extractDataAsyncAnalyzeError($e);
+                $this->log->extractDataAsyncAnalyzeError(e: $e);
 
                 $combatLogAnalyze->update([
                     'status' => CombatLogAnalyzeStatus::Error,

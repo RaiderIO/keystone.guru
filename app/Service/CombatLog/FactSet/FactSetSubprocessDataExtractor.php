@@ -213,14 +213,14 @@ class FactSetSubprocessDataExtractor implements DataExtractorInterface, FileData
             return $this->process->extract($filePath, $reference, $runKeyLevel, $runAffixIds);
         } catch (FactSetBinaryMissingException $exception) {
             if (!$exception->alreadyReported) {
-                $this->log->extractFileBinaryMissingFallingBack($combatLogFilePath, $exception->getMessage());
+                $this->log->extractFileBinaryMissingFallingBack(combatLogFilePath: $combatLogFilePath, cause: $exception->getMessage());
             }
         } catch (FactSetSchemaUnavailableException $exception) {
             if (!$exception->alreadyReported) {
-                $this->log->extractFileSchemaUnavailableFallingBack($combatLogFilePath, $exception->getMessage());
+                $this->log->extractFileSchemaUnavailableFallingBack(combatLogFilePath: $combatLogFilePath, cause: $exception->getMessage());
             }
         } catch (FactSetProcessException $exception) {
-            $this->log->extractFileSubprocessFailedFallingBack($combatLogFilePath, $exception->getMessage());
+            $this->log->extractFileSubprocessFailedFallingBack(combatLogFilePath: $combatLogFilePath, cause: $exception->getMessage());
         }
 
         return new FactSetFileExtractor($reference)->extract($filePath, $runKeyLevel, $runAffixIds);

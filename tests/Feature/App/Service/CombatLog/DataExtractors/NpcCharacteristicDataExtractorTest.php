@@ -21,9 +21,9 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Mockery;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatLogEntry;
@@ -64,7 +64,7 @@ final class NpcCharacteristicDataExtractorTest extends PublicTestCase
 
         $this->app->bind(
             NpcCharacteristicDataExtractorLoggingInterface::class,
-            fn() => Mockery::mock(NpcCharacteristicDataExtractorLoggingInterface::class)->shouldIgnoreMissing(),
+            fn() => $this->createStubPublic(NpcCharacteristicDataExtractorLoggingInterface::class),
         );
 
         // Ensure spell 118 has characteristic_id set before the extractor loads its cache
@@ -171,13 +171,8 @@ final class NpcCharacteristicDataExtractorTest extends PublicTestCase
         $this->createTestNpc();
         $parsedEvent = $this->parsedEvent();
 
-        $assignedCount = 0;
-        $log           = Mockery::mock(NpcCharacteristicDataExtractorLoggingInterface::class)->shouldIgnoreMissing();
-        /** @var Mockery\Expectation $expectation */
-        $expectation = $log->shouldReceive('extractDataAssignedCharacteristicToNpc');
-        $expectation->andReturnUsing(static function () use (&$assignedCount): void {
-            $assignedCount++;
-        });
+        $log    = $this->createStubPublic(NpcCharacteristicDataExtractorLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
         $this->app->bind(NpcCharacteristicDataExtractorLoggingInterface::class, fn() => $log);
         $this->extractor = new NpcCharacteristicDataExtractor(new SpellRepositorySwoole());
 
@@ -185,7 +180,7 @@ final class NpcCharacteristicDataExtractorTest extends PublicTestCase
         $this->runExtract([$parsedEvent, $parsedEvent]);
 
         // Assert
-        $this->assertSame(1, $assignedCount);
+        $this->assertSame(1, $events->count('extractDataAssignedCharacteristicToNpc'));
         $this->assertSame(1, $this->result->toArray()['createdNpcCharacteristics']);
         $this->assertSame(
             1,

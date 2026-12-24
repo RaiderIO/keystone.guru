@@ -38,7 +38,7 @@ class RegenerateCombatLogRoute implements ShouldQueue
         $result = false;
 
         try {
-            $log->handleStart($this->dungeonRouteId);
+            $log->handleStart(dungeonRouteId: $this->dungeonRouteId);
 
             $dungeonRoute = DungeonRoute::with(['challengeModeRun', 'challengeModeRun.challengeModeRunData'])->find($this->dungeonRouteId);
 
@@ -87,10 +87,10 @@ class RegenerateCombatLogRoute implements ShouldQueue
 
                 $result = true;
             } catch (Throwable $e) {
-                $log->handleRequestError($e->getMessage());
+                $log->handleRequestError(message: $e->getMessage());
             }
         } finally {
-            $log->handleEnd($result);
+            $log->handleEnd(result: $result);
         }
     }
 }
