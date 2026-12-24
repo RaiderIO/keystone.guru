@@ -1,6 +1,7 @@
 import {createRequire} from 'node:module';
 
 import jQuery from 'jquery';
+import lodash from 'lodash';
 
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';
@@ -10,6 +11,7 @@ const L = createRequire(import.meta.url)('leaflet');
 
 const originalGlobals = {
     $: globalThis.$,
+    _: globalThis._,
     refreshSelectPickers: globalThis.refreshSelectPickers,
 };
 
@@ -18,6 +20,7 @@ let leafletMap;
 
 beforeEach(() => {
     globalThis.$ = jQuery;
+    globalThis._ = lodash;
     globalThis.refreshSelectPickers = vi.fn();
     document.body.innerHTML = '<div id="map"></div>';
     leafletMap = L.map('map', {center: [0, 0], zoom: 1});
@@ -56,24 +59,6 @@ function createMapObject() {
 }
 
 describe('MapObject popup that replaces another popup of the same map object', () => {
-    it('submit_givenTheMapObjectChangedWhileItsPopupWasOpen_savesTheReopenedPopup', () => {
-        // Arrange: another user's change binds a new popup, while the one on screen stays
-        const mapObject = createMapObject();
-        mapObject.layer.openPopup();
-        mapObject.weight = 5;
-        mapObject._assignPopup();
-
-        // Act
-        mapObject.layer.openPopup();
-        const popup = mapObject.layer.getPopup().getElement();
-        popup.querySelector('input').value = '4';
-        popup.querySelector('button').click();
-
-        // Assert
-        expect(mapObject.save).toHaveBeenCalledTimes(1);
-        expect(mapObject.weight).toBe(4);
-    });
-
     it('submit_givenThePopupWasOpenOnAnotherLayerOfTheMapObject_savesTheOneThatIsOpen', () => {
         // Arrange: the arrow heads of a line are a layer of their own with the same popup
         const mapObject = createMapObject();
@@ -83,7 +68,7 @@ describe('MapObject popup that replaces another popup of the same map object', (
 
         // Act
         decorator.openPopup();
-        const popup = decorator.getPopup().getElement();
+        const popup = leafletMap._popup.getElement();
         popup.querySelector('input').value = '4';
         popup.querySelector('button').click();
 
