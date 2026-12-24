@@ -450,6 +450,7 @@ class Save extends Command
             $demoRoute->setHidden([
                 'id',
                 'updated_at',
+                'content_updated_at',
                 'thumbnail_refresh_queued_at',
                 'thumbnail_updated_at',
                 'last_accessed_at',
