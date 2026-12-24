@@ -48,7 +48,14 @@ describe('TeamEditTabsOverview', () => {
         globalThis.isMobile = () => true;
         tabShow = vi.fn();
         globalThis.bootstrap = {
-            Tab: {getOrCreateInstance: tab => ({show: () => tabShow(tab.id)})},
+            Tab: {
+                getOrCreateInstance: tab => ({
+                    show: () => {
+                        tabShow(tab.id);
+                        showTab(tab.id);
+                    },
+                }),
+            },
             Tooltip: {getInstance: () => null, getOrCreateInstance: () => ({})},
             Modal: {getOrCreateInstance: () => ({show: vi.fn(), hide: vi.fn()})},
         };
@@ -75,7 +82,7 @@ describe('TeamEditTabsOverview', () => {
 
         history.replaceState(null, '', PAGE);
         document.body.innerHTML = `
-            <a id="overview_tab" data-bs-toggle="tab" href="#overview"></a><a id="routes_tab" data-bs-toggle="tab" href="#routes"></a>
+            <a id="overview_tab" class="active" data-bs-toggle="tab" href="#overview"></a><a id="routes_tab" data-bs-toggle="tab" href="#routes"></a>
             <button id="add_route_btn"></button>
             <div id="team_overview" aria-busy="false">${content(5)}</div><div id="team_overview_status"></div>`;
         const addEventListener = vi.spyOn(window, 'addEventListener');
@@ -108,6 +115,22 @@ describe('TeamEditTabsOverview', () => {
         document.querySelector(selector).dispatchEvent(event);
 
         return event.isFollowed;
+    }
+
+    /**
+     * What Bootstrap and team/edit do: nothing for the tab that is shown already, else the tab gets in the address.
+     *
+     * @param {string} id
+     */
+    function showTab(id) {
+        const tab = document.getElementById(id);
+        if (tab.classList.contains('active')) {
+            return;
+        }
+
+        document.querySelectorAll('[data-bs-toggle="tab"]').forEach(other => other.classList.toggle('active', other === tab));
+        history.replaceState(null, '', tab.getAttribute('href'));
+        $(tab).trigger('shown.bs.tab');
     }
 
     /**
@@ -182,20 +205,52 @@ describe('TeamEditTabsOverview', () => {
         expect(chosen()).toEqual(['level_5']);
     });
 
-    it('popstate_givenAnEarlierChoice_showsItAndTheOverviewTab', () => {
+    it('popstate_givenAnEarlierChoice_showsIt', () => {
         // Arrange
         const pushState = vi.spyOn(history, 'pushState');
         history.replaceState(null, '', `${PAGE}?level=6`);
 
         // Act
         window.dispatchEvent(new PopStateEvent('popstate'));
-        requests[0].succeed(content(6));
+        requests[0]?.succeed(content(6));
 
         // Assert
-        expect(requests[0].settings.url).toBe('/ajax/team/abc/overview?level=6');
+        expect(requests.map(request => request.settings.url)).toEqual(['/ajax/team/abc/overview?level=6']);
         expect(chosen()).toEqual(['level_6']);
-        expect(tabShow).toHaveBeenCalledExactlyOnceWith('overview_tab');
         expect(pushState).not.toHaveBeenCalled();
+    });
+
+    it('popstate_givenAnEarlierChoiceFromAnotherTab_showsItOnTheOverviewTab', () => {
+        // Arrange
+        click('#level_6');
+        requests[0].succeed(content(6));
+        showTab('routes_tab');
+        history.replaceState(null, '', `${PAGE}?level=5`);
+
+        // Act
+        window.dispatchEvent(new PopStateEvent('popstate'));
+        requests.slice(1).forEach(request => request.succeed(content(parseInt(request.settings.url.slice(-1)))));
+
+        // Assert
+        expect(tabShow).toHaveBeenCalledExactlyOnceWith('overview_tab');
+        expect(requests.slice(1).map(request => request.settings.url)).toEqual(['/ajax/team/abc/overview?level=5']);
+        expect(chosen()).toEqual(['level_5']);
+        expect(location.search + location.hash).toBe('?level=5#overview');
+    });
+
+    it('popstate_givenAnEarlierChoiceMadeBeforeAnotherTab_showsThatTab', () => {
+        // Arrange
+        history.replaceState(null, '', `${PAGE}?level=6#routes`);
+
+        // Act
+        window.dispatchEvent(new PopStateEvent('popstate'));
+        const requestsWhileHidden = requests.length;
+        showTab('overview_tab');
+
+        // Assert
+        expect(tabShow).toHaveBeenCalledExactlyOnceWith('routes_tab');
+        expect(requestsWhileHidden).toBe(0);
+        expect(requests.map(request => request.settings.url)).toEqual(['/ajax/team/abc/overview?level=6']);
     });
 
     it('popstate_givenTheShownChoice_dropsTheOneOnItsWay', () => {

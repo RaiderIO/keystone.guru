@@ -61,8 +61,9 @@ export class TeamEditTabsOverview extends InlineCode {
             .on('click', this.options.agreeSelector, clickEvent => this._openDialog(clickEvent.currentTarget as HTMLElement));
 
         window.addEventListener('popstate', () => this._onPopState());
-        // Routes can have been added, removed or published on the other tabs
-        $(this.options.tabSelector).on('shown.bs.tab', () => this.reload());
+        // Routes can have been added, removed or published on the other tabs, and going back in the history shows the tab
+        // for an earlier choice
+        $(this.options.tabSelector).on('shown.bs.tab', () => this._loadAddress());
 
         this._onContentShown();
         this._replaceAddress();
@@ -109,11 +110,22 @@ export class TeamEditTabsOverview extends InlineCode {
             return;
         }
 
-        this._load(location.search, () => this._replaceAddress());
-
         let tabs = Array.from(document.querySelectorAll<HTMLElement>('[data-bs-toggle="tab"]'));
-        let tab = tabs.find(tab => tab.getAttribute('href') === location.hash) ?? document.querySelector(this.options.tabSelector);
-        bootstrap.Tab.getOrCreateInstance(tab!).show();
+        let overviewTab = document.querySelector<HTMLElement>(this.options.tabSelector)!;
+        let tab = tabs.find(tab => tab.getAttribute('href') === location.hash) ?? overviewTab;
+        if (tab === overviewTab && tab.classList.contains('active')) {
+            this._loadAddress();
+        } else {
+            // The overview loads the address once its tab is shown
+            bootstrap.Tab.getOrCreateInstance(tab).show();
+        }
+    }
+
+    /**
+     * @private
+     */
+    _loadAddress() {
+        this._load(location.search, () => this._replaceAddress());
     }
 
     /**
