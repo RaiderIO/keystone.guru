@@ -83,6 +83,11 @@ return [
             'unable_to_delete_arrow' => 'Unable to delete arrow',
         ],
     ],
+    'polygon' => [
+        'error' => [
+            'unable_to_delete_polygon' => 'Unable to delete polygon',
+        ],
+    ],
     'compendium' => [
         'flash' => [
             'unavailable_for_game_version' => 'The Compendium is not available for this game version yet.',

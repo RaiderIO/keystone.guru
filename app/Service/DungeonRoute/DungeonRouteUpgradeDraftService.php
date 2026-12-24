@@ -34,6 +34,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
     public const string MDT_IMPORT_LOSS_PATHS                  = 'paths';
     public const string MDT_IMPORT_LOSS_BRUSHLINES             = 'brushlines';
     public const string MDT_IMPORT_LOSS_ARROWS                 = 'arrows';
+    public const string MDT_IMPORT_LOSS_POLYGONS               = 'polygons';
     public const string MDT_IMPORT_LOSS_MAP_ICONS              = 'map_icons';
     public const string MDT_IMPORT_LOSS_PULL_COLORS            = 'pull_colors';
     public const string MDT_IMPORT_LOSS_PULL_DESCRIPTIONS      = 'pull_descriptions';
@@ -249,6 +250,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
             self::MDT_IMPORT_LOSS_PATHS                  => $original->paths()->count(),
             self::MDT_IMPORT_LOSS_BRUSHLINES             => $original->brushLines()->count(),
             self::MDT_IMPORT_LOSS_ARROWS                 => $original->arrows()->count(),
+            self::MDT_IMPORT_LOSS_POLYGONS               => $original->polygons()->count(),
             self::MDT_IMPORT_LOSS_MAP_ICONS              => $original->routeMapIcons()->count(),
             self::MDT_IMPORT_LOSS_PULL_COLORS            => $original->killZones()->whereNotNull('color')->where('color', '!=', '')->count(),
             self::MDT_IMPORT_LOSS_PULL_DESCRIPTIONS      => $original->killZones()->whereNotNull('description')->where('description', '!=', '')->count(),
@@ -569,6 +571,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
             $dungeonRoute->paths,
             $dungeonRoute->brushLines,
             $dungeonRoute->arrows,
+            $dungeonRoute->polygons,
             $dungeonRoute->killZones,
             $dungeonRoute->enemyRaidMarkers,
             // routeMapIcons, never mapIcons - the latter widens itself to team wide icons that do not
