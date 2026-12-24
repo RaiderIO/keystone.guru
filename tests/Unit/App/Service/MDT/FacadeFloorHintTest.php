@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\App\Service\MDT;
 
+use App\Logic\MDT\Conversion;
 use App\Logic\Structs\LatLng;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorUnion;
@@ -136,14 +137,63 @@ final class FacadeFloorHintTest extends PublicTestCase
     public static function import_givenAnUnusableHint_dataProvider(): array
     {
         return [
-            'none'                     => [[]],
-            'not an array'             => [['kg' => 'floor']],
-            'no floor'                 => [['kg' => ['x' => '655.5', 'y' => '-218.5']]],
-            'a floor that is an array' => [['kg' => ['floor' => [12], 'x' => '655.5', 'y' => '-218.5']]],
-            'a floor that is unknown'  => [['kg' => ['floor' => 99, 'x' => '655.5', 'y' => '-218.5']]],
-            'no location'              => [['kg' => ['floor' => 12]]],
-            'moved along x'            => [['kg' => ['floor' => 12, 'x' => '655.4', 'y' => '-218.5']]],
-            'moved along y'            => [['kg' => ['floor' => 12, 'x' => '655.5', 'y' => '-218.4']]],
+            'none'                            => [[]],
+            'not an array'                    => [['kg' => 'floor']],
+            'no floor'                        => [['kg' => ['x' => '655.5', 'y' => '-218.5']]],
+            'a floor that is an array'        => [['kg' => ['floor' => [12], 'x' => '655.5', 'y' => '-218.5']]],
+            'a floor that is unknown'         => [['kg' => ['floor' => 99, 'x' => '655.5', 'y' => '-218.5']]],
+            'a floor that is no whole number' => [['kg' => ['floor' => 12.5, 'x' => '655.5', 'y' => '-218.5']]],
+            'no location'                     => [['kg' => ['floor' => 12]]],
+            'moved along x'                   => [['kg' => ['floor' => 12, 'x' => '655.4', 'y' => '-218.5']]],
+            'moved along y'                   => [['kg' => ['floor' => 12, 'x' => '655.5', 'y' => '-218.4']]],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('offTheMap_dataProvider')]
+    public function import_givenAnObjectOutsideTheFacadeImage_returnsNull(int $lat, int $lng): void
+    {
+        // Arrange
+        [$mappingVersion, $facadeFloor] = $this->createFacade();
+        $mdtCoordinates                 = Conversion::convertLatLngToMDTCoordinateString(new LatLng($lat, $lng, $facadeFloor));
+
+        // Act
+        $result = $this->createFacadeFloorHint()->import(
+            $mappingVersion,
+            $facadeFloor,
+            ['kg' => ['floor' => 12, ...$mdtCoordinates]],
+            $mdtCoordinates['x'],
+            $mdtCoordinates['y'],
+        );
+
+        // Assert
+        $this->assertNull($result);
+    }
+
+    #[Test]
+    #[DataProvider('offTheMap_dataProvider')]
+    public function export_givenAnObjectOutsideTheFacadeImage_returnsNothing(int $lat, int $lng): void
+    {
+        // Arrange
+        [$mappingVersion, $facadeFloor, $leftFloor] = $this->createFacade();
+
+        // Act
+        $result = $this->createFacadeFloorHint()->export($mappingVersion, $leftFloor, [new LatLng($lat, $lng, $facadeFloor)]);
+
+        // Assert
+        $this->assertSame([], $result);
+    }
+
+    /**
+     * @return array<string, array{0: int, 1: int}>
+     */
+    public static function offTheMap_dataProvider(): array
+    {
+        return [
+            'above'        => [5, 192],
+            'below'        => [-261, 192],
+            'to the left'  => [-100, -5],
+            'to the right' => [-100, 389],
         ];
     }
 

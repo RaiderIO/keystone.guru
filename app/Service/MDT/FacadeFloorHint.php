@@ -7,6 +7,7 @@ use App\Logic\Structs\LatLng;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorUnion;
 use App\Models\Mapping\MappingVersion;
+use App\Service\Coordinates\CoordinatesService;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 
 /**
@@ -35,7 +36,7 @@ class FacadeFloorHint
      */
     public function export(MappingVersion $mappingVersion, ?Floor $floor, array $facadeLatLngs): array
     {
-        if ($floor === null || $facadeLatLngs === [] || !$facadeLatLngs[0]->getFloor()?->facade) {
+        if ($floor === null || $facadeLatLngs === [] || !$facadeLatLngs[0]->getFloor()?->facade || !$this->isOnMap($facadeLatLngs[0])) {
             return [];
         }
 
@@ -56,7 +57,8 @@ class FacadeFloorHint
     }
 
     /**
-     * The floor an MDT object says it is on, or null when it says none or stands elsewhere than its hint.
+     * The floor an MDT object says it is on, or null when it says none, stands elsewhere than its hint
+     * or lies outside the facade's image.
      *
      * @param array<mixed> $object
      * @param mixed        $x      The x of the object's first point
@@ -64,16 +66,30 @@ class FacadeFloorHint
      */
     public function import(MappingVersion $mappingVersion, Floor $facadeFloor, array $object, mixed $x, mixed $y): ?Floor
     {
-        $hint = $object[self::KEY] ?? null;
+        $hint       = $object[self::KEY] ?? null;
+        $floorIndex = is_array($hint) && is_numeric($hint['floor'] ?? null) ? filter_var($hint['floor'], FILTER_VALIDATE_INT) : false;
 
-        if (!is_array($hint) || !is_numeric($hint['floor'] ?? null) ||
+        if ($floorIndex === false ||
             !$this->isSameCoordinate($hint['x'] ?? null, $x) || !$this->isSameCoordinate($hint['y'] ?? null, $y)) {
             return null;
         }
 
+        if (!$this->isOnMap(Conversion::convertMDTCoordinateToLatLng(['x' => (float)$x, 'y' => (float)$y], $facadeFloor))) {
+            return null;
+        }
+
         return $mappingVersion->getFloorUnionsOnFloor($facadeFloor->id)
-            ->first(static fn(FloorUnion $floorUnion): bool => $floorUnion->targetFloor->index === (int)$hint['floor'])
+            ->first(static fn(FloorUnion $floorUnion): bool => $floorUnion->targetFloor->index === $floorIndex)
             ?->targetFloor;
+    }
+
+    /**
+     * A location outside the facade's image carries no hint: it belongs to no floor.
+     */
+    public function isOnMap(LatLng $facadeLatLng): bool
+    {
+        return $facadeLatLng->getLat() <= 0 && $facadeLatLng->getLat() >= CoordinatesService::MAP_MAX_LAT &&
+            $facadeLatLng->getLng() >= 0 && $facadeLatLng->getLng() <= CoordinatesService::MAP_MAX_LNG;
     }
 
     /**

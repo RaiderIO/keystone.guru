@@ -188,7 +188,7 @@ class KillZoneSpellsExporter implements MDTObjectExporterInterface
                         $killZoneIds    = $this->getKillZoneIdsClaimingNoteOnImport(
                             $dungeonRoute,
                             $exportedLatLng,
-                            $withFloorHint ? $enemyLatLng->getFloor() : null,
+                            $withFloorHint && $this->facadeFloorHint->isOnMap($exportedLatLng) ? $enemyLatLng->getFloor() : null,
                             $enemyIngameLocationsByFloorId,
                         );
 
