@@ -248,6 +248,21 @@ describe('KillZoneMapObjectGroup massSave', () => {
         expect(showErrorNotification).not.toHaveBeenCalled();
     });
 
+    it('massSave_givenEverySavedPullIsGoneButOthersAreLeft_removesThosePulls', () => {
+        // Arrange - somebody else deleted the last two pulls while their new order was on its way
+        const deleted = [buildKillZone(3, 3), buildKillZone(4, 4)];
+        const group = buildGroup([buildKillZone(1, 1), buildKillZone(2, 2), ...deleted]);
+        deleted.forEach(pull => pull.localDelete.mockImplementation(massDelete => completeDelete(group, pull, massDelete)));
+        group.massSave(['index'], null, deleted);
+
+        // Act
+        ajaxCalls[0].success({enemy_forces: 0, killzone_ids: [null, null]});
+
+        // Assert
+        expect(Object.values(group.objects).map(pull => pull.id)).toEqual([1, 2]);
+        expect(showErrorNotification).not.toHaveBeenCalled();
+    });
+
     it('massSave_givenTheRouteWasReplaced_sendsNothingAndCompletes', () => {
         // Arrange
         const onComplete = vi.fn();

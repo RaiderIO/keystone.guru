@@ -371,15 +371,16 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
 
     /**
      * @param gone The saved pulls that the server does not have
-     * @param kept The saved pulls that it does have
      * @private
      */
-    _areAllPullsReplaced(gone: KillZone[], kept: KillZone[]): boolean {
+    _areAllPullsReplaced(gone: KillZone[]): boolean {
+        // Also those that this save did not send
+        let left = Object.values(this.objects).filter(killZone => killZone.id > 0 && !killZone._deleted && !gone.includes(killZone));
         // A single pull is rather one that somebody else just deleted, unless it is all there is
-        let isMoreThanADelete = gone.length > 1 || (gone.length === 1 && Object.keys(this.objects).length === 1);
+        let isMoreThanADelete = gone.length > 1 || (gone.length === 1 && left.length === 0);
 
         // Pulls added after the replacement do exist, and have a higher id than every pull from before it
-        return isMoreThanADelete && kept.every(killZone => gone.every(goneKillZone => killZone.id > goneKillZone.id));
+        return isMoreThanADelete && left.every(killZone => gone.every(goneKillZone => killZone.id > goneKillZone.id));
     }
 
     /**
@@ -437,11 +438,10 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
 
                 // The server answers null for a pull it does not have
                 let gone = savedKillZones.filter((killZone, position) => json.killzone_ids?.[position] === null);
-                let kept = savedKillZones.filter(killZone => !gone.includes(killZone));
                 // The answer to a delete of our own removes the pull itself
                 let deletedByOthers = gone.filter(killZone => !killZone._deleted && !killZone._isDeleteInFlight);
 
-                if (self._areAllPullsReplaced(deletedByOthers, kept)) {
+                if (self._areAllPullsReplaced(deletedByOthers)) {
                     self._isRouteReplaced = true;
                     self.warnIfRouteReplaced();
                     return;
