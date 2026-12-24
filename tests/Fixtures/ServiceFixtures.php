@@ -14,19 +14,10 @@ use App\Service\Cache\Logging\CacheServiceLoggingInterface;
 use App\Service\Cache\Redis\RedisServiceInterface;
 use App\Service\Cloudflare\CloudflareService;
 use App\Service\Cloudflare\Logging\CloudflareServiceLoggingInterface;
-use App\Service\CombatLog\CombatLogService;
-use App\Service\CombatLog\CombatLogServiceInterface;
-use App\Service\CombatLog\Logging\CombatLogDungeonRouteServiceLoggingInterface;
-use App\Service\CombatLog\Logging\CombatLogServiceLoggingInterface;
-use App\Service\CombatLog\ResultEventDungeonRouteService;
-use App\Service\CombatLog\ResultEventDungeonRouteServiceInterface;
 use App\Service\CombatLogEvent\CombatLogEventService;
 use App\Service\CombatLogEvent\Logging\CombatLogEventServiceLoggingInterface;
 use App\Service\Coordinates\CoordinatesService;
 use App\Service\Coordinates\CoordinatesServiceInterface;
-use App\Service\DungeonRoute\DungeonRouteSaveService;
-use App\Service\DungeonRoute\Logging\DungeonRouteSaveServiceLoggingInterface;
-use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Expansion\ExpansionService;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\Metric\MetricService;
@@ -112,44 +103,6 @@ class ServiceFixtures
                 $easeTierService ?? self::getAffixGroupEaseTierServiceStub($testCase),
             ])
             ->getStub();
-    }
-
-    /**
-     * @param  list<non-empty-string> $methodsToMock
-     * @throws Exception
-     */
-    public static function getCombatLogServiceMock(
-        PublicTestCase                   $testCase,
-        CombatLogServiceLoggingInterface $log,
-        array                            $methodsToMock = [],
-    ): MockObject&CombatLogServiceInterface {
-        return $testCase
-            ->getMockBuilderPublic(CombatLogService::class)
-            ->setConstructorArgs([
-                $log,
-            ])
-            ->onlyMethods($methodsToMock)
-            ->getMock();
-    }
-
-    /**
-     * @param  list<non-empty-string> $methodsToMock
-     * @throws Exception
-     */
-    public static function getResultEventDungeonRouteServiceMock(
-        PublicTestCase                               $testCase,
-        CombatLogService                             $combatLogService,
-        CombatLogDungeonRouteServiceLoggingInterface $log,
-        array                                        $methodsToMock = [],
-    ): MockObject&ResultEventDungeonRouteServiceInterface {
-        return $testCase
-            ->getMockBuilderPublic(ResultEventDungeonRouteService::class)
-            ->setConstructorArgs([
-                $combatLogService,
-                $log,
-            ])
-            ->onlyMethods($methodsToMock)
-            ->getMock();
     }
 
     /**
@@ -366,28 +319,6 @@ class ServiceFixtures
             ->onlyMethods($methodsToMock)
             ->setConstructorArgs(self::cacheServiceConstructorArgs($testCase, $redisService, $log))
             ->getStub();
-    }
-
-    /**
-     * @param  list<non-empty-string> $methodsToMock
-     * @throws Exception
-     */
-    public static function getDungeonRouteSaveService(
-        PublicTestCase                           $testCase,
-        ?SeasonServiceInterface                  $seasonService = null,
-        ?ThumbnailServiceInterface               $thumbnailService = null,
-        ?DungeonRouteSaveServiceLoggingInterface $log = null,
-        array                                    $methodsToMock = [],
-    ): MockObject&DungeonRouteSaveService {
-        return $testCase
-            ->getMockBuilderPublic(DungeonRouteSaveService::class)
-            ->setConstructorArgs([
-                $seasonService ?? $testCase->createMockPublic(SeasonServiceInterface::class),
-                $thumbnailService ?? $testCase->createMockPublic(ThumbnailServiceInterface::class),
-                $log ?? LoggingFixtures::createDungeonRouteSaveServiceLogging($testCase),
-            ])
-            ->onlyMethods($methodsToMock)
-            ->getMock();
     }
 
     /**
