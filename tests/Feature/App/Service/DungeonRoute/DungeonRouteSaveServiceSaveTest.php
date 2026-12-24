@@ -13,7 +13,9 @@ use App\Models\DungeonRoute\DungeonRouteAttribute;
 use App\Models\DungeonRoute\DungeonRoutePlayerClass;
 use App\Models\DungeonRoute\DungeonRoutePlayerRace;
 use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
+use App\Models\DungeonStart;
 use App\Models\KillZone\KillZone;
+use App\Models\Laratrust\Role;
 use App\Models\RouteAttribute;
 use App\Models\Season;
 use App\Models\User;
@@ -79,6 +81,30 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
         $seasonService->method('getUpcomingSeasonForDungeon')->willReturn($season);
 
         return $seasonService;
+    }
+
+    /**
+     * @return array{0: DungeonRoute, 1: DungeonStart} The route, and the start it uses.
+     */
+    private function createRouteWithEverySettingSet(): array
+    {
+        $dungeon          = $this->getDungeonWithNonFacadeFloor(static fn(Builder $query) => $query->where('speedrun_enabled', true)->has('dungeonSpeedrunDifficulties'));
+        $mappingVersionId = $dungeon->getCurrentMappingVersionOrFail()->id;
+        $dungeonStart     = $this->createDungeonStart($mappingVersionId, $dungeon->floors->firstOrFail()->id);
+
+        $route = DungeonRoute::factory()->create([
+            'author_id'                  => $this->user->id,
+            'dungeon_id'                 => $dungeon->id,
+            'mapping_version_id'         => $mappingVersionId,
+            'teeming'                    => true,
+            'pull_gradient'              => '0 #ff0000,100 #00ff00',
+            'pull_gradient_apply_always' => true,
+            'dungeon_difficulty'         => $dungeon->getEnabledSpeedrunDifficulties()[0],
+            'dungeon_start_id'           => $dungeonStart->id,
+            'demo'                       => true,
+        ]);
+
+        return [$route, $dungeonStart];
     }
 
     private function loadTwwS3Season(): Season
@@ -1239,6 +1265,74 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
             $dungeonStart->delete();
             $newerMV->delete();
         }
+    }
+
+    #[Test]
+    #[DataProvider('requestFieldDataProvider')]
+    public function save_givenExistingRouteAndFieldLeftOut_keepsItsValue(string $field, mixed $cleared): void
+    {
+        // Arrange
+        $this->user->addRole(Role::ROLE_ADMIN);
+        $dungeonStart = null;
+        $route        = null;
+
+        try {
+            [$route, $dungeonStart] = $this->createRouteWithEverySettingSet();
+            $before                 = $route->getAttribute($field);
+            $this->assertNotEquals($cleared, $before);
+
+            // Act
+            $this->buildService(seasonService: $this->noSeasonService())->save($route, ['dungeon_route_title' => 'New title'], $this->user);
+
+            // Assert
+            $saved = self::freshModel($route);
+            $this->assertSame('New title', $saved->title);
+            $this->assertEquals($before, $saved->getAttribute($field));
+        } finally {
+            $route?->delete();
+            $dungeonStart?->delete();
+            $this->user->syncRoles([]);
+        }
+    }
+
+    #[Test]
+    #[DataProvider('requestFieldDataProvider')]
+    public function save_givenExistingRouteAndFieldSentEmpty_clearsIt(string $field, mixed $cleared): void
+    {
+        // Arrange
+        $this->user->addRole(Role::ROLE_ADMIN);
+        $dungeonStart = null;
+        $route        = null;
+
+        try {
+            [$route, $dungeonStart] = $this->createRouteWithEverySettingSet();
+            $this->assertNotEquals($cleared, $route->getAttribute($field));
+
+            // Act
+            $this->buildService(seasonService: $this->noSeasonService())->save($route, [$field => null], $this->user);
+
+            // Assert
+            $this->assertEquals($cleared, self::freshModel($route)->getAttribute($field));
+        } finally {
+            $route?->delete();
+            $dungeonStart?->delete();
+            $this->user->syncRoles([]);
+        }
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: mixed}> The field, and its value once cleared.
+     */
+    public static function requestFieldDataProvider(): array
+    {
+        return [
+            'teeming'                    => ['teeming', false],
+            'pull gradient'              => ['pull_gradient', ''],
+            'pull gradient apply always' => ['pull_gradient_apply_always', false],
+            'dungeon difficulty'         => ['dungeon_difficulty', null],
+            'dungeon start'              => ['dungeon_start_id', null],
+            'demo'                       => ['demo', false],
+        ];
     }
 
     #[Test]

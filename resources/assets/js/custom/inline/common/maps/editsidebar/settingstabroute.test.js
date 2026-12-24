@@ -137,6 +137,39 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
         expect(sent).toMatchObject({dungeon_route_title: 'Old title', dungeon_route_level: '10;15'});
     });
 
+    test('_saveRouteSettings_givenNoTeamSelectAndNoStartToChoose_leavesBothOut', () => {
+        // Arrange - no team select for a user without teams, no options for a dungeon with a single start
+        document.body.insertAdjacentHTML('beforeend', `<select id="${SETTINGS}dungeon_start_id"></select>`);
+        let sent = null;
+        globalThis.$.ajax = (options) => {
+            sent = options.data;
+        };
+
+        // Act
+        new SettingsTabRoute(buildOptions())._saveRouteSettings();
+
+        // Assert
+        expect(sent).toMatchObject({dungeon_route_title: 'Old title'});
+        expect(sent).not.toHaveProperty('team_id');
+        expect(sent).not.toHaveProperty('dungeon_start_id');
+    });
+
+    test('_saveRouteSettings_givenNoTeamChosen_sendsThatChoice', () => {
+        // Arrange
+        document.body.insertAdjacentHTML('beforeend', `
+            <select id="${SETTINGS}team_id_select"><option value="-1" selected></option><option value="5"></option></select>`);
+        let sent = null;
+        globalThis.$.ajax = (options) => {
+            sent = options.data;
+        };
+
+        // Act
+        new SettingsTabRoute(buildOptions())._saveRouteSettings();
+
+        // Assert
+        expect(sent).toMatchObject({team_id: '-1'});
+    });
+
     describe('the party', () => {
         const UNSPECIFIED = 1, HORDE = 2, ALLIANCE = 3;
         const WARRIOR = 11, MAGE = 12;

@@ -219,6 +219,50 @@ final class RouteSettingsToolsTest extends McpTestCase
     }
 
     #[Test]
+    public function updateRouteSettings_givenOnlyThePullGradientFlag_turnsItOffAndKeepsTheGradient(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $user                       = $this->actingAsMcpUser($this->createUser());
+        $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
+        $dungeonRoute->update(['pull_gradient' => '0 #ff0000,100 #00ff00', 'pull_gradient_apply_always' => true]);
+
+        // Act
+        $response = KeystoneGuruServer::tool(UpdateRouteSettingsTool::class, [
+            'route'                      => $dungeonRoute->public_key,
+            'pull_gradient_apply_always' => false,
+        ]);
+
+        // Assert
+        $response->assertHasNoErrors();
+        $saved = self::freshModel($dungeonRoute);
+        $this->assertFalse((bool)$saved->pull_gradient_apply_always);
+        $this->assertSame('0 #ff0000,100 #00ff00', $saved->pull_gradient);
+    }
+
+    #[Test]
+    public function updateRouteSettings_givenEmptyPullGradient_removesItAndKeepsTheFlag(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $user                       = $this->actingAsMcpUser($this->createUser());
+        $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
+        $dungeonRoute->update(['pull_gradient' => '0 #ff0000,100 #00ff00', 'pull_gradient_apply_always' => true]);
+
+        // Act
+        $response = KeystoneGuruServer::tool(UpdateRouteSettingsTool::class, [
+            'route'         => $dungeonRoute->public_key,
+            'pull_gradient' => '',
+        ]);
+
+        // Assert
+        $response->assertHasNoErrors();
+        $saved = self::freshModel($dungeonRoute);
+        $this->assertSame('', $saved->pull_gradient);
+        $this->assertTrue((bool)$saved->pull_gradient_apply_always);
+    }
+
+    #[Test]
     public function updateRouteSettings_givenTitle_changesTheTitle(): void
     {
         // Arrange

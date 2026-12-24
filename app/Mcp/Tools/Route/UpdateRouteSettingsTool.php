@@ -114,8 +114,7 @@ class UpdateRouteSettingsTool extends McpTool
             $this->ensureSpecializationsMatchClasses($party);
         }
 
-        // DungeonRouteSaveService keeps the current value of most settings a save leaves out, but resets these four - the
-        // editor's settings tab always sends them, so the current values go in for whatever the call does not change
+        // DungeonRouteSaveService keeps the current value of every setting a save leaves out
         $formData = array_filter([
             'dungeon_route_title'        => $validated['title'] ?? null,
             'dungeon_route_description'  => $validated['description'] ?? null,
@@ -127,10 +126,9 @@ class UpdateRouteSettingsTool extends McpTool
             'class'                      => $party === null ? null : $this->partyColumn($party, 'class_id'),
             'specialization'             => $party === null ? null : $this->partyColumn($party, 'specialization_id'),
             'race'                       => $party === null ? null : $this->partyColumn($party, 'race_id'),
-            'dungeon_start_id'           => $validated['dungeon_start_id'] ?? $dungeonRoute->dungeon_start_id,
-            'dungeon_difficulty'         => $dungeonRoute->dungeon_difficulty,
-            'pull_gradient'              => $validated['pull_gradient'] ?? $dungeonRoute->pull_gradient,
-            'pull_gradient_apply_always' => (int)($validated['pull_gradient_apply_always'] ?? $dungeonRoute->pull_gradient_apply_always),
+            'dungeon_start_id'           => $validated['dungeon_start_id'] ?? null,
+            'pull_gradient'              => $validated['pull_gradient'] ?? null,
+            'pull_gradient_apply_always' => isset($validated['pull_gradient_apply_always']) ? (int)$validated['pull_gradient_apply_always'] : null,
             // The faction rule reads the route's dungeon off the request
             'dungeon_id' => $dungeonRoute->dungeon_id,
         ], static fn($value) => $value !== null);

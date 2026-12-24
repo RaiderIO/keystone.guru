@@ -188,16 +188,26 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             'dungeon_id' => $dungeonId,
             'team_id'    => $teamId,
             // If it was empty just set Unspecified instead
-            'faction_id'                 => $factionId ?: 1,
-            'seasonal_index'             => (int)($validated['seasonal_index'] ?? [$dungeonRoute->seasonal_index])[0],
+            'faction_id'     => $factionId ?: 1,
+            'seasonal_index' => (int)($validated['seasonal_index'] ?? [$dungeonRoute->seasonal_index])[0],
+            'title'          => $title,
+            'description'    => $validated['dungeon_route_description'] ?? ($dungeonRoute->description ?? ''),
+        ] + $this->levelRangeAttributes($validated['dungeon_route_level'] ?? null, $activeSeason?->key_level_max);
+
+        // Named after their request fields: an existing route keeps the value of every field the request leaves out
+        $requestAttributes = [
             'teeming'                    => false,
             'pull_gradient'              => $validated['pull_gradient'] ?? '',
             'pull_gradient_apply_always' => (bool)($validated['pull_gradient_apply_always'] ?? false),
-            'title'                      => $title,
-            'description'                => $validated['dungeon_route_description'] ?? ($dungeonRoute->description ?? ''),
             'dungeon_difficulty'         => $this->resolveDungeonDifficulty($dungeon, isset($validated['dungeon_difficulty']) ? (int)$validated['dungeon_difficulty'] : null),
             'dungeon_start_id'           => $this->resolveDungeonStartId($mappingVersionId, $validated['dungeon_start_id'] ?? null),
-        ] + $this->levelRangeAttributes($validated['dungeon_route_level'] ?? null, $activeSeason?->key_level_max);
+        ];
+
+        if ($user->hasRole(Role::ROLE_ADMIN)) {
+            $requestAttributes['demo'] = intval($validated['demo'] ?? 0) > 0;
+        }
+
+        $attributes += $new ? $requestAttributes : array_intersect_key($requestAttributes, $validated);
 
         // Absent whenever the form did not offer the field, which leaves the route's current key alone
         if (array_key_exists('dungeon_route_vanity_key', $validated)) {
@@ -213,10 +223,6 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         if ($userGameVersion->has_seasons) {
             // Can still be null if there are no seasons for this dungeon, like in Classic
             $attributes['season_id'] = $this->resolveSeasonIdForSave($dungeonRoute, $dungeon, $new, $activeSeason);
-        }
-
-        if ($user->hasRole(Role::ROLE_ADMIN)) {
-            $attributes['demo'] = intval($validated['demo'] ?? 0) > 0;
         }
 
         // Remove all loaded relations - we have changed some IDs so the values should be re-fetched
