@@ -119,6 +119,9 @@ abstract class TestCase extends BaseTestCase
     #[\Override]
     protected function setUp(): void
     {
+        // Left behind by a light test whose tearDown() threw before it got to them
+        NeedsFullApplicationException::takeRaised();
+
         if ($this->isLightTest()) {
             $this->setUpLightTest();
 
@@ -203,8 +206,6 @@ abstract class TestCase extends BaseTestCase
      */
     private function setUpLightTest(): void
     {
-        NeedsFullApplicationException::takeRaised();
-
         parent::setUp();
 
         $this->testStartTime = microtime(true);
@@ -244,7 +245,7 @@ abstract class TestCase extends BaseTestCase
 
         $this->reportLeakedRows();
 
-        // Only reached with the test itself green when the code under test caught the refusal
+        // PHPUnit drops this when the test itself failed, so it shows when the code under test caught the refusal
         $refusal = NeedsFullApplicationException::takeRaised()[0] ?? null;
         if ($refusal !== null) {
             throw $refusal;

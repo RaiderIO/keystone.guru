@@ -5,14 +5,18 @@ namespace Tests\Unit\Tests\Tier;
 use App\Models\Npc\Npc;
 use App\Models\User;
 use Closure;
+use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\StrayRequestException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -86,11 +90,14 @@ final class LightRuntimeGuardTest extends TestCase
     #[Test]
     public function make_givenAPackageServiceNoLightProviderBinds_namesTheDeclarationToAdd(): void
     {
-        // Assert
-        $this->expectExceptionMessage('#[Group(Tier::FULL)]');
-
         // Act
-        $this->app->make('github');
+        $thrown = $this->thrownBy(fn() => $this->app->make('github'));
+        $raised = NeedsFullApplicationException::takeRaised();
+
+        // Assert
+        $this->assertInstanceOf(BindingResolutionException::class, $thrown);
+        $this->assertStringContainsString('#[Group(Tier::FULL)]', $thrown->getMessage());
+        $this->assertSame([$thrown], $raised);
     }
 
     #[Test]
@@ -145,10 +152,34 @@ final class LightRuntimeGuardTest extends TestCase
     }
 
     #[Test]
-    public function tearDown_givenCodeThatSwallowedTheRefusal_failsTheTest(): void
+    public function make_givenAnOptionalServiceNothingBinds_refusesNothing(): void
     {
         // Arrange
-        rescue(static fn() => Npc::query()->first(), report: false);
+        $class = new class () {
+            public function __construct(public readonly ?ExceptionHandler $exceptionHandler = null)
+            {
+            }
+        };
+
+        // Act
+        $isBound = $this->app->bound(ExceptionHandler::class);
+        $result  = $this->app->make($class::class);
+
+        // Assert
+        $this->assertFalse($isBound);
+        $this->assertNull($result->exceptionHandler);
+        $this->assertSame([], NeedsFullApplicationException::takeRaised());
+    }
+
+    /**
+     * @param Closure(): mixed $use
+     */
+    #[Test]
+    #[DataProvider('swallowedProvider')]
+    public function tearDown_givenCodeThatSwallowedTheRefusal_failsTheTest(Closure $use, string $expectedMessage): void
+    {
+        // Arrange
+        rescue($use, report: false);
 
         // Act
         $thrown = $this->thrownBy(fn() => $this->tearDown());
@@ -156,8 +187,22 @@ final class LightRuntimeGuardTest extends TestCase
         $this->setUp();
 
         // Assert
-        $this->assertInstanceOf(NeedsFullApplicationException::class, $thrown);
-        $this->assertStringContainsString('the database', $thrown->getMessage());
+        $this->assertNotNull($thrown);
+        $this->assertStringContainsString($expectedMessage, $thrown->getMessage());
+        $this->assertStringContainsString('#[Group(Tier::FULL)]', $thrown->getMessage());
+    }
+
+    /**
+     * @return array<string, array{Closure(): mixed, string}>
+     */
+    public static function swallowedProvider(): array
+    {
+        return [
+            'query'             => [static fn() => Npc::query()->first(), 'the database'],
+            'gate'              => [static fn() => Gate::allows('tier-ability'), 'Access\Gate'],
+            'exception handler' => [static fn() => report(new LogicException('tier')), 'ExceptionHandler'],
+            'package service'   => [static fn() => app('github'), '[github]'],
+        ];
     }
 
     /**

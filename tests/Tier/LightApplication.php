@@ -137,11 +137,14 @@ final class LightApplication extends Application
                 throw $e;
             }
 
-            throw new BindingResolutionException(
+            $failure = new BindingResolutionException(
                 sprintf('%s This test runs on the light runtime, which boots no provider. %s', $e->getMessage(), NeedsFullApplicationException::ADVICE),
                 $e->getCode(),
                 $e,
             );
+            NeedsFullApplicationException::record($failure);
+
+            throw $failure;
         }
     }
 

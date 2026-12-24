@@ -13,6 +13,8 @@ use Illuminate\Foundation\Testing\CachedState;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Mockery;
+use Mockery\Exception\InvalidCountException;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -20,6 +22,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 use Tests\Tier\LightApplication;
 use Tests\Tier\LightConnection;
+use Tests\Tier\NeedsFullApplicationException;
 use Tests\Tier\Tier;
 use Throwable;
 
@@ -116,6 +119,23 @@ final class TierSwitchingTest extends TestCase
         // Assert
         $this->assertInstanceOf(AssertionFailedError::class, $failure);
         $this->assertStringContainsString('tag_categories +1', $failure->getMessage());
+    }
+
+    #[Test]
+    #[Group(Tier::FULL)]
+    public function setUp_givenARefusalLeftByATearDownThatThrewEarlier_forgetsIt(): void
+    {
+        // Arrange
+        Mockery::mock(GameVersion::class)->shouldReceive('fresh')->once();
+        NeedsFullApplicationException::refuse('a tier');
+        $thrown = $this->thrownBy(fn() => $this->tearDown());
+
+        // Act
+        $this->setUp();
+
+        // Assert
+        $this->assertInstanceOf(InvalidCountException::class, $thrown);
+        $this->assertSame([], NeedsFullApplicationException::takeRaised());
     }
 
     /**
