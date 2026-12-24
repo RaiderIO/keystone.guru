@@ -24,8 +24,11 @@ use App\Service\Coordinates\CoordinatesService;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 use Exception;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -1587,6 +1590,164 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             DB::purge('other_request');
             $this->deleteKillZones();
         }
+    }
+
+    #[Test]
+    public function storeAll_givenAPullThatNoLongerExists_locksOnlyTheOtherPulls(): void
+    {
+        // Arrange
+        $killZone       = $this->createKillZoneWithEnemies($this->getRouteEnemies(1));
+        $goneId         = 2_000_000_000;
+        $lockingQueries = [];
+        DB::listen(static function (QueryExecuted $query) use (&$lockingQueries): void {
+            if (str_contains($query->sql, '`kill_zones`') && str_contains($query->sql, 'for update')) {
+                $lockingQueries[] = $query->toRawSql();
+            }
+        });
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/mass', $this->dungeonRoute->public_key), [
+                'killzones' => [
+                    ['id' => $killZone->id, 'color' => '#ff0000', 'index' => 1],
+                    ['id' => $goneId, 'color' => '#ff0000', 'index' => 2],
+                ],
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertStringContainsString((string)$killZone->id, implode("\n", $lockingQueries));
+            $this->assertStringNotContainsString((string)$goneId, implode("\n", $lockingQueries));
+            $this->assertSame([$killZone->id, null], $response->json('killzone_ids'));
+        } finally {
+            $this->deleteKillZones();
+        }
+    }
+
+    #[Test]
+    public function storeAll_givenAPullDeletedJustBeforeItIsLocked_savesTheOtherPullsAndSkipsIt(): void
+    {
+        // Arrange
+        $enemies   = $this->getRouteEnemies(2)->values();
+        $first     = $this->createKillZoneWithEnemies($enemies->slice(0, 1), 1);
+        $deleted   = $this->createKillZoneWithEnemies($enemies->slice(1, 1), 2);
+        $deletions = [];
+        Event::listen(TransactionBeginning::class, function (TransactionBeginning $event) use ($deleted, &$deletions): void {
+            if ($event->connectionName !== 'other_request' && $deletions === []) {
+                $deletions[] = null;
+                $deletions   = [$this->runInOtherRequest(
+                    static fn(Connection $connection): int => $connection->table('kill_zones')->where('id', $deleted->id)->delete(),
+                )];
+            }
+        });
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/mass', $this->dungeonRoute->public_key), [
+                'killzones' => [
+                    ['id' => $first->id, 'color' => '#ff0000', 'index' => 2],
+                    ['id' => $deleted->id, 'color' => '#ff0000', 'index' => 1],
+                ],
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame([null], $deletions);
+            $this->assertSame([$first->id, null], $response->json('killzone_ids'));
+            $this->assertSame([$first->id => '#ff0000'], $this->dungeonRoute->killZones()->pluck('color', 'id')->all());
+        } finally {
+            Event::forget(TransactionBeginning::class);
+            DB::purge('other_request');
+            $this->deleteKillZones();
+        }
+    }
+
+    #[Test]
+    public function delete_givenAPullAddedWhileTheDeleteWaitedForItsTurn_countsTheEnemyForcesOfThatPull(): void
+    {
+        // Arrange
+        $enemies    = $this->getEnemiesWithForces(2);
+        $deleted    = $this->createKillZoneWithEnemies($enemies->slice(0, 1), 1);
+        $addedEnemy = $enemies->slice(1)->firstOrFail();
+
+        // Right after the first read of the delete, which is where it waits for a save that has locked the pull
+        $errorCodes = [];
+        KillZone::retrieved(function (KillZone $killZone) use ($deleted, $addedEnemy, &$errorCodes): void {
+            if ($killZone->id === $deleted->id && DB::transactionLevel() > 0 && $errorCodes === []) {
+                $errorCodes[] = $this->runInOtherRequest(fn(Connection $connection) => $this->addPullThrough($connection, 2, $addedEnemy));
+            }
+        });
+
+        try {
+            // Act
+            $response = $this->deleteJson(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $deleted->id));
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame([null], $errorCodes);
+            $enemyForces = self::freshModel($this->dungeonRoute)->getEnemyForces();
+            $this->assertGreaterThan(0, $enemyForces);
+            $this->assertSame($enemyForces, $response->json('enemy_forces'));
+            $this->assertDatabaseHas('dungeon_routes', ['id' => $this->dungeonRoute->id, 'enemy_forces' => $enemyForces]);
+        } finally {
+            Event::forget('eloquent.retrieved: ' . KillZone::class);
+            DB::purge('other_request');
+            $this->deleteKillZones();
+        }
+    }
+
+    /**
+     * Runs a transaction on a second connection, while one of the request under test is open.
+     *
+     * @param  callable(Connection): mixed $callback
+     * @return int|null                    The MySQL error code, null when it went through
+     */
+    private function runInOtherRequest(callable $callback): ?int
+    {
+        config(['database.connections.other_request' => config(sprintf('database.connections.%s', config('database.default')))]);
+        $connection = DB::connection('other_request');
+        $connection->statement('set session innodb_lock_wait_timeout = 1');
+
+        try {
+            $connection->transaction(static fn(): mixed => $callback($connection));
+        } catch (QueryException $exception) {
+            return $exception->errorInfo[1] ?? 0;
+        }
+
+        return null;
+    }
+
+    private function addPullThrough(Connection $connection, int $index, Enemy $enemy): void
+    {
+        $killZoneId = $connection->table('kill_zones')->insertGetId([
+            'dungeon_route_id' => $this->dungeonRoute->id,
+            'color'            => '#00ff00',
+            'index'            => $index,
+        ]);
+
+        $connection->table('kill_zone_enemies')->insert([
+            'kill_zone_id' => $killZoneId,
+            'npc_id'       => $enemy->mdt_npc_id ?? $enemy->npc_id,
+            'mdt_id'       => $enemy->mdt_id,
+            'enemy_id'     => $enemy->id,
+        ]);
+    }
+
+    /**
+     * @return Collection<int, Enemy>
+     */
+    private function getEnemiesWithForces(int $count): Collection
+    {
+        /** @var Collection<int, Enemy> $enemies */
+        $enemies = Enemy::query()
+            ->where('mapping_version_id', $this->dungeonRoute->mapping_version_id)
+            ->whereHas('npc.npcEnemyForces', static fn($query) => $query->where('enemy_forces', '>', 0))
+            ->limit($count)
+            ->get();
+
+        $this->assertCount($count, $enemies, 'The fixture route does not have enough enemies with enemy forces for this test');
+
+        return $enemies;
     }
 
     #[Test]

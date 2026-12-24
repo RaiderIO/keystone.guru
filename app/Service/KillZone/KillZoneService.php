@@ -346,9 +346,12 @@ class KillZoneService implements KillZoneServiceInterface
         return DB::transaction(function () use ($killZone, $dungeonRoute, $user): int {
             // Re-read per attempt: Model::delete() flips `exists` to false and that survives a
             // rollback, so a retried attempt would find the instance already "deleted", return
-            // null and delete nothing while every other write in here re-ran
+            // null and delete nothing while every other write in here re-ran.
+            // Locked, and before anything else is read: a plain read would fix what the enemy forces below are counted
+            // from, without a pull that is added while the delete waits here for a running save. That save locks the pull
+            // before its enemies too
             /** @var KillZone|null $freshKillZone */
-            $freshKillZone = KillZone::find($killZone->id);
+            $freshKillZone = KillZone::query()->lockForUpdate()->find($killZone->id);
 
             if ($freshKillZone === null) {
                 throw new Exception('Kill zone no longer exists');
