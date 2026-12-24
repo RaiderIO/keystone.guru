@@ -44,7 +44,7 @@ describe('Polygon', () => {
         expect(polygon.layer.options.fillColor).toBe('#00ff00');
     });
 
-    it('onLayerInit_givenANewLayer_refusesCrossingEdgesWhileEditing', () => {
+    it('onLayerInit_givenANewLayer_refusesCrossingEdgesAndTooManyVerticesWhileEditing', () => {
         // Arrange
         const polygon = buildPolygon(L.polygon(TRIANGLE));
 
@@ -53,6 +53,24 @@ describe('Polygon', () => {
 
         // Assert
         expect(polygon.layer.options.poly).toEqual({allowIntersection: false, drawError: c.map.polygon.drawError});
+        expect(polygon.layer.options.maxVertices).toBe(100);
+    });
+
+    it.each([
+        ['0', 1],
+        ['4', 4],
+        [undefined, 3],
+    ])('getPolylineWeightDefault_givenLineWeightSetting%s_returns%i', (setting, expected) => {
+        // Arrange
+        const originalDefaultWeight = c.map.polyline.defaultWeight;
+        c.map.polyline.defaultWeight = setting;
+
+        // Act
+        const weight = buildPolygon(L.polygon(TRIANGLE))._getPolylineWeightDefault();
+
+        // Assert
+        c.map.polyline.defaultWeight = originalDefaultWeight;
+        expect(weight).toBe(expected);
     });
 
     it('isAnimatable_givenPolygon_returnsFalse', () => {
