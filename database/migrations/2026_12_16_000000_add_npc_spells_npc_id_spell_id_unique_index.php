@@ -2,25 +2,41 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     private const string INDEX_NAME = 'npc_spells_npc_id_spell_id_unique';
 
+    private const int MAX_ATTEMPTS = 5;
+
     /**
      * Run the migrations.
      */
     public function up(): void
     {
-        $this->deleteDuplicatePairs();
+        // Lets a run that stopped after the index was created finish
+        if (Schema::hasIndex('npc_spells', self::INDEX_NAME)) {
+            return;
+        }
 
-        // The release still running during the deploy may insert a duplicate after the first pass
-        $this->deleteDuplicatePairs();
+        // The release still running during the deploy may insert a duplicate between the clean-up and the index
+        for ($attempt = 1; ; $attempt++) {
+            $this->deleteDuplicatePairs();
 
-        Schema::table('npc_spells', function (Blueprint $table) {
-            $table->unique(['npc_id', 'spell_id'], self::INDEX_NAME);
-        });
+            try {
+                Schema::table('npc_spells', function (Blueprint $table) {
+                    $table->unique(['npc_id', 'spell_id'], self::INDEX_NAME);
+                });
+
+                return;
+            } catch (UniqueConstraintViolationException $e) {
+                if ($attempt === self::MAX_ATTEMPTS) {
+                    throw $e;
+                }
+            }
+        }
     }
 
     /**
