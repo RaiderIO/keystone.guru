@@ -80,6 +80,7 @@ tests/Feature/Controller/Ajax/AjaxDungeonRouteControllerListAvailableForTeamTest
 tests/Feature/Controller/Ajax/AjaxDungeonRouteLimitsTest.php
 tests/Feature/Controller/Ajax/AjaxDungeonRoutePolylineDeleteTest.php
 tests/Feature/Controller/Ajax/AjaxDungeonRouteTimedByAuthorTest.php
+tests/Feature/Controller/Ajax/AjaxDungeonRouteWriteValidationTest.php
 tests/Feature/Controller/Ajax/AjaxHeatmapControllerTest.php
 tests/Feature/Controller/Ajax/AjaxKillZoneControllerTest.php
 tests/Feature/Controller/Ajax/AjaxKillZonePathsControllerTest.php
@@ -127,6 +128,7 @@ tests/Feature/View/AffixesComposerTest.php
 tests/Feature/View/Common/DungeonRoute/CardHeroTest.php
 tests/Feature/View/Common/DungeonRoute/CardRowTest.php
 tests/Feature/View/Common/DungeonRoute/TimedMarkTest.php
+tests/Feature/View/Common/Forms/MapSettingsTest.php
 tests/Feature/View/Common/Group/CompositionCharacterPickerTest.php
 tests/Feature/View/PageHeaderTest.php
 tests/Feature/View/PageHeadingStructureTest.php

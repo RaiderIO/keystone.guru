@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Spatie\Html\Html;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 /**
  * Spatie's Html builder is a container singleton that keeps the Request it was constructed with, so Octane has to
@@ -35,6 +36,7 @@ final class OctaneFlushTest extends TestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function flushTemporaryContainerInstances_givenSecondRequest_returnsHtmlBuilderReadingSecondRequestState(): void
     {
         // Arrange

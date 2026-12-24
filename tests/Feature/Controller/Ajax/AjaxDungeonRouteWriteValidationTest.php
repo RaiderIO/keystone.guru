@@ -21,14 +21,12 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Controller\DungeonRouteTestBase;
 use Tests\Feature\Fixtures\PolylineFixtures;
-use Tests\Tier\Tier;
 
 /**
  * The route's own author saves each payload, so authorization passes and only validation can refuse it.
  */
 #[Group('Controller')]
 #[Group('Validation')]
-#[Group(Tier::FULL)]
 final class AjaxDungeonRouteWriteValidationTest extends DungeonRouteTestBase
 {
     private const int UNKNOWN_ID = 2_000_000_000;
