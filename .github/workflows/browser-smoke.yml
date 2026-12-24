@@ -67,6 +67,8 @@ jobs:
       - name: Common PHP/Laravel setup
         if: steps.changes.outputs.run == 'true'
         uses: ./.github/actions/php-ci-setup
+        with:
+          coverage: 'none'
 
       # APP_ENV=local serves the assets built below instead of the CDN's, and is what lets the
       # Raider.IO mock take effect.
