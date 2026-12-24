@@ -605,6 +605,12 @@ export const c = {
         polygon: {
             defaultFillOpacity: polygonDefaultFillOpacity,
             fillOpacityStep: 10,
+            // The line weight setting stores the index of the chosen option, so 0 stands for its thinnest line
+            defaultWeight: (): number => {
+                let weight = parseInt(String(c.map.polyline.defaultWeight));
+
+                return isNaN(weight) ? 3 : Math.max(c.map.polyline.minWeight, weight);
+            },
             // Must match Polygon::VERTICES_MAX
             maxVertices: 100,
             drawError: {

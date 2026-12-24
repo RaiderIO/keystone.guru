@@ -65,11 +65,20 @@ export class Polygon extends Polyline {
         console.assert(this instanceof Polygon, 'this is not a Polygon', this);
         super.onLayerInit();
 
+        let options = this.layer!.options as Record<string, any>;
         // Leaflet.draw reads the rules for dragging a vertex from here
-        (this.layer!.options as Record<string, any>).poly = {
+        options.poly = {
             allowIntersection: false,
             drawError: c.map.polygon.drawError
         };
+        options.maxVertices = c.map.polygon.maxVertices;
+    }
+
+    /**
+     * @inheritDoc
+     */
+    _getPolylineWeightDefault(): number {
+        return c.map.polygon.defaultWeight();
     }
 
     /**

@@ -1443,6 +1443,8 @@ declare global {
 
     // mapcontrols/drawcontrols.ts
     var _originalCreateMiddleMarker: typeof mapcontrolsDrawcontrols._originalCreateMiddleMarker;
+    var _originalFireEdit: typeof mapcontrolsDrawcontrols._originalFireEdit;
+    var _originalOnMarkerClick: typeof mapcontrolsDrawcontrols._originalOnMarkerClick;
     var _originalCheckDisabled: typeof mapcontrolsDrawcontrols._originalCheckDisabled;
     var _withActionIcons: typeof mapcontrolsDrawcontrols._withActionIcons;
     var _originalDrawGetActions: typeof mapcontrolsDrawcontrols._originalDrawGetActions;
