@@ -107,3 +107,17 @@ so a missing `chrome` service can't quietly change what's actually being tested.
   form.
 - **`waitUntil: 'networkidle2'` hangs** on this site (persistent WebSocket connections keep the
   network "busy" forever) - the script uses `waitUntil: 'load'` throughout, same as `browse.js`.
+
+# Browser smoke test (runs in CI)
+
+`smoke/` loads the key pages and creates and deletes a pull, in `.github/workflows/browser-smoke.yml`.
+Add a page in `smoke/pages.mjs` with its path in `tests/Browser/SmokeFixtures.php`; accept an error only
+through an entry with a reason in `smoke/allowlist.mjs`. Locally, on the host, against a worktree's
+published port (not `http://nginx`: the map's Secure cookies only stick on localhost):
+
+```sh
+npx puppeteer browsers install chrome-headless-shell
+docker compose exec -T app php tests/Browser/fixtures.php create storage/logs/smoke-state.json
+node sh/e2e/smoke/smoke.mjs --state storage/logs/smoke-state.json --base-url http://localhost:<port>
+docker compose exec -T app php tests/Browser/fixtures.php delete storage/logs/smoke-state.json
+```

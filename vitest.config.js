@@ -15,6 +15,7 @@ export default defineConfig({
             'resources/assets/puppeteer/**/*.test.js',
             'scripts/build/**/*.test.mjs',
             'scripts/ci/**/*.test.mjs',
+            'sh/e2e/**/*.test.mjs',
         ],
     },
 });

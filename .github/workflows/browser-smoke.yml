@@ -1,0 +1,133 @@
+name: Browser Smoke Tests
+
+# Loads the key pages in a real headless Chrome (sh/e2e/smoke): js-tests stays green when a script
+# misses a window global another bundle or a Blade template reads, this does not.
+# No draft or base-branch filter, for the reasons php-tests.yml gives.
+#
+# The job always starts and skips its own steps when nothing it covers changed. A `paths:` filter
+# would leave the check unreported on such a pull request, which blocks the merge once it is required.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout for local actions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A pull_request checkout is the merge commit, so depth 2 brings its first parent (the base
+          # branch head) for the changed-files diff below.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+          persist-credentials: false
+
+      - name: Check whether anything the pages are built from changed
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          rc=1
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            rc=0
+            git diff --quiet HEAD^1 HEAD -- \
+              resources/assets resources/views routes scripts/build lang/en_US/js.php \
+              app/Logic/MapContext app/Http/View database/factories \
+              package.json package-lock.json .nvmrc \
+              sh/e2e/smoke tests/Browser .github/workflows/browser-smoke.yml \
+              .github/actions/php-ci-setup scripts/ci/compose-up.sh docker-compose.ci.yml .env.ci.example || rc=$?
+          fi
+          case "$rc" in
+            0) echo "run=false" >> "$GITHUB_OUTPUT"; echo "No front-end, Blade, route or build change: nothing to smoke-test" >> "$GITHUB_STEP_SUMMARY" ;;
+            1) echo "run=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$rc" ;;
+          esac
+
+      # Overlaps the PHP setup, which waits for it before touching the database (see php-tests.yml)
+      - name: Start services in the background
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          (
+            rc=0
+            scripts/ci/compose-up.sh > "$RUNNER_TEMP/ci-services.log" 2>&1 || rc=$?
+            echo "$rc" > "$RUNNER_TEMP/ci-services.rc"
+          ) < /dev/null > /dev/null 2>&1 &
+          touch "$RUNNER_TEMP/ci-services.started"
+
+      - name: Common PHP/Laravel setup
+        if: steps.changes.outputs.run == 'true'
+        uses: ./.github/actions/php-ci-setup
+        with:
+          coverage: 'none'
+
+      # APP_ENV=local serves the assets built below instead of the CDN's, and is what lets the
+      # Raider.IO mock take effect.
+      - name: Configure the app for serving its own assets
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          {
+            echo "APP_ENV=local"
+            echo "FILESYSTEM_DISK=public"
+            echo "RAIDERIO_USE_LOCAL_MOCK_SERVICE=true"
+          } >> .env
+
+      - name: Set up Node
+        if: steps.changes.outputs.run == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies and the browser
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          npm ci
+          npx puppeteer browsers install chrome-headless-shell
+        env:
+          # The full Chrome; the smoke test only launches the headless shell
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+
+      - name: Build production assets
+        if: steps.changes.outputs.run == 'true'
+        run: npm run production
+
+      - name: Create the test user, team and routes
+        if: steps.changes.outputs.run == 'true'
+        run: php tests/Browser/fixtures.php create "$RUNNER_TEMP/smoke-state.json"
+
+      - name: Serve the app
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          # --no-reload is what makes artisan serve honour PHP_CLI_SERVER_WORKERS
+          php artisan serve --host=localhost --port=8008 --no-reload > "$RUNNER_TEMP/serve.log" 2>&1 &
+          curl --silent --show-error --fail --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors \
+            --max-time 60 http://localhost:8008/login \
+            || { cat "$RUNNER_TEMP/serve.log"; exit 1; }
+
+      - name: Run the smoke test
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          node sh/e2e/smoke/smoke.mjs --state "$RUNNER_TEMP/smoke-state.json" --base-url http://localhost:8008 \
+            --screenshots "$RUNNER_TEMP/smoke-screenshots" --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload screenshots and logs
+        if: failure() && steps.changes.outputs.run == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-smoke
+          path: |
+            ${{ runner.temp }}/smoke-screenshots
+            ${{ runner.temp }}/serve.log
+            storage/logs/*.log
+          if-no-files-found: ignore
+          retention-days: 7
