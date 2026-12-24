@@ -155,6 +155,14 @@
         </tr>
         <tr>
             <td>
+                polygon_default_fill_opacity
+            </td>
+            <td>
+                Remembers the default fill opacity when you create a new polygon in the map editor.
+            </td>
+        </tr>
+        <tr>
+            <td>
                 polyline_default_color
             </td>
             <td>

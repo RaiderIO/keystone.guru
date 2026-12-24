@@ -33,6 +33,7 @@ use App\Models\Mapping\MappingVersion;
             'echo'                  => false,
             'hiddenMapObjectGroups' => [
                 'arrow',
+                'polygon',
                 'brushline',
                 'path',
                 'killzone',
