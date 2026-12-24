@@ -330,6 +330,16 @@ export function polylineDefaultColor(): string {
 }
 
 /**
+ * @returns The polyline_default_weight cookie value, or 3 if none was set. Browsers can hold a cookie of 0,
+ * which stands for the thinnest line.
+ */
+export function polylineDefaultWeight(): number {
+    let defaultWeight = parseInt(Cookies.get('polyline_default_weight') ?? '');
+
+    return isNaN(defaultWeight) ? 3 : Math.min(c.map.polyline.maxWeight, Math.max(c.map.polyline.minWeight, defaultWeight));
+}
+
+/**
  * @returns The polygon_default_fill_opacity cookie value in percent, or 20 if none was set.
  */
 export function polygonDefaultFillOpacity(): number {
@@ -605,12 +615,6 @@ export const c = {
         polygon: {
             defaultFillOpacity: polygonDefaultFillOpacity,
             fillOpacityStep: 10,
-            // The line weight setting stores the index of the chosen option, so 0 stands for its thinnest line
-            defaultWeight: (): number => {
-                let weight = parseInt(String(c.map.polyline.defaultWeight));
-
-                return isNaN(weight) ? 3 : Math.max(c.map.polyline.minWeight, weight);
-            },
             // Must match Polygon::VERTICES_MAX
             maxVertices: 100,
             drawError: {
@@ -621,7 +625,8 @@ export const c = {
         polyline: {
             defaultColor: polylineDefaultColor,
             defaultColorAnimated: '#F00',
-            defaultWeight: Cookies.get('polyline_default_weight'),
+            defaultWeight: polylineDefaultWeight,
+            // Must match Polyline::WEIGHT_MIN and Polyline::WEIGHT_MAX
             minWeight: 1,
             maxWeight: 5,
             polylineOptionsAnimated: {

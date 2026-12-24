@@ -28,6 +28,7 @@ class APIPolygonFormRequest extends FormRequest
         return [
             'floor_id' => [
                 'required',
+                'integer',
                 $this->getDungeonRouteFloorExistsRule(),
             ],
             'fill_opacity' => [

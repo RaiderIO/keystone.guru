@@ -6,6 +6,7 @@ use App\Features\WalkGraphKillZonePaths;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\User;
 use Laravel\Pennant\Feature;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -229,6 +230,47 @@ final class MapSettingsTest extends PublicTestCase
         } finally {
             unset($_COOKIE['kill_zone_path_weight']);
         }
+    }
+
+    #[Test]
+    #[DataProvider('render_givenLineWeightCookie_dataProvider')]
+    public function render_givenLineWeightCookie_selectsThatWeight(?string $cookie, string $expectedWeight): void
+    {
+        // Arrange
+        if ($cookie === null) {
+            unset($_COOKIE['polyline_default_weight']);
+        } else {
+            $_COOKIE['polyline_default_weight'] = $cookie;
+        }
+
+        try {
+            // Act
+            $html = view('common.forms.mapsettings', ['edit' => true])->render();
+
+            // Assert
+            if (preg_match('/<select[^>]*id="edit_route_freedraw_options_weight".*?<\/select>/s', $html, $select) !== 1) {
+                $this->fail('Line weight select not found');
+            }
+            preg_match_all('/<option value="(\d+)"[^>]*>(\d+)</', $select[0], $options);
+            $this->assertSame(['1', '2', '3', '4', '5'], $options[1]);
+            $this->assertSame($options[1], $options[2]);
+            preg_match_all('/<option value="(\d+)" selected/', $select[0], $selected);
+            $this->assertSame([$expectedWeight], $selected[1]);
+        } finally {
+            unset($_COOKIE['polyline_default_weight']);
+        }
+    }
+
+    /**
+     * @return array<string, array{string|null, string}>
+     */
+    public static function render_givenLineWeightCookie_dataProvider(): array
+    {
+        return [
+            'no cookie' => [null, '3'],
+            'thinnest'  => ['1', '1'],
+            'widest'    => ['5', '5'],
+        ];
     }
 
     private function killZonePathWeightValue(string $html): int

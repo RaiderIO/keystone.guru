@@ -4,6 +4,7 @@ namespace App\Http\Requests\Path;
 
 use App\Http\Requests\Traits\CastInputData;
 use App\Http\Requests\Traits\StoresDungeonRouteMapObject;
+use App\Http\Requests\Traits\ValidatesDrawnLine;
 use App\Models\DungeonRoute\DungeonRouteLimitType;
 use App\Models\Path;
 use App\Models\Polyline;
@@ -14,11 +15,13 @@ class APIPathFormRequest extends FormRequest
 {
     use CastInputData;
     use StoresDungeonRouteMapObject;
+    use ValidatesDrawnLine;
 
     public function prepareForValidation(): void
     {
         $this->castInputData($this, Path::class);
         $this->castInputData($this, Polyline::class, 'polyline');
+        $this->raiseZeroPolylineWeight();
     }
 
     /** @return array<string, mixed> */
@@ -27,28 +30,10 @@ class APIPathFormRequest extends FormRequest
         return [
             'floor_id' => [
                 'required',
+                'integer',
                 $this->getDungeonRouteFloorExistsRule(),
             ],
-            'polyline'       => 'required|array',
-            'polyline.color' => [
-                'required',
-                'string',
-                'regex:/^#([a-f0-9]{6}|[a-f0-9]{3})$/i',
-            ],
-            'polyline.color_animated' => [
-                'nullable',
-                'string',
-                'regex:/^#([a-f0-9]{6}|[a-f0-9]{3})$/i',
-            ],
-            'polyline.weight' => [
-                'nullable',
-                'int',
-            ],
-            'polyline.vertices_json' => [
-                'json',
-                sprintf('max:%d', Polyline::VERTICES_JSON_MAX_LENGTH),
-                new JsonStringCountRule(2),
-            ],
+            ...$this->drawnLineRules(new JsonStringCountRule(2)),
             'linked_awakened_obelisk_id' => 'nullable|int',
         ];
     }

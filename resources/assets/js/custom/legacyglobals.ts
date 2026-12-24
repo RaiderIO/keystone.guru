@@ -91,6 +91,8 @@ import * as echoMessagehandlerLivesessionStop from './echo/messagehandler/listen
 import * as echoMessagehandlerBasemodelhandler from './echo/messagehandler/listen/models/basemodelhandler.ts';
 import * as echoMessagehandlerModelchangedhandler from './echo/messagehandler/listen/models/modelchangedhandler.ts';
 import * as echoMessagehandlerModeldeletedhandler from './echo/messagehandler/listen/models/modeldeletedhandler.ts';
+import * as echoMessagehandlerPolylinechangedhandler from './echo/messagehandler/listen/models/polylinechangedhandler.ts';
+import * as echoMessagehandlerPolylinedeletedhandler from './echo/messagehandler/listen/models/polylinedeletedhandler.ts';
 import * as echoMessagehandlerBrushlineChanged from './echo/messagehandler/listen/models/brushline/changed.ts';
 import * as echoMessagehandlerBrushlineDeleted from './echo/messagehandler/listen/models/brushline/deleted.ts';
 import * as echoMessagehandlerArrowChanged from './echo/messagehandler/listen/models/arrow/changed.ts';
@@ -448,6 +450,8 @@ Object.assign(
     echoMessagehandlerBasemodelhandler,
     echoMessagehandlerModelchangedhandler,
     echoMessagehandlerModeldeletedhandler,
+    echoMessagehandlerPolylinechangedhandler,
+    echoMessagehandlerPolylinedeletedhandler,
     echoMessagehandlerBrushlineChanged,
     echoMessagehandlerBrushlineDeleted,
     echoMessagehandlerArrowChanged,

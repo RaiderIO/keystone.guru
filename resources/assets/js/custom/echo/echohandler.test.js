@@ -1,4 +1,12 @@
 import {EchoHandler} from './echohandler.ts';
+import {ArrowChangedHandler} from './messagehandler/listen/models/arrow/changed.ts';
+import {ArrowDeletedHandler} from './messagehandler/listen/models/arrow/deleted.ts';
+import {BrushlineChangedHandler} from './messagehandler/listen/models/brushline/changed.ts';
+import {BrushlineDeletedHandler} from './messagehandler/listen/models/brushline/deleted.ts';
+import {PathChangedHandler} from './messagehandler/listen/models/path/changed.ts';
+import {PathDeletedHandler} from './messagehandler/listen/models/path/deleted.ts';
+import {PolygonChangedHandler} from './messagehandler/listen/models/polygon/changed.ts';
+import {PolygonDeletedHandler} from './messagehandler/listen/models/polygon/deleted.ts';
 import {Message} from './message/message.ts';
 import {MessageFactory} from './message/messagefactory.ts';
 import {DungeonMap} from '../dungeonmap.ts';
@@ -150,6 +158,22 @@ describe('EchoHandler', () => {
         expect(presenceChannel.whisperListened).toEqual(['.mouse-position', '.viewport']);
         const unbuildable = events.filter(event => !(new MessageFactory().create(event.substring(1), {}) instanceof Message));
         expect(unbuildable).toEqual([]);
+    });
+
+    test.each([
+        ['Arrow', ArrowChangedHandler, ArrowDeletedHandler],
+        ['Brushline', BrushlineChangedHandler, BrushlineDeletedHandler],
+        ['Path', PathChangedHandler, PathDeletedHandler],
+        ['Polygon', PolygonChangedHandler, PolygonDeletedHandler],
+    ])('constructor_givenThe%sHandlers_letsADeleteReachTheListeningChangedHandler', (name, ChangedHandler, DeletedHandler) => {
+        // Arrange, Act
+        const {echoHandler} = arrangeEchoHandler();
+
+        // Assert
+        const changedHandler = echoHandler._handlers.find(handler => handler instanceof ChangedHandler);
+        const deletedHandler = echoHandler._handlers.find(handler => handler instanceof DeletedHandler);
+        expect(changedHandler).toBeInstanceOf(ChangedHandler);
+        expect(deletedHandler._changedHandler).toBe(changedHandler);
     });
 
     test('connect_givenTheConnectionDrops_removesEveryUser', () => {

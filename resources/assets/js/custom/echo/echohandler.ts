@@ -59,6 +59,9 @@ export class EchoHandler extends Signalable {
         this._echoUserRefollow = null;
         this._unfollowUserListener = this.unfollowUser.bind(this);
 
+        let brushlineChangedHandler = new BrushlineChangedHandler(this);
+        let arrowChangedHandler = new ArrowChangedHandler(this);
+        let pathChangedHandler = new PathChangedHandler(this);
         let polygonChangedHandler = new PolygonChangedHandler(this);
 
         this._handlers = [
@@ -69,11 +72,11 @@ export class EchoHandler extends Signalable {
             new LiveSessionStateHandler(this),
 
             // Brushline
-            new BrushlineChangedHandler(this),
-            new BrushlineDeletedHandler(this),
+            brushlineChangedHandler,
+            new BrushlineDeletedHandler(this, brushlineChangedHandler),
             // Arrow
-            new ArrowChangedHandler(this),
-            new ArrowDeletedHandler(this),
+            arrowChangedHandler,
+            new ArrowDeletedHandler(this, arrowChangedHandler),
             // Polygon
             polygonChangedHandler,
             new PolygonDeletedHandler(this, polygonChangedHandler),
@@ -86,8 +89,8 @@ export class EchoHandler extends Signalable {
             // NPC
             new NpcChangedHandler(this),
             // Path
-            new PathChangedHandler(this),
-            new PathDeletedHandler(this),
+            pathChangedHandler,
+            new PathDeletedHandler(this, pathChangedHandler),
 
             // Color changed
             new UserColorChangedHandler(this),
