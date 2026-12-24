@@ -7,6 +7,11 @@ use App\Service\WagoTools\GameLocale;
 use App\Service\WagoTools\Logging\WagoToolsServiceLoggingInterface;
 use App\Service\WagoTools\WagoToolsService;
 use App\Service\WagoTools\WagoToolsServiceInterface;
+use GuzzleHttp\Promise\PromiseInterface;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\LoggingFixtures;
@@ -16,6 +21,14 @@ use Tests\TestCases\PublicTestCase;
 final class WagoToolsServiceTest extends PublicTestCase
 {
     private const string BUILD = '0.0.0.00001';
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Http::preventStrayRequests();
+    }
 
     #[Test]
     public function readTable_givenADownloadedTable_yieldsRowsKeyedByColumn(): void
@@ -278,6 +291,84 @@ final class WagoToolsServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function getBuildReleasedAt_givenErrorStatus_returnsNull(): void
+    {
+        // Arrange
+        Http::fake(['https://wago.tools/api/builds' => Http::response($this->buildsResponse(), 500)]);
+
+        // Act
+        $releasedAt = app(WagoToolsServiceInterface::class)->getBuildReleasedAt('wow', '12.1.0.69382');
+
+        // Assert
+        $this->assertNull($releasedAt);
+    }
+
+    #[Test]
+    public function getTableCsvPath_givenTableThatIsNotOnDisk_downloadsItWithALongTimeout(): void
+    {
+        // Arrange
+        $sentOptions = [];
+        Http::fake(function (Request $request, array $options) use (&$sentOptions): PromiseInterface {
+            $sentOptions = ['url' => $request->url()] + $options;
+
+            return Http::response("ID,Duration\n1,10000\n");
+        });
+
+        try {
+            // Act
+            $path = app(WagoToolsServiceInterface::class)->getTableCsvPath('SpellDuration', self::BUILD);
+
+            // Assert
+            $this->assertStringEqualsFile($path, "ID,Duration\n1,10000\n");
+            $this->assertSame([$path], glob(sprintf('%s/*', dirname($path))));
+            $this->assertSame(sprintf('https://wago.tools/db2/SpellDuration/csv?build=%s&locale=enUS', self::BUILD), $sentOptions['url']);
+            $this->assertSame(3, $sentOptions['connect_timeout']);
+            $this->assertSame(600, $sentOptions['timeout']);
+        } finally {
+            $this->removeTables();
+        }
+    }
+
+    #[Test]
+    #[DataProvider('failedDownloadProvider')]
+    public function getTableCsvPath_givenFailedDownload_throwsAndLeavesNoFile(?int $status, int $expectedHttpCode, string $expectedCurlError): void
+    {
+        // Arrange
+        $log    = $this->createStubPublic(WagoToolsServiceLoggingInterface::class);
+        $events = LoggingFixtures::recordEvents($log);
+        Http::fake(['*' => $status === null ? Http::failedConnection('cURL error 28: Operation timed out') : Http::response('error page', $status)]);
+        $exception = null;
+
+        try {
+            // Act
+            try {
+                new WagoToolsService($log)->getTableCsvPath('SpellDuration', self::BUILD);
+            } catch (WagoToolsDownloadException $e) {
+                $exception = $e;
+            }
+
+            // Assert
+            $this->assertSame(sprintf('Unable to download DB2 table SpellDuration for build %s', self::BUILD), $exception?->getMessage());
+            $this->assertSame([], glob(sprintf('%s/*', $this->getDb2Directory(GameLocale::English))));
+            $this->assertSame($expectedHttpCode, $events->context('downloadTableFailed')['httpCode']);
+            $this->assertSame($expectedCurlError, $events->context('downloadTableFailed')['curlError']);
+        } finally {
+            $this->removeTables();
+        }
+    }
+
+    /**
+     * @return array<string, array{int|null, int, string}>
+     */
+    public static function failedDownloadProvider(): array
+    {
+        return [
+            'timed out'    => [null, 0, 'cURL error 28: Operation timed out'],
+            'error status' => [500, 500, ''],
+        ];
+    }
+
+    #[Test]
     public function getBuildReleasedAt_givenResponseThatIsNotJson_returnsNull(): void
     {
         // Arrange
@@ -325,20 +416,13 @@ final class WagoToolsServiceTest extends PublicTestCase
      */
     private function createServiceWithBuildsResponse(?string $buildsResponse): WagoToolsServiceInterface
     {
-        return new class(app(WagoToolsServiceLoggingInterface::class), $buildsResponse) extends WagoToolsService {
-            public function __construct(
-                WagoToolsServiceLoggingInterface $log,
-                private readonly ?string         $buildsResponse,
-            ) {
-                parent::__construct($log);
-            }
+        Http::fake([
+            'https://wago.tools/api/builds' => $buildsResponse === null
+                ? Http::failedConnection('cURL error 28: Operation timed out')
+                : Http::response($buildsResponse),
+        ]);
 
-            #[\Override]
-            protected function curlGetContents(string $url): ?string
-            {
-                return $this->buildsResponse;
-            }
-        };
+        return app(WagoToolsServiceInterface::class);
     }
 
     /**
@@ -374,21 +458,7 @@ final class WagoToolsServiceTest extends PublicTestCase
 
     private function removeTables(): void
     {
-        foreach (GameLocale::cases() as $locale) {
-            foreach (glob(sprintf('%s/*.csv', $this->getDb2Directory($locale))) ?: [] as $filePath) {
-                unlink($filePath);
-            }
-
-            if (is_dir($this->getDb2Directory($locale))) {
-                rmdir($this->getDb2Directory($locale));
-            }
-        }
-
-        $buildDirectory = storage_path(sprintf('app/db2/%s', self::BUILD));
-
-        if (is_dir($buildDirectory)) {
-            rmdir($buildDirectory);
-        }
+        File::deleteDirectory(storage_path(sprintf('app/db2/%s', self::BUILD)));
     }
 
     private function getDb2Directory(GameLocale $locale = GameLocale::English): string
