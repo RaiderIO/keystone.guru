@@ -683,7 +683,7 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
-    public function adminDelete_givenAMappingMapIcon_deletesIt(): void
+    public function adminDelete_givenAMappingMapIcon_deletesItAndLogsTheMappingChange(): void
     {
         // Arrange
         /** @var MappingVersion $mappingVersion */
@@ -704,10 +704,77 @@ final class AjaxMapIconControllerTest extends DungeonRouteTestBase
             // Assert
             $response->assertNoContent();
             $this->assertDatabaseMissing('map_icons', ['id' => $mapIcon->id]);
+            $this->assertSame(1, MappingChangeLog::query()
+                ->where('model_class', MapIcon::class)
+                ->where('model_id', $mapIcon->id)
+                ->whereNull('after_model')
+                ->count(), 'Deleting an icon of the mapping is a change of the mapping');
         } finally {
             MapIcon::query()->whereKey($mapIcon->id)->delete();
             $this->deleteMappingChangeLogs($mapIcon);
         }
+    }
+
+    #[Test]
+    #[DataProvider('mapIconThatIsNoPartOfTheMapping_dataProvider')]
+    public function dungeonRouteStore_givenAMapIconThatIsNoPartOfTheMapping_logsNoMappingChange(bool $sharedWithTeam): void
+    {
+        // Arrange - an admin that is a collaborator of the team may create, change and delete either kind of icon
+        $team = $sharedWithTeam ? Team::create([
+            'name'         => sprintf('Ajax map icon test %s', uniqid()),
+            'public_key'   => Team::generateRandomPublicKey(),
+            'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
+            'description'  => 'Created by AjaxMapIconControllerTest',
+            'icon_file_id' => -1,
+        ]) : null;
+        if ($team !== null) {
+            TeamUser::create(['team_id' => $team->id, 'user_id' => 1, 'role' => TeamUserRole::Collaborator]);
+        }
+        $lastMappingChangeLogId = (int)MappingChangeLog::query()->max('id');
+        $countMappingChangeLogs = static fn(): int => MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->count();
+        $payload                = [...$this->newMapIconPayload('New'), 'team_id' => $team?->id];
+        $mapIcon                = null;
+
+        try {
+            // Act
+            $createResponse = $this->post(sprintf('/ajax/%s/mapicon', $this->dungeonRoute->getRouteKey()), $payload);
+            $logsOfCreate   = $countMappingChangeLogs();
+            $mapIcon        = MapIcon::query()->whereKey($createResponse->json('id'))->firstOrFail();
+
+            $changeResponse = $this->put($this->mapIconUrl($this->dungeonRoute, $mapIcon), [...$payload, 'comment' => 'Changed']);
+            $logsOfChange   = $countMappingChangeLogs() - $logsOfCreate;
+
+            $deleteResponse = $this->delete($this->mapIconUrl($this->dungeonRoute, $mapIcon));
+            $logsOfDelete   = $countMappingChangeLogs() - $logsOfCreate - $logsOfChange;
+
+            // Assert
+            $createResponse->assertCreated();
+            $changeResponse->assertOk();
+            $deleteResponse->assertNoContent();
+            $this->assertSame($team?->id, $mapIcon->team_id);
+            $this->assertSame($sharedWithTeam ? null : $this->dungeonRoute->id, $mapIcon->dungeon_route_id);
+            $this->assertSame(
+                ['create' => 0, 'change' => 0, 'delete' => 0],
+                ['create' => $logsOfCreate, 'change' => $logsOfChange, 'delete' => $logsOfDelete],
+            );
+        } finally {
+            MapIcon::query()->whereKey($mapIcon?->id)->delete();
+            MappingChangeLog::query()->where('id', '>', $lastMappingChangeLogId)->delete();
+            DungeonRouteChange::query()->where('dungeon_route_id', $this->dungeonRoute->id)->delete();
+            TeamUser::query()->where('team_id', $team?->id)->delete();
+            $team?->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{bool}>
+     */
+    public static function mapIconThatIsNoPartOfTheMapping_dataProvider(): array
+    {
+        return [
+            'icon on the route'       => [false],
+            'icon shared with a team' => [true],
+        ];
     }
 
     #[Test]
