@@ -22,6 +22,13 @@ export function sanitizeHexColor(color: any, fallback: string = '#000'): string 
 }
 
 /**
+ * @returns The #rrggbb part of a #rrggbbaa color; any other value unchanged.
+ */
+export function withoutAlpha<T extends string | undefined>(color: T): T | string {
+    return color !== undefined && /^#[0-9a-f]{8}$/i.test(color) ? color.slice(0, 7) : color;
+}
+
+/**
  * Checks if a given hex color is 'dark' or not.
  */
 export function isColorDark(hex: string): boolean {

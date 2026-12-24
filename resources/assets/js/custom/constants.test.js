@@ -85,6 +85,11 @@ describe('polylineDefaultColor', () => {
         expect(polylineDefaultColor()).toBe('#abcdef');
     });
 
+    it('drops the transparency of a translucent color, which the server refuses for a line', () => {
+        global.Cookies = {get: () => '#abcdef80'};
+        expect(polylineDefaultColor()).toBe('#abcdef');
+    });
+
     it('falls back to a random color when the cookie is the string "null"', () => {
         global.Cookies = {get: () => 'null'};
         stubRandomColors(['#123456']);
