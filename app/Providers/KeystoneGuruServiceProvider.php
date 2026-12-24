@@ -201,6 +201,8 @@ use App\Service\MessageBanner\MessageBannerService;
 use App\Service\MessageBanner\MessageBannerServiceInterface;
 use App\Service\Metric\MetricService;
 use App\Service\Metric\MetricServiceInterface;
+use App\Service\Notification\AdFreeGiveaway\AdFreeGiveawayNotificationService;
+use App\Service\Notification\AdFreeGiveaway\AdFreeGiveawayNotificationServiceInterface;
 use App\Service\Notification\Channel\InternalNotificationChannel;
 use App\Service\Notification\FavoriteRoute\FavoriteRouteUnavailableNotificationService;
 use App\Service\Notification\FavoriteRoute\FavoriteRouteUnavailableNotificationServiceInterface;
@@ -213,6 +215,7 @@ use App\Service\Notification\NotificationService;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Notification\NotificationVolumeService;
 use App\Service\Notification\NotificationVolumeServiceInterface;
+use App\Service\Notification\Renderer\AdFreeGiveawayChangedNotificationRenderer;
 use App\Service\Notification\Renderer\AdminCustomNotificationRenderer;
 use App\Service\Notification\Renderer\CreatorRouteChangedNotificationRenderer;
 use App\Service\Notification\Renderer\FavoriteRouteChangedNotificationRenderer;
@@ -444,6 +447,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
             FavoriteRouteChangedNotificationRenderer::class,
             FavoriteRouteUnavailableNotificationRenderer::class,
             MappingVersionUpgradableNotificationRenderer::class,
+            AdFreeGiveawayChangedNotificationRenderer::class,
         ], 'notification.renderers');
         $this->app->tag([InternalNotificationChannel::class], 'notification.channels');
         $this->app->bind(NotificationRenderServiceInterface::class, static fn(Application $app): NotificationRenderService => new NotificationRenderService(
@@ -463,6 +467,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(MappingVersionNotificationServiceInterface::class, MappingVersionNotificationService::class);
         $this->app->bind(NotificationVolumeServiceInterface::class, NotificationVolumeService::class);
         $this->app->bind(FavoriteRouteUnavailableNotificationServiceInterface::class, FavoriteRouteUnavailableNotificationService::class);
+        $this->app->bind(AdFreeGiveawayNotificationServiceInterface::class, AdFreeGiveawayNotificationService::class);
 
         // Depends on CacheService, CoordinatesService
         $this->app->bind(MDTMappingVersionServiceInterface::class, MDTMappingVersionService::class);

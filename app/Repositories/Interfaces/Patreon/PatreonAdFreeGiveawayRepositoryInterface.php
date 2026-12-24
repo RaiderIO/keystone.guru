@@ -19,4 +19,13 @@ use Illuminate\Support\Collection;
  */
 interface PatreonAdFreeGiveawayRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * @return Collection<int, PatreonAdFreeGiveaway> The giveaways whose giver and receiver both still have an account.
+     */
+    public function getWithExistingUsers(): Collection;
+
+    /**
+     * @return array<int, int> The ids of the giveaways that count right now, see {@see PatreonAdFreeGiveaway::active()}.
+     */
+    public function getActiveIds(): array;
 }
