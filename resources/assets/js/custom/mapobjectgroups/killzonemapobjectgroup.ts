@@ -22,12 +22,15 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
     });
 
     declare chainedPulls: ChainedPulls;
+    /** True once a save has shown that the route now has other pulls than this page. */
+    declare _isRouteReplaced: boolean;
 
     constructor(manager: MapObjectGroupManager, editable: boolean) {
         super(manager, MAP_OBJECT_GROUP_KILLZONE, editable);
 
         this.fa_class = 'fa-bullseye';
         this.chainedPulls = new ChainedPulls();
+        this._isRouteReplaced = false;
     }
 
     /**
@@ -97,25 +100,10 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
         super._onObjectDeleted(objectDeletedEvent);
         let mapObject = objectDeletedEvent.context;
 
-        let toSave: KillZone[] = [];
-
-        let sortedObjects = this._getKillZonesInOrder();
-        for (let i = 0; i < sortedObjects.length; i++) {
-            let obj: KillZone = sortedObjects[i];
-
-            if (obj.getIndex() >= mapObject.getIndex()) {
-                toSave.push(obj);
-                obj.setIndex(i + 1);
-            }
-        }
-
-        this.refreshChainedPulls();
-
-        // If last pull is deleted, we don't need to change anything to pulls ahead of us (indices)
-        // View pages receive the delete too, and the server refuses their save
-        if (toSave.length > 0 && objectDeletedEvent.data.mass_delete !== true && this.manager.map.options.edit) {
-            // Every editor that sees the delete sends this, so any other field could undo somebody else's newer change
-            this.massSave(['index', 'color'], null, toSave);
+        if (objectDeletedEvent.data.mass_delete === true) {
+            this.refreshChainedPulls();
+        } else {
+            this._closeGapInOrder(mapObject.getIndex());
         }
 
         mapObject.unregister(KillZone.SIGNALS.KILLZONE_ENEMYREMOVED, this);
@@ -124,6 +112,31 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
         mapObject.unregister(KillZone.SIGNALS.KILLZONE_OVERPULLEDENEMYREMOVED, this);
         mapObject.unregister(KillZone.SIGNALS.KILLZONE_OVERPULLEDENEMYADDED, this);
         mapObject.unregister(KillZone.SIGNALS.KILLZONE_OBSOLETEENEMYCHANGED, this);
+    }
+
+    /**
+     * Numbers the pulls again after pulls were deleted, and saves the new order.
+     * @param index The lowest index that was deleted
+     * @private
+     */
+    _closeGapInOrder(index: number) {
+        let toSave: KillZone[] = [];
+
+        for (let [position, killZone] of this._getKillZonesInOrder().entries()) {
+            if (killZone.getIndex() >= index) {
+                toSave.push(killZone);
+                killZone.setIndex(position + 1);
+            }
+        }
+
+        this.refreshChainedPulls();
+
+        // If last pull is deleted, we don't need to change anything to pulls ahead of us (indices)
+        // View pages receive the delete too, and the server refuses their save
+        if (toSave.length > 0 && this.manager.map.options.edit) {
+            // Every editor that sees the delete sends this, so any other field could undo somebody else's newer change
+            this.massSave(['index', 'color'], null, toSave);
+        }
     }
 
     _createMapObject(layer: L.Marker | null, options: Record<string, any> = {}): KillZone {
@@ -261,6 +274,10 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
     createNewPull(enemyIds: number[] = [], afterKillZone: KillZone | null = null): KillZone | null {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
 
+        if (this.warnIfRouteReplaced()) {
+            return null;
+        }
+
         if (this.hasPendingObject()) {
             console.warn('KillZoneMapObjectGroup: ignoring createNewPull, a pull is still being synced');
             this.retryFailedCreate();
@@ -341,11 +358,41 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
     }
 
     /**
+     * Asks for a reload when the route has other pulls than this page. Nothing about a pull may be sent then: it would mix
+     * the pulls of this page into the ones that replaced them.
+     */
+    warnIfRouteReplaced(): boolean {
+        if (this._isRouteReplaced) {
+            showErrorNotification(lang.get('js.killzone_route_replaced'));
+        }
+
+        return this._isRouteReplaced;
+    }
+
+    /**
+     * @param gone The saved pulls that the server does not have
+     * @param kept The saved pulls that it does have
+     * @private
+     */
+    _areAllPullsReplaced(gone: KillZone[], kept: KillZone[]): boolean {
+        // A single pull is rather one that somebody else just deleted, unless it is all there is
+        let isMoreThanADelete = gone.length > 1 || (gone.length === 1 && Object.keys(this.objects).length === 1);
+
+        // Pulls added after the replacement do exist, and have a higher id than every pull from before it
+        return isMoreThanADelete && kept.every(killZone => gone.every(goneKillZone => killZone.id > goneKillZone.id));
+    }
+
+    /**
      * Saves all KillZones using the mass update endpoint.
      * @param onComplete Called when massSave completed
      */
     massSave(fields: string | string[] = '*', onComplete: (() => void) | null = null, killZones: KillZone[] | Record<string, KillZone> = []) {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
+
+        if (this.warnIfRouteReplaced()) {
+            onComplete?.();
+            return;
+        }
 
         // The indices may be among what is about to be saved
         this.refreshChainedPulls();
@@ -388,22 +435,26 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
             success: function (json) {
                 endAllSaves(json.killzone_order_revisions ?? []);
 
+                // The server answers null for a pull it does not have
+                let gone = savedKillZones.filter((killZone, position) => json.killzone_ids?.[position] === null);
+                let kept = savedKillZones.filter(killZone => !gone.includes(killZone));
+                // The answer to a delete of our own removes the pull itself
+                let deletedByOthers = gone.filter(killZone => !killZone._deleted && !killZone._isDeleteInFlight);
+
+                if (self._areAllPullsReplaced(deletedByOthers, kept)) {
+                    self._isRouteReplaced = true;
+                    self.warnIfRouteReplaced();
+                    return;
+                }
+
                 // The total was counted without a pull whose own save was still on its way, and that answer has no total
                 let answer = killZonesData.some(data => data.enemies !== undefined) ? json : _.omit(json, 'enemy_forces');
 
                 let deletedIds: number[] = [];
-                let deletedByOthers: KillZone[] = [];
-                for (let [position, killZone] of savedKillZones.entries()) {
-                    // The server answers null for a pull it does not have
-                    let isGone = json.killzone_ids?.[position] === null;
-
+                for (let killZone of savedKillZones) {
                     // Both calls below would draw a pull that was deleted during the request on the map again
-                    if (killZone._deleted || isGone) {
+                    if (killZone._deleted || gone.includes(killZone)) {
                         deletedIds.push(killZone.id);
-                        // The answer to a delete of our own removes the pull itself
-                        if (!killZone._deleted && !killZone._isDeleteInFlight) {
-                            deletedByOthers.push(killZone);
-                        }
                         continue;
                     }
 
@@ -421,9 +472,13 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
 
                 // Last: this renumbers the pulls that are left and saves them. The delete event may still be on its way,
                 // or never arrive
-                for (let killZone of deletedByOthers) {
-                    killZone.localDelete();
-                    killZone.cleanup();
+                if (deletedByOthers.length > 0) {
+                    let lowestIndex = Math.min(...deletedByOthers.map(killZone => killZone.getIndex()));
+                    for (let killZone of deletedByOthers) {
+                        killZone.localDelete(true);
+                        killZone.cleanup();
+                    }
+                    self._closeGapInOrder(lowestIndex);
                 }
             },
             complete: function () {
@@ -488,6 +543,10 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
      * Deletes all kill zones in this route
      */
     deleteAll(callback: (() => void) | null = null) {
+        if (this.warnIfRouteReplaced()) {
+            return;
+        }
+
         let self = this;
 
         $.ajax({

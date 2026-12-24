@@ -54,10 +54,11 @@ function buildGroup(killZones) {
  *
  * @param {KillZoneMapObjectGroup} group
  * @param {Object} killZone
+ * @param {boolean} massDelete
  */
-function completeDelete(group, killZone) {
+function completeDelete(group, killZone, massDelete = false) {
     killZone._deleted = true;
-    group._onObjectDeleted({context: killZone, data: {}});
+    group._onObjectDeleted({context: killZone, data: {mass_delete: massDelete}});
 }
 
 describe('KillZoneMapObjectGroup massSave', () => {
@@ -66,6 +67,7 @@ describe('KillZoneMapObjectGroup massSave', () => {
     let ajaxCalls;
 
     beforeEach(() => {
+        vi.stubGlobal('showErrorNotification', vi.fn());
         originalGetState = globalThis.getState;
         originalJquery = globalThis.$;
         ajaxCalls = [];
@@ -78,6 +80,7 @@ describe('KillZoneMapObjectGroup massSave', () => {
     afterEach(() => {
         globalThis.getState = originalGetState;
         globalThis.$ = originalJquery;
+        vi.unstubAllGlobals();
     });
 
     it('massSave_givenAKillZoneWhoseDeleteIsInFlight_leavesItOutOfThePayload', () => {
@@ -169,7 +172,7 @@ describe('KillZoneMapObjectGroup massSave', () => {
         const gone = buildKillZone(2, 2);
         const third = buildKillZone(3, 3);
         const group = buildGroup([first, gone, third]);
-        gone.localDelete.mockImplementation(() => completeDelete(group, gone));
+        gone.localDelete.mockImplementation(massDelete => completeDelete(group, gone, massDelete));
         group.massSave(['index']);
 
         // Act
@@ -184,6 +187,81 @@ describe('KillZoneMapObjectGroup massSave', () => {
         expect(first.onSaveSuccess).toHaveBeenCalledOnce();
         expect(third.onSaveSuccess).toHaveBeenCalledOnce();
         expect(ajaxCalls[1].data.killzones).toEqual([{id: 3, index: 2}]);
+    });
+
+    it('massSave_givenSeveralPullsTheServerNoLongerHas_savesTheOrderOfTheRestOnce', () => {
+        // Arrange
+        const pulls = [1, 2, 3, 4, 5, 6].map(id => buildKillZone(id, id));
+        const group = buildGroup(pulls);
+        pulls.forEach(pull => pull.localDelete.mockImplementation(massDelete => completeDelete(group, pull, massDelete)));
+        group.massSave(['index']);
+
+        // Act
+        ajaxCalls[0].success({enemy_forces: 0, killzone_ids: [1, null, 3, null, null, 6]});
+
+        // Assert
+        expect(Object.values(group.objects).map(pull => [pull.id, pull.index])).toEqual([[1, 1], [3, 2], [6, 3]]);
+        expect(ajaxCalls).toHaveLength(2);
+        expect(ajaxCalls[1].data.killzones).toEqual([{id: 3, index: 2}, {id: 6, index: 3}]);
+        expect(showErrorNotification).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        {name: 'every pull', ids: [1, 2, 3], answer: [null, null, null]},
+        {name: 'the only pull', ids: [1], answer: [null]},
+        {name: 'every pull but one added since', ids: [1, 2, 9], answer: [null, null, 9]},
+    ])('massSave_givenTheServerHasNoneOfThePulls_keepsThePageAndAsksForAReload ($name)', ({ids, answer}) => {
+        // Arrange
+        const pulls = ids.map((id, position) => buildKillZone(id, position + 1));
+        const group = buildGroup(pulls);
+        const refreshPaths = vi.fn();
+        group.manager.getKillZonePathMapObjectGroup = () => ({refresh: refreshPaths});
+        group.massSave(['index']);
+
+        // Act
+        ajaxCalls[0].success({enemy_forces: 0, killzone_ids: answer, killzone_paths: []});
+
+        // Assert
+        expect(Object.values(group.objects)).toEqual(pulls);
+        pulls.forEach(pull => {
+            expect(pull.localDelete).not.toHaveBeenCalled();
+            expect(pull.onSaveSuccess).not.toHaveBeenCalled();
+        });
+        expect(refreshPaths).not.toHaveBeenCalled();
+        expect(showErrorNotification.mock.calls).toEqual([['js.killzone_route_replaced']]);
+        expect(ajaxCalls).toHaveLength(1);
+    });
+
+    it('massSave_givenTheOnlySavedPullIsGoneButOthersAreLeft_removesThatPull', () => {
+        // Arrange - somebody else deleted the last pull while its new order was on its way
+        const last = buildKillZone(3, 3);
+        const group = buildGroup([buildKillZone(1, 1), buildKillZone(2, 2), last]);
+        last.localDelete.mockImplementation(massDelete => completeDelete(group, last, massDelete));
+        group.massSave(['index'], null, [last]);
+
+        // Act
+        ajaxCalls[0].success({enemy_forces: 0, killzone_ids: [null]});
+
+        // Assert
+        expect(Object.values(group.objects).map(pull => pull.id)).toEqual([1, 2]);
+        expect(ajaxCalls).toHaveLength(1);
+        expect(showErrorNotification).not.toHaveBeenCalled();
+    });
+
+    it('massSave_givenTheRouteWasReplaced_sendsNothingAndCompletes', () => {
+        // Arrange
+        const onComplete = vi.fn();
+        const group = buildGroup([buildKillZone(1, 1)]);
+        group._isRouteReplaced = true;
+
+        // Act
+        group.massSave(['color'], onComplete);
+        group.deleteAll();
+
+        // Assert
+        expect(ajaxCalls).toEqual([]);
+        expect(onComplete).toHaveBeenCalledTimes(1);
+        expect(showErrorNotification.mock.calls).toEqual(Array(2).fill(['js.killzone_route_replaced']));
     });
 
     it('massSave_givenAPullTheServerNoLongerHas_ignoresLinesThatStillLeadToIt', () => {

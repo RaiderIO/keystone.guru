@@ -388,6 +388,7 @@ return [
     'killzone_sidebar_delete_all_pulls_confirm_label' => 'Are you sure you want to delete all your pulls? This action can not be undone.',
     'killzone_sidebar_delete_all_pulls_confirm_yes'   => 'Delete all pulls',
     'killzone_possibly_stored'                        => 'We could not confirm that your new pull was saved. Please reload the page to check. Until you do, you cannot add another pull, and changes to this pull are not saved.',
+    'killzone_route_replaced'                         => 'The pulls on this page no longer exist, because this route was changed somewhere else. Please reload the page to see the current route. Until you do, changes to pulls are not saved.',
     'delete_all_pulls_successful'                     => 'Pulls deleted successfully',
     'pull_workbench_header_label'                     => 'P:index',
     'pull_workbench_add_kill_area_label'              => 'Add kill area',
