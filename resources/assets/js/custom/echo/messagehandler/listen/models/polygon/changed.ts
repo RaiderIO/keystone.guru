@@ -16,6 +16,13 @@ export class PolygonChangedHandler extends ModelChangedHandler {
         this._latestRequestIdByModelId = {};
     }
 
+    /**
+     * Ignores the answer of any request for this polygon that is still in flight.
+     */
+    invalidateRequests(modelId: number): void {
+        this._latestRequestIdByModelId[modelId] = (this._latestRequestIdByModelId[modelId] || 0) + 1;
+    }
+
     onReceive(e: PolylineChangedPayload): boolean {
         let shouldHandle = super.onReceive(e);
 
@@ -24,8 +31,8 @@ export class PolygonChangedHandler extends ModelChangedHandler {
             let self = this;
             let polygonMapObjectGroup = this.echo.map.mapObjectGroupManager.getPolygonRouteMapObjectGroup()!;
 
-            let requestId = (this._latestRequestIdByModelId[e.model.id] || 0) + 1;
-            this._latestRequestIdByModelId[e.model.id] = requestId;
+            this.invalidateRequests(e.model.id);
+            let requestId = this._latestRequestIdByModelId[e.model.id];
 
             // The broadcast carries no coordinates: a large polygon exceeds Reverb's message size cap
             $.ajax({
@@ -33,8 +40,8 @@ export class PolygonChangedHandler extends ModelChangedHandler {
                 url: `/ajax/${getState().getMapContext().getPublicKey()}/polygon/${e.model.id}`,
                 dataType: 'json',
                 success: function (json) {
-                    // A newer changed event for this polygon arrived and issued its own request
-                    // while this one was in flight - let that one win instead.
+                    // A newer changed or deleted event for this polygon arrived while this request
+                    // was in flight - let that one win instead.
                     if (self._latestRequestIdByModelId[e.model.id] !== requestId) {
                         return;
                     }

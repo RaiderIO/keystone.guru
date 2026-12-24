@@ -59,6 +59,8 @@ export class EchoHandler extends Signalable {
         this._echoUserRefollow = null;
         this._unfollowUserListener = this.unfollowUser.bind(this);
 
+        let polygonChangedHandler = new PolygonChangedHandler(this);
+
         this._handlers = [
             // Live Session
             new InviteHandler(this),
@@ -73,8 +75,8 @@ export class EchoHandler extends Signalable {
             new ArrowChangedHandler(this),
             new ArrowDeletedHandler(this),
             // Polygon
-            new PolygonChangedHandler(this),
-            new PolygonDeletedHandler(this),
+            polygonChangedHandler,
+            new PolygonDeletedHandler(this, polygonChangedHandler),
             // KillZone
             new KillZoneChangedHandler(this),
             new KillZoneDeletedHandler(this),
