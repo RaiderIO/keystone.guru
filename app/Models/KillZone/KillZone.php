@@ -150,7 +150,16 @@ class KillZone extends Model implements BelongsToDungeonRouteInterface
      */
     public function isEffectivelyChained(Collection $killZones): bool
     {
-        return $this->chained && $killZones->contains(fn(KillZone $killZone): bool => $killZone->index < $this->index);
+        return $this->chained && $killZones->contains(fn(KillZone $killZone): bool => $killZone->isBefore($this));
+    }
+
+    /**
+     * Whether this pull comes before the other pull in the route, in the order of DungeonRoute::killZones(). Pulls share
+     * an index when two users add one at the same moment; the id decides then, and a pull without an id comes last.
+     */
+    public function isBefore(KillZone $killZone): bool
+    {
+        return [$this->index, $this->getKey() ?? PHP_INT_MAX] < [$killZone->index, $killZone->getKey() ?? PHP_INT_MAX];
     }
 
     /**

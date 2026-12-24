@@ -24,9 +24,8 @@ class LiveSessionOverpullDetectionService implements LiveSessionOverpullDetectio
     public function processResolvedKills(LiveSession $liveSession, Collection $resolvedKillsInOrder, Collection $inCombatEnemies): void
     {
         /** @var Collection<int, KillZone> $killZones */
-        $killZones = KillZone::where('dungeon_route_id', $liveSession->dungeon_route_id)
+        $killZones = $liveSession->dungeonRoute->killZones()
             ->with('enemies')
-            ->orderBy('index')
             ->get();
 
         /** @var KillZone|null $firstKillZone */

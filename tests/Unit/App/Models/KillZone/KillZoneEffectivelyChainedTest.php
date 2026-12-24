@@ -43,4 +43,33 @@ final class KillZoneEffectivelyChainedTest extends PublicTestCase
             'chained after a gap in the order' => [true, 4, true],
         ];
     }
+
+    #[Test]
+    #[DataProvider('isEffectivelyChained_givenTwoPullsWithTheSameIndex_returnsTrueForTheLaterIdOnly_dataProvider')]
+    public function isEffectivelyChained_givenTwoPullsWithTheSameIndex_returnsTrueForTheLaterIdOnly(?int $id, ?int $otherId, bool $expected): void
+    {
+        // Arrange
+        $killZone  = new KillZone(['id' => $id, 'index' => 1, 'chained' => true]);
+        $killZones = new Collection([$killZone, new KillZone(['id' => $otherId, 'index' => 1, 'chained' => false])]);
+
+        // Act
+        $result = $killZone->isEffectivelyChained($killZones);
+
+        // Assert
+        $this->assertSame($expected, $result);
+    }
+
+    /**
+     * @return array<string, array{int|null, int|null, bool}>
+     */
+    public static function isEffectivelyChained_givenTwoPullsWithTheSameIndex_returnsTrueForTheLaterIdOnly_dataProvider(): array
+    {
+        return [
+            'the other pull is older'           => [20, 10, true],
+            'the other pull is newer'           => [10, 20, false],
+            'this pull is not saved yet'        => [null, 20, true],
+            'the other pull is not saved yet'   => [10, null, false],
+            'neither of the pulls is saved yet' => [null, null, false],
+        ];
+    }
 }
