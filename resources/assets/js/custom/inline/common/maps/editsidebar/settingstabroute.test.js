@@ -110,9 +110,10 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
 
         /**
          * @param {string} modalId
+         * @param {Object[]} characters The user's own characters.
          * @returns {CommonGroupComposition}
          */
-        function activateComposition(modalId) {
+        function activateComposition(modalId, characters = []) {
             const classes = [
                 {id: WARRIOR, key: 'warrior', name: 'warrior', specializations: [{id: FURY}, {id: ARMS}]},
                 {id: MAGE, key: 'mage', name: 'mage', specializations: [{id: FROST}]},
@@ -132,6 +133,7 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
                     {id: HUMAN, key: 'human', name: 'human', faction_id: ALLIANCE, classes},
                     {id: ORC, key: 'orc', name: 'orc', faction_id: HORDE, classes},
                 ],
+                characters,
             });
             composition.activate();
 
@@ -223,6 +225,28 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
                 class:          toStrings([WARRIOR, MAGE, 0, WARRIOR, 0]),
                 specialization: toStrings([FURY, 0, 0, ARMS, 0]),
                 race:           toStrings([ORC, 0, 0, 0, 0]),
+            });
+        });
+
+        test('_saveRouteSettings_givenAMemberFilledFromACharacter_sendsThePartyWithIt', () => {
+            // Arrange
+            const orcMage = {id: 101, name: 'Garona', level: 90, realm: 'Realm', region: 'eu', character_class_id: MAGE, character_race_id: ORC};
+            globalThis.Handlebars.templates.composition_character_option_template = () => '';
+            document.getElementById(`${SETTINGS}_composition`).insertAdjacentHTML('beforeend', `
+                <select class="characterselect" data-id="3"></select><div class="characterselect_hint" data-id="3"></div>`);
+            const save = activateTab();
+            openAdvancedOptions(activateComposition(SETTINGS, [orcMage]), {class: [WARRIOR], specialization: [FURY], race: [ORC]});
+            choose(SETTINGS, 'character', 3, orcMage.id);
+
+            // Act
+            const data = save();
+
+            // Assert
+            expect(data).toMatchObject({
+                faction_id:     String(HORDE),
+                class:          toStrings([WARRIOR, 0, MAGE, 0, 0]),
+                specialization: toStrings([FURY, 0, 0, 0, 0]),
+                race:           toStrings([ORC, 0, ORC, 0, 0]),
             });
         });
 
