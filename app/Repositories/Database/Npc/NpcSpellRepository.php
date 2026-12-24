@@ -26,4 +26,12 @@ class NpcSpellRepository extends DatabaseRepository implements NpcSpellRepositor
             ->unique()
             ->values();
     }
+
+    /**
+     * @param array<int, array{npc_id: int, spell_id: int}> $rows
+     */
+    public function insertOrIgnore(array $rows): int
+    {
+        return NpcSpell::query()->insertOrIgnore($rows);
+    }
 }

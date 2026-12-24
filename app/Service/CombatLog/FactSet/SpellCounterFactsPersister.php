@@ -180,8 +180,14 @@ class SpellCounterFactsPersister
             return;
         }
 
-        // Kept on the loaded NPC so a second observation of the same spell (another property) sees the new row
-        $npc->npcSpells->push(NpcSpell::create([
+        // The unique index makes a concurrent worker's insert of the same pair a no-op
+        $inserted = NpcSpell::query()->insertOrIgnore([
+            'npc_id'   => $npcId,
+            'spell_id' => $spellId,
+        ]);
+
+        // Kept on the loaded NPC so a second observation of the same spell (another property) sees the row
+        $npc->npcSpells->push(new NpcSpell([
             'npc_id'   => $npcId,
             'spell_id' => $spellId,
         ]));
@@ -191,6 +197,10 @@ class SpellCounterFactsPersister
             'spell_id'   => $spellId,
             'dungeon_id' => $observation['dungeon_id'],
         ]);
+
+        if ($inserted === 0) {
+            return;
+        }
 
         CombatLogNpcEvent::create([
             'npc_id'          => $npcId,

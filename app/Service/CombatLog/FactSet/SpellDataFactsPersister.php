@@ -282,9 +282,8 @@ class SpellDataFactsPersister
                 continue;
             }
 
-            $this->log->extractDataAssignedSpellToNpc($candidate->npcId, $candidate->spellId, $candidate->dungeonId);
-
-            NpcSpell::create([
+            // The unique index makes a concurrent worker's insert of the same pair a no-op
+            $inserted = NpcSpell::query()->insertOrIgnore([
                 'npc_id'   => $candidate->npcId,
                 'spell_id' => $candidate->spellId,
             ]);
@@ -294,6 +293,12 @@ class SpellDataFactsPersister
                 'spell_id'   => $candidate->spellId,
                 'dungeon_id' => $candidate->dungeonId,
             ]);
+
+            if ($inserted === 0) {
+                continue;
+            }
+
+            $this->log->extractDataAssignedSpellToNpc($candidate->npcId, $candidate->spellId, $candidate->dungeonId);
 
             CombatLogNpcEvent::create([
                 'npc_id'          => $candidate->npcId,
