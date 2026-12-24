@@ -312,7 +312,11 @@ export class MapObject extends Signalable {
                 // Popup trigger function, needs to be outside the synced function to prevent multiple bindings
                 // This also cannot be a private function since that'll apparently give different signatures as well
                 // (and thus trigger the submit function multiple times when clicked once)
-                let popupOpenFn = function () {
+                let popupOpenFn = function (popupOpenEvent: L.PopupEvent) {
+                    // A popup that closes because this one opens fades out first. When it is of this map object too, it
+                    // has the same element ids, and is found instead of this one.
+                    $(popupOpenEvent.popup.getElement()!).siblings('.popupCustom').remove();
+
                     self._initPopup();
                 };
 
