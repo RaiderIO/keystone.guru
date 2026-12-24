@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Laratrust\Role;
+use App\Models\Npc\Npc;
 use App\Models\Npc\NpcAggressiveness;
 use App\Models\Spell\Spell;
 use Auth;
@@ -23,7 +24,11 @@ class NpcFormRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id'                => 'required',
+            'id' => [
+                'required',
+                'integer',
+                Rule::unique(Npc::class, 'id')->ignore($this->isSaveAsNew() ? null : $this->route('npc')),
+            ],
             'name'              => 'required',
             'game_version_id'   => ['required', 'integer', 'exists:game_versions,id'],
             'dungeon_ids'       => ['required', 'array', 'min:1'],
@@ -49,6 +54,14 @@ class NpcFormRequest extends FormRequest
             // The spells the form was opened with, comma separated
             'original_spells' => ['nullable', 'string', 'regex:/^\d+(,\d+)*$/'],
         ];
+    }
+
+    /**
+     * Whether an edited NPC is to be saved as a new one, leaving the edited NPC as it was.
+     */
+    public function isSaveAsNew(): bool
+    {
+        return $this->input('submit', 'submit') !== 'Submit';
     }
 
     /**

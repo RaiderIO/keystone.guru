@@ -312,6 +312,63 @@ final class NpcControllerSpellsTest extends PublicTestCase
     }
 
     #[Test]
+    public function update_givenADecimalNpcId_returnsAValidationErrorAndKeepsTheSpells(): void
+    {
+        // Arrange
+        $spell = $this->createSpell();
+        $this->assignSpells($this->npc->id, [$spell->id]);
+
+        // Act
+        $response = $this->patch(
+            route('admin.npc.update', ['npc' => $this->npc->id]),
+            $this->getPayload(['id' => sprintf('%d.6', $this->npc->id), 'original_spells' => (string)$spell->id, 'spells' => [$spell->id]]),
+        );
+
+        // Assert
+        $response->assertSessionHasErrors('id');
+        $this->assertSame([$spell->id], $this->getSpellIds($this->npc->id));
+    }
+
+    #[Test]
+    public function update_givenTheIdOfAnotherNpc_returnsAValidationError(): void
+    {
+        // Arrange
+        $otherNpc = $this->createNpcInDatabase();
+
+        // Act
+        $response = $this->patch(
+            route('admin.npc.update', ['npc' => $this->npc->id]),
+            $this->getPayload(['id' => $otherNpc->id]),
+        );
+
+        // Assert
+        $response->assertSessionHasErrors('id');
+    }
+
+    #[Test]
+    public function update_givenSaveAsNewWithTheUnchangedId_returnsAValidationError(): void
+    {
+        // Act
+        $response = $this->patch(
+            route('admin.npc.update', ['npc' => $this->npc->id]),
+            $this->getPayload(['submit' => 'Save as new NPC']),
+        );
+
+        // Assert
+        $response->assertSessionHasErrors('id');
+    }
+
+    #[Test]
+    public function savenew_givenTheIdOfAnExistingNpc_returnsAValidationError(): void
+    {
+        // Act
+        $response = $this->post(route('admin.npc.savenew'), $this->getPayload());
+
+        // Assert
+        $response->assertSessionHasErrors('id');
+    }
+
+    #[Test]
     public function updateNpcId_givenTheSameNpcId_keepsEveryRow(): void
     {
         // Arrange

@@ -36,14 +36,6 @@ class NpcController extends Controller
     use ChangesMapping;
 
     /**
-     * Checks if the incoming request is a save as new request or not.
-     */
-    private function isSaveAsNew(Request $request): bool
-    {
-        return $request->get('submit', 'submit') !== 'Submit';
-    }
-
-    /**
      * The mapping change log serializes the npc's dungeons, whose appended floor_count would otherwise lazy load
      * floors for each dungeon.
      */
@@ -71,7 +63,7 @@ class NpcController extends Controller
         $oldId         = null;
         $oldDungeonIds = null;
         // If we're saving as new, make a new NPC and save that instead
-        if ($npc === null || $this->isSaveAsNew($request)) {
+        if ($npc === null || $request->isSaveAsNew()) {
             $npc = new Npc();
         } else {
             $oldId = $npc->id;
@@ -312,7 +304,7 @@ class NpcController extends Controller
         SpellRepositoryInterface                  $spellRepository,
         Npc                                       $npc,
     ) {
-        if ($this->isSaveAsNew($request)) {
+        if ($request->isSaveAsNew()) {
             return $this->savenew($request, $dungeonRepository, $enemyRepository, $npcBolsteringWhitelistRepository, $npcDungeonRepository, $npcEnemyForcesRepository, $npcSpellRepository, $npcService);
         } else {
             // Store it and show the edit page again

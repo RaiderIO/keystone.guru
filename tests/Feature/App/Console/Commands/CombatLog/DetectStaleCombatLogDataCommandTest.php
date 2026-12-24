@@ -41,6 +41,7 @@ final class DetectStaleCombatLogDataCommandTest extends PublicTestCase
     private const int NPC_ID        = 9995099;
     private const int SPELL_ID      = 9995098;
     private const int FILLER_NPC_ID = 9995096;
+    private const int OTHER_NPC_ID  = 9995095;
 
     #[\Override]
     protected function setUp(): void
@@ -263,6 +264,35 @@ final class DetectStaleCombatLogDataCommandTest extends PublicTestCase
             'model_class' => Characteristic::class,
             'model_id'    => $characteristicId,
         ], 'combatlog');
+    }
+
+    #[Test]
+    public function handle_givenStaleNpcCharacteristicMovedToAnotherNpcAfterItWasRead_keepsItAndCreatesNoRemovedEvent(): void
+    {
+        // Arrange
+        $this->createTestNpc();
+        $this->linkNpcToCurrentSeason();
+        $this->seedObservationDays((int)config('keystoneguru.combat_log_staleness.observation_window_days') + 1);
+        $characteristic = NpcCharacteristic::create([
+            'npc_id'            => self::NPC_ID,
+            'characteristic_id' => Characteristic::ALL[Characteristic::CHARACTERISTIC_POLYMORPH],
+        ]);
+
+        $moved = 0;
+        DB::connection('combatlog')->beforeExecuting(static function (string $query) use ($characteristic, &$moved): void {
+            // The read of the observations sits between the read of the characteristics and the delete
+            if ($moved === 0 && str_starts_with($query, 'select `npc_id`, `characteristic_id` from `combat_log_npc_characteristic_observations`')) {
+                $moved = NpcCharacteristic::query()->whereKey($characteristic->id)->update(['npc_id' => self::OTHER_NPC_ID]);
+            }
+        });
+
+        // Act
+        $this->artisan(DetectStaleCombatLogDataCommand::class)->assertSuccessful();
+
+        // Assert
+        $this->assertSame(1, $moved);
+        $this->assertSame(self::OTHER_NPC_ID, NpcCharacteristic::query()->whereKey($characteristic->id)->value('npc_id'));
+        $this->assertFalse(CombatLogNpcEvent::query()->where('npc_id', self::NPC_ID)->exists());
     }
 
     #[Test]
