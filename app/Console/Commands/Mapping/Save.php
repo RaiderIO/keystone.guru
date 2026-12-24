@@ -479,10 +479,13 @@ class Save extends Command
                 'affixGroups',
                 'brushLines',
                 'paths',
+                'arrows',
+                'polygons',
                 'killZones',
                 'killZones.enemies:id',
                 'enemyRaidMarkers',
                 'mapIcons',
+                'mapTexts',
             ]);
 
             // Routes and killzone IDs (and dungeonRouteIDs) are not determined by me, users will be adding routes and killzones.
@@ -529,6 +532,23 @@ class Save extends Command
                 $toHide->add($item);
             }
 
+            foreach ($demoRoute->arrows as $item) {
+                $item->setVisible([
+                    'floor_id',
+                    'polyline',
+                ]);
+                $toHide->add($item);
+            }
+
+            foreach ($demoRoute->polygons as $item) {
+                $item->setVisible([
+                    'floor_id',
+                    'fill_opacity',
+                    'polyline',
+                ]);
+                $toHide->add($item);
+            }
+
             foreach ($demoRoute->killZones as $item) {
                 // Hidden by default to save data
                 $item->makeVisible(['floor_id']);
@@ -557,6 +577,21 @@ class Save extends Command
                     'permanent_tooltip',
                     'seasonal_index',
                     'linkedAwakenedObelisks',
+                ]);
+                $toHide->add($item);
+            }
+
+            foreach ($demoRoute->mapTexts as $item) {
+                $item->setVisible([
+                    'floor_id',
+                    'lat',
+                    'lng',
+                    'text',
+                    'color',
+                    'font_size',
+                    'align',
+                    'background',
+                    'rotation',
                 ]);
                 $toHide->add($item);
             }
