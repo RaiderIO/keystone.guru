@@ -133,9 +133,10 @@ class RaiderIOKeystoneGuruApiService implements RaiderIOApiServiceInterface
             $userCharacter->characterClass->slug,
             $season->dungeons()->whereNotNull('challenge_mode_id')->get()
                 ->map(static fn(Dungeon $dungeon): CharacterTimedRun => new CharacterTimedRun(
-                    challengeModeId: (int)$dungeon->challenge_mode_id,
-                    keyLevel:        self::FAKE_TIMED_KEY_LEVEL,
-                    completedAt:     $season->start($userCharacter->gameServerRegion),
+                    challengeModeId:     (int)$dungeon->challenge_mode_id,
+                    keyLevel:            self::FAKE_TIMED_KEY_LEVEL,
+                    completedAt:         $season->start($userCharacter->gameServerRegion),
+                    isOfRequestedSeason: true,
                 ))
                 ->toBase(),
         );

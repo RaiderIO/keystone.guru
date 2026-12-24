@@ -36,8 +36,9 @@ interface RaiderIOApiServiceInterface
      *
      * Never throws: a failure is in the result. The character is looked up by name, so it can be another one than ours.
      *
-     * Raider.IO does not say which season a run is of: the ten highest are always of the season it calls the current one,
-     * and so is everything when it does not know the season asked for. The caller has to look at when a run was completed.
+     * Raider.IO does not say which season a run is of. The best runs are of the season asked for, by its own dates, which
+     * can differ from ours. The ten highest are always of the season it calls the current one, and so is everything when it
+     * does not know the season asked for. The caller has to look at when a run was completed.
      */
     public function getCharacterTimedRuns(UserCharacter $userCharacter, Season $season): CharacterTimedRunsResult;
 }

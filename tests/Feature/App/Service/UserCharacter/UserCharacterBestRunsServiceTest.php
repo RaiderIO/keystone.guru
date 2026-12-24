@@ -7,6 +7,7 @@ use App\Models\CharacterClass;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\Season;
+use App\Models\SeasonDungeon;
 use App\Models\UserBattleNetAccount;
 use App\Models\UserCharacter;
 use App\Models\UserCharacterBestRun;
@@ -43,10 +44,15 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
 
     private const string DURING_MIDNIGHT_S2 = '2026-09-21 14:13:20';
 
+    private const string EARLIER_IN_MIDNIGHT_S2 = '2026-09-02 18:40:00';
+
     private LoggedEvents $loggedEvents;
 
     /** @var list<UserCharacter> */
     private array $userCharacters = [];
+
+    /** @var list<SeasonDungeon> */
+    private array $addedSeasonDungeons = [];
 
     /** @var list<array{string, int}> The name and season id of every request */
     private array $requests = [];
@@ -64,6 +70,10 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
     #[Override]
     protected function tearDown(): void
     {
+        foreach ($this->addedSeasonDungeons as $seasonDungeon) {
+            $seasonDungeon->delete();
+        }
+
         foreach ($this->userCharacters as $userCharacter) {
             UserCharacterBestRun::query()->where('user_character_id', $userCharacter->id)->delete();
             UserCharacter::query()->where('user_battle_net_account_id', $userCharacter->user_battle_net_account_id)->delete();
@@ -102,11 +112,11 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
 
     #[Test]
     #[DataProvider('refreshBestRuns_givenAStoredRun_dataProvider')]
-    public function refreshBestRuns_givenAStoredRun_onlyEverRaisesIt(int $answeredLevel, int $expectedLevel): void
+    public function refreshBestRuns_givenAStoredRun_onlyEverRaisesIt(int $answeredLevel, int $expectedLevel, string $expectedCompletedAt): void
     {
         // Arrange
         $userCharacter = $this->createCharacter();
-        $this->createStoredRun($userCharacter, 12);
+        $this->createStoredRun($userCharacter, 12, self::EARLIER_IN_MIDNIGHT_S2);
         $this->fakeRaiderIO(fn(): CharacterTimedRunsResult => $this->answer([$this->timedRun($answeredLevel)]));
 
         // Act
@@ -114,17 +124,19 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
 
         // Assert
         $this->assertCount(1, $this->requests);
-        $this->assertSame([$expectedLevel], $userCharacter->bestRuns()->pluck('key_level')->all());
+        $userCharacterBestRun = $userCharacter->bestRuns()->sole();
+        $this->assertSame($expectedLevel, $userCharacterBestRun->key_level);
+        $this->assertSame($expectedCompletedAt, $userCharacterBestRun->completed_at->toDateTimeString());
     }
 
     /**
-     * @return array<string, array{int, int}>
+     * @return array<string, array{int, int, string}>
      */
     public static function refreshBestRuns_givenAStoredRun_dataProvider(): array
     {
         return [
-            'higher' => [14, 14],
-            'lower'  => [8, 12],
+            'higher' => [14, 14, self::DURING_MIDNIGHT_S2],
+            'lower'  => [8, 12, self::EARLIER_IN_MIDNIGHT_S2],
         ];
     }
 
@@ -155,19 +167,114 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         ])->all());
     }
 
+    /**
+     * @param list<int> $expectedSeasonIds
+     */
     #[Test]
-    public function refreshBestRuns_givenASeasonThatJustStarted_alsoReadsTheOneBefore(): void
+    #[DataProvider('refreshBestRuns_givenASeasonThatJustStarted_dataProvider')]
+    public function refreshBestRuns_givenASeasonThatJustStarted_alsoReadsTheOneBefore(string $now, array $expectedSeasonIds): void
     {
         // Arrange
-        $this->travelTo('2026-08-14 12:00:00');
-        $this->createCharacter(['best_runs_checked_at' => '2026-08-13 12:00:00']);
+        $this->travelTo($now);
+        $this->createCharacter();
         $this->fakeRaiderIO(fn(): CharacterTimedRunsResult => $this->answer([]));
 
         // Act
         $this->runPass();
 
         // Assert
+        $this->assertSame($expectedSeasonIds, $this->getRequestedSeasonIds());
+    }
+
+    /**
+     * @return array<string, array{string, list<int>}>
+     */
+    public static function refreshBestRuns_givenASeasonThatJustStarted_dataProvider(): array
+    {
+        return [
+            'days ago'                                           => ['2026-08-14 12:00:00', [Season::SEASON_MIDNIGHT_S2, Season::SEASON_MIDNIGHT_S1]],
+            'the second day after the latest start on Raider.IO' => ['2026-08-23 06:15:00', [Season::SEASON_MIDNIGHT_S2, Season::SEASON_MIDNIGHT_S1]],
+            'the day after that'                                 => ['2026-08-24 06:15:00', [Season::SEASON_MIDNIGHT_S2]],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('refreshBestRuns_givenARunAfterOurSeasonEnd_dataProvider')]
+    public function refreshBestRuns_givenARunAfterOurSeasonEndThatRaiderIOStillCounts_storesItUnderThatSeason(string $region, string $completedAt): void
+    {
+        // Arrange
+        $userCharacter = $this->createCharacter(['best_runs_checked_at' => null, 'game_server_region_id' => GameServerRegion::ALL[$region]]);
+        $this->fakeRaiderIO(fn(UserCharacter $userCharacter, Season $season): CharacterTimedRunsResult => $this->answer(
+            $season->id === Season::SEASON_MIDNIGHT_S1 ? [$this->timedRun(15, self::ALGETHAR_CHALLENGE_MODE_ID, $completedAt)] : [],
+        ));
+
+        // Act
+        $this->runPass();
+
+        // Assert
+        $seasonTwoStart = Season::query()->findOrFail(Season::SEASON_MIDNIGHT_S2)->start($userCharacter->gameServerRegion);
+        $this->assertTrue($seasonTwoStart->lessThanOrEqualTo(Carbon::parse($completedAt)), 'The run is not after the end of our season');
+        $this->assertSame([[Season::SEASON_MIDNIGHT_S1, 15]], $this->getStoredRuns($userCharacter));
+        $this->assertNotNull($userCharacter->refresh()->best_runs_checked_at);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function refreshBestRuns_givenARunAfterOurSeasonEnd_dataProvider(): array
+    {
+        return [
+            'US, right after' => [GameServerRegion::AMERICAS, '2026-08-11 15:00:00'],
+            'US, last minute' => [GameServerRegion::AMERICAS, '2026-08-18 14:59:00'],
+            'EU, right after' => [GameServerRegion::EUROPE, '2026-08-12 07:00:00'],
+            'EU, last minute' => [GameServerRegion::EUROPE, '2026-08-19 03:59:00'],
+            'TW, right after' => [GameServerRegion::TAIWAN, '2026-08-11 15:00:00'],
+            'TW, last minute' => [GameServerRegion::TAIWAN, '2026-08-19 22:59:00'],
+        ];
+    }
+
+    #[Test]
+    public function refreshBestRuns_givenARunInADungeonOfBothSeasonsBeforeRaiderIOStartsTheNext_storesItOnlyUnderTheFirst(): void
+    {
+        // Arrange
+        $this->travelTo('2026-08-16 12:00:00');
+        $userCharacter = $this->createCharacter(['best_runs_checked_at' => null]);
+        $this->addDungeonToSeasonTwo(self::ALGETHAR_CHALLENGE_MODE_ID);
+        // The same answer for both, as when Raider.IO does not know the new season yet
+        $this->fakeRaiderIO(fn(): CharacterTimedRunsResult => $this->answer([
+            $this->timedRun(15, self::ALGETHAR_CHALLENGE_MODE_ID, '2026-08-15 20:00:00'),
+        ]));
+
+        // Act
+        $this->runPass();
+
+        // Assert
         $this->assertSame([Season::SEASON_MIDNIGHT_S2, Season::SEASON_MIDNIGHT_S1], $this->getRequestedSeasonIds());
+        $this->assertSame([[Season::SEASON_MIDNIGHT_S1, 15]], $this->getStoredRuns($userCharacter));
+        $this->assertSame(['refreshBestRunsFinished'], $this->loggedEvents->names());
+    }
+
+    #[Test]
+    public function refreshBestRuns_givenARunInADungeonOfBothSeasonsAfterRaiderIOStartsTheNext_storesItOnlyUnderTheNextOnceThatIsCertain(): void
+    {
+        // Arrange
+        $this->travelTo('2026-08-20 12:00:00');
+        $userCharacter = $this->createCharacter(['best_runs_checked_at' => null]);
+        $this->addDungeonToSeasonTwo(self::ALGETHAR_CHALLENGE_MODE_ID);
+        // The ten highest are of the new season in both answers
+        $this->fakeRaiderIO(fn(UserCharacter $userCharacter, Season $season): CharacterTimedRunsResult => $this->answer([
+            $this->timedRun(15, self::ALGETHAR_CHALLENGE_MODE_ID, '2026-08-19 20:00:00', isOfRequestedSeason: $season->id === Season::SEASON_MIDNIGHT_S2),
+        ]));
+        $this->runPass();
+        $storedRunsBefore = $this->getStoredRuns($userCharacter);
+
+        // Act
+        $this->travelTo('2026-08-22 12:00:00');
+        $this->runPass();
+
+        // Assert
+        $this->assertSame([], $storedRunsBefore);
+        $this->assertSame([[Season::SEASON_MIDNIGHT_S2, 15]], $this->getStoredRuns($userCharacter));
     }
 
     /**
@@ -312,7 +419,54 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
     }
 
     #[Test]
-    public function refreshBestRuns_givenRaiderIOIsDown_stopsThePassAfterFiveInARow(): void
+    public function refreshBestRuns_givenAShortFailure_continuesWithTheFirstThatFailedAfterAPause(): void
+    {
+        // Arrange
+        for ($i = 0; $i < 7; $i++) {
+            $this->createCharacter();
+        }
+        $isDownUntil = now()->addMinutes(10);
+        $this->fakeRaiderIO(fn(UserCharacter $userCharacter): CharacterTimedRunsResult => now()->lessThan($isDownUntil) && $userCharacter->name !== 'Tester0'
+            ? CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::RequestFailed)
+            : $this->answer([]));
+        $service = $this->createService();
+
+        // Act
+        $pausedPass     = $service->refreshBestRuns(new BestRunsPass());
+        $namesBefore    = array_column($this->requests, 0);
+        $this->requests = [];
+        $this->travelTo($isDownUntil);
+        $service->refreshBestRuns($pausedPass ?? new BestRunsPass());
+
+        // Assert
+        $this->assertSame(['Tester0', 'Tester1', 'Tester2', 'Tester3', 'Tester4', 'Tester5'], $namesBefore);
+        $this->assertSame(1, $pausedPass?->pauses);
+        $this->assertSame(['Tester1', 'Tester2', 'Tester3', 'Tester4', 'Tester5', 'Tester6'], array_column($this->requests, 0));
+        $this->assertSame([], $this->loggedEvents->names());
+    }
+
+    #[Test]
+    public function refreshBestRuns_givenManyUnusableAnswersInARow_readsEveryCharacter(): void
+    {
+        // Arrange
+        for ($i = 0; $i < 7; $i++) {
+            $this->createCharacter();
+        }
+        $this->fakeRaiderIO(static fn(): CharacterTimedRunsResult => CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::Unusable));
+
+        // Act
+        $this->runPass();
+
+        // Assert
+        $this->assertSame(['Tester0', 'Tester1', 'Tester2', 'Tester3', 'Tester4', 'Tester5', 'Tester6'], array_column($this->requests, 0));
+        $this->assertSame(
+            ['userId' => null, 'counts' => ['unusable' => 7], 'stopped' => false, 'unknownChallengeModeIds' => []],
+            $this->loggedEvents->context('refreshBestRunsUnusable'),
+        );
+    }
+
+    #[Test]
+    public function refreshBestRuns_givenRaiderIOStaysDown_stopsThePassAfterThreePauses(): void
     {
         // Arrange
         for ($i = 0; $i < 7; $i++) {
@@ -324,10 +478,11 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         $this->runPass();
 
         // Assert
-        $this->assertCount(5, $this->requests);
+        $firstFive = ['Tester0', 'Tester1', 'Tester2', 'Tester3', 'Tester4'];
+        $this->assertSame([...$firstFive, ...$firstFive, ...$firstFive, ...$firstFive], array_column($this->requests, 0));
         $this->assertSame(['refreshBestRunsIncomplete'], $this->loggedEvents->names());
         $this->assertSame(
-            ['userId' => null, 'counts' => ['failed' => 5], 'stopped' => true, 'unknownChallengeModeIds' => []],
+            ['userId' => null, 'counts' => ['failed' => 20], 'stopped' => true, 'unknownChallengeModeIds' => []],
             $this->loggedEvents->context('refreshBestRunsIncomplete'),
         );
     }
@@ -570,13 +725,32 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         return $userCharacter;
     }
 
-    private function createStoredRun(UserCharacter $userCharacter, int $keyLevel): void
+    private function createStoredRun(UserCharacter $userCharacter, int $keyLevel, string $completedAt = self::DURING_MIDNIGHT_S2): void
     {
         UserCharacterBestRun::factory()->create([
             'user_character_id' => $userCharacter->id,
             'dungeon_id'        => $this->getDungeonId(Season::SEASON_MIDNIGHT_S2, self::KINGS_REST_CHALLENGE_MODE_ID),
             'key_level'         => $keyLevel,
+            'completed_at'      => $completedAt,
         ]);
+    }
+
+    private function addDungeonToSeasonTwo(int $challengeModeId): void
+    {
+        $this->addedSeasonDungeons[] = SeasonDungeon::query()->create([
+            'season_id'  => Season::SEASON_MIDNIGHT_S2,
+            'dungeon_id' => $this->getDungeonId(Season::SEASON_MIDNIGHT_S1, $challengeModeId),
+        ]);
+    }
+
+    /**
+     * @return list<array{int, int}> The season id and key level of each
+     */
+    private function getStoredRuns(UserCharacter $userCharacter): array
+    {
+        return array_values($userCharacter->bestRuns()->orderBy('season_id')->get()
+            ->map(static fn(UserCharacterBestRun $run): array => [$run->season_id, $run->key_level])
+            ->all());
     }
 
     /**
@@ -607,8 +781,9 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         int    $keyLevel,
         int    $challengeModeId = self::KINGS_REST_CHALLENGE_MODE_ID,
         string $completedAt = self::DURING_MIDNIGHT_S2,
+        bool   $isOfRequestedSeason = true,
     ): CharacterTimedRun {
-        return new CharacterTimedRun($challengeModeId, $keyLevel, Carbon::parse($completedAt));
+        return new CharacterTimedRun($challengeModeId, $keyLevel, Carbon::parse($completedAt), $isOfRequestedSeason);
     }
 
     /**

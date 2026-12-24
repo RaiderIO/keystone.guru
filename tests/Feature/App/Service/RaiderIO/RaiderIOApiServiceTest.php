@@ -872,12 +872,13 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $this->assertNull($result->failure);
         $this->assertSame('demon-hunter', $result->classSlug);
         $this->assertSame([
-            [249, 12, '2026-09-21T14:13:20+00:00'],
-            [250, 9, '2026-09-21T14:13:20+00:00'],
+            [249, 12, '2026-09-21T14:13:20+00:00', true],
+            [250, 9, '2026-09-21T14:13:20+00:00', false],
         ], $result->runs->map(static fn(CharacterTimedRun $run): array => [
             $run->challengeModeId,
             $run->keyLevel,
             $run->completedAt->toIso8601String(),
+            $run->isOfRequestedSeason,
         ])->all());
     }
 

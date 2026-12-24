@@ -324,8 +324,9 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
             return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::Unusable);
         }
 
+        $bestRuns     = array_values($json['mythic_plus_best_runs']);
         $highestRuns  = $json['mythic_plus_highest_level_runs'] ?? null;
-        $runs         = [...$json['mythic_plus_best_runs'], ...(is_array($highestRuns) ? $highestRuns : [])];
+        $runs         = [...$bestRuns, ...(is_array($highestRuns) ? array_values($highestRuns) : [])];
         $readableRuns = array_filter($runs, static fn(mixed $run): bool => is_array($run)
             && is_int($run['map_challenge_mode_id'] ?? null)
             && is_int($run['mythic_level'] ?? null)
@@ -342,10 +343,11 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
             collect($readableRuns)
                 // 0 upgrades is a run over time
                 ->filter(static fn(array $run): bool => $run['num_keystone_upgrades'] > 0)
-                ->map(static fn(array $run): CharacterTimedRun => new CharacterTimedRun(
-                    challengeModeId: $run['map_challenge_mode_id'],
-                    keyLevel:        $run['mythic_level'],
-                    completedAt:     Carbon::parse($run['completed_at']),
+                ->map(static fn(array $run, int $index): CharacterTimedRun => new CharacterTimedRun(
+                    challengeModeId:     $run['map_challenge_mode_id'],
+                    keyLevel:            $run['mythic_level'],
+                    completedAt:         Carbon::parse($run['completed_at']),
+                    isOfRequestedSeason: $index < count($bestRuns),
                 ))
                 ->values(),
         );

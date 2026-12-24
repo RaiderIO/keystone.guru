@@ -1095,6 +1095,7 @@ final class BattleNetControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertSee(sprintf('action="%s"', route('profile.battlenet.link')), false);
+        $response->assertSee('Raider.IO may then add or update them on its own site');
         $regionSelect = $this->getElement($response, '/<select[^>]*id="battlenet_link_region".*<\/select>/sU');
         preg_match_all('/value="(\w+)"/', $regionSelect, $matches);
         $this->assertSame(['us', 'eu', 'tw', 'kr'], $matches[1]);
@@ -1192,6 +1193,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $response->assertOk();
         $response->assertSee('BattleTag');
         $response->assertSee('to look up its Mythic+ runs there');
+        $response->assertSee('Raider.IO may then add or update the character on its own site');
     }
 
     /**

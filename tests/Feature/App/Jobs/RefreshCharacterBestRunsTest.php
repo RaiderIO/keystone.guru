@@ -32,7 +32,65 @@ final class RefreshCharacterBestRunsTest extends PublicTestCase
 
         // Assert
         Queue::assertPushed(RefreshCharacterBestRuns::class, 1);
-        Queue::assertPushed(static fn(RefreshCharacterBestRuns $job): bool => $job->pass === $nextPass);
+        $job = Queue::pushed(RefreshCharacterBestRuns::class)->sole();
+        $this->assertSame($nextPass, $job->pass);
+        $this->assertNull($job->delay);
+    }
+
+    #[Test]
+    public function handle_givenAPause_queuesTheNextBatchForLater(): void
+    {
+        // Arrange
+        Queue::fake();
+        $this->freezeSecond();
+        $service = $this->createStub(UserCharacterBestRunsServiceInterface::class);
+        $service->method('refreshBestRuns')->willReturn(new BestRunsPass(12, pauses: 2));
+
+        // Act
+        new RefreshCharacterBestRuns(new BestRunsPass(12, pauses: 1))->handle($service);
+
+        // Assert
+        $this->assertEquals(now()->addMinutes(15), Queue::pushed(RefreshCharacterBestRuns::class)->sole()->delay);
+    }
+
+    #[Test]
+    public function dispatch_givenAPassThatWaitsAlready_queuesOnePerUserAndOneForEveryone(): void
+    {
+        // Arrange
+        Queue::fake();
+
+        // Act
+        foreach ([12, 12, 13, null, null] as $userId) {
+            RefreshCharacterBestRuns::dispatch(new BestRunsPass($userId));
+        }
+
+        // Assert
+        $this->assertSame([12, 13, null], Queue::pushed(RefreshCharacterBestRuns::class)
+            ->map(static fn(RefreshCharacterBestRuns $job): ?int => $job->pass->userId)
+            ->all());
+    }
+
+    /**
+     * The sync queue takes the lock of a unique job, and gives it back, like a worker does.
+     */
+    #[Test]
+    public function dispatch_givenMoreToRead_isNotHeldBackByTheBatchThatRuns(): void
+    {
+        // Arrange
+        $lastCharacterIds = [];
+        $service          = $this->createStub(UserCharacterBestRunsServiceInterface::class);
+        $service->method('refreshBestRuns')->willReturnCallback(static function (BestRunsPass $pass) use (&$lastCharacterIds): ?BestRunsPass {
+            $lastCharacterIds[] = $pass->lastCharacterId;
+
+            return $pass->lastCharacterId === 0 ? new BestRunsPass(12, lastCharacterId: 34) : null;
+        });
+        app()->instance(UserCharacterBestRunsServiceInterface::class, $service);
+
+        // Act
+        RefreshCharacterBestRuns::dispatch(new BestRunsPass(12));
+
+        // Assert
+        $this->assertSame([0, 34], $lastCharacterIds);
     }
 
     #[Test]

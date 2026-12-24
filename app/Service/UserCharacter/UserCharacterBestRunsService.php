@@ -34,14 +34,20 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
     /** Raider.IO is down, or refuses us, when this many characters in a row fail. */
     private const int MAX_FAILURES_IN_A_ROW = 5;
 
+    /** After this many pauses the rest is left to the next day. */
+    private const int MAX_PAUSES = 3;
+
     /** From this many characters whose answers are all unusable, it is our reading and not a single odd character. */
     private const int MIN_UNUSABLE_FOR_ERROR = 3;
 
     /** Raider.IO gives the same answer for this long. */
     private const int MIN_AGE_MINUTES = 5;
 
-    /** For this long after a season starts, the last runs of the season before it are still read. */
-    private const int PREVIOUS_SEASON_DAYS = 7;
+    /** Raider.IO can start a season this much later than we do, and counts the runs until then as the season before. */
+    private const int SEASON_START_DIFFERENCE_DAYS = 9;
+
+    /** For this long after a season starts, the season before it is still read: two daily passes after its last runs. */
+    private const int PREVIOUS_SEASON_DAYS = self::SEASON_START_DIFFERENCE_DAYS + 2;
 
     private const int TRANSACTION_ATTEMPTS = 3;
 
@@ -72,11 +78,16 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
                 break;
             }
 
-            $pass->add($this->refreshCharacter($userCharacter, $pass));
-            $pass->lastCharacterId = $userCharacter->id;
+            $pass->add($userCharacter->id, $this->refreshCharacter($userCharacter, $pass));
 
             if ($pass->failuresInARow >= self::MAX_FAILURES_IN_A_ROW) {
-                return $this->endPass($pass, isStopped: true);
+                if ($pass->pauses >= self::MAX_PAUSES) {
+                    return $this->endPass($pass, isStopped: true);
+                }
+
+                $pass->pause();
+
+                return $pass;
             }
         }
 
@@ -109,9 +120,11 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
                 return BestRunsOutcome::OtherClass;
             }
 
-            if ($this->storeRuns($userCharacter, $season, $result->runs, $pass)) {
+            $runs = $this->withoutRunsOfUndecidedSeason($season, $userCharacter->gameServerRegion, $result->runs);
+
+            if ($this->storeRuns($userCharacter, $season, $runs, $pass)) {
                 $outcome = BestRunsOutcome::WithRuns;
-            } elseif ($outcome === BestRunsOutcome::WithoutRuns && $result->runs->isNotEmpty()) {
+            } elseif ($outcome === BestRunsOutcome::WithoutRuns && $runs->isNotEmpty()) {
                 $outcome = BestRunsOutcome::Unusable;
             }
         }
@@ -200,6 +213,31 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
     }
 
     /**
+     * As long as Raider.IO may not have started the season yet, its answer can hold runs it counts as the season before.
+     * Those are in the answer for that season. A run in a dungeon of both seasons can be either, so it waits until
+     * Raider.IO has started this one too: it is still in the answer then.
+     *
+     * @param Collection<int, CharacterTimedRun> $runs
+     *
+     * @return Collection<int, CharacterTimedRun>
+     */
+    private function withoutRunsOfUndecidedSeason(Season $season, GameServerRegion $region, Collection $runs): Collection
+    {
+        $seasonStart = $season->start($region);
+        if ($seasonStart->lessThanOrEqualTo(now()->subDays(self::SEASON_START_DIFFERENCE_DAYS))) {
+            return $runs;
+        }
+
+        $challengeModeIds = $this->seasonService->getAllSeasons()
+            ->filter(static fn(Season $candidate): bool => $candidate->start($region)->lessThan($seasonStart))
+            ->sortByDesc(static fn(Season $candidate): int => $candidate->start($region)->getTimestamp())
+            ->first()
+            ?->dungeons()->whereNotNull('challenge_mode_id')->pluck('challenge_mode_id') ?? collect();
+
+        return $runs->reject(static fn(CharacterTimedRun $run): bool => $challengeModeIds->contains($run->challengeModeId));
+    }
+
+    /**
      * @param Collection<int, CharacterTimedRun> $runs
      *
      * @return bool Whether any of the runs could be stored, also when none was higher than the stored one
@@ -207,10 +245,14 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
     private function storeRuns(UserCharacter $userCharacter, Season $season, Collection $runs, BestRunsPass $pass): bool
     {
         // Raider.IO can also answer with runs of the season it calls the current one
-        $seasonStart = $season->start($userCharacter->gameServerRegion);
-        $seasonEnd   = $this->seasonService->getSeasonEnd($season, $userCharacter->gameServerRegion);
-        $runs        = $runs->filter(static fn(CharacterTimedRun $run): bool => $run->completedAt->greaterThanOrEqualTo($seasonStart)
-            && ($seasonEnd === null || $run->completedAt->lessThan($seasonEnd)));
+        $seasonStart       = $season->start($userCharacter->gameServerRegion);
+        $seasonEnd         = $this->seasonService->getSeasonEnd($season, $userCharacter->gameServerRegion);
+        $raiderIOSeasonEnd = $seasonEnd?->copy()->addDays(self::SEASON_START_DIFFERENCE_DAYS);
+        $runs              = $runs->filter(static function (CharacterTimedRun $run) use ($seasonStart, $seasonEnd, $raiderIOSeasonEnd): bool {
+            $end = $run->isOfRequestedSeason ? $raiderIOSeasonEnd : $seasonEnd;
+
+            return $run->completedAt->greaterThanOrEqualTo($seasonStart) && ($end === null || $run->completedAt->lessThan($end));
+        });
 
         // Within the season: a dungeon that returned in a later expansion has a second row with the same challenge mode id
         /** @var array<int, int> $dungeonIds */

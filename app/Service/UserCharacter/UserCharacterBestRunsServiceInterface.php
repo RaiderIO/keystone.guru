@@ -13,7 +13,8 @@ interface UserCharacterBestRunsServiceInterface
      * Reads the current season, and every season of the current expansion for a pass over one user or a character that
      * was never read completely.
      *
-     * @return BestRunsPass|null What is left for the next batch, null when the pass is over
+     * @return BestRunsPass|null What is left for the next batch, null when the pass is over. With one more pause than the
+     *                           given pass when the next batch has to wait for Raider.IO to work again
      */
     public function refreshBestRuns(BestRunsPass $pass): ?BestRunsPass;
 }
