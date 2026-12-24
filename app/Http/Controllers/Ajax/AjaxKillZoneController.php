@@ -263,7 +263,7 @@ class AjaxKillZoneController extends Controller
             'enemy_forces'             => $enemyForces,
             'killzone_ids'             => $killZoneIds,
             'killzone_order_revisions' => $orderRevisions,
-            'killzone_paths'           => $this->getKillZonePaths($killZonePathService, $requestViewContext, $dungeonRoute),
+            'killzone_paths'           => $this->getKillZonePathsAfterTheWrite($killZonePathService, $requestViewContext, $dungeonRoute),
         ];
     }
 

@@ -61,6 +61,7 @@ describe('CommonMapsKillZonesSidebar late messages', () => {
             isEchoEnabled: () => false,
             isMapAdmin: () => false,
             getMapZoomLevel: () => 1,
+            getPullGradientHandlers: () => [[0, '#222222'], [100, '#222222']],
         });
         globalThis.getState = () => state;
 
@@ -288,6 +289,78 @@ describe('CommonMapsKillZonesSidebar late messages', () => {
 
         // Assert
         expect(pull(4)).toMatchObject({index: 3, color: '#111111', description: 'Use Bloodlust', chained: true});
+    });
+
+    /** @returns {string[]} The different colors of the pulls */
+    function colors() {
+        return lodash.uniq(pulls().map((killZone) => killZone.color));
+    }
+
+    test.each([
+        ['the drop first', [0, 1]],
+        ['the gradient first', [1, 0]],
+    ])('applyPullGradient_givenADropThatIsBeingSavedAndAnswersWith%s_keepsTheGradient', (name, answered) => {
+        // Arrange
+        drop(2, 5);
+        group.applyPullGradient(true);
+
+        // Act
+        answered.forEach((position) => answer(requests[position], [2000, 3000][position]));
+        pull(2).save();
+
+        // Assert
+        expect(colors()).toEqual(['#222222']);
+        expect(requests[2].sent).toMatchObject({id: 2, color: '#222222'});
+        expect(shownOrder()).toEqual(both(sentOrder(requests[0])));
+    });
+
+    test('save_givenColorPickedWhileADropIsBeingSaved_keepsThatColorBetweenTheAnswers', () => {
+        // Arrange
+        drop(2, 5);
+        pull(4).color = '#333333';
+        pull(4).save();
+
+        // Act
+        answer(requests[0], 2000);
+        const betweenTheAnswers = pull(4).color;
+        requests[1].success(pullAsSent(4, 3, {color: '#333333', order_revision: 3000}));
+        requests[1].complete();
+
+        // Assert
+        expect([betweenTheAnswers, pull(4).color]).toEqual(['#333333', '#333333']);
+        expect(shownOrder()).toEqual(both(sentOrder(requests[0])));
+    });
+
+    test('save_givenOtherColorReceivedWhileTheSaveFails_takesThatColorAndDrawsThePull', () => {
+        // Arrange
+        vi.stubGlobal('defaultAjaxErrorFn', () => {});
+        pull(4).color = '#333333';
+        pull(4).save();
+        receive(PULL_IDS, [4], 1000, {color: '#444444'});
+        const whileSaving = pull(4).color;
+        const redraw = vi.spyOn(pull(4), 'redrawConnectionsToEnemies');
+
+        // Act
+        requests[0].error({});
+        requests[0].complete();
+
+        // Assert
+        expect([whileSaving, pull(4).color]).toEqual(['#333333', '#444444']);
+        expect(redraw).toHaveBeenCalled();
+        vi.unstubAllGlobals();
+    });
+
+    test('onReceive_givenOlderReorderAfterASavedGradient_takesItsOrderButNotItsColors', () => {
+        // Arrange
+        group.applyPullGradient(true);
+        answer(requests[0], 2000);
+
+        // Act
+        receive(ANNAS_ORDER, PULL_IDS, 1000);
+
+        // Assert
+        expect(colors()).toEqual(['#222222']);
+        expect(shownOrder()).toEqual(both(ANNAS_ORDER));
     });
 
     test('onReceive_givenServerThatDoesNotNumberItsSaves_appliesEveryMessage', () => {

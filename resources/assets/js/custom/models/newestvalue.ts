@@ -1,0 +1,54 @@
+/**
+ * Decides which value of one field is the newest: the one this user saved, or one the server sent. The server numbers
+ * every write, and messages about older writes can arrive after newer ones. A save takes part only when it sends the
+ * field: the number of any other save says nothing about it.
+ */
+export class NewestValue<T> {
+    private _revision: number | null = null;
+    private _savesInFlight: number = 0;
+    /** The newest value that is known but not applied yet */
+    private _candidate: {value: T, revision: number} | null = null;
+
+    /**
+     * @returns The value to apply, null to keep the current one
+     */
+    receive(value: T, revision: number): T | null {
+        if (this._candidate === null || revision >= this._candidate.revision) {
+            this._candidate = {value, revision};
+        }
+
+        return this._takeCandidate();
+    }
+
+    /**
+     * The field already has the value that is being saved. Whether it may keep it is known when the save has ended.
+     */
+    startSave(): void {
+        this._savesInFlight++;
+    }
+
+    /**
+     * @param revision Null when the save failed, or when the server does not number its writes
+     * @returns The value to apply, null to keep the current one
+     */
+    endSave(value: T, revision: number | null): T | null {
+        this._savesInFlight--;
+
+        return revision === null ? this._takeCandidate() : this.receive(value, revision);
+    }
+
+    private _takeCandidate(): T | null {
+        if (this._savesInFlight > 0 || this._candidate === null) {
+            return null;
+        }
+
+        let {value, revision} = this._candidate;
+        this._candidate = null;
+        if (this._revision !== null && revision < this._revision) {
+            return null;
+        }
+        this._revision = revision;
+
+        return value;
+    }
+}

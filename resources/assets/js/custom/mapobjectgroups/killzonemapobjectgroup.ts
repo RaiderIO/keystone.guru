@@ -349,23 +349,22 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
         let self = this;
         let savedKillZones: KillZone[] = [];
         let killZonesData = [];
-        let endPlaceSaves: ((revision: number | null) => boolean)[] = [];
+        let endSaves: ((revision: number | null) => boolean)[] = [];
         for (let key in killZones) {
             let killZone = (killZones as Record<string, KillZone>)[key];
 
             // Only those that can be saved, and not one whose delete may already have removed it server-side
             if (killZone.id > 0 && !killZone._deleted && !killZone._isDeleteInFlight) {
                 savedKillZones.push(killZone);
-                killZonesData.push(killZone.getSaveData(fields));
-                if (fields.includes('index')) {
-                    endPlaceSaves.push(killZone.startPlaceSave());
-                }
+                let data = killZone.getSaveData(fields);
+                killZonesData.push(data);
+                endSaves.push(killZone.trackSave(data));
             }
         }
 
-        let announceNewerPlaces = (revisions: (number | null)[]) => {
-            let replaced = savedKillZones.filter((killZone, position) => endPlaceSaves[position]?.(revisions[position] ?? null));
-            endPlaceSaves = [];
+        let endAllSaves = (revisions: (number | null)[]) => {
+            let replaced = savedKillZones.filter((killZone, position) => endSaves[position]?.(revisions[position] ?? null));
+            endSaves = [];
             // Not as part of the mass save: that keeps the sidebar from putting the rows in the new order
             replaced.filter(killZone => !killZone._deleted).forEach(killZone => killZone.setSynced(true));
         };
@@ -378,7 +377,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
                 killzones: killZonesData
             },
             success: function (json) {
-                announceNewerPlaces(json.killzone_order_revisions ?? []);
+                endAllSaves(json.killzone_order_revisions ?? []);
 
                 let deletedIds: number[] = [];
                 let deletedByOthers: KillZone[] = [];
@@ -417,7 +416,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
             },
             complete: function () {
                 // Still there when the save failed
-                announceNewerPlaces([]);
+                endAllSaves([]);
 
                 if (typeof onComplete === 'function') {
                     onComplete();

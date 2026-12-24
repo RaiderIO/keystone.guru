@@ -10,7 +10,7 @@ import {Attribute} from './attribute.ts';
 import {Enemy} from './enemy.ts';
 import {compareKillZoneOrder} from './killzoneorder.ts';
 import {MapObject} from './mapobject.ts';
-import {NewestPullPlace} from './pullplace.ts';
+import {NewestValue} from './newestvalue.ts';
 import type {Spell} from './static/spell.ts';
 import type {Floor} from '../../types/mapping.d.ts';
 
@@ -79,7 +79,8 @@ export class KillZone extends MapObject {
     declare _enemiesRevision: number;
     // Bumped on every local change to this.chained
     declare _chainedRevision: number;
-    declare _newestPlace: NewestPullPlace;
+    declare _newestIndex: NewestValue<number>;
+    declare _newestColor: NewestValue<string>;
     declare lat: number | null;
     declare lng: number | null;
     declare killzone_paths: unknown[] | undefined;
@@ -104,7 +105,8 @@ export class KillZone extends MapObject {
         // Bumped on every change to this.enemies
         this._enemiesRevision = 0;
         this._chainedRevision = 0;
-        this._newestPlace = new NewestPullPlace();
+        this._newestIndex = new NewestValue();
+        this._newestColor = new NewestValue();
 
         this.setSynced(false);
 
@@ -254,8 +256,11 @@ export class KillZone extends MapObject {
     loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
         if (parentAttribute === null && typeof remoteMapObject?.order_revision === 'number') {
             let {index, color, order_revision} = remoteMapObject;
-            let place = this._newestPlace.receive({index, color}, order_revision);
-            remoteMapObject = {...remoteMapObject, ...(place ?? {index: this.index, color: this.color})};
+            remoteMapObject = {
+                ...remoteMapObject,
+                index: this._newestIndex.receive(index, order_revision) ?? this.index,
+                color: this._newestColor.receive(color, order_revision) ?? this.color,
+            };
         }
 
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
@@ -1013,25 +1018,46 @@ export class KillZone extends MapObject {
     }
 
     /**
-     * Call it when a request leaves that saves the current place of this pull, and the returned function once when that
-     * request has ended.
-     * @returns Takes the revision the server gave the save, null for none. Returns whether the pull got another place,
+     * Call it when a request leaves that saves this pull, and the returned function once when that request has ended.
+     * @param data What the request sends of this pull
+     * @returns Takes the revision the server gave the save, null for none. Returns whether the index or the color changed,
      *          because somebody else's save turned out to be the newest.
      */
-    startPlaceSave(): (revision: number | null) => boolean {
-        let sentPlace = {index: this.index, color: this.color};
-        this._newestPlace.startSave();
+    trackSave(data: Record<string, any>): (revision: number | null) => boolean {
+        let {index: sentIndex, color: sentColor} = data;
+        let isIndexSent = sentIndex !== undefined;
+        let isColorSent = sentColor !== undefined;
+        if (isIndexSent) {
+            this._newestIndex.startSave();
+        }
+        if (isColorSent) {
+            this._newestColor.startSave();
+        }
 
         return (revision) => {
-            let place = this._newestPlace.endSave(sentPlace, revision);
-            if (place === null || (place.index === this.index && place.color === this.color)) {
-                return false;
+            let {index: previousIndex, color: previousColor} = this;
+            if (isIndexSent) {
+                this.setIndex(this._newestIndex.endSave(sentIndex, revision) ?? this.index);
+            }
+            if (isColorSent) {
+                this._setColor(this._newestColor.endSave(sentColor, revision) ?? this.color);
             }
 
-            this.setIndex(place.index);
-            this._setColor(place.color);
+            return this.index !== previousIndex || this.color !== previousColor;
+        };
+    }
 
-            return true;
+    /**
+     * @inheritDoc
+     */
+    _onSaveSent(data: Record<string, any>): (json: Record<string, any> | null) => void {
+        let endSave = this.trackSave(data);
+
+        return (json) => {
+            // After an answer the pull is drawn again anyway
+            if (endSave(json?.order_revision ?? null) && json === null && !this._deleted) {
+                this.signal(MapObject.SIGNALS.OBJECT_CHANGED, {mass_save: false});
+            }
         };
     }
 

@@ -30,7 +30,7 @@ function buildGroup(chained) {
             },
         },
         getSaveData: () => ({}),
-        startPlaceSave: () => () => false,
+        trackSave: () => () => false,
         unregister: () => {},
     }));
 

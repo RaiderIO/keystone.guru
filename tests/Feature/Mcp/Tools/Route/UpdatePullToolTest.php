@@ -55,7 +55,7 @@ final class UpdatePullToolTest extends McpTestCase
     }
 
     #[Test]
-    public function handle_givenPullMovedInTheEditorDuringTheCall_keepsItsNewPlace(): void
+    public function handle_givenPullMovedAndRecoloredInTheEditorDuringTheCall_keepsItsNewPlaceAndColor(): void
     {
         // Arrange
         [$dungeon, $mappingVersion] = $this->findPackDungeon();
@@ -66,16 +66,16 @@ final class UpdatePullToolTest extends McpTestCase
         // Right after the tool read the pull that it is about to save
         KillZone::retrieved(static function (KillZone $retrieved) use ($killZone): void {
             if ($retrieved->id === $killZone->id && $retrieved->index === 1 && DB::transactionLevel() > 0) {
-                KillZone::query()->whereKey($killZone->id)->toBase()->update(['index' => 5]);
+                KillZone::query()->whereKey($killZone->id)->toBase()->update(['index' => 5, 'color' => '#abcdef']);
             }
         });
 
         // Act
         try {
             $response = KeystoneGuruServer::tool(UpdatePullTool::class, [
-                'route'   => $dungeonRoute->public_key,
-                'pull_id' => $killZone->id,
-                'color'   => '#00ff00',
+                'route'       => $dungeonRoute->public_key,
+                'pull_id'     => $killZone->id,
+                'description' => 'Lust here',
             ]);
         } finally {
             Event::forget('eloquent.retrieved: ' . KillZone::class);
@@ -83,7 +83,7 @@ final class UpdatePullToolTest extends McpTestCase
 
         // Assert
         $response->assertHasNoErrors();
-        $this->assertSame([5, '#00ff00'], [$killZone->refresh()->index, $killZone->color]);
+        $this->assertSame([5, '#abcdef', 'Lust here'], [$killZone->refresh()->index, $killZone->color, $killZone->description]);
     }
 
     #[Test]

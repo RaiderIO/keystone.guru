@@ -985,6 +985,15 @@ export class MapObject extends Signalable {
     }
 
     /**
+     * Called when save() sends its request.
+     * @returns Called once when that request has ended, with the answer or null when it failed.
+     * @protected
+     */
+    _onSaveSent(data: Record<string, any>): (json: Record<string, any> | null) => void {
+        return () => {};
+    }
+
+    /**
      * Get the data that should be sent to the server.
      */
     getSaveData(fields: string | string[] = '*'): Record<string, any> {
@@ -1075,6 +1084,8 @@ export class MapObject extends Signalable {
         let saveRevision = this._getSaveRevision();
         let saveSequence = ++this._saveSequence;
         this._sentSaveRevision = saveRevision;
+        let data = this.getSaveData();
+        let onSaveEnded: ((json: Record<string, any> | null) => void) | null = this._onSaveSent(data);
 
         $.ajax({
             type: self.id > 0 && has_route_model_binding ? 'PUT' : 'POST',
@@ -1082,11 +1093,14 @@ export class MapObject extends Signalable {
                     `/ajax/${getState().getMapContext().getPublicKey()}/${this.options.route_suffix}`) +
                 (self.id > 0 && has_route_model_binding ? `/${self.id}` : ''),
             dataType: 'json',
-            data: this.getSaveData(),
+            data: data,
             beforeSend: function () {
                 $(`#map_${mapObjectName}_edit_popup_submit_${self.id}`).attr('disabled', 'disabled');
             },
             success: function (json: Record<string, any>) {
+                onSaveEnded?.(json);
+                onSaveEnded = null;
+
                 let currentRevision = self._getSaveRevision();
                 // A newer response was already applied; this one would only roll its attributes back
                 let isSuperseded = saveSequence < self._appliedSaveSequence;
@@ -1117,6 +1131,8 @@ export class MapObject extends Signalable {
                 }
             },
             complete: function () {
+                // Still there when the save failed
+                onSaveEnded?.(null);
                 $(`#map_${mapObjectName}_edit_popup_submit_${self.id}`).removeAttr('disabled');
                 self.signal(MapObject.SIGNALS.SAVE_COMPLETE);
             },

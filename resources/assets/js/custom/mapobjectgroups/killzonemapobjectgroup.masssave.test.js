@@ -23,7 +23,7 @@ function buildKillZone(id, index) {
         getSaveData() {
             return {id: this.id, index: this.index};
         },
-        startPlaceSave: () => () => false,
+        trackSave: () => () => false,
         setSynced: vi.fn(),
         onSaveSuccess: vi.fn(),
         localDelete: vi.fn(),
