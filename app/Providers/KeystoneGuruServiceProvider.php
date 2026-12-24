@@ -43,8 +43,6 @@ use App\Repositories\Interfaces\Notification\GlobalNotificationReadRepositoryInt
 use App\Repositories\Interfaces\Notification\NotificationMessageRepositoryInterface;
 use App\Repositories\Interfaces\Notification\UserNotificationPreferenceRepositoryInterface;
 use App\Repositories\Interfaces\Notification\UserNotificationRepositoryInterface;
-use App\Service\AdProvider\AdProviderService;
-use App\Service\AdProvider\AdProviderServiceInterface;
 use App\Service\AffixGroup\AffixGroupEaseTierService;
 use App\Service\AffixGroup\AffixGroupEaseTierServiceInterface;
 use App\Service\AffixGroup\ArchonApiService;
@@ -314,7 +312,6 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(ArchonApiServiceInterface::class, ArchonApiService::class);
         $this->app->bind(PatreonApiServiceInterface::class, PatreonApiService::class);
         $this->app->bind(WagoToolsServiceInterface::class, WagoToolsService::class);
-        $this->app->bind(AdProviderServiceInterface::class, AdProviderService::class);
         $this->app->bind(UrlThreatServiceInterface::class, UrlThreatService::class);
         $this->app->bind(BattleNetProfileServiceInterface::class, BattleNetProfileService::class);
         $this->app->bind(BattleNetOAuthServiceInterface::class, BattleNetOAuthService::class);
