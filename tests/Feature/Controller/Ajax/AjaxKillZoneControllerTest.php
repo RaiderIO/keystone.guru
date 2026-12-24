@@ -8,6 +8,7 @@ use App\Http\Requests\KillZone\AjaxKillZoneFormRequest;
 use App\Http\Requests\KillZone\AjaxKillZoneMassFormRequest;
 use App\Logic\Structs\LatLng;
 use App\Models\Dungeon;
+use App\Models\DungeonKey;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteChange;
 use App\Models\Enemy;
@@ -23,6 +24,7 @@ use App\Service\Coordinates\CoordinatesService;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
@@ -1807,6 +1809,46 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
         }
 
         return $killZone;
+    }
+
+    #[Test]
+    public function store_givenANewKillZoneWithEnemies_savesTheRoutesEnemyForcesAndMovesItsContentUpdatedAt(): void
+    {
+        // Arrange
+        // A dungeon of which the enemies count: the random one of setUp() may have none that do
+        $this->dungeonRoute->delete();
+        $this->dungeonRoute = $this->createDungeonRouteForCurrentMappingVersion(DungeonKey::ATAL_DAZAR);
+        /** @var Enemy $enemy */
+        $enemy = Enemy::query()
+            ->where('mapping_version_id', $this->dungeonRoute->mapping_version_id)
+            ->whereNotNull('mdt_id')
+            ->whereNull(['mdt_npc_id', 'seasonal_type', 'enemy_forces_override'])
+            ->whereHas('npc.npcEnemyForces', fn(Builder $builder) => $builder
+                ->where('mapping_version_id', $this->dungeonRoute->mapping_version_id)
+                ->where('enemy_forces', '>', 0))
+            ->firstOrFail();
+        DungeonRoute::query()->whereKey($this->dungeonRoute->id)->toBase()->update(['enemy_forces' => 0]);
+        $this->backdateRouteTimestamps();
+
+        try {
+            // Act
+            $response = $this->post(sprintf('/ajax/%s/killzone', $this->dungeonRoute->public_key), [
+                'color'   => '#ff0000',
+                'index'   => 1,
+                'enemies' => [$enemy->id],
+                'spells'  => [],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $enemyForces = $this->dungeonRoute->getEnemyForces();
+            $this->assertGreaterThan(0, $enemyForces);
+            $this->assertDatabaseHas('dungeon_routes', ['id' => $this->dungeonRoute->id, 'enemy_forces' => $enemyForces]);
+            $this->assertRouteContentUpdatedNow();
+        } finally {
+            Carbon::setTestNow();
+            $this->deleteKillZones();
+        }
     }
 
     #[Test]

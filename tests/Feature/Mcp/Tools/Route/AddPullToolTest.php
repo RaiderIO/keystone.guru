@@ -7,6 +7,7 @@ use App\Logic\Structs\LatLng;
 use App\Mcp\Servers\KeystoneGuruServer;
 use App\Mcp\Tools\Route\AddPullTool;
 use App\Models\Dungeon;
+use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\EnemyPack;
@@ -41,6 +42,8 @@ final class AddPullToolTest extends McpTestCase
         $this->createPull($dungeonRoute, 1, $firstPack->enemies->pluck('id')->all());
         $looseEnemy = $mappingVersion->enemies()->where(self::alwaysPullable(...))->whereNull('enemy_pack_id')->first()
             ?? $mappingVersion->enemies()->where(self::alwaysPullable(...))->whereNotIn('enemy_pack_id', [$firstPack->id, $secondPack->id])->firstOrFail();
+        // A total no pull adds up to, so that only a recalculation makes it right
+        DungeonRoute::query()->whereKey($dungeonRoute->id)->update(['enemy_forces' => 99999]);
 
         // Act
         $response = KeystoneGuruServer::tool(AddPullTool::class, [
@@ -63,6 +66,8 @@ final class AddPullToolTest extends McpTestCase
         $this->assertSame($killZone->id, $pull['id']);
         $this->assertSame(2, $pull['index']);
         $this->assertSame($expectedEnemyIds, $pull['enemy_ids']);
+
+        $this->assertDatabaseHas('dungeon_routes', ['id' => $dungeonRoute->id, 'enemy_forces' => $dungeonRoute->getEnemyForces()]);
     }
 
     /**

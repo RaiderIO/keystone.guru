@@ -110,8 +110,6 @@ class AjaxKillZoneController extends Controller
 
         $data['id'] = $killZone?->id ?? null; // @phpstan-ignore nullsafe.neverNull
 
-        $isUpdate = $killZone !== null;
-
         // The pull's enemies and spells are written as a delete followed by an insert, so a failure in between
         // must roll the delete back. Retried because `kill_zone_enemies` is one of the most contended tables.
         $user   = $request->user();
@@ -119,7 +117,6 @@ class AjaxKillZoneController extends Controller
             $dungeonRoute,
             $data,
             $user,
-            $isUpdate,
         ), 3);
 
         $result->setAttribute('killzone_paths', $this->getKillZonePathsAfterTheWrite($killZonePathService, $requestViewContext, $dungeonRoute));
