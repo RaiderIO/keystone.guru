@@ -124,7 +124,7 @@ final class TeamOverviewTest extends PublicTestCase
 
         // Assert
         $this->assertSame('Still there', $this->text($page, '#team_overview_answer .hero_title'));
-        $this->assertCount(3, $page->querySelectorAll('.team_overview_notices p'));
+        $this->assertCount(3, $page->querySelectorAll('#team_overview .team_overview_notices p'));
         $this->assertSame(
             sprintf('?dungeon=%s&level=%d', $this->dungeon(0)->slug, $this->season->key_level_max),
             strstr((string)$page->querySelector('.team_overview_content')?->getAttribute('data-url'), '?'),

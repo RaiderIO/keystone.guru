@@ -243,6 +243,28 @@ final class TeamRunSheetTest extends PublicTestCase
     }
 
     #[Test]
+    public function view_givenALineupThatWasDeleted_returnsANoticeWithTheLineupShownInstead(): void
+    {
+        // Arrange
+        $lineup  = $this->createLineup();
+        $deleted = $this->createLineup();
+        $this->createRoute(0);
+        $this->actingAs($this->createTeamUser($this->team, TeamUserRole::Moderator));
+
+        // Act
+        $before = $this->parse($this->getRunSheet(['lineup' => $deleted->id, 'level' => 999]));
+        $deleted->delete();
+        $after = $this->parse($this->getRunSheet(['lineup' => $deleted->id, 'level' => 999]));
+
+        // Assert
+        $this->assertSame([], $this->texts($before, '.team_overview_notices p'));
+        $this->assertSame(
+            [__('view_team.overview.notices.lineup_gone', ['lineup' => $lineup->name])],
+            $this->texts($after, '.team_overview_notices p'),
+        );
+    }
+
+    #[Test]
     public function view_givenDungeonOutsideTheSeason_returnsTheSheetWithEveryRowClosed(): void
     {
         // Arrange

@@ -15,9 +15,7 @@ use App\Service\Team\Dtos\TeamOverviewChoice;
  */
 
 $choiceUrl         = static fn(TeamOverviewChoice $choice): string => route('team.edit', ['team' => $team, ...$choice->toArray()]);
-$lineup            = $teamOverview->lineup;
 $dungeon           = $teamOverview->dungeon;
-$dungeonName       = __($dungeon->name);
 $keyLevel          = $teamOverview->keyLevel;
 $dungeonCoverage   = $teamOverview->getDungeonCoverage();
 
@@ -26,25 +24,7 @@ $context = $userCanManageAgreedRoutes ? $teamOverview->getAgreedRouteContext() :
 ?>
 <div class="team_overview_content" data-url="{{ $choiceUrl($teamOverview->getChoice()) }}"
      @if($context !== null) data-context="{{ json_encode($context) }}" @endif>
-    @if($teamOverview->notices !== [])
-        <div class="team_overview_notices" role="status">
-            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
-            <div>
-                @foreach($teamOverview->notices as $notice)
-                    <p class="mb-0">
-                        {{ __(sprintf('view_team.overview.notices.%s', $notice->value), [
-                            'lineup'  => $lineup->name ?? __('view_team.overview.agree.scope_team'),
-                            'dungeon' => $dungeonName,
-                            'season'  => __($teamOverview->season->name_long),
-                            'min'     => $teamOverview->season->key_level_min,
-                            'max'     => $teamOverview->season->key_level_max,
-                            'level'   => $keyLevel,
-                        ]) }}
-                    </p>
-                @endforeach
-            </div>
-        </div>
-    @endif
+    @include('team.overview.notices', ['teamOverview' => $teamOverview, 'notices' => $teamOverview->notices])
 
     <a href="#team_overview_answer" class="visually-hidden-focusable">{{ __('view_team.overview.skip_to_route') }}</a>
 

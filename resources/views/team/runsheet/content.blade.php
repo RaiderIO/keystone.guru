@@ -4,6 +4,7 @@ use App\Logic\Structs\KeyLevelRange;
 use App\Models\Team;
 use App\Service\DungeonRoute\Dtos\KeyLevelCoverageRow;
 use App\Service\Team\Dtos\TeamOverview;
+use App\Service\Team\Enums\TeamOverviewNotice;
 use Illuminate\Support\HtmlString;
 
 /**
@@ -33,6 +34,14 @@ $missingCount = $rows->reject(static fn(KeyLevelCoverageRow $row): bool => $row-
                 <p>{{ trans_choice('view_team.runsheet.missing', $missingCount) }}</p>
             @endif
         </div>
+        {{-- The dungeon and key level of the address are the overview's --}}
+        @include('team.overview.notices', [
+            'teamOverview' => $teamOverview,
+            'notices' => array_values(array_filter(
+                $teamOverview->notices,
+                static fn(TeamOverviewNotice $notice): bool => $notice === TeamOverviewNotice::LineupGone,
+            )),
+        ])
         @if($teamOverview->hasLineupChoice())
             <div class="team_run_sheet_lineups" role="group" aria-label="{{ __('view_team.overview.lineup') }}">
                 <ul class="team_overview_lineups">
