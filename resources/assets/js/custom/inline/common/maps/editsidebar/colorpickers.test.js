@@ -95,6 +95,43 @@ function openDefaultLineColorPicker() {
     return settingsTabMap._colorPicker;
 }
 
+describe('PullWorkBench colour picker', () => {
+    it.each([
+        ['Uppercase', '#AB12CD', '#AB12CD'],
+        ['Shorthand', '#abc', '#AABBCC'],
+        ['Lowercase', '#ab12cd', '#AB12CD'],
+    ])('initColorPickerButton_givenAPullWithColorIn%s_showsItWithoutSavingThePull', async (notation, color, shownColor) => {
+        // Arrange
+        const workBench = createWorkBench();
+        await initialised(workBench.colorPicker);
+        workBench.killZone = {id: 5, color, save: vi.fn()};
+
+        // Act
+        workBench._initColorPickerButton();
+
+        // Assert
+        expect(workBench.colorPicker.getSelectedColor().toHEXA().toString()).toBe(shownColor);
+        expect(workBench.killZone.save).not.toHaveBeenCalled();
+        expect(workBench.killZone.color).toBe(color);
+    });
+
+    it('save_givenAnotherColor_savesThePull', async () => {
+        // Arrange
+        const workBench = createWorkBench();
+        await initialised(workBench.colorPicker);
+        workBench.killZone = {id: 5, color: '#AB12CD', save: vi.fn()};
+        workBench._initColorPickerButton();
+        workBench.colorPicker.setColor('#112233', true);
+
+        // Act
+        workBench.colorPicker.applyColor();
+
+        // Assert
+        expect(workBench.killZone.save).toHaveBeenCalledTimes(1);
+        expect(workBench.killZone.color).toBe('#112233');
+    });
+});
+
 describe('Transparency in the colour pickers', () => {
     it('create_givenTheSharedOptions_offersNoTransparency', async () => {
         // Arrange

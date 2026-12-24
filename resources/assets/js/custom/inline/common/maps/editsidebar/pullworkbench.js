@@ -246,7 +246,10 @@ export class PullWorkBench extends Signalable {
             // SetColor is slow, check if we really need to set it
             let oldColor = '#' + this.colorPicker.getColor().toHEXA().join('');
             if (oldColor !== this.killZone.color) {
-                this.colorPicker.setColor(this.killZone.color);
+                // Silent, or the picker's save event saves a pull whose color is written differently, such as #ABC.
+                // A silent setColor() leaves the button as it was.
+                this.colorPicker.setColor(this.killZone.color, true);
+                this.colorPicker.applyColor(true);
             }
         } else {
             console.warn('Color picker not found!', this.killZone, this.killZone.id);
