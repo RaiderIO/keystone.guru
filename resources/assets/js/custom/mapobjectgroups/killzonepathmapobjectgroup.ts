@@ -317,6 +317,10 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup<KillZoneP
             self.refresh(event.data.json.killzone_paths !== undefined ? event.data.json.killzone_paths : null);
         }
 
+        // Every route preview on the search page loads this group again
+        killZoneMapObjectGroup.unregister([MapObjectGroup.SIGNALS.SAVE_SUCCESS, MapObjectGroup.SIGNALS.DELETE_SUCCESS, KillZoneMapObjectGroup.SIGNALS.CHAINEDPULLS_CHANGED], this);
+        getState().unregister([StateManager.SIGNALS.KILLZONEPATHWEIGHT_CHANGED, StateManager.SIGNALS.KILLZONEPATHWALKED_CHANGED], this);
+
         killZoneMapObjectGroup.register(MapObjectGroup.SIGNALS.SAVE_SUCCESS, this, killZoneChangedFn);
         killZoneMapObjectGroup.register(MapObjectGroup.SIGNALS.DELETE_SUCCESS, this, killZoneDeletedFn);
         killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.CHAINEDPULLS_CHANGED, this, () => this._refreshChainedSegments());

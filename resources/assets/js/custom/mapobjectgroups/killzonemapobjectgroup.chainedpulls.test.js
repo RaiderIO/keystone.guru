@@ -122,6 +122,43 @@ describe('KillZoneMapObjectGroup chained pulls', () => {
         expect(markedIds(killZones.filter((killZone, index) => index !== deletedIndex))).toEqual(expectedMarkedIds);
     });
 
+    // The pulls are in the order they reached this client in, which is not that of their ids
+    it.each([
+        ['ThePullsOfTwoUsers', [30, 20, 10], 20, 10],
+        ['TheLowestId', [30, 20, 10], 10, null],
+        ['AnUnsavedPull', [-1, 20, 10], -1, 20],
+        ['ASavedPullNextToAnUnsavedOne', [-1, 20, 10], 20, 10],
+    ])('getChainedPreviousKillZone_givenTheSameIndexFor%s_returnsTheOneWithTheIdBeforeIt', (_name, ids, chainedId, expectedId) => {
+        // Arrange
+        const {killZones} = buildGroup(ids.map(id => id === chainedId));
+        killZones.forEach((killZone, i) => Object.assign(killZone, {id: ids[i], index: 1}));
+
+        // Act
+        const result = killZones.find(killZone => killZone.id === chainedId).getChainedPreviousKillZone();
+
+        // Assert
+        expect(result?.id ?? null).toBe(expectedId);
+    });
+
+    it('getCumulative_givenPullsWithTheSameIndex_countsOnlyThoseWithALowerIdAndThePullItself', () => {
+        // Arrange
+        const {killZones} = buildGroup([false, false, false]);
+        killZones.forEach((killZone, i) => Object.assign(killZone, {
+            id: [30, 10, 20][i],
+            index: 1,
+            getEnemyForces: () => killZone.id,
+            getShroudedEnemyStacks: () => killZone.id,
+        }));
+
+        // Act
+        const enemyForces = killZones.map(killZone => killZone.getEnemyForcesCumulative());
+        const shroudedStacks = killZones.map(killZone => killZone.getShroudedEnemyStacksCumulative());
+
+        // Assert
+        expect(enemyForces).toEqual([60, 10, 30]);
+        expect(shroudedStacks).toEqual([61, 11, 31]);
+    });
+
     it('massSave_givenPullsInAnotherOrder_marksTheNewPairs', () => {
         // Arrange - the sidebar sets the new indices, then saves them
         const {group, killZones} = buildGroup([false, false, true]);

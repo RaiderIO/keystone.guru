@@ -2,7 +2,7 @@ import {pickHexFromHandlers} from '../colorutil.ts';
 import {c} from '../constants.ts';
 import {KillZonePathMapObjectGroup} from './killzonepathmapobjectgroup.ts';
 
-const {signalsOf} = require('../../test/signals');
+const {fakeEmitterOf, signalsOf} = require('../../test/signals');
 
 const point = (floorId, lat, lng) => ({floor_id: floorId, lat: lat, lng: lng});
 const segment = (floorId, offset) => [point(floorId, offset, offset), point(floorId, offset + 1, offset + 1)];
@@ -263,34 +263,75 @@ describe('KillZonePathMapObjectGroup chained pulls', () => {
         expect(markedStates(group)).toEqual([true]);
     });
 
-    it('load_givenTheChainsChangeLater_updatesTheMarkingWithoutNewPaths', () => {
-        // Arrange
-        const {group, chains} = buildChainedGroup([]);
-        const listeners = {};
-        const killZoneMapObjectGroup = {
-            ...group.manager.getKillZoneMapObjectGroup(),
-            register: (name, listener, fn) => (listeners[name] = fn),
-        };
-        group.manager = {getKillZoneMapObjectGroup: () => killZoneMapObjectGroup};
-        globalThis.StateManager = {SIGNALS: signalsOf('StateManager')};
-        globalThis.KillZoneMapObjectGroup = {SIGNALS: signalsOf('KillZoneMapObjectGroup')};
-        globalThis.getState = () => ({
-            getCurrentFloor: () => ({id: 1}),
-            getMapContext: () => ({getKillZonePaths: () => [connection(1, 2, segment(1, 0))]}),
-            register: () => {},
+    describe('load', () => {
+        afterEach(() => {
+            vi.restoreAllMocks();
         });
-        group.load();
-        const markedBefore = markedStates(group);
-        forgetCalls(group);
 
-        // Act
-        chains.push([1, 2]);
-        listeners['chainedpulls:changed']();
+        /**
+         * @returns {{group: KillZonePathMapObjectGroup, chains: Number[][], killZoneMapObjectGroup: Signalable, state: Signalable}}
+         */
+        function buildLoadableGroup() {
+            const {group, chains} = buildChainedGroup([]);
+            const killZoneMapObjectGroup = Object.assign(fakeEmitterOf('KillZoneMapObjectGroup'), group.manager.getKillZoneMapObjectGroup());
+            const state = Object.assign(fakeEmitterOf('StateManager'), {
+                getCurrentFloor: () => ({id: 1}),
+                getMapContext: () => ({getKillZonePaths: () => [connection(1, 2, segment(1, 0))]}),
+            });
+            group.manager = {getKillZoneMapObjectGroup: () => killZoneMapObjectGroup};
+            group._subscriptions = new Map();
+            globalThis.StateManager = {SIGNALS: signalsOf('StateManager')};
+            globalThis.KillZoneMapObjectGroup = {SIGNALS: signalsOf('KillZoneMapObjectGroup')};
+            globalThis.getState = () => state;
 
-        // Assert
-        expect(markedBefore).toEqual([false]);
-        expect(markedStates(group)).toEqual([true]);
-        expect(group.createNewPath).not.toHaveBeenCalled();
+            return {group, chains, killZoneMapObjectGroup, state};
+        }
+
+        it('load_givenTheChainsChangeLater_updatesTheMarkingWithoutNewPaths', () => {
+            // Arrange
+            const {group, chains, killZoneMapObjectGroup} = buildLoadableGroup();
+            group.load();
+            const markedBefore = markedStates(group);
+            forgetCalls(group);
+
+            // Act
+            chains.push([1, 2]);
+            killZoneMapObjectGroup.signal('chainedpulls:changed');
+
+            // Assert
+            expect(markedBefore).toEqual([false]);
+            expect(markedStates(group)).toEqual([true]);
+            expect(group.createNewPath).not.toHaveBeenCalled();
+        });
+
+        it('load_givenAnotherRouteIsLoaded_handlesEachSignalOnce', () => {
+            // Arrange - as in production: in debug mode Signalable ignores the second listener
+            vi.spyOn(Signalable, 'debug', 'get').mockReturnValue(false);
+            const {group, killZoneMapObjectGroup, state} = buildLoadableGroup();
+            group.load();
+            group.load();
+            group.refresh = vi.fn();
+            group._refreshChainedSegments = vi.fn();
+            group._fetchAndRefreshCurrentRoute = vi.fn();
+            const sent = [
+                () => killZoneMapObjectGroup.signal('save:success', {object: {}}),
+                () => killZoneMapObjectGroup.signal('delete:success', {json: {}}),
+                () => killZoneMapObjectGroup.signal('chainedpulls:changed'),
+                () => state.signal(StateManager.SIGNALS.KILLZONEPATHWEIGHT_CHANGED),
+                () => state.signal(StateManager.SIGNALS.KILLZONEPATHWALKED_CHANGED),
+            ];
+
+            // Act
+            const callCounts = sent.map(send => {
+                vi.clearAllMocks();
+                send();
+
+                return [group.refresh, group._refreshChainedSegments, group._fetchAndRefreshCurrentRoute].map(fn => fn.mock.calls.length);
+            });
+
+            // Assert
+            expect(callCounts).toEqual([[1, 0, 0], [1, 0, 0], [0, 1, 0], [1, 0, 0], [0, 0, 1]]);
+        });
     });
 });
 

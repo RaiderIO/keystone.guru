@@ -109,7 +109,6 @@ class KillZonePathService implements KillZonePathServiceInterface
 
         $killZones = $dungeonRoute->killZones()
             ->with(['floor', 'enemies.floor', 'enemies.npc'])
-            ->orderBy('index')
             ->get();
         $dungeonRoute->setRelation('killZones', $killZones);
 
