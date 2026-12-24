@@ -36,6 +36,7 @@ const FULL_SUITE_PATTERNS = [
     /^resources\/views\//,
     /^app\/Providers\//,
     /^tests\/(TestCase|Bootstrap|Shutdown)\.php$/,
+    /^tests\/Tier\//,
 ];
 
 // PHP the coverage run records, so the map knows which tests executed it.
@@ -83,6 +84,9 @@ const NO_PHP_IMPACT_PATTERNS = [
 const WALKED_DIRECTORIES = ['.github'];
 
 const TEST_FILE_PATTERN = /^tests\/(Feature|Unit)\/.+Test\.php$/;
+
+// Checks the tier declarations of the test classes that tests/Tier/undeclared-full-tests.txt lists.
+const DECLARED_TIERS_TEST = 'tests/Unit/Tests/Tier/UndeclaredFullTestsTest.php';
 
 // PHPUnit attributes coverage to a test only while its method runs: shared test code also runs in
 // setUpBeforeClass, data providers and hooks, so its methods are not trusted with a narrower set.
@@ -160,6 +164,9 @@ export function selectTests({changedFiles, map, now, repository}) {
     for (const changedFile of [...new Set(changedFiles)].sort()) {
         if (TEST_FILE_PATTERN.test(changedFile)) {
             add(changedFile, `${changedFile} changed`);
+            if (repository.exists(changedFile)) {
+                add(DECLARED_TIERS_TEST, `checks the tier declarations of ${changedFile}`);
+            }
             continue;
         }
 

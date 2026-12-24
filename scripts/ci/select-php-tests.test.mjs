@@ -202,9 +202,24 @@ describe('selectTests', () => {
         expect(selection.tests).toEqual([PARSER_TEST]);
     });
 
+    it('selectTests_givenChangedTestFile_returnsTheTestThatChecksTheListedTiersToo', () => {
+        // Arrange
+        const tiersTest = 'tests/Unit/Tests/Tier/UndeclaredFullTestsTest.php';
+        const content = fs.readFileSync(path.join(rootDir, tiersTest), 'utf8');
+        const repository = makeRepository({tests: {[PARSER_TEST]: '', [tiersTest]: content}});
+
+        // Act
+        const selection = selectTests({changedFiles: [PARSER_TEST], map: makeMap({}), now: NOW, repository});
+
+        // Assert
+        expect(selection.mode).toBe(MODE_SELECTED);
+        expect(selection.tests).toEqual([PARSER_TEST, tiersTest]);
+        expect(selection.reasons[tiersTest]).toEqual([`checks the tier declarations of ${PARSER_TEST}`]);
+    });
+
     it('selectTests_givenDeletedTestFile_returnsNone', () => {
         // Arrange
-        const repository = makeRepository();
+        const repository = makeRepository({tests: {'tests/Unit/Tests/Tier/UndeclaredFullTestsTest.php': ''}});
 
         // Act
         const selection = selectTests({changedFiles: [PARSER_TEST], map: makeMap({}), now: NOW, repository});
@@ -246,6 +261,8 @@ describe('selectTests', () => {
         ['bootstrap/app.php'],
         ['tests/TestCase.php'],
         ['tests/Shutdown.php'],
+        ['tests/Tier/undeclared-full-tests.txt'],
+        ['tests/Tier/Tier.php'],
     ])('selectTests_givenGlobalFile_%s_returnsFull', changedFile => {
         // Arrange
         const repository = makeRepository({tests: {[ROUTE_SERVICE_TEST]: ''}, source: {[ROUTE_SERVICE]: ''}});
