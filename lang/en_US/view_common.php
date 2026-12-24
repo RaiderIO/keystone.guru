@@ -477,9 +477,6 @@ return [
                 'admin'                      => 'Admin',
                 'logout'                     => 'Logout',
             ],
-            'uploadlogs' => [
-                'upload_logs' => 'Upload logs to improve Keystone.guru',
-            ],
         ],
     ],
     'maps' => [
@@ -943,9 +940,6 @@ return [
                 'description'       => 'The advanced options aim to further increase the accuracy of the generated simulation craft string and have the numbers come closer to what you\'d experience in reality.',
             ],
         ],
-        'uploadlogs' => [
-            'title' => 'Upload logs',
-        ],
     ],
     'npc' => [
         'link' => [
@@ -989,11 +983,6 @@ return [
         ],
     ],
     'thirdparty' => [
-        'nitropay' => [
-            'adcontrols' => [
-                'remove_ads' => 'Remove ads',
-            ],
-        ],
         'patreon' => [
             'fancylink' => [
                 'patreon' => 'Patreon',

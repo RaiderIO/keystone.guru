@@ -34,16 +34,6 @@ class SiteController extends Controller
      *
      * @return View
      */
-    public function test(): View
-    {
-        return view('misc.test');
-    }
-
-    /**
-     * Show the application dashboard.
-     *
-     * @return View
-     */
     public function index(
         SeasonServiceInterface          $seasonService,
         DungeonRouteRepositoryInterface $dungeonRouteRepository,
