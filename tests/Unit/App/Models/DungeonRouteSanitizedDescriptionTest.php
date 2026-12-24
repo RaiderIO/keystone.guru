@@ -17,7 +17,6 @@ final class DungeonRouteSanitizedDescriptionTest extends PublicTestCase
     private const string SANITISED_DESCRIPTION   = 'Pull left<b>now</b>x()';
 
     #[Test]
-    #[Group(Tier::LIGHT)]
     #[DataProvider('getSanitizedDescription_dataProvider')]
     public function getSanitizedDescription_givenStoredDescription_returnsSafeHtml(string $stored, string $expected): void
     {

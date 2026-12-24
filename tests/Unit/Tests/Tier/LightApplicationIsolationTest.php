@@ -15,14 +15,12 @@ use ReflectionProperty;
 use stdClass;
 use Tests\TestCase;
 use Tests\Tier\LightApplication;
-use Tests\Tier\Tier;
 
 /**
  * Every data set first checks that nothing of another one is there and then leaves everything behind it can, so
  * whichever order they run in, each but the first proves the isolation.
  */
 #[Group('TestTier')]
-#[Group(Tier::LIGHT)]
 final class LightApplicationIsolationTest extends TestCase
 {
     /** @var array<int, Dispatcher> The event dispatcher each earlier data set resolved */

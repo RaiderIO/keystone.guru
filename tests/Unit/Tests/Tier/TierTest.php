@@ -10,7 +10,6 @@ use Tests\TestCase;
 use Tests\Tier\Tier;
 
 #[Group('TestTier')]
-#[Group(Tier::LIGHT)]
 final class TierTest extends TestCase
 {
     /**

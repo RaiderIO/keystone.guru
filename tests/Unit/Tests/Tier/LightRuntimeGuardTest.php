@@ -22,11 +22,9 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 use Tests\Tier\NeedsFullApplicationException;
-use Tests\Tier\Tier;
 use Throwable;
 
 #[Group('TestTier')]
-#[Group(Tier::LIGHT)]
 final class LightRuntimeGuardTest extends TestCase
 {
     /**
