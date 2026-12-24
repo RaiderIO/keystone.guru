@@ -19,7 +19,7 @@ describe('MapTextMapObjectGroup', () => {
         expect(layer.options.interactive).toBe(edit);
     });
 
-    it('createLayerGroup_givenAMap_putsTheTextsBetweenTheEnemyCanvasAndTheMarkers', () => {
+    it('createLayerGroup_givenAMap_putsTheTextsBetweenTheLinesAndTheEnemies', () => {
         // Arrange
         const leafletMap = L.map(document.createElement('div'));
         const group = buildGroup(leafletMap);
@@ -29,10 +29,24 @@ describe('MapTextMapObjectGroup', () => {
         const pane = leafletMap.getPane(MAP_TEXT_PANE);
         group._createLayerGroup();
 
-        // Assert: Leaflet's own stylesheet puts the marker pane at 600
-        expect(Number(pane.style.zIndex)).toBeGreaterThan(590);
-        expect(Number(pane.style.zIndex)).toBeLessThan(600);
+        // Assert: Leaflet's own stylesheet puts the lines at 400, the enemy canvas is at 590
+        expect(Number(pane.style.zIndex)).toBeGreaterThan(400);
+        expect(Number(pane.style.zIndex)).toBeLessThan(590);
         expect(leafletMap.getPane(MAP_TEXT_PANE)).toBe(pane);
+    });
+
+    it('getRawObjects_givenAMapContext_returnsItsTexts', () => {
+        // Arrange
+        const originalGetState = globalThis.getState;
+        const mapTexts = [{id: 1}];
+        globalThis.getState = () => ({getMapContext: () => ({getMapTexts: () => mapTexts})});
+
+        try {
+            // Act, Assert
+            expect(buildGroup(undefined)._getRawObjects()).toBe(mapTexts);
+        } finally {
+            globalThis.getState = originalGetState;
+        }
     });
 
     it('createLayerGroup_givenNoMapYet_returnsALayerGroup', () => {

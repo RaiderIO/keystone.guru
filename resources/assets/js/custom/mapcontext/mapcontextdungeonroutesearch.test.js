@@ -55,6 +55,20 @@ describe('MapContextDungeonRouteSearch', () => {
         expect(redrawMapContents).toHaveBeenCalledTimes(1);
     });
 
+    test('getMapTexts_givenRouteWithAndWithoutTexts_returnsThoseOfTheRoute', () => {
+        // Arrange
+        const mapContext = new MapContextDungeonRouteSearch(rawMapContext());
+
+        // Act
+        mapContext.setDungeonRoute({publicKey: 'abc', mapTexts: [{id: 1}]});
+        const mapTexts = mapContext.getMapTexts();
+        mapContext.setDungeonRoute(null);
+
+        // Assert
+        expect(mapTexts).toEqual([{id: 1}]);
+        expect(mapContext.getMapTexts()).toEqual([]);
+    });
+
     test('setDungeonRoute_givenNull_reloadsTheArrowGroupEmpty', () => {
         // Arrange
         const mapContext = new MapContextDungeonRouteSearch(rawMapContext({dungeonRoute: {publicKey: 'abc', arrows: [{id: 1}]}}));
