@@ -30,6 +30,7 @@ class APIArrowFormRequest extends FormRequest
         return [
             'floor_id' => [
                 'required',
+                'integer',
                 $this->getDungeonRouteFloorExistsRule(),
             ],
             ...$this->drawnLineRules(new JsonStringCountRule(minCount: 2, maxCount: 2)),

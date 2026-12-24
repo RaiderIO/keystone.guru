@@ -97,6 +97,21 @@ final class AjaxPolygonControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
+    public function store_givenAFloorIdThatIsNoWholeNumber_returnsValidationErrorAndCreatesNothing(): void
+    {
+        // Arrange
+        $payload = $this->payload(['floor_id' => sprintf('%dabc', $this->nonFacadeFloor()->id)]);
+
+        // Act
+        $response = $this->postJson(route('ajax.dungeonroute.polygon.create', ['dungeonRoute' => $this->dungeonRoute]), $payload);
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertOnlyJsonValidationErrors(['floor_id']);
+        $this->assertSame(0, $this->dungeonRoute->polygons()->count());
+    }
+
+    #[Test]
     public function store_givenAFloorOfAnotherDungeon_returnsValidationError(): void
     {
         // Arrange

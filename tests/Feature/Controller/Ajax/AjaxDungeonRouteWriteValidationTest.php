@@ -268,6 +268,27 @@ final class AjaxDungeonRouteWriteValidationTest extends DungeonRouteTestBase
      */
     #[Test]
     #[DataProvider('polylineStore_givenAValidPayload_dataProvider')]
+    public function polylineStore_givenAFloorIdThatIsNoWholeNumber_returnsValidationErrorAndCreatesNothing(string $endpoint, string $modelClass): void
+    {
+        // Arrange
+        $countBefore         = $this->countOnRoute($modelClass);
+        $payload             = $this->validPolylinePayload();
+        $payload['floor_id'] = sprintf('%dabc', $payload['floor_id']);
+
+        // Act
+        $response = $this->postJson($this->url($endpoint), $payload);
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertOnlyJsonValidationErrors(['floor_id']);
+        $this->assertSame($countBefore, $this->countOnRoute($modelClass));
+    }
+
+    /**
+     * @param class-string<Path|Brushline|Arrow> $modelClass
+     */
+    #[Test]
+    #[DataProvider('polylineStore_givenAValidPayload_dataProvider')]
     public function polylineStore_givenNoVertices_returnsValidationErrorAndCreatesNothing(string $endpoint, string $modelClass): void
     {
         // Arrange
