@@ -27,6 +27,11 @@ export class SettingsTabMap extends SettingsTab {
         })// -1 for value to index conversion
             .val(c.map.polyline.defaultWeight);
 
+        // Setup polygon fill opacity
+        $('#edit_route_polygon_options_fill_opacity').on('change', function () {
+            Cookies.set('polygon_default_fill_opacity', $(this).val() as string, cookieDefaultAttributes);
+        }).val(c.map.polygon.defaultFillOpacity());
+
         // Setup color picker
         // Handle changes
         let $editRouteFreedrawOptionsColor = $('#edit_route_freedraw_options_color');

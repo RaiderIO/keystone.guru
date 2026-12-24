@@ -44,6 +44,10 @@ export class MapContextDungeonRouteSearch extends MapContextDungeonExplore {
         return this._options.dungeonRoute?.arrows ?? [];
     }
 
+    getPolygons(): RemoteMapObject[] {
+        return this._options.dungeonRoute?.polygons ?? [];
+    }
+
     getKillZones(): RemoteMapObject[] {
         return this._options.dungeonRoute?.killZones ?? [];
     }

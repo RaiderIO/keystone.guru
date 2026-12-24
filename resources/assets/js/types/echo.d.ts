@@ -67,7 +67,7 @@ export interface ModelChangedPayload<TModel extends EchoModel = EchoModel, TCoor
     model_data?: {coordinates?: MessageCoordinates<TCoordinates>};
 }
 
-/** Brushline, path and arrow changed events carry no model_data: the handler fetches it. */
+/** Brushline, path, arrow and polygon changed events carry no model_data: the handler fetches it. */
 export type PolylineChangedPayload = ModelChangedPayload<EchoPolylineModel, MessageCoordinate[]>;
 
 /** ModelDeletedEvent::broadcastWith() */

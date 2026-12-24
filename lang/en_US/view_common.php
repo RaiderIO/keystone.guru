@@ -271,6 +271,8 @@ return [
             'default_line_weight_title'                     => 'This controls the default weight (width) of any lines you create on the map, such as paths and free drawn lines.',
             'default_line_color'                            => 'Default line color',
             'default_line_color_title'                      => 'This controls the default color of any lines you create on the map, such as paths and free drawn lines.',
+            'default_polygon_fill_opacity'                  => 'Default polygon fill opacity',
+            'default_polygon_fill_opacity_title'            => 'This controls how opaque the inside of any polygons you create on the map is. At 0% only the outline is drawn.',
         ],
         'mdtimport' => [
             'paste_mdt_export_string'                => 'Paste your Mythic Dungeon Tools export string',
@@ -778,6 +780,7 @@ return [
                 'paths'                  => '{1} :count path|[2,*] :count paths',
                 'brushlines'             => '{1} :count free-drawn line|[2,*] :count free-drawn lines',
                 'arrows'                 => '{1} :count arrow|[2,*] :count arrows',
+                'polygons'               => '{1} :count polygon|[2,*] :count polygons',
                 'map_icons'              => '{1} :count map icon or comment|[2,*] :count map icons and comments',
                 'pull_colors'            => '{1} :count pull colour|[2,*] :count pull colours',
                 'pull_descriptions'      => '{1} :count pull description|[2,*] :count pull descriptions',
