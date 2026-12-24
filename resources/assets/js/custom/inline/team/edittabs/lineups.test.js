@@ -14,15 +14,15 @@ const OPTIONS = {
     overviewSelector: '#team_overview',
     dialogSelector: '#dialog',
     classes: [],
-    members: [],
 };
 
 /**
  * @param {number[]} ids
  * @param {number} agreedRoutes
+ * @param {Object[]} members
  * @returns {string} What the server renders for these lineups
  */
-function list(ids, agreedRoutes = 0) {
+function list(ids, agreedRoutes = 0, members = []) {
     const items = ids.map((id, index) => `
         <li data-lineup='${JSON.stringify({id, name: `Lineup &lt;b&gt;${id}`, slots: []})}' data-agreed-routes="${agreedRoutes}">
             <button id="team_lineup_up_${id}" class="team_lineups_move" data-direction="up" aria-disabled="${index === 0}"></button>
@@ -31,7 +31,7 @@ function list(ids, agreedRoutes = 0) {
             <button id="team_lineup_delete_${id}" class="team_lineups_delete"></button>
         </li>`);
 
-    return `<div class="team_lineups_content"><ol>${items.join('')}</ol></div>`;
+    return `<div class="team_lineups_content" data-members='${JSON.stringify(members)}'><ol>${items.join('')}</ol></div>`;
 }
 
 describe('TeamEditTabsLineups', () => {
@@ -85,7 +85,7 @@ describe('TeamEditTabsLineups', () => {
         lineups._dialog._options.onSaved({id: 9, name: 'New', slots: []}, true);
 
         // Assert
-        expect(lineups._dialog.open).toHaveBeenCalledWith(null);
+        expect(lineups._dialog.open).toHaveBeenCalledWith(null, []);
         expect(overview.showLineup).toHaveBeenCalledWith(9);
         expect(requests).toHaveLength(1);
         expect(requests[0]).toMatchObject({type: 'GET', url: URL});
@@ -129,16 +129,17 @@ describe('TeamEditTabsLineups', () => {
 
     it('edit_givenALineup_opensTheDialogWithWhatTheServerHasNow', () => {
         // Arrange
+        const members = [{userId: 7, name: 'Joined since'}];
         document.getElementById('team_lineup_edit_2').focus();
 
         // Act
         click('team_lineup_edit_2');
         const opensAtOnce = lineups._dialog.open.mock.calls.length;
-        requests.forEach(request => succeed(request, list([1, 2, 3]).replace('&lt;b&gt;2', 'renamed')));
+        requests.forEach(request => succeed(request, list([1, 2, 3], 0, members).replace('&lt;b&gt;2', 'renamed')));
 
         // Assert
         expect(opensAtOnce).toBe(0);
-        expect(lineups._dialog.open).toHaveBeenCalledWith({id: 2, name: 'Lineup renamed', slots: []});
+        expect(lineups._dialog.open).toHaveBeenCalledWith({id: 2, name: 'Lineup renamed', slots: []}, members);
         expect(document.activeElement.id).toBe('team_lineup_edit_2');
     });
 

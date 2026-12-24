@@ -37,7 +37,6 @@ export interface LineupDialogOptions {
     dialogSelector: string;
     lineupUrl: string;
     classes: LineupClass[];
-    members: LineupMember[];
     /** Called with the lineup as the server stored it. */
     onSaved: (lineup: Lineup, isNew: boolean) => void;
     /** Called when the lineup does not exist any more. */
@@ -62,12 +61,14 @@ const TANK_POSITION = 1;
 export class LineupDialog {
     declare _options: LineupDialogOptions;
     declare _lineup: Lineup | null;
+    declare _members: LineupMember[];
     /** Whether the name still follows the tank. */
     declare _isNameSuggested: boolean;
 
     constructor(options: LineupDialogOptions) {
         this._options = options;
         this._lineup = null;
+        this._members = [];
         this._isNameSuggested = true;
     }
 
@@ -87,9 +88,11 @@ export class LineupDialog {
 
     /**
      * @param lineup Null to create one
+     * @param members Of the team, everybody who has a slot in the lineup included
      */
-    open(lineup: Lineup | null) {
+    open(lineup: Lineup | null, members: LineupMember[]) {
         this._lineup = lineup;
+        this._members = members;
         this._isNameSuggested = lineup === null;
 
         this._find('#team_lineup_modal_title').text(lang.get(lineup === null ? 'js.team_lineup_title_new' : 'js.team_lineup_title_edit'));
@@ -197,7 +200,7 @@ export class LineupDialog {
         for (let position of this._getPositions()) {
             let taken = [...members].filter(([other]) => other !== position).map(([, userId]) => userId);
 
-            this._fill(position, 'member', members.get(position) ?? 0, lang.get('js.team_lineup_anyone'), this._options.members
+            this._fill(position, 'member', members.get(position) ?? 0, lang.get('js.team_lineup_anyone'), this._members
                 .filter(member => !taken.includes(member.userId))
                 .map(member => ({value: member.userId, text: member.name})));
         }
@@ -242,7 +245,7 @@ export class LineupDialog {
             return;
         }
 
-        let member = this._options.members.find(candidate => candidate.userId === this._getValue(TANK_POSITION, 'member'));
+        let member = this._members.find(candidate => candidate.userId === this._getValue(TANK_POSITION, 'member'));
         let fullName = this._getFullName(characterClass, specialization);
         let suggestion = member === undefined ? fullName : lang.get('js.team_lineup_name_of_member', {
             member: member.name,

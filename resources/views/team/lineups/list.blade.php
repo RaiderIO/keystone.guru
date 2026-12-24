@@ -1,12 +1,15 @@
 <?php
 
 use App\Http\Resources\Team\TeamLineupResource;
+use App\Models\Team;
 use App\Models\Team\TeamLineup;
+use App\Models\TeamUser;
 use Illuminate\Support\Collection;
 
 /**
  * Rendered with the page, and again by itself after every change.
  *
+ * @var Team                        $team
  * @var Collection<int, TeamLineup> $lineups With `agreed_routes_count`
  */
 $explanation = match ($lineups->count()) {
@@ -14,8 +17,14 @@ $explanation = match ($lineups->count()) {
     1       => 'one',
     default => 'many',
 };
+
+// Read by the dialog. Next to the lineups, because it empties the slot of a member it does not know.
+$members = $team->teamUsers->map(static fn(TeamUser $teamUser): array => [
+    'userId' => $teamUser->user_id,
+    'name'   => $teamUser->user->name,
+])->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values();
 ?>
-<div class="team_lineups_content">
+<div class="team_lineups_content" data-members="{{ json_encode($members) }}">
     <p>{{ __(sprintf('view_team.lineups.explanation_%s', $explanation)) }}</p>
 
     @if($lineups->isNotEmpty())

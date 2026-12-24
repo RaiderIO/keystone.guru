@@ -16,7 +16,6 @@ export interface TeamEditTabsLineupsOptions {
     overviewSelector: string;
     dialogSelector: string;
     classes: LineupClass[];
-    members: LineupMember[];
 }
 
 /**
@@ -38,7 +37,6 @@ export class TeamEditTabsLineups extends InlineCode {
             dialogSelector: options.dialogSelector,
             lineupUrl: options.lineupUrl,
             classes: options.classes,
-            members: options.members,
             onSaved: (lineup, isNew) => this._onSaved(lineup, isNew),
             onGone: () => this.reload(),
             onHidden: () => this._focus(this._opener?.id ?? ''),
@@ -119,7 +117,9 @@ export class TeamEditTabsLineups extends InlineCode {
     _openDialog(opener: HTMLElement, lineup: Lineup | null) {
         this._opener = opener;
         this._isOpenedFromOverview = opener.closest(this.options.overviewSelector) !== null;
-        this._dialog.open(lineup);
+
+        let members = $(this.options.rootSelector).find(this.options.contentSelector).attr('data-members')!;
+        this._dialog.open(lineup, JSON.parse(members) as LineupMember[]);
     }
 
     /**

@@ -4,7 +4,6 @@ use App\Models\CharacterClass;
 use App\Models\CharacterClassSpecialization;
 use App\Models\Team;
 use App\Models\Team\TeamLineup;
-use App\Models\TeamUser;
 use Illuminate\Support\Collection;
 
 /**
@@ -36,10 +35,6 @@ use Illuminate\Support\Collection;
             'isTank' => $specialization->isTank(),
         ])->values(),
     ])->values(),
-    'members' => $team->teamUsers->map(static fn(TeamUser $teamUser): array => [
-        'userId' => $teamUser->user_id,
-        'name' => $teamUser->user->name,
-    ])->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values(),
 ]])
 
 <section id="lineups" class="team_settings_section">
@@ -48,7 +43,7 @@ use Illuminate\Support\Collection;
     </h2>
 
     <div id="team_lineups">
-        @include('team.lineups.list', ['lineups' => $lineups])
+        @include('team.lineups.list', ['team' => $team, 'lineups' => $lineups])
     </div>
     <div id="team_lineups_status" class="visually-hidden" role="status"></div>
 

@@ -56,7 +56,7 @@ describe('LineupDialog', () => {
             </div>`;
         ajax = vi.spyOn(jQuery, 'ajax').mockImplementation(() => undefined);
         callbacks = {onSaved: vi.fn(), onGone: vi.fn(), onHidden: vi.fn()};
-        dialog = new LineupDialog({dialogSelector: '#dialog', lineupUrl: URL, classes: CLASSES, members: MEMBERS, ...callbacks});
+        dialog = new LineupDialog({dialogSelector: '#dialog', lineupUrl: URL, classes: CLASSES, ...callbacks});
         dialog.activate();
     });
 
@@ -77,7 +77,7 @@ describe('LineupDialog', () => {
 
     it('open_givenNoLineup_asksForTheTankOnly', () => {
         // Act
-        dialog.open(null);
+        dialog.open(null, MEMBERS);
 
         // Assert
         expect(document.querySelector('#team_lineup_modal_title').textContent).toBe('js.team_lineup_title_new');
@@ -91,7 +91,7 @@ describe('LineupDialog', () => {
 
     it('open_givenALineup_showsWhatItHolds', () => {
         // Act
-        dialog.open(LINEUP);
+        dialog.open(LINEUP, MEMBERS);
 
         // Assert
         expect(document.querySelector('#team_lineup_modal_title').textContent).toBe('js.team_lineup_title_edit');
@@ -103,7 +103,7 @@ describe('LineupDialog', () => {
 
     it('open_givenALineupWithOnlyATank_keepsTheRestFolded', () => {
         // Act
-        dialog.open({...LINEUP, slots: [LINEUP.slots[0]]});
+        dialog.open({...LINEUP, slots: [LINEUP.slots[0]]}, MEMBERS);
 
         // Assert
         expect(isPartyShown()).toBe(false);
@@ -111,10 +111,10 @@ describe('LineupDialog', () => {
 
     it('open_givenANewLineupAfterAnother_startsEmpty', () => {
         // Arrange
-        dialog.open(LINEUP);
+        dialog.open(LINEUP, MEMBERS);
 
         // Act
-        dialog.open(null);
+        dialog.open(null, MEMBERS);
 
         // Assert
         expect([...document.querySelectorAll('select')].map(select => select.value)).toEqual(Array(15).fill('0'));
@@ -123,7 +123,7 @@ describe('LineupDialog', () => {
 
     it('open_givenClassesAndMembers_escapesNamesAndUsesTheSiteIcons', () => {
         // Act
-        dialog.open(null);
+        dialog.open(null, MEMBERS);
 
         // Assert
         expect(field(1, 'class').options[1].dataset.content).toBe('class_icon_deathknight|dk');
@@ -134,7 +134,7 @@ describe('LineupDialog', () => {
 
     it('chooseClass_givenATankClass_choosesItsOnlyTankSpecialization', () => {
         // Arrange
-        dialog.open(null);
+        dialog.open(null, MEMBERS);
 
         // Act
         choose(1, 'class', 1);
@@ -147,7 +147,7 @@ describe('LineupDialog', () => {
 
     it('chooseClass_givenSeveralSpecializations_dropsTheOneOfTheOtherClass', () => {
         // Arrange
-        dialog.open(LINEUP);
+        dialog.open(LINEUP, MEMBERS);
 
         // Act
         choose(3, 'class', 3);
@@ -159,7 +159,7 @@ describe('LineupDialog', () => {
 
     it('chooseSpecialization_givenNoClass_choosesItsClass', () => {
         // Arrange
-        dialog.open(null);
+        dialog.open(null, MEMBERS);
 
         // Act
         choose(2, 'specialization', 21);
@@ -172,7 +172,7 @@ describe('LineupDialog', () => {
 
     it('chooseMember_givenAMemberInASlot_leavesThemOutOfTheOtherSlotsUntilTheyAreFree', () => {
         // Arrange
-        dialog.open(null);
+        dialog.open(null, MEMBERS);
 
         // Act
         choose(1, 'member', 7);
@@ -186,7 +186,7 @@ describe('LineupDialog', () => {
 
     it('name_givenANewLineup_followsTheTankUntilSomebodyTypesOne', () => {
         // Arrange
-        dialog.open(null);
+        dialog.open(null, MEMBERS);
         const names = [];
 
         // Act
@@ -211,7 +211,7 @@ describe('LineupDialog', () => {
 
     it('name_givenASuggestionThatIsTooLong_leavesTheMemberOut', () => {
         // Arrange
-        dialog.open(null);
+        dialog.open(null, MEMBERS);
         name().maxLength = 16;
 
         // Act
@@ -224,7 +224,7 @@ describe('LineupDialog', () => {
 
     it('name_givenAnExistingLineup_neverChangesByItself', () => {
         // Arrange
-        dialog.open(LINEUP);
+        dialog.open(LINEUP, MEMBERS);
 
         // Act
         choose(1, 'class', 1);
@@ -239,7 +239,7 @@ describe('LineupDialog', () => {
 
     it('save_givenOnlyATank_createsTheLineup', () => {
         // Arrange
-        dialog.open(null);
+        dialog.open(null, MEMBERS);
         choose(1, 'class', 3);
 
         // Act
@@ -256,7 +256,7 @@ describe('LineupDialog', () => {
 
     it('save_givenAnExistingLineup_replacesIt', () => {
         // Arrange
-        dialog.open(LINEUP);
+        dialog.open(LINEUP, MEMBERS);
 
         // Act
         submit();
@@ -275,7 +275,7 @@ describe('LineupDialog', () => {
 
     it('save_givenTheServerStoredIt_closesAndPassesTheLineupOn', () => {
         // Arrange
-        dialog.open(null);
+        dialog.open(null, MEMBERS);
         choose(1, 'class', 3);
         submit();
 
@@ -290,7 +290,7 @@ describe('LineupDialog', () => {
 
     it('save_givenNoTank_saysSoAtTheTank', () => {
         // Arrange
-        dialog.open(null);
+        dialog.open(null, MEMBERS);
         typeName('Mine');
 
         // Act
@@ -305,7 +305,7 @@ describe('LineupDialog', () => {
 
     it('save_givenAMemberWithoutAClassInTheFoldedPart_unfoldsItAndSaysSoThere', () => {
         // Arrange
-        dialog.open(null);
+        dialog.open(null, MEMBERS);
         choose(1, 'class', 3);
         choose(4, 'member', 8);
 
@@ -321,7 +321,7 @@ describe('LineupDialog', () => {
 
     it('save_givenNoName_asksForOne', () => {
         // Arrange
-        dialog.open(LINEUP);
+        dialog.open(LINEUP, MEMBERS);
         typeName('  ');
 
         // Act
@@ -335,7 +335,7 @@ describe('LineupDialog', () => {
 
     it('save_givenTheServerRefusesASlot_showsItAtThatSlot', () => {
         // Arrange
-        dialog.open(LINEUP);
+        dialog.open(LINEUP, MEMBERS);
         submit();
 
         // Act
@@ -349,7 +349,7 @@ describe('LineupDialog', () => {
 
     it('save_givenTheLineupIsGone_saysSoAndRefreshesTheList', () => {
         // Arrange
-        dialog.open(LINEUP);
+        dialog.open(LINEUP, MEMBERS);
         submit();
 
         // Act
@@ -362,7 +362,7 @@ describe('LineupDialog', () => {
 
     it('togglingTheParty_givenItIsFolded_unfoldsAndFoldsIt', () => {
         // Arrange
-        dialog.open(null);
+        dialog.open(null, MEMBERS);
         const toggle = document.querySelector('.team_lineup_party_toggle');
 
         // Act

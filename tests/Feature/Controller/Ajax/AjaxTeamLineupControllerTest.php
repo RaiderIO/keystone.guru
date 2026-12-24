@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Controller\Ajax;
 
+use Dom\HTMLDocument;
 use App\Models\CharacterClassSpecialization;
 use App\Models\Team;
 use App\Models\Team\TeamLineup;
@@ -124,6 +125,24 @@ final class AjaxTeamLineupControllerTest extends AjaxPublicTestCase
         $response->assertStatus($allowed ? 200 : $deniedStatus);
         $this->assertSame($allowed ? 1 : 0, substr_count((string)$response->getContent(), 'data-lineup='));
         $this->assertSame($allowed, str_contains((string)$response->getContent(), '&lt;b&gt;Bold&lt;/b&gt;</h3>'));
+    }
+
+    #[Test]
+    public function index_givenAMemberWhoJustJoined_returnsThemNextToTheLineups(): void
+    {
+        // Arrange
+        $this->actAs(TeamUserRole::Moderator->value);
+        $this->getJson($this->url())->assertOk();
+        $member = $this->createTeamUser($this->team, TeamUserRole::Member);
+
+        // Act
+        $response = $this->getJson($this->url());
+
+        // Assert
+        $content = HTMLDocument::createFromString((string)$response->getContent(), LIBXML_NOERROR)->querySelector('.team_lineups_content');
+        $members = json_decode((string)$content?->getAttribute('data-members'), true);
+        $this->assertCount(2, $members);
+        $this->assertContains(['userId' => $member->id, 'name' => $member->name], $members);
     }
 
     /**

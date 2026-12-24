@@ -23,7 +23,10 @@ class AjaxTeamLineupController extends Controller
         Team                              $team,
         TeamLineupServiceInterface        $teamLineupService,
     ): View {
-        return view('team.lineups.list', ['lineups' => $teamLineupService->getLineupsWithAgreedRouteCounts($team)]);
+        return view('team.lineups.list', [
+            'team'    => $team->load('teamUsers.user'),
+            'lineups' => $teamLineupService->getLineupsWithAgreedRouteCounts($team),
+        ]);
     }
 
     public function store(
