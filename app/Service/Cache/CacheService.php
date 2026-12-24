@@ -128,6 +128,8 @@ class CacheService implements CacheServiceInterface
                     $value = $value();
                 }
 
+                $result = $value;
+
                 // Only write it to cache when we're not local
                 if (!$this->isBypassCache()) {
                     if (is_string($ttl)) {
@@ -136,16 +138,10 @@ class CacheService implements CacheServiceInterface
 
                     // If not overridden, get the TTL from config, if it's set anyway
                     try {
-                        if ($this->set($key, $value, $ttl ?? $this->getTtl($key))) {
-                            $result = $value;
-                        }
+                        $this->set($key, $value, $ttl ?? $this->getTtl($key));
                     } catch (InvalidArgumentException|RedisException $e) {
                         $this->log->rememberFailedToSetCache(key: $key, e: $e);
-
-                        $result = $value;
                     }
-                } else {
-                    $result = $value;
                 }
             }
         } catch (LockTimeoutException $e) {
