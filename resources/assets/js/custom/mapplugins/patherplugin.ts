@@ -84,7 +84,7 @@ export class PatherPlugin extends MapPlugin {
         console.assert(this.pather instanceof L.Pather, 'this.pather is not a L.Pather', this.pather);
 
         this.pather!.setOptions({
-            strokeWidth: c.map.polyline.defaultWeight,
+            strokeWidth: c.map.polyline.defaultWeight(),
             smoothFactor: 5,
             pathColour: c.map.polyline.defaultColor()
         });

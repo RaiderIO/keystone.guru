@@ -14,6 +14,7 @@ use App\Models\Laratrust\Role;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
 use App\Models\Path;
+use App\Models\Polyline;
 use App\Models\RaidMarker;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -223,12 +224,124 @@ final class AjaxDungeonRouteWriteValidationTest extends DungeonRouteTestBase
             $cases[sprintf('%s: animated color is not hex', $name)] = [$endpoint, $modelClass, ['polyline' => ['color_animated' => 'pink']], 'polyline.color_animated'];
             $cases[sprintf('%s: weight is not an int', $name)]      = [$endpoint, $modelClass, ['polyline' => ['weight' => 'heavy']], 'polyline.weight'];
             $cases[sprintf('%s: vertices are not json', $name)]     = [$endpoint, $modelClass, ['polyline' => ['vertices_json' => '[{lat:']], 'polyline.vertices_json'];
+            $cases[sprintf('%s: weight below 1', $name)]            = [$endpoint, $modelClass, ['polyline' => ['weight' => -1]], 'polyline.weight'];
+            $cases[sprintf('%s: weight above 5', $name)]            = [$endpoint, $modelClass, ['polyline' => ['weight' => 6]], 'polyline.weight'];
+            $cases[sprintf('%s: vertices not a string', $name)]     = [$endpoint, $modelClass, ['polyline' => ['vertices_json' => [['lat' => 1, 'lng' => 2]]]], 'polyline.vertices_json'];
+            $cases[sprintf('%s: a vertex without lng', $name)]      = [$endpoint, $modelClass, ['polyline' => ['vertices_json' => '[{"lat":1,"lng":1},{"lat":2}]']], 'polyline.vertices_json'];
         }
 
         $cases['path: obelisk id is not an int'] = ['path', Path::class, ['linked_awakened_obelisk_id' => 'obelisk'], 'linked_awakened_obelisk_id'];
         $cases['arrow: more than two vertices']  = ['arrow', Arrow::class, ['polyline' => ['vertices_json' => $threeVertices]], 'polyline.vertices_json'];
 
         return $cases;
+    }
+
+    /**
+     * @param class-string<Path|Brushline|Arrow> $modelClass
+     * @param array<string, mixed>               $overrides
+     */
+    #[Test]
+    #[DataProvider('polylineStore_givenInvalidInput_dataProvider')]
+    public function polylineUpdate_givenInvalidInput_returnsValidationErrorAndKeepsThePolyline(
+        string $endpoint,
+        string $modelClass,
+        array  $overrides,
+        string $expectedErrorKey,
+    ): void {
+        // Arrange
+        $payload = $this->validPolylinePayload();
+        $line    = $this->createLine($endpoint, $modelClass, $payload);
+
+        // Act
+        $response = $this->putJson($this->url(sprintf('%s/%d', $endpoint, $line->id)), array_replace_recursive($payload, $overrides));
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors([$expectedErrorKey]);
+        $polyline = Polyline::query()->whereKey($line->polyline_id)->firstOrFail();
+        $this->assertSame($payload['polyline']['weight'], $polyline->weight);
+        $this->assertSame($payload['polyline']['vertices_json'], $polyline->vertices_json);
+    }
+
+    /**
+     * @param class-string<Path|Brushline|Arrow> $modelClass
+     */
+    #[Test]
+    #[DataProvider('polylineStore_givenAValidPayload_dataProvider')]
+    public function polylineStore_givenNoVertices_returnsValidationErrorAndCreatesNothing(string $endpoint, string $modelClass): void
+    {
+        // Arrange
+        $countBefore = $this->countOnRoute($modelClass);
+        $payload     = $this->validPolylinePayload();
+        unset($payload['polyline']['vertices_json']);
+
+        // Act
+        $response = $this->postJson($this->url($endpoint), $payload);
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['polyline.vertices_json']);
+        $this->assertSame($countBefore, $this->countOnRoute($modelClass));
+    }
+
+    /**
+     * @param class-string<Path|Brushline|Arrow> $modelClass
+     */
+    #[Test]
+    #[DataProvider('polylineStore_givenAWeight_dataProvider')]
+    public function polylineStore_givenAWeight_storesTheExpectedWeight(
+        string  $endpoint,
+        string  $modelClass,
+        ?string $weight,
+        int     $expectedWeight,
+    ): void {
+        // Arrange
+        $payload                       = $this->validPolylinePayload();
+        $payload['polyline']['weight'] = $weight;
+
+        // Act
+        $line = $this->createLine($endpoint, $modelClass, $payload);
+
+        // Assert
+        $this->assertSame($expectedWeight, $line->polyline?->weight);
+    }
+
+    /**
+     * @return array<string, array{string, class-string<Path|Brushline|Arrow>, string|null, int}>
+     */
+    public static function polylineStore_givenAWeight_dataProvider(): array
+    {
+        $cases = [];
+        foreach (self::polylineStore_givenAValidPayload_dataProvider() as $name => [$endpoint, $modelClass]) {
+            $cases[sprintf('%s: 0', $name)]    = [$endpoint, $modelClass, '0', 1];
+            $cases[sprintf('%s: 1', $name)]    = [$endpoint, $modelClass, '1', 1];
+            $cases[sprintf('%s: 5', $name)]    = [$endpoint, $modelClass, '5', 5];
+            $cases[sprintf('%s: none', $name)] = [$endpoint, $modelClass, null, 3];
+        }
+
+        return $cases;
+    }
+
+    /**
+     * @param class-string<Path|Brushline|Arrow> $modelClass
+     */
+    #[Test]
+    #[DataProvider('polylineStore_givenAValidPayload_dataProvider')]
+    public function polylineUpdate_givenTheWeightTheLineAlreadyHas_updatesTheLine(string $endpoint, string $modelClass): void
+    {
+        // Arrange
+        $payload = $this->validPolylinePayload();
+        $line    = $this->createLine($endpoint, $modelClass, $payload);
+        $line->polyline?->update(['weight' => 8]);
+        $payload['polyline'] = array_merge($payload['polyline'], ['color' => '#123456', 'weight' => 8]);
+
+        // Act
+        $response = $this->putJson($this->url(sprintf('%s/%d', $endpoint, $line->id)), $payload);
+
+        // Assert
+        $response->assertSuccessful();
+        $this->assertSame('#123456', $line->polyline?->refresh()->color);
+        $this->assertSame(8, $line->polyline->weight);
     }
 
     #[Test]
@@ -443,6 +556,17 @@ final class AjaxDungeonRouteWriteValidationTest extends DungeonRouteTestBase
     private function countOnRoute(string $modelClass): int
     {
         return $modelClass::query()->where('dungeon_route_id', $this->dungeonRoute->id)->count();
+    }
+
+    /**
+     * @param class-string<Path|Brushline|Arrow> $modelClass
+     * @param array<string, mixed>               $payload
+     */
+    private function createLine(string $endpoint, string $modelClass, array $payload): Path|Brushline|Arrow
+    {
+        $response = $this->postJson($this->url($endpoint), $payload)->assertCreated();
+
+        return $modelClass::query()->whereKey($response->json('id'))->firstOrFail();
     }
 
     /**

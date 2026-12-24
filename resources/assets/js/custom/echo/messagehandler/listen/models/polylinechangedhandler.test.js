@@ -1,7 +1,15 @@
-import {ModelChangedHandler} from '../modelchangedhandler.ts';
-import {PolygonChangedHandler} from './changed.ts';
+import {ModelChangedHandler} from './modelchangedhandler.ts';
+import {ArrowChangedHandler} from './arrow/changed.ts';
+import {BrushlineChangedHandler} from './brushline/changed.ts';
+import {PathChangedHandler} from './path/changed.ts';
+import {PolygonChangedHandler} from './polygon/changed.ts';
 
-describe('PolygonChangedHandler', () => {
+describe.each([
+    ['arrow', ArrowChangedHandler, 'getArrowMapObjectGroup'],
+    ['brushline', BrushlineChangedHandler, 'getBrushlineMapObjectGroup'],
+    ['path', PathChangedHandler, 'getPathMapObjectGroup'],
+    ['polygon', PolygonChangedHandler, 'getPolygonRouteMapObjectGroup'],
+])('PolylineChangedHandler for a %s', (name, ChangedHandler, groupGetter) => {
     const originalGetState = globalThis.getState;
     const originalAjax = $.ajax;
     let requests;
@@ -19,8 +27,8 @@ describe('PolygonChangedHandler', () => {
             loadMapObject: vi.fn(() => ({shouldBeVisible: () => true})),
             setMapObjectVisibility: vi.fn(),
         };
-        handler = Object.create(PolygonChangedHandler.prototype);
-        handler.echo = {map: {mapObjectGroupManager: {getPolygonRouteMapObjectGroup: () => group}}};
+        handler = Object.create(ChangedHandler.prototype);
+        handler.echo = {map: {mapObjectGroupManager: {[groupGetter]: () => group}}};
         handler._latestRequestIdByModelId = {};
         handler._getCorrectLatLngFromEvent = (e) => e.model_data.coordinates;
     });
@@ -31,35 +39,35 @@ describe('PolygonChangedHandler', () => {
         vi.restoreAllMocks();
     });
 
-    const changedEvent = (fillOpacity) => ({model: {id: 5, floor_id: 1, fill_opacity: fillOpacity, polyline: {}}, user: {}});
+    const changedEvent = (weight) => ({model: {id: 5, floor_id: 1, polyline: {weight}}, user: {}});
 
-    it('onReceive_givenAChangedPolygon_loadsItWithTheFetchedCoordinates', () => {
+    it('onReceive_givenAChangedLine_loadsItWithTheFetchedCoordinates', () => {
         // Arrange
         const coordinates = [{lat: -1, lng: 2, floor_id: 3}];
 
         // Act
-        handler.onReceive(changedEvent(40));
+        handler.onReceive(changedEvent(1));
         requests[0].success({model_data: {coordinates}});
 
         // Assert
-        expect(requests[0].url).toBe('/ajax/abc/polygon/5');
+        expect(requests[0].url).toBe(`/ajax/abc/${name}/5`);
         const model = group.loadMapObject.mock.calls[0][0];
         expect(model.floor_id).toBe(3);
-        expect(model.fill_opacity).toBe(40);
+        expect(model.polyline.weight).toBe(1);
         expect(JSON.parse(model.polyline.vertices_json)).toEqual(coordinates);
     });
 
-    it('onReceive_givenTheOlderRequestAnswersLast_keepsTheNewerPolygon', () => {
+    it('onReceive_givenTheOlderRequestAnswersLast_keepsTheNewerLine', () => {
         // Arrange
         const answer = {model_data: {coordinates: []}};
-        handler.onReceive(changedEvent(40));
-        handler.onReceive(changedEvent(80));
+        handler.onReceive(changedEvent(1));
+        handler.onReceive(changedEvent(4));
 
         // Act
         requests[1].success(answer);
         requests[0].success(answer);
 
         // Assert
-        expect(group.loadMapObject.mock.calls.map(([model]) => model.fill_opacity)).toEqual([80]);
+        expect(group.loadMapObject.mock.calls.map(([model]) => model.polyline.weight)).toEqual([4]);
     });
 });

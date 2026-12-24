@@ -4,6 +4,7 @@ namespace App\Http\Requests\Arrow;
 
 use App\Http\Requests\Traits\CastInputData;
 use App\Http\Requests\Traits\StoresDungeonRouteMapObject;
+use App\Http\Requests\Traits\ValidatesDrawnLine;
 use App\Models\Arrow;
 use App\Models\DungeonRoute\DungeonRouteLimitType;
 use App\Models\Polyline;
@@ -14,11 +15,13 @@ class APIArrowFormRequest extends FormRequest
 {
     use CastInputData;
     use StoresDungeonRouteMapObject;
+    use ValidatesDrawnLine;
 
     protected function prepareForValidation(): void
     {
         $this->castInputData($this, Arrow::class);
         $this->castInputData($this, Polyline::class, 'polyline');
+        $this->raiseZeroPolylineWeight();
     }
 
     /** @return array<string, mixed> */
@@ -29,25 +32,7 @@ class APIArrowFormRequest extends FormRequest
                 'required',
                 $this->getDungeonRouteFloorExistsRule(),
             ],
-            'polyline'       => 'required|array',
-            'polyline.color' => [
-                'required',
-                'string',
-                'regex:/^#([a-f0-9]{6}|[a-f0-9]{3})$/i',
-            ],
-            'polyline.color_animated' => [
-                'nullable',
-                'string',
-                'regex:/^#([a-f0-9]{6}|[a-f0-9]{3})$/i',
-            ],
-            'polyline.weight' => [
-                'int',
-            ],
-            'polyline.vertices_json' => [
-                'json',
-                sprintf('max:%d', Polyline::VERTICES_JSON_MAX_LENGTH),
-                new JsonStringCountRule(minCount: 2, maxCount: 2),
-            ],
+            ...$this->drawnLineRules(new JsonStringCountRule(minCount: 2, maxCount: 2)),
         ];
     }
 

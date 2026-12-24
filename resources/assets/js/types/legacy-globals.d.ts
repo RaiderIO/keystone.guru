@@ -90,6 +90,8 @@ import type * as echoMessagehandlerLivesessionStop from '../custom/echo/messageh
 import type * as echoMessagehandlerBasemodelhandler from '../custom/echo/messagehandler/listen/models/basemodelhandler.ts';
 import type * as echoMessagehandlerModelchangedhandler from '../custom/echo/messagehandler/listen/models/modelchangedhandler.ts';
 import type * as echoMessagehandlerModeldeletedhandler from '../custom/echo/messagehandler/listen/models/modeldeletedhandler.ts';
+import type * as echoMessagehandlerPolylinechangedhandler from '../custom/echo/messagehandler/listen/models/polylinechangedhandler.ts';
+import type * as echoMessagehandlerPolylinedeletedhandler from '../custom/echo/messagehandler/listen/models/polylinedeletedhandler.ts';
 import type * as echoMessagehandlerBrushlineChanged from '../custom/echo/messagehandler/listen/models/brushline/changed.ts';
 import type * as echoMessagehandlerBrushlineDeleted from '../custom/echo/messagehandler/listen/models/brushline/deleted.ts';
 import type * as echoMessagehandlerArrowChanged from '../custom/echo/messagehandler/listen/models/arrow/changed.ts';
@@ -641,6 +643,7 @@ declare global {
     var LEAFLET_PANE_POPUP: typeof constants.LEAFLET_PANE_POPUP;
     var ENEMY_CANVAS_PANE: typeof constants.ENEMY_CANVAS_PANE;
     var polylineDefaultColor: typeof constants.polylineDefaultColor;
+    var polylineDefaultWeight: typeof constants.polylineDefaultWeight;
     var c: typeof constants.c;
 
     // rafworkqueue.ts
@@ -980,6 +983,14 @@ declare global {
     // echo/messagehandler/listen/models/modeldeletedhandler.ts
     var ModelDeletedHandler: typeof echoMessagehandlerModeldeletedhandler.ModelDeletedHandler;
     type ModelDeletedHandler = echoMessagehandlerModeldeletedhandler.ModelDeletedHandler;
+
+    // echo/messagehandler/listen/models/polylinechangedhandler.ts
+    var PolylineChangedHandler: typeof echoMessagehandlerPolylinechangedhandler.PolylineChangedHandler;
+    type PolylineChangedHandler<T extends Polyline = Polyline> = echoMessagehandlerPolylinechangedhandler.PolylineChangedHandler<T>;
+
+    // echo/messagehandler/listen/models/polylinedeletedhandler.ts
+    var PolylineDeletedHandler: typeof echoMessagehandlerPolylinedeletedhandler.PolylineDeletedHandler;
+    type PolylineDeletedHandler<T extends Polyline = Polyline> = echoMessagehandlerPolylinedeletedhandler.PolylineDeletedHandler<T>;
 
     // echo/messagehandler/listen/models/brushline/changed.ts
     var BrushlineChangedHandler: typeof echoMessagehandlerBrushlineChanged.BrushlineChangedHandler;
