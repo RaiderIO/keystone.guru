@@ -12,6 +12,7 @@ use Illuminate\Redis\Connections\Connection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The Redis layer is stubbed: Redis cannot fake a key's idle time, and the sweep must never touch real keys.
@@ -19,6 +20,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Console')]
 #[Group('Cache')]
 #[Group('RedisClearIdleKeys')]
+#[Group(Tier::FULL)]
 final class RedisClearIdleKeysTest extends PublicTestCase
 {
     private const int IDLE_THRESHOLD_SECONDS = 86400;

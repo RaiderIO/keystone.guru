@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('OrphanAuditService')]
 final class OrphanAuditServiceTest extends PublicTestCase
@@ -70,6 +71,7 @@ final class OrphanAuditServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function auditRelation_givenOrphanedRow_countsOnlyTheOrphanAndReportsItsValue(): void
     {
         // Arrange
@@ -103,6 +105,7 @@ final class OrphanAuditServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function auditRelation_givenMoreDanglingValuesThanItLists_countsEveryOrphan(): void
     {
         // Arrange
@@ -130,6 +133,7 @@ final class OrphanAuditServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function auditRelation_givenColumnMissingFromSchema_returnsSchemaMismatch(): void
     {
         // Arrange
@@ -213,6 +217,7 @@ final class OrphanAuditServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function buildAuditSql_givenRelations_returnsOneStatementWithARowPerJoinableRelation(): void
     {
         // Arrange

@@ -17,9 +17,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Enemy')]
+#[Group(Tier::FULL)]
 final class AjaxEnemyControllerStoreTest extends AjaxPublicTestCase
 {
     #[Test]

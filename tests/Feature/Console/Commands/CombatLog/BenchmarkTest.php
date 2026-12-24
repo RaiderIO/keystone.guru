@@ -26,9 +26,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Attributes\SlowTest;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('CombatLog')]
+#[Group(Tier::FULL)]
 final class BenchmarkTest extends PublicTestCase
 {
     /** @var string[] Files created during a test, removed in tearDown */

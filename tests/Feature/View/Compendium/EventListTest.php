@@ -9,8 +9,10 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Compendium')]
+#[Group(Tier::FULL)]
 final class EventListTest extends PublicTestCase
 {
     private const int NPC_ID = 9995199;

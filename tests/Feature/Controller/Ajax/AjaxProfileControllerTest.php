@@ -11,10 +11,12 @@ use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
 use Tests\Fixtures\Traits\GrantsPatreonBenefits;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Tests\Traits\AssertsAdFreeGiveawayLocking;
 
 #[Group('Controller')]
 #[Group('Profile')]
+#[Group(Tier::FULL)]
 final class AjaxProfileControllerTest extends PublicTestCase
 {
     use AssertsAdFreeGiveawayLocking;

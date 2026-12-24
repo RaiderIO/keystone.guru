@@ -26,9 +26,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('WalkGraph')]
 #[Group('PackReachabilityService')]
+#[Group(Tier::FULL)]
 final class PackReachabilityServiceTest extends PublicTestCase
 {
     use CreatesDungeon;

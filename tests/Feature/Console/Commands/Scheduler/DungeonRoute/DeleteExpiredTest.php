@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The command scans every route in the persistent test DB, so assertions only ever look at this class' own ids.
@@ -20,6 +21,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Console')]
 #[Group('DungeonRoute')]
 #[Group('DeleteExpired')]
+#[Group(Tier::FULL)]
 final class DeleteExpiredTest extends PublicTestCase
 {
     /** @var array<int, DungeonRoute> */

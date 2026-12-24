@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Tests\Fixtures\Traits\RestoresNpcsImportedFromMdt;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #3757: MDTMappingImportService::importMappingVersionFromMDT() used to resolve its "predecessor" mapping
@@ -46,6 +47,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('UsesLua')]
 #[Group('MDT')]
 #[Group('MappingVersion')]
+#[Group(Tier::FULL)]
 final class MDTMappingImportGameVersionScopingTest extends PublicTestCase
 {
     use RestoresNpcsImportedFromMdt;

@@ -58,6 +58,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * One synthetic combat log, applied once with the facts subprocess flag off (the per-line PHP extractors) and once
@@ -69,6 +70,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('NpcCharacteristicDataExtractor')]
+#[Group(Tier::FULL)]
 final class NpcCharacteristicFlagEquivalenceTest extends PublicTestCase
 {
     use CreatesDungeon;

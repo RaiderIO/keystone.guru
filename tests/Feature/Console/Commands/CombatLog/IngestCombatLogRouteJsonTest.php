@@ -10,9 +10,11 @@ use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('CombatLog')]
+#[Group(Tier::FULL)]
 final class IngestCombatLogRouteJsonTest extends PublicTestCase
 {
     private const string FIXTURE = __DIR__ . '/../../../Controller/Api/V1/APICombatLogController/Fixtures/TWW/tww_s1_ara_kara_city_of_echoes_3.json';

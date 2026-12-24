@@ -23,8 +23,10 @@ use Tests\Feature\Traits\LoadsJsonFiles;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\Fixtures\ServiceFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Throwable;
 
+#[Group(Tier::FULL)]
 final class AffixGroupEaseTierServiceTest extends PublicTestCase
 {
     use LoadsJsonFiles;

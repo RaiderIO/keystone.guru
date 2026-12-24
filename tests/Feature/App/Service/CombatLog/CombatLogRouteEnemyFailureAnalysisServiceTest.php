@@ -22,6 +22,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Every test works on its own MappingVersion (no enemies unless the test creates them) of a multi-floor dungeon, with
@@ -29,6 +30,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('CombatLogRouteEnemyFailureAnalysisService')]
+#[Group(Tier::FULL)]
 final class CombatLogRouteEnemyFailureAnalysisServiceTest extends PublicTestCase
 {
     use ProvidesDungeon;

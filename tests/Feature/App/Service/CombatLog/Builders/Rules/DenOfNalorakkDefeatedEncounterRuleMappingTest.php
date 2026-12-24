@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * DenOfNalorakkDefeatedEncounterRule awards kills by npc_id, and an award for an npc_id that is not mapped resolves to
@@ -21,6 +22,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('CombatLog')]
 #[Group('DungeonRouteBuilderRules')]
 #[Group('DenOfNalorakkDefeatedEncounterRule')]
+#[Group(Tier::FULL)]
 class DenOfNalorakkDefeatedEncounterRuleMappingTest extends PublicTestCase
 {
     #[Test]

@@ -15,9 +15,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MappingVersion')]
 #[Group('DungeonTransport')]
+#[Group(Tier::FULL)]
 final class DungeonTransportMappingVersionTest extends PublicTestCase
 {
     use ProvidesDungeon;

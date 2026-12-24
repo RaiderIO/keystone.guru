@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesNpclessCombatLogDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #4354: the command reported "- Created mapping version 3 (Black Temple, 999, 0 enemies)" as a success
@@ -21,6 +22,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('MappingVersion')]
+#[Group(Tier::FULL)]
 final class CreateMappingVersionTest extends PublicTestCase
 {
     use CreatesNpclessCombatLogDungeon;

@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * A user changing an AI-managed route on the website takes it over from the AI client that created it: the MCP server
@@ -26,6 +27,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Mcp')]
 #[Group('DungeonRoute')]
 #[Group('HandsAiManagedDungeonRouteOverToUser')]
+#[Group(Tier::FULL)]
 final class HandsAiManagedDungeonRouteOverToUserTest extends PublicTestCase
 {
     use ProvidesDungeon;

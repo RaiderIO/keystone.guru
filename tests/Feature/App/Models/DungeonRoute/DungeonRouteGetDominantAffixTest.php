@@ -9,6 +9,7 @@ use App\Models\Season;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * getDominantAffix() used to decide whether to apply the index-1 "both Fortified and Tyrannical"
@@ -20,6 +21,7 @@ use Tests\TestCases\PublicTestCase;
  * the "both" case, IN it) to prove detection no longer depends on that list at all.
  */
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class DungeonRouteGetDominantAffixTest extends PublicTestCase
 {
     #[Test]

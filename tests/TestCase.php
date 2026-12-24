@@ -18,6 +18,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\PendingCommand;
 use PHPUnit\Event;
+use PHPUnit\Metadata\Api\Groups;
 use Tests\Attributes\Repeat;
 use Tests\Attributes\SlowTest;
 use Tests\Tier\LightApplication;
@@ -230,7 +231,10 @@ abstract class TestCase extends BaseTestCase
 
     private function isLightTest(): bool
     {
-        return Tier::fromGroups($this->groups()) === Tier::LIGHT;
+        // PHPUnit does not hand a test its groups in a process of its own
+        $groups = $this->groups() ?: new Groups()->groups(static::class, $this->name());
+
+        return Tier::fromGroups($groups) === Tier::LIGHT;
     }
 
     #[\Override]

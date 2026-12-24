@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * changeRole() absorbed Team::canChangeRole(), which AjaxTeamController used to call inline after
@@ -21,6 +22,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Policy')]
 #[Group('TeamPolicy')]
+#[Group(Tier::FULL)]
 final class TeamPolicyTest extends PublicTestCase
 {
     private TeamPolicy $policy;

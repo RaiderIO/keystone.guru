@@ -17,6 +17,7 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The MDT side of a raid marker is the dungeon's MDT clone list, which the importer reads through the cache service;
@@ -24,6 +25,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('MDT')]
 #[Group('RaidMarkerImporter')]
+#[Group(Tier::FULL)]
 final class RaidMarkerImporterTest extends PublicTestCase
 {
     private const int MDT_NPC_INDEX    = 3;

@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * A temporary table shadows the real `simulation_craft_raid_events_options` on this connection only, so the
@@ -13,6 +14,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Migrations')]
 #[Group('SimulationCraft')]
+#[Group(Tier::FULL)]
 final class DropShroudedBountyTypeAndThunderingClearSecondsFromSimulationCraftRaidEventsOptionsTableTest extends PublicTestCase
 {
     private const string TABLE = 'simulation_craft_raid_events_options';

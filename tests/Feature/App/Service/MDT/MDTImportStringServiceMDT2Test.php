@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Artisan;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 /**
  * Coverage for #3735: MDT 6.2 (WoW 12.1) exports strings in the `!~MDT2~` CBOR format. Import must
@@ -74,6 +75,7 @@ final class MDTImportStringServiceMDT2Test extends MDTImportStringServiceTestBas
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getDungeonRoute_givenReEncodedRuntimeExport_producesSameRouteAsLegacyExport(): void
     {
         $dungeonRoute        = null;
@@ -161,6 +163,7 @@ final class MDTImportStringServiceMDT2Test extends MDTImportStringServiceTestBas
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function mdtDecodeCommand_givenMdt2String_outputsSameContentAsLegacy(): void
     {
         // Act - CLI parity: mdt:decode must handle both formats and produce the same JSON content

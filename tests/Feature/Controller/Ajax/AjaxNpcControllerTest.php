@@ -15,9 +15,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Npc')]
+#[Group(Tier::FULL)]
 final class AjaxNpcControllerTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;

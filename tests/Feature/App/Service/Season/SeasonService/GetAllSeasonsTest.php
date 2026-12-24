@@ -7,9 +7,11 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('SeasonService')]
 #[Group('GetAllSeasons')]
+#[Group(Tier::FULL)]
 final class GetAllSeasonsTest extends PublicTestCase
 {
     #[Test]

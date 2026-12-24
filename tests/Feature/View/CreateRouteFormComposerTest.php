@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\IsolatesSeededUpcomingSeasons;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The Create Route dungeon-selection popup must not offer an upcoming season's dungeons until an
@@ -28,6 +29,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('ViewComposers')]
 #[Group('CreateRouteFormComposer')]
+#[Group(Tier::FULL)]
 final class CreateRouteFormComposerTest extends PublicTestCase
 {
     use IsolatesSeededUpcomingSeasons;

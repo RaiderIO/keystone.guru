@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\GrantsPatreonBenefits;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * A route's custom URL (its vanity key) replaces the public key in the route's URL. The public key
@@ -24,6 +25,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Controller')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class DungeonRouteVanityKeyTest extends PublicTestCase
 {
     use GrantsPatreonBenefits;

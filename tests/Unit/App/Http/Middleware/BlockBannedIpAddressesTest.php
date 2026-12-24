@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Middleware')]
 #[Group('BlockBannedIpAddresses')]
@@ -19,6 +20,7 @@ class BlockBannedIpAddressesTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_GivenBannedIp_ReturnsForbiddenWithoutCallingNext(): void
     {
         // Arrange
@@ -45,6 +47,7 @@ class BlockBannedIpAddressesTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_GivenBannedIpAjaxRequest_ReturnsForbiddenJson(): void
     {
         // Arrange
@@ -70,6 +73,7 @@ class BlockBannedIpAddressesTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_GivenBannedIpJsonRequestWithoutAjaxHeader_ReturnsForbiddenJson(): void
     {
         // Arrange

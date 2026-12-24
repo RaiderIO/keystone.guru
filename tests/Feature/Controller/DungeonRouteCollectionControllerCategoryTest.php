@@ -14,12 +14,14 @@ use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * A collection category is a difficulty level only: the forms list exactly the difficulty levels
  * and only those are accepted.
  */
 #[Group('Controller')]
+#[Group(Tier::FULL)]
 final class DungeonRouteCollectionControllerCategoryTest extends PublicTestCase
 {
     #[Test]

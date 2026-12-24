@@ -9,11 +9,13 @@ use App\SeederHelpers\RelationImport\Parsers\Relation\MountableAreaPolylineRelat
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('SeederHelpers')]
 final class MountableAreaPolylineRelationParserTest extends PublicTestCase
 {
     #[Test]
+    #[Group(Tier::FULL)]
     public function parseRelation_givenMountableAreaWithPolyline_insertsThePolylineLinksItAndMirrorsItsVertices(): void
     {
         // Arrange

@@ -13,10 +13,12 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Attributes\SlowTest;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('DungeonRoute')]
 #[SlowTest]
+#[Group(Tier::FULL)]
 final class GenerateTestRoutesTest extends PublicTestCase
 {
     use ProvidesDungeon;

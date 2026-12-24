@@ -7,8 +7,10 @@ use App\Service\DungeonRoute\DungeonRouteServiceInterface;
 use Illuminate\Database\Eloquent\Builder;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('DungeonRouteService')]
+#[Group(Tier::FULL)]
 final class DungeonRouteServiceUpgradeMappingVersionTest extends DungeonRouteSaveServiceTestCase
 {
     #[\Override]

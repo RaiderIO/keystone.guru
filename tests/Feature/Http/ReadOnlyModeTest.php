@@ -10,9 +10,11 @@ use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Middleware')]
 #[Group('ReadOnlyMode')]
+#[Group(Tier::FULL)]
 final class ReadOnlyModeTest extends PublicTestCase
 {
     private const string LEGAL_AGREE_URL = '/ajax/profile/legal';

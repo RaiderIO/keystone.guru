@@ -6,11 +6,13 @@ use App\Models\Dungeon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('DatabaseSeeder')]
 final class DungeonTransportSeederDataTest extends TestCase
 {
     #[Test]
+    #[Group(Tier::FULL)]
     public function dungeonTransportsJson_givenTargetDungeon_hasPartnerWithSameLinkKeyInTargetDungeon(): void
     {
         // Arrange

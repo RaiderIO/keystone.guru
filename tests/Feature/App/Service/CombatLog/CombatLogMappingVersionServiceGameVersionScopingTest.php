@@ -9,6 +9,7 @@ use App\Service\CombatLog\CombatLogMappingVersionServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #3720 follow-up: CombatLogMappingVersionService::createMappingVersionFromCombatLog()'s "first mapping
@@ -19,6 +20,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('MappingVersion')]
 #[Group('CombatLog')]
+#[Group(Tier::FULL)]
 final class CombatLogMappingVersionServiceGameVersionScopingTest extends PublicTestCase
 {
     #[Test]

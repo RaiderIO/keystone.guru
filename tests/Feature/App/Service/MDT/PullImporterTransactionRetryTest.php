@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\GeneratesDungeonRoutes;
 use Tests\Feature\Traits\HoldsTableLock;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Covers #4250 - this method bulk-inserts into the kill zone tables that every concurrent import
@@ -23,6 +24,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('MDT')]
 #[Group('PullImporter')]
 #[Group('HoldsTableLock')]
+#[Group(Tier::FULL)]
 final class PullImporterTransactionRetryTest extends PublicTestCase
 {
     use GeneratesDungeonRoutes;

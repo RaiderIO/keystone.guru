@@ -6,6 +6,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('ParallelTesting')]
 class UsesParallelTestTokenTest extends TestCase
@@ -60,6 +61,7 @@ class UsesParallelTestTokenTest extends TestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function parallelTestToken_givenRunningUnderParatest_matchesTheDatabaseNameInUse(): void
     {
         // Arrange

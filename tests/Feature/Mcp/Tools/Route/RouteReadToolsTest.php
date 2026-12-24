@@ -20,12 +20,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Mcp\McpTestCase;
+use Tests\Tier\Tier;
 
 /**
  * get_route, list_my_routes and validate_route only ever show the caller's own routes.
  */
 #[Group('Mcp')]
 #[Group('McpRouteRead')]
+#[Group(Tier::FULL)]
 final class RouteReadToolsTest extends McpTestCase
 {
     #[Test]

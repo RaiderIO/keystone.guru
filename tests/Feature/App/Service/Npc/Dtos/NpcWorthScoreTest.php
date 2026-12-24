@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('NpcWorth')]
 final class NpcWorthScoreTest extends PublicTestCase
@@ -86,6 +87,7 @@ final class NpcWorthScoreTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function render_givenAScoreThatRoundsToHalf_colorsItAsTheTooltipDoes(): void
     {
         // Arrange

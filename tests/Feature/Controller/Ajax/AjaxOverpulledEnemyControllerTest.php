@@ -33,9 +33,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode\Http;
 use Tests\Feature\Controller\DungeonRouteTestBase;
 use Tests\Fixtures\Traits\FailsBroadcasts;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('AjaxOverpulledEnemyController')]
+#[Group(Tier::FULL)]
 final class AjaxOverpulledEnemyControllerTest extends DungeonRouteTestBase
 {
     use FailsBroadcasts;

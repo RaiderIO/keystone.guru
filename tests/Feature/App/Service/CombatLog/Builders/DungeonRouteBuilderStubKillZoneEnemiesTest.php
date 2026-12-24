@@ -27,6 +27,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\LoadsJsonFiles;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * StubRepository (used by every write-side dependency here) hands out ids starting at 1, purely in-memory, so a
@@ -36,6 +37,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('DungeonRouteBuilder')]
+#[Group(Tier::FULL)]
 final class DungeonRouteBuilderStubKillZoneEnemiesTest extends PublicTestCase
 {
     use LoadsJsonFiles;

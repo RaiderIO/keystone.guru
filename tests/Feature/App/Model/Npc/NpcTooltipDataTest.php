@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The payload behind the NPC hover tooltips (#4096).
@@ -21,6 +22,7 @@ use Tests\TestCases\PublicTestCase;
  * database, so there is nothing to clean up either.
  */
 #[Group('Compendium')]
+#[Group(Tier::FULL)]
 final class NpcTooltipDataTest extends PublicTestCase
 {
     #[Test]

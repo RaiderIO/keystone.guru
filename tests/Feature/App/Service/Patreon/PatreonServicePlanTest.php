@@ -11,6 +11,7 @@ use App\Service\Patreon\PatreonServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The benefit computation the hourly sync runs on every campaign member, and the writes it performs
@@ -61,6 +62,7 @@ final class PatreonServicePlanTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function planPaidBenefitsForMember_givenAnEntitledTier_resolvesItsBenefitsDespiteStringIds(): void
     {
         // Arrange - JSON:API ids are strings; comparing them against an int would find no tier at all
@@ -83,6 +85,7 @@ final class PatreonServicePlanTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function planPaidBenefitsForMember_givenATierTheCampaignDoesNotDescribe_returnsUnknownTiers(): void
     {
         // Arrange
@@ -98,6 +101,7 @@ final class PatreonServicePlanTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function applyPaidBenefitsForMember_givenATierTheCampaignDoesNotDescribe_leavesExistingBenefitsAlone(): void
     {
         // Arrange - an unresolvable tier computes to an empty benefit set, which must not read as
@@ -122,6 +126,7 @@ final class PatreonServicePlanTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function planPaidBenefitsForMember_givenABenefitTitleMissingFromPatreonBenefitAll_addsTheKnownOnesAndRevokesNothing(): void
     {
         // Arrange - a renamed or newly added benefit on patreon.com. The account holds animated polylines, which
@@ -149,6 +154,7 @@ final class PatreonServicePlanTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function planPaidBenefitsForMember_givenOnlyKnownBenefitTitles_revokesWhatTheTiersNoLongerGrant(): void
     {
         // Arrange
@@ -165,6 +171,7 @@ final class PatreonServicePlanTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function applyPaidBenefitsForMember_givenNoEntitledTiers_revokesEverything(): void
     {
         // Arrange - the genuine unsubscribe, which must keep working
@@ -184,6 +191,7 @@ final class PatreonServicePlanTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function applyPaidBenefitsForMember_givenAnEntitledTier_grantsTheBenefitsAndStampsTheLink(): void
     {
         // Arrange
@@ -208,6 +216,7 @@ final class PatreonServicePlanTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function planPaidBenefitsForMember_givenAManuallyGrantedLink_appliesNothing(): void
     {
         // Arrange
@@ -223,6 +232,7 @@ final class PatreonServicePlanTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function planPaidBenefitsForMember_givenAnEmailNoLinkMatches_returnsMemberNotLinked(): void
     {
         // Arrange - by far the most common outcome, and indistinguishable from a patron whose Patreon

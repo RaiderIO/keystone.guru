@@ -6,12 +6,14 @@ use App\Models\DungeonKey;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Controller\Api\V1\APICombatLogController\CombatLogRoute\APICombatLogControllerCombatLogRouteTestBase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('API')]
 #[Group('APICombatLog')]
 #[Group('CombatLogRoute')]
 #[Group('DarkflameCleft')]
+#[Group(Tier::FULL)]
 class APICombatLogControllerCombatLogRouteDarkflameCleftTest extends APICombatLogControllerCombatLogRouteTestBase
 {
     protected function getDungeonKey(): string

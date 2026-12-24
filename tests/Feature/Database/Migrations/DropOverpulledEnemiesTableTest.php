@@ -11,6 +11,7 @@ use Override;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The migration alters the schema, which MySQL commits implicitly, so a transaction cannot undo it.
@@ -18,6 +19,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Migrations')]
 #[Group('LiveSession')]
+#[Group(Tier::FULL)]
 final class DropOverpulledEnemiesTableTest extends PublicTestCase
 {
     private const string MIGRATION = 'migrations/2026_12_14_200000_drop_overpulled_enemies_table.php';

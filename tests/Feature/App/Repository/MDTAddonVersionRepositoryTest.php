@@ -9,6 +9,7 @@ use Carbon\CarbonInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Exercises the MDT addonVersion lookups against the seeded mdt_addon_versions table. Anchors used:
@@ -16,6 +17,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('MDT')]
 #[Group('MDTAddonVersion')]
+#[Group(Tier::FULL)]
 final class MDTAddonVersionRepositoryTest extends PublicTestCase
 {
     private MDTAddonVersionRepository $repository;

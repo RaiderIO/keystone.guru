@@ -10,12 +10,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSpell;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatLogEntry;
 use Wotuu\WowCombatLog\CombatLogVersion;
 
 #[Group('CombatLog')]
 #[Group('SpellFilter')]
+#[Group(Tier::FULL)]
 final class SpellFilterTest extends PublicTestCase
 {
     use CreatesSpell;

@@ -18,10 +18,12 @@ use Tests\Fixtures\LoggingFixtures;
 use Tests\Fixtures\Traits\CreatesNpclessCombatLogDungeon;
 use Tests\Fixtures\Traits\CreatesParseCountingCombatLogService;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use ZipArchive;
 
 #[Group('MappingVersion')]
 #[Group('CombatLog')]
+#[Group(Tier::FULL)]
 final class CombatLogMappingVersionServiceChallengeModeTest extends PublicTestCase
 {
     use CreatesNpclessCombatLogDungeon;

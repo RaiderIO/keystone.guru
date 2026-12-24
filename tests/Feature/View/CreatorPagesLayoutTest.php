@@ -9,11 +9,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The side ads sit in the gutters of the centred sitepage column, so these pages must not use the wide layout.
  */
 #[Group('View')]
+#[Group(Tier::FULL)]
 final class CreatorPagesLayoutTest extends PublicTestCase
 {
     private const string CENTRED_CONTENT_CLASSES = 'col-md-8 offset-md-2';

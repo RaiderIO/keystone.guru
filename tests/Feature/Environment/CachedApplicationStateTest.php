@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 /**
  * Tests\TestCase boots every application of a process from the config and the routes its first test loaded
@@ -20,6 +21,7 @@ use Tests\TestCase;
  * would hand the same wrong state to every later test of the process without any of them failing on it.
  */
 #[Group('Environment')]
+#[Group(Tier::FULL)]
 final class CachedApplicationStateTest extends TestCase
 {
     private const string RUNTIME_APP_NAME = 'changed-by-cached-application-state-test';

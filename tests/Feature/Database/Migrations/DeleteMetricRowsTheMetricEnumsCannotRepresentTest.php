@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The migration sweeps every metrics and metric_aggregations row, not just the fixtures, so each test runs inside a
@@ -15,6 +16,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Migrations')]
 #[Group('Metric')]
+#[Group(Tier::FULL)]
 final class DeleteMetricRowsTheMetricEnumsCannotRepresentTest extends PublicTestCase
 {
     private const MIGRATION = 'migrations/2026_12_10_000000_delete_metric_rows_the_metric_enums_cannot_represent.php';

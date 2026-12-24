@@ -16,9 +16,11 @@ use PHPUnit\Framework\MockObject\Exception;
 use RuntimeException;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CombatLog')]
 #[Group('CombatLogPollingBandService')]
+#[Group(Tier::FULL)]
 final class CombatLogPollingBandServiceTest extends PublicTestCase
 {
     private const int LEVEL_MIN     = 2;

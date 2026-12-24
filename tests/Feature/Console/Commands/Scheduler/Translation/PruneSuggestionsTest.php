@@ -11,10 +11,12 @@ use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Scheduler')]
 #[Group('Translation')]
+#[Group(Tier::FULL)]
 final class PruneSuggestionsTest extends PublicTestCase
 {
     private string $langPath;

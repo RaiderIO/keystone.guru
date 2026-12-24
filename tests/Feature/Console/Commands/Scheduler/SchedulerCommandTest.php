@@ -15,10 +15,12 @@ use RuntimeException;
 use Tests\Feature\Console\Commands\Scheduler\Fixtures\SchedulerCommandStub;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use TypeError;
 
 #[Group('Console')]
 #[Group('Scheduler')]
+#[Group(Tier::FULL)]
 final class SchedulerCommandTest extends PublicTestCase
 {
     private const int CALLABLE_DURATION_MS = 20;

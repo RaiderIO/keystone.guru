@@ -10,10 +10,12 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('CombatLog')]
 #[Group('NpcWorth')]
+#[Group(Tier::FULL)]
 final class PruneWorthObservationsCommandTest extends PublicTestCase
 {
     /** @var array<int, int> */

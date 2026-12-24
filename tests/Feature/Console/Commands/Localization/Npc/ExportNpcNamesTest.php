@@ -8,9 +8,11 @@ use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Localization')]
+#[Group(Tier::FULL)]
 final class ExportNpcNamesTest extends PublicTestCase
 {
     private const int NPC_WITH_PLAIN_NAME     = 961440101;

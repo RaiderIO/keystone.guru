@@ -15,10 +15,12 @@ use Tests\Attributes\SlowTest;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('AdminTools')]
 #[SlowTest]
+#[Group(Tier::FULL)]
 final class AdminToolsGenerateTestRoutesControllerTest extends PublicTestCase
 {
     use CreatesDungeon;

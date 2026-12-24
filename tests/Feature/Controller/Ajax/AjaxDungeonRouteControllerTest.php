@@ -24,9 +24,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteControllerTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;

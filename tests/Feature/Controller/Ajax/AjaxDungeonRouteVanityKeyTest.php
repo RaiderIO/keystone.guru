@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\GrantsPatreonBenefits;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The route settings form saves a route's custom URL (its vanity key) through
@@ -19,6 +20,7 @@ use Tests\TestCases\AjaxPublicTestCase;
  */
 #[Group('Controller')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteVanityKeyTest extends AjaxPublicTestCase
 {
     use GrantsPatreonBenefits;

@@ -11,9 +11,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('Mapping')]
 #[Group('Forever')]
+#[Group(Tier::FULL)]
 final class ForeverDungeonsMappingTest extends TestCase
 {
     #[Test]

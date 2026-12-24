@@ -8,8 +8,10 @@ use App\Repositories\Swoole\Interfaces\NpcRepositorySwooleInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('NpcRepositorySwoole')]
+#[Group(Tier::FULL)]
 final class NpcRepositorySwooleTest extends PublicTestCase
 {
     #[Test]

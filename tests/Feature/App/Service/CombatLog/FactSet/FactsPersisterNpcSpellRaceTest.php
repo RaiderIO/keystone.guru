@@ -25,6 +25,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Another worker inserts the (NPC, spell) pair after this one loaded the NPC's spells: the persister must not
@@ -32,6 +33,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('FactsPersisterNpcSpellRace')]
+#[Group(Tier::FULL)]
 final class FactsPersisterNpcSpellRaceTest extends PublicTestCase
 {
     private const int    NPC_ID          = 999661;

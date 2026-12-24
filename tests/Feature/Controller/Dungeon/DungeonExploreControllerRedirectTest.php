@@ -9,9 +9,11 @@ use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('DungeonExplore')]
+#[Group(Tier::FULL)]
 final class DungeonExploreControllerRedirectTest extends PublicTestCase
 {
     #[Test]

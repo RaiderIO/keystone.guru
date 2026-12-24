@@ -14,9 +14,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Floor')]
 #[Group('MapContext')]
+#[Group(Tier::FULL)]
 final class FloorDisplayOrderTest extends PublicTestCase
 {
     use CreatesDungeon;

@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards that clearIdleKeys only ever deletes idle presence channel keys. Session ids are 40-char alphanumeric
@@ -18,6 +19,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Cache')]
 #[Group('CacheServiceClearIdleKeys')]
+#[Group(Tier::FULL)]
 final class CacheServiceClearIdleKeysTest extends PublicTestCase
 {
     // The presence-key sweep only deletes keys idle for over 86400s, so the mocked OBJECT idletime response must

@@ -25,8 +25,10 @@ use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Notification')]
+#[Group(Tier::FULL)]
 final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
 {
     use CreatesDungeon;

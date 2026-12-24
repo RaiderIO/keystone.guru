@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use stdClass;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The seeded database holds no Season of Discovery copy of Ruins of Ahn'Qiraj, so each test
@@ -24,6 +25,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('MappingVersion')]
 #[Group('MergeSodAhnQiraj')]
+#[Group(Tier::FULL)]
 final class MergeSodAhnQirajRaidsIntoTheirClassicDungeonsTest extends PublicTestCase
 {
     private const string MIGRATION = 'migrations/2026_10_02_200000_merge_sod_ahnqiraj_raids_into_their_classic_dungeons.php';

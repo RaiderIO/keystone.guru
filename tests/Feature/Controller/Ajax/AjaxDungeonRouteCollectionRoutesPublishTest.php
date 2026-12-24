@@ -20,6 +20,7 @@ use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The endpoint offered by the "make them visible too" confirmation after a collection's own published state was
@@ -28,6 +29,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Controller')]
 #[Group('DungeonRouteCollection')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteCollectionRoutesPublishTest extends PublicTestCase
 {
     /** @var array<int, User> */

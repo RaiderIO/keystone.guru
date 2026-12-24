@@ -11,8 +11,10 @@ use App\Service\DungeonRoute\MapDrawingServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MapDrawingService')]
+#[Group(Tier::FULL)]
 final class MapDrawingServiceTest extends PublicTestCase
 {
     #[Test]

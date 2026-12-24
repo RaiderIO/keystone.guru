@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * getClonesAsEnemies() used to silently degrade when a mapping version had facade_enabled=true but no
@@ -28,6 +29,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('UsesLua')]
 #[Group('MDT')]
+#[Group(Tier::FULL)]
 final class MDTDungeonGetClonesAsEnemiesFacadeTest extends PublicTestCase
 {
     use ProvidesDungeon;

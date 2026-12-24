@@ -20,6 +20,7 @@ use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Every route card carries a Report entry that opens #userreport_dungeonroute_modal, so every page that
@@ -27,6 +28,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('View')]
 #[Group('UserReport')]
+#[Group(Tier::FULL)]
 final class RouteCardReportModalTest extends PublicTestCase
 {
     #[Test]

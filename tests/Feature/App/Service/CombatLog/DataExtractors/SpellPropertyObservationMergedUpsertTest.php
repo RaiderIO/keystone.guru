@@ -35,6 +35,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatLogEntry;
 use Wotuu\WowCombatLog\CombatLogVersion;
@@ -45,6 +46,7 @@ use Wotuu\WowCombatLog\CombatLogVersion;
  */
 #[Group('CombatLog')]
 #[Group('SpellPropertyObservationMergedUpsert')]
+#[Group(Tier::FULL)]
 final class SpellPropertyObservationMergedUpsertTest extends PublicTestCase
 {
     private const string COMBAT_LOG_PATH = '/tmp/merged-observation-upsert-test.log';

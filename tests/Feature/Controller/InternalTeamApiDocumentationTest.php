@@ -8,9 +8,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('BetaTesterRole')]
+#[Group(Tier::FULL)]
 final class InternalTeamApiDocumentationTest extends PublicTestCase
 {
     #[Test]

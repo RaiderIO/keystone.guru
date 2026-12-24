@@ -9,10 +9,12 @@ use App\Service\Telemetry\TelemetryServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('DungeonRoute')]
 #[Group('UpdateRating')]
+#[Group(Tier::FULL)]
 final class UpdateRatingTest extends PublicTestCase
 {
     /** @var array<int, DungeonRoute> */

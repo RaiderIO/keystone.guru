@@ -11,9 +11,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesParseCountingCombatLogService;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CombatLog')]
 #[Group('ChallengeModeSplitter')]
+#[Group(Tier::FULL)]
 final class ChallengeModeSplitterTest extends PublicTestCase
 {
     use CreatesParseCountingCombatLogService;

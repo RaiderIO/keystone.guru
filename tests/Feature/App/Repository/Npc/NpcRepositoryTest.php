@@ -16,8 +16,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('NpcRepository')]
+#[Group(Tier::FULL)]
 final class NpcRepositoryTest extends PublicTestCase
 {
     use ProvidesDungeon;

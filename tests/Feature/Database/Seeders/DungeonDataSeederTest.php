@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Attributes\SlowTest;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards the decoupling of combat-log-derived behavior from the git seeder pipeline (#3354):
@@ -26,6 +27,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('DungeonDataSeeder')]
 #[Group('Nightly')]
 #[SlowTest]
+#[Group(Tier::FULL)]
 final class DungeonDataSeederTest extends PublicTestCase
 {
     /**

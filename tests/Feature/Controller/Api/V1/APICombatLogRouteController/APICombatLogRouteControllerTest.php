@@ -14,11 +14,13 @@ use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('API')]
 #[Group('CombatLog')]
 #[Group('APICombatLogRoute')]
+#[Group(Tier::FULL)]
 final class APICombatLogRouteControllerTest extends PublicTestCase
 {
     use ProvidesDungeon;

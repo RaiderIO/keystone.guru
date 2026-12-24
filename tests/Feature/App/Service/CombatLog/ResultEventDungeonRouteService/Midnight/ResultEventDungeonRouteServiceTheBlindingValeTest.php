@@ -6,6 +6,7 @@ use App\Models\DungeonKey;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\App\Service\CombatLog\ResultEventDungeonRouteService\ResultEventDungeonRouteServiceTestBase;
+use Tests\Tier\Tier;
 
 /**
  * TheBlindingValeBridgeRule on the combat-log parsing path (#4275). The scenarios mirror
@@ -15,6 +16,7 @@ use Tests\Feature\App\Service\CombatLog\ResultEventDungeonRouteService\ResultEve
 #[Group('CombatLog')]
 #[Group('ResultEventDungeonRouteService')]
 #[Group('TheBlindingVale')]
+#[Group(Tier::FULL)]
 final class ResultEventDungeonRouteServiceTheBlindingValeTest extends ResultEventDungeonRouteServiceTestBase
 {
     /** @var int Meittik - one of the three first bosses, fought at the near end of the bridge */

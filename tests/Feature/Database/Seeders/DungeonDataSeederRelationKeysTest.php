@@ -12,12 +12,14 @@ use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Symfony\Component\Finder\SplFileInfo;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * DungeonDataSeeder drops an array value whose key is neither a column nor claimed by a relation parser without
  * a word, so a relation exported by mapping:save under a key no parser reads is silently lost on the next seed.
  */
 #[Group('DungeonDataSeeder')]
+#[Group(Tier::FULL)]
 final class DungeonDataSeederRelationKeysTest extends PublicTestCase
 {
     #[Test]

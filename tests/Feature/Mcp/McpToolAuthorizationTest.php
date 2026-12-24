@@ -8,12 +8,14 @@ use App\Mcp\Tools\Route\CreateRouteTool;
 use App\Service\User\ApiTokenScope;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 /**
  * Every tool checks the caller before it does anything: their access token must carry the tool's scope.
  */
 #[Group('Mcp')]
 #[Group('McpToolAuthorization')]
+#[Group(Tier::FULL)]
 final class McpToolAuthorizationTest extends McpTestCase
 {
     #[Test]

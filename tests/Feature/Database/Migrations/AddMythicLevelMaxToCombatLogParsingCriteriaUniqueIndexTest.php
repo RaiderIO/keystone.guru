@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Rolling back restores a unique index without mythic_level_max, so a top band and a spread band row on
@@ -14,6 +15,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('CombatLogParsingCriteriaMigration')]
+#[Group(Tier::FULL)]
 final class AddMythicLevelMaxToCombatLogParsingCriteriaUniqueIndexTest extends PublicTestCase
 {
     private const int DUNGEON_ID       = 999905;

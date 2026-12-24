@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The command sweeps every thumbnail job in the persistent test DB, so assertions only ever look at this class' own ids.
@@ -20,6 +21,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Console')]
 #[Group('Thumbnail')]
 #[Group('DeleteExpiredJobs')]
+#[Group(Tier::FULL)]
 final class DeleteExpiredJobsTest extends PublicTestCase
 {
     private DungeonRoute $dungeonRoute;

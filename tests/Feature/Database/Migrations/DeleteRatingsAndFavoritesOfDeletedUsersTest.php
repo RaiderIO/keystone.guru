@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The migration sweeps both tables, not just the fixtures, so each test runs inside a transaction that is always
@@ -15,6 +16,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Migrations')]
 #[Group('User')]
+#[Group(Tier::FULL)]
 final class DeleteRatingsAndFavoritesOfDeletedUsersTest extends PublicTestCase
 {
     private const string MIGRATION = 'migrations/2026_12_22_200000_delete_ratings_and_favorites_of_deleted_users.php';

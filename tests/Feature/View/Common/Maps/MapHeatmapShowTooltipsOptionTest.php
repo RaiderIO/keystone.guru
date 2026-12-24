@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The map script saves this option back to the cookie on load, and reads the text '0' as "on": the page must hand it a
@@ -16,6 +17,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('View')]
 #[Group('MapSettings')]
+#[Group(Tier::FULL)]
 final class MapHeatmapShowTooltipsOptionTest extends PublicTestCase
 {
     use ProvidesDungeon;

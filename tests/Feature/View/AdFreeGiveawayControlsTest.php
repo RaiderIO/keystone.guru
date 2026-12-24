@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\GrantsPatreonBenefits;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The pages a patron hands giveaways out on offer a member whose giveaway is paused, and not one whose giveaway counts.
@@ -21,6 +22,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('Patreon')]
 #[Group('Team')]
 #[Group('Profile')]
+#[Group(Tier::FULL)]
 final class AdFreeGiveawayControlsTest extends PublicTestCase
 {
     use GrantsPatreonBenefits;

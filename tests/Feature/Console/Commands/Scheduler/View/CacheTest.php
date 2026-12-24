@@ -9,12 +9,14 @@ use App\Service\View\ViewServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * ViewService is stubbed, so the command never rewrites the real view caches.
  */
 #[Group('Console')]
 #[Group('ViewCache')]
+#[Group(Tier::FULL)]
 final class CacheTest extends PublicTestCase
 {
     private int $warmGlobalCachesCalls = 0;

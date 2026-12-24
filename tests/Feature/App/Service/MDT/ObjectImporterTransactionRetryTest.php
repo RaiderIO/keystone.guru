@@ -10,6 +10,7 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\HoldsTableLock;
+use Tests\Tier\Tier;
 
 /**
  * Covers #4239 - concurrent MDT imports bulk-inserting into the shared `polylines` table were
@@ -21,6 +22,7 @@ use Tests\Feature\Traits\HoldsTableLock;
 #[Group('MDTImportStringService')]
 #[Group('MDTImportStringServiceObjects')]
 #[Group('HoldsTableLock')]
+#[Group(Tier::FULL)]
 class ObjectImporterTransactionRetryTest extends MDTImportStringServiceTestBase
 {
     use HoldsTableLock;

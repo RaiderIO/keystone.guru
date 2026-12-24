@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Midnight season 2 starts on 2026-08-11 15:00 UTC in the Americas and on 2026-08-12 07:00 UTC in Europe, with 8
@@ -17,6 +18,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('SeasonAffixGroupService')]
 #[Group('GetAffixGroupIterationsAt')]
+#[Group(Tier::FULL)]
 final class GetAffixGroupIterationsAtTest extends PublicTestCase
 {
     #[Test]

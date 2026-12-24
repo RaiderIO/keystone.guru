@@ -21,8 +21,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\LoggedEvents;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('BattleNet')]
+#[Group(Tier::FULL)]
 final class BattleNetProfileServiceTest extends PublicTestCase
 {
     private const string ACCESS_TOKEN = 'EUtestAccessTokenThatMustStaySecret';

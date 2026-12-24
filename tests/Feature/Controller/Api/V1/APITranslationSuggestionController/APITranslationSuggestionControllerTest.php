@@ -12,9 +12,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
 use Tests\Feature\Traits\UsesPassportKeys;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Api')]
 #[Group('Translation')]
+#[Group(Tier::FULL)]
 final class APITranslationSuggestionControllerTest extends PublicTestCase
 {
     use UsesPassportKeys;

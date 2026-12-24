@@ -9,9 +9,11 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('View')]
 #[Group('DungeonList')]
+#[Group(Tier::FULL)]
 final class DungeonListTest extends PublicTestCase
 {
     private function nextSeason(): Season

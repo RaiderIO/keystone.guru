@@ -10,12 +10,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The route descriptions /ajax/routes returns are sanitised, whatever is stored.
  */
 #[Group('Controller')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteControllerListDescriptionTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;

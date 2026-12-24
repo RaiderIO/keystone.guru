@@ -13,10 +13,12 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Compendium')]
 #[Group('SpellTuning')]
+#[Group(Tier::FULL)]
 final class SpellTuningCompendiumControllerTest extends PublicTestCase
 {
     use GeneratesRetailCompendiumUrls;

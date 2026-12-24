@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\RestoresNpcsImportedFromMdt;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #3987: an NPC's game_version_id decides which Wowhead database its compendium link points at, and
@@ -22,6 +23,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('UsesLua')]
 #[Group('MDT')]
+#[Group(Tier::FULL)]
 final class MDTMappingImportPreservesExistingGameVersionTest extends PublicTestCase
 {
     use RestoresNpcsImportedFromMdt;

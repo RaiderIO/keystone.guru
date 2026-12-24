@@ -18,8 +18,10 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Compendium')]
+#[Group(Tier::FULL)]
 final class NpcCompendiumServiceActivityTest extends PublicTestCase
 {
     private const int TEST_NPC_ID           = 9995099;

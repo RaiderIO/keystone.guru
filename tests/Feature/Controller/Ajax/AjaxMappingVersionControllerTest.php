@@ -10,9 +10,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('MappingVersion')]
+#[Group(Tier::FULL)]
 final class AjaxMappingVersionControllerTest extends AjaxPublicTestCase
 {
     use CreatesDungeon;

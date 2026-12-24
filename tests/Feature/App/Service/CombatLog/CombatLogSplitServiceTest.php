@@ -9,10 +9,12 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use ZipArchive;
 
 #[Group('CombatLog')]
 #[Group('CombatLogSplitService')]
+#[Group(Tier::FULL)]
 final class CombatLogSplitServiceTest extends PublicTestCase
 {
     private const array VORTEX_PINNACLE_VISIT = [

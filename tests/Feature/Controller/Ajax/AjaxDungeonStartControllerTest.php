@@ -14,9 +14,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('DungeonStart')]
 #[Group('AjaxDungeonStartController')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonStartControllerTest extends AjaxPublicTestCase
 {
     use ActsAsNonAdmin;

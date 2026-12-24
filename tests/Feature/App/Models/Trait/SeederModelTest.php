@@ -8,6 +8,7 @@ use App\Models\SeasonDungeon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * SeederModel used to register a `deleting` listener returning false for everyone but an admin. It guarded
@@ -17,6 +18,7 @@ use Tests\TestCases\PublicTestCase;
  * through the dispatcher's `until()`, which halts on the first non-null result.
  */
 #[Group('SeederModel')]
+#[Group(Tier::FULL)]
 final class SeederModelTest extends PublicTestCase
 {
     #[Test]

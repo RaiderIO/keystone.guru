@@ -12,9 +12,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Profile')]
+#[Group(Tier::FULL)]
 final class AjaxProfileControllerFollowTest extends PublicTestCase
 {
     private const array AJAX_HEADERS = [

@@ -16,9 +16,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('View')]
 #[Group('DungeonDifficulty')]
+#[Group(Tier::FULL)]
 final class MapDungeonDifficultySwitchTest extends PublicTestCase
 {
     use ProvidesDungeon;

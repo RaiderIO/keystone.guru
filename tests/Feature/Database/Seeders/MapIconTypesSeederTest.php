@@ -6,6 +6,7 @@ use App\Models\MapIconType;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards the invariants of the map icon type data that MapIconTypesSeeder imports from
@@ -56,6 +57,7 @@ final class MapIconTypesSeederTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function run_givenSeededDatabase_seedsEveryMapIconTypeOfTheDataFile(): void
     {
         // Arrange

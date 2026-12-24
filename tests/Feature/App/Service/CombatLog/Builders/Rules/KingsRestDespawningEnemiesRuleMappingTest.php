@@ -9,6 +9,7 @@ use App\Models\Npc\NpcId;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * KingsRestDespawningEnemiesRule awards kills by npc_id, and an award for an npc_id that is not mapped resolves to
@@ -21,6 +22,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('CombatLog')]
 #[Group('DungeonRouteBuilderRules')]
 #[Group('KingsRestDespawningEnemiesRule')]
+#[Group(Tier::FULL)]
 class KingsRestDespawningEnemiesRuleMappingTest extends PublicTestCase
 {
     /** @var array<string, int> Every npc_id the rule triggers on or awards a kill for */

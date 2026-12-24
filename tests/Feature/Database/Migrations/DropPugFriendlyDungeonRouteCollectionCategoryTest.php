@@ -9,12 +9,14 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The migration sweeps every PUG friendly collection, not just the fixtures, and deletes a seeded
  * row, so each test runs inside a transaction that is always rolled back.
  */
 #[Group('Migrations')]
+#[Group(Tier::FULL)]
 final class DropPugFriendlyDungeonRouteCollectionCategoryTest extends PublicTestCase
 {
     private const MIGRATION = 'migrations/2026_09_21_120000_drop_pug_friendly_dungeon_route_collection_category.php';

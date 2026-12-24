@@ -25,9 +25,11 @@ use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\CreatesSpell;
 use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Compendium')]
+#[Group(Tier::FULL)]
 final class SpellCompendiumControllerTest extends PublicTestCase
 {
     use GeneratesRetailCompendiumUrls;

@@ -12,8 +12,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesFavoritedRoutes;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Notification')]
+#[Group(Tier::FULL)]
 final class FavoriteRouteUnavailableNotificationServiceTest extends PublicTestCase
 {
     use CreatesFavoritedRoutes;

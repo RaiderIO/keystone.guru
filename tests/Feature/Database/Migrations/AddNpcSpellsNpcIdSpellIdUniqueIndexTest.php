@@ -11,9 +11,11 @@ use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('NpcSpellsUniqueIndexMigration')]
 #[Group('HoldsTableLock')]
+#[Group(Tier::FULL)]
 final class AddNpcSpellsNpcIdSpellIdUniqueIndexTest extends PublicTestCase
 {
     private const int NPC_ID         = 999651;

@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards that phpunit.xml's <php> block actually reaches the application.
@@ -21,6 +22,7 @@ use Tests\TestCase;
  * stops taking effect, so this test is the only thing that turns it from silent into loud.
  */
 #[Group('Environment')]
+#[Group(Tier::FULL)]
 final class TestEnvironmentTest extends TestCase
 {
     #[Test]

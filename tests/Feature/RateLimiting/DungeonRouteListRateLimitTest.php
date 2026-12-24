@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The datatables route list is a heavy GET that takes no session, so it shares the search limiter of its siblings. The
@@ -14,6 +15,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('RateLimiting')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class DungeonRouteListRateLimitTest extends PublicTestCase
 {
     #[Test]

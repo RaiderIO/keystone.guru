@@ -11,6 +11,7 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Verifies CombatFilter detects enemy kills from real combat logs. PARTY_KILL/UNIT_DIED extend
@@ -19,6 +20,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('CombatLogServiceResultEvents')]
+#[Group(Tier::FULL)]
 final class CombatLogServiceResultEventsTest extends PublicTestCase
 {
     private const string PIT_OF_SARON_ZIP      = '/CombatLogs/mn_s1/WoWCombatLog-061126_213150_10_pit-of-saron.zip';

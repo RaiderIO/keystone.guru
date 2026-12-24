@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * users.map_facade_style reads as a MapFacadeStyle, while everything that serializes the user (the map's JS options,
@@ -49,6 +50,7 @@ final class UserMapFacadeStyleCastTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getMapFacadeStyle_givenAGuestWithASplitFloorsCookie_returnsSplitFloors(): void
     {
         // Arrange
@@ -66,6 +68,7 @@ final class UserMapFacadeStyleCastTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getMapFacadeStyle_givenAGuestWithAnUnknownCookie_returnsTheDefault(): void
     {
         // Arrange

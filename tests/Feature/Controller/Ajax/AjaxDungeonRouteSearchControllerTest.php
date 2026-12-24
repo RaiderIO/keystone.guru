@@ -17,12 +17,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The map's dungeon route search sidebar, which lists its results as route picker rows.
  */
 #[Group('Controller')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteSearchControllerTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;

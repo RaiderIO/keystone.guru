@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\LoadsJsonFiles;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Throwable;
 
 /**
@@ -41,6 +42,7 @@ use Throwable;
  */
 #[Group('CombatLog')]
 #[Group('DungeonRouteBuilder')]
+#[Group(Tier::FULL)]
 final class CombatLogRouteDungeonRouteBuilderFloorVisitOrderTest extends PublicTestCase
 {
     use LoadsJsonFiles;

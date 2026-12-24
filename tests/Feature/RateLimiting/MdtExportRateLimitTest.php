@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 /**
  * The limiter buckets anonymous callers by $request->ip(), so its number is a per-visitor ceiling only
@@ -16,6 +17,7 @@ use Tests\TestCase;
  * one bucket, and 600 an hour sits well below the site-wide peak of ~1,650 exports an hour.
  */
 #[Group('RateLimiting')]
+#[Group(Tier::FULL)]
 final class MdtExportRateLimitTest extends TestCase
 {
     #[Test]

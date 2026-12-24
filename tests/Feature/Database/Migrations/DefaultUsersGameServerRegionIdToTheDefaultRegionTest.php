@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards the migration that stops users.game_server_region_id defaulting to -1 - see the
@@ -16,6 +17,7 @@ use Tests\TestCases\PublicTestCase;
  * explicitly instead of by rolling a transaction back.
  */
 #[Group('Auth')]
+#[Group(Tier::FULL)]
 final class DefaultUsersGameServerRegionIdToTheDefaultRegionTest extends PublicTestCase
 {
     private const MIGRATION = 'migrations/2026_09_05_120000_default_users_game_server_region_id_to_the_default_region.php';

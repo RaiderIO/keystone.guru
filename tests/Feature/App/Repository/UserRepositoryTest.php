@@ -15,8 +15,10 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('UserRepository')]
+#[Group(Tier::FULL)]
 final class UserRepositoryTest extends PublicTestCase
 {
     private UserRepository $repository;

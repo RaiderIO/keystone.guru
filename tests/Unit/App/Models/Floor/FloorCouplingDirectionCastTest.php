@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * floor_couplings.direction and dungeon_floor_switch_markers.direction read as FloorCouplingDirection cases, while
@@ -95,6 +96,7 @@ final class FloorCouplingDirectionCastTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('dungeonFloorSwitchMarkerDirectionProvider')]
     public function attributesToArray_givenAStoredDungeonFloorSwitchMarkerDirection_returnsTheStoredString(?string $storedValue, ?FloorCouplingDirection $expectedCase): void
     {

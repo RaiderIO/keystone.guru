@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\LoadsJsonFiles;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards the deliberate use of Stub repositories in CombatLogRouteDungeonRouteService: both of these flows build a
@@ -22,6 +23,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('CombatLogRouteDungeonRouteService')]
+#[Group(Tier::FULL)]
 final class CombatLogRouteDungeonRouteServicePersistenceTest extends PublicTestCase
 {
     use LoadsJsonFiles;

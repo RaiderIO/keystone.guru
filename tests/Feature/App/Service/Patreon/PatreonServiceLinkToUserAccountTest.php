@@ -23,6 +23,7 @@ use RuntimeException;
 use Tests\Fixtures\LoggedEvents;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Throwable;
 
 /**
@@ -30,6 +31,7 @@ use Throwable;
  * membership of every creator they support - not just ours.
  */
 #[Group('Patreon')]
+#[Group(Tier::FULL)]
 final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
 {
     private const string CAMPAIGN_ID = '2102279';

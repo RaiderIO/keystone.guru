@@ -14,12 +14,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * publishedState()'s unavailable-state refusal and migrateToSeasonalType(), for a non-admin owner.
  */
 #[Group('Controller')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteControllerPublishMigrateTest extends AjaxPublicTestCase
 {
     use CreatesDungeon;

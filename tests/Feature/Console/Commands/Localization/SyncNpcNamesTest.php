@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Localization')]
@@ -18,6 +19,7 @@ final class SyncNpcNamesTest extends PublicTestCase
     private const int NPC_TRANSLATED = 961440122;
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenNpcNamedOnlyInAiLocale_returnsLocaleFileWithoutTheAiName(): void
     {
         // Arrange

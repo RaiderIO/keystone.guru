@@ -17,8 +17,10 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CombatLogActivityEventService')]
+#[Group(Tier::FULL)]
 final class CombatLogActivityEventServiceTest extends PublicTestCase
 {
     private const int SPELL_ID = 9995198;

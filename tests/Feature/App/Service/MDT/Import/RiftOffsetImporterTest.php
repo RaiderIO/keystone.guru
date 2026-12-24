@@ -18,9 +18,11 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MDT')]
 #[Group('RiftOffsetImporter')]
+#[Group(Tier::FULL)]
 final class RiftOffsetImporterTest extends PublicTestCase
 {
     private const string DUNGEON_KEY_UNPACKED_ONLY = 'theunderrot';

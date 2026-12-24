@@ -13,9 +13,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Npc')]
+#[Group(Tier::FULL)]
 final class NpcHealthControllerTest extends PublicTestCase
 {
     use CreatesNpc;

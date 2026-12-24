@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #4262: saveNew()/delete() cloned and deleted ten relation sets with no transaction, so a failure
@@ -25,6 +26,7 @@ use Tests\TestCases\PublicTestCase;
  * was written before the failure survives.
  */
 #[Group('MappingVersion')]
+#[Group(Tier::FULL)]
 final class MappingVersionControllerAtomicityTest extends PublicTestCase
 {
     #[Test]

@@ -8,8 +8,10 @@ use App\Repositories\Swoole\Interfaces\FloorRepositorySwooleInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('FloorRepositorySwoole')]
+#[Group(Tier::FULL)]
 final class FloorRepositorySwooleFilterTest extends PublicTestCase
 {
     #[Test]

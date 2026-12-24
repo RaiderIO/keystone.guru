@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('SpellTuning')]
 #[AllowMockObjectsWithoutExpectations]
@@ -354,6 +355,7 @@ final class SpellTuningDiffServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function store_givenResult_replacesRowsForTargetBuild(): void
     {
         // Arrange
@@ -386,6 +388,7 @@ final class SpellTuningDiffServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function store_givenReleasedAt_storesItOnEveryRowAsDateTimeString(): void
     {
         // Arrange
@@ -414,6 +417,7 @@ final class SpellTuningDiffServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function store_givenReleasedAt_doesNotLookUpTheRecordedOne(): void
     {
         // Arrange
@@ -429,6 +433,7 @@ final class SpellTuningDiffServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function store_givenNoReleasedAt_keepsTheDateAlreadyRecordedForTheBuild(): void
     {
         // Arrange
@@ -457,6 +462,7 @@ final class SpellTuningDiffServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function store_givenResult_recordsTheComparedBuild(): void
     {
         // Arrange
@@ -475,6 +481,7 @@ final class SpellTuningDiffServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function store_givenNoChanges_stillRecordsTheComparedBuild(): void
     {
         // Arrange

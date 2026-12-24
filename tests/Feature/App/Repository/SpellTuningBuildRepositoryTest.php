@@ -13,8 +13,10 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('SpellTuning')]
+#[Group(Tier::FULL)]
 final class SpellTuningBuildRepositoryTest extends PublicTestCase
 {
     private const string OLD_BUILD = '0.0.0.00011';

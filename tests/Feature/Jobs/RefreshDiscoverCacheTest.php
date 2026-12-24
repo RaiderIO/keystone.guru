@@ -8,9 +8,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Jobs')]
 #[Group('Discover')]
+#[Group(Tier::FULL)]
 final class RefreshDiscoverCacheTest extends PublicTestCase
 {
     #[Test]

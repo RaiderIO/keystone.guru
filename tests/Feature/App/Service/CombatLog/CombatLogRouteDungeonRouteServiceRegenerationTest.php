@@ -28,6 +28,7 @@ use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\Feature\Traits\LoadsJsonFiles;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Regenerating a combat log route (settings->publicKey set) replaces that route's *contents* while the route itself -
@@ -41,6 +42,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('CombatLog')]
 #[Group('CombatLogRouteDungeonRouteService')]
+#[Group(Tier::FULL)]
 final class CombatLogRouteDungeonRouteServiceRegenerationTest extends PublicTestCase
 {
     use LoadsJsonFiles;

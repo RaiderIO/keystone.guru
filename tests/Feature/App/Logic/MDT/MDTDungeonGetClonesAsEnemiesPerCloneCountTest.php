@@ -11,6 +11,7 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * A clone may carry its own `count`, superseding its NPC's `count` for that clone alone. MDT 6.2.10 introduced
@@ -19,6 +20,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('UsesLua')]
 #[Group('MDT')]
+#[Group(Tier::FULL)]
 final class MDTDungeonGetClonesAsEnemiesPerCloneCountTest extends PublicTestCase
 {
     private const NPC_ID_IMBUED_STORMCALLER = 134599;

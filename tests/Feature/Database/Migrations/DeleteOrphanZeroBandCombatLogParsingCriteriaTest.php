@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards the cleanup of the mythic_level_min = 0 / mythic_level_max = 0 rows that the band
@@ -19,6 +20,7 @@ use Tests\TestCases\PublicTestCase;
  * fixture row too.
  */
 #[Group('CombatLog')]
+#[Group(Tier::FULL)]
 final class DeleteOrphanZeroBandCombatLogParsingCriteriaTest extends PublicTestCase
 {
     private const MIGRATION = 'migrations/2026_08_15_120000_delete_orphan_zero_band_combat_log_parsing_criteria.php';

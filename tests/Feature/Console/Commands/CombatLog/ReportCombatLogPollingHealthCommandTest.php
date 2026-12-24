@@ -11,9 +11,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('CombatLog')]
+#[Group(Tier::FULL)]
 final class ReportCombatLogPollingHealthCommandTest extends PublicTestCase
 {
     private int $telemetryMetricMaxIdBefore;

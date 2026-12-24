@@ -18,9 +18,11 @@ use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\Fixtures\Traits\CreatesSpell;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('AdminTools')]
+#[Group(Tier::FULL)]
 final class AdminToolsNpcControllerTest extends PublicTestCase
 {
     use CreatesDungeon;

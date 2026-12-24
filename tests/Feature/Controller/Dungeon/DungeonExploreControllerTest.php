@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\IsolatesSeededUpcomingSeasons;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The dungeon selection keeps opening on the current season's tab while an upcoming season is only seeded,
@@ -23,6 +24,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Controller')]
 #[Group('DungeonExplore')]
+#[Group(Tier::FULL)]
 final class DungeonExploreControllerTest extends PublicTestCase
 {
     use CreatesDungeon;

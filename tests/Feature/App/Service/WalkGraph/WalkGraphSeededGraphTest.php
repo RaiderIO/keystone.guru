@@ -22,12 +22,14 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * A graph loaded by {@see WalkGraphSeeder} going through the daily build: it survives too few combat log runs, and
  * still gets its pack walking distances.
  */
 #[Group('WalkGraph')]
+#[Group(Tier::FULL)]
 final class WalkGraphSeededGraphTest extends PublicTestCase
 {
     use CreatesDungeon;

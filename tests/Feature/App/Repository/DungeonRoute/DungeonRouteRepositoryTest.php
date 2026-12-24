@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('DungeonRouteRepository')]
 final class DungeonRouteRepositoryTest extends PublicTestCase
@@ -34,6 +35,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function generateRandomPublicKey_givenNoArguments_returnsNonEmptyString(): void
     {
         // Act
@@ -44,6 +46,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function generateRandomPublicKey_givenMultipleCalls_returnsUniqueKeys(): void
     {
         // Act
@@ -64,6 +67,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function findCombatLogRouteByPublicKey_givenNonExistentKey_returnsNull(): void
     {
         // Act
@@ -74,6 +78,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function findRoutes_givenTitleFilter_returnsOnlyMatchingRoutes(): void
     {
         // Arrange
@@ -111,6 +116,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function findRoutes_givenKeyLevelFilter_returnsRoutesWithinRange(): void
     {
         // Arrange - one shared title keeps the result to these routes, well inside findRoutes()'s limit
@@ -165,6 +171,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function findRoutes_givenSandboxUnpublishedAndClonedRoutes_returnsOnlyTheWorldPublishedOriginal(): void
     {
         // Arrange
@@ -222,6 +229,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getEnemyForcesPerKillZone_givenRouteWithNoKillZones_returnsEmptyCollection(): void
     {
         // Arrange
@@ -249,6 +257,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getEnemyForcesPerKillZoneForRoutes_givenRoutesWithoutKillZones_returnsEmptyCollection(): void
     {
         // Arrange
@@ -266,6 +275,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getEnemyForcesPerKillZoneForRoutes_givenRoutesWithKillZones_matchesPerRouteResults(): void
     {
         // Arrange - every seeded route that already carries kill zones/enemies, batched together
@@ -302,6 +312,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getEnemyForcesPerKillZoneForRoutes_givenShroudedAndNonShroudedRoutes_matchesPerRouteResultsForBoth(): void
     {
         // Arrange - split the seeded routes into the two buckets the batched query fires separately
@@ -333,6 +344,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('getDungeonRoutesWithExpiredThumbnails_scheduledSweepProvider')]
     public function getDungeonRoutesWithExpiredThumbnails_givenScheduledSweep_returnsOnlyRecentlyEditedStaleRoutes(
         int  $updatedMinutesAgo,
@@ -383,6 +395,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getDungeonRoutesWithExpiredThumbnails_givenOldUnpopularStaleRouteInList_returnsRoute(): void
     {
         // Arrange
@@ -402,6 +415,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getDungeonRoutesWithExpiredThumbnails_givenListedRouteWithoutStandardThumbnail_returnsRoute(): void
     {
         // Arrange - the timestamps say the thumbnail is fresh, but no thumbnail row backs it
@@ -421,6 +435,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getDungeonRoutesWithExpiredThumbnails_givenListedRouteWithFreshStandardThumbnail_doesNotReturnRoute(): void
     {
         // Arrange
@@ -447,6 +462,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getDungeonRoutesWithExpiredThumbnails_givenListedRouteWithOnlyHeroThumbnail_returnsRoute(): void
     {
         // Arrange
@@ -473,6 +489,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('stampLastAccessedAt_notAccessedTodayProvider')]
     public function stampLastAccessedAt_givenRouteNotAccessedToday_stampsNowWithoutTouchingUpdatedAt(?string $lastAccessedAt): void
     {
@@ -510,6 +527,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function stampLastAccessedAt_givenRouteAlreadyAccessedToday_doesNotWrite(): void
     {
         // Arrange
@@ -544,6 +562,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function hasNonSandboxRoutesByAuthor_givenAnOwnedRoute_returnsTrue(): void
     {
         // Arrange
@@ -563,6 +582,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function hasNonSandboxRoutesByAuthor_givenOnlySandboxRoutes_returnsFalse(): void
     {
         // Arrange
@@ -582,6 +602,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function hasNonSandboxRoutesByAuthor_givenOnlySomeoneElsesRoute_returnsFalse(): void
     {
         // Arrange
@@ -603,6 +624,7 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function hasNonSandboxRoutesByAuthor_givenNoRoutes_returnsFalse(): void
     {
         // Arrange

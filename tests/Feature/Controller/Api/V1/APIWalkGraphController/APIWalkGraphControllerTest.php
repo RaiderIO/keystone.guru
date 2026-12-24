@@ -13,11 +13,13 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('API')]
 #[Group('WalkGraph')]
 #[Group('APIWalkGraph')]
+#[Group(Tier::FULL)]
 final class APIWalkGraphControllerTest extends PublicTestCase
 {
     use CreatesWalkGraphEdgeKeys;

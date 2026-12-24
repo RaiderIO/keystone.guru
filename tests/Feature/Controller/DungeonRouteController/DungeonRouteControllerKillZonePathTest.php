@@ -12,10 +12,12 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\GeneratesDungeonRoutes;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('DungeonRoute')]
 #[Group('KillZonePath')]
+#[Group(Tier::FULL)]
 final class DungeonRouteControllerKillZonePathTest extends PublicTestCase
 {
     use GeneratesDungeonRoutes;

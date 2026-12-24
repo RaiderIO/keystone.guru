@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use UnexpectedValueException;
 
 /**
@@ -22,6 +23,7 @@ final class ImmunityDefinitionsReferenceTest extends PublicTestCase
     private const string FIXTURE_REFERENCE = 'rust/ingest/tests/fixtures/reference.json';
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function create_givenTheCode_exportsEveryImmunityDefinition(): void
     {
         // Act

@@ -21,9 +21,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('AjaxAdminCombatLogRoute')]
+#[Group(Tier::FULL)]
 final class AjaxAdminCombatLogRouteControllerTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;

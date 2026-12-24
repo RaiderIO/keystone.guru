@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards that SpellDescriptionImportStateSeeder imports the committed
@@ -17,6 +18,7 @@ use Tests\TestCases\PublicTestCase;
  * is always rolled back - otherwise a seeder that writes nothing would pass.
  */
 #[Group('SpellDescription')]
+#[Group(Tier::FULL)]
 final class SpellDescriptionImportStateSeederTest extends PublicTestCase
 {
     private const string DATA_PATH = 'data/spell_description/import_state.json';

@@ -31,6 +31,7 @@ use PHPUnit\Framework\MockObject\Exception;
 use RuntimeException;
 use Tests\Fixtures\Traits\CreatesParseCountingCombatLogService;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\SpecialEvents\EncounterStart\EncounterStartInterface;
 
@@ -44,6 +45,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function extractDataAsync_givenVerifyFailure_storesErrorStatusAndMessage(): void
     {
         // Arrange
@@ -82,6 +84,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function extractDataAsync_givenProcessingFailure_storesErrorStatusAndMessage(): void
     {
         // Arrange
@@ -119,6 +122,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function extractDataAsync_givenValidCombatLog_parsesTheCombatLogOnce(): void
     {
         // Arrange
@@ -163,6 +167,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function extractData_givenSegmentsJoinedIntoOneFile_keepsTheKeyLevelPastTheNextSegmentHeader(): void
     {
         // Arrange
@@ -227,6 +232,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function extractData_givenAFileDataExtractor_handsItTheFileAndRunContextInsteadOfTheLines(): void
     {
         // Arrange
@@ -288,6 +294,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('extractData_givenLogOfDungeon_resolvesDungeonAndGameVersion_dataProvider')]
     public function extractData_givenLogOfDungeon_resolvesDungeonAndRecordsGameVersion(
         string  $versionHeader,
@@ -441,6 +448,7 @@ final class CombatLogDataExtractionServiceTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function extractData_givenOnlyFileDataExtractorsWithoutForce_marksTheFileParsedAndSkipsItTheSecondTime(): void
     {
         // Arrange

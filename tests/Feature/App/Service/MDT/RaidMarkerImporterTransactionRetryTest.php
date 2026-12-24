@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\GeneratesDungeonRoutes;
 use Tests\Feature\Traits\HoldsTableLock;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Covers #4250. This method's single bulk insert is already atomic, so what the retried transaction
@@ -24,6 +25,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('MDT')]
 #[Group('RaidMarkerImporter')]
 #[Group('HoldsTableLock')]
+#[Group(Tier::FULL)]
 final class RaidMarkerImporterTransactionRetryTest extends PublicTestCase
 {
     use GeneratesDungeonRoutes;

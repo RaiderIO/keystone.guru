@@ -7,9 +7,11 @@ use App\Models\BannedIpAddress;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('BannedIpAddress')]
+#[Group(Tier::FULL)]
 final class UnbanTest extends PublicTestCase
 {
     #[Test]

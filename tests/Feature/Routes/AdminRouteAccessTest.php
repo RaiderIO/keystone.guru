@@ -22,9 +22,11 @@ use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Routes')]
 #[Group('Admin')]
+#[Group(Tier::FULL)]
 final class AdminRouteAccessTest extends PublicTestCase
 {
     use ActsAsNonAdmin;

@@ -9,9 +9,11 @@ use App\Service\Season\SeasonServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CreatorDirectoryService')]
 #[Group('GetStatsSeason')]
+#[Group(Tier::FULL)]
 final class GetStatsSeasonTest extends PublicTestCase
 {
     #[Test]

@@ -11,10 +11,12 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Attributes\SlowTest;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MapTiles')]
 #[Group('Nightly')]
 #[SlowTest]
+#[Group(Tier::FULL)]
 final class MapTilesExistenceTest extends PublicTestCase
 {
     /**

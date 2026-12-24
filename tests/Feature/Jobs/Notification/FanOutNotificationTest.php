@@ -21,6 +21,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Jobs')]
 #[Group('Notification')]
@@ -29,6 +30,7 @@ final class FanOutNotificationTest extends PublicTestCase
     private const int ADMIN_USER_ID = 1;
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenRoleTarget_deliversOnlyToUsersWithThatRole(): void
     {
         // Arrange
@@ -61,6 +63,7 @@ final class FanOutNotificationTest extends PublicTestCase
      * A failed fan-out is retried from the start, so re-running it must not notify anybody twice.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenASecondRun_doesNotDuplicateDeliveries(): void
     {
         // Arrange
@@ -89,6 +92,7 @@ final class FanOutNotificationTest extends PublicTestCase
      * to equal the count the admin was shown for the same target.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenSerializedFilterTarget_deliversToExactlyTheCountedUsers(): void
     {
         // Arrange
@@ -125,6 +129,7 @@ final class FanOutNotificationTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenFilterTargetOnASecondRun_doesNotDuplicateDeliveries(): void
     {
         // Arrange
@@ -152,6 +157,7 @@ final class FanOutNotificationTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenEveryChunkWritten_marksTheMessageDelivered(): void
     {
         // Arrange
@@ -176,6 +182,7 @@ final class FanOutNotificationTest extends PublicTestCase
      * notified" never retries it.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenADeliveryThatFails_leavesTheMessageUndelivered(): void
     {
         // Arrange
@@ -204,6 +211,7 @@ final class FanOutNotificationTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenADeletedMessage_doesNothing(): void
     {
         // Arrange

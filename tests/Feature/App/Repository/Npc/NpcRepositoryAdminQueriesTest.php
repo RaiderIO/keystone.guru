@@ -12,8 +12,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\Fixtures\Traits\CreatesSpell;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('NpcRepository')]
+#[Group(Tier::FULL)]
 final class NpcRepositoryAdminQueriesTest extends PublicTestCase
 {
     use CreatesNpc;

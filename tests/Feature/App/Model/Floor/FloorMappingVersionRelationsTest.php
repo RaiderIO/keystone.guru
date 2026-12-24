@@ -14,9 +14,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Floor')]
 #[Group('GetCurrentMappingVersion')]
+#[Group(Tier::FULL)]
 final class FloorMappingVersionRelationsTest extends PublicTestCase
 {
     use CreatesDungeon;

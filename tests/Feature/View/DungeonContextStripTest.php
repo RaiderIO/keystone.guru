@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The header's dungeon context: retail keeps its row of image tiles, every seasonless game version lists all of
@@ -23,6 +24,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('View')]
 #[Group('DungeonContext')]
+#[Group(Tier::FULL)]
 final class DungeonContextStripTest extends PublicTestCase
 {
     private const string DESKTOP_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36';

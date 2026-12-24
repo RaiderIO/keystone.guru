@@ -15,9 +15,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Stub;
+use Tests\Tier\Tier;
 
 #[Group('DungeonRouteSaveService')]
 #[Group('DungeonRouteSaveServiceTeamAssignment')]
+#[Group(Tier::FULL)]
 final class DungeonRouteSaveServiceTeamAssignmentTest extends DungeonRouteSaveServiceTestCase
 {
     #[Test]

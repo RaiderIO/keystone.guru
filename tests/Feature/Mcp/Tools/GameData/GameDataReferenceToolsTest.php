@@ -38,12 +38,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Mcp\McpTestCase;
 use Tests\Fixtures\Traits\CreatesSpell;
+use Tests\Tier\Tier;
 
 /**
  * The read-only game data tools: class spells, NPCs per dungeon with scaled health, seasons and affixes.
  */
 #[Group('Mcp')]
 #[Group('McpGameData')]
+#[Group(Tier::FULL)]
 final class GameDataReferenceToolsTest extends McpTestCase
 {
     use CreatesSpell;

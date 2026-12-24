@@ -13,8 +13,10 @@ use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('SeederHelpers')]
+#[Group(Tier::FULL)]
 final class DungeonRouteEnemyRaidMarkersRelationParserTest extends PublicTestCase
 {
     private const string TEMP_ENEMIES_TABLE = 'enemies_temp';

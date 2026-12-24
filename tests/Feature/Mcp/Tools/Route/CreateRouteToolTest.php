@@ -14,9 +14,11 @@ use Laravel\Passport\ClientRepository;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Mcp\McpTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Mcp')]
 #[Group('McpCreateRoute')]
+#[Group(Tier::FULL)]
 final class CreateRouteToolTest extends McpTestCase
 {
     #[Test]

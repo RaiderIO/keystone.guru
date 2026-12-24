@@ -9,9 +9,11 @@ use App\Repositories\Interfaces\LiveSession\LiveSessionPlayerPositionRepositoryI
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('LiveSession')]
 #[Group('LiveSessionPlayerPositionRepository')]
+#[Group(Tier::FULL)]
 final class LiveSessionPlayerPositionRepositoryTest extends PublicTestCase
 {
     private const string PLAYER_GUID = 'Player-1234-0A0B0C0D';

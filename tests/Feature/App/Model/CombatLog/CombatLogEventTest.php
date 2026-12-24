@@ -8,8 +8,10 @@ use App\Models\Floor\Floor;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CombatLog')]
+#[Group(Tier::FULL)]
 final class CombatLogEventTest extends PublicTestCase
 {
     #[Test]

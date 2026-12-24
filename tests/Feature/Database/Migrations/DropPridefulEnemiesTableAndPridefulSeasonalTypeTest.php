@@ -8,12 +8,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use stdClass;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The migration alters the schema, which MySQL commits implicitly, so a transaction cannot undo it.
  * Each test starts from the migrated schema and always ends back on it.
  */
 #[Group('Migrations')]
+#[Group(Tier::FULL)]
 final class DropPridefulEnemiesTableAndPridefulSeasonalTypeTest extends PublicTestCase
 {
     private const MIGRATION = 'migrations/2026_10_12_000000_drop_prideful_enemies_table_and_prideful_seasonal_type.php';

@@ -14,12 +14,14 @@ use ReflectionMethod;
 use Tests\Fixtures\Seeders\StepResultDatabaseSeeder;
 use Tests\Fixtures\Seeders\StubTableSeeder;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 use Throwable;
 
 #[Group('DatabaseSeeder')]
 final class DatabaseSeederTest extends TestCase
 {
     #[Test]
+    #[Group(Tier::FULL)]
     public function cleanupTempTableForModel_givenTempTableWasNeverCreated_returnsTrueWithoutThrowing(): void
     {
         // Arrange - regression test for #3642: if an earlier model's prepare/apply step throws,
@@ -39,6 +41,7 @@ final class DatabaseSeederTest extends TestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function cleanupTempTableForModel_givenAnExistingTempTable_dropsIt(): void
     {
         // Arrange
@@ -110,6 +113,7 @@ final class DatabaseSeederTest extends TestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function run_givenPrepareStepFails_throwsSeederStepFailedException(): void
     {
         // Arrange
@@ -125,6 +129,7 @@ final class DatabaseSeederTest extends TestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function run_givenApplyStepFails_throwsSeederStepFailedException(): void
     {
         // Arrange
@@ -140,6 +145,7 @@ final class DatabaseSeederTest extends TestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function run_givenEveryStepSucceeds_seedsAndDropsCaches(): void
     {
         // Arrange

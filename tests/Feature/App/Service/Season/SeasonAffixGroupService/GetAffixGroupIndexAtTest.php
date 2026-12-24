@@ -14,9 +14,11 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception as MockException;
 use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('SeasonAffixGroupService')]
 #[Group('GetAffixGroupIndexAt')]
+#[Group(Tier::FULL)]
 final class GetAffixGroupIndexAtTest extends PublicTestCase
 {
     use CreatesSeason;

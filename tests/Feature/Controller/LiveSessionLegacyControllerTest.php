@@ -13,9 +13,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('LiveSession')]
+#[Group(Tier::FULL)]
 final class LiveSessionLegacyControllerTest extends PublicTestCase
 {
     use ProvidesDungeon;

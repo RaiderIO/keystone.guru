@@ -25,6 +25,7 @@ use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Throwable;
 
 #[Group('Exceptions')]
@@ -61,6 +62,7 @@ class HandlerTest extends PublicTestCase
      * still surface normally; only the specific transient DNS-resolution failure is suppressed.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function report_GivenBroadcastExceptionFromOtherCause_ShouldInvokeReportCallbacks(): void
     {
         // Arrange
@@ -108,6 +110,7 @@ class HandlerTest extends PublicTestCase
      * the subclass must be listed itself or the 400 is logged as an uncaught error.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function report_givenRequestWithTruncatedPercentEncodedPath_doesNotLogUncaughtException(): void
     {
         // Arrange
@@ -127,6 +130,7 @@ class HandlerTest extends PublicTestCase
      * The user caused it and the response tells them so; reporting it would log every bad paste as an error.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('convertsToHttpExceptionProvider')]
     public function report_givenExceptionConvertingToHttpException_neitherLogsNorReportsIt(Throwable $exception): void
     {
@@ -165,6 +169,7 @@ class HandlerTest extends PublicTestCase
      * once the console guard is lifted, so a "never" expectation there is meaningful.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function report_givenUnlistedExceptionOutsideConsole_logsUncaughtException(): void
     {
         // Arrange
@@ -184,6 +189,7 @@ class HandlerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function report_givenUnlistedExceptionWithSensitiveRequestInput_masksThatInputInTheUncaughtExceptionRecord(): void
     {
         // Arrange
@@ -220,6 +226,7 @@ class HandlerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function report_givenUnlistedExceptionWithSensitiveQueryAndBodyParameters_scrubsTheUrlAndBodyInTheUncaughtExceptionRecord(): void
     {
         // Arrange
@@ -251,6 +258,7 @@ class HandlerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function report_givenTooManyRequestsExceptionForUrlWithToken_logsTheUrlWithTheTokenRedacted(): void
     {
         // Arrange
@@ -275,6 +283,7 @@ class HandlerTest extends PublicTestCase
      * through; it must land on the tooManyRequests record instead of the error-level uncaught one.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function report_givenTooManyRequestsException_logsTooManyRequestsInsteadOfUncaughtException(): void
     {
         // Arrange
@@ -307,6 +316,7 @@ class HandlerTest extends PublicTestCase
      * directly.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function level_givenCombatLogSegmentDownloadFailedException_isMappedToWarning(): void
     {
         // Arrange
@@ -324,6 +334,7 @@ class HandlerTest extends PublicTestCase
      * through; it must land on the warning-level invalidSignature record instead of the error-level one.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function report_givenInvalidSignatureExceptionForUrlWithoutSignature_logsInvalidSignatureInsteadOfUncaughtException(): void
     {
         // Arrange
@@ -349,6 +360,7 @@ class HandlerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function report_givenInvalidSignatureExceptionForExpiredSignedUrl_logsInvalidSignatureAsExpired(): void
     {
         // Arrange
@@ -370,6 +382,7 @@ class HandlerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function report_givenInvalidSignatureExceptionForTamperedUnexpiredSignedUrl_logsInvalidSignatureAsNotExpired(): void
     {
         // Arrange
@@ -397,6 +410,7 @@ class HandlerTest extends PublicTestCase
      * @param array<string, mixed> $expectedContext
      */
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('realHandlerLoggingProvider')]
     public function report_givenRealHandlerLogging_logsTheEventWithItsLevelAndContext(
         Throwable $exception,
@@ -453,6 +467,7 @@ class HandlerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function report_givenQueryExceptionWithSensitiveBindings_logsTheSqlWithoutTheBindings(): void
     {
         // Arrange

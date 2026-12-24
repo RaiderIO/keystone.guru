@@ -9,7 +9,9 @@ use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
+#[Group(Tier::FULL)]
 class DefaultFloorTest extends TestCase
 {
     #[Test]

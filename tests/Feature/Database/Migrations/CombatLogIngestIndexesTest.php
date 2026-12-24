@@ -11,12 +11,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Pins the indexes the combat log ingest path relies on, against the migrated test schema.
  */
 #[Group('CombatLog')]
 #[Group('CombatLogIngestIndexes')]
+#[Group(Tier::FULL)]
 final class CombatLogIngestIndexesTest extends PublicTestCase
 {
     #[Test]

@@ -8,6 +8,7 @@ use App\Models\Mapping\MappingVersion;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Controller\Api\V1\APICombatLogController\CombatLogRoute\APICombatLogControllerCombatLogRouteTestBase;
+use Tests\Tier\Tier;
 
 /**
  * Covers settings.mappingVersion itself rather than any one dungeon's route. Every other fixture pins a version so
@@ -20,6 +21,7 @@ use Tests\Feature\Controller\Api\V1\APICombatLogController\CombatLogRoute\APICom
 #[Group('CombatLogRoute')]
 #[Group('CombatLogRouteGeneric')]
 #[Group('CombatLogRouteMappingVersion')]
+#[Group(Tier::FULL)]
 class APICombatLogControllerCombatLogRouteMappingVersionTest extends APICombatLogControllerCombatLogRouteTestBase
 {
     private const FIXTURE = 'BFA/midnight_s2_kings_rest';

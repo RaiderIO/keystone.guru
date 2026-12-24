@@ -18,8 +18,10 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('MDT')]
+#[Group(Tier::FULL)]
 final class ConvertWeekToAffixGroupTest extends TestCase
 {
     use CreatesDungeon;

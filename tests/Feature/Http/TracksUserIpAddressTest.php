@@ -11,9 +11,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Middleware')]
 #[Group('TracksUserIpAddress')]
+#[Group(Tier::FULL)]
 final class TracksUserIpAddressTest extends PublicTestCase
 {
     private const string IP_ADDRESS = '198.51.100.40';

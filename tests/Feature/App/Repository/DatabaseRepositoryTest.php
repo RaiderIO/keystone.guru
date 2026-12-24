@@ -8,8 +8,10 @@ use Illuminate\Database\Eloquent\Builder;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('Repository')]
+#[Group(Tier::FULL)]
 final class DatabaseRepositoryTest extends TestCase
 {
     /** No notification message has an id this high, so these reads match nothing seeded. */

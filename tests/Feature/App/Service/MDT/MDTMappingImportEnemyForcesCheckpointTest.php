@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #3702: an MDT mapping bump used to discard every enemy forces checkpoint of every dungeon, because the
@@ -29,6 +30,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('MDT')]
 #[Group('MappingVersion')]
 #[Group('EnemyForcesCheckpoint')]
+#[Group(Tier::FULL)]
 final class MDTMappingImportEnemyForcesCheckpointTest extends PublicTestCase
 {
     #[Test]

@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The map JS only adds the walk graph map object group when the page hands it a `walkGraphLayerStyle`. Everyone gets
@@ -20,6 +21,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('View')]
 #[Group('WalkGraph')]
+#[Group(Tier::FULL)]
 final class MapWalkGraphLayerOptionTest extends PublicTestCase
 {
     use ProvidesDungeon;

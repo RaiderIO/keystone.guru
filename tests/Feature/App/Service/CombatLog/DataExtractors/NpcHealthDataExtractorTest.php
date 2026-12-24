@@ -12,12 +12,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatLogEntry;
 use Wotuu\WowCombatLog\CombatLogVersion;
 
 #[Group('CombatLog')]
 #[Group('NpcHealthDataExtractor')]
+#[Group(Tier::FULL)]
 final class NpcHealthDataExtractorTest extends PublicTestCase
 {
     private const string COMBAT_LOG_PATH = '/tmp/npc-health-test.log';

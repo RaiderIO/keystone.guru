@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('GameVersion')]
+#[Group(Tier::FULL)]
 final class GameVersionsSeederTest extends PublicTestCase
 {
     #[Test]

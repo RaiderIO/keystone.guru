@@ -15,6 +15,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Tests\Fixtures\Traits\StallsHttpConnections;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Logs through a stack with the real `discord` channel in front, as production configures it.
@@ -57,6 +58,7 @@ final class DiscordLogChannelTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function error_givenDiscordDoesNotAnswer_returnsAfterOneTimeoutAndReachesTheOtherChannels(): void
     {
         // Arrange - an exception with a long trace makes the logger send a second message with the trace as a file

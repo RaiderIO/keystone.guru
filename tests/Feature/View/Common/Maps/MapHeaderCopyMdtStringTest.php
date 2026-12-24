@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The route page header offers "Copy MDT string" next to Share, but only where the share modal would offer the
@@ -17,6 +18,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('View')]
 #[Group('MdtExport')]
+#[Group(Tier::FULL)]
 final class MapHeaderCopyMdtStringTest extends PublicTestCase
 {
     use ProvidesDungeon;

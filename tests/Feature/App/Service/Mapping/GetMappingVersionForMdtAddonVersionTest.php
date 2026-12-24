@@ -10,6 +10,7 @@ use App\Service\Mapping\MappingServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Verifies that MappingService attaches an imported MDT string to the mapping version matching the MDT
@@ -22,6 +23,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('MDT')]
 #[Group('MDTAddonVersion')]
+#[Group(Tier::FULL)]
 final class GetMappingVersionForMdtAddonVersionTest extends PublicTestCase
 {
     private MappingServiceInterface $mappingService;

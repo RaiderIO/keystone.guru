@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 /**
  * Both endpoints write to spells and npcs and are reachable without any authentication, so the only thing
@@ -23,6 +24,7 @@ use Tests\TestCase;
  */
 #[Group('Controller')]
 #[Group('Webhook')]
+#[Group(Tier::FULL)]
 final class WowheadWebhookControllerTest extends TestCase
 {
     use CreatesNpc;

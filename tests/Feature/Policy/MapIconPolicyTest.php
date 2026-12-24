@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Policy')]
 #[Group('MapIconPolicy')]
@@ -29,6 +30,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function createGlobal_givenAdmin_returnsAllowed(): void
     {
         // Act & Assert
@@ -36,6 +38,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function createGlobal_givenNonAdmin_returnsDenied(): void
     {
         // Arrange
@@ -57,6 +60,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function update_givenRouteIcon_returnsAllowed(): void
     {
         // Arrange - a route icon is governed by the route's own edit gate, not by this one
@@ -74,6 +78,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function update_givenTeamIconAndCollaboratorOfThatTeam_returnsAllowed(): void
     {
         // Arrange
@@ -91,6 +96,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function update_givenTeamIconAndPlainMemberOfThatTeam_returnsDenied(): void
     {
         // Arrange - a plain member is not a collaborator, same line assignToTeam() draws
@@ -108,6 +114,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     #[TestWith([TeamUserRole::Moderator])]
     #[TestWith([TeamUserRole::Admin])]
     public function update_givenTeamIconAndAModeratorOrAdminOfThatTeam_returnsAllowed(TeamUserRole $role): void
@@ -127,6 +134,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function update_givenTeamIconAndUserOutsideThatTeam_returnsDenied(): void
     {
         // Arrange - the icon carries no dungeon route, so nothing else in the request can vouch
@@ -147,6 +155,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function update_givenTeamIconAndGuest_returnsDenied(): void
     {
         // Arrange
@@ -164,6 +173,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function update_givenTeamIconAndAdminOutsideThatTeam_returnsDenied(): void
     {
         // Arrange - deliberately unlike delete(), which does allow an admin: the team icon write
@@ -182,6 +192,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function update_givenTeamIconWhoseTeamNoLongerExists_returnsDenied(): void
     {
         // Arrange - a team icon can outlive its team; a dangling team_id must not read as "allow"
@@ -199,6 +210,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function update_givenMappingIcon_returnsDeniedRegardlessOfRole(): void
     {
         // Arrange - no route and no team means the icon belongs to the mapping itself. This
@@ -220,6 +232,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function delete_givenTeamIconAndNonAdmin_returnsDenied(): void
     {
         // Arrange - deliberately stricter than update(): pre-existing behaviour, see MapIconPolicy
@@ -238,6 +251,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function delete_givenRouteIcon_returnsAllowed(): void
     {
         // Arrange
@@ -254,6 +268,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function assignToTeam_givenCollaborator_returnsAllowed(): void
     {
         // Arrange
@@ -270,6 +285,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function assignToTeam_givenPlainMember_returnsDenied(): void
     {
         // Arrange - a plain member is not a collaborator
@@ -286,6 +302,7 @@ final class MapIconPolicyTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function assignToTeam_givenNonMemberOrNoTeam_returnsDenied(): void
     {
         // Arrange

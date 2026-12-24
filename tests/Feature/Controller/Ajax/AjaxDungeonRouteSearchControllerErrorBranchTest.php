@@ -16,12 +16,14 @@ use RuntimeException;
 use Teapot\StatusCode;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * What the map's route search sidebar gets back when the search or the map context build throws.
  */
 #[Group('Controller')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteSearchControllerErrorBranchTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;

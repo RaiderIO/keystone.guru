@@ -7,12 +7,14 @@ use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The migration alters the schema, which MySQL commits implicitly, so a transaction cannot undo it.
  * Each test starts from the migrated schema and always ends back on it.
  */
 #[Group('Migrations')]
+#[Group(Tier::FULL)]
 final class DropOpenWorldNpcsTableTest extends PublicTestCase
 {
     private const MIGRATION = 'migrations/2026_12_14_100000_drop_open_world_npcs_table.php';

@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #3757 cold-review follow-up: MappingService::createNewMappingVersionFromMDTMapping()'s null-predecessor path
@@ -32,6 +33,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('MDT')]
 #[Group('MappingVersion')]
+#[Group(Tier::FULL)]
 final class MappingServiceCreateNewMappingVersionFromMDTMappingTest extends PublicTestCase
 {
     #[Test]

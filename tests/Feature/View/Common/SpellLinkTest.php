@@ -8,8 +8,10 @@ use App\Service\WagoTools\GameLocale;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('SpellDescription')]
+#[Group(Tier::FULL)]
 final class SpellLinkTest extends PublicTestCase
 {
     private const int SPELL_ID = 999999801;

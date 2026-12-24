@@ -25,9 +25,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\GeneratesDungeonRoutes;
 use Tests\Fixtures\MDTPasteFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MDT')]
 #[Group('MDTImportController')]
+#[Group(Tier::FULL)]
 final class MDTImportControllerTest extends PublicTestCase
 {
     use GeneratesDungeonRoutes;

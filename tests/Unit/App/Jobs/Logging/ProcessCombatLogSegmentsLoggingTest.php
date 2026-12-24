@@ -8,7 +8,6 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
-use Tests\Tier\Tier;
 
 /**
  * handleSegmentsNotAvailable() logs at info, not error: the sentry log channel (config/logging.php) alerts on
@@ -18,7 +17,6 @@ use Tests\Tier\Tier;
  */
 #[Group('Logging')]
 #[Group('ProcessCombatLogSegmentsLogging')]
-#[Group(Tier::LIGHT)]
 final class ProcessCombatLogSegmentsLoggingTest extends PublicTestCase
 {
     /**

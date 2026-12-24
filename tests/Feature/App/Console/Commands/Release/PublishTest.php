@@ -6,8 +6,10 @@ use GrahamCampbell\GitHub\Facades\GitHub;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Release')]
+#[Group(Tier::FULL)]
 final class PublishTest extends PublicTestCase
 {
     #[Test]

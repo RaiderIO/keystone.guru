@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('RaiderIO')]
 #[Group('RaiderIOKeystoneGuruApiService')]
@@ -62,6 +63,7 @@ final class RaiderIOKeystoneGuruApiServiceTest extends PublicTestCase
      * is exactly what a race criterion is (#4357).
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function searchAdvancedRuns_givenAFactionFilter_reflectsThatFactionBackOntoTheFakeRuns(): void
     {
         // Arrange
@@ -143,6 +145,7 @@ final class RaiderIOKeystoneGuruApiServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getCombatLogSegmentsForRun_givenZipFilesInS3_returnsCombatLogSegmentsResponseWithOneSegment(): void
     {
         // Arrange

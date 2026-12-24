@@ -39,10 +39,12 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Attributes\SlowTest;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Service')]
 #[Group('DungeonRoute')]
 #[SlowTest]
+#[Group(Tier::FULL)]
 final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
 {
     use ProvidesDungeon;

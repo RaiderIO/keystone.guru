@@ -20,12 +20,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSpell;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Runs the import end to end against DB2 CSVs placed in the download cache, so the command reads the files it would
  * have downloaded without ever reaching wago.tools. Wowhead is always mocked.
  */
 #[Group('SpellCooldown')]
+#[Group(Tier::FULL)]
 final class ImportSpellCooldownsTest extends PublicTestCase
 {
     use CreatesSpell;

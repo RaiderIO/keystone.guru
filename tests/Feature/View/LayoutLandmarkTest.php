@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Every layout renders exactly one main landmark around the page content, with the header, footer and map
@@ -20,6 +21,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('View')]
 #[Group('Layout')]
+#[Group(Tier::FULL)]
 final class LayoutLandmarkTest extends PublicTestCase
 {
     use ProvidesDungeon;

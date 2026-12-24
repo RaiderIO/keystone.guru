@@ -10,6 +10,7 @@ use App\Service\Mapping\MappingServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #3702: an MDT mapping import clones a mapping version through MappingService, deliberately bypassing the
@@ -20,6 +21,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('MappingVersion')]
 #[Group('EnemyForcesCheckpoint')]
+#[Group(Tier::FULL)]
 final class CopyMappingVersionContentsEnemyForcesCheckpointTest extends PublicTestCase
 {
     #[Test]

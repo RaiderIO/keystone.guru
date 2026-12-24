@@ -16,11 +16,13 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('API')]
 #[Group('APIDungeonRouteDiscover')]
 #[AllowMockObjectsWithoutExpectations]
+#[Group(Tier::FULL)]
 final class APIDungeonRouteDiscoverControllerTest extends PublicTestCase
 {
     /**

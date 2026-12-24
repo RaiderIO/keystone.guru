@@ -9,9 +9,11 @@ use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Localization')]
+#[Group(Tier::FULL)]
 final class SyncSpellNamesTest extends PublicTestCase
 {
     private const int SPELL_FETCHED_AND_KNOWN = 961440221;

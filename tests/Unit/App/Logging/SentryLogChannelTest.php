@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The 'sentry' channel is what turns error-level StructuredLogging records into Sentry issues - Integration::handles()
@@ -83,6 +84,7 @@ final class SentryLogChannelTest extends PublicTestCase
      * every record.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function sentryChannel_givenConfiguredDsn_sendsErrorRecordToSentry(): void
     {
         // Arrange
@@ -101,6 +103,7 @@ final class SentryLogChannelTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function sentryChannel_givenConfiguredDsn_ignoresRecordsBelowError(): void
     {
         // Arrange
@@ -114,6 +117,7 @@ final class SentryLogChannelTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function sentryChannel_givenConfiguredDsn_appliesTheExceptionMirrorFilter(): void
     {
         // Arrange
@@ -135,6 +139,7 @@ final class SentryLogChannelTest extends PublicTestCase
      * listed before sentry, and discord resolves to a no-op handler whenever no webhook is configured.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function sentryChannel_givenAPrecedingNoOpChannelInAStack_stillReceivesTheRecord(): void
     {
         // Arrange
@@ -156,6 +161,7 @@ final class SentryLogChannelTest extends PublicTestCase
      * different root causes must therefore end up with two different fingerprints.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function sentryChannel_givenParseErrorsOfDifferentExceptionClasses_fingerprintsThemApart(): void
     {
         // Arrange
@@ -186,6 +192,7 @@ final class SentryLogChannelTest extends PublicTestCase
      * must stay one issue, or a single bad WoW patch becomes thousands of one-event issues.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function sentryChannel_givenParseErrorsDifferingOnlyInDigits_fingerprintsThemTogether(): void
     {
         // Arrange
@@ -217,6 +224,7 @@ final class SentryLogChannelTest extends PublicTestCase
      * (which keys on the fingerprint) from ever engaging.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function sentryChannel_givenParseErrorsCarryingDifferentCombatLogLines_fingerprintsThemTogether(): void
     {
         // Arrange
@@ -248,6 +256,7 @@ final class SentryLogChannelTest extends PublicTestCase
      * therefore never turn Log::error() into a thrown exception.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function sentryChannel_givenAnUnreachableCache_stillLogsWithoutThrowing(): void
     {
         // Arrange
@@ -272,6 +281,7 @@ final class SentryLogChannelTest extends PublicTestCase
      * two distinct runs to reproduce against without opening events one by one.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function sentryChannel_givenParseErrorRecord_promotesIdentifiersToTagsButNotTheRawLine(): void
     {
         // Arrange
@@ -310,6 +320,7 @@ final class SentryLogChannelTest extends PublicTestCase
      * budget and start dropping genuinely novel errors. The file and stderr channels keep the complete record.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function sentryChannel_givenTheSameFailureRepeatedly_stopsForwardingAfterTheAllowance(): void
     {
         // Arrange
@@ -338,6 +349,7 @@ final class SentryLogChannelTest extends PublicTestCase
      * error would silence every other error on the site.
      */
     #[Test]
+    #[Group(Tier::FULL)]
     public function sentryChannel_givenDistinctFailures_throttlesThemIndependently(): void
     {
         // Arrange

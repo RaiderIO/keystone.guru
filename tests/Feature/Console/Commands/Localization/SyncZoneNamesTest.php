@@ -19,6 +19,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('Localization')]
@@ -27,6 +28,7 @@ final class SyncZoneNamesTest extends PublicTestCase
     private const string AI_ONLY_DUNGEON_KEY = 'sync_zone_names_ai_only';
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenDungeonNamedOnlyInAiLocale_returnsLocaleFileWithoutTheAiNameAfterSyncingDungeonNames(): void
     {
         // Arrange
@@ -56,6 +58,7 @@ final class SyncZoneNamesTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function handle_givenDungeonNamedOnlyInAiLocale_returnsLocaleFileWithoutTheAiNameAfterSyncingGameDataNames(): void
     {
         // Arrange
@@ -123,6 +126,7 @@ final class SyncZoneNamesTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getDungeonsByZoneId_givenDungeonsWithoutZoneId_leavesThemOut(): void
     {
         // Arrange
@@ -468,6 +472,7 @@ final class SyncZoneNamesTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function syncContinentNames_givenWowheadZoneNames_fillsContinentZoneFloors(): void
     {
         // Arrange
@@ -488,6 +493,7 @@ final class SyncZoneNamesTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function syncContinentNames_givenExistingName_keepsExistingName(): void
     {
         // Arrange

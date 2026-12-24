@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\RestoresNpcsImportedFromMdt;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #3989: which spells an NPC casts, and which spells belong to a dungeon, is data we gather ourselves from
@@ -33,6 +34,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('UsesLua')]
 #[Group('MDT')]
+#[Group(Tier::FULL)]
 final class MDTMappingImportNoSpellCouplingTest extends PublicTestCase
 {
     use RestoresNpcsImportedFromMdt;

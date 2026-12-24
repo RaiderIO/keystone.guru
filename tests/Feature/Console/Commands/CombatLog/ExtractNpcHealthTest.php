@@ -8,9 +8,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Attributes\SlowTest;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CombatLog')]
 #[Group('ExtractNpcHealth')]
+#[Group(Tier::FULL)]
 final class ExtractNpcHealthTest extends PublicTestCase
 {
     /** A +7 Freehold run with its CHALLENGE_MODE_START in the file */

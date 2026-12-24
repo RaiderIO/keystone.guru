@@ -21,6 +21,7 @@ use ReflectionProperty;
 use Tests\Fixtures\ServiceFixtures;
 use Tests\Fixtures\Traits\CreatesCombatLogEvent;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Every call is an outbound Raider.IO API request made on behalf of a caller that needs no session, so it is bounded
@@ -29,6 +30,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('RateLimiting')]
 #[Group('HeatmapController')]
+#[Group(Tier::FULL)]
 final class HeatmapDataRateLimitTest extends PublicTestCase
 {
     use CreatesCombatLogEvent;

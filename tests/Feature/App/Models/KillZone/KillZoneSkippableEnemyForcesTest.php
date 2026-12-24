@@ -13,8 +13,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('KillZone')]
+#[Group(Tier::FULL)]
 final class KillZoneSkippableEnemyForcesTest extends PublicTestCase
 {
     use CreatesDungeon;

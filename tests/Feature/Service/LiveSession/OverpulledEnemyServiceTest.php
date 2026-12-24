@@ -13,9 +13,11 @@ use Illuminate\Database\Query\JoinClause;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('LiveSession')]
 #[Group('OverpulledEnemy')]
+#[Group(Tier::FULL)]
 final class OverpulledEnemyServiceTest extends PublicTestCase
 {
     #[Test]

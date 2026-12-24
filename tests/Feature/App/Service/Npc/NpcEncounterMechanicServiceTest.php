@@ -20,9 +20,11 @@ use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CombatLog')]
 #[Group('EncounterMechanics')]
+#[Group(Tier::FULL)]
 final class NpcEncounterMechanicServiceTest extends PublicTestCase
 {
     use CreatesDungeon;

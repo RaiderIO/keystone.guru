@@ -22,8 +22,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MapContext')]
+#[Group(Tier::FULL)]
 final class MapContextDungeonRouteTest extends PublicTestCase
 {
     use ProvidesDungeon;

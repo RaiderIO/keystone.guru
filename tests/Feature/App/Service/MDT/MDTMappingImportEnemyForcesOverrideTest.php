@@ -12,6 +12,7 @@ use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #4426: enemy_forces_override is only ever written by hand in the mapping editor, and importEnemies() rebuilds
@@ -27,6 +28,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('MDT')]
 #[Group('MappingVersion')]
+#[Group(Tier::FULL)]
 final class MDTMappingImportEnemyForcesOverrideTest extends PublicTestCase
 {
     private const PRESERVED_OVERRIDE = 42;

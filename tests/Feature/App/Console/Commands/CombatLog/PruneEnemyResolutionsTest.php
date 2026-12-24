@@ -9,9 +9,11 @@ use Illuminate\Console\Command;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CombatLog')]
 #[Group('CombatLogRouteEnemyResolution')]
+#[Group(Tier::FULL)]
 final class PruneEnemyResolutionsTest extends PublicTestCase
 {
     #[Test]

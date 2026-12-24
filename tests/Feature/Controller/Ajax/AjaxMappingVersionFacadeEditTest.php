@@ -28,6 +28,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The mapping version editor's facade mode posts every map object on the facade floor. Each save must end up on the
@@ -35,6 +36,7 @@ use Tests\TestCases\AjaxPublicTestCase;
  */
 #[Group('Controller')]
 #[Group('Mapping')]
+#[Group(Tier::FULL)]
 final class AjaxMappingVersionFacadeEditTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;

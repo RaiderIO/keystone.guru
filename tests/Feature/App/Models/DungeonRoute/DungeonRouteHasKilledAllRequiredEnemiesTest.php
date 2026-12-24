@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * hasKilledAllRequiredEnemies() had its entire body commented out and unconditionally returned true (#3666),
@@ -22,6 +23,7 @@ use Tests\TestCases\PublicTestCase;
  * *different* mapping version of the same dungeon to prove the scoping.
  */
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class DungeonRouteHasKilledAllRequiredEnemiesTest extends PublicTestCase
 {
     #[Test]

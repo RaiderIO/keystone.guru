@@ -12,6 +12,7 @@ use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Every actor here is a plain `user`-role account: an admin passes every route policy, so it would hide a missing
@@ -19,6 +20,7 @@ use Tests\TestCases\AjaxPublicTestCase;
  */
 #[Group('Controller')]
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonRouteControllerAuthorizationTest extends AjaxPublicTestCase
 {
     private const string PULL_GRADIENT = '0 #ff0000,100 #0000ff';

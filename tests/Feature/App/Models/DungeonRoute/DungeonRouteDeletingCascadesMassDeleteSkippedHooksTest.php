@@ -11,6 +11,7 @@ use App\Models\MapObjectToAwakenedObeliskLink;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Guards #3873: {@see DungeonRoute::boot()}'s `deleting` listener used to mass-delete its
@@ -18,6 +19,7 @@ use Tests\TestCases\PublicTestCase;
  * those models' own `deleting` hooks and silently orphaned their child rows.
  */
 #[Group('DungeonRoute')]
+#[Group(Tier::FULL)]
 final class DungeonRouteDeletingCascadesMassDeleteSkippedHooksTest extends PublicTestCase
 {
     #[Test]

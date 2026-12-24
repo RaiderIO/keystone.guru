@@ -12,12 +12,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The mapFacadeStyle embed query parameter and the js-gen path segment take the MapFacadeStyle values, and the map's
  * JS options keep receiving them as the same strings.
  */
 #[Group('Controller')]
+#[Group(Tier::FULL)]
 final class MapFacadeStyleParameterTest extends PublicTestCase
 {
     use ProvidesDungeon;

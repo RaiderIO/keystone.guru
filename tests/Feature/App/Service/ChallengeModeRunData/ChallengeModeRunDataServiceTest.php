@@ -10,8 +10,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\LoadsJsonFiles;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('ChallengeModeRunData')]
+#[Group(Tier::FULL)]
 final class ChallengeModeRunDataServiceTest extends PublicTestCase
 {
     use LoadsJsonFiles;

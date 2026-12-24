@@ -31,12 +31,14 @@ use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatLogEntry;
 use Wotuu\WowCombatLog\CombatLogVersion;
 
 #[Group('CombatLog')]
 #[Group('SpellCounterDataExtractor')]
+#[Group(Tier::FULL)]
 final class SpellCounterDataExtractorTest extends PublicTestCase
 {
     private const string COMBAT_LOG_PATH = '/tmp/spell-counter-test.log';

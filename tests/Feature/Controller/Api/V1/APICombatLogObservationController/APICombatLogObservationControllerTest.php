@@ -18,11 +18,13 @@ use Teapot\StatusCode;
 use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\Fixtures\Traits\CreatesSpell;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('API')]
 #[Group('CombatLog')]
 #[Group('APICombatLogObservation')]
+#[Group(Tier::FULL)]
 final class APICombatLogObservationControllerTest extends PublicTestCase
 {
     use CreatesNpc;

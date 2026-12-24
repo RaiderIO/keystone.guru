@@ -10,8 +10,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSpell;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('SpellCooldown')]
+#[Group(Tier::FULL)]
 final class SpellSpecializationRepositoryTest extends PublicTestCase
 {
     use CreatesSpell;

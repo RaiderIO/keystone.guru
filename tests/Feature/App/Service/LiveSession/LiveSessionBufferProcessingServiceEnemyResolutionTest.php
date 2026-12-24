@@ -32,6 +32,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Attributes\SlowTest;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use ZipArchive;
 
 /**
@@ -41,6 +42,7 @@ use ZipArchive;
 #[Group('LiveSession')]
 #[Group('LiveSessionBufferProcessingService')]
 #[SlowTest]
+#[Group(Tier::FULL)]
 final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends PublicTestCase
 {
     /** @var string The player dealing all the damage in a synthetic log; only its GUID being a player matters */

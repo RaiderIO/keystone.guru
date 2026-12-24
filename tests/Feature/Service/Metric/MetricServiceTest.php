@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use stdClass;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Metric')]
 final class MetricServiceTest extends PublicTestCase
@@ -21,6 +22,7 @@ final class MetricServiceTest extends PublicTestCase
     private const string BACKDATED_AT = '2020-01-01 00:00:00';
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function aggregateMetrics_givenNewGroup_insertsItsCount(): void
     {
         // Arrange
@@ -43,6 +45,7 @@ final class MetricServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function aggregateMetrics_givenNoNewMetrics_leavesAggregationRowUntouched(): void
     {
         // Arrange
@@ -68,6 +71,7 @@ final class MetricServiceTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function aggregateMetrics_givenNewMetricInOneGroup_updatesOnlyThatGroup(): void
     {
         // Arrange

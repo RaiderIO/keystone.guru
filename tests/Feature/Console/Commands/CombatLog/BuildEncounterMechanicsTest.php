@@ -15,10 +15,12 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Console')]
 #[Group('CombatLog')]
 #[Group('EncounterMechanics')]
+#[Group(Tier::FULL)]
 final class BuildEncounterMechanicsTest extends PublicTestCase
 {
     use CreatesDungeon;

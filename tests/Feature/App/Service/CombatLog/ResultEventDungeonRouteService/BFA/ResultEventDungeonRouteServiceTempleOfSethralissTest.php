@@ -7,6 +7,7 @@ use App\Models\Npc\NpcId;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\App\Service\CombatLog\ResultEventDungeonRouteService\ResultEventDungeonRouteServiceTestBase;
+use Tests\Tier\Tier;
 
 /**
  * TempleOfSethralissDespawningEnemiesRule on the combat-log parsing path, which builds routes through
@@ -18,6 +19,7 @@ use Tests\Feature\App\Service\CombatLog\ResultEventDungeonRouteService\ResultEve
 #[Group('CombatLog')]
 #[Group('ResultEventDungeonRouteService')]
 #[Group('TempleOfSethraliss')]
+#[Group(Tier::FULL)]
 final class ResultEventDungeonRouteServiceTempleOfSethralissTest extends ResultEventDungeonRouteServiceTestBase
 {
     /** @var int ui_map_id of the floor Galvazzt is fought on */

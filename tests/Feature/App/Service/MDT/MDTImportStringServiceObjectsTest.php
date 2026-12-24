@@ -5,10 +5,12 @@ namespace Tests\Feature\App\Service\MDT;
 use App\Models\MapIcon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('UsesLua')]
 #[Group('MDTImportStringService')]
 #[Group('MDTImportStringServiceObjects')]
+#[Group(Tier::FULL)]
 class MDTImportStringServiceObjectsTest extends MDTImportStringServiceTestBase
 {
     #[Test]

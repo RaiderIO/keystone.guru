@@ -16,12 +16,14 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Runs `spell:difftuning` against two spells.json files, so no git and no live import state is involved.
  */
 #[Group('SpellTuning')]
 #[AllowMockObjectsWithoutExpectations]
+#[Group(Tier::FULL)]
 final class DiffTuningTest extends PublicTestCase
 {
     private const string FROM_BUILD = '0.0.0.00001';

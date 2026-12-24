@@ -9,12 +9,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * Right-clicking an enemy opens its NPC Compendium page only when the map hands the JS a compendium URL.
  */
 #[Group('View')]
 #[Group('Compendium')]
+#[Group(Tier::FULL)]
 final class MapNpcCompendiumOptionTest extends PublicTestCase
 {
     use ProvidesDungeon;

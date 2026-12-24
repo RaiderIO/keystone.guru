@@ -8,9 +8,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSpell;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Spell')]
+#[Group(Tier::FULL)]
 final class AjaxSpellControllerTest extends AjaxPublicTestCase
 {
     use CreatesSpell;

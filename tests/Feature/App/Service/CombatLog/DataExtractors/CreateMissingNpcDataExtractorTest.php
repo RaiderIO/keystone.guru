@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatEvents\Advanced\AdvancedDataInterface;
 use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
@@ -28,6 +29,7 @@ use Wotuu\WowCombatLog\CombatLogVersion;
 
 #[Group('CombatLog')]
 #[Group('CreateMissingNpcDataExtractor')]
+#[Group(Tier::FULL)]
 final class CreateMissingNpcDataExtractorTest extends PublicTestCase
 {
     private const string COMBAT_LOG_PATH = '/tmp/create-missing-npc-test.log';

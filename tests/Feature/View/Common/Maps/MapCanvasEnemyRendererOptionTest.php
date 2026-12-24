@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The map JS draws enemies on canvas only when the page hands it `canvasEnemyRenderer: true`, which
@@ -17,6 +18,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('View')]
 #[Group('CanvasEnemyRenderer')]
+#[Group(Tier::FULL)]
 final class MapCanvasEnemyRendererOptionTest extends PublicTestCase
 {
     use ProvidesDungeon;

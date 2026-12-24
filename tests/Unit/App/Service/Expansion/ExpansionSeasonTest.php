@@ -13,12 +13,14 @@ use App\Service\Season\SeasonAffixGroupServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Expansion')]
 #[Group('ExpansionSeason')]
 final class ExpansionSeasonTest extends PublicTestCase
 {
     #[Test]
+    #[Group(Tier::FULL)]
     public function construct_givenCurrentSeasonWithTormentedAffix_returnsOnlyTormented(): void
     {
         // Arrange
@@ -35,6 +37,7 @@ final class ExpansionSeasonTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function construct_givenCurrentSeasonWithInfernalAffix_returnsOnlyInfernal(): void
     {
         // Arrange
@@ -50,6 +53,7 @@ final class ExpansionSeasonTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function construct_givenCurrentSeason_returnsTheSeasonsFeaturedAffixes(): void
     {
         // Arrange

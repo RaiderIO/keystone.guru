@@ -22,9 +22,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ActsAsNonAdmin;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\AjaxPublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('DungeonTransport')]
 #[Group('AjaxDungeonTransportController')]
+#[Group(Tier::FULL)]
 final class AjaxDungeonTransportControllerTest extends AjaxPublicTestCase
 {
     use ProvidesDungeon;

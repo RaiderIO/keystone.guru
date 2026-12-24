@@ -8,11 +8,13 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CreatorStats')]
 final class CreatorStatsTest extends PublicTestCase
 {
     #[Test]
+    #[Group(Tier::FULL)]
     public function getSummaryParts_givenRoutesThisSeason_returnsTheSeasonCountAndItsViews(): void
     {
         // Arrange
@@ -31,6 +33,7 @@ final class CreatorStatsTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getSummaryParts_givenNoRoutesThisSeason_returnsTheTotalInstead(): void
     {
         // Arrange
@@ -68,6 +71,7 @@ final class CreatorStatsTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getProfileParts_givenEnoughRatings_includesTheWeightedAverage(): void
     {
         // Arrange
@@ -102,6 +106,7 @@ final class CreatorStatsTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getProfileParts_givenASeasonWithoutRoutesThisSeason_leavesTheSeasonViewsOut(): void
     {
         // Arrange - "No views" next to "No routes" says nothing; the total that follows does
@@ -145,6 +150,7 @@ final class CreatorStatsTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getProfileParts_givenNoPublishedRoutes_returnsOnlyThat(): void
     {
         // Arrange

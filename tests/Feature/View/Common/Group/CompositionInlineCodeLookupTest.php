@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The group composition is rendered in the route settings modal and again in the lazily loaded create route
@@ -16,6 +17,7 @@ use Tests\TestCases\PublicTestCase;
  * array instead of an instance, so each rendered copy has to look up its own instance by id.
  */
 #[Group('View')]
+#[Group(Tier::FULL)]
 final class CompositionInlineCodeLookupTest extends PublicTestCase
 {
     use ProvidesDungeon;

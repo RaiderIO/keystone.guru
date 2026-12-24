@@ -14,8 +14,10 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 #[Group('DungeonRouteService')]
+#[Group(Tier::FULL)]
 final class DungeonRouteEnemyRaidMarkerMappingVersionTest extends DungeonRouteSaveServiceTestCase
 {
     #[\Override]

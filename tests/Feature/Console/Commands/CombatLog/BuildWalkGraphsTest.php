@@ -8,9 +8,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\CreatesWalkGraphEdgeKeys;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('CombatLog')]
 #[Group('WalkGraph')]
+#[Group(Tier::FULL)]
 final class BuildWalkGraphsTest extends PublicTestCase
 {
     use CreatesWalkGraphEdgeKeys;

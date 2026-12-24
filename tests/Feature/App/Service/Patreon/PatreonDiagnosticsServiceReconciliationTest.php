@@ -22,6 +22,7 @@ use Override;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The cross-reference that finds accounts holding more Patreon benefits than the campaign grants them
@@ -33,6 +34,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Patreon')]
 #[Group('PatreonDiagnosticsService')]
+#[Group(Tier::FULL)]
 final class PatreonDiagnosticsServiceReconciliationTest extends PublicTestCase
 {
     private const array CAMPAIGN_BENEFITS = [

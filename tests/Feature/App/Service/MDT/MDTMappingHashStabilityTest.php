@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * #4110: MDTMappingImportService::getMDTMappingHash() json_encode()'d the raw Lua-derived arrays without
@@ -24,6 +25,7 @@ use Tests\TestCases\PublicTestCase;
 final class MDTMappingHashStabilityTest extends PublicTestCase
 {
     #[Test]
+    #[Group(Tier::FULL)]
     public function getMDTMappingHash_givenDungeonWithMultiKeyPOIInfoTable_isStableAcrossRepeatedCalls(): void
     {
         // Arrange

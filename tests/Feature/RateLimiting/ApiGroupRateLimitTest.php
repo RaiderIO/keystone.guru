@@ -15,9 +15,11 @@ use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use Teapot\StatusCode;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('RateLimiting')]
 #[Group('Api')]
+#[Group(Tier::FULL)]
 final class ApiGroupRateLimitTest extends PublicTestCase
 {
     private const string PASSWORD = 'a-password-for-this-test';

@@ -13,10 +13,12 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Teapot\StatusCode;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('API')]
 #[Group('APILiveSessionCombatLog')]
+#[Group(Tier::FULL)]
 final class APILiveSessionCombatLogControllerTest extends PublicTestCase
 {
     #[Test]

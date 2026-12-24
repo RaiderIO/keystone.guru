@@ -14,8 +14,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Stub;
 use Tests\Fixtures\Traits\CreatesDungeon;
+use Tests\Tier\Tier;
 
 #[Group('DungeonRouteSaveService')]
+#[Group(Tier::FULL)]
 final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveServiceTestCase
 {
     use CreatesDungeon;

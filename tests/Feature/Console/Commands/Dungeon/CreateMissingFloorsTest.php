@@ -9,8 +9,10 @@ use Exception;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 #[Group('CreateMissing')]
+#[Group(Tier::FULL)]
 final class CreateMissingFloorsTest extends TestCase
 {
     private const string DUNGEON_KEY = 'create_missing_floors_test';

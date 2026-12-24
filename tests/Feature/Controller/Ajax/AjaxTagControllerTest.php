@@ -14,9 +14,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Tag')]
+#[Group(Tier::FULL)]
 final class AjaxTagControllerTest extends PublicTestCase
 {
     #[\Override]

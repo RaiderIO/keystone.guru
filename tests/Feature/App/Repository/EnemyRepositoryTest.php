@@ -14,8 +14,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('EnemyRepository')]
+#[Group(Tier::FULL)]
 final class EnemyRepositoryTest extends PublicTestCase
 {
     use ProvidesDungeon;

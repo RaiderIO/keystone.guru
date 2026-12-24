@@ -10,8 +10,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('MappingVersionRepository')]
+#[Group(Tier::FULL)]
 final class MappingVersionRepositoryTest extends PublicTestCase
 {
     use CreatesDungeon;

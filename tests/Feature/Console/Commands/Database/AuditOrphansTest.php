@@ -6,8 +6,10 @@ use Illuminate\Support\Facades\Artisan;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('AuditOrphans')]
+#[Group(Tier::FULL)]
 final class AuditOrphansTest extends PublicTestCase
 {
     #[Test]

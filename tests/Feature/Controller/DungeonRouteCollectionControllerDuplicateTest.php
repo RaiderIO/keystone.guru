@@ -27,6 +27,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * The ways into a new collection besides a blank form: from one route ("New collection with this route…"), from a
@@ -34,6 +35,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('Controller')]
 #[Group('DungeonRouteCollection')]
+#[Group(Tier::FULL)]
 final class DungeonRouteCollectionControllerDuplicateTest extends PublicTestCase
 {
     use CreatesSeason;

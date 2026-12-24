@@ -25,12 +25,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\Feature\Mcp\McpTestCase;
+use Tests\Tier\Tier;
 
 /**
  * delete_route only ever deletes the caller's own routes that an AI client created through the MCP server and still manages.
  */
 #[Group('Mcp')]
 #[Group('McpDeleteRoute')]
+#[Group(Tier::FULL)]
 final class DeleteRouteToolTest extends McpTestCase
 {
     private bool $failRouteDelete = false;

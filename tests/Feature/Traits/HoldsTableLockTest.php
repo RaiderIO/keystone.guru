@@ -8,6 +8,7 @@ use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Tier\Tier;
 
 /**
  * Covers #4345 - the failure path of {@see HoldsTableLock}. The original trait waited on
@@ -17,6 +18,7 @@ use Tests\TestCase;
  * within the configured timeout, naming the problem.
  */
 #[Group('HoldsTableLock')]
+#[Group(Tier::FULL)]
 class HoldsTableLockTest extends TestCase
 {
     use HoldsTableLock;

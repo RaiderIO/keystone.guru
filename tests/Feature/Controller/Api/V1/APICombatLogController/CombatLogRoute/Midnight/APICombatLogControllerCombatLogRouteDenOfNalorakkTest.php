@@ -6,12 +6,14 @@ use App\Models\Npc\NpcId;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Controller\Api\V1\APICombatLogController\CombatLogRoute\APICombatLogControllerCombatLogRouteTestBase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('API')]
 #[Group('APICombatLog')]
 #[Group('CombatLogRoute')]
 #[Group('DenOfNalorakk')]
+#[Group(Tier::FULL)]
 class APICombatLogControllerCombatLogRouteDenOfNalorakkTest extends APICombatLogControllerCombatLogRouteTestBase
 {
     protected function getDungeonKey(): string

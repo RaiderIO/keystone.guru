@@ -9,9 +9,11 @@ use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Teapot\StatusCode;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('Controller')]
 #[Group('Health')]
+#[Group(Tier::FULL)]
 final class HealthControllerTest extends PublicTestCase
 {
     #[Test]

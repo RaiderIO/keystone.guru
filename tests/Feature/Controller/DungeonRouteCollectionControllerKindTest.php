@@ -31,12 +31,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 /**
  * A collection's game version and optional season: who may join it, how its routes are grouped, and how the
  * overview filters and sorts collections by them.
  */
 #[Group('Controller')]
+#[Group(Tier::FULL)]
 final class DungeonRouteCollectionControllerKindTest extends PublicTestCase
 {
     use CreatesSeason;
