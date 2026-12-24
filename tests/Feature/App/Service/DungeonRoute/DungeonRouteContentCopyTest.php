@@ -287,7 +287,9 @@ final class DungeonRouteContentCopyTest extends DungeonRouteSaveServiceTestCase
         ]);
         // Only a route that is not teeming is a template for a new route
         $template->update(['team_id' => $team->id, 'teeming' => 0]);
+        new RefreshEnemyForces($template->id)->handle();
         $content = $this->contentOf($template);
+        $this->assertGreaterThan(0, $content['enemy_forces']);
 
         $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
         $seasonService->method('getUpcomingSeasonForDungeon')->willReturn(null);
@@ -300,7 +302,7 @@ final class DungeonRouteContentCopyTest extends DungeonRouteSaveServiceTestCase
             ->save($newRoute, ['dungeon_id' => $template->dungeon_id, 'template' => 1], User::findOrFail(1));
 
         // Assert
-        $fromTemplate = array_flip(self::MAP_TABLES);
+        $fromTemplate = array_flip([...self::MAP_TABLES, 'enemy_forces']);
         $this->assertSame(
             array_intersect_key($content, $fromTemplate),
             array_intersect_key($this->contentOf($newRoute), $fromTemplate),
@@ -325,6 +327,7 @@ final class DungeonRouteContentCopyTest extends DungeonRouteSaveServiceTestCase
                 ->whereNull('teeming')
                 ->whereNull('seasonal_index')
                 ->whereNull('seasonal_type')
+                ->whereNull('enemy_forces_override')
                 ->whereHas('npc.npcEnemyForces', static fn($query) => $query
                     ->where('mapping_version_id', $mappingVersion->id)
                     ->where('enemy_forces', '>', 0))
