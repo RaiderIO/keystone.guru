@@ -38,7 +38,7 @@ export class SettingsTabPull extends SettingsTab {
             });
             this._grapick.setColorPicker((handler: GrapickHandler) => {
                 let defaultColor = self._parseHandlerColor(handler.getColor());
-                Pickr.create(($.extend(c.map.colorPickerDefaultOptions, {
+                Pickr.create(($.extend(true, {}, c.map.colorPickerDefaultOptions, {
                     el: `#grapick_color_picker`,
                     // Convert if necessary
                     default: defaultColor

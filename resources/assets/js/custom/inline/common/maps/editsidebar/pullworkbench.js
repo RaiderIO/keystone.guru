@@ -47,7 +47,7 @@ export class PullWorkBench extends Signalable {
         let self = this;
 
         // Simple example, see optional options for more configuration.
-        return Pickr.create(/** @type {import('@simonwep/pickr').default.Options} */ ($.extend(c.map.colorPickerDefaultOptions, {
+        return Pickr.create(/** @type {import('@simonwep/pickr').default.Options} */ ($.extend(true, {}, c.map.colorPickerDefaultOptions, {
             el: `#map_killzonessidebar_killzone_color`,
             default: '#000', // self.killZone.color
         }))).on('save', (color, instance) => {

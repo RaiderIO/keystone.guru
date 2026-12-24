@@ -365,7 +365,7 @@ export class MapObject extends Signalable {
                             attributes[index]._tempPickrColor = null;
                             attributes[index]._pickr!.destroyAndRemove();
                         }
-                        attribute._pickr = Pickr.create($.extend(c.map.colorPickerDefaultOptions, {
+                        attribute._pickr = Pickr.create($.extend(true, {}, c.map.colorPickerDefaultOptions, {
                             el: `#map_${mapObjectName}_edit_popup_${name}_btn_${popupId}`,
                             default: this._getValue(name, parentAttribute)
                         }) as PickrModule.Options).on('save', (color: PickrModule.HSVaColor, instance: PickrModule) => {

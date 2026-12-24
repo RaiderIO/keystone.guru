@@ -160,3 +160,23 @@ describe('Transparency in the colour pickers', () => {
         expect(pickr.getSelectedColor().toHEXA().toString()).toBe('#ABCDEF');
     });
 });
+
+describe('The shared colour picker options', () => {
+    it.each([
+        ['ThePullWorkbench', createWorkBench],
+        ['ThePullGradient', openGradientPicker],
+    ])('create_givenAPickerOf%s_leavesTheNextPickerItsOwnDefaultColor', (name, createPicker) => {
+        // Arrange
+        const sharedOptions = structuredClone(c.map.colorPickerDefaultOptions);
+
+        // Act
+        createPicker();
+        openDefaultLineColorPicker();
+
+        // Assert
+        expect(createdWith).toHaveLength(2);
+        expect(createdWith[0].default).toBeDefined();
+        expect(createdWith[1].default).toBeUndefined();
+        expect(c.map.colorPickerDefaultOptions).toEqual(sharedOptions);
+    });
+});
