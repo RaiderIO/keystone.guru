@@ -200,4 +200,72 @@ describe('chained pull in the sidebar', () => {
         expect($chained.find('.visually-hidden').text()).toBe("{{t 'kill_zone_chained_label'}}");
         expect($chained.find('button')).toHaveLength(0);
     });
+
+    describe('while another user edits', () => {
+        let sidebar;
+        let first;
+        let second;
+
+        beforeEach(() => {
+            vi.spyOn(console, 'assert').mockImplementation(() => {});
+            lang.get = (key, replacements = {}) => `${key} ${replacements.index ?? ''}`.trim();
+            $(document.body).append('<div id="pull_sidebar_workbench_header"></div>');
+
+            first = addPull(1, 1, false);
+            second = addPull(2, 2, false);
+            sidebar = Object.assign(Object.create(CommonMapsKillZonesSidebar.prototype), {
+                map: Object.assign(map, {isRefreshingMap: () => false}),
+                _getRowElementKillZone: () => null,
+                _schedulePullOrder: vi.fn(),
+            });
+        });
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        const headerText = () => $('#pull_sidebar_workbench_header').text();
+
+        test('onKillZoneStateChanged_givenTheOpenPullIsChainedAndMoved_showsBothInTheWorkbenchAtOnce', () => {
+            // Arrange
+            const {workBench, $button} = openWorkBench(second);
+            sidebar.pullWorkBench = workBench;
+
+            // Act
+            second.setIndex(3);
+            second.chained = true;
+            sidebar._onKillZoneStateChanged(second, 'object:changed');
+
+            // Assert
+            expect($button.attr('aria-pressed')).toBe('true');
+            expect(headerText()).toBe('js.pull_workbench_header_label 3');
+        });
+
+        test('onKillZoneStateChanged_givenAnotherPullIsOpen_leavesTheWorkbenchAlone', () => {
+            // Arrange
+            const {workBench} = openWorkBench(first);
+            sidebar.pullWorkBench = workBench;
+            workBench.refresh = vi.fn();
+
+            // Act
+            sidebar._onKillZoneStateChanged(second, 'object:changed');
+
+            // Assert
+            expect(workBench.refresh).not.toHaveBeenCalled();
+        });
+
+        test('updatePullTexts_givenAReorder_refreshesThePullNumberOfTheWorkbench', () => {
+            // Arrange
+            sidebar.pullWorkBench = openWorkBench(second).workBench;
+            sidebar._updatePullText = vi.fn();
+            first.setIndex(2);
+            second.setIndex(1);
+
+            // Act
+            sidebar._updatePullTexts();
+
+            // Assert
+            expect(headerText()).toBe('js.pull_workbench_header_label 1');
+        });
+    });
 });

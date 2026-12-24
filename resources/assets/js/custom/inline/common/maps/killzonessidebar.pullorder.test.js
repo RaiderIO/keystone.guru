@@ -54,7 +54,7 @@ describe('CommonMapsKillZonesSidebar pull order', () => {
         killZones.forEach((killZone, position) => killZone.forces = [1, 10, 100, 1000][position]);
         delete sidebar._refreshKillZone;
         delete sidebar._updatePullTexts;
-        sidebar.pullWorkBench = {isActive: () => false};
+        sidebar.pullWorkBench = {isActive: () => false, isOpenFor: () => false};
         sidebar.rowElements   = killZones.map((killZone) => Object.assign(Object.create(RowElementKillZone.prototype), {
             killZone:   killZone,
             refresh:    () => {

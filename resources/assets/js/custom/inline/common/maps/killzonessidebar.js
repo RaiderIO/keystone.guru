@@ -364,7 +364,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         });
 
         if (this.pullWorkBench.isActive()) {
-            this.pullWorkBench.refreshChainedButton();
+            this.pullWorkBench.refresh();
         }
     }
 
@@ -456,6 +456,10 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
                 // Sent for every pull of another user's reorder: updating all later rows each time is quadratic
                 this._getRowElementKillZone(killZone)?.refresh();
                 this._arePullTextsOutdated = true;
+                // Not with the texts: a click on an outdated chained button undoes what the other user just did
+                if (this.pullWorkBench.isOpenFor(killZone)) {
+                    this.pullWorkBench.refresh();
+                }
             } else {
                 this._refreshKillZone(killZone);
             }

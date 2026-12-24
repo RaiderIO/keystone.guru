@@ -113,9 +113,7 @@ export class PullWorkBench extends Signalable {
             this.$workbench.show();
         }
 
-        $(`#pull_sidebar_workbench_header`).text(
-            lang.get('js.pull_workbench_header_label', {index: String(this.killZone.index)})
-        );
+        this._refreshHeader();
 
         this._initDescriptionButton();
         this._initKillAreaButton();
@@ -272,7 +270,32 @@ export class PullWorkBench extends Signalable {
     }
 
     /**
-     * Shows whether the open pull is chained, which another user, a reorder or a deleted pull may have changed.
+     * @param {KillZone} killZone
+     * @returns {boolean}
+     */
+    isOpenFor(killZone) {
+        return this.killZone === killZone;
+    }
+
+    /**
+     * Shows what another user, a reorder or a deleted pull may have changed of the open pull.
+     */
+    refresh() {
+        this._refreshHeader();
+        this.refreshChainedButton();
+    }
+
+    /**
+     * @private
+     */
+    _refreshHeader() {
+        $(`#pull_sidebar_workbench_header`).text(
+            lang.get('js.pull_workbench_header_label', {index: String(this.killZone.index)})
+        );
+    }
+
+    /**
+     * Shows whether the open pull is chained.
      */
     refreshChainedButton() {
         console.assert(this instanceof PullWorkBench, 'this is not a PullWorkBench', this);
