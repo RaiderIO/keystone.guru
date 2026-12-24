@@ -23,7 +23,7 @@ trait HasStart
         // shifts every reset a day too early.
         $start->startOfWeek(Carbon::MONDAY);
         $start->addDays($region->reset_day_offset);
-        $start->addHours($region->reset_hours_offset);
+        $start->addHours($region->getResetHoursOffsetAt($start));
         $start->setTimezone($region->timezone);
 
         return $start;
