@@ -1047,30 +1047,13 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
             '11/25/2026 09:54:09.0002  ENCOUNTER_END,3208,"Boss",8,5,1,2500',
         ]) . PHP_EOL;
 
+        /** @var ArrayObject<int, string> $log */
         $log     = new ArrayObject();
-        $logging = new class($log) implements FactSetSubprocessDataExtractorLoggingInterface {
-            /**
-             * @param ArrayObject<int, string> $log
-             */
-            public function __construct(private readonly ArrayObject $log)
-            {
-            }
-
-            public function extractFileSubprocessFailedFallingBack(string $combatLogFilePath, string $cause): void
-            {
-                $this->log->append(sprintf('%s: %s', basename($combatLogFilePath), $cause));
-            }
-
-            public function extractFileBinaryMissingFallingBack(string $combatLogFilePath, string $cause): void
-            {
-                $this->log->append(sprintf('%s: %s', basename($combatLogFilePath), $cause));
-            }
-
-            public function extractFileSchemaUnavailableFallingBack(string $combatLogFilePath, string $cause): void
-            {
-                $this->log->append(sprintf('schema unavailable %s: %s', basename($combatLogFilePath), $cause));
-            }
-        };
+        $logging = $this->createStubPublic(FactSetSubprocessDataExtractorLoggingInterface::class);
+        $logging->method('__call')->willReturnCallback(static function (string $event, array $context) use ($log): void {
+            $prefix = $event === 'extractFileSchemaUnavailableFallingBack' ? 'schema unavailable ' : '';
+            $log->append(sprintf('%s%s: %s', $prefix, basename($context['combatLogFilePath']), $context['cause']));
+        });
         $extractor = new FactSetSubprocessDataExtractor(
             new FactSetProcess($binary, 10),
             app(FactSetReferenceFactory::class),
@@ -1094,7 +1077,6 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         }
 
         // Assert
-        /** @var list<string> $entries */
         $entries = $log->getArrayCopy();
         $this->assertCount(count($expectedLog), $entries);
         foreach ($expectedLog as $index => $expected) {

@@ -2,11 +2,18 @@
 
 namespace App\Service\CombatLog\FactSet\Logging;
 
-interface FactSetSubprocessDataExtractorLoggingInterface
+use App\Logging\Attributes\LogEvent;
+use App\Logging\EventStructuredLoggingInterface;
+use Monolog\Level;
+
+/**
+ * @method void extractFileSubprocessFailedFallingBack(string $combatLogFilePath, string $cause)
+ * @method void extractFileBinaryMissingFallingBack(string $combatLogFilePath, string $cause)
+ * @method void extractFileSchemaUnavailableFallingBack(string $combatLogFilePath, string $cause)
+ */
+#[LogEvent('extractFileSubprocessFailedFallingBack', Level::Warning)]
+#[LogEvent('extractFileBinaryMissingFallingBack', Level::Error)]
+#[LogEvent('extractFileSchemaUnavailableFallingBack', Level::Error)]
+interface FactSetSubprocessDataExtractorLoggingInterface extends EventStructuredLoggingInterface
 {
-    public function extractFileSubprocessFailedFallingBack(string $combatLogFilePath, string $cause): void;
-
-    public function extractFileBinaryMissingFallingBack(string $combatLogFilePath, string $cause): void;
-
-    public function extractFileSchemaUnavailableFallingBack(string $combatLogFilePath, string $cause): void;
 }
