@@ -4,6 +4,7 @@ namespace App\Service\Traits;
 
 use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -46,8 +47,18 @@ trait SendsHttpRequests
      */
     protected function httpGet(string $url, ?PendingRequest $request = null): string
     {
+        return $this->httpGetResponse($url, $request)->body();
+    }
+
+    /**
+     * The response, whatever its status.
+     *
+     * @throws RuntimeException When there was no complete response, a timeout included
+     */
+    protected function httpGetResponse(string $url, ?PendingRequest $request = null): Response
+    {
         try {
-            return ($request ?? $this->http())->get($url)->body();
+            return ($request ?? $this->http())->get($url);
         } catch (HttpClientException $e) {
             throw new RuntimeException(sprintf('Unable to fetch %s', $url), previous: $e);
         }
