@@ -26,6 +26,7 @@ use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteCollectionServiceInterface;
+use App\Service\Team\TeamAgreedRouteServiceInterface;
 use App\Service\Team\TeamLineupServiceInterface;
 use App\Service\Team\TeamOverviewServiceInterface;
 use Exception;
@@ -93,6 +94,7 @@ class TeamController extends Controller
         Team                                   $team,
         TeamOverviewServiceInterface           $teamOverviewService,
         TeamLineupServiceInterface             $teamLineupService,
+        TeamAgreedRouteServiceInterface        $teamAgreedRouteService,
         DungeonRouteCollectionServiceInterface $dungeonRouteCollectionService,
     ): View|RedirectResponse {
         if (($request->route()?->originalParameters()['team'] ?? '') !== $team->getRouteKey()) {
@@ -115,6 +117,7 @@ class TeamController extends Controller
             'userCanRemoveOwnRoute'                  => $team->canRemoveOwnRoute($user),
             'userCanManageAgreedRoutes'              => $userCanManageAgreedRoutes,
             'lineups'                                => $userCanManageAgreedRoutes ? $teamLineupService->getLineupsWithAgreedRouteCounts($team) : null,
+            'copyableRouteCounts'                    => $userCanManageAgreedRoutes ? $teamAgreedRouteService->getCopyableCounts($team, $request->getSeason()) : null,
             'dungeonRouteCollections'                => $dungeonRouteCollections,
             'dungeonRouteCollectionTileContents'     => $dungeonRouteCollectionService->getTileContents($dungeonRouteCollections, $user),
             'team'                                   => $team,

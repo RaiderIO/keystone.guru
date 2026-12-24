@@ -20,11 +20,12 @@ const OPTIONS = {
  * @param {number[]} ids
  * @param {number} agreedRoutes
  * @param {Object[]} members
+ * @param {Object<number, number>} copyableRoutes By lineup id
  * @returns {string} What the server renders for these lineups
  */
-function list(ids, agreedRoutes = 0, members = []) {
+function list(ids, agreedRoutes = 0, members = [], copyableRoutes = {}) {
     const items = ids.map((id, index) => `
-        <li data-lineup='${JSON.stringify({id, name: `Lineup &lt;b&gt;${id}`, slots: []})}' data-agreed-routes="${agreedRoutes}">
+        <li data-lineup='${JSON.stringify({id, name: `Lineup &lt;b&gt;${id}`, slots: []})}' data-agreed-routes="${agreedRoutes}" data-copyable-routes="${copyableRoutes[id] ?? 0}">
             <button id="team_lineup_up_${id}" class="team_lineups_move" data-direction="up" aria-disabled="${index === 0}"></button>
             <button id="team_lineup_down_${id}" class="team_lineups_move" data-direction="down" aria-disabled="${index === ids.length - 1}"></button>
             <button id="team_lineup_edit_${id}" class="team_lineups_edit"></button>
@@ -82,18 +83,44 @@ describe('TeamEditTabsLineups', () => {
     it('new_givenTheButtonOnTheOverview_opensAnEmptyDialogAndShowsTheNewLineupThere', () => {
         // Act
         click('team_overview_new_lineup');
+        succeed(requests[0], list([1, 2, 3]));
         lineups._dialog._options.onSaved({id: 9, name: 'New', slots: []}, true);
 
         // Assert
-        expect(lineups._dialog.open).toHaveBeenCalledWith(null, []);
+        expect(lineups._dialog.open).toHaveBeenCalledWith(null, [], []);
         expect(overview.showLineup).toHaveBeenCalledWith(9);
-        expect(requests).toHaveLength(1);
-        expect(requests[0]).toMatchObject({type: 'GET', url: URL});
+        expect(requests).toHaveLength(2);
+        expect(requests[1]).toMatchObject({type: 'GET', url: URL});
+    });
+
+    it('new_givenRoutesAgreedOnSinceThePageWasOpened_offersThoseOfTheLineupsThatHaveAny', () => {
+        // Act
+        click('team_overview_new_lineup');
+        const opensAtOnce = lineups._dialog.open.mock.calls.length;
+        succeed(requests[0], list([1, 2, 3], 9, [], {1: 8, 3: 1}));
+
+        // Assert
+        expect(opensAtOnce).toBe(0);
+        expect(lineups._dialog.open.mock.calls[0][2]).toEqual([
+            {id: 1, name: 'Lineup <b>1', routeCount: 8},
+            {id: 3, name: 'Lineup <b>3', routeCount: 1},
+        ]);
+    });
+
+    it('new_givenADoubleClick_opensOneDialog', () => {
+        // Act
+        click('team_lineups_new');
+        click('team_lineups_new');
+        requests.forEach(request => succeed(request, list([1])));
+
+        // Assert
+        expect(lineups._dialog.open).toHaveBeenCalledTimes(1);
     });
 
     it('new_givenTheButtonInTheSettings_leavesTheOverviewAlone', () => {
         // Act
         click('team_lineups_new');
+        succeed(requests[0], list([1, 2, 3]));
         lineups._dialog._options.onSaved({id: 9, name: 'New', slots: []}, true);
 
         // Assert
@@ -104,6 +131,7 @@ describe('TeamEditTabsLineups', () => {
     it('hidingTheDialog_givenItsButtonIsStillThere_focusesItAndElseTheNewButton', () => {
         // Arrange
         click('team_overview_new_lineup');
+        succeed(requests[0], list([1, 2, 3]));
 
         // Act
         lineups._dialog._options.onHidden();
@@ -139,7 +167,7 @@ describe('TeamEditTabsLineups', () => {
 
         // Assert
         expect(opensAtOnce).toBe(0);
-        expect(lineups._dialog.open).toHaveBeenCalledWith({id: 2, name: 'Lineup renamed', slots: []}, members);
+        expect(lineups._dialog.open).toHaveBeenCalledWith({id: 2, name: 'Lineup renamed', slots: []}, members, []);
         expect(document.activeElement.id).toBe('team_lineup_edit_2');
     });
 

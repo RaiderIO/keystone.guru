@@ -56,6 +56,7 @@ describe('AgreedRouteDialog', () => {
             {publicKey: 'new', title: '<b>New</b>', levels: {min: 6, max: 9}, agreedRouteId: null, ...target},
             {
                 lineup: {id: 7, name: 'Brewmaster'},
+                hasLineupChoice: true,
                 agreedRoutes: [{id: 3, lineupId: null, levels: {min: 2, max: 10}, publicKey: 'old', title: 'Old'}],
                 ...context,
             },
@@ -94,9 +95,27 @@ describe('AgreedRouteDialog', () => {
         expect(['level_min', 'level_max'].map(field => document.querySelector(`[name="${field}"]`).value)).toEqual(expected);
     });
 
+    it.each([
+        ['a new agreement with one lineup', null, null, false, ''],
+        ['a new agreement with several lineups', null, null, true, 7],
+        ['an agreement of the only lineup', 3, 7, false, 7],
+        ['an agreement of the team with several lineups', 3, null, true, ''],
+    ])('open_given%s_choosesWhoRunsItInAdvance', (description, agreedRouteId, lineupId, hasLineupChoice, expected) => {
+        // Act
+        open({agreedRouteId}, {
+            hasLineupChoice,
+            agreedRoutes: [{id: 3, lineupId, levels: {min: 2, max: 10}, publicKey: 'old', title: 'Old'}],
+        });
+        $('form').trigger('submit');
+
+        // Assert
+        expect(document.querySelector('.team_agree_scope').hidden).toBe(false);
+        expect(ajax.mock.calls[0][0].data.team_lineup_id).toBe(expected);
+    });
+
     it('open_givenNoLineup_hidesTheScopeAndAgreesForTheTeam', () => {
         // Act
-        open({}, {lineup: null});
+        open({}, {lineup: null, hasLineupChoice: false});
         $('form').trigger('submit');
 
         // Assert

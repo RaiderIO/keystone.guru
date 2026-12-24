@@ -2,12 +2,10 @@
 
 namespace App\Http\Requests\Team;
 
+use App\Http\Requests\Team\Concerns\ResolvesCurrentSeason;
 use App\Http\Requests\Team\Concerns\ResolvesTeamLineup;
 use App\Logic\Structs\KeyLevelRange;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\GameServerRegion;
-use App\Models\Season;
-use App\Service\Season\SeasonServiceInterface;
 use App\Service\Team\Enums\TeamAgreedRouteRefusal;
 use App\Service\Team\TeamAgreedRouteServiceInterface;
 use Illuminate\Contracts\Validation\Validator;
@@ -20,6 +18,7 @@ use Override;
  */
 class TeamAgreedRouteFormRequest extends TeamManageAgreedRoutesFormRequest
 {
+    use ResolvesCurrentSeason;
     use ResolvesTeamLineup;
 
     /**
@@ -90,12 +89,6 @@ class TeamAgreedRouteFormRequest extends TeamManageAgreedRoutesFormRequest
             ->where('public_key', $this->input('dungeon_route'))
             ->where('team_id', $this->getTeam()->id)
             ->firstOrFail());
-    }
-
-    public function getSeason(): ?Season
-    {
-        return once(fn(): ?Season => app(SeasonServiceInterface::class)
-            ->getCurrentSeason(GameServerRegion::getUserOrDefaultRegion($this->user())));
     }
 
     public function getLevels(): KeyLevelRange

@@ -8,6 +8,7 @@ use App\Models\Season;
 use App\Models\Team;
 use App\Models\Team\TeamAgreedRoute;
 use App\Models\Team\TeamLineup;
+use App\Service\Team\Dtos\TeamAgreedRouteCopyResult;
 use App\Service\Team\Dtos\TeamAgreedRouteCoverage;
 use App\Service\Team\Enums\TeamAgreedRouteRefusal;
 use App\Service\Team\Exceptions\TeamAgreedRouteGoneException;
@@ -73,6 +74,21 @@ interface TeamAgreedRouteServiceInterface
         ?TeamAgreedRoute $replaces = null,
         ?array           $seenLevels = null,
     ): TeamAgreedRoute;
+
+    /**
+     * How many of its own agreed routes each lineup would pass on in copyToLineup().
+     *
+     * @return Collection<int, int> By lineup id; a lineup without any is left out
+     */
+    public function getCopyableCounts(Team $team, ?Season $season): Collection;
+
+    /**
+     * Agrees for $target on every route that $source has of its own, as long as the team could still agree on it by hand.
+     * Its levels are cut to the season's. The copies are $target's from then on.
+     *
+     * @throws TeamAgreedRouteRefusedException When either lineup is not the team's (any more)
+     */
+    public function copyToLineup(Team $team, TeamLineup $source, TeamLineup $target, ?Season $season): TeamAgreedRouteCopyResult;
 
     public function remove(TeamAgreedRoute $agreedRoute): void;
 }

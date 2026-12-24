@@ -56,6 +56,20 @@ class TeamAgreedRouteRepository extends DatabaseRepository implements TeamAgreed
     /**
      * {@inheritDoc}
      */
+    public function getOwnOfLineups(int $teamId, ?int $teamLineupId = null): Collection
+    {
+        return TeamAgreedRoute::query()
+            ->with('dungeonRoute')
+            ->where('team_id', $teamId)
+            ->whereNotNull('team_lineup_id')
+            ->when($teamLineupId !== null, static fn(Builder $query): Builder => $query->where('team_lineup_id', $teamLineupId))
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public function getOverlappingForUpdate(int $teamId, ?int $teamLineupId, int $dungeonId, KeyLevelRange $levels): Collection
     {
         return TeamAgreedRoute::query()

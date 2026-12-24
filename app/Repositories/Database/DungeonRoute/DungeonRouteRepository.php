@@ -830,6 +830,12 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
         DungeonRoute::query()->whereKey($dungeonRoute->id)->lockForUpdate()->first();
     }
 
+    public function getByIdsForUpdate(array $dungeonRouteIds): Collection
+    {
+        // Always in the same order, so that two transactions wait for each other instead of deadlocking
+        return DungeonRoute::query()->whereKey($dungeonRouteIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+    }
+
     public function updatePublishedStateAndAiProvider(
         DungeonRoute           $dungeonRoute,
         int                    $publishedStateId,
