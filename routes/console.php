@@ -81,7 +81,7 @@ if ($appType === 'production') {
 }
 
 // Refresh any membership status - if they're unsubbed, revoke their access. If they're subbed, add access
-$commands[] = Schedule::command('patreon:refreshmembers')->hourly();
+$commands[] = Schedule::command('patreon:refreshmembers')->hourly()->withoutOverlapping(90);
 
 // We don't want the cache when we're debugging to ensure fresh data every time
 if (!$debug) {

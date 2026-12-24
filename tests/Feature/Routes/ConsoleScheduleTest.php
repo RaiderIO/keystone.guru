@@ -27,6 +27,7 @@ final class ConsoleScheduleTest extends PublicTestCase
         'dungeonroute:deleteexpired',
         'dungeonroute:refreshoutdatedthumbnails',
         'livesession:cleanup-expired',
+        'patreon:refreshmembers',
         'scheduler:telemetry',
         'scheduler:telemetrydaily',
         'thumbnail:deleteexpiredjobs',
