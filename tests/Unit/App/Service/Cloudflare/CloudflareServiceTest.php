@@ -4,13 +4,15 @@ namespace Tests\Unit\App\Service\Cloudflare;
 
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Cloudflare\Logging\CloudflareServiceLoggingInterface;
+use GuzzleHttp\Promise\PromiseInterface;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\Stub;
 use RedisException;
-use RuntimeException;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\Fixtures\ServiceFixtures;
 use Tests\TestCases\PublicTestCase;
@@ -19,6 +21,8 @@ use TypeError;
 #[Group('CloudflareService')]
 final class CloudflareServiceTest extends PublicTestCase
 {
+    private const string TIMED_OUT = 'cURL error 28: Operation timed out after 5001 milliseconds with 0 bytes received';
+
     private CacheServiceInterface&Stub $cacheService;
 
     /** @var array<string, array{value: mixed, ttl: mixed}> What $cacheService holds */
@@ -52,22 +56,19 @@ final class CloudflareServiceTest extends PublicTestCase
     public function getIpRangesV4_GivenNormalResponse_ShouldReturnIpV4Addresses(): void
     {
         // Arrange
+        $this->configureFallbackIpRanges('v4');
         $response = $this->getResponse('ipsv4');
 
         $log    = LoggingFixtures::createCloudflareServiceLogging($this);
         $events = LoggingFixtures::recordEvents($log);
 
-        $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
+        $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
             log: $log,
         );
 
-        $cloudflareService->expects($this->once())
-            ->method('curlGet')
-            ->with($this->stringEndsWith('/ips-v4'))
-            ->willReturn($response);
+        Http::fake(['*/ips-v4' => Http::response($response)]);
 
         // Act
         $ipRanges = $cloudflareService->getIpRangesV4(false);
@@ -87,22 +88,19 @@ final class CloudflareServiceTest extends PublicTestCase
     public function getIpRangesV6_GivenNormalResponse_ShouldReturnIpV4Addresses(): void
     {
         // Arrange
+        $this->configureFallbackIpRanges('v6');
         $response = $this->getResponse('ipsv6');
 
         $log    = LoggingFixtures::createCloudflareServiceLogging($this);
         $events = LoggingFixtures::recordEvents($log);
 
-        $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
+        $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
             log: $log,
         );
 
-        $cloudflareService->expects($this->once())
-            ->method('curlGet')
-            ->with($this->stringEndsWith('/ips-v6'))
-            ->willReturn($response);
+        Http::fake(['*/ips-v6' => Http::response($response)]);
 
         // Act
         $ipRanges = $cloudflareService->getIpRangesV6(false);
@@ -162,13 +160,11 @@ final class CloudflareServiceTest extends PublicTestCase
 
         $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
             log: $log,
         );
 
-        $cloudflareService->method('curlGet')
-            ->willReturn($response);
+        Http::fake(['*' => Http::response($response)]);
 
         // Act
         $ipRanges = $cloudflareService->getIpRangesV4(false);
@@ -190,24 +186,25 @@ final class CloudflareServiceTest extends PublicTestCase
         // Arrange
         $log = $this->createStubPublic(CloudflareServiceLoggingInterface::class);
 
-        $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
+        $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
             log: $log,
         );
 
-        $cloudflareService->expects($this->once())
-            ->method('curlGet')
-            ->with(
-                $this->anything(),
-                $this->callback(static fn(array $options): bool => ($options[CURLOPT_CONNECTTIMEOUT] ?? null) === 5
-                    && ($options[CURLOPT_TIMEOUT] ?? null) === 5),
-            )
-            ->willReturn($this->getResponse('ipsv4'));
+        $sentOptions = [];
+        Http::fake(function (Request $request, array $options) use (&$sentOptions): PromiseInterface {
+            $sentOptions = $options;
+
+            return Http::response($this->getResponse('ipsv4'));
+        });
 
         // Act
         $cloudflareService->getIpRangesV4(false);
+
+        // Assert
+        $this->assertSame(3, $sentOptions['connect_timeout']);
+        $this->assertSame(5, $sentOptions['timeout']);
     }
 
     /**
@@ -222,13 +219,11 @@ final class CloudflareServiceTest extends PublicTestCase
 
         $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
             log: $log,
         );
 
-        $cloudflareService->method('curlGet')
-            ->willReturn("173.245.48.0/20\n2400:cb00::/32\n");
+        Http::fake(['*' => Http::response("173.245.48.0/20\n2400:cb00::/32\n")]);
 
         // Act
         $ipRanges = $cloudflareService->getIpRangesV4(false);
@@ -251,13 +246,11 @@ final class CloudflareServiceTest extends PublicTestCase
 
         $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
             log: $log,
         );
 
-        $cloudflareService->method('curlGet')
-            ->willReturn("2400:cb00::/32\n173.245.48.0/20\n");
+        Http::fake(['*' => Http::response("2400:cb00::/32\n173.245.48.0/20\n")]);
 
         // Act
         $ipRanges = $cloudflareService->getIpRangesV6(false);
@@ -275,20 +268,19 @@ final class CloudflareServiceTest extends PublicTestCase
     public function getIpRangesV4_givenRequest_requestsTheIpV4ListUrl(): void
     {
         // Arrange
-        $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
+        $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
         );
 
-        // Assert
-        $cloudflareService->expects($this->once())
-            ->method('curlGet')
-            ->with('https://cloudflare.com/ips-v4', $this->anything())
-            ->willReturn($this->getResponse('ipsv4'));
+        Http::fake(['*' => Http::response($this->getResponse('ipsv4'))]);
 
         // Act
         $cloudflareService->getIpRangesV4(false);
+
+        // Assert
+        Http::assertSentCount(1);
+        Http::assertSent(static fn(Request $request): bool => $request->url() === 'https://cloudflare.com/ips-v4');
     }
 
     /**
@@ -298,20 +290,19 @@ final class CloudflareServiceTest extends PublicTestCase
     public function getIpRangesV6_givenRequest_requestsTheIpV6ListUrl(): void
     {
         // Arrange
-        $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
+        $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
         );
 
-        // Assert
-        $cloudflareService->expects($this->once())
-            ->method('curlGet')
-            ->with('https://cloudflare.com/ips-v6', $this->anything())
-            ->willReturn($this->getResponse('ipsv6'));
+        Http::fake(['*' => Http::response($this->getResponse('ipsv6'))]);
 
         // Act
         $cloudflareService->getIpRangesV6(false);
+
+        // Assert
+        Http::assertSentCount(1);
+        Http::assertSent(static fn(Request $request): bool => $request->url() === 'https://cloudflare.com/ips-v6');
     }
 
     /**
@@ -324,11 +315,12 @@ final class CloudflareServiceTest extends PublicTestCase
         // Arrange - one shared key would serve the IPv4 list as the IPv6 one, and TrustProxies would trust neither
         $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
         );
-        $cloudflareService->method('curlGet')
-            ->willReturnCallback(fn(string $url): string => str_ends_with($url, 'v4') ? "173.245.48.0/20\n" : "2400:cb00::/32\n");
+        Http::fake([
+            '*/ips-v4' => Http::response("173.245.48.0/20\n"),
+            '*/ips-v6' => Http::response("2400:cb00::/32\n"),
+        ]);
 
         // Act
         $cloudflareService->getIpRanges();
@@ -352,23 +344,25 @@ final class CloudflareServiceTest extends PublicTestCase
         $log              = LoggingFixtures::createCloudflareServiceLogging($this);
         $events           = LoggingFixtures::recordEvents($log);
 
-        $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
+        $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
             log: $log,
         );
 
-        // Assert - the second call is answered without another fetch
-        $cloudflareService->expects($this->once())
-            ->method('curlGet')
-            ->willThrowException(new RuntimeException('Unable to fetch'));
+        $attempts = 0;
+        Http::fake(['*' => function (Request $request) use (&$attempts): PromiseInterface {
+            $attempts++;
+
+            return Http::failedConnection(self::TIMED_OUT)($request);
+        }]);
 
         // Act
         $first  = $cloudflareService->$method();
         $second = $cloudflareService->$method();
 
-        // Assert
+        // Assert - the second call is answered without another fetch
+        $this->assertSame(1, $attempts);
         $this->assertSame($fallbackIpRanges, $first);
         $this->assertSame($fallbackIpRanges, $second);
         $this->assertSame(
@@ -392,12 +386,10 @@ final class CloudflareServiceTest extends PublicTestCase
 
         $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
             log: $log,
         );
-        $cloudflareService->method('curlGet')
-            ->willReturn("<!DOCTYPE html>\n<html>\n<body>Just a moment...</body>\n</html>\n");
+        Http::fake(['*' => Http::response("<!DOCTYPE html>\n<html>\n<body>Just a moment...</body>\n</html>\n")]);
 
         // Act
         $ipRanges = $cloudflareService->$method();
@@ -422,11 +414,9 @@ final class CloudflareServiceTest extends PublicTestCase
         $fallbackIpRanges  = $this->configureFallbackIpRanges($version);
         $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
         );
-        $cloudflareService->method('curlGet')
-            ->willThrowException(new RuntimeException('Unable to fetch'));
+        Http::fake(['*' => Http::failedConnection(self::TIMED_OUT)]);
 
         // Act
         $ipRanges = $cloudflareService->$method(false);
@@ -458,11 +448,9 @@ final class CloudflareServiceTest extends PublicTestCase
         $this->cache       = [$cacheKey => ['value' => $cachedValue, 'ttl' => null]];
         $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
         );
-        $cloudflareService->method('curlGet')
-            ->willReturn("173.245.48.0/20\n");
+        Http::fake(['*' => Http::response("173.245.48.0/20\n")]);
 
         // Act
         try {
@@ -496,19 +484,18 @@ final class CloudflareServiceTest extends PublicTestCase
     {
         // Arrange
         $this->cache       = ['cloudflare:ip-ranges:v4' => ['value' => ['198.41.128.0/17'], 'ttl' => 86400]];
-        $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
+        $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
         );
 
-        // Assert
-        $cloudflareService->expects($this->never())->method('curlGet');
+        Http::fake();
 
         // Act
         $ipRanges = $cloudflareService->getIpRangesV4();
 
         // Assert
+        Http::assertNothingSent();
         $this->assertSame(['198.41.128.0/17'], $ipRanges);
     }
 
@@ -523,15 +510,13 @@ final class CloudflareServiceTest extends PublicTestCase
         $duringFetch       = null;
         $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
         );
-        $cloudflareService->method('curlGet')
-            ->willReturnCallback(function () use (&$duringFetch): string {
-                $duringFetch = $this->cache;
+        Http::fake(['*' => function () use (&$duringFetch): PromiseInterface {
+            $duringFetch = $this->cache;
 
-                return "173.245.48.0/20\n";
-            });
+            return Http::response("173.245.48.0/20\n");
+        }]);
 
         // Act
         $ipRanges = $cloudflareService->getIpRangesV4();
@@ -555,20 +540,19 @@ final class CloudflareServiceTest extends PublicTestCase
         $cacheService->method('get')->willReturn(null);
         $cacheService->method('set')->willThrowException(new RedisException('Connection refused'));
 
-        $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
+        $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $cacheService,
             log: $log,
         );
 
-        // Assert
-        $cloudflareService->expects($this->never())->method('curlGet');
+        Http::fake();
 
         // Act
         $ipRanges = $cloudflareService->getIpRangesV4();
 
         // Assert
+        Http::assertNothingSent();
         $this->assertSame($fallbackIpRanges, $ipRanges);
         $this->assertSame(['getIpRangesCacheFailed'], $events->names());
     }
@@ -577,25 +561,25 @@ final class CloudflareServiceTest extends PublicTestCase
      * @throws Exception
      */
     #[Test]
-    public function getIpRangesV4_givenRequest_treatsAnErrorStatusAsAFailedFetch(): void
+    public function getIpRangesV4_givenErrorStatus_returnsConfiguredRangesWhateverTheBodyHolds(): void
     {
         // Arrange
-        $cloudflareService = ServiceFixtures::getCloudflareServiceMock(
+        $fallbackIpRanges  = $this->configureFallbackIpRanges('v4');
+        $log               = LoggingFixtures::createCloudflareServiceLogging($this);
+        $events            = LoggingFixtures::recordEvents($log);
+        $cloudflareService = ServiceFixtures::getCloudflareServiceStub(
             testCase: $this,
-            methodsToMock: ['curlGet'],
             cacheService: $this->cacheService,
+            log: $log,
         );
-
-        // Assert
-        $cloudflareService->expects($this->once())
-            ->method('curlGet')
-            ->with($this->anything(), $this->callback(
-                static fn(array $options): bool => ($options[CURLOPT_FAILONERROR] ?? null) === true,
-            ))
-            ->willReturn($this->getResponse('ipsv4'));
+        Http::fake(['*' => Http::response($this->getResponse('ipsv4'), 503)]);
 
         // Act
-        $cloudflareService->getIpRangesV4(false);
+        $ipRanges = $cloudflareService->getIpRangesV4(false);
+
+        // Assert
+        $this->assertSame($fallbackIpRanges, $ipRanges);
+        $this->assertSame(['getIpRangesFetchFailed'], $events->names());
     }
 
     #[Test]

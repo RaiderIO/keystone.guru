@@ -4,23 +4,23 @@ namespace App\Service\Cloudflare;
 
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Cloudflare\Logging\CloudflareServiceLoggingInterface;
-use App\Service\Traits\Curl;
+use App\Service\Traits\SendsHttpRequests;
+use Illuminate\Http\Client\HttpClientException;
 use Psr\SimpleCache\InvalidArgumentException;
 use RedisException;
-use RuntimeException;
 
 /**
  * https://www.cloudflare.com/ips/
  */
 class CloudflareService implements CloudflareServiceInterface
 {
-    use Curl;
+    use SendsHttpRequests;
 
     private const string CLOUDFLARE_BASE_URL = 'https://cloudflare.com';
 
     /**
      * getIpRanges() runs inline in TrustProxies on every production request on a cache miss, so this
-     * fetch must fail fast rather than sit on the Curl trait's 120s default and pile up requests (#3914).
+     * fetch must fail fast rather than pile up requests.
      */
     private const int FETCH_TIMEOUT_SECONDS = 5;
 
@@ -123,13 +123,12 @@ class CloudflareService implements CloudflareServiceInterface
     private function fetchIpRanges(string $url, int $addressFamily): array
     {
         try {
-            $response = $this->curlGet($url, [
-                CURLOPT_CONNECTTIMEOUT => self::FETCH_TIMEOUT_SECONDS,
-                CURLOPT_TIMEOUT        => self::FETCH_TIMEOUT_SECONDS,
-                // An error status has no body then, which curlGet() throws on
-                CURLOPT_FAILONERROR => true,
-            ]);
-        } catch (RuntimeException $e) {
+            $response = $this->http()
+                ->timeout(self::FETCH_TIMEOUT_SECONDS)
+                ->get($url)
+                ->throw()
+                ->body();
+        } catch (HttpClientException $e) {
             $this->log->getIpRangesFetchFailed(url: $url, e: $e);
 
             return [];
