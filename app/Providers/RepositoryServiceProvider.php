@@ -84,6 +84,7 @@ use App\Repositories\Database\MapObjectToAwakenedObeliskLinkRepository;
 use App\Repositories\Database\Mapping\MappingChangeLogRepository;
 use App\Repositories\Database\Mapping\MappingCommitLogRepository;
 use App\Repositories\Database\Mapping\MappingVersionRepository;
+use App\Repositories\Database\MapTextRepository;
 use App\Repositories\Database\MDTAddonVersionRepository;
 use App\Repositories\Database\MDTImportRepository;
 use App\Repositories\Database\Metrics\MetricAggregationRepository;
@@ -238,6 +239,7 @@ use App\Repositories\Interfaces\MapObjectToAwakenedObeliskLinkRepositoryInterfac
 use App\Repositories\Interfaces\Mapping\MappingChangeLogRepositoryInterface;
 use App\Repositories\Interfaces\Mapping\MappingCommitLogRepositoryInterface;
 use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
+use App\Repositories\Interfaces\MapTextRepositoryInterface;
 use App\Repositories\Interfaces\MDTAddonVersionRepositoryInterface;
 use App\Repositories\Interfaces\MDTImportRepositoryInterface;
 use App\Repositories\Interfaces\Metrics\MetricAggregationRepositoryInterface;
@@ -503,6 +505,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(PageViewCountRepositoryInterface::class, PageViewCountRepository::class);
         $this->app->bind(PageViewRepositoryInterface::class, PageViewRepository::class);
         $this->app->bind(PathRepositoryInterface::class, PathRepository::class);
+        $this->app->bind(MapTextRepositoryInterface::class, MapTextRepository::class);
         $this->app->bind(PolygonRepositoryInterface::class, PolygonRepository::class);
         $this->app->bind(PolylineRepositoryInterface::class, PolylineRepository::class);
         $this->app->bind(PublishedStateRepositoryInterface::class, PublishedStateRepository::class);

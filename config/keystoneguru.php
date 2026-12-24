@@ -267,6 +267,7 @@ return [
         'paths'      => 150,
         'arrows'     => 50,
         'polygons'   => 50,
+        'map_texts'  => 50,
         'map_icons'  => 150,
     ],
 

@@ -88,6 +88,11 @@ return [
             'unable_to_delete_polygon' => 'Unable to delete polygon',
         ],
     ],
+    'map_text' => [
+        'error' => [
+            'unable_to_delete_map_text' => 'Unable to delete text',
+        ],
+    ],
     'compendium' => [
         'flash' => [
             'unavailable_for_game_version' => 'The Compendium is not available for this game version yet.',
