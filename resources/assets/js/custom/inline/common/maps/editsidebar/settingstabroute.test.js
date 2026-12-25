@@ -172,6 +172,72 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
         return sent;
     }
 
+    describe('the affixes', () => {
+        const previousAffixGlobals = {};
+
+        beforeEach(() => {
+            previousAffixGlobals.showErrorNotification = globalThis.showErrorNotification;
+            globalThis.showErrorNotification = vi.fn();
+            globalThis.$.fn.rangeSlider = function () {
+                return this;
+            };
+        });
+
+        afterEach(() => {
+            Object.assign(globalThis, previousAffixGlobals);
+        });
+
+        /**
+         * @param {boolean} hasAffix
+         * @param {number} clicks On the row of the affix group; each toggles it, as common/group/affixes does.
+         * @returns {Object|null} What a save sends, null when it sends nothing.
+         */
+        function sentAfterClicks(hasAffix, clicks) {
+            document.body.insertAdjacentHTML('beforeend', `
+                <select id="${SETTINGS}route_select_affixes" multiple><option value="100" ${hasAffix ? 'selected' : ''}></option></select>
+                <div id="${SETTINGS}route_select_affixes_list_custom"><div class="affix_list_row"></div></div>`);
+            const option = document.querySelector(`#${SETTINGS}route_select_affixes option`);
+            const row = document.querySelector('.affix_list_row');
+            row.addEventListener('click', () => {
+                option.selected = !option.selected;
+            });
+            let sent = null;
+            globalThis.$.ajax = (options) => {
+                sent = options.data;
+            };
+            const tab = new SettingsTabRoute(buildOptions());
+            tab.activate();
+            for (let i = 0; i < clicks; i++) {
+                row.click();
+            }
+
+            tab._saveRouteSettings();
+
+            return sent;
+        }
+
+        test('_saveRouteSettings_givenTheLastAffixTakenAway_asksForOneAndSavesNothing', () => {
+            // Act
+            const sent = sentAfterClicks(true, 1);
+
+            // Assert
+            expect(sent).toBeNull();
+            expect(globalThis.showErrorNotification).toHaveBeenCalledExactlyOnceWith(lang.get('js.affixes_required'));
+        });
+
+        test.each([
+            ['AnAffixPickedAgain', true, 2, ['100']],
+            ['ARouteWithoutAffixesLeftAlone', false, 0, []],
+        ])('_saveRouteSettings_given%s_saves', (label, hasAffix, clicks, expected) => {
+            // Act
+            const sent = sentAfterClicks(hasAffix, clicks);
+
+            // Assert
+            expect(sent?.route_select_affixes).toEqual(expected);
+            expect(globalThis.showErrorNotification).not.toHaveBeenCalled();
+        });
+    });
+
     describe('the team', () => {
         const TEAMS = `<select id="${SETTINGS}team_id_select"><option value="-1" selected></option><option value="5"></option></select>`;
 

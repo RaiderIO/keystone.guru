@@ -52,6 +52,7 @@ export class SettingsTabRoute extends SettingsTab {
 
         this.partyChangedByUser = false;
         this.teamChangedByUser = false;
+        this.affixesChangedByUser = false;
     }
 
     activate() {
@@ -93,6 +94,10 @@ export class SettingsTabRoute extends SettingsTab {
                 }
             });
 
+            $(`${this.options.affixesSelector}_list_custom`).on('click', '.affix_list_row', () => {
+                this.affixesChangedByUser = true;
+            });
+
             // Save settings in the modal
             $(this.options.saveSelector).unbind('click').bind('click', this._saveRouteSettings.bind(this));
         }
@@ -124,6 +129,13 @@ export class SettingsTabRoute extends SettingsTab {
             return;
         }
 
+        let affixes = /** @type {string[]|undefined} */ ($(this.options.affixesSelector).val());
+        // jQuery leaves an empty list out, so the server would keep the affixes that were just taken away
+        if (this.affixesChangedByUser && affixes?.length === 0) {
+            showErrorNotification(lang.get('js.affixes_required'));
+            return;
+        }
+
         let attributes = /** @type {string[]|undefined} */ ($(this.options.attributesSelector).val());
 
         /** @type {Object<string, any>} */
@@ -139,7 +151,7 @@ export class SettingsTabRoute extends SettingsTab {
             dungeon_difficulty: $(this.options.dungeonDifficultySelector).val() || undefined,
             unlisted: 0,
             demo: $(this.options.demoSelector).is(':checked') && isUserAdmin ? 1 : 0,
-            route_select_affixes: $(this.options.affixesSelector).val(),
+            route_select_affixes: affixes,
             _method: 'PATCH',
             // Left out, the server keeps the team the route is on
             ...(this.teamChangedByUser ? {team_id: $(this.options.teamSelector).val()} : {}),
