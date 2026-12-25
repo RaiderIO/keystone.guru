@@ -66,5 +66,9 @@ interface ThumbnailServiceLoggingInterface extends EventStructuredLoggingInterfa
 
     public function doCreateThumbnailErrorWillRetry(string $errors, string $previewUrl, string $variant, int $renderDurationMs): void;
 
+    public function doCreateThumbnailProcessTimedOut(string $errors, string $previewUrl, string $variant, int $renderDurationMs): void;
+
+    public function doCreateThumbnailProcessTimedOutWillRetry(string $errors, string $previewUrl, string $variant, int $renderDurationMs): void;
+
     public function doCreateThumbnailRecoveredAfterReload(string $errors, string $previewUrl, string $variant, int $renderDurationMs): void;
 }

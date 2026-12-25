@@ -23,9 +23,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
+use Symfony\Component\Process\Process;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
+use Tests\Unit\App\Service\DungeonRoute\Logging\TestableThumbnailServiceLogging;
 use Throwable;
 
 #[Group('ThumbnailService')]
@@ -435,6 +438,94 @@ final class ThumbnailServiceTest extends PublicTestCase
             'failed with attempts remaining'   => [false, false, 'Page load 3 of 3 failed', 'doCreateThumbnailErrorWillRetry', false],
             'succeeded after a reload'         => [true, true, 'Page load 1 of 3 failed', 'doCreateThumbnailRecoveredAfterReload', true],
             'succeeded on the first page load' => [true, false, '', null, true],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('createThumbnail_givenRenderProcessTimesOut_returnsNullAndLogsPartialErrorOutput_dataProvider')]
+    public function createThumbnail_givenRenderProcessTimesOut_returnsNullAndLogsPartialErrorOutput(
+        bool   $isFinalAttempt,
+        string $expectedEvent,
+        string $expectedLevel,
+    ): void {
+        // Arrange
+        $secret         = 'not-the-real-preview-secret';
+        $originalSecret = config('keystoneguru.thumbnail.preview_secret');
+        config([
+            'keystoneguru.thumbnail.preview_secret' => $secret,
+            'app.log_level'                         => 'debug',
+        ]);
+
+        $logged     = [];
+        $logManager = LoggingFixtures::createLogManager($this);
+        $logManager->expects($this->atLeastOnce())
+            ->method('log')
+            ->willReturnCallback(function (string $level, string $message, array $context = []) use (&$logged): void {
+                $logged[] = ['level' => $level, 'message' => $message, 'context' => $context];
+            });
+
+        $service = new class(
+            $this->createStubPublic(DungeonRouteRepositoryInterface::class),
+            app()->make(DungeonRouteThumbnailRepositoryInterface::class),
+            new TestableThumbnailServiceLogging($logManager),
+            $this->buildThumbnailGenerationToggleService(false),
+        ) extends ThumbnailService {
+            #[\Override]
+            protected function createRenderProcess(
+                string $previewUrl,
+                string $targetFile,
+                int    $viewportWidth,
+                int    $viewportHeight,
+            ): Process {
+                // $0 is the preview URL
+                return new Process(
+                    ['sh', '-c', 'echo "Page load 1 of 3 failed for $0: Navigation timeout" >&2; exec sleep 30', $previewUrl],
+                    timeout: 1,
+                );
+            }
+        };
+
+        $dungeon      = $this->getDungeonWithNonFacadeFloor();
+        $dungeonRoute = DungeonRoute::factory()->create([
+            'dungeon_id'         => $dungeon->id,
+            'mapping_version_id' => $dungeon->getCurrentMappingVersionOrFail()->id,
+        ]);
+
+        try {
+            // Act
+            $result = $service->createThumbnail($dungeonRoute, 1, isFinalAttempt: $isFinalAttempt);
+
+            // Assert
+            $this->assertNull($result);
+
+            $problems = array_values(array_filter(
+                $logged,
+                static fn(array $line): bool => in_array($line['level'], ['WARNING', 'ERROR'], true),
+            ));
+            $this->assertCount(1, $problems);
+            $this->assertStringEndsWith(sprintf('::%s', $expectedEvent), $problems[0]['message']);
+            $this->assertSame($expectedLevel, $problems[0]['level']);
+            $this->assertStringContainsString('Page load 1 of 3 failed for http', $problems[0]['context']['errors']);
+            $this->assertStringContainsString(': Navigation timeout', $problems[0]['context']['errors']);
+            $this->assertStringContainsString('/preview/1', $problems[0]['context']['previewUrl']);
+            $this->assertGreaterThanOrEqual(1000, $problems[0]['context']['renderDurationMs']);
+            $this->assertStringNotContainsString($secret, (string)json_encode($logged));
+        } catch (ProcessTimedOutException) {
+            $this->fail('A timed-out render must be a failed attempt, not an exception');
+        } finally {
+            config(['keystoneguru.thumbnail.preview_secret' => $originalSecret]);
+            $dungeonRoute->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{bool, string, string}>
+     */
+    public static function createThumbnail_givenRenderProcessTimesOut_returnsNullAndLogsPartialErrorOutput_dataProvider(): array
+    {
+        return [
+            'final attempt'              => [true, 'doCreateThumbnailProcessTimedOut', 'ERROR'],
+            'failed, attempts remaining' => [false, 'doCreateThumbnailProcessTimedOutWillRetry', 'WARNING'],
         ];
     }
 

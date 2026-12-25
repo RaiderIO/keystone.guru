@@ -154,8 +154,32 @@ final class ThumbnailServiceLoggingTest extends PublicTestCase
     {
         return [
             'failed with attempts remaining' => ['doCreateThumbnailErrorWillRetry'],
+            'timed out, attempts remaining'  => ['doCreateThumbnailProcessTimedOutWillRetry'],
             'recovered after a reload'       => ['doCreateThumbnailRecoveredAfterReload'],
         ];
+    }
+
+    #[Test]
+    public function doCreateThumbnailBlankImageRejected_givenPreviewUrlWithSecret_logsPreviewUrlWithoutSecretParameter(): void
+    {
+        // Arrange
+        config(['app.log_level' => 'debug', 'app.type' => 'local']);
+
+        $logger = LoggingFixtures::createLogManager($this);
+        $log    = new TestableThumbnailServiceLogging($logger);
+
+        $logger
+            ->expects($this->once())
+            ->method('log')
+            ->willReturnCallback(function (string $level, string $message, array $context = []): void {
+                self::assertSame('http://nginx/preview/4?z=1', $context['previewUrl']);
+            });
+
+        // Act
+        $log->doCreateThumbnailBlankImageRejected('/tmp/file.png', sprintf('http://nginx/preview/4?secret=%s&z=1', self::SECRET), 'standard');
+
+        // Assert
+        // Already checked in the callback
     }
 
     #[Test]

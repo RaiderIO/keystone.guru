@@ -26,6 +26,7 @@ use Intervention\Image\ImageManager;
 use Random\RandomException;
 use RuntimeException;
 use Storage;
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
 use Throwable;
 
@@ -116,6 +117,31 @@ class ThumbnailService implements ThumbnailServiceInterface
         }
     }
 
+    protected function createRenderProcess(
+        string $previewUrl,
+        string $targetFile,
+        int    $viewportWidth,
+        int    $viewportHeight,
+    ): Process {
+        // puppeteer chromium-browser
+        $process = new Process([
+            'node',
+            // Script to execute
+            resource_path('assets/puppeteer/route_thumbnail.js'),
+            // First argument; where to navigate
+            $previewUrl,
+            // Second argument; where to save the resulting image
+            $targetFile,
+            (string)$viewportWidth,
+            (string)$viewportHeight,
+        ]);
+
+        // Well inside the thumbnail queue worker's own job timeout.
+        $process->setTimeout(self::RENDER_PROCESS_TIMEOUT_SECONDS);
+
+        return $process;
+    }
+
     private function doCreateThumbnail(
         DungeonRoute                 $dungeonRoute,
         int                          $floorIndex,
@@ -177,28 +203,31 @@ class ThumbnailService implements ThumbnailServiceInterface
 
             $previewUrl = $this->getPreviewUrl($dungeonRoute, $floorIndex, $zoomLevel, $variant);
 
-            // puppeteer chromium-browser
-            $process = new Process([
-                'node',
-                // Script to execute
-                resource_path('assets/puppeteer/route_thumbnail.js'),
-                // First argument; where to navigate
-                $previewUrl,
-                // Second argument; where to save the resulting image
-                $tmpFile,
-                $viewportWidth,
-                $viewportHeight,
-            ]);
-
-            // Up to three page loads of at most 17 seconds each (see route_thumbnail.js), well inside the
-            // thumbnail queue worker's own job timeout.
-            $process->setTimeout(self::RENDER_PROCESS_TIMEOUT_SECONDS);
+            $process = $this->createRenderProcess($previewUrl, $tmpFile, $viewportWidth, $viewportHeight);
 
             $this->log->doCreateThumbnailProcessStart($process->getCommandLine());
 
+            $hasTimedOut     = false;
             $renderStartedAt = microtime(true);
-            $process->run();
+
+            try {
+                $process->run();
+            } catch (ProcessTimedOutException) {
+                $hasTimedOut = true;
+            }
             $renderDurationMs = (int)round((microtime(true) - $renderStartedAt) * 1000);
+
+            if ($hasTimedOut) {
+                $this->logRenderProcessTimedOut(
+                    $isFinalAttempt,
+                    $process->getErrorOutput(),
+                    $previewUrl,
+                    $variant,
+                    $renderDurationMs,
+                );
+
+                return null;
+            }
 
             if (!$this->logRenderProcessOutcome(
                 $process->isSuccessful(),
@@ -323,6 +352,24 @@ class ThumbnailService implements ThumbnailServiceInterface
         }
 
         return true;
+    }
+
+    /**
+     * A render that had to be killed is a failed attempt, so the caller's retries apply. $errors is whatever the script
+     * wrote to stderr before that.
+     */
+    private function logRenderProcessTimedOut(
+        bool                         $isFinalAttempt,
+        string                       $errors,
+        string                       $previewUrl,
+        DungeonRouteThumbnailVariant $variant,
+        int                          $renderDurationMs,
+    ): void {
+        if ($isFinalAttempt) {
+            $this->log->doCreateThumbnailProcessTimedOut($errors, $previewUrl, $variant->value, $renderDurationMs);
+        } else {
+            $this->log->doCreateThumbnailProcessTimedOutWillRetry($errors, $previewUrl, $variant->value, $renderDurationMs);
+        }
     }
 
     /**
