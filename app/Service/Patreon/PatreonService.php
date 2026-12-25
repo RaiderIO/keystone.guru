@@ -13,6 +13,7 @@ use App\Service\Patreon\Dtos\ApplyPaidBenefitsForMemberResult;
 use App\Service\Patreon\Dtos\LinkToUserIdResult;
 use App\Service\Patreon\Dtos\PatreonCampaignMembers;
 use App\Service\Patreon\Dtos\PatreonMemberSyncPlan;
+use App\Service\Patreon\Dtos\PatreonPagedResponse;
 use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
 use Exception;
 use Illuminate\Support\Carbon;
@@ -25,6 +26,9 @@ class PatreonService implements PatreonServiceInterface
     private ?User $cachedAdminUser = null;
 
     private bool $adminTokenRefreshFailed = false;
+
+    /** The campaign's tiers and benefits come in one answer, which both loadCampaignBenefits() and loadCampaignTiers() read. */
+    private ?PatreonPagedResponse $cachedTiersAndBenefits = null;
 
     public function __construct(
         private readonly PatreonApiServiceInterface            $patreonApiService,
@@ -57,7 +61,7 @@ class PatreonService implements PatreonServiceInterface
             $this->log->loadCampaignBenefitsStart();
 
             // Fetch the tiers and benefits of a campaign
-            $pagedResponse            = $this->patreonApiService->getCampaignTiersAndBenefits($this->getAdminAccessToken($adminUser));
+            $pagedResponse            = $this->getCampaignTiersAndBenefits($adminUser);
             $tiersAndBenefitsResponse = $pagedResponse->response;
             $requestFailed            = $pagedResponse->requestFailed;
             if (isset($tiersAndBenefitsResponse['errors'])) {
@@ -84,14 +88,10 @@ class PatreonService implements PatreonServiceInterface
     }
 
     /**
-     * @param-out bool $requestFailed Whether Patreon refused the campaign request, as opposed to an answer that makes no sense
-     *
      * @return array<int, array<string, mixed>>|null
      */
-    public function loadCampaignTiers(?bool &$requestFailed = null): ?array
+    public function loadCampaignTiers(): ?array
     {
-        $requestFailed = false;
-
         if (($adminUser = $this->loadAdminUser()) === null) {
             $this->log->loadCampaignTiersAdminUserNull();
 
@@ -102,9 +102,8 @@ class PatreonService implements PatreonServiceInterface
             $this->log->loadCampaignTiersStart();
 
             // Fetch the tiers and benefits of a campaign
-            $pagedResponse            = $this->patreonApiService->getCampaignTiersAndBenefits($this->getAdminAccessToken($adminUser));
+            $pagedResponse            = $this->getCampaignTiersAndBenefits($adminUser);
             $tiersAndBenefitsResponse = $pagedResponse->response;
-            $requestFailed            = $pagedResponse->requestFailed;
             if (isset($tiersAndBenefitsResponse['errors'])) {
                 $this->log->loadCampaignTiersRetrieveTiersAndBenefitsErrors(errors: $tiersAndBenefitsResponse['errors']);
 
@@ -439,7 +438,6 @@ class PatreonService implements PatreonServiceInterface
                         $member                   = $this->findCampaignMember($identityResponseIncluded);
 
                         // Before the link is created, so a campaign that did not load leaves an existing link as it was.
-                        // Stops at the first request that fails: a second timeout would outlast the web request
                         if ($member !== null) {
                             $campaignBenefits = $this->loadCampaignBenefits($benefitsRequestFailed);
                             if ($benefitsRequestFailed) {
@@ -447,10 +445,7 @@ class PatreonService implements PatreonServiceInterface
                             }
                             $campaignBenefits ?? throw new RuntimeException('Unable to load the Patreon campaign benefits');
 
-                            $campaignTiers = $this->loadCampaignTiers($tiersRequestFailed);
-                            if ($tiersRequestFailed) {
-                                return $result = LinkToUserIdResult::PatreonErrorOccurred;
-                            }
+                            $campaignTiers = $this->loadCampaignTiers();
                             $campaignTiers ?? throw new RuntimeException('Unable to load the Patreon campaign tiers');
                         }
 
@@ -629,6 +624,20 @@ class PatreonService implements PatreonServiceInterface
                 'revoked_at'         => Carbon::now(),
                 'revoked_by_user_id' => $revokedBy->id,
             ]);
+    }
+
+    private function getCampaignTiersAndBenefits(User $adminUser): PatreonPagedResponse
+    {
+        if ($this->cachedTiersAndBenefits !== null) {
+            return $this->cachedTiersAndBenefits;
+        }
+
+        $pagedResponse = $this->patreonApiService->getCampaignTiersAndBenefits($this->getAdminAccessToken($adminUser));
+        if (!$pagedResponse->hasErrors()) {
+            $this->cachedTiersAndBenefits = $pagedResponse;
+        }
+
+        return $pagedResponse;
     }
 
     /**
