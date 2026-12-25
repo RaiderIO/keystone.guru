@@ -131,7 +131,14 @@ final class OverTierCheckExtension implements ChildProcessExtension
      */
     private static function statesItsReason(string $className, string $methodName): bool
     {
-        return new ReflectionMethod($className, $methodName)->getAttributes(NeedsFullApplication::class) !== []
-            || new ReflectionClass($className)->getAttributes(NeedsFullApplication::class) !== [];
+        foreach ([new ReflectionMethod($className, $methodName), new ReflectionClass($className)] as $declaration) {
+            foreach ($declaration->getAttributes(NeedsFullApplication::class) as $attribute) {
+                if (trim($attribute->newInstance()->reason) !== '') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }

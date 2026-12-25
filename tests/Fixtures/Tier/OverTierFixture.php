@@ -64,6 +64,14 @@ final class OverTierFixture extends TestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
+    #[NeedsFullApplication(' ')]
+    public function statesAnEmptyReason(): void
+    {
+        $this->assertSame('testing', config('app.env'));
+    }
+
+    #[Test]
     public function declaresNothing(): void
     {
         $this->assertSame('testing', config('app.env'));
