@@ -31,6 +31,9 @@ $user = Auth::user();
         <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
            data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
             <span class="navbar_user_name">@include('common.user.name', ['user' => $user, 'showRaiderIOStaffImage' => false])</span>
+            @if($isUserAdmin && $numDuplicateSpellCandidates > 0)
+                <span class="badge text-bg-warning rounded-pill">{{ $numDuplicateSpellCandidates }}</span>
+            @endif
         </a>
         <div class="dropdown-menu dropdown-menu-end text-center text-xl-start" aria-labelledby="navbarDropdown">
             <a class="dropdown-item" href="{{ route('profile.routes') }}">
@@ -99,6 +102,12 @@ $user = Auth::user();
                    href="{{ route('admin.userreports') }}">{{__('view_common.layout.nav.user.view_user_reports') }}
                     @if($numUserReports > 0)
                         <span class="badge text-bg-warning rounded-pill">{{ $numUserReports }}</span>
+                    @endif
+                </a>
+                <a class="dropdown-item"
+                   href="{{ route('admin.tools.npc.duplicatespells') }}">{{__('view_common.layout.nav.user.view_duplicate_spells') }}
+                    @if($numDuplicateSpellCandidates > 0)
+                        <span class="badge text-bg-warning rounded-pill">{{ $numDuplicateSpellCandidates }}</span>
                     @endif
                 </a>
             @endif

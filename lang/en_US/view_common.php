@@ -466,6 +466,7 @@ return [
                 'view_notifications'         => 'Send notification',
                 'view_dungeonroutes'         => 'Manage dungeon routes',
                 'view_user_reports'          => 'User reports',
+                'view_duplicate_spells'      => 'Duplicate NPC spells',
                 'my_routes'                  => 'My routes',
                 'my_favorites'               => 'My favorites',
                 'my_tags'                    => 'My tags',

@@ -69,6 +69,36 @@ final class AjaxSpellControllerTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function update_givenHiddenOnMap_recordsThatAnAdminChose(): void
+    {
+        // Arrange
+        $spell = $this->createSpell(['hidden_on_map' => true]);
+
+        // Act
+        $response = $this->put(sprintf('/ajax/admin/spell/%s', $spell->getRouteKey()), ['hidden_on_map' => 0]);
+
+        // Assert
+        $response->assertOk();
+        $spell->refresh();
+        $this->assertFalse($spell->hidden_on_map);
+        $this->assertNotNull($spell->visibility_set_by_admin_at);
+    }
+
+    #[Test]
+    public function update_givenNoHiddenOnMap_recordsNoVisibilityChoice(): void
+    {
+        // Arrange
+        $spell = $this->createSpell(['dispel_type' => 'spelldispeltype.magic']);
+
+        // Act
+        $response = $this->put(sprintf('/ajax/admin/spell/%s', $spell->getRouteKey()), ['dispel_type' => 'spelldispeltype.curse']);
+
+        // Assert
+        $response->assertOk();
+        $this->assertNull($spell->refresh()->visibility_set_by_admin_at);
+    }
+
+    #[Test]
     public function update_givenNonAdmin_returnsForbiddenAndKeepsTheSpell(): void
     {
         // Arrange

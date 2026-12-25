@@ -607,6 +607,8 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::get('/npc/manage-spell-visibility/{dungeon?}', [AdminToolsNpcController::class, 'manageSpellVisibility'])->name('admin.tools.npc.managespellvisibility');
                 Route::post('/npc/manage-spell-visibility/submit', [AdminToolsNpcController::class, 'manageSpellVisibilitySubmit'])->name('admin.tools.npc.managespellvisibility.submit');
 
+                Route::get('/npc/duplicate-spells', [AdminToolsNpcController::class, 'duplicateSpells'])->name('admin.tools.npc.duplicatespells');
+
                 // Dungeonroute
                 Route::get('/dungeonroute', [AdminToolsDungeonRouteController::class, 'dungeonroute'])->name('admin.tools.dungeonroute.view');
                 Route::post('/dungeonroute', [AdminToolsDungeonRouteController::class, 'dungeonroutesubmit'])->name('admin.tools.dungeonroute.view.submit');

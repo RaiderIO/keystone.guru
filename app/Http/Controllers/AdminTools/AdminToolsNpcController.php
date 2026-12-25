@@ -4,6 +4,7 @@ namespace App\Http\Controllers\AdminTools;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Traits\ChangesMapping;
+use App\Logic\Spell\DuplicateSpells\DuplicateSpellGroup;
 use App\Models\Dungeon;
 use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClassification;
@@ -13,6 +14,7 @@ use App\Repositories\Interfaces\Npc\NpcDungeonRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\Mapping\MappingExportServiceInterface;
+use App\Service\Spell\DuplicateSpellServiceInterface;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -161,6 +163,19 @@ class AdminToolsNpcController extends Controller
         }
 
         return redirect()->route('admin.tools.npc.managespellvisibility', ['dungeon' => $dungeon]);
+    }
+
+    public function duplicateSpells(NpcRepositoryInterface $npcRepository, DuplicateSpellServiceInterface $duplicateSpellService): View
+    {
+        $groups     = $duplicateSpellService->getGroups();
+        $candidates = $groups->filter(static fn(DuplicateSpellGroup $group): bool => $group->isCandidate())->values();
+        $npcIds     = $candidates->flatMap(static fn(DuplicateSpellGroup $group): array => array_merge(...$group->npcIdsBySpellId))->unique();
+
+        return view('admin.tools.npc.duplicatespells', [
+            'candidates'   => $candidates,
+            'npcNamesById' => $npcRepository->getNamesById($npcIds->values()),
+            'numToHide'    => $groups->sum(static fn(DuplicateSpellGroup $group): int => count($group->keptIdByHiddenId)),
+        ]);
     }
 
     public function npcsShowMissingDisplayId(NpcRepositoryInterface $npcRepository): View

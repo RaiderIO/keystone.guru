@@ -379,6 +379,10 @@ Breadcrumbs::for('admin.tools.npc.managespellvisibility', static function (Gener
     $trail->parent('admin.tools.list');
     $trail->push(__('breadcrumbs.home.admin.tools.npc_manage_spell_visibility'), route('admin.tools.npc.managespellvisibility'));
 });
+Breadcrumbs::for('admin.tools.npc.duplicatespells', static function (Generator $trail) {
+    $trail->parent('admin.tools.list');
+    $trail->push(__('breadcrumbs.home.admin.tools.npc_duplicate_spells'), route('admin.tools.npc.duplicatespells'));
+});
 Breadcrumbs::for('admin.tools.wagogg.importingamecoordinates', static function (Generator $trail) {
     $trail->parent('admin.tools.list');
     $trail->push(__('breadcrumbs.home.admin.tools.wagogg_import_ingame_coordinates'), route('admin.tools.wagogg.import_ingame_coordinates'));

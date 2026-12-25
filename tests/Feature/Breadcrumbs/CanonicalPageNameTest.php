@@ -83,6 +83,7 @@ final class CanonicalPageNameTest extends PublicTestCase
             'admin.tools.enemyforces.recalculate'               => ['admin.tools.enemyforces.recalculate', 'view_admin.tools.enemyforces.recalculate.title', 'view_admin.tools.enemyforces.recalculate.header', null],
             'admin.tools.npc.showmissingdisplayid'              => ['admin.tools.npc.showmissingdisplayid', 'view_admin.tools.npcs.showmissingdisplayid.title', 'view_admin.tools.npcs.showmissingdisplayid.header', null],
             'admin.tools.npc.managespellvisibility'             => ['admin.tools.npc.managespellvisibility', 'view_admin.tools.npc.managespellvisibility.title', 'view_admin.tools.npc.managespellvisibility.header', null],
+            'admin.tools.npc.duplicatespells'                   => ['admin.tools.npc.duplicatespells', 'view_admin.tools.npc.duplicatespells.title', 'view_admin.tools.npc.duplicatespells.header', null],
             'admin.tools.npc.import'                            => ['admin.tools.npc.import', 'view_admin.tools.npc.import.title', 'view_admin.tools.npc.import.header', null],
         ];
     }
