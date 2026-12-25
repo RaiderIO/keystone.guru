@@ -905,7 +905,7 @@ final class BattleNetControllerTest extends PublicTestCase
         /** @var list<string> $queries */
         $queries = [];
         DB::listen(static function (QueryExecuted $query) use (&$queries): void {
-            if ($query->connection->transactionLevel() > 0 && preg_match('/`user_(battle_net_accounts|characters)`/', $query->sql) === 1) {
+            if ($query->connection->transactionLevel() > 0 && preg_match('/`user_(battle_net_accounts|characters|character_best_runs)`/', $query->sql) === 1) {
                 $queries[] = $query->sql;
             }
         });
@@ -914,11 +914,41 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->actingAs($user)->delete(route('profile.battlenet.unlink'));
 
         // Assert
-        $this->assertCount(4, $queries);
+        $this->assertCount(5, $queries);
         $this->assertMatchesRegularExpression('/^select .* from `user_battle_net_accounts` .* for update$/', $queries[0]);
         $this->assertMatchesRegularExpression('/^select .* from `user_characters` .* for update$/', $queries[1]);
-        $this->assertStringStartsWith('delete from `user_characters`', $queries[2]);
-        $this->assertStringStartsWith('delete from `user_battle_net_accounts`', $queries[3]);
+        $this->assertStringStartsWith('delete from `user_character_best_runs`', $queries[2]);
+        $this->assertStringStartsWith('delete from `user_characters`', $queries[3]);
+        $this->assertStringStartsWith('delete from `user_battle_net_accounts`', $queries[4]);
+    }
+
+    #[Test]
+    public function callback_givenACharacterThatIsGone_locksItBeforeDeletingItsRuns(): void
+    {
+        // Arrange
+        $user                 = $this->createUser();
+        $userBattleNetAccount = $this->createAccount($user, ['battle_net_account_id' => self::ACCOUNT_ID]);
+        $this->createCharacter($userBattleNetAccount, ['blizzard_character_id' => 2]);
+        $this->fakeCharacters([GameServerRegion::EUROPE => [$this->character(['id' => 1])]]);
+        /** @var list<string> $queries */
+        $queries = [];
+        DB::listen(static function (QueryExecuted $query) use (&$queries): void {
+            if ($query->connection->transactionLevel() > 0 && preg_match('/^(select .* for update$|delete from `user_character)/', $query->sql) === 1) {
+                $queries[] = $query->sql;
+            }
+        });
+
+        // Act
+        $this->linkAccount($user);
+
+        // Assert
+        $this->assertCount(5, $queries);
+        $this->assertMatchesRegularExpression('/^select .* from `user_battle_net_accounts` .* for update$/', $queries[0]);
+        $this->assertMatchesRegularExpression('/^select .* from `user_characters` .* for update$/', $queries[1]);
+        // The runs of renamed characters, none here
+        $this->assertStringStartsWith('delete from `user_character_best_runs`', $queries[2]);
+        $this->assertStringStartsWith('delete from `user_character_best_runs`', $queries[3]);
+        $this->assertStringStartsWith('delete from `user_characters`', $queries[4]);
     }
 
     #[Test]

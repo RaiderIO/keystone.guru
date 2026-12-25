@@ -334,7 +334,7 @@ final class UserTest extends PublicTestCase
         /** @var list<string> $queries */
         $queries = [];
         DB::listen(static function (QueryExecuted $query) use (&$queries): void {
-            if ($query->connection->transactionLevel() > 0 && preg_match('/`user_(battle_net_accounts|characters)`/', $query->sql) === 1) {
+            if ($query->connection->transactionLevel() > 0 && preg_match('/`user_(battle_net_accounts|characters|character_best_runs)`/', $query->sql) === 1) {
                 $queries[] = $query->sql;
             }
         });
@@ -347,7 +347,8 @@ final class UserTest extends PublicTestCase
             $this->assertNotSame([], $queries);
             $this->assertMatchesRegularExpression('/^select .* from `user_battle_net_accounts` .* for update$/', $queries[0]);
             $this->assertMatchesRegularExpression('/^select .* from `user_characters` .* for update$/', $queries[1]);
-            $this->assertStringStartsWith('delete from `user_characters`', $queries[2]);
+            $this->assertStringStartsWith('delete from `user_character_best_runs`', $queries[2]);
+            $this->assertStringStartsWith('delete from `user_characters`', $queries[3]);
         } finally {
             UserCharacter::query()->where('user_battle_net_account_id', $account->id)->delete();
             UserBattleNetAccount::query()->whereKey($account->id)->delete();

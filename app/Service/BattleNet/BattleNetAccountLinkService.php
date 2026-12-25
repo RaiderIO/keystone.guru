@@ -238,7 +238,9 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
             fn(UserCharacter $userCharacter): bool => $incompleteRegionIds->contains($userCharacter->game_server_region_id)
                 || $skippedKeys->has($this->getCharacterKey($userCharacter->getAttributes())),
         );
-        UserCharacter::deleteWithBestRuns(UserCharacter::query()->whereKey($gone->modelKeys()));
+        foreach ($gone as $userCharacter) {
+            $userCharacter->delete();
+        }
 
         if ($rows->isNotEmpty()) {
             UserCharacter::query()->upsert(

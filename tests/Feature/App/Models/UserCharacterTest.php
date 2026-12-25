@@ -8,6 +8,7 @@ use App\Models\Faction;
 use App\Models\GameServerRegion;
 use App\Models\UserBattleNetAccount;
 use App\Models\UserCharacter;
+use App\Models\UserCharacterBestRun;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -241,6 +242,34 @@ final class UserCharacterTest extends PublicTestCase
         } finally {
             $previousUser->delete();
             $newAccount->user->delete();
+        }
+    }
+
+    #[Test]
+    public function delete_givenBestRuns_deletesOnlyThoseOfTheCharacter(): void
+    {
+        // Arrange
+        $account        = UserBattleNetAccount::factory()->create();
+        $character      = UserCharacter::factory()->forAccount($account)->create();
+        $otherCharacter = UserCharacter::factory()->forAccount($account)->create();
+        $characterIds   = [$character->id, $otherCharacter->id];
+        foreach ($characterIds as $characterId) {
+            UserCharacterBestRun::factory()->create(['user_character_id' => $characterId]);
+        }
+
+        try {
+            // Act
+            $character->delete();
+
+            // Assert
+            $this->assertModelMissing($character);
+            $this->assertSame(
+                [$otherCharacter->id],
+                UserCharacterBestRun::query()->whereIn('user_character_id', $characterIds)->pluck('user_character_id')->all(),
+            );
+        } finally {
+            UserCharacterBestRun::query()->whereIn('user_character_id', $characterIds)->delete();
+            $account->user->delete();
         }
     }
 

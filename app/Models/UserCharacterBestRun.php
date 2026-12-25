@@ -12,8 +12,8 @@ use Illuminate\Support\Carbon;
 /**
  * The highest key a linked character completed within the time limit, per dungeon and season, as Raider.IO reports it.
  *
- * It has no user id on purpose: whose run it is follows from the character. Delete characters with
- * {@see UserCharacter::deleteWithBestRuns()}, as deleting them by query fires no model events.
+ * It has no user id on purpose: whose run it is follows from the character. The runs go when their character is deleted
+ * through the model; deleting characters by query fires no model events and leaves their runs behind.
  *
  * @property int    $id
  * @property int    $user_character_id

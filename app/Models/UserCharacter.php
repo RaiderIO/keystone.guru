@@ -4,14 +4,13 @@ namespace App\Models;
 
 use Database\Factories\UserCharacterFactory;
 use Eloquent;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
+use Override;
 
 /**
  * A World of Warcraft character on a user's linked Battle.net account. Private to its owner, unless the owner chose to
@@ -140,19 +139,15 @@ class UserCharacter extends Model
         return $this->hasMany(UserCharacterBestRun::class);
     }
 
-    /**
-     * Deletes every character of the query together with its best runs.
-     *
-     * @param Builder<UserCharacter>|HasMany<UserCharacter, covariant Model> $query
-     */
-    public static function deleteWithBestRuns(Builder|HasMany $query): void
+    #[Override]
+    protected static function boot(): void
     {
-        DB::transaction(static function () use ($query): void {
-            // Locked first: a refresh at the same moment would otherwise store runs for a character that is gone after this
-            $ids = $query->lockForUpdate()->pluck('id');
+        parent::boot();
 
-            UserCharacterBestRun::query()->whereIn('user_character_id', $ids)->delete();
-            UserCharacter::query()->whereKey($ids)->delete();
-        }, 3);
+        // Load the character with lockForUpdate(), in the transaction that deletes it: a refresh at the same moment would
+        // otherwise store runs between this and the character's own delete
+        static::deleting(static function (UserCharacter $userCharacter): void {
+            $userCharacter->bestRuns()->delete();
+        });
     }
 }
