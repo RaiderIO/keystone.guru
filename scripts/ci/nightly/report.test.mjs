@@ -33,13 +33,15 @@ function fakeGithub({runs = [GREEN, RED, NEXT], results = {}, verdicts = {}, prR
         failedStep: () => 'Run PHPUnit with coverage',
         commitsBetween: () => ({base: GREEN.sha, commits: [sha('a'), sha('b')], total: 2}),
         commit: commitSha => ({sha: commitSha, pr: {a: 11, b: 12}[commitSha[0]], headSha: `head-${commitSha[0]}`}),
-        pullRequestResults: headSha => {
+        pullRequestRun: headSha => {
             if (prResults[headSha] instanceof Error) {
                 throw prResults[headSha];
             }
 
-            return prResults[headSha] ?? null;
+            return prResults[headSha] === undefined ? null : {id: headSha, outcomes: prResults[headSha]};
         },
+        selectionOf: () => ({mode: 'selected', parents: ['head', 'base']}),
+        sourceAt: () => 'function foo_givenBar_returnsBaz() function bar()',
         // A night without results left none, or an empty file.
         nightlyResults: id => ({outcomes: results[id] ?? new Map(), complete: results[id] !== undefined}),
         nightlyVerdicts: id => verdicts[id] ?? null,
@@ -220,6 +222,64 @@ describe('report', () => {
 
         expect(rowOf(body, FOO)).toContain('never runs there');
         expect(body).toContain('Selection misses in 2026-12: 0 ');
+    });
+
+    it.each([
+        ['ran the whole suite', {selectionOf: () => ({mode: 'full', parents: ['head', 'base']})}, 'ran the whole suite'],
+        ['did not have the test yet', {sourceAt: ref => ref === sha('b') ? 'function foo_givenBar_returnsBaz()' : null}, 'did not exist there yet'],
+        ['left no readable log', {selectionOf: () => null}, 'unknown'],
+    ])('counts no selection miss when the pull request\'s run %s', (_, changes, text) => {
+        const github = fakeGithub({
+            results: {200: failed(FOO)},
+            verdicts: {200: {[FOO]: {kind: CULPRIT, to: sha('a'), head: sha('b')}}},
+            prResults: {'head-a': new Map()},
+        });
+
+        const {body} = night(Object.assign(github, changes), 200, 'failure');
+
+        expect(rowOf(body, FOO)).toContain(text);
+        expect(body).toContain('Selection misses in 2026-12: 0 ');
+    });
+
+    it('keeps the outcomes of a pull request whose log cannot be read', () => {
+        vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+        const github = fakeGithub({results: {200: failed(FOO, BAR)}, prResults: {'head-a': new Map([[BAR, PASSED]])}});
+        github.selectionOf = () => {
+            throw new Error('HTTP 410');
+        };
+
+        expect(rowOf(night(github, 200, 'failure').body, '`#11`')).toContain('| 1 | - | unknown: 2 |');
+    });
+
+    it('stops looking at pull requests after five minutes and still writes the issue', () => {
+        const github = fakeGithub({results: {200: failed(FOO)}, prResults: {'head-a': failed(FOO), 'head-b': failed(FOO)}});
+        const times = [0, 299_000, 301_000];
+
+        const {body} = night(github, 200, 'failure', {now: () => times.shift()});
+
+        expect(rowOf(body, '`#12`')).toContain('| - | 1 | - |');
+        expect(rowOf(body, '`#11`')).toContain('| unknown |');
+        expect(github.issues).toHaveLength(1);
+    });
+
+    it('lists a named test first, however many others fail', () => {
+        const others = Array.from({length: 40}, (_, index) => `Tests\\Feature\\A${index}Test::x`);
+        const github = fakeGithub({
+            results: {200: failed(FOO, ...others)}, verdicts: {200: {[FOO]: {kind: CULPRIT, to: sha('a'), head: sha('b')}}},
+        });
+
+        expect(night(github, 200, 'failure').body).toContain(`| 1 | \`${FOO}\` |`);
+    });
+
+    it('takes a selection miss back when its pull request is no longer named', () => {
+        const github = fakeGithub({
+            results: {200: failed(FOO), 300: failed(FOO)},
+            verdicts: {200: {[FOO]: {kind: CULPRIT, to: sha('a'), head: sha('b')}}, 300: {[FOO]: {kind: NOT_ALONE, to: sha('b'), head: sha('b')}}},
+            prResults: {'head-a': new Map()},
+        });
+
+        expect(night(github, 200, 'failure').body).toContain('Selection misses in 2026-12: 1 ');
+        expect(night(github, 300, 'failure').body).toContain('Selection misses in 2026-12: 0 ');
     });
 
     it('still writes the issue when a pull request\'s results cannot be read', () => {
@@ -460,9 +520,9 @@ describe('createGithub', () => {
             'actions/runs/9/artifacts': {artifacts: []},
         };
 
-        expect(createGithub('o/r', respond(responses)).pullRequestResults('abc')).toEqual(new Map());
+        expect(createGithub('o/r', respond(responses)).pullRequestRun('abc')).toEqual({id: 9, outcomes: new Map()});
         responses['actions/workflows/php-tests.yml/runs'].workflow_runs[0].conclusion = 'failure';
-        expect(createGithub('o/r', respond(responses)).pullRequestResults('abc')).toBeNull();
+        expect(createGithub('o/r', respond(responses)).pullRequestRun('abc')).toBeNull();
     });
 
     it.each([
@@ -492,7 +552,32 @@ describe('createGithub', () => {
         });
         const execute = args => args[0] === 'api' ? answer(args) : fs.writeFileSync(path.join(args.at(-1), 'phpunit-junit.xml'), '') ?? '';
 
-        expect(createGithub('o/r', execute).pullRequestResults('abc')).toBeNull();
+        expect(createGithub('o/r', execute).pullRequestRun('abc')).toBeNull();
+    });
+
+    // Lines of run 51493907235.
+    const LOG = `php-tests\tUNKNOWN STEP\t2026-12-24T02:43:13.5164567Z HEAD is now at 1c86a50 Merge ${sha('c')} into ${sha('d')}
+php-tests\tUNKNOWN STEP\t2026-12-24T02:43:15.5153365Z selected: 73 test file(s) execute, reference or read the changed files
+php-tests\tUNKNOWN STEP\t2026-12-24T02:50:00.0000000Z full: printed by a test`;
+
+    it.each([
+        ['a selection', LOG, {mode: 'selected', parents: [sha('c'), sha('d')]}],
+        ['a run that is no pull request\'s', '2026Z HEAD is now at 1c86a50 #1 Merge it\n2026Z full: a workflow_dispatch run', {mode: 'full', parents: []}],
+        ['a run that stopped before it', '2026Z HEAD is now at 1c86a50', null],
+    ])('reads the log of %s', (_, log, selection) => {
+        expect(createGithub('o/r', () => log).selectionOf(9)).toEqual(selection);
+    });
+
+    it('tells a file that is not there from one it could not read', () => {
+        const failWith = stderr => () => {
+            throw Object.assign(new Error('gh failed'), {stderr});
+        };
+
+        expect(createGithub('o/r', () => JSON.stringify({content: 'PD9waHA='})).sourceAt('abc', 'a.php')).toBe('<?php');
+        const missing = () => createGithub('o/r', failWith('gh: Not Found (HTTP 404)')).sourceAt('abc', 'a.php');
+        expect(missing).not.toThrow();
+        expect(missing()).toBeNull();
+        expect(() => createGithub('o/r', failWith('HTTP 502')).sourceAt('abc', 'a.php')).toThrow('gh failed');
     });
 
     it('writes an issue once, whatever happens to the response', () => {

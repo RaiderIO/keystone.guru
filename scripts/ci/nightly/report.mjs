@@ -9,14 +9,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {testClassToFile} from '../select-php-tests.mjs';
+import {classifyRun} from './evidence.mjs';
 import {createGithub} from './github.mjs';
 import {
-    changeComment, currentIssue, currentVerdicts, ISSUE_MARKER, ISSUE_TITLE, lastPassedAt, planSearch, readState, renderIssue, selectionMisses,
+    changeComment, currentIssue, currentVerdicts, ISSUE_MARKER, ISSUE_TITLE, lastPassedAt, MAX_LISTED_TESTS, planSearch, readState, renderIssue, selectionMisses,
     selectionMissLine,
 } from './issue.mjs';
 import {failingTests} from './junit.mjs';
 
 const MAX_PULL_REQUEST_RUNS = 60;
+// The issue has to be written within the job's 10 minutes, whatever is known by then.
+const MAX_EVIDENCE_MINUTES = 5;
 
 /**
  * The commits a failing test can have broken on, and per test where to start.
@@ -62,7 +65,7 @@ export function plan({github, runId}) {
 /**
  * @returns {{action: string, body: ?string, comment: ?string, summary: string}}
  */
-export function report({github, runId, conclusion, dryRun, isNightlyOnly, repositoryUrl}) {
+export function report({github, runId, conclusion, dryRun, isNightlyOnly, repositoryUrl, now = Date.now}) {
     const run = github.run(runId);
     if (!dryRun && github.newerNightlyRunExists(run)) {
         return {action: 'none', body: null, comment: null, summary: 'A newer nightly run exists, so this one reports nothing.'};
@@ -103,8 +106,26 @@ export function report({github, runId, conclusion, dryRun, isNightlyOnly, reposi
     const range = searchRange({github, run, lastGreen, failing});
 
     const commits = range.commits.map(sha => orUnknown(() => github.commit(sha)) ?? {sha, pr: null, headSha: null});
-    const resultsByCommit = new Map((failing.length === 0 ? [] : commits).slice(-MAX_PULL_REQUEST_RUNS)
-        .map(({sha, headSha}) => [sha, headSha === null ? null : orUnknown(() => github.pullRequestResults(headSha))]));
+    const verdicts = currentVerdicts({
+        failing, commits: [range.base, ...range.commits], starts: range.starts, found: found ?? {}, earlier: previous.verdicts,
+    });
+    // The issue lists only so many; the ones something is known about come first.
+    failing.sort((a, b) => Number(b in verdicts) - Number(a in verdicts));
+    const sourceAt = memoize(github.sourceAt);
+    const evidenceDeadline = now() + MAX_EVIDENCE_MINUTES * 60_000;
+    const evidenceOf = headSha => {
+        if (now() > evidenceDeadline) {
+            return null;
+        }
+        const ownRun = github.pullRequestRun(headSha);
+
+        return ownRun === null ? null : classifyRun({
+            run: ownRun, tests: failing.slice(0, MAX_LISTED_TESTS), isNightlyOnly, sourceAt, nightlySha: run.sha,
+            selectionOf: id => orUnknown(() => github.selectionOf(id)),
+        });
+    };
+    const resultsByCommit = new Map((failing.length === 0 ? [] : commits).slice(-MAX_PULL_REQUEST_RUNS).reverse()
+        .map(({sha, headSha}) => [sha, headSha === null ? null : orUnknown(() => evidenceOf(headSha))]));
 
     const search = planFrom({failing, range, verdicts: previous.verdicts});
     let searchNote = search.reason;
@@ -118,11 +139,8 @@ export function report({github, runId, conclusion, dryRun, isNightlyOnly, reposi
         total: range.total,
         base: range.base,
         starts: range.starts,
-        verdicts: currentVerdicts({
-            failing, commits: [range.base, ...range.commits], starts: range.starts, found: found ?? {}, earlier: previous.verdicts,
-        }),
+        verdicts,
         searchNote,
-        nightlyOnly: new Set(failing.filter(isNightlyOnly)),
         otherStates: issues.filter(other => other.number !== issue?.number).map(other => readState(other.body)),
     });
 
@@ -158,6 +176,19 @@ function orUnknown(read) {
 
         return null;
     }
+}
+
+function memoize(read) {
+    const known = new Map();
+
+    return (...key) => {
+        const id = key.join(' ');
+        if (!known.has(id)) {
+            known.set(id, read(...key));
+        }
+
+        return known.get(id);
+    };
 }
 
 export function isNightlyOnlyIn(rootDir) {

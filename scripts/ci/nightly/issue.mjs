@@ -1,5 +1,6 @@
 import {MAX_MAP_AGE_DAYS} from '../select-php-tests.mjs';
 import {ADDED, CULPRIT, NOT_ALONE, RESUMABLE, SAME_COMMIT, UNRESOLVED} from './culprits.mjs';
+import {NIGHTLY_GROUP, NOT_SELECTED, NOT_THERE_YET, UNKNOWN, WHOLE_SUITE} from './evidence.mjs';
 import {FAILED, PASSED} from './junit.mjs';
 
 export const ISSUE_TITLE = 'Nightly PHP test run is red on master';
@@ -7,7 +8,7 @@ export const ISSUE_MARKER = '<!-- nightly-php-coverage';
 
 export const MAX_SEARCHED_TESTS = 5;
 
-const MAX_LISTED_TESTS = 25;
+export const MAX_LISTED_TESTS = 25;
 const MAX_LISTED_COMMITS = 100;
 const MAX_LISTED_NIGHTS = 14;
 // GitHub refuses a body over 65,536 characters.
@@ -20,7 +21,7 @@ const EMPTY_STATE = {nights: [], verdicts: {}, misses: [], failing: []};
  * @typedef {import('./culprits.mjs').Verdict} Verdict
  * @typedef {import('./github.mjs').Commit} Commit
  * @typedef {{date: string, runId: number}} Night
- * @typedef {{month: string, pr: number}} Miss
+ * @typedef {{month: string, pr: number, test: string}} Miss
  * @typedef {{nights: Night[], verdicts: Object<string, Verdict>, misses: Miss[], failing: string[]}} State
  */
 
@@ -169,8 +170,7 @@ export function selectionMissLine(count, month) {
  *     verdicts: Object<string, Verdict>,
  *     starts: Object<string, number>,
  *     searchNote: string,
- *     resultsByCommit: Map<string, ?Map<string, string>>,
- *     nightlyOnly: Set<string>,
+ *     resultsByCommit: Map<string, ?Map<string, string>>, Per commit what evidence.mjs says of each failing test
  *     previous: State,
  *     otherStates: State[],
  *     repositoryUrl: string,
@@ -184,13 +184,17 @@ export function renderIssue(night) {
     const pullRequestOf = sha => commits.find(commit => commit.sha === sha)?.pr ?? null;
     // Named tonight, on every commit up to tonight's.
     const isNamed = test => [CULPRIT, ADDED].includes(verdicts[test]?.kind) && verdicts[test].head === run.sha;
+    const ownRun = (test, sha) => night.resultsByCommit.get(sha)?.get(test) ?? UNKNOWN;
     const missed = failing.filter(test => isNamed(test)
-        && ownRun(test, verdicts[test].to, night) === OWN_RUN_NOT_SELECTED
+        && ownRun(test, verdicts[test].to) === NOT_SELECTED
         && pullRequestOf(verdicts[test].to) !== null);
-    const misses = [...night.previous.misses];
-    for (const pr of new Set(missed.map(test => pullRequestOf(verdicts[test].to)))) {
-        if (!misses.some(miss => miss.pr === pr)) {
-            misses.push({month: date.slice(0, 7), pr});
+    // Only a pull request that is still named for the test keeps its miss.
+    const misses = night.previous.misses
+        .filter(miss => !failing.includes(miss.test) || pullRequestOf(verdicts[miss.test]?.to) === miss.pr);
+    for (const test of missed) {
+        const pr = pullRequestOf(verdicts[test].to);
+        if (!misses.some(miss => miss.pr === pr && miss.test === test)) {
+            misses.push({month: date.slice(0, 7), pr, test});
         }
     }
 
@@ -226,7 +230,7 @@ export function renderIssue(night) {
             const culprit = describeVerdict(verdicts[test], {
                 pullRequestOf, commitLink, note: night.searchNote, head: run.sha, start: commits[night.starts[test] - 1]?.sha ?? night.base,
             });
-            const own = isNamed(test) ? ownRun(test, verdicts[test].to, night) : '-';
+            const own = isNamed(test) ? OWN_RUN[ownRun(test, verdicts[test].to)] ?? 'skipped there' : '-';
             const name = night.withoutResult.includes(test) ? `\`${test}\` (no result tonight)` : `\`${test}\``;
             lines.push(`| ${index + 1} | ${name} | ${culprit} | ${own} |`);
         });
@@ -247,14 +251,14 @@ export function renderIssue(night) {
                 '| Commit | Pull request | Passed there | Failed there | Not selected |', '|---|---|---|---|---|']));
         for (const commit of [...commits].reverse().slice(0, MAX_LISTED_COMMITS)) {
             const results = night.resultsByCommit.get(commit.sha) ?? null;
-            const numbers = accept => failing.slice(0, MAX_LISTED_TESTS)
-                .flatMap((test, index) => accept(results.get(test), test) ? [index + 1] : []).join(', ') || '-';
+            const numbers = kind => failing.slice(0, MAX_LISTED_TESTS)
+                .flatMap((test, index) => results.get(test) === kind ? [index + 1] : []).join(', ');
             let cells = [];
             if (failing.length > 0) {
                 cells = results === null ? ['unknown', 'unknown', 'unknown'] : [
-                    numbers(outcome => outcome === PASSED),
-                    numbers(outcome => outcome === FAILED),
-                    numbers((outcome, test) => outcome === undefined && !night.nightlyOnly.has(test)),
+                    numbers(PASSED) || '-',
+                    numbers(FAILED) || '-',
+                    [numbers(NOT_SELECTED), numbers(UNKNOWN) && `unknown: ${numbers(UNKNOWN)}`].filter(Boolean).join('; ') || '-',
                 ];
             }
             // In backticks: a plain reference would leave a mention on every pull request of the range.
@@ -272,24 +276,15 @@ export function renderIssue(night) {
     return {body: `${lines.join('\n')}\n`, state};
 }
 
-const OWN_RUN_NOT_SELECTED = 'not selected: a selection miss';
-
-function ownRun(test, sha, night) {
-    if (night.nightlyOnly.has(test)) {
-        return 'never runs there: `Nightly` group';
-    }
-    const results = night.resultsByCommit.get(sha) ?? null;
-    if (results === null) {
-        return 'unknown';
-    }
-
-    const outcome = results.get(test);
-    if (outcome === undefined) {
-        return OWN_RUN_NOT_SELECTED;
-    }
-
-    return outcome === PASSED ? 'passed there: it broke together with an earlier merge' : `${outcome} there`;
-}
+const OWN_RUN = {
+    [PASSED]: 'passed there: it broke together with an earlier merge',
+    [FAILED]: 'failed there',
+    [NOT_SELECTED]: 'not selected: a selection miss',
+    [WHOLE_SUITE]: 'ran the whole suite, without this test',
+    [NOT_THERE_YET]: 'the test did not exist there yet',
+    [NIGHTLY_GROUP]: 'never runs there: `Nightly` group',
+    [UNKNOWN]: 'unknown',
+};
 
 function describeVerdict(verdict, {pullRequestOf, commitLink, note, head, start}) {
     const commit = sha => `${pullRequestOf(sha) === null ? '' : `#${pullRequestOf(sha)} in `}${commitLink(sha)}`;

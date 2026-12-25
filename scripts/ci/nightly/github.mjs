@@ -129,12 +129,12 @@ export function createGithub(repository, execute = gh) {
         },
 
         /**
-         * What the last `php-tests` run of a pull request's head commit ran: an empty map when it selected no
-         * test, null when that cannot be told (no finished run, expired or incomplete results).
+         * The last `php-tests` run of a pull request's head commit: without outcomes when it selected no test,
+         * null when that cannot be told (no finished run, expired or incomplete results).
          *
-         * @returns {?Map<string, string>}
+         * @returns {?{id: number, outcomes: Map<string, string>}}
          */
-        pullRequestResults: headSha => {
+        pullRequestRun: headSha => {
             const run = read(`actions/workflows/${PR_WORKFLOW}/runs?head_sha=${headSha}&per_page=20`).workflow_runs
                 .find(candidate => ['success', 'failure'].includes(candidate.conclusion));
             if (run === undefined) {
@@ -144,7 +144,7 @@ export function createGithub(repository, execute = gh) {
             const artifact = artifactsOf(run.id)
                 .find(candidate => candidate.name === JUNIT_ARTIFACT);
             if (artifact === undefined) {
-                return run.conclusion === 'success' ? new Map() : null;
+                return run.conclusion === 'success' ? {id: run.id, outcomes: new Map()} : null;
             }
 
             if (artifact.expired) {
@@ -152,7 +152,37 @@ export function createGithub(repository, execute = gh) {
             }
             const {outcomes, complete} = junitOf(run.id);
 
-            return complete ? outcomes : null;
+            return complete ? {id: run.id, outcomes} : null;
+        },
+
+        /**
+         * What scripts/ci/select-php-tests.mjs decided in a `php-tests` run, and the commits its checkout merged.
+         * Only the log has it: the step's output and summary are not in the API.
+         *
+         * @returns {?{mode: string, parents: string[]}}
+         */
+        selectionOf: runId => {
+            const log = execute(['run', 'view', String(Number(runId)), '--repo', repository, '--log']);
+            const mode = log.match(/Z (selected|full|none): /)?.[1];
+            const parents = log.match(/Z HEAD is now at \S+ Merge ([0-9a-f]{40}) into ([0-9a-f]{40})/)?.slice(1);
+
+            return mode === undefined ? null : {mode, parents: parents ?? []};
+        },
+
+        /**
+         * @returns {?string} Null when the commit does not have the file
+         */
+        sourceAt: (sha, file) => {
+            try {
+                const {content} = JSON.parse(execute(['api', `${root}/contents/${file}?ref=${sha}`]));
+
+                return Buffer.from(content, 'base64').toString('utf8');
+            } catch (error) {
+                if (String(error.stderr ?? '').includes('HTTP 404')) {
+                    return null;
+                }
+                throw error;
+            }
         },
 
         /**
