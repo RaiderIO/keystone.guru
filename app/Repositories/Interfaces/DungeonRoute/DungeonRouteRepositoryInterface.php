@@ -227,6 +227,14 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     public function lockForUpdate(DungeonRoute $dungeonRoute): void;
 
     /**
+     * The team's own copies of these routes that are for this season, published or not.
+     *
+     * @param  Collection<int, string>       $publicKeys Of the routes that were copied
+     * @return Collection<int, DungeonRoute> Oldest first, with their author loaded
+     */
+    public function getTeamClonesInSeason(int $teamId, int $seasonId, Collection $publicKeys): Collection;
+
+    /**
      * Holds these routes until the transaction ends.
      *
      * @param  array<int, int>               $dungeonRouteIds

@@ -167,6 +167,7 @@ return [
             'dungeon_not_in_season'  => 'This route is for a dungeon that is not in the current season.',
             'lineup_not_in_team'     => 'This lineup does not exist (any more).',
             'levels_not_in_season'   => 'Choose key levels that exist in the current season, the lowest one first.',
+            'cannot_continue'        => 'This agreed route cannot be continued in the current season. Reload the page to see what your team agreed on.',
         ],
         'team_lineup' => [
             'tank_missing'                => 'Choose a class and specialization for the tank.',

@@ -691,6 +691,7 @@ return [
     'team_agree_save_change'                               => 'Save',
     'team_agree_saved'                                     => 'Agreed route saved',
     'team_agree_removed'                                   => 'Agreed route removed',
+    'team_agree_continued'                                 => 'The copy for this season is published to the team, and is the agreed route from now on.',
     'team_agree_unpublished_route'                         => 'A route that is not published right now',
     'team_agree_replaces'                                  => ':title is no longer the agreed route for :levels.',
     'team_agree_shortens'                                  => ':title stays the agreed route for :levels only.',

@@ -272,6 +272,8 @@ use App\Service\Spell\Tuning\SpellTuningSnapshotLoader;
 use App\Service\Spell\Tuning\SpellTuningSnapshotLoaderInterface;
 use App\Service\StructuredLogging\StructuredLoggingService;
 use App\Service\StructuredLogging\StructuredLoggingServiceInterface;
+use App\Service\Team\TeamAgreedRouteContinuationService;
+use App\Service\Team\TeamAgreedRouteContinuationServiceInterface;
 use App\Service\Team\TeamAgreedRouteService;
 use App\Service\Team\TeamAgreedRouteServiceInterface;
 use App\Service\Team\TeamLineupService;
@@ -378,6 +380,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(TeamMemberServiceInterface::class, TeamMemberService::class);
         $this->app->bind(TeamLineupServiceInterface::class, TeamLineupService::class);
         $this->app->bind(TeamAgreedRouteServiceInterface::class, TeamAgreedRouteService::class);
+        $this->app->bind(TeamAgreedRouteContinuationServiceInterface::class, TeamAgreedRouteContinuationService::class);
         $this->app->bind(TeamOverviewServiceInterface::class, TeamOverviewService::class);
         $this->app->bind(StructuredLoggingServiceInterface::class, StructuredLoggingService::class);
         $this->app->bind(SpellServiceInterface::class, SpellService::class);

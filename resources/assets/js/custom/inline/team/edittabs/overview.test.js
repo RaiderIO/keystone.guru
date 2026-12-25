@@ -15,6 +15,7 @@ const OPTIONS = {
     addRoutesSelector: '.team_overview_add_routes',
     headerAddRoutesSelector: '#add_route_btn',
     agreeSelector: '.team_overview_agree',
+    continueSelector: '.team_overview_continue',
     dialogSelector: '#team_agree_modal',
 };
 
@@ -30,6 +31,7 @@ function content(level) {
         <ul class="team_overview_levels">${levels.join('')}</ul>
         <section id="team_overview_answer" tabindex="-1"><h2>Level ${level}</h2></section>
         <button class="team_overview_add_routes"></button>
+        <button id="continue_3" class="team_overview_continue" data-agreed-route-id="3"></button>
         <button id="agree_1" class="team_overview_agree" data-public-key="key" data-title="Route" data-level-min="6" data-level-max="8"></button>
     </div>`;
 }
@@ -358,5 +360,50 @@ describe('TeamEditTabsOverview', () => {
 
         // Assert
         expect(document.activeElement.id).toBe('team_overview_answer');
+    });
+
+    it.each([
+        ['success', 'The copy'],
+        ['refusal', 'Somebody else was first'],
+    ])('continue_givenA%s_saysSoAndReloadsWithTheFocusOnTheAnswer', (outcome, expected) => {
+        // Arrange
+        const noty = vi.fn();
+        const previousNoty = globalThis.Noty;
+        globalThis.Noty = class {
+            constructor(options) {
+                noty(options.text);
+            }
+
+            show() {
+                return this;
+            }
+        };
+        vi.spyOn(globalThis.lang, 'get').mockImplementation(key => key === 'js.team_agree_continued' ? 'The copy' : key);
+        document.querySelector('#continue_3').focus();
+
+        try {
+            // Act
+            click('#continue_3');
+            click('#continue_3');
+            const {settings} = requests[0];
+            if (outcome === 'success') {
+                settings.success({});
+            } else {
+                settings.error({status: 409, responseJSON: {message: 'Somebody else was first'}}, 'error');
+            }
+            settings.complete({}, outcome);
+            requests[1].succeed(content(5).replace('id="continue_3"', ''));
+
+            // Assert
+            expect(requests.map(request => [request.settings.type ?? 'GET', request.settings.url])).toEqual([
+                ['POST', '/ajax/team/abc/agreedroute/3/continue'],
+                ['GET', '/ajax/team/abc/overview?level=5'],
+            ]);
+            expect(noty).toHaveBeenCalledTimes(1);
+            expect(noty.mock.calls[0][0]).toContain(expected);
+            expect(document.activeElement.id).toBe('team_overview_answer');
+        } finally {
+            globalThis.Noty = previousNoty;
+        }
     });
 });

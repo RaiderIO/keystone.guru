@@ -16,6 +16,7 @@ const OPTIONS = {
     addRoutesSelector: '.add',
     headerAddRoutesSelector: '#add_route_btn',
     agreeSelector: '.agree',
+    continueSelector: '.continue',
 };
 
 /**
@@ -27,7 +28,7 @@ function content(open = null, hasGap = true) {
     const rows = ['alpha', 'beta'].map(dungeon => `<div class="row" data-dungeon="${dungeon}">
         ${hasGap ? `<button class="gap" id="${dungeon}_gap" data-level-min="10" data-level-max="12"></button>` : ''}
         <button class="toggle" id="${dungeon}_toggle" aria-expanded="${dungeon === open}"></button>
-        <div class="routes" ${dungeon === open ? '' : 'hidden'}>${dungeon === open ? '<h4 class="heading" tabindex="-1"></h4><button class="agree" id="agree_1"></button>' : ''}</div>
+        <div class="routes" ${dungeon === open ? '' : 'hidden'}>${dungeon === open ? '<h4 class="heading" tabindex="-1"></h4><button class="agree" id="agree_1"></button><button class="continue" id="continue_3"></button>' : ''}</div>
     </div>`);
 
     return `<section class="team_run_sheet_content" data-context='{"lineup":null}'>
@@ -47,7 +48,7 @@ describe('TeamEditTabsRunSheet', () => {
         globalThis.$ = jQuery;
         globalThis.isMobile = () => true;
         globalThis.bootstrap = {Tooltip: {getInstance: () => null}};
-        overview = {openAgreedRouteDialog: vi.fn()};
+        overview = {openAgreedRouteDialog: vi.fn(), continueAgreedRoute: vi.fn()};
         globalThis._inlineManager = {getInlineCodeById: id => id === 'overview' ? overview : null};
 
         requests = [];
@@ -202,5 +203,20 @@ describe('TeamEditTabsRunSheet', () => {
 
         // Assert
         expect(opened).toHaveBeenCalledTimes(1);
+    });
+
+    it('continue_givenAClick_leavesItToTheOverviewAndReloadsTheOpenRow', () => {
+        // Arrange
+        document.querySelector('#beta_toggle').click();
+        requests[0].succeed(content('beta'));
+
+        // Act
+        document.querySelector('#continue_3').click();
+        const [button, onChanged] = overview.continueAgreedRoute.mock.calls[0];
+        onChanged();
+
+        // Assert
+        expect(button.id).toBe('continue_3');
+        expect(urls()[1]).toBe('/ajax/team/abc/runsheet?lineup=5&dungeon=beta&level=9&open=beta');
     });
 });

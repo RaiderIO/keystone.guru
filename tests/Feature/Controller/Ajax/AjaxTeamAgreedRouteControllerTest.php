@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\Fixtures\Traits\CreatesTeam;
 use Tests\TestCases\AjaxPublicTestCase;
 
@@ -26,6 +27,7 @@ use Tests\TestCases\AjaxPublicTestCase;
 #[Group('TeamAgreedRoute')]
 final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
 {
+    use CreatesSeason;
     use CreatesTeam;
 
     private const string GUEST = 'guest';
@@ -93,6 +95,72 @@ final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
             [$allowed ? $this->season->key_level_max : $agreedRoute->level_min],
             $this->team->agreedRoutes()->pluck('level_min')->all(),
         );
+    }
+
+    #[Test]
+    #[DataProvider('manageProvider')]
+    public function continueInCurrentSeason_givenActorAndACopyInTheTeam_returnsExpectedStatus(string $actor, bool $allowed, int $deniedStatus): void
+    {
+        // Arrange
+        $agreedRoute = $this->outdatedAgreedRoute();
+        $copy        = $this->createTeamDungeonRoute($this->team, $this->dungeonRoute->dungeon_id, [
+            'season_id' => $this->season->id,
+            'clone_of'  => $this->dungeonRoute->public_key,
+        ]);
+        $this->actAs($actor);
+
+        // Act
+        $response = $this->postJson(sprintf('%s/continue', $this->url($agreedRoute)));
+
+        // Assert
+        $response->assertStatus($allowed ? 200 : $deniedStatus);
+        $this->assertSame([$allowed ? $copy->id : $this->dungeonRoute->id], $this->team->agreedRoutes()->pluck('dungeon_route_id')->all());
+    }
+
+    #[Test]
+    public function continueInCurrentSeason_givenRouteForTheCurrentSeason_returnsUnprocessable(): void
+    {
+        // Arrange
+        $agreedRoute = $this->agreedRoute();
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        // Act
+        $response = $this->postJson(sprintf('%s/continue', $this->url($agreedRoute)));
+
+        // Assert
+        $response->assertUnprocessable()->assertJsonValidationErrors(['agreed_route' => __('validation.custom.team_agreed_route.cannot_continue')]);
+        $this->assertSame(1, $this->team->dungeonRoutes()->count());
+    }
+
+    #[Test]
+    public function continueInCurrentSeason_givenNoRoutesLeftToCreate_returnsUnprocessable(): void
+    {
+        // Arrange
+        $agreedRoute = $this->outdatedAgreedRoute();
+        config(['keystoneguru.registered_user_dungeonroute_limit' => 0]);
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        // Act
+        $response = $this->postJson(sprintf('%s/continue', $this->url($agreedRoute)));
+
+        // Assert
+        $response->assertUnprocessable()->assertJsonValidationErrors(['agreed_route' => __('controller.dungeonroute.continue_in_newer_season.limit_reached')]);
+        $this->assertSame(1, $this->team->dungeonRoutes()->count());
+    }
+
+    #[Test]
+    public function continueInCurrentSeason_givenAgreedRouteOfAnotherTeam_returnsNotFound(): void
+    {
+        // Arrange
+        $otherRoute       = $this->createTeamDungeonRoute($this->createTeam(), $this->dungeonRoute->dungeon_id);
+        $otherAgreedRoute = TeamAgreedRoute::factory()->forDungeonRoute($otherRoute)->create();
+        $this->actAs(TeamUserRole::Admin->value);
+
+        // Act
+        $response = $this->postJson(sprintf('%s/continue', $this->url($otherAgreedRoute)));
+
+        // Assert
+        $response->assertNotFound();
     }
 
     #[Test]
@@ -438,6 +506,13 @@ final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
             'level_min' => $this->season->key_level_min + 1,
             'level_max' => $this->season->key_level_max,
         ]);
+    }
+
+    private function outdatedAgreedRoute(): TeamAgreedRoute
+    {
+        $this->dungeonRoute->update(['season_id' => $this->createSeason([], [$this->dungeonRoute->dungeon_id])->id]);
+
+        return $this->agreedRoute();
     }
 
     private function actAs(string $actor): void

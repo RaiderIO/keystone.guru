@@ -1,6 +1,6 @@
 import {ThumbnailRefresh} from '../../dungeonroute/discover/thumbnailrefresh.ts';
 import {InlineCode} from '../../inlinecode.ts';
-import {defaultAjaxErrorFn, refreshTooltips} from '../../layouts/app.ts';
+import {defaultAjaxErrorFn, guardedAjaxClick, refreshTooltips, showSuccessNotification} from '../../layouts/app.ts';
 import type {AgreedRouteContext} from './agreedroutechanges.ts';
 import {AgreedRouteDialog, type AgreedRouteDialogCallbacks} from './agreedroutedialog.ts';
 
@@ -18,6 +18,7 @@ export interface TeamEditTabsOverviewOptions {
     addRoutesSelector: string;
     headerAddRoutesSelector: string;
     agreeSelector: string;
+    continueSelector: string;
     dialogSelector: string;
 }
 
@@ -58,7 +59,8 @@ export class TeamEditTabsOverview extends InlineCode {
             .on('click', this.options.addRoutesSelector, () => {
                 $(this.options.headerAddRoutesSelector).trigger('click');
             })
-            .on('click', this.options.agreeSelector, clickEvent => this._openDialog(clickEvent.currentTarget as HTMLElement));
+            .on('click', this.options.agreeSelector, clickEvent => this._openDialog(clickEvent.currentTarget as HTMLElement))
+            .on('click', this.options.continueSelector, clickEvent => this.continueAgreedRoute(clickEvent.currentTarget as HTMLElement, () => this.reload()));
 
         window.addEventListener('popstate', () => this._onPopState());
         // Routes can have been added, removed or published on the other tabs, the run sheet can have put another lineup in
@@ -296,6 +298,27 @@ export class TeamEditTabsOverview extends InlineCode {
         this.openAgreedRouteDialog(button, context!, {
             onChanged: () => this.reload(),
             onHidden: () => this._focus(button.id),
+        });
+    }
+
+    /**
+     * Brings an agreed route from an earlier season into this one, for the buttons of
+     * team/overview/continuation.blade.php on any tab.
+     * @param onChanged Called when what the page shows is out of date
+     */
+    continueAgreedRoute(button: HTMLElement, onChanged: () => void) {
+        guardedAjaxClick(button, {
+            type: 'POST',
+            url: `${this.options.agreedRouteUrl}/${button.dataset.agreedRouteId}/continue`,
+            dataType: 'json',
+            success: () => showSuccessNotification(lang.get('js.team_agree_continued')),
+            error: defaultAjaxErrorFn,
+            complete: () => {
+                // The browser drops the focus of a button that is disabled, and the new content takes over where it is
+                button.focus({preventScroll: true});
+                // Also after a refusal: somebody else was first, or the copy is there but not complete
+                onChanged();
+            },
         });
     }
 

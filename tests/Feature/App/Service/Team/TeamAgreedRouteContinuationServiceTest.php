@@ -1,0 +1,342 @@
+<?php
+
+namespace Tests\Feature\App\Service\Team;
+
+use App\Models\Dungeon;
+use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Enemy;
+use App\Models\Floor\Floor;
+use App\Models\GameServerRegion;
+use App\Models\Mapping\MappingVersion;
+use App\Models\PublishedState;
+use App\Models\Season;
+use App\Models\Team;
+use App\Models\Team\TeamAgreedRoute;
+use App\Models\Team\TeamLineup;
+use App\Models\Team\TeamUserRole;
+use App\Models\User;
+use App\Service\DungeonRoute\Exceptions\SeasonContinuationException;
+use App\Service\Team\Dtos\TeamAgreedRouteContinuation;
+use App\Service\Team\Exceptions\TeamAgreedRouteContinuationIncompleteException;
+use App\Service\Team\Exceptions\TeamAgreedRouteGoneException;
+use App\Service\Team\TeamAgreedRouteContinuationServiceInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Fixtures\Traits\CreatesSeason;
+use Tests\Fixtures\Traits\CreatesTeam;
+use Tests\TestCases\PublicTestCase;
+
+#[Group('Team')]
+#[Group('TeamAgreedRoute')]
+#[Group('full')]
+final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
+{
+    use CreatesSeason;
+    use CreatesTeam;
+
+    private TeamAgreedRouteContinuationServiceInterface $service;
+
+    private Team $team;
+
+    private User $moderator;
+
+    private Dungeon $dungeon;
+
+    private Season $earlierSeason;
+
+    private Season $season;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['broadcasting.default' => 'null']);
+
+        $this->service       = app(TeamAgreedRouteContinuationServiceInterface::class);
+        $this->dungeon       = Dungeon::query()->where('active', true)->whereNotNull('challenge_mode_id')->orderBy('id')->firstOrFail();
+        $this->earlierSeason = $this->createSeason(['start' => now()->subYears(2)], [$this->dungeon->id]);
+        // Key levels 2 up to and including 25
+        $this->season    = $this->createSeason(['start' => now()->subMinute()], [$this->dungeon->id]);
+        $this->team      = $this->createTeam();
+        $this->moderator = $this->createTeamUser($this->team, TeamUserRole::Moderator);
+
+        $this->beforeApplicationDestroyed(function (): void {
+            DungeonRoute::query()->where('team_id', $this->team->id)->get()->each->delete();
+        });
+    }
+
+    #[Test]
+    public function getContinuations_givenRoutesOfSeveralSeasons_returnsOnlyTheEarlierOne(): void
+    {
+        // Arrange
+        $upcomingSeason = $this->createSeason(['start' => now()->addWeeks(4)]);
+        $earlier        = $this->agree($this->createRoute());
+        $others         = [
+            $this->agree($this->createRoute(['season_id' => $this->season->id])),
+            $this->agree($this->createRoute(['season_id' => $upcomingSeason->id])),
+            $this->agree($this->createRoute(['season_id' => null])),
+        ];
+
+        // Act
+        $continuations = $this->service->getContinuations($this->team, $this->moderator, $this->season, collect([$earlier, ...$others]));
+
+        // Assert
+        $this->assertSame([$earlier->id], $continuations->keys()->all());
+        $this->assertNull($continuations->get($earlier->id)?->copy);
+    }
+
+    #[Test]
+    public function getContinuations_givenTheNewestSeasonHasYetToStart_returnsNothing(): void
+    {
+        // Arrange
+        $agreedRoute = $this->agree($this->createRoute());
+        $before      = $this->continuation($agreedRoute);
+        $this->createSeason(['start' => now()->addWeeks(4)], [$this->dungeon->id]);
+
+        // Act
+        $after = $this->continuation($agreedRoute);
+
+        // Assert
+        $this->assertNotNull($before);
+        $this->assertNull($after);
+    }
+
+    /**
+     * @param 'moderator'|'other' $author
+     */
+    #[Test]
+    #[TestWith(['other', PublishedState::TEAM, true])]
+    #[TestWith(['other', PublishedState::WORLD, true])]
+    #[TestWith(['other', PublishedState::UNPUBLISHED, false])]
+    #[TestWith(['moderator', PublishedState::UNPUBLISHED, true])]
+    public function getContinuations_givenACopyInTheTeam_returnsItUnlessSomebodyElseHasToPublishIt(string $author, string $publishedState, bool $isOffered): void
+    {
+        // Arrange
+        $agreedRoute = $this->agree($this->createRoute());
+        $copy        = $this->createCopy($agreedRoute, $author === 'moderator' ? $this->moderator : $this->createTeamUser($this->team, TeamUserRole::Collaborator), $publishedState);
+
+        // Act
+        $continuation = $this->continuation($agreedRoute);
+
+        // Assert
+        $this->assertSame($isOffered ? $copy->id : null, $continuation?->copy?->id);
+        $this->assertSame($isOffered, $continuation !== null);
+    }
+
+    #[Test]
+    public function getContinuations_givenACopyOutsideTheTeam_returnsNoCopy(): void
+    {
+        // Arrange
+        $agreedRoute = $this->agree($this->createRoute());
+        $author      = $this->createTeamUser($this->team, TeamUserRole::Collaborator);
+        $this->createTeamDungeonRoute($this->createTeam(), $this->dungeon->id, [
+            'author_id' => $author->id,
+            'season_id' => $this->season->id,
+            'clone_of'  => $agreedRoute->dungeonRoute->public_key,
+        ]);
+
+        // Act
+        $continuation = $this->continuation($agreedRoute);
+
+        // Assert
+        $this->assertNotNull($continuation);
+        $this->assertNull($continuation->copy);
+    }
+
+    #[Test]
+    public function getContinuations_givenAnUpgradeDraftOfACopy_returnsTheCopyItself(): void
+    {
+        // Arrange
+        $agreedRoute = $this->agree($this->createRoute());
+        $draft       = $this->createCopy($agreedRoute, $this->moderator, PublishedState::UNPUBLISHED);
+        $copy        = $this->createCopy($agreedRoute, $this->moderator, PublishedState::UNPUBLISHED);
+        $draft->update(['upgrade_of_dungeon_route_id' => $copy->id]);
+
+        // Act
+        $continuation = $this->continuation($agreedRoute);
+
+        // Assert
+        $this->assertSame($copy->id, $continuation?->copy?->id);
+    }
+
+    #[Test]
+    public function continueInSeason_givenNoCopy_returnsAgreementOnANewOnePublishedToTheTeamOnly(): void
+    {
+        // Arrange
+        $lineup      = TeamLineup::factory()->create(['team_id' => $this->team->id]);
+        $original    = $this->createRoute(['published_state_id' => PublishedState::ALL[PublishedState::WORLD]]);
+        $agreedRoute = $this->agree($original, 4, 30, $lineup);
+
+        // Act
+        $result = $this->continueInSeason($agreedRoute);
+
+        // Assert
+        $copy = DungeonRoute::findOrFail($result->dungeon_route_id);
+        $this->assertSame([$result->id], $this->team->agreedRoutes()->pluck('id')->all());
+        $this->assertSame([$lineup->id, 4, 25], [$result->team_lineup_id, $result->level_min, $result->level_max]);
+        $this->assertSame(
+            [$original->public_key, $this->moderator->id, $this->team->id, $this->season->id, PublishedState::ALL[PublishedState::TEAM]],
+            [$copy->clone_of, $copy->author_id, $copy->team_id, $copy->season_id, $copy->published_state_id],
+        );
+        $this->assertSame(
+            [$this->earlierSeason->id, PublishedState::ALL[PublishedState::WORLD]],
+            [$original->refresh()->season_id, $original->published_state_id],
+        );
+    }
+
+    #[Test]
+    #[TestWith([PublishedState::UNPUBLISHED, PublishedState::TEAM])]
+    #[TestWith([PublishedState::WORLD, PublishedState::WORLD])]
+    public function continueInSeason_givenOwnCopy_returnsAgreementOnThatCopy(string $publishedState, string $expected): void
+    {
+        // Arrange
+        $agreedRoute = $this->agree($this->createRoute());
+        $copy        = $this->createCopy($agreedRoute, $this->moderator, $publishedState);
+
+        // Act
+        $result = $this->continueInSeason($agreedRoute);
+
+        // Assert
+        $this->assertSame($copy->id, $result->dungeon_route_id);
+        $this->assertSame(PublishedState::ALL[$expected], $copy->refresh()->published_state_id);
+        $this->assertSame(2, $this->team->dungeonRoutes()->count());
+    }
+
+    #[Test]
+    public function continueInSeason_givenUnpublishedCopyOfSomebodyElse_throwsAndLeavesItAlone(): void
+    {
+        // Arrange
+        $agreedRoute = $this->agree($this->createRoute());
+        $copy        = $this->createCopy($agreedRoute, $this->createTeamUser($this->team, TeamUserRole::Collaborator), PublishedState::UNPUBLISHED);
+
+        // Act
+        $exception = $this->catchThrowable(fn(): TeamAgreedRoute => $this->continueInSeason($agreedRoute));
+
+        // Assert
+        $this->assertInstanceOf(SeasonContinuationException::class, $exception);
+        $this->assertSame(PublishedState::ALL[PublishedState::UNPUBLISHED], $copy->refresh()->published_state_id);
+        $this->assertSame([$agreedRoute->id], $this->team->agreedRoutes()->pluck('id')->all());
+    }
+
+    #[Test]
+    public function continueInSeason_givenCopyThatMissesARequiredEnemy_throwsAndKeepsTheUnpublishedCopy(): void
+    {
+        // Arrange
+        $agreedRoute = $this->agree($this->createRoute());
+        $this->createMappingVersionWithRequiredEnemy();
+
+        // Act
+        $exception = $this->catchThrowable(fn(): TeamAgreedRoute => $this->continueInSeason($agreedRoute));
+
+        // Assert
+        $this->assertInstanceOf(TeamAgreedRouteContinuationIncompleteException::class, $exception);
+        $this->assertSame([$agreedRoute->id], $this->team->agreedRoutes()->pluck('id')->all());
+        $this->assertSame(
+            PublishedState::ALL[PublishedState::UNPUBLISHED],
+            $this->continuation($agreedRoute)?->copy?->published_state_id,
+        );
+    }
+
+    #[Test]
+    public function continueInSeason_givenSomebodyElseChangedTheAgreementFirst_throwsAndLeavesNoCopy(): void
+    {
+        // Arrange
+        $agreedRoute = $this->agree($this->createRoute());
+        $agreedRoute->load('dungeonRoute');
+        TeamAgreedRoute::query()->whereKey($agreedRoute->id)->delete();
+
+        // Act
+        $exception = $this->catchThrowable(fn(): TeamAgreedRoute => $this->continueInSeason($agreedRoute));
+
+        // Assert
+        $this->assertInstanceOf(TeamAgreedRouteGoneException::class, $exception);
+        $this->assertSame([$agreedRoute->dungeon_route_id], $this->team->dungeonRoutes()->pluck('id')->all());
+    }
+
+    private function continuation(TeamAgreedRoute $agreedRoute): ?TeamAgreedRouteContinuation
+    {
+        return $this->service->getContinuations($this->team, $this->moderator, $this->season, collect([$agreedRoute]))->get($agreedRoute->id);
+    }
+
+    private function continueInSeason(TeamAgreedRoute $agreedRoute): TeamAgreedRoute
+    {
+        return $this->service->continueInSeason($this->team, $this->moderator, $this->season, $agreedRoute, GameServerRegion::getDefaultRegion());
+    }
+
+    /**
+     * @param callable(): mixed $callback
+     */
+    private function catchThrowable(callable $callback): ?\Throwable
+    {
+        try {
+            $callback();
+
+            return null;
+        } catch (\Throwable $throwable) {
+            return $throwable;
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    private function createRoute(array $attributes = []): DungeonRoute
+    {
+        return $this->createTeamDungeonRoute($this->team, $this->dungeon->id, array_merge([
+            'season_id'          => $this->earlierSeason->id,
+            'mapping_version_id' => $this->dungeon->getCurrentMappingVersionOrFail()->id,
+            'teeming'            => false,
+        ], $attributes));
+    }
+
+    private function createCopy(TeamAgreedRoute $agreedRoute, User $author, string $publishedState): DungeonRoute
+    {
+        return $this->createRoute([
+            'author_id'          => $author->id,
+            'season_id'          => $this->season->id,
+            'clone_of'           => $agreedRoute->dungeonRoute->public_key,
+            'published_state_id' => PublishedState::ALL[$publishedState],
+        ]);
+    }
+
+    private function agree(DungeonRoute $dungeonRoute, int $min = 5, int $max = 9, ?TeamLineup $lineup = null): TeamAgreedRoute
+    {
+        return TeamAgreedRoute::factory()->forDungeonRoute($dungeonRoute)->create([
+            'team_lineup_id' => $lineup?->id,
+            'level_min'      => $min,
+            'level_max'      => $max,
+        ]);
+    }
+
+    private function createMappingVersionWithRequiredEnemy(): void
+    {
+        $current = $this->dungeon->getCurrentMappingVersionOrFail();
+        // insertGetId() skips the created hook, which copies the dungeon's current mapping into the new version
+        $mappingVersionId = MappingVersion::insertGetId([
+            'game_version_id'                 => $current->game_version_id,
+            'dungeon_id'                      => $current->dungeon_id,
+            'version'                         => $current->version + 1,
+            'enemy_forces_required'           => $current->enemy_forces_required,
+            'enemy_forces_required_teeming'   => $current->enemy_forces_required_teeming,
+            'enemy_forces_shrouded'           => $current->enemy_forces_shrouded,
+            'enemy_forces_shrouded_zul_gamux' => $current->enemy_forces_shrouded_zul_gamux,
+            'timer_max_seconds'               => $current->timer_max_seconds,
+        ]);
+        $this->beforeApplicationDestroyed(static function () use ($mappingVersionId): void {
+            Enemy::query()->where('mapping_version_id', $mappingVersionId)->delete();
+            MappingVersion::query()->whereKey($mappingVersionId)->toBase()->delete();
+        });
+
+        Enemy::create([
+            'mapping_version_id' => $mappingVersionId,
+            'floor_id'           => Floor::query()->where('dungeon_id', $this->dungeon->id)->firstOrFail()->id,
+            'npc_id'             => null,
+            'teeming'            => null,
+            'required'           => true,
+            'lat'                => 0,
+            'lng'                => 0,
+        ]);
+    }
+}

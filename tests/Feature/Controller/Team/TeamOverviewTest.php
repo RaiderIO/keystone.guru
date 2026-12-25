@@ -23,6 +23,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\HttpFoundation\Response;
+use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\Fixtures\Traits\CreatesTeam;
 use Tests\TestCases\PublicTestCase;
 
@@ -34,6 +35,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('TeamOverview')]
 final class TeamOverviewTest extends PublicTestCase
 {
+    use CreatesSeason;
     use CreatesTeam;
 
     private const string AGREE_BUTTON = '.team_overview_agree';
@@ -395,6 +397,38 @@ final class TeamOverviewTest extends PublicTestCase
     }
 
     #[Test]
+    #[TestWith([TeamUserRole::Member, false])]
+    #[TestWith([TeamUserRole::Collaborator, false])]
+    #[TestWith([TeamUserRole::Moderator, true])]
+    public function edit_givenAgreedRouteFromAnEarlierSeason_returnsItMarkedAndLetsModeratorsContinueIt(TeamUserRole $role, bool $canContinue): void
+    {
+        // Arrange
+        $earlierSeason = $this->createSeason([], [$this->dungeon(0)->id]);
+        $agreedRoute   = $this->agree($this->createRoute(0, ['title' => 'From before', 'season_id' => $earlierSeason->id]), 4, 5);
+        $this->agree($this->createRoute(1), 4, 5);
+        $this->actingAs($this->createTeamUser($this->team, $role));
+
+        // Act
+        $page = $this->getPage();
+
+        // Assert
+        $madeFor = sprintf('Made for %s', __($earlierSeason->name_long));
+        $this->assertStringContainsString('From before', $this->text($page, '#team_overview_answer'));
+        $this->assertSame([$madeFor, $madeFor], $this->texts($page, '#team_overview .team_overview_earlier_season'));
+        $this->assertCount(1, $page->querySelectorAll('.team_overview_dungeon.outdated:not(.agreed)'));
+        $this->assertCount(1, $page->querySelectorAll('.team_overview_dungeon.agreed:not(.outdated)'));
+        $this->assertCount(2, $page->querySelectorAll('.team_overview_level.outdated .fa-history'));
+        $this->assertCount(0, $page->querySelectorAll('.team_overview_level.agreed'));
+        $this->assertSame(
+            $canContinue ? [(string)$agreedRoute->id, (string)$agreedRoute->id] : [],
+            array_map(
+                static fn(Element $button): ?string => $button->getAttribute('data-agreed-route-id'),
+                iterator_to_array($page->querySelectorAll('#team_overview .team_overview_continue'), false),
+            ),
+        );
+    }
+
+    #[Test]
     #[TestWith([TeamUserRole::Member])]
     #[TestWith([TeamUserRole::Moderator])]
     public function view_givenMoreRoutesAndDungeons_returnsThemWithTheSameNumberOfQueries(TeamUserRole $role): void
@@ -403,7 +437,8 @@ final class TeamOverviewTest extends PublicTestCase
         $this->actingAs($this->createTeamUser($this->team, $role));
         $this->createLineup(withSlot: true);
         $this->createLineup(withSlot: true);
-        $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(0), 2, 3);
+        $earlierSeason = $this->createSeason([], $this->dungeons->pluck('id')->all());
+        $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(0, $earlierSeason), 2, 3);
         $this->createRouteWithOwnAuthorAndMappingVersion(0);
         // Fills what is cached between requests
         $this->getOverview()->assertOk();
@@ -411,7 +446,7 @@ final class TeamOverviewTest extends PublicTestCase
         // Act
         $queryCount = $this->countQueries(fn(): TestResponse => $this->getOverview());
         $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(0), 4, 5);
-        $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(0), 6, 7);
+        $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(0, $earlierSeason), 6, 7);
         $this->createRouteWithOwnAuthorAndMappingVersion(0);
         $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(1), 2, 5);
         $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(2), 2, 5);
@@ -425,6 +460,7 @@ final class TeamOverviewTest extends PublicTestCase
         $page = HTMLDocument::createFromString((string)$response?->getContent(), LIBXML_NOERROR);
         $this->assertCount(5, $page->querySelectorAll('.leaderboard_row'));
         $this->assertCount(3, $page->querySelectorAll('.team_overview_dungeon.agreed'));
+        $this->assertCount(2, $page->querySelectorAll('.leaderboard_row .team_overview_earlier_season'));
         $this->assertGreaterThan(0, $queryCount);
         $this->assertSame($queryCount, $moreQueryCount);
     }
@@ -501,13 +537,14 @@ final class TeamOverviewTest extends PublicTestCase
         return $this->createTeamDungeonRoute($this->team, $this->dungeon($dungeonIndex)->id, $attributes);
     }
 
-    private function createRouteWithOwnAuthorAndMappingVersion(int $dungeonIndex): DungeonRoute
+    private function createRouteWithOwnAuthorAndMappingVersion(int $dungeonIndex, ?Season $earlierSeason = null): DungeonRoute
     {
         $mappingVersionIds = $this->dungeon($dungeonIndex)->mappingVersions()->orderBy('id')->pluck('id');
 
         return $this->createRoute($dungeonIndex, [
             'author_id'          => $this->createTeamUser($this->team, TeamUserRole::Collaborator)->id,
             'mapping_version_id' => $mappingVersionIds->get($this->team->dungeonRoutes()->count() % $mappingVersionIds->count()),
+            'season_id'          => $earlierSeason->id ?? $this->season->id,
         ]);
     }
 

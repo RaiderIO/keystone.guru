@@ -1141,6 +1141,14 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         };
     }
 
+    /**
+     * Whether the season of the route started earlier than this one. False for a route without a season.
+     */
+    public function isFromBefore(Season $season): bool
+    {
+        return $this->season !== null && $this->season->start->lessThan($season->start);
+    }
+
     public function mayUserEdit(?User $user): bool
     {
         if ($user === null) {

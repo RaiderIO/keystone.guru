@@ -25,7 +25,7 @@ interface TeamAgreedRouteRepositoryInterface extends BaseRepositoryInterface
      * lineups. Left out are unpublished routes, and any row whose team or dungeon differs from its route's.
      *
      * @param  array<int, int>                  $dungeonIds
-     * @return Collection<int, TeamAgreedRoute> Lowest levels first, with their route loaded
+     * @return Collection<int, TeamAgreedRoute> Lowest levels first, with their route and its season loaded
      */
     public function getOpenToTeam(int $teamId, ?int $teamLineupId, array $dungeonIds): Collection;
 
