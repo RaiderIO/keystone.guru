@@ -110,6 +110,9 @@ TEXT;
                 $path,
             );
         }
+        foreach ($this->renamesMissingInList() as $path => $message) {
+            $lines[] = sprintf('::warning file=%s,title=Rename its line in the list too::%s', $path, $message);
+        }
         foreach ($this->listedWithinBudget() as $path) {
             $lines[] = sprintf('%s is within the budget now: you can delete its line from %s.', $path, OverBudgetFiles::LIST_PATH);
         }
@@ -136,7 +139,31 @@ TEXT;
             $lines = [...$lines, '', 'Heavy tests this pull request adds or changes. They do not fail the job:', '', ...array_map(static fn(TestUsage $usage): string => sprintf('- %s', self::describe($usage)), $warnings)];
         }
 
+        foreach ($this->renamesMissingInList() as $message) {
+            $lines = [...$lines, '', $message];
+        }
+
         return sprintf("%s\n", implode("\n", $lines));
+    }
+
+    /**
+     * Only this run still knows the old name.
+     *
+     * @return array<string, string> New path => what to do
+     */
+    private function renamesMissingInList(): array
+    {
+        $messages = [];
+        foreach ($this->changedTests === null ? [] : $this->overBudgetFiles->listedUnderOldName($this->changedTests) as $path => $oldPath) {
+            $messages[$path] = sprintf(
+                '%s was renamed to %s. Change its line in %s as well, or the next heavy test in it is over the limit.',
+                $oldPath,
+                $path,
+                OverBudgetFiles::LIST_PATH,
+            );
+        }
+
+        return $messages;
     }
 
     /**

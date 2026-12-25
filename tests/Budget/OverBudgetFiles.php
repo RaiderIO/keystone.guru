@@ -27,6 +27,16 @@ final readonly class OverBudgetFiles
     }
 
     /**
+     * The files the branch renamed while their line kept the old name.
+     *
+     * @return array<string, string> New path => the path in the list
+     */
+    public function listedUnderOldName(ChangedTests $changedTests): array
+    {
+        return array_filter($changedTests->renames(), fn(string $oldPath): bool => in_array($oldPath, $this->paths, true));
+    }
+
+    /**
      * The entries this list has and the older one has not, a renamed file left out.
      *
      * @return array<int, string>

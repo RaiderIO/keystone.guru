@@ -88,6 +88,14 @@ final readonly class ChangedTests
         return array_keys($this->methods);
     }
 
+    /**
+     * @return array<string, string> Test file => its path before the branch renamed it
+     */
+    public function renames(): array
+    {
+        return $this->oldPaths;
+    }
+
     public function oldPath(string $file): string
     {
         return $this->oldPaths[$file] ?? $file;

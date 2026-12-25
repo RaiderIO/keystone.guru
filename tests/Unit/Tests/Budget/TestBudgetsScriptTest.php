@@ -152,7 +152,25 @@ final class TestBudgetsScriptTest extends TestCase
 
         // Assert
         $this->assertSame(0, $process->getExitCode(), $process->getOutput());
-        $this->assertStringContainsString('::warning file=tests/Unit/MovedTest.php,', $process->getOutput());
+        $this->assertStringContainsString('::warning file=tests/Unit/MovedTest.php,title=Heavy test::', $process->getOutput());
+        $this->assertStringNotContainsString('was renamed to', $process->getOutput());
+    }
+
+    #[Test]
+    public function script_givenAListedFileThatWasOnlyRenamed_asksToRenameItsLine(): void
+    {
+        // Arrange
+        $this->git(['mv', 'tests/Unit/ListedTest.php', 'tests/Unit/MovedTest.php']);
+        $this->recordUsage('tests/Unit/MovedTest.php', queries: 5000);
+
+        // Act
+        $process = $this->runScript(['--changed-since=HEAD', '--summary=summary.md']);
+
+        // Assert
+        $message = 'tests/Unit/ListedTest.php was renamed to tests/Unit/MovedTest.php. Change its line';
+        $this->assertSame(0, $process->getExitCode(), $process->getOutput());
+        $this->assertStringContainsString(sprintf('::warning file=tests/Unit/MovedTest.php,title=Rename its line in the list too::%s', $message), $process->getOutput());
+        $this->assertStringContainsString($message, (string)file_get_contents(sprintf('%s/summary.md', $this->directory)));
     }
 
     #[Test]
