@@ -62,23 +62,6 @@ class TestImpactMapWriterTest extends TestCase
     }
 
     #[Test]
-    public function write_givenNoViewRecorded_throws(): void
-    {
-        // Arrange
-        $outputPath = sprintf('%s/test-impact-map-%s.json', sys_get_temp_dir(), uniqid());
-        $writer     = new TestImpactMapWriter($outputPath, self::ROOT, 'abc123', static fn() => [], static fn() => []);
-
-        try {
-            // Act & Assert
-            $this->expectException(RuntimeException::class);
-            $this->expectExceptionMessage('No rendered view was recorded');
-            $writer->write();
-        } finally {
-            $this->assertFileDoesNotExist($outputPath);
-        }
-    }
-
-    #[Test]
     public function write_givenWholeSuiteThatRecordedFewViews_throws(): void
     {
         // Arrange
@@ -124,6 +107,7 @@ class TestImpactMapWriterTest extends TestCase
         return [
             'whole suite, half of the views' => [4, 2],
             'part of the suite, one view'    => [2, 1],
+            'part of the suite, no view'     => [2, 0],
         ];
     }
 
@@ -146,7 +130,7 @@ class TestImpactMapWriterTest extends TestCase
     private function writerOf(string $rootDir, string $outputPath, int $testCount, int $viewCount): TestImpactMapWriter
     {
         $testIds = array_map(static fn(int $number): string => sprintf('Tests\Unit\Foo%dTest::a_givenB_returnsC', $number), range(1, $testCount));
-        $views   = array_map(static fn(int $number): string => sprintf('%s/resources/views/foo/%d.blade.php', $rootDir, $number), range(1, $viewCount));
+        $views   = array_map(static fn(int $number): string => sprintf('%s/resources/views/foo/%d.blade.php', $rootDir, $number), $viewCount === 0 ? [] : range(1, $viewCount));
 
         return new TestImpactMapWriter(
             $outputPath,

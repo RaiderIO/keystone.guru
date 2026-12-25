@@ -55,9 +55,6 @@ final readonly class TestImpactMapWriter implements ExecutionFinishedSubscriber
             $this->commit,
             new DateTimeImmutable(),
         );
-        if ($map['views'] === []) {
-            throw new RuntimeException('No rendered view was recorded: run tests that render pages, or see why RecordingViewServiceProvider is not registered');
-        }
 
         $viewCount = $this->countFiles('resources/views', '.blade.php');
         if (count($map['testClasses']) >= self::WHOLE_SUITE_SHARE * $this->countFiles('tests', 'Test.php')
