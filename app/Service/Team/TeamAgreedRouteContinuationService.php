@@ -14,6 +14,8 @@ use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteSeasonContinuationServiceInterface;
 use App\Service\DungeonRoute\Exceptions\SeasonContinuationException;
 use App\Service\Team\Dtos\TeamAgreedRouteContinuation;
+use App\Service\Team\Dtos\TeamAgreedRouteContinuationResult;
+use App\Service\Team\Dtos\TeamAgreedRouteLoss;
 use App\Service\Team\Enums\TeamAgreedRouteRefusal;
 use App\Service\Team\Exceptions\TeamAgreedRouteContinuationIncompleteException;
 use App\Service\Team\Exceptions\TeamAgreedRouteGoneException;
@@ -66,10 +68,10 @@ class TeamAgreedRouteContinuationService implements TeamAgreedRouteContinuationS
     }
 
     #[Override]
-    public function continueInSeason(Team $team, User $user, Season $season, TeamAgreedRoute $agreedRoute, GameServerRegion $region): TeamAgreedRoute
+    public function continueInSeason(Team $team, User $user, Season $season, TeamAgreedRoute $agreedRoute, GameServerRegion $region): TeamAgreedRouteContinuationResult
     {
-        /** @var array{0: DungeonRoute, 1: TeamAgreedRoute|null} $result */
-        $result = DB::transaction(function () use ($team, $user, $season, $agreedRoute, $region): array {
+        /** @var array{0: DungeonRoute, 1: TeamAgreedRouteContinuationResult|null} $outcome */
+        $outcome = DB::transaction(function () use ($team, $user, $season, $agreedRoute, $region): array {
             // Moderators of other teams can still deadlock with this one on the gaps their copies go into, hence the attempts.
             // The first statement, so that everything below sees what the request holding it before this one wrote
             $this->teamRepository->lockForUpdate($team);
@@ -82,17 +84,17 @@ class TeamAgreedRouteContinuationService implements TeamAgreedRouteContinuationS
             return $this->continueLocked($team, $user, $season, $current, $region);
         }, 3);
 
-        [$copy, $newAgreedRoute] = $result;
+        [$copy, $result] = $outcome;
         DungeonRoute::dropCaches($copy->id);
 
         // Only now: the copy stays for its author to complete
-        return $newAgreedRoute ?? throw new TeamAgreedRouteContinuationIncompleteException();
+        return $result ?? throw new TeamAgreedRouteContinuationIncompleteException();
     }
 
     /**
      * Must be called in a transaction that holds the team's row lock.
      *
-     * @return array{0: DungeonRoute, 1: TeamAgreedRoute|null} The copy, and the agreement on it: null when the copy cannot be published yet
+     * @return array{0: DungeonRoute, 1: TeamAgreedRouteContinuationResult|null} The copy, and null when it cannot be published yet
      */
     private function continueLocked(Team $team, User $user, Season $season, TeamAgreedRoute $agreedRoute, GameServerRegion $region): array
     {
@@ -106,6 +108,7 @@ class TeamAgreedRouteContinuationService implements TeamAgreedRouteContinuationS
         $copy = $continuation->copy ??
             $this->dungeonRouteSeasonContinuationService->continueInNewerSeason($agreedRoute->dungeonRoute, $user, $region, $team);
 
+        $loss = null;
         if (!$continuation->isCopyOpenToTeam()) {
             // The rule for publishing by hand: the latest version of the dungeon can have enemies the route has to kill
             if (Gate::forUser($user)->denies('publish', [$copy, PublishedState::TEAM])) {
@@ -113,9 +116,12 @@ class TeamAgreedRouteContinuationService implements TeamAgreedRouteContinuationS
             }
 
             DungeonRoute::query()->whereKey($copy->id)->update(['published_state_id' => PublishedState::ALL[PublishedState::TEAM]]);
+            $loss = TeamAgreedRouteLoss::between($agreedRoute->dungeonRoute, $copy);
         }
 
-        return [$copy, $this->teamAgreedRouteService->agree($team, $copy, $season, $agreedRoute->teamLineup, $levels, $agreedRoute)];
+        $newAgreedRoute = $this->teamAgreedRouteService->agree($team, $copy, $season, $agreedRoute->teamLineup, $levels, $agreedRoute);
+
+        return [$copy, new TeamAgreedRouteContinuationResult($newAgreedRoute, $loss)];
     }
 
     /**

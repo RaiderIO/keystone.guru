@@ -7,6 +7,8 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
 use App\Models\Floor\Floor;
 use App\Models\GameServerRegion;
+use App\Models\KillZone\KillZone;
+use App\Models\KillZone\KillZoneEnemy;
 use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\Season;
@@ -20,10 +22,13 @@ use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteSeasonContinuationServiceInterface;
 use App\Service\DungeonRoute\Exceptions\SeasonContinuationException;
 use App\Service\Team\Dtos\TeamAgreedRouteContinuation;
+use App\Service\Team\Dtos\TeamAgreedRouteContinuationResult;
+use App\Service\Team\Dtos\TeamAgreedRouteLoss;
 use App\Service\Team\Exceptions\TeamAgreedRouteContinuationIncompleteException;
 use App\Service\Team\Exceptions\TeamAgreedRouteGoneException;
 use App\Service\Team\TeamAgreedRouteContinuationServiceInterface;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -140,7 +145,7 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
 
         // Act
         $continuation = $this->continuation($agreedRoute);
-        $exception    = $this->catchThrowable(fn(): TeamAgreedRoute => $this->continueInSeason($agreedRoute));
+        $exception    = $this->catchThrowable(fn(): TeamAgreedRouteContinuationResult => $this->continueInSeason($agreedRoute));
 
         // Assert
         $this->assertSame([null, false], [$continuation?->copy, $continuation?->isWaitingForAuthor]);
@@ -199,7 +204,7 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
         $agreedRoute = $this->agree($original, 4, 30, $lineup);
 
         // Act
-        $result = $this->continueInSeason($agreedRoute);
+        $result = $this->continueInSeason($agreedRoute)->agreedRoute;
 
         // Assert
         $copy = DungeonRoute::findOrFail($result->dungeon_route_id);
@@ -225,7 +230,7 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
         $copy        = $this->createCopy($agreedRoute, $this->moderator, $publishedState);
 
         // Act
-        $result = $this->continueInSeason($agreedRoute);
+        $result = $this->continueInSeason($agreedRoute)->agreedRoute;
 
         // Assert
         $this->assertSame($copy->id, $result->dungeon_route_id);
@@ -241,7 +246,7 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
         $copy        = $this->createCopy($agreedRoute, $this->createTeamUser($this->team, TeamUserRole::Collaborator), PublishedState::UNPUBLISHED);
 
         // Act
-        $exception = $this->catchThrowable(fn(): TeamAgreedRoute => $this->continueInSeason($agreedRoute));
+        $exception = $this->catchThrowable(fn(): TeamAgreedRouteContinuationResult => $this->continueInSeason($agreedRoute));
 
         // Assert
         $this->assertInstanceOf(SeasonContinuationException::class, $exception);
@@ -254,10 +259,10 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
     {
         // Arrange
         $agreedRoute = $this->agree($this->createRoute());
-        $this->createMappingVersionWithRequiredEnemy();
+        $this->createNextMappingVersion();
 
         // Act
-        $exception = $this->catchThrowable(fn(): TeamAgreedRoute => $this->continueInSeason($agreedRoute));
+        $exception = $this->catchThrowable(fn(): TeamAgreedRouteContinuationResult => $this->continueInSeason($agreedRoute));
 
         // Assert
         $this->assertInstanceOf(TeamAgreedRouteContinuationIncompleteException::class, $exception);
@@ -277,7 +282,7 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
         TeamAgreedRoute::query()->whereKey($agreedRoute->id)->delete();
 
         // Act
-        $exception = $this->catchThrowable(fn(): TeamAgreedRoute => $this->continueInSeason($agreedRoute));
+        $exception = $this->catchThrowable(fn(): TeamAgreedRouteContinuationResult => $this->continueInSeason($agreedRoute));
 
         // Assert
         $this->assertInstanceOf(TeamAgreedRouteGoneException::class, $exception);
@@ -322,7 +327,7 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
         });
 
         // Act
-        $exception = $this->catchThrowable(fn(): TeamAgreedRoute => $this->continueInSeason($agreedRoute));
+        $exception = $this->catchThrowable(fn(): TeamAgreedRouteContinuationResult => $this->continueInSeason($agreedRoute));
 
         // Assert
         $this->assertInstanceOf(TeamAgreedRouteGoneException::class, $exception);
@@ -337,12 +342,71 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
         $agreedRoutes = [$this->agree($dungeonRoute, 2, 6), $this->agree($dungeonRoute, 7, 12)];
 
         // Act
-        $results = array_map(fn(TeamAgreedRoute $agreedRoute): TeamAgreedRoute => $this->continueInSeason($agreedRoute), $agreedRoutes);
+        $results = array_map(fn(TeamAgreedRoute $agreedRoute): TeamAgreedRoute => $this->continueInSeason($agreedRoute)->agreedRoute, $agreedRoutes);
 
         // Assert
         $this->assertSame($results[0]->dungeon_route_id, $results[1]->dungeon_route_id);
         $this->assertSame([[2, 6], [7, 12]], array_map(static fn(TeamAgreedRoute $result): array => [$result->level_min, $result->level_max], $results));
         $this->assertSame(2, $this->team->dungeonRoutes()->count());
+    }
+
+    #[Test]
+    public function continueInSeason_givenAnEnemyIsGoneFromTheLatestMapping_returnsWhatTheCopyDoesLess(): void
+    {
+        // Arrange
+        $mappingVersion = $this->dungeon->getCurrentMappingVersionOrFail();
+        $enemies        = Enemy::query()->where('mapping_version_id', $mappingVersion->id)->whereNotNull('npc_id')->whereNotNull('mdt_id')
+            ->whereNull('mdt_npc_id')->orderBy('id')->limit(2)->get();
+        $dungeonRoute = $this->createRoute(['enemy_forces' => $mappingVersion->enemy_forces_required]);
+        $this->createPull($dungeonRoute, $enemies);
+        $agreedRoute = $this->agree($dungeonRoute);
+        $this->createNextMappingVersion(['npc_id' => $enemies->firstOrFail()->npc_id, 'mdt_id' => $enemies->firstOrFail()->mdt_id, 'required' => false]);
+
+        // Act
+        $loss = $this->continueInSeason($agreedRoute)->loss;
+
+        // Assert
+        $this->assertNotNull($loss);
+        $this->assertSame([2, 1], [$loss->originalEnemyCount, $loss->enemyCount]);
+        $this->assertSame([100, 0], [$loss->originalEnemyForcesPercentage, $loss->enemyForcesPercentage]);
+        $this->assertSame($this->team->agreedRoutes()->pluck('dungeon_route_id')->all(), [$loss->copy->id]);
+    }
+
+    #[Test]
+    #[TestWith([100, 100, false])]
+    #[TestWith([100, 101, false])]
+    #[TestWith([100, 99, true])]
+    public function continueInSeason_givenOwnCopyWithOtherEnemyForces_returnsALossOnlyWhenTheyAreLower(int $original, int $copied, bool $isLoss): void
+    {
+        // Arrange
+        $required    = $this->dungeon->getCurrentMappingVersionOrFail()->enemy_forces_required;
+        $agreedRoute = $this->agree($this->createRoute(['enemy_forces' => (int)ceil($required * $original / 100)]));
+        $this->createCopy($agreedRoute, $this->moderator, PublishedState::UNPUBLISHED)->update(['enemy_forces' => (int)ceil($required * $copied / 100)]);
+
+        // Act
+        $result = $this->continueInSeason($agreedRoute);
+
+        // Assert
+        $this->assertSame($isLoss ? [$original, $copied] : null, $result->loss === null ? null : [
+            $result->loss->originalEnemyForcesPercentage,
+            $result->loss->enemyForcesPercentage,
+        ]);
+    }
+
+    #[Test]
+    public function continueInSeason_givenAPublishedCopyThatDoesLess_returnsNoLoss(): void
+    {
+        // Arrange
+        $agreedRoute = $this->agree($this->createRoute(['enemy_forces' => 1000]));
+        $copy        = $this->createCopy($agreedRoute, $this->moderator, PublishedState::TEAM);
+        $copy->update(['enemy_forces' => 0]);
+
+        // Act
+        $result = $this->continueInSeason($agreedRoute);
+
+        // Assert
+        $this->assertSame($copy->id, $result->agreedRoute->dungeon_route_id);
+        $this->assertNull($result->loss);
     }
 
     #[Test]
@@ -361,7 +425,7 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
         });
 
         // Act
-        $exception = $this->catchThrowable(fn(): TeamAgreedRoute => $this->continueInSeason($agreedRoute));
+        $exception = $this->catchThrowable(fn(): TeamAgreedRouteContinuationResult => $this->continueInSeason($agreedRoute));
 
         // Assert
         $this->assertSame(1, $deadlocks);
@@ -391,7 +455,7 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
         return $this->service->getContinuations($this->team, $this->moderator, $this->season, collect([$agreedRoute]))->get($agreedRoute->id);
     }
 
-    private function continueInSeason(TeamAgreedRoute $agreedRoute): TeamAgreedRoute
+    private function continueInSeason(TeamAgreedRoute $agreedRoute): TeamAgreedRouteContinuationResult
     {
         return $this->service->continueInSeason($this->team, $this->moderator, $this->season, $agreedRoute, GameServerRegion::getDefaultRegion());
     }
@@ -432,6 +496,17 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
         ]);
     }
 
+    /**
+     * @param Collection<int, Enemy> $enemies
+     */
+    private function createPull(DungeonRoute $dungeonRoute, Collection $enemies): void
+    {
+        $killZone = KillZone::create(['dungeon_route_id' => $dungeonRoute->id, 'index' => 1, 'color' => '#ff0000']);
+        foreach ($enemies as $enemy) {
+            KillZoneEnemy::create(['kill_zone_id' => $killZone->id, 'npc_id' => $enemy->npc_id, 'mdt_id' => $enemy->mdt_id, 'enemy_id' => $enemy->id]);
+        }
+    }
+
     private function agree(DungeonRoute $dungeonRoute, int $min = 5, int $max = 9, ?TeamLineup $lineup = null): TeamAgreedRoute
     {
         return TeamAgreedRoute::factory()->forDungeonRoute($dungeonRoute)->create([
@@ -441,7 +516,10 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
         ]);
     }
 
-    private function createMappingVersionWithRequiredEnemy(): void
+    /**
+     * @param array<string, mixed> $enemyAttributes Of the only enemy in it, a required one by default
+     */
+    private function createNextMappingVersion(array $enemyAttributes = []): void
     {
         $current = $this->dungeon->getCurrentMappingVersionOrFail();
         // insertGetId() skips the created hook, which copies the dungeon's current mapping into the new version
@@ -460,7 +538,7 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
             MappingVersion::query()->whereKey($mappingVersionId)->toBase()->delete();
         });
 
-        Enemy::create([
+        Enemy::create(array_merge([
             'mapping_version_id' => $mappingVersionId,
             'floor_id'           => Floor::query()->where('dungeon_id', $this->dungeon->id)->firstOrFail()->id,
             'npc_id'             => null,
@@ -468,6 +546,6 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
             'required'           => true,
             'lat'                => 0,
             'lng'                => 0,
-        ]);
+        ], $enemyAttributes));
     }
 }

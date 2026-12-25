@@ -22,6 +22,14 @@ export interface TeamEditTabsOverviewOptions {
     dialogSelector: string;
 }
 
+type AgreedRouteLoss = {
+    original_enemy_count: number;
+    enemy_count: number;
+    original_enemy_forces_percentage: number;
+    enemy_forces_percentage: number;
+    edit_url: string;
+};
+
 /**
  * The lineup, dungeon and key level are links to this page with that choice in the address. The server renders the
  * answer, here only the content of the tab is replaced instead of the whole page.
@@ -320,7 +328,7 @@ export class TeamEditTabsOverview extends InlineCode {
             type: 'POST',
             url: `${this.options.agreedRouteUrl}/${agreedRouteId}/continue`,
             dataType: 'json',
-            success: () => showSuccessNotification(lang.get('js.team_agree_continued')),
+            success: ({data}: {data: {loss: AgreedRouteLoss | null}}) => this._showContinued(data.loss),
             error: (xhr: JQuery.jqXHR, textStatus: string, errorThrown: string) => {
                 this._continuedIds.delete(agreedRouteId);
                 if (xhr.status === 404) {
@@ -336,6 +344,34 @@ export class TeamEditTabsOverview extends InlineCode {
                 onChanged();
             },
         });
+    }
+
+    /**
+     * @param loss What the copy does less than the route it was made from
+     * @private
+     */
+    _showContinued(loss: AgreedRouteLoss | null) {
+        if (loss === null) {
+            showSuccessNotification(lang.get('js.team_agree_continued'));
+
+            return;
+        }
+
+        let lossText = lang.get('js.team_agree_continued_with_loss', {
+            enemies: loss.enemy_count,
+            originalEnemies: loss.original_enemy_count,
+            forces: loss.enemy_forces_percentage,
+            originalForces: loss.original_enemy_forces_percentage,
+        });
+        // Stays until it is closed: there is something to do
+        showSuccessNotification(`${lang.get('js.team_agree_continued')} ${lossText} ${this._getCopyLink(loss.edit_url)}`, {timeout: false});
+    }
+
+    /**
+     * @private
+     */
+    _getCopyLink(url: string): string {
+        return $('<a>').attr('href', url).text(lang.get('js.team_agree_open_copy')).prop('outerHTML');
     }
 
     /**

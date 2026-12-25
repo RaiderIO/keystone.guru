@@ -403,6 +403,41 @@ describe('TeamEditTabsOverview', () => {
         }
     });
 
+    it('continue_givenACopyThatDoesLess_showsTheNumbersAndALinkToItUntilClosed', () => {
+        // Arrange
+        const shown = [];
+        globalThis.Noty = class {
+            constructor(options) {
+                shown.push(options);
+            }
+
+            show() {
+                return this;
+            }
+        };
+        vi.spyOn(globalThis.lang, 'get').mockImplementation((key, replacements) => `${key}${replacements ? JSON.stringify(replacements) : ''}`);
+
+        try {
+            // Act
+            click('#continue_3');
+            requests[0].settings.success({data: {loss: {
+                original_enemy_count: 64,
+                enemy_count: 61,
+                original_enemy_forces_percentage: 100,
+                enemy_forces_percentage: 96,
+                edit_url: '/route/dungeon/key"/title/edit',
+            }}});
+
+            // Assert
+            expect(shown).toHaveLength(1);
+            expect(shown[0].timeout).toBe(false);
+            expect(shown[0].text).toContain('js.team_agree_continued js.team_agree_continued_with_loss{"enemies":61,"originalEnemies":64,"forces":96,"originalForces":100}');
+            expect(shown[0].text).toContain('<a href="/route/dungeon/key&quot;/title/edit">js.team_agree_open_copy</a>');
+        } finally {
+            delete globalThis.Noty;
+        }
+    });
+
     it.each([
         ['success', null, 'The copy'],
         ['refusal', {status: 409, responseJSON: {message: 'Somebody else was first'}}, 'Somebody else was first'],
@@ -429,7 +464,7 @@ describe('TeamEditTabsOverview', () => {
             click('#continue_3');
             const {settings} = requests[0];
             if (refusal === null) {
-                settings.success({});
+                settings.success({data: {loss: null}});
             } else {
                 settings.error(refusal, 'error');
             }

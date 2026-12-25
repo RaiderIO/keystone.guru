@@ -9,6 +9,7 @@ use App\Models\Team\TeamAgreedRoute;
 use App\Models\User;
 use App\Service\DungeonRoute\Exceptions\SeasonContinuationException;
 use App\Service\Team\Dtos\TeamAgreedRouteContinuation;
+use App\Service\Team\Dtos\TeamAgreedRouteContinuationResult;
 use App\Service\Team\Exceptions\TeamAgreedRouteContinuationIncompleteException;
 use App\Service\Team\Exceptions\TeamAgreedRouteGoneException;
 use App\Service\Team\Exceptions\TeamAgreedRouteRefusedException;
@@ -37,5 +38,5 @@ interface TeamAgreedRouteContinuationServiceInterface
      * @throws TeamAgreedRouteGoneException                   When somebody else changed or removed the agreed route first
      * @throws TeamAgreedRouteRefusedException
      */
-    public function continueInSeason(Team $team, User $user, Season $season, TeamAgreedRoute $agreedRoute, GameServerRegion $region): TeamAgreedRoute;
+    public function continueInSeason(Team $team, User $user, Season $season, TeamAgreedRoute $agreedRoute, GameServerRegion $region): TeamAgreedRouteContinuationResult;
 }

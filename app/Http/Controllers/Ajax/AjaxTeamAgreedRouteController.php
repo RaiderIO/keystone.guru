@@ -8,6 +8,7 @@ use App\Http\Requests\Team\TeamAgreedRouteFormRequest;
 use App\Http\Requests\Team\TeamAgreedRouteLookupFormRequest;
 use App\Http\Requests\Team\TeamAgreedRouteUpdateFormRequest;
 use App\Http\Requests\Team\TeamManageAgreedRoutesFormRequest;
+use App\Http\Resources\Team\TeamAgreedRouteContinuationResource;
 use App\Http\Resources\Team\TeamAgreedRouteCoverageResource;
 use App\Http\Resources\Team\TeamAgreedRouteResource;
 use App\Models\GameServerRegion;
@@ -92,7 +93,7 @@ class AjaxTeamAgreedRouteController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        return new TeamAgreedRouteResource($teamAgreedRouteContinuationService->continueInSeason(
+        return new TeamAgreedRouteContinuationResource($teamAgreedRouteContinuationService->continueInSeason(
             $team,
             $user,
             $request->getSeason(),

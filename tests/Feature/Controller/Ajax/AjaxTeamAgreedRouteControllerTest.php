@@ -4,7 +4,10 @@ namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Enemy;
 use App\Models\GameServerRegion;
+use App\Models\KillZone\KillZone;
+use App\Models\KillZone\KillZoneEnemy;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\Team;
@@ -130,6 +133,43 @@ final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
         // Assert
         $response->assertUnprocessable()->assertJsonValidationErrors(['agreed_route' => __('validation.custom.team_agreed_route.cannot_continue')]);
         $this->assertSame(1, $this->team->dungeonRoutes()->count());
+    }
+
+    #[Test]
+    public function continueInCurrentSeason_givenOwnCopyWithoutEnemyForces_returnsTheLossWithALinkToIt(): void
+    {
+        // Arrange
+        $mappingVersion = Dungeon::findOrFail($this->dungeonRoute->dungeon_id)->getCurrentMappingVersionOrFail();
+        $this->dungeonRoute->update(['mapping_version_id' => $mappingVersion->id, 'enemy_forces' => $mappingVersion->enemy_forces_required]);
+        $agreedRoute = $this->outdatedAgreedRoute();
+        $moderator   = $this->createTeamUser($this->team, TeamUserRole::Moderator);
+        $copy        = $this->createTeamDungeonRoute($this->team, $this->dungeonRoute->dungeon_id, [
+            'author_id'          => $moderator->id,
+            'season_id'          => $this->season->id,
+            'clone_of'           => $this->dungeonRoute->public_key,
+            'mapping_version_id' => $mappingVersion->id,
+            'enemy_forces'       => 0,
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+        // Without these it cannot be published
+        $requiredEnemies = Enemy::query()->where('mapping_version_id', $mappingVersion->id)->where('required', true)->get();
+        $killZone        = KillZone::create(['dungeon_route_id' => $copy->id, 'index' => 1, 'color' => '#ff0000']);
+        foreach ($requiredEnemies as $enemy) {
+            KillZoneEnemy::create(['kill_zone_id' => $killZone->id, 'npc_id' => $enemy->npc_id, 'mdt_id' => $enemy->mdt_id, 'enemy_id' => $enemy->id]);
+        }
+        $this->actingAs($moderator);
+
+        // Act
+        $response = $this->postJson(sprintf('%s/continue', $this->url($agreedRoute)));
+
+        // Assert
+        $response->assertOk()->assertJsonPath('data.dungeon_route.public_key', $copy->public_key)->assertJsonPath('data.loss', [
+            'original_enemy_count'             => 0,
+            'enemy_count'                      => $requiredEnemies->count(),
+            'original_enemy_forces_percentage' => 100,
+            'enemy_forces_percentage'          => 0,
+            'edit_url'                         => route('dungeonroute.edit', ['dungeon' => $copy->dungeon, 'dungeonroute' => $copy, 'title' => $copy->getTitleSlug()]),
+        ]);
     }
 
     #[Test]
