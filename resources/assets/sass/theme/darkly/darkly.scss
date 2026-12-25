@@ -15,6 +15,14 @@
   // darkly's y-padding already comes out at 1rem via bootswatch's own $spacer)
   $navbar-padding-x: 1rem;
 
+  // Text fields look like the Tom Select pickers beside them (.ts-wrapper.form-control in theme.scss),
+  // instead of bootswatch darkly's white
+  $input-bg: #303030;
+  $input-color: #ebebeb;
+  $input-placeholder-color: #adb5bd;
+  $input-border-color: rgba(128, 128, 128, 0.5);
+  $form-select-indicator-color: $input-color;
+
   @import "~bootswatch/dist/darkly/variables";
   @import "~bootstrap/scss/bootstrap";
   @import "~bootswatch/dist/darkly/bootswatch";
@@ -23,8 +31,9 @@
     font-size: 0.9375rem;
   }
 
-  .form-control {
-    border: 1px solid #222;
+  // A disabled picker's grey, so a field that cannot be changed stays recognisable
+  &.theme .form-control:disabled, &.theme .form-control[readonly] {
+    background-color: #404040;
   }
 
   .table-striped tbody tr:nth-of-type(odd) {
