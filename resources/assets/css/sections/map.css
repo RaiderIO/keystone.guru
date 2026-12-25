@@ -742,9 +742,15 @@
     box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.2);
 }
 
+/* Also spans the margin above each bar, which lies over the map: only the bars themselves catch clicks */
 .snackbar_footer {
     max-width: 728px !important;
     margin-bottom: 18px !important;
+    pointer-events: none;
+}
+
+.snackbar_footer .bg-secondary {
+    pointer-events: auto;
 }
 
 .snackbar_footer.ad_loaded {
