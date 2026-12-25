@@ -145,7 +145,7 @@ class UserCharacter extends Model
     public function getRaiderIOProfileUrl(): string
     {
         return sprintf(
-            'https://raider.io/characters/%s/%s/%s',
+            'https://raiderio.com/characters/%s/%s/%s',
             rawurlencode((string)array_search($this->game_server_region_id, GameServerRegion::ALL, true)),
             rawurlencode($this->realm_slug),
             rawurlencode($this->name),

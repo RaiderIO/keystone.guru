@@ -50,7 +50,7 @@ final class CreatorTimedKeyTest extends PublicTestCase
             $response->assertOk();
             $response->assertSee(__('view_creator.timedkey.highest_timed', ['level' => 17]));
             $response->assertSee('Zzqthrällgar');
-            $response->assertSee('href="https://raider.io/characters/eu/tarren-mill/Zzqthr%C3%A4llgar" target="_blank" rel="noopener"', false);
+            $response->assertSee('href="https://raiderio.com/characters/eu/tarren-mill/Zzqthr%C3%A4llgar" target="_blank" rel="noopener"', false);
             $response->assertSee(sprintf('background-color: %s', $character->refresh()->characterClass->color), false);
             $response->assertDontSee('+25');
             $response->assertDontSee('+26');

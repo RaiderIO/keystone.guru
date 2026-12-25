@@ -100,6 +100,7 @@ class ProfileController extends Controller
         DungeonRouteCollectionServiceInterface $dungeonRouteCollectionService,
         CreatorDirectoryServiceInterface       $creatorDirectoryService,
         CreatorFollowServiceInterface          $creatorFollowService,
+        RequestViewContextInterface            $requestViewContext,
     ): View|RedirectResponse {
         // The slug column's collation matches /user/Wotuu to the stored `wotuu`; send those to the one canonical URL
         if ($request->route()?->originalParameter('user') !== $user->slug) {
@@ -124,7 +125,7 @@ class ProfileController extends Controller
         $isFollowingCreator                               = false;
 
         if ($creatorProfileActive) {
-            if (app(RequestViewContextInterface::class)->isBattleNetCharactersActive()) {
+            if ($requestViewContext->isBattleNetCharactersActive()) {
                 $timedKey = $creatorDirectoryService->getHighestTimedKeys(
                     collect([$user]),
                     GameServerRegion::getUserOrDefaultRegion($request->user()),
@@ -133,7 +134,7 @@ class ProfileController extends Controller
 
             $creatorStats = $creatorDirectoryService->getCreatorStats(
                 $user,
-                app(RequestViewContextInterface::class)->getCurrentUserGameVersion(),
+                $requestViewContext->getCurrentUserGameVersion(),
                 GameServerRegion::getUserOrDefaultRegion($request->user()),
             );
 

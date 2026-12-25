@@ -72,7 +72,7 @@ final class DungeonRouteDropCachesTest extends PublicTestCase
         // Arrange & Act
         $fields = array_map(
             static fn(?string $url): string => DungeonRoute::getCardCacheField('vertical', 'en_US', 0, 1, 0, 0, $url),
-            [null, 'https://raider.io/characters/eu/a/one', 'https://raider.io/characters/eu/a/two'],
+            [null, 'https://raiderio.com/characters/eu/a/one', 'https://raiderio.com/characters/eu/a/two'],
         );
 
         // Assert

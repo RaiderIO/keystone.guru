@@ -43,7 +43,7 @@ final class AjaxDungeonRouteTimedByAuthorTest extends AjaxPublicTestCase
             $this->assertFalse($timedByAuthor[$otherRoute->public_key]);
             $this->assertSame(1, $queries);
             $this->assertSame([
-                $timedRoute->public_key => sprintf('https://raider.io/characters/eu/tarren-mill/%s', self::CHARACTER_NAME),
+                $timedRoute->public_key => sprintf('https://raiderio.com/characters/eu/tarren-mill/%s', self::CHARACTER_NAME),
                 $otherRoute->public_key => null,
             ], $this->authorCharacterUrls($response, [$timedRoute->public_key, $otherRoute->public_key]));
             $response->assertDontSee('key_level');

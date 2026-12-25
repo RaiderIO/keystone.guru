@@ -115,7 +115,7 @@ final class TimedMarkTest extends PublicTestCase
             // Assert
             $this->assertStringContainsString(e(__('view_common.dungeonroute.timedmark.tooltip', ['level' => 10])), $html);
             $this->assertStringContainsString(sprintf('aria-label="%s"', __('view_common.dungeonroute.timedmark.accessible_name')), $html);
-            $this->assertStringContainsString(sprintf('href="https://raider.io/characters/eu/tarren-mill/%s"', self::CHARACTER_NAME), $html);
+            $this->assertStringContainsString(sprintf('href="https://raiderio.com/characters/eu/tarren-mill/%s"', self::CHARACTER_NAME), $html);
             $this->assertStringNotContainsString('+27', $html);
         } finally {
             DungeonRoute::dropCaches($route->id);

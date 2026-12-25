@@ -19,13 +19,13 @@ class CreatorDirectoryController extends Controller
     public function index(
         CreatorDirectoryFormRequest      $request,
         CreatorDirectoryServiceInterface $creatorDirectoryService,
+        RequestViewContextInterface      $requestViewContext,
     ): View {
         $search   = $request->search();
         $category = $request->dungeonRouteCollectionCategory();
         $dungeon  = $request->dungeon();
         $sort     = $request->sort();
 
-        $requestViewContext  = app(RequestViewContextInterface::class);
         $gameVersion         = $requestViewContext->getCurrentUserGameVersion();
         $userOrDefaultRegion = GameServerRegion::getUserOrDefaultRegion($request->user());
 
