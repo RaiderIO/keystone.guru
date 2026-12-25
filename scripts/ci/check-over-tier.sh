@@ -59,6 +59,9 @@ class and other tests of the class need it, move it to those. If a test passes o
 light runtime (a listener, an exception handler), keep the declaration and say so next to it:
 #[NeedsFullApplication('<what is absent>')] (Tests\\Attributes\\NeedsFullApplication).
 
-To check again: docker compose exec -T app scripts/ci/check-over-tier.sh <test file>
+Then, from the checkout:
+  docker compose exec -T app composer run fix
+  docker compose exec -T app php artisan test --compact <test file>
+  docker compose exec -T app scripts/ci/check-over-tier.sh <test file>
 MESSAGE
 exit 1
