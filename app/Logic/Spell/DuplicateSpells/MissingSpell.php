@@ -5,7 +5,7 @@ namespace App\Logic\Spell\DuplicateSpells;
 use App\Models\Spell\Spell;
 
 /**
- * A spell hidden as a duplicate, with the NPCs that no longer show any spell of its name.
+ * A spell hidden as a duplicate, with the NPCs that show no spell of its name.
  */
 readonly class MissingSpell
 {
