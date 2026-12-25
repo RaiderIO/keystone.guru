@@ -23,7 +23,6 @@ use App\Service\DungeonRoute\DungeonRouteSeasonContinuationServiceInterface;
 use App\Service\DungeonRoute\Exceptions\SeasonContinuationException;
 use App\Service\Team\Dtos\TeamAgreedRouteContinuation;
 use App\Service\Team\Dtos\TeamAgreedRouteContinuationResult;
-use App\Service\Team\Dtos\TeamAgreedRouteLoss;
 use App\Service\Team\Exceptions\TeamAgreedRouteContinuationIncompleteException;
 use App\Service\Team\Exceptions\TeamAgreedRouteGoneException;
 use App\Service\Team\TeamAgreedRouteContinuationServiceInterface;

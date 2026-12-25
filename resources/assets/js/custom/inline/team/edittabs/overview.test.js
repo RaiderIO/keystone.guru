@@ -432,7 +432,34 @@ describe('TeamEditTabsOverview', () => {
             expect(shown).toHaveLength(1);
             expect(shown[0].timeout).toBe(false);
             expect(shown[0].text).toContain('js.team_agree_continued js.team_agree_continued_with_loss{"enemies":61,"originalEnemies":64,"forces":96,"originalForces":100}');
-            expect(shown[0].text).toContain('<a href="/route/dungeon/key&quot;/title/edit">js.team_agree_open_copy</a>');
+            expect(shown[0].text).toContain('href="/route/dungeon/key&quot;/title/edit">js.team_agree_open_copy</a>');
+        } finally {
+            delete globalThis.Noty;
+        }
+    });
+
+    it('continue_givenACopyThatIsNotComplete_showsTheMessageAndALinkToItUntilClosed', () => {
+        // Arrange
+        const shown = [];
+        globalThis.Noty = class {
+            constructor(options) {
+                shown.push(options);
+            }
+
+            show() {
+                return this;
+            }
+        };
+
+        try {
+            // Act
+            click('#continue_3');
+            requests[0].settings.error({status: 422, responseJSON: {message: 'Kill <b>', edit_url: '/route/dungeon/key/title/edit'}}, 'error');
+
+            // Assert
+            expect(shown).toHaveLength(1);
+            expect(shown[0]).toMatchObject({type: 'error', timeout: false});
+            expect(shown[0].text).toMatch(/Kill &lt;b&gt; <a [^>]*href="\/route\/dungeon\/key\/title\/edit">/);
         } finally {
             delete globalThis.Noty;
         }

@@ -8,6 +8,7 @@ use App\Models\Enemy;
 use App\Models\GameServerRegion;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
+use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\Team;
@@ -16,6 +17,7 @@ use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use App\Service\Season\SeasonServiceInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -170,6 +172,36 @@ final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
             'enemy_forces_percentage'          => 0,
             'edit_url'                         => route('dungeonroute.edit', ['dungeon' => $copy->dungeon, 'dungeonroute' => $copy, 'title' => $copy->getTitleSlug()]),
         ]);
+    }
+
+    #[Test]
+    public function continueInCurrentSeason_givenOwnCopyThatMissesARequiredEnemy_returnsUnprocessableWithALinkToIt(): void
+    {
+        // Arrange
+        $agreedRoute      = $this->outdatedAgreedRoute();
+        $moderator        = $this->createTeamUser($this->team, TeamUserRole::Moderator);
+        $mappingVersionId = MappingVersion::query()
+            ->where('dungeon_id', $this->dungeonRoute->dungeon_id)
+            ->whereHas('enemies', static fn(Builder $query): Builder => $query->where('required', true)->whereNull('teeming'))
+            ->firstOrFail()->id;
+        $copy = $this->createTeamDungeonRoute($this->team, $this->dungeonRoute->dungeon_id, [
+            'author_id'          => $moderator->id,
+            'season_id'          => $this->season->id,
+            'clone_of'           => $this->dungeonRoute->public_key,
+            'mapping_version_id' => $mappingVersionId,
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+        $this->actingAs($moderator);
+
+        // Act
+        $response = $this->postJson(sprintf('%s/continue', $this->url($agreedRoute)));
+
+        // Assert
+        $response->assertUnprocessable()->assertExactJson([
+            'message'  => __('services.team.agreed_route.continuation_incomplete'),
+            'edit_url' => route('dungeonroute.edit', ['dungeon' => $copy->dungeon, 'dungeonroute' => $copy, 'title' => $copy->getTitleSlug()]),
+        ]);
+        $this->assertSame([$agreedRoute->id], $this->team->agreedRoutes()->pluck('id')->all());
     }
 
     #[Test]

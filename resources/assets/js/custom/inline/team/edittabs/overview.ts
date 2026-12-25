@@ -333,6 +333,12 @@ export class TeamEditTabsOverview extends InlineCode {
                 this._continuedIds.delete(agreedRouteId);
                 if (xhr.status === 404) {
                     showErrorNotification(lang.get('js.team_agree_gone'));
+                } else if (typeof xhr.responseJSON?.edit_url === 'string') {
+                    // The copy is there but cannot be published yet. Stays until it is closed: there is something to do
+                    showErrorNotification(
+                        `${$('<div>').text(xhr.responseJSON.message).html()} ${this._getCopyLink(xhr.responseJSON.edit_url)}`,
+                        {timeout: false},
+                    );
                 } else {
                     defaultAjaxErrorFn(xhr, textStatus, errorThrown);
                 }
@@ -371,7 +377,8 @@ export class TeamEditTabsOverview extends InlineCode {
      * @private
      */
     _getCopyLink(url: string): string {
-        return $('<a>').attr('href', url).text(lang.get('js.team_agree_open_copy')).prop('outerHTML');
+        // The colour of a link is hard to read on a notification
+        return $('<a class="text-reset text-decoration-underline">').attr('href', url).text(lang.get('js.team_agree_open_copy')).prop('outerHTML');
     }
 
     /**
