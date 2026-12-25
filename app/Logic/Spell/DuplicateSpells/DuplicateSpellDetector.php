@@ -10,7 +10,7 @@ use Illuminate\Support\Collection;
  * Finds same-name spells on one NPC and decides which of them can be hidden for everyone.
  *
  * A spell without a cast time can be hidden when a spell with one is the same ability according to the game client (both
- * show the description of the same spell), says everything the hidden one says, and is on every NPC that has the hidden
+ * show the description of the same spell), reads the same and says everything else the hidden one says, and is on every NPC that has the hidden
  * one. Between two spells without a cast time nothing says which one players know: MDT often lists the other one.
  */
 class DuplicateSpellDetector
@@ -21,14 +21,6 @@ class DuplicateSpellDetector
     private const array MILLISECONDS_BY_UNIT = [
         'sec' => 1000,
         'min' => 60000,
-    ];
-
-    /** Whatever a combat log shows about a spell; a set bit is something a player can read on the NPC's page */
-    private const array MASK_COLUMNS = [
-        'schools_mask',
-        'miss_types_mask',
-        'counters_mask',
-        'bypasses_immunities_mask',
     ];
 
     /**
@@ -113,8 +105,7 @@ class DuplicateSpellDetector
             }
 
             $kept = $casts->first(
-                fn(Spell $cast): bool => $this->isSameAbility($effect, $cast)
-                && $this->saysEverything($cast, $effect)
+                fn(Spell $cast): bool => $this->getDifferences($cast, $effect) === []
                 && array_diff($npcIdsBySpellId[$effect->id], $npcIdsBySpellId[$cast->id]) === [],
             );
             if ($kept !== null) {
@@ -125,9 +116,30 @@ class DuplicateSpellDetector
         return $keptIdByHiddenId;
     }
 
-    private function isSameAbility(Spell $a, Spell $b): bool
+    /**
+     * What a visitor can read about `$spell` that is missing from, or different on, `$kept`.
+     *
+     * @return array<int, DuplicateSpellDifference>
+     */
+    private function getDifferences(Spell $kept, Spell $spell): array
     {
-        return $this->getDescriptionSpellId($a) === $this->getDescriptionSpellId($b);
+        $isOnlyOn = static fn(string $column): bool => ((int)$spell->getAttribute($column) & ~(int)$kept->getAttribute($column)) !== 0;
+
+        return array_values(array_filter([
+            $this->getDescriptionSpellId($kept) === $this->getDescriptionSpellId($spell) ? null : DuplicateSpellDifference::Ability,
+            $this->hasSameDescription($kept, $spell) ? null : DuplicateSpellDifference::Description,
+            $isOnlyOn('schools_mask') ? DuplicateSpellDifference::School : null,
+            $spell->hasUninformativeDispelType() || $spell->dispel_type === $kept->dispel_type ? null : DuplicateSpellDifference::DispelType,
+            (string)$spell->mechanic === '' || $spell->mechanic === $kept->mechanic ? null : DuplicateSpellDifference::Mechanic,
+            $spell->characteristic_id === null || $spell->characteristic_id === $kept->characteristic_id ? null : DuplicateSpellDifference::Characteristic,
+            (int)$spell->cooldown_ms <= 0 || $spell->cooldown_ms === $kept->cooldown_ms ? null : DuplicateSpellDifference::Cooldown,
+            $this->saysDuration($kept, (int)$spell->duration) ? null : DuplicateSpellDifference::Duration,
+            $isOnlyOn('miss_types_mask') ? DuplicateSpellDifference::MissTypes : null,
+            $isOnlyOn('counters_mask') ? DuplicateSpellDifference::Counters : null,
+            $isOnlyOn('bypasses_immunities_mask') ? DuplicateSpellDifference::BypassedImmunities : null,
+            $spell->aura && !$kept->aura ? DuplicateSpellDifference::Aura : null,
+            $spell->debuff && !$kept->debuff ? DuplicateSpellDifference::Debuff : null,
+        ]));
     }
 
     private function getDescriptionSpellId(Spell $spell): int
@@ -138,27 +150,16 @@ class DuplicateSpellDetector
     }
 
     /**
-     * Whether nothing a visitor can read about `$spell` is missing from, or different on, `$kept`.
+     * Whether both read the same, numbers included: spells that share a template are measured separately, so one of
+     * them can still show the damage of an earlier season.
      */
-    private function saysEverything(Spell $kept, Spell $spell): bool
+    private function hasSameDescription(Spell $kept, Spell $spell): bool
     {
-        if (trim((string)$kept->description_format) === '') {
-            return false;
-        }
+        $texts = static fn(Spell $described): array => array_column($described->description_values ?? [], 'text');
 
-        foreach (self::MASK_COLUMNS as $column) {
-            if (((int)$spell->getAttribute($column) & ~(int)$kept->getAttribute($column)) !== 0) {
-                return false;
-            }
-        }
-
-        return ($spell->hasUninformativeDispelType() || $spell->dispel_type === $kept->dispel_type)
-            && ((string)$spell->mechanic === '' || $spell->mechanic === $kept->mechanic)
-            && ($spell->characteristic_id === null || $spell->characteristic_id === $kept->characteristic_id)
-            && (!$spell->aura || $kept->aura)
-            && (!$spell->debuff || $kept->debuff)
-            && ((int)$spell->cooldown_ms <= 0 || $spell->cooldown_ms === $kept->cooldown_ms)
-            && $this->saysDuration($kept, (int)$spell->duration);
+        return trim((string)$kept->description_format) !== ''
+            && $kept->description_format === $spell->description_format
+            && $texts($kept) === $texts($spell);
     }
 
     private function saysDuration(Spell $kept, int $duration): bool

@@ -81,7 +81,9 @@ final class DuplicateSpellDetectorTest extends PublicTestCase
     public static function detect_givenEffectThatSaysSomethingElse_returnsACandidate_dataProvider(): array
     {
         return [
-            'another description'  => [['description_template' => 'Another ability.']],
+            'another ability'      => [['description_template' => 'Another ability.']],
+            'other damage'         => [['description_values' => [['kind' => 'damage', 'text' => '99,250'], ['kind' => 'duration', 'text' => '12 sec']]]],
+            'other description'    => [['description_format' => 'Creates a brand.']],
             'dispel type'          => [['dispel_type' => 'spelldispeltype.magic']],
             'mechanic'             => [['mechanic' => 'spellmechanic.stunned']],
             'school'               => [['schools_mask' => 16]],
@@ -176,8 +178,6 @@ final class DuplicateSpellDetectorTest extends PublicTestCase
             'id'                   => self::CAST_ID,
             'cast_time'            => 2000,
             'description_template' => 'Creates a brand on each player for $101d.',
-            'description_format'   => 'Creates a brand on each player for %1$s.',
-            'description_values'   => [['kind' => 'duration', 'text' => '12 sec']],
         ], $attributes));
     }
 
@@ -198,10 +198,12 @@ final class DuplicateSpellDetectorTest extends PublicTestCase
     private function makeSpell(array $attributes): Spell
     {
         return new Spell()->forceFill(array_merge([
-            'dispel_type'  => 'spelldispeltype.n_a',
-            'schools_mask' => 2,
-            'cast_time'    => 0,
-            'selectable'   => false,
+            'dispel_type'        => 'spelldispeltype.n_a',
+            'schools_mask'       => 2,
+            'cast_time'          => 0,
+            'selectable'         => false,
+            'description_format' => 'Creates a brand that inflicts %1$s Holy damage for %2$s.',
+            'description_values' => [['kind' => 'damage', 'text' => '387,930'], ['kind' => 'duration', 'text' => '12 sec']],
         ], $attributes));
     }
 }

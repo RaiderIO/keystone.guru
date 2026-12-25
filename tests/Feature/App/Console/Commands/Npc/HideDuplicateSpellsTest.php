@@ -40,6 +40,7 @@ final class HideDuplicateSpellsTest extends PublicTestCase
         $this->effect = $this->createSpell([
             'name'                 => 'Test Duplicate Spell 6622',
             'description_template' => sprintf('$@spelldesc%d', $this->cast->id),
+            'description_format'   => 'Deals damage.',
         ]);
         foreach ([$this->cast, $this->effect] as $spell) {
             NpcSpell::query()->create(['npc_id' => $this->npc->id, 'spell_id' => $spell->id]);
