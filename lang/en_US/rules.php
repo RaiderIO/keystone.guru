@@ -34,6 +34,9 @@ return [
     'relative_url_rule' => [
         'not_relative' => 'The link must be a path on this site, starting with a single slash.',
     ],
+    'valid_utf8_rule' => [
+        'invalid' => 'This text contains characters that cannot be read. Type it again or paste it from another source.',
+    ],
     'vanity_key_rule' => [
         'invalid'  => 'A custom URL may only contain lowercase letters, numbers and dashes.',
         'length'   => 'A custom URL must be between :min and :max characters long.',
