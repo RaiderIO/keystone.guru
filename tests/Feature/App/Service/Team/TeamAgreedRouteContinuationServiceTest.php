@@ -15,6 +15,8 @@ use App\Models\Team\TeamAgreedRoute;
 use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
+use App\Repositories\Database\TeamRepository;
+use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Service\DungeonRoute\Exceptions\SeasonContinuationException;
 use App\Service\Team\Dtos\TeamAgreedRouteContinuation;
 use App\Service\Team\Exceptions\TeamAgreedRouteContinuationIncompleteException;
@@ -253,6 +255,81 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
         // Assert
         $this->assertInstanceOf(TeamAgreedRouteGoneException::class, $exception);
         $this->assertSame([$agreedRoute->dungeon_route_id], $this->team->dungeonRoutes()->pluck('id')->all());
+    }
+
+    /**
+     * Two requests for the same route that both found no copy would each make one, and clean up what the other uses.
+     */
+    #[Test]
+    public function continueInSeason_givenNoCopy_locksTheTeamBeforeMakingOne(): void
+    {
+        // Arrange
+        $agreedRoute = $this->agree($this->createRoute());
+        $copyCounts  = [];
+        $this->interceptTeamLock(function () use (&$copyCounts): void {
+            $copyCounts[] = $this->team->dungeonRoutes()->whereNotNull('clone_of')->count();
+        });
+
+        // Act
+        $this->continueInSeason($agreedRoute);
+
+        // Assert
+        $this->assertSame(0, $copyCounts[0] ?? null);
+        $this->assertSame(1, $this->team->dungeonRoutes()->whereNotNull('clone_of')->count());
+    }
+
+    #[Test]
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function continueInSeason_givenTheAgreementChangedWhileWaitingForTheTeam_throwsWithoutMakingACopy(bool $isRemoved): void
+    {
+        // Arrange
+        $agreedRoute = $this->agree($this->createRoute(), 5, 9);
+        $this->interceptTeamLock(static function () use ($agreedRoute, $isRemoved): void {
+            $query = TeamAgreedRoute::query()->whereKey($agreedRoute->id);
+            $isRemoved ? $query->delete() : $query->update(['level_max' => 7]);
+        });
+        $created = 0;
+        DungeonRoute::created(static function () use (&$created): void {
+            $created++;
+        });
+
+        // Act
+        $exception = $this->catchThrowable(fn(): TeamAgreedRoute => $this->continueInSeason($agreedRoute));
+
+        // Assert
+        $this->assertInstanceOf(TeamAgreedRouteGoneException::class, $exception);
+        $this->assertSame(0, $created);
+    }
+
+    #[Test]
+    public function continueInSeason_givenTheRouteIsAgreedForTwoRanges_returnsBothOnOneCopy(): void
+    {
+        // Arrange
+        $dungeonRoute = $this->createRoute();
+        $agreedRoutes = [$this->agree($dungeonRoute, 2, 6), $this->agree($dungeonRoute, 7, 12)];
+
+        // Act
+        $results = array_map(fn(TeamAgreedRoute $agreedRoute): TeamAgreedRoute => $this->continueInSeason($agreedRoute), $agreedRoutes);
+
+        // Assert
+        $this->assertSame($results[0]->dungeon_route_id, $results[1]->dungeon_route_id);
+        $this->assertSame([[2, 6], [7, 12]], array_map(static fn(TeamAgreedRoute $result): array => [$result->level_min, $result->level_max], $results));
+        $this->assertSame(2, $this->team->dungeonRoutes()->count());
+    }
+
+    /**
+     * @param \Closure(): void $before Runs every time the team is about to be locked
+     */
+    private function interceptTeamLock(\Closure $before): void
+    {
+        $teamRepository = $this->createPartialMockPublic(TeamRepository::class, ['lockForUpdate']);
+        $teamRepository->method('lockForUpdate')->willReturnCallback(static function (Team $team) use ($before): void {
+            $before();
+            new TeamRepository()->lockForUpdate($team);
+        });
+        app()->instance(TeamRepositoryInterface::class, $teamRepository);
+        $this->service = app(TeamAgreedRouteContinuationServiceInterface::class);
     }
 
     private function continuation(TeamAgreedRoute $agreedRoute): ?TeamAgreedRouteContinuation

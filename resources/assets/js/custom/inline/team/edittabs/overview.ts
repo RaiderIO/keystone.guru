@@ -33,6 +33,7 @@ export class TeamEditTabsOverview extends InlineCode {
     declare _request: JQuery.jqXHR | null;
     declare _shownSearch: string;
     declare _dialogCallbacks: AgreedRouteDialogCallbacks;
+    declare _continuedIds: Set<string>;
 
     constructor(id: string, bladePath: string, options: TeamEditTabsOverviewOptions) {
         super(id, bladePath, options);
@@ -45,6 +46,7 @@ export class TeamEditTabsOverview extends InlineCode {
         });
         this._dialogCallbacks = {onChanged: () => {}, onHidden: () => {}};
         this._thumbnailRefresh = new ThumbnailRefresh();
+        this._continuedIds = new Set();
         this._request = null;
         this._shownSearch = '';
     }
@@ -307,12 +309,22 @@ export class TeamEditTabsOverview extends InlineCode {
      * @param onChanged Called when what the page shows is out of date
      */
     continueAgreedRoute(button: HTMLElement, onChanged: () => void) {
-        guardedAjaxClick(button, {
+        let agreedRouteId = button.dataset.agreedRouteId!;
+        if (this._continuedIds.has(agreedRouteId)) {
+            return;
+        }
+        this._continuedIds.add(agreedRouteId);
+
+        // The answer, the list below it and the run sheet each have a button for the same agreed route
+        guardedAjaxClick($(`${this.options.continueSelector}[data-agreed-route-id="${agreedRouteId}"]`), {
             type: 'POST',
-            url: `${this.options.agreedRouteUrl}/${button.dataset.agreedRouteId}/continue`,
+            url: `${this.options.agreedRouteUrl}/${agreedRouteId}/continue`,
             dataType: 'json',
             success: () => showSuccessNotification(lang.get('js.team_agree_continued')),
-            error: defaultAjaxErrorFn,
+            error: (xhr: JQuery.jqXHR, textStatus: string, errorThrown: string) => {
+                this._continuedIds.delete(agreedRouteId);
+                defaultAjaxErrorFn(xhr, textStatus, errorThrown);
+            },
             complete: () => {
                 // The browser drops the focus of a button that is disabled, and the new content takes over where it is
                 button.focus({preventScroll: true});

@@ -362,6 +362,47 @@ describe('TeamEditTabsOverview', () => {
         expect(document.activeElement.id).toBe('team_overview_answer');
     });
 
+    it('continue_givenAnotherButtonForTheSameAgreedRoute_sendsOneRequestAndDisablesBoth', () => {
+        // Arrange
+        document.body.insertAdjacentHTML('beforeend', '<button id="elsewhere_3" class="team_overview_continue" data-agreed-route-id="3"></button>');
+        const elsewhere = document.querySelector('#elsewhere_3');
+
+        // Act
+        click('#continue_3');
+        const isDisabled = elsewhere.disabled;
+        elsewhere.remove();
+        // Another key level was chosen in the meantime
+        document.querySelector('#team_overview').innerHTML = content(6);
+        click('#continue_3');
+
+        // Assert
+        expect(isDisabled).toBe(true);
+        expect(requests).toHaveLength(1);
+    });
+
+    it('continue_givenARefusal_letsTheNextClickThrough', () => {
+        // Arrange
+        globalThis.Noty = class {
+            show() {
+                return this;
+            }
+        };
+
+        try {
+            click('#continue_3');
+            requests[0].settings.error({status: 422}, 'error');
+            requests[0].settings.complete({}, 'error');
+
+            // Act
+            click('#continue_3');
+
+            // Assert
+            expect(requests.filter(request => request.settings.type === 'POST')).toHaveLength(2);
+        } finally {
+            delete globalThis.Noty;
+        }
+    });
+
     it.each([
         ['success', 'The copy'],
         ['refusal', 'Somebody else was first'],

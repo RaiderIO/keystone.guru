@@ -10,17 +10,18 @@ use App\Models\Team;
 use App\Models\Team\TeamAgreedRoute;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
+use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteSeasonContinuationServiceInterface;
 use App\Service\DungeonRoute\Exceptions\SeasonContinuationException;
 use App\Service\Team\Dtos\TeamAgreedRouteContinuation;
 use App\Service\Team\Enums\TeamAgreedRouteRefusal;
 use App\Service\Team\Exceptions\TeamAgreedRouteContinuationIncompleteException;
+use App\Service\Team\Exceptions\TeamAgreedRouteGoneException;
 use App\Service\Team\Exceptions\TeamAgreedRouteRefusedException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Override;
-use Throwable;
 
 class TeamAgreedRouteContinuationService implements TeamAgreedRouteContinuationServiceInterface
 {
@@ -28,6 +29,7 @@ class TeamAgreedRouteContinuationService implements TeamAgreedRouteContinuationS
         private readonly TeamAgreedRouteServiceInterface                $teamAgreedRouteService,
         private readonly DungeonRouteSeasonContinuationServiceInterface $dungeonRouteSeasonContinuationService,
         private readonly DungeonRouteRepositoryInterface                $dungeonRouteRepository,
+        private readonly TeamRepositoryInterface                        $teamRepository,
     ) {
     }
 
@@ -63,6 +65,33 @@ class TeamAgreedRouteContinuationService implements TeamAgreedRouteContinuationS
     #[Override]
     public function continueInSeason(Team $team, User $user, Season $season, TeamAgreedRoute $agreedRoute, GameServerRegion $region): TeamAgreedRoute
     {
+        /** @var array{0: DungeonRoute, 1: TeamAgreedRoute|null} $result */
+        $result = DB::transaction(function () use ($team, $user, $season, $agreedRoute, $region): array {
+            // The first statement, so that everything below sees what the request holding it before this one wrote
+            $this->teamRepository->lockForUpdate($team);
+
+            $current = $team->agreedRoutes()->with(['dungeonRoute.season', 'teamLineup'])->whereKey($agreedRoute->id)->first();
+            if ($current === null || !$current->getKeyLevelRange()->equals($agreedRoute->getKeyLevelRange())) {
+                throw new TeamAgreedRouteGoneException();
+            }
+
+            return $this->continueLocked($team, $user, $season, $current, $region);
+        });
+
+        [$copy, $newAgreedRoute] = $result;
+        DungeonRoute::dropCaches($copy->id);
+
+        // Only now: the copy stays for its author to complete
+        return $newAgreedRoute ?? throw new TeamAgreedRouteContinuationIncompleteException();
+    }
+
+    /**
+     * Must be called in a transaction that holds the team's row lock.
+     *
+     * @return array{0: DungeonRoute, 1: TeamAgreedRoute|null} The copy, and the agreement on it: null when the copy cannot be published yet
+     */
+    private function continueLocked(Team $team, User $user, Season $season, TeamAgreedRoute $agreedRoute, GameServerRegion $region): array
+    {
         $continuation = $this->getContinuations($team, $user, $season, collect([$agreedRoute]))->get($agreedRoute->id) ??
             throw new SeasonContinuationException('This agreed route cannot be continued in the current season.');
         $levels = $agreedRoute->getKeyLevelRange()->intersect($season->getKeyLevelRange()) ??
@@ -71,39 +100,16 @@ class TeamAgreedRouteContinuationService implements TeamAgreedRouteContinuationS
         $copy = $continuation->copy ??
             $this->dungeonRouteSeasonContinuationService->continueInNewerSeason($agreedRoute->dungeonRoute, $user, $region);
 
-        // The rule for publishing by hand: the latest version of the dungeon can have enemies the route has to kill
-        if (!$continuation->isCopyOpenToTeam() && Gate::forUser($user)->denies('publish', [$copy, PublishedState::TEAM])) {
-            throw new TeamAgreedRouteContinuationIncompleteException();
-        }
-
-        try {
-            $result = DB::transaction(function () use ($team, $season, $agreedRoute, $continuation, $levels, $copy): TeamAgreedRoute {
-                if (!$continuation->isCopyOpenToTeam()) {
-                    DungeonRoute::query()->whereKey($copy->id)->update(['published_state_id' => PublishedState::ALL[PublishedState::TEAM]]);
-                }
-
-                return $this->teamAgreedRouteService->agree(
-                    $team,
-                    $copy,
-                    $season,
-                    $agreedRoute->teamLineup,
-                    $levels,
-                    $agreedRoute,
-                    [$agreedRoute->id => $agreedRoute->getKeyLevelRange()],
-                );
-            }, 3);
-        } catch (Throwable $throwable) {
-            // Nobody asked for the copy by itself
-            if ($continuation->copy === null) {
-                $copy->delete();
+        if (!$continuation->isCopyOpenToTeam()) {
+            // The rule for publishing by hand: the latest version of the dungeon can have enemies the route has to kill
+            if (Gate::forUser($user)->denies('publish', [$copy, PublishedState::TEAM])) {
+                return [$copy, null];
             }
 
-            throw $throwable;
+            DungeonRoute::query()->whereKey($copy->id)->update(['published_state_id' => PublishedState::ALL[PublishedState::TEAM]]);
         }
 
-        DungeonRoute::dropCaches($copy->id);
-
-        return $result;
+        return [$copy, $this->teamAgreedRouteService->agree($team, $copy, $season, $agreedRoute->teamLineup, $levels, $agreedRoute)];
     }
 
     /**
