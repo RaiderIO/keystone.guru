@@ -16,6 +16,9 @@ const TEST_FILE_PATTERN = /^(Feature|Unit)\/.+Test\.php$/;
 const SERIAL_PATTERN = /#\[Group\(['"]HoldsTableLock['"]\)\]/;
 const SERIAL = 'serial';
 
+// As many as php-coverage.yml runs.
+export const SHARDS = 4;
+
 export const shardNames = shards => [...Array.from({length: shards}, (_, index) => String(index + 1)), SERIAL];
 
 /**

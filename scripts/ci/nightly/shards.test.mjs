@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {describe, expect, it} from 'vitest';
-import {lineCoverage, mergeMaps, shardNames, splitTests} from './shards.mjs';
+import {lineCoverage, mergeMaps, shardNames, SHARDS, splitTests} from './shards.mjs';
 
 const MAP = {
     version: 2,
@@ -97,6 +97,16 @@ describe('lineCoverage', () => {
             <file name="/app/B.php"><line num="4" type="stmt" count="0"/></file>`;
 
         expect(lineCoverage([report([1, 0, 0]), report([0, 12, 0])])).toEqual({covered: 2, total: 4});
+    });
+});
+
+describe('php-coverage.yml', () => {
+    it('runs as many shards as the report expects', () => {
+        const workflow = fs.readFileSync(path.join(import.meta.dirname, '../../../.github/workflows/php-coverage.yml'), 'utf8');
+        const counts = [...workflow.matchAll(/--shards (\d+)|run-shards\.sh (\d+)|parallel-schemas: '(\d+)'/g)]
+            .map(match => Number(match.slice(1).find(Boolean)));
+
+        expect(counts).toEqual([SHARDS, SHARDS, SHARDS, SHARDS]);
     });
 });
 

@@ -188,6 +188,7 @@ export function selectionMissLine(count, month) {
  *     failedStep: ?string,
  *     failing: string[],
  *     complete: boolean,
+ *     missingShards: string[],
  *     withoutResult: string[], The failing tests that are listed only because they failed the night before
  *     lastGreen: ?import('./github.mjs').Run,
  *     commits: Commit[],
@@ -246,7 +247,10 @@ export function renderIssue(night) {
 
     const step = night.failedStep === null ? '' : ` in the step "${night.failedStep.replace(/[^\w .,:()-]/g, '')}"`;
     if (!night.complete) {
-        lines.push(`No complete test results: the job ended as "${night.conclusion}"${step}. Tests that failed the night before stay listed until a run has a result for them.`, '');
+        const missing = night.missingShards.length === 0
+            ? 'No complete test results'
+            : `Shard ${night.missingShards.join(', ')} left no results, so that part of the suite is missing here`;
+        lines.push(`${missing}: the job ended as "${night.conclusion}"${step}. Tests that failed the night before stay listed until a run has a result for them.`, '');
     } else if (failing.length === 0) {
         lines.push(`No test failed: the job ended as "${night.conclusion}"${step}.`);
     }

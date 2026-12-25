@@ -73,7 +73,7 @@ export function report({github, runId, conclusion, dryRun, isNightlyOnly, reposi
 
     const issues = github.reportIssues(ISSUE_MARKER);
     const month = run.createdAt.slice(0, 7);
-    const {outcomes, complete} = github.nightlyResults(runId);
+    const {outcomes, complete, missingShards} = github.nightlyResults(runId);
     if (conclusion === 'success') {
         if (!complete) {
             throw new Error('The nightly run ended green without complete test results');
@@ -138,7 +138,7 @@ export function report({github, runId, conclusion, dryRun, isNightlyOnly, reposi
     const {body, state} = renderIssue({
         run, conclusion, failing, lastGreen, commits, resultsByCommit, previous, repositoryUrl,
         failedStep: orUnknown(() => github.failedStep(runId)),
-        complete, withoutResult,
+        complete, missingShards, withoutResult,
         total: range.total,
         base: range.base,
         starts: range.starts,
