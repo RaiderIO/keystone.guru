@@ -64,6 +64,8 @@ jobs:
         run: node scripts/ci/nightly/shards.mjs split --config phpunit.coverage.xml --shards 4
 
       - name: Run PHPUnit with coverage
+        # Less than the job's own limit, so a hanging shard still leaves time for the uploads below.
+        timeout-minutes: 45
         run: scripts/ci/nightly/run-shards.sh 4
 
       - name: Upload the test results
@@ -72,6 +74,15 @@ jobs:
         with:
           name: phpunit-junit
           path: phpunit-junit-*.xml
+          if-no-files-found: ignore
+
+      # A shard's output is in the log only once the shard has ended.
+      - name: Upload the output of the shards
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phpunit-output
+          path: phpunit-output-*.txt
           if-no-files-found: ignore
 
       - name: Merge the test impact maps

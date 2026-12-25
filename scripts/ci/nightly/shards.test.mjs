@@ -108,6 +108,15 @@ describe('php-coverage.yml', () => {
 
         expect(counts).toEqual([SHARDS, SHARDS, SHARDS, SHARDS]);
     });
+
+    it('keeps the output of every shard, also of a run that was stopped', () => {
+        const workflow = fs.readFileSync(path.join(import.meta.dirname, '../../../.github/workflows/php-coverage.yml'), 'utf8');
+        const steps = workflow.split(/^ {6}- name: /m);
+
+        expect(steps.find(step => step.includes('path: phpunit-output-*.txt')) ?? '').toContain('if: always()');
+        // Within the job's own limit, which would leave the steps after it five minutes at most.
+        expect(steps.find(step => step.includes('run-shards.sh'))).toMatch(/timeout-minutes: 45$/m);
+    });
 });
 
 describe('run-shards.sh', () => {
