@@ -81,7 +81,16 @@ class DuplicateSpellService implements DuplicateSpellServiceInterface
             $keptIdByHiddenId += $group->keptIdByHiddenId;
         }
 
-        $hidden = $this->spellRepository->hideAsDuplicate($keptIdByHiddenId);
+        $hidden = DB::transaction(function () use ($keptIdByHiddenId): int {
+            // First in the transaction, as in saveChoice(): an admin may have hidden a kept spell since the detection
+            $this->spellRepository->lockForUpdate(new Collection($keptIdByHiddenId)->merge(array_keys($keptIdByHiddenId))->unique());
+
+            $visibleSpells = $this->spellRepository->getVisibleWithNpc();
+
+            return $this->spellRepository->hideAsDuplicate(
+                array_filter($keptIdByHiddenId, static fn(int $keptId): bool => $visibleSpells->has($keptId)),
+            );
+        }, 3);
         $this->forgetCandidateCount();
 
         return $hidden;

@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\App\Console\Commands\Npc;
 
+use App\Logic\Spell\DuplicateSpells\DuplicateSpellGroup;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcSpell;
 use App\Models\Spell\Spell;
+use App\Service\Spell\DuplicateSpellServiceInterface;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -114,6 +116,25 @@ final class HideDuplicateSpellsTest extends PublicTestCase
             ->assertSuccessful();
 
         // Assert
+        $this->assertFalse($this->effect->refresh()->hidden_on_map);
+    }
+
+    #[Test]
+    public function hideDuplicates_givenKeptSpellHiddenAfterDetection_leavesItsDuplicateVisible(): void
+    {
+        // Arrange
+        $service = app(DuplicateSpellServiceInterface::class);
+        $groups  = $service->getGroups()->filter(
+            fn(DuplicateSpellGroup $group): bool => array_key_exists($this->effect->id, $group->keptIdByHiddenId),
+        );
+        $this->cast->update(['hidden_on_map' => true, 'visibility_set_by_admin_at' => now()]);
+
+        // Act
+        $hidden = $service->hideDuplicates($groups);
+
+        // Assert
+        $this->assertCount(1, $groups);
+        $this->assertSame(0, $hidden);
         $this->assertFalse($this->effect->refresh()->hidden_on_map);
     }
 }
