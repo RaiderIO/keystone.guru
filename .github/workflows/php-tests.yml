@@ -189,6 +189,9 @@ jobs:
       # Also after a failed test, so that both come out of one push.
       - name: Check the budgets of the changed tests and report the test tiers
         if: ${{ !cancelled() && (steps.paratest.outcome == 'success' || steps.paratest.outcome == 'failure') }}
+        env:
+          # 'true' makes a test over its limit fail the job; anything else only warns
+          ENFORCE_TEST_BUDGETS: 'false'
         run: |
           php scripts/ci/test-budgets.php \
             ${{ github.event_name == 'pull_request' && '--changed-since=HEAD^1' || '' }} \

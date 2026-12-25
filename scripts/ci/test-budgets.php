@@ -2,8 +2,8 @@
 
 /**
  * Holds the tests a branch adds or changes against the budget of one test, and reports the tests per tier
- * (Tests\Budget\BudgetReport). Exits 1 when a test is over its limit, also when it runs again, or when the list of old
- * heavy files grew.
+ * (Tests\Budget\BudgetReport). With ENFORCE_TEST_BUDGETS=true it exits 1 when a test is over its limit, also when it runs
+ * again, or when the list of old heavy files grew; without it these are warnings.
  *
  *     TEST_USAGE_DIR=<directory> vendor/bin/phpunit ...
  *     php scripts/ci/test-budgets.php [--changed-since=<commit>] [--selection] [--summary=<file>] <directory>
@@ -61,19 +61,20 @@ if (is_string($commit)) {
     }
 }
 
-$report = new BudgetReport($usages, $changedTests, $overBudgetFiles, $addedToList);
+$isEnforced = getenv('ENFORCE_TEST_BUDGETS') === 'true';
+$report     = new BudgetReport($usages, $changedTests, $overBudgetFiles, $addedToList, $isEnforced);
 
 // A test that picks a random dungeon makes many queries on one run and few on the next: it is over the limit when no
 // run stays under it
-for ($run = 1; $run <= RERUNS && $report->failures() !== []; $run++) {
-    $failures = $report->failures();
-    $rerun    = PhpunitRun::of((string)getcwd(), [
-        sprintf('--filter=/::(%s)\b/', implode('|', array_unique(array_column($failures, 'method')))),
-        ...array_values(array_unique(array_column($failures, 'file'))),
+for ($run = 1; $run <= RERUNS && $report->overLimit() !== []; $run++) {
+    $overLimit = $report->overLimit();
+    $rerun     = PhpunitRun::of((string)getcwd(), [
+        sprintf('--filter=/::(%s)\b/', implode('|', array_unique(array_column($overLimit, 'method')))),
+        ...array_values(array_unique(array_column($overLimit, 'file'))),
     ], RERUN_TIMEOUT_SECONDS);
 
     $usages = TestUsage::lowest($usages, $rerun->usages);
-    $report = new BudgetReport($usages, $changedTests, $overBudgetFiles, $addedToList);
+    $report = new BudgetReport($usages, $changedTests, $overBudgetFiles, $addedToList, $isEnforced);
 }
 
 $summary = $report->summary(isset($options['selection']));

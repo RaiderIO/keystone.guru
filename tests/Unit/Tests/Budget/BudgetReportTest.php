@@ -52,6 +52,23 @@ final class BudgetReportTest extends TestCase
     }
 
     #[Test]
+    public function log_givenLimitsThatAreNotEnforced_warnsWithTheSameAdvice(): void
+    {
+        // Arrange
+        $usage = $this->usage(queries: 1812);
+
+        // Act
+        $report = $this->report([$usage], isEnforced: false);
+
+        // Assert
+        $this->assertFalse($report->failed());
+        $this->assertStringStartsWith('::warning file=tests/Feature/FooTest.php,title=Test over its limit::', $report->log());
+        $this->assertStringContainsString('What to do, in this order:', $report->log());
+        $this->assertStringContainsString('a warning for now', $report->summary(isSelection: false));
+        $this->assertStringNotContainsString('a warning for now', $this->report([$usage])->summary(isSelection: false));
+    }
+
+    #[Test]
     public function log_givenATestTheBranchDoesNotTouch_saysNothing(): void
     {
         // Arrange
@@ -59,7 +76,7 @@ final class BudgetReportTest extends TestCase
 
         // Act
         $unchanged       = $this->report([$usage]);
-        $notAPullRequest = new BudgetReport([$usage], null, new OverBudgetFiles(''));
+        $notAPullRequest = new BudgetReport([$usage], null, new OverBudgetFiles(''), isEnforced: true);
 
         // Assert
         $this->assertSame(['', false], [$unchanged->log(), $unchanged->failed()]);
@@ -75,7 +92,7 @@ final class BudgetReportTest extends TestCase
 
         // Act
         $listed        = $this->report([$usage], list: self::FILE);
-        $listedRenamed = new BudgetReport([$usage], $renamed, new OverBudgetFiles('tests/Feature/OldTest.php'));
+        $listedRenamed = new BudgetReport([$usage], $renamed, new OverBudgetFiles('tests/Feature/OldTest.php'), isEnforced: true);
 
         // Assert
         $this->assertFalse($listed->failed());
@@ -174,9 +191,9 @@ final class BudgetReportTest extends TestCase
      * @param array<int, TestUsage> $usages
      * @param array<string, string> $changes
      */
-    private function report(array $usages, array $changes = ['light' => ChangedTests::ADDED], string $list = ''): BudgetReport
+    private function report(array $usages, array $changes = ['light' => ChangedTests::ADDED], string $list = '', bool $isEnforced = true): BudgetReport
     {
-        return new BudgetReport($usages, new ChangedTests([self::FILE => $changes]), new OverBudgetFiles($list));
+        return new BudgetReport($usages, new ChangedTests([self::FILE => $changes]), new OverBudgetFiles($list), isEnforced: $isEnforced);
     }
 
     private function usage(int $queries = 0, float $seconds = 0.1, string $method = 'light', string $dataSet = '', string $tier = Tier::LIGHT): TestUsage

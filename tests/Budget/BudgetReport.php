@@ -45,6 +45,7 @@ TEXT;
         private ?ChangedTests   $changedTests,
         private OverBudgetFiles $overBudgetFiles,
         private array           $addedToList = [],
+        private bool            $isEnforced = false,
     ) {
         $overBudget = [];
         foreach ($usages as $usage) {
@@ -63,11 +64,11 @@ TEXT;
     }
 
     /**
-     * The heaviest data set of every test method that fails the job.
+     * The heaviest data set of every test method that fails the job once the limits are enforced.
      *
      * @return array<int, TestUsage>
      */
-    public function failures(): array
+    public function overLimit(): array
     {
         return array_values(array_filter(
             $this->overBudget,
@@ -77,7 +78,7 @@ TEXT;
 
     public function failed(): bool
     {
-        return $this->failures() !== [] || $this->addedToList !== [];
+        return $this->isEnforced && ($this->overLimit() !== [] || $this->addedToList !== []);
     }
 
     /**
@@ -85,18 +86,20 @@ TEXT;
      */
     public function log(): string
     {
-        $failures = $this->failures();
-        $lines    = [
-            ...array_map(static fn(TestUsage $usage): string => sprintf('::error file=%s,title=Test over its limit::%s', $usage->file, self::describe($usage)), $failures),
+        $level     = $this->isEnforced ? 'error' : 'warning';
+        $overLimit = $this->overLimit();
+        $lines     = [
+            ...array_map(static fn(TestUsage $usage): string => sprintf('::%s file=%s,title=Test over its limit::%s', $level, $usage->file, self::describe($usage)), $overLimit),
             ...array_map(static fn(TestUsage $usage): string => sprintf('::warning file=%s,title=Heavy test::%s', $usage->file, self::describe($usage)), $this->warnings()),
         ];
-        if ($failures !== []) {
+        if ($overLimit !== []) {
             $lines[] = '';
             $lines[] = self::ADVICE;
         }
         foreach ($this->addedToList as $path) {
             $lines[] = sprintf(
-                '::error file=%s,title=The list only shrinks::Remove %s from the list: it holds test files from before the budget. A new heavy test states its reason with #[SlowTest(\'<reason>\')].',
+                '::%s file=%s,title=The list only shrinks::Remove %s from the list: it holds test files from before the budget. A new heavy test states its reason with #[SlowTest(\'<reason>\')].',
+                $level,
                 OverBudgetFiles::LIST_PATH,
                 $path,
             );
@@ -116,9 +119,10 @@ TEXT;
         }
         $lines[] = self::tierRow($isSelection ? 'In this run, a selection' : 'Whole suite', $this->usages);
 
-        $failures = $this->failures();
-        if ($failures !== []) {
-            $lines = [...$lines, '', '**Over the limit, this fails the job**', '', ...array_map(self::listItem(...), $failures), '', '```', self::ADVICE, '```'];
+        $overLimit = $this->overLimit();
+        if ($overLimit !== []) {
+            $heading = $this->isEnforced ? '**Over the limit, this fails the job**' : '**Over the limit, a warning for now: this will fail the job later**';
+            $lines   = [...$lines, '', $heading, '', ...array_map(self::listItem(...), $overLimit), '', '```', self::ADVICE, '```'];
         }
 
         $warnings = $this->warnings();
@@ -134,10 +138,10 @@ TEXT;
      */
     private function warnings(): array
     {
-        $failures = $this->failures();
+        $overLimit = $this->overLimit();
 
         return array_slice(
-            array_values(array_filter($this->overBudget, static fn(TestUsage $usage): bool => !in_array($usage, $failures, true))),
+            array_values(array_filter($this->overBudget, static fn(TestUsage $usage): bool => !in_array($usage, $overLimit, true))),
             0,
             self::MAX_WARNINGS,
         );

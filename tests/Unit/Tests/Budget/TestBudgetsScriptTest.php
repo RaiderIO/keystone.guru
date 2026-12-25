@@ -79,6 +79,26 @@ final class TestBudgetsScriptTest extends TestCase
     }
 
     #[Test]
+    public function script_givenLimitsThatAreNotEnforced_warnsAndSucceeds(): void
+    {
+        // Arrange
+        $this->write('tests/Unit/NewTest.php', sprintf(self::TEST_CLASS, 'NewTest', ''));
+        $this->git(['add', '.']);
+        $this->write(OverBudgetFiles::LIST_PATH, "tests/Unit/ListedTest.php\ntests/Unit/OldTest.php\n");
+        $this->recordUsage('tests/Unit/NewTest.php', queries: 5000);
+        $this->replacePhpunit('tests/Unit/NewTest.php', [900, 800, 850]);
+
+        // Act
+        $process = $this->runScript(['--changed-since=HEAD'], isEnforced: false);
+
+        // Assert
+        $this->assertSame(0, $process->getExitCode(), $process->getOutput());
+        $this->assertStringContainsString('::warning file=tests/Unit/NewTest.php,title=Test over its limit::', $process->getOutput());
+        $this->assertStringContainsString('Remove tests/Unit/OldTest.php from the list', $process->getOutput());
+        $this->assertStringNotContainsString('::error', $process->getOutput());
+    }
+
+    #[Test]
     public function script_givenANewTestUnderTheLimitWhenItRunsAgain_warns(): void
     {
         // Arrange
@@ -178,9 +198,13 @@ PHP);
     /**
      * @param array<int, string> $options
      */
-    private function runScript(array $options): Process
+    private function runScript(array $options, bool $isEnforced = true): Process
     {
-        $process = new Process(['php', base_path('scripts/ci/test-budgets.php'), ...$options, 'usage'], $this->directory);
+        $process = new Process(
+            ['php', base_path('scripts/ci/test-budgets.php'), ...$options, 'usage'],
+            $this->directory,
+            ['ENFORCE_TEST_BUDGETS' => $isEnforced ? 'true' : 'false'],
+        );
         $process->run();
 
         return $process;
