@@ -1222,8 +1222,9 @@ final class BattleNetControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertSee('BattleTag');
-        $response->assertSee('to look up its Mythic+ runs there');
-        $response->assertSee('Raider.IO may then add or update the character on its own site');
+        $response->assertSee('been part of Raider.IO since July 2023');
+        $response->assertSee('we look up the Mythic+ runs of each linked character');
+        $response->assertSee('it may add or update the character on its own site');
     }
 
     /**
