@@ -63,9 +63,14 @@ class OverpulledEnemyService implements OverpulledEnemyServiceInterface
                 foreach ($availableKillZones as $availableKillZone) {
                     $availableKillZone->setRelation('dungeonRoute', $liveSession->dungeonRoute);
 
-                    $skippableEnemyForces = $skippableEnemyForcesByKillZoneId[$availableKillZone->id] ??= $availableKillZone
+                    $skippableEnemyForcesByKillZoneId[$availableKillZone->id] ??= $availableKillZone
                         ->getSkippableEnemyForces($liveSession->dungeonRoute->teeming)
                         ->reject(static fn($row) => $killedEnemyIds->has($row->enemy_id));
+
+                    // An enemy an earlier overpull already made obsolete has no enemy forces left to give
+                    $obsoleteEnemyIds     = $dungeonRouteCorrection->getObsoleteEnemies()->flip();
+                    $skippableEnemyForces = $skippableEnemyForcesByKillZoneId[$availableKillZone->id]
+                        ->reject(static fn($row) => $obsoleteEnemyIds->has($row->enemy_id));
 
                     // Contains a list of enemies, grouped by pack, with the -1 pack being enemies that are not assigned to a pack being LAST
                     $groupedBy = $skippableEnemyForces->groupBy('enemy_pack_id')->sortDesc();
