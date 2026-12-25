@@ -55,7 +55,6 @@ tests/Feature/App/Service/RaiderIO/RaiderIOHeatmapGridServiceTest.php
 tests/Feature/App/Service/Season/SeasonAffixGroupService/GetDefaultAffixGroupTest.php
 tests/Feature/App/Service/Season/SeasonService/GetHeatmapSeasonsForDungeonTest.php
 tests/Feature/App/Service/Season/SeasonService/GetNewestSeasonsForDungeonsTest.php
-tests/Feature/App/Service/Season/SeasonService/GetSeasonFromShortStringTest.php
 tests/Feature/App/Service/SimulationCraft/TravelDelayCalibrationServiceTest.php
 tests/Feature/App/Service/Team/TeamAgreedRouteCleanUpTest.php
 tests/Feature/App/Service/Team/TeamAgreedRouteServiceTest.php
@@ -111,7 +110,6 @@ tests/Feature/Controller/Team/TeamOverviewTest.php
 tests/Feature/Controller/Team/TeamRunSheetTest.php
 tests/Feature/Database/Seeders/CharacterRaceClassesSeederTest.php
 tests/Feature/Database/Seeders/SeasonsSeederTest.php
-tests/Feature/Jobs/CombatLog/ProcessCombatLogPartTest.php
 tests/Feature/Jobs/CombatLog/ProcessCombatLogSegmentsTest.php
 tests/Feature/Jobs/JobQueueNameTest.php
 tests/Feature/Jobs/RegenerateCombatLogRouteTest.php
