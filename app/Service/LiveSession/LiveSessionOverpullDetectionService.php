@@ -44,8 +44,8 @@ class LiveSessionOverpullDetectionService implements LiveSessionOverpullDetectio
         }
 
         // Persist the in-combat set first - this must happen before the off-route attribution loop because
-        // processOffRouteKill() uses firstOrCreate(), which freezes kill_zone_id on the pass an overpull
-        // first appears. The current pull is derived from this set, so it has to be current by then.
+        // createMissing() freezes kill_zone_id on the pass an overpull first appears. The current pull is derived
+        // from this set, so it has to be current by then.
         $this->combatStateService->replaceEnemies($liveSession, LiveSessionEnemyStateType::InCombat, $inCombatEnemies);
 
         if ($resolvedKillsInOrder->isEmpty()) {
@@ -59,12 +59,14 @@ class LiveSessionOverpullDetectionService implements LiveSessionOverpullDetectio
         $currentPullKillZone = $this->determineCurrentPullKillZone($liveSession, $inCombatEnemies, $enemyIdToKillZone)
             ?? $firstKillZone;
 
+        /** @var Collection<int, Enemy> $onRouteKills */
+        $onRouteKills = collect();
         /** @var array<int, array{enemy: Enemy, killZone: KillZone}> $offRouteKills */
         $offRouteKills = [];
         foreach ($resolvedKillsInOrder as $enemy) {
             if ($enemyIdToKillZone->has($enemy->id)) {
                 if ($enemy->npc_id !== null && $enemy->mdt_id !== null) {
-                    $this->combatStateService->setKilledEnemy($liveSession, $enemy->npc_id, $enemy->mdt_id);
+                    $onRouteKills->push($enemy);
                 }
                 $currentPullKillZone = $enemyIdToKillZone->get($enemy->id);
             } else {
@@ -75,6 +77,8 @@ class LiveSessionOverpullDetectionService implements LiveSessionOverpullDetectio
             }
         }
 
+        $this->combatStateService->setKilledEnemies($liveSession, $onRouteKills);
+
         if ($offRouteKills === []) {
             return;
         }
@@ -82,11 +86,10 @@ class LiveSessionOverpullDetectionService implements LiveSessionOverpullDetectio
         $this->overpulledEnemyService->withOverpullLock($liveSession, function () use ($liveSession, $offRouteKills): void {
             $overpullDismissedEnemyIds = $this->combatStateService->getEnemyIds($liveSession, LiveSessionEnemyStateType::OverpullDismissed)->flip();
 
-            foreach ($offRouteKills as ['enemy' => $enemy, 'killZone' => $attributionKz]) {
-                if (!$overpullDismissedEnemyIds->has($enemy->id)) {
-                    $this->processOffRouteKill($liveSession, $enemy, $attributionKz);
-                }
-            }
+            $this->liveSessionOverpulledEnemyRepository->createMissing($liveSession, array_filter(
+                $offRouteKills,
+                static fn(array $offRouteKill): bool => !$overpullDismissedEnemyIds->has($offRouteKill['enemy']->id),
+            ));
         });
     }
 
@@ -129,10 +132,5 @@ class LiveSessionOverpullDetectionService implements LiveSessionOverpullDetectio
             ->filter()
             ->sortByDesc('index')
             ->first();
-    }
-
-    private function processOffRouteKill(LiveSession $liveSession, Enemy $enemy, KillZone $attributionKz): void
-    {
-        $this->liveSessionOverpulledEnemyRepository->firstOrCreateByEnemy($liveSession, $enemy, $attributionKz->id);
     }
 }

@@ -31,16 +31,38 @@ class LiveSessionOverpulledEnemyRepository extends DatabaseRepository implements
         ]);
     }
 
-    public function firstOrCreateByEnemy(LiveSession $liveSession, Enemy $enemy, int $killZoneId): LiveSessionOverpulledEnemy
+    public function createMissing(LiveSession $liveSession, array $overpulls): void
     {
-        return LiveSessionOverpulledEnemy::query()->firstOrCreate(
-            [
+        if ($overpulls === []) {
+            return;
+        }
+
+        $toKey = static fn(LiveSessionOverpulledEnemy|Enemy $enemy): string => sprintf('%s-%s', $enemy->npc_id, $enemy->mdt_id);
+
+        $recordedKeys = LiveSessionOverpulledEnemy::query()
+            ->where('live_session_id', $liveSession->id)
+            ->get(['npc_id', 'mdt_id'])
+            ->mapWithKeys(static fn(LiveSessionOverpulledEnemy $overpulledEnemy): array => [$toKey($overpulledEnemy) => true])
+            ->all();
+
+        $rows = [];
+        foreach ($overpulls as ['enemy' => $enemy, 'killZone' => $killZone]) {
+            $key = $toKey($enemy);
+            if (isset($recordedKeys[$key]) || isset($rows[$key])) {
+                continue;
+            }
+
+            $rows[$key] = [
                 'live_session_id' => $liveSession->id,
+                'kill_zone_id'    => $killZone->id,
                 'npc_id'          => $enemy->npc_id,
                 'mdt_id'          => $enemy->mdt_id,
-            ],
-            ['kill_zone_id' => $killZoneId],
-        );
+            ];
+        }
+
+        if ($rows !== []) {
+            LiveSessionOverpulledEnemy::query()->insert(array_values($rows));
+        }
     }
 
     /**
