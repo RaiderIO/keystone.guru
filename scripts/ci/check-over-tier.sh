@@ -27,8 +27,9 @@ report=$(mktemp)
 log=$(mktemp)
 trap 'rm -f "$report" "$log"' EXIT
 
-# Its exit code says nothing: a test that rightly declares the full tier fails here
-OVER_TIER_REPORT="$report" php vendor/bin/phpunit --extension 'Tests\Tier\OverTierCheckExtension' \
+# Its exit code says nothing: a test that rightly declares the full tier fails here. The light runtime refuses only
+# connections made through Laravel, so the servers get a name that never resolves: a raw one has to fail as well.
+OVER_TIER_REPORT="$report" DB_URL='' DB_HOST=over-tier-check.invalid DB_COMBATLOG_HOST=over-tier-check.invalid php vendor/bin/phpunit --extension 'Tests\Tier\OverTierCheckExtension' \
   --group=full --exclude-group=Nightly --do-not-fail-on-empty-test-suite --no-progress "${files[@]}" > "$log" 2>&1
 
 if [ ! -s "$report" ]; then

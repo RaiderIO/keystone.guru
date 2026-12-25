@@ -23,7 +23,8 @@ use Tests\Attributes\NeedsFullApplication;
  * line after a line with the number of tests that ran. scripts/ci/check-over-tier.sh loads it, for tests that declare
  * the full tier; most of those fail here, which is what they should do.
  *
- * A normal run cannot use it to get around the database or leak guard: the light runtime has no database to reach.
+ * No leak guard runs here. The light runtime refuses a query through Laravel, but not a connection a test opens itself:
+ * the script makes sure that one finds no server.
  */
 final class OverTierCheckExtension implements Extension
 {
