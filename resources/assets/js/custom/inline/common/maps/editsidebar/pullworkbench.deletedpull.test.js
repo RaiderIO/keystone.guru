@@ -76,6 +76,7 @@ describe('PullWorkBench with a deleted pull', () => {
             on: () => colorPicker,
             hide: vi.fn(),
             setColor: () => {},
+            applyColor: () => {},
             getColor: () => ({toHEXA: () => ['00', '00', '00']}),
         };
         globalThis.Pickr = {create: () => colorPicker};
