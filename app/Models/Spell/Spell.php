@@ -45,16 +45,17 @@ use Str;
  * @property int                      $miss_types_mask
  * @property int                      $counters_mask
  * @property int                      $bypasses_immunities_mask
- * @property bool                     $aura                     Whenever it's a beneficial spell on a friendly target (extracted from CombatLogs)
- * @property bool|null                $debuff                   Whenever it's a harmful spell on a hostile target (extracted from CombatLogs)
+ * @property bool                     $aura                       Whenever it's a beneficial spell on a friendly target (extracted from CombatLogs)
+ * @property bool|null                $debuff                     Whenever it's a harmful spell on a hostile target (extracted from CombatLogs)
  * @property int                      $cast_time
  * @property int                      $duration
- * @property int|null                 $cooldown_ms              The base cooldown, without talents; null when unknown
- * @property int|null                 $charges                  How many charges the spell holds; null when unknown
- * @property int|null                 $charge_cooldown_ms       How long one charge takes to come back, for a spell with a charge category
- * @property SpellCooldownSource|null $cooldown_source          Where the three cooldown columns came from
+ * @property int|null                 $cooldown_ms                The base cooldown, without talents; null when unknown
+ * @property int|null                 $charges                    How many charges the spell holds; null when unknown
+ * @property int|null                 $charge_cooldown_ms         How long one charge takes to come back, for a spell with a charge category
+ * @property SpellCooldownSource|null $cooldown_source            Where the three cooldown columns came from
  * @property bool                     $selectable
  * @property bool                     $hidden_on_map
+ * @property Carbon|null              $visibility_set_by_admin_at When an admin last chose whether to show the spell; nothing else may change that choice
  * @property int|null                 $characteristic_id
  * @property bool                     $is_pvp_talent
  * @property Carbon                   $fetched_data_at
@@ -168,6 +169,7 @@ class Spell extends Model implements MappingModelInterface
         'cooldown_source',
         'selectable',
         'hidden_on_map',
+        'visibility_set_by_admin_at',
         'characteristic_id',
         'is_pvp_talent',
         'icon_url',
@@ -177,28 +179,29 @@ class Spell extends Model implements MappingModelInterface
     protected function casts(): array
     {
         return [
-            'id'                       => 'integer',
-            'game_version_id'          => 'integer',
-            'schools_mask'             => 'integer',
-            'miss_types_mask'          => 'integer',
-            'counters_mask'            => 'integer',
-            'bypasses_immunities_mask' => 'integer',
-            'aura'                     => 'boolean',
-            'debuff'                   => 'boolean',
-            'cast_time'                => 'integer',
-            'duration'                 => 'integer',
-            'cooldown_ms'              => 'integer',
-            'charges'                  => 'integer',
-            'charge_cooldown_ms'       => 'integer',
-            'cooldown_source'          => SpellCooldownSource::class,
-            'selectable'               => 'boolean',
-            'hidden_on_map'            => 'boolean',
-            'characteristic_id'        => 'integer',
-            'is_pvp_talent'            => 'boolean',
-            'fetched_data_at'          => 'datetime',
-            'description_values'       => 'array',
-            'damage_multiplier'        => 'float',
-            'healing_multiplier'       => 'float',
+            'id'                         => 'integer',
+            'game_version_id'            => 'integer',
+            'schools_mask'               => 'integer',
+            'miss_types_mask'            => 'integer',
+            'counters_mask'              => 'integer',
+            'bypasses_immunities_mask'   => 'integer',
+            'aura'                       => 'boolean',
+            'debuff'                     => 'boolean',
+            'cast_time'                  => 'integer',
+            'duration'                   => 'integer',
+            'cooldown_ms'                => 'integer',
+            'charges'                    => 'integer',
+            'charge_cooldown_ms'         => 'integer',
+            'cooldown_source'            => SpellCooldownSource::class,
+            'selectable'                 => 'boolean',
+            'hidden_on_map'              => 'boolean',
+            'visibility_set_by_admin_at' => 'datetime',
+            'characteristic_id'          => 'integer',
+            'is_pvp_talent'              => 'boolean',
+            'fetched_data_at'            => 'datetime',
+            'description_values'         => 'array',
+            'damage_multiplier'          => 'float',
+            'healing_multiplier'         => 'float',
         ];
     }
 
@@ -331,7 +334,7 @@ class Spell extends Model implements MappingModelInterface
      * none, n/a or unknown, or a value that isn't a recognised prefixed translation key
      * (legacy/unprefixed data, drift).
      */
-    private function hasUninformativeDispelType(): bool
+    public function hasUninformativeDispelType(): bool
     {
         return in_array($this->dispel_type, self::UNINFORMATIVE_DISPEL_TYPES, true)
             || !in_array($this->dispel_type, SpellDispelType::translationKeys(), true);

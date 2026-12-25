@@ -40,6 +40,9 @@ class MappingExportService implements MappingExportServiceInterface
                 'tooltip_data',
                 ...Spell::COMBAT_LOG_DERIVED_COLUMNS,
             ]);
+            if ($spell->visibility_set_by_admin_at === null) {
+                $spell->makeHidden('visibility_set_by_admin_at');
+            }
         }
 
         return $spells->toArray();

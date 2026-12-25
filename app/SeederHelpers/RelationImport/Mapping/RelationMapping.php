@@ -147,6 +147,17 @@ abstract class RelationMapping
     }
 
     /**
+     * Columns that keep the live table's value where a choice made there is later than the one in the file: the column
+     * holding when the choice was made (null for none), with the columns that hold the choice.
+     *
+     * @return array<string, array<int, string>>
+     */
+    public function getPreservedChoices(): array
+    {
+        return [];
+    }
+
+    /**
      * Columns whose values should be copied from the live table into the temp table before the swap,
      * so that combat-log-derived data survives a re-seed.
      *
