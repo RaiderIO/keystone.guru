@@ -79,13 +79,17 @@ describe('CommonMapsEmbedMessageApi', () => {
         expect(sendMetricForDungeonRoute).toHaveBeenCalledWith(METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED);
     });
 
-    it('onMessage_givenSubdomainOfValidHostname_replies', () => {
+    it.each([
+        ['https://raiderio.com'],
+        ['https://classic.raiderio.com'],
+        ['https://staging.raiderio.dev'],
+    ])('onMessage_givenRaiderIOOrigin_%s_replies', (origin) => {
         // Arrange
         vi.spyOn($, 'ajax').mockImplementation((options) => {
             options.success({mdt_string: 'abc'});
         });
         const listener = activateAndCaptureMessageListener();
-        const event = buildMessageEvent({function: 'getMdtString', requestId: 1}, 'https://staging.raiderio.dev');
+        const event = buildMessageEvent({function: 'getMdtString', requestId: 1}, origin);
 
         // Act
         listener(event);
@@ -93,7 +97,7 @@ describe('CommonMapsEmbedMessageApi', () => {
         // Assert
         expect(event.source.postMessage).toHaveBeenCalledWith(
             {function: 'mdtString', requestId: 1, mdtString: 'abc'},
-            'https://staging.raiderio.dev'
+            origin
         );
     });
 
@@ -175,6 +179,8 @@ describe('CommonMapsEmbedMessageApi', () => {
         ['https://evil.example'],
         ['https://raider.io.evil.example'],
         ['https://notraider.io'],
+        ['https://raiderio.com.evil.example'],
+        ['https://notraiderio.com'],
         ['null'],
     ])('onMessage_givenUntrustedOrigin_%s_ignoresMessage', (origin) => {
         // Arrange

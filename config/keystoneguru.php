@@ -29,6 +29,7 @@ return [
         'allowed_domains' => [
             'keystone.guru',
             'raider.io',
+            'raiderio.com',
             'twitch.tv',
             'youtube.com',
             'wowhead.com',
