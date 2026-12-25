@@ -162,6 +162,7 @@ class HandlerTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group('full')]
     public function report_givenKillZoneNotFoundException_doesNotLogUncaughtException(): void
     {
         // Arrange
