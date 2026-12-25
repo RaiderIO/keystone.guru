@@ -234,7 +234,7 @@ use Illuminate\Support\Collection;
                 {{ __('view_admin.user.list.ip_addresses_cloudflare_link') }}
             </a>
         </p>
-        <textarea id="user_ip_addresses_textarea" class="w-100" rows="20"></textarea>
+        <textarea id="user_ip_addresses_textarea" class="form-control w-100" rows="20"></textarea>
     @endcomponent
 
     @component('common.general.modal', ['id' => 'grant_all_benefits_modal'])

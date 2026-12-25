@@ -141,7 +141,7 @@ $shareLinkShort = route('dungeonroute.viewold', ['dungeonRoute' => $dungeonroute
                 </div>
             </div>
             <div class="mdt_export_result_container" style="display: none;">
-                <textarea id="mdt_export_result" class="w-100" style="height: 400px" readonly></textarea>
+                <textarea id="mdt_export_result" class="form-control w-100" style="height: 400px" readonly></textarea>
             </div>
         </div>
         <div class="mb-3">

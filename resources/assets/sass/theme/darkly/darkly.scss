@@ -20,7 +20,9 @@
   $input-bg: #303030;
   $input-color: #ebebeb;
   $input-placeholder-color: #adb5bd;
-  $input-border-color: rgba(128, 128, 128, 0.5);
+  // The fill is close to or equal to what is around it, so the border has to make the field stand out:
+  // at least 3:1, also on a card's grey, the lightest background there is
+  $input-border-color: #929292;
   $form-select-indicator-color: $input-color;
 
   @import "~bootswatch/dist/darkly/variables";
@@ -29,6 +31,10 @@
 
   body, .form-control, .dropdown-menu, .btn {
     font-size: 0.9375rem;
+  }
+
+  &.theme .ts-wrapper.form-control, &.theme .ts-control {
+    border-color: $input-border-color;
   }
 
   // A disabled picker's grey, so a field that cannot be changed stays recognisable
