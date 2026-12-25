@@ -19,6 +19,7 @@ export const ADDED = 'added';
 export const NOT_ALONE = 'not-alone';
 export const SAME_COMMIT = 'same-commit';
 export const UNRESOLVED = 'unresolved';
+export const KINDS = [CULPRIT, ADDED, NOT_ALONE, SAME_COMMIT, UNRESOLVED];
 
 // Verdicts that say on which commits the test fails.
 export const RESUMABLE = [CULPRIT, ADDED, UNRESOLVED];

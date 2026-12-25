@@ -1,5 +1,5 @@
 import {MAX_MAP_AGE_DAYS} from '../select-php-tests.mjs';
-import {ADDED, CULPRIT, NOT_ALONE, RESUMABLE, SAME_COMMIT, UNRESOLVED} from './culprits.mjs';
+import {ADDED, CULPRIT, KINDS, NOT_ALONE, RESUMABLE, SAME_COMMIT, UNRESOLVED} from './culprits.mjs';
 import {NIGHTLY_GROUP, NOT_SELECTED, NOT_THERE_YET, UNKNOWN, WHOLE_SUITE} from './evidence.mjs';
 import {FAILED, PASSED} from './junit.mjs';
 
@@ -15,8 +15,6 @@ const MAX_LISTED_NIGHTS = 14;
 const MAX_RECORDED_TESTS = 100;
 const SELECTION_MISS_TARGET = 1;
 
-const EMPTY_STATE = {nights: [], verdicts: {}, misses: [], failing: []};
-
 /**
  * @typedef {import('./culprits.mjs').Verdict} Verdict
  * @typedef {import('./github.mjs').Commit} Commit
@@ -31,11 +29,38 @@ const EMPTY_STATE = {nights: [], verdicts: {}, misses: [], failing: []};
  */
 export function readState(body) {
     const match = (body ?? '').match(/<!-- nightly-php-coverage (\{.*\}) -->/);
+    let state;
     try {
-        return {...EMPTY_STATE, ...JSON.parse(match?.[1] ?? '{}')};
+        state = JSON.parse(match?.[1] ?? '{}');
     } catch {
-        return EMPTY_STATE;
+        state = {};
     }
+    const listOf = (value, isValid) => Array.isArray(value) ? value.filter(isValid) : [];
+
+    return {
+        nights: listOf(state.nights, night => /^\d{4}-\d\d-\d\d$/.test(night?.date) && Number.isInteger(night.runId)),
+        verdicts: readVerdicts(state.verdicts),
+        misses: listOf(state.misses, miss => /^\d{4}-\d\d$/.test(miss?.month) && Number.isInteger(miss.pr) && isTest(miss.test)),
+        failing: listOf(state.failing, isTest),
+    };
+}
+
+function isTest(value) {
+    return typeof value === 'string' && /^[\p{L}\p{N}_\\:]+$/u.test(value);
+}
+
+/**
+ * The verdicts in a file or an issue that have a known kind and name commits; whether those are in the range is
+ * up to `holds()`.
+ *
+ * @returns {Object<string, Verdict>}
+ */
+export function readVerdicts(value) {
+    const isCommit = sha => typeof sha === 'string' && /^[0-9a-f]{40}$/.test(sha);
+
+    return Object.fromEntries(Object.entries(value ?? {})
+        .filter(([, verdict]) => KINDS.includes(verdict?.kind) && isCommit(verdict.to) && isCommit(verdict.head))
+        .map(([test, {kind, to, head}]) => [test, {kind, to, head}]));
 }
 
 function writeState(state) {
@@ -122,10 +147,11 @@ export function currentVerdicts({failing, commits, starts, found, earlier}) {
         }
         const usable = holds(earlier[test], starts[test], commits)
             && (earlier[test].head === head || RESUMABLE.includes(earlier[test].kind));
-        const isNarrower = usable && commits.indexOf(earlier[test].to) < commits.indexOf(found[test]?.to);
+        const isFound = holds(found[test], starts[test], commits) && found[test].head === head;
+        const isNarrower = usable && isFound && commits.indexOf(earlier[test].to) < commits.indexOf(found[test].to);
         if (commits[starts[test]] === head) {
             verdicts[test] = {kind: SAME_COMMIT, to: head, head};
-        } else if (found[test] !== undefined && !(found[test].kind === UNRESOLVED && isNarrower)) {
+        } else if (isFound && !(found[test].kind === UNRESOLVED && isNarrower)) {
             verdicts[test] = found[test];
         } else if (usable) {
             verdicts[test] = earlier[test];
@@ -169,7 +195,7 @@ export function selectionMissLine(count, month) {
  *     base: ?string, The commit before the first of `commits`
  *     verdicts: Object<string, Verdict>,
  *     starts: Object<string, number>,
- *     searchNote: string,
+ *     searchNote: (test: string) => string,
  *     resultsByCommit: Map<string, ?Map<string, string>>, Per commit what evidence.mjs says of each failing test
  *     previous: State,
  *     otherStates: State[],
@@ -228,7 +254,7 @@ export function renderIssue(night) {
         lines.push('| # | Test | Broken by | Its own pull request run |', '|---|---|---|---|');
         failing.slice(0, MAX_LISTED_TESTS).forEach((test, index) => {
             const culprit = describeVerdict(verdicts[test], {
-                pullRequestOf, commitLink, note: night.searchNote, head: run.sha, start: commits[night.starts[test] - 1]?.sha ?? night.base,
+                pullRequestOf, commitLink, note: night.searchNote(test), head: run.sha, start: commits[night.starts[test] - 1]?.sha ?? night.base,
             });
             const own = isNamed(test) ? OWN_RUN[ownRun(test, verdicts[test].to)] ?? 'skipped there' : '-';
             const name = night.withoutResult.includes(test) ? `\`${test}\` (no result tonight)` : `\`${test}\``;

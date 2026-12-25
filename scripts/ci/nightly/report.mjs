@@ -12,8 +12,8 @@ import {testClassToFile} from '../select-php-tests.mjs';
 import {classifyRun} from './evidence.mjs';
 import {createGithub} from './github.mjs';
 import {
-    changeComment, currentIssue, currentVerdicts, ISSUE_MARKER, ISSUE_TITLE, lastPassedAt, MAX_LISTED_TESTS, planSearch, readState, renderIssue, selectionMisses,
-    selectionMissLine,
+    changeComment, currentIssue, currentVerdicts, ISSUE_MARKER, ISSUE_TITLE, lastPassedAt, MAX_LISTED_TESTS, planSearch, readState,
+    readVerdicts, renderIssue, selectionMisses, selectionMissLine,
 } from './issue.mjs';
 import {failingTests} from './junit.mjs';
 
@@ -96,7 +96,7 @@ export function report({github, runId, conclusion, dryRun, isNightlyOnly, reposi
         };
     }
 
-    const found = orUnknown(() => github.nightlyVerdicts(runId));
+    const verdictsFile = orUnknown(() => github.nightlyVerdicts(runId));
     const lastGreen = github.lastGreenRun(run);
     const issue = currentIssue(issues, lastGreen);
     const previous = readState(issue?.body);
@@ -107,7 +107,7 @@ export function report({github, runId, conclusion, dryRun, isNightlyOnly, reposi
 
     const commits = range.commits.map(sha => orUnknown(() => github.commit(sha)) ?? {sha, pr: null, headSha: null});
     const verdicts = currentVerdicts({
-        failing, commits: [range.base, ...range.commits], starts: range.starts, found: found ?? {}, earlier: previous.verdicts,
+        failing, commits: [range.base, ...range.commits], starts: range.starts, found: readVerdicts(verdictsFile), earlier: previous.verdicts,
     });
     // The issue lists only so many; the ones something is known about come first.
     failing.sort((a, b) => Number(b in verdicts) - Number(a in verdicts));
@@ -128,10 +128,13 @@ export function report({github, runId, conclusion, dryRun, isNightlyOnly, reposi
         .map(({sha, headSha}) => [sha, headSha === null ? null : orUnknown(() => evidenceOf(headSha))]));
 
     const search = planFrom({failing, range, verdicts: previous.verdicts});
-    let searchNote = search.reason;
-    if (Object.keys(search.starts).length > 0) {
-        searchNote = found === null ? 'the search did not finish' : 'over the number of tests searched in one night';
-    }
+    const searchNote = test => {
+        if (Object.keys(search.starts).length === 0) {
+            return search.reason;
+        }
+
+        return test in search.starts ? 'the search did not finish' : 'over the number of tests searched in one night';
+    };
     const {body, state} = renderIssue({
         run, conclusion, failing, lastGreen, commits, resultsByCommit, previous, repositoryUrl,
         failedStep: orUnknown(() => github.failedStep(runId)),

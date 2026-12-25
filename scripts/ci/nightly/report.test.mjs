@@ -4,7 +4,7 @@ import path from 'node:path';
 import {describe, expect, it, vi} from 'vitest';
 import {ADDED, CULPRIT, NOT_ALONE, SAME_COMMIT, UNRESOLVED} from './culprits.mjs';
 import {createGithub} from './github.mjs';
-import {ISSUE_MARKER, ISSUE_TITLE, planSearch, readState} from './issue.mjs';
+import {ISSUE_MARKER, ISSUE_TITLE, planSearch, readState, readVerdicts} from './issue.mjs';
 import {FAILED, PASSED} from './junit.mjs';
 import {plan, report} from './report.mjs';
 
@@ -185,7 +185,7 @@ describe('report', () => {
     });
 
     it('says why nobody is named', () => {
-        const tests = ['A', 'B', 'C', 'D'].map(name => `Tests\\Unit\\${name}Test::x`);
+        const tests = ['A', 'B', 'C', 'D', 'E', 'F'].map(name => `Tests\\Unit\\${name}Test::x`);
         const github = fakeGithub({
             results: {200: failed(...tests)},
             verdicts: {
@@ -202,7 +202,8 @@ describe('report', () => {
         expect(rowOf(body, 'ATest')).toContain('it passes when run on its own');
         expect(rowOf(body, 'BTest')).toContain('it both passed and failed on one commit');
         expect(rowOf(body, 'CTest')).toContain('not narrowed down further than after [0000000000]');
-        expect(rowOf(body, 'DTest')).toContain('not searched: over the number of tests');
+        expect(rowOf(body, 'DTest')).toContain('not searched: the search did not finish');
+        expect(rowOf(body, 'FTest')).toContain('not searched: over the number of tests');
     });
 
     it('says the search did not finish when it left no verdicts', () => {
@@ -473,6 +474,60 @@ describe('readState', () => {
     it('survives a body without a readable state', () => {
         expect(readState(null).nights).toEqual([]);
         expect(readState(`${ISSUE_MARKER} {broken} -->`).nights).toEqual([]);
+    });
+
+    it('keeps what has the right shape and leaves out the rest', () => {
+        const state = {
+            nights: [{date: '2026-12-24', runId: 200}, {date: 'yesterday', runId: 1}, {date: '2026-12-24', runId: '2'}, null],
+            misses: [{month: '2026-12', pr: 11, test: FOO}, {month: '2026-12', pr: '11', test: FOO}, {month: 12, pr: 11, test: FOO}],
+            verdicts: {[FOO]: {kind: CULPRIT, to: sha('a'), head: sha('b')}, [BAR]: {kind: 'other', to: sha('a'), head: sha('b')}},
+            failing: [FOO, 7, 'some text'],
+        };
+
+        expect(readState(`${ISSUE_MARKER} ${JSON.stringify(state)} -->`)).toEqual({
+            nights: [{date: '2026-12-24', runId: 200}],
+            misses: [{month: '2026-12', pr: 11, test: FOO}],
+            verdicts: {[FOO]: {kind: CULPRIT, to: sha('a'), head: sha('b')}},
+            failing: [FOO],
+        });
+    });
+
+    it.each(['nights', 'misses', 'failing'])('reads %s of another type as none', key => {
+        expect(readState(`${ISSUE_MARKER} ${JSON.stringify({[key]: {length: 1}})} -->`)[key]).toEqual([]);
+    });
+});
+
+describe('readVerdicts', () => {
+    it.each([
+        ['an unknown kind', {kind: 'other', to: sha('a'), head: sha('b')}],
+        ['no kind', {to: sha('a'), head: sha('b')}],
+        ['a short commit', {kind: CULPRIT, to: 'aaaa', head: sha('b')}],
+        ['a night that is no commit', {kind: CULPRIT, to: sha('a'), head: 'master'}],
+        ['a list for a commit', {kind: CULPRIT, to: [sha('a')], head: sha('b')}],
+        ['nothing', null],
+    ])('leaves out a verdict with %s', (_, verdict) => {
+        expect(readVerdicts({[FOO]: verdict, [BAR]: {kind: CULPRIT, to: sha('a'), head: sha('b'), more: 1}}))
+            .toEqual({[BAR]: {kind: CULPRIT, to: sha('a'), head: sha('b')}});
+    });
+
+    it.each([[null], ['text'], [[1]]])('reads %j as no verdicts', value => {
+        expect(readVerdicts(value)).toEqual({});
+    });
+});
+
+describe('a verdict of tonight\'s search', () => {
+    it.each([
+        ['is about a commit outside the range', {kind: CULPRIT, to: sha('f'), head: sha('b')}],
+        ['is about the commit the test passed on', {kind: CULPRIT, to: GREEN.sha, head: sha('b')}],
+        ['is about another night', {kind: CULPRIT, to: sha('a'), head: sha('a')}],
+        ['has an unknown kind', {kind: 'other', to: sha('a'), head: sha('b')}],
+    ])('is not used when it %s', (_, verdict) => {
+        const github = fakeGithub({results: {200: failed(FOO)}, verdicts: {200: {[FOO]: verdict}}});
+
+        const {body} = night(github, 200, 'failure');
+
+        expect(rowOf(body, FOO)).toContain('not searched: the search did not finish');
+        expect(readState(body).verdicts).toEqual({});
     });
 });
 
