@@ -1,5 +1,5 @@
 import {MAX_MAP_AGE_DAYS} from '../select-php-tests.mjs';
-import {ADDED, CULPRIT, NOT_ALONE, SAME_COMMIT, UNRESOLVED} from './culprits.mjs';
+import {ADDED, CULPRIT, NOT_ALONE, RESUMABLE, SAME_COMMIT, UNRESOLVED} from './culprits.mjs';
 import {FAILED, PASSED} from './junit.mjs';
 
 export const ISSUE_TITLE = 'Nightly PHP test run is red on master';
@@ -70,17 +70,18 @@ function holds(verdict, start, commits) {
  * Which tests to search the culprit of, or why there is nothing to search.
  *
  * @param {{failing: string[], commits: string[], starts: Object<string, number>, verdicts: Object<string, Verdict>}} input
- * @returns {{starts: Object<string, number>, reason: string}}
+ * @returns {{starts: Object<string, number>, known: Object<string, Verdict>, reason: string}}
  */
 export function planSearch({failing, commits, starts, verdicts}) {
     if (failing.length === 0) {
-        return {starts: {}, reason: 'no failing test is known'};
+        return {starts: {}, known: {}, reason: 'no failing test is known'};
     }
     const head = commits.length - 1;
     const searched = failing.filter(test => holds(verdicts[test], starts[test], commits));
-    const open = failing.filter(test => starts[test] < head && !(searched.includes(test) && verdicts[test].head === commits[head]));
+    const isSettled = test => searched.includes(test) && verdicts[test].head === commits[head] && verdicts[test].kind !== UNRESOLVED;
+    const open = failing.filter(test => starts[test] < head && !isSettled(test));
     if (open.length === 0) {
-        return {starts: {}, reason: 'no failing test has commits left to search'};
+        return {starts: {}, known: {}, reason: 'no failing test has commits left to search'};
     }
 
     // Tests nobody searched yet first, and one per class: tests of one class usually fail for one reason.
@@ -96,6 +97,8 @@ export function planSearch({failing, commits, starts, verdicts}) {
 
     return {
         starts: Object.fromEntries(tests.map(test => [test, starts[test]])),
+        known: Object.fromEntries(tests.filter(test => searched.includes(test) && RESUMABLE.includes(verdicts[test].kind))
+            .map(test => [test, verdicts[test]])),
         reason: `${tests.length} of ${failing.length} failing test(s), over at most ${head - Math.min(...tests.map(test => starts[test]))} commit(s)`,
     };
 }
@@ -116,12 +119,14 @@ export function currentVerdicts({failing, commits, starts, found, earlier}) {
         if (starts[test] === undefined) {
             continue;
         }
+        const usable = holds(earlier[test], starts[test], commits)
+            && (earlier[test].head === head || RESUMABLE.includes(earlier[test].kind));
+        const isNarrower = usable && commits.indexOf(earlier[test].to) < commits.indexOf(found[test]?.to);
         if (commits[starts[test]] === head) {
             verdicts[test] = {kind: SAME_COMMIT, to: head, head};
-        } else if (found[test] !== undefined) {
+        } else if (found[test] !== undefined && !(found[test].kind === UNRESOLVED && isNarrower)) {
             verdicts[test] = found[test];
-        } else if (holds(earlier[test], starts[test], commits)
-            && (earlier[test].head === head || [CULPRIT, ADDED, UNRESOLVED].includes(earlier[test].kind))) {
+        } else if (usable) {
             verdicts[test] = earlier[test];
         }
     }

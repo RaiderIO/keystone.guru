@@ -20,6 +20,9 @@ export const NOT_ALONE = 'not-alone';
 export const SAME_COMMIT = 'same-commit';
 export const UNRESOLVED = 'unresolved';
 
+// Verdicts that say on which commits the test fails.
+export const RESUMABLE = [CULPRIT, ADDED, UNRESOLVED];
+
 // The paths the seeded database is built from: the key of the "Restore seeded database dump" step in
 // .github/actions/php-ci-setup/action.yml.
 const DATABASE_INPUTS = [
@@ -41,14 +44,16 @@ const DATABASE_INPUTS = [
  * @param {{
  *     commits: string[],
  *     starts: Object<string, number>,
+ *     known: Object<string, Verdict>,
  *     probe: (sha: string, tests: string[]) => Map<string, string>,
  *     now: () => number,
  *     deadline: number,
  * }} input `commits` is oldest first and ends with the failing one; `starts` holds, per test, the index of the
- *     commit it last passed on. `probe` returns each test's outcome.
+ *     commit it last passed on; `known` is what an earlier night found, of a kind in RESUMABLE. `probe` returns each
+ *     test's outcome.
  * @returns {Object<string, Verdict>}
  */
-export function findCulprits({commits, starts, probe, now, deadline}) {
+export function findCulprits({commits, starts, known, probe, now, deadline}) {
     const head = commits.length - 1;
     const verdicts = {};
     const failingFrom = new Map(Object.keys(starts).map(test => [test, head]));
@@ -56,6 +61,18 @@ export function findCulprits({commits, starts, probe, now, deadline}) {
     const settle = (test, kind) => {
         verdicts[test] = {kind, to: commits[failingFrom.get(test)], head: commits[head]};
         failingFrom.delete(test);
+    };
+
+    // Takes over the commits an earlier night tested, once the ones since then are known to fail as well.
+    const failsAt = (test, index) => {
+        failingFrom.set(test, index);
+        const earlier = known[test];
+        if (earlier !== undefined && commits[index] === earlier.head) {
+            failingFrom.set(test, commits.indexOf(earlier.to));
+            if (earlier.kind !== UNRESOLVED) {
+                settle(test, earlier.kind);
+            }
+        }
     };
 
     let longestProbe = 0;
@@ -95,6 +112,8 @@ export function findCulprits({commits, starts, probe, now, deadline}) {
         expectAt(start, tests, [PASSED, ABSENT], {[FAILED]: SAME_COMMIT}).forEach((outcome, test) => atStart.set(test, outcome));
     }
 
+    open(Object.keys(starts)).forEach(test => failsAt(test, head));
+
     while (failingFrom.size > 0) {
         const index = Math.max(...failingFrom.values()) - 1;
         const tests = [...failingFrom.keys()].filter(test => failingFrom.get(test) - 1 === index);
@@ -102,7 +121,7 @@ export function findCulprits({commits, starts, probe, now, deadline}) {
         const outcomeOf = test => starts[test] === index ? atStart.get(test) : outcomes.get(test);
 
         const boundary = open(tests).filter(test => outcomeOf(test) !== FAILED);
-        open(tests).filter(test => !boundary.includes(test)).forEach(test => failingFrom.set(test, index));
+        open(tests).filter(test => !boundary.includes(test)).forEach(test => failsAt(test, index));
 
         // Once more on both sides: a test that fails now and then would otherwise put it on a random commit.
         expectAt(index + 1, boundary, [FAILED], {[PASSED]: NOT_ALONE});
@@ -228,6 +247,7 @@ function main() {
     const verdicts = findCulprits({
         commits: plan.commits,
         starts: plan.starts,
+        known: plan.known,
         probe: commitProbe(rootDir, path.dirname(path.resolve(options.output)), Object.keys(plan.starts)),
         now: Date.now,
         deadline: Date.now() + Number(options.minutes) * 60_000,

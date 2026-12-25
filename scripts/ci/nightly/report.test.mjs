@@ -326,6 +326,30 @@ describe('a test that stays red over several nights', () => {
         expect(rowOf(github.issues[0].body, FOO)).toContain(`as of [5555555555](${REPOSITORY_URL}/commit/${sha('5')}); the commits after that are not searched`);
     });
 
+    it('hands the search what earlier nights found', () => {
+        const github = setUp({200: failed(FOO, BAR), 300: failed(FOO, BAR)});
+        const found = {kind: UNRESOLVED, to: sha('3'), head: sha('5')};
+        github.nightlyVerdicts = id => id === 200 ? {[FOO]: found, [BAR]: {kind: NOT_ALONE, to: sha('5'), head: sha('5')}} : null;
+
+        night(github, 200, 'failure');
+
+        expect(plan({github, runId: 300})).toMatchObject({starts: {[FOO]: 0, [BAR]: 0}});
+        expect(plan({github, runId: 300}).known).toEqual({[FOO]: found});
+    });
+
+    it.each([
+        ['a wider range', {kind: UNRESOLVED, to: sha('7'), head: sha('8')}, '3'],
+        ['a narrower range', {kind: UNRESOLVED, to: sha('2'), head: sha('8')}, '2'],
+        ['a verdict', {kind: NOT_ALONE, to: sha('8'), head: sha('8')}, '8'],
+    ])('keeps the narrowest range when the next night finds %s', (_, second, expected) => {
+        const github = setUp({200: failed(FOO), 300: failed(FOO)});
+        github.nightlyVerdicts = id => ({[FOO]: id === 200 ? {kind: UNRESOLVED, to: sha('3'), head: sha('5')} : second});
+
+        night(github, 200, 'failure');
+
+        expect(readState(night(github, 300, 'failure').body).verdicts[FOO].to).toBe(sha(expected));
+    });
+
     it('is not searched when it passed the night before on the same commit', () => {
         const same = [GREEN, night_(200, '5', 24), night_(300, '5', 25)];
         const github = setUp({200: new Map([[FOO, PASSED], [BAR, FAILED]]), 300: failed(FOO)});
@@ -374,6 +398,10 @@ describe('planSearch', () => {
 
     it('leaves a test alone whose verdict is on tonight\'s commit already', () => {
         expect(search([FOO], {[FOO]: {kind: CULPRIT, to: 'c1', head: 'c2'}}).starts).toEqual({});
+    });
+
+    it('goes on with an unfinished search on the same commit', () => {
+        expect(search([FOO], {[FOO]: {kind: UNRESOLVED, to: 'c1', head: 'c2'}}).starts).toEqual({[FOO]: 0});
     });
 
     it('has nothing to do when no commit landed since the test passed', () => {

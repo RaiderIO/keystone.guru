@@ -39,7 +39,7 @@ function searchRange({github, run, lastGreen, failing}) {
 
 function planFrom({failing, range, verdicts}) {
     if (failing.length > 0 && Object.keys(range.starts).length === 0) {
-        return {starts: {}, reason: range.base === null ? 'there is no green run to compare with' : `${range.total} commits since the last green run are too many`};
+        return {starts: {}, known: {}, reason: range.base === null ? 'there is no green run to compare with' : `${range.total} commits since the last green run are too many`};
     }
 
     return planSearch({failing, commits: [range.base, ...range.commits], starts: range.starts, verdicts});

@@ -15,7 +15,7 @@ const BAR = 'Tests\\Unit\\BarTest::bar';
 /**
  * @param {Object<string, (index: number, attempt: number) => string>} outcomes
  */
-function run(outcomes, {minutesPerProbe = 0, deadlineMinutes = 12, starts = {}} = {}) {
+function run(outcomes, {minutesPerProbe = 0, deadlineMinutes = 12, starts = {}, known = {}} = {}) {
     let clock = 0;
     const attempts = {};
     const probe = vi.fn((sha, tests) => {
@@ -27,7 +27,7 @@ function run(outcomes, {minutesPerProbe = 0, deadlineMinutes = 12, starts = {}} 
     const verdicts = findCulprits({
         commits: COMMITS,
         starts: Object.fromEntries(Object.keys(outcomes).map(test => [test, starts[test] ?? 0])),
-        probe, now: () => clock, deadline: deadlineMinutes,
+        known, probe, now: () => clock, deadline: deadlineMinutes,
     });
 
     return {verdicts, probed: probe.mock.calls.map(([sha]) => sha)};
@@ -101,6 +101,37 @@ describe('findCulprits', () => {
 
         expect(probed).toEqual(['c12', 'c0', 'c11', 'c10']);
         expect(verdicts[FOO]).toEqual({kind: UNRESOLVED, to: 'c11', head: 'c12'});
+    });
+
+    describe('after an earlier night', () => {
+        const known = (kind, to, head) => ({known: {[FOO]: {kind, to, head}}});
+
+        it('tests the new commits and goes on where that night stopped', () => {
+            const {verdicts, probed} = run({[FOO]: brokenAt(3)}, known(UNRESOLVED, 'c5', 'c10'));
+
+            expect([...new Set(probed)]).toEqual(['c12', 'c0', 'c11', 'c10', 'c4', 'c3', 'c2']);
+            expect(verdicts[FOO]).toEqual({kind: CULPRIT, to: 'c3', head: 'c12'});
+        });
+
+        it('goes on where that night stopped when no commit landed since', () => {
+            const {verdicts, probed} = run({[FOO]: brokenAt(3)}, known(UNRESOLVED, 'c5', 'c12'));
+
+            expect([...new Set(probed)]).toEqual(['c12', 'c0', 'c4', 'c3', 'c2']);
+            expect(verdicts[FOO].to).toBe('c3');
+        });
+
+        it.each([CULPRIT, ADDED])('keeps its %s once every new commit fails too', kind => {
+            const {verdicts, probed} = run({[FOO]: brokenAt(3)}, known(kind, 'c3', 'c10'));
+
+            expect(probed).toEqual(['c12', 'c0', 'c11', 'c10']);
+            expect(verdicts[FOO]).toEqual({kind, to: 'c3', head: 'c12'});
+        });
+
+        it('names the new break instead of its culprit when a new commit passes', () => {
+            const {verdicts} = run({[FOO]: index => (index >= 3 && index < 11) || index === 12 ? FAILED : PASSED}, known(CULPRIT, 'c3', 'c10'));
+
+            expect(verdicts[FOO]).toEqual({kind: CULPRIT, to: 'c12', head: 'c12'});
+        });
     });
 
     it('stops at a commit that cannot be tested', () => {
