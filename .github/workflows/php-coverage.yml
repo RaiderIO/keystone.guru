@@ -5,8 +5,8 @@ name: PHP Coverage
 # coverage nightly; use workflow_dispatch for an on-demand run.
 #
 # This is also the only workflow that runs the Nightly group (DungeonDataSeederTest,
-# MapTilesExistenceTest); every php-tests.yml shard excludes it. A red test fails this job: the
-# run step sets pipefail, so PHPUnit's exit code survives the tee into the summary.
+# MapTilesExistenceTest); every php-tests.yml shard excludes it. A red test fails this job, after
+# every shard has run to its end.
 #
 # A red nightly run is reported in one GitHub issue (scripts/ci/nightly/), which the first green night
 # closes. An on-demand run writes the same report to its summary only. A report that fails turns the run
@@ -22,9 +22,8 @@ permissions:
 jobs:
   php-coverage:
     runs-on: ubuntu-26.04
-    # Per-test coverage of app/, lang/, factories and shared test code: ~41 minutes of tests on a
-    # 2026-12 runner, against ~21-31 for app/ alone.
-    timeout-minutes: 90
+    # ~22 minutes on a 2026-12 runner.
+    timeout-minutes: 60
 
     steps:
       - name: Checkout for local actions
@@ -39,6 +38,7 @@ jobs:
       - name: Common PHP/Laravel setup
         uses: ./.github/actions/php-ci-setup
         with:
+          parallel-schemas: '4'
           coverage: 'pcov'
 
       - name: Switch APP_ENV to testing
@@ -58,43 +58,37 @@ jobs:
           sed "\#<directory suffix=\".php\">./app</directory>#r $RUNNER_TEMP/coverage-includes.xml" phpunit.xml > phpunit.coverage.xml
           grep -c '<file>' phpunit.coverage.xml
 
+      # Four PHPUnit processes on this runner's four vCPUs. The same shards as separate jobs would each pay the
+      # ~90 seconds of setup above.
+      - name: Split the tests over the shards
+        run: node scripts/ci/nightly/shards.mjs split --config phpunit.coverage.xml --shards 4
+
       - name: Run PHPUnit with coverage
-        env:
-          TEST_IMPACT_MAP_OUTPUT: test-impact-map.json
-        run: |
-          set -o pipefail
-          # Per-test coverage of app/ alone peaks at 1.8 GB; with the map's extra sources it passes 2 GB.
-          php -d memory_limit=6G -d pcov.directory=. -d 'pcov.exclude=~(/vendor/|/storage/|/node_modules/|Test\.php$)~' ./vendor/bin/phpunit \
-            --configuration phpunit.coverage.xml \
-            --coverage-text \
-            --coverage-clover=coverage.xml \
-            --log-junit phpunit-junit.xml \
-            --extension 'Tests\Ci\TestImpactMapExtension' \
-            | tee phpunit-output.txt
-          echo "## Test Coverage" >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          grep -A 5 "Summary:" phpunit-output.txt >> $GITHUB_STEP_SUMMARY || true
-          echo '```' >> $GITHUB_STEP_SUMMARY
+        run: scripts/ci/nightly/run-shards.sh 4
 
       - name: Upload the test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: phpunit-junit
-          path: phpunit-junit.xml
+          path: phpunit-junit-*.xml
           if-no-files-found: ignore
+
+      - name: Merge the test impact maps
+        run: node scripts/ci/nightly/shards.mjs merge --shards 4 --map test-impact-map.json --summary "$GITHUB_STEP_SUMMARY"
 
       - name: Upload coverage report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-report
-          path: coverage.xml
+          path: coverage-*.xml
           if-no-files-found: warn
 
       # The source file => test classes map php-tests.yml selects a pull request's tests from, written
-      # by the extension above. Saved under a fresh key per run: the scheduled run writes it in master's
+      # by the merge above. Saved under a fresh key per run: the scheduled run writes it in master's
       # cache scope, which every pull request can restore, and php-tests.yml restores the newest by prefix.
-      # PHPUnit reports an exception in an extension as a warning only, hence the explicit check.
+      # PHPUnit reports an exception in the extension that writes a shard's map as a warning only; the merge
+      # fails when a shard's map is missing.
       - name: Check the test impact map
         run: |
           test -s test-impact-map.json
