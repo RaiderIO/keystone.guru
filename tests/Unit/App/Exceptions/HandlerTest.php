@@ -23,6 +23,7 @@ use Psr\Log\LogLevel;
 use ReflectionProperty;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Tests\Attributes\NeedsFullApplication;
 use Tests\Fixtures\LoggingFixtures;
 use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
@@ -63,6 +64,7 @@ class HandlerTest extends PublicTestCase
      */
     #[Test]
     #[Group(Tier::FULL)]
+    #[NeedsFullApplication('The light exception handler skips the part that writes the report')]
     public function report_GivenBroadcastExceptionFromOtherCause_ShouldInvokeReportCallbacks(): void
     {
         // Arrange

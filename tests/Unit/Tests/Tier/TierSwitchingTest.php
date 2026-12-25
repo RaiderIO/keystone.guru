@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Attributes\NeedsFullApplication;
 use Tests\TestCase;
 use Tests\Tier\LightApplication;
 use Tests\Tier\LightConnection;
@@ -32,6 +33,7 @@ use Throwable;
  * can; the data sets put each before and after the other in the default order, and any order has to pass.
  */
 #[Group('TestTier')]
+#[NeedsFullApplication('It checks the switch between the tiers')]
 final class TierSwitchingTest extends TestCase
 {
     #[Test]

@@ -1,0 +1,19 @@
+<?php
+
+namespace {{ namespace }};
+
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCases\PublicTestCase;
+
+final class {{ class }} extends PublicTestCase
+{
+    #[Test]
+    public function method_givenCondition_returnsExpectedResult(): void
+    {
+        // Arrange
+
+        // Act
+
+        // Assert
+    }
+}
