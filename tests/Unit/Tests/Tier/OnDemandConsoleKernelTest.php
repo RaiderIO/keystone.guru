@@ -52,6 +52,28 @@ final class OnDemandConsoleKernelTest extends TestCase
     }
 
     #[Test]
+    public function all_givenApplicationPathsMovedBefore_returnsCommandsOfFrameworkKernelAndKeepsThePaths(): void
+    {
+        // Arrange
+        $expected = $this->commandNames($this->bootWithFrameworkKernel());
+        $app      = $this->bootAnotherApplication();
+        $basePath = sprintf('%s/on-demand-console-kernel', sys_get_temp_dir());
+        $app->setBasePath($basePath);
+        $app->useAppPath(sprintf('%s/other-app', $basePath));
+        $app->useBootstrapPath(sprintf('%s/other-bootstrap', $basePath));
+
+        // Act
+        $actual = $this->commandNames($app);
+
+        // Assert
+        $this->assertContains('mapping:save', $expected, 'Found by scanning app/Console/Commands');
+        $this->assertSame($expected, $actual);
+        $this->assertSame($basePath, $app->basePath());
+        $this->assertSame(sprintf('%s/other-app', $basePath), $app->path());
+        $this->assertSame(sprintf('%s/other-bootstrap', $basePath), $app->bootstrapPath());
+    }
+
+    #[Test]
     public function schedule_givenOnlyTheScheduleResolved_returnsEventsOfFrameworkKernel(): void
     {
         // Arrange

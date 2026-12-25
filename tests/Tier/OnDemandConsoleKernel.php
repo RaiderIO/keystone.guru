@@ -4,7 +4,9 @@ namespace Tests\Tier;
 
 use Illuminate\Console\Application as Artisan;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Foundation\Application as LaravelApplication;
 use Illuminate\Foundation\Console\Kernel;
+use ReflectionProperty;
 
 /**
  * Boots the application of a full test without its commands and its schedule, which cost a quarter of the CPU of an
@@ -14,6 +16,9 @@ use Illuminate\Foundation\Console\Kernel;
 class OnDemandConsoleKernel extends Kernel
 {
     private bool $collecting = false;
+
+    /** @var array<string, string|null> */
+    private array $ownPaths = [];
 
     #[\Override]
     public function bootstrap(): void
@@ -28,6 +33,8 @@ class OnDemandConsoleKernel extends Kernel
 
         // Not on demand: a deferred provider that registers after a test bound its double replaces the double
         $this->app->loadDeferredProviders();
+
+        $this->ownPaths = $this->currentPaths();
 
         if ($this->app->resolved(Schedule::class)) {
             $this->collectCommandsAndSchedule();
@@ -49,6 +56,42 @@ class OnDemandConsoleKernel extends Kernel
     protected function shouldDiscoverCommands(): bool
     {
         return true;
+    }
+
+    /**
+     * Commands are found by their place in the application, which a test may have moved before its first command.
+     * The paths are set directly: setBasePath() would also reset the bootstrap and language paths a test chose.
+     */
+    #[\Override]
+    protected function discoverCommands(): void
+    {
+        $pathsOfTest = $this->currentPaths();
+        $this->setPaths($this->ownPaths);
+
+        try {
+            parent::discoverCommands();
+        } finally {
+            $this->setPaths($pathsOfTest);
+        }
+    }
+
+    /** @return array<string, string|null> */
+    private function currentPaths(): array
+    {
+        $paths = [];
+        foreach (['basePath', 'appPath'] as $property) {
+            $paths[$property] = new ReflectionProperty(LaravelApplication::class, $property)->getValue($this->app);
+        }
+
+        return $paths;
+    }
+
+    /** @param array<string, string|null> $paths */
+    private function setPaths(array $paths): void
+    {
+        foreach ($paths as $property => $path) {
+            new ReflectionProperty(LaravelApplication::class, $property)->setValue($this->app, $path);
+        }
     }
 
     /**
