@@ -8,6 +8,7 @@ use App\Exceptions\Logging\HandlerLoggingInterface;
 use App\Exceptions\ThumbnailRenderFailedException;
 use App\Logic\MDT\Exception\InvalidMDTStringException;
 use App\Service\CombatLog\Exceptions\CombatLogSegmentDownloadFailedException;
+use App\Service\KillZone\Exceptions\KillZoneNotFoundException;
 use App\Service\Notification\Exceptions\NotificationNotVisibleException;
 use App\Service\Team\Exceptions\TeamMemberRemovalFailedException;
 use Illuminate\Broadcasting\BroadcastException;
@@ -160,8 +161,23 @@ class HandlerTest extends PublicTestCase
         ];
     }
 
+    #[Test]
+    public function report_givenKillZoneNotFoundException_doesNotLogUncaughtException(): void
+    {
+        // Arrange
+        $this->markApplicationAsNotRunningInConsole();
+        $handlerLogging = $this->createMock(HandlerLoggingInterface::class);
+        $handlerLogging->expects(self::never())->method('uncaughtException');
+        $this->instance(HandlerLoggingInterface::class, $handlerLogging);
+
+        // Act
+        app()->make(Handler::class)->report(new KillZoneNotFoundException());
+
+        // Assert - the mock expectation
+    }
+
     /**
-     * Control for the test above: an exception outside $dontReport still reaches uncaughtException
+     * Control for the tests above: an exception outside $dontReport still reaches uncaughtException
      * once the console guard is lifted, so a "never" expectation there is meaningful.
      */
     #[Test]

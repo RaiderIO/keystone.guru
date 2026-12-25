@@ -40,8 +40,9 @@ interface KillZoneServiceInterface
      *
      * @param ?User $user The user making the change; collaborators are told about it only when set.
      *
+     * @throws KillZoneNotFoundException      when the kill zone does not exist (any more); nothing is written or broadcast
      * @throws KillZoneDeleteRefusedException when the model refused the delete
-     * @throws Exception                      when the kill zone does not exist (any more), or the delete failed
+     * @throws Exception                      when the delete failed
      */
     public function deleteKillZone(DungeonRoute $dungeonRoute, KillZone $killZone, ?User $user): int;
 }

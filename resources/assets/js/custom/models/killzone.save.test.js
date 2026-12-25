@@ -683,6 +683,75 @@ describe('A new pull that has no id yet', () => {
         delete globalThis.showErrorNotification;
     });
 
+    describe('KillZone.delete', () => {
+        /**
+         * Pulls 1 and 2, whose delete of pull 1 is waiting for its answer.
+         */
+        function makeRouteWithPendingDelete() {
+            const {group, first, second} = makeRouteWithPendingPull();
+            const scheduleFetchAndRefresh = vi.fn();
+            const pathGroup = {scheduleFetchAndRefresh};
+            group.manager.getKillZonePathMapObjectGroup = () => pathGroup;
+            first.map.mapObjectGroupManager.getKillZonePathMapObjectGroup = () => pathGroup;
+            const onDeleted = vi.fn();
+            first.register(KillZone.SIGNALS.OBJECT_DELETED, {}, onDeleted);
+            const defaultError = vi.spyOn(globalThis, 'defaultAjaxErrorFn');
+            ajaxRequests = [];
+            first.delete();
+
+            return {group, first, second, scheduleFetchAndRefresh, onDeleted, defaultError};
+        }
+
+        it('delete_givenThePullIsAlreadyDeletedOnTheServer_removesItAndSavesTheOrderWithoutAnError', () => {
+            // Arrange
+            const {group, first, second, scheduleFetchAndRefresh, onDeleted, defaultError} = makeRouteWithPendingDelete();
+
+            // Act
+            ajaxRequests[0].error({status: 404}, 'error', 'Not Found');
+
+            // Assert
+            expect(defaultError).not.toHaveBeenCalled();
+            expect(onDeleted).toHaveBeenCalledTimes(1);
+            expect(Object.values(group.objects)).not.toContain(first);
+            expect(second.index).toBe(1);
+            expect(ajaxRequests).toHaveLength(2);
+            expect(ajaxRequests[1].sentData.killzones).toEqual([{id: 102, index: 1, color: '#aaaaaa'}]);
+            expect(scheduleFetchAndRefresh.mock.calls).toEqual([['abcdefg']]);
+        });
+
+        it('delete_givenTheMessageAboutTheOtherDeleteCameFirst_doesNothingMore', () => {
+            // Arrange
+            const {first, scheduleFetchAndRefresh, onDeleted, defaultError} = makeRouteWithPendingDelete();
+            first.localDelete();
+            first.cleanup();
+
+            // Act
+            ajaxRequests[0].error({status: 404}, 'error', 'Not Found');
+
+            // Assert
+            expect(defaultError).not.toHaveBeenCalled();
+            expect(onDeleted).toHaveBeenCalledTimes(1);
+            expect(ajaxRequests).toHaveLength(2);
+            expect(scheduleFetchAndRefresh).not.toHaveBeenCalled();
+        });
+
+        it.each([[0], [403], [500]])('delete_givenTheDeleteFailed_keepsThePullAndShowsTheError (%i)', (status) => {
+            // Arrange
+            const {group, first, onDeleted, defaultError} = makeRouteWithPendingDelete();
+            const onDeleteError = vi.fn();
+            first.register(KillZone.SIGNALS.DELETE_ERROR, {}, onDeleteError);
+
+            // Act
+            ajaxRequests[0].error({status}, 'error', '');
+
+            // Assert
+            expect(defaultError).toHaveBeenCalledTimes(1);
+            expect(onDeleteError).toHaveBeenCalledTimes(1);
+            expect(onDeleted).not.toHaveBeenCalled();
+            expect(Object.values(group.objects)).toContain(first);
+        });
+    });
+
     /**
      * @param {KillZone} killZone
      * @returns {Object}

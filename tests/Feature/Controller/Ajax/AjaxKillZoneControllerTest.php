@@ -1696,6 +1696,79 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
         }
     }
 
+    #[Test]
+    public function delete_givenAnotherRequestDeletedThePullJustBefore_returnsNotFoundAndWritesAndBroadcastsNothing(): void
+    {
+        // Arrange
+        Event::fake([KillZoneDeletedEvent::class]);
+        $enemies = $this->getRouteEnemies(2)->values();
+        $deleted = $this->createKillZoneWithEnemies($enemies->slice(0, 1), 1);
+        $other   = $this->createKillZoneWithEnemies($enemies->slice(1, 1), 2);
+        DungeonRoute::query()->whereKey($this->dungeonRoute->id)->update(['enemy_forces' => 123]);
+
+        // After the route binding has found the pull, and before the delete locks it
+        $deletions = [];
+        Event::listen(TransactionBeginning::class, function (TransactionBeginning $event) use ($deleted, &$deletions): void {
+            if ($event->connectionName !== 'other_request' && $deletions === []) {
+                $deletions[] = null;
+                $deletions   = [$this->runInOtherRequest(
+                    static fn(Connection $connection): int => $connection->table('kill_zones')->where('id', $deleted->id)->delete(),
+                )];
+            }
+        });
+
+        try {
+            // Act
+            $response = $this->deleteJson(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $deleted->id));
+
+            // Assert
+            $response->assertNotFound();
+            $response->assertJson(['message' => __('controller.killzone.error.pull_no_longer_exists')]);
+            $this->assertSame([null], $deletions);
+            Event::assertNotDispatched(KillZoneDeletedEvent::class);
+            $this->assertSame([$other->id => 2], $this->dungeonRoute->killZones()->pluck('index', 'id')->all());
+            $this->assertDatabaseHas('dungeon_routes', ['id' => $this->dungeonRoute->id, 'enemy_forces' => 123]);
+            $this->assertDatabaseMissing('dungeon_route_changes', ['dungeon_route_id' => $this->dungeonRoute->id]);
+        } finally {
+            Event::forget(TransactionBeginning::class);
+            DB::purge('other_request');
+            KillZoneEnemy::query()->where('kill_zone_id', $deleted->id)->delete();
+            $this->deleteKillZones();
+        }
+    }
+
+    #[Test]
+    public function deleteAll_givenADeleteOfOneOfItsPulls_makesThatDeleteWait(): void
+    {
+        // Arrange
+        Event::fake([KillZoneDeletedEvent::class]);
+        $killZone   = $this->createKillZoneWithEnemies($this->getRouteEnemies(1));
+        $errorCodes = [];
+        KillZone::retrieved(function () use ($killZone, &$errorCodes): void {
+            if (DB::transactionLevel() > 0 && $errorCodes === []) {
+                $errorCodes[] = $this->runInOtherRequest(static function (Connection $connection) use ($killZone): int {
+                    $connection->select('select id from kill_zones where id = ? for update nowait', [$killZone->id]);
+
+                    return $connection->table('kill_zones')->where('id', $killZone->id)->delete();
+                });
+            }
+        });
+
+        try {
+            // Act
+            $response = $this->deleteJson(sprintf('/ajax/%s/killzone', $this->dungeonRoute->public_key), ['confirm' => 'yes']);
+
+            // Assert - 3572 is MySQL's "lock(s) could not be acquired immediately and NOWAIT is set"
+            $response->assertOk();
+            $this->assertSame([3572], $errorCodes);
+            Event::assertDispatchedTimes(KillZoneDeletedEvent::class, 1);
+        } finally {
+            Event::forget('eloquent.retrieved: ' . KillZone::class);
+            DB::purge('other_request');
+            $this->deleteKillZones();
+        }
+    }
+
     /**
      * Runs a transaction on a second connection, while one of the request under test is open.
      *
