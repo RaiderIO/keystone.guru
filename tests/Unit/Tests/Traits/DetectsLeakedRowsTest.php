@@ -108,7 +108,11 @@ final class DetectsLeakedRowsTest extends TestCase
         $this->assertNull($failureAfter);
     }
 
+    /**
+     * In a process of its own: a connection that an earlier test still holds makes the guard count every test.
+     */
     #[Test]
+    #[RunInSeparateProcess]
     public function reportLeakedRows_givenALeakOutsideLaravelsConnections_failsTheNextTestThatQueries(): void
     {
         // Arrange
