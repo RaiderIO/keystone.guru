@@ -25,16 +25,21 @@ fi
 
 report=$(mktemp)
 log=$(mktemp)
+# Every full test of the repository together takes under a minute here
+seconds=${OVER_TIER_TIMEOUT:-300}
 trap 'rm -f "$report" "$log"' EXIT
 
 # Its exit code says nothing: a test that rightly declares the full tier fails here. The light runtime refuses only
 # connections made through Laravel, so the servers get a name that never resolves: a raw one has to fail as well.
-OVER_TIER_REPORT="$report" DB_URL='' DB_HOST=over-tier-check.invalid DB_COMBATLOG_HOST=over-tier-check.invalid php vendor/bin/phpunit --extension 'Tests\Tier\OverTierCheckExtension' \
-  --group=full --exclude-group=Nightly --do-not-fail-on-empty-test-suite --no-progress "${files[@]}" > "$log" 2>&1
+OVER_TIER_REPORT="$report" DB_URL='' DB_HOST=over-tier-check.invalid DB_COMBATLOG_HOST=over-tier-check.invalid \
+  timeout --kill-after=10 "$seconds" php vendor/bin/phpunit --extension 'Tests\Tier\OverTierCheckExtension' \
+  --group=full --exclude-group=Nightly --exclude-group=over-tier-check-skips --do-not-fail-on-empty-test-suite --no-progress "${files[@]}" > "$log" 2>&1
 
 if [ ! -s "$report" ]; then
   tail -n 30 "$log"
-  echo "::error::The over-tier check did not finish, see the PHPUnit output above."
+  echo "::error::The over-tier check did not finish: PHPUnit stopped early, see its output above, or ran for ${seconds} s."
+  echo "A test that ends or hangs PHP on the light runtime is left out once it states why it declares the full tier:"
+  echo "#[NeedsFullApplication('<reason>')] (Tests\Attributes\NeedsFullApplication)."
   exit 2
 fi
 

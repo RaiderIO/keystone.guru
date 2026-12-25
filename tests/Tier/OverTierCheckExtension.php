@@ -10,14 +10,13 @@ use PHPUnit\Event\TestRunner\ExecutionFinished;
 use PHPUnit\Event\TestRunner\ExecutionFinishedSubscriber;
 use PHPUnit\Event\TestRunner\ExecutionStarted;
 use PHPUnit\Event\TestRunner\ExecutionStartedSubscriber;
+use PHPUnit\Metadata\Parser\Registry;
 use PHPUnit\Runner\Extension\ChildProcessExtension;
 use PHPUnit\Runner\Extension\ChildProcessFacade;
 use PHPUnit\Runner\Extension\Facade;
 use PHPUnit\Runner\Extension\ParameterCollection;
 use PHPUnit\TextUI\Configuration\Configuration;
-use ReflectionClass;
-use ReflectionMethod;
-use Tests\Attributes\NeedsFullApplication;
+use ReflectionProperty;
 
 /**
  * Runs every test on the light runtime and writes the ones that pass there to OVER_TIER_REPORT, one per
@@ -39,6 +38,12 @@ final class OverTierCheckExtension implements ChildProcessExtension
     public function bootstrap(Configuration $configuration, Facade $facade, ParameterCollection $parameters): void
     {
         Tier::forceLight();
+
+        // As UndeclaredFullTestsExtension does, and for the same reason
+        new ReflectionProperty(Registry::class, 'instance')->setValue(
+            null,
+            new OverTierCheckParser(Registry::parser(), UndeclaredFullTests::fromFile()),
+        );
 
         // PHPUnit hands a subscriber one type of event, however many interfaces it implements
         $facade->registerSubscribers(
@@ -109,36 +114,13 @@ final class OverTierCheckExtension implements ChildProcessExtension
 
     private function report(): void
     {
-        $undeclaredFullTests = UndeclaredFullTests::fromFile();
-        $overTier            = [];
+        $overTier = [];
         foreach ($this->notPassed as $className => $methods) {
-            if ($undeclaredFullTests->contains($className)) {
-                continue;
-            }
-
             foreach (array_keys($methods, 0, true) as $methodName) {
-                if (!self::statesItsReason($className, $methodName)) {
-                    $overTier[] = sprintf('%s::%s', $className, $methodName);
-                }
+                $overTier[] = sprintf('%s::%s', $className, $methodName);
             }
         }
 
         file_put_contents((string)getenv(self::REPORT_VARIABLE), implode("\n", [$this->testCount, ...$overTier, '']));
-    }
-
-    /**
-     * @param class-string $className
-     */
-    private static function statesItsReason(string $className, string $methodName): bool
-    {
-        foreach ([new ReflectionMethod($className, $methodName), new ReflectionClass($className)] as $declaration) {
-            foreach ($declaration->getAttributes(NeedsFullApplication::class) as $attribute) {
-                if (trim($attribute->newInstance()->reason) !== '') {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 }

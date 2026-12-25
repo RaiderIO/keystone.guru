@@ -57,10 +57,10 @@ final class OverTierFixture extends TestCase
 
     #[Test]
     #[Group(Tier::FULL)]
-    #[NeedsFullApplication('It stands for a test that passes only because something is absent')]
-    public function statesItsReason(): void
+    #[NeedsFullApplication('It ends the process, so the check cannot run it')]
+    public function statesItsReason(): never
     {
-        $this->assertFalse($this->app->bound('router'));
+        exit('statesItsReason ran');
     }
 
     #[Test]
