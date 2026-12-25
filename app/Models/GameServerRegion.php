@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\App;
  * @property Carbon $epoch_start
  * @property string $timezone
  * @property int    $reset_day_offset   ISO-8601 numeric representation of the day of the week
- * @property int    $reset_hours_offset
+ * @property int    $reset_hours_offset The current one, see getResetHoursOffsetAt() for past dates
  * 
  * @property EloquentCollection<int, User> $users
  *
@@ -154,5 +154,13 @@ class GameServerRegion extends Model
         }
 
         return Carbon::parse($this->epoch_start);
+    }
+
+    /**
+     * Get the UTC hour of the region's weekly reset that applied on the given date.
+     */
+    public function getResetHoursOffsetAt(Carbon $dateTime): int
+    {
+        return $this->key === self::EUROPE ? $this->getRegionEpochByDate($dateTime)->hour : $this->reset_hours_offset;
     }
 }
