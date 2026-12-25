@@ -28,6 +28,7 @@ use Tests\TestCases\PublicTestCase;
  */
 #[Group('View')]
 #[Group('DungeonRoute')]
+#[Group('full')]
 final class DungeonRouteEditSettingsSelectorsTest extends PublicTestCase
 {
     use ProvidesDungeon;
