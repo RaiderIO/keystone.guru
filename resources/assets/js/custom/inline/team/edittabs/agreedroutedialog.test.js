@@ -201,7 +201,7 @@ describe('AgreedRouteDialog', () => {
 
     it.each([
         [409, {message: 'Somebody was first'}, 'Somebody was first', false],
-        [404, {message: 'Gone'}, 'Gone', false],
+        [404, {message: 'No query results for model'}, 'js.team_agree_gone', false],
         [422, {message: 'Invalid', errors: {level_min: ['Too low'], level_max: ['Too high']}}, 'Too low Too high', true],
         [500, undefined, 'js.ajax_error_default', true],
     ])('save_givenStatus%i_showsTheMessageAndOffersAReloadWhenThatHelps', (status, responseJSON, expected, isReloadHidden) => {
