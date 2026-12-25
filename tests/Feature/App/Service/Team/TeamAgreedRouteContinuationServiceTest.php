@@ -441,7 +441,7 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
     private function interceptTeamLock(\Closure $before): void
     {
         $teamRepository = $this->createPartialMockPublic(TeamRepository::class, ['lockForUpdate']);
-        $teamRepository->method('lockForUpdate')->willReturnCallback(static function (Team $team) use ($before): void {
+        $teamRepository->expects($this->atLeastOnce())->method('lockForUpdate')->willReturnCallback(static function (Team $team) use ($before): void {
             $before();
             new TeamRepository()->lockForUpdate($team);
         });
