@@ -19,6 +19,7 @@
     </testsuites>
     <extensions>
         <bootstrap class="Tests\Tier\UndeclaredFullTestsExtension"/>
+        <bootstrap class="Tests\Budget\TestUsageExtension"/>
     </extensions>
     <php>
         <!-- These only apply when the variable is not already set in the process environment: PHPUnit

@@ -5,7 +5,7 @@ name: PHP Tests
 # No draft filter: a draft PR is verified continuously while it is worked on, so that leaving
 # draft is an immediately actionable signal rather than the point at which the suite first runs.
 # ready_for_review is deliberately absent from the trigger list — the head commit already has a
-# run by then, and re-triggering on it only duplicates a 7-minute job.
+# run by then, and re-triggering on it only runs the same tests twice.
 #
 # workflow_dispatch is the manual recovery for a dropped event: GitHub occasionally drops a
 # non-push pull_request event outright (no run object is created at all), which leaves the
@@ -134,8 +134,10 @@ jobs:
       # paratest never reads its workers' stderr, so the stderr log channel writes to a file the
       # leak guard below can grep.
       - name: Run PHPUnit in parallel (paratest, 4 workers)
+        id: paratest
         if: steps.select.outputs.mode != 'none'
         env:
+          TEST_USAGE_DIR: ${{ github.workspace }}/test-usage
           LOG_STDERR_STREAM: ${{ github.workspace }}/phpunit-stderr.log
           PHPUNIT_CONFIG: ${{ steps.select.outputs.mode == 'selected' && 'phpunit.selected.xml' || 'phpunit.xml' }}
           EMPTY_SUITE_FLAG: ${{ steps.select.outputs.mode == 'selected' && '--do-not-fail-on-empty-test-suite' || '' }}
@@ -147,6 +149,7 @@ jobs:
       - name: Run PHPUnit serially (HoldsTableLock group)
         if: steps.select.outputs.mode != 'none'
         env:
+          TEST_USAGE_DIR: ${{ github.workspace }}/test-usage
           PHPUNIT_CONFIG: ${{ steps.select.outputs.mode == 'selected' && 'phpunit.selected.xml' || 'phpunit.xml' }}
           EMPTY_SUITE_FLAG: ${{ steps.select.outputs.mode == 'selected' && '--do-not-fail-on-empty-test-suite' || '' }}
         run: |
@@ -164,6 +167,7 @@ jobs:
           path: |
             phpunit-junit.xml
             phpunit-junit-serial.xml
+            test-usage/
           if-no-files-found: warn
 
       # Structured logging reaching the console during a test run interleaves ANSI-coloured log lines with the
@@ -181,3 +185,12 @@ jobs:
             echo "::error::Log lines leaked into PHPUnit's own output - see #3782"
             exit 1
           fi
+
+      # Also after a failed test, so that both come out of one push.
+      - name: Check the budgets of the changed tests and report the test tiers
+        if: ${{ !cancelled() && (steps.paratest.outcome == 'success' || steps.paratest.outcome == 'failure') }}
+        run: |
+          php scripts/ci/test-budgets.php \
+            ${{ github.event_name == 'pull_request' && '--changed-since=HEAD^1' || '' }} \
+            ${{ steps.select.outputs.mode == 'selected' && '--selection' || '' }} \
+            --summary="$GITHUB_STEP_SUMMARY" test-usage
