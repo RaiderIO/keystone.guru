@@ -10,7 +10,8 @@ use PHPUnit\Event\TestRunner\ExecutionFinished;
 use PHPUnit\Event\TestRunner\ExecutionFinishedSubscriber;
 use PHPUnit\Event\TestRunner\ExecutionStarted;
 use PHPUnit\Event\TestRunner\ExecutionStartedSubscriber;
-use PHPUnit\Runner\Extension\Extension;
+use PHPUnit\Runner\Extension\ChildProcessExtension;
+use PHPUnit\Runner\Extension\ChildProcessFacade;
 use PHPUnit\Runner\Extension\Facade;
 use PHPUnit\Runner\Extension\ParameterCollection;
 use PHPUnit\TextUI\Configuration\Configuration;
@@ -19,14 +20,14 @@ use ReflectionMethod;
 use Tests\Attributes\NeedsFullApplication;
 
 /**
- * Runs every test of the process on the light runtime and writes the ones that pass there to OVER_TIER_REPORT, one per
+ * Runs every test on the light runtime and writes the ones that pass there to OVER_TIER_REPORT, one per
  * line after a line with the number of tests that ran. scripts/ci/check-over-tier.sh loads it, for tests that declare
  * the full tier; most of those fail here, which is what they should do.
  *
  * No leak guard runs here. The light runtime refuses a query through Laravel, but not a connection a test opens itself:
  * the script makes sure that one finds no server.
  */
-final class OverTierCheckExtension implements Extension
+final class OverTierCheckExtension implements ChildProcessExtension
 {
     public const string REPORT_VARIABLE = 'OVER_TIER_REPORT';
 
@@ -72,6 +73,18 @@ final class OverTierCheckExtension implements Extension
                 }
             },
         );
+    }
+
+    /**
+     * A test in a process of its own; the main process gets its result.
+     */
+    public function bootstrapChildProcess(Configuration $configuration, ChildProcessFacade $facade, ParameterCollection $parameters): void
+    {
+        Tier::forceLight();
+    }
+
+    public function shutdownChildProcess(): void
+    {
     }
 
     private function expect(ExecutionStarted $event): void

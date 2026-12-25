@@ -13,7 +13,7 @@ use Tests\TestCase;
 final class OverTierCheckTest extends TestCase
 {
     #[Test]
-    public function check_givenTestsThatDeclareTheFullTier_failsOnlyOnTheOneThatNeedsNothing(): void
+    public function check_givenTestsThatDeclareTheFullTier_failsOnlyOnTheOnesThatNeedNothing(): void
     {
         // Arrange
         $process = new Process(['scripts/ci/check-over-tier.sh', 'tests/Fixtures/Tier/OverTierFixture.php'], base_path());
@@ -24,10 +24,10 @@ final class OverTierCheckTest extends TestCase
         // Assert
         $output = $process->getOutput();
         $this->assertSame(1, $process->getExitCode(), $output);
-        $this->assertStringContainsString('5 tests that declare the full tier ran on the light runtime.', $output);
+        $this->assertStringContainsString('6 tests that declare the full tier ran on the light runtime.', $output);
         $this->assertStringContainsString('remove the full declaration', $output);
         preg_match_all(sprintf('/%s::(\w+)/', preg_quote(OverTierFixture::class, '/')), $output, $reported);
-        $this->assertSame(['needsNothing'], $reported[1]);
+        $this->assertSame(['needsNothing', 'needsNothingInItsOwnProcess'], $reported[1]);
     }
 
     #[Test]

@@ -6,6 +6,7 @@ use App\Models\Npc\Npc;
 use Illuminate\Database\Connectors\MySqlConnector;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Attributes\NeedsFullApplication;
 use Tests\TestCase;
@@ -19,6 +20,14 @@ final class OverTierFixture extends TestCase
     #[Test]
     #[Group(Tier::FULL)]
     public function needsNothing(): void
+    {
+        $this->assertSame('testing', config('app.env'));
+    }
+
+    #[Test]
+    #[Group(Tier::FULL)]
+    #[RunInSeparateProcess]
+    public function needsNothingInItsOwnProcess(): void
     {
         $this->assertSame('testing', config('app.env'));
     }
