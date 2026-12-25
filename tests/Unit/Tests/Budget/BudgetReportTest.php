@@ -65,6 +65,7 @@ final class BudgetReportTest extends TestCase
         $this->assertFalse($report->failed());
         $this->assertStringStartsWith('::warning file=tests/Feature/FooTest.php,title=Test over its limit::', $report->log());
         $this->assertStringContainsString('What to do, in this order:', $report->log());
+        $this->assertStringContainsString("#[SlowTest('Renders the page twice to compare the number of queries')]", $report->log());
         $this->assertStringContainsString('a warning for now', $report->summary(isSelection: false));
         $this->assertStringNotContainsString('a warning for now', $this->report([$usage])->summary(isSelection: false));
     }

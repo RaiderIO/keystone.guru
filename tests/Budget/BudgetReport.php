@@ -30,7 +30,9 @@ final readonly class BudgetReport
 What to do, in this order:
 1. Create less: the few rows the assertion reads, a small dungeon and not a random one, many rows with one insert([...]).
 2. If the queries come from the code under test (a query inside a loop), fix them there.
-3. If the test has to be this heavy, say why on the test: #[SlowTest('<reason>')] (Tests\Attributes\SlowTest).
+3. If the test has to be this heavy, say why on the test (Tests\Attributes\SlowTest). Doing the same work a few times to
+   show that the number of queries does not grow is a good reason:
+   #[SlowTest('Renders the page twice to compare the number of queries')]
 Measure it again, from the checkout: docker compose exec -T app php scripts/ci/test-budgets.php --run <test file>
 TEXT;
 
