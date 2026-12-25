@@ -73,6 +73,21 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
     public function getHiddenOnMapSpellIds(): Collection;
 
     /**
+     * The visible spells that at least one NPC has, without their relations.
+     *
+     * @return Collection<int, Spell> keyed by spell ID
+     */
+    public function getVisibleWithNpc(): Collection;
+
+    /**
+     * Hides the spells, except those whose visibility an admin chose.
+     *
+     * @param  Collection<int, int> $spellIds
+     * @return int                  The number of spells hidden
+     */
+    public function hideOnMap(Collection $spellIds): int;
+
+    /**
      * The non-PVP spells of the given category that carry a characteristic, with the relations the class
      * compendium renders. Restricted to the mapping version's game version when one is given.
      *

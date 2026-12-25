@@ -104,6 +104,24 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
             ->pluck('id');
     }
 
+    public function getVisibleWithNpc(): Collection
+    {
+        return Spell::query()
+            ->visible()
+            ->whereIn('id', NpcSpell::query()->select('spell_id'))
+            ->get()
+            ->keyBy('id');
+    }
+
+    public function hideOnMap(Collection $spellIds): int
+    {
+        return Spell::query()
+            ->visible()
+            ->whereNull('visibility_set_by_admin_at')
+            ->whereIn('id', $spellIds)
+            ->update(['hidden_on_map' => true]);
+    }
+
     public function getCharacteristicSpellsForCategory(string $category, ?MappingVersion $mappingVersion): Collection
     {
         return Spell::query()

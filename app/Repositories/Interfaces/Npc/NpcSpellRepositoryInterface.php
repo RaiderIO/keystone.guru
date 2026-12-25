@@ -28,6 +28,11 @@ interface NpcSpellRepositoryInterface extends BaseRepositoryInterface
     public function getSpellIdsByNpcIds(Collection $npcIds): Collection;
 
     /**
+     * @return array<int, array<int, int>> The ids of the NPCs that have the spell, keyed by spell id
+     */
+    public function getNpcIdsBySpellId(): array;
+
+    /**
      * Inserts the rows, skipping every (npc_id, spell_id) pair that already exists.
      *
      * @param  array<int, array{npc_id: int, spell_id: int}> $rows
