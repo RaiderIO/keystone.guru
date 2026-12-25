@@ -12,6 +12,8 @@ use App\Service\Cache\CacheServiceInterface;
 use App\Service\MDT\MDTNpcSpellServiceInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class DuplicateSpellService implements DuplicateSpellServiceInterface
 {
@@ -87,9 +89,9 @@ class DuplicateSpellService implements DuplicateSpellServiceInterface
 
     public function getSpellShownInstead(Spell $hiddenSpell): ?Spell
     {
-        $name        = mb_strtolower(trim((string)$hiddenSpell->getTranslatedName('en_US')));
+        $name        = $this->getComparableName($hiddenSpell);
         $shownSpells = $this->spellRepository->getVisibleOnNpcsOf($hiddenSpell)
-            ->filter(static fn(Spell $spell): bool => mb_strtolower(trim((string)$spell->getTranslatedName('en_US'))) === $name);
+            ->filter(fn(Spell $spell): bool => $this->getComparableName($spell) === $name);
 
         return $shownSpells->count() === 1 ? $shownSpells->first() : null;
     }
@@ -119,8 +121,23 @@ class DuplicateSpellService implements DuplicateSpellServiceInterface
      */
     public function saveChoice(Collection $shownSpellIds, Collection $hiddenSpellIds): void
     {
-        $this->spellRepository->setVisibilityByAdmin($shownSpellIds, false);
-        $this->spellRepository->setVisibilityByAdmin($hiddenSpellIds, true);
+        $groupSpellIds = $this->getSpellIdsOfSameNames($shownSpellIds->merge($hiddenSpellIds));
+
+        DB::transaction(function () use ($shownSpellIds, $hiddenSpellIds, $groupSpellIds): void {
+            // First in the transaction: a plain read before it would fix the snapshot the check below reads from
+            $this->spellRepository->lockForUpdate($groupSpellIds);
+
+            $npcIds = $this->getNpcIdsLeftWithout($shownSpellIds, $hiddenSpellIds);
+            if ($npcIds !== []) {
+                throw ValidationException::withMessages([
+                    'hidden' => __('view_admin.tools.npc.duplicatespells.npc_left_without', ['npcs' => implode(', ', $npcIds)]),
+                ]);
+            }
+
+            $this->spellRepository->setVisibilityByAdmin($shownSpellIds, false);
+            $this->spellRepository->setVisibilityByAdmin($hiddenSpellIds, true);
+        }, 3);
+
         $this->forgetCandidateCount();
     }
 
@@ -139,6 +156,30 @@ class DuplicateSpellService implements DuplicateSpellServiceInterface
     {
         $this->candidateCount = null;
         Cache::forget(self::CANDIDATE_COUNT_CACHE_KEY);
+    }
+
+    /**
+     * The given spells and every visible spell an NPC has under one of their names.
+     *
+     * @param  Collection<int, int> $spellIds
+     * @return Collection<int, int>
+     */
+    private function getSpellIdsOfSameNames(Collection $spellIds): Collection
+    {
+        $names = $this->spellRepository->findAllById($spellIds)
+            ->mapWithKeys(fn(Spell $spell): array => [$this->getComparableName($spell) => true]);
+
+        return $this->spellRepository->getVisibleWithNpc()
+            ->filter(fn(Spell $spell): bool => $names->has($this->getComparableName($spell)))
+            ->keys()
+            ->merge($spellIds)
+            ->unique()
+            ->values();
+    }
+
+    private function getComparableName(Spell $spell): string
+    {
+        return mb_strtolower(trim((string)$spell->getTranslatedName('en_US')));
     }
 
     /**

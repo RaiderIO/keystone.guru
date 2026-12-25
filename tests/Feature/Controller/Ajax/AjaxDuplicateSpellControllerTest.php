@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Controller\Ajax;
 
+use App\Http\Requests\Spell\AjaxDuplicateSpellChoiceFormRequest;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcSpell;
 use App\Models\Spell\Spell;
@@ -84,6 +85,38 @@ final class AjaxDuplicateSpellControllerTest extends AjaxPublicTestCase
         $response->assertUnprocessable();
         $response->assertJsonValidationErrors(['hidden' => (string)$otherNpcId]);
         $this->assertFalse($this->second->refresh()->hidden_on_map);
+    }
+
+    #[Test]
+    public function update_givenSpellHiddenBetweenValidationAndSave_returnsValidationErrorAndSavesNothing(): void
+    {
+        // Arrange - the third spell covers the other NPC when the request is validated, and not when it is saved
+        $otherNpcId = $this->npc->id + 1;
+        $third      = $this->createSpell(['name' => 'Test Choice Spell 6622']);
+        foreach ([$this->second, $third] as $spell) {
+            NpcSpell::query()->create(['npc_id' => $otherNpcId, 'spell_id' => $spell->id]);
+        }
+        $this->app->afterResolving(
+            AjaxDuplicateSpellChoiceFormRequest::class,
+            static fn() => Spell::query()->whereKey($third->id)->update(['hidden_on_map' => true]),
+        );
+
+        try {
+            // Act
+            $response = $this->putJson(route('ajax.admin.duplicatespells.update'), [
+                'shown'  => [$this->first->id],
+                'hidden' => [$this->second->id],
+            ]);
+
+            // Assert
+            $this->assertTrue($third->refresh()->hidden_on_map);
+            $response->assertUnprocessable();
+            $response->assertJsonValidationErrors(['hidden' => __('view_admin.tools.npc.duplicatespells.npc_left_without', ['npcs' => $otherNpcId])]);
+            $this->assertFalse($this->second->refresh()->hidden_on_map);
+            $this->assertNull($this->first->refresh()->visibility_set_by_admin_at);
+        } finally {
+            NpcSpell::query()->where('npc_id', $otherNpcId)->delete();
+        }
     }
 
     #[Test]

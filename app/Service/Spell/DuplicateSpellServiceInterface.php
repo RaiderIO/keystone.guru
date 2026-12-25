@@ -6,6 +6,7 @@ use App\Logic\Spell\DuplicateSpells\DuplicateSpellGroup;
 use App\Logic\Spell\DuplicateSpells\MissingSpell;
 use App\Models\Spell\Spell;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 interface DuplicateSpellServiceInterface
 {
@@ -49,8 +50,9 @@ interface DuplicateSpellServiceInterface
     /**
      * Shows and hides spells for every NPC as an admin chose, which nothing else changes afterwards.
      *
-     * @param Collection<int, int> $shownSpellIds
-     * @param Collection<int, int> $hiddenSpellIds
+     * @param  Collection<int, int> $shownSpellIds
+     * @param  Collection<int, int> $hiddenSpellIds
+     * @throws ValidationException  When an NPC would have no visible spell of a name any more
      */
     public function saveChoice(Collection $shownSpellIds, Collection $hiddenSpellIds): void;
 

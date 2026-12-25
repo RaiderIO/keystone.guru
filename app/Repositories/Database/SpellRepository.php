@@ -146,6 +146,11 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
         return $hidden;
     }
 
+    public function lockForUpdate(Collection $spellIds): void
+    {
+        Spell::query()->whereIn('id', $spellIds)->orderBy('id')->lockForUpdate()->toBase()->get(['id']);
+    }
+
     public function setVisibilityByAdmin(Collection $spellIds, bool $hiddenOnMap): void
     {
         Spell::query()->whereIn('id', $spellIds)->update([

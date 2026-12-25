@@ -102,6 +102,14 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
     public function hideAsDuplicate(array $keptIdByHiddenId): int;
 
     /**
+     * Takes a row lock on the spells until the surrounding transaction ends, in id order so that two callers cannot
+     * deadlock each other.
+     *
+     * @param Collection<int, int> $spellIds
+     */
+    public function lockForUpdate(Collection $spellIds): void;
+
+    /**
      * Shows or hides the spells and records that an admin chose it.
      *
      * @param Collection<int, int> $spellIds
