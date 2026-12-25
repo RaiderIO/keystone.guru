@@ -13,6 +13,7 @@ enum DuplicateSpellDifference: string
     case DispelType        = 'dispel_type';
     case Mechanic          = 'mechanic';
     case Characteristic    = 'characteristic';
+    case CastTime          = 'cast_time';
     case Cooldown          = 'cooldown';
     case Duration          = 'duration';
     case MissTypes         = 'miss_types';
@@ -20,4 +21,12 @@ enum DuplicateSpellDifference: string
     case BypassedImmunities= 'bypassed_immunities';
     case Aura              = 'aura';
     case Debuff            = 'debuff';
+
+    public function isCombatLogFlag(): bool
+    {
+        return match ($this) {
+            self::MissTypes, self::Counters, self::BypassedImmunities, self::Aura, self::Debuff => true,
+            default => false,
+        };
+    }
 }

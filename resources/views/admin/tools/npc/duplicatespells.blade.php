@@ -3,6 +3,8 @@
 use App\Logic\Spell\DuplicateSpells\DuplicateSpellGroup;
 use App\Logic\Spell\DuplicateSpells\MissingSpell;
 use App\Models\Spell\Spell;
+use App\Models\Spell\SpellCounter;
+use App\Models\Spell\SpellMissType;
 use App\Models\Spell\SpellSchool;
 use Illuminate\Support\Collection;
 
@@ -101,12 +103,16 @@ use Illuminate\Support\Collection;
     @foreach($candidates as $group)
         <div class="duplicate_spell_group mb-4">
             <h4>{{ $group->name }}</h4>
+            @include('admin.tools.npc.duplicatespellsuggestion', ['group' => $group])
             <div class="table-responsive">
                 <table class="table table-sm">
                     <thead>
                     <tr>
                         <th>{{ __('view_admin.tools.npc.duplicatespells.spell') }}</th>
+                        <th>{{ __('view_admin.tools.npc.duplicatespells.spell_description') }}</th>
                         <th>{{ __('view_admin.tools.npc.duplicatespells.school') }}</th>
+                        <th>{{ __('view_admin.tools.npc.duplicatespells.miss_types') }}</th>
+                        <th>{{ __('view_admin.tools.npc.duplicatespells.counters') }}</th>
                         <th>{{ __('view_admin.tools.npc.duplicatespells.dispel_type') }}</th>
                         <th>{{ __('view_admin.tools.npc.duplicatespells.mechanic') }}</th>
                         <th>{{ __('view_admin.tools.npc.duplicatespells.cast_time') }}</th>
@@ -133,7 +139,10 @@ use Illuminate\Support\Collection;
                                     </small>
                                 @endisset
                             </td>
+                            <td style="min-width: 20rem">{{ $spell->description }}</td>
                             <td>{{ SpellSchool::maskToTranslatedString($spell->schools_mask) }}</td>
+                            <td>{{ SpellMissType::maskToTranslatedString($spell->miss_types_mask) }}</td>
+                            <td>{{ SpellCounter::maskToTranslatedString($spell->counters_mask) }}</td>
                             <td>{{ __($spell->dispel_type) }}</td>
                             <td>{{ __($spell->mechanic) }}</td>
                             <td>{{ $spell->cast_time > 0 ? sprintf('%ss', $spell->cast_time / 1000) : '-' }}</td>

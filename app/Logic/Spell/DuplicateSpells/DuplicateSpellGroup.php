@@ -18,6 +18,7 @@ readonly class DuplicateSpellGroup
      *                                                      not all of them set by an admin
      * @param array<int, array<int, int>>     $lastOfNpcIds     The NPCs that have the undecided spell and no other visible one
      *                                                          of the name, for the spells that have such NPCs
+     * @param DuplicateSpellSuggestion|null  $suggestion       Null when nothing is undecided
      */
     public function __construct(
         public string     $name,
@@ -26,6 +27,7 @@ readonly class DuplicateSpellGroup
         public array      $keptIdByHiddenId,
         public Collection $undecidedSpells,
         public array      $lastOfNpcIds,
+        public ?DuplicateSpellSuggestion $suggestion,
     ) {
     }
 

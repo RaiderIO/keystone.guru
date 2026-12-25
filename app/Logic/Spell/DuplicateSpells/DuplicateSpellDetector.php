@@ -9,9 +9,9 @@ use Illuminate\Support\Collection;
 /**
  * Finds same-name spells on one NPC and decides which of them can be hidden for everyone.
  *
- * A spell without a cast time can be hidden when a spell with one is the same ability according to the game client (both
- * show the description of the same spell), reads the same and says everything else the hidden one says, and is on every NPC that has the hidden
- * one. Between two spells without a cast time nothing says which one players know: MDT often lists the other one.
+ * A spell can be hidden when another one is the same ability according to the game client (both show the description of
+ * the same spell), reads the same and says everything else the hidden one says, and is on every NPC that has the hidden
+ * one. When MDT lists only the spell that would go, that is the one players know, and an admin chooses.
  */
 class DuplicateSpellDetector
 {
@@ -27,9 +27,10 @@ class DuplicateSpellDetector
      * @param  Collection<int, Spell>               $spells          The visible spells NPCs have, keyed by spell id
      * @param  array<int, string>                   $namesBySpellId
      * @param  array<int, array<int, int>>          $npcIdsBySpellId
+     * @param  array<int, int>                      $mdtSpellIds      The spells MDT lists, keyed by spell id
      * @return Collection<int, DuplicateSpellGroup> Ordered by name
      */
-    public function detect(Collection $spells, array $namesBySpellId, array $npcIdsBySpellId): Collection
+    public function detect(Collection $spells, array $namesBySpellId, array $npcIdsBySpellId, array $mdtSpellIds): Collection
     {
         // An Eloquent collection's only() and diffKeys() drop the keys
         return $spells->toBase()
@@ -37,24 +38,26 @@ class DuplicateSpellDetector
             ->groupBy(fn(Spell $spell): string => $this->normalizeName($namesBySpellId[$spell->id]), true)
             ->filter(static fn(Collection $sameName): bool => $sameName->count() > 1)
             ->sortKeys(SORT_STRING)
-            ->map(function (Collection $sameName) use ($namesBySpellId, $npcIdsBySpellId): ?DuplicateSpellGroup {
+            ->map(function (Collection $sameName) use ($namesBySpellId, $npcIdsBySpellId, $mdtSpellIds): ?DuplicateSpellGroup {
                 $npcIds  = array_intersect_key($npcIdsBySpellId, $sameName->all());
                 $doubled = $this->getDoubledSpells($sameName, $npcIds);
                 if ($doubled->isEmpty()) {
                     return null;
                 }
 
-                $keptIdByHiddenId = $this->getKeptIdByHiddenId($doubled, $npcIds);
+                $keptIdByHiddenId = $this->getKeptIdByHiddenId($doubled, $npcIds, $mdtSpellIds);
                 $visibleSpells    = $sameName->diffKeys($keptIdByHiddenId);
-                $undecidedSpells  = $this->getDoubledSpells($visibleSpells, $npcIds, true);
+                $undecidedSpells  = $this->getDoubledSpells($visibleSpells, $npcIds, true)->sortKeys();
+                $lastOfNpcIds     = $this->getLastOfNpcIds($undecidedSpells, array_intersect_key($npcIds, $visibleSpells->all()));
 
                 return new DuplicateSpellGroup(
                     trim($namesBySpellId[$doubled->firstOrFail()->id]),
                     $doubled->sortKeys(),
                     array_intersect_key($npcIds, $doubled->all()),
                     $keptIdByHiddenId,
-                    $undecidedSpells->sortKeys(),
-                    $this->getLastOfNpcIds($undecidedSpells, array_intersect_key($npcIds, $visibleSpells->all())),
+                    $undecidedSpells,
+                    $lastOfNpcIds,
+                    $undecidedSpells->isEmpty() ? null : $this->getSuggestion($undecidedSpells, $lastOfNpcIds, $mdtSpellIds),
                 );
             })
             ->filter()
@@ -142,30 +145,78 @@ class DuplicateSpellDetector
     /**
      * @param  Collection<int, Spell>      $spells
      * @param  array<int, array<int, int>> $npcIdsBySpellId
+     * @param  array<int, int>             $mdtSpellIds
      * @return array<int, int>
      */
-    private function getKeptIdByHiddenId(Collection $spells, array $npcIdsBySpellId): array
+    private function getKeptIdByHiddenId(Collection $spells, array $npcIdsBySpellId, array $mdtSpellIds): array
     {
-        // What an NPC casts and what that cast then does are separate spells; only the cast has a cast time
-        [$casts, $effects] = $spells->sortKeys()->partition(static fn(Spell $spell): bool => $spell->cast_time > 0);
-
-        $keptIdByHiddenId = [];
-        foreach ($effects as $effect) {
+        $betterIdsBySpellId = [];
+        foreach ($spells as $spell) {
             // A selectable spell is one a player can assign to a pull
-            if ($effect->selectable || $effect->visibility_set_by_admin_at !== null) {
+            if ($spell->selectable || $spell->visibility_set_by_admin_at !== null) {
                 continue;
             }
 
-            $kept = $casts->first(
-                fn(Spell $cast): bool => $this->getDifferences($cast, $effect) === []
-                && array_diff($npcIdsBySpellId[$effect->id], $npcIdsBySpellId[$cast->id]) === [],
-            );
-            if ($kept !== null) {
-                $keptIdByHiddenId[$effect->id] = $kept->id;
+            foreach ($spells as $other) {
+                if ($other->id !== $spell->id
+                    && $this->getDifferences($other, $spell) === []
+                    && ($this->getDifferences($spell, $other) !== [] || $this->comparePreference($other, $spell, $mdtSpellIds) < 0)
+                    && array_diff($npcIdsBySpellId[$spell->id], $npcIdsBySpellId[$other->id]) === []
+                    && (!isset($mdtSpellIds[$spell->id]) || isset($mdtSpellIds[$other->id]))
+                ) {
+                    $betterIdsBySpellId[$spell->id][] = $other->id;
+                }
             }
         }
 
+        $keptIdByHiddenId = [];
+        foreach ($betterIdsBySpellId as $spellId => $betterIds) {
+            // The spell that is kept must itself stay visible
+            $kept = $spells->only(array_diff($betterIds, array_keys($betterIdsBySpellId)))
+                ->sort(fn(Spell $a, Spell $b): int => $this->comparePreference($a, $b, $mdtSpellIds))
+                ->first();
+            if ($kept !== null) {
+                $keptIdByHiddenId[$spellId] = $kept->id;
+            }
+        }
+        ksort($keptIdByHiddenId);
+
         return $keptIdByHiddenId;
+    }
+
+    /**
+     * @param  Collection<int, Spell>      $undecidedSpells
+     * @param  array<int, array<int, int>> $lastOfNpcIds
+     * @param  array<int, int>             $mdtSpellIds
+     */
+    private function getSuggestion(Collection $undecidedSpells, array $lastOfNpcIds, array $mdtSpellIds): DuplicateSpellSuggestion
+    {
+        $differencesByKeptId = $undecidedSpells->map(fn(Spell $kept): array => $undecidedSpells
+            ->except([$kept->id])
+            ->map(fn(Spell $spell): array => $this->getDifferences($kept, $spell))
+            ->all());
+        $countDifferences = static fn(Spell $spell): int => array_sum(array_map(count(...), $differencesByKeptId[$spell->id]));
+
+        $kept = $undecidedSpells
+            ->sort(fn(Spell $a, Spell $b): int => [isset($lastOfNpcIds[$b->id]), $countDifferences($a)] <=> [isset($lastOfNpcIds[$a->id]), $countDifferences($b)]
+                ?: $this->comparePreference($a, $b, $mdtSpellIds))
+            ->firstOrFail();
+
+        return new DuplicateSpellSuggestion(
+            $kept->id,
+            $differencesByKeptId[$kept->id],
+            array_keys(array_intersect_key($mdtSpellIds, $undecidedSpells->all())) === [$kept->id],
+        );
+    }
+
+    /**
+     * Negative when `$a` is the better one to keep of two spells that say the same.
+     *
+     * @param array<int, int> $mdtSpellIds
+     */
+    private function comparePreference(Spell $a, Spell $b, array $mdtSpellIds): int
+    {
+        return [$b->cast_time > 0, isset($mdtSpellIds[$b->id]), $a->id] <=> [$a->cast_time > 0, isset($mdtSpellIds[$a->id]), $b->id];
     }
 
     /**
@@ -184,6 +235,7 @@ class DuplicateSpellDetector
             $spell->hasUninformativeDispelType() || $spell->dispel_type === $kept->dispel_type ? null : DuplicateSpellDifference::DispelType,
             (string)$spell->mechanic === '' || $spell->mechanic === $kept->mechanic ? null : DuplicateSpellDifference::Mechanic,
             $spell->characteristic_id === null || $spell->characteristic_id === $kept->characteristic_id ? null : DuplicateSpellDifference::Characteristic,
+            (int)$spell->cast_time <= 0 || $spell->cast_time === $kept->cast_time ? null : DuplicateSpellDifference::CastTime,
             (int)$spell->cooldown_ms <= 0 || $spell->cooldown_ms === $kept->cooldown_ms ? null : DuplicateSpellDifference::Cooldown,
             $this->saysDuration($kept, (int)$spell->duration) ? null : DuplicateSpellDifference::Duration,
             $isOnlyOn('miss_types_mask') ? DuplicateSpellDifference::MissTypes : null,

@@ -238,7 +238,10 @@ final class AdminToolsNpcControllerTest extends PublicTestCase
         app(DuplicateSpellServiceInterface::class)->forgetCandidateCount();
 
         $npc    = $this->createNpcInDatabase();
-        $spells = [$this->createSpell(['name' => 'Test Same Name']), $this->createSpell(['name' => 'Test Same Name'])];
+        $spells = [
+            $this->createSpell(['name' => 'Test Same Name', 'cast_time' => 2000, 'description_format' => 'Test damage 387,930.']),
+            $this->createSpell(['name' => 'Test Same Name', 'description_format' => 'Test damage 99,250.']),
+        ];
 
         try {
             foreach ($spells as $spell) {
@@ -252,7 +255,9 @@ final class AdminToolsNpcControllerTest extends PublicTestCase
             $response->assertOk();
             foreach ($spells as $spell) {
                 $response->assertSee(sprintf('data-id="%d"', $spell->id), false);
+                $response->assertSeeText($spell->description);
             }
+            $response->assertSeeText(__('view_admin.tools.npc.duplicatespells.suggestion', ['id' => $spells[0]->id]));
             $candidateCount = app(DuplicateSpellServiceInterface::class)->getCandidateCount();
             $this->assertGreaterThan(0, $candidateCount);
             $response->assertSeeInOrder([

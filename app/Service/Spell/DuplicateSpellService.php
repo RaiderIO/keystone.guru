@@ -9,6 +9,7 @@ use App\Models\Spell\Spell;
 use App\Repositories\Interfaces\Npc\NpcSpellRepositoryInterface;
 use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
+use App\Service\MDT\MDTNpcSpellServiceInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -24,6 +25,7 @@ class DuplicateSpellService implements DuplicateSpellServiceInterface
         private readonly SpellRepositoryInterface    $spellRepository,
         private readonly NpcSpellRepositoryInterface $npcSpellRepository,
         private readonly CacheServiceInterface       $cacheService,
+        private readonly MDTNpcSpellServiceInterface $mdtNpcSpellService,
         private readonly DuplicateSpellDetector      $duplicateSpellDetector,
     ) {
     }
@@ -39,6 +41,7 @@ class DuplicateSpellService implements DuplicateSpellServiceInterface
             $spells,
             $this->getNamesBySpellId($spells),
             $this->npcSpellRepository->getNpcIdsBySpellId(),
+            $this->mdtNpcSpellService->getListedSpellIds(),
         );
     }
 

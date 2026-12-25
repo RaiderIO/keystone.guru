@@ -197,6 +197,8 @@ use App\Service\MDT\MDTMappingImportService;
 use App\Service\MDT\MDTMappingImportServiceInterface;
 use App\Service\MDT\MDTMappingVersionService;
 use App\Service\MDT\MDTMappingVersionServiceInterface;
+use App\Service\MDT\MDTNpcSpellService;
+use App\Service\MDT\MDTNpcSpellServiceInterface;
 use App\Service\MessageBanner\MessageBannerService;
 use App\Service\MessageBanner\MessageBannerServiceInterface;
 use App\Service\Metric\MetricService;
@@ -367,6 +369,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(TeamMemberServiceInterface::class, TeamMemberService::class);
         $this->app->bind(StructuredLoggingServiceInterface::class, StructuredLoggingService::class);
         $this->app->bind(SpellServiceInterface::class, SpellService::class);
+        $this->app->bind(MDTNpcSpellServiceInterface::class, MDTNpcSpellService::class);
         $this->app->scoped(DuplicateSpellServiceInterface::class, DuplicateSpellService::class);
         $this->app->bind(SpellDescriptionParserInterface::class, SpellDescriptionParser::class);
         // Depends on WagoToolsService, SpellDescriptionParser

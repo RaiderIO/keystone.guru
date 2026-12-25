@@ -3,6 +3,7 @@
 namespace Tests\Unit\App\Logic\Spell\DuplicateSpells;
 
 use App\Logic\Spell\DuplicateSpells\DuplicateSpellDetector;
+use App\Logic\Spell\DuplicateSpells\DuplicateSpellDifference;
 use App\Logic\Spell\DuplicateSpells\DuplicateSpellGroup;
 use App\Models\Spell\Spell;
 use Illuminate\Support\Collection;
@@ -114,13 +115,75 @@ final class DuplicateSpellDetectorTest extends PublicTestCase
     }
 
     #[Test]
-    public function detect_givenNoCastTimeOnEither_returnsACandidate(): void
+    public function detect_givenNoCastTimeOnEither_returnsTheOneThatAddsNothingToHide(): void
     {
         // Act
-        $groups = $this->detect([$this->makeCast(['cast_time' => 0]), $this->makeEffect()]);
+        $groups = $this->detect([$this->makeCast(['cast_time' => 0]), $this->makeEffect(['miss_types_mask' => 1])]);
+
+        // Assert
+        $this->assertSame([self::CAST_ID => self::EFFECT_ID], $groups->firstOrFail()->keptIdByHiddenId);
+    }
+
+    #[Test]
+    public function detect_givenSpellsThatSayTheSame_keepsTheOneMdtLists(): void
+    {
+        // Act
+        $groups = $this->detect(
+            [$this->makeCast(['cast_time' => 0]), $this->makeEffect()],
+            mdtSpellIds: [self::EFFECT_ID => self::EFFECT_ID],
+        );
+
+        // Assert
+        $this->assertSame([self::CAST_ID => self::EFFECT_ID], $groups->firstOrFail()->keptIdByHiddenId);
+    }
+
+    #[Test]
+    public function detect_givenMdtListsOnlyTheSpellThatSaysLess_returnsACandidate(): void
+    {
+        // Act
+        $groups = $this->detect([$this->makeCast(), $this->makeEffect()], mdtSpellIds: [self::EFFECT_ID => self::EFFECT_ID]);
 
         // Assert
         $this->assertCandidate($groups);
+        $this->assertFalse($groups->firstOrFail()->suggestion?->isOnlyOneListedByMdt);
+    }
+
+    #[Test]
+    public function detect_givenEffectWithAnotherMissType_suggestsTheCastAndNamesWhatIsLost(): void
+    {
+        // Act
+        $groups = $this->detect([$this->makeCast(), $this->makeEffect(['miss_types_mask' => 1])], mdtSpellIds: [self::CAST_ID => self::CAST_ID]);
+
+        // Assert
+        $suggestion = $groups->firstOrFail()->suggestion;
+        $this->assertNotNull($suggestion);
+        $this->assertSame(self::CAST_ID, $suggestion->keptSpellId);
+        $this->assertSame([self::EFFECT_ID => [DuplicateSpellDifference::MissTypes]], $suggestion->differencesBySpellId);
+        $this->assertTrue($suggestion->isOnlyOneListedByMdt);
+        $this->assertTrue($suggestion->differsInCombatLogFlagsOnly());
+    }
+
+    #[Test]
+    public function detect_givenEffectWithAnotherSchool_suggestsNoFlagsOnlyDifference(): void
+    {
+        // Act
+        $groups = $this->detect([$this->makeCast(), $this->makeEffect(['schools_mask' => 16])]);
+
+        // Assert
+        $this->assertFalse($groups->firstOrFail()->suggestion?->differsInCombatLogFlagsOnly());
+    }
+
+    #[Test]
+    public function detect_givenSpellThatIsTheLastOnAnNpc_suggestsThatOne(): void
+    {
+        // Act
+        $groups = $this->detect(
+            [$this->makeCast(), $this->makeEffect()],
+            [self::CAST_ID => [self::NPC_ID], self::EFFECT_ID => [self::NPC_ID, self::OTHER_NPC_ID]],
+        );
+
+        // Assert
+        $this->assertSame(self::EFFECT_ID, $groups->firstOrFail()->suggestion?->keptSpellId);
     }
 
     #[Test]
@@ -202,14 +265,16 @@ final class DuplicateSpellDetectorTest extends PublicTestCase
     /**
      * @param  array<int, Spell>                    $spells
      * @param  array<int, array<int, int>>|null     $npcIdsBySpellId
+     * @param  array<int, int>                      $mdtSpellIds
      * @return Collection<int, DuplicateSpellGroup>
      */
-    private function detect(array $spells, ?array $npcIdsBySpellId = null): Collection
+    private function detect(array $spells, ?array $npcIdsBySpellId = null, array $mdtSpellIds = []): Collection
     {
         return new DuplicateSpellDetector()->detect(
             new Collection($spells)->keyBy('id'),
             self::NAMES_BY_SPELL_ID,
             $npcIdsBySpellId ?? [self::CAST_ID => [self::NPC_ID], self::EFFECT_ID => [self::NPC_ID]],
+            $mdtSpellIds,
         );
     }
 

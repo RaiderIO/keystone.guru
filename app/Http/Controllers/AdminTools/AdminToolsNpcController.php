@@ -169,7 +169,10 @@ class AdminToolsNpcController extends Controller
     public function duplicateSpells(NpcRepositoryInterface $npcRepository, DuplicateSpellServiceInterface $duplicateSpellService): View
     {
         $groups     = $duplicateSpellService->getGroups();
-        $candidates = $groups->filter(static fn(DuplicateSpellGroup $group): bool => $group->isCandidate())->values();
+        $candidates = $groups->filter(static fn(DuplicateSpellGroup $group): bool => $group->isCandidate())
+            // The easiest choices first; sortBy() keeps the order by name within each half
+            ->sortBy(static fn(DuplicateSpellGroup $group): int => $group->suggestion?->differsInCombatLogFlagsOnly() ? 0 : 1)
+            ->values();
         $missing    = $duplicateSpellService->getMissing();
         $npcIds     = $candidates
             ->flatMap(static fn(DuplicateSpellGroup $group): array => array_merge(...$group->npcIdsBySpellId))
