@@ -8,26 +8,36 @@ use DateTimeInterface;
 /**
  * Reduces PHPUnit's per-test line coverage to the map scripts/ci/select-php-tests.mjs reads to pick
  * the tests a pull request needs: per source file, the test classes that executed any line of it and,
- * per method, the test classes that executed a line of that method.
+ * per method, the test classes that executed a line of that method; per view, the test classes that
+ * created it.
  */
 final class TestImpactMapBuilder
 {
-    public const int VERSION = 2;
+    public const int VERSION = 3;
 
     private const string TEST_CLASS_FILE_PATTERN = '#^tests/(Feature|Unit)/.+Test\.php$#';
 
+    private const string VIEWS_DIRECTORY = 'resources/views/';
+
     /**
-     * @param iterable<FileCoverage> $files
+     * @param iterable<FileCoverage>      $files
+     * @param array<string, list<string>> $testClassesByViewPath Absolute path => test classes
      * @return array{
      *     version: int,
      *     commit: string,
      *     generatedAt: string,
      *     testClasses: list<string>,
-     *     files: array<string, array{blob: string, tests: list<int>, functions: list<array{int, int, list<int>}>}>
+     *     files: array<string, array{blob: string, tests: list<int>, functions: list<array{int, int, list<int>}>}>,
+     *     views: array<string, list<int>>
      * }
      */
-    public function build(iterable $files, string $rootDir, string $commit, DateTimeImmutable $generatedAt): array
-    {
+    public function build(
+        iterable          $files,
+        array             $testClassesByViewPath,
+        string            $rootDir,
+        string            $commit,
+        DateTimeImmutable $generatedAt,
+    ): array {
         $rootPrefix = sprintf('%s/', rtrim($rootDir, '/'));
 
         /** @var array<string, array{blob: string, tests: list<string>, functions: list<array{int, int, list<string>}>}> $byFile */
@@ -58,9 +68,24 @@ final class TestImpactMapBuilder
 
         ksort($byFile);
 
+        // Package views and the files Blade::render() writes lie outside the views directory.
+        /** @var array<string, list<string>> $byView */
+        $byView      = [];
+        $viewsPrefix = sprintf('%s%s', $rootPrefix, self::VIEWS_DIRECTORY);
+        foreach ($testClassesByViewPath as $viewPath => $classes) {
+            $realPath = realpath($viewPath) ?: $viewPath;
+            if (str_starts_with($realPath, $viewsPrefix)) {
+                $relativePath          = substr($realPath, strlen($rootPrefix));
+                $byView[$relativePath] = array_values(array_unique([...$byView[$relativePath] ?? [], ...$classes]));
+                sort($byView[$relativePath]);
+            }
+        }
+
+        ksort($byView);
+
         $testClasses = [];
-        foreach ($byFile as $entry) {
-            foreach ($entry['tests'] as $testClass) {
+        foreach ([...array_column($byFile, 'tests'), ...array_values($byView)] as $classes) {
+            foreach ($classes as $testClass) {
                 $testClasses[$testClass] = true;
             }
         }
@@ -89,6 +114,7 @@ final class TestImpactMapBuilder
             'generatedAt' => $generatedAt->format(DateTimeInterface::ATOM),
             'testClasses' => $testClasses,
             'files'       => $files,
+            'views'       => array_map(fn(array $classes): array => $this->toIndexes($classes, $indexOf), $byView),
         ];
     }
 

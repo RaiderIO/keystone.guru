@@ -27,7 +27,12 @@ final class TestImpactMapExtension implements Extension
             return;
         }
 
+        $viewRecorder = new RenderedViewRecorder();
+        RecordingViewServiceProvider::recordTo($viewRecorder);
+
         $facade->registerSubscriber(new MemoryLimitRestorer((string)ini_get('memory_limit')));
+        $facade->registerSubscriber(new RenderedViewTestStarted($viewRecorder));
+        $facade->registerSubscriber(new RenderedViewTestFinished($viewRecorder));
         $facade->registerSubscriber(new TestImpactMapWriter(
             $outputPath,
             dirname(__DIR__, 2),
@@ -37,6 +42,7 @@ final class TestImpactMapExtension implements Extension
 
                 return $coverage->isActive() ? self::fileCoverages($coverage->codeCoverage()->getReport()) : null;
             },
+            $viewRecorder->testClassesByPath(...),
         ));
     }
 
