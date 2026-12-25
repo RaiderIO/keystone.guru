@@ -1,6 +1,6 @@
 // @vitest-environment node
 import {describe, expect, it} from 'vitest';
-import {FAILED, failingTests, parseJunit, PASSED, SKIPPED} from './junit.mjs';
+import {FAILED, failingTests, isComplete, parseJunit, PASSED, SKIPPED} from './junit.mjs';
 
 // Lines of a php-tests run's phpunit-junit artifact, shortened; the failing case is from run 51664687861.
 const RECORDED = `<?xml version="1.0" encoding="UTF-8"?>
@@ -34,6 +34,17 @@ describe('parseJunit', () => {
         const results = parseJunit('<testcase name="a`|@someone[x](y)" class="Tests\\Foo"/>');
 
         expect([...results.keys()]).toEqual(['Tests\\Foo::asomeonexy']);
+    });
+});
+
+describe('isComplete', () => {
+    it.each([
+        ['a finished log', `${RECORDED}\n`, true],
+        ['a run without tests', '<?xml version="1.0" encoding="UTF-8"?>\n<testsuites/>\n', true],
+        ['an empty file', '', false],
+        ['a log that stops halfway', RECORDED.slice(0, 900), false],
+    ])('tells %s', (_, xml, complete) => {
+        expect(isComplete(xml)).toBe(complete);
     });
 });
 

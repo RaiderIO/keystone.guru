@@ -1,4 +1,6 @@
 // @vitest-environment node
+import fs from 'node:fs';
+import path from 'node:path';
 import {describe, expect, it, vi} from 'vitest';
 import {ALREADY_FAILING, CULPRIT, NOT_ALONE, UNRESOLVED} from './bisect.mjs';
 import {createGithub} from './github.mjs';
@@ -37,7 +39,8 @@ function fakeGithub({runs = [GREEN, RED, NEXT], results = {}, verdicts = {}, prR
 
             return prResults[headSha] ?? null;
         },
-        nightlyResults: id => results[id] ?? null,
+        // A night without results left none, or an empty file.
+        nightlyResults: id => ({outcomes: results[id] ?? new Map(), complete: results[id] !== undefined}),
         nightlyVerdicts: id => verdicts[id] ?? null,
         reportIssues: marker => [...issues].reverse().filter(issue => issue.body.includes(marker)),
         createIssue: vi.fn(issue => {
@@ -117,7 +120,7 @@ describe('report', () => {
     });
 
     it('closes the issue on a green night, and a later red night opens a new one', () => {
-        const github = fakeGithub({results: {200: failed(FOO), 400: failed(FOO)}, runs: [GREEN, RED, NEXT, {...NEXT, id: 400}]});
+        const github = fakeGithub({results: {200: failed(FOO), 300: new Map([[FOO, PASSED]]), 400: failed(FOO)}, runs: [GREEN, RED, NEXT, {...NEXT, id: 400}]});
 
         night(github, 200, 'failure');
         const green = night(github, 300, 'success');
@@ -144,7 +147,7 @@ describe('report', () => {
     });
 
     it('writes nothing on a green night without an open issue', () => {
-        const github = fakeGithub();
+        const github = fakeGithub({results: {200: new Map([[FOO, PASSED]])}});
 
         const {action, summary} = night(github, 200, 'success');
 
@@ -160,8 +163,21 @@ describe('report', () => {
         night(github, 200, 'failure');
         night(github, 300, 'cancelled');
 
-        expect(github.issues[0].body).toContain('Unknown: the job ended as "cancelled" in the step "Run PHPUnit with coverage"');
+        const {body} = github.issues[0];
+        expect(body).toContain('No complete test results: the job ended as "cancelled" in the step "Run PHPUnit with coverage"');
+        expect(rowOf(body, FOO)).toContain('no result tonight');
+        expect(rowOf(body, FOO)).toContain('#11 in ');
         expect(readState(github.issues[0].body)).toMatchObject({failing: [FOO], verdicts: {[FOO]: {kind: CULPRIT}}});
+        expect(github.comments).toEqual([]);
+    });
+
+    it('closes nothing when a green night left no complete results', () => {
+        const github = fakeGithub({results: {200: failed(FOO)}});
+
+        night(github, 200, 'failure');
+
+        expect(() => night(github, 300, 'success')).toThrow('without complete test results');
+        expect(github.issues[0].state).toBe('open');
         expect(github.comments).toEqual([]);
     });
 
@@ -339,6 +355,36 @@ describe('createGithub', () => {
         expect(createGithub('o/r', respond(responses)).pullRequestResults('abc')).toEqual(new Map());
         responses['actions/workflows/php-tests.yml/runs'].workflow_runs[0].conclusion = 'failure';
         expect(createGithub('o/r', respond(responses)).pullRequestResults('abc')).toBeNull();
+    });
+
+    it.each([
+        ['no artifact', [], {}],
+        ['an empty log', [{name: 'phpunit-junit'}], {'phpunit-junit.xml': ''}],
+        ['a log that stops halfway', [{name: 'phpunit-junit'}], {'phpunit-junit.xml': '<testsuites><testcase name="a" class="B"/>'}],
+        ['a log without tests', [{name: 'phpunit-junit'}], {'phpunit-junit.xml': '<testsuites/>'}],
+        ['a finished log', [{name: 'phpunit-junit'}], {'phpunit-junit.xml': '<testsuites><testcase name="a" class="B"/></testsuites>'}],
+    ])('reads the results of a night with %s', (description, artifacts, files) => {
+        const answer = respond({'actions/runs/5/artifacts': {artifacts}});
+        const execute = args => {
+            if (args[0] === 'api') {
+                return answer(args);
+            }
+            Object.entries(files).forEach(([file, content]) => fs.writeFileSync(path.join(args.at(-1), file), content));
+
+            return '';
+        };
+
+        expect(createGithub('o/r', execute).nightlyResults(5).complete).toBe(description === 'a finished log');
+    });
+
+    it('does not take an incomplete pull request run as one that selected fewer tests', () => {
+        const answer = respond({
+            'actions/workflows/php-tests.yml/runs': {workflow_runs: [{id: 9, conclusion: 'failure'}]},
+            'actions/runs/9/artifacts': {artifacts: [{name: 'phpunit-junit', expired: false}]},
+        });
+        const execute = args => args[0] === 'api' ? answer(args) : fs.writeFileSync(path.join(args.at(-1), 'phpunit-junit.xml'), '') ?? '';
+
+        expect(createGithub('o/r', execute).pullRequestResults('abc')).toBeNull();
     });
 
     it('writes an issue once, whatever happens to the response', () => {

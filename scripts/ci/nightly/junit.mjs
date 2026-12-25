@@ -35,6 +35,16 @@ export function parseJunit(xml) {
 }
 
 /**
+ * PHPUnit creates its log when it starts and fills it when it ends, so a process that died leaves an empty one.
+ *
+ * @param {string} xml
+ * @returns {boolean}
+ */
+export function isComplete(xml) {
+    return /<testsuites\s*\/>\s*$|<\/testsuites>\s*$/.test(xml);
+}
+
+/**
  * @param {Map<string, string>} results
  * @returns {string[]}
  */

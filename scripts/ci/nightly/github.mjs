@@ -2,7 +2,7 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {parseJunit} from './junit.mjs';
+import {isComplete, parseJunit} from './junit.mjs';
 
 export const COVERAGE_WORKFLOW = 'php-coverage.yml';
 export const COVERAGE_JOB = 'php-coverage';
@@ -49,12 +49,19 @@ export function createGithub(repository, execute = gh) {
         try {
             execute(['run', 'download', String(runId), '--repo', repository, '--name', name, '--dir', directory]);
 
-            return fs.readdirSync(directory).map(file => fs.readFileSync(path.join(directory, file), 'utf8'));
+            return fs.readdirSync(directory).map(name => ({name, content: fs.readFileSync(path.join(directory, name), 'utf8')}));
         } finally {
             fs.rmSync(directory, {recursive: true, force: true});
         }
     };
-    const junitOf = runId => parseJunit(download(runId, JUNIT_ARTIFACT).join('\n'));
+    const junitOf = runId => {
+        const logs = download(runId, JUNIT_ARTIFACT);
+
+        return {
+            outcomes: parseJunit(logs.map(log => log.content).join('\n')),
+            complete: logs.length > 0 && logs.every(log => isComplete(log.content)),
+        };
+    };
     const nightlyRuns = () => read(`actions/workflows/${COVERAGE_WORKFLOW}/runs?event=schedule&branch=master&per_page=100`).workflow_runs;
 
     return {
@@ -114,7 +121,7 @@ export function createGithub(repository, execute = gh) {
 
         /**
          * What the last `php-tests` run of a pull request's head commit ran: an empty map when it selected no
-         * test, null when that cannot be told (no finished run, expired results).
+         * test, null when that cannot be told (no finished run, expired or incomplete results).
          *
          * @returns {?Map<string, string>}
          */
@@ -131,15 +138,24 @@ export function createGithub(repository, execute = gh) {
                 return run.conclusion === 'success' ? new Map() : null;
             }
 
-            return artifact.expired ? null : junitOf(run.id);
+            if (artifact.expired) {
+                return null;
+            }
+            const {outcomes, complete} = junitOf(run.id);
+
+            return complete ? outcomes : null;
         },
 
         /**
-         * The results of the nightly run itself, null when it ended before PHPUnit wrote them.
+         * The results of the nightly run itself; not complete when PHPUnit did not get to write all of them.
          *
-         * @returns {?Map<string, string>}
+         * @returns {{outcomes: Map<string, string>, complete: boolean}}
          */
-        nightlyResults: runId => hasArtifact(runId, JUNIT_ARTIFACT) ? junitOf(runId) : null,
+        nightlyResults: runId => {
+            const {outcomes, complete} = hasArtifact(runId, JUNIT_ARTIFACT) ? junitOf(runId) : {outcomes: new Map(), complete: false};
+
+            return {outcomes, complete: complete && outcomes.size > 0};
+        },
 
         /**
          * What the bisection job found, null when it did not run or did not finish.
@@ -147,7 +163,7 @@ export function createGithub(repository, execute = gh) {
          * @returns {?Object<string, import('./bisect.mjs').Verdict>}
          */
         nightlyVerdicts: runId => hasArtifact(runId, VERDICTS_ARTIFACT)
-            ? JSON.parse(download(runId, VERDICTS_ARTIFACT).join(''))
+            ? JSON.parse(download(runId, VERDICTS_ARTIFACT)[0].content)
             : null,
 
         // Anybody can open an issue with the marker in it; only the workflow token posts as this account.

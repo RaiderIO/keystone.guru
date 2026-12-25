@@ -101,7 +101,8 @@ export function selectionMissLine(count, month) {
  *     conclusion: string,
  *     failedStep: ?string,
  *     failing: string[],
- *     hasResults: boolean,
+ *     complete: boolean,
+ *     withoutResult: string[], The failing tests that are listed only because they failed the night before
  *     lastGreen: ?import('./github.mjs').Run,
  *     commits: Commit[],
  *     total: number,
@@ -136,8 +137,8 @@ export function renderIssue(night) {
     const state = {
         nights: [...night.previous.nights.filter(({runId}) => runId !== run.id), {date, runId: run.id}],
         misses,
-        // A run without results says nothing about the tests of the night before.
-        ...(night.hasResults ? {verdicts, failing: failing.slice(0, MAX_RECORDED_TESTS)} : {verdicts: night.previous.verdicts, failing: night.previous.failing}),
+        verdicts,
+        failing: failing.slice(0, MAX_RECORDED_TESTS),
     };
 
     const commitLink = sha => `[${sha.slice(0, 10)}](${repositoryUrl}/commit/${sha})`;
@@ -153,12 +154,13 @@ export function renderIssue(night) {
         '',
     ];
 
-    if (failing.length === 0) {
-        const step = night.failedStep === null ? '' : ` in the step "${night.failedStep.replace(/[^\w .,:()-]/g, '')}"`;
-        lines.push(night.hasResults
-            ? `No test failed: the job ended as "${night.conclusion}"${step}.`
-            : `Unknown: the job ended as "${night.conclusion}"${step}, before there were test results.`);
-    } else {
+    const step = night.failedStep === null ? '' : ` in the step "${night.failedStep.replace(/[^\w .,:()-]/g, '')}"`;
+    if (!night.complete) {
+        lines.push(`No complete test results: the job ended as "${night.conclusion}"${step}. Tests that failed the night before stay listed until a run has a result for them.`, '');
+    } else if (failing.length === 0) {
+        lines.push(`No test failed: the job ended as "${night.conclusion}"${step}.`);
+    }
+    if (failing.length > 0) {
         lines.push('| # | Test | Broken by | Its own pull request run |', '|---|---|---|---|');
         failing.slice(0, MAX_LISTED_TESTS).forEach((test, index) => {
             const verdict = verdicts[test];
@@ -167,7 +169,8 @@ export function renderIssue(night) {
                 ? `${pr === null ? '' : `#${pr} in `}${commitLink(verdict.sha)}`
                 : describeVerdict(verdict, night.bisectionNote, commitLink);
             const own = verdict?.kind === CULPRIT ? ownRun(test, verdict.sha, night) : '-';
-            lines.push(`| ${index + 1} | \`${test}\` | ${culprit} | ${own} |`);
+            const name = night.withoutResult.includes(test) ? `\`${test}\` (no result tonight)` : `\`${test}\``;
+            lines.push(`| ${index + 1} | ${name} | ${culprit} | ${own} |`);
         });
         if (failing.length > MAX_LISTED_TESTS) {
             lines.push('', `And ${failing.length - MAX_LISTED_TESTS} more, in the \`phpunit-junit\` artifact of the run.`);

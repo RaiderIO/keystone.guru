@@ -23,7 +23,7 @@ const MAX_PULL_REQUEST_RUNS = 60;
  */
 export function plan({github, runId}) {
     const run = github.run(runId);
-    const failing = failingTests(github.nightlyResults(runId) ?? new Map());
+    const failing = failingTests(github.nightlyResults(runId).outcomes);
     const lastGreen = github.lastGreenRun(run);
     if (lastGreen === null) {
         return {commits: [], tests: [], reason: 'there is no green run to compare with'};
@@ -46,7 +46,12 @@ export function report({github, runId, conclusion, dryRun, isNightlyOnly, reposi
 
     const issues = github.reportIssues(ISSUE_MARKER);
     const month = run.createdAt.slice(0, 7);
+    const {outcomes, complete} = github.nightlyResults(runId);
     if (conclusion === 'success') {
+        if (!complete) {
+            throw new Error('The nightly run ended green without complete test results');
+        }
+
         const open = issues.filter(issue => issue.state === 'open');
         const comment = `Green again: [the run of ${run.createdAt.slice(0, 10)}](${run.url}) on ${run.sha}.`;
         if (!dryRun) {
@@ -64,13 +69,14 @@ export function report({github, runId, conclusion, dryRun, isNightlyOnly, reposi
         };
     }
 
-    const results = github.nightlyResults(runId);
     const verdicts = orUnknown(() => github.nightlyVerdicts(runId));
-    const failing = failingTests(results ?? new Map());
     const lastGreen = github.lastGreenRun(run);
     const range = lastGreen === null ? {commits: [], total: 0} : github.commitsBetween(lastGreen.sha, run.sha);
     const issue = currentIssue(issues, lastGreen);
     const previous = readState(issue?.body);
+    // A test the run left no result for is not known to pass.
+    const withoutResult = complete ? [] : previous.failing.filter(test => !outcomes.has(test));
+    const failing = [...failingTests(outcomes), ...withoutResult].sort();
 
     const commits = range.commits.map(sha => orUnknown(() => github.commit(sha)) ?? {sha, pr: null, headSha: null});
     const resultsByCommit = new Map((failing.length === 0 ? [] : commits).slice(-MAX_PULL_REQUEST_RUNS)
@@ -80,7 +86,7 @@ export function report({github, runId, conclusion, dryRun, isNightlyOnly, reposi
     const {body, state} = renderIssue({
         run, conclusion, failing, lastGreen, commits, resultsByCommit, previous, repositoryUrl,
         failedStep: orUnknown(() => github.failedStep(runId)),
-        hasResults: results !== null,
+        complete, withoutResult,
         total: range.total,
         verdicts: verdicts ?? {},
         bisectionNote: bisection.tests.length === 0
