@@ -113,13 +113,13 @@ jobs:
           path: test-impact-map.json
           if-no-files-found: error
 
-  # Runs the failing tests alone on commits since the last green night. It executes application code, so it
+  # Runs the failing tests alone on the commits since they last passed. It executes application code, so it
   # gets no token that can write.
-  bisect:
+  culprits:
     needs: php-coverage
     if: failure()
     runs-on: ubuntu-26.04
-    # The hard cap on what naming a culprit costs. The bisection itself stops starting new steps after 12 minutes.
+    # The hard cap on what naming a culprit costs. The search itself tests no further commit after 12 minutes.
     timeout-minutes: 20
     permissions:
       contents: read
@@ -137,30 +137,30 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - name: Plan the bisection
+      - name: Plan the search
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/ci/nightly/report.mjs plan --run "$GITHUB_RUN_ID" --output "$RUNNER_TEMP/plan.json"
 
       - name: Start services
-        if: steps.plan.outputs.bisect == 'true'
+        if: steps.plan.outputs.search == 'true'
         run: scripts/ci/compose-up.sh
 
       - name: Common PHP/Laravel setup
-        if: steps.plan.outputs.bisect == 'true'
+        if: steps.plan.outputs.search == 'true'
         uses: ./.github/actions/php-ci-setup
         with:
           coverage: 'none'
 
-      - name: Bisect the failing tests
-        if: steps.plan.outputs.bisect == 'true'
+      - name: Search the culprits
+        if: steps.plan.outputs.search == 'true'
         run: |
-          node scripts/ci/nightly/bisect.mjs --plan "$RUNNER_TEMP/plan.json" \
+          node scripts/ci/nightly/culprits.mjs --plan "$RUNNER_TEMP/plan.json" \
             --output "$RUNNER_TEMP/verdicts.json" --minutes 12
 
       - name: Upload the verdicts
-        if: steps.plan.outputs.bisect == 'true'
+        if: steps.plan.outputs.search == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nightly-verdicts
@@ -169,7 +169,7 @@ jobs:
 
   # The only job that can write an issue. It reads results and never runs a test or application code.
   report:
-    needs: [php-coverage, bisect]
+    needs: [php-coverage, culprits]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 10

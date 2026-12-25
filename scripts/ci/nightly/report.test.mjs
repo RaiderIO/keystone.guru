@@ -2,9 +2,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {describe, expect, it, vi} from 'vitest';
-import {ALREADY_FAILING, CULPRIT, NOT_ALONE, UNRESOLVED} from './bisect.mjs';
+import {ADDED, CULPRIT, NOT_ALONE, SAME_COMMIT, UNRESOLVED} from './culprits.mjs';
 import {createGithub} from './github.mjs';
-import {ISSUE_MARKER, ISSUE_TITLE, planBisection, readState} from './issue.mjs';
+import {ISSUE_MARKER, ISSUE_TITLE, planSearch, readState} from './issue.mjs';
 import {FAILED, PASSED} from './junit.mjs';
 import {plan, report} from './report.mjs';
 
@@ -28,6 +28,7 @@ function fakeGithub({runs = [GREEN, RED, NEXT], results = {}, verdicts = {}, prR
         comments,
         run: id => runs.find(run => run.id === id),
         lastGreenRun: () => green,
+        nightsBetween: (from, to) => runs.filter(run => from.id < run.id && run.id < to.id).reverse(),
         newerNightlyRunExists: vi.fn(() => false),
         failedStep: () => 'Run PHPUnit with coverage',
         commitsBetween: () => ({base: GREEN.sha, commits: [sha('a'), sha('b')], total: 2}),
@@ -63,7 +64,7 @@ describe('report', () => {
     it('opens one issue that names the culprit and its selection miss', () => {
         const github = fakeGithub({
             results: {200: new Map([[FOO, FAILED], [BAR, PASSED]])},
-            verdicts: {200: {[FOO]: {kind: CULPRIT, sha: sha('a')}}},
+            verdicts: {200: {[FOO]: {kind: CULPRIT, to: sha('a'), head: sha('b')}}},
             prResults: {'head-a': new Map([[BAR, PASSED]]), 'head-b': new Map([[FOO, PASSED]])},
         });
 
@@ -83,7 +84,7 @@ describe('report', () => {
     it('updates that issue on the next red night, keeps the culprit and comments only on a change', () => {
         const github = fakeGithub({
             results: {200: failed(FOO), 300: failed(FOO)},
-            verdicts: {200: {[FOO]: {kind: CULPRIT, sha: sha('a')}}},
+            verdicts: {200: {[FOO]: {kind: CULPRIT, to: sha('a'), head: sha('b')}}},
             prResults: {'head-a': new Map()},
         });
 
@@ -158,7 +159,7 @@ describe('report', () => {
     });
 
     it('reports a run without test results and leaves the known failures of the night before alone', () => {
-        const github = fakeGithub({results: {200: failed(FOO)}, verdicts: {200: {[FOO]: {kind: CULPRIT, sha: sha('a')}}}});
+        const github = fakeGithub({results: {200: failed(FOO)}, verdicts: {200: {[FOO]: {kind: CULPRIT, to: sha('a'), head: sha('b')}}}});
 
         night(github, 200, 'failure');
         night(github, 300, 'cancelled');
@@ -187,9 +188,9 @@ describe('report', () => {
             results: {200: failed(...tests)},
             verdicts: {
                 200: {
-                    [tests[0]]: {kind: NOT_ALONE},
-                    [tests[1]]: {kind: ALREADY_FAILING},
-                    [tests[2]]: {kind: UNRESOLVED, from: sha('0'), to: sha('b')},
+                    [tests[0]]: {kind: NOT_ALONE, to: sha('b'), head: sha('b')},
+                    [tests[1]]: {kind: SAME_COMMIT, to: sha('b'), head: sha('b')},
+                    [tests[2]]: {kind: UNRESOLVED, to: sha('b'), head: sha('b')},
                 },
             },
         });
@@ -197,21 +198,21 @@ describe('report', () => {
         const {body} = night(github, 200, 'failure');
 
         expect(rowOf(body, 'ATest')).toContain('it passes when run on its own');
-        expect(rowOf(body, 'BTest')).toContain('it also fails on the last green commit');
+        expect(rowOf(body, 'BTest')).toContain('it both passed and failed on one commit');
         expect(rowOf(body, 'CTest')).toContain('not narrowed down further than after [0000000000]');
-        expect(rowOf(body, 'DTest')).toContain('not bisected: over the number of tests');
+        expect(rowOf(body, 'DTest')).toContain('not searched: over the number of tests');
     });
 
-    it('says the bisection did not finish when it left no verdicts', () => {
+    it('says the search did not finish when it left no verdicts', () => {
         const github = fakeGithub({results: {200: failed(FOO)}});
 
-        expect(rowOf(night(github, 200, 'failure').body, FOO)).toContain('not bisected: the bisection did not finish');
+        expect(rowOf(night(github, 200, 'failure').body, FOO)).toContain('not searched: the search did not finish');
     });
 
     it('does not call a test of the Nightly group a selection miss', () => {
         const github = fakeGithub({
             results: {200: failed(FOO)},
-            verdicts: {200: {[FOO]: {kind: CULPRIT, sha: sha('a')}}},
+            verdicts: {200: {[FOO]: {kind: CULPRIT, to: sha('a'), head: sha('b')}}},
             prResults: {'head-a': new Map()},
         });
 
@@ -269,35 +270,114 @@ describe('report', () => {
     });
 });
 
-describe('plan', () => {
-    it('hands the bisection the green commit and the ones after it, and skips a test an earlier night settled', () => {
-        const github = fakeGithub({
-            results: {200: failed(FOO), 300: failed(FOO, BAR)},
-            verdicts: {200: {[FOO]: {kind: CULPRIT, sha: sha('a')}}},
-        });
+describe('a test that stays red over several nights', () => {
+    const night_ = (id, character, day) => ({id, sha: sha(character), createdAt: `2026-12-${day}T03:10:00Z`, url: `${REPOSITORY_URL}/actions/runs/${id}`});
+    // The history the search has to get right: broken by 3, fixed by 7, broken again by a.
+    const NIGHTS = [GREEN, night_(200, '5', 24), night_(300, '8', 25), night_(400, 'c', 26), night_(500, 'd', 27)];
+    const COMMITS = [...'123456789abcd'].map(sha);
+    const setUp = results => {
+        const github = fakeGithub({runs: NIGHTS, results});
+        github.commitsBetween = (base, head) => {
+            const commits = COMMITS.slice(0, COMMITS.indexOf(head) + 1);
 
-        expect(plan({github, runId: 200})).toMatchObject({commits: [sha('0'), sha('a'), sha('b')], tests: [FOO]});
+            return {base: GREEN.sha, commits, total: commits.length};
+        };
+        github.commit = commitSha => ({sha: commitSha, pr: 100 + COMMITS.indexOf(commitSha) + 1, headSha: null});
+
+        return github;
+    };
+
+    it('is searched from the last night it passed on, while others stayed red', () => {
+        const github = setUp({200: failed(FOO, BAR), 300: new Map([[FOO, PASSED], [BAR, FAILED]]), 400: failed(FOO, BAR)});
+
+        const {commits, starts} = plan({github, runId: 400});
+
+        expect(commits[starts[FOO]]).toBe(sha('8'));
+        expect(commits[starts[BAR]]).toBe(GREEN.sha);
+    });
+
+    it('does not take a night without a result for the test as one it passed on', () => {
+        const github = setUp({200: failed(FOO), 300: failed(BAR), 400: failed(FOO)});
+
+        expect(plan({github, runId: 400}).starts[FOO]).toBe(0);
+    });
+
+    it.each([CULPRIT, ADDED, UNRESOLVED, NOT_ALONE])('loses an earlier %s verdict once it passed on a night after it', kind => {
+        const github = setUp({200: failed(FOO, BAR), 300: new Map([[FOO, PASSED], [BAR, FAILED]]), 400: failed(FOO, BAR)});
+        const verdict = {kind, to: sha('3'), head: sha('5')};
+        github.nightlyVerdicts = id => id === 200 ? {[FOO]: verdict, [BAR]: verdict} : null;
+
         night(github, 200, 'failure');
-        expect(plan({github, runId: 300}).tests).toEqual([BAR]);
+        // The night of 25 December was not reported, so the issue still holds what 24 December found.
+        const {body} = night(github, 400, 'failure');
+
+        expect(readState(body).verdicts[FOO]).toBeUndefined();
+        expect(rowOf(body, FOO)).toContain('not searched');
+        expect(readState(body).verdicts[BAR]?.to).toBe(kind === NOT_ALONE ? undefined : sha('3'));
+    });
+
+    it('is searched again on a new commit, and until then its culprit is dated', () => {
+        const github = setUp({200: failed(FOO), 300: failed(FOO)});
+        github.nightlyVerdicts = id => id === 200 ? {[FOO]: {kind: CULPRIT, to: sha('3'), head: sha('5')}} : null;
+
+        expect(rowOf(night(github, 200, 'failure').body, FOO)).not.toContain('as of');
+        expect(Object.keys(plan({github, runId: 300}).starts)).toEqual([FOO]);
+        expect(rowOf(night(github, 300, 'failure').body, FOO)).toContain('#103 in ');
+        expect(rowOf(github.issues[0].body, FOO)).toContain(`as of [5555555555](${REPOSITORY_URL}/commit/${sha('5')}); the commits after that are not searched`);
+    });
+
+    it('is not searched when it passed the night before on the same commit', () => {
+        const same = [GREEN, night_(200, '5', 24), night_(300, '5', 25)];
+        const github = setUp({200: new Map([[FOO, PASSED], [BAR, FAILED]]), 300: failed(FOO)});
+        github.run = id => same.find(run => run.id === id);
+        github.nightsBetween = () => [same[1]];
+
+        expect(plan({github, runId: 300}).starts).toEqual({});
+        expect(rowOf(night(github, 300, 'failure').body, FOO)).toContain('it both passed and failed on one commit');
+    });
+
+    it('is searched further back when an earlier night cannot be read', () => {
+        vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+        const github = setUp({200: failed(FOO), 400: failed(FOO)});
+        const results = github.nightlyResults;
+        github.nightlyResults = id => {
+            if (id === 300) {
+                throw new Error('HTTP 502');
+            }
+
+            return results(id);
+        };
+
+        expect(() => plan({github, runId: 400})).not.toThrow();
+        expect(plan({github, runId: 400}).starts[FOO]).toBe(0);
     });
 });
 
-describe('planBisection', () => {
-    const commits = count => ({commits: Array.from({length: count}, (_, index) => `c${index}`), total: count, verdicts: {}});
+describe('planSearch', () => {
+    const commits = ['c0', 'c1', 'c2'];
+    const search = (failing, verdicts = {}, starts = {}) => planSearch({
+        failing, commits, verdicts, starts: Object.fromEntries(failing.map(test => [test, starts[test] ?? 0])),
+    });
 
     it('takes five tests, from different classes first', () => {
         const failing = ['ATest::1', 'ATest::2', 'ATest::3', 'ATest::4', 'ATest::5', 'BTest::1', 'CTest::1'];
 
-        expect(planBisection({failing, ...commits(3)}).tests).toEqual(['ATest::1', 'BTest::1', 'CTest::1', 'ATest::2', 'ATest::3']);
+        expect(Object.keys(search(failing).starts)).toEqual(['ATest::1', 'BTest::1', 'CTest::1', 'ATest::2', 'ATest::3']);
     });
 
-    it('takes 63 commits and refuses 64', () => {
-        expect(planBisection({failing: [FOO], ...commits(63)}).tests).toEqual([FOO]);
-        expect(planBisection({failing: [FOO], ...commits(64)}).tests).toEqual([]);
+    it('takes tests nobody searched yet before the ones an earlier night did', () => {
+        const failing = ['ATest::1', 'BTest::1', 'CTest::1', 'DTest::1', 'ETest::1', 'FTest::1'];
+        const verdicts = {'ATest::1': {kind: CULPRIT, to: 'c1', head: 'c1'}};
+
+        expect(Object.keys(search(failing, verdicts).starts)).toEqual(failing.slice(1));
     });
 
-    it('refuses when nothing landed since the green run', () => {
-        expect(planBisection({failing: [FOO], ...commits(0)})).toEqual({tests: [], reason: 'no commit landed since the last green run'});
+    it('leaves a test alone whose verdict is on tonight\'s commit already', () => {
+        expect(search([FOO], {[FOO]: {kind: CULPRIT, to: 'c1', head: 'c2'}}).starts).toEqual({});
+    });
+
+    it('has nothing to do when no commit landed since the test passed', () => {
+        expect(search([FOO], {}, {[FOO]: 2}).starts).toEqual({});
     });
 });
 

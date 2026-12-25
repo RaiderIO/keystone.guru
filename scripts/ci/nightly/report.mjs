@@ -11,28 +11,52 @@ import {fileURLToPath} from 'node:url';
 import {testClassToFile} from '../select-php-tests.mjs';
 import {createGithub} from './github.mjs';
 import {
-    changeComment, currentIssue, ISSUE_MARKER, ISSUE_TITLE, planBisection, readState, renderIssue, selectionMisses, selectionMissLine,
+    changeComment, currentIssue, currentVerdicts, ISSUE_MARKER, ISSUE_TITLE, lastPassedAt, planSearch, readState, renderIssue, selectionMisses,
+    selectionMissLine,
 } from './issue.mjs';
 import {failingTests} from './junit.mjs';
 
 const MAX_PULL_REQUEST_RUNS = 60;
 
 /**
- * What the bisection job needs. Kept apart from the report, which has the token that writes issues and
- * therefore never runs application code.
+ * The commits a failing test can have broken on, and per test where to start.
+ *
+ * @returns {{base: ?string, commits: string[], total: number, starts: Object<string, number>}} `commits` without the base
+ */
+function searchRange({github, run, lastGreen, failing}) {
+    if (lastGreen === null) {
+        return {base: null, commits: [], total: 0, starts: {}};
+    }
+    const {base, commits, total} = github.commitsBetween(lastGreen.sha, run.sha);
+    if (failing.length === 0 || commits.length !== total) {
+        return {base, commits, total, starts: {}};
+    }
+    const nights = github.nightsBetween(lastGreen, run)
+        .map(({id, sha}) => ({sha, outcomes: orUnknown(() => github.nightlyResults(id).outcomes) ?? new Map()}));
+
+    return {base, commits, total, starts: lastPassedAt({failing, nights, commits: [base, ...commits]})};
+}
+
+function planFrom({failing, range, verdicts}) {
+    if (failing.length > 0 && Object.keys(range.starts).length === 0) {
+        return {starts: {}, reason: range.base === null ? 'there is no green run to compare with' : `${range.total} commits since the last green run are too many`};
+    }
+
+    return planSearch({failing, commits: [range.base, ...range.commits], starts: range.starts, verdicts});
+}
+
+/**
+ * What the job that looks for culprits needs. Kept apart from the report, which has the token that writes
+ * issues and therefore never runs application code.
  */
 export function plan({github, runId}) {
     const run = github.run(runId);
     const failing = failingTests(github.nightlyResults(runId).outcomes);
     const lastGreen = github.lastGreenRun(run);
-    if (lastGreen === null) {
-        return {commits: [], tests: [], reason: 'there is no green run to compare with'};
-    }
-
-    const {base, commits, total} = github.commitsBetween(lastGreen.sha, run.sha);
+    const range = searchRange({github, run, lastGreen, failing});
     const issue = currentIssue(github.reportIssues(ISSUE_MARKER), lastGreen);
 
-    return {commits: [base, ...commits], ...planBisection({failing, commits, total, verdicts: readState(issue?.body).verdicts})};
+    return {commits: [range.base, ...range.commits], ...planFrom({failing, range, verdicts: readState(issue?.body).verdicts})};
 }
 
 /**
@@ -69,29 +93,35 @@ export function report({github, runId, conclusion, dryRun, isNightlyOnly, reposi
         };
     }
 
-    const verdicts = orUnknown(() => github.nightlyVerdicts(runId));
+    const found = orUnknown(() => github.nightlyVerdicts(runId));
     const lastGreen = github.lastGreenRun(run);
-    const range = lastGreen === null ? {commits: [], total: 0} : github.commitsBetween(lastGreen.sha, run.sha);
     const issue = currentIssue(issues, lastGreen);
     const previous = readState(issue?.body);
     // A test the run left no result for is not known to pass.
     const withoutResult = complete ? [] : previous.failing.filter(test => !outcomes.has(test));
     const failing = [...failingTests(outcomes), ...withoutResult].sort();
+    const range = searchRange({github, run, lastGreen, failing});
 
     const commits = range.commits.map(sha => orUnknown(() => github.commit(sha)) ?? {sha, pr: null, headSha: null});
     const resultsByCommit = new Map((failing.length === 0 ? [] : commits).slice(-MAX_PULL_REQUEST_RUNS)
         .map(({sha, headSha}) => [sha, headSha === null ? null : orUnknown(() => github.pullRequestResults(headSha))]));
 
-    const bisection = planBisection({failing, commits: range.commits, total: range.total, verdicts: previous.verdicts});
+    const search = planFrom({failing, range, verdicts: previous.verdicts});
+    let searchNote = search.reason;
+    if (Object.keys(search.starts).length > 0) {
+        searchNote = found === null ? 'the search did not finish' : 'over the number of tests searched in one night';
+    }
     const {body, state} = renderIssue({
         run, conclusion, failing, lastGreen, commits, resultsByCommit, previous, repositoryUrl,
         failedStep: orUnknown(() => github.failedStep(runId)),
         complete, withoutResult,
         total: range.total,
-        verdicts: verdicts ?? {},
-        bisectionNote: bisection.tests.length === 0
-            ? bisection.reason
-            : (verdicts === null ? 'the bisection did not finish' : 'over the number of tests bisected in one night'),
+        base: range.base,
+        starts: range.starts,
+        verdicts: currentVerdicts({
+            failing, commits: [range.base, ...range.commits], starts: range.starts, found: found ?? {}, earlier: previous.verdicts,
+        }),
+        searchNote,
         nightlyOnly: new Set(failing.filter(isNightlyOnly)),
         otherStates: issues.filter(other => other.number !== issue?.number).map(other => readState(other.body)),
     });
@@ -154,8 +184,8 @@ function main() {
     if (command === 'plan') {
         const planned = plan({github, runId: options.run});
         fs.writeFileSync(options.output, JSON.stringify(planned));
-        append(process.env.GITHUB_OUTPUT, `bisect=${planned.tests.length > 0}`);
-        process.stdout.write(`${planned.reason}\n${planned.tests.join('\n')}\n`);
+        append(process.env.GITHUB_OUTPUT, `search=${Object.keys(planned.starts).length > 0}`);
+        process.stdout.write(`${planned.reason}\n${Object.keys(planned.starts).join('\n')}\n`);
 
         return;
     }

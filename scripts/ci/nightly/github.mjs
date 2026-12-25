@@ -43,7 +43,7 @@ export function createGithub(repository, execute = gh) {
     const jobsOf = runId => read(`actions/runs/${Number(runId)}/jobs?per_page=100`).jobs;
     const toRun = run => ({id: run.id, sha: run.head_sha, createdAt: run.created_at, url: run.html_url});
     const artifactsOf = runId => read(`actions/runs/${Number(runId)}/artifacts?per_page=100`).artifacts;
-    const hasArtifact = (runId, name) => artifactsOf(runId).some(artifact => artifact.name === name);
+    const hasArtifact = (runId, name) => artifactsOf(runId).some(artifact => artifact.name === name && !artifact.expired);
     const download = (runId, name) => {
         const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'nightly-'));
         try {
@@ -83,6 +83,15 @@ export function createGithub(repository, execute = gh) {
 
             return green === undefined ? null : toRun(green);
         },
+
+        /**
+         * The nightly runs between two others, newest first.
+         *
+         * @returns {Run[]}
+         */
+        nightsBetween: (from, to) => nightlyRuns()
+            .filter(candidate => candidate.status === 'completed' && candidate.created_at > from.createdAt && candidate.created_at < to.createdAt)
+            .map(toRun),
 
         newerNightlyRunExists: run => nightlyRuns().some(candidate => candidate.created_at > run.createdAt),
 
@@ -158,9 +167,9 @@ export function createGithub(repository, execute = gh) {
         },
 
         /**
-         * What the bisection job found, null when it did not run or did not finish.
+         * What the search for culprits found, null when it did not run or did not finish.
          *
-         * @returns {?Object<string, import('./bisect.mjs').Verdict>}
+         * @returns {?Object<string, import('./culprits.mjs').Verdict>}
          */
         nightlyVerdicts: runId => hasArtifact(runId, VERDICTS_ARTIFACT)
             ? JSON.parse(download(runId, VERDICTS_ARTIFACT)[0].content)

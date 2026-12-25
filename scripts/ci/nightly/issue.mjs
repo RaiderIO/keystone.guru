@@ -1,12 +1,11 @@
 import {MAX_MAP_AGE_DAYS} from '../select-php-tests.mjs';
-import {ALREADY_FAILING, CULPRIT, NOT_ALONE, UNRESOLVED} from './bisect.mjs';
+import {ADDED, CULPRIT, NOT_ALONE, SAME_COMMIT, UNRESOLVED} from './culprits.mjs';
 import {FAILED, PASSED} from './junit.mjs';
 
 export const ISSUE_TITLE = 'Nightly PHP test run is red on master';
 export const ISSUE_MARKER = '<!-- nightly-php-coverage';
 
-export const MAX_BISECTED_TESTS = 5;
-export const MAX_BISECTED_COMMITS = 63;
+export const MAX_SEARCHED_TESTS = 5;
 
 const MAX_LISTED_TESTS = 25;
 const MAX_LISTED_COMMITS = 100;
@@ -18,7 +17,7 @@ const SELECTION_MISS_TARGET = 1;
 const EMPTY_STATE = {nights: [], verdicts: {}, misses: [], failing: []};
 
 /**
- * @typedef {import('./bisect.mjs').Verdict} Verdict
+ * @typedef {import('./culprits.mjs').Verdict} Verdict
  * @typedef {import('./github.mjs').Commit} Commit
  * @typedef {{date: string, runId: number}} Night
  * @typedef {{month: string, pr: number}} Miss
@@ -44,35 +43,90 @@ function writeState(state) {
 }
 
 /**
- * What to run the bisection on, or why there is nothing to run it on.
+ * Where the search for a test starts: the commit of the last night it passed on, else the last green one.
  *
- * @param {{failing: string[], commits: string[], total: number, verdicts: Object<string, Verdict>}} input
- * @returns {{tests: string[], reason: string}}
+ * @param {{failing: string[], nights: {sha: string, outcomes: Map<string, string>}[], commits: string[]}} input
+ *     `nights` holds the red nights since the last green one, newest first; `commits` starts with the green commit.
+ * @returns {Object<string, number>} Test => index in `commits`
  */
-export function planBisection({failing, commits, total, verdicts}) {
-    const open = failing.filter(test => [undefined, UNRESOLVED].includes(verdicts[test]?.kind));
+export function lastPassedAt({failing, nights, commits}) {
+    return Object.fromEntries(failing.map(test => {
+        const passed = nights.find(night => night.outcomes.get(test) === PASSED && commits.includes(night.sha));
+
+        return [test, passed === undefined ? 0 : commits.indexOf(passed.sha)];
+    }));
+}
+
+/**
+ * What an earlier night found still holds only when the test has not passed on a night since.
+ */
+function holds(verdict, start, commits) {
+    const to = commits.indexOf(verdict?.to);
+
+    return start < to && to <= commits.indexOf(verdict.head);
+}
+
+/**
+ * Which tests to search the culprit of, or why there is nothing to search.
+ *
+ * @param {{failing: string[], commits: string[], starts: Object<string, number>, verdicts: Object<string, Verdict>}} input
+ * @returns {{starts: Object<string, number>, reason: string}}
+ */
+export function planSearch({failing, commits, starts, verdicts}) {
+    if (failing.length === 0) {
+        return {starts: {}, reason: 'no failing test is known'};
+    }
+    const head = commits.length - 1;
+    const searched = failing.filter(test => holds(verdicts[test], starts[test], commits));
+    const open = failing.filter(test => starts[test] < head && !(searched.includes(test) && verdicts[test].head === commits[head]));
     if (open.length === 0) {
-        return {tests: [], reason: failing.length === 0 ? 'no failing test is known' : 'an earlier night already settled every failing test'};
-    }
-    if (total === 0) {
-        return {tests: [], reason: 'no commit landed since the last green run'};
-    }
-    if (total > MAX_BISECTED_COMMITS || commits.length !== total) {
-        return {tests: [], reason: `${total} commits since the last green run, the bisection takes at most ${MAX_BISECTED_COMMITS}`};
+        return {starts: {}, reason: 'no failing test has commits left to search'};
     }
 
-    // One test per class first: tests of one class usually fail for one reason.
+    // Tests nobody searched yet first, and one per class: tests of one class usually fail for one reason.
     const seen = new Map();
     const rank = new Map(open.map(test => {
         const testClass = test.split('::')[0];
         const position = seen.get(testClass) ?? 0;
         seen.set(testClass, position + 1);
 
-        return [test, position];
+        return [test, position + (searched.includes(test) ? open.length : 0)];
     }));
-    const tests = [...open].sort((a, b) => rank.get(a) - rank.get(b)).slice(0, MAX_BISECTED_TESTS);
+    const tests = [...open].sort((a, b) => rank.get(a) - rank.get(b)).slice(0, MAX_SEARCHED_TESTS);
 
-    return {tests, reason: `${tests.length} of ${failing.length} failing test(s) over ${total} commit(s)`};
+    return {
+        starts: Object.fromEntries(tests.map(test => [test, starts[test]])),
+        reason: `${tests.length} of ${failing.length} failing test(s), over at most ${head - Math.min(...tests.map(test => starts[test]))} commit(s)`,
+    };
+}
+
+/**
+ * What is known about each failing test after tonight's search.
+ *
+ * @param {{
+ *     failing: string[], commits: string[], starts: Object<string, number>,
+ *     found: Object<string, Verdict>, earlier: Object<string, Verdict>,
+ * }} input
+ * @returns {Object<string, Verdict>}
+ */
+export function currentVerdicts({failing, commits, starts, found, earlier}) {
+    const head = commits.at(-1);
+    const verdicts = {};
+    for (const test of failing) {
+        if (starts[test] === undefined) {
+            continue;
+        }
+        if (commits[starts[test]] === head) {
+            verdicts[test] = {kind: SAME_COMMIT, to: head, head};
+        } else if (found[test] !== undefined) {
+            verdicts[test] = found[test];
+        } else if (holds(earlier[test], starts[test], commits)
+            && (earlier[test].head === head || [CULPRIT, ADDED, UNRESOLVED].includes(earlier[test].kind))) {
+            verdicts[test] = earlier[test];
+        }
+    }
+
+    return verdicts;
 }
 
 /**
@@ -106,8 +160,10 @@ export function selectionMissLine(count, month) {
  *     lastGreen: ?import('./github.mjs').Run,
  *     commits: Commit[],
  *     total: number,
+ *     base: ?string, The commit before the first of `commits`
  *     verdicts: Object<string, Verdict>,
- *     bisectionNote: string,
+ *     starts: Object<string, number>,
+ *     searchNote: string,
  *     resultsByCommit: Map<string, ?Map<string, string>>,
  *     nightlyOnly: Set<string>,
  *     previous: State,
@@ -117,18 +173,17 @@ export function selectionMissLine(count, month) {
  * @returns {{body: string, state: State}}
  */
 export function renderIssue(night) {
-    const {run, failing, lastGreen, commits, total, repositoryUrl} = night;
+    const {run, failing, lastGreen, commits, total, verdicts, repositoryUrl} = night;
     const date = run.createdAt.slice(0, 10);
-    const verdicts = Object.fromEntries(failing
-        .map(test => [test, night.verdicts[test] ?? night.previous.verdicts[test]])
-        .filter(([, verdict]) => verdict !== undefined));
 
     const pullRequestOf = sha => commits.find(commit => commit.sha === sha)?.pr ?? null;
-    const missed = failing.filter(test => verdicts[test]?.kind === CULPRIT
-        && ownRun(test, verdicts[test].sha, night) === OWN_RUN_NOT_SELECTED
-        && pullRequestOf(verdicts[test].sha) !== null);
+    // Named tonight, on every commit up to tonight's.
+    const isNamed = test => [CULPRIT, ADDED].includes(verdicts[test]?.kind) && verdicts[test].head === run.sha;
+    const missed = failing.filter(test => isNamed(test)
+        && ownRun(test, verdicts[test].to, night) === OWN_RUN_NOT_SELECTED
+        && pullRequestOf(verdicts[test].to) !== null);
     const misses = [...night.previous.misses];
-    for (const pr of new Set(missed.map(test => pullRequestOf(verdicts[test].sha)))) {
+    for (const pr of new Set(missed.map(test => pullRequestOf(verdicts[test].to)))) {
         if (!misses.some(miss => miss.pr === pr)) {
             misses.push({month: date.slice(0, 7), pr});
         }
@@ -163,19 +218,17 @@ export function renderIssue(night) {
     if (failing.length > 0) {
         lines.push('| # | Test | Broken by | Its own pull request run |', '|---|---|---|---|');
         failing.slice(0, MAX_LISTED_TESTS).forEach((test, index) => {
-            const verdict = verdicts[test];
-            const pr = verdict?.kind === CULPRIT ? pullRequestOf(verdict.sha) : null;
-            const culprit = verdict?.kind === CULPRIT
-                ? `${pr === null ? '' : `#${pr} in `}${commitLink(verdict.sha)}`
-                : describeVerdict(verdict, night.bisectionNote, commitLink);
-            const own = verdict?.kind === CULPRIT ? ownRun(test, verdict.sha, night) : '-';
+            const culprit = describeVerdict(verdicts[test], {
+                pullRequestOf, commitLink, note: night.searchNote, head: run.sha, start: commits[night.starts[test] - 1]?.sha ?? night.base,
+            });
+            const own = isNamed(test) ? ownRun(test, verdicts[test].to, night) : '-';
             const name = night.withoutResult.includes(test) ? `\`${test}\` (no result tonight)` : `\`${test}\``;
             lines.push(`| ${index + 1} | ${name} | ${culprit} | ${own} |`);
         });
         if (failing.length > MAX_LISTED_TESTS) {
             lines.push('', `And ${failing.length - MAX_LISTED_TESTS} more, in the \`phpunit-junit\` artifact of the run.`);
         }
-        lines.push('', 'The bisection names the first commit a test fails on, so a failure two pull requests cause together is put on the later one.');
+        lines.push('', 'A pull request is named when the test, run on its own, fails on its commit and on every commit after it, and passes on the one before. A failure two pull requests cause together is put on the later one. Check it by hand before acting on it.');
     }
 
     lines.push('', `### Commits since the last green run (${total})`, '');
@@ -233,18 +286,22 @@ function ownRun(test, sha, night) {
     return outcome === PASSED ? 'passed there: it broke together with an earlier merge' : `${outcome} there`;
 }
 
-function describeVerdict(verdict, bisectionNote, commitLink) {
+function describeVerdict(verdict, {pullRequestOf, commitLink, note, head, start}) {
+    const commit = sha => `${pullRequestOf(sha) === null ? '' : `#${pullRequestOf(sha)} in `}${commitLink(sha)}`;
+    const asOf = verdict?.head === head ? '' : `, as of ${verdict === undefined ? '' : commitLink(verdict.head)}; the commits after that are not searched`;
     switch (verdict?.kind) {
+        case CULPRIT:
+            return `${commit(verdict.to)}${asOf}`;
+        case ADDED:
+            return `fails since it was added in ${commit(verdict.to)}${asOf}`;
         case NOT_ALONE:
-            return 'nobody named: it passes when run on its own, so it is flaky or depends on the tests before it';
-        case ALREADY_FAILING:
-            return 'nobody named: it also fails on the last green commit, so it is flaky or depends on the environment';
+            return 'nobody named: it passes when run on its own, or not every time, so it is flaky or depends on the tests before it';
+        case SAME_COMMIT:
+            return 'nobody named: it both passed and failed on one commit, so it is flaky or depends on the environment';
         case UNRESOLVED:
-            return verdict.from === undefined || verdict.to === undefined
-                ? 'not narrowed down'
-                : `not narrowed down further than after ${commitLink(verdict.from)}, up to ${commitLink(verdict.to)}`;
+            return `not narrowed down further than after ${commitLink(start)}, up to ${commitLink(verdict.to)}${asOf}`;
         default:
-            return `not bisected: ${bisectionNote}`;
+            return `not searched: ${note}`;
     }
 }
 
