@@ -54,7 +54,7 @@ final class PatreonClientTest extends PublicTestCase
      */
     #[Test]
     #[DataProvider('requestProvider')]
-    public function request_givenTheConfiguredTimeouts_sendsWithThemAndFollowsNoRedirect(Closure $act): void
+    public function request_givenARedirect_sendsWithTheConfiguredOptionsAndDoesNotFollowIt(Closure $act): void
     {
         // Arrange - a second answer would be there for a followed redirect
         $patreonClient = $this->createPatreonClient(new Response(302, ['Location' => 'https://patreon.test']), new Response(200, [], '{"data":[]}'));
@@ -67,6 +67,9 @@ final class PatreonClientTest extends PublicTestCase
         $this->assertCount(1, $this->sent);
         $this->assertSame(3, $this->sent[0]['options'][RequestOptions::CONNECT_TIMEOUT]);
         $this->assertSame(10, $this->sent[0]['options'][RequestOptions::TIMEOUT]);
+        $this->assertSame([CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_NONE], $this->sent[0]['options']['curl']);
+        $this->assertSame('*/*', $this->sent[0]['request']->getHeaderLine('Accept'));
+        $this->assertStringStartsWith('Patreon-PHP', $this->sent[0]['request']->getHeaderLine('User-Agent'));
     }
 
     /**
@@ -111,7 +114,6 @@ final class PatreonClientTest extends PublicTestCase
         $this->assertSame('GET', $request->getMethod());
         $this->assertSame('https://www.patreon.com/api/oauth2/v2/campaigns/1/members?fields%5Bmember%5D=email&page%5Bcursor%5D=a%2Bb', (string)$request->getUri());
         $this->assertSame('Bearer access-token', $request->getHeaderLine('Authorization'));
-        $this->assertStringStartsWith('Patreon-PHP', $request->getHeaderLine('User-Agent'));
     }
 
     /**

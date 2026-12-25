@@ -13,7 +13,7 @@ use Psr\Http\Message\ResponseInterface;
  */
 class PatreonClient
 {
-    /** What Patreon's own PHP library sends; Patreon can refuse a request for its User-Agent. */
+    /** What Patreon's own PHP library sends, like the Accept header; Patreon can refuse a request for its User-Agent. */
     private const string USER_AGENT = 'Patreon-PHP, version 1.0.0, platform %s-%s';
 
     public function __construct(private readonly Client $client)
@@ -90,7 +90,13 @@ class PatreonClient
         try {
             return $this->client->request($method, $url, [
                 ...$options,
-                RequestOptions::HEADERS         => [...$headers, 'User-Agent' => sprintf(self::USER_AGENT, php_uname('s'), php_uname('r'))],
+                RequestOptions::HEADERS => [
+                    ...$headers,
+                    'Accept'     => '*/*',
+                    'User-Agent' => sprintf(self::USER_AGENT, php_uname('s'), php_uname('r')),
+                ],
+                // Guzzle pins HTTP/1.1. Left to cURL it is HTTP/2 where the server offers it, and HTTP/1.1 where not
+                'curl'                          => [CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_NONE],
                 RequestOptions::CONNECT_TIMEOUT => config('keystoneguru.patreon.connect_timeout'),
                 RequestOptions::TIMEOUT         => $timeoutSeconds ?? config('keystoneguru.patreon.timeout'),
                 RequestOptions::ALLOW_REDIRECTS => false,
