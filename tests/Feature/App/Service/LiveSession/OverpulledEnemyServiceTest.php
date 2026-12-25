@@ -379,6 +379,36 @@ final class OverpulledEnemyServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function getRouteCorrection_givenEnemiesWithoutAPackInOnePull_skipsTheOnesThatFitOneByOne(): void
+    {
+        // Arrange: A (5), B (5) and a third enemy (4) in pull 2, none in a pack; 8 overpulled and 1 planned too much
+        [$liveSession, $killZoneIds] = $this->arrangeSessionWithSkippableEnemiesOnPullsTwoAndFour();
+        KillZoneEnemy::query()->where('kill_zone_id', $killZoneIds[4])->update(['kill_zone_id' => $killZoneIds[2]]);
+        KillZoneEnemy::factory()->create([
+            'kill_zone_id' => $killZoneIds[2],
+            'npc_id'       => self::SKIPPABLE_NPC_ID,
+            'mdt_id'       => self::SKIPPABLE_MDT_ID,
+            'enemy_id'     => self::SKIPPABLE_ENEMY_ID,
+        ]);
+        $requiredEnemyForces = $liveSession->dungeonRoute->getMappingVersionOrFail()->enemy_forces_required;
+        $liveSession->dungeonRoute->update(['enemy_forces' => $requiredEnemyForces + 1, 'teeming' => false]);
+
+        try {
+            $this->overpullOn($liveSession, [$killZoneIds[1]]);
+
+            // Act
+            $correction = app(OverpulledEnemyServiceInterface::class)->getRouteCorrection($liveSession);
+
+            // Assert: one of the enemies worth 5, then the one worth 4
+            $this->assertCount(2, $correction->getObsoleteEnemies());
+            $this->assertContains(self::SKIPPABLE_ENEMY_ID, $correction->getObsoleteEnemies()->all());
+            $this->assertSame($requiredEnemyForces, $correction->getEnemyForces());
+        } finally {
+            $this->cleanupSession($liveSession, $killZoneIds);
+        }
+    }
+
+    #[Test]
     #[DataProvider('randomRoutes')]
     public function getRouteCorrection_givenARandomRoute_neverSkipsMoreThanWasOverpulledOrPlannedTooMuch(int $seed, bool $teeming, int $surplus): void
     {
