@@ -1666,7 +1666,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
     public function delete_givenAPullAddedWhileTheDeleteWaitedForItsTurn_countsTheEnemyForcesOfThatPull(): void
     {
         // Arrange
-        $enemies    = $this->getEnemiesWithForces(2);
+        $enemies    = $this->useRouteWithEnemyForces(2);
         $deleted    = $this->createKillZoneWithEnemies($enemies->slice(0, 1), 1);
         $addedEnemy = $enemies->slice(1)->firstOrFail();
 
@@ -1807,18 +1807,34 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
     }
 
     /**
+     * Moves the test to a route of a dungeon with this many enemies that count towards the enemy forces: not every dungeon
+     * has them.
+     *
      * @return Collection<int, Enemy>
      */
-    private function getEnemiesWithForces(int $count): Collection
+    private function useRouteWithEnemyForces(int $count): Collection
     {
-        /** @var Collection<int, Enemy> $enemies */
-        $enemies = Enemy::query()
-            ->where('mapping_version_id', $this->dungeonRoute->mapping_version_id)
-            ->whereHas('npc.npcEnemyForces', static fn($query) => $query->where('enemy_forces', '>', 0))
-            ->limit($count)
-            ->get();
+        [$dungeon, $mappingVersion, $enemies] = $this->findDungeon(
+            facadeEnabled: false,
+            challengeMode: true,
+            resolve:       static function (Dungeon $dungeon, MappingVersion $mappingVersion) use ($count): ?Collection {
+                $enemies = $mappingVersion->enemies()
+                    ->whereHas('npc.npcEnemyForces', static fn($query) => $query
+                        ->where('mapping_version_id', $mappingVersion->id)
+                        ->where('enemy_forces', '>', 0))
+                    ->limit($count)
+                    ->get();
 
-        $this->assertCount($count, $enemies, 'The fixture route does not have enough enemies with enemy forces for this test');
+                return $enemies->count() === $count ? $enemies : null;
+            },
+        );
+
+        $this->dungeonRoute->delete();
+        $this->dungeonRoute = DungeonRoute::factory()->create([
+            'dungeon_id'         => $dungeon->id,
+            'mapping_version_id' => $mappingVersion->id,
+        ]);
+        $this->dungeonRoute->killZones()->delete();
 
         return $enemies;
     }
