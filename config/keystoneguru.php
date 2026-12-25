@@ -671,7 +671,13 @@ return [
     ],
 
     'patreon' => [
-        'oauth' => [
+        'api_url' => 'https://www.patreon.com/api/oauth2/v2/',
+        // Seconds, for every single request to Patreon. Linking an account sends several one after another within a web
+        // request, which Octane ends after 30 seconds
+        'connect_timeout' => 3,
+        'timeout'         => 10,
+        'oauth'           => [
+            'token_url' => 'https://api.patreon.com/oauth2/token',
             'client_id' => env('PATREON_CLIENT_ID'),
             'secret'    => env('PATREON_CLIENT_SECRET'),
             // https://docs.patreon.com/#scopes

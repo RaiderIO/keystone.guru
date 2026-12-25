@@ -406,10 +406,6 @@ class PatreonService implements PatreonServiceInterface
                     $patreonUserLinkAttributes['email'] = 'admin@app.com';
                     $this->createPatreonUserLink($patreonUserLinkAttributes, $user);
                 } else {
-                    // Fetch info we need to construct the PatreonData object/be able to link paid benefits
-                    $campaignBenefits = $this->loadCampaignBenefits($benefitsRequestFailed);
-                    $campaignTiers    = $this->loadCampaignTiers($tiersRequestFailed);
-
                     $identityResponse = $this->patreonApiService->getIdentity($tokens['access_token']);
                     $this->log->linkToUserAccountIdentityResponse(responseKeys: array_keys($identityResponse ?? []));
                     if (isset($identityResponse['errors'])) {
@@ -435,13 +431,19 @@ class PatreonService implements PatreonServiceInterface
                         $identityResponseIncluded = $identityResponse['included'] ?? [];
                         $member                   = $this->findCampaignMember($identityResponseIncluded);
 
-                        // Before the link is created, so a campaign that did not load leaves an existing link as it was
+                        // Before the link is created, so a campaign that did not load leaves an existing link as it was.
+                        // Stops at the first request that fails: a second timeout would outlast the web request
                         if ($member !== null) {
-                            if ($benefitsRequestFailed || $tiersRequestFailed) {
+                            $campaignBenefits = $this->loadCampaignBenefits($benefitsRequestFailed);
+                            if ($benefitsRequestFailed) {
                                 return $result = LinkToUserIdResult::PatreonErrorOccurred;
                             }
-
                             $campaignBenefits ?? throw new RuntimeException('Unable to load the Patreon campaign benefits');
+
+                            $campaignTiers = $this->loadCampaignTiers($tiersRequestFailed);
+                            if ($tiersRequestFailed) {
+                                return $result = LinkToUserIdResult::PatreonErrorOccurred;
+                            }
                             $campaignTiers ?? throw new RuntimeException('Unable to load the Patreon campaign tiers');
                         }
 

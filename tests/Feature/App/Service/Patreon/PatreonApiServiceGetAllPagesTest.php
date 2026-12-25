@@ -5,7 +5,7 @@ namespace Tests\Feature\App\Service\Patreon;
 use App\Service\Patreon\Dtos\PatreonPagedResponse;
 use App\Service\Patreon\Logging\PatreonApiServiceLoggingInterface;
 use App\Service\Patreon\PatreonApiService;
-use Patreon\API;
+use App\Service\Patreon\PatreonClient;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
@@ -38,9 +38,9 @@ final class PatreonApiServiceGetAllPagesTest extends PublicTestCase
                 'included' => [['id' => 't2', 'type' => 'tier']],
             ],
         ];
-        $apiClient = $this->createStubPublic(API::class);
-        $apiClient->method('get_data')->willReturnCallback(
-            static function (string $suffix) use (&$requestedSuffixes, $pages): array {
+        $patreonClient = $this->createStubPublic(PatreonClient::class);
+        $patreonClient->method('get')->willReturnCallback(
+            static function (string $accessToken, string $suffix) use (&$requestedSuffixes, $pages): array {
                 $requestedSuffixes[] = $suffix;
 
                 return $pages[count($requestedSuffixes) - 1];
@@ -48,7 +48,7 @@ final class PatreonApiServiceGetAllPagesTest extends PublicTestCase
         );
 
         // Act
-        $result = $this->getAllPages($apiClient);
+        $result = $this->getAllPages($patreonClient);
 
         // Assert
         $this->assertFalse($result->truncated);
@@ -69,8 +69,8 @@ final class PatreonApiServiceGetAllPagesTest extends PublicTestCase
     public function getAllPages_givenAnUndecodablePageAfterTheFirst_reportsErrorsInsteadOfACleanPartial(): void
     {
         // Arrange - Patreon serving an HTML error page rather than JSON, mid-pagination
-        $apiClient = $this->createStubPublic(API::class);
-        $apiClient->method('get_data')->willReturnOnConsecutiveCalls(
+        $patreonClient = $this->createStubPublic(PatreonClient::class);
+        $patreonClient->method('get')->willReturnOnConsecutiveCalls(
             [
                 'data'  => [['id' => '1', 'type' => 'member']],
                 'links' => ['next' => 'https://patreon.test/next'],
@@ -80,7 +80,7 @@ final class PatreonApiServiceGetAllPagesTest extends PublicTestCase
         );
 
         // Act
-        $result = $this->getAllPages($apiClient);
+        $result = $this->getAllPages($patreonClient);
 
         // Assert
         $this->assertTrue($result->truncated);
@@ -92,8 +92,8 @@ final class PatreonApiServiceGetAllPagesTest extends PublicTestCase
     public function getAllPages_givenAPageCarryingErrors_stopsAndKeepsTheErrors(): void
     {
         // Arrange
-        $apiClient = $this->createStubPublic(API::class);
-        $apiClient->method('get_data')->willReturnOnConsecutiveCalls(
+        $patreonClient = $this->createStubPublic(PatreonClient::class);
+        $patreonClient->method('get')->willReturnOnConsecutiveCalls(
             [
                 'data'  => [['id' => '1', 'type' => 'member']],
                 'links' => ['next' => 'https://patreon.test/next'],
@@ -103,7 +103,7 @@ final class PatreonApiServiceGetAllPagesTest extends PublicTestCase
         );
 
         // Act
-        $result = $this->getAllPages($apiClient);
+        $result = $this->getAllPages($patreonClient);
 
         // Assert
         $this->assertTrue($result->truncated);
@@ -116,9 +116,9 @@ final class PatreonApiServiceGetAllPagesTest extends PublicTestCase
     #[Test]
     public function getAllPages_givenAnErrorStatusThatNamesNoErrors_stopsAndReportsErrors(): void
     {
-        // Arrange - the library hands over the raw body for an error status
-        $apiClient = $this->createStubPublic(API::class);
-        $apiClient->method('get_data')->willReturnOnConsecutiveCalls(
+        // Arrange - the client hands over the raw body for an error status
+        $patreonClient = $this->createStubPublic(PatreonClient::class);
+        $patreonClient->method('get')->willReturnOnConsecutiveCalls(
             [
                 'data'  => [['id' => '1', 'type' => 'member']],
                 'links' => ['next' => 'https://patreon.test/next'],
@@ -128,7 +128,7 @@ final class PatreonApiServiceGetAllPagesTest extends PublicTestCase
         );
 
         // Act
-        $result = $this->getAllPages($apiClient);
+        $result = $this->getAllPages($patreonClient);
 
         // Assert
         $this->assertTrue($result->truncated);
@@ -137,18 +137,44 @@ final class PatreonApiServiceGetAllPagesTest extends PublicTestCase
     }
 
     #[Test]
+    public function getAllPages_givenNoAnswerAfterTheFirstPage_reportsAFailedRequest(): void
+    {
+        // Arrange
+        $patreonClient = $this->createStubPublic(PatreonClient::class);
+        $patreonClient->method('get')->willReturnOnConsecutiveCalls(
+            [
+                'data'  => [['id' => '1', 'type' => 'member']],
+                'links' => ['next' => 'https://patreon.test/next'],
+                'meta'  => ['pagination' => ['cursors' => ['next' => 'cursor-2']]],
+            ],
+            false,
+        );
+
+        // Act
+        $result = $this->getAllPages($patreonClient);
+
+        // Assert
+        $this->assertTrue($result->truncated);
+        $this->assertTrue($result->requestFailed);
+        $this->assertSame(
+            [['detail' => 'Page 2 of "campaigns/1/members?include=currently_entitled_tiers" got no answer']],
+            $result->response['errors'],
+        );
+    }
+
+    #[Test]
     public function getAllPages_givenANextLinkWithoutACursor_treatsItAsTruncated(): void
     {
         // Arrange - a next page we are told about but cannot ask for
-        $apiClient = $this->createStubPublic(API::class);
-        $apiClient->method('get_data')->willReturn([
+        $patreonClient = $this->createStubPublic(PatreonClient::class);
+        $patreonClient->method('get')->willReturn([
             'data'  => [['id' => '1', 'type' => 'member']],
             'links' => ['next' => 'https://patreon.test/next'],
             'meta'  => ['pagination' => ['cursors' => []]],
         ]);
 
         // Act
-        $result = $this->getAllPages($apiClient);
+        $result = $this->getAllPages($patreonClient);
 
         // Assert
         $this->assertTrue($result->truncated);
@@ -159,11 +185,11 @@ final class PatreonApiServiceGetAllPagesTest extends PublicTestCase
     public function getAllPages_givenASinglePageOfResults_reportsNoTruncation(): void
     {
         // Arrange
-        $apiClient = $this->createStubPublic(API::class);
-        $apiClient->method('get_data')->willReturn(['data' => [['id' => '1', 'type' => 'member']]]);
+        $patreonClient = $this->createStubPublic(PatreonClient::class);
+        $patreonClient->method('get')->willReturn(['data' => [['id' => '1', 'type' => 'member']]]);
 
         // Act
-        $result = $this->getAllPages($apiClient);
+        $result = $this->getAllPages($patreonClient);
 
         // Assert
         $this->assertFalse($result->truncated);
@@ -171,14 +197,14 @@ final class PatreonApiServiceGetAllPagesTest extends PublicTestCase
         $this->assertSame(1, $result->pageCount);
     }
 
-    private function getAllPages(API $apiClient): PatreonPagedResponse
+    private function getAllPages(PatreonClient $patreonClient): PatreonPagedResponse
     {
-        $patreonApiService = new PatreonApiService($this->createStubPublic(PatreonApiServiceLoggingInterface::class));
+        $patreonApiService = new PatreonApiService($patreonClient, $this->createStubPublic(PatreonApiServiceLoggingInterface::class));
 
         $method = new ReflectionMethod($patreonApiService, 'getAllPages');
 
         /** @var PatreonPagedResponse $result */
-        $result = $method->invoke($patreonApiService, $apiClient, 'campaigns/1/members?include=currently_entitled_tiers');
+        $result = $method->invoke($patreonApiService, 'access-token', 'campaigns/1/members?include=currently_entitled_tiers');
 
         return $result;
     }

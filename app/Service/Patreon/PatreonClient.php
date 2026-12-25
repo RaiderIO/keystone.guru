@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Service\Patreon;
+
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\GuzzleException;
+use GuzzleHttp\RequestOptions;
+use Psr\Http\Message\ResponseInterface;
+
+/**
+ * Sends the requests to Patreon. A request never throws and never outlasts `keystoneguru.patreon.timeout`; one that
+ * got no answer in time returns false.
+ */
+class PatreonClient
+{
+    /** What Patreon's own PHP library sends; Patreon can refuse a request for its User-Agent. */
+    private const string USER_AGENT = 'Patreon-PHP, version 1.0.0, platform %s-%s';
+
+    public function __construct(private readonly Client $client)
+    {
+    }
+
+    /**
+     * @param string $path The path and query below the API's root, already encoded.
+     *
+     * @return mixed The decoded answer, null when it is not JSON, the raw body for an error status, false for no answer
+     */
+    public function get(string $accessToken, string $path): mixed
+    {
+        $response = $this->send('GET', sprintf('%s%s', config('keystoneguru.patreon.api_url'), $path), [
+            'Authorization' => sprintf('Bearer %s', $accessToken),
+        ]);
+
+        if ($response === null) {
+            return false;
+        }
+
+        $body = (string)$response->getBody();
+
+        return $response->getStatusCode() >= 400 ? $body : json_decode($body, true);
+    }
+
+    /**
+     * @return mixed The decoded answer whatever its status, null when it is not JSON, false for no answer
+     */
+    public function getTokensFromCode(string $code, string $redirectUrl): mixed
+    {
+        return $this->requestTokens([
+            'grant_type'   => 'authorization_code',
+            'code'         => $code,
+            'redirect_uri' => $redirectUrl,
+        ]);
+    }
+
+    /**
+     * @return mixed The decoded answer whatever its status, null when it is not JSON, false for no answer
+     */
+    public function getTokensFromRefreshToken(string $refreshToken): mixed
+    {
+        return $this->requestTokens([
+            'grant_type'    => 'refresh_token',
+            'refresh_token' => $refreshToken,
+        ]);
+    }
+
+    /**
+     * @param array<string, string> $params
+     */
+    private function requestTokens(array $params): mixed
+    {
+        $response = $this->send('POST', config('keystoneguru.patreon.oauth.token_url'), [], [
+            RequestOptions::FORM_PARAMS => [
+                ...$params,
+                'client_id'     => config('keystoneguru.patreon.oauth.client_id'),
+                'client_secret' => config('keystoneguru.patreon.oauth.secret'),
+            ],
+        ]);
+
+        return $response === null ? false : json_decode((string)$response->getBody(), true);
+    }
+
+    /**
+     * @param array<string, string> $headers
+     * @param array<string, mixed>  $options
+     */
+    private function send(string $method, string $url, array $headers, array $options = []): ?ResponseInterface
+    {
+        try {
+            return $this->client->request($method, $url, [
+                ...$options,
+                RequestOptions::HEADERS         => [...$headers, 'User-Agent' => sprintf(self::USER_AGENT, php_uname('s'), php_uname('r'))],
+                RequestOptions::CONNECT_TIMEOUT => config('keystoneguru.patreon.connect_timeout'),
+                RequestOptions::TIMEOUT         => config('keystoneguru.patreon.timeout'),
+                RequestOptions::ALLOW_REDIRECTS => false,
+                RequestOptions::HTTP_ERRORS     => false,
+            ]);
+        } catch (GuzzleException) {
+            return null;
+        }
+    }
+}

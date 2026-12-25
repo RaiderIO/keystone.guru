@@ -13,8 +13,8 @@ use App\Service\Patreon\Logging\PatreonApiServiceLoggingInterface;
 use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
 use App\Service\Patreon\PatreonApiService;
 use App\Service\Patreon\PatreonApiServiceInterface;
+use App\Service\Patreon\PatreonClient;
 use App\Service\Patreon\PatreonService;
-use Patreon\API;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -741,7 +741,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
      * @param array<string, mixed>|null        $identityResponse          The identity response, one carrying the memberships when null
      * @param bool                             $identityResponseIsNull    Whether getIdentity() returns null instead
      * @param Throwable|null                   $identityException         Thrown by getIdentity() instead of returning, when set
-     * @param bool                             $identityResponseIsFromApi Whether the API client answers with $identityResponse and the real getIdentity() handles it
+     * @param bool                             $identityResponseIsFromApi Whether the client answers with $identityResponse and the real getIdentity() handles it
      * @param bool                             $benefitsLoad              Whether the campaign's benefits load
      * @param bool                             $tiersLoad                 Whether the campaign's tiers load
      */
@@ -806,14 +806,13 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
      */
     private function createPatreonApiServiceWithRealGetIdentity(?array $apiResponse): PatreonApiService&Stub
     {
-        $apiClient = $this->createStubPublic(API::class);
-        $apiClient->method('get_data')->willReturn($apiResponse);
+        $patreonClient = $this->createStubPublic(PatreonClient::class);
+        $patreonClient->method('get')->willReturn($apiResponse);
 
         $patreonApiService = $this->getStubBuilderPublic(PatreonApiService::class)
-            ->setConstructorArgs([$this->createStubPublic(PatreonApiServiceLoggingInterface::class)])
-            ->onlyMethods(['getAccessTokenFromCode', 'getApiClient'])
+            ->setConstructorArgs([$patreonClient, $this->createStubPublic(PatreonApiServiceLoggingInterface::class)])
+            ->onlyMethods(['getAccessTokenFromCode'])
             ->getStub();
-        $patreonApiService->method('getApiClient')->willReturn($apiClient);
 
         return $patreonApiService;
     }

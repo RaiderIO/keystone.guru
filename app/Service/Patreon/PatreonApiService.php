@@ -4,16 +4,16 @@ namespace App\Service\Patreon;
 
 use App\Service\Patreon\Dtos\PatreonPagedResponse;
 use App\Service\Patreon\Logging\PatreonApiServiceLoggingInterface;
-use Patreon\API;
-use Patreon\OAuth;
 
 class PatreonApiService implements PatreonApiServiceInterface
 {
     /** Stands in for the errors of an answer with an error status that names none. */
     private const array UNNAMED_ERRORS = [['detail' => 'Patreon answered with an error status or not at all']];
 
-    public function __construct(private readonly PatreonApiServiceLoggingInterface $log)
-    {
+    public function __construct(
+        private readonly PatreonClient                     $patreonClient,
+        private readonly PatreonApiServiceLoggingInterface $log,
+    ) {
     }
 
     /**
@@ -25,8 +25,8 @@ class PatreonApiService implements PatreonApiServiceInterface
         $identityResponse = null;
 
         try {
-            $identityResponse = $this->decodeResponse($this->request(
-                $this->getApiClient($accessToken),
+            $identityResponse = $this->decodeResponse($this->patreonClient->get(
+                $accessToken,
                 sprintf(
                     'identity?include=memberships,memberships.campaign,memberships.currently_entitled_tiers' .
                     '&%s=email,first_name,full_name,image_url,last_name,thumb_url,url,vanity,is_email_verified' .
@@ -70,7 +70,7 @@ class PatreonApiService implements PatreonApiServiceInterface
             $this->log->getCampaignTiersAndBenefitsStart();
 
             $result = $this->getAllPages(
-                $this->getApiClient($accessToken),
+                $accessToken,
                 sprintf(
                     'campaigns/%d?include=tiers,tiers.benefits&%s=title',
                     config('keystoneguru.patreon.campaign_id'),
@@ -95,7 +95,7 @@ class PatreonApiService implements PatreonApiServiceInterface
         try {
             $this->log->getCampaignMembersStart();
             $result = $this->getAllPages(
-                $this->getApiClient($accessToken),
+                $accessToken,
                 sprintf(
                     // patron_status / last_charge_status are unused by the sync, but a pledge that has not
                     // settled yet reports no entitled tiers - which is indistinguishable from "unsubscribed"
@@ -117,7 +117,7 @@ class PatreonApiService implements PatreonApiServiceInterface
      */
     public function getAccessTokenFromRefreshToken(string $refreshToken): array
     {
-        return $this->decodeResponse($this->getOAuthClient()->refresh_token($refreshToken, ''));
+        return $this->decodeResponse($this->patreonClient->getTokensFromRefreshToken($refreshToken));
     }
 
     /**
@@ -125,20 +125,7 @@ class PatreonApiService implements PatreonApiServiceInterface
      */
     public function getAccessTokenFromCode(string $code, string $redirectUrl): array
     {
-        return $this->decodeResponse($this->getOAuthClient()->get_tokens($code, $redirectUrl));
-    }
-
-    protected function getOAuthClient(): OAuth
-    {
-        $client_id     = config('keystoneguru.patreon.oauth.client_id');
-        $client_secret = config('keystoneguru.patreon.oauth.secret');
-
-        return new OAuth($client_id, $client_secret);
-    }
-
-    protected function getApiClient(string $accessToken): API
-    {
-        return new API($accessToken);
+        return $this->decodeResponse($this->patreonClient->getTokensFromCode($code, $redirectUrl));
     }
 
     /**
@@ -147,7 +134,7 @@ class PatreonApiService implements PatreonApiServiceInterface
      * A page that fails - an undecodable body, or one carrying `errors` - stops the walk; the result is
      * then marked truncated and given an `errors` key.
      */
-    private function getAllPages(API $apiClient, string $suffix): PatreonPagedResponse
+    private function getAllPages(string $accessToken, string $suffix): PatreonPagedResponse
     {
         $resultData     = [];
         $resultIncluded = [];
@@ -162,10 +149,12 @@ class PatreonApiService implements PatreonApiServiceInterface
         $count = 0;
         do {
             $this->log->getAllPagesPageNr(count: $count);
-            $pageResult       = $this->request($apiClient, $next);
+            $pageResult       = $this->patreonClient->get($accessToken, $next);
             $originalResponse = $pageResult;
-            // Insane workaround if you get a 4xx error it won't do json_decode
-            if (is_string($pageResult)) {
+            if ($pageResult === false) {
+                $requestFailed = true;
+            } elseif (is_string($pageResult)) {
+                // The raw body of an error status
                 $requestFailed = true;
                 $pageResult    = json_decode($pageResult, true);
                 if (is_array($pageResult)) {
@@ -178,7 +167,7 @@ class PatreonApiService implements PatreonApiServiceInterface
             if (!is_array($pageResult)) {
                 $next      = null;
                 $truncated = true;
-                $errors[]  = ['detail' => sprintf('Page %d of "%s" could not be decoded', $count, $suffix)];
+                $errors[]  = ['detail' => sprintf($originalResponse === false ? 'Page %d of "%s" got no answer' : 'Page %d of "%s" could not be decoded', $count, $suffix)];
                 $this->log->getAllPagesUnknownResponse(responseType: get_debug_type($originalResponse), responseLength: is_string($originalResponse) ? strlen($originalResponse) : 0);
             } elseif (!isset($pageResult['errors'])) {
                 $requestResult = $pageResult;
@@ -237,22 +226,8 @@ class PatreonApiService implements PatreonApiServiceInterface
     }
 
     /**
-     * Sends the request to Patreon every time; the library on its own repeats an answer it already has.
-     */
-    private function request(API $apiClient, string $suffix): mixed
-    {
-        API::$request_cache = [];
-
-        try {
-            return $apiClient->get_data($suffix);
-        } finally {
-            API::$request_cache = [];
-        }
-    }
-
-    /**
-     * Patreon's answer as an array that carries `errors` when the request failed. For an error status the library
-     * hands over the raw body, and for a request that got no answer null or false.
+     * Patreon's answer as an array that carries `errors` when the request failed. For an error status the client
+     * hands over the raw body, for a request that got no answer false and for one that is not JSON null.
      *
      * @return array<string, mixed>
      */
