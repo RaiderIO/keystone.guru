@@ -105,6 +105,23 @@ final class DuplicateSpellDetectorTest extends PublicTestCase
     }
 
     #[Test]
+    public function detect_givenSameDamageAndAnotherAbsorb_returnsACandidateThatDiffersInDescription(): void
+    {
+        // Arrange - Spiny Shield, whose absorb is scaled by another multiplier than its damage
+        $getValues = static fn(string $absorb): array => [['kind' => 'healing', 'text' => $absorb], ['kind' => 'damage', 'text' => '4,849']];
+
+        // Act
+        $groups = $this->detect([
+            $this->makeCast(['description_values' => $getValues('500,090'), 'damage_multiplier' => 96980, 'healing_multiplier' => 50009]),
+            $this->makeEffect(['description_values' => $getValues('4,849'), 'damage_multiplier' => 96980]),
+        ]);
+
+        // Assert
+        $this->assertCandidate($groups);
+        $this->assertSame([self::EFFECT_ID => [DuplicateSpellDifference::Description]], $groups->firstOrFail()->suggestion?->differencesBySpellId);
+    }
+
+    #[Test]
     public function detect_givenDurationTheCastDescribes_returnsTheEffectToHide(): void
     {
         // Act
