@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Laratrust\Role;
+use App\Models\Npc\Npc;
 use App\Models\Npc\NpcAggressiveness;
 use App\Models\Spell\Spell;
 use Auth;
@@ -23,7 +24,11 @@ class NpcFormRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id'                => 'required',
+            'id' => [
+                'required',
+                'integer',
+                Rule::unique(Npc::class, 'id')->ignore($this->isSaveAsNew() ? null : $this->route('npc')),
+            ],
             'name'              => 'required',
             'game_version_id'   => ['required', 'integer', 'exists:game_versions,id'],
             'dungeon_ids'       => ['required', 'array', 'min:1'],
@@ -46,7 +51,34 @@ class NpcFormRequest extends FormRequest
             // On the list and not on 'spells.*', which would run one query per spell
             'spells'   => ['array', Rule::exists(Spell::class, 'id')],
             'spells.*' => 'integer',
+            // The spells the form was opened with, comma separated
+            'original_spells' => ['nullable', 'string', 'regex:/^\d+(,\d+)*$/'],
         ];
+    }
+
+    /**
+     * Whether an edited NPC is to be saved as a new one, leaving the edited NPC as it was.
+     */
+    public function isSaveAsNew(): bool
+    {
+        return $this->input('submit', 'submit') !== 'Submit';
+    }
+
+    /**
+     * The spells the admin deselected, or null when the form did not say which spells it was opened with.
+     *
+     * @return array<int, int>|null
+     */
+    public function getRemovedSpellIds(): ?array
+    {
+        $validated = $this->validated();
+        if (!array_key_exists('original_spells', $validated)) {
+            return null;
+        }
+
+        $originalSpellIds = array_filter(explode(',', $validated['original_spells'] ?? ''));
+
+        return array_values(array_map(intval(...), array_diff($originalSpellIds, $validated['spells'] ?? [])));
     }
 
     /**

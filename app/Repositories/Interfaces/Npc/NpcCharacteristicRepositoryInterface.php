@@ -19,4 +19,11 @@ use Illuminate\Support\Collection;
  */
 interface NpcCharacteristicRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * Re-point every characteristic row from one NPC id to another. A characteristic the new id already has keeps its
+     * row there, and the old id's row goes.
+     *
+     * @return int The number of rows updated
+     */
+    public function updateNpcId(int $oldNpcId, int $newNpcId): int;
 }

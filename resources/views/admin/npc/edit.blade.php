@@ -176,6 +176,8 @@ $gameVersionsSelect = $allGameVersions
     <div class="mb-3">
         {{ html()->label(__('view_admin.npc.edit.spells'), 'spells[]') }}
         @php($selectedSpells = isset($npc) ? $npc->spells(false)->get()->pluck(['id'])->toArray() : [])
+        {{-- Lets the save tell a deselected spell from one that a combat log added after this page was opened --}}
+        <input type="hidden" name="original_spells" value="{{ implode(',', $selectedSpells) }}">
         <!--suppress HtmlFormInputWithoutLabel -->
         <select class="form-select selectpicker" name="spells[]" multiple="multiple"
                 data-live-search="true" data-selected-text-format="count > 1"

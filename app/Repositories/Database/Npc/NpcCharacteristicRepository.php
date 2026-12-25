@@ -12,4 +12,18 @@ class NpcCharacteristicRepository extends DatabaseRepository implements NpcChara
     {
         parent::__construct(NpcCharacteristic::class);
     }
+
+    public function updateNpcId(int $oldNpcId, int $newNpcId): int
+    {
+        if ($oldNpcId === $newNpcId) {
+            return 0;
+        }
+
+        NpcCharacteristic::query()
+            ->where('npc_id', $oldNpcId)
+            ->whereIn('characteristic_id', NpcCharacteristic::query()->where('npc_id', $newNpcId)->pluck('characteristic_id'))
+            ->delete();
+
+        return NpcCharacteristic::query()->where('npc_id', $oldNpcId)->update(['npc_id' => $newNpcId]);
+    }
 }

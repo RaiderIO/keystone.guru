@@ -219,26 +219,30 @@ class DetectStaleCombatLogDataCommand extends Command
                     ->flip()
                     ->all();
 
-                $staleIds = [];
-
                 foreach ($chunk as $npcCharacteristic) {
                     $key = sprintf('%d_%d', $npcCharacteristic->npc_id, $npcCharacteristic->characteristic_id);
-                    if (!array_key_exists($key, $freshKeys)) {
-                        $staleIds[] = $npcCharacteristic->getKey();
-                        $removedCount++;
-
-                        $this->activityEventService->recordNpcCharacteristicRemoved(
-                            $npcCharacteristic->npc_id,
-                            $npcCharacteristic->characteristic_id,
-                            Carbon::parse($cutoff),
-                        );
+                    if (array_key_exists($key, $freshKeys)) {
+                        continue;
                     }
-                }
 
-                if (!empty($staleIds)) {
-                    // toBase() drops to the plain query builder for this bulk delete, skipping Eloquent's
-                    // caching builder layer.
-                    NpcCharacteristic::query()->whereIn('id', $staleIds)->toBase()->delete();
+                    // An admin changing the NPC's id since the chunk was read moves the row and its observations to
+                    // the new id, about which nothing was judged here
+                    $deletedCount = NpcCharacteristic::query()
+                        ->whereKey($npcCharacteristic->getKey())
+                        ->where('npc_id', $npcCharacteristic->npc_id)
+                        ->toBase()
+                        ->delete();
+                    if ($deletedCount === 0) {
+                        continue;
+                    }
+
+                    $removedCount++;
+
+                    $this->activityEventService->recordNpcCharacteristicRemoved(
+                        $npcCharacteristic->npc_id,
+                        $npcCharacteristic->characteristic_id,
+                        Carbon::parse($cutoff),
+                    );
                 }
             });
 

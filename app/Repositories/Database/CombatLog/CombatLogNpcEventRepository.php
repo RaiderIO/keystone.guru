@@ -18,6 +18,11 @@ class CombatLogNpcEventRepository extends DatabaseRepository implements CombatLo
         parent::__construct(CombatLogNpcEvent::class);
     }
 
+    public function updateNpcId(int $oldNpcId, int $newNpcId): int
+    {
+        return CombatLogNpcEvent::query()->where('npc_id', $oldNpcId)->update(['npc_id' => $newNpcId]);
+    }
+
     public function getLatestByNpcId(int $npcId, Collection $hiddenSpellIds, int $limit, ?GameVersion $gameVersion = null): Collection
     {
         return $this->rejectHiddenSpellEvents(CombatLogNpcEvent::query(), $hiddenSpellIds)

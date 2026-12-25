@@ -21,6 +21,13 @@ use Illuminate\Support\Collection;
 interface CombatLogNpcEventRepositoryInterface extends BaseRepositoryInterface
 {
     /**
+     * Re-point every event from one NPC id to another.
+     *
+     * @return int The number of rows updated
+     */
+    public function updateNpcId(int $oldNpcId, int $newNpcId): int;
+
+    /**
      * The most recent events for a single NPC, excluding any event pointing at a hidden spell.
      *
      * @param  Collection<int, int>               $hiddenSpellIds

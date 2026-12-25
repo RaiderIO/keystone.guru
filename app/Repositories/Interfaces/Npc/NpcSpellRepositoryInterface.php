@@ -34,4 +34,12 @@ interface NpcSpellRepositoryInterface extends BaseRepositoryInterface
      * @return int                                           The number of rows inserted
      */
     public function insertOrIgnore(array $rows): int;
+
+    /**
+     * Re-point every spell row from one NPC id to another. A spell the new id already has keeps its row there, and
+     * the old id's row goes.
+     *
+     * @return int The number of rows updated
+     */
+    public function updateNpcId(int $oldNpcId, int $newNpcId): int;
 }
