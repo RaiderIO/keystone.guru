@@ -9,8 +9,9 @@ use Tests\Attributes\SlowTest;
 /**
  * Holds what the tests of a run used against the budget of one test, and counts the tests per tier.
  *
- * Only a test the branch adds or changes is held to it. Queries decide, because their number does not depend on the
- * machine; hosted runners differ about 2x in speed, so the time limit is far above what a slow one can cause.
+ * Only a test the branch adds is held to the limit; one it changes gets a warning. Queries decide, because their number
+ * does not depend on the machine; hosted runners differ about 2x in speed, so the time limit is far above what a slow
+ * one can cause.
  */
 final readonly class BudgetReport
 {
@@ -64,7 +65,8 @@ TEXT;
     }
 
     /**
-     * The heaviest data set of every test method that fails the job once the limits are enforced.
+     * The heaviest data set of every test method that fails the job once the limits are enforced: only of added ones. A
+     * changed one can be heavy for years, and whoever fixes its comment would pay for that.
      *
      * @return array<int, TestUsage>
      */
@@ -72,7 +74,9 @@ TEXT;
     {
         return array_values(array_filter(
             $this->overBudget,
-            fn(TestUsage $usage): bool => ($usage->queries > self::QUERY_LIMIT || $usage->seconds > self::SECONDS_LIMIT) && !$this->overBudgetFiles->contains($usage->file, $this->changedTests ?? new ChangedTests([])),
+            fn(TestUsage $usage): bool => $this->changedTests?->isAdded($usage) === true
+                && ($usage->queries > self::QUERY_LIMIT || $usage->seconds > self::SECONDS_LIMIT)
+                && !$this->overBudgetFiles->contains($usage->file, $this->changedTests),
         ));
     }
 

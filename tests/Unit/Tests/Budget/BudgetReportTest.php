@@ -85,11 +85,23 @@ final class BudgetReportTest extends TestCase
     }
 
     #[Test]
-    public function log_givenAChangedTestInAListedFile_warns(): void
+    public function log_givenAChangedTestOverTheLimit_onlyWarns(): void
+    {
+        // Act
+        $report = $this->report([$this->usage(queries: 5000)], ['light' => ChangedTests::CHANGED]);
+
+        // Assert
+        $this->assertFalse($report->failed());
+        $this->assertStringStartsWith('::warning file=tests/Feature/FooTest.php,title=Heavy test::BudgetFixture::light made 5,000 ', $report->log());
+        $this->assertStringNotContainsString('What to do', $report->log());
+    }
+
+    #[Test]
+    public function log_givenAnAddedTestInAListedFile_warns(): void
     {
         // Arrange
         $usage   = $this->usage(queries: 5000);
-        $renamed = new ChangedTests([self::FILE => ['light' => ChangedTests::CHANGED]], [self::FILE => 'tests/Feature/OldTest.php']);
+        $renamed = new ChangedTests([self::FILE => ['light' => ChangedTests::ADDED]], [self::FILE => 'tests/Feature/OldTest.php']);
 
         // Act
         $listed        = $this->report([$usage], list: self::FILE);
