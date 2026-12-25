@@ -2,9 +2,13 @@
 
 namespace App\Service\Patreon;
 
+use App\Service\Patreon\Logging\PatreonApiServiceLoggingInterface;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\GuzzleException;
+use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\RequestOptions;
+use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
 
 /**
@@ -16,8 +20,10 @@ class PatreonClient
     /** What Patreon's own PHP library sends, like the Accept header; Patreon can refuse a request for its User-Agent. */
     private const string USER_AGENT = 'Patreon-PHP, version 1.0.0, platform %s-%s';
 
-    public function __construct(private readonly Client $client)
-    {
+    public function __construct(
+        private readonly Client                            $client,
+        private readonly PatreonApiServiceLoggingInterface $log,
+    ) {
     }
 
     /**
@@ -102,7 +108,15 @@ class PatreonClient
                 RequestOptions::ALLOW_REDIRECTS => false,
                 RequestOptions::HTTP_ERRORS     => false,
             ]);
-        } catch (GuzzleException) {
+        } catch (GuzzleException|InvalidArgumentException $e) {
+            $context = $e instanceof ConnectException || $e instanceof RequestException ? $e->getHandlerContext() : [];
+            // Never the exception's own message: it can quote the request, and with it a token
+            $this->log->sendNoAnswer(
+                exceptionClass: $e::class,
+                errorNumber: $context['errno'] ?? null,
+                errorText: $context['error'] ?? null,
+            );
+
             return null;
         }
     }

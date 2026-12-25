@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\App\Service\Patreon;
 
+use App\Service\Patreon\Logging\PatreonApiServiceLoggingInterface;
 use App\Service\Patreon\PatreonClient;
 use Closure;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
@@ -12,7 +14,9 @@ use GuzzleHttp\RequestOptions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\MockObject\Stub;
 use Psr\Http\Message\RequestInterface;
+use Tests\Fixtures\LoggingFixtures;
 use Tests\Fixtures\Traits\StallsHttpConnections;
 use Tests\TestCases\PublicTestCase;
 
@@ -23,6 +27,16 @@ final class PatreonClientTest extends PublicTestCase
 
     /** @var array<int, array{request: RequestInterface, options: array<string, mixed>}> */
     private array $sent = [];
+
+    private PatreonApiServiceLoggingInterface&Stub $log;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->log = $this->createStubPublic(PatreonApiServiceLoggingInterface::class);
+    }
 
     /**
      * @param Closure(PatreonClient): mixed $act
@@ -38,15 +52,21 @@ final class PatreonClientTest extends PublicTestCase
             'keystoneguru.patreon.oauth.token_url' => $url,
             'keystoneguru.patreon.timeout'         => 0.3,
         ]);
+        $events    = LoggingFixtures::recordEvents($this->log);
         $startedAt = microtime(true);
 
         // Act
-        $result = $act(new PatreonClient(new Client()));
+        $result = $act(new PatreonClient(new Client(), $this->log));
 
         // Assert
         $this->assertFalse($result);
         $this->assertLessThan(2, microtime(true) - $startedAt);
         $this->assertSame(1, $this->countStalledConnections(), 'A request that got no answer must not be repeated.');
+        $this->assertSame(['sendNoAnswer'], $events->names());
+        $context = $events->context('sendNoAnswer');
+        $this->assertSame(ConnectException::class, $context['exceptionClass']);
+        $this->assertSame(CURLE_OPERATION_TIMEDOUT, $context['errorNumber']);
+        $this->assertStringContainsString('timed out', $context['errorText']);
     }
 
     /**
@@ -178,6 +198,6 @@ final class PatreonClientTest extends PublicTestCase
             return $response;
         }, array_values($responses));
 
-        return new PatreonClient(new Client(['handler' => HandlerStack::create(new MockHandler($answers))]));
+        return new PatreonClient(new Client(['handler' => HandlerStack::create(new MockHandler($answers))]), $this->log);
     }
 }
