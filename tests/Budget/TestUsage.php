@@ -11,6 +11,7 @@ final readonly class TestUsage
 {
     /**
      * @param class-string $class
+     * @param int          $runs  How many runs these numbers are the lowest of
      */
     public function __construct(
         public string $class,
@@ -20,6 +21,8 @@ final readonly class TestUsage
         public string $tier,
         public int    $queries,
         public float  $seconds,
+        public bool   $hasPassed,
+        public int    $runs = 1,
     ) {
     }
 
@@ -39,23 +42,25 @@ final readonly class TestUsage
     }
 
     /**
-     * The usages, each at the lowest of what it used here and in the reruns.
+     * The usages, each at the lowest of what it used here and in the rerun. A test that did not pass there may have
+     * stopped halfway, so its numbers say nothing.
      *
      * @param  array<int, self> $usages
-     * @param  array<int, self> $reruns
+     * @param  array<int, self> $rerun
      * @return array<int, self>
      */
-    public static function lowest(array $usages, array $reruns): array
+    public static function lowest(array $usages, array $rerun): array
     {
-        $rerunByName = array_column($reruns, null, 'name');
+        $rerunByName = array_column(array_filter($rerun, static fn(self $usage): bool => $usage->hasPassed), null, 'name');
 
         return array_map(static function (self $usage) use ($rerunByName): self {
-            $rerun = $rerunByName[$usage->name] ?? $usage;
+            $rerun = $rerunByName[$usage->name] ?? null;
 
-            return new self(...[
+            return $rerun === null ? $usage : new self(...[
                 ...get_object_vars($usage),
                 'queries' => min($usage->queries, $rerun->queries),
                 'seconds' => min($usage->seconds, $rerun->seconds),
+                'runs'    => $usage->runs + 1,
             ]);
         }, $usages);
     }

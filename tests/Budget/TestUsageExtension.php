@@ -22,6 +22,7 @@ final class TestUsageExtension implements Extension
             return;
         }
 
-        $facade->registerSubscribers(new TestStartedSubscriber(), new TestFinishedSubscriber(new TestUsageRecorder($directory)));
+        $recorder = new TestUsageRecorder($directory);
+        $facade->registerSubscribers(new TestStartedSubscriber(), new TestPassedSubscriber($recorder), new TestFinishedSubscriber($recorder));
     }
 }

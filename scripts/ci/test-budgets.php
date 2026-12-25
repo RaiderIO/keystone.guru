@@ -73,6 +73,10 @@ for ($run = 1; $run <= RERUNS && $report->overLimit() !== []; $run++) {
         ...array_values(array_unique(array_column($overLimit, 'file'))),
     ], RERUN_TIMEOUT_SECONDS);
 
+    if (!$rerun->hasFinished) {
+        break;
+    }
+
     $usages = TestUsage::lowest($usages, $rerun->usages);
     $report = new BudgetReport($usages, $changedTests, $overBudgetFiles, $addedToList, $isEnforced);
 }

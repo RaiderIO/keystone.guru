@@ -19,7 +19,7 @@ final class TestUsageExtensionTest extends TestCase
      * PHPUnit turns an exception in an extension into a warning, so a recorder that broke would go unnoticed in CI.
      */
     #[Test]
-    public function bootstrap_givenAUsageDirectory_recordsTheTierAndTheQueriesOfEveryTest(): void
+    public function bootstrap_givenAUsageDirectory_recordsWhatEveryTestUsedAndWhetherItPassed(): void
     {
         // Arrange
         $directory = sprintf('%s/test-usage-%s', sys_get_temp_dir(), bin2hex(random_bytes(8)));
@@ -36,8 +36,8 @@ final class TestUsageExtensionTest extends TestCase
             // Assert
             $usages = TestUsage::readFrom($directory);
             $this->assertSame(
-                [['light', Tier::LIGHT, 0], ['light', Tier::LIGHT, 0], ['full', Tier::FULL, 2]],
-                array_map(static fn(TestUsage $usage): array => [$usage->method, $usage->tier, $usage->queries], $usages),
+                [['light', Tier::LIGHT, 0, true], ['light', Tier::LIGHT, 0, true], ['full', Tier::FULL, 2, true], ['fails', Tier::LIGHT, 0, false]],
+                array_map(static fn(TestUsage $usage): array => [$usage->method, $usage->tier, $usage->queries, $usage->hasPassed], $usages),
                 $process->getOutput(),
             );
             $this->assertSame(BudgetFixture::class, $usages[0]->class);

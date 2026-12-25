@@ -10,10 +10,20 @@ use Tests\Tier\Tier;
 /**
  * A test in a process of its own (#[RunInSeparateProcess]) is recorded without its queries: they are counted over there.
  */
-final readonly class TestUsageRecorder
+final class TestUsageRecorder
 {
-    public function __construct(private string $directory)
+    private bool $hasPassed = false;
+
+    public function __construct(private readonly string $directory)
     {
+    }
+
+    /**
+     * PHPUnit reports a pass just before the end of the test, and nothing of the kind for any other outcome.
+     */
+    public function pass(): void
+    {
+        $this->hasPassed = true;
     }
 
     public function finish(TestMethod $test): void
@@ -26,7 +36,9 @@ final readonly class TestUsageRecorder
             Tier::fromGroups(new Groups()->groups($test->className(), $test->methodName())),
             UsageCounter::queries(),
             round(UsageCounter::seconds(), 3),
+            $this->hasPassed,
         );
+        $this->hasPassed = false;
 
         if (!is_dir($this->directory)) {
             mkdir($this->directory, recursive: true);

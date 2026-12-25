@@ -26,7 +26,7 @@ final readonly class BudgetReport
     private const int MAX_WARNINGS = 10;
 
     private const string ADVICE = <<<'TEXT'
-The numbers are the lowest of several runs. What to do, in this order:
+What to do, in this order:
 1. Create less: the few rows the assertion reads, a small dungeon and not a random one, many rows with one insert([...]).
 2. If the queries come from the code under test (a query inside a loop), fix them there.
 3. If the test has to be this heavy, say why on the test: #[SlowTest('<reason>')] (Tests\Attributes\SlowTest).
@@ -89,7 +89,7 @@ TEXT;
         $level     = $this->isEnforced ? 'error' : 'warning';
         $overLimit = $this->overLimit();
         $lines     = [
-            ...array_map(static fn(TestUsage $usage): string => sprintf('::%s file=%s,title=Test over its limit::%s', $level, $usage->file, self::describe($usage)), $overLimit),
+            ...array_map(static fn(TestUsage $usage): string => sprintf('::%s file=%s,title=Test over its limit::%s', $level, $usage->file, self::describeOverLimit($usage)), $overLimit),
             ...array_map(static fn(TestUsage $usage): string => sprintf('::warning file=%s,title=Heavy test::%s', $usage->file, self::describe($usage)), $this->warnings()),
         ];
         if ($overLimit !== []) {
@@ -122,12 +122,12 @@ TEXT;
         $overLimit = $this->overLimit();
         if ($overLimit !== []) {
             $heading = $this->isEnforced ? '**Over the limit, this fails the job**' : '**Over the limit, a warning for now: this will fail the job later**';
-            $lines   = [...$lines, '', $heading, '', ...array_map(self::listItem(...), $overLimit), '', '```', self::ADVICE, '```'];
+            $lines   = [...$lines, '', $heading, '', ...array_map(static fn(TestUsage $usage): string => sprintf('- %s', self::describeOverLimit($usage)), $overLimit), '', '```', self::ADVICE, '```'];
         }
 
         $warnings = $this->warnings();
         if ($warnings !== []) {
-            $lines = [...$lines, '', 'Heavy tests this pull request adds or changes. They do not fail the job:', '', ...array_map(self::listItem(...), $warnings)];
+            $lines = [...$lines, '', 'Heavy tests this pull request adds or changes. They do not fail the job:', '', ...array_map(static fn(TestUsage $usage): string => sprintf('- %s', self::describe($usage)), $warnings)];
         }
 
         return sprintf("%s\n", implode("\n", $lines));
@@ -187,9 +187,11 @@ TEXT;
         return sprintf('%s %s.', substr($usage->name, (int)strrpos($usage->class, '\\') + 1), implode(' and ', $measured));
     }
 
-    private static function listItem(TestUsage $usage): string
+    private static function describeOverLimit(TestUsage $usage): string
     {
-        return sprintf('- %s', self::describe($usage));
+        return sprintf('%s %s', self::describe($usage), $usage->runs > 1
+            ? sprintf('These are the lowest numbers of %d runs.', $usage->runs)
+            : 'This is one run: running it again gave no result, because the test did not pass or PHPUnit did not finish.');
     }
 
     /**

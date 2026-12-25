@@ -40,14 +40,15 @@ final class BudgetReportTest extends TestCase
     public static function log_givenAnAddedTest_failsOnlyOverTheLimit_dataProvider(): array
     {
         $annotation = '::%s file=tests/Feature/FooTest.php,title=%s::BudgetFixture::light %s.';
+        $lowest     = ' These are the lowest numbers of 4 runs.';
 
         return [
             'within both budgets'       => [BudgetReport::QUERY_BUDGET, BudgetReport::SECONDS_BUDGET, false, ''],
             'over the query budget'     => [BudgetReport::QUERY_BUDGET + 1, 0.1, false, sprintf($annotation, 'warning', 'Heavy test', 'made 201 database queries (the limit is 400, aim for 200 or less)')],
             'at the query limit'        => [BudgetReport::QUERY_LIMIT, 0.1, false, sprintf($annotation, 'warning', 'Heavy test', 'made 400 database queries (the limit is 400, aim for 200 or less)')],
-            'over the query limit'      => [1812, 0.1, true, sprintf($annotation, 'error', 'Test over its limit', 'made 1,812 database queries (the limit is 400, aim for 200 or less)')],
+            'over the query limit'      => [1812, 0.1, true, sprintf($annotation, 'error', 'Test over its limit', 'made 1,812 database queries (the limit is 400, aim for 200 or less)') . $lowest],
             'slow, as on a slow runner' => [3, 13.0, false, sprintf($annotation, 'warning', 'Heavy test', 'took 13.0 s (the limit is 30 s, aim for 2 s or less)')],
-            'far over the time limit'   => [3, 31.0, true, sprintf($annotation, 'error', 'Test over its limit', 'took 31.0 s (the limit is 30 s, aim for 2 s or less)')],
+            'far over the time limit'   => [3, 31.0, true, sprintf($annotation, 'error', 'Test over its limit', 'took 31.0 s (the limit is 30 s, aim for 2 s or less)') . $lowest],
         ];
     }
 
@@ -196,8 +197,8 @@ final class BudgetReportTest extends TestCase
         return new BudgetReport($usages, new ChangedTests([self::FILE => $changes]), new OverBudgetFiles($list), isEnforced: $isEnforced);
     }
 
-    private function usage(int $queries = 0, float $seconds = 0.1, string $method = 'light', string $dataSet = '', string $tier = Tier::LIGHT): TestUsage
+    private function usage(int $queries = 0, float $seconds = 0.1, string $method = 'light', string $dataSet = '', string $tier = Tier::LIGHT, int $runs = 4): TestUsage
     {
-        return new TestUsage(BudgetFixture::class, $method, sprintf('%s::%s%s', BudgetFixture::class, $method, $dataSet), self::FILE, $tier, $queries, $seconds);
+        return new TestUsage(BudgetFixture::class, $method, sprintf('%s::%s%s', BudgetFixture::class, $method, $dataSet), self::FILE, $tier, $queries, $seconds, hasPassed: true, runs: $runs);
     }
 }

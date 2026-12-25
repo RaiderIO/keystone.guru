@@ -5,6 +5,7 @@ namespace Tests\Unit\Tests\Budget;
 use Illuminate\Filesystem\Filesystem;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Process\Process;
 use Tests\Budget\OverBudgetFiles;
 use Tests\Budget\TestUsage;
@@ -75,6 +76,7 @@ final class TestBudgetsScriptTest extends TestCase
         $this->assertSame(1, $process->getExitCode(), $process->getOutput());
         $this->assertStringContainsString('::error file=tests/Unit/NewTest.php,', $process->getOutput());
         $this->assertStringContainsString('made 800 database queries', $process->getOutput());
+        $this->assertStringContainsString('the lowest numbers of 4 runs', $process->getOutput());
         $this->assertStringContainsString("| Added by this pull request | 0 | 1 |\n| Whole suite | 0 | 1 |\n", $process->getOutput());
     }
 
@@ -96,6 +98,27 @@ final class TestBudgetsScriptTest extends TestCase
         $this->assertStringContainsString('::warning file=tests/Unit/NewTest.php,title=Test over its limit::', $process->getOutput());
         $this->assertStringContainsString('Remove tests/Unit/OldTest.php from the list', $process->getOutput());
         $this->assertStringNotContainsString('::error', $process->getOutput());
+    }
+
+    #[Test]
+    #[TestWith([false, 1])]
+    #[TestWith([true, 255])]
+    public function script_givenRerunsWithoutAResult_keepsTheFirstNumberAndSaysSo(bool $hasPassed, int $exitCode): void
+    {
+        // Arrange
+        $this->write('tests/Unit/NewTest.php', sprintf(self::TEST_CLASS, 'NewTest', ''));
+        $this->git(['add', '.']);
+        $this->recordUsage('tests/Unit/NewTest.php', queries: 5000);
+        $this->replacePhpunit('tests/Unit/NewTest.php', [10, 10, 10], $hasPassed, $exitCode);
+
+        // Act
+        $process = $this->runScript(['--changed-since=HEAD']);
+
+        // Assert
+        $this->assertSame(1, $process->getExitCode(), $process->getOutput());
+        $this->assertStringContainsString('made 5,000 database queries', $process->getOutput());
+        $this->assertStringContainsString('running it again gave no result', $process->getOutput());
+        $this->assertStringNotContainsString('lowest numbers', $process->getOutput());
     }
 
     #[Test]
@@ -169,9 +192,9 @@ final class TestBudgetsScriptTest extends TestCase
         $this->write('usage/1.jsonl', $this->usageLine($file, $queries));
     }
 
-    private function usageLine(string $file, int $queries): string
+    private function usageLine(string $file, int $queries, bool $hasPassed = true): string
     {
-        $usage = new TestUsage(BudgetFixture::class, 'light', sprintf('%s::light', BudgetFixture::class), $file, Tier::FULL, $queries, 0.1);
+        $usage = new TestUsage(BudgetFixture::class, 'light', sprintf('%s::light', BudgetFixture::class), $file, Tier::FULL, $queries, 0.1, $hasPassed);
 
         return sprintf("%s\n", $usage->toJson());
     }
@@ -181,18 +204,19 @@ final class TestBudgetsScriptTest extends TestCase
      *
      * @param array<int, int> $queriesPerRun
      */
-    private function replacePhpunit(string $file, array $queriesPerRun): void
+    private function replacePhpunit(string $file, array $queriesPerRun, bool $hasPassed = true, int $exitCode = 0): void
     {
         foreach ($queriesPerRun as $run => $queries) {
-            $this->write(sprintf('runs/%d.jsonl', $run), $this->usageLine($file, $queries));
+            $this->write(sprintf('runs/%d.jsonl', $run), $this->usageLine($file, $queries, $hasPassed));
         }
-        $this->write('vendor/bin/phpunit', <<<'PHP'
+        $this->write('vendor/bin/phpunit', sprintf(<<<'PHP'
 <?php
 mkdir(getenv('TEST_USAGE_DIR'));
 if (array_slice($argv, 1) === ['--filter=/::(light)\b/', 'tests/Unit/NewTest.php']) {
     rename(glob('runs/*')[0], getenv('TEST_USAGE_DIR') . '/1.jsonl');
 }
-PHP);
+exit(%d);
+PHP, $exitCode));
     }
 
     /**

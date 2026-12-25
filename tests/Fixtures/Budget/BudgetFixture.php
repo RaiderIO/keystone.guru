@@ -33,6 +33,12 @@ final class BudgetFixture extends TestCase
         $this->addToAssertionCount(1);
     }
 
+    #[Test]
+    public function fails(): void
+    {
+        $this->fail('On purpose');
+    }
+
     #[SlowTest('Compares the whole mapping')]
     public function statesAReason(): void
     {

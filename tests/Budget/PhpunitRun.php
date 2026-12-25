@@ -11,10 +11,13 @@ use Symfony\Component\Process\Process;
  */
 final readonly class PhpunitRun
 {
+    /** All tests passed, a test failed, a test errored. PHP itself ends with 255 on a fatal error. */
+    private const array EXIT_CODES_OF_A_FINISHED_RUN = [0, 1, 2];
+
     /**
      * @param array<int, TestUsage> $usages
      */
-    private function __construct(public array $usages, public int $exitCode)
+    private function __construct(public array $usages, public int $exitCode, public bool $hasFinished)
     {
     }
 
@@ -27,9 +30,11 @@ final readonly class PhpunitRun
         $process   = new Process([PHP_BINARY, 'vendor/bin/phpunit', ...$arguments], $root, [TestUsageExtension::DIRECTORY_VARIABLE => $directory], timeout: $timeout);
 
         try {
-            $exitCode = $process->run($onOutput);
+            $exitCode    = $process->run($onOutput);
+            $hasFinished = in_array($exitCode, self::EXIT_CODES_OF_A_FINISHED_RUN, true);
         } catch (ProcessTimedOutException) {
-            $exitCode = 1;
+            $exitCode    = 1;
+            $hasFinished = false;
         }
 
         $usages = TestUsage::readFrom($directory);
@@ -38,6 +43,6 @@ final readonly class PhpunitRun
             rmdir($directory);
         }
 
-        return new self($usages, $exitCode);
+        return new self($usages, $exitCode, $hasFinished);
     }
 }
