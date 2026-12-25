@@ -47,6 +47,7 @@ use App\Http\Controllers\Ajax\AjaxBrushlineController;
 use App\Http\Controllers\Ajax\AjaxDungeonFloorSwitchMarkerController;
 use App\Http\Controllers\Ajax\AjaxDungeonRouteCollectionController;
 use App\Http\Controllers\Ajax\AjaxDungeonRouteController;
+use App\Http\Controllers\Ajax\AjaxDuplicateSpellController;
 use App\Http\Controllers\Ajax\AjaxDungeonRouteSearchController;
 use App\Http\Controllers\Ajax\AjaxDungeonStartController;
 use App\Http\Controllers\Ajax\AjaxDungeonTransportController;
@@ -814,6 +815,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::post('/thumbnail/{dungeonroute}/refresh', [AjaxDungeonRouteController::class, 'refreshThumbnail']);
 
                 Route::put('/spell/{spell}', [AjaxSpellController::class, 'update']);
+                Route::put('/duplicate-spells', [AjaxDuplicateSpellController::class, 'update'])->name('ajax.admin.duplicatespells.update');
 
                 Route::prefix('mappingVersion/{mappingVersion}')->scopeBindings()->group(static function () {
                     Route::patch('/', [AjaxMappingVersionController::class, 'store']);

@@ -136,6 +136,15 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
         return $hidden;
     }
 
+    public function setVisibilityByAdmin(Collection $spellIds, bool $hiddenOnMap): void
+    {
+        Spell::query()->whereIn('id', $spellIds)->update([
+            'hidden_on_map'              => $hiddenOnMap,
+            'visibility_set_by_admin_at' => now(),
+            'duplicate_of_spell_id'      => null,
+        ]);
+    }
+
     public function getCharacteristicSpellsForCategory(string $category, ?MappingVersion $mappingVersion): Collection
     {
         return Spell::query()

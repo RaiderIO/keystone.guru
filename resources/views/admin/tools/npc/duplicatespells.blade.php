@@ -46,22 +46,20 @@ use Illuminate\Support\Collection;
             }).on('click', '.duplicate_spell_save', function () {
                 let $button = $(this).prop('disabled', true);
                 let $group = $button.closest('.duplicate_spell_group');
-                let requests = $group.find('.duplicate_spell').map(function () {
-                    return $.ajax({
-                        type: 'PUT',
-                        url: `/ajax/admin/spell/${$(this).data('id')}`,
-                        data: {
-                            hidden_on_map: $(this).is(':checked') ? 0 : 1
-                        },
-                        dataType: 'json'
-                    });
-                }).get();
+                let getIds = (selector) => $group.find(selector).map((index, element) => $(element).data('id')).get();
 
-                $.when(...requests).done(function () {
+                $.ajax({
+                    type: 'PUT',
+                    url: '/ajax/admin/duplicate-spells',
+                    data: {
+                        shown: getIds('.duplicate_spell:checked'),
+                        hidden: getIds('.duplicate_spell:not(:checked)')
+                    }
+                }).done(function () {
                     showSuccessNotification(lang.get('js.toggle_spell_visibility_success'));
                     $group.remove();
-                }).fail(function () {
-                    showErrorNotification(lang.get('js.toggle_spell_visibility_error'));
+                }).fail(function (xhr) {
+                    showErrorNotification(xhr.responseJSON?.errors?.hidden?.[0] ?? lang.get('js.toggle_spell_visibility_error'));
                     $button.prop('disabled', false);
                 });
             });
@@ -122,10 +120,18 @@ use Illuminate\Support\Collection;
                         <tr>
                             <td class="text-nowrap">
                                 <input type="checkbox" class="form-check-input duplicate_spell me-2" checked
-                                       id="duplicate_spell_{{ $spell->id }}" data-id="{{ $spell->id }}">
+                                       id="duplicate_spell_{{ $spell->id }}" data-id="{{ $spell->id }}"
+                                       @disabled(isset($group->lastOfNpcIds[$spell->id]))>
                                 <label for="duplicate_spell_{{ $spell->id }}">{{ $spell->id }}</label>
                                 <a href="{{ Spell::getWowheadLink($spell->game_version_id, $spell->id, $group->name) }}"
                                    target="_blank" rel="noopener">{{ $group->name }}</a>
+                                @isset($group->lastOfNpcIds[$spell->id])
+                                    <small class="text-muted d-block text-wrap">
+                                        {{ trans_choice('view_admin.tools.npc.duplicatespells.last_of_npc', count($group->lastOfNpcIds[$spell->id]), [
+                                            'npcs' => collect($group->lastOfNpcIds[$spell->id])->map(fn(int $npcId): string => __($npcNamesById->get($npcId, $npcId)))->implode(', '),
+                                        ]) }}
+                                    </small>
+                                @endisset
                             </td>
                             <td>{{ SpellSchool::maskToTranslatedString($spell->schools_mask) }}</td>
                             <td>{{ __($spell->dispel_type) }}</td>

@@ -48,6 +48,7 @@ final class DuplicateSpellDetectorTest extends PublicTestCase
 
         // Assert
         $this->assertCandidate($groups);
+        $this->assertSame([self::EFFECT_ID => [self::OTHER_NPC_ID]], $groups->firstOrFail()->lastOfNpcIds);
     }
 
     #[Test]

@@ -31,6 +31,23 @@ interface DuplicateSpellServiceInterface
     public function hideDuplicates(Collection $groups): int;
 
     /**
+     * The NPCs that would have no visible spell of a name any more, once these spells are shown and hidden.
+     *
+     * @param  Collection<int, int> $shownSpellIds
+     * @param  Collection<int, int> $hiddenSpellIds
+     * @return array<int, int>
+     */
+    public function getNpcIdsLeftWithout(Collection $shownSpellIds, Collection $hiddenSpellIds): array;
+
+    /**
+     * Shows and hides spells for every NPC as an admin chose, which nothing else changes afterwards.
+     *
+     * @param Collection<int, int> $shownSpellIds
+     * @param Collection<int, int> $hiddenSpellIds
+     */
+    public function saveChoice(Collection $shownSpellIds, Collection $hiddenSpellIds): void;
+
+    /**
      * How many groups and missing spells wait for an admin. Cached, since every page an admin opens shows it.
      */
     public function getCandidateCount(): int;

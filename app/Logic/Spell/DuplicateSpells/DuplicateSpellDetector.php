@@ -45,7 +45,8 @@ class DuplicateSpellDetector
                 }
 
                 $keptIdByHiddenId = $this->getKeptIdByHiddenId($doubled, $npcIds);
-                $undecidedSpells  = $this->getDoubledSpells($sameName->diffKeys($keptIdByHiddenId), $npcIds, true);
+                $visibleSpells    = $sameName->diffKeys($keptIdByHiddenId);
+                $undecidedSpells  = $this->getDoubledSpells($visibleSpells, $npcIds, true);
 
                 return new DuplicateSpellGroup(
                     trim($namesBySpellId[$doubled->firstOrFail()->id]),
@@ -53,6 +54,7 @@ class DuplicateSpellDetector
                     array_intersect_key($npcIds, $doubled->all()),
                     $keptIdByHiddenId,
                     $undecidedSpells->sortKeys(),
+                    $this->getLastOfNpcIds($undecidedSpells, array_intersect_key($npcIds, $visibleSpells->all())),
                 );
             })
             ->filter()
@@ -120,6 +122,21 @@ class DuplicateSpellDetector
         }
 
         return $sameName->only($doubledIds);
+    }
+
+    /**
+     * @param  Collection<int, Spell>      $undecidedSpells
+     * @param  array<int, array<int, int>> $npcIdsBySpellId The NPCs of every visible spell of the name
+     * @return array<int, array<int, int>>
+     */
+    private function getLastOfNpcIds(Collection $undecidedSpells, array $npcIdsBySpellId): array
+    {
+        $spellCountByNpcId = array_count_values(array_merge(...array_values($npcIdsBySpellId)));
+
+        return array_filter($undecidedSpells->map(static fn(Spell $spell): array => array_values(array_filter(
+            $npcIdsBySpellId[$spell->id],
+            static fn(int $npcId): bool => $spellCountByNpcId[$npcId] === 1,
+        )))->all());
     }
 
     /**

@@ -710,6 +710,8 @@ return [
                 'num_to_hide' => '{0}|{1} :count more spell can be hidden without a choice: run npc:hideduplicatespells and commit the seeder change.|[2,*] :count more spells can be hidden without a choice: run npc:hideduplicatespells and commit the seeder change.',
                 'missing_header'      => 'Missing on an NPC',
                 'missing_description' => 'These spells were hidden as a duplicate, but the NPCs below no longer have a visible spell with that name.',
+                'last_of_npc'         => 'Cannot be hidden: :npcs has no other spell with this name.|Cannot be hidden: :npcs have no other spell with this name.',
+                'npc_left_without'    => 'NPC :npcs would have no spell with this name left.',
                 'show_again'          => 'Show again',
                 'none'        => 'Nothing to choose: no NPC has two visible spells with the same name.',
                 'spell'       => 'Spell',

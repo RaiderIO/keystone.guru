@@ -82,6 +82,36 @@ class DuplicateSpellService implements DuplicateSpellServiceInterface
         return $hidden;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public function getNpcIdsLeftWithout(Collection $shownSpellIds, Collection $hiddenSpellIds): array
+    {
+        $hiddenSpells  = $this->spellRepository->findAllById($hiddenSpellIds)->keyBy('id');
+        $visibleSpells = $this->spellRepository->getVisibleWithNpc()
+            ->union($this->spellRepository->findAllById($shownSpellIds)->keyBy('id'))
+            ->forget($hiddenSpellIds->all());
+
+        $npcIds = $this->duplicateSpellDetector->detectMissing(
+            $hiddenSpells,
+            $visibleSpells,
+            $this->getNamesBySpellId($hiddenSpells) + $this->getNamesBySpellId($visibleSpells),
+            $this->npcSpellRepository->getNpcIdsBySpellId(),
+        );
+
+        return array_values(array_unique(array_merge(...$npcIds)));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function saveChoice(Collection $shownSpellIds, Collection $hiddenSpellIds): void
+    {
+        $this->spellRepository->setVisibilityByAdmin($shownSpellIds, false);
+        $this->spellRepository->setVisibilityByAdmin($hiddenSpellIds, true);
+        $this->forgetCandidateCount();
+    }
+
     public function getCandidateCount(): int
     {
         return $this->candidateCount ??= (int)$this->cacheService->remember(

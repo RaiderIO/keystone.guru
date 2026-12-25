@@ -95,6 +95,13 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
     public function hideAsDuplicate(array $keptIdByHiddenId): int;
 
     /**
+     * Shows or hides the spells and records that an admin chose it.
+     *
+     * @param Collection<int, int> $spellIds
+     */
+    public function setVisibilityByAdmin(Collection $spellIds, bool $hiddenOnMap): void;
+
+    /**
      * The non-PVP spells of the given category that carry a characteristic, with the relations the class
      * compendium renders. Restricted to the mapping version's game version when one is given.
      *

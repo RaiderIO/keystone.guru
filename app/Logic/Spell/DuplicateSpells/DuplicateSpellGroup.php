@@ -16,6 +16,8 @@ readonly class DuplicateSpellGroup
      * @param array<int, int>             $keptIdByHiddenId The spells that can be hidden, with the spell that says the same
      * @param Collection<int, Spell>      $undecidedSpells  Keyed by spell id: still doubled on an NPC after hiding those, and
      *                                                      not all of them set by an admin
+     * @param array<int, array<int, int>>     $lastOfNpcIds     The NPCs that have the undecided spell and no other visible one
+     *                                                          of the name, for the spells that have such NPCs
      */
     public function __construct(
         public string     $name,
@@ -23,6 +25,7 @@ readonly class DuplicateSpellGroup
         public array      $npcIdsBySpellId,
         public array      $keptIdByHiddenId,
         public Collection $undecidedSpells,
+        public array      $lastOfNpcIds,
     ) {
     }
 
