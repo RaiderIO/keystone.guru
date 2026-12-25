@@ -7,6 +7,10 @@ name: PHP Coverage
 # This is also the only workflow that runs the Nightly group (DungeonDataSeederTest,
 # MapTilesExistenceTest); every php-tests.yml shard excludes it. A red test fails this job: the
 # run step sets pipefail, so PHPUnit's exit code survives the tee into the summary.
+#
+# A red nightly run is reported in one GitHub issue (scripts/ci/nightly/), which the first green night
+# closes. An on-demand run writes the same report to its summary only. A report that fails turns the run
+# red, also when the suite was green.
 on:
   schedule:
     - cron: '0 3 * * *'
@@ -64,12 +68,21 @@ jobs:
             --configuration phpunit.coverage.xml \
             --coverage-text \
             --coverage-clover=coverage.xml \
+            --log-junit phpunit-junit.xml \
             --extension 'Tests\Ci\TestImpactMapExtension' \
             | tee phpunit-output.txt
           echo "## Test Coverage" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           grep -A 5 "Summary:" phpunit-output.txt >> $GITHUB_STEP_SUMMARY || true
           echo '```' >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload the test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phpunit-junit
+          path: phpunit-junit.xml
+          if-no-files-found: ignore
 
       - name: Upload coverage report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -99,3 +112,87 @@ jobs:
           name: test-impact-map
           path: test-impact-map.json
           if-no-files-found: error
+
+  # Runs the failing tests alone on commits since the last green night. It executes application code, so it
+  # gets no token that can write.
+  bisect:
+    needs: php-coverage
+    if: failure()
+    runs-on: ubuntu-26.04
+    # The hard cap on what naming a culprit costs. The bisection itself stops starting new steps after 12 minutes.
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+
+    steps:
+      - name: Checkout for local actions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Plan the bisection
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/nightly/report.mjs plan --run "$GITHUB_RUN_ID" --output "$RUNNER_TEMP/plan.json"
+
+      - name: Start services
+        if: steps.plan.outputs.bisect == 'true'
+        run: scripts/ci/compose-up.sh
+
+      - name: Common PHP/Laravel setup
+        if: steps.plan.outputs.bisect == 'true'
+        uses: ./.github/actions/php-ci-setup
+        with:
+          coverage: 'none'
+
+      - name: Bisect the failing tests
+        if: steps.plan.outputs.bisect == 'true'
+        run: |
+          node scripts/ci/nightly/bisect.mjs --plan "$RUNNER_TEMP/plan.json" \
+            --output "$RUNNER_TEMP/verdicts.json" --minutes 12
+
+      - name: Upload the verdicts
+        if: steps.plan.outputs.bisect == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-verdicts
+          path: ${{ runner.temp }}/verdicts.json
+          if-no-files-found: error
+
+  # The only job that can write an issue. It reads results and never runs a test or application code.
+  report:
+    needs: [php-coverage, bisect]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      issues: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONCLUSION: ${{ needs.php-coverage.result }}
+          DRY_RUN: ${{ github.event_name != 'schedule' }}
+        run: node scripts/ci/nightly/report.mjs report --run "$GITHUB_RUN_ID" --conclusion "$CONCLUSION" --dry-run "$DRY_RUN"

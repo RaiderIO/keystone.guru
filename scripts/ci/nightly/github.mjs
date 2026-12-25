@@ -1,0 +1,162 @@
+import {execFileSync} from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {parseJunit} from './junit.mjs';
+
+export const COVERAGE_WORKFLOW = 'php-coverage.yml';
+export const COVERAGE_JOB = 'php-coverage';
+const PR_WORKFLOW = 'php-tests.yml';
+const JUNIT_ARTIFACT = 'phpunit-junit';
+const VERDICTS_ARTIFACT = 'nightly-verdicts';
+const READ_ATTEMPTS = 3;
+
+/**
+ * @typedef {{sha: string, pr: ?number, headSha: ?string}} Commit
+ * @typedef {{id: number, sha: string, createdAt: string, url: string}} Run
+ */
+
+/**
+ * Everything goes through `gh` with an argument array, never through a shell.
+ */
+function gh(args, input) {
+    return execFileSync('gh', args, {encoding: 'utf8', input, maxBuffer: 256 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe']});
+}
+
+export function createGithub(repository, execute = gh) {
+    const root = `repos/${repository}`;
+
+    const read = endpoint => {
+        for (let attempt = 1; ; attempt++) {
+            try {
+                return JSON.parse(execute(['api', `${root}/${endpoint}`]));
+            } catch (error) {
+                if (attempt === READ_ATTEMPTS) {
+                    throw error;
+                }
+            }
+        }
+    };
+    const write = (method, endpoint, body) => JSON.parse(
+        execute(['api', '--method', method, `${root}/${endpoint}`, '--input', '-'], JSON.stringify(body)),
+    );
+    const jobsOf = runId => read(`actions/runs/${Number(runId)}/jobs?per_page=100`).jobs;
+    const toRun = run => ({id: run.id, sha: run.head_sha, createdAt: run.created_at, url: run.html_url});
+    const artifactsOf = runId => read(`actions/runs/${Number(runId)}/artifacts?per_page=100`).artifacts;
+    const hasArtifact = (runId, name) => artifactsOf(runId).some(artifact => artifact.name === name);
+    const download = (runId, name) => {
+        const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'nightly-'));
+        try {
+            execute(['run', 'download', String(runId), '--repo', repository, '--name', name, '--dir', directory]);
+
+            return fs.readdirSync(directory).map(file => fs.readFileSync(path.join(directory, file), 'utf8'));
+        } finally {
+            fs.rmSync(directory, {recursive: true, force: true});
+        }
+    };
+    const junitOf = runId => parseJunit(download(runId, JUNIT_ARTIFACT).join('\n'));
+    const nightlyRuns = () => read(`actions/workflows/${COVERAGE_WORKFLOW}/runs?event=schedule&branch=master&per_page=100`).workflow_runs;
+
+    return {
+        run: runId => toRun(read(`actions/runs/${Number(runId)}`)),
+
+        /**
+         * The newest nightly run on master before `run` whose suite passed. A run that is red only because its
+         * report failed still counts as green.
+         *
+         * @returns {?Run}
+         */
+        lastGreenRun: run => {
+            const green = nightlyRuns().find(candidate => candidate.id !== run.id
+                && candidate.created_at < run.createdAt
+                && candidate.status === 'completed'
+                && (candidate.conclusion === 'success'
+                    || (candidate.conclusion === 'failure'
+                        && jobsOf(candidate.id).some(job => job.name === COVERAGE_JOB && job.conclusion === 'success'))));
+
+            return green === undefined ? null : toRun(green);
+        },
+
+        newerNightlyRunExists: run => nightlyRuns().some(candidate => candidate.created_at > run.createdAt),
+
+        /**
+         * The step the coverage job stopped in, null when it cannot be told.
+         *
+         * @returns {?string}
+         */
+        failedStep: runId => jobsOf(runId)
+            .find(job => job.name === COVERAGE_JOB)?.steps
+            .find(step => !['success', 'skipped', null].includes(step.conclusion))?.name ?? null,
+
+        /**
+         * The commits after `base` up to and including `head`, oldest first.
+         *
+         * @returns {{base: string, commits: string[], total: number}}
+         */
+        commitsBetween: (base, head) => {
+            const comparison = read(`compare/${base}...${head}?per_page=100`);
+            const commits = comparison.commits.map(commit => commit.sha);
+            for (let page = 2; commits.length < comparison.total_commits && page <= 5; page++) {
+                commits.push(...read(`compare/${base}...${head}?per_page=100&page=${page}`).commits.map(commit => commit.sha));
+            }
+
+            return {base: comparison.merge_base_commit.sha, commits, total: comparison.total_commits};
+        },
+
+        /**
+         * @returns {Commit}
+         */
+        commit: sha => {
+            const pullRequest = read(`commits/${sha}/pulls`).find(candidate => candidate.merge_commit_sha === sha);
+
+            return {sha, pr: pullRequest?.number ?? null, headSha: pullRequest?.head.sha ?? null};
+        },
+
+        /**
+         * What the last `php-tests` run of a pull request's head commit ran: an empty map when it selected no
+         * test, null when that cannot be told (no finished run, expired results).
+         *
+         * @returns {?Map<string, string>}
+         */
+        pullRequestResults: headSha => {
+            const run = read(`actions/workflows/${PR_WORKFLOW}/runs?head_sha=${headSha}&per_page=20`).workflow_runs
+                .find(candidate => ['success', 'failure'].includes(candidate.conclusion));
+            if (run === undefined) {
+                return null;
+            }
+
+            const artifact = artifactsOf(run.id)
+                .find(candidate => candidate.name === JUNIT_ARTIFACT);
+            if (artifact === undefined) {
+                return run.conclusion === 'success' ? new Map() : null;
+            }
+
+            return artifact.expired ? null : junitOf(run.id);
+        },
+
+        /**
+         * The results of the nightly run itself, null when it ended before PHPUnit wrote them.
+         *
+         * @returns {?Map<string, string>}
+         */
+        nightlyResults: runId => hasArtifact(runId, JUNIT_ARTIFACT) ? junitOf(runId) : null,
+
+        /**
+         * What the bisection job found, null when it did not run or did not finish.
+         *
+         * @returns {?Object<string, import('./bisect.mjs').Verdict>}
+         */
+        nightlyVerdicts: runId => hasArtifact(runId, VERDICTS_ARTIFACT)
+            ? JSON.parse(download(runId, VERDICTS_ARTIFACT).join(''))
+            : null,
+
+        // Anybody can open an issue with the marker in it; only the workflow token posts as this account.
+        reportIssues: marker => read('issues?creator=github-actions%5Bbot%5D&state=all&sort=created&direction=desc&per_page=100')
+            .filter(issue => issue.pull_request === undefined && (issue.body ?? '').includes(marker))
+            .map(issue => ({number: issue.number, state: issue.state, body: issue.body})),
+
+        createIssue: issue => write('POST', 'issues', issue).number,
+        updateIssue: (number, changes) => write('PATCH', `issues/${number}`, changes),
+        comment: (number, body) => write('POST', `issues/${number}/comments`, {body}),
+    };
+}
