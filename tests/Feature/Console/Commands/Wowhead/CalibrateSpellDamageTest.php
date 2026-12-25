@@ -72,6 +72,36 @@ final class CalibrateSpellDamageTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function handle_givenAbsorbThatScalesDifferentlyFromTheDamage_returnsSuccessAfterStoringBothMultipliers(): void
+    {
+        // Arrange
+        $this->createSpell(self::SPELL_TO_CALIBRATE);
+        Spell::query()->findOrFail(self::SPELL_TO_CALIBRATE)->update([
+            'description_format' => 'Absorbs %1$s damage and inflicts %2$s Nature damage.',
+            'description_values' => [
+                ['kind' => SpellDescriptionValueKind::Healing->value, 'text' => '', 'coefficient' => 100],
+                ['kind' => SpellDescriptionValueKind::Damage->value, 'text' => '', 'coefficient' => 0.5],
+            ],
+        ]);
+
+        try {
+            $wowheadService = $this->createStubPublic(WowheadServiceInterface::class);
+            $wowheadService->method('getSpellTooltipText')->willReturn('Absorbs 500090 damage and inflicts 4849 Nature damage.');
+            $this->app->instance(WowheadServiceInterface::class, $wowheadService);
+
+            // Act
+            $this->artisan('wowhead:calibratespelldamage', ['--spellId' => [self::SPELL_TO_CALIBRATE]])->assertExitCode(0);
+
+            // Assert
+            $spell = Spell::query()->findOrFail(self::SPELL_TO_CALIBRATE);
+            $this->assertSame(96980.0, $spell->damage_multiplier);
+            $this->assertSame(50009.0, $spell->healing_multiplier);
+        } finally {
+            Spell::query()->whereKey([self::SPELL_TO_CALIBRATE])->delete();
+        }
+    }
+
     private function createSpell(int $id): void
     {
         Spell::create([

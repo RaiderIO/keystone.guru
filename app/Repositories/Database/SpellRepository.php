@@ -55,12 +55,15 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
             ->whereNotNull('description_format')
             ->when($spellIds !== null, static fn(Builder $query) => $query->whereKey($spellIds))
             ->orderBy('id')
-            ->get(['id', 'description_format', 'description_values', 'damage_multiplier']);
+            ->get(['id', 'description_format', 'description_values', 'damage_multiplier', 'healing_multiplier']);
     }
 
-    public function updateDamageMultiplier(int $spellId, float $damageMultiplier): void
+    public function updateDamageMultiplier(int $spellId, float $damageMultiplier, ?float $healingMultiplier = null): void
     {
-        Spell::query()->whereKey($spellId)->update(['damage_multiplier' => $damageMultiplier]);
+        Spell::query()->whereKey($spellId)->update([
+            'damage_multiplier'  => $damageMultiplier,
+            'healing_multiplier' => $healingMultiplier,
+        ]);
     }
 
     /**
