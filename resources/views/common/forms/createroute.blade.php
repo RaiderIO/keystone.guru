@@ -29,6 +29,7 @@ $defaultSelectedAffixes = old('affixes') ?? [];
 $dungeonroute    ??= null;
 $dungeonSelectId = sprintf('%sdungeon_id_select', $idPrefix);
 $collapseId      = sprintf('%sadvanced_collapse', $idPrefix);
+$routeSeason     = $dungeonroute?->getSeasonWithAffixGroups();
 ?>
 
 @include('common.general.inline', ['path' => 'common/forms/createroute', 'options' => [
@@ -36,6 +37,7 @@ $collapseId      = sprintf('%sadvanced_collapse', $idPrefix);
     'dungeonSelector' => sprintf('#%s', $dungeonSelectId),
     'currentSeason' => $currentSeason,
     'nextSeason' => $nextSeason,
+    'routeSeason' => $routeSeason?->only(['key_level_min', 'key_level_max']),
     'keyLevelMinDefault' => config('keystoneguru.keystone.levels.default_min'),
     'keyLevelMaxDefault' => config('keystoneguru.keystone.levels.default_max'),
     'levelFrom' => $dungeonroute?->level_min ?? $routeKeyLevelFrom,

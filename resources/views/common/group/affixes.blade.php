@@ -39,7 +39,13 @@ $inputName       ??= $id;
 $seasonalIndexId ??= 'seasonal_index';
 $presetsId       = sprintf('%s_presets', $id);
 
-$allAffixGroupsWithSeasons = $allAffixGroups
+// An existing route stays in its own season, also when its dungeon is part of a newer one
+$routeSeason      = isset($dungeonroute) ? $dungeonroute->getSeasonWithAffixGroups() : null;
+$routeAffixGroups = $routeSeason?->affixGroups
+    ->filter(static fn(AffixGroup $affixGroup): bool => $affixGroup->hasAffix(Affix::AFFIX_TEEMING) === (bool)$dungeonroute->teeming)
+    ->values();
+
+$allAffixGroupsWithSeasons = $routeAffixGroups ?? $allAffixGroups
     ->merge($currentSeason->affixGroups)
     ->merge($nextSeason !== null ? $nextSeason->affixGroups : collect());
 ?>
@@ -54,6 +60,7 @@ $allAffixGroupsWithSeasons = $allAffixGroups
     'currentAffixes'        => $currentAffixes,
     'currentSeason'         => $currentSeason,
     'nextSeason'            => $nextSeason,
+    'routeAffixGroups'      => $routeAffixGroups?->map(static fn(AffixGroup $affixGroup): array => $affixGroup->only(['id', 'seasonal_index'])),
     'seasonalIndexSelector' => sprintf('#%s', $seasonalIndexId),
     'presetsSelector'       => sprintf('#%s .presets', $presetsId),
 ]])
@@ -62,18 +69,24 @@ $allAffixGroupsWithSeasons = $allAffixGroups
 <div class="mb-3">
     {{ html()->multiselect(sprintf('%s[]', $inputName), $allAffixGroupsWithSeasons->pluck('id', 'id'))->id($id)->class('form-control affixselect d-none') }}
     <div id="{{ $id }}_list_custom" class="affix_list col-lg-12">
-        @if($nextSeason !== null)
-            @foreach($nextSeason->affixGroups as $affixGroup)
-                @include('common.group.affixrow', ['affixGroup' => $affixGroup, 'season' => $nextSeason, 'expansionKey' => $nextSeason->expansion->key])
+        @if($routeAffixGroups !== null)
+            @foreach($routeAffixGroups as $affixGroup)
+                @include('common.group.affixrow', ['affixGroup' => $affixGroup, 'season' => $routeSeason, 'expansionKey' => $routeSeason->expansion->key])
+            @endforeach
+        @else
+            @if($nextSeason !== null)
+                @foreach($nextSeason->affixGroups as $affixGroup)
+                    @include('common.group.affixrow', ['affixGroup' => $affixGroup, 'season' => $nextSeason, 'expansionKey' => $nextSeason->expansion->key])
+                @endforeach
+            @endif
+
+            @foreach($expansionsData as $expansionData)
+                @php($expansionSeason = $expansionData->getExpansionSeason())
+                @foreach($expansionSeason->getAffixGroups()->getAllAffixGroups() as $affixGroup)
+                    @include('common.group.affixrow', ['affixGroup' => $affixGroup, 'season' => $expansionSeason->getSeason(), 'expansionKey' => $expansionData->getExpansion()->key])
+                @endforeach
             @endforeach
         @endif
-
-        @foreach($expansionsData as $expansionData)
-            @php($expansionSeason = $expansionData->getExpansionSeason())
-            @foreach($expansionSeason->getAffixGroups()->getAllAffixGroups() as $affixGroup)
-                @include('common.group.affixrow', ['affixGroup' => $affixGroup, 'season' => $expansionSeason->getSeason(), 'expansionKey' => $expansionData->getExpansion()->key])
-            @endforeach
-        @endforeach
     </div>
 </div>
 

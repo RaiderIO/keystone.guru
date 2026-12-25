@@ -59,7 +59,7 @@ class UpdateRouteSettingsTool extends McpTool
             'description'                => $schema->string()->max(1000),
             'level_min'                  => $schema->integer()->min(1),
             'level_max'                  => $schema->integer()->min(1),
-            'affix_group_ids'            => $schema->array()->items($schema->integer())->description('Affix group ids of the current season, replacing the current ones.'),
+            'affix_group_ids'            => $schema->array()->items($schema->integer())->description('Affix group ids of the route\'s season, replacing the current ones.'),
             'faction'                    => $schema->string()->enum([Faction::FACTION_UNSPECIFIED, Faction::FACTION_ALLIANCE, Faction::FACTION_HORDE]),
             'seasonal_index'             => $schema->integer()->min(0)->description('Which seasonal rotation of the dungeon the route is for, where it has one.'),
             'attribute_ids'              => $schema->array()->items($schema->integer())->description('Route attribute ids, replacing the current ones; [] clears them.'),

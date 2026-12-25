@@ -2,15 +2,21 @@
 
 namespace Tests\Feature\View;
 
+use App\Models\Affix;
+use App\Models\AffixGroup\AffixGroup;
 use App\Models\Dungeon;
 use App\Models\DungeonDifficulty;
+use App\Models\DungeonKey;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\DungeonRoute\DungeonRouteAffixGroup;
 use App\Models\Laratrust\Role;
+use App\Models\Season;
 use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use Dom\Element;
 use Dom\HTMLDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
@@ -133,6 +139,116 @@ final class DungeonRouteEditSettingsSelectorsTest extends PublicTestCase
             $team?->delete();
             $owner?->delete();
         }
+    }
+
+    #[Test]
+    #[DataProvider('ownSeasonDataProvider')]
+    public function edit_givenRouteOfASeasonBeforeTheDungeonsNewest_offersTheAffixGroupsAndKeyLevelsOfItsOwn(int $seasonId, bool $teeming): void
+    {
+        // Arrange
+        $season        = Season::with('affixGroups')->findOrFail($seasonId);
+        $affixGroupIds = array_values($season->affixGroups
+            ->filter(static fn(AffixGroup $affixGroup): bool => $affixGroup->hasAffix(Affix::AFFIX_TEEMING) === $teeming)
+            ->pluck('id')
+            ->all());
+        $this->assertNotEmpty($affixGroupIds);
+        $dungeonRoute = $this->createRouteForSettings(['season_id' => $seasonId, 'teeming' => $teeming]);
+        DungeonRouteAffixGroup::create(['dungeon_route_id' => $dungeonRoute->id, 'affix_group_id' => $affixGroupIds[0]]);
+
+        try {
+            // Act
+            $content = $this->getEditPage($dungeonRoute);
+
+            // Assert
+            $this->assertSame($affixGroupIds, $this->findOfferedAffixGroupIds($content));
+            $affixOptions = $this->findInlineOptions($content, 'common/group/affixes');
+            $this->assertSame($affixGroupIds, array_column($affixOptions['routeAffixGroups'], 'id'));
+            $this->assertSame([$affixGroupIds[0]], $affixOptions['defaultSelected']);
+            $this->assertSame(
+                ['key_level_min' => $season->key_level_min, 'key_level_max' => $season->key_level_max],
+                $this->findInlineOptions($content, 'common/forms/createroute')['routeSeason'],
+            );
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{0: int, 1: bool}> Season id, and whether the route has teeming.
+     */
+    public static function ownSeasonDataProvider(): array
+    {
+        return [
+            'season with other key levels'          => [Season::SEASON_DF_S1, false],
+            'season with teeming, route without it' => [Season::SEASON_BFA_S4, false],
+            'season with teeming, route with it'    => [Season::SEASON_BFA_S4, true],
+        ];
+    }
+
+    #[Test]
+    public function edit_givenRouteWithoutSeason_leavesTheAffixGroupsToItsDungeon(): void
+    {
+        // Arrange
+        $dungeonRoute = $this->createRouteForSettings(['season_id' => null]);
+
+        try {
+            // Act
+            $content = $this->getEditPage($dungeonRoute);
+
+            // Assert
+            $affixOptions = $this->findInlineOptions($content, 'common/group/affixes');
+            $this->assertNull($affixOptions['routeAffixGroups']);
+            $this->assertNull($this->findInlineOptions($content, 'common/forms/createroute')['routeSeason']);
+            $currentIds = array_column($affixOptions['currentSeason']['affix_groups'], 'id');
+            $this->assertNotEmpty($currentIds);
+            $this->assertSame([], array_diff($currentIds, $this->findOfferedAffixGroupIds($content)));
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    /**
+     * A route for a dungeon that is in the current season.
+     *
+     * @param array<string, mixed> $attributes
+     */
+    private function createRouteForSettings(array $attributes): DungeonRoute
+    {
+        $dungeon = Dungeon::where('key', DungeonKey::RUBY_LIFE_POOLS->value)->firstOrFail();
+
+        return DungeonRoute::factory()->create([
+            'author_id'          => User::query()->firstOrFail()->id,
+            'dungeon_id'         => $dungeon->id,
+            'mapping_version_id' => $dungeon->getCurrentMappingVersionOrFail()->id,
+            'expires_at'         => null,
+            ...$attributes,
+        ]);
+    }
+
+    private function getEditPage(DungeonRoute $dungeonRoute): string
+    {
+        $response = $this->actingAs($dungeonRoute->author ?? $this->fail('The route has no author'))->followingRedirects()->get(route('dungeonroute.edit', [
+            'dungeon'      => $dungeonRoute->dungeon,
+            'dungeonroute' => $dungeonRoute,
+            'title'        => $dungeonRoute->getTitleSlug(),
+        ]));
+        $response->assertOk();
+
+        return (string)$response->content();
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function findOfferedAffixGroupIds(string $content): array
+    {
+        $ids      = [];
+        $document = HTMLDocument::createFromString($content, LIBXML_NOERROR);
+        foreach ($document->querySelectorAll('#route_settings_route_select_affixes_list_custom .affix_list_row') as $row) {
+            $ids[] = (int)$row->getAttribute('data-id');
+        }
+
+        return $ids;
     }
 
     /**
