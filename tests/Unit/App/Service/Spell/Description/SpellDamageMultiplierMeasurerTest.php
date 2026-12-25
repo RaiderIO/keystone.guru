@@ -44,6 +44,34 @@ final class SpellDamageMultiplierMeasurerTest extends PublicTestCase
     }
 
     #[Test]
+    #[DataProvider('wowheadWritesDifferentlyProvider')]
+    public function measure_givenWowheadWritesTheSameTextDifferently_returnsMultiplier(string $tooltip): void
+    {
+        // Arrange
+        $values = [
+            $this->damage(10, ''),
+            new SpellDescriptionValue(SpellDescriptionValueKind::Period, '0.25'),
+        ];
+
+        // Act
+        $measurement = new SpellDamageMultiplierMeasurer()->measure('Creates Raging Squalls, inflicting %1$s Frost damage every %2$s sec for .', $values, $tooltip);
+
+        // Assert
+        $this->assertSame(96982.0, $measurement->multiplier);
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function wowheadWritesDifferentlyProvider(): array
+    {
+        return [
+            'period rounded to one decimal' => ['Creates Raging Squalls, inflicting 96982 Frost damage every 0.3 sec for 30 sec.'],
+            'link ends before the plural'   => ['Creates  Raging Squall s, inflicting 96982 Frost damage every 0.25 sec for 30 sec.'],
+        ];
+    }
+
+    #[Test]
     #[DataProvider('notMeasurableProvider')]
     public function measure_givenTooltipThatIsNotCertain_returnsNoMultiplier(string $tooltip, SpellDamageMeasurementOutcome $expectedOutcome): void
     {

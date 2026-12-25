@@ -27,6 +27,9 @@ class SpellDamageMultiplierMeasurer
     /** Wowhead shows whole amounts, so the real one is up to half a point away. */
     private const float ROUNDING_ERROR = 0.51;
 
+    /** Wowhead shows a fixed number with one decimal: a period of 0.25 sec reads as 0.3. */
+    private const float FIXED_NUMBER_ROUNDING_ERROR = 0.051;
+
     private const string NUMBER_PATTERN = '(?<![\d.,])(?>\d[\d,]*(?:\.\d+)?)';
 
     /**
@@ -45,7 +48,7 @@ class SpellDamageMultiplierMeasurer
             $shown = $this->toFloat($matches[0][$index + 1]);
 
             if (is_float($value)) {
-                if (abs($value - $shown) > 0.01) {
+                if (abs($value - $shown) > self::FIXED_NUMBER_ROUNDING_ERROR) {
                     return new SpellDamageMeasurement(SpellDamageMeasurementOutcome::Disagreed);
                 }
 
@@ -131,7 +134,8 @@ class SpellDamageMultiplierMeasurer
                 $previousIsWord = $isWord;
 
                 if ($isWord) {
-                    $pattern .= sprintf('(?<!\p{L})%s(?!\p{L})', preg_quote($part, '/'));
+                    // A link in the game's text ends before the plural: "Raging Squall s"
+                    $pattern .= sprintf('(?<!\p{L})%s(?!\p{L})', preg_replace('/(?<=\p{L})s$/u', '\s*s', $part));
 
                     continue;
                 }
