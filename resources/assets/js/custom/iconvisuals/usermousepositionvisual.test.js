@@ -1,4 +1,4 @@
-import {UserMousePositionVisual, LeafletIconUserMousePositionUnknown} from './usermousepositionvisual.ts';
+import {UserMousePositionVisual, LeafletIconUserMousePositionMarker, LeafletIconUserMousePositionUnknown} from './usermousepositionvisual.ts';
 
 // The initials shown for a connected user without an avatar must stay inside the marker circle at
 // every zoom level: c.map.mapicon.calculateSize() doubles the marker across the zoom range, so the
@@ -168,4 +168,23 @@ describe('UserMousePositionVisual.setLatLng', () => {
         // Assert
         expect(layer.setLatLng).toHaveBeenCalledWith({lat: 1.5, lng: -2.5});
     });
+});
+
+test('userMousePositionMarker_givenAddedToTheMap_letsClicksThroughUnlikeAnOrdinaryMarker', () => {
+    // Arrange
+    const map = L.map(document.createElement('div'), {center: [0, 0], zoom: 1});
+    const ordinaryMarker = L.marker([0, 0]);
+    const cursorMarker = new LeafletIconUserMousePositionMarker([0, 0]);
+
+    try {
+        // Act
+        ordinaryMarker.addTo(map);
+        cursorMarker.addTo(map);
+
+        // Assert - Leaflet's stylesheet only gives marker icons with this class pointer events
+        expect(ordinaryMarker.getElement().classList.contains('leaflet-interactive')).toBe(true);
+        expect(cursorMarker.getElement().classList.contains('leaflet-interactive')).toBe(false);
+    } finally {
+        map.remove();
+    }
 });

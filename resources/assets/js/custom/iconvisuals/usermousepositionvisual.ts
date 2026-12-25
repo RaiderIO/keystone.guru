@@ -8,7 +8,9 @@ export let LeafletIconUserMousePositionUnknown = L.divIcon({
 
 export let LeafletIconUserMousePositionMarker = L.Marker.extend({
     options: {
-        icon: LeafletIconUserMousePositionUnknown
+        icon: LeafletIconUserMousePositionUnknown,
+        // Clicks and hovers go to the map object the other user points at
+        interactive: false
     }
 });
 
