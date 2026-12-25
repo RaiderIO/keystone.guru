@@ -39,16 +39,16 @@ final class BudgetReportTest extends TestCase
      */
     public static function log_givenAnAddedTest_failsOnlyOverTheLimit_dataProvider(): array
     {
-        $annotation = '::%s file=tests/Feature/FooTest.php,title=%s::BudgetFixture::light %s.';
+        $annotation = '::%s file=tests/Feature/FooTest.php,title=%s::BudgetFixture::light %s.%s Create fewer rows, or say why the test needs them: #[SlowTest(\'<reason>\')]. More in the job summary.';
         $lowest     = ' These are the lowest numbers of 4 runs.';
 
         return [
             'within both budgets'       => [BudgetReport::QUERY_BUDGET, BudgetReport::SECONDS_BUDGET, false, ''],
-            'over the query budget'     => [BudgetReport::QUERY_BUDGET + 1, 0.1, false, sprintf($annotation, 'warning', 'Heavy test', 'made 201 database queries (the limit is 400, aim for 200 or less)')],
-            'at the query limit'        => [BudgetReport::QUERY_LIMIT, 0.1, false, sprintf($annotation, 'warning', 'Heavy test', 'made 400 database queries (the limit is 400, aim for 200 or less)')],
-            'over the query limit'      => [1812, 0.1, true, sprintf($annotation, 'error', 'Test over its limit', 'made 1,812 database queries (the limit is 400, aim for 200 or less)') . $lowest],
-            'slow, as on a slow runner' => [3, 13.0, false, sprintf($annotation, 'warning', 'Heavy test', 'took 13.0 s (the limit is 30 s, aim for 2 s or less)')],
-            'far over the time limit'   => [3, 31.0, true, sprintf($annotation, 'error', 'Test over its limit', 'took 31.0 s (the limit is 30 s, aim for 2 s or less)') . $lowest],
+            'over the query budget'     => [BudgetReport::QUERY_BUDGET + 1, 0.1, false, sprintf($annotation, 'warning', 'Heavy test', 'made 201 database queries (the limit is 400, aim for 200 or less)', '')],
+            'at the query limit'        => [BudgetReport::QUERY_LIMIT, 0.1, false, sprintf($annotation, 'warning', 'Heavy test', 'made 400 database queries (the limit is 400, aim for 200 or less)', '')],
+            'over the query limit'      => [1812, 0.1, true, sprintf($annotation, 'error', 'Test over its limit', 'made 1,812 database queries (the limit is 400, aim for 200 or less)', $lowest)],
+            'slow, as on a slow runner' => [3, 13.0, false, sprintf($annotation, 'warning', 'Heavy test', 'took 13.0 s (the limit is 30 s, aim for 2 s or less)', '')],
+            'far over the time limit'   => [3, 31.0, true, sprintf($annotation, 'error', 'Test over its limit', 'took 31.0 s (the limit is 30 s, aim for 2 s or less)', $lowest)],
         ];
     }
 
@@ -199,6 +199,8 @@ final class BudgetReportTest extends TestCase
         $this->assertStringContainsString('light made 401 database queries', $selection);
         $this->assertStringContainsString("|---|---|---|\n| Whole suite | 2 | 2 |\n", $wholeSuite);
         $this->assertStringNotContainsString('database queries', $wholeSuite);
+        $this->assertStringContainsString('The budgets were not checked', $wholeSuite);
+        $this->assertStringNotContainsString('The budgets were not checked', $selection);
     }
 
     /**

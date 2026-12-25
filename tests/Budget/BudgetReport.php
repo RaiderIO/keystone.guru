@@ -26,6 +26,8 @@ final readonly class BudgetReport
 
     private const int MAX_WARNINGS = 10;
 
+    private const string SHORT_ADVICE = 'Create fewer rows, or say why the test needs them: #[SlowTest(\'<reason>\')]. More in the job summary.';
+
     private const string ADVICE = <<<'TEXT'
 What to do, in this order:
 1. Create less: the few rows the assertion reads, a small dungeon and not a random one, many rows with one insert([...]).
@@ -95,8 +97,8 @@ TEXT;
         $level     = $this->isEnforced ? 'error' : 'warning';
         $overLimit = $this->overLimit();
         $lines     = [
-            ...array_map(static fn(TestUsage $usage): string => sprintf('::%s file=%s,title=Test over its limit::%s', $level, $usage->file, self::describeOverLimit($usage)), $overLimit),
-            ...array_map(static fn(TestUsage $usage): string => sprintf('::warning file=%s,title=Heavy test::%s', $usage->file, self::describe($usage)), $this->warnings()),
+            ...array_map(static fn(TestUsage $usage): string => sprintf('::%s file=%s,title=Test over its limit::%s %s', $level, $usage->file, self::describeOverLimit($usage), self::SHORT_ADVICE), $overLimit),
+            ...array_map(static fn(TestUsage $usage): string => sprintf('::warning file=%s,title=Heavy test::%s %s', $usage->file, self::describe($usage), self::SHORT_ADVICE), $this->warnings()),
         ];
         if ($overLimit !== []) {
             $lines[] = '';
@@ -127,6 +129,10 @@ TEXT;
             $lines[] = self::tierRow('Added by this pull request', array_filter($this->usages, $this->changedTests->isAdded(...)));
         }
         $lines[] = self::tierRow($isSelection ? 'In this run, a selection' : 'Whole suite', $this->usages);
+
+        if ($this->changedTests === null) {
+            $lines = [...$lines, '', 'The budgets were not checked: this run is not for a pull request, so there is no base to tell which tests are new.'];
+        }
 
         $overLimit = $this->overLimit();
         if ($overLimit !== []) {

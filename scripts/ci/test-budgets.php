@@ -36,6 +36,8 @@ if (($argv[1] ?? null) === '--run') {
         printf("%7d  %7.2f  %s\n", $usage->queries, $usage->seconds, $usage->name);
     }
 
+    echo "\nThe numbers in CI count: a local database can hold more rows, and then a test makes more queries here.\n";
+
     exit($run->exitCode);
 }
 

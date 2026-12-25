@@ -189,6 +189,22 @@ final class TestBudgetsScriptTest extends TestCase
         $this->assertStringNotContainsString('Remove tests/Unit/ListedTest.php', $process->getOutput());
     }
 
+    #[Test]
+    public function script_givenTestsToMeasure_printsThemAndSaysThatTheNumbersInCiCount(): void
+    {
+        // Arrange
+        $this->replacePhpunit('tests/Unit/NewTest.php', [312]);
+
+        // Act
+        $process = new Process(['php', base_path('scripts/ci/test-budgets.php'), '--run', '--filter=/::(light)\b/', 'tests/Unit/NewTest.php'], $this->directory);
+        $process->run();
+
+        // Assert
+        $this->assertSame(0, $process->getExitCode(), $process->getOutput());
+        $this->assertStringContainsString(sprintf('    312     0.10  %s::light', BudgetFixture::class), $process->getOutput());
+        $this->assertStringContainsString('The numbers in CI count', $process->getOutput());
+    }
+
     /**
      * Names the list, so that a pull request which only shortens it runs this class and not the whole suite
      * (scripts/ci/select-php-tests.mjs).
