@@ -2,6 +2,7 @@
 
 namespace App\Service\Spell\Description;
 
+use App\Service\Spell\Description\Dtos\SpellDamageCalibrationResult;
 use Closure;
 
 /**
@@ -15,10 +16,12 @@ use Closure;
 interface SpellDamageCalibrationServiceInterface
 {
     /**
-     * @param bool                         $force      remeasure spells that already have a multiplier
-     * @param Closure(int, int): void|null $onProgress called with the number of spells done and the total
+     * Measures the spells without a multiplier, and a few of the spells that share each stored one: a
+     * patch moves them together, so when one of those moved, every spell with that multiplier is measured.
      *
-     * @return array{measured: int, unchanged: int, disagreed: int, unreadable: int}
+     * @param bool                         $force      measure every spell again
+     * @param array<int, int>|null         $spellIds   measure only these spells
+     * @param Closure(int, int): void|null $onProgress called with the number of spells done and the total so far
      */
-    public function calibrate(bool $force = false, ?int $spellId = null, ?Closure $onProgress = null): array;
+    public function calibrate(bool $force = false, ?array $spellIds = null, ?Closure $onProgress = null): SpellDamageCalibrationResult;
 }

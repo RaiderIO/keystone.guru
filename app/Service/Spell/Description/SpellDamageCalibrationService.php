@@ -3,76 +3,100 @@
 namespace App\Service\Spell\Description;
 
 use App\Models\Spell\Spell;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
+use App\Service\Spell\Description\Dtos\SpellDamageCalibrationResult;
+use App\Service\Spell\Description\Dtos\SpellDamageMeasurement;
+use App\Service\Spell\Description\Dtos\SpellDamageMeasurementOutcome;
 use App\Service\Spell\Description\Dtos\SpellDescriptionValue;
 use App\Service\Spell\Description\Logging\SpellDamageCalibrationServiceLoggingInterface;
+use App\Service\Wowhead\Exceptions\WowheadRequestRefusedException;
 use App\Service\Wowhead\WowheadServiceInterface;
 use Closure;
+use Illuminate\Support\Collection;
 
-/**
- * {@inheritDoc}
- *
- * Our rendered description and the game's come from the same template, so their numbers appear in the
- * same order and pair up positionally. A pair that is equal is a literal - a duration, a radius; a pair
- * that differs gives a candidate multiplier. A spell is only trusted when every differing pair agrees
- * on the same one, which is what makes a mis-paired description fail loudly rather than quietly.
- */
 class SpellDamageCalibrationService implements SpellDamageCalibrationServiceInterface
 {
-    /** The game stores creature damage in tenths of the content's expected damage. */
-    private const float COEFFICIENT_SCALE = 10.0;
-
     /**
-     * Below this a difference is a rounding artefact rather than a scaled amount - a real multiplier is
-     * in the thousands.
+     * Multipliers this close together are the same one: each was worked out from a rounded amount, so
+     * 50,845 is also stored as 50,844.7 and 50,845.3.
      */
-    private const float SCALED_THRESHOLD = 100.0;
+    private const float SAME_MULTIPLIER_TOLERANCE = 0.002;
 
-    /**
-     * Wowhead rounds what it prints, so two measurements of the same multiplier land a hair apart. This
-     * is a fraction rather than an absolute, since the multipliers themselves run into the tens of
-     * thousands - measured absolutely, every run would rewrite every multiplier and churn the seeder.
-     */
-    private const float AGREEMENT_TOLERANCE = 0.001;
+    /** How many spells of one multiplier have to be right before the rest are taken to be right as well. */
+    private const int SAMPLE_SIZE = 3;
 
     public function __construct(
         private readonly WowheadServiceInterface                       $wowheadService,
+        private readonly SpellRepositoryInterface                      $spellRepository,
+        private readonly SpellDamageMultiplierMeasurer                 $spellDamageMultiplierMeasurer,
         private readonly SpellDamageCalibrationServiceLoggingInterface $log,
     ) {
     }
 
-    public function calibrate(bool $force = false, ?int $spellId = null, ?Closure $onProgress = null): array
+    /**
+     * {@inheritDoc}
+     */
+    public function calibrate(bool $force = false, ?array $spellIds = null, ?Closure $onProgress = null): SpellDamageCalibrationResult
     {
-        $spells = Spell::query()
-            ->whereNotNull('description_format')
-            ->when($spellId !== null, fn($query) => $query->whereKey($spellId))
-            ->when(!$force && $spellId === null, fn($query) => $query->whereNull('damage_multiplier'))
-            ->get(['id', 'description_values', 'damage_multiplier']);
+        // A description without a coefficient has nothing to measure, so it is not worth a request
+        $spells = $this->spellRepository->getForDamageCalibration($spellIds)
+            ->filter(static fn(Spell $spell): bool => array_any(
+                $spell->description_values ?? [],
+                static fn(array $value): bool => ($value['coefficient'] ?? 0) > 0,
+            ));
 
-        $result  = ['measured' => 0, 'unchanged' => 0, 'disagreed' => 0, 'unreadable' => 0];
+        $result  = new SpellDamageCalibrationResult();
         $handled = 0;
+        $total   = 0;
+
+        $calibrateSpell = function (Spell $spell) use ($result, $onProgress, &$handled, &$total): ?bool {
+            if ($handled > 0) {
+                $this->wowheadService->sleep();
+            }
+
+            $isCorrect = $this->calibrateSpell($spell, $result);
+
+            $handled++;
+
+            if ($onProgress !== null) {
+                $onProgress($handled, $total);
+            }
+
+            return $isCorrect;
+        };
 
         try {
             $this->log->calibrateStart(spellCount: $spells->count());
 
-            foreach ($spells as $spell) {
-                $handled++;
+            [$known, $unknown] = $spells->partition(static fn(Spell $spell): bool => $spell->damage_multiplier !== null);
 
-                ['multiplier' => $multiplier, 'disagreed' => $disagreed] = $this->measure($spell);
+            $measureAll = $force || $spellIds !== null;
+            $total      = $measureAll ? $spells->count() : $unknown->count();
 
-                if ($multiplier === null) {
-                    $result[$disagreed ? 'disagreed' : 'unreadable']++;
-                } elseif ($spell->damage_multiplier !== null
-                    && abs($spell->damage_multiplier - $multiplier) < $spell->damage_multiplier * self::AGREEMENT_TOLERANCE) {
-                    $result['unchanged']++;
-                } else {
-                    Spell::query()->whereKey($spell->id)->update(['damage_multiplier' => $multiplier]);
-                    $result['measured']++;
-                }
+            foreach ($measureAll ? $spells : $unknown as $spell) {
+                $calibrateSpell($spell);
+            }
 
-                if ($onProgress !== null) {
-                    $onProgress($handled, $spells->count());
+            foreach ($measureAll ? [] : $this->groupByMultiplier($known) as $group) {
+                $correctCount = 0;
+                $isOutdated   = false;
+
+                foreach ($group as $spell) {
+                    if (!$isOutdated && $correctCount === self::SAMPLE_SIZE) {
+                        break;
+                    }
+
+                    $total++;
+                    $isCorrect = $calibrateSpell($spell);
+
+                    $isOutdated = $isOutdated || $isCorrect === false;
+                    $correctCount += $isCorrect === true ? 1 : 0;
                 }
             }
+        } catch (WowheadRequestRefusedException $exception) {
+            $this->log->calibrateRefused(message: $exception->getMessage());
+
+            $result->refused = true;
         } finally {
             $this->log->calibrateEnd();
         }
@@ -81,92 +105,80 @@ class SpellDamageCalibrationService implements SpellDamageCalibrationServiceInte
     }
 
     /**
-     * The multiplier this spell's numbers agree on, or null when they do not agree or cannot be paired -
-     * `disagreed` tells those two apart, since a disagreement means we paired them up wrongly.
-     *
-     * @return array{multiplier: float|null, disagreed: bool}
+     * @return bool|null whether the stored multiplier was right, or null when there was none or it could not be measured
      */
-    private function measure(Spell $spell): array
+    private function calibrateSpell(Spell $spell, SpellDamageCalibrationResult $result): ?bool
     {
-        $values = array_map(SpellDescriptionValue::fromArray(...), $spell->description_values ?? []);
-
-        if ($values === []) {
-            return ['multiplier' => null, 'disagreed' => false];
-        }
-
         $tooltip = $this->wowheadService->getSpellTooltipText($spell->id);
 
-        if ($tooltip === null) {
-            return ['multiplier' => null, 'disagreed' => false];
+        $measurement = $tooltip === null
+            ? new SpellDamageMeasurement(SpellDamageMeasurementOutcome::Unmatched)
+            : $this->spellDamageMultiplierMeasurer->measure(
+                (string)$spell->description_format,
+                array_map(SpellDescriptionValue::fromArray(...), $spell->description_values ?? []),
+                $tooltip,
+            );
+
+        if ($measurement->multiplier === null) {
+            $this->log->calibrateUnmeasured(spellId: $spell->id, outcome: $measurement->outcome->name);
+
+            $result->unmeasured[] = $spell->id;
+
+            return null;
         }
 
-        $theirNumbers = $this->extractNumbers($tooltip);
+        // Compared by the amounts it gives: the multipliers themselves differ in their last digits
+        // between two runs, which would rewrite the seeder without changing a single number on the site
+        if ($spell->damage_multiplier !== null
+            && $this->spellDamageMultiplierMeasurer->givesShownAmounts($spell->damage_multiplier, $measurement)) {
+            $result->unchanged++;
 
-        if (count($theirNumbers) < count($values)) {
-            return ['multiplier' => null, 'disagreed' => false];
+            return true;
         }
 
-        // The description is the last block of the tooltip, after the name and the range and cast line
-        $paired = array_slice($theirNumbers, -count($values));
-        $agreed = [];
+        $this->spellRepository->updateDamageMultiplier($spell->id, $measurement->multiplier);
 
-        foreach ($values as $index => $value) {
-            // A value that does not scale - a duration, a radius - is the same number on both sides. If
-            // it is not, we lined the two descriptions up wrongly and nothing else here can be trusted:
-            // most spells have a single damage value, so the agreement check below would pass vacuously
-            // on a bad pairing (#3972 review).
-            if ($value->coefficient === null) {
-                $ours = $this->extractNumbers($value->text)[0] ?? null;
+        if ($spell->damage_multiplier === null) {
+            $result->measured++;
 
-                if ($ours !== null && abs($paired[$index] - $ours) > 0.01) {
-                    $this->log->calibrateMisaligned(spellId: $spell->id, ours: $ours, theirs: $paired[$index]);
-
-                    return ['multiplier' => null, 'disagreed' => true];
-                }
-
-                continue;
-            }
-
-            // Measured against the coefficient rather than against what we display, because what we
-            // display already has a multiplier in it once one has been measured - comparing that would
-            // report a multiplier of one and quietly undo the previous run
-            if ($value->coefficient <= 0.0) {
-                continue;
-            }
-
-            $candidate = $paired[$index] / ($value->coefficient / self::COEFFICIENT_SCALE);
-
-            if ($candidate > self::SCALED_THRESHOLD) {
-                $agreed[] = $candidate;
-            }
+            return null;
         }
 
-        if ($agreed === []) {
-            return ['multiplier' => null, 'disagreed' => false];
-        }
+        $result->corrected++;
 
-        // Every scaled number in one description is scaled by the same thing; if ours are not, we paired
-        // them up wrongly and the measurement is worthless
-        foreach ($agreed as $candidate) {
-            if (abs($candidate - $agreed[0]) > $agreed[0] * self::AGREEMENT_TOLERANCE) {
-                $this->log->calibrateDisagreed(spellId: $spell->id, candidates: $agreed);
-
-                return ['multiplier' => null, 'disagreed' => true];
-            }
-        }
-
-        return ['multiplier' => round($agreed[0], 4), 'disagreed' => false];
+        return false;
     }
 
     /**
-     * @return array<int, float>
+     * The spells per multiplier they share, the oldest, newest and middle one of each group first.
+     *
+     * @param  Collection<int, Spell>             $spells
+     * @return array<int, Collection<int, Spell>>
      */
-    private function extractNumbers(string $text): array
+    private function groupByMultiplier(Collection $spells): array
     {
-        if (preg_match_all('/\d[\d,]*(?:\.\d+)?/', $text, $matches) === false) {
-            return [];
+        $groups  = [];
+        $current = [];
+
+        foreach ($spells->sortBy('damage_multiplier') as $spell) {
+            if ($current !== [] && $spell->damage_multiplier > $current[0]->damage_multiplier * (1 + self::SAME_MULTIPLIER_TOLERANCE)) {
+                $groups[] = $current;
+                $current  = [];
+            }
+
+            $current[] = $spell;
         }
 
-        return array_map(static fn(string $number): float => (float)str_replace(',', '', $number), $matches[0]);
+        if ($current !== []) {
+            $groups[] = $current;
+        }
+
+        return array_map(static function (array $group): Collection {
+            usort($group, static fn(Spell $a, Spell $b): int => $a->id <=> $b->id);
+
+            $count = count($group);
+
+            return collect([$group[0], $group[$count - 1], $group[intdiv($count, 2)], ...$group])->unique('id')->values();
+        }, $groups);
     }
 }

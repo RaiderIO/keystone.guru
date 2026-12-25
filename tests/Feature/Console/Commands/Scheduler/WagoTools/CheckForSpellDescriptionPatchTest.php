@@ -125,6 +125,7 @@ final class CheckForSpellDescriptionPatchTest extends PublicTestCase
                 $this->assertStringContainsString('12.1.0.69300', $params['title']);
                 $this->assertStringContainsString('wagotools:importspelldescriptions', $params['body']);
                 $this->assertStringContainsString('wagotools:importspellcooldowns', $params['body']);
+                $this->assertStringContainsString('its count of out of date spells', $params['body']);
 
                 return true;
             })

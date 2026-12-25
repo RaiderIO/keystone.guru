@@ -1,0 +1,159 @@
+<?php
+
+namespace App\Service\Spell\Description;
+
+use App\Service\Spell\Description\Dtos\SpellDamageMeasurement;
+use App\Service\Spell\Description\Dtos\SpellDamageMeasurementOutcome;
+use App\Service\Spell\Description\Dtos\SpellDescriptionValue;
+
+/**
+ * Works out a spell's damage multiplier from the text the game shows for it.
+ *
+ * Our description and the game's come from the same template, so they share their words. The numbers are
+ * matched by the words around them and never by their position: the game's text also holds numbers ours
+ * lacks, such as a radius we could not resolve.
+ */
+class SpellDamageMultiplierMeasurer
+{
+    /** The game stores creature damage in tenths of the content's expected damage. */
+    private const float COEFFICIENT_SCALE = 10.0;
+
+    /**
+     * Below this a number is the bare coefficient rather than a scaled amount - a real multiplier is in
+     * the hundreds at least.
+     */
+    private const float SCALED_THRESHOLD = 100.0;
+
+    /** Wowhead shows whole amounts, so the real one is up to half a point away. */
+    private const float ROUNDING_ERROR = 0.51;
+
+    private const string NUMBER_PATTERN = '(?<![\d.,])(?>\d[\d,]*(?:\.\d+)?)';
+
+    /**
+     * @param array<int, SpellDescriptionValue> $values
+     */
+    public function measure(string $format, array $values, string $tooltip): SpellDamageMeasurement
+    {
+        [$pattern, $expected] = $this->buildPattern($format, $values);
+
+        if ($pattern === null || preg_match_all($pattern, $tooltip, $matches, PREG_SET_ORDER) !== 1) {
+            return new SpellDamageMeasurement(SpellDamageMeasurementOutcome::Unmatched);
+        }
+
+        $amounts = [];
+        foreach ($expected as $index => $value) {
+            $shown = $this->toFloat($matches[0][$index + 1]);
+
+            if (is_float($value)) {
+                if (abs($value - $shown) > 0.01) {
+                    return new SpellDamageMeasurement(SpellDamageMeasurementOutcome::Disagreed);
+                }
+
+                continue;
+            }
+
+            $coefficient = $value->coefficient ?? 0.0;
+
+            if ($coefficient > 0.0 && $shown / $coefficient * self::COEFFICIENT_SCALE > self::SCALED_THRESHOLD) {
+                $amounts[] = ['coefficient' => $coefficient, 'shown' => $shown];
+            }
+        }
+
+        if ($amounts === []) {
+            return new SpellDamageMeasurement(SpellDamageMeasurementOutcome::NotScaled);
+        }
+
+        $lowest  = max(array_map(static fn(array $amount): float => ($amount['shown'] - self::ROUNDING_ERROR) / $amount['coefficient'], $amounts));
+        $highest = min(array_map(static fn(array $amount): float => ($amount['shown'] + self::ROUNDING_ERROR) / $amount['coefficient'], $amounts));
+
+        if ($lowest > $highest) {
+            return new SpellDamageMeasurement(SpellDamageMeasurementOutcome::Disagreed, amounts: $amounts);
+        }
+
+        // The largest amount has lost the least to rounding
+        $largest = array_reduce($amounts, static fn(?array $carry, array $amount): array => $carry === null || $amount['shown'] > $carry['shown'] ? $amount : $carry);
+
+        return new SpellDamageMeasurement(
+            SpellDamageMeasurementOutcome::Measured,
+            round($largest['shown'] / $largest['coefficient'] * self::COEFFICIENT_SCALE, 4),
+            $amounts,
+        );
+    }
+
+    /**
+     * Whether a multiplier gives the amounts the game shows, give or take the rounding.
+     */
+    public function givesShownAmounts(float $multiplier, SpellDamageMeasurement $measurement): bool
+    {
+        return array_all(
+            $measurement->amounts,
+            static fn(array $amount): bool => abs(round($amount['coefficient'] / self::COEFFICIENT_SCALE * $multiplier) - $amount['shown']) <= 1.0,
+        );
+    }
+
+    /**
+     * The words of our description in order, with a group for every number in it.
+     *
+     * @param  array<int, SpellDescriptionValue>                                 $values
+     * @return array{0: string|null, 1: array<int, SpellDescriptionValue|float>} the pattern, and per group the value or the fixed number it stands for
+     */
+    private function buildPattern(string $format, array $values): array
+    {
+        $pattern        = '';
+        $expected       = [];
+        $previousIsWord = false;
+
+        foreach ($this->tokenize($format) as $token) {
+            $value = null;
+
+            if (preg_match('/^%(\d+)\$s$/', $token, $matches) === 1) {
+                $value = $values[(int)$matches[1] - 1] ?? null;
+
+                if ($value === null) {
+                    return [null, []];
+                }
+            }
+
+            // A value that does not scale carries its unit in its text ("10 sec")
+            $parts = $value === null || $value->kind->isScalable() ? [$value ?? $token] : $this->tokenize($value->text);
+
+            foreach ($parts as $part) {
+                $isWord = is_string($part) && !ctype_digit($part[0]);
+
+                if ($pattern !== '') {
+                    // A number ours lacks, with its unit ("for 30 sec to"). Only between two words: next to
+                    // one of our own numbers it could be taken for ours
+                    $pattern .= $previousIsWord && $isWord
+                        ? sprintf('[^\p{L}\d]*(?:%s[^\p{L}\d]*(?:\p{L}+[^\p{L}\d]+)??)?', self::NUMBER_PATTERN)
+                        : '[^\p{L}\d]*';
+                }
+
+                $previousIsWord = $isWord;
+
+                if ($isWord) {
+                    $pattern .= sprintf('(?<!\p{L})%s(?!\p{L})', preg_quote($part, '/'));
+
+                    continue;
+                }
+
+                $pattern .= sprintf('(%s)', self::NUMBER_PATTERN);
+                $expected[] = is_string($part) ? $this->toFloat($part) : $part;
+            }
+        }
+
+        return [$pattern === '' ? null : sprintf('/%s/iu', $pattern), $expected];
+    }
+
+    /**
+     * @return array<int, string> the placeholders, numbers and words of a text
+     */
+    private function tokenize(string $text): array
+    {
+        return preg_match_all('/%\d+\$s|\d[\d,]*(?:\.\d+)?|\p{L}+/u', $text, $matches) === false ? [] : $matches[0];
+    }
+
+    private function toFloat(string $number): float
+    {
+        return (float)str_replace(',', '', $number);
+    }
+}
