@@ -1,6 +1,6 @@
 import {ThumbnailRefresh} from '../../dungeonroute/discover/thumbnailrefresh.ts';
 import {InlineCode} from '../../inlinecode.ts';
-import {defaultAjaxErrorFn, guardedAjaxClick, refreshTooltips, showSuccessNotification} from '../../layouts/app.ts';
+import {defaultAjaxErrorFn, guardedAjaxClick, refreshTooltips, showErrorNotification, showSuccessNotification} from '../../layouts/app.ts';
 import type {AgreedRouteContext} from './agreedroutechanges.ts';
 import {AgreedRouteDialog, type AgreedRouteDialogCallbacks} from './agreedroutedialog.ts';
 
@@ -323,7 +323,11 @@ export class TeamEditTabsOverview extends InlineCode {
             success: () => showSuccessNotification(lang.get('js.team_agree_continued')),
             error: (xhr: JQuery.jqXHR, textStatus: string, errorThrown: string) => {
                 this._continuedIds.delete(agreedRouteId);
-                defaultAjaxErrorFn(xhr, textStatus, errorThrown);
+                if (xhr.status === 404) {
+                    showErrorNotification(lang.get('js.team_agree_gone'));
+                } else {
+                    defaultAjaxErrorFn(xhr, textStatus, errorThrown);
+                }
             },
             complete: () => {
                 // The browser drops the focus of a button that is disabled, and the new content takes over where it is

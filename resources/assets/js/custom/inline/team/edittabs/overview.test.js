@@ -404,9 +404,10 @@ describe('TeamEditTabsOverview', () => {
     });
 
     it.each([
-        ['success', 'The copy'],
-        ['refusal', 'Somebody else was first'],
-    ])('continue_givenA%s_saysSoAndReloadsWithTheFocusOnTheAnswer', (outcome, expected) => {
+        ['success', null, 'The copy'],
+        ['refusal', {status: 409, responseJSON: {message: 'Somebody else was first'}}, 'Somebody else was first'],
+        ['missing agreed route', {status: 404, responseJSON: {message: 'No TeamAgreedRoute 3'}}, '</i> js.team_agree_gone'],
+    ])('continue_givenA%s_saysSoAndReloadsWithTheFocusOnTheAnswer', (outcome, refusal, expected) => {
         // Arrange
         const noty = vi.fn();
         const previousNoty = globalThis.Noty;
@@ -427,10 +428,10 @@ describe('TeamEditTabsOverview', () => {
             click('#continue_3');
             click('#continue_3');
             const {settings} = requests[0];
-            if (outcome === 'success') {
+            if (refusal === null) {
                 settings.success({});
             } else {
-                settings.error({status: 409, responseJSON: {message: 'Somebody else was first'}}, 'error');
+                settings.error(refusal, 'error');
             }
             settings.complete({}, outcome);
             requests[1].succeed(content(5).replace('id="continue_3"', ''));
