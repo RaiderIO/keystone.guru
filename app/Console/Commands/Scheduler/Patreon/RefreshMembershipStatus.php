@@ -43,6 +43,8 @@ class RefreshMembershipStatus extends SchedulerCommand
             $finished = false;
 
             try {
+                $patreonService->refreshExpiredAdminToken((int)config('keystoneguru.patreon.oauth.scheduled_refresh_timeout'));
+
                 // Each of these logs its own reason for returning null - checking them separately keeps that reason
                 // paired with a matching exit code instead of collapsing all three into one anonymous failure (#3748)
                 $campaignBenefits = $patreonService->loadCampaignBenefits();

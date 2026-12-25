@@ -24,11 +24,18 @@ class PatreonService implements PatreonServiceInterface
 {
     private ?User $cachedAdminUser = null;
 
+    private bool $adminTokenRefreshFailed = false;
+
     public function __construct(
         private readonly PatreonApiServiceInterface            $patreonApiService,
         private readonly PatreonManualGrantRepositoryInterface $patreonManualGrantRepository,
         private readonly PatreonServiceLoggingInterface        $log,
     ) {
+    }
+
+    public function refreshExpiredAdminToken(int $timeoutSeconds): void
+    {
+        $this->loadAdminUser($timeoutSeconds);
     }
 
     /**
@@ -632,12 +639,16 @@ class PatreonService implements PatreonServiceInterface
         return $adminUser->patreonUserLink->access_token ?? throw new RuntimeException('The admin user has no Patreon link');
     }
 
-    private function loadAdminUser(): ?User
+    private function loadAdminUser(?int $tokenRefreshTimeoutSeconds = null): ?User
     {
         if (isset($this->cachedAdminUser)) {
             $this->log->loadAdminUserIsCached(id: $this->cachedAdminUser->id);
 
             return $this->cachedAdminUser;
+        }
+
+        if ($this->adminTokenRefreshFailed) {
+            return null;
         }
 
         try {
@@ -663,33 +674,11 @@ class PatreonService implements PatreonServiceInterface
             // Check if token is expired, if so refresh it
             if ($adminUser->patreonUserLink->isExpired()) {
                 $this->log->loadAdminUserTokenExpired();
-                $tokens = $this->patreonApiService->getAccessTokenFromRefreshToken($adminUser->patreonUserLink->refresh_token);
 
-                if (isset($tokens['errors'])) {
-                    $this->log->loadAdminUserTokenRefreshError(errors: $tokens['errors']);
-
-                    return null;
-                } elseif (!isset($tokens['access_token'])) {
-                    $error = $tokens['error'] ?? null;
-                    $this->log->loadAdminUserAccessTokenNotSet(responseKeys: array_keys($tokens), error: is_string($error) ? $error : null);
+                if (!$this->refreshAdminToken($adminUser->patreonUserLink, $tokenRefreshTimeoutSeconds)) {
+                    $this->adminTokenRefreshFailed = true;
 
                     return null;
-                } elseif (!isset($tokens['refresh_token'])) {
-                    $this->log->loadAdminUserRefreshTokenNotSet(responseKeys: array_keys($tokens));
-
-                    return null;
-                } elseif (!isset($tokens['expires_in'])) {
-                    $this->log->loadAdminUserExpiresInNotSet(responseKeys: array_keys($tokens));
-
-                    return null;
-                } else {
-                    $adminUser->patreonUserLink->update([
-                        'access_token'  => $tokens['access_token'],
-                        'refresh_token' => $tokens['refresh_token'],
-                        'expires_at'    => date('Y-m-d H:i:s', time() + $tokens['expires_in']),
-                    ]);
-
-                    $this->log->loadAdminUserUpdatedTokenSuccessfully(expiresAt: date('Y-m-d H:i:s', time() + $tokens['expires_in']));
                 }
             }
 
@@ -697,6 +686,55 @@ class PatreonService implements PatreonServiceInterface
         } finally {
             $this->log->loadAdminUserEnd();
         }
+    }
+
+    private function refreshAdminToken(PatreonUserLink $adminLink, ?int $timeoutSeconds): bool
+    {
+        $tokens = $this->patreonApiService->getAccessTokenFromRefreshToken($adminLink->refresh_token, $timeoutSeconds);
+
+        if (isset($tokens['errors'])) {
+            $this->log->loadAdminUserTokenRefreshError(errors: $tokens['errors']);
+
+            return false;
+        }
+
+        if (($tokens['error'] ?? null) === 'invalid_grant') {
+            $this->log->loadAdminUserRefreshTokenRejected(
+                adminUserId: $adminLink->user_id,
+                action: 'Patreon no longer accepts the refresh token of the admin account. Log in as this account and link Patreon again; until then no Patreon sync can run.',
+            );
+
+            return false;
+        }
+
+        if (!isset($tokens['access_token'])) {
+            $error = $tokens['error'] ?? null;
+            $this->log->loadAdminUserAccessTokenNotSet(responseKeys: array_keys($tokens), error: is_string($error) ? $error : null);
+
+            return false;
+        }
+
+        if (!isset($tokens['refresh_token'])) {
+            $this->log->loadAdminUserRefreshTokenNotSet(responseKeys: array_keys($tokens));
+
+            return false;
+        }
+
+        if (!isset($tokens['expires_in'])) {
+            $this->log->loadAdminUserExpiresInNotSet(responseKeys: array_keys($tokens));
+
+            return false;
+        }
+
+        $expiresAt = date('Y-m-d H:i:s', time() + $tokens['expires_in']);
+        $adminLink->update([
+            'access_token'  => $tokens['access_token'],
+            'refresh_token' => $tokens['refresh_token'],
+            'expires_at'    => $expiresAt,
+        ]);
+        $this->log->loadAdminUserUpdatedTokenSuccessfully(expiresAt: $expiresAt);
+
+        return true;
     }
 
     /**

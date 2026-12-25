@@ -8,8 +8,8 @@ use GuzzleHttp\RequestOptions;
 use Psr\Http\Message\ResponseInterface;
 
 /**
- * Sends the requests to Patreon. A request never throws and never outlasts `keystoneguru.patreon.timeout`; one that
- * got no answer in time returns false.
+ * Sends the requests to Patreon. A request never throws and never outlasts its timeout, `keystoneguru.patreon.timeout`
+ * unless it is given another; one that got no answer in time returns false.
  */
 class PatreonClient
 {
@@ -53,20 +53,22 @@ class PatreonClient
     }
 
     /**
+     * @param int|null $timeoutSeconds The configured timeout when null.
+     *
      * @return mixed The decoded answer whatever its status, null when it is not JSON, false for no answer
      */
-    public function getTokensFromRefreshToken(string $refreshToken): mixed
+    public function getTokensFromRefreshToken(string $refreshToken, ?int $timeoutSeconds = null): mixed
     {
         return $this->requestTokens([
             'grant_type'    => 'refresh_token',
             'refresh_token' => $refreshToken,
-        ]);
+        ], $timeoutSeconds);
     }
 
     /**
      * @param array<string, string> $params
      */
-    private function requestTokens(array $params): mixed
+    private function requestTokens(array $params, ?int $timeoutSeconds = null): mixed
     {
         $response = $this->send('POST', config('keystoneguru.patreon.oauth.token_url'), [], [
             RequestOptions::FORM_PARAMS => [
@@ -74,7 +76,7 @@ class PatreonClient
                 'client_id'     => config('keystoneguru.patreon.oauth.client_id'),
                 'client_secret' => config('keystoneguru.patreon.oauth.secret'),
             ],
-        ]);
+        ], $timeoutSeconds);
 
         return $response === null ? false : json_decode((string)$response->getBody(), true);
     }
@@ -83,14 +85,14 @@ class PatreonClient
      * @param array<string, string> $headers
      * @param array<string, mixed>  $options
      */
-    private function send(string $method, string $url, array $headers, array $options = []): ?ResponseInterface
+    private function send(string $method, string $url, array $headers, array $options = [], ?int $timeoutSeconds = null): ?ResponseInterface
     {
         try {
             return $this->client->request($method, $url, [
                 ...$options,
                 RequestOptions::HEADERS         => [...$headers, 'User-Agent' => sprintf(self::USER_AGENT, php_uname('s'), php_uname('r'))],
                 RequestOptions::CONNECT_TIMEOUT => config('keystoneguru.patreon.connect_timeout'),
-                RequestOptions::TIMEOUT         => config('keystoneguru.patreon.timeout'),
+                RequestOptions::TIMEOUT         => $timeoutSeconds ?? config('keystoneguru.patreon.timeout'),
                 RequestOptions::ALLOW_REDIRECTS => false,
                 RequestOptions::HTTP_ERRORS     => false,
             ]);

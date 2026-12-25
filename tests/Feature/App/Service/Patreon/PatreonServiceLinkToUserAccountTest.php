@@ -353,6 +353,44 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function loadCampaignMembers_givenAUsedRefreshToken_logsThatTheAdminHasToLinkPatreonAgain(): void
+    {
+        // Arrange
+        $admin             = User::query()->findOrFail(1);
+        $previousLinkId    = $admin->patreon_user_link_id;
+        $adminLink         = PatreonUserLink::factory()->create(['user_id' => $admin->id, 'expires_at' => now()->subDay()]);
+        $events            = LoggingFixtures::recordEvents($this->log);
+        $patreonApiService = $this->createMockPublic(PatreonApiServiceInterface::class);
+        // A null timeout is the one of a web request
+        $patreonApiService->expects($this->once())
+            ->method('getAccessTokenFromRefreshToken')
+            ->with($adminLink->refresh_token, null)
+            ->willReturn(['error' => 'invalid_grant']);
+
+        try {
+            $admin->update(['patreon_user_link_id' => $adminLink->id]);
+
+            // Act
+            $result = new PatreonService(
+                $patreonApiService,
+                $this->app->make(PatreonManualGrantRepositoryInterface::class),
+                $this->log,
+            )->loadCampaignMembers();
+
+            // Assert
+            $this->assertNull($result);
+            $this->assertSame(1, $events->count('loadAdminUserRefreshTokenRejected'));
+            $context = $events->context('loadAdminUserRefreshTokenRejected');
+            $this->assertSame($admin->id, $context['adminUserId'] ?? null);
+            $this->assertStringContainsString('link Patreon again', $context['action'] ?? '');
+            $this->assertSame(0, $events->count('loadAdminUserAccessTokenNotSet'));
+        } finally {
+            $admin->update(['patreon_user_link_id' => $previousLinkId]);
+            PatreonUserLink::query()->whereKey($adminLink->id)->delete();
+        }
+    }
+
     /**
      * @return array<string, array{array<string, mixed>, string, array<string, mixed>}>
      */
@@ -365,9 +403,9 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
                 ['responseKeys' => ['refresh_token', 'expires_in'], 'error' => null],
             ],
             'an error code' => [
-                ['error' => 'invalid_grant', 'error_description' => 'A description'],
+                ['error' => 'invalid_client', 'error_description' => 'A description'],
                 'loadAdminUserAccessTokenNotSet',
-                ['responseKeys' => ['error', 'error_description'], 'error' => 'invalid_grant'],
+                ['responseKeys' => ['error', 'error_description'], 'error' => 'invalid_client'],
             ],
             'an error that is not a code' => [
                 ['error' => ['detail' => 'A description']],

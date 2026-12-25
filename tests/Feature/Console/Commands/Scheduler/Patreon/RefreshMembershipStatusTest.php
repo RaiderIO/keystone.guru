@@ -374,6 +374,51 @@ final class RefreshMembershipStatusTest extends PublicTestCase
     }
 
     #[Test]
+    public function handle_givenAnExpiredAdminToken_waitsLongerForTheNewOneAndSyncsWithIt(): void
+    {
+        // Arrange
+        $patreonClient = $this->createMockPublic(PatreonClient::class);
+        $patreonClient->expects($this->once())
+            ->method('getTokensFromRefreshToken')
+            ->with('admin-refresh-token', 60)
+            ->willReturn(['access_token' => 'new-access-token', 'refresh_token' => 'new-refresh-token', 'expires_in' => 3600]);
+        $patreonClient->method('get')->willReturnCallback(static fn(string $accessToken, string $path): array => match (true) {
+            $accessToken !== 'new-access-token' => ['errors' => [['detail' => 'Unauthorized']]],
+            str_contains($path, '/members')     => ['data' => []],
+            default                             => ['data' => ['id' => '1', 'type' => 'campaign'], 'included' => []],
+        });
+        $this->app->instance(PatreonClient::class, $patreonClient);
+
+        // Act & Assert
+        $this->withLinkedAdmin(function (PatreonUserLink $adminLink): void {
+            $this->artisan(RefreshMembershipStatus::class)->assertExitCode(Command::SUCCESS);
+
+            $this->assertSame('new-refresh-token', $adminLink->refresh()->refresh_token);
+        }, isTokenExpired: true);
+    }
+
+    #[Test]
+    public function handle_givenNoAnswerForTheAdminToken_failsWithoutTryingAgainAndKeepsEveryBenefit(): void
+    {
+        // Arrange
+        $patronLink    = $this->createLinkedUserWithBenefit();
+        $patreonClient = $this->createMockPublic(PatreonClient::class);
+        $patreonClient->expects($this->once())->method('getTokensFromRefreshToken')->willReturn(false);
+        $patreonClient->expects($this->never())->method('get');
+        $this->app->instance(PatreonClient::class, $patreonClient);
+
+        // Act
+        $this->withLinkedAdmin(
+            fn() => $this->artisan(RefreshMembershipStatus::class)->assertExitCode(Command::FAILURE),
+            isTokenExpired: true,
+        );
+
+        // Assert
+        $this->assertFalse(PatreonSyncRun::query()->latest('id')->firstOrFail()->successful);
+        $this->assertSame(1, PatreonUserBenefit::query()->where('patreon_user_link_id', $patronLink->id)->count());
+    }
+
+    #[Test]
     public function handle_givenNoAnswerForTheSecondMembersPage_recordsATruncatedRunAndKeepsEveryBenefit(): void
     {
         // Arrange - the first page holds the patron without a tier, which on its own revokes everything they have
@@ -565,15 +610,19 @@ final class RefreshMembershipStatusTest extends PublicTestCase
     /**
      * Runs the callback with a Patreon link on the admin user, whose token every campaign request is sent with.
      */
-    private function withLinkedAdmin(Closure $callback): void
+    private function withLinkedAdmin(Closure $callback, bool $isTokenExpired = false): void
     {
         $admin          = User::findOrFail(1);
         $previousLinkId = $admin->patreon_user_link_id;
-        $adminLink      = PatreonUserLink::factory()->create(['user_id' => $admin->id, 'expires_at' => now()->addDay()]);
+        $adminLink      = PatreonUserLink::factory()->create([
+            'user_id'       => $admin->id,
+            'refresh_token' => 'admin-refresh-token',
+            'expires_at'    => $isTokenExpired ? now()->subDay() : now()->addDay(),
+        ]);
 
         try {
             $admin->update(['patreon_user_link_id' => $adminLink->id]);
-            $callback();
+            $callback($adminLink);
         } finally {
             $admin->update(['patreon_user_link_id' => $previousLinkId]);
             PatreonUserLink::query()->whereKey($adminLink->id)->delete();

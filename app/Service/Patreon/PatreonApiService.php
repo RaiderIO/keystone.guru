@@ -115,9 +115,9 @@ class PatreonApiService implements PatreonApiServiceInterface
     /**
      * @return array<string, mixed>
      */
-    public function getAccessTokenFromRefreshToken(string $refreshToken): array
+    public function getAccessTokenFromRefreshToken(string $refreshToken, ?int $timeoutSeconds = null): array
     {
-        return $this->decodeResponse($this->patreonClient->getTokensFromRefreshToken($refreshToken));
+        return $this->decodeResponse($this->patreonClient->getTokensFromRefreshToken($refreshToken, $timeoutSeconds));
     }
 
     /**

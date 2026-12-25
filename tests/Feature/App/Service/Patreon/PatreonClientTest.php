@@ -82,6 +82,20 @@ final class PatreonClientTest extends PublicTestCase
     }
 
     #[Test]
+    public function getTokensFromRefreshToken_givenATimeout_waitsThatLongInsteadOfTheConfiguredTimeout(): void
+    {
+        // Arrange
+        $patreonClient = $this->createPatreonClient(new Response(200, [], '{}'));
+
+        // Act
+        $patreonClient->getTokensFromRefreshToken('refresh-token', 60);
+
+        // Assert
+        $this->assertSame(60, $this->sent[0]['options'][RequestOptions::TIMEOUT]);
+        $this->assertSame(3, $this->sent[0]['options'][RequestOptions::CONNECT_TIMEOUT]);
+    }
+
+    #[Test]
     #[DataProvider('answerProvider')]
     public function get_givenAnAnswer_returnsItDecodedUnlessItIsAnErrorStatus(int $status, string $body, mixed $expected): void
     {
