@@ -290,9 +290,9 @@ describe('PickerDungeonRoute', () => {
         });
     });
 
-    it('toTemplateData_givenARouteItsAuthorTimed_carriesTheMarkWithTheLowestLevel', () => {
-        expect(dungeonRoute({level_min: 12, timed_by_author: true}).toTemplateData('https://assets/images').timed_mark)
-            .toEqual({title: 'Timed at +12 or higher'});
+    it('toTemplateData_givenARouteItsAuthorTimed_carriesTheLowestLevelAndTheLink', () => {
+        expect(dungeonRoute({level_min: 12, timed_by_author: true, author_character_url: 'https://raider.io/x'}).toTemplateData('https://assets/images').timed_mark)
+            .toEqual({title: 'Timed at +12 or higher', url: 'https://raider.io/x'});
     });
 
     it.each([false, undefined])('toTemplateData_givenTimedByAuthorIs%s_carriesNoMark', timedByAuthor => {

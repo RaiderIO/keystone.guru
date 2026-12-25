@@ -99,14 +99,17 @@ export class PickerDungeonRoute {
     }
 
     /**
-     * @returns {{title: string}|null} Null unless the author timed the dungeon at this route's key level.
+     * @returns {{title: string, url: string}|null} Null unless the author timed the dungeon at this route's key level.
      */
     getTimedMark() {
         if (this.json.timed_by_author !== true) {
             return null;
         }
 
-        return {title: lang.get('js.dungeonroute_picker_timed_tooltip', {level: this.json.level_min})};
+        return {
+            title: lang.get('js.dungeonroute_picker_timed_tooltip', {level: this.json.level_min}),
+            url: this.json.author_character_url,
+        };
     }
 
     /**

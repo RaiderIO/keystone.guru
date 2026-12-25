@@ -10,7 +10,7 @@ use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
  * @var CacheServiceInterface $cacheService
  * @var DungeonRoute          $dungeonroute
  * @var array<string, mixed>  $__env
- * @var DungeonRouteAuthorTimedPageResolver|null $authorTimedResolver Without it the card never shows the timed mark.
+ * @var DungeonRouteAuthorTimedPageResolver|null $authorTimedResolver Without it the card never shows the Verified badge.
  * @var boolean               $cache
  * @var boolean|null          $useFrontPageThumbnail
  * @var int|null              $titleHeadingLevel     Level of the title's heading, one below the page's heading above the card.
@@ -19,7 +19,7 @@ use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
 $showDungeonImage      ??= false;
 $useFrontPageThumbnail ??= false;
 $titleHeadingLevel     ??= 4;
-$isTimedByAuthor  = ($authorTimedResolver ?? null)?->isTimedByAuthor($dungeonroute) ?? false;
+$authorCharacterUrl  = ($authorTimedResolver ?? null)?->getAuthorCharacterUrl($dungeonroute);
 $isAdmin          = Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
 // Generate a unique string so each card on the page has a stable, unique id
 $uniqueString = uniqid();
@@ -30,7 +30,7 @@ $cacheFn = static function ()
 use (
     $uniqueString,
     $dungeonroute,
-    $isTimedByAuthor,
+    $authorCharacterUrl,
     $isAdmin,
     $useFrontPageThumbnail,
     $titleHeadingLevel,
@@ -129,7 +129,7 @@ use (
                     @include('common.user.name', ['user' => $dungeonroute->author, 'link' => true, 'showAnonIcon' => false])
                 </div>
                 <div class="poster_social small">
-                    @includeWhen($isTimedByAuthor, 'common.dungeonroute.timedmark', ['dungeonroute' => $dungeonroute])
+                    @includeWhen($authorCharacterUrl !== null, 'common.dungeonroute.timedmark', ['dungeonroute' => $dungeonroute, 'authorCharacterUrl' => $authorCharacterUrl])
                     @if( $ratingCount > 0 )
                         <span class="poster_rating">
                             @include('common.dungeonroute.rating', ['count' => $ratingCount, 'rating' => (int) round($dungeonroute->rating)])
@@ -160,7 +160,7 @@ if ($cache) {
 // Echo the result of this function
     echo $cacheService->rememberInHash(
         DungeonRoute::getCardCacheKey($dungeonroute->id),
-        DungeonRoute::getCardCacheField($titleHeadingLevel === 4 ? 'poster' : sprintf('poster_h%d', $titleHeadingLevel), $currentUserLocale, 0, (int)$showDungeonImage, (int)$isAdmin, (int)$useFrontPageThumbnail, (int)$isTimedByAuthor),
+        DungeonRoute::getCardCacheField($titleHeadingLevel === 4 ? 'poster' : sprintf('poster_h%d', $titleHeadingLevel), $currentUserLocale, 0, (int)$showDungeonImage, (int)$isAdmin, (int)$useFrontPageThumbnail, $authorCharacterUrl),
         $cacheFn,
         config('keystoneguru.view.common.dungeonroute.card.cache.ttl')
     );

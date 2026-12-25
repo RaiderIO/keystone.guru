@@ -62,9 +62,10 @@
         store the highest key it timed in each dungeon and season, and when.</p>
     <p>Others only see a character if you choose to show it publicly. You can show one. Your creator card and profile can
         then show its name, class color and highest timed key of the season, with a link to its Raider.IO profile. Your
-        routes can show that you timed the dungeon with it, at the route's lowest key level or higher.</p>
+        routes can get a Verified badge. It says that you timed the dungeon at the route's lowest key level or higher, and
+        links to the character's Raider.IO profile.</p>
     <p>We show nothing about your other characters, and they do not count for your routes. If you show no character, or
-        hide the one you showed, your routes do not say that you timed the dungeon.</p>
+        hide the one you showed, your routes do not get the badge.</p>
     <p>Linking is optional: unlinking your Battle.net account, or deleting your Keystone Guru account, permanently
         deletes all of this. If somebody else links the same Battle.net account, it moves to them.</p>
 

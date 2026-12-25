@@ -58,7 +58,7 @@ class AjaxDungeonRouteSearchController extends Controller
                 $result->map(static fn(DungeonRoute $dungeonRoute): array => self::toSearchResult(
                     $dungeonRoute,
                     $forcesByRouteId->get($dungeonRoute->id, collect()),
-                    $authorTimedResolver->isTimedByAuthor($dungeonRoute),
+                    $authorTimedResolver->getAuthorCharacterUrl($dungeonRoute),
                 ))->values(),
             );
         } catch (Exception $exception) {
@@ -97,7 +97,7 @@ class AjaxDungeonRouteSearchController extends Controller
      * @param  Collection<int, KillZoneEnemyForces> $pullForces
      * @return array<string, mixed>
      */
-    private static function toSearchResult(DungeonRoute $dungeonRoute, Collection $pullForces, bool $isTimedByAuthor): array
+    private static function toSearchResult(DungeonRoute $dungeonRoute, Collection $pullForces, ?string $authorCharacterUrl): array
     {
         return [
             'public_key'                    => $dungeonRoute->public_key,
@@ -106,7 +106,8 @@ class AjaxDungeonRouteSearchController extends Controller
             'published'                     => $dungeonRoute->published,
             'level_min'                     => $dungeonRoute->level_min,
             'level_max'                     => $dungeonRoute->level_max,
-            'timed_by_author'               => $isTimedByAuthor,
+            'timed_by_author'               => $authorCharacterUrl !== null,
+            'author_character_url'          => $authorCharacterUrl,
             'teeming'                       => $dungeonRoute->teeming,
             'views'                         => $dungeonRoute->views,
             'rating'                        => $dungeonRoute->rating,

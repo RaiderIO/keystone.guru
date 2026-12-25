@@ -151,9 +151,9 @@ return [
             'pulls'     => '{1} :count pull|[2,*] :count pulls',
         ],
         'timedmark' => [
-            'label'           => 'Timed',
-            'accessible_name' => 'Timed by the author',
-            'tooltip'         => 'The author has timed this dungeon at +:level or higher in this route\'s season.',
+            'label'           => 'Verified',
+            'accessible_name' => 'Verified: the author has timed this dungeon. Opens their character on Raider.IO.',
+            'tooltip'         => 'The author has timed this dungeon at +:level or higher in this route\'s season, but not necessarily with this route. Opens their character on Raider.IO.',
         ],
         'table' => [
             'team'                     => 'Team',

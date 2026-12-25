@@ -1707,23 +1707,23 @@ class DungeonRoute extends Model implements TracksPageViewInterface
      * The field within the card cache hash identifying a single card variant.
      */
     public static function getCardCacheField(
-        string $orientation,
-        string $locale,
-        int    $showAffixes,
-        int    $showDungeonImage,
-        int    $isAdmin,
-        int    $useFrontPageThumbnail = 0,
-        int    $isTimedByAuthor = 0,
+        string  $orientation,
+        string  $locale,
+        int     $showAffixes,
+        int     $showDungeonImage,
+        int     $isAdmin,
+        int     $useFrontPageThumbnail = 0,
+        ?string $authorCharacterUrl = null,
     ): string {
         return sprintf(
-            '%s:%s_%d_%d_%d_%d_%d',
+            '%s:%s_%d_%d_%d_%d_%s',
             $orientation,
             $locale,
             $showAffixes,
             $showDungeonImage,
             $isAdmin,
             $useFrontPageThumbnail,
-            $isTimedByAuthor,
+            $authorCharacterUrl === null ? '0' : md5($authorCharacterUrl),
         );
     }
 

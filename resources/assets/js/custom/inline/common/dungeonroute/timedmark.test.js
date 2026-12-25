@@ -12,7 +12,7 @@ describe('initTimedMarks', () => {
             <label id="row">
                 <input type="checkbox">
                 <span class="title">Route</span>
-                <span class="timed_mark" tabindex="0" title="The author has timed this"><i class="fas fa-check"></i> Timed</span>
+                <a class="timed_mark" href="#raiderio" title="The author has timed this"><i class="fas fa-check-circle"></i> Verified</a>
             </label>`);
     });
 
@@ -21,7 +21,7 @@ describe('initTimedMarks', () => {
         document.querySelectorAll('.tooltip').forEach(tooltip => tooltip.remove());
     });
 
-    it('focus_givenAMarkAddedLater_showsItsTooltip', async () => {
+    it('focus_givenABadgeAddedLater_showsItsTooltip', async () => {
         // Act
         document.querySelector('.timed_mark').dispatchEvent(new FocusEvent('focusin', {bubbles: true}));
 
@@ -29,11 +29,16 @@ describe('initTimedMarks', () => {
         await vi.waitFor(() => expect(document.querySelector('.tooltip')?.textContent).toBe('The author has timed this'));
     });
 
-    it('click_givenAMarkInALabel_leavesTheCheckboxAlone', () => {
+    it('click_givenABadgeInALabel_followsTheLinkAndLeavesTheCheckboxAlone', () => {
+        // Arrange
+        let isLinkFollowed = null;
+        window.addEventListener('click', event => isLinkFollowed = !event.defaultPrevented, {once: true});
+
         // Act
         document.querySelector('.timed_mark i').click();
 
         // Assert
+        expect(isLinkFollowed).toBe(true);
         expect(document.querySelector('input').checked).toBe(false);
         document.querySelector('.title').click();
         expect(document.querySelector('input').checked).toBe(true);

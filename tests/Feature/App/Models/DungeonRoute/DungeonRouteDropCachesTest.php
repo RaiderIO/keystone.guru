@@ -51,7 +51,7 @@ final class DungeonRouteDropCachesTest extends PublicTestCase
         // Arrange & Act
         $field = DungeonRoute::getCardCacheField('vertical', 'en_US', 0, 1, 0);
 
-        // Assert - useFrontPageThumbnail and isTimedByAuthor default to 0 when omitted
+        // Assert - useFrontPageThumbnail and the author's character default to 0 when omitted
         $this->assertSame('vertical:en_US_0_1_0_0_0', $field);
     }
 
@@ -67,12 +67,15 @@ final class DungeonRouteDropCachesTest extends PublicTestCase
     }
 
     #[Test]
-    public function getCardCacheField_givenIsTimedByAuthor_includesItInField(): void
+    public function getCardCacheField_givenAnAuthorCharacterUrl_differsPerCharacter(): void
     {
         // Arrange & Act
-        $field = DungeonRoute::getCardCacheField('vertical', 'en_US', 0, 1, 0, 0, 1);
+        $fields = array_map(
+            static fn(?string $url): string => DungeonRoute::getCardCacheField('vertical', 'en_US', 0, 1, 0, 0, $url),
+            [null, 'https://raider.io/characters/eu/a/one', 'https://raider.io/characters/eu/a/two'],
+        );
 
         // Assert
-        $this->assertSame('vertical:en_US_0_1_0_0_1', $field);
+        $this->assertCount(3, array_unique($fields));
     }
 }

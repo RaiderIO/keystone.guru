@@ -3,15 +3,16 @@
 use App\Models\DungeonRoute\DungeonRoute;
 
 /**
- * Says that the route's author timed the dungeon at the route's key level. Only include it for a route
- * DungeonRouteAuthorTimedPageResolver says yes to.
- * The dungeonroute_picker_row template has the same mark; timedmark.ts shows its tooltip.
+ * The Verified badge: the route's author timed the dungeon at the route's key level. It links to the character they did it
+ * with. Only include it for a route DungeonRouteAuthorTimedPageResolver has a character for.
+ * The dungeonroute_picker_row template has the same badge; timedmark.ts shows its tooltip.
  *
  * @var DungeonRoute $dungeonroute
+ * @var string       $authorCharacterUrl
  */
 ?>
-<span class="timed_mark" tabindex="0" role="img"
-      aria-label="{{ __('view_common.dungeonroute.timedmark.accessible_name') }}"
-      title="{{ __('view_common.dungeonroute.timedmark.tooltip', ['level' => $dungeonroute->level_min]) }}">
-    <i class="fas fa-check" aria-hidden="true"></i> {{ __('view_common.dungeonroute.timedmark.label') }}
-</span>
+<a class="timed_mark badge text-bg-primary" href="{{ $authorCharacterUrl }}" target="_blank" rel="noopener"
+   aria-label="{{ __('view_common.dungeonroute.timedmark.accessible_name') }}"
+   title="{{ __('view_common.dungeonroute.timedmark.tooltip', ['level' => $dungeonroute->level_min]) }}">
+    <i class="fas fa-check-circle" aria-hidden="true"></i> {{ __('view_common.dungeonroute.timedmark.label') }}
+</a>

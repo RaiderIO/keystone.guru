@@ -13,7 +13,7 @@ use Tests\Fixtures\Traits\CreatesTimedRoutes;
 use Tests\TestCases\AjaxPublicTestCase;
 
 /**
- * The timed mark in the answers the route picker and the map's route search draw their rows from.
+ * The Verified badge in the answers the route picker and the map's route search draw their rows from.
  */
 #[Group('Controller')]
 #[Group('TimedMark')]
@@ -42,7 +42,10 @@ final class AjaxDungeonRouteTimedByAuthorTest extends AjaxPublicTestCase
             $this->assertTrue($timedByAuthor[$timedRoute->public_key]);
             $this->assertFalse($timedByAuthor[$otherRoute->public_key]);
             $this->assertSame(1, $queries);
-            $response->assertDontSee(self::CHARACTER_NAME);
+            $this->assertSame([
+                $timedRoute->public_key => sprintf('https://raider.io/characters/eu/tarren-mill/%s', self::CHARACTER_NAME),
+                $otherRoute->public_key => null,
+            ], $this->authorCharacterUrls($response, [$timedRoute->public_key, $otherRoute->public_key]));
             $response->assertDontSee('key_level');
         } finally {
             $this->deleteRoutesAndUsers([$timedRoute, $otherRoute], [$author, $viewer]);
@@ -62,12 +65,15 @@ final class AjaxDungeonRouteTimedByAuthorTest extends AjaxPublicTestCase
 
         try {
             // Act
-            $onlyHidden = $this->timedByAuthor($this->request($endpoint, $viewer, $author)->assertOk());
+            $response       = $this->request($endpoint, $viewer, $author)->assertOk();
+            $onlyHidden     = $this->timedByAuthor($response);
+            $onlyHiddenUrls = $this->authorCharacterUrls($response, [$route->public_key]);
             $this->createTimedRun($shown, 27);
             $alsoShown = $this->timedByAuthor($this->request($endpoint, $viewer, $author)->assertOk());
 
             // Assert
             $this->assertFalse($onlyHidden[$route->public_key]);
+            $this->assertNull($onlyHiddenUrls[$route->public_key]);
             $this->assertTrue($alsoShown[$route->public_key]);
         } finally {
             $this->deleteRoutesAndUsers([$route], [$author, $viewer]);
@@ -123,6 +129,7 @@ final class AjaxDungeonRouteTimedByAuthorTest extends AjaxPublicTestCase
             $response->assertOk();
             $this->assertSame([$route->public_key], array_column($response->json('data'), 'public_key'));
             $this->assertArrayNotHasKey('timed_by_author', $response->json('data.0'));
+            $this->assertArrayNotHasKey('author_character_url', $response->json('data.0'));
             $this->assertSame(0, $queries);
         } finally {
             $this->deleteRoutesAndUsers([$route], [$author, $viewer]);
@@ -168,5 +175,17 @@ final class AjaxDungeonRouteTimedByAuthorTest extends AjaxPublicTestCase
         $rows = $response->json('data') ?? $response->json();
 
         return array_column($rows, 'timed_by_author', 'public_key');
+    }
+
+    /**
+     * @param  TestResponse<Response>     $response
+     * @param  list<string>               $publicKeys
+     * @return array<string, string|null>
+     */
+    private function authorCharacterUrls(TestResponse $response, array $publicKeys): array
+    {
+        $urls = array_column($response->json('data') ?? $response->json(), 'author_character_url', 'public_key');
+
+        return array_combine($publicKeys, array_map(static fn(string $publicKey): ?string => $urls[$publicKey], $publicKeys));
     }
 }

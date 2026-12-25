@@ -94,22 +94,14 @@
     text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9);
 }
 
-/* Inherits its color, so it reads on the posters' dark imagery as well as on a row in every theme */
+/* A Bootstrap badge that is a link; its solid background reads on the posters' dark imagery and on a row in every theme */
 .timed_mark {
-    display: inline-block;
-    padding: 0 0.35em;
-    border: 1px solid rgba(128, 128, 128, 0.5);
-    border-radius: 0.25rem;
-    font-size: 0.8125rem;
-    font-weight: 400;
-    line-height: 1.4;
-    white-space: nowrap;
-    cursor: help;
+    text-decoration: none;
 }
 
-.card_dungeonroute.poster .timed_mark,
-.card_dungeonroute.hero .timed_mark {
-    border-color: rgba(255, 255, 255, 0.5);
+.timed_mark:hover,
+.timed_mark:focus-visible {
+    text-decoration: underline;
 }
 
 .card_dungeonroute.poster .timed_mark {
@@ -120,7 +112,7 @@
     margin-right: 1rem;
 }
 
-/* The picker's title line is a flex row, which drops the space in front of the mark */
+/* The picker's title line is a flex row, which drops the space in front of the badge */
 .route_picker_row .timed_mark {
     flex-shrink: 0;
     margin-left: 0.5rem;

@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
 interface UserCharacterRepositoryInterface extends BaseRepositoryInterface
 {
     /**
-     * The characters these users chose to show publicly and that timed a key in the season, with their class and region
+     * The characters these users chose to show publicly and that timed a key in the season, with their class
      * loaded and that key's level as `highest_key_level`.
      *
      * @param  Collection<int, int>           $userIds

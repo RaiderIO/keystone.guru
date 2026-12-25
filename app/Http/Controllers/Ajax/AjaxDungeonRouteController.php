@@ -372,8 +372,8 @@ class AjaxDungeonRouteController extends Controller
     }
 
     /**
-     * Stamps onto the routes of one page whether their author timed them. A yes or no only, as the level and the
-     * character behind it are private to the author.
+     * Stamps onto the routes of one page whether their author timed them, and the Raider.IO profile of the character they
+     * show publicly if so. Never the level, nor anything about their other characters.
      *
      * @param Collection<int, DungeonRoute> $dungeonRoutes
      */
@@ -381,6 +381,7 @@ class AjaxDungeonRouteController extends Controller
     {
         foreach ($dungeonRoutes as $dungeonRoute) {
             $dungeonRoute->setAttribute('timed_by_author', $authorTimedResolver->isTimedByAuthor($dungeonRoute));
+            $dungeonRoute->setAttribute('author_character_url', $authorTimedResolver->getAuthorCharacterUrl($dungeonRoute));
         }
     }
 

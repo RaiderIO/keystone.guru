@@ -6,7 +6,6 @@ use App\Models\CharacterClass;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Season;
 use App\Models\User;
-use App\Models\UserCharacter;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -75,7 +74,7 @@ final class CreatorTimedKeyTest extends PublicTestCase
             default          => $this->createTimedRun($character, 17),
         };
         if ($case === 'unlinked') {
-            UserCharacter::deleteWithBestRuns($creator->characters());
+            $character->delete();
         }
         $routes = $this->createListedRoutes($creator);
 

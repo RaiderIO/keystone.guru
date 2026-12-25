@@ -195,7 +195,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
             $resultBefore = $this->isTimed($route);
 
             // Act
-            UserCharacter::deleteWithBestRuns($author->characters());
+            $author->characters()->get()->each(static fn(UserCharacter $userCharacter) => $userCharacter->delete());
             $result = $this->isTimed($route);
 
             // Assert

@@ -21,7 +21,7 @@ use Tests\Fixtures\Traits\CreatesTimedRoutes;
 use Tests\TestCases\PublicTestCase;
 
 /**
- * The mark on a route's card that says its author timed the dungeon at the route's key level.
+ * The Verified badge on a route's card: its author timed the dungeon at the route's key level.
  */
 #[Group('View')]
 #[Group('TimedMark')]
@@ -52,7 +52,7 @@ final class TimedMarkTest extends PublicTestCase
             $withRun     = $this->renderCard($view, $route);
             $withoutFlag = $this->renderCard($view, $route, isActive: false);
             $withRunHit  = $this->renderCard($view, $route);
-            UserCharacter::deleteWithBestRuns($author->characters());
+            $author->characters()->get()->each(static fn(UserCharacter $userCharacter) => $userCharacter->delete());
             $unlinked = $this->renderCard($view, $route);
 
             // Assert
@@ -101,7 +101,7 @@ final class TimedMarkTest extends PublicTestCase
     /** @param view-string $view */
     #[Test]
     #[DataProvider('card_DataProvider')]
-    public function render_givenATimedRoute_explainsTheMarkWithoutSayingMoreThanTheRule(string $view): void
+    public function render_givenATimedRoute_explainsTheBadgeAndLinksToTheCharacter(string $view): void
     {
         // Arrange
         $author = $this->createAuthor();
@@ -115,9 +115,46 @@ final class TimedMarkTest extends PublicTestCase
             // Assert
             $this->assertStringContainsString(e(__('view_common.dungeonroute.timedmark.tooltip', ['level' => 10])), $html);
             $this->assertStringContainsString(sprintf('aria-label="%s"', __('view_common.dungeonroute.timedmark.accessible_name')), $html);
-            $this->assertStringContainsString('tabindex="0"', $html);
-            $this->assertStringNotContainsString(self::CHARACTER_NAME, $html);
+            $this->assertStringContainsString(sprintf('href="https://raider.io/characters/eu/tarren-mill/%s"', self::CHARACTER_NAME), $html);
             $this->assertStringNotContainsString('+27', $html);
+        } finally {
+            DungeonRoute::dropCaches($route->id);
+            $this->deleteRoutesAndUsers([$route], [$author]);
+        }
+    }
+
+    /**
+     * Both characters qualify the route, so only the link tells the two cached cards apart.
+     *
+     * @param view-string $view
+     */
+    #[Test]
+    #[DataProvider('card_DataProvider')]
+    public function render_givenACachedCardAndAnotherCharacterThatTimedIt_linksToTheShownOne(string $view): void
+    {
+        // Arrange
+        $author = $this->createAuthor();
+        $first  = $this->createCharacter($author, isPublic: true);
+        $second = $this->createCharacter($author);
+        UserCharacter::query()->whereKey($second->id)->update(['name' => 'Zzqsecond']);
+        $this->createTimedRun($first, 20);
+        $this->createTimedRun($second, 20);
+        $route = $this->createRouteBy($author);
+        // Outside production the bound service caches nothing
+        app()->instance(CacheServiceInterface::class, app(CacheService::class));
+
+        try {
+            $firstShown = $this->renderCard($view, $route);
+
+            // Act
+            app(BattleNetAccountLinkServiceInterface::class)->setPublicCharacter($author, $second);
+            $secondShown = $this->renderCard($view, $route);
+
+            // Assert
+            $this->assertStringContainsString(sprintf('/%s"', self::CHARACTER_NAME), $firstShown);
+            $this->assertStringNotContainsString('Zzqsecond', $firstShown);
+            $this->assertStringContainsString('/Zzqsecond"', $secondShown);
+            $this->assertStringNotContainsString(self::CHARACTER_NAME, $secondShown);
         } finally {
             DungeonRoute::dropCaches($route->id);
             $this->deleteRoutesAndUsers([$route], [$author]);
@@ -158,7 +195,7 @@ final class TimedMarkTest extends PublicTestCase
 
             // Assert
             $this->assertSame(4, substr_count($html, 'class="card_dungeonroute '));
-            $this->assertSame(2, substr_count($html, 'class="timed_mark"'));
+            $this->assertSame(2, substr_count($html, 'class="timed_mark '));
             $this->assertSame(1, $queries);
         } finally {
             Auth::logout();
@@ -196,8 +233,7 @@ final class TimedMarkTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $response->assertSee($routes[0]->title);
-            $response->assertSee('class="timed_mark"', false);
-            $response->assertDontSee(self::CHARACTER_NAME);
+            $response->assertSee('class="timed_mark ', false);
             $this->assertSame(1, $queries);
         } finally {
             $this->deleteRoutesAndUsers($routes, [$author, $viewer]);
