@@ -953,6 +953,24 @@ body {
     }
   }
 
+  /** The route editor has the most tools: 16 rows fit from 1366×650, and 15 on a 390×844 phone, where 40px is
+      the smallest comfortable touch target */
+  @media (max-height: 773px) and (not (pointer: coarse)) {
+    .route_manipulation_tools.left:has(#edit_route_draw_container) .btn {
+      height: 32px;
+      padding-top: 0.25rem;
+      padding-bottom: 0.25rem;
+    }
+  }
+
+  @media (max-height: 930px) and (pointer: coarse) {
+    .route_manipulation_tools.left:has(#edit_route_draw_container) .btn {
+      height: 40px;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+    }
+  }
+
   .route_manipulation_tools .btn-check:checked + .btn {
     background: var($--theme-btn-accent) !important;
     color: var($--theme-btn-accent-text) !important;
