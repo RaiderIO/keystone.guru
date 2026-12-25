@@ -48,10 +48,7 @@ class AjaxHeatmapController extends Controller
                 StatusCode::OK,
             );
         } catch (InvalidApiResponseException $exception) {
-            return response()->json(
-                $exception->toArray(),
-                StatusCode::INTERNAL_SERVER_ERROR,
-            );
+            abort(StatusCode::INTERNAL_SERVER_ERROR, $exception->getMessage()); // @phpstan-ignore controllerValidation.abort (only asking Raider.IO finds out it does not answer)
         } catch (MappingVersionMissingTimerException $exception) {
             return response()->json(
                 ['message' => $exception->getMessage()],

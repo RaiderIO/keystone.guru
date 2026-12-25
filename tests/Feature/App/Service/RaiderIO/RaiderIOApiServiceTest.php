@@ -19,8 +19,10 @@ use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
 use App\Service\RaiderIO\Exceptions\InvalidApiResponseException;
 use App\Service\RaiderIO\Logging\RaiderIOApiServiceLoggingInterface;
 use App\Service\RaiderIO\RaiderIOApiService;
+use App\Service\RaiderIO\RaiderIOHeatmapGridServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Http as HttpClient;
 use Illuminate\Support\Sleep;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
@@ -696,18 +698,14 @@ final class RaiderIOApiServiceTest extends PublicTestCase
             ->method('getMostRecentSeasonForDungeon')
             ->willReturn($this->makeSeason());
 
-        $capturedUrl = null;
-        $service     = $this->makeService(function (string $url) use (&$capturedUrl): string {
-            $capturedUrl = $url;
-
-            return $this->makeEmptyGridResponse();
-        }, $seasonService);
+        HttpClient::fake(['*' => HttpClient::response($this->makeEmptyGridResponse())]);
+        $service = $this->makeService(fn(): string => '', $seasonService);
 
         // Act
         $service->getHeatmapData(new HeatmapDataFilter($dungeon, CombatLogEventEventType::PlayerDeath, CombatLogEventDataType::PlayerPosition, GameServerRegion::getDefaultRegion()), User::DEFAULT_MAP_FACADE_STYLE);
 
         // Assert
-        $this->assertNotNull($capturedUrl);
+        $capturedUrl = $this->getRequestedHeatmapUrl();
         $this->assertStringStartsWith(sprintf('%s?', self::GRID_URL), $capturedUrl);
         $this->assertStringContainsString(sprintf('challengeModeId=%d', $dungeon->challenge_mode_id), $capturedUrl);
         $this->assertStringContainsString('season=season-mn-1', $capturedUrl);
@@ -770,12 +768,8 @@ final class RaiderIOApiServiceTest extends PublicTestCase
             'keystoneguru.heatmap.api.min_required_sample_factor_default' => 0.0005,
             'keystoneguru.heatmap.api.floors_as_array'                    => false,
         ]);
-        $capturedUrl = null;
-        $service     = $this->makeService(function (string $url) use (&$capturedUrl): string {
-            $capturedUrl = $url;
-
-            return 'not json';
-        });
+        HttpClient::fake(['*' => HttpClient::response('not json')]);
+        $service           = $this->makeService(fn(): string => '');
         $heatmapDataFilter = $this->makeHeatmapDataFilter()
             ->setKeyLevelMin(10)
             ->setExcludeAffixIds('3,4')
@@ -789,7 +783,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $this->getHeatmapDataIgnoringInvalidResponse($service, $heatmapDataFilter);
 
         // Assert
-        $this->assertNotNull($capturedUrl);
+        $capturedUrl = $this->getRequestedHeatmapUrl();
         $this->assertStringStartsWith('https://raider.io/api/v1/live-tracking/heatmaps/grid?', $capturedUrl);
         $this->assertSame([
             'challengeModeId'            => (string)self::CHALLENGE_MODE_ID,
@@ -814,12 +808,8 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     public function getHeatmapData_givenFilterValueWithQuerySeparators_encodesItAsASingleParameter(): void
     {
         // Arrange
-        $capturedUrl = null;
-        $service     = $this->makeService(function (string $url) use (&$capturedUrl): string {
-            $capturedUrl = $url;
-
-            return 'not json';
-        });
+        HttpClient::fake(['*' => HttpClient::response('not json')]);
+        $service           = $this->makeService(fn(): string => '');
         $heatmapDataFilter = $this->makeHeatmapDataFilter()
             ->setExcludeAffixIds('3&challengeModeId=1&injected=yes')
             ->setToken('abc&season=season-tww-1');
@@ -828,8 +818,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $this->getHeatmapDataIgnoringInvalidResponse($service, $heatmapDataFilter);
 
         // Assert
-        $this->assertNotNull($capturedUrl);
-        $query = $this->parseQuery($capturedUrl);
+        $query = $this->parseQuery($this->getRequestedHeatmapUrl());
         $this->assertSame('3&challengeModeId=1&injected=yes', $query['excludeAffixIds']);
         $this->assertSame('abc&season=season-tww-1', $query['token']);
         $this->assertSame((string)self::CHALLENGE_MODE_ID, $query['challengeModeId']);
@@ -853,8 +842,15 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         try {
             $service->getHeatmapData($heatmapDataFilter, User::DEFAULT_MAP_FACADE_STYLE);
         } catch (InvalidApiResponseException) {
-            // The stubbed transport answers with garbage; only the outgoing URL matters here
+            // The faked transport answers with garbage; only the outgoing URL matters here
         }
+    }
+
+    private function getRequestedHeatmapUrl(): string
+    {
+        HttpClient::assertSentCount(1);
+
+        return HttpClient::recorded()->firstOrFail()[0]->url();
     }
 
     /**
@@ -875,7 +871,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $coordinatesService = $this->createStubPublic(CoordinatesServiceInterface::class);
         $seasonService ??= $this->createStubPublic(SeasonServiceInterface::class);
         $service = $this->getStubBuilder(RaiderIOApiService::class)
-            ->setConstructorArgs([$coordinatesService, $seasonService, $this->log])
+            ->setConstructorArgs([$coordinatesService, $seasonService, $this->log, app(RaiderIOHeatmapGridServiceInterface::class)])
             ->onlyMethods(['curlGet', 'curlGetResponse'])
             ->getStub();
 

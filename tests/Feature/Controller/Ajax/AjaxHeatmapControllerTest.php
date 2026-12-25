@@ -11,15 +11,19 @@ use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\User;
+use App\Service\Cache\CacheService;
+use App\Service\Cache\CacheServiceInterface;
 use App\Service\CombatLogEvent\CombatLogEventServiceInterface;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventGridAggregationResult;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
 use App\Service\RaiderIO\Exceptions\InvalidApiResponseException;
+use App\Service\RaiderIO\RaiderIOApiService;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use ArrayObject;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -313,6 +317,66 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
+    public function getData_givenAnswerCachedForAnInternalUser_returnsNoUrlToAGuest(): void
+    {
+        // Arrange
+        $dungeon = Dungeon::where('key', DungeonKey::THE_STONEVAULT->value)->firstOrFail();
+        $this->useRaiderIOApi();
+        Http::fake(['*' => Http::response(['gridsByFloor' => [], 'numRuns' => 7, 'maxSamplesInGrid' => 0])]);
+        $url = route('ajax.heatmap.data', [
+            'type'      => self::EVENT_TYPE->value,
+            'dataType'  => self::DATA_TYPE->value,
+            'dungeonId' => $dungeon->id,
+        ]);
+
+        // Act
+        $adminResponse = $this->getJson($url);
+        Auth::logout();
+        $guestResponse = $this->getJson($url);
+
+        // Assert
+        Http::assertSentCount(1);
+        $adminResponse->assertOk()->assertJsonPath('run_count', 7);
+        $this->assertStringContainsString('challengeModeId=', (string)$adminResponse->json('url'));
+        $guestResponse->assertOk()->assertJsonPath('run_count', 7)->assertJsonPath('url', null);
+    }
+
+    #[Test]
+    public function getData_givenStalledRaiderIO_returnsAnErrorMessageWithinTheTimeout(): void
+    {
+        // Arrange
+        $dungeon = Dungeon::where('key', DungeonKey::THE_STONEVAULT->value)->firstOrFail();
+        $this->useRaiderIOApi();
+        // The kernel completes the connection, and nothing ever answers the request
+        $server = stream_socket_server('tcp://127.0.0.1:0');
+        $this->assertNotFalse($server);
+        config([
+            'keystoneguru.heatmap.api.grid_url'        => sprintf('http://%s/grid', stream_socket_get_name($server, false)),
+            'keystoneguru.heatmap.api.timeout_seconds' => 0.2,
+        ]);
+
+        try {
+            // Act
+            $start    = microtime(true);
+            $response = $this->getJson(route('ajax.heatmap.data', [
+                'type'      => self::EVENT_TYPE->value,
+                'dataType'  => self::DATA_TYPE->value,
+                'dungeonId' => $dungeon->id,
+            ]));
+            $durationSeconds = microtime(true) - $start;
+
+            // Assert
+            $response->assertStatus(StatusCode::INTERNAL_SERVER_ERROR);
+            // The page parses the error as JSON and shows its own text for a message it does not know
+            $this->assertSame('Unable to get a response from the Raider.IO API', $response->json('message'));
+            $this->assertGreaterThanOrEqual(0.2, $durationSeconds);
+            $this->assertLessThan(3.0, $durationSeconds);
+        } finally {
+            fclose($server);
+        }
+    }
+
+    #[Test]
     #[DataProvider('arrayFilterParameterProvider')]
     public function getData_givenDungeonWithUnknownIdsInAFilter_returnsUnprocessableEntity(string $parameter): void
     {
@@ -382,6 +446,15 @@ final class AjaxHeatmapControllerTest extends DungeonRouteTestBase
                 )->setUseFacade($useFacade),
             );
         app()->bind(CombatLogEventServiceInterface::class, fn() => $combatLogEventService);
+    }
+
+    /**
+     * The tests bind the OpenSearch stand-in and a cache that never stores anything.
+     */
+    private function useRaiderIOApi(): void
+    {
+        app()->bind(RaiderIOApiServiceInterface::class, RaiderIOApiService::class);
+        app()->bind(CacheServiceInterface::class, CacheService::class);
     }
 
     private function createClassicMappingVersion(Dungeon $dungeon): MappingVersion

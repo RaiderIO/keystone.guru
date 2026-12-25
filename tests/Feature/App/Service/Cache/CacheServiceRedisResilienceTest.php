@@ -106,4 +106,22 @@ final class CacheServiceRedisResilienceTest extends PublicTestCase
         $this->assertSame('some:key', $loggedEvents->context('rememberFailedToSetCache')['key']);
         $this->assertInstanceOf(RedisException::class, $loggedEvents->context('rememberFailedToSetCache')['e']);
     }
+
+    #[Test]
+    public function remember_givenCacheRefusesTheWrite_stillReturnsFreshlyComputedValue(): void
+    {
+        // Arrange
+        Cache::shouldReceive('get')->once()->andReturn(null);
+        Cache::shouldReceive('set')->once()->andReturn(false);
+
+        /** @var MockObject&CacheServiceLoggingInterface $log */
+        $log          = $this->createStubPublic(CacheServiceLoggingInterface::class);
+        $cacheService = $this->makeCacheService($log);
+
+        // Act
+        $result = $cacheService->remember('some:key', fn() => 'fresh value');
+
+        // Assert
+        $this->assertSame('fresh value', $result);
+    }
 }

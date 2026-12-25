@@ -43,9 +43,10 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
     use Curl;
 
     public function __construct(
-        private readonly CoordinatesServiceInterface        $coordinatesService,
-        private readonly SeasonServiceInterface             $seasonService,
-        private readonly RaiderIOApiServiceLoggingInterface $log,
+        private readonly CoordinatesServiceInterface         $coordinatesService,
+        private readonly SeasonServiceInterface              $seasonService,
+        private readonly RaiderIOApiServiceLoggingInterface  $log,
+        private readonly RaiderIOHeatmapGridServiceInterface $heatmapGridService,
     ) {
     }
 
@@ -73,28 +74,16 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         try {
             $this->log->getHeatmapDataStart(url: $url);
 
-            $response = $this->curlGet($url);
-
-            $json = json_decode($response, true);
-
-            if (!is_array($json) || !isset($json['gridsByFloor'], $json['numRuns'])) {
-                $this->log->getHeatmapDataInvalidResponse(
-                    dungeonName: __($heatmapDataFilter->getDungeon()->name, [], 'en_US'),
-                    url: $url,
-                    response: $response,
-                );
-
-                throw new InvalidApiResponseException('Invalid response from Raider.IO API', $url, $response);
-            }
+            $grid = $this->heatmapGridService->getGrid($url, $heatmapDataFilter->getDungeon());
 
             return HeatmapDataResponse::fromArray(
                 new RaiderIOHeatmapGridResponse(
                     $this->coordinatesService,
                     CombatLogEventFilter::fromHeatmapDataFilter($this->seasonService, $heatmapDataFilter),
                     $mapFacadeStyle,
-                    $json['gridsByFloor'],
-                    $json['numRuns'],
-                    $json['maxSamplesInGrid'],
+                    $grid['gridsByFloor'],
+                    $grid['numRuns'],
+                    $grid['maxSamplesInGrid'],
                     $url,
                     $heatmapDataFilter->getFloorsAsArray() ?? false,
                     $user,
