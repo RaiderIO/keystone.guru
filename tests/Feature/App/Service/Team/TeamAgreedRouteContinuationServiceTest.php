@@ -23,6 +23,7 @@ use App\Service\Team\Dtos\TeamAgreedRouteContinuation;
 use App\Service\Team\Exceptions\TeamAgreedRouteContinuationIncompleteException;
 use App\Service\Team\Exceptions\TeamAgreedRouteGoneException;
 use App\Service\Team\TeamAgreedRouteContinuationServiceInterface;
+use Illuminate\Database\QueryException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -342,6 +343,33 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
         $this->assertSame($results[0]->dungeon_route_id, $results[1]->dungeon_route_id);
         $this->assertSame([[2, 6], [7, 12]], array_map(static fn(TeamAgreedRoute $result): array => [$result->level_min, $result->level_max], $results));
         $this->assertSame(2, $this->team->dungeonRoutes()->count());
+    }
+
+    #[Test]
+    public function continueInSeason_givenADeadlockWhileCopying_returnsAgreementOnTheCopyOfTheNextAttempt(): void
+    {
+        // Arrange
+        $agreedRoute = $this->agree($this->createRoute());
+        $deadlocks   = 0;
+        // The copy joins the team
+        DungeonRoute::updated(static function (DungeonRoute $dungeonRoute) use (&$deadlocks): void {
+            if ($deadlocks === 0 && $dungeonRoute->clone_of !== null && $dungeonRoute->wasChanged('team_id')) {
+                $deadlocks++;
+
+                throw new QueryException('phpunit', 'insert', [], new \PDOException('SQLSTATE[40001]: Serialization failure: 1213 Deadlock found when trying to get lock'));
+            }
+        });
+
+        // Act
+        $exception = $this->catchThrowable(fn(): TeamAgreedRoute => $this->continueInSeason($agreedRoute));
+
+        // Assert
+        $this->assertSame(1, $deadlocks);
+        $this->assertNull($exception);
+        $copies = $this->team->dungeonRoutes()->whereNotNull('clone_of')->get();
+        $this->assertSame([PublishedState::ALL[PublishedState::TEAM]], $copies->pluck('published_state_id')->all());
+        $this->assertSame($copies->pluck('id')->all(), $this->team->agreedRoutes()->pluck('dungeon_route_id')->all());
+        $this->assertSame(1, DungeonRoute::query()->where('clone_of', $agreedRoute->dungeonRoute->public_key)->count());
     }
 
     /**

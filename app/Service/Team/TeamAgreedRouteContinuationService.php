@@ -70,6 +70,7 @@ class TeamAgreedRouteContinuationService implements TeamAgreedRouteContinuationS
     {
         /** @var array{0: DungeonRoute, 1: TeamAgreedRoute|null} $result */
         $result = DB::transaction(function () use ($team, $user, $season, $agreedRoute, $region): array {
+            // Moderators of other teams can still deadlock with this one on the gaps their copies go into, hence the attempts.
             // The first statement, so that everything below sees what the request holding it before this one wrote
             $this->teamRepository->lockForUpdate($team);
 
@@ -79,7 +80,7 @@ class TeamAgreedRouteContinuationService implements TeamAgreedRouteContinuationS
             }
 
             return $this->continueLocked($team, $user, $season, $current, $region);
-        });
+        }, 3);
 
         [$copy, $newAgreedRoute] = $result;
         DungeonRoute::dropCaches($copy->id);
