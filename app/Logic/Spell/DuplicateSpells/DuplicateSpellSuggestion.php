@@ -10,13 +10,26 @@ readonly class DuplicateSpellSuggestion
     /**
      * @param array<int, array<int, DuplicateSpellDifference>> $differencesBySpellId What the other undecided spells say and the
      *                                                                               kept one does not, keyed by spell id
-     * @param bool                                             $isOnlyOneListedByMdt MDT lists the kept spell and none of the others
+     * @param array<int, int>                                  $mdtSpellIds          The undecided spells MDT lists
      */
     public function __construct(
         public int   $keptSpellId,
         public array $differencesBySpellId,
-        public bool  $isOnlyOneListedByMdt,
+        public array $mdtSpellIds,
     ) {
+    }
+
+    public function isOnlyOneListedByMdt(): bool
+    {
+        return $this->mdtSpellIds === [$this->keptSpellId];
+    }
+
+    /**
+     * Whether MDT lists one of the others and not the kept one: players may know the ability by that other spell.
+     */
+    public function isMissingFromMdt(): bool
+    {
+        return $this->mdtSpellIds !== [] && !in_array($this->keptSpellId, $this->mdtSpellIds, true);
     }
 
     /**

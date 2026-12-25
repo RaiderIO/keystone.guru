@@ -12,7 +12,7 @@ $reasons    = $suggestion === null ? [] : array_keys(array_filter([
     'cast_time'   => $group->undecidedSpells->every(
         static fn($spell): bool => ($spell->cast_time > 0) === ($spell->id === $suggestion->keptSpellId),
     ),
-    'mdt' => $suggestion->isOnlyOneListedByMdt,
+    'mdt' => $suggestion->isOnlyOneListedByMdt(),
 ]));
 ?>
 @if($suggestion !== null)
@@ -35,5 +35,8 @@ $reasons    = $suggestion === null ? [] : array_keys(array_filter([
                 ]) }}
             @endif
         @endforeach
+        @if($suggestion->isMissingFromMdt())
+            {{ __('view_admin.tools.npc.duplicatespells.missing_from_mdt', ['ids' => implode(', ', $suggestion->mdtSpellIds)]) }}
+        @endif
     </p>
 @endif

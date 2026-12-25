@@ -717,6 +717,7 @@ return [
                     'mdt'         => 'It is the only one MDT lists.',
                     'says_most'   => 'It leaves out the least of what the others say.',
                 ],
+                'missing_from_mdt'   => 'But MDT lists :ids and not this one, so players may know the other one.',
                 'other_adds_nothing' => 'Hiding :id loses nothing.',
                 'other_ability'      => ':id seems to be another ability: keep it as well.',
                 'other_adds'         => 'Hiding :id loses its :differences.',

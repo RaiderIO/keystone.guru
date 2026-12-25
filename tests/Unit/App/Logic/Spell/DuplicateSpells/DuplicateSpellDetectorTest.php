@@ -145,7 +145,7 @@ final class DuplicateSpellDetectorTest extends PublicTestCase
 
         // Assert
         $this->assertCandidate($groups);
-        $this->assertFalse($groups->firstOrFail()->suggestion?->isOnlyOneListedByMdt);
+        $this->assertTrue($groups->firstOrFail()->suggestion?->isMissingFromMdt());
     }
 
     #[Test]
@@ -159,7 +159,7 @@ final class DuplicateSpellDetectorTest extends PublicTestCase
         $this->assertNotNull($suggestion);
         $this->assertSame(self::CAST_ID, $suggestion->keptSpellId);
         $this->assertSame([self::EFFECT_ID => [DuplicateSpellDifference::MissTypes]], $suggestion->differencesBySpellId);
-        $this->assertTrue($suggestion->isOnlyOneListedByMdt);
+        $this->assertTrue($suggestion->isOnlyOneListedByMdt());
         $this->assertTrue($suggestion->differsInCombatLogFlagsOnly());
     }
 

@@ -205,7 +205,7 @@ class DuplicateSpellDetector
         return new DuplicateSpellSuggestion(
             $kept->id,
             $differencesByKeptId[$kept->id],
-            array_keys(array_intersect_key($mdtSpellIds, $undecidedSpells->all())) === [$kept->id],
+            array_keys(array_intersect_key($mdtSpellIds, $undecidedSpells->all())),
         );
     }
 

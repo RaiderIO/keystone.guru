@@ -272,6 +272,37 @@ final class AdminToolsNpcControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function duplicateSpells_givenSpellThatIsTheLastOfItsNameOnAnNpc_locksItsBoxWithTheReason(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+
+        $npc       = $this->createNpcInDatabase();
+        $otherNpc  = $this->createNpcInDatabase();
+        $spell     = $this->createSpell(['name' => 'Test Same Name', 'cast_time' => 2000]);
+        $lastSpell = $this->createSpell(['name' => 'Test Same Name']);
+
+        try {
+            foreach ([[$npc, $spell], [$npc, $lastSpell], [$otherNpc, $lastSpell]] as [$linkedNpc, $linkedSpell]) {
+                NpcSpell::create(['npc_id' => $linkedNpc->id, 'spell_id' => $linkedSpell->id]);
+            }
+
+            // Act
+            $response = $this->get(route('admin.tools.npc.duplicatespells'));
+
+            // Assert
+            $response->assertOk();
+            $html = (string)$response->getContent();
+            $this->assertMatchesRegularExpression(sprintf('/data-id="%d"\s+disabled>/', $lastSpell->id), $html);
+            $this->assertMatchesRegularExpression(sprintf('/data-id="%d"\s*>/', $spell->id), $html);
+            $response->assertSeeText(trans_choice('view_admin.tools.npc.duplicatespells.last_of_npc', 1, ['npcs' => __($otherNpc->name)]));
+        } finally {
+            NpcSpell::query()->whereIn('npc_id', [$npc->id, $otherNpc->id])->delete();
+            app(DuplicateSpellServiceInterface::class)->forgetCandidateCount();
+        }
+    }
+
+    #[Test]
     public function duplicateSpells_givenHiddenDuplicateWithoutAVisibleSpell_showsItAsMissing(): void
     {
         // Arrange

@@ -139,7 +139,7 @@ use Illuminate\Support\Collection;
                                     </small>
                                 @endisset
                             </td>
-                            <td style="min-width: 20rem">{{ $spell->description }}</td>
+                            <td style="min-width: 14rem">{{ $spell->description }}</td>
                             <td>{{ SpellSchool::maskToTranslatedString($spell->schools_mask) }}</td>
                             <td>{{ SpellMissType::maskToTranslatedString($spell->miss_types_mask) }}</td>
                             <td>{{ SpellCounter::maskToTranslatedString($spell->counters_mask) }}</td>
