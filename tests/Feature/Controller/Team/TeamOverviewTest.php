@@ -429,6 +429,33 @@ final class TeamOverviewTest extends PublicTestCase
     }
 
     #[Test]
+    public function edit_givenSomebodyElsesUnpublishedCopy_returnsTheReasonInsteadOfTheButton(): void
+    {
+        // Arrange
+        $earlierSeason = $this->createSeason([], [$this->dungeon(0)->id]);
+        $dungeonRoute  = $this->createRoute(0, ['season_id' => $earlierSeason->id]);
+        $this->agree($dungeonRoute, 4, 5);
+        $this->createRoute(0, [
+            'title'              => 'Not finished',
+            'season_id'          => $this->season->id,
+            'clone_of'           => $dungeonRoute->public_key,
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+        $this->actingAs($this->createTeamUser($this->team, TeamUserRole::Moderator));
+
+        // Act
+        $page = $this->getPage();
+
+        // Assert
+        $this->assertSame(
+            __('view_team.overview.continue_waiting_for_author', ['season' => __($this->season->name_long)]),
+            $this->text($page, '#team_overview_answer .team_overview_continuation'),
+        );
+        $this->assertCount(0, $page->querySelectorAll('#team_overview .team_overview_continue'));
+        $this->assertStringNotContainsString('Not finished', $this->text($page, '#team_overview'));
+    }
+
+    #[Test]
     #[TestWith([TeamUserRole::Member])]
     #[TestWith([TeamUserRole::Moderator])]
     public function view_givenMoreRoutesAndDungeons_returnsThemWithTheSameNumberOfQueries(TeamUserRole $role): void

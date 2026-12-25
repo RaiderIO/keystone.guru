@@ -24,7 +24,7 @@ interface TeamAgreedRouteContinuationServiceInterface
      * What $user can do about each of these agreed routes.
      *
      * @param  Collection<int, TeamAgreedRoute>             $agreedRoutes
-     * @return Collection<int, TeamAgreedRouteContinuation> By agreed route id. Left out are those that are not from an earlier season, and those $user cannot bring into $season
+     * @return Collection<int, TeamAgreedRouteContinuation> By agreed route id. Left out are those that are not from an earlier season, and those that cannot be brought into $season by $user or anybody they can ask
      */
     public function getContinuations(Team $team, User $user, Season $season, Collection $agreedRoutes): Collection;
 

@@ -38,7 +38,7 @@ class TeamAgreedRouteContinueFormRequest extends TeamManageAgreedRoutesFormReque
                     ->getContinuations($this->getTeam(), $user, $season, collect([$agreedRoute]))
                     ->get($agreedRoute->id);
 
-                if ($continuation === null) {
+                if ($continuation === null || $continuation->isWaitingForAuthor) {
                     $validator->errors()->add('agreed_route', __('validation.custom.team_agreed_route.cannot_continue'));
                 } elseif ($continuation->copy === null && Gate::forUser($user)->denies('create', DungeonRoute::class)) {
                     $validator->errors()->add('agreed_route', __('controller.dungeonroute.continue_in_newer_season.limit_reached'));

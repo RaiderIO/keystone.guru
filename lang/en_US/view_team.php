@@ -147,6 +147,7 @@ return [
         'continue_with_copy_hint'        => ':author continued this route already.',
         'continue_with_own_copy'         => 'Use your copy for :season',
         'continue_with_own_copy_hint'    => 'You continued this route already, but your copy is not published. This publishes it to the team.',
+        'continue_waiting_for_author'    => 'Somebody in the team has a copy for :season that is not published yet. Once they publish it to the team, you can use it here.',
         'no_agreed_route'                => 'No agreed route for :dungeon +:level',
         'no_agreed_route_moderator'      => 'Choose one from the list with "Set as agreed".',
         'no_agreed_route_member'         => 'Pick a key level with a check mark, or open a route from the list.',

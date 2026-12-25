@@ -47,15 +47,18 @@ class TeamAgreedRouteContinuationService implements TeamAgreedRouteContinuationS
 
         $dungeonRoutes = $outdated->map(static fn(TeamAgreedRoute $agreedRoute): DungeonRoute => $agreedRoute->dungeonRoute)->unique('id')->values();
         $copies        = $this->dungeonRouteRepository->getTeamClonesInSeason($team->id, $season->id, $dungeonRoutes->pluck('public_key'));
-        $seasons       = $team->canAddRoute($user) ? $this->dungeonRouteSeasonContinuationService->getContinuationSeasons($dungeonRoutes) : collect();
+        $seasons       = $team->canAddRoute($user) ? $this->dungeonRouteSeasonContinuationService->getContinuationSeasons($dungeonRoutes, $team) : collect();
 
         /** @var Collection<int, TeamAgreedRouteContinuation> $result */
         $result = collect();
         foreach ($outdated as $agreedRoute) {
-            $copy = $this->findCopy($user, $agreedRoute->dungeonRoute, $copies);
+            $teamCopies = $copies->filter(static fn(DungeonRoute $copy): bool => $copy->clone_of === $agreedRoute->dungeonRoute->public_key &&
+                $copy->dungeon_id === $agreedRoute->dungeonRoute->dungeon_id);
+            $copy = $this->findUsableCopy($user, $teamCopies);
+
             // The newest season of the dungeon can be one that has yet to start
-            if ($copy !== null || $seasons->get($agreedRoute->dungeon_route_id)?->id === $season->id) {
-                $result->put($agreedRoute->id, new TeamAgreedRouteContinuation($copy));
+            if ($copy !== null || $teamCopies->isNotEmpty() || $seasons->get($agreedRoute->dungeon_route_id)?->id === $season->id) {
+                $result->put($agreedRoute->id, new TeamAgreedRouteContinuation($copy, $copy === null && $teamCopies->isNotEmpty()));
             }
         }
 
@@ -92,13 +95,15 @@ class TeamAgreedRouteContinuationService implements TeamAgreedRouteContinuationS
      */
     private function continueLocked(Team $team, User $user, Season $season, TeamAgreedRoute $agreedRoute, GameServerRegion $region): array
     {
-        $continuation = $this->getContinuations($team, $user, $season, collect([$agreedRoute]))->get($agreedRoute->id) ??
+        $continuation = $this->getContinuations($team, $user, $season, collect([$agreedRoute]))->get($agreedRoute->id);
+        if ($continuation === null || $continuation->isWaitingForAuthor) {
             throw new SeasonContinuationException('This agreed route cannot be continued in the current season.');
+        }
         $levels = $agreedRoute->getKeyLevelRange()->intersect($season->getKeyLevelRange()) ??
             throw new TeamAgreedRouteRefusedException(TeamAgreedRouteRefusal::LevelsNotInSeason);
 
         $copy = $continuation->copy ??
-            $this->dungeonRouteSeasonContinuationService->continueInNewerSeason($agreedRoute->dungeonRoute, $user, $region);
+            $this->dungeonRouteSeasonContinuationService->continueInNewerSeason($agreedRoute->dungeonRoute, $user, $region, $team);
 
         if (!$continuation->isCopyOpenToTeam()) {
             // The rule for publishing by hand: the latest version of the dungeon can have enemies the route has to kill
@@ -115,13 +120,11 @@ class TeamAgreedRouteContinuationService implements TeamAgreedRouteContinuationS
     /**
      * A copy the team can open, else one that only $user can publish.
      *
-     * @param Collection<int, DungeonRoute> $copies
+     * @param Collection<int, DungeonRoute> $copies Of one route
      */
-    private function findCopy(User $user, DungeonRoute $dungeonRoute, Collection $copies): ?DungeonRoute
+    private function findUsableCopy(User $user, Collection $copies): ?DungeonRoute
     {
-        $own = $copies->filter(static fn(DungeonRoute $copy): bool => $copy->clone_of === $dungeonRoute->public_key && $copy->dungeon_id === $dungeonRoute->dungeon_id);
-
-        return $own->first(static fn(DungeonRoute $copy): bool => in_array($copy->published_state_id, DungeonRoute::OPEN_TO_TEAM_PUBLISHED_STATE_IDS, true)) ??
-            $own->first(static fn(DungeonRoute $copy): bool => $copy->isOwnedByUser($user));
+        return $copies->first(static fn(DungeonRoute $copy): bool => in_array($copy->published_state_id, DungeonRoute::OPEN_TO_TEAM_PUBLISHED_STATE_IDS, true)) ??
+            $copies->first(static fn(DungeonRoute $copy): bool => $copy->isOwnedByUser($user));
     }
 }

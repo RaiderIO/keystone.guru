@@ -21,6 +21,11 @@ $label = match (true) {
 $translations = ['season' => __($season->name_long), 'author' => $continuation->copy->author->name ?? ''];
 ?>
 <div class="team_overview_continuation">
+@if($continuation->isWaitingForAuthor)
+    <p class="team_overview_continuation_hint">
+        {{ __('view_team.overview.continue_waiting_for_author', $translations) }}
+    </p>
+@else
     <button type="button" id="{{ $id }}" class="btn btn-sm btn-accent team_overview_continue"
             data-agreed-route-id="{{ $agreedRouteId }}" aria-describedby="{{ $id }}_hint">
         {{ __(sprintf('view_team.overview.%s', $label), $translations) }}
@@ -29,4 +34,5 @@ $translations = ['season' => __($season->name_long), 'author' => $continuation->
     <p id="{{ $id }}_hint" class="team_overview_continuation_hint">
         {{ __(sprintf('view_team.overview.%s_hint', $label), $translations) }}
     </p>
+@endif
 </div>

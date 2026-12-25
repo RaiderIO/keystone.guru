@@ -17,6 +17,7 @@ use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use App\Repositories\Database\TeamRepository;
 use App\Repositories\Interfaces\TeamRepositoryInterface;
+use App\Service\DungeonRoute\DungeonRouteSeasonContinuationServiceInterface;
 use App\Service\DungeonRoute\Exceptions\SeasonContinuationException;
 use App\Service\Team\Dtos\TeamAgreedRouteContinuation;
 use App\Service\Team\Exceptions\TeamAgreedRouteContinuationIncompleteException;
@@ -123,8 +124,33 @@ final class TeamAgreedRouteContinuationServiceTest extends PublicTestCase
         $continuation = $this->continuation($agreedRoute);
 
         // Assert
-        $this->assertSame($isOffered ? $copy->id : null, $continuation?->copy?->id);
-        $this->assertSame($isOffered, $continuation !== null);
+        $this->assertNotNull($continuation);
+        $this->assertSame([$isOffered ? $copy->id : null, !$isOffered], [$continuation->copy?->id, $continuation->isWaitingForAuthor]);
+    }
+
+    #[Test]
+    public function continueInSeason_givenTheAuthorContinuedItOutsideTheTeam_returnsAgreementOnACopyOfTheModerator(): void
+    {
+        // Arrange
+        $author      = $this->createTeamUser($this->team, TeamUserRole::Member);
+        $agreedRoute = $this->agree($this->createRoute(['author_id' => $author->id]));
+        $privateCopy = $this->createCopy($agreedRoute, $author, PublishedState::UNPUBLISHED);
+        $privateCopy->update(['team_id' => null]);
+
+        // Act
+        $continuation = $this->continuation($agreedRoute);
+        $exception    = $this->catchThrowable(fn(): TeamAgreedRoute => $this->continueInSeason($agreedRoute));
+
+        // Assert
+        $this->assertSame([null, false], [$continuation?->copy, $continuation?->isWaitingForAuthor]);
+        $this->assertNull($exception);
+        $copy = $this->team->agreedRoutes()->firstOrFail()->dungeonRoute;
+        $this->assertSame([$this->moderator->id, $this->season->id], [$copy->author_id, $copy->season_id]);
+        $this->assertSame(
+            [null, PublishedState::ALL[PublishedState::UNPUBLISHED]],
+            [$privateCopy->refresh()->team_id, $privateCopy->published_state_id],
+        );
+        $this->assertNull(app(DungeonRouteSeasonContinuationServiceInterface::class)->getContinuationSeason($agreedRoute->dungeonRoute));
     }
 
     #[Test]

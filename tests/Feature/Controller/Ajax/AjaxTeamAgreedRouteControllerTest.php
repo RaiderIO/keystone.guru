@@ -133,6 +133,26 @@ final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function continueInCurrentSeason_givenSomebodyElsesUnpublishedCopy_returnsUnprocessable(): void
+    {
+        // Arrange
+        $agreedRoute = $this->outdatedAgreedRoute();
+        $this->createTeamDungeonRoute($this->team, $this->dungeonRoute->dungeon_id, [
+            'season_id'          => $this->season->id,
+            'clone_of'           => $this->dungeonRoute->public_key,
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        // Act
+        $response = $this->postJson(sprintf('%s/continue', $this->url($agreedRoute)));
+
+        // Assert
+        $response->assertUnprocessable()->assertJsonValidationErrors(['agreed_route' => __('validation.custom.team_agreed_route.cannot_continue')]);
+        $this->assertSame([$agreedRoute->id], $this->team->agreedRoutes()->pluck('id')->all());
+    }
+
+    #[Test]
     public function continueInCurrentSeason_givenNoRoutesLeftToCreate_returnsUnprocessable(): void
     {
         // Arrange
