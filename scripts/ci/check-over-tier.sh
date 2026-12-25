@@ -9,7 +9,12 @@ set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
 if [ "${1:-}" = "--changed-since" ]; then
-  mapfile -t files < <(git diff --name-only --no-renames --diff-filter=d "$2" -- 'tests/Feature/*Test.php' 'tests/Unit/*Test.php')
+  if ! changed=$(git -c core.quotePath=false diff --name-only --no-renames --diff-filter=d "${2:-}" -- 'tests/Feature/*Test.php' 'tests/Unit/*Test.php'); then
+    echo "::error::The over-tier check cannot tell which tests changed since '${2:-}', see git's message."
+    exit 2
+  fi
+  files=()
+  [ -z "$changed" ] || mapfile -t files <<< "$changed"
 else
   files=("$@")
 fi
