@@ -112,7 +112,7 @@ class MappingExportServiceTest extends TestCase
         $exported   = array_keys($firstSpell);
         $omitted    = array_values(array_diff($columns, $exported));
         $mapping    = new SpellRelationMapping();
-        $preserved  = [...$mapping->getPreservedColumns(), ...array_keys($mapping->getPreservedChoices())];
+        $preserved  = [...$mapping->getPreservedColumns(), ...array_keys($mapping->getPreservedChoices()), ...array_merge(...array_values($mapping->getPreservedChoices()))];
 
         // Assert
         Assert::assertEmpty(

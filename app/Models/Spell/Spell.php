@@ -56,6 +56,7 @@ use Str;
  * @property bool                     $selectable
  * @property bool                     $hidden_on_map
  * @property Carbon|null              $visibility_set_by_admin_at When an admin last chose whether to show the spell; nothing else may change that choice
+ * @property int|null                 $duplicate_of_spell_id      The spell shown instead of this one, when npc:hideduplicatespells hid it
  * @property int|null                 $characteristic_id
  * @property bool                     $is_pvp_talent
  * @property Carbon                   $fetched_data_at
@@ -122,6 +123,15 @@ class Spell extends Model implements MappingModelInterface
     ];
 
     /**
+     * Columns few spells have a value in. spells.json only has them where they are set, and SpellRelationMapping fills in
+     * null for the rest.
+     */
+    public const array EXPORTED_WHEN_SET_COLUMNS = [
+        'visibility_set_by_admin_at',
+        'duplicate_of_spell_id',
+    ];
+
+    /**
      * A spell known only by its id - fetched from Wowhead afterwards - is created without these, and none of them has
      * a database default.
      *
@@ -170,6 +180,7 @@ class Spell extends Model implements MappingModelInterface
         'selectable',
         'hidden_on_map',
         'visibility_set_by_admin_at',
+        'duplicate_of_spell_id',
         'characteristic_id',
         'is_pvp_talent',
         'icon_url',
@@ -196,6 +207,7 @@ class Spell extends Model implements MappingModelInterface
             'selectable'                 => 'boolean',
             'hidden_on_map'              => 'boolean',
             'visibility_set_by_admin_at' => 'datetime',
+            'duplicate_of_spell_id' => 'integer',
             'characteristic_id'          => 'integer',
             'is_pvp_talent'              => 'boolean',
             'fetched_data_at'            => 'datetime',

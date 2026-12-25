@@ -5,6 +5,7 @@ namespace App\Http\Controllers\AdminTools;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Traits\ChangesMapping;
 use App\Logic\Spell\DuplicateSpells\DuplicateSpellGroup;
+use App\Logic\Spell\DuplicateSpells\MissingSpell;
 use App\Models\Dungeon;
 use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClassification;
@@ -169,10 +170,15 @@ class AdminToolsNpcController extends Controller
     {
         $groups     = $duplicateSpellService->getGroups();
         $candidates = $groups->filter(static fn(DuplicateSpellGroup $group): bool => $group->isCandidate())->values();
-        $npcIds     = $candidates->flatMap(static fn(DuplicateSpellGroup $group): array => array_merge(...$group->npcIdsBySpellId))->unique();
+        $missing    = $duplicateSpellService->getMissing();
+        $npcIds     = $candidates
+            ->flatMap(static fn(DuplicateSpellGroup $group): array => array_merge(...$group->npcIdsBySpellId))
+            ->merge($missing->flatMap(static fn(MissingSpell $missingSpell): array => $missingSpell->npcIds))
+            ->unique();
 
         return view('admin.tools.npc.duplicatespells', [
             'candidates'   => $candidates,
+            'missing'      => $missing,
             'npcNamesById' => $npcRepository->getNamesById($npcIds->values()),
             'numToHide'    => $groups->sum(static fn(DuplicateSpellGroup $group): int => count($group->keptIdByHiddenId)),
         ]);

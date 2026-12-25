@@ -72,7 +72,7 @@ final class AjaxSpellControllerTest extends AjaxPublicTestCase
     public function update_givenHiddenOnMap_recordsThatAnAdminChose(): void
     {
         // Arrange
-        $spell = $this->createSpell(['hidden_on_map' => true]);
+        $spell = $this->createSpell(['hidden_on_map' => true, 'duplicate_of_spell_id' => 116]);
 
         // Act
         $response = $this->put(sprintf('/ajax/admin/spell/%s', $spell->getRouteKey()), ['hidden_on_map' => 0]);
@@ -82,6 +82,7 @@ final class AjaxSpellControllerTest extends AjaxPublicTestCase
         $spell->refresh();
         $this->assertFalse($spell->hidden_on_map);
         $this->assertNotNull($spell->visibility_set_by_admin_at);
+        $this->assertNull($spell->duplicate_of_spell_id);
     }
 
     #[Test]

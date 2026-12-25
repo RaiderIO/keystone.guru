@@ -1,6 +1,7 @@
 <?php
 
 use App\Logic\Spell\DuplicateSpells\DuplicateSpellGroup;
+use App\Logic\Spell\DuplicateSpells\MissingSpell;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellSchool;
 use Illuminate\Support\Collection;
@@ -8,6 +9,7 @@ use Illuminate\Support\Collection;
 /**
  * @var Collection<int, DuplicateSpellGroup> $candidates
  * @var Collection<int, string>              $npcNamesById
+ * @var Collection<int, MissingSpell>        $missing
  * @var int                                  $numToHide
  */
 ?>
@@ -20,6 +22,24 @@ use Illuminate\Support\Collection;
 
     <script type="text/javascript">
         $(function () {
+            $('.missing_spell_show').on('click', function () {
+                let $button = $(this).prop('disabled', true);
+                $.ajax({
+                    type: 'PUT',
+                    url: `/ajax/admin/spell/${$button.data('id')}`,
+                    data: {
+                        hidden_on_map: 0
+                    },
+                    dataType: 'json'
+                }).done(function () {
+                    showSuccessNotification(lang.get('js.toggle_spell_visibility_success'));
+                    $button.closest('li').remove();
+                }).fail(function () {
+                    showErrorNotification(lang.get('js.toggle_spell_visibility_error'));
+                    $button.prop('disabled', false);
+                });
+            });
+
             $('.duplicate_spell_group').on('change', '.duplicate_spell', function () {
                 let $group = $(this).closest('.duplicate_spell_group');
                 $group.find('.duplicate_spell_save').prop('disabled', $group.find('.duplicate_spell:checked').length === 0);
@@ -54,6 +74,24 @@ use Illuminate\Support\Collection;
         <div class="alert alert-info">
             {{ trans_choice('view_admin.tools.npc.duplicatespells.num_to_hide', $numToHide, ['count' => $numToHide]) }}
         </div>
+    @endif
+
+    @if($missing->isNotEmpty())
+        <h4>{{ __('view_admin.tools.npc.duplicatespells.missing_header') }}</h4>
+        <p>{{ __('view_admin.tools.npc.duplicatespells.missing_description') }}</p>
+        <ul class="list-unstyled mb-4">
+            @foreach($missing as $missingSpell)
+                <li class="mb-2">
+                    <button type="button" class="btn btn-success btn-sm me-2 missing_spell_show" data-id="{{ $missingSpell->spell->id }}">
+                        {{ __('view_admin.tools.npc.duplicatespells.show_again') }}
+                    </button>
+                    {{ $missingSpell->spell->getTranslatedName() }} ({{ $missingSpell->spell->id }}):
+                    @foreach($missingSpell->npcIds as $npcId)
+                        {{ __($npcNamesById->get($npcId, '')) }} ({{ $npcId }}){{ $loop->last ? '' : ',' }}
+                    @endforeach
+                </li>
+            @endforeach
+        </ul>
     @endif
 
     @if($candidates->isEmpty())

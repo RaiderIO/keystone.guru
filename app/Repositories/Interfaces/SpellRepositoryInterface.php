@@ -80,12 +80,19 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
     public function getVisibleWithNpc(): Collection;
 
     /**
-     * Hides the spells, except those whose visibility an admin chose.
+     * The hidden spells that have another one shown instead of them, as npc:hideduplicatespells hid them.
      *
-     * @param  Collection<int, int> $spellIds
-     * @return int                  The number of spells hidden
+     * @return Collection<int, Spell> keyed by spell ID
      */
-    public function hideOnMap(Collection $spellIds): int;
+    public function getHiddenAsDuplicate(): Collection;
+
+    /**
+     * Hides each spell as a duplicate of the spell it is keyed to, except those whose visibility an admin chose.
+     *
+     * @param  array<int, int> $keptIdByHiddenId
+     * @return int             The number of spells hidden
+     */
+    public function hideAsDuplicate(array $keptIdByHiddenId): int;
 
     /**
      * The non-PVP spells of the given category that carry a characteristic, with the relations the class

@@ -26,7 +26,8 @@ class HideDuplicateSpells extends Command
     {
         $isDryRun = (bool)$this->option('dry-run');
         $groups   = $duplicateSpellService->getGroups();
-        if ($groups->isEmpty()) {
+        $missing  = $duplicateSpellService->getMissing();
+        if ($groups->isEmpty() && $missing->isEmpty()) {
             $this->info('No NPC has two visible spells with the same name. This needs npc_spells, which only combat logs fill.');
 
             return self::SUCCESS;
@@ -44,6 +45,15 @@ class HideDuplicateSpells extends Command
             $this->line(sprintf('choose between %s (%s)', $group->undecidedSpells->keys()->implode(', '), $group->name));
         }
 
+        foreach ($missing as $missingSpell) {
+            $this->line(sprintf(
+                'missing on NPC %s: %d (%s), hidden as a duplicate',
+                implode(', ', $missingSpell->npcIds),
+                $missingSpell->spell->id,
+                $missingSpell->spell->getTranslatedName('en_US'),
+            ));
+        }
+
         if ($isDryRun) {
             $this->info(sprintf('%d same-name groups, %d spells would be hidden.', $groups->count(), $toHide));
         } else {
@@ -51,10 +61,11 @@ class HideDuplicateSpells extends Command
             $this->comment('Run mapping:save and commit spells.json: a seed without it shows these spells again.');
         }
 
-        if ($candidates->isNotEmpty()) {
+        if ($candidates->isNotEmpty() || $missing->isNotEmpty()) {
             $this->warn(sprintf(
-                'REMIND THE OWNER: %d groups wait for a choice on %s',
+                'REMIND THE OWNER: %d groups wait for a choice and %d hidden spells are missing on an NPC, see %s',
                 $candidates->count(),
+                $missing->count(),
                 route('admin.tools.npc.duplicatespells'),
             ));
         }

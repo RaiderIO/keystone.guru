@@ -267,6 +267,30 @@ final class AdminToolsNpcControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function duplicateSpells_givenHiddenDuplicateWithoutAVisibleSpell_showsItAsMissing(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+
+        $npc   = $this->createNpcInDatabase();
+        $spell = $this->createSpell(['name' => 'Test Missing Spell', 'hidden_on_map' => true, 'duplicate_of_spell_id' => 116]);
+
+        try {
+            NpcSpell::create(['npc_id' => $npc->id, 'spell_id' => $spell->id]);
+
+            // Act
+            $response = $this->get(route('admin.tools.npc.duplicatespells'));
+
+            // Assert
+            $response->assertOk();
+            $response->assertSeeInOrder(['missing_spell_show', sprintf('data-id="%d"', $spell->id), sprintf('(%d)', $npc->id)], false);
+        } finally {
+            NpcSpell::query()->where('npc_id', $npc->id)->delete();
+            app(DuplicateSpellServiceInterface::class)->forgetCandidateCount();
+        }
+    }
+
+    #[Test]
     public function manageSpellVisibilitySubmit_givenDungeon_redirectsToThatDungeonsPage(): void
     {
         // Arrange

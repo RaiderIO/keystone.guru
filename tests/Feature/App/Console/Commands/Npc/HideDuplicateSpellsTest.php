@@ -65,9 +65,24 @@ final class HideDuplicateSpellsTest extends PublicTestCase
         // Assert
         $this->assertTrue($this->effect->refresh()->hidden_on_map);
         $this->assertNull($this->effect->visibility_set_by_admin_at);
+        $this->assertSame($this->cast->id, $this->effect->duplicate_of_spell_id);
         $this->assertFalse($this->cast->refresh()->hidden_on_map);
         $this->assertSame([$this->cast->id], $this->npc->spells()->pluck('spells.id')->all());
         $this->assertSame(2, NpcSpell::query()->where('npc_id', $this->npc->id)->count());
+    }
+
+    #[Test]
+    public function handle_givenKeptSpellThatLeftTheNpc_reportsTheHiddenSpellAsMissing(): void
+    {
+        // Arrange
+        $this->effect->update(['hidden_on_map' => true, 'duplicate_of_spell_id' => $this->cast->id]);
+        NpcSpell::query()->where('npc_id', $this->npc->id)->where('spell_id', $this->cast->id)->delete();
+
+        // Act & Assert
+        $this->artisan('npc:hideduplicatespells', ['--dry-run' => true])
+            ->expectsOutputToContain(sprintf('missing on NPC %d: %d', $this->npc->id, $this->effect->id))
+            ->expectsOutputToContain('REMIND THE OWNER')
+            ->assertSuccessful();
     }
 
     #[Test]

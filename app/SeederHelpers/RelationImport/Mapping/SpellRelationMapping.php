@@ -19,7 +19,7 @@ class SpellRelationMapping extends RelationMapping
         parent::__construct('spells.json', Spell::class);
 
         $this->setAttributeParsers(collect([
-            new DefaultAttributeParser(['visibility_set_by_admin_at' => null]),
+            new DefaultAttributeParser(array_fill_keys(Spell::EXPORTED_WHEN_SET_COLUMNS, null)),
             new TimestampAttributeParser(),
             new JsonAttributeParser(['description_values']),
         ]));
@@ -49,6 +49,6 @@ class SpellRelationMapping extends RelationMapping
     #[\Override]
     public function getPreservedChoices(): array
     {
-        return ['visibility_set_by_admin_at' => ['hidden_on_map']];
+        return ['visibility_set_by_admin_at' => ['hidden_on_map', 'duplicate_of_spell_id']];
     }
 }

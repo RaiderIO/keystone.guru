@@ -4,6 +4,7 @@ namespace App\Service\Spell;
 
 use App\Logic\Spell\DuplicateSpells\DuplicateSpellDetector;
 use App\Logic\Spell\DuplicateSpells\DuplicateSpellGroup;
+use App\Logic\Spell\DuplicateSpells\MissingSpell;
 use App\Models\Spell\Spell;
 use App\Repositories\Interfaces\Npc\NpcSpellRepositoryInterface;
 use App\Repositories\Interfaces\SpellRepositoryInterface;
@@ -36,7 +37,7 @@ class DuplicateSpellService implements DuplicateSpellServiceInterface
 
         return $this->duplicateSpellDetector->detect(
             $spells,
-            $spells->map(static fn(Spell $spell): string => (string)$spell->getTranslatedName('en_US'))->all(),
+            $this->getNamesBySpellId($spells),
             $this->npcSpellRepository->getNpcIdsBySpellId(),
         );
     }
@@ -44,13 +45,38 @@ class DuplicateSpellService implements DuplicateSpellServiceInterface
     /**
      * {@inheritDoc}
      */
+    public function getMissing(): Collection
+    {
+        $hiddenSpells = $this->spellRepository->getHiddenAsDuplicate();
+        if ($hiddenSpells->isEmpty()) {
+            return new Collection();
+        }
+
+        $visibleSpells = $this->spellRepository->getVisibleWithNpc();
+        $npcIds        = $this->duplicateSpellDetector->detectMissing(
+            $hiddenSpells,
+            $visibleSpells,
+            $this->getNamesBySpellId($hiddenSpells) + $this->getNamesBySpellId($visibleSpells),
+            $this->npcSpellRepository->getNpcIdsBySpellId(),
+        );
+
+        return new Collection($npcIds)->map(static fn(array $missingNpcIds, int $spellId): MissingSpell => new MissingSpell(
+            $hiddenSpells[$spellId],
+            $missingNpcIds,
+        ));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public function hideDuplicates(Collection $groups): int
     {
-        $spellIds = $groups
-            ->flatMap(static fn(DuplicateSpellGroup $group): array => array_keys($group->keptIdByHiddenId))
-            ->values();
+        $keptIdByHiddenId = [];
+        foreach ($groups as $group) {
+            $keptIdByHiddenId += $group->keptIdByHiddenId;
+        }
 
-        $hidden = $this->spellRepository->hideOnMap($spellIds);
+        $hidden = $this->spellRepository->hideAsDuplicate($keptIdByHiddenId);
         $this->forgetCandidateCount();
 
         return $hidden;
@@ -60,7 +86,7 @@ class DuplicateSpellService implements DuplicateSpellServiceInterface
     {
         return $this->candidateCount ??= (int)$this->cacheService->remember(
             self::CANDIDATE_COUNT_CACHE_KEY,
-            fn(): int => $this->getGroups()
+            fn(): int => $this->getMissing()->count() + $this->getGroups()
                 ->filter(static fn(DuplicateSpellGroup $group): bool => $group->isCandidate())
                 ->count(),
             self::CANDIDATE_COUNT_TTL,
@@ -71,5 +97,14 @@ class DuplicateSpellService implements DuplicateSpellServiceInterface
     {
         $this->candidateCount = null;
         Cache::forget(self::CANDIDATE_COUNT_CACHE_KEY);
+    }
+
+    /**
+     * @param  Collection<int, Spell> $spells Keyed by spell id
+     * @return array<int, string>
+     */
+    private function getNamesBySpellId(Collection $spells): array
+    {
+        return $spells->map(static fn(Spell $spell): string => (string)$spell->getTranslatedName('en_US'))->all();
     }
 }

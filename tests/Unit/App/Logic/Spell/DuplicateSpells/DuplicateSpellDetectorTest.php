@@ -19,6 +19,8 @@ final class DuplicateSpellDetectorTest extends PublicTestCase
 
     private const int EFFECT_ID = 101;
 
+    private const array NAMES_BY_SPELL_ID = [self::CAST_ID => 'Runic Brand', self::EFFECT_ID => 'runic brand '];
+
     private const int NPC_ID = 1;
 
     private const int OTHER_NPC_ID = 2;
@@ -146,6 +148,47 @@ final class DuplicateSpellDetectorTest extends PublicTestCase
     }
 
     /**
+     * @param array<int, array<int, int>> $npcIdsBySpellId
+     * @param array<int, array<int, int>> $expected
+     */
+    #[Test]
+    #[DataProvider('detectMissing_givenNpcSpells_returnsTheNpcsWithoutTheName_dataProvider')]
+    public function detectMissing_givenNpcSpells_returnsTheNpcsWithoutTheName(array $npcIdsBySpellId, array $expected): void
+    {
+        // Act
+        $missing = new DuplicateSpellDetector()->detectMissing(
+            new Collection([self::EFFECT_ID => $this->makeEffect()]),
+            new Collection([self::CAST_ID => $this->makeCast()]),
+            self::NAMES_BY_SPELL_ID,
+            $npcIdsBySpellId,
+        );
+
+        // Assert
+        $this->assertSame($expected, $missing);
+    }
+
+    /**
+     * @return array<string, array{array<int, array<int, int>>, array<int, array<int, int>>}>
+     */
+    public static function detectMissing_givenNpcSpells_returnsTheNpcsWithoutTheName_dataProvider(): array
+    {
+        return [
+            'every NPC still shows the kept spell' => [
+                [self::CAST_ID => [self::NPC_ID], self::EFFECT_ID => [self::NPC_ID]],
+                [],
+            ],
+            'another NPC got the hidden spell' => [
+                [self::CAST_ID => [self::NPC_ID], self::EFFECT_ID => [self::NPC_ID, self::OTHER_NPC_ID]],
+                [self::EFFECT_ID => [self::OTHER_NPC_ID]],
+            ],
+            'the NPC lost the kept spell' => [
+                [self::EFFECT_ID => [self::NPC_ID]],
+                [self::EFFECT_ID => [self::NPC_ID]],
+            ],
+        ];
+    }
+
+    /**
      * @param Collection<int, DuplicateSpellGroup> $groups
      */
     private function assertCandidate(Collection $groups): void
@@ -164,7 +207,7 @@ final class DuplicateSpellDetectorTest extends PublicTestCase
     {
         return new DuplicateSpellDetector()->detect(
             new Collection($spells)->keyBy('id'),
-            [self::CAST_ID => 'Runic Brand', self::EFFECT_ID => 'runic brand '],
+            self::NAMES_BY_SPELL_ID,
             $npcIdsBySpellId ?? [self::CAST_ID => [self::NPC_ID], self::EFFECT_ID => [self::NPC_ID]],
         );
     }

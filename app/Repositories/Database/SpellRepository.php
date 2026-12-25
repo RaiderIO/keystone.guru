@@ -113,13 +113,27 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
             ->keyBy('id');
     }
 
-    public function hideOnMap(Collection $spellIds): int
+    public function getHiddenAsDuplicate(): Collection
     {
         return Spell::query()
-            ->visible()
-            ->whereNull('visibility_set_by_admin_at')
-            ->whereIn('id', $spellIds)
-            ->update(['hidden_on_map' => true]);
+            ->where('hidden_on_map', true)
+            ->whereNotNull('duplicate_of_spell_id')
+            ->get()
+            ->keyBy('id');
+    }
+
+    public function hideAsDuplicate(array $keptIdByHiddenId): int
+    {
+        $hidden = 0;
+        foreach ($keptIdByHiddenId as $hiddenId => $keptId) {
+            $hidden += Spell::query()
+                ->visible()
+                ->whereNull('visibility_set_by_admin_at')
+                ->whereKey($hiddenId)
+                ->update(['hidden_on_map' => true, 'duplicate_of_spell_id' => $keptId]);
+        }
+
+        return $hidden;
     }
 
     public function getCharacteristicSpellsForCategory(string $category, ?MappingVersion $mappingVersion): Collection

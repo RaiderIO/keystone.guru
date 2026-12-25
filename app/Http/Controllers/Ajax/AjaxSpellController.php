@@ -17,6 +17,7 @@ class AjaxSpellController extends Controller
         $attributes = $request->validated();
         if (isset($attributes['hidden_on_map'])) {
             $attributes['visibility_set_by_admin_at'] = now();
+            $attributes['duplicate_of_spell_id']      = null;
         }
 
         $spell->update($attributes);

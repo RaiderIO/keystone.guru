@@ -34,7 +34,7 @@ class DuplicateSpellDetector
         // An Eloquent collection's only() and diffKeys() drop the keys
         return $spells->toBase()
             ->filter(static fn(Spell $spell): bool => trim($namesBySpellId[$spell->id] ?? '') !== '' && isset($npcIdsBySpellId[$spell->id]))
-            ->groupBy(static fn(Spell $spell): string => mb_strtolower(trim($namesBySpellId[$spell->id])), true)
+            ->groupBy(fn(Spell $spell): string => $this->normalizeName($namesBySpellId[$spell->id]), true)
             ->filter(static fn(Collection $sameName): bool => $sameName->count() > 1)
             ->sortKeys(SORT_STRING)
             ->map(function (Collection $sameName) use ($namesBySpellId, $npcIdsBySpellId): ?DuplicateSpellGroup {
@@ -57,6 +57,41 @@ class DuplicateSpellDetector
             })
             ->filter()
             ->values();
+    }
+
+    /**
+     * The hidden duplicates that left an NPC without a visible spell of their name, because the NPC got or lost a spell
+     * after they were hidden.
+     *
+     * @param  Collection<int, Spell>      $hiddenSpells    Keyed by spell id
+     * @param  Collection<int, Spell>      $visibleSpells   Keyed by spell id
+     * @param  array<int, string>          $namesBySpellId
+     * @param  array<int, array<int, int>> $npcIdsBySpellId
+     * @return array<int, array<int, int>> The ids of those NPCs, keyed by hidden spell id
+     */
+    public function detectMissing(Collection $hiddenSpells, Collection $visibleSpells, array $namesBySpellId, array $npcIdsBySpellId): array
+    {
+        $visibleNpcIdsByName = [];
+        foreach ($visibleSpells as $spell) {
+            $name                       = $this->normalizeName($namesBySpellId[$spell->id] ?? '');
+            $visibleNpcIdsByName[$name] = ($visibleNpcIdsByName[$name] ?? []) + array_flip($npcIdsBySpellId[$spell->id] ?? []);
+        }
+
+        $missing = [];
+        foreach ($hiddenSpells as $spell) {
+            $visibleNpcIds        = $visibleNpcIdsByName[$this->normalizeName($namesBySpellId[$spell->id] ?? '')] ?? [];
+            $missing[$spell->id] = array_values(array_filter(
+                $npcIdsBySpellId[$spell->id] ?? [],
+                static fn(int $npcId): bool => !isset($visibleNpcIds[$npcId]),
+            ));
+        }
+
+        return array_filter($missing);
+    }
+
+    private function normalizeName(string $name): string
+    {
+        return mb_strtolower(trim($name));
     }
 
     /**

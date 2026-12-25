@@ -3,6 +3,7 @@
 namespace App\Service\Spell;
 
 use App\Logic\Spell\DuplicateSpells\DuplicateSpellGroup;
+use App\Logic\Spell\DuplicateSpells\MissingSpell;
 use Illuminate\Support\Collection;
 
 interface DuplicateSpellServiceInterface
@@ -15,6 +16,13 @@ interface DuplicateSpellServiceInterface
     public function getGroups(): Collection;
 
     /**
+     * The spells npc:hideduplicatespells hid that are now the only ones of their name some NPC has.
+     *
+     * @return Collection<int, MissingSpell> Keyed by spell id
+     */
+    public function getMissing(): Collection;
+
+    /**
      * Hides the spells the groups can do without, for every NPC.
      *
      * @param  Collection<int, DuplicateSpellGroup> $groups
@@ -23,7 +31,7 @@ interface DuplicateSpellServiceInterface
     public function hideDuplicates(Collection $groups): int;
 
     /**
-     * How many groups wait for an admin to choose. Cached, since every page an admin opens shows it.
+     * How many groups and missing spells wait for an admin. Cached, since every page an admin opens shows it.
      */
     public function getCandidateCount(): int;
 
