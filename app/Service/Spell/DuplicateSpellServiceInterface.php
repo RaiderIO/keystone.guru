@@ -4,6 +4,7 @@ namespace App\Service\Spell;
 
 use App\Logic\Spell\DuplicateSpells\DuplicateSpellGroup;
 use App\Logic\Spell\DuplicateSpells\MissingSpell;
+use App\Models\Spell\Spell;
 use Illuminate\Support\Collection;
 
 interface DuplicateSpellServiceInterface
@@ -29,6 +30,12 @@ interface DuplicateSpellServiceInterface
      * @return int                                  The number of spells hidden
      */
     public function hideDuplicates(Collection $groups): int;
+
+    /**
+     * The one visible spell of the same name on the NPCs that have the hidden spell; null when there is none, or more
+     * than one.
+     */
+    public function getSpellShownInstead(Spell $hiddenSpell): ?Spell;
 
     /**
      * The NPCs that would have no visible spell of a name any more, once these spells are shown and hidden.

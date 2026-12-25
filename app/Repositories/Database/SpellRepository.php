@@ -113,6 +113,16 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
             ->keyBy('id');
     }
 
+    public function getVisibleOnNpcsOf(Spell $spell): Collection
+    {
+        return Spell::query()
+            ->visible()
+            ->whereIn('id', NpcSpell::query()
+                ->select('spell_id')
+                ->whereIn('npc_id', NpcSpell::query()->select('npc_id')->where('spell_id', $spell->id)))
+            ->get();
+    }
+
     public function getHiddenAsDuplicate(): Collection
     {
         return Spell::query()

@@ -80,6 +80,13 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
     public function getVisibleWithNpc(): Collection;
 
     /**
+     * The visible spells of every NPC that has the given spell.
+     *
+     * @return Collection<int, Spell>
+     */
+    public function getVisibleOnNpcsOf(Spell $spell): Collection;
+
+    /**
      * The hidden spells that have another one shown instead of them, as npc:hideduplicatespells hid them.
      *
      * @return Collection<int, Spell> keyed by spell ID

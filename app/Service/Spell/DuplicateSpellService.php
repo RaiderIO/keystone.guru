@@ -85,6 +85,15 @@ class DuplicateSpellService implements DuplicateSpellServiceInterface
         return $hidden;
     }
 
+    public function getSpellShownInstead(Spell $hiddenSpell): ?Spell
+    {
+        $name        = mb_strtolower(trim((string)$hiddenSpell->getTranslatedName('en_US')));
+        $shownSpells = $this->spellRepository->getVisibleOnNpcsOf($hiddenSpell)
+            ->filter(static fn(Spell $spell): bool => mb_strtolower(trim((string)$spell->getTranslatedName('en_US'))) === $name);
+
+        return $shownSpells->count() === 1 ? $shownSpells->first() : null;
+    }
+
     /**
      * {@inheritDoc}
      */
