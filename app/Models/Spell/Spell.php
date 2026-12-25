@@ -207,7 +207,7 @@ class Spell extends Model implements MappingModelInterface
             'selectable'                 => 'boolean',
             'hidden_on_map'              => 'boolean',
             'visibility_set_by_admin_at' => 'datetime',
-            'duplicate_of_spell_id' => 'integer',
+            'duplicate_of_spell_id'      => 'integer',
             'characteristic_id'          => 'integer',
             'is_pvp_talent'              => 'boolean',
             'fetched_data_at'            => 'datetime',

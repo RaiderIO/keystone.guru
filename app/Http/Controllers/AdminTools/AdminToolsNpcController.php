@@ -173,8 +173,8 @@ class AdminToolsNpcController extends Controller
             // The easiest choices first; sortBy() keeps the order by name within each half
             ->sortBy(static fn(DuplicateSpellGroup $group): int => $group->suggestion?->differsInCombatLogFlagsOnly() ? 0 : 1)
             ->values();
-        $missing    = $duplicateSpellService->getMissing();
-        $npcIds     = $candidates
+        $missing = $duplicateSpellService->getMissing();
+        $npcIds  = $candidates
             ->flatMap(static fn(DuplicateSpellGroup $group): array => array_merge(...$group->npcIdsBySpellId))
             ->merge($missing->flatMap(static fn(MissingSpell $missingSpell): array => $missingSpell->npcIds))
             ->unique();

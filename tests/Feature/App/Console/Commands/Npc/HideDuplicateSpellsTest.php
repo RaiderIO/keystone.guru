@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Console\Commands\Npc;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcSpell;
 use App\Models\Spell\Spell;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesNpc;
@@ -30,6 +31,9 @@ final class HideDuplicateSpellsTest extends PublicTestCase
     {
         parent::setUp();
 
+        // The command also hides the duplicates among the spells a developer's database really has
+        DB::beginTransaction();
+
         $this->npc  = $this->createNpcInDatabase();
         $this->cast = $this->createSpell([
             'name'                 => 'Test Duplicate Spell 6622',
@@ -49,7 +53,7 @@ final class HideDuplicateSpellsTest extends PublicTestCase
 
     protected function tearDown(): void
     {
-        NpcSpell::query()->where('npc_id', $this->npc->id)->delete();
+        DB::rollBack();
 
         parent::tearDown();
     }

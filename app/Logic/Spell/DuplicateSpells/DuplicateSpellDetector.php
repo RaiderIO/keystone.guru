@@ -27,7 +27,7 @@ class DuplicateSpellDetector
      * @param  Collection<int, Spell>               $spells          The visible spells NPCs have, keyed by spell id
      * @param  array<int, string>                   $namesBySpellId
      * @param  array<int, array<int, int>>          $npcIdsBySpellId
-     * @param  array<int, int>                      $mdtSpellIds      The spells MDT lists, keyed by spell id
+     * @param  array<int, int>                      $mdtSpellIds     The spells MDT lists, keyed by spell id
      * @return Collection<int, DuplicateSpellGroup> Ordered by name
      */
     public function detect(Collection $spells, array $namesBySpellId, array $npcIdsBySpellId, array $mdtSpellIds): Collection
@@ -84,7 +84,7 @@ class DuplicateSpellDetector
 
         $missing = [];
         foreach ($hiddenSpells as $spell) {
-            $visibleNpcIds        = $visibleNpcIdsByName[$this->normalizeName($namesBySpellId[$spell->id] ?? '')] ?? [];
+            $visibleNpcIds       = $visibleNpcIdsByName[$this->normalizeName($namesBySpellId[$spell->id] ?? '')] ?? [];
             $missing[$spell->id] = array_values(array_filter(
                 $npcIdsBySpellId[$spell->id] ?? [],
                 static fn(int $npcId): bool => !isset($visibleNpcIds[$npcId]),
@@ -185,9 +185,9 @@ class DuplicateSpellDetector
     }
 
     /**
-     * @param  Collection<int, Spell>      $undecidedSpells
-     * @param  array<int, array<int, int>> $lastOfNpcIds
-     * @param  array<int, int>             $mdtSpellIds
+     * @param Collection<int, Spell>      $undecidedSpells
+     * @param array<int, array<int, int>> $lastOfNpcIds
+     * @param array<int, int>             $mdtSpellIds
      */
     private function getSuggestion(Collection $undecidedSpells, array $lastOfNpcIds, array $mdtSpellIds): DuplicateSpellSuggestion
     {
