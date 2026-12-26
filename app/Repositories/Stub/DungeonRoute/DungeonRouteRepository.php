@@ -181,6 +181,11 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
         return collect();
     }
 
+    public function getTeamClonesInSeason(int $teamId, int $seasonId, Collection $publicKeys): Collection
+    {
+        return collect();
+    }
+
     public function getByIdsForUpdate(array $dungeonRouteIds): Collection
     {
         return collect();

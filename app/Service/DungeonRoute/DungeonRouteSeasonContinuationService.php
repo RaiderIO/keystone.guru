@@ -6,6 +6,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAffixGroup;
 use App\Models\GameServerRegion;
 use App\Models\Season;
+use App\Models\Team;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\SeasonRepositoryInterface;
@@ -34,7 +35,7 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
     }
 
     #[Override]
-    public function getContinuationSeasons(Collection $dungeonRoutes): Collection
+    public function getContinuationSeasons(Collection $dungeonRoutes, ?Team $team = null): Collection
     {
         $seasonalDungeonRoutes = $dungeonRoutes
             ->filter(static fn(DungeonRoute $dungeonRoute): bool => $dungeonRoute->season_id !== null)
@@ -68,19 +69,21 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
             $seasonalDungeonRoutes->only($result->keys()->all())->pluck('public_key')->values(),
         );
 
-        return $result->reject(static function (Season $season, int $dungeonRouteId) use ($seasonalDungeonRoutes, $clones): bool {
+        return $result->reject(static function (Season $season, int $dungeonRouteId) use ($seasonalDungeonRoutes, $clones, $team): bool {
             /** @var DungeonRoute $dungeonRoute */
             $dungeonRoute = $seasonalDungeonRoutes->get($dungeonRouteId);
 
             return $clones->contains(static fn(DungeonRoute $clone): bool => $clone->clone_of === $dungeonRoute->public_key &&
                 $clone->season_id === $season->id &&
-                ($clone->author_id === $dungeonRoute->author_id ||
-                    ($dungeonRoute->team_id !== null && $clone->team_id === $dungeonRoute->team_id)));
+                ($team !== null ?
+                    $clone->team_id === $team->id :
+                    ($clone->author_id === $dungeonRoute->author_id ||
+                        ($dungeonRoute->team_id !== null && $clone->team_id === $dungeonRoute->team_id))));
         });
     }
 
     #[Override]
-    public function continueInNewerSeason(DungeonRoute $source, User $user, GameServerRegion $region): DungeonRoute
+    public function continueInNewerSeason(DungeonRoute $source, User $user, GameServerRegion $region, ?Team $team = null): DungeonRoute
     {
         $this->log->continueInNewerSeasonStart(sourceDungeonRouteId: $source->id);
 
@@ -88,7 +91,7 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
         $season       = null;
 
         try {
-            $continuationSeason = $this->getContinuationSeason($source);
+            $continuationSeason = $this->getContinuationSeasons(collect([$source]), $team)->get($source->id);
             if ($continuationSeason === null) {
                 $this->log->continueInNewerSeasonNoContinuationSeason(sourceDungeonRouteId: $source->id);
 
@@ -117,9 +120,9 @@ readonly class DungeonRouteSeasonContinuationService implements DungeonRouteSeas
                         $continuation->ensureAffixGroup($season, $region);
                     }
 
-                    $team = $source->team;
-                    if ($team !== null && $team->canAddRoute($user)) {
-                        $team->addRoute($continuation);
+                    $sourceTeam = $source->team;
+                    if ($sourceTeam !== null && $sourceTeam->canAddRoute($user)) {
+                        $sourceTeam->addRoute($continuation);
                     }
                 });
 

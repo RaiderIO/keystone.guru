@@ -830,6 +830,18 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
         DungeonRoute::query()->whereKey($dungeonRoute->id)->lockForUpdate()->first();
     }
 
+    public function getTeamClonesInSeason(int $teamId, int $seasonId, Collection $publicKeys): Collection
+    {
+        return DungeonRoute::query()
+            ->with('author')
+            ->whereIn('clone_of', $publicKeys)
+            ->where('team_id', $teamId)
+            ->where('season_id', $seasonId)
+            ->whereNull('upgrade_of_dungeon_route_id')
+            ->orderBy('id')
+            ->get();
+    }
+
     public function getByIdsForUpdate(array $dungeonRouteIds): Collection
     {
         // Always in the same order, so that two transactions wait for each other instead of deadlocking

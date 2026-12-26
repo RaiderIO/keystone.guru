@@ -29,6 +29,10 @@ $hasDungeonRoutes   = $teamOverview->dungeonRoutes->isNotEmpty();
                 'pullForcesResolver' => $pullForcesResolver,
                 'status' => new HtmlString(view('team.overview.answerstatus', [
                     'answer' => $answer,
+                    'dungeonRoute' => $answerDungeonRoute,
+                    'season' => $teamOverview->season,
+                    'earlierSeason' => $teamOverview->getEarlierSeason($answerDungeonRoute),
+                    'continuation' => $teamOverview->continuations->get($answer->agreedRoute->id),
                     // Without a choice of lineups there is nothing the team's default is an exception to
                     'lineup' => $teamOverview->hasLineupChoice() ? $teamOverview->lineup : null,
                 ])->render()),

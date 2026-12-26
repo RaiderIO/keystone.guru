@@ -411,7 +411,7 @@ final class TeamAgreedRouteServiceTest extends PublicTestCase
     }
 
     #[Test]
-    public function getCoverage_givenSeveralDungeons_returnsThemInTwoQueries(): void
+    public function getCoverage_givenSeveralDungeons_returnsThemWithRoutesAndSeasonsInFourQueries(): void
     {
         // Arrange
         $this->agree($this->createTeamDungeonRoute($this->team, $this->dungeonId), 2, 20);
@@ -421,13 +421,17 @@ final class TeamAgreedRouteServiceTest extends PublicTestCase
         // Act
         $titles = $this->service->getCoverage($this->team, null, [$this->dungeonId, $this->otherDungeonId])
             ->flatten()
-            ->map(static fn(TeamAgreedRouteCoverage $coverage): string => $coverage->agreedRoute->dungeonRoute->title);
+            ->map(static fn(TeamAgreedRouteCoverage $coverage): string => sprintf(
+                '%s %s',
+                $coverage->agreedRoute->dungeonRoute->title,
+                $coverage->agreedRoute->dungeonRoute->season?->expansion->name,
+            ));
 
         // Assert
         $queries = DB::getQueryLog();
         DB::disableQueryLog();
         $this->assertCount(2, $titles);
-        $this->assertCount(2, $queries);
+        $this->assertCount(4, $queries);
     }
 
     #[Test]

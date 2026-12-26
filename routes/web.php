@@ -993,6 +993,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::get('/agreedroute', [AjaxTeamAgreedRouteController::class, 'lookup'])->name('ajax.team.agreedroute.lookup');
                 Route::post('/agreedroute', [AjaxTeamAgreedRouteController::class, 'store'])->name('ajax.team.agreedroute.create');
                 Route::put('/agreedroute/{agreedRoute}', [AjaxTeamAgreedRouteController::class, 'update'])->scopeBindings()->name('ajax.team.agreedroute.update');
+                Route::post('/agreedroute/{agreedRoute}/continue', [AjaxTeamAgreedRouteController::class, 'continueInCurrentSeason'])->scopeBindings()->name('ajax.team.agreedroute.continue');
                 Route::delete('/agreedroute/{agreedRoute}', [AjaxTeamAgreedRouteController::class, 'delete'])->scopeBindings()->name('ajax.team.agreedroute.delete');
             });
             // User

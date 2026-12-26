@@ -1141,6 +1141,35 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         };
     }
 
+    /**
+     * Queried rather than read off the relation: cloning a route turns its loaded pulls into those of the clone.
+     */
+    public function getKilledEnemyCount(): int
+    {
+        return KillZoneEnemy::query()
+            ->whereIn('kill_zone_id', $this->killZones()->select('id'))
+            ->whereNotNull('enemy_id')
+            ->distinct()
+            ->count('enemy_id');
+    }
+
+    public function getEditUrl(): string
+    {
+        return route('dungeonroute.edit', [
+            'dungeon'      => $this->dungeon,
+            'dungeonroute' => $this,
+            'title'        => $this->getTitleSlug(),
+        ]);
+    }
+
+    /**
+     * Whether the season of the route started earlier than this one. False for a route without a season.
+     */
+    public function isFromBefore(Season $season): bool
+    {
+        return $this->season !== null && $this->season->start->lessThan($season->start);
+    }
+
     public function mayUserEdit(?User $user): bool
     {
         if ($user === null) {

@@ -304,6 +304,54 @@ final class TeamOverviewServiceTest extends PublicTestCase
         $this->assertSame(['+6 – +9', '+17', '+17'], $proposed);
     }
 
+    #[Test]
+    public function getOverview_givenAgreedRouteFromAnEarlierSeason_returnsItAsTheAnswerButNotAsSettled(): void
+    {
+        // Arrange
+        $earlierSeason = $this->createSeason(['start' => now()->subYears(3)], [$this->dungeon->id]);
+        $outdated      = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['season_id' => $earlierSeason->id]);
+        $current       = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['season_id' => $this->season->id]);
+        $this->agree($outdated, 5, 9);
+
+        // Act
+        $before = $this->overview();
+        $this->agree($current, 10, 12);
+        $after = $this->overview();
+
+        // Assert
+        $this->assertSame($outdated->id, $before->getAnswer()?->agreedRoute->dungeon_route_id);
+        $this->assertSame($earlierSeason->id, $before->getEarlierSeason($outdated)?->id);
+        $this->assertSame([false, true], [$before->hasAgreedRoute($this->dungeon), $before->hasOutdatedAgreedRoute($this->dungeon)]);
+        $this->assertSame([true, false], [$after->hasAgreedRoute($this->dungeon), $after->hasOutdatedAgreedRoute($this->dungeon)]);
+        $this->assertSame(
+            [[false, false], [false, true], [true, false]],
+            array_map(fn(int $level): array => [
+                $after->hasAgreedRoute($this->dungeon, $level),
+                $after->hasOutdatedAgreedRoute($this->dungeon, $level),
+            ], [4, 9, 10]),
+        );
+        $row = $before->getKeyLevelCoverageRows()->firstOrFail();
+        $this->assertSame([false, true], [$row->hasRoute(), $row->hasOutdatedRoute()]);
+    }
+
+    #[Test]
+    public function getOverview_givenRouteWithoutASeasonOrForAnUpcomingOne_returnsItAsSettled(): void
+    {
+        // Arrange
+        $upcomingSeason = $this->createSeason(['start' => now()->addWeeks(4)]);
+        $withoutSeason  = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['season_id' => null]);
+        $upcoming       = $this->createTeamDungeonRoute($this->team, $this->otherDungeon->id, ['season_id' => $upcomingSeason->id]);
+        $this->agree($withoutSeason, 5, 9);
+        $this->agree($upcoming, 5, 9);
+
+        // Act
+        $overview = $this->overview();
+
+        // Assert
+        $this->assertSame([null, null], [$overview->getEarlierSeason($withoutSeason), $overview->getEarlierSeason($upcoming)]);
+        $this->assertSame([true, true], [$overview->hasAgreedRoute($this->dungeon), $overview->hasAgreedRoute($this->otherDungeon)]);
+    }
+
     private function overview(
         TeamOverviewChoice $choice = new TeamOverviewChoice(),
         TeamOverviewChoice $remembered = new TeamOverviewChoice(),

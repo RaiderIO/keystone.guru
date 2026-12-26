@@ -24,9 +24,17 @@ readonly class KeyLevelCoverageRow
     ) {
     }
 
+    /**
+     * Whether any key level has a route for the season shown.
+     */
     public function hasRoute(): bool
     {
-        return $this->segments->contains(static fn(KeyLevelCoverageSegment $segment): bool => $segment->dungeonRoute !== null);
+        return $this->segments->contains(static fn(KeyLevelCoverageSegment $segment): bool => $segment->dungeonRoute !== null && $segment->earlierSeason === null);
+    }
+
+    public function hasOutdatedRoute(): bool
+    {
+        return $this->segments->contains(static fn(KeyLevelCoverageSegment $segment): bool => $segment->earlierSeason !== null);
     }
 
     /**

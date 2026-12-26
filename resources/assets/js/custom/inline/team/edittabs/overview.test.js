@@ -15,6 +15,7 @@ const OPTIONS = {
     addRoutesSelector: '.team_overview_add_routes',
     headerAddRoutesSelector: '#add_route_btn',
     agreeSelector: '.team_overview_agree',
+    continueSelector: '.team_overview_continue',
     dialogSelector: '#team_agree_modal',
 };
 
@@ -30,6 +31,7 @@ function content(level) {
         <ul class="team_overview_levels">${levels.join('')}</ul>
         <section id="team_overview_answer" tabindex="-1"><h2>Level ${level}</h2></section>
         <button class="team_overview_add_routes"></button>
+        <button id="continue_3" class="team_overview_continue" data-agreed-route-id="3"></button>
         <button id="agree_1" class="team_overview_agree" data-public-key="key" data-title="Route" data-level-min="6" data-level-max="8"></button>
     </div>`;
 }
@@ -358,5 +360,154 @@ describe('TeamEditTabsOverview', () => {
 
         // Assert
         expect(document.activeElement.id).toBe('team_overview_answer');
+    });
+
+    it('continue_givenAnotherButtonForTheSameAgreedRoute_sendsOneRequestAndDisablesBoth', () => {
+        // Arrange
+        document.body.insertAdjacentHTML('beforeend', '<button id="elsewhere_3" class="team_overview_continue" data-agreed-route-id="3"></button>');
+        const elsewhere = document.querySelector('#elsewhere_3');
+
+        // Act
+        click('#continue_3');
+        const isDisabled = elsewhere.disabled;
+        elsewhere.remove();
+        // Another key level was chosen in the meantime
+        document.querySelector('#team_overview').innerHTML = content(6);
+        click('#continue_3');
+
+        // Assert
+        expect(isDisabled).toBe(true);
+        expect(requests).toHaveLength(1);
+    });
+
+    it('continue_givenARefusal_letsTheNextClickThrough', () => {
+        // Arrange
+        globalThis.Noty = class {
+            show() {
+                return this;
+            }
+        };
+
+        try {
+            click('#continue_3');
+            requests[0].settings.error({status: 422}, 'error');
+            requests[0].settings.complete({}, 'error');
+
+            // Act
+            click('#continue_3');
+
+            // Assert
+            expect(requests.filter(request => request.settings.type === 'POST')).toHaveLength(2);
+        } finally {
+            delete globalThis.Noty;
+        }
+    });
+
+    it('continue_givenACopyThatDoesLess_showsTheNumbersAndALinkToItUntilClosed', () => {
+        // Arrange
+        const shown = [];
+        globalThis.Noty = class {
+            constructor(options) {
+                shown.push(options);
+            }
+
+            show() {
+                return this;
+            }
+        };
+        vi.spyOn(globalThis.lang, 'get').mockImplementation((key, replacements) => `${key}${replacements ? JSON.stringify(replacements) : ''}`);
+
+        try {
+            // Act
+            click('#continue_3');
+            requests[0].settings.success({data: {loss: {
+                original_enemy_count: 64,
+                enemy_count: 61,
+                original_enemy_forces_percentage: 100,
+                enemy_forces_percentage: 96,
+                edit_url: '/route/dungeon/key"/title/edit',
+            }}});
+
+            // Assert
+            expect(shown).toHaveLength(1);
+            expect(shown[0].timeout).toBe(false);
+            expect(shown[0].text).toContain('js.team_agree_continued js.team_agree_continued_with_loss{"enemies":61,"originalEnemies":64,"forces":96,"originalForces":100}');
+            expect(shown[0].text).toContain('href="/route/dungeon/key&quot;/title/edit">js.team_agree_open_copy</a>');
+        } finally {
+            delete globalThis.Noty;
+        }
+    });
+
+    it('continue_givenACopyThatIsNotComplete_showsTheMessageAndALinkToItUntilClosed', () => {
+        // Arrange
+        const shown = [];
+        globalThis.Noty = class {
+            constructor(options) {
+                shown.push(options);
+            }
+
+            show() {
+                return this;
+            }
+        };
+
+        try {
+            // Act
+            click('#continue_3');
+            requests[0].settings.error({status: 422, responseJSON: {message: 'Kill <b>', edit_url: '/route/dungeon/key/title/edit'}}, 'error');
+
+            // Assert
+            expect(shown).toHaveLength(1);
+            expect(shown[0]).toMatchObject({type: 'error', timeout: false});
+            expect(shown[0].text).toMatch(/Kill &lt;b&gt; <a [^>]*href="\/route\/dungeon\/key\/title\/edit">/);
+        } finally {
+            delete globalThis.Noty;
+        }
+    });
+
+    it.each([
+        ['success', null, 'The copy'],
+        ['refusal', {status: 409, responseJSON: {message: 'Somebody else was first'}}, 'Somebody else was first'],
+        ['missing agreed route', {status: 404, responseJSON: {message: 'No TeamAgreedRoute 3'}}, '</i> js.team_agree_gone'],
+    ])('continue_givenA%s_saysSoAndReloadsWithTheFocusOnTheAnswer', (outcome, refusal, expected) => {
+        // Arrange
+        const noty = vi.fn();
+        const previousNoty = globalThis.Noty;
+        globalThis.Noty = class {
+            constructor(options) {
+                noty(options.text);
+            }
+
+            show() {
+                return this;
+            }
+        };
+        vi.spyOn(globalThis.lang, 'get').mockImplementation(key => key === 'js.team_agree_continued' ? 'The copy' : key);
+        document.querySelector('#continue_3').focus();
+
+        try {
+            // Act
+            click('#continue_3');
+            click('#continue_3');
+            const {settings} = requests[0];
+            if (refusal === null) {
+                settings.success({data: {loss: null}});
+            } else {
+                settings.error(refusal, 'error');
+            }
+            settings.complete({}, outcome);
+            requests[1].succeed(content(5).replace('id="continue_3"', ''));
+
+            // Assert
+            expect(requests.map(request => [request.settings.type ?? 'GET', request.settings.url])).toEqual([
+                ['POST', '/ajax/team/abc/agreedroute/3/continue'],
+                ['GET', '/ajax/team/abc/overview?level=5'],
+            ]);
+            expect(noty).toHaveBeenCalledTimes(1);
+            expect(noty.mock.calls[0][0]).toContain(expected);
+            expect(document.activeElement.id).toBe('team_overview_answer');
+        } finally {
+            globalThis.Noty = previousNoty;
+        }
     });
 });
