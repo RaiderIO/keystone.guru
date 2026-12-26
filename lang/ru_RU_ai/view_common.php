@@ -150,6 +150,11 @@ return [
             'favorites' => '%s в избранном',
             'pulls'     => '{1} :count пул|[2,*] :count пулов',
         ],
+        'timedmark' => [
+            'label'           => '',
+            'accessible_name' => '',
+            'tooltip'         => '',
+        ],
         'table' => [
             'team'                     => 'Команда',
             'filter'                   => 'Фильтр',
@@ -173,6 +178,7 @@ return [
             'close'                    => 'Закрыть',
             'source_mine'              => 'Ваши маршруты',
             'source_mine_without_team' => 'Ваши маршруты, ещё не привязанные ни к одной команде',
+            'unpublished_team_note'    => '',
             'title_search'             => 'Название',
             'title_search_placeholder' => 'Поиск по названию',
             'loading'                  => 'Загрузка маршрутов...',
@@ -359,9 +365,12 @@ return [
             'tormented_preset_title'   => 'Истязающие враги для M+ уровней 10 и выше доступны в %s наборах. Вы можете прикрепить к своему маршруту несколько аффиксов, которые могут содержать любую комбинацию набора. Выберите здесь, какой набор будет отображаться на карте. Вы всегда можете изменить свой выбор в меню Настройки маршрута позже.',
         ],
         'composition' => [
-            'faction'         => 'Фракция',
-            'undo'            => 'Отменить',
-            'party_member_nr' => 'Член группы  #%d',
+            'faction'             => 'Фракция',
+            'undo'                => 'Отменить',
+            'party_member_nr'     => 'Член группы  #%d',
+            'character_help'      => '',
+            'character_list_help' => '',
+            'character_label'     => '',
         ],
     ],
     'layout' => [
@@ -1006,6 +1015,11 @@ return [
         'name' => [
             'avatar_alt' => 'Аватар',
             'raider_io'  => 'Raider.IO',
+        ],
+        'raiderioscore' => [
+            'accessible_name'         => '',
+            'tooltip'                 => '',
+            'tooltip_previous_season' => '',
         ],
     ],
 

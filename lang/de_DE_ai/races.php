@@ -30,5 +30,7 @@ return [
     'vulpera'             => 'Vulpera',
     'earthenalliance'     => 'Erdgebundener',
     'earthenhorde'        => 'Erdgebundener',
+    'haraniralliance'     => '',
+    'haranirhorde'        => '',
 
 ];

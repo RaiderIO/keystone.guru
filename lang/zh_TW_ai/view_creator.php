@@ -30,6 +30,10 @@ return [
         'route_count'         => '',
         'dungeon_route_count' => '',
     ],
+    'timedkey' => [
+        'highest_timed'    => '',
+        'raiderio_profile' => '',
+    ],
     'stats' => [
         'route_count'              => '',
         'route_count_total'        => '',

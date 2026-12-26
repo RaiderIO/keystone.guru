@@ -85,7 +85,6 @@ return [
                 'admin_tools'                                => '管理工具',
                 'view_exported_dungeondata'                  => '查看導出的地下城數據',
                 'select_exception'                           => '選擇例外',
-                'mdt_diff'                                   => 'MDT差異',
                 'view_mdt_string_contents'                   => '查看MDT字串內容',
                 'import_npcs'                                => '導入NPC',
                 'spells_missing_info'                        => '缺少信息的法術',

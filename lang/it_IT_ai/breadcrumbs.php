@@ -85,7 +85,6 @@ return [
                 'admin_tools'                                => 'Strumenti amministratore',
                 'view_exported_dungeondata'                  => 'Dati dei dungeon esportati',
                 'select_exception'                           => 'Genera un\'eccezione',
-                'mdt_diff'                                   => 'Differenza MDT',
                 'view_mdt_string_contents'                   => 'Visualizza contenuti stringa MDT',
                 'import_npcs'                                => 'Importa NPC in blocco',
                 'spells_missing_info'                        => 'Incantesimi con informazioni mancanti',

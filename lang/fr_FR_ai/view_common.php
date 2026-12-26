@@ -150,6 +150,11 @@ return [
             'favorites' => '%s favoris',
             'pulls'     => '{1} :count pull|[2,*] :count pulls',
         ],
+        'timedmark' => [
+            'label'           => '',
+            'accessible_name' => '',
+            'tooltip'         => '',
+        ],
         'table' => [
             'team'                     => 'Équipe',
             'filter'                   => 'Filtrer',
@@ -173,6 +178,7 @@ return [
             'close'                    => 'Fermer',
             'source_mine'              => 'Vos itinéraires',
             'source_mine_without_team' => 'Vos itinéraires pas encore attribués à une équipe',
+            'unpublished_team_note'    => '',
             'title_search'             => 'Titre',
             'title_search_placeholder' => 'Rechercher par titre',
             'loading'                  => 'Chargement des itinéraires...',
@@ -359,9 +365,12 @@ return [
             'tormented_preset_title'   => 'Les ennemis tourmentés pour les niveaux M+ 10 et plus se présentent en %s préréglages. Vous pouvez attacher plusieurs affixes à votre itinéraire qui peuvent contenir n\'importe quelle combinaison de préréglages. Choisissez ici quel préréglage sera affiché sur la carte. Vous pouvez toujours ajuster votre sélection dans le menu des paramètres de l\'itinéraire plus tard.',
         ],
         'composition' => [
-            'faction'         => 'Faction',
-            'undo'            => 'Annuler',
-            'party_member_nr' => 'Membre du groupe #%d',
+            'faction'             => 'Faction',
+            'undo'                => 'Annuler',
+            'party_member_nr'     => 'Membre du groupe #%d',
+            'character_help'      => '',
+            'character_list_help' => '',
+            'character_label'     => '',
         ],
     ],
     'layout' => [
@@ -889,7 +898,7 @@ return [
             'copy_to_clipboard'                => 'Copier dans le presse-papiers',
         ],
         'simulate' => [
-            'intro'                      => 'Pour utiliser la fonction de simulation, générez une chaîne SimulationCraft pour votre personnage et collez la chaîne générée de Keystone.guru sous la chaîne de sortie de votre personnage. Ensuite, appuyez sur Simuler comme vous le feriez habituellement ! Si vous utilisez raidbots.com, créez la chaîne SimC de votre personnage soit via l\'addon soit sur le site, sélectionnez Avancé et collez la sortie de Keystone.guru sous la chaîne SimC de votre personnage.',
+            'intro' => 'Pour utiliser la fonction de simulation, générez une chaîne SimulationCraft pour votre personnage et collez la chaîne générée de Keystone.guru sous la chaîne de sortie de votre personnage. Ensuite, appuyez sur Simuler comme vous le feriez habituellement ! Si vous utilisez raidbots.com, créez la chaîne SimC de votre personnage soit via l\'addon soit sur le site, sélectionnez Avancé et collez la sortie de Keystone.guru sous la chaîne SimC de votre personnage.',
             'title'                      => 'Simuler l\'itinéraire',
             'get_simulationcraft_string' => 'Obtenir la chaîne SimulationCraft',
             'simulationcraft_string'     => 'Chaîne Simulationcraft',
@@ -1005,6 +1014,11 @@ return [
         'name' => [
             'avatar_alt' => 'Avatar',
             'raider_io'  => 'Raider.IO',
+        ],
+        'raiderioscore' => [
+            'accessible_name'         => '',
+            'tooltip'                 => '',
+            'tooltip_previous_season' => '',
         ],
     ],
 

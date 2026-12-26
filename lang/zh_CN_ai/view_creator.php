@@ -30,6 +30,10 @@ return [
         'route_count'         => '{1} :count 条路线|[2,*] :count 条路线',
         'dungeon_route_count' => '{1} :count 条 :dungeon 路线|[2,*] :count 条 :dungeon 路线',
     ],
+    'timedkey' => [
+        'highest_timed'    => '',
+        'raiderio_profile' => '',
+    ],
     'stats' => [
         'route_count'              => '{0} 没有路线|{1} :count 条路线|[2,*] :count 条路线',
         'route_count_total'        => '{0} 没有已发布的路线|{1} 共 :count 条路线|[2,*] 共 :count 条路线',

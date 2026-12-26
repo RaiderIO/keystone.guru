@@ -85,7 +85,6 @@ return [
                 'admin_tools'                                => 'Herramientas de administración',
                 'view_exported_dungeondata'                  => 'Datos de mazmorra exportados',
                 'select_exception'                           => 'Lanzar una excepción',
-                'mdt_diff'                                   => 'Diferencia MDT',
                 'view_mdt_string_contents'                   => 'Ver contenido de cadena MDT',
                 'import_npcs'                                => 'Importación masiva de NPCs',
                 'spells_missing_info'                        => 'Hechizos sin información',

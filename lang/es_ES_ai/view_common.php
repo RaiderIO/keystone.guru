@@ -150,6 +150,11 @@ return [
             'favorites' => '%s favoritos',
             'pulls'     => '{1} :count pull|[2,*] :count pulls',
         ],
+        'timedmark' => [
+            'label'           => '',
+            'accessible_name' => '',
+            'tooltip'         => '',
+        ],
         'table' => [
             'team'                     => 'Equipo',
             'filter'                   => 'Filtrar',
@@ -173,6 +178,7 @@ return [
             'close'                    => 'Cerrar',
             'source_mine'              => 'Tus rutas',
             'source_mine_without_team' => 'Tus rutas que todavía no están en ningún equipo',
+            'unpublished_team_note'    => '',
             'title_search'             => 'Título',
             'title_search_placeholder' => 'Buscar por título',
             'loading'                  => 'Cargando rutas...',
@@ -359,9 +365,12 @@ return [
             'tormented_preset_title'   => 'Los enemigos atormentados para niveles M+ 10 y superiores vienen en %s preajustes. Puedes adjuntar múltiples afijos a tu ruta que pueden contener cualquier combinación de preajustes. Elige aquí qué preajuste se mostrará en el mapa. Siempre puedes ajustar tu selección desde el menú de Configuración de Rutas más tarde.',
         ],
         'composition' => [
-            'faction'         => 'Facción',
-            'undo'            => 'Deshacer',
-            'party_member_nr' => 'Miembro del grupo #%d',
+            'faction'             => 'Facción',
+            'undo'                => 'Deshacer',
+            'party_member_nr'     => 'Miembro del grupo #%d',
+            'character_help'      => '',
+            'character_list_help' => '',
+            'character_label'     => '',
         ],
     ],
     'layout' => [
@@ -889,7 +898,7 @@ return [
             'copy_to_clipboard'                => 'Copiar al portapapeles',
         ],
         'simulate' => [
-            'intro'                      => 'Para usar la función de simulación, genera una cadena de SimulationCraft para tu personaje y pega la cadena generada de Keystone.guru bajo la cadena de salida de tu personaje. ¡Luego presiona Simular como lo harías normalmente! Si usas raidbots.com, crea la cadena SimC de tu personaje a través del addon o el sitio, selecciona Avanzado y pega la salida de Keystone.guru debajo de la cadena SimC de tu personaje.',
+            'intro' => 'Para usar la función de simulación, genera una cadena de SimulationCraft para tu personaje y pega la cadena generada de Keystone.guru bajo la cadena de salida de tu personaje. ¡Luego presiona Simular como lo harías normalmente! Si usas raidbots.com, crea la cadena SimC de tu personaje a través del addon o el sitio, selecciona Avanzado y pega la salida de Keystone.guru debajo de la cadena SimC de tu personaje.',
             'title'                      => 'Simular ruta',
             'get_simulationcraft_string' => 'Obtener cadena de SimulationCraft',
             'simulationcraft_string'     => 'Cadena de Simulationcraft',
@@ -1005,6 +1014,11 @@ return [
         'name' => [
             'avatar_alt' => 'Avatar',
             'raider_io'  => 'Raider.IO',
+        ],
+        'raiderioscore' => [
+            'accessible_name'         => '',
+            'tooltip'                 => '',
+            'tooltip_previous_season' => '',
         ],
     ],
 

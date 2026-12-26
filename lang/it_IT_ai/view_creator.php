@@ -30,6 +30,10 @@ return [
         'route_count'         => '{1} :count percorso|[2,*] :count percorsi',
         'dungeon_route_count' => '{1} :count percorso per :dungeon|[2,*] :count percorsi per :dungeon',
     ],
+    'timedkey' => [
+        'highest_timed'    => '',
+        'raiderio_profile' => '',
+    ],
     'stats' => [
         'route_count'              => '{0} Nessun percorso|{1} :count percorso|[2,*] :count percorsi',
         'route_count_total'        => '{0} Nessun percorso pubblicato|{1} :count percorso in totale|[2,*] :count percorsi in totale',

@@ -85,7 +85,6 @@ return [
                 'admin_tools'                                => 'Outils d\'administration',
                 'view_exported_dungeondata'                  => 'Données de donjon exportées',
                 'select_exception'                           => 'Lever une exception',
-                'mdt_diff'                                   => 'Différence MDT',
                 'view_mdt_string_contents'                   => 'Voir le contenu de la chaîne MDT',
                 'import_npcs'                                => 'Importer des PNJ en masse',
                 'spells_missing_info'                        => 'Sorts avec des informations manquantes',

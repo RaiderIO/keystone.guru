@@ -150,6 +150,11 @@ return [
             'favorites' => '%s Favoriten',
             'pulls'     => '{1} :count Pull|[2,*] :count Pulls',
         ],
+        'timedmark' => [
+            'label'           => '',
+            'accessible_name' => '',
+            'tooltip'         => '',
+        ],
         'table' => [
             'team'                     => 'Team',
             'filter'                   => 'Filter',
@@ -173,6 +178,7 @@ return [
             'close'                    => 'Schließen',
             'source_mine'              => 'Deine Routen',
             'source_mine_without_team' => 'Deine Routen, die noch keinem Team zugeordnet sind',
+            'unpublished_team_note'    => '',
             'title_search'             => 'Titel',
             'title_search_placeholder' => 'Nach Titel suchen',
             'loading'                  => 'Routen werden geladen...',
@@ -359,9 +365,12 @@ return [
             'tormented_preset_title'   => 'Gequälte Feinde für M+ Level 10 und höher kommen in %s Voreinstellungen. Du kannst deiner Route mehrere Affixe hinzufügen, die eine beliebige Kombination von Voreinstellungen enthalten können. Wähle hier aus, welche Voreinstellung auf der Karte angezeigt wird. Du kannst deine Auswahl jederzeit im Menü \'Routeneinstellungen\' anpassen.',
         ],
         'composition' => [
-            'faction'         => 'Fraktion',
-            'undo'            => 'Rückgängig machen',
-            'party_member_nr' => 'Gruppenmitglied #%d',
+            'faction'             => 'Fraktion',
+            'undo'                => 'Rückgängig machen',
+            'party_member_nr'     => 'Gruppenmitglied #%d',
+            'character_help'      => '',
+            'character_list_help' => '',
+            'character_label'     => '',
         ],
     ],
     'layout' => [
@@ -1006,6 +1015,11 @@ return [
         'name' => [
             'avatar_alt' => 'Avatar',
             'raider_io'  => 'Raider.IO',
+        ],
+        'raiderioscore' => [
+            'accessible_name'         => '',
+            'tooltip'                 => '',
+            'tooltip_previous_season' => '',
         ],
     ],
 

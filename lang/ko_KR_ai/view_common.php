@@ -150,6 +150,11 @@ return [
             'favorites' => '즐겨찾기 %s회',
             'pulls'     => '{1} 풀 :count개|[2,*] 풀 :count개',
         ],
+        'timedmark' => [
+            'label'           => '',
+            'accessible_name' => '',
+            'tooltip'         => '',
+        ],
         'table' => [
             'team'                     => '팀',
             'filter'                   => '필터',
@@ -173,6 +178,7 @@ return [
             'close'                    => '닫기',
             'source_mine'              => '내 경로',
             'source_mine_without_team' => '아직 팀에 속하지 않은 내 경로',
+            'unpublished_team_note'    => '',
             'title_search'             => '제목',
             'title_search_placeholder' => '제목으로 검색',
             'loading'                  => '경로를 불러오는 중...',
@@ -359,9 +365,12 @@ return [
             'tormented_preset_title'   => 'M+ 레벨 10 이상에서는 %s개의 사전 설정으로 고통받는 적이 나옵니다. 경로에 여러 수식어를 첨부하여 사전 설정의 모든 조합을 포함할 수 있습니다. 여기에서 지도에 표시될 사전 설정을 선택하세요. 나중에 경로 설정 메뉴에서 선택을 조정할 수 있습니다.',
         ],
         'composition' => [
-            'faction'         => '진영',
-            'undo'            => '실행 취소',
-            'party_member_nr' => '파티원 #%d',
+            'faction'             => '진영',
+            'undo'                => '실행 취소',
+            'party_member_nr'     => '파티원 #%d',
+            'character_help'      => '',
+            'character_list_help' => '',
+            'character_label'     => '',
         ],
     ],
     'layout' => [
@@ -889,7 +898,7 @@ return [
             'copy_to_clipboard'                => '클립보드에 복사',
         ],
         'simulate' => [
-            'intro'                      => '시뮬레이션 기능을 사용하려면, 캐릭터에 대한 SimulationCraft 문자열을 생성하고 생성된 Keystone.guru 문자열을 캐릭터의 출력 문자열 아래에 붙여넣으세요. 그런 다음 평소처럼 시뮬레이션을 실행하세요! raidbots.com을 사용하는 경우, 애드온이나 사이트를 통해 캐릭터의 SimC 문자열을 생성하고, \'고급\'을 선택한 후 캐릭터의 SimC 문자열 아래에 Keystone.guru의 출력을 붙여넣으세요.',
+            'intro' => '시뮬레이션 기능을 사용하려면, 캐릭터에 대한 SimulationCraft 문자열을 생성하고 생성된 Keystone.guru 문자열을 캐릭터의 출력 문자열 아래에 붙여넣으세요. 그런 다음 평소처럼 시뮬레이션을 실행하세요! raidbots.com을 사용하는 경우, 애드온이나 사이트를 통해 캐릭터의 SimC 문자열을 생성하고, \'고급\'을 선택한 후 캐릭터의 SimC 문자열 아래에 Keystone.guru의 출력을 붙여넣으세요.',
             'title'                      => '경로 시뮬레이션',
             'get_simulationcraft_string' => 'SimulationCraft 문자열 가져오기',
             'simulationcraft_string'     => 'Simulationcraft 문자열',
@@ -929,12 +938,12 @@ return [
             'advanced' => [
                 'ranged_pull_compensation_yards'       => '원거리 풀 보상 거리(야드)',
                 'ranged_pull_compensation_yards_title' => 'M+ 던전을 진행할 때 무리에서 무리로 달려가 몸으로 당기는 일은 없으며, 대부분 원거리 능력을 사용하여 당깁니다. 이 값은 원거리 능력을 보상하고 무리 간의 지연 시간을 줄입니다. 참고: 이는 걷는 거리를 이만큼 줄이므로, 능력의 최대 사정거리로 설정하는 것은 정확한 시뮬레이션 결과를 위해 권장되지 않습니다. 기본값인 35야드는 실제 런에서 측정한, 그룹이 다음 무리를 당길 때 그 무리와 떨어져 있는 거리입니다.',
-                'use_mounts'                           => '탈것 사용',
-                'use_mounts_title'                     => '현재 풀과 다음 풀 사이의 거리를 줄이기 위해 더 빠르고 사용 가능한 경우 탈것을 사용하려고 시도합니다.',
-                'patreon_link_text'                    => 'Patreon',
-                'patreon_only'                         => '고급 시뮬레이션 옵션은 Keystone.guru의 :patreon를 구독하면 사용할 수 있습니다.',
-                'advanced_options'                     => '고급 옵션',
-                'description'                          => '고급 옵션은 생성된 시뮬레이션 크래프트 문자열의 정확성을 더욱 높이고 실제 경험과 더 가까운 수치를 얻기 위해 설계되었습니다.',
+                'use_mounts'        => '탈것 사용',
+                'use_mounts_title'  => '현재 풀과 다음 풀 사이의 거리를 줄이기 위해 더 빠르고 사용 가능한 경우 탈것을 사용하려고 시도합니다.',
+                'patreon_link_text' => 'Patreon',
+                'patreon_only'      => '고급 시뮬레이션 옵션은 Keystone.guru의 :patreon를 구독하면 사용할 수 있습니다.',
+                'advanced_options'  => '고급 옵션',
+                'description'       => '고급 옵션은 생성된 시뮬레이션 크래프트 문자열의 정확성을 더욱 높이고 실제 경험과 더 가까운 수치를 얻기 위해 설계되었습니다.',
             ],
         ],
         'uploadlogs' => [
@@ -1001,6 +1010,11 @@ return [
         'name' => [
             'avatar_alt' => '아바타',
             'raider_io'  => 'Raider.IO',
+        ],
+        'raiderioscore' => [
+            'accessible_name'         => '',
+            'tooltip'                 => '',
+            'tooltip_previous_season' => '',
         ],
     ],
 

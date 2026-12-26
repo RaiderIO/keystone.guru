@@ -80,6 +80,9 @@ return [
         'periods' => [
             'not_in_season' => '',
         ],
+        'overpulled_enemies' => [
+            'not_in_mapping_version' => '',
+        ],
         'live_session_combat_log_lines' => [
             'max' => '',
         ],

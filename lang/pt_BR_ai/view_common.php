@@ -150,6 +150,11 @@ return [
             'favorites' => '%s favoritos',
             'pulls'     => '{1} :count pull|[2,*] :count pulls',
         ],
+        'timedmark' => [
+            'label'           => '',
+            'accessible_name' => '',
+            'tooltip'         => '',
+        ],
         'table' => [
             'team'                     => 'Equipe',
             'filter'                   => 'Filtro',
@@ -173,6 +178,7 @@ return [
             'close'                    => 'Fechar',
             'source_mine'              => 'Suas rotas',
             'source_mine_without_team' => 'Suas rotas ainda não atribuídas a uma equipe',
+            'unpublished_team_note'    => '',
             'title_search'             => 'Título',
             'title_search_placeholder' => 'Pesquisar por título',
             'loading'                  => 'Carregando rotas...',
@@ -359,9 +365,12 @@ return [
             'tormented_preset_title'   => 'Inimigos atormentados para níveis de M+ 10 e superiores vêm em %s pré-definições. Você pode anexar múltiplos afixos à sua rota que podem conter qualquer combinação de pré-definições. Escolha aqui qual pré-definição será exibida no mapa. Você sempre pode ajustar sua seleção no menu Configurações de Rota mais tarde.',
         ],
         'composition' => [
-            'faction'         => 'Facção',
-            'undo'            => 'Desfazer',
-            'party_member_nr' => 'Membro do grupo #%d',
+            'faction'             => 'Facção',
+            'undo'                => 'Desfazer',
+            'party_member_nr'     => 'Membro do grupo #%d',
+            'character_help'      => '',
+            'character_list_help' => '',
+            'character_label'     => '',
         ],
     ],
     'layout' => [
@@ -1006,6 +1015,11 @@ return [
         'name' => [
             'avatar_alt' => 'Avatar',
             'raider_io'  => 'Raider.IO',
+        ],
+        'raiderioscore' => [
+            'accessible_name'         => '',
+            'tooltip'                 => '',
+            'tooltip_previous_season' => '',
         ],
     ],
 

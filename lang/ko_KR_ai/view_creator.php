@@ -30,6 +30,10 @@ return [
         'route_count'         => '{1} 경로 :count개|[2,*] 경로 :count개',
         'dungeon_route_count' => '{1} :dungeon 경로 :count개|[2,*] :dungeon 경로 :count개',
     ],
+    'timedkey' => [
+        'highest_timed'    => '',
+        'raiderio_profile' => '',
+    ],
     'stats' => [
         'route_count'              => '{0} 경로 없음|{1} 경로 :count개|[2,*] 경로 :count개',
         'route_count_total'        => '{0} 게시된 경로 없음|{1} 총 경로 :count개|[2,*] 총 경로 :count개',

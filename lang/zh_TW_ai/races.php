@@ -30,5 +30,7 @@ return [
     'vulpera'             => '狐人',
     'earthenalliance'     => '土靈',
     'earthenhorde'        => '土靈',
+    'haraniralliance'     => '',
+    'haranirhorde'        => '',
 
 ];

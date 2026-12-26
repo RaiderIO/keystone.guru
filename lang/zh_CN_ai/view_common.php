@@ -150,6 +150,11 @@ return [
             'favorites' => '%s 次收藏',
             'pulls'     => '{1} :count 次拉怪|[2,*] :count 次拉怪',
         ],
+        'timedmark' => [
+            'label'           => '',
+            'accessible_name' => '',
+            'tooltip'         => '',
+        ],
         'table' => [
             'team'                     => '团队',
             'filter'                   => '筛选',
@@ -173,6 +178,7 @@ return [
             'close'                    => '关闭',
             'source_mine'              => '您的路线',
             'source_mine_without_team' => '您的尚未分配给任何团队的路线',
+            'unpublished_team_note'    => '',
             'title_search'             => '标题',
             'title_search_placeholder' => '按标题搜索',
             'loading'                  => '正在加载路线...',
@@ -359,9 +365,12 @@ return [
             'tormented_preset_title'   => 'M+等级10及以上的受折磨敌人有%s个预设。您可以将多个词缀附加到您的路线中，包含任意组合的预设。在此选择将在地图上显示哪个预设。您可以随时从路线设置菜单中调整选择。',
         ],
         'composition' => [
-            'faction'         => '阵营',
-            'undo'            => '撤销',
-            'party_member_nr' => '队伍成员#%d',
+            'faction'             => '阵营',
+            'undo'                => '撤销',
+            'party_member_nr'     => '队伍成员#%d',
+            'character_help'      => '',
+            'character_list_help' => '',
+            'character_label'     => '',
         ],
     ],
     'layout' => [
@@ -737,7 +746,7 @@ return [
             'horde'                                  => '部落',
             'new_mapping_version_header_title'       => '此地下城有新的映射版本',
             'new_mapping_version_header_description' => 'Keystone.guru 为每个地下城使用映射版本。每当暴雪对地图进行更改或修正错误时，都会创建一个新的映射版本。使用以前映射版本创建的路线不会自动更新到最新版本。此警告表示此路线使用的映射版本已过时，可能不代表游戏内的地图。',
-            'route'                                  => '路线',
+            'route' => '路线',
         ],
     ],
     'mappingversion' => [
@@ -886,7 +895,7 @@ return [
             'copy_to_clipboard'                => '复制到剪贴板',
         ],
         'simulate' => [
-            'intro'                      => '要使用模拟功能，请为您的角色生成一个SimulationCraft字符串，并将生成的Keystone.guru字符串粘贴到角色的输出字符串下。然后像往常一样点击模拟！如果您使用raidbots.com，通过插件或网站创建您角色的SimC字符串，选择高级选项，然后将Keystone.guru的输出粘贴到您角色的SimC字符串下。',
+            'intro' => '要使用模拟功能，请为您的角色生成一个SimulationCraft字符串，并将生成的Keystone.guru字符串粘贴到角色的输出字符串下。然后像往常一样点击模拟！如果您使用raidbots.com，通过插件或网站创建您角色的SimC字符串，选择高级选项，然后将Keystone.guru的输出粘贴到您角色的SimC字符串下。',
             'title'                      => '模拟路线',
             'get_simulationcraft_string' => '获取SimulationCraft字符串',
             'simulationcraft_string'     => 'Simulationcraft字符串',
@@ -926,12 +935,12 @@ return [
             'advanced' => [
                 'ranged_pull_compensation_yards'       => '远程拉怪补偿码数',
                 'ranged_pull_compensation_yards_title' => '在进行M+时，您不会从一包怪跑到另一包怪并用身体拉怪——大多数时候您会使用远程技能拉怪。此值允许您补偿远程技能并减少包之间的延迟。注意：这将按此数值减少行走距离，因此为了获得准确的模拟结果，不建议将其设置为您技能的最大范围。默认值35码是根据真实挑战测得的、队伍拉下一包怪时与其之间的距离。',
-                'use_mounts'                           => '使用坐骑',
-                'use_mounts_title'                     => '将尝试使用您的坐骑（如果更快且可用）来减少当前拉怪和下一个拉怪之间的距离。',
-                'patreon_link_text'                    => 'Patreon',
-                'patreon_only'                         => '如果您订阅了Keystone.guru的:patreon，则可以使用高级模拟选项。',
-                'advanced_options'                     => '高级选项',
-                'description'                          => '高级选项旨在进一步提高生成的模拟工艺字符串的准确性，并使数字更接近于您在现实中会遇到的情况。',
+                'use_mounts'        => '使用坐骑',
+                'use_mounts_title'  => '将尝试使用您的坐骑（如果更快且可用）来减少当前拉怪和下一个拉怪之间的距离。',
+                'patreon_link_text' => 'Patreon',
+                'patreon_only'      => '如果您订阅了Keystone.guru的:patreon，则可以使用高级模拟选项。',
+                'advanced_options'  => '高级选项',
+                'description'       => '高级选项旨在进一步提高生成的模拟工艺字符串的准确性，并使数字更接近于您在现实中会遇到的情况。',
             ],
         ],
         'uploadlogs' => [
@@ -998,6 +1007,11 @@ return [
         'name' => [
             'avatar_alt' => '头像',
             'raider_io'  => 'Raider.IO',
+        ],
+        'raiderioscore' => [
+            'accessible_name'         => '',
+            'tooltip'                 => '',
+            'tooltip_previous_season' => '',
         ],
     ],
 

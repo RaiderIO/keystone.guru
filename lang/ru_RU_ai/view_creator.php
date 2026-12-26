@@ -30,6 +30,10 @@ return [
         'route_count'         => '{1} :count маршрут|[2,*] Маршрутов: :count',
         'dungeon_route_count' => '{1} :count маршрут (:dungeon)|[2,*] Маршрутов (:dungeon): :count',
     ],
+    'timedkey' => [
+        'highest_timed'    => '',
+        'raiderio_profile' => '',
+    ],
     'stats' => [
         'route_count'              => '{0} Нет маршрутов|{1} :count маршрут|[2,*] Маршрутов: :count',
         'route_count_total'        => '{0} Нет опубликованных маршрутов|{1} Всего :count маршрут|[2,*] Всего маршрутов: :count',

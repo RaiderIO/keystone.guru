@@ -85,7 +85,6 @@ return [
                 'admin_tools'                                => 'Инструменты администратора',
                 'view_exported_dungeondata'                  => 'Экспортированные данные подземелий',
                 'select_exception'                           => 'Вызвать исключение',
-                'mdt_diff'                                   => 'Отличия MDT',
                 'view_mdt_string_contents'                   => 'Просмотр содержимого строк MDT',
                 'import_npcs'                                => 'Массовый импорт НПЦ',
                 'spells_missing_info'                        => 'Заклинания с отсутствующей информацией',

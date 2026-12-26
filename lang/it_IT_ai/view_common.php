@@ -150,6 +150,11 @@ return [
             'favorites' => '%s preferiti',
             'pulls'     => '{1} :count pull|[2,*] :count pull',
         ],
+        'timedmark' => [
+            'label'           => '',
+            'accessible_name' => '',
+            'tooltip'         => '',
+        ],
         'table' => [
             'team'                     => 'Squadra',
             'filter'                   => 'Filtro',
@@ -173,6 +178,7 @@ return [
             'close'                    => 'Chiudi',
             'source_mine'              => 'I tuoi percorsi',
             'source_mine_without_team' => 'I tuoi percorsi non ancora assegnati a un team',
+            'unpublished_team_note'    => '',
             'title_search'             => 'Titolo',
             'title_search_placeholder' => 'Cerca per titolo',
             'loading'                  => 'Caricamento dei percorsi...',
@@ -359,9 +365,12 @@ return [
             'tormented_preset_title'   => 'I nemici tormentati per i livelli M+ 10 e superiori sono disponibili in %s preimpostazioni. Puoi allegare più affissi al tuo percorso che possono contenere qualsiasi combinazione di preimpostazioni. Scegli qui quale preimpostazione sarà visualizzata sulla mappa. Puoi sempre modificare la tua selezione dal menu Impostazioni Percorso in seguito.',
         ],
         'composition' => [
-            'faction'         => 'Fazione',
-            'undo'            => 'Annulla',
-            'party_member_nr' => 'Membro del gruppo #%d',
+            'faction'             => 'Fazione',
+            'undo'                => 'Annulla',
+            'party_member_nr'     => 'Membro del gruppo #%d',
+            'character_help'      => '',
+            'character_list_help' => '',
+            'character_label'     => '',
         ],
     ],
     'layout' => [
@@ -1006,6 +1015,11 @@ return [
         'name' => [
             'avatar_alt' => 'Avatar',
             'raider_io'  => 'Raider.IO',
+        ],
+        'raiderioscore' => [
+            'accessible_name'         => '',
+            'tooltip'                 => '',
+            'tooltip_previous_season' => '',
         ],
     ],
 
