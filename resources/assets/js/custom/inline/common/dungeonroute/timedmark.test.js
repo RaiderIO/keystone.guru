@@ -12,7 +12,7 @@ describe('initTimedMarks', () => {
             <label id="row">
                 <input type="checkbox">
                 <span class="title">Route</span>
-                <a class="timed_mark" href="#raiderio" title="The author has timed this"><i class="fas fa-check-circle"></i> Verified</a>
+                <a class="timed_mark" href="#raiderio" title="The author has timed this"><i class="fas fa-check-circle"></i> +18</a>
             </label>`);
     });
 

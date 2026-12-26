@@ -86,7 +86,7 @@ class AjaxDungeonRouteListFormRequest extends FormRequest
     }
 
     /**
-     * Whether every listed route carries whether its author timed it. Like the pull forces, it costs a query over the page.
+     * Whether every listed route carries the key its author timed of the dungeon. Like the pull forces, it costs a query over the page.
      */
     public function wantsTimedByAuthor(): bool
     {

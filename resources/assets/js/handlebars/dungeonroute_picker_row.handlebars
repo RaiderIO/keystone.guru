@@ -17,8 +17,8 @@
                     {{#if timed_mark}}
                         {{!-- The badge of common.dungeonroute.timedmark --}}
                         <a class="timed_mark badge text-bg-primary" href="{{ timed_mark.url }}" target="_blank" rel="noopener"
-                           aria-label="{{ t 'dungeonroute_picker_timed_name' }}" title="{{ timed_mark.title }}">
-                            <i class="fas fa-check-circle" aria-hidden="true"></i> {{ t 'dungeonroute_picker_timed_label' }}
+                           aria-label="{{ timed_mark.name }}" title="{{ timed_mark.title }}">
+                            <i class="fas fa-check-circle" aria-hidden="true"></i> {{ timed_mark.label }}
                         </a>
                     {{/if}}
                     {{#if is_unpublished}}

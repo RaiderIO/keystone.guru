@@ -9,9 +9,9 @@ use Illuminate\Support\Collection;
 
 /**
  * Resolves for the routes on a single page whether their author timed the route's dungeon, in the route's season, at or
- * above the route's lowest key level, with the character they show publicly, and where to look that character up. A hidden
- * character never counts. One query for the whole page, on the first question about a route that can qualify; none when the feature is off for the viewer or
- * no route of the page can qualify.
+ * above the route's lowest key level, with the character they show publicly, how high, and where to look that character up.
+ * A hidden character never counts. One query for the whole page, on the first question about a route that can qualify; none
+ * when the feature is off for the viewer or no route of the page can qualify.
  */
 class DungeonRouteAuthorTimedPageResolver
 {
@@ -29,15 +29,11 @@ class DungeonRouteAuthorTimedPageResolver
     ) {
     }
 
-    public function isTimedByAuthor(DungeonRoute $dungeonRoute): bool
-    {
-        return $this->getAuthorCharacterUrl($dungeonRoute) !== null;
-    }
-
     /**
-     * @return string|null The Raider.IO profile of the character the author timed it with, null when they did not.
+     * @return PublicCharacterTimedRun|null The author's highest timed run of the dungeon, null when it is below the route's
+     *                                      lowest key level or there is none.
      */
-    public function getAuthorCharacterUrl(DungeonRoute $dungeonRoute): ?string
+    public function getAuthorTimedRun(DungeonRoute $dungeonRoute): ?PublicCharacterTimedRun
     {
         if (!$this->isActive || !self::canBeTimed($dungeonRoute)) {
             return null;
@@ -47,7 +43,7 @@ class DungeonRouteAuthorTimedPageResolver
 
         $timedRun = $this->timedRuns[$dungeonRoute->author_id][$dungeonRoute->season_id][$dungeonRoute->dungeon_id] ?? null;
 
-        return $timedRun !== null && $timedRun->keyLevel >= $dungeonRoute->level_min ? $timedRun->raiderIOProfileUrl : null;
+        return $timedRun !== null && $timedRun->keyLevel >= $dungeonRoute->level_min ? $timedRun : null;
     }
 
     /**

@@ -21,8 +21,8 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
     use CreatesTimedRoutes;
 
     #[Test]
-    #[DataProvider('isTimedByAuthor_givenATimedLevel_comparesItToTheLowestLevel_DataProvider')]
-    public function isTimedByAuthor_givenATimedLevel_comparesItToTheLowestLevel(int $timedLevel, bool $expected): void
+    #[DataProvider('getAuthorTimedRun_givenATimedLevel_comparesItToTheLowestLevel_DataProvider')]
+    public function getAuthorTimedRun_givenATimedLevel_comparesItToTheLowestLevel(int $timedLevel, bool $expected): void
     {
         // Arrange
         $author = $this->createAuthor();
@@ -41,7 +41,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
     }
 
     /** @return array<string, array{int, bool}> */
-    public static function isTimedByAuthor_givenATimedLevel_comparesItToTheLowestLevel_DataProvider(): array
+    public static function getAuthorTimedRun_givenATimedLevel_comparesItToTheLowestLevel_DataProvider(): array
     {
         return [
             'just below'                           => [9, false],
@@ -52,8 +52,30 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
     }
 
     #[Test]
-    #[DataProvider('isTimedByAuthor_givenARouteTheRunIsNotFor_returnsFalse_DataProvider')]
-    public function isTimedByAuthor_givenARouteTheRunIsNotFor_returnsFalse(string $case): void
+    public function getAuthorTimedRun_givenARunAboveTheLowestLevel_returnsItsOwnLevelAndCharacter(): void
+    {
+        // Arrange
+        $author = $this->createAuthor();
+        $this->createTimedRun($this->createCharacter($author, isPublic: true), 18);
+        $route = $this->createRouteBy($author, ['level_min' => 12, 'level_max' => 20]);
+
+        try {
+            // Act
+            $timedRun = $this->resolver([$route])->getAuthorTimedRun($route);
+
+            // Assert
+            $this->assertSame([
+                'key_level'     => 18,
+                'character_url' => sprintf('https://raiderio.com/characters/eu/tarren-mill/%s', self::CHARACTER_NAME),
+            ], $timedRun?->toArray());
+        } finally {
+            $this->deleteRoutesAndUsers([$route], [$author]);
+        }
+    }
+
+    #[Test]
+    #[DataProvider('getAuthorTimedRun_givenARouteTheRunIsNotFor_returnsNull_DataProvider')]
+    public function getAuthorTimedRun_givenARouteTheRunIsNotFor_returnsNull(string $case): void
     {
         // Arrange
         $author = $this->createAuthor();
@@ -69,18 +91,18 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
 
         try {
             // Act
-            $result = $resolver->isTimedByAuthor($route);
+            $result = $resolver->getAuthorTimedRun($route) !== null;
 
             // Assert
             $this->assertFalse($result);
-            $this->assertTrue($resolver->isTimedByAuthor($matching));
+            $this->assertTrue($resolver->getAuthorTimedRun($matching) !== null);
         } finally {
             $this->deleteRoutesAndUsers([$route, $matching], [$author]);
         }
     }
 
     /** @return array<string, array{string}> */
-    public static function isTimedByAuthor_givenARouteTheRunIsNotFor_returnsFalse_DataProvider(): array
+    public static function getAuthorTimedRun_givenARouteTheRunIsNotFor_returnsNull_DataProvider(): array
     {
         return [
             'another season'  => ['another season'],
@@ -91,7 +113,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
     }
 
     #[Test]
-    public function isTimedByAuthor_givenARunOfAnotherAuthor_returnsFalse(): void
+    public function getAuthorTimedRun_givenARunOfAnotherAuthor_returnsNull(): void
     {
         // Arrange
         $author      = $this->createAuthor();
@@ -103,11 +125,11 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
 
         try {
             // Act
-            $result = $resolver->isTimedByAuthor($otherRoute);
+            $result = $resolver->getAuthorTimedRun($otherRoute) !== null;
 
             // Assert
             $this->assertFalse($result);
-            $this->assertTrue($resolver->isTimedByAuthor($route));
+            $this->assertTrue($resolver->getAuthorTimedRun($route) !== null);
         } finally {
             $this->deleteRoutesAndUsers([$route, $otherRoute], [$author, $otherAuthor]);
         }
@@ -118,8 +140,8 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
      * @param int|null $hiddenLevel The same for the hidden character.
      */
     #[Test]
-    #[DataProvider('isTimedByAuthor_givenAHiddenCharacter_countsOnlyTheShownOne_DataProvider')]
-    public function isTimedByAuthor_givenAHiddenCharacter_countsOnlyTheShownOne(bool $showsCharacter, ?int $shownLevel, ?int $hiddenLevel, bool $expected): void
+    #[DataProvider('getAuthorTimedRun_givenAHiddenCharacter_countsOnlyTheShownOne_DataProvider')]
+    public function getAuthorTimedRun_givenAHiddenCharacter_countsOnlyTheShownOne(bool $showsCharacter, ?int $shownLevel, ?int $hiddenLevel, bool $expected): void
     {
         // Arrange
         $author = $this->createAuthor();
@@ -145,7 +167,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
     }
 
     /** @return array<string, array{bool, int|null, int|null, bool}> */
-    public static function isTimedByAuthor_givenAHiddenCharacter_countsOnlyTheShownOne_DataProvider(): array
+    public static function getAuthorTimedRun_givenAHiddenCharacter_countsOnlyTheShownOne_DataProvider(): array
     {
         return [
             'none shown, hidden one timed it'               => [false, null, 20, false],
@@ -157,7 +179,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
     }
 
     #[Test]
-    public function isTimedByAuthor_givenAnotherOrNoCharacterIsShown_followsTheChoiceAtOnce(): void
+    public function getAuthorTimedRun_givenAnotherOrNoCharacterIsShown_followsTheChoiceAtOnce(): void
     {
         // Arrange
         $author     = $this->createAuthor();
@@ -184,7 +206,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
     }
 
     #[Test]
-    public function isTimedByAuthor_givenTheAuthorUnlinkedTheirCharacters_returnsFalse(): void
+    public function getAuthorTimedRun_givenTheAuthorUnlinkedTheirCharacters_returnsNull(): void
     {
         // Arrange
         $author = $this->createAuthor();
@@ -206,7 +228,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
     }
 
     #[Test]
-    public function isTimedByAuthor_givenAPageOfRoutesOfSeveralAuthors_queriesOnce(): void
+    public function getAuthorTimedRun_givenAPageOfRoutesOfSeveralAuthors_queriesOnce(): void
     {
         // Arrange
         $authors = [$this->createAuthor(), $this->createAuthor(), $this->createAuthor()];
@@ -220,7 +242,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
 
         try {
             // Act
-            [$results, $queries] = $this->countCharacterQueries(static fn(): array => array_map($resolver->isTimedByAuthor(...), $routes));
+            [$results, $queries] = $this->countCharacterQueries(static fn(): array => array_map(static fn(DungeonRoute $route): bool => $resolver->getAuthorTimedRun($route) !== null, $routes));
 
             // Assert
             $this->assertSame([true, false, true, false, true, false], $results);
@@ -231,7 +253,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
     }
 
     #[Test]
-    public function isTimedByAuthor_givenTheFeatureIsOff_returnsFalseWithoutAQuery(): void
+    public function getAuthorTimedRun_givenTheFeatureIsOff_returnsNullWithoutAQuery(): void
     {
         // Arrange
         $author = $this->createAuthor();
@@ -241,7 +263,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
 
         try {
             // Act
-            [$result, $queries] = $this->countCharacterQueries(static fn(): bool => $resolver->isTimedByAuthor($route));
+            [$result, $queries] = $this->countCharacterQueries(static fn(): bool => $resolver->getAuthorTimedRun($route) !== null);
 
             // Assert
             $this->assertFalse($result);
@@ -253,7 +275,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
     }
 
     #[Test]
-    public function isTimedByAuthor_givenNoRouteThatCanQualify_doesNotQuery(): void
+    public function getAuthorTimedRun_givenNoRouteThatCanQualify_doesNotQuery(): void
     {
         // Arrange
         $author   = $this->createAuthor();
@@ -262,7 +284,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
 
         try {
             // Act
-            [$results, $queries] = $this->countCharacterQueries(static fn(): array => array_map($resolver->isTimedByAuthor(...), $routes));
+            [$results, $queries] = $this->countCharacterQueries(static fn(): array => array_map(static fn(DungeonRoute $route): bool => $resolver->getAuthorTimedRun($route) !== null, $routes));
 
             // Assert
             $this->assertSame([false, false], $results);
@@ -274,7 +296,7 @@ final class DungeonRouteAuthorTimedPageResolverTest extends PublicTestCase
 
     private function isTimed(DungeonRoute $dungeonRoute): bool
     {
-        return $this->resolver([$dungeonRoute])->isTimedByAuthor($dungeonRoute);
+        return $this->resolver([$dungeonRoute])->getAuthorTimedRun($dungeonRoute) !== null;
     }
 
     /**

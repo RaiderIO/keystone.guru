@@ -17,9 +17,9 @@ const MESSAGES = {
         dungeonroute_picker_range:             ':from-:to of :total',
         dungeonroute_picker_already_in_label:  'Already added',
         dungeonroute_picker_unpublished_label: 'Unpublished',
-        dungeonroute_picker_timed_label:       'Verified',
-        dungeonroute_picker_timed_name:        'Verified: timed by the author',
-        dungeonroute_picker_timed_tooltip:     'Timed at +:level or higher',
+        dungeonroute_picker_timed_label:       '+:level',
+        dungeonroute_picker_timed_name:        '+:level: timed by the author',
+        dungeonroute_picker_timed_tooltip:     'Highest timed is +:level',
         dungeonroute_picker_key_level:         '+:level',
         dungeonroute_picker_key_range:         '+:min - +:max',
         dungeonroute_picker_enemy_forces:      ':count/:required',
@@ -248,15 +248,15 @@ describe('CommonDungeonRoutePicker', () => {
 
         // Act
         respondWithRoutes([
-            route('timed', {level_min: 12, timed_by_author: true, author_character_url: 'https://raider.io/x'}),
-            route('other', {level_min: 12, timed_by_author: false}),
+            route('timed', {level_min: 12, author_timed_run: {key_level: 18, character_url: 'https://raider.io/x'}}),
+            route('other', {level_min: 12, author_timed_run: null}),
         ]);
 
         // Assert
         const mark = rowOf('timed').querySelector('.timed_mark');
-        expect(mark.textContent.trim()).toBe('Verified');
-        expect(mark.getAttribute('aria-label')).toBe('Verified: timed by the author');
-        expect(mark.title).toBe('Timed at +12 or higher');
+        expect(mark.textContent.trim()).toBe('+18');
+        expect(mark.getAttribute('aria-label')).toBe('+18: timed by the author');
+        expect(mark.title).toBe('Highest timed is +18');
         expect(mark.getAttribute('href')).toBe('https://raider.io/x');
         expect(rowOf('other').querySelector('.timed_mark')).toBeNull();
     });

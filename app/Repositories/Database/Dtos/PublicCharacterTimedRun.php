@@ -12,4 +12,23 @@ readonly class PublicCharacterTimedRun
         public string $raiderIOProfileUrl,
     ) {
     }
+
+    /**
+     * @return string Differs whenever a card that shows this run looks different.
+     */
+    public function getCardVariant(): string
+    {
+        return sprintf('%d %s', $this->keyLevel, $this->raiderIOProfileUrl);
+    }
+
+    /**
+     * @return array{key_level: int, character_url: string}
+     */
+    public function toArray(): array
+    {
+        return [
+            'key_level'     => $this->keyLevel,
+            'character_url' => $this->raiderIOProfileUrl,
+        ];
+    }
 }

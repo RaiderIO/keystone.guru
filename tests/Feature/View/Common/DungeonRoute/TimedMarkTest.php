@@ -21,7 +21,7 @@ use Tests\Fixtures\Traits\CreatesTimedRoutes;
 use Tests\TestCases\PublicTestCase;
 
 /**
- * The Verified badge on a route's card: its author timed the dungeon at the route's key level.
+ * The badge on a route's card with the highest key its author timed of the dungeon.
  */
 #[Group('View')]
 #[Group('TimedMark')]
@@ -49,15 +49,18 @@ final class TimedMarkTest extends PublicTestCase
             // Act
             $withoutRun = $this->renderCard($view, $route);
             $this->createTimedRun($character, 10);
-            $withRun     = $this->renderCard($view, $route);
-            $withoutFlag = $this->renderCard($view, $route, isActive: false);
-            $withRunHit  = $this->renderCard($view, $route);
+            $withRun = $this->renderCard($view, $route);
+            $character->bestRuns()->update(['key_level' => 11]);
+            $withHigherRun = $this->renderCard($view, $route);
+            $withoutFlag   = $this->renderCard($view, $route, isActive: false);
+            $withRunHit    = $this->renderCard($view, $route);
             $author->characters()->get()->each(static fn(UserCharacter $userCharacter) => $userCharacter->delete());
             $unlinked = $this->renderCard($view, $route);
 
             // Assert
             $this->assertStringNotContainsString('timed_mark', $withoutRun);
-            $this->assertStringContainsString('timed_mark', $withRun);
+            $this->assertStringContainsString(e(__('view_common.dungeonroute.timedmark.tooltip', ['level' => 10])), $withRun);
+            $this->assertStringContainsString(e(__('view_common.dungeonroute.timedmark.tooltip', ['level' => 11])), $withHigherRun);
             $this->assertStringNotContainsString('timed_mark', $withoutFlag);
             $this->assertStringContainsString('timed_mark', $withRunHit);
             $this->assertStringNotContainsString('timed_mark', $unlinked);
@@ -101,22 +104,22 @@ final class TimedMarkTest extends PublicTestCase
     /** @param view-string $view */
     #[Test]
     #[DataProvider('card_DataProvider')]
-    public function render_givenATimedRoute_explainsTheBadgeAndLinksToTheCharacter(string $view): void
+    public function render_givenATimedRoute_showsTheTimedLevelAndLinksToTheCharacter(string $view): void
     {
         // Arrange
         $author = $this->createAuthor();
         $this->createTimedRun($this->createCharacter($author, isPublic: true), 27);
-        $route = $this->createRouteBy($author);
+        $route = $this->createRouteBy($author, ['level_min' => 12, 'level_max' => 28]);
 
         try {
             // Act
             $html = $this->renderCard($view, $route);
 
             // Assert
-            $this->assertStringContainsString(e(__('view_common.dungeonroute.timedmark.tooltip', ['level' => 10])), $html);
-            $this->assertStringContainsString(sprintf('aria-label="%s"', __('view_common.dungeonroute.timedmark.accessible_name')), $html);
+            $this->assertStringContainsString(e(__('view_common.dungeonroute.timedmark.tooltip', ['level' => 27])), $html);
+            $this->assertStringContainsString(sprintf('aria-label="%s"', __('view_common.dungeonroute.timedmark.accessible_name', ['level' => 27])), $html);
             $this->assertStringContainsString(sprintf('href="https://raiderio.com/characters/eu/tarren-mill/%s"', self::CHARACTER_NAME), $html);
-            $this->assertStringNotContainsString('+27', $html);
+            $this->assertMatchesRegularExpression('/<a class="timed_mark [^>]*>\s*<i [^>]*><\/i>\s*\+27\s*<\/a>/', $html);
         } finally {
             DungeonRoute::dropCaches($route->id);
             $this->deleteRoutesAndUsers([$route], [$author]);

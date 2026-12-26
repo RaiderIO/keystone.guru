@@ -3,6 +3,7 @@
 namespace Tests\Feature\App\Models\DungeonRoute;
 
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Repositories\Database\Dtos\PublicCharacterTimedRun;
 use App\Service\Cache\CacheServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -51,7 +52,7 @@ final class DungeonRouteDropCachesTest extends PublicTestCase
         // Arrange & Act
         $field = DungeonRoute::getCardCacheField('vertical', 'en_US', 0, 1, 0);
 
-        // Assert - useFrontPageThumbnail and the author's character default to 0 when omitted
+        // Assert - useFrontPageThumbnail and the author's timed run default to 0 when omitted
         $this->assertSame('vertical:en_US_0_1_0_0_0', $field);
     }
 
@@ -67,15 +68,20 @@ final class DungeonRouteDropCachesTest extends PublicTestCase
     }
 
     #[Test]
-    public function getCardCacheField_givenAnAuthorCharacterUrl_differsPerCharacter(): void
+    public function getCardCacheField_givenAnAuthorTimedRun_differsPerCharacterAndLevel(): void
     {
         // Arrange & Act
         $fields = array_map(
-            static fn(?string $url): string => DungeonRoute::getCardCacheField('vertical', 'en_US', 0, 1, 0, 0, $url),
-            [null, 'https://raiderio.com/characters/eu/a/one', 'https://raiderio.com/characters/eu/a/two'],
+            static fn(?PublicCharacterTimedRun $timedRun): string => DungeonRoute::getCardCacheField('vertical', 'en_US', 0, 1, 0, 0, $timedRun?->getCardVariant()),
+            [
+                null,
+                new PublicCharacterTimedRun(12, 'https://raiderio.com/characters/eu/a/one'),
+                new PublicCharacterTimedRun(13, 'https://raiderio.com/characters/eu/a/one'),
+                new PublicCharacterTimedRun(12, 'https://raiderio.com/characters/eu/a/two'),
+            ],
         );
 
         // Assert
-        $this->assertCount(3, array_unique($fields));
+        $this->assertCount(4, array_unique($fields));
     }
 }

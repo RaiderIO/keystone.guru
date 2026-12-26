@@ -372,16 +372,15 @@ class AjaxDungeonRouteController extends Controller
     }
 
     /**
-     * Stamps onto the routes of one page whether their author timed them, and the Raider.IO profile of the character they
-     * show publicly if so. Never the level, nor anything about their other characters.
+     * Stamps onto the routes of one page the highest key their author timed of the dungeon with the character they show
+     * publicly, null when that is too low for the route. Never anything about their other characters.
      *
      * @param Collection<int, DungeonRoute> $dungeonRoutes
      */
     private static function addTimedByAuthor(DungeonRouteAuthorTimedPageResolver $authorTimedResolver, Collection $dungeonRoutes): void
     {
         foreach ($dungeonRoutes as $dungeonRoute) {
-            $dungeonRoute->setAttribute('timed_by_author', $authorTimedResolver->isTimedByAuthor($dungeonRoute));
-            $dungeonRoute->setAttribute('author_character_url', $authorTimedResolver->getAuthorCharacterUrl($dungeonRoute));
+            $dungeonRoute->setAttribute('author_timed_run', $authorTimedResolver->getAuthorTimedRun($dungeonRoute)?->toArray());
         }
     }
 

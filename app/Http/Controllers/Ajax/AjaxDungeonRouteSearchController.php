@@ -9,6 +9,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\File;
 use App\Models\GameVersion\GameVersion;
+use App\Repositories\Database\Dtos\PublicCharacterTimedRun;
 use App\Repositories\Database\DungeonRoute\Dtos\KillZoneEnemyForces;
 use App\Repositories\Interfaces\DungeonRoute\Dtos\DungeonRouteSearchFilter;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
@@ -58,7 +59,7 @@ class AjaxDungeonRouteSearchController extends Controller
                 $result->map(static fn(DungeonRoute $dungeonRoute): array => self::toSearchResult(
                     $dungeonRoute,
                     $forcesByRouteId->get($dungeonRoute->id, collect()),
-                    $authorTimedResolver->getAuthorCharacterUrl($dungeonRoute),
+                    $authorTimedResolver->getAuthorTimedRun($dungeonRoute),
                 ))->values(),
             );
         } catch (Exception $exception) {
@@ -97,7 +98,7 @@ class AjaxDungeonRouteSearchController extends Controller
      * @param  Collection<int, KillZoneEnemyForces> $pullForces
      * @return array<string, mixed>
      */
-    private static function toSearchResult(DungeonRoute $dungeonRoute, Collection $pullForces, ?string $authorCharacterUrl): array
+    private static function toSearchResult(DungeonRoute $dungeonRoute, Collection $pullForces, ?PublicCharacterTimedRun $authorTimedRun): array
     {
         return [
             'public_key'                    => $dungeonRoute->public_key,
@@ -106,8 +107,7 @@ class AjaxDungeonRouteSearchController extends Controller
             'published'                     => $dungeonRoute->published,
             'level_min'                     => $dungeonRoute->level_min,
             'level_max'                     => $dungeonRoute->level_max,
-            'timed_by_author'               => $authorCharacterUrl !== null,
-            'author_character_url'          => $authorCharacterUrl,
+            'author_timed_run'              => $authorTimedRun?->toArray(),
             'teeming'                       => $dungeonRoute->teeming,
             'views'                         => $dungeonRoute->views,
             'rating'                        => $dungeonRoute->rating,

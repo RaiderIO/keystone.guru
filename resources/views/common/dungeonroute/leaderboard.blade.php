@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
  * @var Collection<int, DungeonRoute>            $dungeonroutes
  * @var int                                       $startRank
  * @var bool                                      $cache
- * @var DungeonRouteAuthorTimedPageResolver|null  $authorTimedResolver Like $pullForcesResolver, for the Verified badge.
+ * @var DungeonRouteAuthorTimedPageResolver|null  $authorTimedResolver Like $pullForcesResolver, for the timed badge.
  * @var DungeonRouteEnemyForcesPageResolver|null  $pullForcesResolver Batches the per-pull enemy
  *      forces query across every card on the page, including any hero cards rendered alongside this
  *      leaderboard - see overview.blade.php. Built locally, scoped to just this leaderboard, when
