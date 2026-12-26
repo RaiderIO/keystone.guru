@@ -271,6 +271,27 @@ describe('CommonGroupAffixes.activate', () => {
         expect(displayOf(`.affix_list_row.season-${CURRENT_SEASON_ID + 1}`)).toEqual(['none']);
     });
 
+    it('activate_givenARouteOfAnEarlierSeason_showsAndSelectsTheAffixGroupsOfItsOwnSeason', () => {
+        // Arrange + Act: its dungeon is in the current season, the page lists only the rows of the route's season
+        buildAndActivate({
+            affixGroups: [{id: AFFIX_GROUP_DEFAULT_ID}, {id: AFFIX_GROUP_ALT_A_ID}],
+            defaultSelectedAffixes: [AFFIX_GROUP_ALT_A_ID],
+            editingExistingRoute: true,
+            beforeActivate: (options) => {
+                options.routeAffixGroups = options.currentSeason.affix_groups;
+                options.currentSeason = {...options.currentSeason, affix_groups: []};
+                options.allAffixGroups = [];
+                $('.affix_list_row').removeClass(`season-${CURRENT_SEASON_ID}`).addClass(`season-${CURRENT_SEASON_ID - 1}`);
+            },
+        });
+
+        // Assert
+        expect(displayOf('.affix_list_row')).toHaveLength(2);
+        expect(displayOf('.affix_list_row')).not.toContain('none');
+        expect([...document.querySelectorAll('.affix_list_row_selected')].map((row) => row.dataset.id)).toEqual([String(AFFIX_GROUP_ALT_A_ID)]);
+        expect($('#route_select_affixes').val()).toEqual([String(AFFIX_GROUP_ALT_A_ID)]);
+    });
+
     it('activate_givenSeasonDungeonReleasedInAnotherExpansion_selectsTheSeasonExpansionKey', () => {
         // Arrange
         buildCreateRouteForm({

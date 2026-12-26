@@ -18,6 +18,8 @@ export interface CommonGroupAffixesOptions {
     currentAffixes: Record<string, AffixGroup | null>;
     currentSeason: Season;
     nextSeason: Season | null;
+    /** The only affix groups listed for an existing route: those of its own season. Null when the dungeon decides. */
+    routeAffixGroups: AffixGroup[] | null;
 }
 
 export class CommonGroupAffixes extends InlineCode {
@@ -105,6 +107,10 @@ export class CommonGroupAffixes extends InlineCode {
             else if (initialize) {
                 // Show the affixes for the expansion that was selected
                 $affixListRows.filter(`.${expansionKeyOfDungeonAtRelease}:not(.season)`).show();
+            }
+
+            if (this.options.routeAffixGroups !== null) {
+                $affixListRows.show();
             }
 
             // Show the correct presets for this expansion (if any)
@@ -200,6 +206,8 @@ export class CommonGroupAffixes extends InlineCode {
                 break;
             }
         }
+
+        result ??= this.options.routeAffixGroups?.find((affixGroup) => affixGroup.id === id) ?? null;
 
         return result;
     }

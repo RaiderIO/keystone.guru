@@ -17,6 +17,7 @@ return [
     'category_label'        => 'Category',
     'message_label'         => 'Message',
     'settings_saved'        => 'Settings saved successfully',
+    'affixes_required'      => 'Select at least one row of affixes.',
     'vanity_key_invalid'    => 'A custom URL may only contain lowercase letters and numbers, with single dashes between them.',
     'vanity_key_length'     => 'A custom URL must be between :min and :max characters long.',
     'vanity_key_reserved'   => 'That custom URL is reserved.',

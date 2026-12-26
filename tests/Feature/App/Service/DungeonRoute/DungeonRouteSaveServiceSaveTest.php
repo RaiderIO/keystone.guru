@@ -22,6 +22,7 @@ use App\Models\User;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -105,6 +106,14 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
         ]);
 
         return [$route, $dungeonStart];
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function affixGroupIdsOf(DungeonRoute $route): array
+    {
+        return array_values(DungeonRouteAffixGroup::where('dungeon_route_id', $route->id)->pluck('affix_group_id')->all());
     }
 
     private function loadTwwS3Season(): Season
@@ -756,7 +765,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
     public function save_givenExistingRouteWithAffixGroups_replacesOldAffixGroups(): void
     {
         // Arrange
-        $route  = DungeonRoute::factory()->create();
+        $route  = DungeonRoute::factory()->create(['season_id' => null]);
         $season = $this->loadTwwS3Season();
 
         $affixGroups = $season->affixGroups->filter(fn($ag) => !$ag->hasAffix('Teeming') && $ag->id > 0)->values();
@@ -794,6 +803,59 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
                 DungeonRouteAffixGroup::where('dungeon_route_id', $route->id)->value('affix_group_id'),
                 sprintf('Expected new affix group id %d', $newAffixGroup->id),
             );
+        } finally {
+            $this->cleanupRoute($route);
+        }
+    }
+
+    #[Test]
+    public function save_givenExistingRouteOfEarlierSeason_takesOnlyAffixGroupsOfThatSeason(): void
+    {
+        // Arrange
+        $route         = DungeonRoute::factory()->create(['season_id' => Season::SEASON_TWW_S2]);
+        $ownAffixGroup = Season::findOrFail(Season::SEASON_TWW_S2)->affixGroups->firstOrFail();
+        $newestSeason  = $this->loadTwwS3Season();
+        $service       = $this->buildService(seasonService: $this->seasonServiceReturning($newestSeason));
+        $affixGroupIds = [$newestSeason->affixGroups->firstOrFail()->id, $ownAffixGroup->id];
+        $validated     = [
+            'dungeon_id'           => $route->dungeon_id,
+            'faction_id'           => $route->faction_id,
+            'route_select_affixes' => array_map(strval(...), $affixGroupIds),
+        ];
+
+        try {
+            // Act
+            $service->save($route, $validated, $this->user);
+
+            // Assert
+            $this->assertSame([$ownAffixGroup->id], $this->affixGroupIdsOf($route));
+            $this->assertSame(Season::SEASON_TWW_S2, self::freshModel($route)->season_id);
+        } finally {
+            $this->cleanupRoute($route);
+        }
+    }
+
+    #[Test]
+    public function save_givenExistingRouteOfASeasonWithoutAffixGroups_takesThoseOfTheDungeonsSeason(): void
+    {
+        // Arrange
+        $route = DungeonRoute::factory()->create(['season_id' => Season::SEASON_TWW_S2]);
+        $route->setRelation('season', new Season()->setRelation('affixGroups', new EloquentCollection()));
+        $newestSeason = $this->loadTwwS3Season();
+        $affixGroup   = $newestSeason->affixGroups->firstOrFail();
+        $service      = $this->buildService(seasonService: $this->seasonServiceReturning($newestSeason));
+        $validated    = [
+            'dungeon_id'           => $route->dungeon_id,
+            'faction_id'           => $route->faction_id,
+            'route_select_affixes' => [(string)$affixGroup->id],
+        ];
+
+        try {
+            // Act
+            $service->save($route, $validated, $this->user);
+
+            // Assert
+            $this->assertSame([$affixGroup->id], $this->affixGroupIdsOf($route));
         } finally {
             $this->cleanupRoute($route);
         }
@@ -905,7 +967,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
     public function save_givenAffixSelectionButNoActiveSeason_clearsExistingAffixes(): void
     {
         // Arrange
-        $route      = DungeonRoute::factory()->create();
+        $route      = DungeonRoute::factory()->create(['season_id' => null]);
         $season     = $this->loadTwwS3Season();
         $affixGroup = $season->affixGroups->first(fn($ag) => !$ag->hasAffix('Teeming') && $ag->id > 0);
         $this->assertNotNull($affixGroup, 'Expected at least one non-teeming affix group in TWW S3');
@@ -1156,11 +1218,14 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
             static fn(Builder $query) => $query->whereNotNull('challenge_mode_id')->where('id', '!=', $route->dungeon_id),
         );
 
-        $service   = $this->buildService(seasonService: $this->seasonServiceReturning($this->loadTwwS3Season()));
-        $validated = [
-            'dungeon_id'          => $otherDungeon->id,
-            'faction_id'          => $route->faction_id,
-            'dungeon_route_title' => 'Season Redetermined Test',
+        $season     = $this->loadTwwS3Season();
+        $affixGroup = $season->affixGroups->firstOrFail();
+        $service    = $this->buildService(seasonService: $this->seasonServiceReturning($season));
+        $validated  = [
+            'dungeon_id'           => $otherDungeon->id,
+            'faction_id'           => $route->faction_id,
+            'dungeon_route_title'  => 'Season Redetermined Test',
+            'route_select_affixes' => [(string)$affixGroup->id],
         ];
 
         try {
@@ -1170,6 +1235,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
             // Assert
             $this->assertTrue($result);
             $this->assertEquals(Season::SEASON_TWW_S3, self::freshModel($route)->season_id);
+            $this->assertSame([$affixGroup->id], $this->affixGroupIdsOf($route));
         } finally {
             $this->cleanupRoute($route);
         }

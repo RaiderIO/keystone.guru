@@ -8,6 +8,8 @@ export interface CommonFormsCreateBaseOptions extends LevelSliderInitializerOpti
     nextSeason: Season | null;
 }
 
+export type KeyLevelSeason = Pick<Season, 'key_level_min' | 'key_level_max'>;
+
 export class CommonFormsCreateBase extends InlineCode {
 
     declare options: CommonFormsCreateBaseOptions;
@@ -40,7 +42,7 @@ export class CommonFormsCreateBase extends InlineCode {
         }
     }
 
-    _getSeasonForDungeon(dungeonId: number): Season | null {
+    _getSeasonForDungeon(dungeonId: number): KeyLevelSeason | null {
         let result = null;
         if (this._seasonHasDungeon(this.options.nextSeason, dungeonId)) {
             result = this.options.nextSeason;

@@ -400,6 +400,24 @@ describe('createroute.serialization', () => {
             };
         }
 
+        it('activate_givenARouteOfASeasonWithHigherKeyLevels_keepsItsKeyLevel', () => {
+            // Arrange
+            const levelTo = KEY_LEVEL_MAX + 5;
+            const form = buildCreateRouteForm({gameVersion: 'retail', affixGroups: [{id: AFFIX_GROUP_DEFAULT_ID}], idPrefix: 'route_settings_'});
+            const options = buildInlineOptions({idPrefix: 'route_settings_'});
+            Object.assign(options.createbase, {
+                levelFrom: LEVEL_FROM,
+                levelTo,
+                routeSeason: {key_level_min: KEY_LEVEL_MIN, key_level_max: levelTo},
+            });
+
+            // Act
+            activateCreateRouteForm(form, options);
+
+            // Assert
+            expect(document.getElementById('route_settings_dungeon_route_level').value).toBe(`${LEVEL_FROM};${levelTo}`);
+        });
+
         it('activate_givenTheSettingsOfARouteWithoutAffixes_leavesThemUntouched', () => {
             // Arrange
             const config = {gameVersion: 'retail', affixGroups: [{id: AFFIX_GROUP_DEFAULT_ID}, {id: AFFIX_GROUP_ALT_A_ID}], withSeasonalIndexPreset: true};

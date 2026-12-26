@@ -1586,6 +1586,15 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         }
     }
 
+    /**
+     * The season whose affix groups and key levels this route takes. Null when the route has no season, or one without
+     * affix groups, in which case its dungeon decides.
+     */
+    public function getSeasonWithAffixGroups(): ?Season
+    {
+        return $this->season?->affixGroups->isNotEmpty() ? $this->season : null;
+    }
+
     public function getSeasonalAffix(): ?Affix
     {
         /** @var Affix|null $foundSeasonalAffix */

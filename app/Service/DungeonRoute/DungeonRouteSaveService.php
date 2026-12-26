@@ -169,7 +169,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         $dungeon = Dungeon::findOrFail($dungeonId);
 
         $userGameVersion = GameVersion::getUserOrDefaultGameVersion($user);
-        $activeSeason    = $userGameVersion->has_seasons ? $this->resolveSeasonForEdit($dungeon) : null;
+        $activeSeason    = $userGameVersion->has_seasons ? $this->resolveSeasonForEdit($dungeonRoute, $dungeon) : null;
 
         $teamId    = $this->resolveTeamId($dungeonRoute, $validated, $user);
         $factionId = (int)($validated['faction_id'] ?? $dungeonRoute->faction_id);
@@ -594,9 +594,16 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         return $dungeonRoute->season_id;
     }
 
-    private function resolveSeasonForEdit(Dungeon $dungeon): ?Season
+    /**
+     * The season whose affix groups the route may have: its own, or the dungeon's newest for a route that has none yet
+     * or that this save moves to another dungeon.
+     */
+    private function resolveSeasonForEdit(DungeonRoute $dungeonRoute, Dungeon $dungeon): ?Season
     {
-        return $this->seasonService->getUpcomingSeasonForDungeon($dungeon)
+        $ownSeason = $dungeonRoute->exists && $dungeonRoute->dungeon_id === $dungeon->id ? $dungeonRoute->getSeasonWithAffixGroups() : null;
+
+        return $ownSeason
+            ?? $this->seasonService->getUpcomingSeasonForDungeon($dungeon)
             ?? $this->seasonService->getMostRecentSeasonForDungeon($dungeon);
     }
 
