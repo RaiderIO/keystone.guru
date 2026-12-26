@@ -6,6 +6,7 @@ use App\Http\Requests\CreatorDirectoryFormRequest;
 use App\Models\DungeonRoute\DungeonRouteCollectionCategory;
 use App\Models\GameServerRegion;
 use App\Service\Creator\CreatorDirectoryServiceInterface;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use App\Service\View\RequestViewContextInterface;
 use Illuminate\View\View;
 
@@ -17,9 +18,10 @@ class CreatorDirectoryController extends Controller
      * they make routes for, and a sort.
      */
     public function index(
-        CreatorDirectoryFormRequest      $request,
-        CreatorDirectoryServiceInterface $creatorDirectoryService,
-        RequestViewContextInterface      $requestViewContext,
+        CreatorDirectoryFormRequest        $request,
+        CreatorDirectoryServiceInterface   $creatorDirectoryService,
+        UserCharacterScoreServiceInterface $userCharacterScoreService,
+        RequestViewContextInterface        $requestViewContext,
     ): View {
         $search   = $request->search();
         $category = $request->dungeonRouteCollectionCategory();
@@ -44,7 +46,7 @@ class CreatorDirectoryController extends Controller
         return view('creator.directory', [
             'creators'         => $creators,
             'timedKeys'        => $creatorDirectoryService->getHighestTimedKeys($characterOwners, $userOrDefaultRegion),
-            'raiderIOScores'   => $creatorDirectoryService->getPublicCharacterScores($characterOwners),
+            'raiderIOScores'   => $userCharacterScoreService->getPublicCharacterScores($characterOwners->pluck('id')),
             'search'           => $search,
             'categories'       => DungeonRouteCollectionCategory::all(),
             'selectedCategory' => $category,

@@ -7,11 +7,12 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\User;
 use App\Models\UserCharacter;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
 use App\Service\BattleNet\BattleNetAccountLinkServiceInterface;
 use App\Service\Cache\CacheService;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
+use App\Service\Season\SeasonServiceInterface;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Testing\TestResponse;
@@ -168,6 +169,38 @@ final class TimedMarkTest extends PublicTestCase
     /** @param view-string $view */
     #[Test]
     #[DataProvider('card_DataProvider')]
+    public function render_givenACachedCardInANewSeason_showsLastSeasonsScoreUntilTheNewOneReplacesIt(string $view): void
+    {
+        // Arrange
+        $author         = $this->createAuthor();
+        $character      = $this->createCharacter($author, isPublic: true);
+        $route          = $this->createRouteBy($author);
+        $region         = $character->gameServerRegion;
+        $startedSeasons = app(SeasonServiceInterface::class)->getStartedSeasons($region);
+        $this->setScore($character, 3000, seasonId: $startedSeasons->get(1)?->id);
+        $this->travelTo($startedSeasons->firstOrFail()->start($region)->addDays(3));
+        app()->instance(CacheServiceInterface::class, app(CacheService::class));
+
+        try {
+            // Act
+            $withLastSeasons = $this->renderCard($view, $route, true);
+            $this->setScore($character, 3000);
+            $withThisSeasons = $this->renderCard($view, $route, true);
+
+            // Assert
+            $this->assertStringContainsString('>3000</a>', $withLastSeasons);
+            $this->assertStringContainsString(__('view_common.user.raiderioscore.tooltip_previous_season'), $withLastSeasons);
+            $this->assertStringContainsString('>3000</a>', $withThisSeasons);
+            $this->assertStringContainsString(__('view_common.user.raiderioscore.tooltip'), $withThisSeasons);
+        } finally {
+            DungeonRoute::dropCaches($route->id);
+            $this->deleteRoutesAndUsers([$route], [$author]);
+        }
+    }
+
+    /** @param view-string $view */
+    #[Test]
+    #[DataProvider('card_DataProvider')]
     public function render_givenACachedCard_followsTheScoreAtOnce(string $view): void
     {
         // Arrange
@@ -249,7 +282,8 @@ final class TimedMarkTest extends PublicTestCase
             $this->assertSame(4, substr_count($html, 'class="card_dungeonroute '));
             $this->assertSame(2, substr_count($html, 'class="timed_mark '));
             $this->assertSame(4, substr_count($html, 'class="raiderio_score '));
-            $this->assertSame(2, $queries);
+            // The timed keys, the shown characters and their scores
+            $this->assertSame(3, $queries);
         } finally {
             Auth::logout();
             $this->deleteRoutesAndUsers([...$timedRoutes, ...$otherRoutes], [...$authors, $viewer]);
@@ -289,7 +323,8 @@ final class TimedMarkTest extends PublicTestCase
             $response->assertSee($routes[0]->title);
             $response->assertSee('class="timed_mark ', false);
             $response->assertSee('class="raiderio_score ', false);
-            $this->assertSame(2, $queries);
+            // The timed keys, the shown characters and their scores
+            $this->assertSame(3, $queries);
         } finally {
             $this->deleteRoutesAndUsers($routes, [$author, $viewer]);
             Cache::store('tmp_file')->flush();
@@ -365,7 +400,7 @@ final class TimedMarkTest extends PublicTestCase
             'cache'                   => true,
             'authorCharacterResolver' => new DungeonRouteAuthorCharacterPageResolver(
                 app(UserCharacterBestRunRepositoryInterface::class),
-                app(UserCharacterRepositoryInterface::class),
+                app(UserCharacterScoreServiceInterface::class),
                 collect([$dungeonRoute]),
                 $isActive,
             ),

@@ -62,11 +62,12 @@
         score of each linked character near the level cap at Raider.IO, which Keystone Guru is part of, by its name,
         realm and region. If Raider.IO does not have the character yet, or its data is old,
         it may add or update the character on its own site. We store the highest key it timed in each dungeon and
-        season, and when, and its score of the current season.</p>
+        season, and when, and its score in each season.</p>
     <p>Others only see a character if you choose to show it publicly. You can show one. Your creator card and profile can
         then show its name, class color and highest timed key of the season, with a link to its Raider.IO profile. Your
         routes can show the highest key it timed in the dungeon that season, if that is at least the route's lowest key
-        level, with the same link. Its Raider.IO score can show next to your name in all of these places.</p>
+        level, with the same link. Its Raider.IO score of this season, or of last season when a season
+        has just started, can show next to your name in all of these places.</p>
     <p>We show nothing about your other characters, and they do not count for your routes. If you show no character, or
         hide the one you showed, your routes do not show a timed key or a score.</p>
     <p>Linking is optional: unlinking your Battle.net account, or deleting your Keystone Guru account, permanently

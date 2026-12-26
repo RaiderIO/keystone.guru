@@ -67,6 +67,14 @@ class SeasonService implements SeasonServiceInterface
         return $this->seasonCache;
     }
 
+    public function getStartedSeasons(GameServerRegion $region): Collection
+    {
+        return $this->getAllSeasons()
+            ->filter(static fn(Season $season): bool => $season->start($region)->isPast())
+            ->sortByDesc(static fn(Season $season): int => $season->start($region)->getTimestamp())
+            ->values();
+    }
+
     public function getFirstSeason(): Season
     {
         if ($this->firstSeasonCache === null) {

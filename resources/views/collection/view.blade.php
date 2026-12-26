@@ -3,7 +3,7 @@
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use App\Service\DungeonRoute\Dtos\DungeonRouteCollectionGroup;
 use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
@@ -38,7 +38,7 @@ $pullForcesResolver = new DungeonRouteEnemyForcesPageResolver(
 
 $authorCharacterResolver = new DungeonRouteAuthorCharacterPageResolver(
     app(UserCharacterBestRunRepositoryInterface::class),
-    app(UserCharacterRepositoryInterface::class),
+    app(UserCharacterScoreServiceInterface::class),
     $dungeonRoutes,
     app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
 );

@@ -18,7 +18,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\User;
 use App\Models\UserSocialLink;
-use App\Repositories\Database\Dtos\PublicCharacterScore;
+use App\Service\UserCharacter\Dtos\PublicCharacterScore;
 use App\Service\Creator\Dtos\CreatorStats;
 use App\Service\Creator\Dtos\CreatorTimedKey;
 use Illuminate\Support\Collection;

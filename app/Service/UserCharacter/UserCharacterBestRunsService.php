@@ -7,6 +7,7 @@ use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Models\UserCharacter;
 use App\Models\UserCharacterBestRun;
+use App\Models\UserCharacterSeasonScore;
 use App\Service\BattleNet\BattleNetProfileServiceInterface;
 use App\Service\RaiderIO\Dtos\CharacterScore;
 use App\Service\RaiderIO\Dtos\CharacterTimedRun;
@@ -104,14 +105,19 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
         $outcome          = BestRunsOutcome::WithoutRuns;
         $isWholeExpansion = $pass->userId !== null || $userCharacter->best_runs_checked_at === null;
 
-        foreach ($this->getSeasonsToRead($userCharacter->gameServerRegion, $isWholeExpansion) as $index => $season) {
+        $startedSeasons = $this->seasonService->getStartedSeasons($userCharacter->gameServerRegion);
+
+        foreach ($this->getSeasonsToRead($startedSeasons, $userCharacter->gameServerRegion, $isWholeExpansion) as $index => $season) {
+            // One request answers with the scores of every season
+            $scoreSeasons = $index === 0 ? $startedSeasons : collect();
+
             Sleep::for(self::REQUEST_INTERVAL_MILLISECONDS)->milliseconds();
-            $result = $this->raiderIOApiService->getCharacterTimedRuns($userCharacter, $season);
+            $result = $this->raiderIOApiService->getCharacterTimedRuns($userCharacter, $season, $scoreSeasons);
 
             // Its owner can have made the profile private on Raider.IO, or the name can be another character's now
             $isOtherClass = $result->failure === null && $result->classSlug !== $userCharacter->characterClass->slug;
             if ($result->failure === CharacterTimedRunsFailure::NotFound || $isOtherClass) {
-                $this->storeScore($userCharacter, null);
+                $this->storeScores($userCharacter, collect());
             }
 
             if ($result->failure !== null) {
@@ -127,9 +133,8 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
                 return BestRunsOutcome::OtherClass;
             }
 
-            // The first one is the current season
-            if ($index === 0) {
-                $this->storeScore($userCharacter, $result->score);
+            if ($scoreSeasons->isNotEmpty()) {
+                $this->storeScores($userCharacter, $result->scores);
             }
 
             $runs = $this->withoutRunsOfUndecidedSeason($season, $userCharacter->gameServerRegion, $result->runs);
@@ -148,12 +153,31 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
         return $outcome;
     }
 
-    private function storeScore(UserCharacter $userCharacter, ?CharacterScore $score): void
+    /**
+     * Replaces every stored score of the character.
+     *
+     * @param Collection<int, CharacterScore> $scores By season id
+     */
+    private function storeScores(UserCharacter $userCharacter, Collection $scores): void
     {
-        $this->getUnchangedCharacterQuery($userCharacter)->update([
-            'mythic_plus_score'       => $score?->score,
-            'mythic_plus_score_color' => $score?->color,
+        $rows = $scores->map(static fn(CharacterScore $score, int $seasonId): array => [
+            'user_character_id' => $userCharacter->id,
+            'season_id'         => $seasonId,
+            'score'             => $score->score,
+            'color'             => $score->color,
         ]);
+
+        DB::transaction(function () use ($userCharacter, $rows): void {
+            if ($this->getUnchangedCharacterQuery($userCharacter)->lockForUpdate()->first(['id']) === null) {
+                return;
+            }
+
+            UserCharacterSeasonScore::query()
+                ->where('user_character_id', $userCharacter->id)
+                ->whereNotIn('season_id', $rows->keys())
+                ->delete();
+            UserCharacterSeasonScore::query()->upsert($rows->values()->all(), ['user_character_id', 'season_id'], ['score', 'color']);
+        }, self::TRANSACTION_ATTEMPTS);
     }
 
     /**
@@ -225,15 +249,13 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
     }
 
     /**
+     * The seasons to read the runs of.
+     *
+     * @param  Collection<int, Season> $startedSeasons The newest first
      * @return Collection<int, Season> The newest first
      */
-    private function getSeasonsToRead(GameServerRegion $region, bool $isWholeExpansion): Collection
+    private function getSeasonsToRead(Collection $startedSeasons, GameServerRegion $region, bool $isWholeExpansion): Collection
     {
-        $startedSeasons = $this->seasonService->getAllSeasons()
-            ->filter(static fn(Season $season): bool => $season->start($region)->isPast())
-            ->sortByDesc(static fn(Season $season): int => $season->start($region)->getTimestamp())
-            ->values();
-
         $currentSeason = $startedSeasons->first();
         $isNewSeason   = $currentSeason?->start($region)->greaterThan(now()->subDays(self::PREVIOUS_SEASON_DAYS));
 

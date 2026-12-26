@@ -13,6 +13,7 @@ use App\Models\Season;
 use App\Models\User;
 use App\Models\UserCharacter;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\RaiderIO\Dtos\CharacterScore;
 use App\Service\RaiderIO\Dtos\CharacterTimedRun;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
@@ -842,7 +843,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         });
 
         // Act
-        $service->getCharacterTimedRuns($this->makeUserCharacter('Tëst&er'), $this->makeSeason());
+        $service->getCharacterTimedRuns($this->makeUserCharacter('Tëst&er'), $this->makeSeason(), collect());
 
         // Assert
         $this->assertStringStartsWith('https://raider.io/api/v1/characters/profile?', (string)$capturedUrl);
@@ -851,7 +852,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
             'region'     => GameServerRegion::EUROPE,
             'realm'      => 'tarren-mill',
             'name'       => 'Tëst&er',
-            'fields'     => 'mythic_plus_best_runs:season-mn-1:all,mythic_plus_highest_level_runs,mythic_plus_scores_by_season:season-mn-1',
+            'fields'     => 'mythic_plus_best_runs:season-mn-1:all,mythic_plus_highest_level_runs',
             'access_key' => self::ACCESS_KEY,
         ], $this->parseQuery((string)$capturedUrl));
     }
@@ -866,7 +867,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         ));
 
         // Act
-        $result = $service->getCharacterTimedRuns($this->makeUserCharacter(), $this->makeSeason());
+        $result = $service->getCharacterTimedRuns($this->makeUserCharacter(), $this->makeSeason(), collect());
 
         // Assert
         $this->assertNull($result->failure);
@@ -889,7 +890,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $service = $this->makeService(fn(): string => $this->makeCharacterProfile([]));
 
         // Act
-        $result = $service->getCharacterTimedRuns($this->makeUserCharacter(), $this->makeSeason());
+        $result = $service->getCharacterTimedRuns($this->makeUserCharacter(), $this->makeSeason(), collect());
 
         // Assert
         $this->assertNull($result->failure);
@@ -898,25 +899,39 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     }
 
     /**
-     * @param list<array<string, mixed>> $scoresBySeason
+     * @param list<array<string, mixed>>       $scoresBySeason
+     * @param array<int, array{float, string}> $expectedScores
      */
     #[Test]
     #[DataProvider('getCharacterTimedRuns_givenScores_dataProvider')]
-    public function getCharacterTimedRuns_givenScores_returnsTheOverallOneOfTheSeason(array $scoresBySeason, ?float $expectedScore, ?string $expectedColor): void
+    public function getCharacterTimedRuns_givenScores_returnsTheOverallOneOfEachSeasonAskedFor(array $scoresBySeason, array $expectedScores): void
     {
         // Arrange
-        $service = $this->makeService(fn(): string => $this->makeCharacterProfile([], scoresBySeason: $scoresBySeason));
+        $capturedUrl = null;
+        $service     = $this->makeService(function (string $url) use (&$capturedUrl, $scoresBySeason): string {
+            $capturedUrl = $url;
+
+            return $this->makeCharacterProfile([], scoresBySeason: $scoresBySeason);
+        });
 
         // Act
-        $result = $service->getCharacterTimedRuns($this->makeUserCharacter(), $this->makeSeason());
+        $result = $service->getCharacterTimedRuns(
+            $this->makeUserCharacter(),
+            $this->makeSeason(),
+            collect([$this->makeSeason(18, 2), $this->makeSeason(17)]),
+        );
 
         // Assert
         $this->assertNull($result->failure);
-        $this->assertSame([$expectedScore, $expectedColor], [$result->score?->score, $result->score?->color]);
+        $this->assertSame(
+            'mythic_plus_best_runs:season-mn-1:all,mythic_plus_highest_level_runs,mythic_plus_scores_by_season:season-mn-2:season-mn-1',
+            $this->parseQuery((string)$capturedUrl)['fields'],
+        );
+        $this->assertSame($expectedScores, $result->scores->map(static fn(CharacterScore $score): array => [$score->score, $score->color])->all());
     }
 
     /**
-     * @return array<string, array{list<array<string, mixed>>, float|null, string|null}>
+     * @return array<string, array{list<array<string, mixed>>, array<int, array{float, string}>}>
      */
     public static function getCharacterTimedRuns_givenScores_dataProvider(): array
     {
@@ -927,12 +942,10 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         ];
 
         return [
-            'a score'              => [[$season('season-mn-1', 3012.4, '#FF8000')], 3012.4, '#ff8000'],
-            'a whole number'       => [[$season('season-mn-1', 3012, '#ff8000')], 3012.0, '#ff8000'],
-            'also another season'  => [[$season('season-mn-2', 999, '#111111'), $season('season-mn-1', 3012.4, '#ff8000')], 3012.4, '#ff8000'],
-            'only another season'  => [[$season('season-mn-2', 999, '#111111')], null, null],
-            'no score'             => [[$season('season-mn-1', 0, '#ffffff')], null, null],
-            'a season not started' => [[], null, null],
+            'both seasons'         => [[$season('season-mn-2', 999, '#111111'), $season('season-mn-1', 3012.4, '#FF8000')], [18 => [999.0, '#111111'], 17 => [3012.4, '#ff8000']]],
+            'also another season'  => [[$season('season-tww-3', 999, '#111111'), $season('season-mn-1', 3012.4, '#ff8000')], [17 => [3012.4, '#ff8000']]],
+            'no score'             => [[$season('season-mn-2', 0, '#ffffff'), $season('season-mn-1', 3012.4, '#ff8000')], [17 => [3012.4, '#ff8000']]],
+            'a season not started' => [[], []],
         ];
     }
 
@@ -949,7 +962,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $userCharacter = $this->makeUserCharacter();
 
         // Act
-        $result = $service->getCharacterTimedRuns($userCharacter, $this->makeSeason());
+        $result = $service->getCharacterTimedRuns($userCharacter, $this->makeSeason(), collect([$this->makeSeason()]));
 
         // Assert
         $this->assertSame($expectedFailure, $result->failure);
@@ -1089,13 +1102,14 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         return $service;
     }
 
-    private function makeSeason(): Season
+    private function makeSeason(int $id = 17, int $index = 1): Season
     {
         $expansion      = new Expansion();
         $expansion->key = Expansion::EXPANSION_MIDNIGHT;
 
         $season        = new Season();
-        $season->index = 1;
+        $season->id    = $id;
+        $season->index = $index;
         $season->setRelation('expansion', $expansion);
 
         return $season;

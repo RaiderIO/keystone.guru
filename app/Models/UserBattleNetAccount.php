@@ -96,7 +96,7 @@ class UserBattleNetAccount extends Model
 
         static::deleting(static function (UserBattleNetAccount $userBattleNetAccount): void {
             DB::transaction(static function () use ($userBattleNetAccount): void {
-                // Deleted per-model: UserCharacter::deleting removes the best runs
+                // Deleted per-model: UserCharacter::deleting removes the best runs and scores
                 foreach ($userBattleNetAccount->characters()->lockForUpdate()->get() as $userCharacter) {
                     $userCharacter->delete();
                 }

@@ -28,6 +28,11 @@ class SeasonServiceStub implements SeasonServiceInterface
         return collect();
     }
 
+    public function getStartedSeasons(GameServerRegion $region): Collection
+    {
+        return collect();
+    }
+
     public function getFirstSeason(): Season
     {
         return new Season();

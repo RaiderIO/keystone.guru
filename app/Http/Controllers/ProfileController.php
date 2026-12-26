@@ -48,6 +48,7 @@ use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Reverb\ReverbHttpApiServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\User\ApiTokenScope;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Broadcasting\BroadcastException;
@@ -99,6 +100,7 @@ class ProfileController extends Controller
         ThumbnailServiceInterface              $thumbnailService,
         DungeonRouteCollectionServiceInterface $dungeonRouteCollectionService,
         CreatorDirectoryServiceInterface       $creatorDirectoryService,
+        UserCharacterScoreServiceInterface     $userCharacterScoreService,
         CreatorFollowServiceInterface          $creatorFollowService,
         RequestViewContextInterface            $requestViewContext,
     ): View|RedirectResponse {
@@ -131,7 +133,7 @@ class ProfileController extends Controller
                     collect([$user]),
                     GameServerRegion::getUserOrDefaultRegion($request->user()),
                 )->get($user->id);
-                $raiderIOScore = $creatorDirectoryService->getPublicCharacterScores(collect([$user]))[$user->id] ?? null;
+                $raiderIOScore = $userCharacterScoreService->getPublicCharacterScores(collect([$user->id]))[$user->id] ?? null;
             }
 
             $creatorStats = $creatorDirectoryService->getCreatorStats(

@@ -7,7 +7,7 @@ use App\Models\Expansion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\View\RequestViewContextInterface;
 use Illuminate\Support\Collection;
@@ -28,7 +28,7 @@ $expansion ??= null;
 // One lookup for both panels together
 $authorCharacterResolver = new DungeonRouteAuthorCharacterPageResolver(
     app(UserCharacterBestRunRepositoryInterface::class),
-    app(UserCharacterRepositoryInterface::class),
+    app(UserCharacterScoreServiceInterface::class),
     $dungeonroutes['popular']->toBase()->concat($dungeonroutes['new']),
     app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
 );

@@ -7,16 +7,17 @@ use App\Models\Season;
 use App\Models\User;
 use App\Models\UserCharacter;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
 use App\Service\BattleNet\BattleNetAccountLinkServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesTimedRoutes;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
-#[Group('full')]
+#[Group(Tier::FULL)]
 #[Group('DungeonRoute')]
 #[Group('DungeonRouteAuthorCharacterPageResolver')]
 final class DungeonRouteAuthorCharacterPageResolverTest extends PublicTestCase
@@ -298,13 +299,11 @@ final class DungeonRouteAuthorCharacterPageResolverTest extends PublicTestCase
     }
 
     #[Test]
-    #[DataProvider('getAuthorScore_givenACheckedScore_dataProvider')]
-    public function getAuthorScore_givenACheckedScore_returnsItOnlyWhenRecent(int $checkedDaysAgo, ?float $expectedScore): void
+    public function getAuthorScore_givenARouteWithoutSeasonOrLevel_returnsIt(): void
     {
         // Arrange
         $author = $this->createAuthor();
-        $this->setScore($this->createCharacter($author, isPublic: true), 2500.5, checkedDaysAgo: $checkedDaysAgo);
-        // A route without a season or level shows the score too
+        $this->setScore($this->createCharacter($author, isPublic: true), 2500.5);
         $route = $this->createRouteBy($author, ['season_id' => null, 'level_min' => null]);
 
         try {
@@ -312,22 +311,41 @@ final class DungeonRouteAuthorCharacterPageResolverTest extends PublicTestCase
             $score = $this->resolver([$route])->getAuthorScore($route);
 
             // Assert
-            $this->assertSame($expectedScore, $score?->score);
+            $this->assertSame(2500.5, $score?->score);
         } finally {
             $this->deleteRoutesAndUsers([$route], [$author]);
         }
     }
 
-    /**
-     * @return array<string, array{int, float|null}>
-     */
-    public static function getAuthorScore_givenACheckedScore_dataProvider(): array
+    #[Test]
+    public function getAuthorScore_givenARouteThatIsNotOnThePage_answersForItToo(): void
     {
-        return [
-            'today'         => [0, 2500.5],
-            'two days ago'  => [2, 2500.5],
-            'four days ago' => [4, null],
-        ];
+        // Arrange
+        $authors = [$this->createAuthor(), $this->createAuthor()];
+        $routes  = [];
+        foreach ($authors as $index => $author) {
+            $character = $this->createCharacter($author, isPublic: true);
+            $this->setScore($character, 2500 + $index);
+            $this->createTimedRun($character, 12 + $index);
+            $routes[] = $this->createRouteBy($author);
+        }
+        $resolver = $this->resolver([$routes[0]]);
+        $getShown = static fn(DungeonRoute $route): array => [$resolver->getAuthorScore($route)?->score, $resolver->getAuthorTimedRun($route)?->keyLevel];
+
+        try {
+            // Act
+            $onPage                 = $getShown($routes[0]);
+            $notOnPage              = $getShown($routes[1]);
+            [$shownAgain, $queries] = $this->countCharacterQueries(static fn(): array => array_map($getShown, $routes));
+
+            // Assert
+            $this->assertSame([2500.0, 12], $onPage);
+            $this->assertSame([2501.0, 13], $notOnPage);
+            $this->assertSame([$onPage, $notOnPage], $shownAgain);
+            $this->assertSame(0, $queries);
+        } finally {
+            $this->deleteRoutesAndUsers($routes, $authors);
+        }
     }
 
     #[Test]
@@ -348,7 +366,8 @@ final class DungeonRouteAuthorCharacterPageResolverTest extends PublicTestCase
 
             // Assert
             $this->assertSame([2500.0, 1200.0, null], $scores);
-            $this->assertSame(1, $queries);
+            // The characters, and their scores
+            $this->assertSame(2, $queries);
             $this->assertSame([null, null, null], $offScores);
             $this->assertSame(0, $offQueries);
         } finally {
@@ -368,7 +387,7 @@ final class DungeonRouteAuthorCharacterPageResolverTest extends PublicTestCase
     {
         return new DungeonRouteAuthorCharacterPageResolver(
             app(UserCharacterBestRunRepositoryInterface::class),
-            app(UserCharacterRepositoryInterface::class),
+            app(UserCharacterScoreServiceInterface::class),
             collect($dungeonRoutes),
             $isActive,
         );

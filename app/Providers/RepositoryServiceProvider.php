@@ -145,6 +145,7 @@ use App\Repositories\Database\Translation\TranslationSuggestionRepository;
 use App\Repositories\Database\UserBattleNetAccountRepository;
 use App\Repositories\Database\UserCharacterBestRunRepository;
 use App\Repositories\Database\UserCharacterRepository;
+use App\Repositories\Database\UserCharacterSeasonScoreRepository;
 use App\Repositories\Database\UserDungeonViewWeekRepository;
 use App\Repositories\Database\UserIpAddressRepository;
 use App\Repositories\Database\UserPinnedDungeonRouteCollectionRepository;
@@ -299,6 +300,7 @@ use App\Repositories\Interfaces\Translation\TranslationSuggestionRepositoryInter
 use App\Repositories\Interfaces\UserBattleNetAccountRepositoryInterface;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
 use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
+use App\Repositories\Interfaces\UserCharacterSeasonScoreRepositoryInterface;
 use App\Repositories\Interfaces\UserDungeonViewWeekRepositoryInterface;
 use App\Repositories\Interfaces\UserIpAddressRepositoryInterface;
 use App\Repositories\Interfaces\UserPinnedDungeonRouteCollectionRepositoryInterface;
@@ -516,6 +518,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(UserBattleNetAccountRepositoryInterface::class, UserBattleNetAccountRepository::class);
         $this->app->bind(UserCharacterBestRunRepositoryInterface::class, UserCharacterBestRunRepository::class);
         $this->app->bind(UserCharacterRepositoryInterface::class, UserCharacterRepository::class);
+        $this->app->bind(UserCharacterSeasonScoreRepositoryInterface::class, UserCharacterSeasonScoreRepository::class);
         $this->app->bind(UserDungeonViewWeekRepositoryInterface::class, UserDungeonViewWeekRepository::class);
         $this->app->bind(UserIpAddressRepositoryInterface::class, UserIpAddressRepository::class);
         $this->app->bind(UserPinnedDungeonRouteCollectionRepositoryInterface::class, UserPinnedDungeonRouteCollectionRepository::class);

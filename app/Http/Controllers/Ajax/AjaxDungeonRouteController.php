@@ -51,7 +51,6 @@ use App\Models\User;
 use App\Repositories\Database\DungeonRoute\Dtos\KillZoneEnemyForces;
 use App\Repositories\Interfaces\GameVersion\GameVersionRepositoryInterface;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
 use App\Service\DungeonRoute\DiscoverServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
@@ -65,6 +64,7 @@ use App\Service\Notification\FavoriteRoute\FavoriteRouteUnavailableNotificationS
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\SimulationCraft\RaidEventsServiceInterface;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
@@ -98,7 +98,7 @@ class AjaxDungeonRouteController extends Controller
         DungeonRouteSeasonContinuationServiceInterface $seasonContinuationService,
         GameVersionRepositoryInterface                 $gameVersionRepository,
         UserCharacterBestRunRepositoryInterface        $userCharacterBestRunRepository,
-        UserCharacterRepositoryInterface               $userCharacterRepository,
+        UserCharacterScoreServiceInterface             $userCharacterScoreService,
         RequestViewContextInterface                    $requestViewContext,
     ) {
         $userId = (int)$request->get('user_id', 0);
@@ -308,7 +308,7 @@ class AjaxDungeonRouteController extends Controller
             if ($request->wantsTimedByAuthor()) {
                 self::addTimedByAuthor(new DungeonRouteAuthorCharacterPageResolver(
                     $userCharacterBestRunRepository,
-                    $userCharacterRepository,
+                    $userCharacterScoreService,
                     collect($data),
                     $requestViewContext->isBattleNetCharactersActive(),
                 ), collect($data));

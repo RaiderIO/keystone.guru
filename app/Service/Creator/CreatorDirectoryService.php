@@ -120,11 +120,6 @@ class CreatorDirectoryService implements CreatorDirectoryServiceInterface
             ));
     }
 
-    public function getPublicCharacterScores(SupportCollection $users): array
-    {
-        return $users->isEmpty() ? [] : $this->userCharacterRepository->getPublicCharacterScores($users->pluck('id'));
-    }
-
     public function getStatsSeason(GameVersion $gameVersion, GameServerRegion $region): ?Season
     {
         return $gameVersion->has_seasons

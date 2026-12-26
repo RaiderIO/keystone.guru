@@ -1014,8 +1014,9 @@ return [
             'raider_io'  => 'Raider.IO',
         ],
         'raiderioscore' => [
-            'accessible_name' => ':score: Raider.IO Mythic+ score this season. Opens their character on Raider.IO.',
-            'tooltip'         => 'Raider.IO Mythic+ score this season. Opens their character on Raider.IO.',
+            'accessible_name'         => ':score: :tooltip',
+            'tooltip'                 => 'Raider.IO Mythic+ score this season. Opens their character on Raider.IO.',
+            'tooltip_previous_season' => 'Raider.IO Mythic+ score of last season. Opens their character on Raider.IO.',
         ],
     ],
 

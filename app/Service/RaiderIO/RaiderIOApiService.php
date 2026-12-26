@@ -29,6 +29,7 @@ use App\Service\RaiderIO\Logging\RaiderIOApiServiceLoggingInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\Traits\Curl;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use RuntimeException;
 use Str;
 use Teapot\StatusCode\Http;
@@ -276,19 +277,23 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         }
     }
 
-    public function getCharacterTimedRuns(UserCharacter $userCharacter, Season $season): CharacterTimedRunsResult
+    public function getCharacterTimedRuns(UserCharacter $userCharacter, Season $season, Collection $scoreSeasons): CharacterTimedRunsResult
     {
-        $seasonSlug   = RaiderIOSeasonSlug::forSeason($season);
+        // Best is the highest score, which can be a run over time that hides a lower one within it. The ten highest runs
+        // show some of those.
+        $fields = [sprintf('mythic_plus_best_runs:%s:all', RaiderIOSeasonSlug::forSeason($season)), 'mythic_plus_highest_level_runs'];
+
+        /** @var array<string, int> $scoreSeasonIds By season slug */
+        $scoreSeasonIds = $scoreSeasons->mapWithKeys(static fn(Season $scoreSeason): array => [RaiderIOSeasonSlug::forSeason($scoreSeason) => $scoreSeason->id])->all();
+        if ($scoreSeasonIds !== []) {
+            $fields[] = sprintf('mythic_plus_scores_by_season:%s', implode(':', array_keys($scoreSeasonIds)));
+        }
+
         $curlResponse = $this->curlGetResponse(sprintf('%s?%s', self::CHARACTER_PROFILE_URL, http_build_query([
-            'region' => $userCharacter->gameServerRegion->key,
-            'realm'  => $userCharacter->realm_slug,
-            'name'   => $userCharacter->name,
-            // Best is the highest score, which can be a run over time that hides a lower one within it. The ten highest
-            // runs show some of those.
-            'fields' => sprintf(
-                'mythic_plus_best_runs:%1$s:all,mythic_plus_highest_level_runs,mythic_plus_scores_by_season:%1$s',
-                $seasonSlug,
-            ),
+            'region'     => $userCharacter->gameServerRegion->key,
+            'realm'      => $userCharacter->realm_slug,
+            'name'       => $userCharacter->name,
+            'fields'     => implode(',', $fields),
             'access_key' => config('keystoneguru.raiderio.api_key'),
         ])), [
             CURLOPT_CONNECTTIMEOUT => self::CHARACTER_PROFILE_TIMEOUT_SECONDS,
@@ -300,7 +305,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         $message  = is_array($json) && is_string($json['message'] ?? null) ? $json['message'] : '';
 
         if ($httpCode === Http::OK && $curlResponse['errorNumber'] === CURLE_OK) {
-            $result = $this->parseCharacterTimedRuns($json, $seasonSlug);
+            $result = $this->parseCharacterTimedRuns($json, $scoreSeasonIds);
         } elseif (Str::contains($message, self::CHARACTER_NOT_FOUND_MESSAGES)) {
             return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::NotFound);
         } else {
@@ -323,24 +328,17 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         return $result;
     }
 
-    private function parseCharacterTimedRuns(mixed $json, string $seasonSlug): CharacterTimedRunsResult
+    /**
+     * @param array<string, int> $scoreSeasonIds By season slug
+     */
+    private function parseCharacterTimedRuns(mixed $json, array $scoreSeasonIds): CharacterTimedRunsResult
     {
-        if (!is_array($json)
-            || !is_string($json['class'] ?? null)
-            || !is_array($json['mythic_plus_best_runs'] ?? null)
-            || !is_array($json['mythic_plus_scores_by_season'] ?? null)) {
-            return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::Unusable);
-        }
+        $scores = $scoreSeasonIds === [] ? collect() : $this->parseCharacterScores($json['mythic_plus_scores_by_season'] ?? null, $scoreSeasonIds);
 
-        // Empty for a season that Raider.IO has not started; a character without a score has a zero
-        $seasonScore = array_find(
-            $json['mythic_plus_scores_by_season'],
-            static fn(mixed $seasonScore): bool => is_array($seasonScore) && ($seasonScore['season'] ?? null) === $seasonSlug,
-        );
-        $score = $seasonScore['segments']['all']['score'] ?? null;
-        $color = $seasonScore['segments']['all']['color'] ?? null;
-        if ($seasonScore !== null
-            && (!(is_int($score) || is_float($score)) || !is_string($color) || preg_match('/^#[0-9a-f]{6}$/iD', $color) !== 1)) {
+        if ($scores === null
+            || !is_array($json)
+            || !is_string($json['class'] ?? null)
+            || !is_array($json['mythic_plus_best_runs'] ?? null)) {
             return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::Unusable);
         }
 
@@ -370,8 +368,40 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
                     isOfRequestedSeason: $index < count($bestRuns),
                 ))
                 ->values(),
-            $score > 0 ? new CharacterScore((float)$score, strtolower($color)) : null,
+            $scores,
         );
+    }
+
+    /**
+     * @param  array<string, int>                   $scoreSeasonIds By season slug
+     * @return Collection<int, CharacterScore>|null By season id. Null when the answer is not what we know.
+     */
+    private function parseCharacterScores(mixed $seasonScores, array $scoreSeasonIds): ?Collection
+    {
+        if (!is_array($seasonScores)) {
+            return null;
+        }
+
+        $scores = collect();
+        // Leaves out a season that Raider.IO has not started
+        foreach ($seasonScores as $seasonScore) {
+            $slug  = $seasonScore['season'] ?? null;
+            $score = $seasonScore['segments']['all']['score'] ?? null;
+            $color = $seasonScore['segments']['all']['color'] ?? null;
+            if (!is_string($slug)
+                || !(is_int($score) || is_float($score))
+                || !is_string($color)
+                || preg_match('/^#[0-9a-f]{6}$/iD', $color) !== 1) {
+                return null;
+            }
+
+            // A character without a score has a zero
+            if (isset($scoreSeasonIds[$slug]) && $score > 0) {
+                $scores->put($scoreSeasonIds[$slug], new CharacterScore((float)$score, strtolower($color)));
+            }
+        }
+
+        return $scores;
     }
 
     /**

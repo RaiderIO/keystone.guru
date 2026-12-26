@@ -60,13 +60,13 @@ trait CreatesTimedRoutes
         return ($isPublic ? $factory->shownPublicly() : $factory)->create(['name' => self::CHARACTER_NAME]);
     }
 
-    private function setScore(UserCharacter $userCharacter, float $score, string $color = '#ff8000', int $checkedDaysAgo = 0): void
+    /** @param int|null $seasonId The current season's when null */
+    private function setScore(UserCharacter $userCharacter, float $score, string $color = '#ff8000', ?int $seasonId = null): void
     {
-        $userCharacter->update([
-            'mythic_plus_score'       => $score,
-            'mythic_plus_score_color' => $color,
-            'best_runs_checked_at'    => now()->subDays($checkedDaysAgo),
-        ]);
+        $userCharacter->seasonScores()->updateOrCreate(
+            ['season_id' => $seasonId ?? $this->currentSeason()->id],
+            ['score' => $score, 'color' => $color],
+        );
     }
 
     /**

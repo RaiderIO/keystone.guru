@@ -9,6 +9,7 @@ use App\Models\GameServerRegion;
 use App\Models\UserBattleNetAccount;
 use App\Models\UserCharacter;
 use App\Models\UserCharacterBestRun;
+use App\Models\UserCharacterSeasonScore;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -246,7 +247,7 @@ final class UserCharacterTest extends PublicTestCase
     }
 
     #[Test]
-    public function delete_givenBestRuns_deletesOnlyThoseOfTheCharacter(): void
+    public function delete_givenBestRunsAndScores_deletesOnlyThoseOfTheCharacter(): void
     {
         // Arrange
         $account        = UserBattleNetAccount::factory()->create();
@@ -255,6 +256,7 @@ final class UserCharacterTest extends PublicTestCase
         $characterIds   = [$character->id, $otherCharacter->id];
         foreach ($characterIds as $characterId) {
             UserCharacterBestRun::factory()->create(['user_character_id' => $characterId]);
+            UserCharacterSeasonScore::factory()->create(['user_character_id' => $characterId]);
         }
 
         try {
@@ -267,8 +269,13 @@ final class UserCharacterTest extends PublicTestCase
                 [$otherCharacter->id],
                 UserCharacterBestRun::query()->whereIn('user_character_id', $characterIds)->pluck('user_character_id')->all(),
             );
+            $this->assertSame(
+                [$otherCharacter->id],
+                UserCharacterSeasonScore::query()->whereIn('user_character_id', $characterIds)->pluck('user_character_id')->all(),
+            );
         } finally {
             UserCharacterBestRun::query()->whereIn('user_character_id', $characterIds)->delete();
+            UserCharacterSeasonScore::query()->whereIn('user_character_id', $characterIds)->delete();
             $account->user->delete();
         }
     }

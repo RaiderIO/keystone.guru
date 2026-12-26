@@ -3,20 +3,24 @@
 namespace App\Service\DungeonRoute;
 
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Repositories\Database\Dtos\PublicCharacterScore;
 use App\Repositories\Database\Dtos\PublicCharacterTimedRun;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
+use App\Service\UserCharacter\Dtos\PublicCharacterScore;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use Illuminate\Support\Collection;
 
 /**
  * Resolves for the routes on a single page what their cards show of the character their author shows publicly: the highest
  * key it timed of the route's dungeon, in the route's season, at or above the route's lowest key level, and its Raider.IO
- * score. A hidden character never counts. One query for the whole page for each of the two, on the first question about a
- * route that can have it; none when the feature is off for the viewer.
+ * score. A hidden character never counts. Each of the two is read once for the whole page, on the first question about a
+ * route that can have it; none when the feature is off for the viewer. A question about a route that is not on the page
+ * adds it, and queries again.
  */
 class DungeonRouteAuthorCharacterPageResolver
 {
+    /** @var Collection<int, DungeonRoute> By id. */
+    private readonly Collection $dungeonRoutes;
+
     /** @var array<int, array<int, array<int, PublicCharacterTimedRun>>>|null By author id, season id and dungeon id. */
     private ?array $timedRuns = null;
 
@@ -29,10 +33,13 @@ class DungeonRouteAuthorCharacterPageResolver
      */
     public function __construct(
         private readonly UserCharacterBestRunRepositoryInterface $userCharacterBestRunRepository,
-        private readonly UserCharacterRepositoryInterface        $userCharacterRepository,
-        private readonly Collection                              $dungeonRoutes,
+        private readonly UserCharacterScoreServiceInterface      $userCharacterScoreService,
+        Collection                                               $dungeonRoutes,
         private readonly bool                                    $isActive,
     ) {
+        /** @var Collection<int, DungeonRoute> $flatDungeonRoutes */
+        $flatDungeonRoutes   = $dungeonRoutes->flatten();
+        $this->dungeonRoutes = $flatDungeonRoutes->keyBy('id');
     }
 
     /**
@@ -45,6 +52,7 @@ class DungeonRouteAuthorCharacterPageResolver
             return null;
         }
 
+        $this->ensureOnPage($dungeonRoute);
         $this->timedRuns ??= $this->loadTimedRuns();
 
         $timedRun = $this->timedRuns[$dungeonRoute->author_id][$dungeonRoute->season_id][$dungeonRoute->dungeon_id] ?? null;
@@ -58,8 +66,9 @@ class DungeonRouteAuthorCharacterPageResolver
             return null;
         }
 
-        $this->scores ??= $this->userCharacterRepository->getPublicCharacterScores(
-            $this->getDungeonRoutes()->pluck('author_id')->unique()->values(),
+        $this->ensureOnPage($dungeonRoute);
+        $this->scores ??= $this->userCharacterScoreService->getPublicCharacterScores(
+            $this->dungeonRoutes->pluck('author_id')->unique()->values(),
         );
 
         return $this->scores[$dungeonRoute->author_id] ?? null;
@@ -83,7 +92,7 @@ class DungeonRouteAuthorCharacterPageResolver
      */
     private function loadTimedRuns(): array
     {
-        $dungeonRoutes = $this->getDungeonRoutes()->filter(self::canBeTimed(...));
+        $dungeonRoutes = $this->dungeonRoutes->filter(self::canBeTimed(...));
 
         return $this->userCharacterBestRunRepository->getPublicCharacterTimedRuns(
             $dungeonRoutes->pluck('author_id')->unique()->values(),
@@ -92,15 +101,15 @@ class DungeonRouteAuthorCharacterPageResolver
         );
     }
 
-    /**
-     * @return Collection<int, DungeonRoute>
-     */
-    private function getDungeonRoutes(): Collection
+    private function ensureOnPage(DungeonRoute $dungeonRoute): void
     {
-        /** @var Collection<int, DungeonRoute> $dungeonRoutes */
-        $dungeonRoutes = $this->dungeonRoutes->flatten();
+        if ($this->dungeonRoutes->has($dungeonRoute->id)) {
+            return;
+        }
 
-        return $dungeonRoutes;
+        $this->dungeonRoutes->put($dungeonRoute->id, $dungeonRoute);
+        $this->timedRuns = null;
+        $this->scores    = null;
     }
 
     private static function canBeTimed(DungeonRoute $dungeonRoute): bool

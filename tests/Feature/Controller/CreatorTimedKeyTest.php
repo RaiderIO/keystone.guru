@@ -143,7 +143,8 @@ final class CreatorTimedKeyTest extends PublicTestCase
             // Assert
             $this->assertSame(2, substr_count((string)$response->getContent(), 'class="creator_timed_key '));
             $this->assertSame(2, substr_count((string)$response->getContent(), 'class="raiderio_score '));
-            $this->assertSame(2, $queries);
+            // The timed keys, the shown characters and their scores
+            $this->assertSame(3, $queries);
         } finally {
             $this->deleteRoutesAndUsers($routes, [...$creators, $viewer]);
         }

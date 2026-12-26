@@ -5,7 +5,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameVersion\GameVersion;
 use App\Repositories\Database\DungeonRoute\Dtos\WeeklyRoute;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
@@ -70,7 +70,7 @@ use Illuminate\Support\Collection;
     );
     $authorCharacterResolver = new DungeonRouteAuthorCharacterPageResolver(
         app(UserCharacterBestRunRepositoryInterface::class),
-        app(UserCharacterRepositoryInterface::class),
+        app(UserCharacterScoreServiceInterface::class),
         $cardRoutes,
         app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
     );

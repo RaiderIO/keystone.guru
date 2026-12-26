@@ -26,6 +26,13 @@ interface SeasonServiceInterface
      */
     public function getAllSeasons(): Collection;
 
+    /**
+     * Every season that has started in the region, of any expansion.
+     *
+     * @return Collection<int, Season> The newest first
+     */
+    public function getStartedSeasons(GameServerRegion $region): Collection;
+
     public function getFirstSeason(): Season;
 
     /**

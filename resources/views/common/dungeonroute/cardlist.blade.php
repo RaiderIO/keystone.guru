@@ -3,7 +3,7 @@
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\View\RequestViewContextInterface;
 use Illuminate\Support\Collection;
@@ -33,7 +33,7 @@ $useFrontPageThumbnail ??= false;
 $titleHeadingLevel     ??= 4;
 $authorCharacterResolver ??= new DungeonRouteAuthorCharacterPageResolver(
     app(UserCharacterBestRunRepositoryInterface::class),
-    app(UserCharacterRepositoryInterface::class),
+    app(UserCharacterScoreServiceInterface::class),
     $dungeonroutes,
     app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
 );

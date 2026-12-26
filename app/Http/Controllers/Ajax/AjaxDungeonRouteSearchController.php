@@ -13,11 +13,11 @@ use App\Repositories\Database\Dtos\PublicCharacterTimedRun;
 use App\Repositories\Database\DungeonRoute\Dtos\KillZoneEnemyForces;
 use App\Repositories\Interfaces\DungeonRoute\Dtos\DungeonRouteSearchFilter;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteSearchServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Http\JsonResponse;
@@ -34,7 +34,7 @@ class AjaxDungeonRouteSearchController extends Controller
         DungeonRouteSearchServiceInterface      $dungeonRouteSearchService,
         DungeonRouteKillZoneServiceInterface    $dungeonRouteKillZoneService,
         UserCharacterBestRunRepositoryInterface $userCharacterBestRunRepository,
-        UserCharacterRepositoryInterface        $userCharacterRepository,
+        UserCharacterScoreServiceInterface      $userCharacterScoreService,
         RequestViewContextInterface             $requestViewContext,
     ): Response {
         try {
@@ -53,7 +53,7 @@ class AjaxDungeonRouteSearchController extends Controller
 
             $authorCharacterResolver = new DungeonRouteAuthorCharacterPageResolver(
                 $userCharacterBestRunRepository,
-                $userCharacterRepository,
+                $userCharacterScoreService,
                 $result,
                 $requestViewContext->isBattleNetCharactersActive(),
             );

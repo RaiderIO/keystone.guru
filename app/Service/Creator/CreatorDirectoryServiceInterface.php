@@ -7,7 +7,6 @@ use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Models\User;
-use App\Repositories\Database\Dtos\PublicCharacterScore;
 use App\Service\Creator\Dtos\CreatorStats;
 use App\Service\Creator\Dtos\CreatorTimedKey;
 use App\Service\Creator\Enums\CreatorDirectorySort;
@@ -62,15 +61,6 @@ interface CreatorDirectoryServiceInterface
      * @return SupportCollection<int, CreatorTimedKey> Keyed by user id.
      */
     public function getHighestTimedKeys(SupportCollection $users, GameServerRegion $region): SupportCollection;
-
-    /**
-     * The Raider.IO score of the character each user shows publicly. Users who show none, or whose character has no score,
-     * are absent.
-     *
-     * @param  SupportCollection<int, User>     $users
-     * @return array<int, PublicCharacterScore> By user id.
-     */
-    public function getPublicCharacterScores(SupportCollection $users): array;
 
     /**
      * The season "this season" means on the directory and profiles: the current season of the

@@ -23,6 +23,7 @@ use App\Service\RaiderIO\Dtos\SearchAdvancedRunsResponse;
 use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
 use App\Service\RaiderIO\Enums\RaiderIOFaction;
 use App\Service\Season\SeasonServiceInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Throwable;
@@ -132,7 +133,7 @@ class RaiderIOKeystoneGuruApiService implements RaiderIOApiServiceInterface
         ));
     }
 
-    public function getCharacterTimedRuns(UserCharacter $userCharacter, Season $season): CharacterTimedRunsResult
+    public function getCharacterTimedRuns(UserCharacter $userCharacter, Season $season, Collection $scoreSeasons): CharacterTimedRunsResult
     {
         return CharacterTimedRunsResult::answered(
             $userCharacter->characterClass->slug,
@@ -144,7 +145,7 @@ class RaiderIOKeystoneGuruApiService implements RaiderIOApiServiceInterface
                     isOfRequestedSeason: true,
                 ))
                 ->toBase(),
-            new CharacterScore(self::FAKE_SCORE, self::FAKE_SCORE_COLOR),
+            $scoreSeasons->toBase()->keyBy('id')->map(static fn(): CharacterScore => new CharacterScore(self::FAKE_SCORE, self::FAKE_SCORE_COLOR)),
         );
     }
 

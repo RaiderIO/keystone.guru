@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\UserBattleNetAccount;
 use App\Models\UserCharacter;
 use App\Models\UserCharacterBestRun;
+use App\Models\UserCharacterSeasonScore;
 use App\Service\BattleNet\Dtos\AccountCharacter;
 use App\Service\BattleNet\Dtos\AccountCharactersFailure;
 use App\Service\BattleNet\Dtos\AccountLinkOutcome;
@@ -216,17 +217,14 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
             ->whereNotNull('public_user_id')
             ->update(['public_user_id' => null]);
 
-        // Raider.IO is asked by name, so runs and a score read under an old name can be those of the character that has it now
+        // Raider.IO is asked by name, so runs and scores read under an old name can be those of the character that has it now
         $rereadIds = $incoming->filter(
             fn(UserCharacter $userCharacter): bool => $userCharacter->user_id !== $user->id
                 || $userCharacter->name !== $names->get($this->getCharacterKey($userCharacter->getAttributes())),
         )->modelKeys();
-        UserCharacter::query()->whereKey($rereadIds)->update([
-            'best_runs_checked_at'    => null,
-            'mythic_plus_score'       => null,
-            'mythic_plus_score_color' => null,
-        ]);
+        UserCharacter::query()->whereKey($rereadIds)->update(['best_runs_checked_at' => null]);
         UserCharacterBestRun::query()->whereIn('user_character_id', $rereadIds)->delete();
+        UserCharacterSeasonScore::query()->whereIn('user_character_id', $rereadIds)->delete();
 
         [$identified, $unidentified] = $skippedCharacters->partition(
             static fn(SkippedCharacter $skippedCharacter): bool => $skippedCharacter->isIdentified(),

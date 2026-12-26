@@ -284,6 +284,8 @@ use App\Service\User\UserSlugService;
 use App\Service\User\UserSlugServiceInterface;
 use App\Service\UserCharacter\UserCharacterBestRunsService;
 use App\Service\UserCharacter\UserCharacterBestRunsServiceInterface;
+use App\Service\UserCharacter\UserCharacterScoreService;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use App\Service\View\RequestViewContext;
 use App\Service\View\RequestViewContextInterface;
 use App\Service\View\ViewService;
@@ -319,6 +321,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(UrlThreatServiceInterface::class, UrlThreatService::class);
         $this->app->bind(BattleNetProfileServiceInterface::class, BattleNetProfileService::class);
         $this->app->bind(UserCharacterBestRunsServiceInterface::class, UserCharacterBestRunsService::class);
+        $this->app->bind(UserCharacterScoreServiceInterface::class, UserCharacterScoreService::class);
         $this->app->bind(BattleNetOAuthServiceInterface::class, BattleNetOAuthService::class);
         $this->app->bind(BattleNetAccountLinkServiceInterface::class, BattleNetAccountLinkService::class);
         $this->app->bind(OrphanAuditServiceInterface::class, OrphanAuditService::class);

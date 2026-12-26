@@ -15,7 +15,7 @@ use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonService;
@@ -40,7 +40,7 @@ use Illuminate\Support\Collection;
 // One lookup for both panels together
 $authorCharacterResolver = new DungeonRouteAuthorCharacterPageResolver(
     app(UserCharacterBestRunRepositoryInterface::class),
-    app(UserCharacterRepositoryInterface::class),
+    app(UserCharacterScoreServiceInterface::class),
     $dungeonroutes['thisweek']->toBase()->concat($dungeonroutes['nextweek']),
     app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
 );
