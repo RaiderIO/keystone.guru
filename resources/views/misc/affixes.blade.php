@@ -15,7 +15,8 @@ use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
+use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonService;
 use App\Service\View\RequestViewContextInterface;
@@ -37,8 +38,9 @@ use Illuminate\Support\Collection;
  */
 
 // One lookup for both panels together
-$authorTimedResolver = new DungeonRouteAuthorTimedPageResolver(
+$authorCharacterResolver = new DungeonRouteAuthorCharacterPageResolver(
     app(UserCharacterBestRunRepositoryInterface::class),
+    app(UserCharacterScoreServiceInterface::class),
     $dungeonroutes['thisweek']->toBase()->concat($dungeonroutes['nextweek']),
     app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
 );
@@ -141,7 +143,7 @@ try {
             'dungeonroutes' => $dungeonroutes['thisweek'],
             'showMore' => false,
             'showDungeonImage' => true,
-            'authorTimedResolver' => $authorTimedResolver,
+            'authorCharacterResolver' => $authorCharacterResolver,
         ])
 
         @if( !$adFree && !$isMobile)
@@ -159,7 +161,7 @@ try {
             'dungeonroutes' => $dungeonroutes['nextweek'],
             'showMore' => false,
             'showDungeonImage' => true,
-            'authorTimedResolver' => $authorTimedResolver,
+            'authorCharacterResolver' => $authorCharacterResolver,
         ])
 
         @if( !$adFree && !$isMobile)

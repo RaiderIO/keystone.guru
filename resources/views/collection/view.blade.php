@@ -3,8 +3,9 @@
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use App\Service\DungeonRoute\Dtos\DungeonRouteCollectionGroup;
-use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
+use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use App\Service\View\RequestViewContextInterface;
@@ -35,8 +36,9 @@ $pullForcesResolver = new DungeonRouteEnemyForcesPageResolver(
     $dungeonRoutes,
 );
 
-$authorTimedResolver = new DungeonRouteAuthorTimedPageResolver(
+$authorCharacterResolver = new DungeonRouteAuthorCharacterPageResolver(
     app(UserCharacterBestRunRepositoryInterface::class),
+    app(UserCharacterScoreServiceInterface::class),
     $dungeonRoutes,
     app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
 );
@@ -156,7 +158,7 @@ $uncoveredDungeonNames = $dungeonRouteGroups
                                         'rank' => $dungeonRouteCount > 1 ? $loop->iteration : null,
                                         'cache' => true,
                                         'pullForcesResolver' => $pullForcesResolver,
-                                        'authorTimedResolver' => $authorTimedResolver,
+                                        'authorCharacterResolver' => $authorCharacterResolver,
                                     ])
                                 @endforeach
                             </div>

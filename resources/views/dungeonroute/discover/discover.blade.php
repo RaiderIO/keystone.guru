@@ -7,7 +7,8 @@ use App\Models\Expansion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
+use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\View\RequestViewContextInterface;
 use Illuminate\Support\Collection;
 
@@ -25,8 +26,9 @@ $season ??= null;
 $expansion ??= null;
 
 // One lookup for both panels together
-$authorTimedResolver = new DungeonRouteAuthorTimedPageResolver(
+$authorCharacterResolver = new DungeonRouteAuthorCharacterPageResolver(
     app(UserCharacterBestRunRepositoryInterface::class),
+    app(UserCharacterScoreServiceInterface::class),
     $dungeonroutes['popular']->toBase()->concat($dungeonroutes['new']),
     app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
 );
@@ -81,7 +83,7 @@ $pageTitle = match (true) {
         'dungeonroutes' => $dungeonroutes['popular'],
         'showMore' => $dungeonroutes['popular']->count() >= config('keystoneguru.discover.limits.overview'),
         'showDungeonImage' => true,
-        'authorTimedResolver' => $authorTimedResolver,
+        'authorCharacterResolver' => $authorCharacterResolver,
     ])
 
     @if( !$adFree && !$isMobile)
@@ -100,7 +102,7 @@ $pageTitle = match (true) {
         'dungeonroutes' => $dungeonroutes['new'],
         'showMore' => $dungeonroutes['new']->count() >= config('keystoneguru.discover.limits.overview'),
         'showDungeonImage' => true,
-        'authorTimedResolver' => $authorTimedResolver,
+        'authorCharacterResolver' => $authorCharacterResolver,
         'cache' => false,
     ])
 

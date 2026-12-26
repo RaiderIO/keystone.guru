@@ -8,7 +8,8 @@ interface UserCharacterBestRunsServiceInterface
 {
     /**
      * Reads the best timed runs of linked characters from Raider.IO and stores them, for as long as fits in one short
-     * queued job. Stored runs only ever go up: an answer that cannot be read, or shows less, changes nothing.
+     * queued job. Stored runs only ever go up: an answer that cannot be read, or shows less, changes nothing. The score of
+     * the current season is stored as Raider.IO gives it, and cleared when it does not have the character.
      *
      * Reads the current season, and every season of the current expansion for a pass over one user or a character that
      * was never read completely.

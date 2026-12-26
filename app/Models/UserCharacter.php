@@ -50,7 +50,8 @@ use Override;
  * @property CharacterRace        $characterRace
  * @property Faction              $faction
  *
- * @property EloquentCollection<int, UserCharacterBestRun> $bestRuns
+ * @property EloquentCollection<int, UserCharacterBestRun>     $bestRuns
+ * @property EloquentCollection<int, UserCharacterSeasonScore> $seasonScores
  *
  * @mixin Eloquent
  */
@@ -142,6 +143,12 @@ class UserCharacter extends Model
         return $this->hasMany(UserCharacterBestRun::class);
     }
 
+    /** @return HasMany<UserCharacterSeasonScore, $this> */
+    public function seasonScores(): HasMany
+    {
+        return $this->hasMany(UserCharacterSeasonScore::class);
+    }
+
     public function getRaiderIOProfileUrl(): string
     {
         return sprintf(
@@ -172,9 +179,10 @@ class UserCharacter extends Model
         parent::boot();
 
         // Load the character with lockForUpdate(), in the transaction that deletes it: a refresh at the same moment would
-        // otherwise store runs between this and the character's own delete
+        // otherwise store runs or scores between this and the character's own delete
         static::deleting(static function (UserCharacter $userCharacter): void {
             $userCharacter->bestRuns()->delete();
+            $userCharacter->seasonScores()->delete();
         });
     }
 }

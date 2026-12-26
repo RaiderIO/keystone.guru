@@ -10,7 +10,9 @@ use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
 use App\Service\BattleNet\BattleNetAccountLinkServiceInterface;
 use App\Service\Cache\CacheService;
 use App\Service\Cache\CacheServiceInterface;
-use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
+use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
+use App\Service\Season\SeasonServiceInterface;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Testing\TestResponse;
@@ -164,6 +166,85 @@ final class TimedMarkTest extends PublicTestCase
         }
     }
 
+    /** @param view-string $view */
+    #[Test]
+    #[DataProvider('card_DataProvider')]
+    public function render_givenACachedCardInANewSeason_showsLastSeasonsScoreUntilTheNewOneReplacesIt(string $view): void
+    {
+        // Arrange
+        $author         = $this->createAuthor();
+        $character      = $this->createCharacter($author, isPublic: true);
+        $route          = $this->createRouteBy($author);
+        $region         = $character->gameServerRegion;
+        $startedSeasons = app(SeasonServiceInterface::class)->getStartedSeasons($region);
+        $this->setScore($character, 3000, seasonId: $startedSeasons->get(1)?->id);
+        $this->travelTo($startedSeasons->firstOrFail()->start($region)->addDays(3));
+        app()->instance(CacheServiceInterface::class, app(CacheService::class));
+
+        try {
+            // Act
+            $withLastSeasons = $this->renderCard($view, $route, true);
+            $this->setScore($character, 3000);
+            $withThisSeasons = $this->renderCard($view, $route, true);
+
+            // Assert
+            $this->assertStringContainsString('>3000</a>', $withLastSeasons);
+            $this->assertStringContainsString(__('view_common.user.raiderioscore.tooltip_previous_season'), $withLastSeasons);
+            $this->assertStringContainsString('>3000</a>', $withThisSeasons);
+            $this->assertStringContainsString(__('view_common.user.raiderioscore.tooltip'), $withThisSeasons);
+        } finally {
+            DungeonRoute::dropCaches($route->id);
+            $this->deleteRoutesAndUsers([$route], [$author]);
+        }
+    }
+
+    /** @param view-string $view */
+    #[Test]
+    #[DataProvider('card_DataProvider')]
+    public function render_givenACachedCard_followsTheScoreAtOnce(string $view): void
+    {
+        // Arrange
+        $author    = $this->createAuthor();
+        $character = $this->createCharacter($author, isPublic: true);
+        $hidden    = $this->createCharacter($author);
+        $this->setScore($hidden, 3999);
+        $route = $this->createRouteBy($author);
+        // Outside production the bound service caches nothing
+        app()->instance(CacheServiceInterface::class, app(CacheService::class));
+        $findScore = function (bool $isActive = true) use ($view, $route): ?string {
+            preg_match('/<a class="raiderio_score .*?<\/a>/s', $this->renderCard($view, $route, $isActive), $matches);
+
+            return $matches[0] ?? null;
+        };
+
+        try {
+            // Act
+            $withoutScore = $findScore();
+            $this->setScore($character, 2500.5, '#a335ee');
+            $withScore = $findScore();
+            $this->setScore($character, 3012.4, '#a335ee');
+            $withHigherScore = $findScore();
+            $this->setScore($character, 3012.4, '#ff8000');
+            $withOtherColor = $findScore();
+            $withoutFlag    = $findScore(isActive: false);
+            app(BattleNetAccountLinkServiceInterface::class)->setPublicCharacter($author, null);
+            $withoutShownCharacter = $findScore();
+
+            // Assert
+            $this->assertNull($withoutScore);
+            $this->assertStringContainsString('>2501</a>', (string)$withScore);
+            $this->assertStringContainsString('style="color: #a335ee"', (string)$withScore);
+            $this->assertStringContainsString(sprintf('href="https://raiderio.com/characters/eu/tarren-mill/%s"', self::CHARACTER_NAME), (string)$withScore);
+            $this->assertStringContainsString('>3012</a>', (string)$withHigherScore);
+            $this->assertStringContainsString('style="color: #ff8000"', (string)$withOtherColor);
+            $this->assertNull($withoutFlag);
+            $this->assertNull($withoutShownCharacter);
+        } finally {
+            DungeonRoute::dropCaches($route->id);
+            $this->deleteRoutesAndUsers([$route], [$author]);
+        }
+    }
+
     /** @return array<string, array{string}> */
     public static function card_DataProvider(): array
     {
@@ -177,7 +258,7 @@ final class TimedMarkTest extends PublicTestCase
     /** @param view-string $view */
     #[Test]
     #[DataProvider('list_DataProvider')]
-    public function render_givenAListWithoutAResolver_marksItsRoutesWithOneQuery(string $view, bool $isGrouped): void
+    public function render_givenAListWithoutAResolver_showsTheCharactersWithTwoQueries(string $view, bool $isGrouped): void
     {
         // Arrange
         $viewer      = $this->createViewer();
@@ -185,7 +266,8 @@ final class TimedMarkTest extends PublicTestCase
         $timedRoutes = [];
         $otherRoutes = [];
         foreach ($authors as $author) {
-            $this->createTimedRun($this->createCharacter($author, isPublic: true), 12);
+            $this->createTimedRun($character = $this->createCharacter($author, isPublic: true), 12);
+            $this->setScore($character, 2500.5);
             $timedRoutes[] = $this->createRouteBy($author, ['level_min' => 12]);
             $otherRoutes[] = $this->createRouteBy($author, ['level_min' => 13]);
         }
@@ -199,7 +281,9 @@ final class TimedMarkTest extends PublicTestCase
             // Assert
             $this->assertSame(4, substr_count($html, 'class="card_dungeonroute '));
             $this->assertSame(2, substr_count($html, 'class="timed_mark '));
-            $this->assertSame(1, $queries);
+            $this->assertSame(4, substr_count($html, 'class="raiderio_score '));
+            // The timed keys, the shown characters and their scores
+            $this->assertSame(3, $queries);
         } finally {
             Auth::logout();
             $this->deleteRoutesAndUsers([...$timedRoutes, ...$otherRoutes], [...$authors, $viewer]);
@@ -221,12 +305,13 @@ final class TimedMarkTest extends PublicTestCase
      */
     #[Test]
     #[DataProvider('page_DataProvider')]
-    public function page_givenTheFeatureIsOn_marksTimedRoutesWithOneQuery(string $page): void
+    public function page_givenTheFeatureIsOn_showsTheCharactersWithTwoQueries(string $page): void
     {
         // Arrange
         $viewer = $this->createViewer();
         $author = $this->createAuthor();
-        $this->createTimedRun($this->createCharacter($author, isPublic: true), 12);
+        $this->createTimedRun($character = $this->createCharacter($author, isPublic: true), 12);
+        $this->setScore($character, 2500.5);
         $routes = $this->createTopRoutes($author);
 
         try {
@@ -237,7 +322,9 @@ final class TimedMarkTest extends PublicTestCase
             $response->assertOk();
             $response->assertSee($routes[0]->title);
             $response->assertSee('class="timed_mark ', false);
-            $this->assertSame(1, $queries);
+            $response->assertSee('class="raiderio_score ', false);
+            // The timed keys, the shown characters and their scores
+            $this->assertSame(3, $queries);
         } finally {
             $this->deleteRoutesAndUsers($routes, [$author, $viewer]);
             Cache::store('tmp_file')->flush();
@@ -251,7 +338,8 @@ final class TimedMarkTest extends PublicTestCase
         // Arrange
         $viewer = $this->createViewer(battleNetCharacters: false);
         $author = $this->createAuthor();
-        $this->createTimedRun($this->createCharacter($author, isPublic: true), 12);
+        $this->createTimedRun($character = $this->createCharacter($author, isPublic: true), 12);
+        $this->setScore($character, 2500.5);
         $routes = $this->createTopRoutes($author);
 
         try {
@@ -262,6 +350,7 @@ final class TimedMarkTest extends PublicTestCase
             $response->assertOk();
             $response->assertSee($routes[0]->title);
             $response->assertDontSee('timed_mark');
+            $response->assertDontSee('raiderio_score');
             $this->assertSame(0, $queries);
         } finally {
             $this->deleteRoutesAndUsers($routes, [$author, $viewer]);
@@ -307,10 +396,11 @@ final class TimedMarkTest extends PublicTestCase
     private function renderCard(string $view, DungeonRoute $dungeonRoute, bool $isActive = true): string
     {
         return view($view, [
-            'dungeonroute'        => $dungeonRoute,
-            'cache'               => true,
-            'authorTimedResolver' => new DungeonRouteAuthorTimedPageResolver(
+            'dungeonroute'            => $dungeonRoute,
+            'cache'                   => true,
+            'authorCharacterResolver' => new DungeonRouteAuthorCharacterPageResolver(
                 app(UserCharacterBestRunRepositoryInterface::class),
+                app(UserCharacterScoreServiceInterface::class),
                 collect([$dungeonRoute]),
                 $isActive,
             ),

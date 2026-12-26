@@ -83,7 +83,12 @@
     font-size: 0.875rem;
 }
 
-/* Above the stretched link's overlay as well, for the link to Raider.IO */
+/* Above the stretched link's overlay as well, for the links to Raider.IO */
+.creator_card .raiderio_score {
+    position: relative;
+    z-index: 2;
+}
+
 .creator_card .creator_timed_key {
     margin-top: 0.25rem;
 }

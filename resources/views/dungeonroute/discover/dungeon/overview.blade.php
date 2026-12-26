@@ -5,7 +5,8 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameVersion\GameVersion;
 use App\Repositories\Database\DungeonRoute\Dtos\WeeklyRoute;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
+use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use App\Service\View\RequestViewContextInterface;
@@ -67,8 +68,9 @@ use Illuminate\Support\Collection;
         app(DungeonRouteKillZoneServiceInterface::class),
         $cardRoutes,
     );
-    $authorTimedResolver = new DungeonRouteAuthorTimedPageResolver(
+    $authorCharacterResolver = new DungeonRouteAuthorCharacterPageResolver(
         app(UserCharacterBestRunRepositoryInterface::class),
+        app(UserCharacterScoreServiceInterface::class),
         $cardRoutes,
         app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
     );
@@ -99,7 +101,7 @@ use Illuminate\Support\Collection;
                             'archetype' => $weeklyRoute->type,
                             'cache' => true,
                             'pullForcesResolver' => $pullForcesResolver,
-                            'authorTimedResolver' => $authorTimedResolver,
+                            'authorCharacterResolver' => $authorCharacterResolver,
                         ])
                     </div>
                 @endforeach
@@ -118,7 +120,7 @@ use Illuminate\Support\Collection;
                                 'heroRank' => $index + 1,
                                 'cache' => true,
                                 'pullForcesResolver' => $pullForcesResolver,
-                                'authorTimedResolver' => $authorTimedResolver,
+                                'authorCharacterResolver' => $authorCharacterResolver,
                             ])
                         </div>
                     @endforeach
@@ -150,7 +152,7 @@ use Illuminate\Support\Collection;
                     'startRank' => $startRank,
                     'cache' => true,
                     'pullForcesResolver' => $pullForcesResolver,
-                    'authorTimedResolver' => $authorTimedResolver,
+                    'authorCharacterResolver' => $authorCharacterResolver,
                 ])
             </div>
         </div>

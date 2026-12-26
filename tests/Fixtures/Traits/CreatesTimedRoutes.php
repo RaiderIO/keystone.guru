@@ -60,6 +60,15 @@ trait CreatesTimedRoutes
         return ($isPublic ? $factory->shownPublicly() : $factory)->create(['name' => self::CHARACTER_NAME]);
     }
 
+    /** @param int|null $seasonId The current season's when null */
+    private function setScore(UserCharacter $userCharacter, float $score, string $color = '#ff8000', ?int $seasonId = null): void
+    {
+        $userCharacter->seasonScores()->updateOrCreate(
+            ['season_id' => $seasonId ?? $this->currentSeason()->id],
+            ['score' => $score, 'color' => $color],
+        );
+    }
+
     /**
      * @param array<string, mixed> $attributes
      */

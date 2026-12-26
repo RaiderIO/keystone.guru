@@ -2,6 +2,7 @@
 
 use App\Models\Season;
 use App\Models\User;
+use App\Service\UserCharacter\Dtos\PublicCharacterScore;
 use App\Service\Creator\Dtos\CreatorStats;
 use App\Service\Creator\Dtos\CreatorTimedKey;
 
@@ -15,6 +16,7 @@ use App\Service\Creator\Dtos\CreatorTimedKey;
  *                               with its social links loaded.
  * @var Season|null $statsSeason The season those stats were counted for.
  * @var CreatorTimedKey|null $timedKey
+ * @var PublicCharacterScore|null $raiderIOScore
  */
 
 $creatorStats = CreatorStats::fromAttributes($creator->getAttributes(), $statsSeason);
@@ -31,10 +33,13 @@ $creatorStats = CreatorStats::fromAttributes($creator->getAttributes(), $statsSe
             </div>
         @endif
 
-        <a href="{{ route('profile.view', ['user' => $creator]) }}"
-           class="creator_card_name stretched-link d-block text-decoration-none">
-            {{ $creator->name }}
-        </a>
+        <div>
+            <a href="{{ route('profile.view', ['user' => $creator]) }}"
+               class="creator_card_name stretched-link text-decoration-none">
+                {{ $creator->name }}
+            </a>
+            @includeWhen($raiderIOScore !== null, 'common.user.raiderioscore', ['score' => $raiderIOScore])
+        </div>
 
         <div class="text-body-secondary small">
             {{ implode(' · ', $creatorStats->getSummaryParts()) }}

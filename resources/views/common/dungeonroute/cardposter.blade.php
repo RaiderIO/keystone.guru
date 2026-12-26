@@ -4,13 +4,13 @@
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Service\Cache\CacheServiceInterface;
-use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
+use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 
 /**
  * @var CacheServiceInterface $cacheService
  * @var DungeonRoute          $dungeonroute
  * @var array<string, mixed>  $__env
- * @var DungeonRouteAuthorTimedPageResolver|null $authorTimedResolver Without it the card never shows the timed badge.
+ * @var DungeonRouteAuthorCharacterPageResolver|null $authorCharacterResolver Without it the card shows nothing of the author's character.
  * @var boolean               $cache
  * @var boolean|null          $useFrontPageThumbnail
  * @var int|null              $titleHeadingLevel     Level of the title's heading, one below the page's heading above the card.
@@ -19,7 +19,9 @@ use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
 $showDungeonImage      ??= false;
 $useFrontPageThumbnail ??= false;
 $titleHeadingLevel     ??= 4;
-$authorTimedRun  = ($authorTimedResolver ?? null)?->getAuthorTimedRun($dungeonroute);
+$authorCharacterResolver ??= null;
+$authorTimedRun = $authorCharacterResolver?->getAuthorTimedRun($dungeonroute);
+$authorScore    = $authorCharacterResolver?->getAuthorScore($dungeonroute);
 $isAdmin          = Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
 // Generate a unique string so each card on the page has a stable, unique id
 $uniqueString = uniqid();
@@ -31,6 +33,7 @@ use (
     $uniqueString,
     $dungeonroute,
     $authorTimedRun,
+    $authorScore,
     $isAdmin,
     $useFrontPageThumbnail,
     $titleHeadingLevel,
@@ -125,8 +128,9 @@ use (
         <?php // The footer is styled in discover.css as part of the dark-imagery object (bg-card-footer is near-transparent in lux) ?>
         <div class="row g-0 px-2 py-1 poster_footer">
             <div class="col">
-                <div class="poster_author d-flex align-items-center">
+                <div class="poster_author d-flex flex-wrap align-items-center column-gap-1">
                     @include('common.user.name', ['user' => $dungeonroute->author, 'link' => true, 'showAnonIcon' => false])
+                    @includeWhen($authorScore !== null, 'common.user.raiderioscore', ['score' => $authorScore])
                 </div>
                 <div class="poster_social small">
                     @includeWhen($authorTimedRun !== null, 'common.dungeonroute.timedmark', ['authorTimedRun' => $authorTimedRun])
@@ -160,7 +164,7 @@ if ($cache) {
 // Echo the result of this function
     echo $cacheService->rememberInHash(
         DungeonRoute::getCardCacheKey($dungeonroute->id),
-        DungeonRoute::getCardCacheField($titleHeadingLevel === 4 ? 'poster' : sprintf('poster_h%d', $titleHeadingLevel), $currentUserLocale, 0, (int)$showDungeonImage, (int)$isAdmin, (int)$useFrontPageThumbnail, $authorTimedRun?->getCardVariant()),
+        DungeonRoute::getCardCacheField($titleHeadingLevel === 4 ? 'poster' : sprintf('poster_h%d', $titleHeadingLevel), $currentUserLocale, 0, (int)$showDungeonImage, (int)$isAdmin, (int)$useFrontPageThumbnail, $authorCharacterResolver?->getCardVariant($dungeonroute)),
         $cacheFn,
         config('keystoneguru.view.common.dungeonroute.card.cache.ttl')
     );

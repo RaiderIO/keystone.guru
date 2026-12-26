@@ -6,6 +6,7 @@ use App\Http\Requests\CreatorDirectoryFormRequest;
 use App\Models\DungeonRoute\DungeonRouteCollectionCategory;
 use App\Models\GameServerRegion;
 use App\Service\Creator\CreatorDirectoryServiceInterface;
+use App\Service\UserCharacter\UserCharacterScoreServiceInterface;
 use App\Service\View\RequestViewContextInterface;
 use Illuminate\View\View;
 
@@ -17,9 +18,10 @@ class CreatorDirectoryController extends Controller
      * they make routes for, and a sort.
      */
     public function index(
-        CreatorDirectoryFormRequest      $request,
-        CreatorDirectoryServiceInterface $creatorDirectoryService,
-        RequestViewContextInterface      $requestViewContext,
+        CreatorDirectoryFormRequest        $request,
+        CreatorDirectoryServiceInterface   $creatorDirectoryService,
+        UserCharacterScoreServiceInterface $userCharacterScoreService,
+        RequestViewContextInterface        $requestViewContext,
     ): View {
         $search   = $request->search();
         $category = $request->dungeonRouteCollectionCategory();
@@ -38,11 +40,13 @@ class CreatorDirectoryController extends Controller
             $sort,
         );
 
+        // Nobody's characters count when the feature is off for the viewer
+        $characterOwners = collect($requestViewContext->isBattleNetCharactersActive() ? $creators->items() : []);
+
         return view('creator.directory', [
-            'creators'  => $creators,
-            'timedKeys' => $requestViewContext->isBattleNetCharactersActive()
-                ? $creatorDirectoryService->getHighestTimedKeys(collect($creators->items()), $userOrDefaultRegion)
-                : collect(),
+            'creators'         => $creators,
+            'timedKeys'        => $creatorDirectoryService->getHighestTimedKeys($characterOwners, $userOrDefaultRegion),
+            'raiderIOScores'   => $userCharacterScoreService->getPublicCharacterScores($characterOwners->pluck('id')),
             'search'           => $search,
             'categories'       => DungeonRouteCollectionCategory::all(),
             'selectedCategory' => $category,

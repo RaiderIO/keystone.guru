@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\UserBattleNetAccount;
 use App\Models\UserCharacter;
 use App\Models\UserCharacterBestRun;
+use App\Models\UserCharacterSeasonScore;
 use App\Models\UserIpAddress;
 use App\Service\BattleNet\BattleNetProfileServiceInterface;
 use App\Service\ReadOnlyMode\ReadOnlyModeServiceInterface;
@@ -474,9 +475,9 @@ final class BattleNetControllerTest extends PublicTestCase
         $otherRealmCharacter = $this->createCharacter($previousAccount, ['blizzard_character_id' => 1, 'realm_slug' => 'draenor']);
         $movingRun           = UserCharacterBestRun::factory()->create(['user_character_id' => $movingCharacter->id]);
         $otherRealmRun       = UserCharacterBestRun::factory()->create(['user_character_id' => $otherRealmCharacter->id]);
-        UserCharacter::query()->whereKey([$movingCharacter->id, $otherRealmCharacter->id])->update([
-            'best_runs_checked_at' => now(),
-        ]);
+        UserCharacter::query()->whereKey([$movingCharacter->id, $otherRealmCharacter->id])->update(['best_runs_checked_at' => now()]);
+        $movingScore     = UserCharacterSeasonScore::factory()->create(['user_character_id' => $movingCharacter->id]);
+        $otherRealmScore = UserCharacterSeasonScore::factory()->create(['user_character_id' => $otherRealmCharacter->id]);
         $this->fakeCharacters([GameServerRegion::EUROPE => [$this->character(['id' => 1])]]);
 
         // Act
@@ -489,11 +490,13 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->assertSame($user->battleNetAccount()->firstOrFail()->id, $movingCharacter->user_battle_net_account_id);
         $this->assertNull($movingCharacter->public_user_id);
         $this->assertModelMissing($movingRun);
+        $this->assertModelMissing($movingScore);
         $this->assertNull($movingCharacter->best_runs_checked_at);
         $this->assertModelExists($previousAccount);
         $this->assertSame([$otherRealmCharacter->id], $previousOwner->characters()->pluck('id')->all());
         $this->assertModelExists($otherRealmRun);
         $this->assertNotNull($otherRealmCharacter->refresh()->best_runs_checked_at);
+        $this->assertModelExists($otherRealmScore);
     }
 
     #[Test]
@@ -568,6 +571,7 @@ final class BattleNetControllerTest extends PublicTestCase
             'name'                  => 'Oldname',
             'best_runs_checked_at'  => now(),
         ]);
+        UserCharacterSeasonScore::factory()->create(['user_character_id' => $userCharacter->id]);
         UserCharacterBestRun::factory()->create(['user_character_id' => $userCharacter->id]);
         $this->fakeCharacters([GameServerRegion::EUROPE => [$this->character(['id' => 1, 'name' => $newName])]]);
 
@@ -579,6 +583,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->assertSame($newName, $userCharacter->name);
         $this->assertSame($isKept, $userCharacter->bestRuns()->exists());
         $this->assertSame($isKept, $userCharacter->best_runs_checked_at !== null);
+        $this->assertSame($isKept, $userCharacter->seasonScores()->exists());
     }
 
     /**
@@ -905,7 +910,7 @@ final class BattleNetControllerTest extends PublicTestCase
         /** @var list<string> $queries */
         $queries = [];
         DB::listen(static function (QueryExecuted $query) use (&$queries): void {
-            if ($query->connection->transactionLevel() > 0 && preg_match('/`user_(battle_net_accounts|characters|character_best_runs)`/', $query->sql) === 1) {
+            if ($query->connection->transactionLevel() > 0 && preg_match('/`user_(battle_net_accounts|characters|character_best_runs|character_season_scores)`/', $query->sql) === 1) {
                 $queries[] = $query->sql;
             }
         });
@@ -914,12 +919,13 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->actingAs($user)->delete(route('profile.battlenet.unlink'));
 
         // Assert
-        $this->assertCount(5, $queries);
+        $this->assertCount(6, $queries);
         $this->assertMatchesRegularExpression('/^select .* from `user_battle_net_accounts` .* for update$/', $queries[0]);
         $this->assertMatchesRegularExpression('/^select .* from `user_characters` .* for update$/', $queries[1]);
         $this->assertStringStartsWith('delete from `user_character_best_runs`', $queries[2]);
-        $this->assertStringStartsWith('delete from `user_characters`', $queries[3]);
-        $this->assertStringStartsWith('delete from `user_battle_net_accounts`', $queries[4]);
+        $this->assertStringStartsWith('delete from `user_character_season_scores`', $queries[3]);
+        $this->assertStringStartsWith('delete from `user_characters`', $queries[4]);
+        $this->assertStringStartsWith('delete from `user_battle_net_accounts`', $queries[5]);
     }
 
     #[Test]
@@ -942,13 +948,15 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->linkAccount($user);
 
         // Assert
-        $this->assertCount(5, $queries);
+        $this->assertCount(7, $queries);
         $this->assertMatchesRegularExpression('/^select .* from `user_battle_net_accounts` .* for update$/', $queries[0]);
         $this->assertMatchesRegularExpression('/^select .* from `user_characters` .* for update$/', $queries[1]);
-        // The runs of renamed characters, none here
+        // The runs and scores of renamed characters, none here
         $this->assertStringStartsWith('delete from `user_character_best_runs`', $queries[2]);
-        $this->assertStringStartsWith('delete from `user_character_best_runs`', $queries[3]);
-        $this->assertStringStartsWith('delete from `user_characters`', $queries[4]);
+        $this->assertStringStartsWith('delete from `user_character_season_scores`', $queries[3]);
+        $this->assertStringStartsWith('delete from `user_character_best_runs`', $queries[4]);
+        $this->assertStringStartsWith('delete from `user_character_season_scores`', $queries[5]);
+        $this->assertStringStartsWith('delete from `user_characters`', $queries[6]);
     }
 
     #[Test]
@@ -1223,7 +1231,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $response->assertOk();
         $response->assertSee('BattleTag');
         $response->assertSee('been part of Raider.IO since July 2023');
-        $response->assertSee('we look up the Mythic+ runs of each linked character');
+        $response->assertSee('score of each linked character near the level cap at Raider.IO');
         $response->assertSee('it may add or update the character on its own site');
     }
 

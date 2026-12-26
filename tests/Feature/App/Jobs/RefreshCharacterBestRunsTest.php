@@ -7,6 +7,8 @@ use App\Jobs\RefreshCharacterBestRuns;
 use App\Models\UserCharacter;
 use App\Service\UserCharacter\Dtos\BestRunsPass;
 use App\Service\UserCharacter\UserCharacterBestRunsServiceInterface;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -54,7 +56,7 @@ final class RefreshCharacterBestRunsTest extends PublicTestCase
     }
 
     #[Test]
-    public function dispatch_givenAPassThatWaitsAlready_queuesOnePerUserAndOneForEveryone(): void
+    public function dispatch_givenAPassThatWaitsAlready_queuesOnePerUserOneForEveryoneAndOneForPatrons(): void
     {
         // Arrange
         Queue::fake();
@@ -63,10 +65,12 @@ final class RefreshCharacterBestRunsTest extends PublicTestCase
         foreach ([12, 12, 13, null, null] as $userId) {
             RefreshCharacterBestRuns::dispatch(new BestRunsPass($userId));
         }
+        RefreshCharacterBestRuns::dispatch(new BestRunsPass(onlyPatrons: true));
+        RefreshCharacterBestRuns::dispatch(new BestRunsPass(onlyPatrons: true));
 
         // Assert
-        $this->assertSame([12, 13, null], Queue::pushed(RefreshCharacterBestRuns::class)
-            ->map(static fn(RefreshCharacterBestRuns $job): ?int => $job->pass->userId)
+        $this->assertSame([[12, false], [13, false], [null, false], [null, true]], Queue::pushed(RefreshCharacterBestRuns::class)
+            ->map(static fn(RefreshCharacterBestRuns $job): array => [$job->pass->userId, $job->pass->onlyPatrons])
             ->all());
     }
 
@@ -125,8 +129,25 @@ final class RefreshCharacterBestRunsTest extends PublicTestCase
     }
 
     #[Test]
+    public function schedule_givenBothPasses_refreshesPatronsEveryFourHoursAndEveryoneDaily(): void
+    {
+        // Arrange
+        $schedule = app(Schedule::class);
+
+        // Act
+        $expressions = collect($schedule->events())
+            ->filter(static fn(Event $event): bool => str_contains((string)$event->command, 'raiderio:refreshbestruns'))
+            ->mapWithKeys(static fn(Event $event): array => [str_contains((string)$event->command, '--patrons') ? 'patrons' : 'everyone' => $event->expression])
+            ->all();
+
+        // Assert
+        // The daily pass is the sixth of the patrons' passes
+        $this->assertSame(['everyone' => '15 6 * * *', 'patrons' => '15 2,10,14,18,22 * * *'], $expressions);
+    }
+
+    #[Test]
     #[DataProvider('command_givenTheDailyRun_dataProvider')]
-    public function command_givenTheDailyRun_queuesOneJobForEveryoneIfThereAreCharacters(bool $hasCharacters, int $expectedJobs): void
+    public function command_givenTheDailyRun_queuesOneJobIfThereAreCharacters(bool $hasCharacters, bool $onlyPatrons, int $expectedJobs): void
     {
         // Arrange
         Queue::fake();
@@ -139,25 +160,27 @@ final class RefreshCharacterBestRunsTest extends PublicTestCase
             }
 
             // Act
-            $this->artisan('raiderio:refreshbestruns')->assertSuccessful()->run();
+            $this->artisan('raiderio:refreshbestruns', ['--patrons' => $onlyPatrons])->assertSuccessful()->run();
 
             // Assert
             $jobs = Queue::pushed(RefreshCharacterBestRuns::class);
             $this->assertCount($expectedJobs, $jobs);
-            $this->assertCount($expectedJobs, $jobs->filter(static fn(RefreshCharacterBestRuns $job): bool => $job->pass->userId === null));
+            $this->assertCount($expectedJobs, $jobs->filter(static fn(RefreshCharacterBestRuns $job): bool => $job->pass->userId === null && $job->pass->onlyPatrons === $onlyPatrons));
         } finally {
             DB::rollBack();
         }
     }
 
     /**
-     * @return array<string, array{bool, int}>
+     * @return array<string, array{bool, bool, int}>
      */
     public static function command_givenTheDailyRun_dataProvider(): array
     {
         return [
-            'linked characters'    => [true, 1],
-            'no linked characters' => [false, 0],
+            'linked characters'                  => [true, false, 1],
+            'no linked characters'               => [false, false, 0],
+            'linked characters, only patrons'    => [true, true, 1],
+            'no linked characters, only patrons' => [false, true, 0],
         ];
     }
 }

@@ -26,4 +26,13 @@ class UserCharacterRepository extends DatabaseRepository implements UserCharacte
             ->get()
             ->keyBy('public_user_id');
     }
+
+    public function getPublicCharacters(Collection $userIds): Collection
+    {
+        return UserCharacter::query()
+            ->shownPubliclyBy($userIds)
+            ->with('gameServerRegion')
+            ->get()
+            ->keyBy('public_user_id');
+    }
 }

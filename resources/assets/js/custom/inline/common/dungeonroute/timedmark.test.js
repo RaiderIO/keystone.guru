@@ -13,6 +13,7 @@ describe('initTimedMarks', () => {
                 <input type="checkbox">
                 <span class="title">Route</span>
                 <a class="timed_mark" href="#raiderio" title="The author has timed this"><i class="fas fa-check-circle"></i> +18</a>
+                <a class="raiderio_score" href="#raiderio" title="Raider.IO score">3012</a>
             </label>`);
     });
 
@@ -21,12 +22,15 @@ describe('initTimedMarks', () => {
         document.querySelectorAll('.tooltip').forEach(tooltip => tooltip.remove());
     });
 
-    it('focus_givenABadgeAddedLater_showsItsTooltip', async () => {
+    it.each([
+        ['.timed_mark', 'The author has timed this'],
+        ['.raiderio_score', 'Raider.IO score'],
+    ])('focus_given%sAddedLater_showsItsTooltip', async (selector, expectedText) => {
         // Act
-        document.querySelector('.timed_mark').dispatchEvent(new FocusEvent('focusin', {bubbles: true}));
+        document.querySelector(selector).dispatchEvent(new FocusEvent('focusin', {bubbles: true}));
 
         // Assert
-        await vi.waitFor(() => expect(document.querySelector('.tooltip')?.textContent).toBe('The author has timed this'));
+        await vi.waitFor(() => expect(document.querySelector('.tooltip')?.textContent).toBe(expectedText));
     });
 
     it('click_givenABadgeInALabel_followsTheLinkAndLeavesTheCheckboxAlone', () => {

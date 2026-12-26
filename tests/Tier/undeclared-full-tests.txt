@@ -29,7 +29,6 @@ tests/Feature/App/Service/CombatLogEvent/Dtos/CombatLogEventFilterTest.php
 tests/Feature/App/Service/Dungeon/DungeonService/GetDungeonContextTest.php
 tests/Feature/App/Service/Dungeon/DungeonService/GetDungeonsForGameVersionTest.php
 tests/Feature/App/Service/Dungeon/DungeonService/ImportInstanceIdsFromCsvTest.php
-tests/Feature/App/Service/DungeonRoute/DungeonRouteAuthorTimedPageResolverTest.php
 tests/Feature/App/Service/DungeonRoute/DungeonRouteSaveServiceChildRelationsTest.php
 tests/Feature/App/Service/DungeonRoute/DungeonRouteSaveServiceCloneTest.php
 tests/Feature/App/Service/DungeonRoute/DungeonRouteSaveServiceSaveTest.php

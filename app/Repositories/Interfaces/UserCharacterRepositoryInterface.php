@@ -27,4 +27,12 @@ interface UserCharacterRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, UserCharacter> Keyed by user id.
      */
     public function getPublicCharactersWithTimedKey(Collection $userIds, int $seasonId): Collection;
+
+    /**
+     * The characters these users chose to show publicly, with their region loaded.
+     *
+     * @param  Collection<int, int>           $userIds
+     * @return Collection<int, UserCharacter> Keyed by user id.
+     */
+    public function getPublicCharacters(Collection $userIds): Collection;
 }

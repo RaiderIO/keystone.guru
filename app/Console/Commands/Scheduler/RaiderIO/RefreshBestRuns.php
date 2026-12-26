@@ -14,21 +14,21 @@ class RefreshBestRuns extends SchedulerCommand
      *
      * @var string
      */
-    protected $signature = 'raiderio:refreshbestruns';
+    protected $signature = 'raiderio:refreshbestruns {--patrons : Only the characters of Patreon subscribers}';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Queues reading the best timed Mythic+ runs of every linked character from Raider.IO.';
+    protected $description = 'Queues reading the best timed Mythic+ runs and the score of every linked character from Raider.IO.';
 
     public function handle(): int
     {
-        return $this->trackTime(static function (): void {
+        return $this->trackTime(function (): void {
             // Staging has no worker for this queue: without linked characters no job may pile up there
             if (UserCharacter::query()->exists()) {
-                RefreshCharacterBestRuns::dispatch(new BestRunsPass());
+                RefreshCharacterBestRuns::dispatch(new BestRunsPass(onlyPatrons: (bool)$this->option('patrons')));
             }
         });
     }

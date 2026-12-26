@@ -15,7 +15,7 @@ use Tests\Fixtures\Traits\CreatesTimedRoutes;
 use Tests\TestCases\PublicTestCase;
 
 /**
- * The highest timed key on the creator directory's card and on the creator profile.
+ * The highest timed key and the Raider.IO score on the creator directory's card and on the creator profile.
  */
 #[Group('Controller')]
 #[Group('CreatorTimedKey')]
@@ -39,7 +39,10 @@ final class CreatorTimedKeyTest extends PublicTestCase
         $this->createTimedRun($character, 14);
         $this->createTimedRun($character, 17, ['dungeon_id' => $this->seasonDungeon(1)->id]);
         $this->createTimedRun($character, 26, ['season_id' => $this->otherSeason()->id]);
-        $this->createTimedRun($this->createCharacter($creator), 25);
+        $this->setScore($character, 3012.4, '#ff8000');
+        $hiddenCharacter = $this->createCharacter($creator);
+        $this->createTimedRun($hiddenCharacter, 25);
+        $this->setScore($hiddenCharacter, 3999);
         $routes = $this->createListedRoutes($creator);
 
         try {
@@ -52,6 +55,8 @@ final class CreatorTimedKeyTest extends PublicTestCase
             $response->assertSee('Zzqthrällgar');
             $response->assertSee('href="https://raiderio.com/characters/eu/tarren-mill/Zzqthr%C3%A4llgar" target="_blank" rel="noopener"', false);
             $response->assertSee(sprintf('background-color: %s', $character->refresh()->characterClass->color), false);
+            $this->assertMatchesRegularExpression('/<a class="raiderio_score [^>]*style="color: #ff8000"[^>]*>3012<\/a>/', (string)$response->getContent());
+            $response->assertDontSee('3999');
             $response->assertDontSee('+25');
             $response->assertDontSee('+26');
             $response->assertDontSee(self::CHARACTER_NAME);
@@ -73,6 +78,9 @@ final class CreatorTimedKeyTest extends PublicTestCase
             'another season' => $this->createTimedRun($character, 17, ['season_id' => $this->otherSeason()->id]),
             default          => $this->createTimedRun($character, 17),
         };
+        if (!in_array($case, ['no timed run', 'another season'], true)) {
+            $this->setScore($character, 3012);
+        }
         if ($case === 'unlinked') {
             $character->delete();
         }
@@ -86,6 +94,7 @@ final class CreatorTimedKeyTest extends PublicTestCase
             $response->assertOk();
             $response->assertSee($creator->name);
             $response->assertDontSee('creator_timed_key');
+            $response->assertDontSee('raiderio_score');
             $response->assertDontSee(self::CHARACTER_NAME);
         } finally {
             $this->deleteRoutesAndUsers($routes, [$creator, $viewer]);
@@ -122,7 +131,8 @@ final class CreatorTimedKeyTest extends PublicTestCase
         $creators = [$this->createAuthor(), $this->createAuthor()];
         $routes   = [];
         foreach ($creators as $creator) {
-            $this->createTimedRun($this->createCharacter($creator, isPublic: true), 17);
+            $this->createTimedRun($character = $this->createCharacter($creator, isPublic: true), 17);
+            $this->setScore($character, 2500);
             $routes = [...$routes, ...$this->createListedRoutes($creator)];
         }
 
@@ -132,7 +142,9 @@ final class CreatorTimedKeyTest extends PublicTestCase
 
             // Assert
             $this->assertSame(2, substr_count((string)$response->getContent(), 'class="creator_timed_key '));
-            $this->assertSame(1, $queries);
+            $this->assertSame(2, substr_count((string)$response->getContent(), 'class="raiderio_score '));
+            // The timed keys, the shown characters and their scores
+            $this->assertSame(3, $queries);
         } finally {
             $this->deleteRoutesAndUsers($routes, [...$creators, $viewer]);
         }

@@ -13,6 +13,7 @@ use App\Models\Season;
 use App\Models\User;
 use App\Models\UserCharacter;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\RaiderIO\Dtos\CharacterScore;
 use App\Service\RaiderIO\Dtos\CharacterTimedRun;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
@@ -842,7 +843,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         });
 
         // Act
-        $service->getCharacterTimedRuns($this->makeUserCharacter('Tëst&er'), $this->makeSeason());
+        $service->getCharacterTimedRuns($this->makeUserCharacter('Tëst&er'), $this->makeSeason(), collect());
 
         // Assert
         $this->assertStringStartsWith('https://raider.io/api/v1/characters/profile?', (string)$capturedUrl);
@@ -866,7 +867,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         ));
 
         // Act
-        $result = $service->getCharacterTimedRuns($this->makeUserCharacter(), $this->makeSeason());
+        $result = $service->getCharacterTimedRuns($this->makeUserCharacter(), $this->makeSeason(), collect());
 
         // Assert
         $this->assertNull($result->failure);
@@ -889,12 +890,63 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $service = $this->makeService(fn(): string => $this->makeCharacterProfile([]));
 
         // Act
-        $result = $service->getCharacterTimedRuns($this->makeUserCharacter(), $this->makeSeason());
+        $result = $service->getCharacterTimedRuns($this->makeUserCharacter(), $this->makeSeason(), collect());
 
         // Assert
         $this->assertNull($result->failure);
         $this->assertSame('demon-hunter', $result->classSlug);
         $this->assertCount(0, $result->runs);
+    }
+
+    /**
+     * @param list<array<string, mixed>>       $scoresBySeason
+     * @param array<int, array{float, string}> $expectedScores
+     */
+    #[Test]
+    #[DataProvider('getCharacterTimedRuns_givenScores_dataProvider')]
+    public function getCharacterTimedRuns_givenScores_returnsTheOverallOneOfEachSeasonAskedFor(array $scoresBySeason, array $expectedScores): void
+    {
+        // Arrange
+        $capturedUrl = null;
+        $service     = $this->makeService(function (string $url) use (&$capturedUrl, $scoresBySeason): string {
+            $capturedUrl = $url;
+
+            return $this->makeCharacterProfile([], scoresBySeason: $scoresBySeason);
+        });
+
+        // Act
+        $result = $service->getCharacterTimedRuns(
+            $this->makeUserCharacter(),
+            $this->makeSeason(),
+            collect([$this->makeSeason(18, 2), $this->makeSeason(17)]),
+        );
+
+        // Assert
+        $this->assertNull($result->failure);
+        $this->assertSame(
+            'mythic_plus_best_runs:season-mn-1:all,mythic_plus_highest_level_runs,mythic_plus_scores_by_season:season-mn-2:season-mn-1',
+            $this->parseQuery((string)$capturedUrl)['fields'],
+        );
+        $this->assertSame($expectedScores, $result->scores->map(static fn(CharacterScore $score): array => [$score->score, $score->color])->all());
+    }
+
+    /**
+     * @return array<string, array{list<array<string, mixed>>, array<int, array{float, string}>}>
+     */
+    public static function getCharacterTimedRuns_givenScores_dataProvider(): array
+    {
+        $season = static fn(string $slug, int|float $score, string $color): array => [
+            'season'   => $slug,
+            'scores'   => ['all' => 1, 'dps' => 2],
+            'segments' => ['all' => ['score' => $score, 'color' => $color], 'dps' => ['score' => 2, 'color' => '#222222']],
+        ];
+
+        return [
+            'both seasons'         => [[$season('season-mn-2', 999, '#111111'), $season('season-mn-1', 3012.4, '#FF8000')], [18 => [999.0, '#111111'], 17 => [3012.4, '#ff8000']]],
+            'also another season'  => [[$season('season-tww-3', 999, '#111111'), $season('season-mn-1', 3012.4, '#ff8000')], [17 => [3012.4, '#ff8000']]],
+            'no score'             => [[$season('season-mn-2', 0, '#ffffff'), $season('season-mn-1', 3012.4, '#ff8000')], [17 => [3012.4, '#ff8000']]],
+            'a season not started' => [[], []],
+        ];
     }
 
     /**
@@ -910,7 +962,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         $userCharacter = $this->makeUserCharacter();
 
         // Act
-        $result = $service->getCharacterTimedRuns($userCharacter, $this->makeSeason());
+        $result = $service->getCharacterTimedRuns($userCharacter, $this->makeSeason(), collect([$this->makeSeason()]));
 
         // Assert
         $this->assertSame($expectedFailure, $result->failure);
@@ -935,9 +987,12 @@ final class RaiderIOApiServiceTest extends PublicTestCase
             'invalid key'       => [['httpCode' => 403, 'body' => '{"message":"Invalid API key"}'], CharacterTimedRunsFailure::Unusable],
             'other request'     => [['httpCode' => 400, 'body' => '{"message":"Invalid request query input"}'], CharacterTimedRunsFailure::Unusable],
             'not JSON'          => [['httpCode' => 200, 'body' => '<html></html>'], CharacterTimedRunsFailure::Unusable],
-            'no list of runs'   => [['httpCode' => 200, 'body' => '{"class":"Mage"}'], CharacterTimedRunsFailure::Unusable],
-            'no class'          => [['httpCode' => 200, 'body' => '{"mythic_plus_best_runs":[]}'], CharacterTimedRunsFailure::Unusable],
-            'other runs'        => [['httpCode' => 200, 'body' => '{"class":"Mage","mythic_plus_best_runs":[{"level":12}]}'], CharacterTimedRunsFailure::Unusable],
+            'no list of runs'   => [['httpCode' => 200, 'body' => '{"class":"Mage","mythic_plus_scores_by_season":[]}'], CharacterTimedRunsFailure::Unusable],
+            'no class'          => [['httpCode' => 200, 'body' => '{"mythic_plus_best_runs":[],"mythic_plus_scores_by_season":[]}'], CharacterTimedRunsFailure::Unusable],
+            'other runs'        => [['httpCode' => 200, 'body' => '{"class":"Mage","mythic_plus_best_runs":[{"level":12}],"mythic_plus_scores_by_season":[]}'], CharacterTimedRunsFailure::Unusable],
+            'no list of scores' => [['httpCode' => 200, 'body' => '{"class":"Mage","mythic_plus_best_runs":[]}'], CharacterTimedRunsFailure::Unusable],
+            'other scores'      => [['httpCode' => 200, 'body' => '{"class":"Mage","mythic_plus_best_runs":[],"mythic_plus_scores_by_season":[{"season":"season-mn-1","all":3012}]}'], CharacterTimedRunsFailure::Unusable],
+            'other color'       => [['httpCode' => 200, 'body' => '{"class":"Mage","mythic_plus_best_runs":[],"mythic_plus_scores_by_season":[{"season":"season-mn-1","segments":{"all":{"score":3012,"color":"red;top:0"}}}]}'], CharacterTimedRunsFailure::Unusable],
         ];
     }
 
@@ -958,13 +1013,15 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     /**
      * @param list<array<string, mixed>> $bestRuns
      * @param list<array<string, mixed>> $highestRuns
+     * @param list<array<string, mixed>> $scoresBySeason
      */
-    private function makeCharacterProfile(array $bestRuns, array $highestRuns = []): string
+    private function makeCharacterProfile(array $bestRuns, array $highestRuns = [], array $scoresBySeason = []): string
     {
         return json_encode([
             'class'                          => 'Demon Hunter',
             'mythic_plus_best_runs'          => $bestRuns,
             'mythic_plus_highest_level_runs' => $highestRuns,
+            'mythic_plus_scores_by_season'   => $scoresBySeason,
         ], JSON_THROW_ON_ERROR);
     }
 
@@ -1045,13 +1102,14 @@ final class RaiderIOApiServiceTest extends PublicTestCase
         return $service;
     }
 
-    private function makeSeason(): Season
+    private function makeSeason(int $id = 17, int $index = 1): Season
     {
         $expansion      = new Expansion();
         $expansion->key = Expansion::EXPANSION_MIDNIGHT;
 
         $season        = new Season();
-        $season->index = 1;
+        $season->id    = $id;
+        $season->index = $index;
         $season->setRelation('expansion', $expansion);
 
         return $season;
