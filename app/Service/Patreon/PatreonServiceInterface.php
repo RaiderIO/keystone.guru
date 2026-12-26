@@ -14,6 +14,13 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 interface PatreonServiceInterface
 {
     /**
+     * Refreshes the admin account's Patreon token when it has expired. The campaign requests do so by themselves, but
+     * within the timeout of a web request; a caller that can wait longer calls this first. After a refresh that failed
+     * those requests return null and do not try again.
+     */
+    public function refreshExpiredAdminToken(int $timeoutSeconds): void;
+
+    /**
      * @return array<int, array<string, mixed>>|null
      */
     public function loadCampaignBenefits(): ?array;

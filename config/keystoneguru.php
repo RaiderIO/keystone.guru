@@ -675,9 +675,18 @@ return [
     ],
 
     'patreon' => [
-        'oauth' => [
-            'client_id' => env('PATREON_CLIENT_ID'),
-            'secret'    => env('PATREON_CLIENT_SECRET'),
+        'api_url' => 'https://www.patreon.com/api/oauth2/v2/',
+        // Seconds, for every single request to Patreon. Linking an account sends several one after another within a web
+        // request, which Octane ends after 30 seconds
+        'connect_timeout' => 3,
+        'timeout'         => 10,
+        'oauth'           => [
+            'token_url' => 'https://api.patreon.com/oauth2/token',
+            // Seconds the hourly sync waits for a new admin token. Patreon accepts a refresh token once, so giving up
+            // on an answer that is still coming loses the token for good
+            'scheduled_refresh_timeout' => 60,
+            'client_id'                 => env('PATREON_CLIENT_ID'),
+            'secret'                    => env('PATREON_CLIENT_SECRET'),
             // https://docs.patreon.com/#scopes
             'scope' => 'identity identity[email] identity.memberships campaigns',
         ],

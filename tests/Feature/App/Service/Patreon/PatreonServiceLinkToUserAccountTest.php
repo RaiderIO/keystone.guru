@@ -13,8 +13,8 @@ use App\Service\Patreon\Logging\PatreonApiServiceLoggingInterface;
 use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
 use App\Service\Patreon\PatreonApiService;
 use App\Service\Patreon\PatreonApiServiceInterface;
+use App\Service\Patreon\PatreonClient;
 use App\Service\Patreon\PatreonService;
-use Patreon\API;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -353,6 +353,44 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function loadCampaignMembers_givenAUsedRefreshToken_logsThatTheAdminHasToLinkPatreonAgain(): void
+    {
+        // Arrange
+        $admin             = User::query()->findOrFail(1);
+        $previousLinkId    = $admin->patreon_user_link_id;
+        $adminLink         = PatreonUserLink::factory()->create(['user_id' => $admin->id, 'expires_at' => now()->subDay()]);
+        $events            = LoggingFixtures::recordEvents($this->log);
+        $patreonApiService = $this->createMockPublic(PatreonApiServiceInterface::class);
+        // A null timeout is the one of a web request
+        $patreonApiService->expects($this->once())
+            ->method('getAccessTokenFromRefreshToken')
+            ->with($adminLink->refresh_token, null)
+            ->willReturn(['error' => 'invalid_grant']);
+
+        try {
+            $admin->update(['patreon_user_link_id' => $adminLink->id]);
+
+            // Act
+            $result = new PatreonService(
+                $patreonApiService,
+                $this->app->make(PatreonManualGrantRepositoryInterface::class),
+                $this->log,
+            )->loadCampaignMembers();
+
+            // Assert
+            $this->assertNull($result);
+            $this->assertSame(1, $events->count('loadAdminUserRefreshTokenRejected'));
+            $context = $events->context('loadAdminUserRefreshTokenRejected');
+            $this->assertSame($admin->id, $context['adminUserId'] ?? null);
+            $this->assertStringContainsString('link Patreon again', $context['action'] ?? '');
+            $this->assertSame(0, $events->count('loadAdminUserAccessTokenNotSet'));
+        } finally {
+            $admin->update(['patreon_user_link_id' => $previousLinkId]);
+            PatreonUserLink::query()->whereKey($adminLink->id)->delete();
+        }
+    }
+
     /**
      * @return array<string, array{array<string, mixed>, string, array<string, mixed>}>
      */
@@ -365,9 +403,9 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
                 ['responseKeys' => ['refresh_token', 'expires_in'], 'error' => null],
             ],
             'an error code' => [
-                ['error' => 'invalid_grant', 'error_description' => 'A description'],
+                ['error' => 'invalid_client', 'error_description' => 'A description'],
                 'loadAdminUserAccessTokenNotSet',
-                ['responseKeys' => ['error', 'error_description'], 'error' => 'invalid_grant'],
+                ['responseKeys' => ['error', 'error_description'], 'error' => 'invalid_client'],
             ],
             'an error that is not a code' => [
                 ['error' => ['detail' => 'A description']],
@@ -741,7 +779,7 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
      * @param array<string, mixed>|null        $identityResponse          The identity response, one carrying the memberships when null
      * @param bool                             $identityResponseIsNull    Whether getIdentity() returns null instead
      * @param Throwable|null                   $identityException         Thrown by getIdentity() instead of returning, when set
-     * @param bool                             $identityResponseIsFromApi Whether the API client answers with $identityResponse and the real getIdentity() handles it
+     * @param bool                             $identityResponseIsFromApi Whether the client answers with $identityResponse and the real getIdentity() handles it
      * @param bool                             $benefitsLoad              Whether the campaign's benefits load
      * @param bool                             $tiersLoad                 Whether the campaign's tiers load
      */
@@ -806,14 +844,13 @@ final class PatreonServiceLinkToUserAccountTest extends PublicTestCase
      */
     private function createPatreonApiServiceWithRealGetIdentity(?array $apiResponse): PatreonApiService&Stub
     {
-        $apiClient = $this->createStubPublic(API::class);
-        $apiClient->method('get_data')->willReturn($apiResponse);
+        $patreonClient = $this->createStubPublic(PatreonClient::class);
+        $patreonClient->method('get')->willReturn($apiResponse);
 
         $patreonApiService = $this->getStubBuilderPublic(PatreonApiService::class)
-            ->setConstructorArgs([$this->createStubPublic(PatreonApiServiceLoggingInterface::class)])
-            ->onlyMethods(['getAccessTokenFromCode', 'getApiClient'])
+            ->setConstructorArgs([$patreonClient, $this->createStubPublic(PatreonApiServiceLoggingInterface::class)])
+            ->onlyMethods(['getAccessTokenFromCode'])
             ->getStub();
-        $patreonApiService->method('getApiClient')->willReturn($apiClient);
 
         return $patreonApiService;
     }

@@ -14,6 +14,7 @@ use Monolog\Level;
  * @method void getIdentityEnd(bool $hasErrors, int $includedCount)
  * @method void getCampaignTiersAndBenefitsStart()
  * @method void getCampaignMembersStart()
+ * @method void sendNoAnswer(string $exceptionClass, ?int $errorNumber, ?string $errorText)
  * @method void getAllPagesPageNr(int $count)
  * @method void getAllPagesUnknownResponse(string $responseType, int $responseLength)
  * @method void getAllPagesError(array<int, mixed> $errors)
@@ -24,6 +25,8 @@ use Monolog\Level;
 #[LogEvent('getIdentityEnd')]
 #[LogEvent('getCampaignTiersAndBenefitsStart')]
 #[LogEvent('getCampaignMembersStart')]
+// Below error: whatever sent the request logs the failure itself at error.
+#[LogEvent('sendNoAnswer', Level::Warning)]
 #[LogEvent('getAllPagesPageNr', Level::Debug)]
 #[LogEvent('getAllPagesUnknownResponse', Level::Error)]
 #[LogEvent('getAllPagesError', Level::Error)]

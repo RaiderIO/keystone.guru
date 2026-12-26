@@ -53,6 +53,7 @@ use Monolog\Level;
  * @method void loadAdminUserPatreonUserLinkNotSet()
  * @method void loadAdminUserTokenExpired()
  * @method void loadAdminUserTokenRefreshError(array<int, mixed> $errors)
+ * @method void loadAdminUserRefreshTokenRejected(int $adminUserId, string $action)
  * @method void loadAdminUserAccessTokenNotSet(array<int, string> $responseKeys, ?string $error)
  * @method void loadAdminUserRefreshTokenNotSet(array<int, string> $responseKeys)
  * @method void loadAdminUserExpiresInNotSet(array<int, string> $responseKeys)
@@ -112,6 +113,7 @@ use Monolog\Level;
 #[LogEvent('loadAdminUserPatreonUserLinkNotSet', Level::Error)]
 #[LogEvent('loadAdminUserTokenExpired', Level::Debug)]
 #[LogEvent('loadAdminUserTokenRefreshError', Level::Error)]
+#[LogEvent('loadAdminUserRefreshTokenRejected', Level::Error)]
 #[LogEvent('loadAdminUserAccessTokenNotSet', Level::Error)]
 #[LogEvent('loadAdminUserRefreshTokenNotSet', Level::Error)]
 #[LogEvent('loadAdminUserExpiresInNotSet', Level::Error)]
