@@ -83,6 +83,52 @@ describe('KillZoneMapObjectGroup createNewPull', () => {
         expect(c.map.killzone.polygonOptions.color).toHaveBeenCalledWith('#000003');
     });
 
+    describe('with the gradient always applied', () => {
+        beforeEach(() => {
+            globalThis.getState = () => ({
+                getMapContext: () => ({getPullGradientApplyAlways: () => true}),
+                getPullGradientHandlers: () => [[0, '#ff0000'], [100, '#0000ff']],
+            });
+        });
+
+        it.each([
+            // Each saved color is the one of that place among four pulls on this gradient
+            {name: 'last', after: null, colors: ['#ff0000', '#aa0055', '#5500aa'], fields: ['color'], saved: {2: [2, '#bf0040'], 3: [3, '#800080']}},
+            {name: 'last, one pull already right', after: null, colors: ['#ff0000', '#BF0040', '#5500aa'], fields: ['color'], saved: {3: [3, '#800080']}},
+            {name: 'between others', after: 2, colors: ['#ff0000', '#aa0055', '#5500aa'], fields: ['color', 'index'], saved: {2: [2, '#bf0040'], 3: [4, '#4000bf']}},
+            {name: 'between others, the moved pull already right', after: 2, colors: ['#ff0000', '#aa0055', '#4000bf'], fields: ['color', 'index'], saved: {2: [2, '#bf0040'], 3: [4, '#4000bf']}},
+        ])('createNewPull_givenOtherPullsChange_savesThoseInOneRequest ($name)', ({after, colors, fields, saved}) => {
+            // Arrange
+            setPulls(colors.map((color, position) => ({...buildKillZone(position + 1, position + 1), color})));
+
+            // Act
+            const newPull = group.createNewPull([], group.objects[`killzone-${after}`]);
+
+            // Assert
+            expect(group.massSave).toHaveBeenCalledTimes(1);
+            const [savedFields, , savedPulls] = group.massSave.mock.calls[0];
+            expect(savedFields).toEqual(fields);
+            expect(Object.fromEntries(savedPulls.map(({id, index, color}) => [id, [index, color]]))).toEqual(saved);
+            expect(newPull.save).toHaveBeenCalledTimes(1);
+        });
+
+        it.each([
+            {name: 'no other pulls', colors: []},
+            {name: 'every pull already right', colors: ['#ff0000', '#bf0040', '#800080']},
+        ])('createNewPull_givenNoOtherPullChanges_savesOnlyTheNewPull ($name)', ({colors}) => {
+            // Arrange
+            setPulls(colors.map((color, position) => ({...buildKillZone(position + 1, position + 1), color})));
+
+            // Act
+            const newPull = group.createNewPull();
+
+            // Assert
+            expect(newPull.color).toBe(colors.length === 0 ? '#800080' : '#4000bf');
+            expect(group.massSave).not.toHaveBeenCalled();
+            expect(newPull.save).toHaveBeenCalledTimes(1);
+        });
+    });
+
     it('createNewPull_givenNoPulls_startsAtOne', () => {
         // Arrange
         setPulls([]);

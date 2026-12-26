@@ -439,6 +439,7 @@ return [
     'members_title_label'                => 'Your route editing actions are shared with these users that are currently viewing/editing your route!',
     'member_self_title_label'            => 'To change your color, visit your profile.',
     'echo_object_changed_notification'   => ':object was changed by :user',
+    'echo_pulls_changed_notification'    => ':count pulls were changed by :user',
     'echo_object_deleted_notification'   => ':object was deleted by :user',
     'connected_users_hide_cursors_label' => 'Hide cursors',
     'connected_users_show_cursors_label' => 'Show cursors',

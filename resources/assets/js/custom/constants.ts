@@ -823,6 +823,11 @@ export const c = {
         },
         echo: {
             tooltipFadeOutTimeoutMs: 3000,
+            // Saving many pulls at once sends the others a message per pull, some 50 ms apart. What needs doing only once
+            // for all of them waits until this long after the last one, in milliseconds
+            burstWaitMs: 300,
+            // The longest it waits while messages keep coming, in milliseconds
+            burstMaxWaitMs: 3000,
             // The amount of time that must pass before another mouse location is saved to be synced to others, in milliseconds
             mousePollFrequencyMs: 100,
             // How often to send the mouse frequency, in milliseconds
