@@ -27,6 +27,9 @@ class AdminToolsCombatLogRouteEnemyFailuresRequest extends FormRequest
         return [
             'dungeon_id'         => ['nullable', 'integer', Rule::exists(Dungeon::class, 'id')],
             'mapping_version_id' => ['nullable', 'integer', Rule::exists(MappingVersion::class, 'id')],
+            // For the sidebar: validated() carries it through the redirect to the default floor. Left untyped because
+            // the sidebar writes its selection comma joined (npc_id=123,456).
+            'npc_id' => ['nullable'],
         ];
     }
 }

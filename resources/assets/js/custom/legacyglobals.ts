@@ -261,7 +261,6 @@ import * as inlineCommonGeneralMenuItemsAnchor from './inline/common/general/men
 import * as inlineCommonGeneralSiteHeader from './inline/common/general/siteheader.ts';
 import * as inlineCommonGroupAffixes from './inline/common/group/affixes.ts';
 import * as inlineCommonGroupComposition from './inline/common/group/composition.js';
-import * as inlineCommonMapsAdminEditSidebar from './inline/common/maps/admineditsidebar.ts';
 import * as inlineCommonMapsCombatLogRouteEnemyFailures from './inline/common/maps/combatlogrouteenemyfailures.ts';
 import * as inlineCommonMapsCombatLogRouteEnemyResolutions from './inline/common/maps/combatlogrouteenemyresolutions.ts';
 import * as inlineCommonMapsCopyMdtString from './inline/common/maps/copymdtstring.ts';
@@ -612,7 +611,6 @@ Object.assign(
     inlineCommonGeneralSiteHeader,
     inlineCommonGroupAffixes,
     inlineCommonGroupComposition,
-    inlineCommonMapsAdminEditSidebar,
     inlineCommonMapsCombatLogRouteEnemyFailures,
     inlineCommonMapsCombatLogRouteEnemyResolutions,
     inlineCommonMapsCopyMdtString,

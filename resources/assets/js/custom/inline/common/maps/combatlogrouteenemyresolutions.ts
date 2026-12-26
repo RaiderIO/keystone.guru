@@ -1,6 +1,5 @@
 import {HEAT_COMBINE_MODE_MAX} from '../../../constants.ts';
 import {StateManager} from '../../../statemanager.ts';
-import {getQueryParams} from '../../../util.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
 import type {CombatLogRouteEnemyResolutionsSearchOptions} from '../search/searchhandlercombatlogrouteenemyresolutions.ts';
 
@@ -113,7 +112,7 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
 
         // The npc selection goes into the URL from _search(), but it is not a registered filter - nothing restores
         // it the way SearchInlineBase restores the others, so a shared link would come back showing every npc
-        this._restoreNpcSelectionFromQueryParams();
+        this._restoreSelectFromQueryParams(this.options.filterNpcIdSelector, 'npc_id');
 
         $(this.options.clearButtonSelector).on('click', () => {
             $.ajax({type: 'DELETE', url: this.options.deleteUrl, data: {dungeon_id: this.options.dungeonId}})
@@ -127,12 +126,16 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
         // cleared by hand) and refetched with every search
         this._lines = [];
         $(this.options.showLinesSelector).on('change', () => this._redrawLines());
-        getState().register(StateManager.SIGNALS.FLOORID_CHANGED, this, () => this._redrawLines());
 
         // Pack groups: same lifecycle as the lines
         this._groups = [];
         $(this.options.showGroupsSelector).on('change', () => this._redrawGroups());
-        getState().register(StateManager.SIGNALS.FLOORID_CHANGED, this, () => this._redrawGroups());
+
+        // One listener for both: with APP_DEBUG on, a second registration of the same listener is ignored
+        getState().register(StateManager.SIGNALS.FLOORID_CHANGED, this, () => {
+            this._redrawLines();
+            this._redrawGroups();
+        });
 
         this._search();
     }
@@ -408,28 +411,6 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
      */
     _reload() {
         window.location.reload();
-    }
-
-    /**
-     * @private
-     */
-    _restoreNpcSelectionFromQueryParams() {
-        let npcIds = (getQueryParams()['npc_id'] ?? '').toString().split(',').filter((npcId) => npcId.length > 0);
-        if (npcIds.length === 0) {
-            return;
-        }
-
-        let select = $<HTMLSelectElement>(this.options.filterNpcIdSelector)[0];
-        if (!select) {
-            return;
-        }
-
-        if (select.tomselect) {
-            // Silent: activate() searches once on its own, and a change here would have it search twice
-            select.tomselect.setValue(npcIds, true);
-        } else {
-            $(select).val(npcIds);
-        }
     }
 
     /**
