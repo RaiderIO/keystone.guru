@@ -83,6 +83,9 @@ export class KillZone extends MapObject {
     declare _newestColor: NewestValue<string>;
     /** What to save once this new pull has an id */
     declare _fieldsChangedDuringCreate: string[];
+    declare _isCreateInFlight: boolean;
+    /** Whether creating this pull failed in a way that leaves open if the server stored it */
+    declare _isPossiblyStored: boolean;
     declare lat: number | null;
     declare lng: number | null;
     declare killzone_paths: unknown[] | undefined;
@@ -110,6 +113,8 @@ export class KillZone extends MapObject {
         this._newestIndex = new NewestValue();
         this._newestColor = new NewestValue();
         this._fieldsChangedDuringCreate = [];
+        this._isCreateInFlight = false;
+        this._isPossiblyStored = false;
 
         this.setSynced(false);
 
@@ -1056,8 +1061,11 @@ export class KillZone extends MapObject {
     _onSaveSent(data: Record<string, any>): (json: Record<string, any> | null) => void {
         let endSave = this.trackSave(data);
         let isCreate = this.id <= 0;
+        this._isCreateInFlight = isCreate;
 
         return (json) => {
+            this._isCreateInFlight = false;
+
             // After an answer the pull is drawn again anyway
             if (endSave(json?.order_revision ?? null) && json === null && !this._deleted) {
                 this.signal(MapObject.SIGNALS.OBJECT_CHANGED, {mass_save: false});
@@ -1070,6 +1078,43 @@ export class KillZone extends MapObject {
                 this._fieldsChangedDuringCreate = isMoved || this.color !== data.color ? ['color', ...(isMoved ? ['index'] : [])] : [];
             }
         };
+    }
+
+    /**
+     * @inheritDoc
+     */
+    _onSaveFailed(xhr: JQuery.jqXHR, textStatus: string, errorThrown: string): void {
+        // Anything else is no answer at all, or one of a server in between: the route may have the pull already
+        let isRefused = xhr.status >= 400 && xhr.status <= 500;
+        if (this.id > 0 || isRefused) {
+            super._onSaveFailed(xhr, textStatus, errorThrown);
+            return;
+        }
+
+        this._isPossiblyStored = true;
+        this._showPossiblyStored();
+    }
+
+    /**
+     * @private
+     */
+    _showPossiblyStored(): void {
+        showErrorNotification(lang.get('js.killzone_possibly_stored'));
+    }
+
+    /**
+     * Saves this new pull again when creating it failed. Not when the server may have stored it: that would add it twice.
+     */
+    retryFailedCreate(): void {
+        if (this.id > 0 || this._isCreateInFlight) {
+            return;
+        }
+
+        if (this._isPossiblyStored) {
+            this._showPossiblyStored();
+        } else {
+            this.save();
+        }
     }
 
     /**

@@ -642,7 +642,7 @@ describe('Editing the enemies of a pull', () => {
     });
 });
 
-describe('A new pull that changes while it is being created', () => {
+describe('A new pull that has no id yet', () => {
     /**
      * Pulls 1 and 2 are saved, and pull 3 has been sent to the server.
      *
@@ -672,6 +672,31 @@ describe('A new pull that changes while it is being created', () => {
         created.save();
 
         return {group, first, second, created};
+    }
+
+    beforeEach(() => {
+        globalThis.showErrorNotification = vi.fn();
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        delete globalThis.showErrorNotification;
+    });
+
+    /**
+     * @param {KillZone} killZone
+     * @returns {Object}
+     */
+    function enemiesOf(killZone) {
+        return killZone.map.mapObjectGroupManager.getEnemyMapObjectGroup().objects;
+    }
+
+    /** Selects the pull, adds enemy 4 to it and leaves it again. */
+    function editEnemiesOf(killZone) {
+        const selection = new EditKillZoneEnemySelection(killZone.map, killZone);
+        selection.start();
+        killZone._addEnemy(enemiesOf(killZone)[4]);
+        selection.stop();
     }
 
     it('save_givenAnotherPullIsDeletedMeanwhile_savesTheNewIndex', () => {
@@ -713,5 +738,123 @@ describe('A new pull that changes while it is being created', () => {
         // Assert
         expect(created.id).toBe(103);
         expect(ajaxRequests).toHaveLength(1);
+    });
+
+    it('createNewPull_givenCreatingThePreviousPullFailed_savesThatPullAgain', () => {
+        // Arrange
+        const {group, created} = makeRouteWithPendingPull();
+        respondWithServerError(ajaxRequests[0]);
+
+        // Act
+        const newPull = group.createNewPull();
+
+        // Assert
+        expect(newPull).toBeNull();
+        expect(ajaxRequests.map(({type}) => type)).toEqual(['POST', 'POST']);
+        expect(ajaxRequests[1].sentData.index).toBe(3);
+
+        respondWithSentKillZone(ajaxRequests[1], {id: 103, order_revision: 10});
+        expect(created.id).toBe(103);
+        expect(group.hasPendingObject()).toBe(false);
+    });
+
+    it('createNewPull_givenThePreviousPullIsStillBeingCreated_sendsNothing', () => {
+        // Arrange
+        const {group} = makeRouteWithPendingPull();
+
+        // Act
+        const newPull = group.createNewPull();
+
+        // Assert
+        expect(newPull).toBeNull();
+        expect(ajaxRequests).toHaveLength(1);
+    });
+
+    it('stop_givenThePullChangedAfterCreatingItFailed_savesItWithTheChange', () => {
+        // Arrange
+        const {created} = makeRouteWithPendingPull();
+        respondWithServerError(ajaxRequests[0]);
+
+        // Act
+        editEnemiesOf(created);
+
+        // Assert
+        expect(ajaxRequests.map(({type}) => type)).toEqual(['POST', 'POST']);
+        expect(ajaxRequests[1].sentData.enemies).toEqual([4]);
+    });
+
+    it.each([
+        ['no answer', 0],
+        ['an unreadable answer', 201],
+        ['an answer of a server in between', 502],
+    ])('createNewPull_givenTheServerMayHaveStoredThePreviousPull_asksForAReloadInsteadOfSavingIt (%s)', (name, status) => {
+        // Arrange
+        const {group, created} = makeRouteWithPendingPull();
+        const defaultError = vi.spyOn(globalThis, 'defaultAjaxErrorFn');
+
+        // Act
+        ajaxRequests[0].error({status}, 'error', '');
+        ajaxRequests[0].complete();
+
+        // Assert
+        expect(showErrorNotification.mock.calls).toEqual([['js.killzone_possibly_stored']]);
+        expect(defaultError).not.toHaveBeenCalled();
+
+        expect(group.createNewPull()).toBeNull();
+        editEnemiesOf(created);
+        expect(showErrorNotification).toHaveBeenCalledTimes(3);
+        expect(ajaxRequests).toHaveLength(1);
+    });
+
+    it.each([[403], [422], [500]])('save_givenCreatingThePullIsRefused_showsTheErrorOfTheServer (%i)', (status) => {
+        // Arrange
+        makeRouteWithPendingPull();
+        const defaultError = vi.spyOn(globalThis, 'defaultAjaxErrorFn');
+
+        // Act
+        ajaxRequests[0].error({status}, 'error', '');
+
+        // Assert
+        expect(defaultError).toHaveBeenCalledTimes(1);
+        expect(showErrorNotification).not.toHaveBeenCalled();
+    });
+
+    it('save_givenNoAnswerForAPullThatHasAnId_showsTheDefaultError', () => {
+        // Arrange
+        const {first} = makeRouteWithPendingPull();
+        const defaultError = vi.spyOn(globalThis, 'defaultAjaxErrorFn');
+        first.save();
+
+        // Act
+        ajaxRequests[1].error({status: 0}, 'error', '');
+
+        // Assert
+        expect(defaultError).toHaveBeenCalledTimes(1);
+        expect(showErrorNotification).not.toHaveBeenCalled();
+    });
+
+    it('stop_givenThePreviousSelectionChangedAnotherPullWithoutAnId_savesTheChangedNewPull', () => {
+        // Arrange: the first new pull changes while it is being created, and is then saved
+        const {group, created: earlier} = makeRouteWithPendingPull();
+        const previous = new EditKillZoneEnemySelection(earlier.map, earlier);
+        previous.start();
+        earlier._addEnemy(enemiesOf(earlier)[4]);
+        respondWithSentKillZone(ajaxRequests[0], {id: 103, order_revision: 10});
+        const created = Object.assign(group._createNewMapObject(-1, null, {}), {floor_id: 1, index: 4, color: '#aaaaaa'});
+        created.redrawConnectionsToEnemies = () => {};
+        ajaxRequests = [];
+        created.save();
+        const selection = new EditKillZoneEnemySelection(created.map, created, previous);
+        previous.stop();
+        selection.start();
+        respondWithServerError(ajaxRequests[0]);
+
+        // Act
+        created._addEnemy(enemiesOf(created)[5]);
+        selection.stop();
+
+        // Assert
+        expect(ajaxRequests.map(({type}) => type)).toEqual(['POST', 'POST']);
+        expect(ajaxRequests[1].sentData.enemies).toEqual([5]);
     });
 });

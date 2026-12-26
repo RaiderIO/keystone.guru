@@ -1,6 +1,8 @@
 // The map and the pull group are stubs; the pull selection is the real map state.
 import {CommonMapsKillZonesSidebar} from './killzonessidebar.js';
+import {RowElementKillZone} from './killzonessidebar/rowelementkillzone.js';
 import {KillZone} from '../../../models/killzone.ts';
+import {Signalable} from '../../../signalable.ts';
 import {EditKillZoneEnemySelection} from '../../../mapstate/enemyselection/editkillzoneenemyselection.js';
 
 /**
@@ -49,5 +51,44 @@ describe('CommonMapsKillZonesSidebar._onNewKillZoneClicked', () => {
         // Assert
         expect(killZoneMapObjectGroup.createNewPull).toHaveBeenCalledTimes(1);
         expect(map.setMapState).not.toHaveBeenCalled();
+    });
+});
+
+describe('CommonMapsKillZonesSidebar._addKillZone', () => {
+    const {getState: previousGetState, $: previousJQuery} = globalThis;
+
+    beforeEach(() => {
+        vi.spyOn(console, 'assert').mockImplementation(() => {});
+        vi.spyOn(RowElementKillZone.prototype, 'render').mockImplementation(() => {});
+        vi.spyOn(RowElementKillZone.prototype, 'refresh').mockImplementation(() => {});
+        vi.spyOn(RowElementKillZone.prototype, 'select').mockImplementation(() => {});
+        globalThis.$ = () => ({hide: () => {}});
+        globalThis.getState = () => ({getPullsSidebarFloorSwitchVisibility: () => false});
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        Object.assign(globalThis, {getState: previousGetState, $: previousJQuery});
+    });
+
+    test.each([
+        ['nothing', () => null, 1],
+        ['the new pull', (newPull) => newPull, 1],
+        ['another pull', (newPull, otherPull) => otherPull, 0],
+    ])('_addKillZone_givenTheUserEdits_selectsTheRowOfTheNewPullUnlessItIsAnother (%s)', (name, pickEdited, selections) => {
+        // Arrange
+        const [newPull, otherPull] = [5, 6].map(id => Object.assign(Object.create(KillZone.prototype), new Signalable(), {id, index: id}));
+        const {sidebar, map, killZoneMapObjectGroup} = arrangeSidebar(null);
+        const edited                                 = pickEdited(newPull, otherPull);
+        killZoneMapObjectGroup.findKillZoneByIndex   = () => null;
+        map.getMapState = () => edited === null ? null : new EditKillZoneEnemySelection(map, edited);
+        Object.assign(sidebar, {options: {}, rowElements: [], _newPullKillZone: newPull});
+
+        // Act
+        sidebar._addKillZone(newPull);
+
+        // Assert
+        expect(sidebar.rowElements).toHaveLength(1);
+        expect(RowElementKillZone.prototype.select).toHaveBeenCalledTimes(selections);
     });
 });
