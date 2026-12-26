@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Controller\Ajax;
 
+use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Models\Team;
@@ -73,6 +74,50 @@ final class AjaxDungeonRouteControllerStoreTest extends PublicTestCase
             $dungeonRoute->delete();
             TeamUser::query()->where('team_id', $team->id)->delete();
             $team->delete();
+            $author->syncRoles([]);
+            $author->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenTheFieldsOfTheSettingsTab_keepsThePullGradientAndTheDifficulty(): void
+    {
+        // Arrange
+        $author = User::factory()->create();
+        $author->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
+
+        $dungeon      = Dungeon::query()->where('speedrun_enabled', true)->has('dungeonSpeedrunDifficulties')->has('mappingVersions')->firstOrFail();
+        $difficulty   = $dungeon->getEnabledSpeedrunDifficulties()[0];
+        $dungeonRoute = DungeonRoute::factory()->create([
+            'author_id'                  => $author->id,
+            'dungeon_id'                 => $dungeon->id,
+            'mapping_version_id'         => $dungeon->getCurrentMappingVersionOrFail()->id,
+            'expires_at'                 => null,
+            'team_id'                    => null,
+            'pull_gradient'              => '0 #ff0000,100 #00ff00',
+            'pull_gradient_apply_always' => true,
+            'dungeon_difficulty'         => $difficulty,
+        ]);
+
+        try {
+            // Act
+            $response = $this->actingAs($author)->patch(route('api.dungeonroute.update', ['dungeonRoute' => $dungeonRoute]), [
+                'dungeon_route_title'       => 'Saved from the settings',
+                'dungeon_route_description' => '',
+                'dungeon_route_level'       => '4;9',
+                'unlisted'                  => 0,
+                'demo'                      => 0,
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $saved = self::freshModel($dungeonRoute);
+            $this->assertSame('Saved from the settings', $saved->title);
+            $this->assertSame('0 #ff0000,100 #00ff00', $saved->pull_gradient);
+            $this->assertTrue((bool)$saved->pull_gradient_apply_always);
+            $this->assertEquals($difficulty, $saved->dungeon_difficulty);
+        } finally {
+            $dungeonRoute->delete();
             $author->syncRoles([]);
             $author->delete();
         }

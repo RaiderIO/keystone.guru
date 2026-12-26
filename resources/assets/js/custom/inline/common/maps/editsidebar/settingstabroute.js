@@ -138,6 +138,10 @@ export class SettingsTabRoute extends SettingsTab {
             data.dungeon_route_vanity_key = $vanityKey.val();
         }
 
+        // A select that is not rendered, or that has no options, has no value. jQuery sends that as an empty string, which
+        // clears the setting
+        data = Object.fromEntries(Object.entries(data).filter(([, value]) => value !== undefined && value !== null));
+
         $.ajax({
             type: 'POST',
             url: `/ajax/${getState().getMapContext().getPublicKey()}`,
