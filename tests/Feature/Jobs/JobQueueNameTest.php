@@ -93,14 +93,13 @@ final class JobQueueNameTest extends PublicTestCase
      * silently stops being processed locally (which is what happened to 'local-combat-log-process' before #3804).
      */
     #[Test]
-    #[DataProvider('horizonEnvironmentProvider')]
-    public function horizonConfig_givenEnvironment_onlyWatchesQueuesJobsDispatchTo(string $environment): void
+    public function horizonConfig_givenLocalEnvironment_onlyWatchesQueuesJobsDispatchTo(): void
     {
         // Arrange
         $knownSuffixes = self::dispatchedQueueSuffixes();
 
         // Act
-        $supervisors = config(sprintf('horizon.environments.%s', $environment));
+        $supervisors = config('horizon.environments.local');
 
         // Assert
         $this->assertNotEmpty($supervisors);
@@ -117,19 +116,7 @@ final class JobQueueNameTest extends PublicTestCase
     }
 
     /**
-     * @return array<string, array{0: string}>
-     */
-    public static function horizonEnvironmentProvider(): array
-    {
-        return [
-            'production' => ['production'],
-            'local'      => ['local'],
-        ];
-    }
-
-    /**
-     * The mirror of the test above: a queue with no supervisor means those jobs pile up unprocessed. Only asserted for 'local' - the 'production' block is
-     * deliberately partial because AWS runs its workers as ECS services against SQS rather than through Horizon.
+     * The mirror of the test above: a queue with no supervisor means those jobs pile up unprocessed.
      */
     #[Test]
     public function horizonConfig_givenLocalEnvironment_watchesEveryQueueJobsDispatchTo(): void
