@@ -906,6 +906,12 @@ describe('StateManager.getPullGradientHandlers', () => {
         expect(stateManager.getPullGradientHandlers()).toEqual([[0, '#ff0000'], [100, '#00ff00']]);
     });
 
+    test('getPullGradientHandlers_givenATranslucentColor_dropsItsTransparency', () => {
+        const stateManager = makeStateManager(makeFakeMapContext({pullGradient: '0% #ff0000cc, 100% #00ff00'}));
+
+        expect(stateManager.getPullGradientHandlers()).toEqual([[0, '#ff0000'], [100, '#00ff00']]);
+    });
+
     test('getPullGradientHandlers_givenNoStoredGradient_returnsTheDefaults', () => {
         const stateManager = makeStateManager(makeFakeMapContext({pullGradient: ''}));
 

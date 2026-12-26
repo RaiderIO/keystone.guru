@@ -357,6 +357,7 @@ declare global {
     var randomColor: typeof colorutil.randomColor;
     var isHexColor: typeof colorutil.isHexColor;
     var sanitizeHexColor: typeof colorutil.sanitizeHexColor;
+    var withoutAlpha: typeof colorutil.withoutAlpha;
     var isColorDark: typeof colorutil.isColorDark;
     var getLuminance: typeof colorutil.getLuminance;
     var hexToRgb: typeof colorutil.hexToRgb;

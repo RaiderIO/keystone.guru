@@ -1,4 +1,4 @@
-import {randomColor, isColorDark, hex2name} from './colorutil.ts';
+import {randomColor, isColorDark, hex2name, withoutAlpha} from './colorutil.ts';
 import {filterHTML} from './util.ts';
 import type {Floor} from '../types/mapping.d.ts';
 
@@ -321,7 +321,7 @@ export function polylineDefaultColor(): string {
         // Return the random color function
         return randomColor();
     } else {
-        return defaultColor;
+        return withoutAlpha(defaultColor);
     }
 }
 
@@ -795,11 +795,14 @@ export const c = {
             // Set in state manager when class colors are set
             swatches: [] as string[],
 
+            // Pulls and lines are stored as #rrggbb, the server refuses a translucent color
+            lockOpacity: true,
+
             components: {
 
                 // Main components
                 preview: true,
-                opacity: true,
+                opacity: false,
                 hue: true,
 
                 // Input / output Options
