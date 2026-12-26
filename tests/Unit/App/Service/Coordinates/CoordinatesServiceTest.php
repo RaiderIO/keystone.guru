@@ -568,6 +568,68 @@ final class CoordinatesServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function convertFacadeMapLocationToMapLocation_givenForcedFloorAndPointInAnotherFloorsArea_usesTheForcedFloor(): void
+    {
+        // Arrange
+        $facadeFloor        = $this->createFacadeFloor();
+        $otherFloor         = $this->createTargetFloor(3, 'floor.other');
+        $leftUnion          = $this->createFloorUnion($facadeFloor, $this->createTargetFloor());
+        $rightUnion         = $this->createFloorUnion($facadeFloor, $otherFloor, ['id' => 11, 'lat' => -192, 'lng' => 288], 101, self::BOTTOM_RIGHT_QUADRANT_VERTICES);
+        $coordinatesService = ServiceFixtures::getCoordinatesServiceMock($this);
+        $mappingVersion     = $this->createMappingVersion([$leftUnion, $rightUnion]);
+        // In the area of the first union
+        $latLng = new LatLng(-120, 180, $facadeFloor);
+
+        // Act
+        $result = $coordinatesService->convertFacadeMapLocationToMapLocation($mappingVersion, $latLng, $otherFloor);
+
+        // Assert
+        $this->assertSame($otherFloor, $result->getFloor());
+        $this->assertEqualsWithDelta(16, $result->getLat(), self::JEST_CLOSE_TO_9_DIGITS);
+        $this->assertEqualsWithDelta(-24, $result->getLng(), self::JEST_CLOSE_TO_9_DIGITS);
+    }
+
+    #[Test]
+    public function convertFacadeMapLocationToMapLocation_givenForcedFloorWithTwoUnions_usesTheOneWhoseAreaContainsThePoint(): void
+    {
+        // Arrange
+        $facadeFloor        = $this->createFacadeFloor();
+        $targetFloor        = $this->createTargetFloor();
+        $leftUnion          = $this->createFloorUnion($facadeFloor, $targetFloor);
+        $rightUnion         = $this->createFloorUnion($facadeFloor, $targetFloor, ['id' => 11, 'lat' => -192, 'lng' => 288], 101, self::BOTTOM_RIGHT_QUADRANT_VERTICES);
+        $coordinatesService = ServiceFixtures::getCoordinatesServiceMock($this);
+        $mappingVersion     = $this->createMappingVersion([$leftUnion, $rightUnion]);
+
+        // Act
+        $result = $coordinatesService->convertFacadeMapLocationToMapLocation($mappingVersion, new LatLng(-192, 288, $facadeFloor), $targetFloor);
+
+        // Assert
+        $this->assertSame($targetFloor, $result->getFloor());
+        $this->assertEqualsWithDelta(-128, $result->getLat(), self::JEST_CLOSE_TO_9_DIGITS);
+        $this->assertEqualsWithDelta(192, $result->getLng(), self::JEST_CLOSE_TO_9_DIGITS);
+    }
+
+    #[Test]
+    public function convertFacadeMapLocationToMapLocation_givenForcedFloorWithoutUnion_usesTheAreas(): void
+    {
+        // Arrange
+        $facadeFloor        = $this->createFacadeFloor();
+        $targetFloor        = $this->createTargetFloor();
+        $coordinatesService = ServiceFixtures::getCoordinatesServiceMock($this);
+        $mappingVersion     = $this->createMappingVersion([$this->createFloorUnion($facadeFloor, $targetFloor)]);
+
+        // Act
+        $result = $coordinatesService->convertFacadeMapLocationToMapLocation(
+            $mappingVersion,
+            new LatLng(-64, 96, $facadeFloor),
+            $this->createTargetFloor(3, 'floor.other'),
+        );
+
+        // Assert
+        $this->assertSame($targetFloor, $result->getFloor());
+    }
+
+    #[Test]
     public function convertMapLocationToFacadeMapLocation_givenNoFloorUnions_returnsThePointUnchanged(): void
     {
         // Arrange

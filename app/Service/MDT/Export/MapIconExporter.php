@@ -8,6 +8,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\MapIcon;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\MDT\Export\Traits\ConvertsHtmlToMdtComment;
+use App\Service\MDT\FacadeFloorHint;
 use Illuminate\Support\Collection;
 
 class MapIconExporter implements MDTObjectExporterInterface
@@ -16,6 +17,7 @@ class MapIconExporter implements MDTObjectExporterInterface
 
     public function __construct(
         private readonly CoordinatesServiceInterface $coordinatesService,
+        private readonly FacadeFloorHint             $facadeFloorHint,
     ) {
     }
 
@@ -48,6 +50,7 @@ class MapIconExporter implements MDTObjectExporterInterface
                     4 => true,
                     5 => $this->convertHtmlToMdtComment($mapIcon->comment ?? __($mapIcon->mapIconType?->name) ?? ''), // @phpstan-ignore nullsafe.neverNull, nullCoalesce.expr
                 ],
+                ...$this->facadeFloorHint->export($dungeonRoute->getMappingVersionOrFail(), $mapIcon->floor, [$latLng]),
             ];
         }
 

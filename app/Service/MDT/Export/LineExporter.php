@@ -8,12 +8,14 @@ use App\Models\Brushline;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Path;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\MDT\FacadeFloorHint;
 use Illuminate\Support\Collection;
 
 class LineExporter implements MDTObjectExporterInterface
 {
     public function __construct(
         private readonly CoordinatesServiceInterface $coordinatesService,
+        private readonly FacadeFloorHint             $facadeFloorHint,
     ) {
     }
 
@@ -56,6 +58,7 @@ class LineExporter implements MDTObjectExporterInterface
                 $mdtLine['d'][7] = true;
             }
 
+            $exportedLatLngs        = [];
             $vertexIndex            = 1;
             $verticesLatLngs        = $polyline->getDecodedLatLngs($line->floor);
             $previousMdtCoordinates = null;
@@ -71,7 +74,8 @@ class LineExporter implements MDTObjectExporterInterface
                     $mdtLine['d'][3] = $vertexLatLng->getFloor()->mdt_sub_level ?? $vertexLatLng->getFloor()?->index;
                 }
 
-                $mdtCoordinates = Conversion::convertLatLngToMDTCoordinateString($vertexLatLng);
+                $exportedLatLngs[] = $vertexLatLng;
+                $mdtCoordinates    = Conversion::convertLatLngToMDTCoordinateString($vertexLatLng);
 
                 if ($previousMdtCoordinates !== null) {
                     // We must do A -> B, B -> C, C -> D. I don't know why he wants the previous coordinates too, but alas that's how it works
@@ -84,7 +88,10 @@ class LineExporter implements MDTObjectExporterInterface
                 $previousMdtCoordinates = $mdtCoordinates;
             }
 
-            $objects[] = $mdtLine;
+            $objects[] = [
+                ...$mdtLine,
+                ...$this->facadeFloorHint->export($dungeonRoute->getMappingVersionOrFail(), $line->floor, $exportedLatLngs),
+            ];
         }
 
         return $objects;
