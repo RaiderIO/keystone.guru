@@ -216,7 +216,7 @@ return [
             'read_only_mode_enabled'   => 'Le site est en mode lecture seule, votre compte Battle.net n\'a donc pas été lié. Veuillez réessayer plus tard.',
             'scope_missing'            => 'Battle.net n\'a pas donné l\'autorisation de lire vos personnages World of Warcraft. Rien n\'a changé. Veuillez réessayer en laissant cochée l\'autorisation concernant le profil World of Warcraft.',
             'needs_relog'              => 'Battle.net a refusé de fournir la liste de vos personnages. Rien n\'a changé. Déconnectez-vous du site de Battle.net, reconnectez-vous, puis réessayez.',
-            'region_failed'            => 'Battle.net n\'a pas pu fournir la liste de vos personnages pour : :regions. Rien n\'a changé. Veuillez réessayer plus tard.',
+            'region_failed'            => 'Battle.net n\'a pas pu fournir la liste de vos personnages dans les régions suivantes : :regions. Rien n\'a changé. Veuillez réessayer plus tard.',
             'characters_skipped'       => 'Certains de vos personnages n\'ont pas pu être lus et n\'ont donc été ni ajoutés ni mis à jour.',
             'characters_unreadable'    => 'Battle.net a renvoyé vos personnages, mais aucun n\'a pu être lu. Rien n\'a changé. Veuillez réessayer plus tard.',
             'battlenet_error_occurred' => 'Une erreur s\'est produite du côté de Battle.net. Rien n\'a changé. Veuillez réessayer plus tard.',

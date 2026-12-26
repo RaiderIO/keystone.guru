@@ -38,7 +38,7 @@ return [
         'account_delete_consequence_teams_new_admin'       => '%s будет назначен администратором этой команды.',
         'account_delete_consequence_teams_team_deleted'    => 'Эта команда будет удалена (вы единственный пользователь в этой команде).',
         'account_delete_consequence_patreon'               => 'Связь между Patreon и Keystone.guru будет прервана. Вы больше не будете получать бонусы Patreon.',
-        'account_delete_consequence_battlenet'             => '{0} Ваш аккаунт Battle.net будет отвязан.|{1} Ваш аккаунт Battle.net будет отвязан, и :count сохраненный персонаж будет удален.|[2,*] Ваш аккаунт Battle.net будет отвязан, а сохраненные персонажи будут удалены: :count.',
+        'account_delete_consequence_battlenet'             => '{0} Ваш аккаунт Battle.net будет отвязан.|{1} Ваш аккаунт Battle.net будет отвязан, и :count сохраненный персонаж будет удален.|[2,*] Ваш аккаунт Battle.net будет отвязан. Будет удалено сохраненных персонажей: :count.',
         'account_delete_consequence_reports'               => 'Жалобы',
         'account_delete_consequence_reports_unresolved'    => 'Ваши неразрешенные жалобы (%s) будут удалены.',
         'account_delete_warning'                           => 'Ваша учетная запись будет удалена без возможности восстановления. Пути назад нет  .',
