@@ -14,6 +14,7 @@ use App\Models\Season;
 use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
+use App\Service\Season\SeasonServiceInterface;
 use Dom\Element;
 use Dom\HTMLDocument;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -186,23 +187,73 @@ final class DungeonRouteEditSettingsSelectorsTest extends PublicTestCase
         ];
     }
 
+    /**
+     * @param list<int> $storedAffixGroupIds
+     * @param list<int> $expectedAffixGroupIds
+     */
     #[Test]
-    public function edit_givenRouteWithoutSeason_leavesTheAffixGroupsToItsDungeon(): void
+    #[DataProvider('storedAffixGroupsDataProvider')]
+    public function edit_givenStoredAffixGroups_offersThemWithTheRestOfTheirSeason(?int $seasonId, bool $teeming, array $storedAffixGroupIds, array $expectedAffixGroupIds): void
     {
         // Arrange
-        $dungeonRoute = $this->createRouteForSettings(['season_id' => null]);
+        $dungeonRoute = $this->createRouteForSettings(['season_id' => $seasonId, 'teeming' => $teeming]);
+        foreach ($storedAffixGroupIds as $affixGroupId) {
+            DungeonRouteAffixGroup::create(['dungeon_route_id' => $dungeonRoute->id, 'affix_group_id' => $affixGroupId]);
+        }
 
         try {
             // Act
             $content = $this->getEditPage($dungeonRoute);
 
             // Assert
+            $this->assertSame($expectedAffixGroupIds, $this->findOfferedAffixGroupIds($content));
             $affixOptions = $this->findInlineOptions($content, 'common/group/affixes');
-            $this->assertNull($affixOptions['routeAffixGroups']);
+            $this->assertSame($expectedAffixGroupIds, array_column($affixOptions['routeAffixGroups'], 'id'));
+            $this->assertSame($storedAffixGroupIds, $affixOptions['defaultSelected']);
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{0: int|null, 1: bool, 2: list<int>, 3: list<int>}> Season id of the route, whether it
+     *                                                                                has teeming, its affix groups, and
+     *                                                                                the ones offered.
+     */
+    public static function storedAffixGroupsDataProvider(): array
+    {
+        $bfaS1WithoutTeeming = [1, 2, 4, 5, 7, 8, 9, 10, 12];
+
+        return [
+            'no season'                           => [null, false, [1, 2], $bfaS1WithoutTeeming],
+            'season none of them is of'           => [Season::SEASON_DF_S2, false, [1, 2], $bfaS1WithoutTeeming],
+            'most of one season'                  => [null, false, [1, 2, 109], [...$bfaS1WithoutTeeming, 109]],
+            'as many of two seasons'              => [null, false, [1, 109], [1, ...range(109, 118)]],
+            'most of another season than its own' => [Season::SEASON_DF_S2, false, [1, 2, 109], [1, 2, ...range(109, 118)]],
+            'teeming in a season without it'      => [Season::SEASON_DF_S2, true, [109], range(109, 118)],
+            'teeming group without teeming'       => [Season::SEASON_BFA_S1, false, [3], [1, 2, 3, 4, 5, 7, 8, 9, 10, 12]],
+        ];
+    }
+
+    #[Test]
+    public function edit_givenRouteWithoutSeasonAndAffixGroups_offersThoseOfTheDungeonsNewestSeason(): void
+    {
+        // Arrange
+        $dungeonRoute = $this->createRouteForSettings(['season_id' => null]);
+
+        try {
+            $seasonService = app(SeasonServiceInterface::class);
+            $newestSeason  = $seasonService->getUpcomingSeasonForDungeon($dungeonRoute->dungeon)
+                ?? $seasonService->getMostRecentSeasonForDungeon($dungeonRoute->dungeon)
+                ?? $this->fail('The dungeon has no season');
+
+            // Act
+            $content = $this->getEditPage($dungeonRoute);
+
+            // Assert
+            $this->assertSame($newestSeason->affixGroups->pluck('id')->all(), $this->findOfferedAffixGroupIds($content));
+            $this->assertSame([], $this->findInlineOptions($content, 'common/group/affixes')['defaultSelected']);
             $this->assertNull($this->findInlineOptions($content, 'common/forms/createroute')['routeSeason']);
-            $currentIds = array_column($affixOptions['currentSeason']['affix_groups'], 'id');
-            $this->assertNotEmpty($currentIds);
-            $this->assertSame([], array_diff($currentIds, $this->findOfferedAffixGroupIds($content)));
         } finally {
             $dungeonRoute->delete();
         }

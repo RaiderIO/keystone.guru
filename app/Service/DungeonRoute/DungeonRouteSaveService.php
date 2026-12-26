@@ -2,7 +2,6 @@
 
 namespace App\Service\DungeonRoute;
 
-use App\Models\Affix;
 use App\Models\CharacterClass;
 use App\Models\CharacterClassSpecialization;
 use App\Models\CharacterRace;
@@ -453,9 +452,11 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             return;
         }
 
+        $affixGroups = $activeSeason === null ? null : $dungeonRoute->getSelectableAffixGroups($activeSeason);
+
         $dungeonRoute->affixgroups()->delete();
 
-        if ($activeSeason === null) {
+        if ($affixGroups === null) {
             return;
         }
 
@@ -463,7 +464,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             $value = (int)$value;
 
             // Use the already-loaded collection to avoid N+1
-            $affixGroup = $activeSeason->affixGroups->firstWhere('id', $value);
+            $affixGroup = $affixGroups->firstWhere('id', $value);
 
             if ($affixGroup === null) {
                 // Attempted to assign an affix that the dungeon cannot have - abort it
@@ -476,11 +477,6 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             // if (!AffixGroup::where('id', $value)->where('expansion_id', $dungeonRoute->dungeon->expansion_id)->exists()) {
             //     continue;
             // }
-
-            // Do not add affixes that do not belong to our Teeming selection
-            if ($affixGroup->id > 0 && $dungeonRoute->teeming != $affixGroup->hasAffix(Affix::AFFIX_TEEMING)) {
-                continue;
-            }
 
             DungeonRouteAffixGroup::create([
                 'dungeon_route_id' => $dungeonRoute->id,
@@ -595,8 +591,8 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
     }
 
     /**
-     * The season whose affix groups the route may have: its own, or the dungeon's newest for a route that has none yet
-     * or that this save moves to another dungeon.
+     * The season whose affix groups the route may have: that of the route, or the dungeon's newest for a route that has
+     * neither a season nor affix groups, or that this save moves to another dungeon.
      */
     private function resolveSeasonForEdit(DungeonRoute $dungeonRoute, Dungeon $dungeon): ?Season
     {
