@@ -163,6 +163,19 @@ describe('KillZoneMapObjectGroup massSave', () => {
         expect(ajaxCalls[0].data.killzones).toEqual([{id: 2, index: 1, color: '#ff0000'}]);
     });
 
+    it('onObjectDeleted_givenLaterPullsWithTheSameIndex_numbersThemInTheOrderOfTheirIds', () => {
+        // Arrange - the pull with the highest id reached this client first
+        const deleted = buildKillZone(1, 1);
+        const pulls = [buildKillZone(9, 2), buildKillZone(5, 2), buildKillZone(7, 2)];
+        const group = buildGroup([deleted, ...pulls]);
+
+        // Act
+        completeDelete(group, deleted);
+
+        // Assert
+        expect(pulls.map(pull => [pull.id, pull.index])).toEqual([[9, 3], [5, 1], [7, 2]]);
+    });
+
     it('onObjectDeleted_givenPullsMassDeletedOutOfIndexOrder_savesNone', () => {
         // Arrange
         const first = buildKillZone(1, 1);
