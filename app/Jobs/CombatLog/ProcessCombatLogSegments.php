@@ -12,6 +12,7 @@ use App\Service\CombatLog\CombatLogParsingCriteriaServiceInterface;
 use App\Service\CombatLog\CombatLogPollingHealthServiceInterface;
 use App\Service\CombatLog\Dtos\CombatLogParsingCriterionCheck;
 use App\Service\CombatLog\Dtos\CombatLogRunContextInterface;
+use App\Service\CombatLog\Dtos\CombatLogSeasonRunContext;
 use App\Service\CombatLog\Enums\CombatLogPollingFailureReason;
 use App\Service\CombatLog\Exceptions\CombatLogParseException;
 use App\Service\CombatLog\Exceptions\CombatLogSegmentDownloadFailedException;
@@ -196,8 +197,9 @@ class ProcessCombatLogSegments implements ShouldBeUnique, ShouldQueue
                 }
             }
 
+            $runContext = $this->runContext === null ? null : new CombatLogSeasonRunContext($this->runContext, $this->season->id);
             foreach ($tempFiles as $tempFile) {
-                $extractionService->extractData($tempFile, runContext: $this->runContext);
+                $extractionService->extractData($tempFile, runContext: $runContext);
             }
 
             $result = true;

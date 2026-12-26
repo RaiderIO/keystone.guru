@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\Season;
+use App\Models\SeasonDungeon;
 use App\Repositories\Interfaces\SeasonRepositoryInterface;
 use App\Service\Cache\Traits\RemembersToFile;
 use App\Service\Expansion\ExpansionService;
@@ -276,6 +277,34 @@ class SeasonService implements SeasonServiceInterface
         return $this->activeSeasonForDungeonCache[sprintf('%d-%s', $dungeon->id, $region->key)] ??= $this->getUpcomingSeasonForDungeon($dungeon) ??
             $this->getMostRecentSeasonForDungeon($dungeon) ??
             $this->getCurrentSeason($region, $dungeon->expansion);
+    }
+
+    public function getSeasonForDungeonAt(Dungeon $dungeon, Carbon $date, GameServerRegion $region): ?Season
+    {
+        $season = $this->getLatestStartedSeasonForDungeon($dungeon, $date, $region);
+        if ($season === null) {
+            return null;
+        }
+
+        $seasonEnd = $this->getSeasonEnd($season, $region);
+
+        return $seasonEnd === null || $date->lessThan($seasonEnd) ? $season : null;
+    }
+
+    public function getLatestStartedSeasonForDungeon(Dungeon $dungeon, Carbon $date, GameServerRegion $region): ?Season
+    {
+        $seasonIds = array_fill_keys(
+            SeasonDungeon::query()->where('dungeon_id', $dungeon->id)->pluck('season_id')->all(),
+            true,
+        );
+
+        /** @var Season|null $season */
+        $season = $this->getAllSeasons()
+            ->filter(static fn(Season $season): bool => isset($seasonIds[$season->id]) && $season->start($region)->lessThanOrEqualTo($date))
+            ->sortBy(static fn(Season $season): int => $season->start($region)->getTimestamp())
+            ->last();
+
+        return $season;
     }
 
     public function getSeasonFromShortString(?string $season): ?Season

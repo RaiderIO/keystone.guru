@@ -9,12 +9,16 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcEnemyForces;
 use App\Models\Npc\NpcWorthMetric;
+use App\Models\Season;
 use App\Repositories\Interfaces\Npc\NpcWorthMetricRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Npc\Dtos\NpcWorthScore;
 use App\Service\Npc\Logging\NpcWorthScoreServiceLoggingInterface;
 use App\Service\Npc\NpcWorthScoreService;
 use App\Service\Npc\NpcWorthScoreServiceInterface;
+use App\Service\Season\SeasonService;
+use App\Service\Season\SeasonServiceInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -39,6 +43,8 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
 
     private MappingVersion $olderMappingVersion;
 
+    private Season $season;
+
     /** @var list<int> */
     private array $npcIds = [];
 
@@ -57,8 +63,9 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
             ->where('active', true)
             ->has('mappingVersions', '>', 1)
             ->get()
-            ->first(static fn(Dungeon $dungeon) => $dungeon->getCurrentMappingVersionOrDefault(null) !== null);
-        $this->assertNotNull($dungeon, 'The seeded test database holds no active dungeon with two mapping versions');
+            ->first(static fn(Dungeon $dungeon) => $dungeon->getCurrentMappingVersionOrDefault(null) !== null
+                && app(NpcWorthScoreServiceInterface::class)->getSeasonForDungeon($dungeon) !== null);
+        $this->assertNotNull($dungeon, 'The seeded test database holds no active dungeon of a season with two mapping versions');
         $mappingVersion = $dungeon->getCurrentMappingVersionOrDefault(null);
         $this->assertNotNull($mappingVersion);
         $olderMappingVersion = $dungeon->mappingVersions()->whereKeyNot($mappingVersion->id)->first();
@@ -66,6 +73,9 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
         $this->dungeon             = $dungeon;
         $this->mappingVersion      = $mappingVersion;
         $this->olderMappingVersion = $olderMappingVersion;
+        $season                    = app(NpcWorthScoreServiceInterface::class)->getSeasonForDungeon($dungeon);
+        $this->assertNotNull($season);
+        $this->season = $season;
     }
 
     #[\Override]
@@ -147,6 +157,74 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function getScoresForDungeon_givenMetricsOfAnotherSeason_returnsOnlyThoseOfTheDungeonsSeason(): void
+    {
+        // Arrange
+        $npc      = $this->createScoredNpc(20, [3]);
+        $otherNpc = $this->createScoredNpc(10, [3], ['season_id' => $this->getOtherSeasonId()]);
+
+        // Act
+        $scores = $this->getOwnScores(app(NpcWorthScoreServiceInterface::class)->getScoresForDungeon($this->dungeon));
+
+        // Assert
+        $this->assertSame([$npc->id], array_keys($scores));
+        $this->assertSame($this->season->id, $scores[$npc->id]->metric->season?->id);
+        $this->assertArrayNotHasKey($otherNpc->id, $scores);
+    }
+
+    #[Test]
+    public function getScoresForDungeon_givenTheDungeonInAnUpcomingSeason_keepsReadingTheStartedSeason(): void
+    {
+        // Arrange
+        $npc            = $this->createScoredNpc(20, [3]);
+        $upcomingSeason = Season::create([
+            'expansion_id'            => $this->season->expansion_id,
+            'index'                   => 997,
+            'start'                   => Carbon::now()->addMonths(2)->toDateTimeString(),
+            'active'                  => false,
+            'presets'                 => 0,
+            'affix_group_count'       => 4,
+            'start_affix_group_index' => 0,
+            'key_level_min'           => 2,
+            'key_level_max'           => 30,
+        ]);
+
+        try {
+            $upcomingSeason->seasonDungeons()->create(['dungeon_id' => $this->dungeon->id]);
+            // setUp() resolved the season through the shared SeasonService, which remembers it per dungeon
+            $service = $this->createService(app(CacheServiceInterface::class), $this->app->build(SeasonService::class));
+
+            // Act
+            $scores = $this->getOwnScores($service->getScoresForDungeon($this->dungeon));
+
+            // Assert
+            $this->assertSame([$npc->id], array_keys($scores));
+            $this->assertSame($this->season->id, $scores[$npc->id]->metric->season?->id);
+        } finally {
+            $upcomingSeason->seasonDungeons()->delete();
+            $upcomingSeason->delete();
+        }
+    }
+
+    #[Test]
+    public function getScoresForNpc_givenOnlyMetricsOfAnotherSeason_scoresNoDungeon(): void
+    {
+        // Arrange
+        $metric = NpcWorthMetric::factory()->make(['season_id' => $this->getOtherSeasonId(), 'dungeon_id' => $this->dungeon->id]);
+        $metric->setRelation('dungeon', $this->dungeon);
+        $repository = $this->createMock(NpcWorthMetricRepositoryInterface::class);
+        $repository->method('getForNpc')->willReturn(collect([$metric]));
+        $repository->expects($this->never())->method('getForDungeon');
+        $service = new NpcWorthScoreService($repository, app(CacheServiceInterface::class), app(SeasonServiceInterface::class), app(NpcWorthScoreServiceLoggingInterface::class));
+
+        // Act
+        $scores = $service->getScoresForNpc(new Npc(['id' => $metric->npc_id]));
+
+        // Assert
+        $this->assertCount(0, $scores);
+    }
+
+    #[Test]
     public function getScoresForDungeon_givenAnOlderMappingVersion_usesItsEnemyForces(): void
     {
         // Arrange
@@ -163,14 +241,14 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
     }
 
     #[Test]
-    public function getMapContextScores_givenAMappingVersion_cachesItsScoresPerDungeonAndMappingVersion(): void
+    public function getMapContextScores_givenAMappingVersion_cachesItsScoresPerDungeonSeasonAndMappingVersion(): void
     {
         // Arrange
         $npc          = $this->createScoredNpc(20, [3], [], $this->olderMappingVersion);
         $cacheService = $this->createMock(CacheServiceInterface::class);
         $cacheService->expects($this->once())
             ->method('rememberInHash')
-            ->with(sprintf('npc_worth_scores_%d', $this->dungeon->id), (string)$this->olderMappingVersion->id)
+            ->with(sprintf('npc_worth_scores_%d', $this->dungeon->id), sprintf('%d-%d', $this->season->id, $this->olderMappingVersion->id))
             ->willReturnCallback(static fn(string $hashKey, string $field, \Closure $value) => $value());
         $service = $this->createService($cacheService);
 
@@ -179,6 +257,31 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
 
         // Assert
         $this->assertNotNull($mapContextScores[$npc->id][0]['score'] ?? null);
+    }
+
+    #[Test]
+    public function getMapContextScores_givenTheNextSeasonStartedSinceTheyWereCached_returnsTheNewSeasonsScores(): void
+    {
+        // Arrange
+        $npc          = $this->createScoredNpc(20, [3]);
+        $otherSeason  = Season::query()->findOrFail($this->getOtherSeasonId());
+        $cached       = [];
+        $cacheService = $this->createStub(CacheServiceInterface::class);
+        $cacheService->method('rememberInHash')
+            ->willReturnCallback(static function (string $hashKey, string $field, \Closure $value) use (&$cached) {
+                return $cached[$hashKey][$field] ??= $value();
+            });
+        $seasonService = $this->createStub(SeasonServiceInterface::class);
+        $seasonService->method('getLatestStartedSeasonForDungeon')->willReturnOnConsecutiveCalls($this->season, $otherSeason);
+        $service = $this->createService($cacheService, $seasonService);
+
+        // Act
+        $scoresBefore = $service->getMapContextScores($this->dungeon, $this->mappingVersion);
+        $scoresAfter  = $service->getMapContextScores($this->dungeon, $this->mappingVersion);
+
+        // Assert
+        $this->assertArrayHasKey($npc->id, $scoresBefore);
+        $this->assertArrayNotHasKey($npc->id, $scoresAfter);
     }
 
     #[Test]
@@ -192,7 +295,7 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
             ->willReturnCallback(static fn(string $hashKey, string $field, \Closure $value) => $value());
         $log = $this->createMock(NpcWorthScoreServiceLoggingInterface::class);
         $log->expects($this->once())->method('getMapContextScoresFailed');
-        $service = new NpcWorthScoreService($repository, $cacheService, $log);
+        $service = new NpcWorthScoreService($repository, $cacheService, app(SeasonServiceInterface::class), $log);
 
         // Act
         $mapContextScores = $service->getMapContextScores($this->dungeon, $this->mappingVersion);
@@ -278,6 +381,7 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
         }
 
         NpcWorthMetric::factory()->create(array_merge([
+            'season_id'           => $this->season->id,
             'dungeon_id'          => $this->dungeon->id,
             'npc_id'              => $npc->id,
             'key_level_min'       => self::KEY_LEVEL_MIN,
@@ -298,11 +402,17 @@ final class NpcWorthScoreServiceTest extends PublicTestCase
         return $npc;
     }
 
-    private function createService(CacheServiceInterface $cacheService): NpcWorthScoreService
+    private function getOtherSeasonId(): int
+    {
+        return $this->season->id === Season::SEASON_TWW_S3 ? Season::SEASON_TWW_S2 : Season::SEASON_TWW_S3;
+    }
+
+    private function createService(CacheServiceInterface $cacheService, ?SeasonServiceInterface $seasonService = null): NpcWorthScoreService
     {
         return new NpcWorthScoreService(
             app(NpcWorthMetricRepositoryInterface::class),
             $cacheService,
+            $seasonService ?? app(SeasonServiceInterface::class),
             app(NpcWorthScoreServiceLoggingInterface::class),
         );
     }
