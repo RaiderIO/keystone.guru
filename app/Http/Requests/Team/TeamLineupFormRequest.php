@@ -31,6 +31,8 @@ class TeamLineupFormRequest extends TeamManageAgreedRoutesFormRequest
             'slots.*.character_class_id'                => ['required', 'integer', Rule::exists(CharacterClass::class, 'id')],
             'slots.*.character_class_specialization_id' => ['required', 'integer', Rule::exists(CharacterClassSpecialization::class, 'id')],
             'slots.*.user_id'                           => ['nullable', 'integer'],
+            // What the moderator started from: a change somebody else made since is refused instead of overwritten
+            'version' => ['nullable', 'string'],
         ];
     }
 
@@ -67,5 +69,13 @@ class TeamLineupFormRequest extends TeamManageAgreedRoutesFormRequest
             (int)$slot['character_class_specialization_id'],
             isset($slot['user_id']) ? (int)$slot['user_id'] : null,
         ), $this->input('slots')));
+    }
+
+    /**
+     * @return string|null Null when the client did not tell
+     */
+    public function getVersion(): ?string
+    {
+        return $this->validated('version');
     }
 }

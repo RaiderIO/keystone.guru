@@ -18,9 +18,10 @@ class TeamLineupResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'    => $this->resource->id,
-            'name'  => $this->resource->name,
-            'slots' => $this->resource->slots->map(static fn(TeamLineupSlot $slot): array => [
+            'id'      => $this->resource->id,
+            'name'    => $this->resource->name,
+            'version' => $this->resource->getVersion(),
+            'slots'   => $this->resource->slots->map(static fn(TeamLineupSlot $slot): array => [
                 'position'                          => $slot->position,
                 'character_class_id'                => $slot->character_class_id,
                 'character_class_specialization_id' => $slot->character_class_specialization_id,

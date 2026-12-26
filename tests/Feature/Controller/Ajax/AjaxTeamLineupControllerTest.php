@@ -8,10 +8,13 @@ use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamLineupSlot;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
+use Dom\HTMLDocument;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Fixtures\Traits\CreatesTeam;
 use Tests\TestCases\AjaxPublicTestCase;
 
@@ -75,6 +78,37 @@ final class AjaxTeamLineupControllerTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    #[TestWith(['nothing', 200])]
+    #[TestWith(['name', 409])]
+    #[TestWith(['slot', 409])]
+    public function update_givenWhatAnotherModeratorChangedSinceTheDialogOpened_returnsConflictWhenAnythingDid(string $changed, int $status): void
+    {
+        // Arrange
+        $member = $this->createTeamUser($this->team, TeamUserRole::Member);
+        $lineup = $this->lineup($this->team);
+        $this->actAs(TeamUserRole::Moderator->value);
+        $version = $this->putJson($this->url($lineup), $this->body())->assertOk()->json('data.version');
+        $theirs  = match ($changed) {
+            'name'  => array_merge($this->body(), ['name' => 'Their name']),
+            'slot'  => $this->body(['user_id' => $member->id]),
+            default => $this->body(),
+        };
+        $this->putJson($this->url($lineup), $theirs)->assertOk();
+
+        // Act
+        $response = $this->putJson($this->url($lineup), array_merge($this->body(), ['name' => 'My name', 'version' => $version]));
+
+        // Assert
+        $response->assertStatus($status);
+        $lineup->refresh();
+        $this->assertSame($status === 200 ? 'My name' : $theirs['name'], $lineup->name);
+        $this->assertSame($changed === 'slot' ? $member->id : null, $lineup->slots->firstOrFail()->user_id);
+        if ($status === 409) {
+            $response->assertJsonPath('message', __('services.team.lineup.outdated'));
+        }
+    }
+
+    #[Test]
     #[DataProvider('manageProvider')]
     public function delete_givenActor_returnsExpectedStatus(string $actor, bool $allowed, int $deniedStatus): void
     {
@@ -88,6 +122,60 @@ final class AjaxTeamLineupControllerTest extends AjaxPublicTestCase
         // Assert
         $response->assertStatus($allowed ? 204 : $deniedStatus);
         $this->assertSame($allowed ? 0 : 1, $this->team->lineups()->count());
+    }
+
+    #[Test]
+    #[DataProvider('manageProvider')]
+    public function reorder_givenActor_returnsExpectedStatus(string $actor, bool $allowed, int $deniedStatus): void
+    {
+        // Arrange
+        $first  = $this->lineup($this->team);
+        $second = $this->lineup($this->team);
+        $this->actAs($actor);
+
+        // Act
+        $response = $this->putJson($this->orderUrl(), ['lineups' => [$second->id, $first->id]]);
+
+        // Assert
+        $response->assertStatus($allowed ? 204 : $deniedStatus);
+        $this->assertSame($allowed ? [2, 1] : [0, 0], [$first->fresh()?->position, $second->fresh()?->position]);
+    }
+
+    #[Test]
+    #[DataProvider('manageProvider')]
+    public function index_givenActor_returnsTheLineupsOrExpectedStatus(string $actor, bool $allowed, int $deniedStatus): void
+    {
+        // Arrange
+        $lineup = $this->lineup($this->team);
+        $lineup->update(['name' => '<b>Bold</b>']);
+        $this->lineup($this->createTeam());
+        $this->actAs($actor);
+
+        // Act
+        $response = $this->getJson($this->url());
+
+        // Assert
+        $response->assertStatus($allowed ? 200 : $deniedStatus);
+        $this->assertSame($allowed ? 1 : 0, substr_count((string)$response->getContent(), 'data-lineup='));
+        $this->assertSame($allowed, str_contains((string)$response->getContent(), '&lt;b&gt;Bold&lt;/b&gt;</h3>'));
+    }
+
+    #[Test]
+    public function index_givenAMemberWhoJustJoined_returnsThemNextToTheLineups(): void
+    {
+        // Arrange
+        $this->actAs(TeamUserRole::Moderator->value);
+        $this->getJson($this->url())->assertOk();
+        $member = $this->createTeamUser($this->team, TeamUserRole::Member);
+
+        // Act
+        $response = $this->getJson($this->url());
+
+        // Assert
+        $content = HTMLDocument::createFromString((string)$response->getContent(), LIBXML_NOERROR)->querySelector('.team_lineups_content');
+        $members = json_decode((string)$content?->getAttribute('data-members'), true);
+        $this->assertCount(2, $members);
+        $this->assertContains(['userId' => $member->id, 'name' => $member->name], $members);
     }
 
     /**
@@ -123,6 +211,44 @@ final class AjaxTeamLineupControllerTest extends AjaxPublicTestCase
             'character_class_specialization_id' => $this->tank->id,
             'user_id'                           => $member->id,
         ]]);
+    }
+
+    #[Test]
+    public function store_givenATeamWithAsManyLineupsAsItCanHave_returnsUnprocessableUntilOneIsDeleted(): void
+    {
+        // Arrange
+        $lineups = TeamLineup::factory()->count(TeamLineup::MAX_PER_TEAM)->create(['team_id' => $this->team->id]);
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        // Act
+        $refused = $this->postJson($this->url(), $this->body());
+        $count   = $this->team->lineups()->count();
+        $lineups->firstOrFail()->delete();
+        $accepted = $this->postJson($this->url(), $this->body());
+
+        // Assert
+        $refused->assertUnprocessable()
+            ->assertJsonPath('message', __('services.team.lineup.limit_reached', ['max' => TeamLineup::MAX_PER_TEAM]));
+        $this->assertSame(TeamLineup::MAX_PER_TEAM, $count);
+        $accepted->assertCreated();
+    }
+
+    #[Test]
+    public function reorder_givenMoreLineupsThanATeamCanHave_returnsUnprocessableWithoutLookingThemUp(): void
+    {
+        // Arrange
+        $this->actAs(TeamUserRole::Moderator->value);
+        DB::enableQueryLog();
+
+        // Act
+        $response = $this->putJson($this->orderUrl(), ['lineups' => range(1, TeamLineup::MAX_PER_TEAM + 1)]);
+
+        // Assert
+        $queries = array_column(DB::getQueryLog(), 'query');
+        DB::disableQueryLog();
+        $this->assertSame(['lineups'], array_keys($response->assertUnprocessable()->json('errors')));
+        $this->assertNotEmpty($queries);
+        $this->assertSame([], preg_grep('/`team_lineups`/', $queries));
     }
 
     #[Test]
@@ -185,6 +311,39 @@ final class AjaxTeamLineupControllerTest extends AjaxPublicTestCase
         ];
     }
 
+    #[Test]
+    public function reorder_givenALineupThatWasAddedInTheMeantime_returnsConflict(): void
+    {
+        // Arrange
+        $known = $this->lineup($this->team);
+        $this->lineup($this->team);
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        // Act
+        $response = $this->putJson($this->orderUrl(), ['lineups' => [$known->id]]);
+
+        // Assert
+        $response->assertConflict()->assertJsonPath('message', __('services.team.lineup.order_outdated'));
+    }
+
+    #[Test]
+    public function reorder_givenALineupOfAnotherTeam_returnsUnprocessable(): void
+    {
+        // Arrange
+        $lineup      = $this->lineup($this->team);
+        $otherLineup = $this->lineup($this->createTeam());
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        // Act
+        $response = $this->putJson($this->orderUrl(), ['lineups' => [$lineup->id, $otherLineup->id]]);
+
+        // Assert
+        $response->assertUnprocessable()->assertExactJson([
+            'message' => __('services.team.lineup.order_outdated'),
+            'errors'  => ['lineups.1' => [__('services.team.lineup.order_outdated')]],
+        ]);
+    }
+
     /**
      * @param array<string, mixed> $body
      * @param array<int, string>   $otherFields
@@ -198,6 +357,11 @@ final class AjaxTeamLineupControllerTest extends AjaxPublicTestCase
         $response->assertUnprocessable();
         $this->assertEqualsCanonicalizing([$field, ...$otherFields], array_keys($response->json('errors')));
         $this->assertSame(0, $this->team->lineups()->count());
+    }
+
+    private function orderUrl(): string
+    {
+        return route('ajax.team.lineup.reorder', ['team' => $this->team->public_key]);
     }
 
     private function lineup(Team $team): TeamLineup

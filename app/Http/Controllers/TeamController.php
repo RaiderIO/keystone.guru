@@ -21,6 +21,7 @@ use App\Models\Tags\TagCategory;
 use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
+use App\Service\Team\TeamLineupServiceInterface;
 use App\Service\Team\TeamOverviewServiceInterface;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -85,13 +86,15 @@ class TeamController extends Controller
         TeamEditFormRequest          $request,
         Team                         $team,
         TeamOverviewServiceInterface $teamOverviewService,
+        TeamLineupServiceInterface   $teamLineupService,
     ): View|RedirectResponse {
         if (($request->route()?->originalParameters()['team'] ?? '') !== $team->getRouteKey()) {
             return redirect(route('team.edit', ['team' => $team, ...$request->getOverviewChoice()->toArray()]), 301);
         }
 
         /** @var User $user */
-        $user = $request->user();
+        $user                      = $request->user();
+        $userCanManageAgreedRoutes = $user->can('manage-agreed-routes', $team);
 
         return view('team.edit', [
             'userHasAdFreeTeamMembersPatreonBenefit' => $user->hasPatreonBenefit(PatreonBenefit::AD_FREE_TEAM_MEMBERS),
@@ -100,7 +103,8 @@ class TeamController extends Controller
             'userIsModerator'                        => $team->isUserModerator($user) || $user->hasRole(Role::ROLE_ADMIN),
             'userCanAddRoute'                        => $team->canAddRoute($user),
             'userCanRemoveOwnRoute'                  => $team->canRemoveOwnRoute($user),
-            'userCanManageAgreedRoutes'              => $user->can('manage-agreed-routes', $team),
+            'userCanManageAgreedRoutes'              => $userCanManageAgreedRoutes,
+            'lineups'                                => $userCanManageAgreedRoutes ? $teamLineupService->getLineupsWithAgreedRouteCounts($team) : null,
             'team'                                   => $team,
             'teamOverview'                           => $teamOverviewService->getOverview(
                 $team,

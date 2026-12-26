@@ -980,6 +980,8 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::delete('/member/{user}/adfree', [AjaxTeamController::class, 'removeAdFreeGiveaway']);
                 Route::get('/overview', [AjaxTeamOverviewController::class, 'view'])->name('ajax.team.overview');
                 // Lineups and the routes the team agreed on
+                Route::get('/lineup', [AjaxTeamLineupController::class, 'index'])->name('ajax.team.lineup.list');
+                Route::put('/lineup/order', [AjaxTeamLineupController::class, 'reorder'])->name('ajax.team.lineup.reorder');
                 Route::post('/lineup', [AjaxTeamLineupController::class, 'store'])->name('ajax.team.lineup.create');
                 Route::put('/lineup/{lineup}', [AjaxTeamLineupController::class, 'update'])->scopeBindings()->name('ajax.team.lineup.update');
                 Route::delete('/lineup/{lineup}', [AjaxTeamLineupController::class, 'delete'])->scopeBindings()->name('ajax.team.lineup.delete');
