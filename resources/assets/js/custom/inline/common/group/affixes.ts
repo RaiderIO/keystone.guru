@@ -62,7 +62,7 @@ export class CommonGroupAffixes extends InlineCode {
         let selectedDungeonId = parseInt($(`${this.options.dungeonSelector}`).val() as string);
         let expansionKeyOfDungeonAtRelease = this.options.dungeonExpansions[selectedDungeonId];
 
-        // Don't mess with it if it's not working for whatever reason
+        // A raid has no entry. It has no affixes either, so the form hides this list
         if (typeof expansionKeyOfDungeonAtRelease !== 'undefined' && expansionKeyOfDungeonAtRelease.length > 0) {
             let initialize = false;
             // Hide everything
@@ -117,8 +117,6 @@ export class CommonGroupAffixes extends InlineCode {
             $(this.options.presetsSelector).hide().filter(`.${this.currentSelectionExpansionKey}`).show();
 
             this._applyAffixRowSelection();
-        } else {
-            console.warn(`Could not find expansionKey`, expansionKeyOfDungeonAtRelease);
         }
     }
 

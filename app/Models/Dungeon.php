@@ -384,6 +384,15 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
         return $this->hasMany(SeasonDungeon::class);
     }
 
+    /**
+     * Only a dungeon that is or was part of a Mythic+ season has key levels and affixes. Raids, and dungeons that are
+     * only on the site for completeness, never were.
+     */
+    public function hasBeenInSeason(): bool
+    {
+        return $this->seasonDungeons()->exists();
+    }
+
     /** @return BelongsToMany<Npc, $this> */
     public function npcs(): BelongsToMany
     {

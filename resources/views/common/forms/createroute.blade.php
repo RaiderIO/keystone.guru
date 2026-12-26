@@ -9,11 +9,13 @@ use App\Models\Laratrust\Role;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\Season;
 use App\Rules\VanityKeyRule;
+use Illuminate\Support\Collection;
 
 /**
  * @var DungeonRoute|null $dungeonroute
  * @var Season            $currentSeason
  * @var Season|null       $nextSeason
+ * @var Collection<int, int> $seasonDungeonIds The dungeons that have key levels and affixes.
  * @var int               $routeKeyLevelFrom
  * @var int               $routeKeyLevelTo
  * @var GameVersion       $currentUserGameVersion
@@ -30,6 +32,7 @@ $dungeonroute    ??= null;
 $dungeonSelectId = sprintf('%sdungeon_id_select', $idPrefix);
 $collapseId      = sprintf('%sadvanced_collapse', $idPrefix);
 $routeSeason     = $dungeonroute?->getSeasonWithAffixGroups();
+$seasonFieldsId  = sprintf('%sseason_fields', $idPrefix);
 ?>
 
 @include('common.general.inline', ['path' => 'common/forms/createroute', 'options' => [
@@ -37,6 +40,8 @@ $routeSeason     = $dungeonroute?->getSeasonWithAffixGroups();
     'dungeonSelector' => sprintf('#%s', $dungeonSelectId),
     'currentSeason' => $currentSeason,
     'nextSeason' => $nextSeason,
+    'seasonDungeonIds' => $seasonDungeonIds,
+    'seasonFieldsSelector' => sprintf('#%s', $seasonFieldsId),
     'routeSeason' => $routeSeason?->only(['key_level_min', 'key_level_max']),
     'keyLevelMinDefault' => config('keystoneguru.keystone.levels.default_min'),
     'keyLevelMaxDefault' => config('keystoneguru.keystone.levels.default_max'),
@@ -107,25 +112,27 @@ $routeSeason     = $dungeonroute?->getSeasonWithAffixGroups();
         </div>
     @endif
 
-    @if($currentUserGameVersion->has_seasons)
-        <div class="mb-3">
-            <label for="{{ $idPrefix }}dungeon_route_level">
-                {{ __('view_common.forms.createroute.key_levels') }}
-                <i class="fas fa-info-circle" data-bs-toggle="tooltip"
-                   title="{{ __('view_common.forms.createroute.key_levels_title') }}"></i>
-            </label>
-            {{ html()->text('dungeon_route_level', isset($dungeonroute) ? sprintf('%d;%d', $dungeonroute->level_min, $dungeonroute->level_max) ?? '' : sprintf('%d;%d', $routeKeyLevelFrom, $routeKeyLevelTo))->id(sprintf('%sdungeon_route_level', $idPrefix))->class('form-control')->style('display: none;') }}
-        </div>
+    @if($currentUserGameVersion->has_seasons && ($dungeonroute === null || $seasonDungeonIds->contains($dungeonroute->dungeon_id)))
+        <div id="{{ $seasonFieldsId }}">
+            <div class="mb-3">
+                <label for="{{ $idPrefix }}dungeon_route_level">
+                    {{ __('view_common.forms.createroute.key_levels') }}
+                    <i class="fas fa-info-circle" data-bs-toggle="tooltip"
+                       title="{{ __('view_common.forms.createroute.key_levels_title') }}"></i>
+                </label>
+                {{ html()->text('dungeon_route_level', isset($dungeonroute) ? sprintf('%d;%d', $dungeonroute->level_min, $dungeonroute->level_max) ?? '' : sprintf('%d;%d', $routeKeyLevelFrom, $routeKeyLevelTo))->id(sprintf('%sdungeon_route_level', $idPrefix))->class('form-control')->style('display: none;') }}
+            </div>
 
-        <p>{{ __('view_common.forms.createroute.affixes') }} <span class="form-required">*</span></p>
-        @include('common.group.affixes', [
-            'id'               => sprintf('%sroute_select_affixes', $idPrefix),
-            'inputName'        => 'route_select_affixes',
-            'seasonalIndexId'  => sprintf('%sseasonal_index', $idPrefix),
-            'dungeonroute'     => $dungeonroute ?? null,
-            'dungeonSelector'  => sprintf('#%s', $dungeonSelectId),
-            'defaultSelected'  => $defaultSelectedAffixes,
-            ])
+            <p>{{ __('view_common.forms.createroute.affixes') }} <span class="form-required">*</span></p>
+            @include('common.group.affixes', [
+                'id'               => sprintf('%sroute_select_affixes', $idPrefix),
+                'inputName'        => 'route_select_affixes',
+                'seasonalIndexId'  => sprintf('%sseasonal_index', $idPrefix),
+                'dungeonroute'     => $dungeonroute ?? null,
+                'dungeonSelector'  => sprintf('#%s', $dungeonSelectId),
+                'defaultSelected'  => $defaultSelectedAffixes,
+                ])
+        </div>
     @endif
 
     @if(isset($dungeonroute))

@@ -3,6 +3,7 @@
 namespace App\Http\View\Composers;
 
 use App\Models\Season;
+use App\Repositories\Interfaces\SeasonDungeonRepositoryInterface;
 use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\View\RequestViewContextInterface;
@@ -13,9 +14,10 @@ use Illuminate\View\View;
 readonly class CreateRouteFormComposer implements ViewComposerInterface
 {
     public function __construct(
-        private ViewServiceInterface        $viewService,
-        private RequestViewContextInterface $requestViewContext,
-        private DungeonServiceInterface     $dungeonService,
+        private ViewServiceInterface             $viewService,
+        private RequestViewContextInterface      $requestViewContext,
+        private DungeonServiceInterface          $dungeonService,
+        private SeasonDungeonRepositoryInterface $seasonDungeonRepository,
     ) {
     }
 
@@ -45,6 +47,7 @@ readonly class CreateRouteFormComposer implements ViewComposerInterface
             ])
             ->makeVisible(['seasonDungeons']);
 
+        $view->with('seasonDungeonIds', $this->seasonDungeonRepository->getDungeonIds());
         $view->with('routeKeyLevelFrom', $currentSeason->key_level_min);
         $view->with('routeKeyLevelTo', $currentSeason->key_level_max);
         $view->with('currentSeason', $seasonLoader($currentSeason));

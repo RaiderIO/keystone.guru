@@ -124,6 +124,24 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
         expect(mapContext.setDescription).toHaveBeenCalledWith(description);
     });
 
+    test.each([
+        ['ARouteWithKeyLevels', true, [[10]], [[15]]],
+        ['ARouteWithoutKeyLevels', false, [], []],
+    ])('_saveRouteSettings_given%s_updatesTheMapAfterTheSave', (label, hasKeyLevels, expectedMin, expectedMax) => {
+        // Arrange
+        if (!hasKeyLevels) {
+            document.getElementById(`${SETTINGS}dungeon_route_level`).remove();
+        }
+
+        // Act
+        saveWithResponse({public_key: 'abc1234', title: 'Title', description: 'New description'});
+
+        // Assert
+        expect(mapContext.setLevelMin.mock.calls).toEqual(expectedMin);
+        expect(mapContext.setLevelMax.mock.calls).toEqual(expectedMax);
+        expect(mapContext.setDescription).toHaveBeenCalledExactlyOnceWith('New description');
+    });
+
     test('_saveRouteSettings_givenACreateRouteModalBeforeTheSettings_sendsTheValuesOfTheSettings', () => {
         // Arrange
         document.body.insertAdjacentHTML('afterbegin', routeFieldsHtml(CREATE, 'Another route', '2;5'));

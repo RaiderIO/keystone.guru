@@ -6,6 +6,10 @@ export interface CommonFormsCreateBaseOptions extends LevelSliderInitializerOpti
     dungeonSelector: string;
     currentSeason: Season | null;
     nextSeason: Season | null;
+    /** Ids of the dungeons that are or were part of a season; only those have key levels and affixes. */
+    seasonDungeonIds: number[];
+    /** Holds the fields that only apply to those dungeons. */
+    seasonFieldsSelector: string;
 }
 
 export type KeyLevelSeason = Pick<Season, 'key_level_min' | 'key_level_max'>;
@@ -29,6 +33,8 @@ export class CommonFormsCreateBase extends InlineCode {
 
     _dungeonChanged() {
         let dungeonId = parseInt($(this.options.dungeonSelector).val() as string);
+
+        $(this.options.seasonFieldsSelector).toggle(this.options.seasonDungeonIds.includes(dungeonId));
 
         let season = this._getSeasonForDungeon(dungeonId);
 

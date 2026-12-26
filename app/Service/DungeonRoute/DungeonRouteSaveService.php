@@ -169,7 +169,8 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         $dungeon = Dungeon::findOrFail($dungeonId);
 
         $userGameVersion = GameVersion::getUserOrDefaultGameVersion($user);
-        $activeSeason    = $userGameVersion->has_seasons ? $this->resolveSeasonForEdit($dungeonRoute, $dungeon) : null;
+        $hasBeenInSeason = $dungeon->hasBeenInSeason();
+        $activeSeason    = $userGameVersion->has_seasons && $hasBeenInSeason ? $this->resolveSeasonForEdit($dungeonRoute, $dungeon) : null;
 
         $teamId    = $this->resolveTeamId($dungeonRoute, $validated, $user);
         $factionId = (int)($validated['faction_id'] ?? $dungeonRoute->faction_id);
@@ -192,7 +193,9 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             'seasonal_index' => (int)($validated['seasonal_index'] ?? [$dungeonRoute->seasonal_index])[0],
             'title'          => $title,
             'description'    => $validated['dungeon_route_description'] ?? ($dungeonRoute->description ?? ''),
-        ] + $this->levelRangeAttributes($validated['dungeon_route_level'] ?? null, $activeSeason?->key_level_max);
+        ] + ($hasBeenInSeason
+            ? $this->levelRangeAttributes($validated['dungeon_route_level'] ?? null, $activeSeason?->key_level_max)
+            : ['level_min' => null, 'level_max' => null, 'season_id' => null]);
 
         // Named after their request fields: an existing route keeps the value of every field the request leaves out
         $requestAttributes = [
@@ -220,7 +223,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             $attributes['mapping_version_id'] = $dungeon->getCurrentMappingVersionOrFail(null, $user)->id;
         }
 
-        if ($userGameVersion->has_seasons) {
+        if ($userGameVersion->has_seasons && $hasBeenInSeason) {
             // Can still be null if there are no seasons for this dungeon, like in Classic
             $attributes['season_id'] = $this->resolveSeasonIdForSave($dungeonRoute, $dungeon, $new, $activeSeason);
         }
@@ -236,13 +239,17 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         }
 
         $this->syncRequestRelations($dungeonRoute, $validated, $new);
-        $this->applySelectedAffixGroups(
-            $dungeonRoute,
-            $validated['route_select_affixes'] ?? [],
-            $activeSeason,
-            $new,
-            GameServerRegion::getUserOrDefaultRegion($user),
-        );
+        if ($hasBeenInSeason) {
+            $this->applySelectedAffixGroups(
+                $dungeonRoute,
+                $validated['route_select_affixes'] ?? [],
+                $activeSeason,
+                $new,
+                GameServerRegion::getUserOrDefaultRegion($user),
+            );
+        } elseif (!$new) {
+            $dungeonRoute->affixgroups()->delete();
+        }
 
         // Instantly generate a placeholder thumbnail for new routes.
         if ($new) {
@@ -268,7 +275,8 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
 
         $userOrDefaultRegion = GameServerRegion::getUserOrDefaultRegion($user);
         // Can still be null if there are no seasons for this dungeon, like in Classic
-        $activeSeason = $gameVersion->has_seasons ? $this->resolveSeasonForTemporary($gameVersion, $dungeon, $userOrDefaultRegion) : null;
+        $hasBeenInSeason = $dungeon->hasBeenInSeason();
+        $activeSeason    = $gameVersion->has_seasons && $hasBeenInSeason ? $this->resolveSeasonForTemporary($gameVersion, $dungeon, $userOrDefaultRegion) : null;
 
         $mappingVersionId = $dungeon->getCurrentMappingVersionOrFail($gameVersion, $user)->id;
 
@@ -287,7 +295,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             'dungeon_start_id'           => $this->resolveDungeonStartId($mappingVersionId, $validated['dungeon_start_id'] ?? null),
             'title'                      => __('models.dungeonroute.title_temporary_route', ['dungeonName' => __($dungeon->name)]),
             'expires_at'                 => Carbon::now()->addHours(config('keystoneguru.sandbox_dungeon_route_expires_hours')),
-        ] + $this->levelRangeAttributes($validated['dungeon_route_level'] ?? null, $activeSeason?->key_level_max);
+        ] + ($hasBeenInSeason ? $this->levelRangeAttributes($validated['dungeon_route_level'] ?? null, $activeSeason?->key_level_max) : []);
 
         if (!$dungeonRoute->forceFill($attributes)->save()) {
             $this->log->saveTemporarySaveFailed(dungeonId: $dungeonId);

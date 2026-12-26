@@ -80,6 +80,10 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
         GameServerRegion $region,
         bool             $importAsThisWeek = false,
     ): ?AffixGroup {
+        if (!$dungeon->hasBeenInSeason()) {
+            return null;
+        }
+
         $affixGroup = Conversion::convertWeekToAffixGroup($this->seasonService, $dungeon, $decoded['week'] ?? null, $region);
 
         // If affix group not found or
@@ -271,6 +275,12 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
             $mdtKeyLevel = filter_var($decoded['difficulty'] ?? null, FILTER_VALIDATE_INT, [
                 'options' => ['min_range' => 1, 'max_range' => self::MAX_KEY_LEVEL],
             ]);
+            $keyLevelMin = $keyLevelMax = null;
+            if ($dungeon->hasBeenInSeason()) {
+                $keyLevelMin = $mdtKeyLevel !== false ? $mdtKeyLevel : ($season?->key_level_min ?? 2); // @phpstan-ignore nullsafe.neverNull
+                $keyLevelMax = $mdtKeyLevel !== false ? $mdtKeyLevel : ($season?->key_level_max ?? 2); // @phpstan-ignore nullsafe.neverNull
+            }
+
             $dungeonRoute = DungeonRoute::create([
                 'author_id'          => $sandbox || $user === null ? -1 : $user->id,
                 'dungeon_id'         => $dungeon->id,
@@ -285,8 +295,8 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
                 'public_key' => DungeonRoute::generateRandomPublicKey(),
                 'teeming'    => boolval($decoded['value']['teeming'] ?? false),
                 'title'      => empty($titleSlug) ? __($dungeon->name, [], 'en_US') : mb_substr((string)$decoded['text'], 0, DungeonRoute::TITLE_MAX_LENGTH),
-                'level_min'  => $mdtKeyLevel !== false ? $mdtKeyLevel : ($season?->key_level_min ?? 2), // @phpstan-ignore nullsafe.neverNull
-                'level_max'  => $mdtKeyLevel !== false ? $mdtKeyLevel : ($season?->key_level_max ?? 2), // @phpstan-ignore nullsafe.neverNull
+                'level_min'  => $keyLevelMin,
+                'level_max'  => $keyLevelMax,
                 'expires_at' => $sandbox ? Carbon::now()->addHours(config('keystoneguru.sandbox_dungeon_route_expires_hours'))->toDateTimeString() : null,
             ]);
 

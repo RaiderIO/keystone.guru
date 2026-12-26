@@ -27,6 +27,7 @@ const {
     activateCreateRouteForm,
     RETAIL_DUNGEON_ALPHA_ID,
     RETAIL_DUNGEON_BETA_ID,
+    RETAIL_RAID_ID,
     CLASSIC_DUNGEON_NONSPEEDRUN_ID,
     CLASSIC_DUNGEON_SSC_ID,
     CLASSIC_DUNGEON_TK_ID,
@@ -379,6 +380,34 @@ describe('createroute.serialization', () => {
             key_level_min: KEY_LEVEL_MIN,
             key_level_max: KEY_LEVEL_MAX,
         }));
+    });
+
+    it.each([
+        ['TheCreateForm', false, 'season_fields', 'dungeon_id_select', 'dungeon_route_level'],
+        ['TheTemporaryForm', true, 'temporary_season_fields', 'dungeon_id_select_temporary', 'temporary_dungeon_route_level'],
+    ])('dungeonChanged_given%s_showsTheKeyLevelsAndAffixesOnlyForADungeonOfASeason', (label, temporary, fieldsId, dungeonSelectId, levelId) => {
+        // Arrange
+        const form = buildCreateRouteForm({temporary, dungeonIds: [RETAIL_RAID_ID, RETAIL_DUNGEON_ALPHA_ID]});
+        const readFields = () => ({
+            display: document.getElementById(fieldsId).style.display,
+            level: document.getElementById(levelId).value,
+            affixes: $('#route_select_affixes').val(),
+        });
+        const chosenAffixes = temporary ? undefined : [String(AFFIX_GROUP_DEFAULT_ID)];
+        const level = `${KEY_LEVEL_MIN};${KEY_LEVEL_MAX}`;
+
+        // Act
+        activateCreateRouteForm(form, buildInlineOptions({temporary}));
+        const forTheRaid = readFields();
+        selectValue(document.getElementById(dungeonSelectId), RETAIL_DUNGEON_ALPHA_ID);
+        const forTheDungeon = readFields();
+        selectValue(document.getElementById(dungeonSelectId), RETAIL_RAID_ID);
+        const forTheRaidAgain = readFields();
+
+        // Assert
+        expect(forTheRaid.display).toBe('none');
+        expect(forTheDungeon).toEqual({display: '', level, affixes: chosenAffixes});
+        expect(forTheRaidAgain.display).toBe('none');
     });
 
     describe('with the route settings on the same page', () => {

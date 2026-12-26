@@ -19,4 +19,8 @@ use Illuminate\Support\Collection;
  */
 interface SeasonDungeonRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * @return Collection<int, int> The ids of all dungeons that are or were part of a season.
+     */
+    public function getDungeonIds(): Collection;
 }

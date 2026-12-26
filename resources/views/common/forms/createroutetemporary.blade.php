@@ -3,10 +3,12 @@
 use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
+use Illuminate\Support\Collection;
 
 /**
  * @var Season      $currentSeason
  * @var Season|null $nextSeason
+ * @var Collection<int, int> $seasonDungeonIds The dungeons that have key levels.
  * @var int         $routeKeyLevelFrom
  * @var int         $routeKeyLevelTo
  * @var GameVersion $currentUserGameVersion
@@ -21,6 +23,8 @@ $dungeonSelectId = 'dungeon_id_select_temporary';
     'dungeonSelector' => sprintf('#%s', $dungeonSelectId),
     'currentSeason' => $currentSeason,
     'nextSeason' => $nextSeason,
+    'seasonDungeonIds' => $seasonDungeonIds,
+    'seasonFieldsSelector' => '#temporary_season_fields',
     'keyLevelMinDefault' => config('keystoneguru.keystone.levels.default_min'),
     'keyLevelMaxDefault' => config('keystoneguru.keystone.levels.default_max'),
     'levelFrom' => $routeKeyLevelFrom,
@@ -34,7 +38,7 @@ $dungeonSelectId = 'dungeon_id_select_temporary';
     @endif
 
     @if($currentUserGameVersion->has_seasons)
-        <div class="mb-3">
+        <div id="temporary_season_fields" class="mb-3">
             <label for="temporary_dungeon_route_level">
                 {{ __('view_common.forms.createroutetemporary.key_levels') }}
                 <i class="fas fa-info-circle" data-bs-toggle="tooltip"
