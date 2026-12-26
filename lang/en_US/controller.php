@@ -287,6 +287,8 @@ return [
             'invite_accept_success'               => 'Success! You are now a member of team %s.',
             'tag_created_successfully'            => 'Tag created successfully',
             'tag_already_exists'                  => 'This tag already exists',
+            'left_team'                           => 'You left team :team.',
+            'left_and_disbanded_team'             => 'You left team :team. Nobody was left in it, so it was disbanded.',
         ],
     ],
     'user' => [

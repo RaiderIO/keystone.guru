@@ -136,7 +136,28 @@ final class PageHeaderTest extends PublicTestCase
     }
 
     #[Test]
-    public function teamEdit_givenSideMenu_rendersTheMenuAndContentInTheFullWidthContainer(): void
+    public function profileEdit_givenSideMenu_rendersTheMenuAndContentInTheFullWidthContainer(): void
+    {
+        // Arrange
+        $user = $this->createUser();
+
+        try {
+            // Act
+            $document = $this->renderDocument(route('profile.edit'), $user);
+
+            // Assert
+            $wrapper = $this->classesOf($document->querySelector('.page_header')?->parentElement);
+            $this->assertContains('container', $wrapper);
+            $this->assertNotContains('col-md-8', $wrapper, 'The content needs the full container width');
+            $this->assertNotNull($document->querySelector('.col-xl-2.rounded-start'), 'The menu column stays narrow');
+            $this->assertNotNull($document->querySelector('.col-xl-10.rounded-end'), 'The content column keeps the rest of the row');
+        } finally {
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function teamEdit_givenRoutesTable_rendersTheContentWiderThanTheDefaultColumn(): void
     {
         // Arrange
         $user = $this->createUser();
@@ -149,9 +170,7 @@ final class PageHeaderTest extends PublicTestCase
             // Assert
             $wrapper = $this->classesOf($document->querySelector('.page_header')?->parentElement);
             $this->assertContains('container', $wrapper);
-            $this->assertNotContains('col-md-8', $wrapper, 'The routes table needs the full container width');
-            $this->assertNotNull($document->querySelector('.col-xl-2.rounded-start'), 'The menu column stays narrow');
-            $this->assertNotNull($document->querySelector('.col-xl-10.rounded-end'), 'The content column keeps the rest of the row');
+            $this->assertNotContains('col-md-8', $wrapper, 'The routes table needs more than the default column');
         } finally {
             $this->deleteTeam($team);
             $user->delete();

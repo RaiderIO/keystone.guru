@@ -22,12 +22,8 @@ use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use Exception;
-use Illuminate\Contracts\View\Factory;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 use Session;
 
@@ -86,35 +82,6 @@ class TeamController extends Controller
 
     public function edit(TeamEditFormRequest $request, Team $team): View|RedirectResponse
     {
-        return $this->renderEdit($request, $team);
-    }
-
-    public function delete(TeamDeleteFormRequest $request, Team $team): RedirectResponse
-    {
-        $team->delete();
-
-        return redirect()->route('team.list');
-    }
-
-    /**
-     * @return Team|Factory|Builder|Model|RedirectResponse|View|object
-     *
-     * @throws Exception
-     */
-    public function update(TeamFormRequest $request, Team $team)
-    {
-        // Store it and show the edit page again
-        $teamModel = $this->store($request, $team);
-
-        // Message to the user
-        Session::flash('status', __('controller.team.flash.team_updated'));
-
-        // Display the edit page
-        return $this->renderEdit($request, $team);
-    }
-
-    private function renderEdit(Request $request, Team $team): View|RedirectResponse
-    {
         if (($request->route()?->originalParameters()['team'] ?? '') !== $team->getRouteKey()) {
             return redirect(route('team.edit', $team), 301);
         }
@@ -131,6 +98,26 @@ class TeamController extends Controller
             'userCanRemoveOwnRoute'                  => $team->canRemoveOwnRoute($user),
             'team'                                   => $team,
         ]);
+    }
+
+    public function delete(TeamDeleteFormRequest $request, Team $team): RedirectResponse
+    {
+        $team->delete();
+
+        return redirect()->route('team.list');
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function update(TeamFormRequest $request, Team $team): RedirectResponse
+    {
+        $this->store($request, $team);
+
+        // Message to the user
+        Session::flash('status', __('controller.team.flash.team_updated'));
+
+        return redirect()->route('team.edit', $team)->withFragment('settings');
     }
 
     /**
@@ -227,6 +214,6 @@ class TeamController extends Controller
             $error = ['tag_name_new' => __('controller.team.flash.tag_already_exists')];
         }
 
-        return Redirect::back()->withErrors($error);
+        return redirect()->route('team.edit', $team)->withFragment('settings')->withErrors($error);
     }
 }

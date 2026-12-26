@@ -157,4 +157,24 @@ describe('CommonGeneralMenuItemsAnchor.activate', () => {
         // Assert
         expect(shownTabs).toEqual([]);
     });
+
+    it('activate_givenAHashInsideATab_showsThatTabAndScrollsThereOnceItIsVisible', () => {
+        // Arrange
+        buildTabbedDom();
+        document.querySelector('#account').innerHTML = '<section id="tags"></section>';
+        const section = document.querySelector('#tags');
+        section.scrollIntoView = vi.fn();
+        history.replaceState(undefined, undefined, '#tags');
+        const code = new CommonGeneralMenuItemsAnchor('id', 'common/general/menuitemsanchor', {});
+
+        // Act
+        code.activate();
+        const scrollsBeforeShown = section.scrollIntoView.mock.calls.length;
+        document.querySelector('a[href="#account"]').dispatchEvent(new Event('shown.bs.tab'));
+
+        // Assert
+        expect(shownTabs).toEqual(['#account']);
+        expect(scrollsBeforeShown).toBe(0);
+        expect(section.scrollIntoView).toHaveBeenCalledTimes(1);
+    });
 });

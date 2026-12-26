@@ -21,6 +21,7 @@ $title                        = sprintf(__('view_team.edit.title'), $team->name)
 $routesTableInlineId          = 'team_edit_routes_table';
 $routePublishingTableInlineId = 'team_edit_route_publishing_table';
 $routePickerId                = 'team_edit_route_picker';
+$visibleRouteCount            = $team->getVisibleRouteCount();
 // The inline code only activates once every dependency has, so it may only list the ones rendered for this user
 $dependenciesById = array_values(array_filter([
     $routesTableInlineId,
@@ -31,19 +32,17 @@ $dependenciesById = array_values(array_filter([
 /** @var User $user */
 $user = Auth::user();
 // A site admin opening a team they are not in still needs it selected in the team switcher
-$menuModels = $user->teams->contains($team) ? $user->teams : $user->teams->concat([$team]);
+$switchableTeams = $user->teams->contains($team) ? $user->teams : $user->teams->concat([$team]);
 // Site admins act as the team's admin on this page
 $currentUserRole = $user->hasRole(Role::ROLE_ADMIN) ? TeamUserRole::Admin : $team->getUserRole($user);
-$menuItems       = [
-    ['icon' => 'far fa-list-alt', 'text' => __('view_team.edittabs.overview.title'), 'target' => '#overview'],
-    ['icon' => 'fa-route', 'text' => __('view_team.edittabs.routes.title'), 'target' => '#routes'],
-    ['icon' => 'fa-users', 'text' => __('view_team.edittabs.members.title'), 'target' => '#members'],
+$tabs            = [
+    ['target' => 'overview', 'text' => __('view_team.edittabs.overview.title')],
+    ['target' => 'routes', 'text' => __('view_team.edittabs.routes.title'), 'count' => $visibleRouteCount],
+    ['target' => 'members', 'text' => __('view_team.edittabs.members.title'), 'count' => $team->teamUsers->count()],
 ];
-// May only edit details when member is a moderator
+// Tags, details and route publishing are for moderators
 if ($userIsModerator) {
-    $menuItems[] = ['icon' => 'fa-clock', 'text' => __('view_team.edittabs.routepublishing.title'), 'target' => '#route_publishing'];
-    $menuItems[] = ['icon' => 'fa-tag', 'text' => __('view_team.edittabs.tags.title'), 'target' => '#team_tags'];
-    $menuItems[] = ['icon' => 'fa-edit', 'text' => __('view_team.edittabs.details.title'), 'target' => '#details'];
+    $tabs[] = ['target' => 'settings', 'text' => __('view_team.edittabs.settings.title')];
 }
 
 $data = [];
@@ -66,16 +65,10 @@ foreach ($team->teamUsers as $teamUser) {
 ?>
 @extends('layouts.sitepage', [
     'title' => $title,
-    'menuTitle' => __('view_team.edit.menu_title'),
-    'menuItems' => $menuItems,
     'breadcrumbsParams' => [$team],
-    // The models to display as an option in the menu, plus the route to take when selecting them
-    'menuModels' => $menuModels,
-    'menuModelsRoute' => 'team.edit',
-    'menuModelsRouteParameterName' => 'team',
-    'menuModelEdit' => $team,
+    'rootClass' => 'container team_page',
+    'disableDefaultRootClasses' => true,
 ])
-@section('header-title', $title)
 @include('common.general.inline', ['path' => 'team/edit', 'options' => [
     'dependenciesById' => $dependenciesById,
     'routesTableInlineId' => $routesTableInlineId,
@@ -91,6 +84,13 @@ foreach ($team->teamUsers as $teamUser) {
     'currentUserRole' => $currentUserRole?->value,
     'adFreeGiveawayLeft' => $userAdFreeTeamMembersRemaining,
 
+    'teamListUrl' => route('team.list'),
+
+    'tabsSelector' => '#team_tabs',
+    'routesTabSelector' => '#routes_tab',
+    'routesTableSelector' => '#routes_table',
+    'routeCountSelector' => '#routes_tab .team_tab_count',
+    'memberCountSelector' => '#members_tab .team_tab_count',
     'inviteLinkCopyButtonSelector' => '#team_invite_link_copy_to_clipboard',
     'inviteLinkInputSelector' => '#team_members_invite_link',
     'inviteLinkRefreshSelector' => '#team_invite_link_refresh',
@@ -102,6 +102,8 @@ foreach ($team->teamUsers as $teamUser) {
     'detailsFormSelector' => '#details form',
 ]])
 
+@include('common.general.inline', ['path' => 'common/general/menuitemsanchor'])
+
 @section('scripts')
     @parent
 
@@ -112,9 +114,33 @@ foreach ($team->teamUsers as $teamUser) {
 @endsection
 
 @section('content')
+    @include('team.edit.header', [
+        'team' => $team,
+        'switchableTeams' => $switchableTeams,
+        'userIsModerator' => $userIsModerator,
+        'userCanAddRoute' => $userCanAddRoute,
+    ])
+
+    <ul id="team_tabs" class="team_tabs nav flex-nowrap" role="tablist">
+        @foreach($tabs as $index => $tab)
+            <li class="nav-item" role="presentation">
+                <a id="{{ $tab['target'] }}_tab" class="team_tab {{ $index === 0 ? 'active' : '' }}"
+                   data-bs-toggle="tab" href="#{{ $tab['target'] }}" role="tab"
+                   aria-controls="{{ $tab['target'] }}" aria-selected="{{ $index === 0 ? 'true' : 'false' }}">
+                    {{ $tab['text'] }}
+                    @isset($tab['count'])
+                        <span class="team_tab_count">{{ $tab['count'] }}</span>
+                    @endisset
+                </a>
+            </li>
+        @endforeach
+    </ul>
 
     <div class="tab-content">
-        @include('team.edittabs.overview', ['team' => $team])
+        @include('team.edittabs.overview', [
+            'team' => $team,
+            'visibleRouteCount' => $visibleRouteCount,
+        ])
         @include('team.edittabs.routes', [
             'inlineId' => $routesTableInlineId,
             'team' => $team,
@@ -128,14 +154,17 @@ foreach ($team->teamUsers as $teamUser) {
             'userAdFreeTeamMembersRemaining' => $userAdFreeTeamMembersRemaining,
             'userAdFreeTeamMembersMax' => $userAdFreeTeamMembersMax,
         ])
-        @include('team.edittabs.teamtags', ['team' => $team])
 
         @if($userIsModerator)
-            @include('team.edittabs.routepublishing', [
-                'inlineId' => $routePublishingTableInlineId,
+            @include('team.edittabs.settings', [
                 'team' => $team,
+                'routePublishingTableInlineId' => $routePublishingTableInlineId,
             ])
-            @include('team.edittabs.details', ['team' => $team])
         @endif
     </div>
+
+    @include('team.edit.invite', [
+        'team' => $team,
+        'userIsModerator' => $userIsModerator,
+    ])
 @endsection

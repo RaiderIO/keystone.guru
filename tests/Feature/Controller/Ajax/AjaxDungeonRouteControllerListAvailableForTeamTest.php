@@ -192,6 +192,27 @@ final class AjaxDungeonRouteControllerListAvailableForTeamTest extends AjaxPubli
     }
 
     #[Test]
+    public function get_givenFiltersThatLeaveARouteOut_returnsHowManyRoutesTheTeamHas(): void
+    {
+        // Arrange
+        $matching = $this->createRoute($this->moderator, ['team_id' => $this->team->id]);
+        $filtered = $this->createRoute($this->member, ['team_id' => $this->team->id]);
+
+        try {
+            // Act
+            $response = $this->get(sprintf('%s&user_id=%d', $this->teamRoutesQuery(available: false), $this->moderator->id));
+
+            // Assert
+            $response->assertOk();
+            $this->assertSame([$matching->public_key], array_column($response->json('data'), 'public_key'));
+            $response->assertJsonPath('teamRouteCount', 2);
+        } finally {
+            $matching->delete();
+            $filtered->delete();
+        }
+    }
+
+    #[Test]
     public function get_givenANonMember_returnsForbidden(): void
     {
         // Arrange

@@ -263,7 +263,7 @@ final class PageHeadingStructureTest extends PublicTestCase
     }
 
     #[Test]
-    public function teamEdit_givenTeamWithoutDescription_rendersTheTeamTitleAsTheOnlyH1(): void
+    public function teamEdit_givenTeamWithoutDescription_rendersTheTeamNameAsTheOnlyH1(): void
     {
         // Arrange
         $user = $this->createUser();
@@ -283,7 +283,7 @@ final class PageHeadingStructureTest extends PublicTestCase
             // Assert
             $headings = $document->querySelectorAll('h1');
             $this->assertCount(1, $headings);
-            $this->assertSame(sprintf(__('view_team.edit.title'), $team->name), trim((string)$headings->item(0)?->textContent));
+            $this->assertSame($team->name, trim((string)$headings->item(0)?->textContent));
         } finally {
             TeamUser::query()->where('team_id', $team->id)->delete();
             $team->delete();
