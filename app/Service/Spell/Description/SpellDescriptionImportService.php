@@ -77,7 +77,7 @@ class SpellDescriptionImportService implements SpellDescriptionImportServiceInte
             // its business - a retail build knows nothing about the spells of the classic ones.
             /** @var Collection<int, Spell> $spells */
             $spells = Spell::query()
-                ->select(['id', 'description_template', 'description_format', 'description_values', 'damage_multiplier'])
+                ->select(['id', 'description_template', 'description_format', 'description_values', 'damage_multiplier', 'healing_multiplier'])
                 ->where('game_version_id', $gameVersionId)
                 ->get();
             $ourIds = array_fill_keys($spells->pluck('id')->all(), true);
@@ -285,7 +285,7 @@ class SpellDescriptionImportService implements SpellDescriptionImportServiceInte
             // A spell that lost its description in this build must lose ours as well
             $description = $template === null
                 ? null
-                : $this->spellDescriptionParser->parse($context, $spell->id, $template, $spell->damage_multiplier ?? 0.0);
+                : $this->spellDescriptionParser->parse($context, $spell->id, $template, $spell->damage_multiplier ?? 0.0, $spell->healing_multiplier);
 
             $format = $description === null || $description->isEmpty() ? null : $description->format;
             $values = $format === null ? null : array_map(
@@ -465,7 +465,7 @@ class SpellDescriptionImportService implements SpellDescriptionImportServiceInte
                     $template    = $templates->described[$spell->id] ?? null;
                     $description = $template === null
                         ? null
-                        : $this->spellDescriptionParser->parse($context, $spell->id, $template, $spell->damage_multiplier ?? 0.0);
+                        : $this->spellDescriptionParser->parse($context, $spell->id, $template, $spell->damage_multiplier ?? 0.0, $spell->healing_multiplier);
 
                     if ($description !== null && !$description->isEmpty()) {
                         $formatsAndValues[$spell->id] = [

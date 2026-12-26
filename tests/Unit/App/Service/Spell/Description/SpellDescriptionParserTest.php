@@ -31,6 +31,9 @@ final class SpellDescriptionParserTest extends TestCase
     /** A spell whose description quotes its own description. */
     private const int SELF_QUOTING_SPELL_ID = 5000;
 
+    /** Deals damage, absorbs damage and absorbs healing. */
+    private const int ABSORB_SPELL_ID = 6000;
+
     /**
      * Damage is a coefficient of the content the caster belongs to. A multiplier of ten means an amount
      * is its coefficient, which keeps the expectations below about the parsing rather than the scaling.
@@ -200,6 +203,28 @@ final class SpellDescriptionParserTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('healingMultiplierProvider')]
+    public function parse_givenAbsorbsNextToDamage_scalesThemWithTheHealingMultiplier(?float $healingMultiplier, string $expected): void
+    {
+        // Act
+        $result = new SpellDescriptionParser()->parse($this->createContext(), self::ABSORB_SPELL_ID, 'Inflicts $s1 damage, absorbs $s2 damage and $s3 healing.', 1000, $healingMultiplier);
+
+        // Assert
+        $this->assertSame($expected, $result->render());
+    }
+
+    /**
+     * @return array<string, array{0: float|null, 1: string}>
+     */
+    public static function healingMultiplierProvider(): array
+    {
+        return [
+            'its own multiplier'     => [500, 'Inflicts 2,000 damage, absorbs 1,500 damage and 2,000 healing.'],
+            'the same as the damage' => [null, 'Inflicts 2,000 damage, absorbs 3,000 damage and 4,000 healing.'],
+        ];
+    }
+
+    #[Test]
     public function parse_givenDamageWithoutAMultiplier_omitsTheNumber(): void
     {
         // Arrange - a coefficient shown raw reads as "this boss hits for 25"
@@ -310,6 +335,11 @@ final class SpellDescriptionParserTest extends TestCase
                     // A player ability whose damage only exists on a real character
                     4  => new SpellEffectData(effectType: 2, auraType: 0, basePoints: 0, variance: 0, periodMs: 0, chainTargets: 0, radius: null, maxRadius: null),
                     10 => new SpellEffectData(effectType: 6, auraType: 0, basePoints: 7, variance: 0, periodMs: 0, chainTargets: 0, radius: null, maxRadius: null),
+                ],
+                self::ABSORB_SPELL_ID => [
+                    0 => new SpellEffectData(effectType: 2, auraType: 0, basePoints: 20, variance: 0, periodMs: 0, chainTargets: 0, radius: null, maxRadius: null),
+                    1 => new SpellEffectData(effectType: 6, auraType: 69, basePoints: 30, variance: 0, periodMs: 0, chainTargets: 0, radius: null, maxRadius: null),
+                    2 => new SpellEffectData(effectType: 6, auraType: 301, basePoints: 40, variance: 0, periodMs: 0, chainTargets: 0, radius: null, maxRadius: null),
                 ],
                 self::OTHER_SPELL_ID => [
                     0 => new SpellEffectData(effectType: 2, auraType: 0, basePoints: 6, variance: 0, periodMs: 0, chainTargets: 0, radius: null, maxRadius: null),

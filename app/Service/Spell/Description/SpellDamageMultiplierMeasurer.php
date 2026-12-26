@@ -2,9 +2,11 @@
 
 namespace App\Service\Spell\Description;
 
+use App\Service\Spell\Description\Dtos\SpellAmountMultipliers;
 use App\Service\Spell\Description\Dtos\SpellDamageMeasurement;
 use App\Service\Spell\Description\Dtos\SpellDamageMeasurementOutcome;
 use App\Service\Spell\Description\Dtos\SpellDescriptionValue;
+use App\Service\Spell\Description\Dtos\SpellDescriptionValueKind;
 
 /**
  * Works out a spell's damage multiplier from the text the game shows for it.
@@ -43,7 +45,8 @@ class SpellDamageMultiplierMeasurer
             return new SpellDamageMeasurement(SpellDamageMeasurementOutcome::Unmatched);
         }
 
-        $amounts = [];
+        $amounts            = [];
+        $hasBareCoefficient = false;
         foreach ($expected as $index => $value) {
             $shown = $this->toFloat($matches[0][$index + 1]);
 
@@ -57,8 +60,18 @@ class SpellDamageMultiplierMeasurer
 
             $coefficient = $value->coefficient ?? 0.0;
 
-            if ($coefficient > 0.0 && $shown / $coefficient * self::COEFFICIENT_SCALE > self::SCALED_THRESHOLD) {
-                $amounts[] = ['coefficient' => $coefficient, 'shown' => $shown];
+            if ($coefficient <= 0.0) {
+                continue;
+            }
+
+            if ($shown / $coefficient * self::COEFFICIENT_SCALE > self::SCALED_THRESHOLD) {
+                $amounts[] = [
+                    'coefficient' => $coefficient,
+                    'shown'       => $shown,
+                    'isHealing'   => $value->kind === SpellDescriptionValueKind::Healing,
+                ];
+            } else {
+                $hasBareCoefficient = true;
             }
         }
 
@@ -66,32 +79,63 @@ class SpellDamageMultiplierMeasurer
             return new SpellDamageMeasurement(SpellDamageMeasurementOutcome::NotScaled);
         }
 
+        if ($hasBareCoefficient) {
+            return new SpellDamageMeasurement(SpellDamageMeasurementOutcome::Disagreed, amounts: $amounts);
+        }
+
+        $multiplier = $this->getSharedMultiplier($amounts);
+
+        if ($multiplier !== null) {
+            return new SpellDamageMeasurement(SpellDamageMeasurementOutcome::Measured, $multiplier, $amounts);
+        }
+
+        // Healing and absorbs come out about half as high as damage with the same coefficient
+        $damageMultiplier  = $this->getSharedMultiplier(array_filter($amounts, static fn(array $amount): bool => !$amount['isHealing']));
+        $healingMultiplier = $this->getSharedMultiplier(array_filter($amounts, static fn(array $amount): bool => $amount['isHealing']));
+
+        if ($damageMultiplier === null || $healingMultiplier === null) {
+            return new SpellDamageMeasurement(SpellDamageMeasurementOutcome::Disagreed, amounts: $amounts);
+        }
+
+        return new SpellDamageMeasurement(SpellDamageMeasurementOutcome::Measured, $damageMultiplier, $amounts, $healingMultiplier);
+    }
+
+    /**
+     * Whether the multipliers give the amounts the game shows, give or take the rounding.
+     */
+    public function givesShownAmounts(SpellDamageMeasurement $measurement, float $multiplier, ?float $healingMultiplier = null): bool
+    {
+        $multipliers = new SpellAmountMultipliers($multiplier, $healingMultiplier);
+
+        return array_all(
+            $measurement->amounts,
+            static fn(array $amount): bool => abs(round(
+                $amount['coefficient'] / self::COEFFICIENT_SCALE * $multipliers->getForKind($amount['isHealing'] ? SpellDescriptionValueKind::Healing : SpellDescriptionValueKind::Damage),
+            ) - $amount['shown']) <= 1.0,
+        );
+    }
+
+    /**
+     * @param  array<int, array{coefficient: float, shown: float, isHealing: bool}> $amounts
+     * @return float|null                                                           null when there are none, or when no single multiplier gives them all
+     */
+    private function getSharedMultiplier(array $amounts): ?float
+    {
+        if ($amounts === []) {
+            return null;
+        }
+
         $lowest  = max(array_map(static fn(array $amount): float => ($amount['shown'] - self::ROUNDING_ERROR) / $amount['coefficient'], $amounts));
         $highest = min(array_map(static fn(array $amount): float => ($amount['shown'] + self::ROUNDING_ERROR) / $amount['coefficient'], $amounts));
 
         if ($lowest > $highest) {
-            return new SpellDamageMeasurement(SpellDamageMeasurementOutcome::Disagreed, amounts: $amounts);
+            return null;
         }
 
         // The largest amount has lost the least to rounding
         $largest = array_reduce($amounts, static fn(?array $carry, array $amount): array => $carry === null || $amount['shown'] > $carry['shown'] ? $amount : $carry);
 
-        return new SpellDamageMeasurement(
-            SpellDamageMeasurementOutcome::Measured,
-            round($largest['shown'] / $largest['coefficient'] * self::COEFFICIENT_SCALE, 4),
-            $amounts,
-        );
-    }
-
-    /**
-     * Whether a multiplier gives the amounts the game shows, give or take the rounding.
-     */
-    public function givesShownAmounts(float $multiplier, SpellDamageMeasurement $measurement): bool
-    {
-        return array_all(
-            $measurement->amounts,
-            static fn(array $amount): bool => abs(round($amount['coefficient'] / self::COEFFICIENT_SCALE * $multiplier) - $amount['shown']) <= 1.0,
-        );
+        return round($largest['shown'] / $largest['coefficient'] * self::COEFFICIENT_SCALE, 4);
     }
 
     /**

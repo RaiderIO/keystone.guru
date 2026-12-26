@@ -153,6 +153,7 @@ class Spell extends Model implements MappingModelInterface
         'description_format',
         'description_values',
         'damage_multiplier',
+        'healing_multiplier',
         'schools_mask',
         'miss_types_mask',
         'counters_mask',
@@ -197,6 +198,7 @@ class Spell extends Model implements MappingModelInterface
             'fetched_data_at'          => 'datetime',
             'description_values'       => 'array',
             'damage_multiplier'        => 'float',
+            'healing_multiplier'       => 'float',
         ];
     }
 
