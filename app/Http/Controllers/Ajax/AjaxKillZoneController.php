@@ -15,7 +15,6 @@ use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\User;
-use App\Service\KillZone\Exceptions\KillZoneNotFoundException;
 use App\Service\KillZone\KillZoneServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 use App\Service\View\RequestViewContextInterface;
@@ -143,6 +142,14 @@ class AjaxKillZoneController extends Controller
         // KillZone::$order_revision of each entry, in the same order
         $orderRevisions = [];
 
+        // Before the transaction: a plain read inside it would fix what the transaction sees before it has the locks
+        $submittedKillZoneIds = array_filter(array_column($validated['killzones'] ?? [], 'id'));
+        $existingKillZoneIds  = $submittedKillZoneIds === [] ? [] : KillZone::query()
+            ->where('dungeon_route_id', $dungeonRoute->id)
+            ->whereIn('id', $submittedKillZoneIds)
+            ->pluck('id')
+            ->all();
+
         // One transaction for the whole batch, not one per pull: the bulk enemy delete at the bottom spans every
         // pull in the request, and a failure before the matching insert must not empty them. Retried because
         // `kill_zone_enemies` is one of the most contended tables.
@@ -151,15 +158,17 @@ class AjaxKillZoneController extends Controller
             $dungeonRoute,
             $validated,
             $user,
+            $existingKillZoneIds,
             &$killZoneIds,
             &$orderRevisions,
         ): int {
             // Before anything else is read: a pull is then either gone for this whole transaction, or cannot be deleted
             // until it commits. The enemy forces at the bottom would still count a pull that is deleted in between
-            $submittedKillZoneIds = array_filter(array_column($validated['killzones'] ?? [], 'id'));
-            if ($submittedKillZoneIds !== []) {
-                KillZone::query()->whereIn('id', $submittedKillZoneIds)->lockForUpdate()->pluck('id');
-            }
+            $lockedKillZoneIds = $existingKillZoneIds === [] ? [] : KillZone::query()
+                ->whereIn('id', $existingKillZoneIds)
+                ->lockForUpdate()
+                ->pluck('id')
+                ->all();
 
             // Update killzones, keyed by the submitted entry's position so the enemy phase
             // below can pair each entry with the row it was actually saved to - an entry that
@@ -169,25 +178,26 @@ class AjaxKillZoneController extends Controller
             // The enemy phase replaces the enemies of every pull in the batch as soon as one entry has any
             $savesEnemies = array_filter(array_column($validated['killzones'] ?? [], 'enemies')) !== [];
             foreach ($validated['killzones'] ?? [] as $index => $killZoneData) {
+                // Deleted in the meantime: the other pulls of the batch are still saved
+                if (isset($killZoneData['id']) && !in_array((int)$killZoneData['id'], $lockedKillZoneIds, true)) {
+                    continue;
+                }
+
                 // Unset the enemies since we're quicker to update that in bulk here
                 $kzDataWithoutEnemies = $killZoneData;
                 unset($kzDataWithoutEnemies['enemies']);
 
-                try {
-                    // Do not save the enemy forces - we save it one time down below
-                    $killZones->put(
-                        $index,
-                        $killZoneService->saveKillZone(
-                            $dungeonRoute,
-                            $kzDataWithoutEnemies,
-                            $user,
-                            false,
-                            $savesEnemies,
-                        ),
-                    );
-                } catch (KillZoneNotFoundException) {
-                    // Deleted in the meantime: the other pulls of the batch are still saved
-                }
+                // Do not save the enemy forces - we save it one time down below
+                $killZones->put(
+                    $index,
+                    $killZoneService->saveKillZone(
+                        $dungeonRoute,
+                        $kzDataWithoutEnemies,
+                        $user,
+                        false,
+                        $savesEnemies,
+                    ),
+                );
             }
 
             // Save enemy data at once and not one by one - it's slow
