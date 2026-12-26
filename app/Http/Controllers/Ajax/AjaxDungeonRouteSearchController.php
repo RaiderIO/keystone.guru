@@ -13,7 +13,8 @@ use App\Repositories\Database\Dtos\PublicCharacterTimedRun;
 use App\Repositories\Database\DungeonRoute\Dtos\KillZoneEnemyForces;
 use App\Repositories\Interfaces\DungeonRoute\Dtos\DungeonRouteSearchFilter;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
+use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
+use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteSearchServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
@@ -33,6 +34,7 @@ class AjaxDungeonRouteSearchController extends Controller
         DungeonRouteSearchServiceInterface      $dungeonRouteSearchService,
         DungeonRouteKillZoneServiceInterface    $dungeonRouteKillZoneService,
         UserCharacterBestRunRepositoryInterface $userCharacterBestRunRepository,
+        UserCharacterRepositoryInterface        $userCharacterRepository,
         RequestViewContextInterface             $requestViewContext,
     ): Response {
         try {
@@ -49,8 +51,9 @@ class AjaxDungeonRouteSearchController extends Controller
 
             $forcesByRouteId = $dungeonRouteKillZoneService->getEnemyForcesPerKillZoneForRoutes($result);
 
-            $authorTimedResolver = new DungeonRouteAuthorTimedPageResolver(
+            $authorCharacterResolver = new DungeonRouteAuthorCharacterPageResolver(
                 $userCharacterBestRunRepository,
+                $userCharacterRepository,
                 $result,
                 $requestViewContext->isBattleNetCharactersActive(),
             );
@@ -59,7 +62,7 @@ class AjaxDungeonRouteSearchController extends Controller
                 $result->map(static fn(DungeonRoute $dungeonRoute): array => self::toSearchResult(
                     $dungeonRoute,
                     $forcesByRouteId->get($dungeonRoute->id, collect()),
-                    $authorTimedResolver->getAuthorTimedRun($dungeonRoute),
+                    $authorCharacterResolver->getAuthorTimedRun($dungeonRoute),
                 ))->values(),
             );
         } catch (Exception $exception) {

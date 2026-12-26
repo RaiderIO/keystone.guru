@@ -58,16 +58,17 @@
         you linked through, the permission you gave, and when you linked it. For each of your World of Warcraft characters
         we store its Blizzard ID, name, realm, region, class, race, faction and level. We read these from Blizzard only
         when you link or refresh, and we do not store the access token Blizzard gives us for it.</p>
-    <p>After linking and once a day, we look up the Mythic+ runs of each linked character near the level cap at Raider.IO,
-        which Keystone Guru is part of, by its name, realm and region. If Raider.IO does not have the character yet, or
-        its data is old, it may add or update the character on its own site. We store the highest key it timed in each
-        dungeon and season, and when.</p>
+    <p>After linking and once a day, or every 4 hours if you support us on Patreon, we look up the Mythic+ runs and
+        score of each linked character near the level cap at Raider.IO, which Keystone Guru is part of, by its name,
+        realm and region. If Raider.IO does not have the character yet, or its data is old, it may add or update the
+        character on its own site. We store the highest key it timed in each dungeon and season, and when, and its
+        score of the current season.</p>
     <p>Others only see a character if you choose to show it publicly. You can show one. Your creator card and profile can
         then show its name, class color and highest timed key of the season, with a link to its Raider.IO profile. Your
         routes can show the highest key it timed in the dungeon that season, if that is at least the route's lowest key
-        level, with the same link.</p>
+        level, with the same link. Its Raider.IO score can show next to your name in all of these places.</p>
     <p>We show nothing about your other characters, and they do not count for your routes. If you show no character, or
-        hide the one you showed, your routes do not show a timed key.</p>
+        hide the one you showed, your routes do not show a timed key or a score.</p>
     <p>Linking is optional: unlinking your Battle.net account, or deleting your Keystone Guru account, permanently
         deletes all of this. If somebody else links the same Battle.net account, it moves to them.</p>
 

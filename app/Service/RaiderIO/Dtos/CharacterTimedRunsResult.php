@@ -6,7 +6,8 @@ use App\Service\RaiderIO\Enums\CharacterTimedRunsFailure;
 use Illuminate\Support\Collection;
 
 /**
- * The outcome of asking Raider.IO for the runs of a character: either its class and timed runs, or why there are none.
+ * The outcome of asking Raider.IO for a character in one season: either its class, timed runs and score, or why there are
+ * none.
  */
 readonly class CharacterTimedRunsResult
 {
@@ -16,6 +17,7 @@ readonly class CharacterTimedRunsResult
     private function __construct(
         public ?string                    $classSlug,
         public Collection                 $runs,
+        public ?CharacterScore            $score,
         public ?CharacterTimedRunsFailure $failure,
     ) {
     }
@@ -23,14 +25,15 @@ readonly class CharacterTimedRunsResult
     /**
      * @param string                             $classSlug As CharacterClass::$slug
      * @param Collection<int, CharacterTimedRun> $runs      In no order, and possibly several of the same dungeon
+     * @param CharacterScore|null                $score     Null when the character has none in the season
      */
-    public static function answered(string $classSlug, Collection $runs): self
+    public static function answered(string $classSlug, Collection $runs, ?CharacterScore $score = null): self
     {
-        return new self($classSlug, $runs, null);
+        return new self($classSlug, $runs, $score, null);
     }
 
     public static function failed(CharacterTimedRunsFailure $failure): self
     {
-        return new self(null, collect(), $failure);
+        return new self(null, collect(), null, $failure);
     }
 }

@@ -11,6 +11,7 @@ class BestRunsPass
 {
     /**
      * @param int|null           $userId                  Only this user's characters, null for everyone's
+     * @param bool               $onlyPatrons             Only the characters of users with a Patreon benefit, whichever
      * @param int                $lastAnsweredCharacterId The last one before the failures in a row
      * @param int                $pauses                  How often the pass waited for Raider.IO to work again
      * @param array<string, int> $counts                  Characters by BestRunsOutcome value, again for one asked again after a pause
@@ -18,6 +19,7 @@ class BestRunsPass
      */
     public function __construct(
         public readonly ?int $userId = null,
+        public readonly bool $onlyPatrons = false,
         public int           $lastCharacterId = 0,
         public int           $lastAnsweredCharacterId = 0,
         public int           $failuresInARow = 0,

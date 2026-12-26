@@ -851,7 +851,7 @@ final class RaiderIOApiServiceTest extends PublicTestCase
             'region'     => GameServerRegion::EUROPE,
             'realm'      => 'tarren-mill',
             'name'       => 'Tëst&er',
-            'fields'     => 'mythic_plus_best_runs:season-mn-1:all,mythic_plus_highest_level_runs',
+            'fields'     => 'mythic_plus_best_runs:season-mn-1:all,mythic_plus_highest_level_runs,mythic_plus_scores_by_season:season-mn-1',
             'access_key' => self::ACCESS_KEY,
         ], $this->parseQuery((string)$capturedUrl));
     }
@@ -898,6 +898,45 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     }
 
     /**
+     * @param list<array<string, mixed>> $scoresBySeason
+     */
+    #[Test]
+    #[DataProvider('getCharacterTimedRuns_givenScores_dataProvider')]
+    public function getCharacterTimedRuns_givenScores_returnsTheOverallOneOfTheSeason(array $scoresBySeason, ?float $expectedScore, ?string $expectedColor): void
+    {
+        // Arrange
+        $service = $this->makeService(fn(): string => $this->makeCharacterProfile([], scoresBySeason: $scoresBySeason));
+
+        // Act
+        $result = $service->getCharacterTimedRuns($this->makeUserCharacter(), $this->makeSeason());
+
+        // Assert
+        $this->assertNull($result->failure);
+        $this->assertSame([$expectedScore, $expectedColor], [$result->score?->score, $result->score?->color]);
+    }
+
+    /**
+     * @return array<string, array{list<array<string, mixed>>, float|null, string|null}>
+     */
+    public static function getCharacterTimedRuns_givenScores_dataProvider(): array
+    {
+        $season = static fn(string $slug, int|float $score, string $color): array => [
+            'season'   => $slug,
+            'scores'   => ['all' => 1, 'dps' => 2],
+            'segments' => ['all' => ['score' => $score, 'color' => $color], 'dps' => ['score' => 2, 'color' => '#222222']],
+        ];
+
+        return [
+            'a score'              => [[$season('season-mn-1', 3012.4, '#FF8000')], 3012.4, '#ff8000'],
+            'a whole number'       => [[$season('season-mn-1', 3012, '#ff8000')], 3012.0, '#ff8000'],
+            'also another season'  => [[$season('season-mn-2', 999, '#111111'), $season('season-mn-1', 3012.4, '#ff8000')], 3012.4, '#ff8000'],
+            'only another season'  => [[$season('season-mn-2', 999, '#111111')], null, null],
+            'no score'             => [[$season('season-mn-1', 0, '#ffffff')], null, null],
+            'a season not started' => [[], null, null],
+        ];
+    }
+
+    /**
      * @param array<string, mixed> $response
      */
     #[Test]
@@ -935,9 +974,12 @@ final class RaiderIOApiServiceTest extends PublicTestCase
             'invalid key'       => [['httpCode' => 403, 'body' => '{"message":"Invalid API key"}'], CharacterTimedRunsFailure::Unusable],
             'other request'     => [['httpCode' => 400, 'body' => '{"message":"Invalid request query input"}'], CharacterTimedRunsFailure::Unusable],
             'not JSON'          => [['httpCode' => 200, 'body' => '<html></html>'], CharacterTimedRunsFailure::Unusable],
-            'no list of runs'   => [['httpCode' => 200, 'body' => '{"class":"Mage"}'], CharacterTimedRunsFailure::Unusable],
-            'no class'          => [['httpCode' => 200, 'body' => '{"mythic_plus_best_runs":[]}'], CharacterTimedRunsFailure::Unusable],
-            'other runs'        => [['httpCode' => 200, 'body' => '{"class":"Mage","mythic_plus_best_runs":[{"level":12}]}'], CharacterTimedRunsFailure::Unusable],
+            'no list of runs'   => [['httpCode' => 200, 'body' => '{"class":"Mage","mythic_plus_scores_by_season":[]}'], CharacterTimedRunsFailure::Unusable],
+            'no class'          => [['httpCode' => 200, 'body' => '{"mythic_plus_best_runs":[],"mythic_plus_scores_by_season":[]}'], CharacterTimedRunsFailure::Unusable],
+            'other runs'        => [['httpCode' => 200, 'body' => '{"class":"Mage","mythic_plus_best_runs":[{"level":12}],"mythic_plus_scores_by_season":[]}'], CharacterTimedRunsFailure::Unusable],
+            'no list of scores' => [['httpCode' => 200, 'body' => '{"class":"Mage","mythic_plus_best_runs":[]}'], CharacterTimedRunsFailure::Unusable],
+            'other scores'      => [['httpCode' => 200, 'body' => '{"class":"Mage","mythic_plus_best_runs":[],"mythic_plus_scores_by_season":[{"season":"season-mn-1","all":3012}]}'], CharacterTimedRunsFailure::Unusable],
+            'other color'       => [['httpCode' => 200, 'body' => '{"class":"Mage","mythic_plus_best_runs":[],"mythic_plus_scores_by_season":[{"season":"season-mn-1","segments":{"all":{"score":3012,"color":"red;top:0"}}}]}'], CharacterTimedRunsFailure::Unusable],
         ];
     }
 
@@ -958,13 +1000,15 @@ final class RaiderIOApiServiceTest extends PublicTestCase
     /**
      * @param list<array<string, mixed>> $bestRuns
      * @param list<array<string, mixed>> $highestRuns
+     * @param list<array<string, mixed>> $scoresBySeason
      */
-    private function makeCharacterProfile(array $bestRuns, array $highestRuns = []): string
+    private function makeCharacterProfile(array $bestRuns, array $highestRuns = [], array $scoresBySeason = []): string
     {
         return json_encode([
             'class'                          => 'Demon Hunter',
             'mythic_plus_best_runs'          => $bestRuns,
             'mythic_plus_highest_level_runs' => $highestRuns,
+            'mythic_plus_scores_by_season'   => $scoresBySeason,
         ], JSON_THROW_ON_ERROR);
     }
 

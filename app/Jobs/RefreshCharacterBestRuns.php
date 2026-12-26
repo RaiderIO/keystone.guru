@@ -15,7 +15,7 @@ use Illuminate\Queue\InteractsWithQueue;
  * Refreshes the best timed Mythic+ runs of linked characters, one short batch at a time: each job queues the next one, so
  * the calls to Raider.IO stay in a row whatever the number of characters. Running it twice only repeats reads.
  *
- * One waits per user, and one for everyone. Until processing, as a running job could not queue the next one otherwise. When
+ * One waits per user, one for everyone, and one for the Patreon subscribers. Until processing, as a running job could not queue the next one otherwise. When
  * the user links again while a batch runs, the pass of that link waits already: it starts over, and the running one ends.
  *
  * Not on the default queue: that has one worker in production, which also broadcasts live map edits.
@@ -56,6 +56,6 @@ class RefreshCharacterBestRuns implements ShouldBeUniqueUntilProcessing, ShouldQ
 
     public function uniqueId(): string
     {
-        return (string)($this->pass->userId ?? 'everyone');
+        return (string)($this->pass->userId ?? ($this->pass->onlyPatrons ? 'patrons' : 'everyone'));
     }
 }

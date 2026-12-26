@@ -38,11 +38,13 @@ class CreatorDirectoryController extends Controller
             $sort,
         );
 
+        // Nobody's characters count when the feature is off for the viewer
+        $characterOwners = collect($requestViewContext->isBattleNetCharactersActive() ? $creators->items() : []);
+
         return view('creator.directory', [
-            'creators'  => $creators,
-            'timedKeys' => $requestViewContext->isBattleNetCharactersActive()
-                ? $creatorDirectoryService->getHighestTimedKeys(collect($creators->items()), $userOrDefaultRegion)
-                : collect(),
+            'creators'         => $creators,
+            'timedKeys'        => $creatorDirectoryService->getHighestTimedKeys($characterOwners, $userOrDefaultRegion),
+            'raiderIOScores'   => $creatorDirectoryService->getPublicCharacterScores($characterOwners),
             'search'           => $search,
             'categories'       => DungeonRouteCollectionCategory::all(),
             'selectedCategory' => $category,

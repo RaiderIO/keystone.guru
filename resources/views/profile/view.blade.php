@@ -9,6 +9,7 @@
  * @var Collection<int, int>            $pinnedDungeonRouteCollectionCoveredDungeonCounts   Keyed by collection id.
  * @var CreatorStats|null               $creatorStats Set whenever $creatorProfileActive is.
  * @var CreatorTimedKey|null            $timedKey
+ * @var PublicCharacterScore|null       $raiderIOScore
  * @var bool                            $canFollowCreator
  * @var bool                            $isFollowingCreator
  */
@@ -17,6 +18,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\User;
 use App\Models\UserSocialLink;
+use App\Repositories\Database\Dtos\PublicCharacterScore;
 use App\Service\Creator\Dtos\CreatorStats;
 use App\Service\Creator\Dtos\CreatorTimedKey;
 use Illuminate\Support\Collection;
@@ -28,6 +30,7 @@ $pinnedDungeonRouteCollections ??= collect();
 $pinnedDungeonRouteCollectionDungeonRoutes        ??= collect();
 $pinnedDungeonRouteCollectionCoveredDungeonCounts ??= collect();
 $timedKey             ??= null;
+$raiderIOScore        ??= null;
 $canFollowCreator     ??= false;
 $isFollowingCreator   ??= false;
 
@@ -71,6 +74,7 @@ $header = sprintf(__('view_profile.view.header'), $user->name);
                 <div class="col">
                     <h1 class="creator_hero_name h3">
                         {{ $user->name }}
+                        @includeWhen($raiderIOScore !== null, 'common.user.raiderioscore', ['score' => $raiderIOScore])
                     </h1>
 
                     <div class="text-body-secondary small mb-2">

@@ -121,6 +121,7 @@ class ProfileController extends Controller
         $pinnedDungeonRouteCollectionCoveredDungeonCounts = collect();
         $creatorStats                                     = null;
         $timedKey                                         = null;
+        $raiderIOScore                                    = null;
         $canFollowCreator                                 = false;
         $isFollowingCreator                               = false;
 
@@ -130,6 +131,7 @@ class ProfileController extends Controller
                     collect([$user]),
                     GameServerRegion::getUserOrDefaultRegion($request->user()),
                 )->get($user->id);
+                $raiderIOScore = $creatorDirectoryService->getPublicCharacterScores(collect([$user]))[$user->id] ?? null;
             }
 
             $creatorStats = $creatorDirectoryService->getCreatorStats(
@@ -181,6 +183,7 @@ class ProfileController extends Controller
             'pinnedDungeonRouteCollectionCoveredDungeonCounts' => $pinnedDungeonRouteCollectionCoveredDungeonCounts,
             'creatorStats'                                     => $creatorStats,
             'timedKey'                                         => $timedKey,
+            'raiderIOScore'                                    => $raiderIOScore,
             'canFollowCreator'                                 => $canFollowCreator,
             'isFollowingCreator'                               => $isFollowingCreator,
         ]);

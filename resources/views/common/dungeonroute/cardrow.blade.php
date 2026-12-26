@@ -4,7 +4,7 @@
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Service\Cache\CacheServiceInterface;
-use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
+use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use Illuminate\Support\Carbon;
@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 /**
  * @var CacheServiceInterface                    $cacheService
  * @var DungeonRoute                              $dungeonroute
- * @var DungeonRouteAuthorTimedPageResolver|null  $authorTimedResolver Without it the card never shows the timed badge.
+ * @var DungeonRouteAuthorCharacterPageResolver|null  $authorCharacterResolver Without it the card shows nothing of the author's character.
  * @var int|null                                  $rank Omitted from the row when null
  * @var array<string, mixed>                      $__env
  * @var bool                                      $cache
@@ -20,7 +20,9 @@ use Illuminate\Support\Carbon;
  *      forces query for every card on the page instead of one per card - see leaderboard.blade.php.
  */
 
-$authorTimedRun   = ($authorTimedResolver ?? null)?->getAuthorTimedRun($dungeonroute);
+$authorCharacterResolver ??= null;
+$authorTimedRun = $authorCharacterResolver?->getAuthorTimedRun($dungeonroute);
+$authorScore    = $authorCharacterResolver?->getAuthorScore($dungeonroute);
 $isAdmin           = Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
 $pullForcesResolver ??= null;
 $rank ??= null;
@@ -30,6 +32,7 @@ $rank ??= null;
 $cacheFn = static function () use (
     $dungeonroute,
     $authorTimedRun,
+    $authorScore,
     $isAdmin,
     $__env,
     $pullForcesResolver,
@@ -74,6 +77,7 @@ $cacheFn = static function () use (
         </div>
         <div class="leaderboard_author text-muted small">
             @include('common.user.name', ['user' => $dungeonroute->author, 'link' => true, 'showAnonIcon' => false])
+            @includeWhen($authorScore !== null, 'common.user.raiderioscore', ['score' => $authorScore])
         </div>
     </div>
     <?php // Stats are ordered rarest -> always-present so the ever-present pull graph and views anchor the right edge ?>
@@ -156,7 +160,7 @@ $cacheFn = static function () use (
         $currentUserLocale = app()->getLocale();
         echo $cacheService->rememberInHash(
             DungeonRoute::getCardCacheKey($dungeonroute->id),
-            DungeonRoute::getCardCacheField('row', $currentUserLocale, 0, 0, (int)$isAdmin, 0, $authorTimedRun?->getCardVariant()),
+            DungeonRoute::getCardCacheField('row', $currentUserLocale, 0, 0, (int)$isAdmin, 0, $authorCharacterResolver?->getCardVariant($dungeonroute)),
             $cacheFn,
             config('keystoneguru.view.common.dungeonroute.card.cache.ttl'),
         );

@@ -4,14 +4,14 @@
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Service\Cache\CacheServiceInterface;
-use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
+use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 
 /**
  * @var CacheServiceInterface                    $cacheService
  * @var DungeonRoute                              $dungeonroute
- * @var DungeonRouteAuthorTimedPageResolver|null  $authorTimedResolver Without it the card never shows the timed badge.
+ * @var DungeonRouteAuthorCharacterPageResolver|null  $authorCharacterResolver Without it the card shows nothing of the author's character.
  * @var string|null                               $archetype
  * @var int|null                                  $heroRank
  * @var array<string, mixed>                      $__env
@@ -20,7 +20,9 @@ use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
  *      forces query for every card on the page instead of one per card - see overview.blade.php.
  */
 
-$authorTimedRun = ($authorTimedResolver ?? null)?->getAuthorTimedRun($dungeonroute);
+$authorCharacterResolver ??= null;
+$authorTimedRun = $authorCharacterResolver?->getAuthorTimedRun($dungeonroute);
+$authorScore    = $authorCharacterResolver?->getAuthorScore($dungeonroute);
 $archetype ??= null;
 // When a route is promoted into the hero band without a Raider.IO archetype, its popularity rank
 // (1-based) labels the card instead ("#1 community route"); null falls back to the generic label.
@@ -37,6 +39,7 @@ use (
     $uniqueString,
     $dungeonroute,
     $authorTimedRun,
+    $authorScore,
     $archetype,
     $heroRank,
     $isAdmin,
@@ -137,6 +140,7 @@ use (
         <div class="row g-0 px-3 pt-2 hero_author">
             <div class="col d-flex align-items-center">
                 @include('common.user.name', ['user' => $dungeonroute->author, 'link' => true, 'showAnonIcon' => false])
+                @includeWhen($authorScore !== null, 'common.user.raiderioscore', ['score' => $authorScore])
             </div>
         </div>
 
@@ -190,7 +194,7 @@ if ($cache) {
 // Echo the result of this function - the archetype (or hero rank) is folded into the orientation so no two hero variants share a cache entry
     echo $cacheService->rememberInHash(
         DungeonRoute::getCardCacheKey($dungeonroute->id),
-        DungeonRoute::getCardCacheField(sprintf('hero_%s', $archetype ?? sprintf('top%s', $heroRank ?? '')), $currentUserLocale, 0, 0, (int)$isAdmin, 0, $authorTimedRun?->getCardVariant()),
+        DungeonRoute::getCardCacheField(sprintf('hero_%s', $archetype ?? sprintf('top%s', $heroRank ?? '')), $currentUserLocale, 0, 0, (int)$isAdmin, 0, $authorCharacterResolver?->getCardVariant($dungeonroute)),
         $cacheFn,
         config('keystoneguru.view.common.dungeonroute.card.cache.ttl')
     );

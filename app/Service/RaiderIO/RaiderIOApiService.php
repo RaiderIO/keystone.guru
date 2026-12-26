@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\UserCharacter;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\RaiderIO\Dtos\CharacterScore;
 use App\Service\RaiderIO\Dtos\CharacterTimedRun;
 use App\Service\RaiderIO\Dtos\CharacterTimedRunsResult;
 use App\Service\RaiderIO\Dtos\CombatLogSegment;
@@ -277,13 +278,17 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
 
     public function getCharacterTimedRuns(UserCharacter $userCharacter, Season $season): CharacterTimedRunsResult
     {
+        $seasonSlug   = RaiderIOSeasonSlug::forSeason($season);
         $curlResponse = $this->curlGetResponse(sprintf('%s?%s', self::CHARACTER_PROFILE_URL, http_build_query([
             'region' => $userCharacter->gameServerRegion->key,
             'realm'  => $userCharacter->realm_slug,
             'name'   => $userCharacter->name,
             // Best is the highest score, which can be a run over time that hides a lower one within it. The ten highest
             // runs show some of those.
-            'fields'     => sprintf('mythic_plus_best_runs:%s:all,mythic_plus_highest_level_runs', RaiderIOSeasonSlug::forSeason($season)),
+            'fields' => sprintf(
+                'mythic_plus_best_runs:%1$s:all,mythic_plus_highest_level_runs,mythic_plus_scores_by_season:%1$s',
+                $seasonSlug,
+            ),
             'access_key' => config('keystoneguru.raiderio.api_key'),
         ])), [
             CURLOPT_CONNECTTIMEOUT => self::CHARACTER_PROFILE_TIMEOUT_SECONDS,
@@ -295,7 +300,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         $message  = is_array($json) && is_string($json['message'] ?? null) ? $json['message'] : '';
 
         if ($httpCode === Http::OK && $curlResponse['errorNumber'] === CURLE_OK) {
-            $result = $this->parseCharacterTimedRuns($json);
+            $result = $this->parseCharacterTimedRuns($json, $seasonSlug);
         } elseif (Str::contains($message, self::CHARACTER_NOT_FOUND_MESSAGES)) {
             return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::NotFound);
         } else {
@@ -318,9 +323,24 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         return $result;
     }
 
-    private function parseCharacterTimedRuns(mixed $json): CharacterTimedRunsResult
+    private function parseCharacterTimedRuns(mixed $json, string $seasonSlug): CharacterTimedRunsResult
     {
-        if (!is_array($json) || !is_string($json['class'] ?? null) || !is_array($json['mythic_plus_best_runs'] ?? null)) {
+        if (!is_array($json)
+            || !is_string($json['class'] ?? null)
+            || !is_array($json['mythic_plus_best_runs'] ?? null)
+            || !is_array($json['mythic_plus_scores_by_season'] ?? null)) {
+            return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::Unusable);
+        }
+
+        // Empty for a season that Raider.IO has not started; a character without a score has a zero
+        $seasonScore = array_find(
+            $json['mythic_plus_scores_by_season'],
+            static fn(mixed $seasonScore): bool => is_array($seasonScore) && ($seasonScore['season'] ?? null) === $seasonSlug,
+        );
+        $score = $seasonScore['segments']['all']['score'] ?? null;
+        $color = $seasonScore['segments']['all']['color'] ?? null;
+        if ($seasonScore !== null
+            && (!(is_int($score) || is_float($score)) || !is_string($color) || preg_match('/^#[0-9a-f]{6}$/iD', $color) !== 1)) {
             return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::Unusable);
         }
 
@@ -350,6 +370,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
                     isOfRequestedSeason: $index < count($bestRuns),
                 ))
                 ->values(),
+            $score > 0 ? new CharacterScore((float)$score, strtolower($color)) : null,
         );
     }
 

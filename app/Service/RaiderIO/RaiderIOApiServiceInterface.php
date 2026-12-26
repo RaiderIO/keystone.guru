@@ -32,7 +32,7 @@ interface RaiderIOApiServiceInterface
 
     /**
      * The runs that a character completed within the time limit in one season: its best of every dungeon, and those among
-     * its ten highest.
+     * its ten highest. Also the character's Mythic+ score in that season.
      *
      * Never throws: a failure is in the result. The character is looked up by name, so it can be another one than ours.
      *

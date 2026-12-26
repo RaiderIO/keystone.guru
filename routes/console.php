@@ -77,8 +77,10 @@ if ($appType === 'production') {
     $commands[] = Schedule::command('translation:prunesuggestions')->daily();
 }
 
-// The best timed Mythic+ runs of linked characters
+// The best timed Mythic+ runs and the score of linked characters. Every four hours for Patreon subscribers, with the daily
+// pass over everyone as one of their six
 $commands[] = Schedule::command('raiderio:refreshbestruns')->dailyAt('06:15');
+$commands[] = Schedule::command('raiderio:refreshbestruns --patrons')->cron('15 2,10,14,18,22 * * *');
 
 // Refresh any membership status - if they're unsubbed, revoke their access. If they're subbed, add access
 $commands[] = Schedule::command('patreon:refreshmembers')->hourly();

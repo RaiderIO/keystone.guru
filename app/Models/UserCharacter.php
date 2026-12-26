@@ -42,6 +42,8 @@ use Override;
  * @property Carbon      $synced_at
  * @property Carbon|null $best_runs_checked_at       When Raider.IO last answered for this character, also when it has no
  *                                                   runs. Null until it did for every season of the expansion.
+ * @property float|null  $mythic_plus_score          On Raider.IO in the current season, null when it has none
+ * @property string|null $mythic_plus_score_color    The color Raider.IO shows that score in, as #rrggbb
  *
  * @property User                 $user
  * @property UserBattleNetAccount $userBattleNetAccount
@@ -76,6 +78,8 @@ class UserCharacter extends Model
         'public_user_id',
         'synced_at',
         'best_runs_checked_at',
+        'mythic_plus_score',
+        'mythic_plus_score_color',
     ];
 
     protected $hidden = [
@@ -97,6 +101,7 @@ class UserCharacter extends Model
             'public_user_id'             => 'integer',
             'synced_at'                  => 'datetime',
             'best_runs_checked_at'       => 'datetime',
+            'mythic_plus_score'          => 'float',
         ];
     }
 

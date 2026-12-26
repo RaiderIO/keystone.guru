@@ -51,8 +51,9 @@ use App\Models\User;
 use App\Repositories\Database\DungeonRoute\Dtos\KillZoneEnemyForces;
 use App\Repositories\Interfaces\GameVersion\GameVersionRepositoryInterface;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
+use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
 use App\Service\DungeonRoute\DiscoverServiceInterface;
-use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
+use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteSaveServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteSeasonContinuationServiceInterface;
@@ -97,6 +98,7 @@ class AjaxDungeonRouteController extends Controller
         DungeonRouteSeasonContinuationServiceInterface $seasonContinuationService,
         GameVersionRepositoryInterface                 $gameVersionRepository,
         UserCharacterBestRunRepositoryInterface        $userCharacterBestRunRepository,
+        UserCharacterRepositoryInterface               $userCharacterRepository,
         RequestViewContextInterface                    $requestViewContext,
     ) {
         $userId = (int)$request->get('user_id', 0);
@@ -304,8 +306,9 @@ class AjaxDungeonRouteController extends Controller
             }
 
             if ($request->wantsTimedByAuthor()) {
-                self::addTimedByAuthor(new DungeonRouteAuthorTimedPageResolver(
+                self::addTimedByAuthor(new DungeonRouteAuthorCharacterPageResolver(
                     $userCharacterBestRunRepository,
+                    $userCharacterRepository,
                     collect($data),
                     $requestViewContext->isBattleNetCharactersActive(),
                 ), collect($data));
@@ -377,10 +380,10 @@ class AjaxDungeonRouteController extends Controller
      *
      * @param Collection<int, DungeonRoute> $dungeonRoutes
      */
-    private static function addTimedByAuthor(DungeonRouteAuthorTimedPageResolver $authorTimedResolver, Collection $dungeonRoutes): void
+    private static function addTimedByAuthor(DungeonRouteAuthorCharacterPageResolver $authorCharacterResolver, Collection $dungeonRoutes): void
     {
         foreach ($dungeonRoutes as $dungeonRoute) {
-            $dungeonRoute->setAttribute('author_timed_run', $authorTimedResolver->getAuthorTimedRun($dungeonRoute)?->toArray());
+            $dungeonRoute->setAttribute('author_timed_run', $authorCharacterResolver->getAuthorTimedRun($dungeonRoute)?->toArray());
         }
     }
 

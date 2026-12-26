@@ -112,6 +112,18 @@
     margin-right: 1rem;
 }
 
+/* Raider.IO picks its score colors for a dark page, so the score has its own dark ground in every theme */
+.raiderio_score {
+    margin-left: 0.375rem;
+    background-color: #000;
+    text-decoration: none;
+}
+
+.raiderio_score:hover,
+.raiderio_score:focus-visible {
+    text-decoration: underline;
+}
+
 /* The picker's title line is a flex row, which drops the space in front of the badge */
 .route_picker_row .timed_mark {
     flex-shrink: 0;

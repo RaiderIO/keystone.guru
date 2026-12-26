@@ -137,7 +137,7 @@ $selectedDungeon  ??= null;
         <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-xl-4">
             @foreach($creators as $creator)
                 <div class="col">
-                    @include('creator.card', ['creator' => $creator, 'statsSeason' => $statsSeason, 'timedKey' => $timedKeys->get($creator->id)])
+                    @include('creator.card', ['creator' => $creator, 'statsSeason' => $statsSeason, 'timedKey' => $timedKeys->get($creator->id), 'raiderIOScore' => $raiderIOScores[$creator->id] ?? null])
                 </div>
             @endforeach
         </div>

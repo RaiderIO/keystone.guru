@@ -8,6 +8,7 @@ use App\Models\Season;
 use App\Models\UserCharacter;
 use App\Models\UserCharacterBestRun;
 use App\Service\BattleNet\BattleNetProfileServiceInterface;
+use App\Service\RaiderIO\Dtos\CharacterScore;
 use App\Service\RaiderIO\Dtos\CharacterTimedRun;
 use App\Service\RaiderIO\Enums\CharacterTimedRunsFailure;
 use App\Service\RaiderIO\RaiderIOApiServiceInterface;
@@ -62,7 +63,7 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
     {
         $pass           = clone $pass;
         $deadline       = now()->addSeconds(self::BATCH_SECONDS);
-        $userCharacters = $this->getCharactersQuery($pass->userId)
+        $userCharacters = $this->getCharactersQuery($pass)
             ->where('id', '>', $pass->lastCharacterId)
             ->with(['user', 'gameServerRegion', 'characterClass'])
             ->orderBy('id')
@@ -103,9 +104,15 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
         $outcome          = BestRunsOutcome::WithoutRuns;
         $isWholeExpansion = $pass->userId !== null || $userCharacter->best_runs_checked_at === null;
 
-        foreach ($this->getSeasonsToRead($userCharacter->gameServerRegion, $isWholeExpansion) as $season) {
+        foreach ($this->getSeasonsToRead($userCharacter->gameServerRegion, $isWholeExpansion) as $index => $season) {
             Sleep::for(self::REQUEST_INTERVAL_MILLISECONDS)->milliseconds();
             $result = $this->raiderIOApiService->getCharacterTimedRuns($userCharacter, $season);
+
+            // Its owner can have made the profile private on Raider.IO, or the name can be another character's now
+            $isOtherClass = $result->failure === null && $result->classSlug !== $userCharacter->characterClass->slug;
+            if ($result->failure === CharacterTimedRunsFailure::NotFound || $isOtherClass) {
+                $this->storeScore($userCharacter, null);
+            }
 
             if ($result->failure !== null) {
                 return match ($result->failure) {
@@ -116,8 +123,13 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
             }
 
             // The only sign that a name went to another character, as the answer has no character id
-            if ($result->classSlug !== $userCharacter->characterClass->slug) {
+            if ($isOtherClass) {
                 return BestRunsOutcome::OtherClass;
+            }
+
+            // The first one is the current season
+            if ($index === 0) {
+                $this->storeScore($userCharacter, $result->score);
             }
 
             $runs = $this->withoutRunsOfUndecidedSeason($season, $userCharacter->gameServerRegion, $result->runs);
@@ -130,14 +142,31 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
         }
 
         if ($outcome !== BestRunsOutcome::Unusable) {
-            UserCharacter::query()
-                ->whereKey($userCharacter->id)
-                ->where('user_id', $userCharacter->user_id)
-                ->where('name', $userCharacter->name)
-                ->update(['best_runs_checked_at' => now()]);
+            $this->getUnchangedCharacterQuery($userCharacter)->update(['best_runs_checked_at' => now()]);
         }
 
         return $outcome;
+    }
+
+    private function storeScore(UserCharacter $userCharacter, ?CharacterScore $score): void
+    {
+        $this->getUnchangedCharacterQuery($userCharacter)->update([
+            'mythic_plus_score'       => $score?->score,
+            'mythic_plus_score_color' => $score?->color,
+        ]);
+    }
+
+    /**
+     * Finds nothing when the user unlinked, or the character moved to another user or name, while Raider.IO answered.
+     *
+     * @return Builder<UserCharacter>
+     */
+    private function getUnchangedCharacterQuery(UserCharacter $userCharacter): Builder
+    {
+        return UserCharacter::query()
+            ->whereKey($userCharacter->id)
+            ->where('user_id', $userCharacter->user_id)
+            ->where('name', $userCharacter->name);
     }
 
     /**
@@ -153,6 +182,7 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
         if ($isUnusable) {
             $this->log->refreshBestRunsUnusable(
                 userId: $pass->userId,
+                onlyPatrons: $pass->onlyPatrons,
                 counts: $pass->counts,
                 stopped: $isStopped,
                 unknownChallengeModeIds: $pass->unknownChallengeModeIds,
@@ -160,12 +190,13 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
         } elseif ($isStopped || $pass->unknownChallengeModeIds !== []) {
             $this->log->refreshBestRunsIncomplete(
                 userId: $pass->userId,
+                onlyPatrons: $pass->onlyPatrons,
                 counts: $pass->counts,
                 stopped: $isStopped,
                 unknownChallengeModeIds: $pass->unknownChallengeModeIds,
             );
         } else {
-            $this->log->refreshBestRunsFinished(userId: $pass->userId, counts: $pass->counts);
+            $this->log->refreshBestRunsFinished(userId: $pass->userId, onlyPatrons: $pass->onlyPatrons, counts: $pass->counts);
         }
 
         return null;
@@ -176,12 +207,13 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
      *
      * @return Builder<UserCharacter>
      */
-    private function getCharactersQuery(?int $userId): Builder
+    private function getCharactersQuery(BestRunsPass $pass): Builder
     {
         $minimumLevel = config('keystoneguru.characters.level_cap') - config('keystoneguru.characters.listed_levels_below_cap');
 
         return UserCharacter::query()
-            ->when($userId !== null, static fn(Builder $query) => $query->where('user_id', $userId))
+            ->when($pass->userId !== null, static fn(Builder $query) => $query->where('user_id', $pass->userId))
+            ->when($pass->onlyPatrons, static fn(Builder $query) => $query->whereHas('user.patreonUserLink.patreonUserBenefits'))
             ->where('level', '>=', $minimumLevel)
             ->whereIn('game_server_region_id', array_map(
                 static fn(string $region): int => GameServerRegion::ALL[$region],
@@ -277,14 +309,8 @@ class UserCharacterBestRunsService implements UserCharacterBestRunsServiceInterf
                 'completed_at'      => $run->completedAt,
             ]);
 
-        DB::transaction(static function () use ($userCharacter, $season, $rows): void {
-            // Locked, and gone when the user unlinked, or the character moved to another user or name, while Raider.IO answered
-            $lockedCharacter = UserCharacter::query()
-                ->whereKey($userCharacter->id)
-                ->where('user_id', $userCharacter->user_id)
-                ->where('name', $userCharacter->name)
-                ->lockForUpdate()
-                ->first(['id']);
+        DB::transaction(function () use ($userCharacter, $season, $rows): void {
+            $lockedCharacter = $this->getUnchangedCharacterQuery($userCharacter)->lockForUpdate()->first(['id']);
             if ($lockedCharacter === null) {
                 return;
             }

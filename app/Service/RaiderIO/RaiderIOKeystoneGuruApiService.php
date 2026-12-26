@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\UserCharacter;
 use App\Service\CombatLogEvent\CombatLogEventServiceInterface;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
+use App\Service\RaiderIO\Dtos\CharacterScore;
 use App\Service\RaiderIO\Dtos\CharacterTimedRun;
 use App\Service\RaiderIO\Dtos\CharacterTimedRunsResult;
 use App\Service\RaiderIO\Dtos\CombatLogSegment;
@@ -45,6 +46,10 @@ class RaiderIOKeystoneGuruApiService implements RaiderIOApiServiceInterface
 
     /** Key level of the fake timed run a linked character has of every dungeon in a season. */
     private const int FAKE_TIMED_KEY_LEVEL = 10;
+
+    private const float FAKE_SCORE = 2345.6;
+
+    private const string FAKE_SCORE_COLOR = '#a335ee';
 
     public function __construct(
         private readonly SeasonServiceInterface         $seasonService,
@@ -139,6 +144,7 @@ class RaiderIOKeystoneGuruApiService implements RaiderIOApiServiceInterface
                     isOfRequestedSeason: true,
                 ))
                 ->toBase(),
+            new CharacterScore(self::FAKE_SCORE, self::FAKE_SCORE_COLOR),
         );
     }
 

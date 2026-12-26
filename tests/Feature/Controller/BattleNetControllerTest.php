@@ -475,7 +475,9 @@ final class BattleNetControllerTest extends PublicTestCase
         $movingRun           = UserCharacterBestRun::factory()->create(['user_character_id' => $movingCharacter->id]);
         $otherRealmRun       = UserCharacterBestRun::factory()->create(['user_character_id' => $otherRealmCharacter->id]);
         UserCharacter::query()->whereKey([$movingCharacter->id, $otherRealmCharacter->id])->update([
-            'best_runs_checked_at' => now(),
+            'best_runs_checked_at'    => now(),
+            'mythic_plus_score'       => 2500.5,
+            'mythic_plus_score_color' => '#a335ee',
         ]);
         $this->fakeCharacters([GameServerRegion::EUROPE => [$this->character(['id' => 1])]]);
 
@@ -489,11 +491,12 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->assertSame($user->battleNetAccount()->firstOrFail()->id, $movingCharacter->user_battle_net_account_id);
         $this->assertNull($movingCharacter->public_user_id);
         $this->assertModelMissing($movingRun);
-        $this->assertNull($movingCharacter->best_runs_checked_at);
+        $this->assertSame([null, null, null], [$movingCharacter->best_runs_checked_at, $movingCharacter->mythic_plus_score, $movingCharacter->mythic_plus_score_color]);
         $this->assertModelExists($previousAccount);
         $this->assertSame([$otherRealmCharacter->id], $previousOwner->characters()->pluck('id')->all());
         $this->assertModelExists($otherRealmRun);
         $this->assertNotNull($otherRealmCharacter->refresh()->best_runs_checked_at);
+        $this->assertSame(2500.5, $otherRealmCharacter->mythic_plus_score);
     }
 
     #[Test]
@@ -568,6 +571,7 @@ final class BattleNetControllerTest extends PublicTestCase
             'name'                  => 'Oldname',
             'best_runs_checked_at'  => now(),
         ]);
+        $userCharacter->update(['mythic_plus_score' => 2500.5, 'mythic_plus_score_color' => '#a335ee']);
         UserCharacterBestRun::factory()->create(['user_character_id' => $userCharacter->id]);
         $this->fakeCharacters([GameServerRegion::EUROPE => [$this->character(['id' => 1, 'name' => $newName])]]);
 
@@ -579,6 +583,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $this->assertSame($newName, $userCharacter->name);
         $this->assertSame($isKept, $userCharacter->bestRuns()->exists());
         $this->assertSame($isKept, $userCharacter->best_runs_checked_at !== null);
+        $this->assertSame($isKept ? [2500.5, '#a335ee'] : [null, null], [$userCharacter->mythic_plus_score, $userCharacter->mythic_plus_score_color]);
     }
 
     /**
@@ -1223,7 +1228,7 @@ final class BattleNetControllerTest extends PublicTestCase
         $response->assertOk();
         $response->assertSee('BattleTag');
         $response->assertSee('been part of Raider.IO since July 2023');
-        $response->assertSee('we look up the Mythic+ runs of each linked character');
+        $response->assertSee('score of each linked character near the level cap at Raider.IO');
         $response->assertSee('it may add or update the character on its own site');
     }
 

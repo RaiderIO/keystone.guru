@@ -2,7 +2,8 @@
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
-use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
+use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
+use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use App\Service\View\RequestViewContextInterface;
@@ -12,7 +13,7 @@ use Illuminate\Support\Collection;
  * @var Collection<int, DungeonRoute>            $dungeonroutes
  * @var int                                       $startRank
  * @var bool                                      $cache
- * @var DungeonRouteAuthorTimedPageResolver|null  $authorTimedResolver Like $pullForcesResolver, for the timed badge.
+ * @var DungeonRouteAuthorCharacterPageResolver|null  $authorCharacterResolver Like $pullForcesResolver, for the timed badge.
  * @var DungeonRouteEnemyForcesPageResolver|null  $pullForcesResolver Batches the per-pull enemy
  *      forces query across every card on the page, including any hero cards rendered alongside this
  *      leaderboard - see overview.blade.php. Built locally, scoped to just this leaderboard, when
@@ -25,8 +26,9 @@ $pullForcesResolver ??= new DungeonRouteEnemyForcesPageResolver(
     app(DungeonRouteKillZoneServiceInterface::class),
     $dungeonroutes,
 );
-$authorTimedResolver ??= new DungeonRouteAuthorTimedPageResolver(
+$authorCharacterResolver ??= new DungeonRouteAuthorCharacterPageResolver(
     app(UserCharacterBestRunRepositoryInterface::class),
+    app(UserCharacterRepositoryInterface::class),
     $dungeonroutes,
     app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
 );
@@ -48,7 +50,7 @@ $authorTimedResolver ??= new DungeonRouteAuthorTimedPageResolver(
                 'rank' => $startRank + $loop->index,
                 'cache' => $cache,
                 'pullForcesResolver' => $pullForcesResolver,
-                'authorTimedResolver' => $authorTimedResolver,
+                'authorCharacterResolver' => $authorCharacterResolver,
             ])
         @endforeach
     </div>

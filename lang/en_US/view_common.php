@@ -1013,6 +1013,10 @@ return [
             'avatar_alt' => 'Avatar',
             'raider_io'  => 'Raider.IO',
         ],
+        'raiderioscore' => [
+            'accessible_name' => ':score: Raider.IO Mythic+ score this season. Opens their character on Raider.IO.',
+            'tooltip'         => 'Raider.IO Mythic+ score this season. Opens their character on Raider.IO.',
+        ],
     ],
 
 ];

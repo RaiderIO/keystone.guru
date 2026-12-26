@@ -6,11 +6,14 @@ use App\Features\BattleNetCharacters;
 use App\Models\CharacterClass;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
+use App\Models\Patreon\PatreonBenefit;
+use App\Models\Patreon\PatreonUserLink;
 use App\Models\Season;
 use App\Models\SeasonDungeon;
 use App\Models\UserBattleNetAccount;
 use App\Models\UserCharacter;
 use App\Models\UserCharacterBestRun;
+use App\Service\RaiderIO\Dtos\CharacterScore;
 use App\Service\RaiderIO\Dtos\CharacterTimedRun;
 use App\Service\RaiderIO\Dtos\CharacterTimedRunsResult;
 use App\Service\RaiderIO\Enums\CharacterTimedRunsFailure;
@@ -107,7 +110,7 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         $this->assertSame(self::DURING_MIDNIGHT_S2, $userCharacterBestRun->completed_at->toDateTimeString());
         $this->assertEquals(now(), $userCharacter->refresh()->best_runs_checked_at);
         $this->assertSame(['refreshBestRunsFinished'], $this->loggedEvents->names());
-        $this->assertSame(['userId' => null, 'counts' => ['withRuns' => 1]], $this->loggedEvents->context('refreshBestRunsFinished'));
+        $this->assertSame(['userId' => null, 'onlyPatrons' => false, 'counts' => ['withRuns' => 1]], $this->loggedEvents->context('refreshBestRunsFinished'));
     }
 
     #[Test]
@@ -138,6 +141,93 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
             'higher' => [14, 14, self::DURING_MIDNIGHT_S2],
             'lower'  => [8, 12, self::EARLIER_IN_MIDNIGHT_S2],
         ];
+    }
+
+    /**
+     * @param Closure(): CharacterTimedRunsResult $answer
+     */
+    #[Test]
+    #[DataProvider('refreshBestRuns_givenAStoredScore_dataProvider')]
+    public function refreshBestRuns_givenAStoredScore_followsWhatRaiderIOSaysNow(Closure $answer, ?float $expectedScore, ?string $expectedColor): void
+    {
+        // Arrange
+        $userCharacter = $this->createCharacter(['mythic_plus_score' => 2500.5, 'mythic_plus_score_color' => '#a335ee']);
+        $this->fakeRaiderIO($answer);
+
+        // Act
+        $this->runPass();
+
+        // Assert
+        $userCharacter->refresh();
+        $this->assertSame([$expectedScore, $expectedColor], [$userCharacter->mythic_plus_score, $userCharacter->mythic_plus_score_color]);
+    }
+
+    /**
+     * @return array<string, array{Closure(): CharacterTimedRunsResult, float|null, string|null}>
+     */
+    public static function refreshBestRuns_givenAStoredScore_dataProvider(): array
+    {
+        $warrior = CharacterClass::CHARACTER_CLASS_WARRIOR;
+        $answer  = static fn(string $classSlug, ?CharacterScore $score): Closure => static fn(): CharacterTimedRunsResult => CharacterTimedRunsResult::answered($classSlug, collect(), $score);
+        $failure = static fn(CharacterTimedRunsFailure $failure): Closure => static fn(): CharacterTimedRunsResult => CharacterTimedRunsResult::failed($failure);
+
+        return [
+            'higher'                       => [$answer($warrior, new CharacterScore(3012.4, '#ff8000')), 3012.4, '#ff8000'],
+            'lower'                        => [$answer($warrior, new CharacterScore(1200.0, '#1eff00')), 1200.0, '#1eff00'],
+            'none, as in a new season'     => [$answer($warrior, null), null, null],
+            'of a character of that name'  => [$answer('mage', new CharacterScore(3012.4, '#ff8000')), null, null],
+            'unknown or private character' => [$failure(CharacterTimedRunsFailure::NotFound), null, null],
+            'failed request'               => [$failure(CharacterTimedRunsFailure::RequestFailed), 2500.5, '#a335ee'],
+            'unusable answer'              => [$failure(CharacterTimedRunsFailure::Unusable), 2500.5, '#a335ee'],
+        ];
+    }
+
+    #[Test]
+    public function refreshBestRuns_givenScoresOfSeveralSeasons_storesTheOneOfTheCurrentSeason(): void
+    {
+        // Arrange
+        $userCharacter = $this->createCharacter(['best_runs_checked_at' => null]);
+        $this->fakeRaiderIO(static fn(UserCharacter $askedCharacter, Season $season): CharacterTimedRunsResult => CharacterTimedRunsResult::answered(
+            CharacterClass::CHARACTER_CLASS_WARRIOR,
+            collect(),
+            new CharacterScore($season->id === Season::SEASON_MIDNIGHT_S2 ? 1200.0 : 3500.0, '#1eff00'),
+        ));
+
+        // Act
+        $this->runPass();
+
+        // Assert
+        $this->assertGreaterThan(1, count($this->requests));
+        $this->assertSame(1200.0, $userCharacter->refresh()->mythic_plus_score);
+    }
+
+    #[Test]
+    public function refreshBestRuns_givenOnlyPatrons_readsTheCharactersOfThoseWithAnyBenefit(): void
+    {
+        // Arrange
+        $adFreePatron    = $this->createCharacter();
+        $customUrlPatron = $this->createCharacter();
+        $formerPatron    = $this->createCharacter();
+        $this->createCharacter();
+        $links = [
+            $this->createPatreonLink($adFreePatron, PatreonBenefit::AD_FREE),
+            $this->createPatreonLink($customUrlPatron, PatreonBenefit::CUSTOM_URLS),
+            $this->createPatreonLink($formerPatron, null),
+        ];
+        $this->fakeRaiderIO(fn(): CharacterTimedRunsResult => $this->answer([]));
+
+        try {
+            // Act
+            $this->runPass(onlyPatrons: true);
+
+            // Assert
+            $this->assertSame([$adFreePatron->name, $customUrlPatron->name], array_column($this->requests, 0));
+            $this->assertTrue($this->loggedEvents->context('refreshBestRunsFinished')['onlyPatrons']);
+        } finally {
+            foreach ($links as $link) {
+                $link->delete();
+            }
+        }
     }
 
     #[Test]
@@ -299,7 +389,7 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         $this->assertContains($seasonId, $this->getRequestedSeasonIds());
         $this->assertSame([], $userCharacter->bestRuns()->pluck('key_level')->all());
         $this->assertNull($userCharacter->refresh()->best_runs_checked_at);
-        $this->assertSame(['userId' => null, 'counts' => ['unusable' => 1]], $this->loggedEvents->context('refreshBestRunsFinished'));
+        $this->assertSame(['userId' => null, 'onlyPatrons' => false, 'counts' => ['unusable' => 1]], $this->loggedEvents->context('refreshBestRunsFinished'));
     }
 
     /**
@@ -327,7 +417,7 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         $this->assertSame([[12], [12]], array_map(static fn(UserCharacter $userCharacter) => $userCharacter->bestRuns()->pluck('key_level')->all(), $userCharacters));
         $this->assertSame(['refreshBestRunsIncomplete'], $this->loggedEvents->names());
         $this->assertSame(
-            ['userId' => null, 'counts' => ['withRuns' => 2], 'stopped' => false, 'unknownChallengeModeIds' => [999_999]],
+            ['userId' => null, 'onlyPatrons' => false, 'counts' => ['withRuns' => 2], 'stopped' => false, 'unknownChallengeModeIds' => [999_999]],
             $this->loggedEvents->context('refreshBestRunsIncomplete'),
         );
     }
@@ -346,7 +436,7 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         $this->assertCount(1, $this->requests);
         $this->assertSame(0, $userCharacter->bestRuns()->count());
         $this->assertNull($userCharacter->refresh()->best_runs_checked_at);
-        $this->assertSame(['userId' => null, 'counts' => ['otherClass' => 1]], $this->loggedEvents->context('refreshBestRunsFinished'));
+        $this->assertSame(['userId' => null, 'onlyPatrons' => false, 'counts' => ['otherClass' => 1]], $this->loggedEvents->context('refreshBestRunsFinished'));
     }
 
     #[Test]
@@ -372,7 +462,7 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         $this->assertNull($failingCharacter->refresh()->best_runs_checked_at);
         $this->assertSame([13], $nextCharacter->bestRuns()->pluck('key_level')->all());
         $this->assertSame(['refreshBestRunsFinished'], $this->loggedEvents->names());
-        $this->assertSame(['userId' => null, 'counts' => [$expectedOutcome => 1, 'withRuns' => 1]], $this->loggedEvents->context('refreshBestRunsFinished'));
+        $this->assertSame(['userId' => null, 'onlyPatrons' => false, 'counts' => [$expectedOutcome => 1, 'withRuns' => 1]], $this->loggedEvents->context('refreshBestRunsFinished'));
     }
 
     /**
@@ -461,7 +551,7 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         // Assert
         $this->assertSame(['Tester0', 'Tester1', 'Tester2', 'Tester3', 'Tester4', 'Tester5', 'Tester6'], array_column($this->requests, 0));
         $this->assertSame(
-            ['userId' => null, 'counts' => ['unusable' => 7], 'stopped' => false, 'unknownChallengeModeIds' => []],
+            ['userId' => null, 'onlyPatrons' => false, 'counts' => ['unusable' => 7], 'stopped' => false, 'unknownChallengeModeIds' => []],
             $this->loggedEvents->context('refreshBestRunsUnusable'),
         );
     }
@@ -483,7 +573,7 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         $this->assertSame([...$firstFive, ...$firstFive, ...$firstFive, ...$firstFive], array_column($this->requests, 0));
         $this->assertSame(['refreshBestRunsIncomplete'], $this->loggedEvents->names());
         $this->assertSame(
-            ['userId' => null, 'counts' => ['failed' => 20], 'stopped' => true, 'unknownChallengeModeIds' => []],
+            ['userId' => null, 'onlyPatrons' => false, 'counts' => ['failed' => 20], 'stopped' => true, 'unknownChallengeModeIds' => []],
             $this->loggedEvents->context('refreshBestRunsIncomplete'),
         );
     }
@@ -504,7 +594,7 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
 
         // Assert
         $this->assertCount(7, $this->requests);
-        $this->assertSame(['userId' => null, 'counts' => ['failed' => 6, 'withoutRuns' => 1]], $this->loggedEvents->context('refreshBestRunsFinished'));
+        $this->assertSame(['userId' => null, 'onlyPatrons' => false, 'counts' => ['failed' => 6, 'withoutRuns' => 1]], $this->loggedEvents->context('refreshBestRunsFinished'));
     }
 
     /**
@@ -700,10 +790,10 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         return app(UserCharacterBestRunsServiceInterface::class);
     }
 
-    private function runPass(?int $userId = null): void
+    private function runPass(?int $userId = null, bool $onlyPatrons = false): void
     {
         $service = $this->createService();
-        $pass    = new BestRunsPass($userId);
+        $pass    = new BestRunsPass($userId, $onlyPatrons);
 
         for ($batches = 0; $pass !== null; $batches++) {
             $this->assertLessThan(20, $batches, 'The pass does not end');
@@ -724,6 +814,16 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
         $this->userCharacters[] = $userCharacter;
 
         return $userCharacter;
+    }
+
+    private function createPatreonLink(UserCharacter $userCharacter, ?string $benefit): PatreonUserLink
+    {
+        $link = PatreonUserLink::factory()->create(['user_id' => $userCharacter->user_id]);
+        if ($benefit !== null) {
+            $link->patreonUserBenefits()->create(['patreon_benefit_id' => PatreonBenefit::ALL[$benefit]]);
+        }
+
+        return $link;
     }
 
     private function createStoredRun(UserCharacter $userCharacter, int $keyLevel, string $completedAt = self::DURING_MIDNIGHT_S2): void
