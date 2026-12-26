@@ -6,6 +6,7 @@ use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -78,5 +79,34 @@ final class HasStartTest extends PublicTestCase
         } finally {
             $europeanUser->delete();
         }
+    }
+
+    #[Test]
+    #[DataProvider('start_givenSeasonAndRegion_returnsTheResetOfItsTime_dataProvider')]
+    public function start_givenSeasonAndRegion_returnsTheResetOfItsTime(int $seasonId, string $regionKey, string $expectedStart): void
+    {
+        // Arrange
+        $season = Season::findOrFail($seasonId);
+        $region = GameServerRegion::where('key', $regionKey)->firstOrFail();
+
+        // Act
+        $start = $season->start($region);
+
+        // Assert
+        $this->assertSame($expectedStart, $start->copy()->setTimezone('UTC')->toDateTimeString());
+    }
+
+    /**
+     * Europe reset at 07:00 UTC until 2022-11-16 and at 04:00 UTC from then on.
+     *
+     * @return array<string, array{int, string, string}>
+     */
+    public static function start_givenSeasonAndRegion_returnsTheResetOfItsTime_dataProvider(): array
+    {
+        return [
+            'europe, last season before the change'  => [Season::SEASON_SL_S4, GameServerRegion::EUROPE, '2022-08-03 07:00:00'],
+            'europe, first season after the change'  => [Season::SEASON_DF_S1, GameServerRegion::EUROPE, '2022-12-14 04:00:00'],
+            'americas, the week before europe moved' => [Season::SEASON_SL_S4, GameServerRegion::AMERICAS, '2022-08-02 15:00:00'],
+        ];
     }
 }

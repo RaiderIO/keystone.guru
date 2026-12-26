@@ -13,7 +13,7 @@ use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
 
 /**
- * Midnight season 2 starts on 2026-08-18 15:00 UTC in the Americas and on 2026-08-19 07:00 UTC in Europe, with 8
+ * Midnight season 2 starts on 2026-08-18 15:00 UTC in the Americas and on 2026-08-19 04:00 UTC in Europe, with 8
  * affix groups.
  */
 #[Group('SeasonAffixGroupService')]

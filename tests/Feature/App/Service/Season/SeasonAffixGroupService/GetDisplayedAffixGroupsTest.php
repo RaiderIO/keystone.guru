@@ -109,7 +109,7 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
         $season  = $this->getTestSeason();
 
         for ($week = 0; $week < $season->affix_group_count; $week++) {
-            $currentWeekStart = $season->start($region)->copy()->addWeeks($week);
+            $currentWeekStart = $season->start($region)->setTimezone('UTC')->addWeeks($week);
             Carbon::setTestNow($currentWeekStart->copy()->addHours(1));
 
             // Act
@@ -144,7 +144,7 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
         $result = $service->getDisplayedAffixGroups($region, 0);
 
         // Assert - iteration 0 spans weeks 0..count-1, so the spillover is week -1 and week count
-        $iterationStart = $season->start($region);
+        $iterationStart = $season->start($region)->setTimezone('UTC');
         $first          = $result->firstOrFail();
         $last           = $result->last();
         $this->assertNotNull($last);
@@ -399,5 +399,44 @@ final class GetDisplayedAffixGroupsTest extends PublicTestCase
     private function getNextSeason(): Season
     {
         return Season::where('start', self::NEXT_SEASON_START)->firstOrFail();
+    }
+
+    /**
+     * Midnight season 2 started in summer time.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    #[DataProvider('getDisplayedAffixGroups_givenWinterWeek_dataProvider')]
+    public function getDisplayedAffixGroups_givenWinterWeekOfASeasonStartedInSummer_returnsTheWeekAtTheRegionsReset(
+        string $regionKey,
+        string $expectedReset,
+        string $expectedLocalHour,
+    ): void {
+        // Arrange
+        $service = app(SeasonAffixGroupServiceInterface::class);
+        $region  = GameServerRegion::where('key', $regionKey)->firstOrFail();
+        Carbon::setTestNow(Carbon::parse($expectedReset, 'UTC')->addHour());
+
+        // Act
+        $result = $service->getDisplayedAffixGroups($region, 0);
+
+        // Assert - 18 weeks in: week 2 of the third rotation, after the spillover week
+        $currentWeek = $result->get(3);
+        $this->assertNotNull($currentWeek);
+        $this->assertSame($expectedReset, $currentWeek['date_start']->copy()->setTimezone('UTC')->toDateTimeString());
+        $this->assertSame($expectedLocalHour, $currentWeek['date_start']->format('H'));
+    }
+
+    /**
+     * @return array<string, array{string, string, string}>
+     */
+    public static function getDisplayedAffixGroups_givenWinterWeek_dataProvider(): array
+    {
+        return [
+            'americas' => [GameServerRegion::AMERICAS, '2026-12-22 15:00:00', '07'],
+            'europe'   => [GameServerRegion::EUROPE, '2026-12-23 04:00:00', '04'],
+            'taiwan'   => [GameServerRegion::TAIWAN, '2026-12-23 23:00:00', '07'],
+        ];
     }
 }

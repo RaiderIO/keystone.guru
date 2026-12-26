@@ -229,4 +229,45 @@ final class GetWeeklyAffixGroupsSinceStartTest extends PublicTestCase
             sprintf('The last week (%s) must be the current week (%s)', $result->last()->date, $now),
         );
     }
+
+    /**
+     * Midnight season 1 started in winter time and ended in summer time, 24 resets later.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    #[DataProvider('getWeeklyAffixGroupsSinceStart_givenSeasonAcrossADstChange_dataProvider')]
+    public function getWeeklyAffixGroupsSinceStart_givenSeasonAcrossADstChange_returnsEveryWeekAtTheRegionsReset(
+        string $regionKey,
+        string $expectedFirstReset,
+    ): void {
+        // Arrange
+        $service        = app(SeasonAffixGroupServiceInterface::class);
+        $region         = GameServerRegion::where('key', $regionKey)->firstOrFail();
+        $season         = Season::findOrFail(Season::SEASON_MIDNIGHT_S1);
+        $firstReset     = Carbon::parse($expectedFirstReset, 'UTC');
+        $expectedResets = collect(range(0, 23))->map(static fn(int $week): string => $firstReset->copy()->addWeeks($week)->toDateTimeString());
+
+        // Act
+        $result = $service->getWeeklyAffixGroupsSinceStart($season, $region);
+
+        // Assert
+        $this->assertSame(
+            $expectedResets->all(),
+            $result->map(static fn(WeeklyAffixGroup $week): string => $week->date->copy()->setTimezone('UTC')->toDateTimeString())->all(),
+        );
+        $this->assertSame($region->timezone, $result->firstOrFail()->date->timezoneName);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function getWeeklyAffixGroupsSinceStart_givenSeasonAcrossADstChange_dataProvider(): array
+    {
+        return [
+            'americas' => [GameServerRegion::AMERICAS, '2026-03-03 15:00:00'],
+            'europe'   => [GameServerRegion::EUROPE, '2026-03-04 04:00:00'],
+            'korea'    => [GameServerRegion::KOREA, '2026-03-04 23:00:00'],
+        ];
+    }
 }

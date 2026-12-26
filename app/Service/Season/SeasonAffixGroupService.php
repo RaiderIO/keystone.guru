@@ -260,8 +260,9 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
             return $affixGroups;
         }
 
-        $count              = $currentSeason->affix_group_count;
-        $currentSeasonStart = $currentSeason->start($region);
+        $count = $currentSeason->affix_group_count;
+        // Stepped in UTC, like SeasonService::getSeasonWeeks(): in the region's timezone the reset moves an hour with DST
+        $currentSeasonStart = $currentSeason->start($region)->setTimezone('UTC');
 
         $weeksSinceStart = (int)$currentSeasonStart->diffInWeeks($now, true);
         $iterationIndex  = intdiv($weeksSinceStart, $count) + $iterationOffset;
@@ -284,7 +285,7 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
             }
 
             $affixGroups->push([
-                'date_start'  => $date,
+                'date_start'  => $date->copy()->setTimezone($region->timezone),
                 'affix_group' => $season->affixGroups[$index],
             ]);
         }
@@ -300,7 +301,8 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
     {
         $result = collect();
 
-        $currentDate = $season->start($region)->copy();
+        // Stepped in UTC, like SeasonService::getSeasonWeeks(): in the region's timezone the reset moves an hour with DST
+        $currentDate = $season->start($region)->setTimezone('UTC');
         $now         = Carbon::now();
         $seasonEnd   = $this->seasonService->getSeasonEnd($season, $region);
         $lastWeekEnd = $seasonEnd === null || $seasonEnd->greaterThan($now) ? $now : $seasonEnd;
@@ -314,7 +316,7 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
                     new WeeklyAffixGroup(
                         $affixGroup,
                         $week,
-                        $currentDate->copy(),
+                        $currentDate->copy()->setTimezone($region->timezone),
                     ),
                 );
             } else {

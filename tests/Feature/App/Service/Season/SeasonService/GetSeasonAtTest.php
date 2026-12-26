@@ -156,8 +156,7 @@ final class GetSeasonAtTest extends PublicTestCase
 
     /**
      * Raider.IO starts the season on 2026-08-18 15:00 UTC in the Americas, 2026-08-19 04:00 UTC in Europe and
-     * 2026-08-19 23:00 UTC in Asia. The seeded resets of Europe, China and Taiwan differ from that by hours, so
-     * their moments leave out the time in between.
+     * 2026-08-19 23:00 UTC in Asia. The world region has no reset of its own, so its moments are a day around those.
      *
      * @return array<string, array{string, string, string}>
      */
@@ -165,11 +164,11 @@ final class GetSeasonAtTest extends PublicTestCase
     {
         return [
             'americas' => [GameServerRegion::AMERICAS, '2026-08-18 14:59:59', '2026-08-18 15:00:00'],
-            'europe'   => [GameServerRegion::EUROPE, '2026-08-19 03:59:59', '2026-08-19 07:00:00'],
-            'china'    => [GameServerRegion::CHINA, '2026-08-18 14:59:59', '2026-08-19 23:00:00'],
-            'taiwan'   => [GameServerRegion::TAIWAN, '2026-08-18 14:59:59', '2026-08-19 23:00:00'],
+            'europe'   => [GameServerRegion::EUROPE, '2026-08-19 03:59:59', '2026-08-19 04:00:00'],
+            'china'    => [GameServerRegion::CHINA, '2026-08-19 22:59:59', '2026-08-19 23:00:00'],
+            'taiwan'   => [GameServerRegion::TAIWAN, '2026-08-19 22:59:59', '2026-08-19 23:00:00'],
             'korea'    => [GameServerRegion::KOREA, '2026-08-19 22:59:59', '2026-08-19 23:00:00'],
-            'world'    => [GameServerRegion::WORLD, '2026-08-19 03:59:59', '2026-08-19 07:00:00'],
+            'world'    => [GameServerRegion::WORLD, '2026-08-18 14:59:59', '2026-08-19 23:00:00'],
         ];
     }
 }

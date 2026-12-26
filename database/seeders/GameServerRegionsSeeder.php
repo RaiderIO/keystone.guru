@@ -13,6 +13,7 @@ class GameServerRegionsSeeder extends Seeder implements TableSeederInterface
     public function run(): void
     {
         $gameServerRegionAttributes = [
+            // The resets are fixed in UTC, in summer and in winter: https://warcraft.wiki.gg/wiki/Daily_reset
             // https://us.battle.net/forums/en/wow/topic/20745655899?page=1#post-1
             [
                 'key'                => GameServerRegion::AMERICAS,
@@ -22,31 +23,30 @@ class GameServerRegionsSeeder extends Seeder implements TableSeederInterface
                 'reset_day_offset'   => 1,
                 'reset_hours_offset' => 15,
             ],
-            // https://wowreset.com/
+            // https://eu.forums.blizzard.com/en/wow/t/398498, see GameServerRegion::getResetHoursOffsetAt()
             [
                 'key'                => GameServerRegion::EUROPE,
                 'name'               => 'gameserverregions.eu',
                 'epoch_start'        => '2005-12-28 07:00:00',
                 'timezone'           => 'Europe/London',
                 'reset_day_offset'   => 2,
-                'reset_hours_offset' => 7,
+                'reset_hours_offset' => 4,
             ],
-            // Copy paste from America, I couldn't find info for these regions
             [
                 'key'                => GameServerRegion::CHINA,
                 'name'               => 'gameserverregions.cn',
                 'epoch_start'        => '2005-12-28 23:00:00',
                 'timezone'           => 'Asia/Shanghai',
-                'reset_day_offset'   => 1,
-                'reset_hours_offset' => 15,
+                'reset_day_offset'   => 2,
+                'reset_hours_offset' => 23,
             ],
             [
                 'key'                => GameServerRegion::TAIWAN,
                 'name'               => 'gameserverregions.tw',
                 'epoch_start'        => '2005-12-28 23:00:00',
                 'timezone'           => 'Asia/Taipei',
-                'reset_day_offset'   => 1,
-                'reset_hours_offset' => 15,
+                'reset_day_offset'   => 2,
+                'reset_hours_offset' => 23,
             ],
             // https://www.reddit.com/r/wow/comments/9sbujc/korean_wow_user_back_brought_some_korean_wow/e8ntkck/?context=3
             [

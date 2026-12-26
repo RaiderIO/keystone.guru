@@ -72,14 +72,18 @@ final class GetSeasonAtMatchesDatabaseTest extends PublicTestCase
     /**
      * The reference implementation: the season whose first reset - its `start` snapped back to the Monday of
      * its week, plus the region's reset offsets, as `HasStart::start()` computes it - is at or before the date.
+     * Europe reset at 07:00 UTC until the epoch change.
      */
     private function getSeasonAtThroughDatabase(Carbon $date, Expansion $expansion, GameServerRegion $region): ?Season
     {
         /** @var Season|null $season */
         $season = Season::whereRaw(
-            'DATE_ADD(DATE_ADD(DATE_SUB(DATE(`start`), INTERVAL WEEKDAY(`start`) DAY), INTERVAL ? day), INTERVAL ? hour) <= ?',
+            'DATE_ADD(DATE_ADD(DATE_SUB(DATE(`start`), INTERVAL WEEKDAY(`start`) DAY), INTERVAL ? day), INTERVAL IF(? = ? AND `start` < ?, 7, ?) hour) <= ?',
             [
                 $region->reset_day_offset,
+                $region->key,
+                GameServerRegion::EUROPE,
+                GameServerRegion::EU_EPOCH_CHANGE_STARTED_AT_DATE,
                 $region->reset_hours_offset,
                 $date->copy()->setTimezone('UTC')->toDateTimeString(),
             ],
