@@ -172,10 +172,10 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
      */
     #[Test]
     #[DataProvider('refreshBestRuns_givenASeasonThatJustStarted_dataProvider')]
-    public function refreshBestRuns_givenASeasonThatJustStarted_alsoReadsTheOneBefore(string $now, array $expectedSeasonIds): void
+    public function refreshBestRuns_givenASeasonThatJustStarted_alsoReadsTheOneBefore(string $sinceStart, array $expectedSeasonIds): void
     {
         // Arrange
-        $this->travelTo($now);
+        $this->travelTo($this->sinceSeasonTwoStart($sinceStart));
         $this->createCharacter();
         $this->fakeRaiderIO(fn(): CharacterTimedRunsResult => $this->answer([]));
 
@@ -192,17 +192,18 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
     public static function refreshBestRuns_givenASeasonThatJustStarted_dataProvider(): array
     {
         return [
-            'days ago'                                           => ['2026-08-14 12:00:00', [Season::SEASON_MIDNIGHT_S2, Season::SEASON_MIDNIGHT_S1]],
-            'the second day after the latest start on Raider.IO' => ['2026-08-23 06:15:00', [Season::SEASON_MIDNIGHT_S2, Season::SEASON_MIDNIGHT_S1]],
-            'the day after that'                                 => ['2026-08-24 06:15:00', [Season::SEASON_MIDNIGHT_S2]],
+            'days ago'                                           => ['+2 days', [Season::SEASON_MIDNIGHT_S2, Season::SEASON_MIDNIGHT_S1]],
+            'the second day after the latest start on Raider.IO' => ['+11 days -1 hour', [Season::SEASON_MIDNIGHT_S2, Season::SEASON_MIDNIGHT_S1]],
+            'the day after that'                                 => ['+11 days +1 hour', [Season::SEASON_MIDNIGHT_S2]],
         ];
     }
 
     #[Test]
     #[DataProvider('refreshBestRuns_givenARunAfterOurSeasonEnd_dataProvider')]
-    public function refreshBestRuns_givenARunAfterOurSeasonEndThatRaiderIOStillCounts_storesItUnderThatSeason(string $region, string $completedAt): void
+    public function refreshBestRuns_givenARunAfterOurSeasonEndThatRaiderIOStillCounts_storesItUnderThatSeason(string $region, string $sinceStart): void
     {
         // Arrange
+        $completedAt   = $this->sinceSeasonTwoStart($sinceStart, $region);
         $userCharacter = $this->createCharacter(['best_runs_checked_at' => null, 'game_server_region_id' => GameServerRegion::ALL[$region]]);
         $this->fakeRaiderIO(fn(UserCharacter $userCharacter, Season $season): CharacterTimedRunsResult => $this->answer(
             $season->id === Season::SEASON_MIDNIGHT_S1 ? [$this->timedRun(15, self::ALGETHAR_CHALLENGE_MODE_ID, $completedAt)] : [],
@@ -224,12 +225,12 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
     public static function refreshBestRuns_givenARunAfterOurSeasonEnd_dataProvider(): array
     {
         return [
-            'US, right after' => [GameServerRegion::AMERICAS, '2026-08-11 15:00:00'],
-            'US, last minute' => [GameServerRegion::AMERICAS, '2026-08-18 14:59:00'],
-            'EU, right after' => [GameServerRegion::EUROPE, '2026-08-12 07:00:00'],
-            'EU, last minute' => [GameServerRegion::EUROPE, '2026-08-19 03:59:00'],
-            'TW, right after' => [GameServerRegion::TAIWAN, '2026-08-11 15:00:00'],
-            'TW, last minute' => [GameServerRegion::TAIWAN, '2026-08-19 22:59:00'],
+            'US, right after' => [GameServerRegion::AMERICAS, '+0 minutes'],
+            'US, last minute' => [GameServerRegion::AMERICAS, '+7 days -1 minute'],
+            'EU, right after' => [GameServerRegion::EUROPE, '+0 minutes'],
+            'EU, last minute' => [GameServerRegion::EUROPE, '+7 days -1 minute'],
+            'TW, right after' => [GameServerRegion::TAIWAN, '+0 minutes'],
+            'TW, last minute' => [GameServerRegion::TAIWAN, '+9 days -1 minute'],
         ];
     }
 
@@ -237,12 +238,12 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
     public function refreshBestRuns_givenARunInADungeonOfBothSeasonsBeforeRaiderIOStartsTheNext_storesItOnlyUnderTheFirst(): void
     {
         // Arrange
-        $this->travelTo('2026-08-16 12:00:00');
+        $this->travelTo($this->sinceSeasonTwoStart('+4 days'));
         $userCharacter = $this->createCharacter(['best_runs_checked_at' => null]);
         $this->addDungeonToSeasonTwo(self::ALGETHAR_CHALLENGE_MODE_ID);
         // The same answer for both, as when Raider.IO does not know the new season yet
         $this->fakeRaiderIO(fn(): CharacterTimedRunsResult => $this->answer([
-            $this->timedRun(15, self::ALGETHAR_CHALLENGE_MODE_ID, '2026-08-15 20:00:00'),
+            $this->timedRun(15, self::ALGETHAR_CHALLENGE_MODE_ID, $this->sinceSeasonTwoStart('+3 days')),
         ]));
 
         // Act
@@ -258,18 +259,18 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
     public function refreshBestRuns_givenARunInADungeonOfBothSeasonsAfterRaiderIOStartsTheNext_storesItOnlyUnderTheNextOnceThatIsCertain(): void
     {
         // Arrange
-        $this->travelTo('2026-08-20 12:00:00');
+        $this->travelTo($this->sinceSeasonTwoStart('+8 days'));
         $userCharacter = $this->createCharacter(['best_runs_checked_at' => null]);
         $this->addDungeonToSeasonTwo(self::ALGETHAR_CHALLENGE_MODE_ID);
         // The ten highest are of the new season in both answers
         $this->fakeRaiderIO(fn(UserCharacter $userCharacter, Season $season): CharacterTimedRunsResult => $this->answer([
-            $this->timedRun(15, self::ALGETHAR_CHALLENGE_MODE_ID, '2026-08-19 20:00:00', isOfRequestedSeason: $season->id === Season::SEASON_MIDNIGHT_S2),
+            $this->timedRun(15, self::ALGETHAR_CHALLENGE_MODE_ID, $this->sinceSeasonTwoStart('+7 days'), isOfRequestedSeason: $season->id === Season::SEASON_MIDNIGHT_S2),
         ]));
         $this->runPass();
         $storedRunsBefore = $this->getStoredRuns($userCharacter);
 
         // Act
-        $this->travelTo('2026-08-22 12:00:00');
+        $this->travelTo($this->sinceSeasonTwoStart('+10 days'));
         $this->runPass();
 
         // Assert
@@ -733,6 +734,13 @@ final class UserCharacterBestRunsServiceTest extends PublicTestCase
             'key_level'         => $keyLevel,
             'completed_at'      => $completedAt,
         ]);
+    }
+
+    private function sinceSeasonTwoStart(string $modifier, string $region = GameServerRegion::EUROPE): string
+    {
+        $start = Season::query()->findOrFail(Season::SEASON_MIDNIGHT_S2)->start(GameServerRegion::query()->findOrFail(GameServerRegion::ALL[$region]));
+
+        return $start->copy()->setTimezone('UTC')->modify($modifier)->toDateTimeString();
     }
 
     private function addDungeonToSeasonTwo(int $challengeModeId): void

@@ -50,7 +50,9 @@ use App\Models\Team;
 use App\Models\User;
 use App\Repositories\Database\DungeonRoute\Dtos\KillZoneEnemyForces;
 use App\Repositories\Interfaces\GameVersion\GameVersionRepositoryInterface;
+use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
 use App\Service\DungeonRoute\DiscoverServiceInterface;
+use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteSaveServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteSeasonContinuationServiceInterface;
@@ -62,6 +64,7 @@ use App\Service\Notification\FavoriteRoute\FavoriteRouteUnavailableNotificationS
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\SimulationCraft\RaidEventsServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -93,6 +96,8 @@ class AjaxDungeonRouteController extends Controller
         DungeonRouteKillZoneServiceInterface           $dungeonRouteKillZoneService,
         DungeonRouteSeasonContinuationServiceInterface $seasonContinuationService,
         GameVersionRepositoryInterface                 $gameVersionRepository,
+        UserCharacterBestRunRepositoryInterface        $userCharacterBestRunRepository,
+        RequestViewContextInterface                    $requestViewContext,
     ) {
         $userId = (int)$request->get('user_id', 0);
 
@@ -298,6 +303,14 @@ class AjaxDungeonRouteController extends Controller
                 self::addPullForces(collect($data), $dungeonRouteKillZoneService);
             }
 
+            if ($request->wantsTimedByAuthor()) {
+                self::addTimedByAuthor(new DungeonRouteAuthorTimedPageResolver(
+                    $userCharacterBestRunRepository,
+                    collect($data),
+                    $requestViewContext->isBattleNetCharactersActive(),
+                ), collect($data));
+            }
+
             // Only the author's and the team's own tables render the actions that use this
             if ($mine || $team !== null) {
                 self::addContinuationSeasons(collect($data), $seasonContinuationService);
@@ -355,6 +368,19 @@ class AjaxDungeonRouteController extends Controller
                     ->values()
                     ->all(),
             );
+        }
+    }
+
+    /**
+     * Stamps onto the routes of one page the highest key their author timed of the dungeon with the character they show
+     * publicly, null when that is too low for the route. Never anything about their other characters.
+     *
+     * @param Collection<int, DungeonRoute> $dungeonRoutes
+     */
+    private static function addTimedByAuthor(DungeonRouteAuthorTimedPageResolver $authorTimedResolver, Collection $dungeonRoutes): void
+    {
+        foreach ($dungeonRoutes as $dungeonRoute) {
+            $dungeonRoute->setAttribute('author_timed_run', $authorTimedResolver->getAuthorTimedRun($dungeonRoute)?->toArray());
         }
     }
 

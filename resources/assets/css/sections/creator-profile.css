@@ -38,6 +38,18 @@
     white-space: pre-line;
 }
 
+/* Shared with the directory card */
+.creator_timed_key_character {
+    display: inline-block;
+    overflow-wrap: anywhere;
+}
+
+.creator_timed_key_class {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
 /* Shared with the directory card, which shrinks the links in creator-directory.css */
 .creator_socials {
     display: flex;

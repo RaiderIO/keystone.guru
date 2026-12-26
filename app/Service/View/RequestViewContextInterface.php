@@ -39,6 +39,9 @@ interface RequestViewContextInterface
 
     public function isUserAdmin(): bool;
 
+    /** Whether the viewer sees what the linked Battle.net characters of others say about them. */
+    public function isBattleNetCharactersActive(): bool;
+
     public function isAdFree(): bool;
 
     /**

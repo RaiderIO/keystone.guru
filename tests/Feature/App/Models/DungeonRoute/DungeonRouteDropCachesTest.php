@@ -3,6 +3,7 @@
 namespace Tests\Feature\App\Models\DungeonRoute;
 
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Repositories\Database\Dtos\PublicCharacterTimedRun;
 use App\Service\Cache\CacheServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -51,8 +52,8 @@ final class DungeonRouteDropCachesTest extends PublicTestCase
         // Arrange & Act
         $field = DungeonRoute::getCardCacheField('vertical', 'en_US', 0, 1, 0);
 
-        // Assert - useFrontPageThumbnail defaults to 0 when omitted
-        $this->assertSame('vertical:en_US_0_1_0_0', $field);
+        // Assert - useFrontPageThumbnail and the author's timed run default to 0 when omitted
+        $this->assertSame('vertical:en_US_0_1_0_0_0', $field);
     }
 
     #[Test]
@@ -63,6 +64,24 @@ final class DungeonRouteDropCachesTest extends PublicTestCase
 
         // Assert - a separate cache field from the non-front-page variant, so switching pages never
         // shows the other page's cached line thickness
-        $this->assertSame('vertical:en_US_0_1_0_1', $field);
+        $this->assertSame('vertical:en_US_0_1_0_1_0', $field);
+    }
+
+    #[Test]
+    public function getCardCacheField_givenAnAuthorTimedRun_differsPerCharacterAndLevel(): void
+    {
+        // Arrange & Act
+        $fields = array_map(
+            static fn(?PublicCharacterTimedRun $timedRun): string => DungeonRoute::getCardCacheField('vertical', 'en_US', 0, 1, 0, 0, $timedRun?->getCardVariant()),
+            [
+                null,
+                new PublicCharacterTimedRun(12, 'https://raiderio.com/characters/eu/a/one'),
+                new PublicCharacterTimedRun(13, 'https://raiderio.com/characters/eu/a/one'),
+                new PublicCharacterTimedRun(12, 'https://raiderio.com/characters/eu/a/two'),
+            ],
+        );
+
+        // Assert
+        $this->assertCount(4, array_unique($fields));
     }
 }

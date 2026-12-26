@@ -221,7 +221,7 @@ return [
             'characters_unreadable'    => 'Battle.net returned your characters, but none of them could be read. Nothing has changed. Please try again later.',
             'battlenet_error_occurred' => 'An error occurred on Battle.net\'s side. Nothing has changed. Please try again later.',
             'public_character_saved'   => ':character is now your public character.',
-            'public_character_cleared' => 'All your characters are private.',
+            'public_character_cleared' => 'None of your characters are shown publicly.',
         ],
     ],
     'dungeonroutecollection' => [

@@ -4,9 +4,11 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRouteCollectionCategory;
 use App\Models\Season;
 use App\Models\User;
+use App\Service\Creator\Dtos\CreatorTimedKey;
 use App\Service\Creator\Enums\CreatorDirectorySort;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection as SupportCollection;
 
 /**
  * @var LengthAwarePaginator<int, User>                        $creators
@@ -16,6 +18,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
  * @var Dungeon|null                                           $selectedDungeon
  * @var CreatorDirectorySort                                   $sort
  * @var Season|null                                            $statsSeason
+ * @var SupportCollection<int, CreatorTimedKey>                $timedKeys Keyed by user id.
  */
 
 $categories       ??= collect();
@@ -134,7 +137,7 @@ $selectedDungeon  ??= null;
         <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-xl-4">
             @foreach($creators as $creator)
                 <div class="col">
-                    @include('creator.card', ['creator' => $creator, 'statsSeason' => $statsSeason])
+                    @include('creator.card', ['creator' => $creator, 'statsSeason' => $statsSeason, 'timedKey' => $timedKeys->get($creator->id)])
                 </div>
             @endforeach
         </div>

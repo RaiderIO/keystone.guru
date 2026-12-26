@@ -11,6 +11,9 @@ const MESSAGES = {
         dungeonroute_picker_pulls_many:   ':count pulls',
         dungeonroute_picker_views:        ':count views',
         dungeonroute_picker_votes:        ':count votes',
+        dungeonroute_picker_timed_label: '+:level',
+        dungeonroute_picker_timed_name: '+:level: timed by the author',
+        dungeonroute_picker_timed_tooltip: 'Highest timed is +:level',
     },
     'en.dungeons': {ara_kara: 'Ara-Kara'},
 };
@@ -287,5 +290,15 @@ describe('PickerDungeonRoute', () => {
             rating:         {title: '4 votes'},
             pull_graph:     null,
         });
+    });
+
+    it('toTemplateData_givenARouteItsAuthorTimed_carriesTheTimedLevelAndTheLink', () => {
+        expect(dungeonRoute({level_min: 12, author_timed_run: {key_level: 18, character_url: 'https://raider.io/x'}}).toTemplateData('https://assets/images').timed_mark)
+            .toEqual({label: '+18', name: '+18: timed by the author', title: 'Highest timed is +18', url: 'https://raider.io/x'});
+    });
+
+    it.each([null, undefined])('toTemplateData_givenAuthorTimedRunIs%s_carriesNoMark', authorTimedRun => {
+        expect(dungeonRoute({level_min: 12, author_timed_run: authorTimedRun}).toTemplateData('https://assets/images').timed_mark)
+            .toBeNull();
     });
 });

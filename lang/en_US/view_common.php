@@ -150,6 +150,11 @@ return [
             'favorites' => '%s favorites',
             'pulls'     => '{1} :count pull|[2,*] :count pulls',
         ],
+        'timedmark' => [
+            'label'           => '+:level',
+            'accessible_name' => '+:level: the highest key the author timed in this dungeon. Opens their character on Raider.IO.',
+            'tooltip'         => 'The highest key the author has timed in this dungeon is +:level, in this route\'s season and not necessarily with this route. Opens their character on Raider.IO.',
+        ],
         'table' => [
             'team'                     => 'Team',
             'filter'                   => 'Filter',

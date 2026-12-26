@@ -4,11 +4,13 @@
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Service\Cache\CacheServiceInterface;
+use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
 
 /**
  * @var CacheServiceInterface $cacheService
  * @var DungeonRoute          $dungeonroute
  * @var array<string, mixed>  $__env
+ * @var DungeonRouteAuthorTimedPageResolver|null $authorTimedResolver Without it the card never shows the timed badge.
  * @var boolean               $cache
  * @var boolean|null          $useFrontPageThumbnail
  * @var int|null              $titleHeadingLevel     Level of the title's heading, one below the page's heading above the card.
@@ -17,6 +19,7 @@ use App\Service\Cache\CacheServiceInterface;
 $showDungeonImage      ??= false;
 $useFrontPageThumbnail ??= false;
 $titleHeadingLevel     ??= 4;
+$authorTimedRun  = ($authorTimedResolver ?? null)?->getAuthorTimedRun($dungeonroute);
 $isAdmin          = Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
 // Generate a unique string so each card on the page has a stable, unique id
 $uniqueString = uniqid();
@@ -27,6 +30,7 @@ $cacheFn = static function ()
 use (
     $uniqueString,
     $dungeonroute,
+    $authorTimedRun,
     $isAdmin,
     $useFrontPageThumbnail,
     $titleHeadingLevel,
@@ -123,10 +127,9 @@ use (
             <div class="col">
                 <div class="poster_author d-flex align-items-center">
                     @include('common.user.name', ['user' => $dungeonroute->author, 'link' => true, 'showAnonIcon' => false])
-                    {{-- Reserved slot for the future Raider.IO author trust badge (see #3349) --}}
-                    <span class="poster_trust_badge ms-1"></span>
                 </div>
                 <div class="poster_social small">
+                    @includeWhen($authorTimedRun !== null, 'common.dungeonroute.timedmark', ['authorTimedRun' => $authorTimedRun])
                     @if( $ratingCount > 0 )
                         <span class="poster_rating">
                             @include('common.dungeonroute.rating', ['count' => $ratingCount, 'rating' => (int) round($dungeonroute->rating)])
@@ -157,7 +160,7 @@ if ($cache) {
 // Echo the result of this function
     echo $cacheService->rememberInHash(
         DungeonRoute::getCardCacheKey($dungeonroute->id),
-        DungeonRoute::getCardCacheField($titleHeadingLevel === 4 ? 'poster' : sprintf('poster_h%d', $titleHeadingLevel), $currentUserLocale, 0, (int)$showDungeonImage, (int)$isAdmin, (int)$useFrontPageThumbnail),
+        DungeonRoute::getCardCacheField($titleHeadingLevel === 4 ? 'poster' : sprintf('poster_h%d', $titleHeadingLevel), $currentUserLocale, 0, (int)$showDungeonImage, (int)$isAdmin, (int)$useFrontPageThumbnail, $authorTimedRun?->getCardVariant()),
         $cacheFn,
         config('keystoneguru.view.common.dungeonroute.card.cache.ttl')
     );

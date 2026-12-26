@@ -100,6 +100,7 @@ class ProfileController extends Controller
         DungeonRouteCollectionServiceInterface $dungeonRouteCollectionService,
         CreatorDirectoryServiceInterface       $creatorDirectoryService,
         CreatorFollowServiceInterface          $creatorFollowService,
+        RequestViewContextInterface            $requestViewContext,
     ): View|RedirectResponse {
         // The slug column's collation matches /user/Wotuu to the stored `wotuu`; send those to the one canonical URL
         if ($request->route()?->originalParameter('user') !== $user->slug) {
@@ -119,13 +120,21 @@ class ProfileController extends Controller
         /** @var Collection<int, int> $pinnedDungeonRouteCollectionCoveredDungeonCounts Keyed by collection id. */
         $pinnedDungeonRouteCollectionCoveredDungeonCounts = collect();
         $creatorStats                                     = null;
+        $timedKey                                         = null;
         $canFollowCreator                                 = false;
         $isFollowingCreator                               = false;
 
         if ($creatorProfileActive) {
+            if ($requestViewContext->isBattleNetCharactersActive()) {
+                $timedKey = $creatorDirectoryService->getHighestTimedKeys(
+                    collect([$user]),
+                    GameServerRegion::getUserOrDefaultRegion($request->user()),
+                )->get($user->id);
+            }
+
             $creatorStats = $creatorDirectoryService->getCreatorStats(
                 $user,
-                app(RequestViewContextInterface::class)->getCurrentUserGameVersion(),
+                $requestViewContext->getCurrentUserGameVersion(),
                 GameServerRegion::getUserOrDefaultRegion($request->user()),
             );
 
@@ -171,6 +180,7 @@ class ProfileController extends Controller
             'pinnedDungeonRouteCollectionDungeonRoutes'        => $pinnedDungeonRouteCollectionDungeonRoutes,
             'pinnedDungeonRouteCollectionCoveredDungeonCounts' => $pinnedDungeonRouteCollectionCoveredDungeonCounts,
             'creatorStats'                                     => $creatorStats,
+            'timedKey'                                         => $timedKey,
             'canFollowCreator'                                 => $canFollowCreator,
             'isFollowingCreator'                               => $isFollowingCreator,
         ]);

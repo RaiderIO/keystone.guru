@@ -2,9 +2,12 @@
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteCollection;
+use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
 use App\Service\DungeonRoute\Dtos\DungeonRouteCollectionGroup;
+use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Illuminate\Support\Collection;
 
 /**
@@ -30,6 +33,12 @@ $isEmpty = $dungeonRoutes->isEmpty();
 $pullForcesResolver = new DungeonRouteEnemyForcesPageResolver(
     app(DungeonRouteKillZoneServiceInterface::class),
     $dungeonRoutes,
+);
+
+$authorTimedResolver = new DungeonRouteAuthorTimedPageResolver(
+    app(UserCharacterBestRunRepositoryInterface::class),
+    $dungeonRoutes,
+    app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
 );
 
 $coveredDungeonRouteGroups = $dungeonRouteGroups
@@ -147,6 +156,7 @@ $uncoveredDungeonNames = $dungeonRouteGroups
                                         'rank' => $dungeonRouteCount > 1 ? $loop->iteration : null,
                                         'cache' => true,
                                         'pullForcesResolver' => $pullForcesResolver,
+                                        'authorTimedResolver' => $authorTimedResolver,
                                     ])
                                 @endforeach
                             </div>

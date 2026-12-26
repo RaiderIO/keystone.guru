@@ -4,6 +4,7 @@ namespace App\Repositories\Interfaces;
 
 use App\Models\UserCharacterBestRun;
 use App\Repositories\BaseRepositoryInterface;
+use App\Repositories\Database\Dtos\PublicCharacterTimedRun;
 use Illuminate\Support\Collection;
 
 /**
@@ -19,4 +20,14 @@ use Illuminate\Support\Collection;
  */
 interface UserCharacterBestRunRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * The highest key each user timed with the character they show publicly, in a single query. Users who show none, or
+     * whose shown character timed nothing here, are absent.
+     *
+     * @param  Collection<int, int>                                        $userIds
+     * @param  Collection<int, int>                                        $seasonIds
+     * @param  Collection<int, int>                                        $dungeonIds
+     * @return array<int, array<int, array<int, PublicCharacterTimedRun>>> By user id, season id and dungeon id.
+     */
+    public function getPublicCharacterTimedRuns(Collection $userIds, Collection $seasonIds, Collection $dungeonIds): array;
 }

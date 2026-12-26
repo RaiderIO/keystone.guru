@@ -4,12 +4,15 @@ namespace App\Models;
 
 use Database\Factories\UserCharacterFactory;
 use Eloquent;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -137,6 +140,30 @@ class UserCharacter extends Model
     public function bestRuns(): HasMany
     {
         return $this->hasMany(UserCharacterBestRun::class);
+    }
+
+    public function getRaiderIOProfileUrl(): string
+    {
+        return sprintf(
+            'https://raiderio.com/characters/%s/%s/%s',
+            rawurlencode((string)array_search($this->game_server_region_id, GameServerRegion::ALL, true)),
+            rawurlencode($this->realm_slug),
+            rawurlencode($this->name),
+        );
+    }
+
+    /**
+     * The characters these users show publicly, at most one per user. Everything a visitor gets to see of somebody's
+     * characters starts here; a hidden character must not even change a yes or no.
+     *
+     * @param  Builder<self>        $query
+     * @param  Collection<int, int> $userIds
+     * @return Builder<self>
+     */
+    #[Scope]
+    protected function shownPubliclyBy(Builder $query, Collection $userIds): Builder
+    {
+        return $query->whereIn('user_characters.public_user_id', $userIds);
     }
 
     #[Override]

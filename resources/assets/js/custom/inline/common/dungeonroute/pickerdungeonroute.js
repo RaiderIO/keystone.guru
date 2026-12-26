@@ -99,6 +99,24 @@ export class PickerDungeonRoute {
     }
 
     /**
+     * @returns {{label: string, name: string, title: string, url: string}|null} Null unless the author timed the dungeon at
+     * this route's lowest key level or higher.
+     */
+    getTimedMark() {
+        let timedRun = this.json.author_timed_run ?? null;
+        if (timedRun === null) {
+            return null;
+        }
+
+        return {
+            label: lang.get('js.dungeonroute_picker_timed_label', {level: timedRun.key_level}),
+            name: lang.get('js.dungeonroute_picker_timed_name', {level: timedRun.key_level}),
+            title: lang.get('js.dungeonroute_picker_timed_tooltip', {level: timedRun.key_level}),
+            url: timedRun.character_url,
+        };
+    }
+
+    /**
      * Five stars, half and empty ones included - the stars of common.dungeonroute.rating.
      *
      * @returns {{stars: string[], title: string}|null} Null for a route nobody rated.
@@ -200,6 +218,7 @@ export class PickerDungeonRoute {
             thumbnail_url: this.getThumbnailUrl(fallbackImageBaseUrl),
             is_unpublished: this.isUnpublished(),
             key_range: this.getKeyRangeText(),
+            timed_mark: this.getTimedMark(),
             // A route that makes the required count need not say so, like the route rows on the site
             enemy_forces_warning: this.getEnemyForcesRequired() === 0 || this.hasEnoughEnemyForces() ? '' :
                 lang.get('js.dungeonroute_picker_enemy_forces', {

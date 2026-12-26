@@ -50,6 +50,7 @@ export class SearchHandlerDungeonRoutePicker extends SearchHandler {
             tags: params.tags ?? [],
             // The rows draw a route's pull graph, which the endpoint only pays for when asked
             with_pull_forces: 1,
+            with_timed_by_author: 1,
         }, this.options.sourceParameters, this.options.lockedParameters);
     }
 }

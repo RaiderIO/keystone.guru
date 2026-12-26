@@ -5,7 +5,8 @@
 @section('content')
     <p>Effective date: December 28, 2026</p>
 
-    <p>Keystone Guru ("us", "we", or "our") operates the https://keystone.guru/ website (the "Service").</p>
+    <p>Keystone Guru ("us", "we", or "our") operates the https://keystone.guru/ website (the "Service"). Keystone Guru has
+        been part of Raider.IO since July 2023.</p>
 
     <p>This page informs you of our policies regarding the collection, use, and disclosure of personal data when you use
         our
@@ -57,12 +58,18 @@
         you linked through, the permission you gave, and when you linked it. For each of your World of Warcraft characters
         we store its Blizzard ID, name, realm, region, class, race, faction and level. We read these from Blizzard only
         when you link or refresh, and we do not store the access token Blizzard gives us for it.</p>
-    <p>After linking and once a day, we send the name, realm and region of each linked character near the level cap to
-        Raider.IO, to look up its Mythic+ runs there. Raider.IO may then add or update the character on its own site. We
-        store the highest key it timed in each dungeon and season, and when.</p>
-    <p>Your characters are private, unless you choose one to show publicly. Linking is optional: unlinking your
-        Battle.net account, or deleting your Keystone Guru account, permanently deletes all of this. If somebody else
-        links the same Battle.net account, it moves to them.</p>
+    <p>After linking and once a day, we look up the Mythic+ runs of each linked character near the level cap at Raider.IO,
+        which Keystone Guru is part of, by its name, realm and region. If Raider.IO does not have the character yet, or
+        its data is old, it may add or update the character on its own site. We store the highest key it timed in each
+        dungeon and season, and when.</p>
+    <p>Others only see a character if you choose to show it publicly. You can show one. Your creator card and profile can
+        then show its name, class color and highest timed key of the season, with a link to its Raider.IO profile. Your
+        routes can show the highest key it timed in the dungeon that season, if that is at least the route's lowest key
+        level, with the same link.</p>
+    <p>We show nothing about your other characters, and they do not count for your routes. If you show no character, or
+        hide the one you showed, your routes do not show a timed key.</p>
+    <p>Linking is optional: unlinking your Battle.net account, or deleting your Keystone Guru account, permanently
+        deletes all of this. If somebody else links the same Battle.net account, it moves to them.</p>
 
     <h4>Tracking & Cookies Data</h4>
     <p>We use cookies and similar tracking technologies to track the activity on our Service and hold certain

@@ -7,21 +7,26 @@ use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
 use App\Models\User;
+use App\Models\UserCharacter;
+use App\Repositories\Interfaces\UserCharacterRepositoryInterface;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Creator\Dtos\CreatorStats;
+use App\Service\Creator\Dtos\CreatorTimedKey;
 use App\Service\Creator\Enums\CreatorDirectorySort;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 
 class CreatorDirectoryService implements CreatorDirectoryServiceInterface
 {
     public function __construct(
-        private readonly UserRepositoryInterface $userRepository,
-        private readonly CacheServiceInterface   $cacheService,
-        private readonly SeasonServiceInterface  $seasonService,
+        private readonly UserRepositoryInterface          $userRepository,
+        private readonly UserCharacterRepositoryInterface $userCharacterRepository,
+        private readonly CacheServiceInterface            $cacheService,
+        private readonly SeasonServiceInterface           $seasonService,
     ) {
     }
 
@@ -98,6 +103,21 @@ class CreatorDirectoryService implements CreatorDirectoryServiceInterface
             $this->userRepository->getCreatorStatsAttributes($user->id, $season?->id),
             $season,
         );
+    }
+
+    public function getHighestTimedKeys(SupportCollection $users, GameServerRegion $region): SupportCollection
+    {
+        $season = $this->seasonService->getCurrentSeason($region);
+
+        if ($season === null || $users->isEmpty()) {
+            return collect();
+        }
+
+        return $this->userCharacterRepository->getPublicCharactersWithTimedKey($users->pluck('id'), $season->id)
+            ->map(static fn(UserCharacter $userCharacter): CreatorTimedKey => new CreatorTimedKey(
+                (int)$userCharacter->getAttribute('highest_key_level'),
+                $userCharacter,
+            ));
     }
 
     public function getStatsSeason(GameVersion $gameVersion, GameServerRegion $region): ?Season

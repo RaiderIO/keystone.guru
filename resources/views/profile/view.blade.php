@@ -8,6 +8,7 @@
  * @var Collection<int, Collection<int, DungeonRoute>> $pinnedDungeonRouteCollectionDungeonRoutes Keyed by collection id.
  * @var Collection<int, int>            $pinnedDungeonRouteCollectionCoveredDungeonCounts   Keyed by collection id.
  * @var CreatorStats|null               $creatorStats Set whenever $creatorProfileActive is.
+ * @var CreatorTimedKey|null            $timedKey
  * @var bool                            $canFollowCreator
  * @var bool                            $isFollowingCreator
  */
@@ -17,6 +18,7 @@ use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\User;
 use App\Models\UserSocialLink;
 use App\Service\Creator\Dtos\CreatorStats;
+use App\Service\Creator\Dtos\CreatorTimedKey;
 use Illuminate\Support\Collection;
 
 $creatorProfileActive ??= false;
@@ -25,6 +27,7 @@ $pinnedDungeonRoutes  ??= collect();
 $pinnedDungeonRouteCollections ??= collect();
 $pinnedDungeonRouteCollectionDungeonRoutes        ??= collect();
 $pinnedDungeonRouteCollectionCoveredDungeonCounts ??= collect();
+$timedKey             ??= null;
 $canFollowCreator     ??= false;
 $isFollowingCreator   ??= false;
 
@@ -73,6 +76,8 @@ $header = sprintf(__('view_profile.view.header'), $user->name);
                     <div class="text-body-secondary small mb-2">
                         {{ implode(' · ', $creatorStats->getProfileParts()) }}
                     </div>
+
+                    @includeWhen($timedKey !== null, 'creator.timedkey', ['timedKey' => $timedKey])
 
                     @if(!empty($user->bio))
                         <p class="creator_hero_bio">

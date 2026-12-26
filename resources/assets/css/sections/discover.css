@@ -94,8 +94,28 @@
     text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9);
 }
 
-.card_dungeonroute.poster .poster_trust_badge:empty {
-    display: none;
+/* A Bootstrap badge that is a link; its solid background reads on the posters' dark imagery and on a row in every theme */
+.timed_mark {
+    text-decoration: none;
+}
+
+.timed_mark:hover,
+.timed_mark:focus-visible {
+    text-decoration: underline;
+}
+
+.card_dungeonroute.poster .timed_mark {
+    margin-right: 0.25rem;
+}
+
+.card_dungeonroute.hero .timed_mark {
+    margin-right: 1rem;
+}
+
+/* The picker's title line is a flex row, which drops the space in front of the badge */
+.route_picker_row .timed_mark {
+    flex-shrink: 0;
+    margin-left: 0.5rem;
 }
 
 /** Hero card - the one cinematic element of the discover page. Map demoted to a scrimmed
@@ -362,6 +382,14 @@
 
 .card_dungeonroute.leaderboard_row .menu_actions_btn i {
     color: var(--bs-secondary-color);
+}
+
+/* Where the stats leave enough room, a long title wraps within its column instead of pushing the ⋮ onto a line of its
+   own. The picker's rows sit in a narrow drawer, whatever the width of the viewport. */
+@media (min-width: 1200px) {
+    .card_dungeonroute.leaderboard_row:not(.route_picker_row) .leaderboard_main {
+        flex-basis: 0;
+    }
 }
 
 @media (max-width: 767.98px) {

@@ -4,8 +4,11 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameVersion\GameVersion;
 use App\Repositories\Database\DungeonRoute\Dtos\WeeklyRoute;
+use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
+use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
+use App\Service\View\RequestViewContextInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -59,9 +62,15 @@ use Illuminate\Support\Collection;
     // Batches the per-pull enemy forces query across every card on this page - hero band and
     // leaderboard rows alike - into a single grouped query instead of one query per card. The
     // weekly-route hero band only ever renders on page 1, so it's only folded in there.
+    $cardRoutes         = ($page === 1 ? $weeklyRoutes->pluck('dungeonRoute') : collect())->merge($popularItems)->unique('id')->values();
     $pullForcesResolver = new DungeonRouteEnemyForcesPageResolver(
         app(DungeonRouteKillZoneServiceInterface::class),
-        ($page === 1 ? $weeklyRoutes->pluck('dungeonRoute') : collect())->merge($popularItems)->unique('id')->values(),
+        $cardRoutes,
+    );
+    $authorTimedResolver = new DungeonRouteAuthorTimedPageResolver(
+        app(UserCharacterBestRunRepositoryInterface::class),
+        $cardRoutes,
+        app(RequestViewContextInterface::class)->isBattleNetCharactersActive(),
     );
     ?>
     <?php // Above the hero band, not between it and the leaderboard: startRank continues from the band into the list ?>
@@ -90,6 +99,7 @@ use Illuminate\Support\Collection;
                             'archetype' => $weeklyRoute->type,
                             'cache' => true,
                             'pullForcesResolver' => $pullForcesResolver,
+                            'authorTimedResolver' => $authorTimedResolver,
                         ])
                     </div>
                 @endforeach
@@ -108,6 +118,7 @@ use Illuminate\Support\Collection;
                                 'heroRank' => $index + 1,
                                 'cache' => true,
                                 'pullForcesResolver' => $pullForcesResolver,
+                                'authorTimedResolver' => $authorTimedResolver,
                             ])
                         </div>
                     @endforeach
@@ -139,6 +150,7 @@ use Illuminate\Support\Collection;
                     'startRank' => $startRank,
                     'cache' => true,
                     'pullForcesResolver' => $pullForcesResolver,
+                    'authorTimedResolver' => $authorTimedResolver,
                 ])
             </div>
         </div>

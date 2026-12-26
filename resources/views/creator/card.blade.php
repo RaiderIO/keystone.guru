@@ -3,6 +3,7 @@
 use App\Models\Season;
 use App\Models\User;
 use App\Service\Creator\Dtos\CreatorStats;
+use App\Service\Creator\Dtos\CreatorTimedKey;
 
 /**
  * A single creator tile, as the creator directory renders it. The featured-creators rail has its own flatter markup.
@@ -13,6 +14,7 @@ use App\Service\Creator\Dtos\CreatorStats;
  * @var User        $creator     A user from UserRepository::buildListedCreatorsQuery(), which carries the stats columns,
  *                               with its social links loaded.
  * @var Season|null $statsSeason The season those stats were counted for.
+ * @var CreatorTimedKey|null $timedKey
  */
 
 $creatorStats = CreatorStats::fromAttributes($creator->getAttributes(), $statsSeason);
@@ -37,6 +39,8 @@ $creatorStats = CreatorStats::fromAttributes($creator->getAttributes(), $statsSe
         <div class="text-body-secondary small">
             {{ implode(' · ', $creatorStats->getSummaryParts()) }}
         </div>
+
+        @includeWhen($timedKey !== null, 'creator.timedkey', ['timedKey' => $timedKey])
 
         @include('creator.socials', ['user' => $creator, 'socialLinks' => $creator->socialLinks, 'class' => 'creator_card_socials'])
     </div>

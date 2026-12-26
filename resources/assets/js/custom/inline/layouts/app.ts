@@ -1,4 +1,5 @@
 import {THEME_DARKLY, THEME_LUX, THEME_XALATATH, cookieDefaultAttributes} from '../../constants.ts';
+import {initTimedMarks} from '../common/dungeonroute/timedmark.ts';
 import {InlineCode} from '../inlinecode.ts';
 
 export interface LayoutsAppOptions {
@@ -21,6 +22,7 @@ export class LayoutsApp extends InlineCode {
 
         // Enable tooltips for all elements
         refreshTooltips();
+        initTimedMarks();
 
         // Make sure select pickers are initialized
         refreshSelectPickers();

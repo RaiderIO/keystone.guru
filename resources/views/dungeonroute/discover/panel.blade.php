@@ -4,6 +4,7 @@ use App\Models\AffixGroup\AffixGroup;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
+use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
 use Illuminate\Support\Collection;
 
 /**
@@ -15,6 +16,7 @@ use Illuminate\Support\Collection;
  * @var int                           $cols
  * @var Collection<int, DungeonRoute> $dungeonroutes
  * @var AffixGroup                    $currentAffixGroup
+ * @var DungeonRouteAuthorTimedPageResolver|null $authorTimedResolver Set when the page has more than one panel.
  */
 
 $dungeon          ??= null;
@@ -26,6 +28,7 @@ $showDungeonImage ??= false;
 $affixgroup       ??= null;
 $cache            ??= true;
 $linkOptions      ??= [];
+$authorTimedResolver ??= null;
 ?>
 <div class="discover_panel px-xl-2">
     <div class="row mt-4">
@@ -64,6 +67,7 @@ $linkOptions      ??= [];
                     'dungeonroutes' => $dungeonroutes,
                     'showDungeonImage' => $showDungeonImage,
                     'cache' => $cache,
+                    'authorTimedResolver' => $authorTimedResolver,
                 ])
             </div>
         </div>

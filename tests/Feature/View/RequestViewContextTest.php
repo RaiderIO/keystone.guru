@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\View;
 
+use App\Features\BattleNetCharacters;
+use App\Features\CreatorProfiles;
 use App\Features\WalkGraphKillZonePaths;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
@@ -422,5 +424,34 @@ final class RequestViewContextTest extends PublicTestCase
             $this->createStub(NotificationServiceInterface::class),
             GuestContext::none(),
         );
+    }
+
+    #[Test]
+    public function isBattleNetCharactersActive_givenAStoredValue_readsTheHeadersFeatureInTheSameQuery(): void
+    {
+        // Arrange
+        config(['pennant.default' => 'database']);
+        $user = User::factory()->create();
+        Feature::for($user)->activate([BattleNetCharacters::class, CreatorProfiles::class]);
+        Feature::flushCache();
+        $this->actingAs($user);
+        $requestViewContext = app(RequestViewContextInterface::class);
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        try {
+            // Act
+            $isActive         = $requestViewContext->isBattleNetCharactersActive();
+            $isCreatorsActive = Feature::active(CreatorProfiles::class);
+
+            // Assert
+            $this->assertTrue($isActive);
+            $this->assertTrue($isCreatorsActive);
+            $this->assertCount(1, DB::getQueryLog());
+        } finally {
+            DB::disableQueryLog();
+            Feature::for($user)->forget([BattleNetCharacters::class, CreatorProfiles::class]);
+            $user->delete();
+        }
     }
 }

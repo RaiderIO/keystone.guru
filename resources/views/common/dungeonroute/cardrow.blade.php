@@ -4,6 +4,7 @@
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
 use App\Service\Cache\CacheServiceInterface;
+use App\Service\DungeonRoute\DungeonRouteAuthorTimedPageResolver;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use Illuminate\Support\Carbon;
@@ -11,6 +12,7 @@ use Illuminate\Support\Carbon;
 /**
  * @var CacheServiceInterface                    $cacheService
  * @var DungeonRoute                              $dungeonroute
+ * @var DungeonRouteAuthorTimedPageResolver|null  $authorTimedResolver Without it the card never shows the timed badge.
  * @var int|null                                  $rank Omitted from the row when null
  * @var array<string, mixed>                      $__env
  * @var bool                                      $cache
@@ -18,6 +20,7 @@ use Illuminate\Support\Carbon;
  *      forces query for every card on the page instead of one per card - see leaderboard.blade.php.
  */
 
+$authorTimedRun   = ($authorTimedResolver ?? null)?->getAuthorTimedRun($dungeonroute);
 $isAdmin           = Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
 $pullForcesResolver ??= null;
 $rank ??= null;
@@ -26,6 +29,7 @@ $rank ??= null;
 // The route-dependent HTML is cached per route; the rank is positional and therefore rendered outside the cache.
 $cacheFn = static function () use (
     $dungeonroute,
+    $authorTimedRun,
     $isAdmin,
     $__env,
     $pullForcesResolver,
@@ -63,6 +67,7 @@ $cacheFn = static function () use (
                    title="{{ __('view_common.dungeonroute.card.outdated_mapping_version') }}"
                    data-bs-toggle="tooltip"></i>
             @endif
+            @includeWhen($authorTimedRun !== null, 'common.dungeonroute.timedmark', ['authorTimedRun' => $authorTimedRun])
             @if( $isNew )
                 <span class="badge bg-success ms-1 leaderboard_new">{{ __('view_common.dungeonroute.cardrow.new') }}</span>
             @endif
@@ -151,7 +156,7 @@ $cacheFn = static function () use (
         $currentUserLocale = app()->getLocale();
         echo $cacheService->rememberInHash(
             DungeonRoute::getCardCacheKey($dungeonroute->id),
-            DungeonRoute::getCardCacheField('row', $currentUserLocale, 0, 0, (int)$isAdmin),
+            DungeonRoute::getCardCacheField('row', $currentUserLocale, 0, 0, (int)$isAdmin, 0, $authorTimedRun?->getCardVariant()),
             $cacheFn,
             config('keystoneguru.view.common.dungeonroute.card.cache.ttl'),
         );
