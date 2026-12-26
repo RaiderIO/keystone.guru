@@ -6,6 +6,7 @@ use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSeason;
@@ -130,5 +131,45 @@ final class GetSeasonAtTest extends PublicTestCase
         // Assert
         $this->assertNotNull($result);
         $this->assertNotSame($season->id, $result->id);
+    }
+
+    #[Test]
+    #[DataProvider('getSeasonAt_givenMomentAroundMidnightS2Start_returnsTheRegionsSeason_dataProvider')]
+    public function getSeasonAt_givenMomentAroundMidnightS2Start_returnsTheRegionsSeason(
+        string $regionKey,
+        string $lastMomentOfS1,
+        string $firstMomentOfS2,
+    ): void {
+        // Arrange
+        $service   = app(SeasonServiceInterface::class);
+        $region    = GameServerRegion::where('key', $regionKey)->firstOrFail();
+        $expansion = Expansion::where('key', Expansion::EXPANSION_MIDNIGHT)->firstOrFail();
+
+        // Act
+        $before = $service->getSeasonAt(Carbon::parse($lastMomentOfS1, 'UTC'), $region, $expansion);
+        $after  = $service->getSeasonAt(Carbon::parse($firstMomentOfS2, 'UTC'), $region, $expansion);
+
+        // Assert
+        $this->assertSame(Season::SEASON_MIDNIGHT_S1, $before?->id);
+        $this->assertSame(Season::SEASON_MIDNIGHT_S2, $after?->id);
+    }
+
+    /**
+     * Raider.IO starts the season on 2026-08-18 15:00 UTC in the Americas, 2026-08-19 04:00 UTC in Europe and
+     * 2026-08-19 23:00 UTC in Asia. The seeded resets of Europe, China and Taiwan differ from that by hours, so
+     * their moments leave out the time in between.
+     *
+     * @return array<string, array{string, string, string}>
+     */
+    public static function getSeasonAt_givenMomentAroundMidnightS2Start_returnsTheRegionsSeason_dataProvider(): array
+    {
+        return [
+            'americas' => [GameServerRegion::AMERICAS, '2026-08-18 14:59:59', '2026-08-18 15:00:00'],
+            'europe'   => [GameServerRegion::EUROPE, '2026-08-19 03:59:59', '2026-08-19 07:00:00'],
+            'china'    => [GameServerRegion::CHINA, '2026-08-18 14:59:59', '2026-08-19 23:00:00'],
+            'taiwan'   => [GameServerRegion::TAIWAN, '2026-08-18 14:59:59', '2026-08-19 23:00:00'],
+            'korea'    => [GameServerRegion::KOREA, '2026-08-19 22:59:59', '2026-08-19 23:00:00'],
+            'world'    => [GameServerRegion::WORLD, '2026-08-19 03:59:59', '2026-08-19 07:00:00'],
+        ];
     }
 }

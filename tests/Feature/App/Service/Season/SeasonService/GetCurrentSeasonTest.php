@@ -186,8 +186,8 @@ final class GetCurrentSeasonTest extends PublicTestCase
     #[Test]
     public function getCurrentSeason_givenTheDefaultRegionWhileAEuropeanUserIsLoggedIn_returnsTheDefaultRegionsSeason(): void
     {
-        // Arrange - Tuesday 2026-08-11 20:00 UTC: Midnight S2 has started in the Americas (the default region), not in Europe
-        $this->travelTo(Carbon::create(2026, 8, 11, 20, 0, 0, 'UTC'));
+        // Arrange - Tuesday 2026-08-18 20:00 UTC: Midnight S2 has started in the Americas (the default region), not in Europe
+        $this->travelTo(Carbon::create(2026, 8, 18, 20, 0, 0, 'UTC'));
 
         $service      = app(SeasonServiceInterface::class);
         $europe       = GameServerRegion::where('key', GameServerRegion::EUROPE)->firstOrFail();
