@@ -1639,10 +1639,14 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         GameServerRegion $region,
     ): void {
         if ($this->affixgroups()->count() === 0) {
+            $affixGroup = resolve(SeasonAffixGroupServiceInterface::class)->getDefaultAffixGroup($activeSeason, $region);
+            if ($affixGroup === null) {
+                return;
+            }
+
             // Make sure this route is at least assigned to an affix so that in the case of claiming we already have an affix which is required
             DungeonRouteAffixGroup::create([
-                'affix_group_id' => resolve(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroup($activeSeason, $region)?->id ?? // @phpstan-ignore nullsafe.neverNull
-                    $activeSeason->affixGroups->first()?->id,
+                'affix_group_id'   => $affixGroup->id,
                 'dungeon_route_id' => $this->id,
             ]);
 

@@ -86,7 +86,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
         if ($importAsThisWeek || $affixGroup === null) {
             $activeSeason = $this->seasonService->getActiveSeasonForDungeon($dungeon, $region);
             if ($activeSeason !== null) {
-                $affixGroup = $this->seasonAffixGroupService->getCurrentAffixGroup($activeSeason, $region);
+                $affixGroup = $this->seasonAffixGroupService->getDefaultAffixGroup($activeSeason, $region);
             }
         }
 

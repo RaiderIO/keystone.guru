@@ -1,5 +1,13 @@
-import type {AffixGroup, Season} from '../../../../types/mapping.d.ts';
+import type {AffixGroup} from '../../../../types/mapping.d.ts';
 import {InlineCode} from '../../inlinecode.ts';
+
+/** A season with the affix groups the server accepts for a route of it. */
+export interface RouteAffixSeason {
+    id: number;
+    /** The group the server gives a route of this season when none is picked. */
+    default_affix_group_id: number | null;
+    affix_groups: AffixGroup[];
+}
 
 export interface CommonGroupAffixesOptions {
     /** The route being edited; null when a new one is created. */
@@ -8,23 +16,21 @@ export interface CommonGroupAffixesOptions {
     dungeonSelector: string;
     teemingSelector: string | null;
     seasonalIndexSelector: string;
-    /** An expansion without an affix group this week leaves a null. */
-    defaultSelected: (number | null)[];
-    allAffixGroups: AffixGroup[];
-    /** Expansion key per dungeon id. */
-    dungeonExpansions: Record<string, string>;
-    /** This week's affix group per expansion key. */
-    currentAffixes: Record<string, AffixGroup | null>;
-    currentSeason: Season;
-    nextSeason: Season | null;
+    /** Empty for a new route: the default affix group of the selected dungeon is selected instead. */
+    defaultSelected: number[];
+    /** The season whose affix groups a route of the dungeon can have, per dungeon id; a dungeon may have none. */
+    dungeonSeasonIds: Record<string, number>;
+    /** Per season id. */
+    seasons: Record<string, RouteAffixSeason>;
+    /** The expansion whose enemy presets are offered, per dungeon id. */
+    presetExpansions: Record<string, string | null>;
 }
 
 export class CommonGroupAffixes extends InlineCode {
 
     declare options: CommonGroupAffixesOptions;
     /** Ids of the selected affix groups; null until the first dungeon is known. */
-    declare currentSelection: (number | null)[] | null;
-    declare currentSelectionExpansionKey: string | null;
+    declare currentSelection: number[] | null;
     declare hasDungeonRoute: boolean;
     declare _automaticSeasonalIndexChange: boolean;
 
@@ -36,7 +42,6 @@ export class CommonGroupAffixes extends InlineCode {
         let self = this;
 
         this.currentSelection = null;
-        this.currentSelectionExpansionKey = null;
         this.hasDungeonRoute = typeof this.options.dungeonroute !== 'undefined' && this.options.dungeonroute !== null;
 
         this._automaticSeasonalIndexChange = !this.hasDungeonRoute;
@@ -63,62 +68,28 @@ export class CommonGroupAffixes extends InlineCode {
      */
     _dungeonChanged() {
         let selectedDungeonId = parseInt($(`${this.options.dungeonSelector}`).val() as string);
-        let expansionKeyOfDungeonAtRelease = this.options.dungeonExpansions[selectedDungeonId];
+        let season = this._getSeasonForDungeon(selectedDungeonId);
+        let initialize = false;
 
-        // Don't mess with it if it's not working for whatever reason
-        if (typeof expansionKeyOfDungeonAtRelease !== 'undefined' && expansionKeyOfDungeonAtRelease.length > 0) {
-            let initialize = false;
-            // Hide everything
-            let $affixListRows = $(`${this.options.selectSelector}_list_custom .affix_list_row`).hide();
-
-            // Check if the selected dungeon is part of the current or next season, if so, we need to offer a selection
-            // of affixes based on season, not on expansion
-            let seasonForSelectedDungeon = this._getSeasonForDungeon(selectedDungeonId);
-            // By default, assume that the currently selected expansion is the expansion that the dungeon released in
-            // This dungeon was from a season - so grab the expansion of the current season instead
-            this.currentSelectionExpansionKey = seasonForSelectedDungeon !== null ? seasonForSelectedDungeon.expansion.key : expansionKeyOfDungeonAtRelease;
-
-            // When initially loading the page, assign the default selected affixes
-            if (this.currentSelection === null) {
-                this.currentSelection = this.options.defaultSelected;
-                initialize = true;
-            }
-
-            if (seasonForSelectedDungeon !== null) {
-                // Don't override the default selection at the start
-                if (!initialize) {
-                    // Try to select the affix based on the currently active expansion + season
-                    if (seasonForSelectedDungeon.id === this.options.currentSeason.id) {
-                        let currentAffix = this.options.currentAffixes[this.currentSelectionExpansionKey];
-                        if (currentAffix !== null) {
-                            this.currentSelection = [currentAffix.id];
-                        } else {
-                            this.currentSelection = [seasonForSelectedDungeon.affix_groups[0].id];
-                        }
-                    }
-
-                    // Try to select the affix based on the currently active expansion + season
-                    if (this._hasNextSeason() && seasonForSelectedDungeon.id === this.options.nextSeason!.id) {
-                        this.currentSelection = [seasonForSelectedDungeon.affix_groups[0].id];
-                    }
-                }
-
-                // Show the affixes for the season that was selected
-                $affixListRows.filter(`.season.season-${seasonForSelectedDungeon.id}`).show();
-            }
-            // When initializing, trigger the 'show affix_groups' jquery code
-            else if (initialize) {
-                // Show the affixes for the expansion that was selected
-                $affixListRows.filter(`.${expansionKeyOfDungeonAtRelease}:not(.season)`).show();
-            }
-
-            // Show the correct presets for this expansion (if any)
-            $(`.presets`).hide().filter(`.${this.currentSelectionExpansionKey}`).show();
-
-            this._applyAffixRowSelection();
-        } else {
-            console.warn(`Could not find expansionKey`, expansionKeyOfDungeonAtRelease);
+        // When initially loading the page, assign the default selected affixes
+        if (this.currentSelection === null) {
+            this.currentSelection = this.options.defaultSelected;
+            initialize = true;
         }
+
+        // Don't override the selection of an existing route at the start
+        if (!initialize || (!this.hasDungeonRoute && this.options.defaultSelected.length === 0)) {
+            let defaultAffixGroupId = season?.default_affix_group_id ?? null;
+
+            this.currentSelection = defaultAffixGroupId === null ? [] : [defaultAffixGroupId];
+        }
+
+        $(`${this.options.selectSelector}_list_custom .affix_list_row`).hide().filter(`.season-${season?.id ?? 0}`).show();
+
+        // Show the correct presets for this expansion (if any)
+        $(`.presets`).hide().filter(`.${this.options.presetExpansions[selectedDungeonId]}`).show();
+
+        this._applyAffixRowSelection();
     }
 
     /**
@@ -158,64 +129,22 @@ export class CommonGroupAffixes extends InlineCode {
     /**
      * @private
      */
-    _hasNextSeason(): boolean {
-        return typeof this.options.nextSeason !== 'undefined' && this.options.nextSeason !== null;
-    }
-
-    /**
-     * @private
-     */
-    _getSeasonForDungeon(id: number): Season | null {
-        let result = null;
-
-        for (let i = 0; i < this.options.currentSeason.dungeons.length; i++) {
-            if (this.options.currentSeason.dungeons[i].id === id) {
-                result = this.options.currentSeason;
-                break;
-            }
-        }
-
-        if (this._hasNextSeason()) {
-            for (let i = 0; i < this.options.nextSeason!.dungeons.length; i++) {
-                if (this.options.nextSeason!.dungeons[i].id === id) {
-                    result = this.options.nextSeason;
-                    break;
-                }
-            }
-        }
-
-        return result;
+    _getSeasonForDungeon(id: number): RouteAffixSeason | null {
+        return this.options.seasons[this.options.dungeonSeasonIds[id]] ?? null;
     }
 
     /**
      * @private
      */
     _getAffixGroupById(id: number): AffixGroup | null {
-        let result = null;
-
-        // Check seasons first
-        let seasons = [this.options.currentSeason, this.options.nextSeason];
-        for (let i = 0; i < seasons.length; i++) {
-            let season = seasons[i];
-            if (season !== null && typeof season !== 'undefined') {
-                for (let j = 0; j < season.affix_groups.length; j++) {
-                    if (season.affix_groups[j].id === id) {
-                        result = season.affix_groups[j];
-                        break;
-                    }
-                }
+        for (let season of Object.values(this.options.seasons)) {
+            let affixGroup = season.affix_groups.find((affixGroup) => affixGroup.id === id);
+            if (affixGroup !== undefined) {
+                return affixGroup;
             }
         }
 
-        // Check expansions next
-        for (let i = 0; i < this.options.allAffixGroups.length; i++) {
-            if (this.options.allAffixGroups[i].id === id) {
-                result = this.options.allAffixGroups[i];
-                break;
-            }
-        }
-
-        return result;
+        return null;
     }
 
     /**

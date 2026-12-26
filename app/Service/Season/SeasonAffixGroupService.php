@@ -176,6 +176,14 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
         }
     }
 
+    public function getDefaultAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup
+    {
+        $affixGroups       = $season->getSelectableAffixGroups();
+        $currentAffixGroup = $this->getCurrentAffixGroup($season, $region);
+
+        return $affixGroups->firstWhere('id', $currentAffixGroup?->id) ?? $affixGroups->first();
+    }
+
     /**
      * Get the affix group that will be active in the given region next week.
      *

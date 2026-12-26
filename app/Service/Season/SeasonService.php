@@ -10,6 +10,8 @@ use App\Repositories\Interfaces\SeasonRepositoryInterface;
 use App\Service\Cache\Traits\RemembersToFile;
 use App\Service\Expansion\ExpansionService;
 use App\Service\Season\Dtos\SeasonWeek;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use UnexpectedValueException;
@@ -253,6 +255,22 @@ class SeasonService implements SeasonServiceInterface
         }
 
         return $this->seasonRepository->getUpcomingSeasonForDungeon($dungeon);
+    }
+
+    public function getNewestSeasonsForDungeons(Collection $dungeonIds): Collection
+    {
+        // As hasMappingVersionWithSeasons(), without loading every mapping version of every dungeon
+        $dungeonIdsWithSeasons = Dungeon::query()
+            ->whereIn('id', $dungeonIds)
+            ->whereHas('mappingVersions.gameVersion', static fn(Builder $query) => $query->where('has_seasons', true))
+            ->pluck('id');
+
+        $seasonsByDungeonId = $this->seasonRepository->getNewestSeasonsForDungeons($dungeonIdsWithSeasons);
+        $seasonsById        = new EloquentCollection($seasonsByDungeonId->unique('id')->values())
+            ->load(['affixGroups'])
+            ->keyBy('id');
+
+        return $seasonsByDungeonId->map(static fn(Season $season): Season => $seasonsById->get($season->id) ?? $season);
     }
 
     public function getCurrentSeasonForDungeon(Dungeon $dungeon, GameServerRegion $region): ?Season

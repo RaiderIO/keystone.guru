@@ -631,7 +631,6 @@ return [
     'import_notes_label'              => 'Import notes',
     'import_errors_label'             => 'Import errors',
     'warnings_label'                  => 'Warnings',
-    'mdt_faction'                     => 'Faction',
     'mdt_dungeon'                     => 'Dungeon',
     'mdt_affixes'                     => 'Affixes',
     'mdt_pulls'                       => 'Pulls',

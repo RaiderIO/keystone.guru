@@ -50,6 +50,14 @@ interface SeasonAffixGroupServiceInterface
     public function getCurrentAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup;
 
     /**
+     * The affix group a route of the season gets when nobody picked one: this week's, else the first one a route may
+     * have. Null only when the season has none.
+     *
+     * @throws Exception
+     */
+    public function getDefaultAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup;
+
+    /**
      * @throws Exception
      */
     public function getNextAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup;
