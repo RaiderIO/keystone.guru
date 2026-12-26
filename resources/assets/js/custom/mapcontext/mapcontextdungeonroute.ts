@@ -29,6 +29,7 @@ export interface DungeonRouteProperties {
     brushlines: RemoteMapObject[];
     arrows: RemoteMapObject[];
     polygons: RemoteMapObject[];
+    mapTexts: RemoteMapObject[];
     enemyRaidMarkers: {enemy_id: number, raid_marker_key: string}[];
     uniqueAffixes: string[];
     dungeonRouteClass: string;
@@ -150,6 +151,10 @@ export class MapContextDungeonRoute extends MapContext {
 
     getPolygons(): RemoteMapObject[] {
         return this._options.polygons;
+    }
+
+    getMapTexts(): RemoteMapObject[] {
+        return this._options.mapTexts;
     }
 
     /**

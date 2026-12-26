@@ -197,6 +197,17 @@ class CoordinatesService implements CoordinatesServiceInterface
         return $result;
     }
 
+    public function getFacadeScale(MappingVersion $mappingVersion, LatLng $latLng): float
+    {
+        if (!$mappingVersion->facade_enabled) {
+            return 1.0;
+        }
+
+        $floorUnion = $mappingVersion->getFloorUnionForLatLng($this, $latLng);
+
+        return $floorUnion === null ? 1.0 : $floorUnion->size / self::MAP_SIZE;
+    }
+
     public function convertVerticesForFacade(
         MappingVersion                  $mappingVersion,
         ConvertsVerticesInterface&Model $hasVertices,

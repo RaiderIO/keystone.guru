@@ -31,6 +31,7 @@ declare module 'leaflet' {
         let KillZone: ProjectDrawHandler;
         let KillZonePath: ProjectDrawHandler;
         let MapIcon: ProjectDrawHandler;
+        let MapText: ProjectDrawHandler;
         let MountableArea: ProjectDrawHandler;
         let RoutePolygon: ProjectDrawHandler;
         let Path: ProjectDrawHandler;

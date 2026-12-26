@@ -217,6 +217,101 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function store_givenMapTextOnFacadeFloor_savesItOnTheRealFloorAndEchoesTheFacadeLocation(): void
+    {
+        // Arrange
+        [$mappingVersion, $facadeFloor, $facadeLatLng, $expectedFloor] = $this->findConvertibleFacadeLocation();
+
+        $dungeonRoute = $this->createFacadeDungeonRoute($mappingVersion);
+
+        try {
+            // Act
+            $response = $this->postJson(route('ajax.dungeonroute.maptext.create', ['dungeonRoute' => $dungeonRoute]), [
+                'floor_id'   => $facadeFloor->id,
+                'lat'        => $facadeLatLng->getLat(),
+                'lng'        => $facadeLatLng->getLng(),
+                'text'       => 'Wait here',
+                'color'      => '#ffffff',
+                'font_size'  => 12,
+                'align'      => 'left',
+                'background' => 0,
+            ]);
+
+            // Assert
+            $response->assertCreated();
+            $response->assertJsonPath('floor_id', $facadeFloor->id);
+            $this->assertEqualsWithDelta($facadeLatLng->getLat(), $response->json('lat'), 0.001);
+
+            $mapText = $dungeonRoute->mapTexts()->sole();
+            $this->assertSame($expectedFloor->id, $mapText->floor_id);
+
+            // The page that shows the facade gets it back on the facade
+            $contextMapText = $dungeonRoute->mapContextMapTexts(app(CoordinatesServiceInterface::class), true)->sole();
+            $this->assertSame($facadeFloor->id, $contextMapText->floor_id);
+            $this->assertEqualsWithDelta($facadeLatLng->getLat(), $contextMapText->lat, 0.001);
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function mapText_givenAFacadeAtAnotherScale_coversAsMuchOfTheRoomInEitherStyle(): void
+    {
+        // Arrange
+        $coordinatesService = app(CoordinatesServiceInterface::class);
+
+        [$mappingVersion, $facadeFloor, $facadeLatLng] = $this->findConvertibleFacadeLocation(
+            accept: static fn(MappingVersion $mappingVersion, LatLng $latLng): bool => $mappingVersion->getFloorUnionForLatLng(
+                $coordinatesService,
+                $coordinatesService->convertFacadeMapLocationToMapLocation($mappingVersion, $latLng),
+            )?->size < 200,
+        );
+
+        // Two points a distance apart on the facade are this much further apart on the floor itself
+        $toFloor = static fn(float $lngOffset): LatLng => $coordinatesService->convertFacadeMapLocationToMapLocation(
+            $mappingVersion,
+            new LatLng($facadeLatLng->getLat(), $facadeLatLng->getLng() + $lngOffset, $facadeFloor),
+        );
+        $expectedScale = hypot($toFloor(0.1)->getLat() - $toFloor(0)->getLat(), $toFloor(0.1)->getLng() - $toFloor(0)->getLng()) / 0.1;
+
+        $dungeonRoute = $this->createFacadeDungeonRoute($mappingVersion);
+
+        try {
+            // Act
+            $storeResponse = $this->postJson(route('ajax.dungeonroute.maptext.create', ['dungeonRoute' => $dungeonRoute]), [
+                'floor_id'   => $facadeFloor->id,
+                'lat'        => $facadeLatLng->getLat(),
+                'lng'        => $facadeLatLng->getLng(),
+                'text'       => 'Wait here',
+                'color'      => '#ffffff',
+                'font_size'  => 24,
+                'align'      => 'left',
+                'background' => 0,
+            ])->assertCreated();
+            $mapText        = $dungeonRoute->mapTexts()->sole();
+            $showResponse   = $this->getJson(route('ajax.dungeonroute.maptext.show', ['dungeonRoute' => $dungeonRoute, 'mapText' => $mapText]));
+            $updateResponse = $this->putJson(
+                route('ajax.dungeonroute.maptext.update', ['dungeonRoute' => $dungeonRoute, 'mapText' => $mapText]),
+                $mapText->only(['floor_id', 'lat', 'lng', 'text', 'color', 'font_size', 'align', 'background']),
+            )->assertOk();
+
+            // Assert: the size itself is that on the facade, whichever style it was saved in
+            $this->assertGreaterThan(1.2, $expectedScale);
+            $this->assertSame(24, $dungeonRoute->mapTexts()->sole()->font_size);
+
+            $this->assertEquals(1, $storeResponse->json('font_scale'));
+            $this->assertEquals(1, $showResponse->json('model_data.coordinates.facade.font_scale'));
+            $this->assertEquals(1, $dungeonRoute->mapContextMapTexts($coordinatesService, true)->sole()->font_scale);
+
+            $this->assertEqualsWithDelta($expectedScale, $updateResponse->json('font_scale'), 0.001);
+            $this->assertEqualsWithDelta($expectedScale, $showResponse->json('model_data.coordinates.split_floors.font_scale'), 0.001);
+            $this->assertEqualsWithDelta($expectedScale, $dungeonRoute->mapContextMapTexts($coordinatesService, false)->sole()->font_scale, 0.001);
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
     public function store_givenPolygonOnFacadeFloor_savesVerticesOnRealFloorAndEchoesFacadeVertices(): void
     {
         // Arrange

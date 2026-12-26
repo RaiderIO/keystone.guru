@@ -14,6 +14,7 @@ use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\KillZone\KillZone;
 use App\Models\Mapping\MappingVersion;
+use App\Models\MapText;
 use App\Models\MDTImport;
 use App\Models\Polygon;
 use App\Models\PublishedState;
@@ -929,13 +930,14 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
     }
 
     #[Test]
-    public function getMdtImportContentLoss_givenRouteWithBrushlineAndPolygon_returnsOnlyPresentKinds(): void
+    public function getMdtImportContentLoss_givenRouteWithBrushlinePolygonAndMapText_returnsOnlyPresentKinds(): void
     {
         try {
             // Arrange
             $original = $this->createOriginal(...$this->anyDungeonAndMappingVersion());
             $this->createBrushlineForRoute($original);
             Polygon::factory()->withPolyline()->create(['dungeon_route_id' => $original->id]);
+            MapText::factory()->create(['dungeon_route_id' => $original->id]);
 
             // Act
             $loss = $this->buildService()->getMdtImportContentLoss($original);
@@ -944,6 +946,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $this->assertSame([
                 DungeonRouteUpgradeDraftService::MDT_IMPORT_LOSS_BRUSHLINES => 1,
                 DungeonRouteUpgradeDraftService::MDT_IMPORT_LOSS_POLYGONS   => 1,
+                DungeonRouteUpgradeDraftService::MDT_IMPORT_LOSS_MAP_TEXTS  => 1,
             ], $loss);
         } finally {
             $this->tearDownCleanup();

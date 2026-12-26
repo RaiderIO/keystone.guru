@@ -106,6 +106,7 @@ readonly class MapContextDungeonRouteProperties implements Arrayable
             'brushlines'       => $this->dungeonRoute->mapContextBrushlines($this->coordinatesService, $useFacade),
             'arrows'           => $this->dungeonRoute->mapContextArrows($this->coordinatesService, $useFacade),
             'polygons'         => $this->dungeonRoute->mapContextPolygons($this->coordinatesService, $useFacade),
+            'mapTexts'         => $this->dungeonRoute->mapContextMapTexts($this->coordinatesService, $useFacade),
             'enemyRaidMarkers' => $this->dungeonRoute->enemyRaidMarkers->map(static fn(
                 DungeonRouteEnemyRaidMarker $drEnemyRaidMarker,
             ) => [

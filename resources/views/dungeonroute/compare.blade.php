@@ -56,6 +56,7 @@ $title = __('view_dungeonroute.compare.title', ['dungeon' => __($dungeon->name)]
             'hiddenMapObjectGroups' => [
                 'arrow',
                 'polygon',
+                'maptext',
                 'brushline',
                 'path',
                 'killzone',

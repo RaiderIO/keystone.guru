@@ -58,6 +58,8 @@ function makeFakeMap() {
     }
 
     const leafletMap = {
+        on() {},
+        whenReady() {},
         panes: {},
         addLayer() {
         },

@@ -781,6 +781,7 @@ return [
                 'brushlines'             => '{1} :count free-drawn line|[2,*] :count free-drawn lines',
                 'arrows'                 => '{1} :count arrow|[2,*] :count arrows',
                 'polygons'               => '{1} :count polygon|[2,*] :count polygons',
+                'map_texts'              => '{1} :count text on the map|[2,*] :count texts on the map',
                 'map_icons'              => '{1} :count map icon or comment|[2,*] :count map icons and comments',
                 'pull_colors'            => '{1} :count pull colour|[2,*] :count pull colours',
                 'pull_descriptions'      => '{1} :count pull description|[2,*] :count pull descriptions',

@@ -44,6 +44,7 @@ const fakeLeaflet = {
     Symbol: {arrowHead: (options) => ({arrowHead: options})},
     circleMarker: (latLng, options) => new FakeLayer('circleMarker', latLng, options),
     marker: (latLng, options) => new FakeLayer('marker', latLng, options),
+    divIcon: (options) => ({options}),
 };
 
 let originalLeaflet = {};
@@ -66,6 +67,8 @@ global.getState = () => ({
  */
 function makeFakeMap() {
     const leafletMap = {
+        on() {},
+        whenReady() {},
         layers: [],
         panes: {},
         addLayer(layer) {
@@ -301,6 +304,29 @@ describe('RouteOverlay drawing', () => {
         expect(polygons).toHaveLength(1);
         expect(polygons[0].latLngs).toEqual([[-1, 1], [-2, 2], [-3, 1]]);
         expect(polygons[0].options).toMatchObject({color: '#56B4E9', weight: 2, fillOpacity: 0.3, pane: 'routeoverlay0'});
+    });
+
+    it('draw_givenMapTexts_drawsThoseOnTheFloorInTheRoutesColour', () => {
+        // Arrange
+        const style = {text: 'Wait <b>here</b>', color: '#ff0000', font_size: 16, align: 'left', background: false, rotation: null};
+        const dungeonRoute = makeDungeonRoute({
+            killZones: [],
+            killZonePaths: [],
+            mapIcons: [],
+            mapTexts: [{...style, floor_id: 1, lat: -1, lng: 2}, {...style, floor_id: 2, lat: -3, lng: 4}],
+        });
+
+        // Act
+        const {overlay} = makeOverlay(dungeonRoute, 0);
+
+        // Assert
+        const markers = layersOfType(overlay, 'marker');
+        expect(markers).toHaveLength(1);
+        expect(markers[0].latLngs).toEqual([-1, 2]);
+        expect(markers[0].options).toMatchObject({interactive: false, pane: overlay.getLabelPane()});
+        const label = markers[0].options.icon.options.html.querySelector('.map_text_label');
+        expect(label.textContent).toBe('Wait <b>here</b>');
+        expect(label.style.color).toBe('rgb(86, 180, 233)');
     });
 
     it('draw_givenPathsOfAnotherSlot_offsetsThemLikeThePullPaths', () => {

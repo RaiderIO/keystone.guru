@@ -34,6 +34,7 @@ use App\Models\Mapping\MappingVersion;
             'hiddenMapObjectGroups' => [
                 'arrow',
                 'polygon',
+                'maptext',
                 'brushline',
                 'path',
                 'killzone',

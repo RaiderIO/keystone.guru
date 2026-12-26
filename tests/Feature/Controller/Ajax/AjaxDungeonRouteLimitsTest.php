@@ -7,6 +7,7 @@ use App\Models\Brushline;
 use App\Models\KillZone\KillZone;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
+use App\Models\MapText;
 use App\Models\Path;
 use App\Models\Polygon;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -216,6 +217,26 @@ final class AjaxDungeonRouteLimitsTest extends DungeonRouteTestBase
             'brushline' => ['brushline', 'brushlines'],
             'path'      => ['path', 'paths'],
         ];
+    }
+
+    #[Test]
+    public function mapTextStore_givenMapTextLimitReached_refusesANewOneButStillUpdatesTheExistingOne(): void
+    {
+        // Arrange - the route holds exactly as many as the cap allows
+        $mapText = MapText::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id]);
+        config(['keystoneguru.dungeon_route_limits.map_texts' => 1]);
+        $payload = ['text' => 'Changed'] + $mapText->only(['floor_id', 'lat', 'lng', 'color', 'font_size', 'align', 'background']);
+        $url     = sprintf('/ajax/%s/maptext', $this->dungeonRoute->public_key);
+
+        // Act
+        $createResponse = $this->postJson($url, $payload);
+        $updateResponse = $this->putJson(sprintf('%s/%d', $url, $mapText->id), $payload);
+
+        // Assert
+        $createResponse->assertUnprocessable();
+        $createResponse->assertJsonPath('message', __('policy.add_map_text_limit_reached', ['limit' => 1]));
+        $updateResponse->assertOk();
+        $this->assertSame('Changed', $this->dungeonRoute->mapTexts()->sole()->text);
     }
 
     #[Test]

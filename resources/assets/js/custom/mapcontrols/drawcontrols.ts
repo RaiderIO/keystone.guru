@@ -251,6 +251,17 @@ export class DrawControls extends MapControl {
                 zIndexOffset: 1000,
             },
         }, {
+            id: 'maptext',
+            icon: 'fa-font',
+            label: 'js.map_text',
+            title: 'js.map_text_title',
+            keys: ['8', 't'],
+            handler: L.Draw.MapText,
+            options: {
+                repeatMode: false,
+                zIndexOffset: 1000,
+            },
+        }, {
             id: 'edit',
             kind: 'edit',
             icon: 'fa-edit',

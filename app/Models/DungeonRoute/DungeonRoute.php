@@ -32,6 +32,7 @@ use App\Models\LiveSession\LiveSessionOverpulledEnemy;
 use App\Models\MapIcon;
 use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingVersion;
+use App\Models\MapText;
 use App\Models\MDTImport;
 use App\Models\PageView;
 use App\Models\Path;
@@ -157,6 +158,7 @@ use UnexpectedValueException;
  * @property EloquentCollection<int, Path>                             $paths
  * @property EloquentCollection<int, Arrow>                            $arrows
  * @property EloquentCollection<int, Polygon>                          $polygons
+ * @property EloquentCollection<int, MapText>                          $mapTexts
  * @property EloquentCollection<int, KillZone>                         $killZones
  * @property EloquentCollection<int, LiveSessionOverpulledEnemy>       $overpulledEnemies
  * @property EloquentCollection<int, DungeonRouteEnemyRaidMarker>      $enemyRaidMarkers
@@ -451,6 +453,12 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     public function polygons(): HasMany
     {
         return $this->hasMany(Polygon::class)->orderBy('id');
+    }
+
+    /** @return HasMany<MapText, $this> */
+    public function mapTexts(): HasMany
+    {
+        return $this->hasMany(MapText::class)->orderBy('id');
     }
 
     /** @return BelongsTo<Season, $this> */
@@ -859,6 +867,27 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         }
 
         return $polygons;
+    }
+
+    /** @return Collection<int, MapText> */
+    public function mapContextMapTexts(CoordinatesServiceInterface $coordinatesService, bool $useFacade): Collection
+    {
+        /** @var Collection<int, MapText> $mapTexts */
+        $mapTexts       = $this->mapTexts()->with(['floor'])->get();
+        $mappingVersion = $this->getMappingVersionOrFail();
+
+        foreach ($mapTexts as $mapText) {
+            if ($mappingVersion->facade_enabled && $useFacade) {
+                $facadeLatLng = $coordinatesService->convertMapLocationToFacadeMapLocation($mappingVersion, $mapText->getLatLng());
+
+                $mapText->setLatLng($facadeLatLng);
+                $mapText->setRelation('floor', $facadeLatLng->getFloor());
+            }
+
+            $mapText->addFontScale($coordinatesService, $mappingVersion);
+        }
+
+        return $mapTexts;
     }
 
     public function getChallengeModeRun(): ?ChallengeModeRun
@@ -1770,6 +1799,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
             'paths',
             'arrows',
             'polygons',
+            'mapTexts',
             'killZones',
         ]);
 
@@ -1789,6 +1819,10 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
         foreach ($this->polygons as $polygon) {
             $polygon->delete();
+        }
+
+        foreach ($this->mapTexts as $mapText) {
+            $mapText->delete();
         }
 
         foreach ($this->killZones as $killZone) {
