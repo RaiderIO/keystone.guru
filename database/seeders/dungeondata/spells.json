@@ -23558,13 +23558,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "50,000",
+                "text": "19,503",
                 "spellId": 26558,
                 "coefficient": 237.51127624512,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 2105.1632,
+        "damage_multiplier": 821.14,
         "healing_multiplier": null,
         "schools_mask": 4,
         "cast_time": 0,
@@ -28611,13 +28611,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "50",
+                "text": "394",
                 "spellId": 28883,
                 "coefficient": 4.80234289169,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 104.1158,
+        "damage_multiplier": 820.4329,
         "healing_multiplier": null,
         "schools_mask": 2,
         "cast_time": 0,
@@ -29715,7 +29715,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "452",
+                "text": "438",
                 "spellId": 29514,
                 "coefficient": 5.32640218735,
                 "effectIndex": 0
@@ -29728,8 +29728,8 @@
                 "effectIndex": 1
             }
         ],
-        "damage_multiplier": 848.0474,
-        "healing_multiplier": null,
+        "damage_multiplier": 822.3187,
+        "healing_multiplier": 848.0474,
         "schools_mask": 2,
         "cast_time": 0,
         "duration": null,
@@ -37612,7 +37612,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 451761,
                 "coefficient": 1.5,
                 "effectIndex": 0
@@ -37626,7 +37626,7 @@
                 "text": "5 sec"
             }
         ],
-        "damage_multiplier": 135586.6667,
+        "damage_multiplier": 258620,
         "healing_multiplier": null,
         "schools_mask": 36,
         "cast_time": 1500,
@@ -39241,7 +39241,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "91,521",
+                "text": "174,568",
                 "spellId": 87618,
                 "coefficient": 11,
                 "effectIndex": 2
@@ -39255,7 +39255,7 @@
                 "text": "18 sec"
             }
         ],
-        "damage_multiplier": 83200.9091,
+        "damage_multiplier": 158698.1818,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 3000,
@@ -62392,7 +62392,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "46,801",
+                "text": "58,189",
                 "spellId": 183465,
                 "coefficient": 1.11951172352,
                 "effectIndex": 0
@@ -62406,7 +62406,7 @@
                 "text": "4 sec"
             }
         ],
-        "damage_multiplier": 418048.3243,
+        "damage_multiplier": 519771.2429,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 1500,
@@ -62837,13 +62837,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "279,648",
+                "text": "533,404",
                 "spellId": 185425,
                 "coefficient": 66.61094665527,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 41982.2888,
+        "damage_multiplier": 80077.5288,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 1500,
@@ -63064,13 +63064,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "66,099",
+                "text": "126,078",
                 "spellId": 186269,
                 "coefficient": 22.39023590088,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 29521.3504,
+        "damage_multiplier": 56309.3665,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 2500,
@@ -64276,13 +64276,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "612,652",
+                "text": "1,168,580",
                 "spellId": 191508,
                 "coefficient": 76.40668487549,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 80183.0365,
+        "damage_multiplier": 152942.1152,
         "healing_multiplier": null,
         "schools_mask": 2,
         "cast_time": 3000,
@@ -65799,7 +65799,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "89,458",
+                "text": "170,634",
                 "spellId": 192053,
                 "coefficient": 12.22786712646,
                 "effectIndex": 0
@@ -65813,7 +65813,7 @@
                 "text": "70"
             }
         ],
-        "damage_multiplier": 73159.1201,
+        "damage_multiplier": 139545.1866,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 0,
@@ -66113,7 +66113,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "315,925",
+                "text": "392,804",
                 "spellId": 191977,
                 "coefficient": 28.77593040466,
                 "effectIndex": 0
@@ -66127,7 +66127,7 @@
                 "text": "12 sec"
             }
         ],
-        "damage_multiplier": 109787.9358,
+        "damage_multiplier": 136504.3613,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 0,
@@ -66813,7 +66813,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "152,535",
+                "text": "290,947",
                 "spellId": 192565,
                 "coefficient": 33.30547332764,
                 "effectIndex": 0
@@ -66831,7 +66831,7 @@
                 "text": "4 sec"
             }
         ],
-        "damage_multiplier": 45798.7786,
+        "damage_multiplier": 87357.1131,
         "healing_multiplier": null,
         "schools_mask": 2,
         "cast_time": 2500,
@@ -70985,7 +70985,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "131,190",
+                "text": "250,232",
                 "spellId": 195105,
                 "coefficient": 18.34180259705,
                 "effectIndex": 0
@@ -70999,7 +70999,7 @@
                 "text": "8 sec"
             }
         ],
-        "damage_multiplier": 71525.1401,
+        "damage_multiplier": 136427.158,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 0,
@@ -71324,13 +71324,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "162,848",
+                "text": "310,618",
                 "spellId": 195232,
                 "coefficient": 22.75239753723,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 71573.9955,
+        "damage_multiplier": 136520.9972,
         "healing_multiplier": null,
         "schools_mask": 16,
         "cast_time": 2500,
@@ -71766,7 +71766,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "147,451",
+                "text": "281,249",
                 "spellId": 195473,
                 "coefficient": 35.44654083252,
                 "effectIndex": 0
@@ -71784,7 +71784,7 @@
                 "text": "12 sec"
             }
         ],
-        "damage_multiplier": 41598.1353,
+        "damage_multiplier": 79344.5548,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 3500,
@@ -72079,13 +72079,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "241,253",
+                "text": "460,169",
                 "spellId": 195832,
                 "coefficient": 33.6861114502,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 71617.9427,
+        "damage_multiplier": 136604.9628,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 0,
@@ -72219,7 +72219,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "152,535",
+                "text": "290,947",
                 "spellId": 195944,
                 "coefficient": 25.47868728638,
                 "effectIndex": 0
@@ -72233,7 +72233,7 @@
                 "text": "1 sec"
             }
         ],
-        "damage_multiplier": 59867.684,
+        "damage_multiplier": 114192.3038,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 3200,
@@ -72439,7 +72439,7 @@
         "description_values": [
             {
                 "kind": "healing",
-                "text": "165,760",
+                "text": "316,173",
                 "spellId": 196031,
                 "coefficient": 59.94985580444,
                 "effectIndex": 0
@@ -72457,7 +72457,7 @@
                 "text": "6 sec"
             }
         ],
-        "damage_multiplier": 27649.7746,
+        "damage_multiplier": 52739.5764,
         "healing_multiplier": null,
         "schools_mask": 16,
         "cast_time": 3000,
@@ -73502,7 +73502,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "224,879",
+                "text": "428,937",
                 "spellId": 196203,
                 "coefficient": 31.40230560303,
                 "effectIndex": 0
@@ -73512,7 +73512,7 @@
                 "text": "5"
             }
         ],
-        "damage_multiplier": 71612.2577,
+        "damage_multiplier": 136594.1105,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 0,
@@ -74911,13 +74911,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "114,401",
+                "text": "218,210",
                 "spellId": 196587,
                 "coefficient": 33.58535385132,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 34062.7645,
+        "damage_multiplier": 64971.7734,
         "healing_multiplier": null,
         "schools_mask": 32,
         "cast_time": 2500,
@@ -75663,7 +75663,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "86,437",
+                "text": "164,870",
                 "spellId": 196871,
                 "coefficient": 24.26541900635,
                 "effectIndex": 0
@@ -75681,7 +75681,7 @@
                 "text": "12 sec"
             }
         ],
-        "damage_multiplier": 35621.4743,
+        "damage_multiplier": 67944.4274,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 1500,
@@ -75752,7 +75752,8 @@
         "charge_cooldown_ms": null,
         "cooldown_source": "db2",
         "selectable": false,
-        "hidden_on_map": false,
+        "hidden_on_map": true,
+        "duplicate_of_spell_id": 196870,
         "characteristic_id": null,
         "is_pvp_talent": false,
         "fetched_data_at": "2026-04-16T18:35:51+00:00",
@@ -76037,13 +76038,13 @@
             },
             {
                 "kind": "damage",
-                "text": "61,014",
+                "text": "116,379",
                 "spellId": 197144,
                 "coefficient": 12.6182975769,
                 "effectIndex": 1
             }
         ],
-        "damage_multiplier": 48353.591,
+        "damage_multiplier": 92230.3498,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 500,
@@ -76604,13 +76605,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "305,070",
+                "text": "581,895",
                 "spellId": 197418,
                 "coefficient": 105.79386901855,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 28836.2646,
+        "damage_multiplier": 55002.7148,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 2500,
@@ -76653,7 +76654,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "395,736",
+                "text": "754,831",
                 "spellId": 197506,
                 "coefficient": 55.97559356689,
                 "effectIndex": 0
@@ -76663,7 +76664,7 @@
                 "text": "5"
             }
         ],
-        "damage_multiplier": 70697.9551,
+        "damage_multiplier": 134850.0216,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 2000,
@@ -76717,13 +76718,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "94,063",
+                "text": "179,417",
                 "spellId": 197484,
                 "coefficient": 9.51585006714,
                 "effectIndex": 2
             }
         ],
-        "damage_multiplier": 98848.7622,
+        "damage_multiplier": 188545.4255,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 0,
@@ -78798,13 +78799,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "38,134",
+                "text": "72,737",
                 "spellId": 198408,
                 "coefficient": 14.93515777588,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 25533.0413,
+        "damage_multiplier": 48701.8625,
         "healing_multiplier": null,
         "schools_mask": 32,
         "cast_time": 0,
@@ -78918,13 +78919,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "312,004",
+                "text": "387,930",
                 "spellId": 198475,
                 "coefficient": 80,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 39000.5,
+        "damage_multiplier": 48491.25,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 1100,
@@ -79027,13 +79028,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "177,958",
+                "text": "339,439",
                 "spellId": 198496,
                 "coefficient": 50.37802886963,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 35324.5262,
+        "damage_multiplier": 67378.3805,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 400,
@@ -79858,7 +79859,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "61,014",
+                "text": "116,379",
                 "spellId": 198959,
                 "coefficient": 15.67316532135,
                 "effectIndex": 0
@@ -79872,7 +79873,7 @@
                 "text": "6 sec"
             }
         ],
-        "damage_multiplier": 38928.9583,
+        "damage_multiplier": 74253.6671,
         "healing_multiplier": null,
         "schools_mask": 32,
         "cast_time": 2000,
@@ -80013,7 +80014,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "91,521",
+                "text": "174,568",
                 "spellId": 199033,
                 "coefficient": 30.44165420532,
                 "effectIndex": 0
@@ -80023,7 +80024,7 @@
                 "text": "5"
             }
         ],
-        "damage_multiplier": 30064.3977,
+        "damage_multiplier": 57345.1097,
         "healing_multiplier": null,
         "schools_mask": 2,
         "cast_time": 0,
@@ -80255,13 +80256,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "203,380",
+                "text": "387,930",
                 "spellId": 199090,
                 "coefficient": 50.93778991699,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 39927.1347,
+        "damage_multiplier": 76157.6033,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 3000,
@@ -80804,7 +80805,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "71,183",
+                "text": "135,776",
                 "spellId": 199182,
                 "coefficient": 27.53998947144,
                 "effectIndex": 0
@@ -80814,7 +80815,7 @@
                 "text": "3"
             }
         ],
-        "damage_multiplier": 25847.1413,
+        "damage_multiplier": 49301.3987,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 0,
@@ -81187,7 +81188,7 @@
             },
             {
                 "kind": "damage",
-                "text": "46,801",
+                "text": "58,189",
                 "spellId": 199337,
                 "coefficient": 15.67316532135,
                 "effectIndex": 0
@@ -81201,7 +81202,7 @@
                 "text": "12 sec"
             }
         ],
-        "damage_multiplier": 29860.5923,
+        "damage_multiplier": 37126.5145,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 1500,
@@ -81312,13 +81313,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "203,380",
+                "text": "387,930",
                 "spellId": 199361,
                 "coefficient": 62.6926612854,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 32440.7986,
+        "damage_multiplier": 61878.0559,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 1000,
@@ -81851,7 +81852,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "203,380",
+                "text": "387,930",
                 "spellId": 199652,
                 "coefficient": 54.85607910156,
                 "effectIndex": 0
@@ -81861,7 +81862,7 @@
                 "text": "20"
             }
         ],
-        "damage_multiplier": 37075.1981,
+        "damage_multiplier": 70717.7776,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 1000,
@@ -81964,7 +81965,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "86,437",
+                "text": "164,870",
                 "spellId": 199674,
                 "coefficient": 36.38413238525,
                 "effectIndex": 0
@@ -81978,7 +81979,7 @@
                 "text": "15 sec"
             }
         ],
-        "damage_multiplier": 23756.7847,
+        "damage_multiplier": 45313.7094,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 1000,
@@ -82100,7 +82101,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "101,690",
+                "text": "193,965",
                 "spellId": 199726,
                 "coefficient": 39.18291473389,
                 "effectIndex": 0
@@ -82110,7 +82111,7 @@
                 "text": "3 sec"
             }
         ],
-        "damage_multiplier": 25952.638,
+        "damage_multiplier": 49502.4429,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 2500,
@@ -82193,13 +82194,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "203,380",
+                "text": "387,930",
                 "spellId": 199772,
                 "coefficient": 35.71242523193,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 56949.3667,
+        "damage_multiplier": 108626.0587,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 1500,
@@ -83469,7 +83470,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "152,535",
+                "text": "290,947",
                 "spellId": 200261,
                 "coefficient": 19.03170013428,
                 "effectIndex": 0
@@ -83479,7 +83480,7 @@
                 "text": "3 sec"
             }
         ],
-        "damage_multiplier": 80147.858,
+        "damage_multiplier": 152874.9392,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 3000,
@@ -84001,7 +84002,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "39,001",
+                "text": "48,491",
                 "spellId": 200329,
                 "coefficient": 17.91753005981,
                 "effectIndex": 0
@@ -84011,7 +84012,7 @@
                 "text": "5 sec"
             }
         ],
-        "damage_multiplier": 21766.9511,
+        "damage_multiplier": 27063.44,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 0,
@@ -84377,7 +84378,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "78,001",
+                "text": "96,982",
                 "spellId": 200631,
                 "coefficient": 23.14444732666,
                 "effectIndex": 1
@@ -84387,7 +84388,7 @@
                 "text": "3 sec"
             }
         ],
-        "damage_multiplier": 33701.8201,
+        "damage_multiplier": 41902.9233,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 0,
@@ -84546,13 +84547,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "171,602",
+                "text": "213,361",
                 "spellId": 204402,
                 "coefficient": 26.88017845154,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 63839.6059,
+        "damage_multiplier": 79374.8451,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 1500,
@@ -84970,13 +84971,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "228,803",
+                "text": "436,421",
                 "spellId": 200732,
                 "coefficient": 44.78047180176,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 51094.3701,
+        "damage_multiplier": 97457.8834,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 2000,
@@ -89168,7 +89169,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "50,701",
+                "text": "63,039",
                 "spellId": 204243,
                 "coefficient": 11.19942760468,
                 "effectIndex": 0
@@ -89186,7 +89187,7 @@
                 "text": "4 sec"
             }
         ],
-        "damage_multiplier": 45271.0637,
+        "damage_multiplier": 56287.6981,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 0,
@@ -89331,7 +89332,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "42,901",
+                "text": "53,340",
                 "spellId": 199063,
                 "coefficient": 3.36293506622,
                 "effectIndex": 0
@@ -89345,7 +89346,7 @@
                 "text": "1 min"
             }
         ],
-        "damage_multiplier": 127570.1111,
+        "damage_multiplier": 158611.4479,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 2000,
@@ -89526,13 +89527,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "163,802",
+                "text": "203,663",
                 "spellId": 204666,
                 "coefficient": 26.13458633423,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 62676.3316,
+        "damage_multiplier": 77928.534,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 1500,
@@ -90155,7 +90156,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "390,005",
+                "text": "484,912",
                 "spellId": 206574,
                 "coefficient": 68.89279174805,
                 "effectIndex": 0
@@ -90165,7 +90166,7 @@
                 "text": "4 sec"
             }
         ],
-        "damage_multiplier": 56610.4218,
+        "damage_multiplier": 70386.4639,
         "healing_multiplier": null,
         "schools_mask": 64,
         "cast_time": 3000,
@@ -99736,7 +99737,7 @@
             },
             {
                 "kind": "damage",
-                "text": "117,002",
+                "text": "145,474",
                 "spellId": 227363,
                 "coefficient": 33.58535385132,
                 "effectIndex": 0
@@ -99746,7 +99747,7 @@
                 "text": "4 sec"
             }
         ],
-        "damage_multiplier": 34837.2093,
+        "damage_multiplier": 43314.7141,
         "healing_multiplier": null,
         "schools_mask": 4,
         "cast_time": 2000,
@@ -100906,7 +100907,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "48,811",
+                "text": "93,103",
                 "spellId": 227848,
                 "coefficient": 28.54755210876,
                 "effectIndex": 0
@@ -100920,7 +100921,7 @@
                 "text": "16 sec"
             }
         ],
-        "damage_multiplier": 17098.1385,
+        "damage_multiplier": 32613.3042,
         "healing_multiplier": null,
         "schools_mask": 2,
         "cast_time": 4000,
@@ -109051,7 +109052,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "56,064",
+                "text": "251,960",
                 "spellId": 246900,
                 "coefficient": 23.50974845886,
                 "effectIndex": 0
@@ -109065,7 +109066,7 @@
                 "text": "5 sec"
             }
         ],
-        "damage_multiplier": 23847.1288,
+        "damage_multiplier": 107172.5631,
         "healing_multiplier": null,
         "schools_mask": 32,
         "cast_time": 2500,
@@ -110860,7 +110861,7 @@
             },
             {
                 "kind": "damage",
-                "text": "13,209",
+                "text": "25,196",
                 "spellId": 246688,
                 "coefficient": 2.3509747982,
                 "effectIndex": 0
@@ -110870,7 +110871,7 @@
                 "text": "6"
             }
         ],
-        "damage_multiplier": 56185.2046,
+        "damage_multiplier": 107172.5653,
         "healing_multiplier": null,
         "schools_mask": 32,
         "cast_time": 2000,
@@ -112958,7 +112959,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "22,880",
+                "text": "43,642",
                 "spellId": 254959,
                 "coefficient": 10.73172855377,
                 "effectIndex": 0
@@ -112976,7 +112977,7 @@
                 "text": "6 sec"
             }
         ],
-        "damage_multiplier": 21319.9578,
+        "damage_multiplier": 40666.3286,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 1000,
@@ -126318,13 +126319,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "351,005",
+                "text": "436,421",
                 "spellId": 260508,
                 "coefficient": 40.70000076294,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 86242.0131,
+        "damage_multiplier": 107228.7449,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 2000,
@@ -126553,7 +126554,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "50,701",
+                "text": "63,039",
                 "spellId": 267907,
                 "coefficient": 6,
                 "effectIndex": 2
@@ -126563,7 +126564,7 @@
                 "text": "1"
             }
         ],
-        "damage_multiplier": 84501.6667,
+        "damage_multiplier": 105065,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 1500,
@@ -128651,14 +128652,14 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "156,002",
+                "text": "193,965",
                 "spellId": 261438,
                 "coefficient": 22,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "39,001",
+                "text": "48,491",
                 "spellId": 261438,
                 "coefficient": 5.5,
                 "effectIndex": 1
@@ -128672,7 +128673,7 @@
                 "text": "5 sec"
             }
         ],
-        "damage_multiplier": 70910,
+        "damage_multiplier": 88165.9091,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 1500,
@@ -128787,7 +128788,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "35,100",
+                "text": "43,642",
                 "spellId": 261440,
                 "coefficient": 5,
                 "effectIndex": 0
@@ -128805,7 +128806,7 @@
                 "text": "5 sec"
             }
         ],
-        "damage_multiplier": 70200,
+        "damage_multiplier": 87284,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 1500,
@@ -133083,7 +133084,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "31,200",
+                "text": "38,793",
                 "spellId": 264378,
                 "coefficient": 3.29999995232,
                 "effectIndex": 0
@@ -133097,7 +133098,7 @@
                 "text": "12 sec"
             }
         ],
-        "damage_multiplier": 94545.4559,
+        "damage_multiplier": 117554.5472,
         "healing_multiplier": null,
         "schools_mask": 32,
         "cast_time": 0,
@@ -134814,7 +134815,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "78,001",
+                "text": "96,982",
                 "spellId": 265019,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -134824,7 +134825,7 @@
                 "text": "8 sec"
             }
         ],
-        "damage_multiplier": 65000.8333,
+        "damage_multiplier": 80818.3333,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 2500,
@@ -136164,7 +136165,7 @@
             },
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 265511,
                 "coefficient": 35,
                 "effectIndex": 1
@@ -136174,7 +136175,7 @@
                 "text": "4 sec"
             }
         ],
-        "damage_multiplier": 14527.1429,
+        "damage_multiplier": 27709.1429,
         "healing_multiplier": null,
         "schools_mask": 32,
         "cast_time": 1000,
@@ -137003,13 +137004,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "140,402",
+                "text": "174,568",
                 "spellId": 265876,
                 "coefficient": 9.89999961853,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 141820.2075,
+        "damage_multiplier": 176331.3199,
         "healing_multiplier": null,
         "schools_mask": 32,
         "cast_time": 3000,
@@ -150522,13 +150523,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "109,201",
+                "text": "135,775",
                 "spellId": 271174,
                 "coefficient": 11.03834915161,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 98928.7424,
+        "damage_multiplier": 123002.9945,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 2000,
@@ -164390,20 +164391,20 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "775,859",
+                "text": "484,912",
                 "spellId": 297254,
                 "coefficient": 50,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "1,241,374",
+                "text": "775,859",
                 "spellId": 297256,
                 "coefficient": 80,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 155171.8,
+        "damage_multiplier": 96982.375,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 3000,
@@ -164479,20 +164480,20 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "775,859",
+                "text": "484,912",
                 "spellId": 297254,
                 "coefficient": 50,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "1,241,374",
+                "text": "775,859",
                 "spellId": 297256,
                 "coefficient": 80,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 155171.8,
+        "damage_multiplier": 96982.375,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 0,
@@ -179002,7 +179003,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "406,760",
+                "text": "775,859",
                 "spellId": 321828,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -179012,7 +179013,7 @@
                 "text": "5 sec"
             }
         ],
-        "damage_multiplier": 101690,
+        "damage_multiplier": 193964.75,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 2500,
@@ -180265,7 +180266,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "45,761",
+                "text": "87,284",
                 "spellId": 322465,
                 "coefficient": 7.99078798294,
                 "effectIndex": 0
@@ -180279,7 +180280,7 @@
                 "text": "10 min"
             }
         ],
-        "damage_multiplier": 57267.1933,
+        "damage_multiplier": 109230.7795,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 0,
@@ -180333,13 +180334,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "45,761",
+                "text": "87,284",
                 "spellId": 322465,
                 "coefficient": 7.99078798294,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 57267.1933,
+        "damage_multiplier": 109230.7795,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 0,
@@ -206025,7 +206026,7 @@
             },
             {
                 "kind": "damage",
-                "text": "1,560,020",
+                "text": "1,939,648",
                 "spellId": 334625,
                 "coefficient": 99.82886505127,
                 "effectIndex": 0
@@ -206035,7 +206036,7 @@
                 "text": "200"
             }
         ],
-        "damage_multiplier": 156269.4316,
+        "damage_multiplier": 194297.3106,
         "healing_multiplier": null,
         "schools_mask": 64,
         "cast_time": 4000,
@@ -219686,7 +219687,7 @@
             },
             {
                 "kind": "healing",
-                "text": "100,553",
+                "text": "125,022",
                 "spellId": 355147,
                 "coefficient": 25,
                 "effectIndex": 0
@@ -219696,7 +219697,7 @@
                 "text": "3"
             }
         ],
-        "damage_multiplier": 40221.2,
+        "damage_multiplier": 50008.8,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 2000,
@@ -221821,13 +221822,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "500",
+                "text": "67,888",
                 "spellId": 355889,
                 "coefficient": 7,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 714.2857,
+        "damage_multiplier": 96982.8571,
         "healing_multiplier": null,
         "schools_mask": 64,
         "cast_time": 1000,
@@ -228876,7 +228877,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "25,423",
+                "text": "48,491",
                 "spellId": 369006,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -228890,7 +228891,7 @@
                 "text": "6 sec"
             }
         ],
-        "damage_multiplier": 42371.6667,
+        "damage_multiplier": 80818.3333,
         "healing_multiplier": null,
         "schools_mask": 4,
         "cast_time": 0,
@@ -244557,7 +244558,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "162,704",
+                "text": "310,344",
                 "spellId": 375215,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -244571,7 +244572,7 @@
                 "text": "2"
             }
         ],
-        "damage_multiplier": 108469.3333,
+        "damage_multiplier": 206896,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 0,
@@ -249628,7 +249629,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "10,169",
+                "text": "19,396",
                 "spellId": 377344,
                 "coefficient": 1.5,
                 "effectIndex": 0
@@ -249642,7 +249643,7 @@
                 "text": "6 sec"
             }
         ],
-        "damage_multiplier": 67793.3333,
+        "damage_multiplier": 129306.6667,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 1000,
@@ -253797,13 +253798,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "609,403",
+                "text": "1,162,383",
                 "spellId": 381419,
                 "coefficient": 80,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 76175.375,
+        "damage_multiplier": 145297.875,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 0,
@@ -265684,13 +265685,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "228,901",
+                "text": "436,608",
                 "spellId": 385958,
                 "coefficient": 35,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 65400.2857,
+        "damage_multiplier": 124745.1429,
         "healing_multiplier": null,
         "schools_mask": 64,
         "cast_time": 2500,
@@ -279308,7 +279309,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "100",
+                "text": "77,586",
                 "spellId": 394875,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -279322,7 +279323,7 @@
                 "text": "1 min"
             }
         ],
-        "damage_multiplier": 125,
+        "damage_multiplier": 96982.5,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 0,
@@ -280716,21 +280717,21 @@
         "description_values": [
             {
                 "kind": "healing",
-                "text": "126,077",
+                "text": "400,072",
                 "spellId": 396020,
                 "coefficient": 80,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "20,488",
+                "text": "126,077",
                 "spellId": 396029,
                 "coefficient": 13,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 15759.625,
-        "healing_multiplier": null,
+        "damage_multiplier": 96982.3077,
+        "healing_multiplier": 50009,
         "schools_mask": 8,
         "cast_time": 2000,
         "duration": 30000,
@@ -280772,21 +280773,21 @@
         "description_values": [
             {
                 "kind": "healing",
-                "text": "126,077",
+                "text": "400,072",
                 "spellId": 396020,
                 "coefficient": 80,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "20,488",
+                "text": "126,077",
                 "spellId": 396029,
                 "coefficient": 13,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 15759.625,
-        "healing_multiplier": null,
+        "damage_multiplier": 96982.3077,
+        "healing_multiplier": 50009,
         "schools_mask": 8,
         "cast_time": 0,
         "duration": null,
@@ -301499,13 +301500,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "500",
+                "text": "23,276",
                 "spellId": 419616,
                 "coefficient": 2.40000009537,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 2083.3333,
+        "damage_multiplier": 96983.3295,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 0,
@@ -304983,13 +304984,13 @@
         "description_values": [
             {
                 "kind": "healing",
-                "text": "1,573,094",
+                "text": "3,000,539",
                 "spellId": 423588,
                 "coefficient": 500,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 31461.88,
+        "damage_multiplier": 60010.78,
         "healing_multiplier": null,
         "schools_mask": 2,
         "cast_time": 0,
@@ -305140,7 +305141,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "5,085",
+                "text": "9,698",
                 "spellId": 423665,
                 "coefficient": 2,
                 "effectIndex": 0
@@ -305150,7 +305151,7 @@
                 "text": "1"
             }
         ],
-        "damage_multiplier": 25425,
+        "damage_multiplier": 48490,
         "healing_multiplier": null,
         "schools_mask": 2,
         "cast_time": 0,
@@ -307365,13 +307366,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "762,675",
+                "text": "1,454,736",
                 "spellId": 424888,
                 "coefficient": 135,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 56494.4444,
+        "damage_multiplier": 107758.2222,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 4000,
@@ -332339,13 +332340,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "60",
+                "text": "48,491",
                 "spellId": 435156,
                 "coefficient": 5,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 120,
+        "damage_multiplier": 96982,
         "healing_multiplier": null,
         "schools_mask": 2,
         "cast_time": 0,
@@ -335775,7 +335776,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "22,880",
+                "text": "43,642",
                 "spellId": 438975,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -335789,7 +335790,7 @@
                 "text": "10 sec"
             }
         ],
-        "damage_multiplier": 28600,
+        "damage_multiplier": 54552.5,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 1500,
@@ -337271,7 +337272,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 439586,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -337285,7 +337286,7 @@
                 "text": "2 sec"
             }
         ],
-        "damage_multiplier": 20338,
+        "damage_multiplier": 38793,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 1500,
@@ -350496,7 +350497,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "96,982",
+                "text": "193,965",
                 "spellId": 449449,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -350506,7 +350507,7 @@
                 "text": "6 sec"
             }
         ],
-        "damage_multiplier": 48491,
+        "damage_multiplier": 96982.5,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 2500,
@@ -350549,7 +350550,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "96,982",
+                "text": "193,965",
                 "spellId": 449449,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -350559,7 +350560,7 @@
                 "text": "6 sec"
             }
         ],
-        "damage_multiplier": 48491,
+        "damage_multiplier": 96982.5,
         "healing_multiplier": null,
         "schools_mask": 4,
         "cast_time": 0,
@@ -350602,7 +350603,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "96,982",
+                "text": "193,965",
                 "spellId": 449449,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -350612,7 +350613,7 @@
                 "text": "6 sec"
             }
         ],
-        "damage_multiplier": 48491,
+        "damage_multiplier": 96982.5,
         "healing_multiplier": null,
         "schools_mask": 1,
         "cast_time": 0,
@@ -385367,7 +385368,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "11,440",
+                "text": "87,284",
                 "spellId": 1216042,
                 "coefficient": 9,
                 "effectIndex": 0
@@ -385377,7 +385378,7 @@
                 "text": "1"
             }
         ],
-        "damage_multiplier": 12711.1111,
+        "damage_multiplier": 96982.2222,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 0,
@@ -409671,7 +409672,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "30,441",
+                "text": "58,064",
                 "spellId": 1237093,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -409685,7 +409686,7 @@
                 "text": "1"
             }
         ],
-        "damage_multiplier": 50735,
+        "damage_multiplier": 96773.3333,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 0,
@@ -430536,13 +430537,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "50",
+                "text": "19,396",
                 "spellId": 1254595,
                 "coefficient": 2,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 250,
+        "damage_multiplier": 96980,
         "healing_multiplier": null,
         "schools_mask": 64,
         "cast_time": 0,
@@ -438295,13 +438296,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "60",
+                "text": "19,396",
                 "spellId": 1256586,
                 "coefficient": 2,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 300,
+        "damage_multiplier": 96980,
         "healing_multiplier": null,
         "schools_mask": 32,
         "cast_time": 0,
@@ -446175,7 +446176,7 @@
             },
             {
                 "kind": "damage",
-                "text": "58,276",
+                "text": "72,457",
                 "spellId": 1265984,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -446194,7 +446195,7 @@
             },
             {
                 "kind": "damage",
-                "text": "27,195",
+                "text": "33,813",
                 "spellId": 1271433,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -446204,7 +446205,7 @@
                 "text": "1"
             }
         ],
-        "damage_multiplier": 38850.6667,
+        "damage_multiplier": 48304.6667,
         "healing_multiplier": null,
         "schools_mask": 2,
         "cast_time": 4200,
@@ -447132,13 +447133,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "50",
+                "text": "14,547",
                 "spellId": 1264951,
                 "coefficient": 1,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 500,
+        "damage_multiplier": 145470,
         "healing_multiplier": null,
         "schools_mask": 32,
         "cast_time": 0,
@@ -448181,7 +448182,7 @@
             },
             {
                 "kind": "damage",
-                "text": "58,276",
+                "text": "72,457",
                 "spellId": 1265984,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -448200,7 +448201,7 @@
             },
             {
                 "kind": "damage",
-                "text": "27,195",
+                "text": "33,813",
                 "spellId": 1271433,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -448210,7 +448211,7 @@
                 "text": "1"
             }
         ],
-        "damage_multiplier": 38850.6667,
+        "damage_multiplier": 48304.6667,
         "healing_multiplier": null,
         "schools_mask": 2,
         "cast_time": 0,
@@ -457251,7 +457252,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "11,440",
+                "text": "87,284",
                 "spellId": 1216042,
                 "coefficient": 9,
                 "effectIndex": 0
@@ -457261,7 +457262,7 @@
                 "text": "1"
             }
         ],
-        "damage_multiplier": 12711.1111,
+        "damage_multiplier": 96982.2222,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 0,
@@ -458931,13 +458932,13 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "50",
+                "text": "38,793",
                 "spellId": 1289647,
                 "coefficient": 4,
                 "effectIndex": 0
             }
         ],
-        "damage_multiplier": 125,
+        "damage_multiplier": 96982.5,
         "healing_multiplier": null,
         "schools_mask": 32,
         "cast_time": 0,
@@ -477940,14 +477941,14 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "81,882",
+                "text": "145,474",
                 "spellId": 1307894,
                 "coefficient": 15,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "180,140",
+                "text": "320,042",
                 "spellId": 1307915,
                 "coefficient": 33,
                 "effectIndex": 0
@@ -477957,7 +477958,7 @@
                 "text": "2 sec"
             }
         ],
-        "damage_multiplier": 54588,
+        "damage_multiplier": 96982.4242,
         "healing_multiplier": null,
         "schools_mask": 8,
         "cast_time": 0,
