@@ -42,6 +42,7 @@ use App\Models\Season;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
+use App\Models\Team\TeamAgreedRoute;
 use App\Models\Traits\GeneratesPublicKey;
 use App\Models\Traits\HasMetrics;
 use App\Models\Traits\Reportable;
@@ -197,6 +198,12 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     public const array OPEN_TO_ANYONE_PUBLISHED_STATE_IDS = [
         PublishedState::ALL[PublishedState::WORLD_WITH_LINK],
         PublishedState::ALL[PublishedState::WORLD],
+    ];
+
+    /** The published states in which every member of the route's team can open the route. */
+    public const array OPEN_TO_TEAM_PUBLISHED_STATE_IDS = [
+        PublishedState::ALL[PublishedState::TEAM],
+        ...self::OPEN_TO_ANYONE_PUBLISHED_STATE_IDS,
     ];
 
     /**
@@ -1792,6 +1799,21 @@ class DungeonRoute extends Model implements TracksPageViewInterface
             ->delete();
     }
 
+    /**
+     * Deletes what a team agreed on for this route while it was on another team or for another dungeon. A write to
+     * either column that skips the model events has to call this itself.
+     */
+    public function deleteMismatchedTeamAgreedRoutes(): void
+    {
+        TeamAgreedRoute::query()
+            ->where('dungeon_route_id', $this->id)
+            ->when($this->team_id !== null, fn(Builder $query): Builder => $query
+                ->where(fn(Builder $query): Builder => $query
+                    ->where('team_id', '!=', $this->team_id)
+                    ->orWhere('dungeon_id', '!=', $this->dungeon_id)))
+            ->delete();
+    }
+
     #[Override]
     protected static function boot(): void
     {
@@ -1818,6 +1840,19 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                 $dungeonRoute->ai_provider    = DungeonRouteAiProvider::tryFrom($dungeonRoute->getRawOriginal('ai_provider') ?? '');
                 $dungeonRoute->ai_model       = $dungeonRoute->getRawOriginal('ai_model');
             }
+        });
+
+        // A team agrees on a route of its own, for the route's dungeon
+        static::updated(static function (DungeonRoute $dungeonRoute): void {
+            if ($dungeonRoute->wasChanged(['team_id', 'dungeon_id'])) {
+                $dungeonRoute->deleteMismatchedTeamAgreedRoutes();
+            }
+        });
+
+        // Once the row is gone rather than in deleting(): a moderator agreeing on this route holds its row lock, so
+        // what they wrote is there to be deleted by now
+        static::deleted(static function (DungeonRoute $dungeonRoute): void {
+            TeamAgreedRoute::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
         });
 
         // Delete route properly if it gets deleted

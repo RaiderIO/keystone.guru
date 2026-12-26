@@ -68,7 +68,9 @@ use App\Http\Controllers\Ajax\AjaxProfileController;
 use App\Http\Controllers\Ajax\AjaxSiteController;
 use App\Http\Controllers\Ajax\AjaxSpellController;
 use App\Http\Controllers\Ajax\AjaxTagController;
+use App\Http\Controllers\Ajax\AjaxTeamAgreedRouteController;
 use App\Http\Controllers\Ajax\AjaxTeamController;
+use App\Http\Controllers\Ajax\AjaxTeamLineupController;
 use App\Http\Controllers\Ajax\AjaxUserController;
 use App\Http\Controllers\Ajax\AjaxUserReportController;
 use App\Http\Controllers\Ajax\AjaxViewController;
@@ -974,6 +976,14 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 // Ad-free giveaway
                 Route::post('/member/{user}/adfree', [AjaxTeamController::class, 'addAdFreeGiveaway']);
                 Route::delete('/member/{user}/adfree', [AjaxTeamController::class, 'removeAdFreeGiveaway']);
+                // Lineups and the routes the team agreed on
+                Route::post('/lineup', [AjaxTeamLineupController::class, 'store'])->name('ajax.team.lineup.create');
+                Route::put('/lineup/{lineup}', [AjaxTeamLineupController::class, 'update'])->scopeBindings()->name('ajax.team.lineup.update');
+                Route::delete('/lineup/{lineup}', [AjaxTeamLineupController::class, 'delete'])->scopeBindings()->name('ajax.team.lineup.delete');
+                Route::get('/agreedroute', [AjaxTeamAgreedRouteController::class, 'lookup'])->name('ajax.team.agreedroute.lookup');
+                Route::post('/agreedroute', [AjaxTeamAgreedRouteController::class, 'store'])->name('ajax.team.agreedroute.create');
+                Route::put('/agreedroute/{agreedRoute}', [AjaxTeamAgreedRouteController::class, 'update'])->scopeBindings()->name('ajax.team.agreedroute.update');
+                Route::delete('/agreedroute/{agreedRoute}', [AjaxTeamAgreedRouteController::class, 'delete'])->scopeBindings()->name('ajax.team.agreedroute.delete');
             });
             // User
             Route::prefix('user/{publicKey}')->group(static function () {

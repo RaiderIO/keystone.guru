@@ -82,6 +82,11 @@ class CharacterClassSpecialization extends Model implements CombatLogCriterionMo
         return sprintf('%s - %s', __($this->class->name), __($this->name));
     }
 
+    public function isTank(): bool
+    {
+        return in_array((int)$this->specialization_id, self::TANK_SPECIALIZATION_IDS, true);
+    }
+
     public function isDamageDealer(): bool
     {
         return !in_array((int)$this->specialization_id, self::TANK_SPECIALIZATION_IDS, true) &&

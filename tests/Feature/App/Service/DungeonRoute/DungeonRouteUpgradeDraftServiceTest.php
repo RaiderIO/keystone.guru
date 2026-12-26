@@ -21,6 +21,7 @@ use App\Models\PublishedState;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
+use App\Models\Team\TeamAgreedRoute;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteServiceInterface;
@@ -37,11 +38,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\MockObject;
+use Tests\Fixtures\Traits\CreatesTeam;
 
 #[Group('DungeonRoute')]
 class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCase
 {
+    use CreatesTeam;
+
     /**
      * Every model created by a test, torn down newest first.
      *
@@ -497,6 +502,35 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
             );
             $this->assertSame($newMappingVersion->id, $applied->mapping_version_id);
             $this->assertSame('Repaired in the draft', $applied->title, 'Route settings are applied too');
+        } finally {
+            $this->tearDownCleanup();
+        }
+    }
+
+    #[Test]
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function apply_givenRouteATeamAgreedOn_returnsItAgreedOnOnlyWhileItsDungeonStaysTheSame(bool $changesDungeon): void
+    {
+        try {
+            // Arrange
+            $team        = $this->createTeam();
+            [$original]  = $this->createOutdatedRoute(['team_id' => $team->id]);
+            $agreedRoute = TeamAgreedRoute::factory()->forDungeonRoute($original)->create();
+
+            $service = $this->buildUpgradeDraftService();
+            $draft   = $service->findOrCreateDraft($original);
+            $this->killRequiredEnemiesOn($draft);
+            if ($changesDungeon) {
+                $draft->update(['dungeon_id' => Dungeon::query()->whereKeyNot($original->dungeon_id)->firstOrFail()->id]);
+            }
+
+            // Act
+            $applied = $service->apply($draft);
+
+            // Assert
+            $this->assertSame($changesDungeon, $applied->dungeon_id !== $agreedRoute->dungeon_id);
+            $this->assertSame($changesDungeon ? 0 : 1, $team->agreedRoutes()->count());
         } finally {
             $this->tearDownCleanup();
         }
