@@ -84,13 +84,6 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
     public function getVisibleReflectedSpellsForDungeon(Dungeon $dungeon, ?MappingVersion $mappingVersion): Collection;
 
     /**
-     * Every spell with its game version, keyed by spell ID, optionally limited to the spells seen in a dungeon.
-     *
-     * @return Collection<int, Spell>
-     */
-    public function getAllWithGameVersionKeyedById(?Dungeon $dungeon = null): Collection;
-
-    /**
      * The spells of a category, ordered by name. With a specialization, only the spells it can cast and the spells
      * whose specializations are unknown.
      *

@@ -11,7 +11,6 @@ use App\Models\Npc\NpcType;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcDungeonRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
-use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\Mapping\MappingExportServiceInterface;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -140,14 +139,12 @@ class AdminToolsNpcController extends Controller
     }
 
     public function manageSpellVisibility(
-        Request                  $request,
-        NpcRepositoryInterface   $npcRepository,
-        SpellRepositoryInterface $spellRepository,
-        ?Dungeon                 $dungeon = null,
+        Request                $request,
+        NpcRepositoryInterface $npcRepository,
+        ?Dungeon               $dungeon = null,
     ): View {
         return view('admin.tools.npc.managespellvisibility', [
             'npcs'    => $npcRepository->paginateWithSpells($dungeon, 50),
-            'spells'  => $spellRepository->getAllWithGameVersionKeyedById($dungeon),
             'dungeon' => $dungeon,
         ]);
     }

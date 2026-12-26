@@ -130,20 +130,6 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
     }
 
     /**
-     * @return Collection<int, Spell>
-     */
-    public function getAllWithGameVersionKeyedById(?Dungeon $dungeon = null): Collection
-    {
-        return Spell::with('gameVersion')
-            ->when(
-                $dungeon !== null,
-                fn(Builder $builder) => $builder->whereRelation('spellDungeons', 'dungeon_id', $dungeon?->id),
-            )
-            ->get()
-            ->keyBy('id');
-    }
-
-    /**
      * @param  array<int, string>     $relations
      * @return Collection<int, Spell>
      */

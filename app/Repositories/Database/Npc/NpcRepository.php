@@ -285,7 +285,7 @@ class NpcRepository extends DatabaseRepository implements NpcRepositoryInterface
     {
         return Npc::when($dungeon !== null, fn(Builder $builder) => $builder->join('npc_dungeons', 'npc_dungeons.npc_id', '=', 'npcs.id')
             ->select('npcs.*')
-            ->where('npc_dungeons.dungeon_id', $dungeon?->id))->with('npcSpells')
+            ->where('npc_dungeons.dungeon_id', $dungeon?->id))->with('npcSpells.spell')
             ->has('npcSpells')
             ->paginate($perPage);
     }
