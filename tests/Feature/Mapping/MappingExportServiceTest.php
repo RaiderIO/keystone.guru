@@ -25,6 +25,21 @@ class MappingExportServiceTest extends TestCase
 {
     use CreatesSpell;
 
+    /** @var array<int, array<string, mixed>>|null */
+    private static ?array $seededSpells = null;
+
+    /** @var array<int, array<string, mixed>>|null */
+    private static ?array $seededNpcs = null;
+
+    #[\Override]
+    public static function tearDownAfterClass(): void
+    {
+        self::$seededSpells = null;
+        self::$seededNpcs   = null;
+
+        parent::tearDownAfterClass();
+    }
+
     /**
      * Spell has computed accessors in $appends (icon_url, wowhead_url, wowhead_tooltip_data) that are not
      * columns. They must never reach spells.json - the seeder cannot load them back, and every one of them
@@ -34,14 +49,12 @@ class MappingExportServiceTest extends TestCase
     public function serializeSpells_givenSeededSpells_returnsNoAppendedAccessors(): void
     {
         // Arrange
-        /** @var MappingExportServiceInterface $mappingExportService */
-        $mappingExportService = app(MappingExportServiceInterface::class);
-        $appends              = new Spell()->getAppends();
+        $appends = new Spell()->getAppends();
 
         Assert::assertNotEmpty($appends, 'Spell has no appended accessors - this test no longer guards anything');
 
         // Act
-        $serializedSpells = $mappingExportService->serializeSpells();
+        $serializedSpells = $this->serializeSeededSpells();
         $leaked           = $this->findLeakedProperties($serializedSpells, $appends);
 
         // Assert
@@ -56,12 +69,10 @@ class MappingExportServiceTest extends TestCase
     public function serializeSpells_givenSeededSpells_returnsNoCombatLogDerivedProperties(): void
     {
         // Arrange
-        /** @var MappingExportServiceInterface $mappingExportService */
-        $mappingExportService = app(MappingExportServiceInterface::class);
-        $combatLogDerived     = ['aura', 'debuff', 'miss_types_mask', 'counters_mask', 'bypasses_immunities_mask'];
+        $combatLogDerived = ['aura', 'debuff', 'miss_types_mask', 'counters_mask', 'bypasses_immunities_mask'];
 
         // Act
-        $serializedSpells = $mappingExportService->serializeSpells();
+        $serializedSpells = $this->serializeSeededSpells();
         $leaked           = $this->findLeakedProperties($serializedSpells, $combatLogDerived);
 
         // Assert
@@ -82,14 +93,12 @@ class MappingExportServiceTest extends TestCase
     public function getPreservedColumns_givenColumnsMissingFromTheExport_preservesEveryOneOfThem(): void
     {
         // Arrange
-        /** @var MappingExportServiceInterface $mappingExportService */
-        $mappingExportService = app(MappingExportServiceInterface::class);
-        $columns              = Schema::getColumnListing(new Spell()->getTable());
+        $columns = Schema::getColumnListing(new Spell()->getTable());
 
         Assert::assertNotEmpty($columns, 'The spells table reports no columns - this test no longer guards anything');
 
         // Act
-        $serializedSpells = $mappingExportService->serializeSpells();
+        $serializedSpells = $this->serializeSeededSpells();
 
         Assert::assertNotEmpty($serializedSpells, 'No spells were exported - this test no longer guards anything');
 
@@ -138,14 +147,12 @@ class MappingExportServiceTest extends TestCase
     public function serializeNpcs_givenSeededNpcs_returnsEveryNpcsTableColumn(): void
     {
         // Arrange
-        /** @var MappingExportServiceInterface $mappingExportService */
-        $mappingExportService = app(MappingExportServiceInterface::class);
-        $columns              = Schema::getColumnListing(new Npc()->getTable());
+        $columns = Schema::getColumnListing(new Npc()->getTable());
 
         Assert::assertContains('game_version_id', $columns, 'The npcs table has no game_version_id column');
 
         // Act
-        $serializedNpcs = $mappingExportService->serializeNpcs();
+        $serializedNpcs = $this->serializeSeededNpcs();
 
         Assert::assertNotEmpty($serializedNpcs, 'No NPCs were exported - this test no longer guards anything');
 
@@ -169,12 +176,10 @@ class MappingExportServiceTest extends TestCase
     #[Test]
     public function serializeNpcs_givenSeededNpcs_omitsTheComputedWowheadUrl(): void
     {
-        // Arrange
-        /** @var MappingExportServiceInterface $mappingExportService */
-        $mappingExportService = app(MappingExportServiceInterface::class);
+        // Arrange - the seeded NPCs
 
         // Act
-        $serializedNpcs = $mappingExportService->serializeNpcs();
+        $serializedNpcs = $this->serializeSeededNpcs();
 
         // Assert
         Assert::assertNotEmpty($serializedNpcs, 'No NPCs were exported - this test no longer guards anything');
@@ -296,6 +301,24 @@ class MappingExportServiceTest extends TestCase
         } finally {
             $change->delete();
         }
+    }
+
+    /**
+     * An export of the whole table takes seconds, so the tests that only read the seeded rows share one.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function serializeSeededSpells(): array
+    {
+        return self::$seededSpells ??= app(MappingExportServiceInterface::class)->serializeSpells();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function serializeSeededNpcs(): array
+    {
+        return self::$seededNpcs ??= app(MappingExportServiceInterface::class)->serializeNpcs();
     }
 
     /**

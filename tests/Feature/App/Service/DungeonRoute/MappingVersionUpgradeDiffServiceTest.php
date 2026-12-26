@@ -5,12 +5,9 @@ namespace Tests\Feature\App\Service\DungeonRoute;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
-use App\Models\EnemyPack;
-use App\Models\EnemyPatrol;
 use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
-use App\Models\MapIcon;
 use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcEnemyForces;
@@ -18,15 +15,19 @@ use App\Service\DungeonRoute\Dtos\MappingVersionUpgradeDiffEnemy;
 use App\Service\DungeonRoute\Dtos\MappingVersionUpgradeDiffMovedEnemy;
 use App\Service\DungeonRoute\DungeonRouteServiceInterface;
 use App\Service\DungeonRoute\MappingVersionUpgradeDiffServiceInterface;
+use Database\Factories\FloorFactory;
 use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\Tier\Tier;
 
 #[Group('DungeonRoute')]
 #[Group(Tier::FULL)]
 final class MappingVersionUpgradeDiffServiceTest extends DungeonRouteSaveServiceTestCase
 {
+    use CreatesDungeon;
+
     /**
      * Every model created by a test, torn down newest first.
      *
@@ -48,49 +49,25 @@ final class MappingVersionUpgradeDiffServiceTest extends DungeonRouteSaveService
     }
 
     /**
-     * Two empty mapping versions of the same dungeon, so every test states exactly the mapping it diffs.
+     * Two empty mapping versions of a dungeon of the test's own, so every test states exactly the mapping it diffs.
      *
-     * @param bool $withSecondNonFacadeFloor Only pick a dungeon that has another non-facade floor besides the returned one
+     * @param bool $withSecondFloor Give the dungeon another floor besides the returned one
      *
      * @return array{0: Dungeon, 1: MappingVersion, 2: MappingVersion, 3: Floor}
      */
-    private function createMappingVersionPair(bool $withSecondNonFacadeFloor = false): array
+    private function createMappingVersionPair(bool $withSecondFloor = false): array
     {
-        [$dungeon, $mappingVersion, $floor] = $this->findDungeon(
-            facadeEnabled: false,
-            resolve:       static fn(Dungeon $dungeon): ?Floor => $withSecondNonFacadeFloor && $dungeon->floors()->where('facade', false)->count() < 2
-                ? null
-                : $dungeon->floors()
-                    ->where('facade', false)
-                    ->where('active', true)
-                    ->whereNotNull('ingame_min_y')
-                    ->whereRaw('ingame_max_y != ingame_min_y')
-                    ->whereRaw('ingame_max_x != ingame_min_x')
-                    ->first(),
-        );
+        $dungeon = $this->createDungeon();
+        $floor   = $dungeon->floors()->firstOrFail();
+        if ($withSecondFloor) {
+            FloorFactory::new()->create(['dungeon_id' => $dungeon->id, 'index' => 2, 'name' => 'Test Floor 2', 'default' => false]);
+        }
 
-        $oldMappingVersion = $this->createNewerMappingVersion($dungeon, $mappingVersion);
-        array_unshift($this->cleanup, $oldMappingVersion);
-        $this->emptyMappingVersion($oldMappingVersion);
-
+        $oldMappingVersion = self::currentMappingVersion($dungeon);
         $newMappingVersion = $this->createNewerMappingVersion($dungeon, $oldMappingVersion);
         array_unshift($this->cleanup, $newMappingVersion);
-        $this->emptyMappingVersion($newMappingVersion);
 
         return [$dungeon, $oldMappingVersion, $newMappingVersion, $floor];
-    }
-
-    /**
-     * Strips the mapping a new mapping version clones off its predecessor, so each test states the entire mapping
-     * it diffs rather than asserting against whichever dungeon the pick happened to land on.
-     */
-    private function emptyMappingVersion(MappingVersion $mappingVersion): void
-    {
-        Enemy::query()->where('mapping_version_id', $mappingVersion->id)->delete();
-        EnemyPack::query()->where('mapping_version_id', $mappingVersion->id)->delete();
-        EnemyPatrol::query()->where('mapping_version_id', $mappingVersion->id)->delete();
-        NpcEnemyForces::query()->where('mapping_version_id', $mappingVersion->id)->delete();
-        MapIcon::query()->where('mapping_version_id', $mappingVersion->id)->delete();
     }
 
     private function createRoute(Dungeon $dungeon, MappingVersion $mappingVersion, bool $teeming = false): DungeonRoute
@@ -369,7 +346,7 @@ final class MappingVersionUpgradeDiffServiceTest extends DungeonRouteSaveService
     public function diff_givenEnemyOnAnotherFloor_reportsMovedPullEnemyWithoutADistance(): void
     {
         // Arrange
-        [$dungeon, $oldMappingVersion, $newMappingVersion, $floor] = $this->createMappingVersionPair(withSecondNonFacadeFloor: true);
+        [$dungeon, $oldMappingVersion, $newMappingVersion, $floor] = $this->createMappingVersionPair(withSecondFloor: true);
 
         try {
             $otherFloor = $dungeon->floors()
