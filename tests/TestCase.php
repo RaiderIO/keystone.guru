@@ -11,6 +11,7 @@ use Illuminate\Contracts\Console\Kernel as ConsoleKernelContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Illuminate\Foundation\Testing\CachedState;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\WithCachedConfig;
 use Illuminate\Foundation\Testing\WithCachedRoutes;
@@ -22,6 +23,7 @@ use Tests\Attributes\Repeat;
 use Tests\Budget\UsageCounter;
 use Tests\Tier\LightApplication;
 use Tests\Tier\NeedsFullApplicationException;
+use Tests\Tier\OnDemandConsoleKernel;
 use Tests\Tier\Tier;
 use Tests\Traits\DetectsLeakedRows;
 use Tests\Traits\UsesParallelTestToken;
@@ -46,8 +48,30 @@ abstract class TestCase extends BaseTestCase
             return LightApplication::forTest();
         }
 
-        $app = parent::createApplication();
+        $app = $this->bootFullApplication();
         UsageCounter::watch($app);
+
+        return $app;
+    }
+
+    /**
+     * What parent::createApplication() does, with a console kernel that collects the commands and the schedule on demand.
+     */
+    private function bootFullApplication(): Application
+    {
+        /** @var Application $app */
+        $app = require Application::inferBasePath() . '/bootstrap/app.php';
+        $app->singleton(ConsoleKernelContract::class, OnDemandConsoleKernel::class);
+
+        if (isset(CachedState::$cachedConfig)) {
+            $this->markConfigCached($app);
+        }
+
+        if (isset(CachedState::$cachedRoutes)) {
+            $app->booting(fn() => $this->markRoutesCached($app));
+        }
+
+        $app->make(ConsoleKernelContract::class)->bootstrap();
 
         return $app;
     }
