@@ -53,6 +53,7 @@ use App\Models\Team;
                             'current' => $userAdFreeTeamMembersRemaining,
                             'max' => $userAdFreeTeamMembersMax,
                         ]) !!}
+                        {{ __('view_team.edittabs.members.ad_free_giveaway_pauses') }}
                     @else
                         {!!  __('view_team.edittabs.members.ad_free_giveaway_description_not_available', [
                             'patreon' => $patreonLink,

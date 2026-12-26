@@ -586,6 +586,7 @@ class PatreonService implements PatreonServiceInterface
             return PatreonAdFreeGiveaway::create([
                 'giver_user_id'    => $giver->id,
                 'receiver_user_id' => $receiver->id,
+                'settled_active'   => true,
             ]);
         });
     }

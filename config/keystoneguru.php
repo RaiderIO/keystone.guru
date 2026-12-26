@@ -337,6 +337,12 @@ return [
 
         /** The number of days after a favorited route's change notification before that route notifies again. */
         'favorite_route_cooldown_days' => (int)env('NOTIFICATIONS_FAVORITE_ROUTE_COOLDOWN_DAYS', 7),
+
+        /**
+         * How long an ad-free giveaway has to stay paused, or active again, before its receiver is notified. The
+         * hourly Patreon sync can take a benefit away and give it back in a later run, so this spans several of them.
+         */
+        'ad_free_giveaway_settle_hours' => (int)env('NOTIFICATIONS_AD_FREE_GIVEAWAY_SETTLE_HOURS', 6),
     ],
 
     'telemetry' => [
