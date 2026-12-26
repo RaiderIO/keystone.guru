@@ -1138,6 +1138,25 @@ export class KillZone extends MapObject {
     }
 
     /**
+     * @inheritDoc
+     */
+    _onDeleteFailed(xhr: JQuery.jqXHR, textStatus: string, errorThrown: string): void {
+        if (xhr.status !== 404) {
+            super._onDeleteFailed(xhr, textStatus, errorThrown);
+            return;
+        }
+
+        // Another user deleted it first, and the message about that may have taken it off this page already
+        if (!this._deleted) {
+            this.localDelete();
+            this.cleanup();
+
+            this.map.mapObjectGroupManager.getKillZonePathMapObjectGroup()
+                ?.scheduleFetchAndRefresh(getState().getMapContext().getPublicKey());
+        }
+    }
+
+    /**
      * Saving a pull leaves out its index: it is outdated while somebody else's reorder is still arriving. Only a reorder
      * names it, and a new pull.
      * @inheritDoc

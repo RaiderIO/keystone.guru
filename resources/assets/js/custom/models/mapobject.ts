@@ -1204,14 +1204,21 @@ export class MapObject extends Signalable {
             error: function (xhr, textStatus, errorThrown) {
                 self._isDeleteInFlight = false;
 
-                // Even if we were synced, make sure user knows it's no longer / an error occurred
-                self.setSynced(false);
-
-                (defaultAjaxErrorFn as (...args: unknown[]) => void)(xhr, textStatus, errorThrown);
-
-                self.signal(MapObject.SIGNALS.DELETE_ERROR);
+                self._onDeleteFailed(xhr, textStatus, errorThrown);
             }
         });
+    }
+
+    /**
+     * Called when the request of delete() failed, to tell the user.
+     * @protected
+     */
+    _onDeleteFailed(xhr: JQuery.jqXHR, textStatus: string, errorThrown: string): void {
+        this.setSynced(false);
+
+        (defaultAjaxErrorFn as (...args: unknown[]) => void)(xhr, textStatus, errorThrown);
+
+        this.signal(MapObject.SIGNALS.DELETE_ERROR);
     }
 
     toString(): string {

@@ -315,9 +315,12 @@ class AjaxKillZoneController extends Controller
         DB::transaction(function () use ($dungeonRoute, $request): void {
             // Queried rather than read off $dungeonRoute's relation: Model::delete() flips `exists` to false and that
             // survives a rollback, so a retried attempt would iterate the same already-"deleted" instances, delete
-            // nothing, and still report the route as cleared
+            // nothing, and still report the route as cleared.
+            // Locked: a plain read also returns a pull that another request is deleting, whose delete would then be
+            // logged and broadcast twice
             $killZones = KillZone::query()
                 ->where('dungeon_route_id', $dungeonRoute->id)
+                ->lockForUpdate()
                 ->get();
 
             // Deleted one at a time - a mass delete on the relation skips KillZone::deleting, which
