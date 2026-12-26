@@ -73,6 +73,19 @@ $spellsSelect = $spellsSelect->mapWithKeys(static fn(Collection $spells, string 
 
     <div class="row g-0 pull_workbench_row">
         <div class="col">
+            <div id="map_killzonessidebar_killzone_chained_label"
+                 data-bs-toggle="tooltip" title="">
+                <button id="map_killzonessidebar_killzone_chained" type="button" class="btn btn-primary"
+                        aria-pressed="false"
+                        aria-label="{{ __('view_common.maps.controls.pullsworkbench.chained') }}">
+                    <i class="fas fa-link" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-0 pull_workbench_row">
+        <div class="col">
             <div data-bs-toggle="tooltip"
                  title="{{ __('view_common.maps.controls.pullsworkbench.delete_killzone') }}">
                 <button id="map_killzonessidebar_killzone_delete" class="btn btn-danger">

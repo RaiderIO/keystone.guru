@@ -49,6 +49,7 @@ class APIKillZoneFormRequest extends FormRequest
             'lat'         => 'nullable|numeric',
             'lng'         => 'nullable|numeric',
             'index'       => 'int',
+            'chained'     => 'boolean',
             'enemies'     => 'array',
             // Do not validate here - it's slow and we validate ourselves against the accurate mapping version
             'enemies.*' => 'int',

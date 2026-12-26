@@ -705,6 +705,7 @@ return [
                 'spells'           => 'Edit spells',
                 'add_kill_area'    => 'Add kill area',
                 'remove_kill_area' => 'Remove kill area',
+                'chained'          => 'Chain into the previous pull',
                 'delete_killzone'  => 'Delete pull',
             ],
             'enemyworthlegend' => [
@@ -781,6 +782,7 @@ return [
                 'map_icons'              => '{1} :count map icon or comment|[2,*] :count map icons and comments',
                 'pull_colors'            => '{1} :count pull colour|[2,*] :count pull colours',
                 'pull_descriptions'      => '{1} :count pull description|[2,*] :count pull descriptions',
+                'chained_pulls'          => '{1} :count chained pull|[2,*] :count chained pulls',
                 'raid_markers'           => '{1} :count raid marker|[2,*] :count raid markers',
                 'player_classes'         => '{1} :count class in the group setup|[2,*] :count classes in the group setup',
                 'player_specializations' => '{1} :count specialization in the group setup|[2,*] :count specializations in the group setup',

@@ -7,6 +7,9 @@ $--theme-text-contrast: --theme-text-contrast;
 /* Secondary text that still clears 4.5:1 on the header and dropdown surfaces - lux's --theme-light is white */
 $--theme-text-muted: --theme-text-muted;
 $--theme-form-required: --theme-form-required;
+/* Marks a pull that is chained into the pull before it */
+$--theme-chained-pull: --theme-chained-pull;
+$--theme-chained-pull-text: --theme-chained-pull-text;
 /* Used for things like the header */
 $--theme-header: --theme-header;
 $--theme-header-border: --theme-header-border;
@@ -60,6 +63,8 @@ $theme-map-darkly: (
         $--theme-text-contrast: #ebebeb,
         $--theme-text-muted: #adb5bd,
         $--theme-form-required: #ff6b6b,
+        $--theme-chained-pull: #00e5ff,
+        $--theme-chained-pull-text: #202020,
         $--theme-header: var($--theme-dark),
         $--theme-header-border: unset,
   /* The same as success button */
@@ -103,6 +108,8 @@ $theme-map-lux: (
         $--theme-text-contrast: #1a1a1a,
         $--theme-text-muted: #55595c,
         $--theme-form-required: #c40000,
+        $--theme-chained-pull: #0097a7,
+        $--theme-chained-pull-text: white,
         $--theme-header: var($--theme-light),
         $--theme-header-border: 1px solid #1a1a1a,
   /* The same as success button */
@@ -148,6 +155,8 @@ $theme-map-vapor: (
         $--theme-text-contrast: #ebebeb,
         $--theme-text-muted: #adb5bd,
         $--theme-form-required: #ff6b6b,
+        $--theme-chained-pull: #00e5ff,
+        $--theme-chained-pull-text: #202020,
         $--theme-header: var($--theme-dark),
         $--theme-header-border: unset,
   // Accent: Void purple (replaces green)

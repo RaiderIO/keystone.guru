@@ -29,6 +29,7 @@ class APIKillZoneMassFormRequest extends FormRequest
                 'regex:/^#([a-f0-9]{6}|[a-f0-9]{3})$/i',
             ],
             'killzones.*.index'     => 'int',
+            'killzones.*.chained'   => 'boolean',
             'killzones.*.enemies'   => 'nullable|array',
             'killzones.*.enemies.*' => 'integer',
         ];

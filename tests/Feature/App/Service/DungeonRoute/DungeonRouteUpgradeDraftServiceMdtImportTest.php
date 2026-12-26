@@ -945,6 +945,26 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
         }
     }
 
+    #[Test]
+    public function getMdtImportContentLoss_givenRouteWithAChainedPull_countsOnlyThatPull(): void
+    {
+        try {
+            // Arrange
+            $original = $this->createOriginal(...$this->anyDungeonAndMappingVersion());
+            foreach ([1 => false, 2 => true] as $index => $chained) {
+                KillZone::factory()->create(['dungeon_route_id' => $original->id, 'floor_id' => null, 'lat' => null, 'lng' => null, 'index' => $index, 'chained' => $chained]);
+            }
+
+            // Act
+            $loss = $this->buildService()->getMdtImportContentLoss($original);
+
+            // Assert
+            $this->assertSame(1, $loss[DungeonRouteUpgradeDraftService::MDT_IMPORT_LOSS_CHAINED_PULLS] ?? null);
+        } finally {
+            $this->tearDownCleanup();
+        }
+    }
+
     private function buildService(
         ?DungeonRouteServiceInterface    $dungeonRouteService = null,
         ?MDTImportStringServiceInterface $mdtImportStringService = null,

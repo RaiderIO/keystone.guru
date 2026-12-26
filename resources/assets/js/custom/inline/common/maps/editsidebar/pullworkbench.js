@@ -120,6 +120,7 @@ export class PullWorkBench extends Signalable {
         this._initDescriptionButton();
         this._initKillAreaButton();
         this._initColorPickerButton();
+        this._initChainedButton();
         this._initDeletePullButton();
     }
 
@@ -250,6 +251,44 @@ export class PullWorkBench extends Signalable {
             }
         } else {
             console.warn('Color picker not found!', this.killZone, this.killZone.id);
+        }
+    }
+
+    /**
+     *
+     * @private
+     */
+    _initChainedButton() {
+        console.assert(this instanceof PullWorkBench, 'this is not a PullWorkBench', this);
+
+        $(`#map_killzonessidebar_killzone_chained`).unbind('click').bind('click', () => {
+            this.killZone.setChained(!this.killZone.chained);
+            this.killZone.save();
+
+            this.killZonesSidebar._updatePullTexts(this.killZone.getIndex());
+        });
+
+        this.refreshChainedButton();
+    }
+
+    /**
+     * Shows whether the open pull is chained, which another user, a reorder or a deleted pull may have changed.
+     */
+    refreshChainedButton() {
+        console.assert(this instanceof PullWorkBench, 'this is not a PullWorkBench', this);
+
+        let isFirstPull = this.killZone.getPreviousKillZone() === null;
+        let isChained = this.killZone.getChainedPreviousKillZone() !== null;
+
+        $(`#map_killzonessidebar_killzone_chained`)
+            .toggleClass('active', isChained)
+            .attr('aria-pressed', String(isChained))
+            .prop('disabled', isFirstPull);
+
+        let label = lang.get(isFirstPull ? 'js.pull_workbench_chain_first_pull_label' : 'js.pull_workbench_chain_label');
+        let $label = $(`#map_killzonessidebar_killzone_chained_label`);
+        if ($label.data('label') !== label) {
+            $label.data('label', label).attr('title', label).refreshTooltips();
         }
     }
 

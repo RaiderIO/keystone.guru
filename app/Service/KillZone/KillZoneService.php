@@ -165,6 +165,11 @@ class KillZoneService implements KillZoneServiceInterface
         unset($data['enemies']);
         $data['dungeon_route_id'] = $dungeonroute->id;
 
+        // The mass request passes the submitted "0" or "1" on as a string, which the route's change log compares strictly
+        if (isset($data['chained'])) {
+            $data['chained'] = (bool)$data['chained'];
+        }
+
         $spellIds = $data['spells'] ?? null;
 
         /** @var KillZone $killZone */
@@ -186,6 +191,8 @@ class KillZoneService implements KillZoneServiceInterface
         if (!$killZone->exists) {
             // The primary key is always assigned by the database, never taken from the request
             unset($data['id']);
+            // Named explicitly: the created model, which is returned and broadcast, does not know the column's default
+            $data['chained'] ??= false;
             $killZone = KillZone::create($data);
             $success  = true;
         } else {

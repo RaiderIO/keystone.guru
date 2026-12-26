@@ -73,7 +73,8 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
 
         // If last pull is deleted, we don't need to change anything to pulls ahead of us (indices)
         if (toSave.length > 0 && objectDeletedEvent.data.mass_delete !== true) {
-            this.massSave('*', null, toSave);
+            // Every client that sees the delete sends this, so any other field could undo somebody else's newer change
+            this.massSave(['index', 'color'], null, toSave);
         }
 
         mapObject.unregister(KillZone.SIGNALS.KILLZONE_ENEMYREMOVED, this);

@@ -517,10 +517,14 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         return $this->belongsToMany(AffixGroup::class, 'dungeon_route_affix_groups');
     }
 
-    /** @return HasMany<KillZone, $this> */
+    /**
+     * In the order of KillZone::isBefore().
+     *
+     * @return HasMany<KillZone, $this>
+     */
     public function killZones(): HasMany
     {
-        return $this->hasMany(KillZone::class)->orderBy('index');
+        return $this->hasMany(KillZone::class)->orderBy('index')->orderBy('id');
     }
 
     /** @return BelongsTo<PublishedState, $this> */

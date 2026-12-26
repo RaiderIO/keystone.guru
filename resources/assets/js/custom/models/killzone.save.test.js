@@ -459,3 +459,110 @@ describe('KillZone.save', () => {
         expect(ajaxRequests).toHaveLength(1);
     });
 });
+
+describe('KillZone chained flag', () => {
+    it('save_givenChainedPull_sendsTheFlagAndKeepsItFromTheResponse', () => {
+        // Arrange
+        const {killZone} = makeSavedKillZone();
+        killZone.setChained(true);
+
+        // Act
+        killZone.save();
+        respondWithSentKillZone(ajaxRequests[0]);
+
+        // Assert
+        expect(ajaxRequests[0].sentData.chained).toBe(1);
+        expect(killZone.chained).toBe(true);
+    });
+
+    it('save_givenChainedWhileInFlight_isNotRolledBackByTheResponse', () => {
+        // Arrange
+        const {killZone} = makeSavedKillZone();
+        killZone.save();
+        killZone.setChained(true);
+        killZone.save();
+
+        // Act
+        respondWithSentKillZone(ajaxRequests[0]);
+
+        // Assert
+        expect(ajaxRequests[0].sentData.chained).toBe(0);
+        expect(killZone.chained).toBe(true);
+    });
+
+    it('getSaveData_givenTheFieldsOfAReorder_leavesTheFlagOut', () => {
+        // Arrange
+        const {killZone} = makeSavedKillZone();
+        killZone.setChained(true);
+
+        // Act
+        const reorderData = killZone.getSaveData(['index', 'color']);
+
+        // Assert
+        expect(Object.keys(reorderData).sort()).toEqual(['color', 'id', 'index']);
+        expect(killZone.getSaveData().chained).toBe(1);
+    });
+
+    it('loadRemoteMapObject_givenFlagOfAnotherUser_takesItOver', () => {
+        // Arrange
+        const {killZone} = makeSavedKillZone();
+
+        // Act
+        killZone.loadRemoteMapObject({id: 5, chained: true});
+        const chainedAfterOn = killZone.chained;
+        killZone.loadRemoteMapObject({id: 5, chained: false});
+
+        // Assert
+        expect(chainedAfterOn).toBe(true);
+        expect(killZone.chained).toBe(false);
+    });
+
+    /**
+     * @param {Object[]} pulls Pairs of an index and a chained flag.
+     * @returns {KillZone[]}
+     */
+    function makePulls(pulls) {
+        const group = {objects: {}};
+        const map = {mapObjectGroupManager: {getKillZoneMapObjectGroup: () => group}};
+        const killZones = pulls.map(([index, chained]) =>
+            Object.assign(Object.create(KillZone.prototype), {id: index * 10, index, chained, map}));
+        // Not in index order: the objects of the group are not either
+        [...killZones].reverse().forEach((killZone) => (group.objects[killZone.id] = killZone));
+
+        return killZones;
+    }
+
+    it('getChainedPreviousKillZone_givenChainedPull_returnsThePullRightBeforeIt', () => {
+        // Arrange - the gap is what a pull deleted by somebody else leaves behind
+        const [, second, fourth] = makePulls([[1, false], [2, false], [4, true]]);
+
+        // Act & Assert
+        expect(fourth.getChainedPreviousKillZone()).toBe(second);
+    });
+
+    it('getChainedPreviousKillZone_givenPullThatIsNotChained_returnsNull', () => {
+        // Arrange
+        const [, second] = makePulls([[1, false], [2, false]]);
+
+        // Act & Assert
+        expect(second.getChainedPreviousKillZone()).toBeNull();
+        expect(second.getPreviousKillZone()).not.toBeNull();
+    });
+
+    it('getChainedPreviousKillZone_givenChainedPullThatBecomesFirst_hasNoEffectUntilItMovesAgain', () => {
+        // Arrange
+        const [first, second] = makePulls([[1, false], [2, true]]);
+
+        // Act
+        first.setIndex(2);
+        second.setIndex(1);
+        const whileFirst = second.getChainedPreviousKillZone();
+        first.setIndex(1);
+        second.setIndex(2);
+
+        // Assert
+        expect(whileFirst).toBeNull();
+        expect(second.chained).toBe(true);
+        expect(second.getChainedPreviousKillZone()).toBe(first);
+    });
+});

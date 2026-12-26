@@ -234,4 +234,33 @@ final class UpdatePullToolTest extends McpTestCase
         $response->assertHasErrors([__('mcp.error.pull_not_found', ['pull' => $otherPull->id])]);
         $this->assertSame('#000000', self::freshModel($otherPull)->color);
     }
+
+    #[Test]
+    public function handle_givenChained_setsItAndLaterCallsKeepIt(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $user                       = $this->actingAsMcpUser($this->createUser());
+        $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
+        $packs                      = $this->getPacksWithEnemies($mappingVersion, 2);
+        $this->createPull($dungeonRoute, 1, $packs[0]->enemies->pluck('id')->all());
+        $killZone = $this->createPull($dungeonRoute, 2, $packs[1]->enemies->pluck('id')->all());
+
+        // Act
+        $response      = KeystoneGuruServer::tool(UpdatePullTool::class, ['route' => $dungeonRoute->public_key, 'pull_id' => $killZone->id, 'chained' => true]);
+        $laterResponse = KeystoneGuruServer::tool(UpdatePullTool::class, ['route' => $dungeonRoute->public_key, 'pull_id' => $killZone->id, 'color' => '#00ff00']);
+        $offResponse   = KeystoneGuruServer::tool(UpdatePullTool::class, ['route' => $dungeonRoute->public_key, 'pull_id' => $killZone->id, 'chained' => false]);
+
+        // Assert
+        $chained = array_map(
+            fn($toolResponse) => array_intersect_key($this->structuredContent($toolResponse)['pull'], ['chained' => true, 'effectively_chained' => true]),
+            [$response, $laterResponse, $offResponse],
+        );
+        $this->assertSame([
+            ['chained' => true, 'effectively_chained' => true],
+            ['chained' => true, 'effectively_chained' => true],
+            ['chained' => false, 'effectively_chained' => false],
+        ], $chained);
+        $this->assertFalse(self::freshModel($killZone)->chained);
+    }
 }

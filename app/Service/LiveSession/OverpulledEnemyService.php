@@ -49,9 +49,8 @@ class OverpulledEnemyService implements OverpulledEnemyServiceInterface
 
                 // All the killzones that we can potentially take enemies from
                 /** @var Collection<int, KillZone> $availableKillZones */
-                $availableKillZones = KillZone::where('dungeon_route_id', $liveSession->dungeon_route_id)
+                $availableKillZones = $liveSession->dungeonRoute->killZones()
                     ->where('index', '>', $overpulledEnemyForce['kill_zone']->index)
-                    ->orderBy('index')
                     ->get();
 
                 // Loop over all available kill zones from which we can still potentially subtract enemy forces
