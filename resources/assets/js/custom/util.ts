@@ -390,6 +390,10 @@ export function getArrowMapObjectGroup(): ArrowMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getArrowMapObjectGroup() ?? null;
 }
 
+export function getPolygonRouteMapObjectGroup(): PolygonRouteMapObjectGroup | null {
+    return _getCurrentMapObjectGroupManager()?.getPolygonRouteMapObjectGroup() ?? null;
+}
+
 export function getMapIconMapObjectGroup(): MapIconMapObjectGroup | null {
     return _getCurrentMapObjectGroupManager()?.getMapIconMapObjectGroup() ?? null;
 }

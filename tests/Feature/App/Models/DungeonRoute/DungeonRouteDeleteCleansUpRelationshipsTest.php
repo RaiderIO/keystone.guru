@@ -36,6 +36,7 @@ use App\Models\Metrics\MetricAggregation;
 use App\Models\Metrics\MetricCategory;
 use App\Models\Metrics\MetricTag;
 use App\Models\Path;
+use App\Models\Polygon;
 use App\Models\PublishedState;
 use App\Models\RaidMarker;
 use App\Models\RouteAttribute;
@@ -208,6 +209,7 @@ final class DungeonRouteDeleteCleansUpRelationshipsTest extends PublicTestCase
         Brushline::create(['dungeon_route_id' => $route->id, 'floor_id' => $floorId, 'polyline_id' => -1]);
         Path::create(['dungeon_route_id' => $route->id, 'floor_id' => $floorId, 'polyline_id' => -1]);
         Arrow::create(['dungeon_route_id' => $route->id, 'floor_id' => $floorId, 'polyline_id' => -1]);
+        Polygon::create(['dungeon_route_id' => $route->id, 'floor_id' => $floorId, 'polyline_id' => -1]);
         KillZone::create(['dungeon_route_id' => $route->id, 'floor_id' => null, 'color' => '#ff0000', 'index' => 1]);
         MapIcon::factory()->create([
             'dungeon_route_id'   => $route->id,

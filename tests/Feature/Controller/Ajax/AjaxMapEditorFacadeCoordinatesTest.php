@@ -216,6 +216,35 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
         }
     }
 
+    #[Test]
+    public function store_givenPolygonOnFacadeFloor_savesVerticesOnRealFloorAndEchoesFacadeVertices(): void
+    {
+        // Arrange
+        [$mappingVersion, $facadeFloor, $facadeLatLng, $expectedFloor] = $this->findConvertibleFacadeLocation();
+
+        $dungeonRoute = $this->createFacadeDungeonRoute($mappingVersion);
+        $polyline     = PolylineFixtures::createPolyline($facadeFloor, collect([$facadeLatLng, $facadeLatLng, $facadeLatLng]));
+
+        try {
+            // Act
+            $response = $this->postJson(route('ajax.dungeonroute.polygon.create', ['dungeonRoute' => $dungeonRoute]), [
+                'floor_id' => $facadeFloor->id,
+                'polyline' => $polyline,
+            ]);
+
+            // Assert
+            $response->assertCreated();
+            $response->assertJsonPath('floor_id', $facadeFloor->id);
+            $response->assertJsonPath('polyline.vertices_json', $polyline['vertices_json']);
+
+            $polygon = $dungeonRoute->polygons()->sole();
+            $this->assertSame($expectedFloor->id, $polygon->floor_id);
+            $this->assertNotSame($polyline['vertices_json'], $polygon->polyline?->vertices_json);
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
     /**
      * Whether the coordinates need converting is decided by the floor they came in on, not by the
      * acting user's map facade style preference. A client that drew on the facade floor while its

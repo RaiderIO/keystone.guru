@@ -32,6 +32,7 @@ declare module 'leaflet' {
         let KillZonePath: ProjectDrawHandler;
         let MapIcon: ProjectDrawHandler;
         let MountableArea: ProjectDrawHandler;
+        let RoutePolygon: ProjectDrawHandler;
         let Path: ProjectDrawHandler;
         let UserMousePosition: ProjectDrawHandler;
     }
@@ -64,9 +65,16 @@ declare module 'leaflet' {
 
     namespace Edit {
         interface PolyVerticesEdit {
-            _poly: Polyline & {options: PolylineOptions & {allowVertexCreationDuringEdit?: boolean}};
+            _poly: Polyline & {options: PolylineOptions & {allowVertexCreationDuringEdit?: boolean, maxVertices?: number}};
+            _markers: Marker[];
 
             _createMiddleMarker(marker1: Marker, marker2: Marker): void;
+
+            _fireEdit(): void;
+
+            _onMarkerClick(e: LeafletMouseEvent): void;
+
+            updateMarkers(): void;
         }
     }
 

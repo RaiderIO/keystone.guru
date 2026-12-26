@@ -1,4 +1,4 @@
-import {c} from '../constants.ts';
+import {POLYGON_PANE, c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.ts';
 import {Hotkeys} from '../hotkeys.ts';
 import {PatherMapState} from '../mapstate/pathermapstate.ts';
@@ -25,10 +25,27 @@ L.DrawToolbar.prototype.getModeHandlers = function (map) {
 // one is the only way to insert a vertex into an existing line (#3966).
 export const _originalCreateMiddleMarker = L.Edit.PolyVerticesEdit.prototype._createMiddleMarker;
 L.Edit.PolyVerticesEdit.prototype._createMiddleMarker = function (marker1, marker2) {
-    if (this._poly.options.allowVertexCreationDuringEdit === false) {
+    if (this._poly.options.allowVertexCreationDuringEdit === false || this._markers.length >= (this._poly.options.maxVertices ?? Infinity)) {
         return;
     }
     _originalCreateMiddleMarker.call(this, marker1, marker2);
+};
+
+// A layer with a maxVertices option loses all its middle markers once it has that many vertices, and gets them back
+// when one is removed.
+export const _originalFireEdit = L.Edit.PolyVerticesEdit.prototype._fireEdit;
+L.Edit.PolyVerticesEdit.prototype._fireEdit = function () {
+    _originalFireEdit.call(this);
+    if (this._markers.length >= (this._poly.options.maxVertices ?? Infinity)) {
+        this.updateMarkers();
+    }
+};
+export const _originalOnMarkerClick = L.Edit.PolyVerticesEdit.prototype._onMarkerClick;
+L.Edit.PolyVerticesEdit.prototype._onMarkerClick = function (e) {
+    _originalOnMarkerClick.call(this, e);
+    if (this._markers.length + 1 === this._poly.options.maxVertices) {
+        this.updateMarkers();
+    }
 };
 
 // Leaflet.draw re-sets a native title on Edit and Delete on every layer change, which shows on top of their
@@ -210,6 +227,26 @@ export class DrawControls extends MapControl {
                     color: c.map.polyline.defaultColor(),
                     weight: c.map.polyline.defaultWeight,
                     opacity: 1.0
+                },
+                zIndexOffset: 1000,
+            },
+        }, {
+            id: 'polygon',
+            icon: 'fa-draw-polygon',
+            label: 'js.polygon',
+            title: 'js.polygon_title',
+            keys: ['7', 'g'],
+            handler: L.Draw.RoutePolygon,
+            options: {
+                allowIntersection: false,
+                showArea: false,
+                drawError: c.map.polygon.drawError,
+                shapeOptions: {
+                    color: c.map.polyline.defaultColor(),
+                    weight: c.map.polygon.defaultWeight(),
+                    opacity: 1.0,
+                    fillOpacity: c.map.polygon.defaultFillOpacity() / 100,
+                    pane: POLYGON_PANE,
                 },
                 zIndexOffset: 1000,
             },

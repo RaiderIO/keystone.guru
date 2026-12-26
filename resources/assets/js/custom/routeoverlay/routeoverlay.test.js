@@ -39,6 +39,7 @@ class FakeLayer {
 // Replace these members of the real Leaflet for each test; RouteOverlayPolyline needs the rest of it
 const fakeLeaflet = {
     LayerGroup: FakeLayerGroup,
+    polygon: (latLngs, options) => new FakeLayer('polygon', latLngs, options),
     polylineDecorator: (line, options) => new FakeLayer('decorator', line, options),
     Symbol: {arrowHead: (options) => ({arrowHead: options})},
     circleMarker: (latLng, options) => new FakeLayer('circleMarker', latLng, options),
@@ -281,6 +282,25 @@ describe('RouteOverlay drawing', () => {
         expect(decorators[0].options.patterns[0].symbol.arrowHead.pathOptions.color).toBe('#56B4E9');
         expect(decorators[0].options.patterns[0].symbol.arrowHead.pathOptions.pane).toBe('routeoverlay0');
         expect(lines.map(line => line.options.pane)).toEqual(['routeoverlay0', 'routeoverlay0', 'routeoverlay0']);
+    });
+
+    it('draw_givenPolygons_drawsThoseOnTheFloorInTheRoutesColourWithTheirOwnFill', () => {
+        // Arrange
+        const polyline = {weight: 2, color: '#ff0000', vertices_json: '[{"lat":-1,"lng":1},{"lat":-2,"lng":2},{"lat":-3,"lng":1}]'};
+        const dungeonRoute = makeDungeonRoute({
+            killZones: [],
+            killZonePaths: [],
+            polygons: [{floor_id: 1, fill_opacity: 30, polyline: polyline}, {floor_id: 2, fill_opacity: 30, polyline: polyline}],
+        });
+
+        // Act
+        const {overlay} = makeOverlay(dungeonRoute, 0);
+
+        // Assert
+        const polygons = layersOfType(overlay, 'polygon');
+        expect(polygons).toHaveLength(1);
+        expect(polygons[0].latLngs).toEqual([[-1, 1], [-2, 2], [-3, 1]]);
+        expect(polygons[0].options).toMatchObject({color: '#56B4E9', weight: 2, fillOpacity: 0.3, pane: 'routeoverlay0'});
     });
 
     it('draw_givenPathsOfAnotherSlot_offsetsThemLikeThePullPaths', () => {

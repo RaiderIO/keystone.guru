@@ -21,7 +21,7 @@ export interface RouteOverlayStyle {
 
 /**
  * One route drawn read-only on a map from its map context: its pulls as outlines with number chips, the lines between
- * its pulls, and its own paths, brushlines, arrows and map icons, all in the route's colour. It holds no map objects,
+ * its pulls, and its own paths, brushlines, arrows, polygons and map icons, all in the route's colour. It holds no map objects,
  * so nothing it draws can be selected, edited or saved, nor collide with the ids of the map's own objects.
  *
  * It is on the map while it is both visible (the route is switched on) and active (its manager draws overlays at all).
@@ -236,6 +236,7 @@ export class RouteOverlay extends Signalable {
      * @private
      */
     _draw(floorId: number) {
+        this._drawPolygons(this.dungeonRoute.polygons ?? [], floorId);
         this._drawPulls();
         this._drawPullPaths(floorId);
         this._drawPolylines(this.dungeonRoute.paths ?? [], floorId, true);
@@ -370,6 +371,28 @@ export class RouteOverlay extends Signalable {
     }
 
     /**
+     * @private
+     */
+    _drawPolygons(polygons: RemoteMapObject[], floorId: number) {
+        for (let polygon of polygons) {
+            let latLngs = this._getPolylineLatLngs(polygon, floorId);
+            if (latLngs === null) {
+                continue;
+            }
+
+            this._addLayer(L.polygon(latLngs, {
+                color: this.style.color,
+                weight: polygon.polyline.weight,
+                opacity: c.map.routeOverlay.pathOpacity,
+                fillOpacity: polygon.fill_opacity / 100,
+                dashArray: this.style.dashArray as string | undefined,
+                interactive: false,
+                pane: this._pane,
+            }));
+        }
+    }
+
+    /**
      * Each map icon as it is drawn on the route's own page, ringed in the route's colour, with its comment on hover.
      *
      * @private
@@ -437,7 +460,7 @@ export class RouteOverlay extends Signalable {
     }
 
     /**
-     * @param mapObject A path, brushline or arrow of the route's map context
+     * @param mapObject A path, brushline, arrow or polygon of the route's map context
      * @returns Null when it is not on the floor or has nothing to draw
      * @private
      */

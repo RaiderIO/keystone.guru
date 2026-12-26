@@ -17,6 +17,7 @@ use App\Models\LiveSession\LiveSession;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
 use App\Models\Mapping\MappingVersion;
+use App\Models\Polygon;
 use App\Models\PublishedState;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
@@ -651,6 +652,33 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
             // Assert
             $this->assertSame(1, KillZone::query()->where('dungeon_route_id', $applied->id)->count());
             $this->assertSame(0, KillZone::query()->where('dungeon_route_id', $draft->id)->count());
+        } finally {
+            $this->tearDownCleanup();
+        }
+    }
+
+    #[Test]
+    public function apply_givenRouteWithPolygon_carriesThePolygonThroughTheDraftOntoOriginal(): void
+    {
+        try {
+            // Arrange
+            [$original] = $this->createOutdatedRoute();
+            Polygon::factory()->withPolyline()->create(['dungeon_route_id' => $original->id, 'fill_opacity' => 70]);
+            $service = $this->buildUpgradeDraftService();
+            $draft   = $service->findOrCreateDraft($original);
+
+            // Act
+            $draftPolygonCount = $draft->polygons()->count();
+            $draft->polygons()->update(['fill_opacity' => 30]);
+            $applied = $service->apply($draft, enforcePublishInvariant: false);
+
+            // Assert
+            $this->assertSame($original->id, $applied->id);
+            $this->assertSame(1, $draftPolygonCount);
+            $this->assertSame(1, $applied->polygons()->count());
+            $polygon = $applied->polygons()->sole();
+            $this->assertSame(30, $polygon->fill_opacity);
+            $this->assertNotNull($polygon->polyline);
         } finally {
             $this->tearDownCleanup();
         }

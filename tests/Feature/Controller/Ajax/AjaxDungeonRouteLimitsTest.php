@@ -8,6 +8,7 @@ use App\Models\KillZone\KillZone;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
 use App\Models\Path;
+use App\Models\Polygon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -215,6 +216,35 @@ final class AjaxDungeonRouteLimitsTest extends DungeonRouteTestBase
             'brushline' => ['brushline', 'brushlines'],
             'path'      => ['path', 'paths'],
         ];
+    }
+
+    #[Test]
+    public function polygonStore_givenPolygonLimitReached_refusesANewOneButStillUpdatesTheExistingOne(): void
+    {
+        // Arrange - the route holds exactly as many as the cap allows
+        $polygon = Polygon::factory()->withPolyline()->create(['dungeon_route_id' => $this->dungeonRoute->id]);
+        config(['keystoneguru.dungeon_route_limits.polygons' => 1]);
+        $payload = [
+            'floor_id'     => $polygon->floor_id,
+            'fill_opacity' => 50,
+            'polyline'     => [
+                'color'          => '#00ff00',
+                'color_animated' => null,
+                'weight'         => 3,
+                'vertices_json'  => '[{"lat":-100,"lng":100},{"lat":-120,"lng":120},{"lat":-120,"lng":100}]',
+            ],
+        ];
+        $url = sprintf('/ajax/%s/polygon', $this->dungeonRoute->public_key);
+
+        // Act
+        $createResponse = $this->postJson($url, $payload);
+        $updateResponse = $this->putJson(sprintf('%s/%d', $url, $polygon->id), $payload);
+
+        // Assert
+        $createResponse->assertUnprocessable();
+        $createResponse->assertJsonPath('message', __('policy.add_polygon_limit_reached', ['limit' => 1]));
+        $updateResponse->assertOk();
+        $this->assertSame(50, $this->dungeonRoute->polygons()->sole()->fill_opacity);
     }
 
     #[Test]

@@ -84,13 +84,13 @@ describe('Draw tool hotkeys per editor', () => {
         const tools = getTools(DrawControls);
 
         // Act
-        const resolved = ['1', 'p', '2', 'i', '3', 'b', '4', 'r', '5', 'e', '6', 'x']
+        const resolved = ['1', 'p', '2', 'i', '3', 'b', '4', 'r', '5', 'e', '6', 'x', '7', 'g']
             .map((key) => toolIdFor(tools, key));
 
         // Assert
         expect(resolved).toEqual([
             'path', 'path', 'mapicon', 'mapicon', 'brushline', 'brushline',
-            'arrow', 'arrow', 'edit', 'edit', 'delete', 'delete',
+            'arrow', 'arrow', 'edit', 'edit', 'delete', 'delete', 'polygon', 'polygon',
         ]);
     });
 

@@ -86,6 +86,72 @@ describe('DrawControls middle marker patch (#3966)', () => {
     });
 });
 
+describe('DrawControls vertex limit during edit', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    /**
+     * @param {number} maxVertices
+     * @returns {{handler: L.Edit.PolyVerticesEdit, middleMarkers: function(): L.Marker[]}}
+     */
+    function editTriangle(maxVertices) {
+        const polygon = L.polygon([[0, 0], [0, 10], [10, 10]], {maxVertices}).addTo(createMap());
+        polygon.editing.enable();
+        const handler = polygon.editing._verticesHandlers[0];
+
+        return {
+            handler,
+            middleMarkers: () => handler._markerGroup.getLayers().filter((marker) => !handler._markers.includes(marker)),
+        };
+    }
+
+    test.each([
+        ['Clicked', ['click']],
+        ['Dragged', ['dragstart', 'dragend']],
+    ])('middleMarker%s_givenOneVertexBelowTheLimit_addsItAndOffersNoOther', (name, events) => {
+        // Arrange
+        const {handler, middleMarkers} = editTriangle(4);
+        const offeredBefore = middleMarkers().length;
+        const middleMarker = middleMarkers()[0];
+
+        // Act
+        events.forEach((event) => middleMarker.fire(event));
+
+        // Assert
+        expect(offeredBefore).toBe(3);
+        expect(handler._markers).toHaveLength(4);
+        expect(middleMarkers()).toHaveLength(0);
+    });
+
+    test('middleMarkerDragged_givenTwoVerticesBelowTheLimit_offersOnePerEdge', () => {
+        // Arrange
+        const {handler, middleMarkers} = editTriangle(5);
+
+        // Act
+        const middleMarker = middleMarkers()[0];
+        middleMarker.fire('dragstart');
+        middleMarker.fire('dragend');
+
+        // Assert
+        expect(handler._markers).toHaveLength(4);
+        expect(middleMarkers()).toHaveLength(4);
+    });
+
+    test('vertexClicked_givenAShapeAtTheLimit_removesItAndOffersOnePerEdgeAgain', () => {
+        // Arrange
+        const {handler, middleMarkers} = editTriangle(4);
+        middleMarkers()[0].fire('click');
+
+        // Act
+        handler._markers[0].fire('click');
+
+        // Assert
+        expect(handler._markers).toHaveLength(3);
+        expect(middleMarkers()).toHaveLength(3);
+    });
+});
+
 describe('Arrow vertex creation opt-out (#3966)', () => {
     test('onLayerInit_givenRebuiltLayer_reappliesVertexCreationFlag', () => {
         // MapObjectGroup#setLayerToMapObject() replaces mapObject.layer wholesale

@@ -64,6 +64,7 @@ use App\Http\Controllers\Ajax\AjaxMountableAreaController;
 use App\Http\Controllers\Ajax\AjaxNpcController;
 use App\Http\Controllers\Ajax\AjaxOverpulledEnemyController;
 use App\Http\Controllers\Ajax\AjaxPathController;
+use App\Http\Controllers\Ajax\AjaxPolygonController;
 use App\Http\Controllers\Ajax\AjaxProfileController;
 use App\Http\Controllers\Ajax\AjaxSiteController;
 use App\Http\Controllers\Ajax\AjaxSpellController;
@@ -887,11 +888,12 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
             Route::get('/killzone/paths', [AjaxKillZoneController::class, 'paths']);
             Route::get('/path/{path}', [AjaxPathController::class, 'show'])->scopeBindings()->can('view', 'dungeonRoute')->name('ajax.dungeonroute.path.show');
             Route::get('/arrow/{arrow}', [AjaxArrowController::class, 'show'])->scopeBindings()->can('view', 'dungeonRoute')->name('ajax.dungeonroute.arrow.show');
+            Route::get('/polygon/{polygon}', [AjaxPolygonController::class, 'show'])->scopeBindings()->can('view', 'dungeonRoute')->name('ajax.dungeonroute.polygon.show');
 
             Route::middleware(['throttle:edit-dungeonroute', HandsAiManagedDungeonRouteOverToUser::class])->group(static function () {
                 Route::post('/brushline', [AjaxBrushlineController::class, 'store'])->name('ajax.dungeonroute.brushline.create');
                 Route::put('/brushline/{brushline}', [AjaxBrushlineController::class, 'store'])->scopeBindings()->name('ajax.dungeonroute.brushline.update');
-                // Edit, not delete: team members may not delete each other's lines, paths and arrows
+                // Edit, not delete: team members may not delete each other's lines, paths, arrows and polygons
                 Route::delete('/brushline/{brushline}', [AjaxBrushlineController::class, 'delete'])->scopeBindings()->can('edit', 'dungeonRoute')->name('ajax.dungeonroute.brushline.delete');
 
                 Route::put('/killzone/mass', [AjaxKillZoneController::class, 'storeAll']);
@@ -911,6 +913,10 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::post('/arrow', [AjaxArrowController::class, 'store'])->name('ajax.dungeonroute.arrow.create');
                 Route::put('/arrow/{arrow}', [AjaxArrowController::class, 'store'])->scopeBindings()->name('ajax.dungeonroute.arrow.update');
                 Route::delete('/arrow/{arrow}', [AjaxArrowController::class, 'delete'])->scopeBindings()->can('edit', 'dungeonRoute')->name('ajax.dungeonroute.arrow.delete');
+
+                Route::post('/polygon', [AjaxPolygonController::class, 'store'])->name('ajax.dungeonroute.polygon.create');
+                Route::put('/polygon/{polygon}', [AjaxPolygonController::class, 'store'])->scopeBindings()->name('ajax.dungeonroute.polygon.update');
+                Route::delete('/polygon/{polygon}', [AjaxPolygonController::class, 'delete'])->scopeBindings()->can('edit', 'dungeonRoute')->name('ajax.dungeonroute.polygon.delete');
 
                 Route::post('/raidmarker/{enemy}', [AjaxEnemyController::class, 'setRaidMarker']);
             });

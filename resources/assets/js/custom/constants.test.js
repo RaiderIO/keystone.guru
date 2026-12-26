@@ -2,7 +2,7 @@
 // file (resources/assets/js/test/setup.js), so constants.ts can be imported
 // directly. The key-scaling helpers below are pure: they only read the static
 // `c.gameData` factors and the affix constants.
-import {c, cookieDefaultAttributes, setCookieDefaultAttributes, polylineDefaultColor, AFFIX_FORTIFIED, AFFIX_TYRANNICAL, AFFIX_THUNDERING, AFFIX_XALATATHS_GUILE} from './constants.ts';
+import {c, cookieDefaultAttributes, setCookieDefaultAttributes, polygonDefaultFillOpacity, polylineDefaultColor, AFFIX_FORTIFIED, AFFIX_TYRANNICAL, AFFIX_THUNDERING, AFFIX_XALATATHS_GUILE} from './constants.ts';
 
 /**
  * Makes colorutil's randomColor() hand out these colors, in order: it builds each one from three Math.random() bytes.
@@ -110,6 +110,27 @@ describe('polylineDefaultColor', () => {
         // Assert
         expect(global.Cookies.get('polyline_default_color')).toBeUndefined();
         expect(color).toBe('#123456');
+    });
+});
+
+describe('polygonDefaultFillOpacity', () => {
+    const originalCookies = global.Cookies;
+
+    afterEach(() => {
+        global.Cookies = originalCookies;
+    });
+
+    it.each([
+        ['60', 60],
+        ['0', 0],
+        [undefined, 20],
+        ['null', 20],
+    ])('polygonDefaultFillOpacity_givenCookie%s_returns%i', (cookie, expected) => {
+        // Arrange
+        global.Cookies = {get: (name) => (name === 'polygon_default_fill_opacity' ? cookie : '99')};
+
+        // Act, Assert
+        expect(polygonDefaultFillOpacity()).toBe(expected);
     });
 });
 

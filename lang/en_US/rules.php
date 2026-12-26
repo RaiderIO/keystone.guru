@@ -34,6 +34,9 @@ return [
     'relative_url_rule' => [
         'not_relative' => 'The link must be a path on this site, starting with a single slash.',
     ],
+    'vertices_json_rule' => [
+        'message' => 'Every point must have a numeric latitude and longitude.',
+    ],
     'vanity_key_rule' => [
         'invalid'  => 'A custom URL may only contain lowercase letters, numbers and dashes.',
         'length'   => 'A custom URL must be between :min and :max characters long.',

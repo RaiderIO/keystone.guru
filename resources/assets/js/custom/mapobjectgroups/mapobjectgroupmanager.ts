@@ -1,8 +1,9 @@
-import {MAP_OBJECT_GROUP_ARROW, MAP_OBJECT_GROUP_BRUSHLINE, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER, MAP_OBJECT_GROUP_DUNGEON_START, MAP_OBJECT_GROUP_DUNGEON_TRANSPORT, MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT, MAP_OBJECT_GROUP_ENEMY_PACK, MAP_OBJECT_GROUP_ENEMY_PATROL, MAP_OBJECT_GROUP_FLOOR_UNION, MAP_OBJECT_GROUP_FLOOR_UNION_AREA, MAP_OBJECT_GROUP_KILLZONE, MAP_OBJECT_GROUP_KILLZONE_PATH, MAP_OBJECT_GROUP_MAPICON, MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK, MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_PATH, MAP_OBJECT_GROUP_PLAYER_POSITION, MAP_OBJECT_GROUP_USER_MOUSE_POSITION, MAP_OBJECT_GROUP_WALK_GRAPH} from '../constants.ts';
+import {MAP_OBJECT_GROUP_ARROW, MAP_OBJECT_GROUP_BRUSHLINE, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER, MAP_OBJECT_GROUP_DUNGEON_START, MAP_OBJECT_GROUP_DUNGEON_TRANSPORT, MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT, MAP_OBJECT_GROUP_ENEMY_PACK, MAP_OBJECT_GROUP_ENEMY_PATROL, MAP_OBJECT_GROUP_FLOOR_UNION, MAP_OBJECT_GROUP_FLOOR_UNION_AREA, MAP_OBJECT_GROUP_KILLZONE, MAP_OBJECT_GROUP_KILLZONE_PATH, MAP_OBJECT_GROUP_MAPICON, MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK, MAP_OBJECT_GROUP_MOUNTABLE_AREA, MAP_OBJECT_GROUP_PATH, MAP_OBJECT_GROUP_PLAYER_POSITION, MAP_OBJECT_GROUP_POLYGON, MAP_OBJECT_GROUP_USER_MOUSE_POSITION, MAP_OBJECT_GROUP_WALK_GRAPH} from '../constants.ts';
 import {Signalable} from '../signalable.ts';
 import {MapObjectGroup} from './mapobjectgroup.ts';
 import {BrushlineMapObjectGroup} from './brushlinemapobjectgroup.ts';
 import {ArrowMapObjectGroup} from './arrowmapobjectgroup.ts';
+import {PolygonRouteMapObjectGroup} from './polygonroutemapobjectgroup.ts';
 import {DungeonFloorSwitchMarkerMapObjectGroup} from './dungeonfloorswitchmarkermapobjectgroup.ts';
 import {DungeonStartMapObjectGroup} from './dungeonstartmapobjectgroup.ts';
 import {DungeonTransportMapObjectGroup} from './dungeontransportmapobjectgroup.ts';
@@ -82,6 +83,7 @@ export class MapObjectGroupManager extends Signalable {
             [MAP_OBJECT_GROUP_KILLZONE_PATH]: () => new KillZonePathMapObjectGroup(this, !isMapAdmin),
             [MAP_OBJECT_GROUP_BRUSHLINE]: () => new BrushlineMapObjectGroup(this, !isMapAdmin),
             [MAP_OBJECT_GROUP_ARROW]: () => new ArrowMapObjectGroup(this, !isMapAdmin),
+            [MAP_OBJECT_GROUP_POLYGON]: () => new PolygonRouteMapObjectGroup(this, !isMapAdmin),
             [MAP_OBJECT_GROUP_MAPICON]: () => new MapIconMapObjectGroup(this, true),
             [MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER]: () => new DungeonFloorSwitchMarkerMapObjectGroup(this, isMapAdmin),
             [MAP_OBJECT_GROUP_DUNGEON_START]: () => new DungeonStartMapObjectGroup(this, isMapAdmin),
@@ -191,6 +193,10 @@ export class MapObjectGroupManager extends Signalable {
 
     getArrowMapObjectGroup(): ArrowMapObjectGroup | null {
         return this.getByName(MAP_OBJECT_GROUP_ARROW) as ArrowMapObjectGroup | null;
+    }
+
+    getPolygonRouteMapObjectGroup(): PolygonRouteMapObjectGroup | null {
+        return this.getByName(MAP_OBJECT_GROUP_POLYGON) as PolygonRouteMapObjectGroup | null;
     }
 
     getMapIconMapObjectGroup(): MapIconMapObjectGroup | null {
