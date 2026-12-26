@@ -1,8 +1,12 @@
 import {c} from '../../../../constants.ts';
 import {DungeonMap} from '../../../../dungeonmap.ts';
 import {AddKillZoneMapState} from '../../../../mapstate/addkillzonemapstate.ts';
+import {MapObjectGroup} from '../../../../mapobjectgroups/mapobjectgroup.ts';
 import {MapObject} from '../../../../models/mapobject.ts';
 import {Signalable} from '../../../../signalable.ts';
+
+/** The windows that edit the open pull */
+const MODAL_SELECTOR = '#map_killzonessidebar_killzone_description_modal, #map_killzonessidebar_killzone_spells_modal';
 
 export class PullWorkBench extends Signalable {
 
@@ -30,9 +34,42 @@ export class PullWorkBench extends Signalable {
 
         // If we finished adding a killzone (kill area) we refresh the workbench to update tooltips
         getState().getDungeonMap().register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent) {
-            if (mapStateChangedEvent.data.previousMapState instanceof AddKillZoneMapState) {
+            if (mapStateChangedEvent.data.previousMapState instanceof AddKillZoneMapState && self.isActive()) {
                 self.editPull(self.killZone.id, {forceReopen: true});
             }
+        });
+
+        // By this user, or by another one
+        this.killZonesSidebar.map.mapObjectGroupManager.getKillZoneMapObjectGroup().register(MapObjectGroup.SIGNALS.OBJECT_DELETED, this, function (killZoneDeletedEvent) {
+            if (self.isOpenFor(killZoneDeletedEvent.data.object)) {
+                self._close();
+            }
+        });
+
+        // Bootstrap ignores hide() while a window is still fading in
+        $(MODAL_SELECTOR).on('shown.bs.modal', function () {
+            if (!self.isActive()) {
+                self._hideModals();
+            }
+        });
+    }
+
+    /**
+     * @private
+     */
+    _close() {
+        this.killZone = null;
+        this.$workbench.hide();
+        this.colorPicker?.hide();
+        this._hideModals();
+    }
+
+    /**
+     * @private
+     */
+    _hideModals() {
+        $(MODAL_SELECTOR).each(function () {
+            bootstrap.Modal.getInstance(this)?.hide();
         });
     }
 
@@ -99,15 +136,14 @@ export class PullWorkBench extends Signalable {
         this.killZone = killZoneMapObjectGroup.findMapObjectById(killZoneId);
         if (this.killZone === null) {
             console.warn(`Unable to find killzone ${killZoneId}!`);
-            this.$workbench.hide();
+            this._close();
             return;
         } else if (!forceReopen && oldKillZoneId === this.killZone.id) {
             // Toggle it off again since our keypress turned it on just now
             $(`#map_killzonessidebar_killzone_${this.killZone.id}_edit`).each(function () {
                 bootstrap.Button.getOrCreateInstance(this).toggle();
             });
-            this.killZone = null;
-            this.$workbench.hide();
+            this._close();
             return;
         } else {
             this.$workbench.show();
@@ -321,6 +357,20 @@ export class PullWorkBench extends Signalable {
      */
     _initDeletePullButton() {
         $(`#map_killzonessidebar_killzone_delete`).unbind('click').bind('click', this._deleteKillZoneClicked.bind(this));
+
+        this._refreshDeletePullButton();
+    }
+
+    /**
+     * Shows whether the open pull is being deleted. All pulls share the button, so it follows the pull that is open.
+     * @private
+     */
+    _refreshDeletePullButton() {
+        let isDeleting = this.killZone !== null && this.killZone._isDeleteInFlight;
+
+        $(`#map_killzonessidebar_killzone_delete i`)
+            .toggleClass('fa-trash', !isDeleting)
+            .toggleClass('fa-circle-notch fa-spin', isDeleting);
     }
 
     /**
@@ -328,37 +378,24 @@ export class PullWorkBench extends Signalable {
      * @private
      */
     _deleteKillZoneClicked() {
-        let self = this;
-
-        let trashIcon = 'fa-trash';
-        let loadingIcon = 'fa-circle-notch fa-spin';
-
-        let $self = $(`#map_killzonessidebar_killzone_delete`);
+        // Another pull may be open by the time the server answers
+        let killZone = this.killZone;
 
         // Prevent double deletes if user presses the button twice in a row
-        if ($self.find('i').hasClass(trashIcon)) {
-            $self.find('i').removeClass(trashIcon).addClass(loadingIcon);
-
-            // Signalable compares listeners with ===, so a string works as one
-            self.killZone.register(MapObject.SIGNALS.OBJECT_DELETED, '123123', function () {
-                showSuccessNotification(lang.get('js.object.deleted'));
-
-                self.killZone.unregister(MapObject.SIGNALS.OBJECT_DELETED, '123123');
-
-                $self.find('i').addClass(trashIcon).removeClass(loadingIcon);
-                self.$workbench.hide();
-
-            });
-            self.killZone.register(MapObject.SIGNALS.OBJECT_CHANGED, '123123', function () {
-                if (!self.killZone.synced) {
-                    // Failed to delete
-                    $self.find('i').addClass(trashIcon).removeClass(loadingIcon)
-                }
-
-                self.killZone.unregister(MapObject.SIGNALS.OBJECT_CHANGED, '123123');
-            });
-
-            self.killZone.delete();
+        if (killZone === null || killZone._isDeleteInFlight) {
+            return;
         }
+
+        killZone.register(MapObject.SIGNALS.DELETE_SUCCESS, this, () => {
+            showSuccessNotification(lang.get('js.object.deleted'));
+        });
+        killZone.register(MapObject.SIGNALS.DELETE_ERROR, this, () => {
+            killZone.unregister([MapObject.SIGNALS.DELETE_SUCCESS, MapObject.SIGNALS.DELETE_ERROR], this);
+
+            this._refreshDeletePullButton();
+        });
+
+        killZone.delete();
+        this._refreshDeletePullButton();
     }
 }
