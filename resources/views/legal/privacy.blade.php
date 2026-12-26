@@ -60,9 +60,9 @@
         when you link or refresh, and we do not store the access token Blizzard gives us for it.</p>
     <p>After linking and once a day, or every 4 hours if you support us on Patreon, we look up the Mythic+ runs and
         score of each linked character near the level cap at Raider.IO, which Keystone Guru is part of, by its name,
-        realm and region. If Raider.IO does not have the character yet, or its data is old, it may add or update the
-        character on its own site. We store the highest key it timed in each dungeon and season, and when, and its
-        score of the current season.</p>
+        realm and region. If Raider.IO does not have the character yet, or its data is old,
+        it may add or update the character on its own site. We store the highest key it timed in each dungeon and
+        season, and when, and its score of the current season.</p>
     <p>Others only see a character if you choose to show it publicly. You can show one. Your creator card and profile can
         then show its name, class color and highest timed key of the season, with a link to its Raider.IO profile. Your
         routes can show the highest key it timed in the dungeon that season, if that is at least the route's lowest key

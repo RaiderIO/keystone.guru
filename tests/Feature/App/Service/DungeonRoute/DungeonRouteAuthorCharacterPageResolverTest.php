@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesTimedRoutes;
 use Tests\TestCases\PublicTestCase;
 
+#[Group('full')]
 #[Group('DungeonRoute')]
 #[Group('DungeonRouteAuthorCharacterPageResolver')]
 final class DungeonRouteAuthorCharacterPageResolverTest extends PublicTestCase
