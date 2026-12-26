@@ -50,6 +50,7 @@ export class CommonMapsEmbedMessageApi extends InlineCode {
             'localhost',
             'keystone.guru',
             'raider.io',
+            'raiderio.com',
             'raiderio.dev',
         ];
         this.handlers = {

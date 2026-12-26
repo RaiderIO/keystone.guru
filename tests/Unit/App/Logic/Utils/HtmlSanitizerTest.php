@@ -218,6 +218,7 @@ class HtmlSanitizerTest extends TestCase
     public static function sanitize_regularContent_dataProvider(): array
     {
         return [
+            'link to raiderio.com'      => ['<a href="https://raiderio.com/weekly-routes">Routes</a>', '<a href="https://raiderio.com/weekly-routes">Routes</a>'],
             'link between text'         => ['See <a href="https://raider.io/x?a=1&amp;b=2">this</a> first', 'See <a href="https://raider.io/x?a=1&amp;b=2">this</a> first'],
             'list keeps its text'       => ['<ul><li>one</li><li>two</li></ul>', 'onetwo'],
             'table keeps its text'      => ['<table><tr><td>one</td></tr></table>', 'one'],
