@@ -367,8 +367,8 @@ export class MapObject extends Signalable {
                         }) as PickrModule.Options).on('save', (color: PickrModule.HSVaColor, instance: PickrModule) => {
                             // Apply the new color
                             let newColor = '#' + color.toHEXA().join('');
-                            // Only save when the color is valid
-                            if (self._getValue(name, parentAttribute) !== newColor && newColor.length === 7) {
+                            // Only save when the color is valid; the object's own color counts too, the input may hold an earlier pick
+                            if (newColor.length === 7) {
                                 $(`#map_${mapObjectName}_edit_popup_${name}_${popupId}`).val(newColor);
                             }
 
