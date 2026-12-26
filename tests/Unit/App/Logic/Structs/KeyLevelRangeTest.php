@@ -58,6 +58,25 @@ final class KeyLevelRangeTest extends PublicTestCase
         ];
     }
 
+    /**
+     * @param array{0: int, 1: int}|null $expected
+     */
+    #[Test]
+    #[TestWith([2, 7, [5, 7]])]
+    #[TestWith([8, 15, [8, 10]])]
+    #[TestWith([6, 8, [6, 8]])]
+    #[TestWith([10, 12, [10, 10]])]
+    #[TestWith([11, 12, null])]
+    #[TestWith([2, 4, null])]
+    public function intersect_givenOtherRange_returnsTheLevelsInBoth(int $min, int $max, ?array $expected): void
+    {
+        // Act
+        $result = new KeyLevelRange(5, 10)->intersect(new KeyLevelRange($min, $max));
+
+        // Assert
+        $this->assertSame($expected, $result === null ? null : [$result->min, $result->max]);
+    }
+
     #[Test]
     #[TestWith([5, 10, '+5 – +10'])]
     #[TestWith([7, 7, '+7'])]

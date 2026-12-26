@@ -72,6 +72,7 @@ use App\Http\Controllers\Ajax\AjaxTeamAgreedRouteController;
 use App\Http\Controllers\Ajax\AjaxTeamController;
 use App\Http\Controllers\Ajax\AjaxTeamLineupController;
 use App\Http\Controllers\Ajax\AjaxTeamOverviewController;
+use App\Http\Controllers\Ajax\AjaxTeamRunSheetController;
 use App\Http\Controllers\Ajax\AjaxUserController;
 use App\Http\Controllers\Ajax\AjaxUserReportController;
 use App\Http\Controllers\Ajax\AjaxViewController;
@@ -979,6 +980,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::post('/member/{user}/adfree', [AjaxTeamController::class, 'addAdFreeGiveaway']);
                 Route::delete('/member/{user}/adfree', [AjaxTeamController::class, 'removeAdFreeGiveaway']);
                 Route::get('/overview', [AjaxTeamOverviewController::class, 'view'])->name('ajax.team.overview');
+                Route::get('/runsheet', [AjaxTeamRunSheetController::class, 'view'])->name('ajax.team.runsheet');
                 // Lineups and the routes the team agreed on
                 Route::get('/lineup', [AjaxTeamLineupController::class, 'index'])->name('ajax.team.lineup.list');
                 Route::put('/lineup/order', [AjaxTeamLineupController::class, 'reorder'])->name('ajax.team.lineup.reorder');

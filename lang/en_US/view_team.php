@@ -97,6 +97,14 @@ return [
         'title'  => 'New team',
         'header' => 'New team',
     ],
+    'runsheet' => [
+        'title'           => 'Agreed routes of :season',
+        'missing'         => '{1} 1 dungeon has no agreed route|[2,*] :count dungeons have no agreed route',
+        'legend_lineup'   => 'This lineup',
+        'no_agreed_route' => 'No agreed route',
+        'choose_route'    => 'Choose a route for :dungeon :levels',
+        'all_routes'      => 'All routes of the team',
+    ],
     'overview' => [
         'lineup'                         => 'Lineup',
         'dungeon'                        => 'Dungeon',

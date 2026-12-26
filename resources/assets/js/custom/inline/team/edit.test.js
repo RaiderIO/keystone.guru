@@ -96,7 +96,7 @@ describe('TeamEdit route picker host', () => {
      */
     function buildContext() {
         return Object.assign(Object.create(TeamEdit.prototype), {
-            options: {teamPublicKey: 'team123', dungeonrouteFilterSelector: '#dungeonroute_filter', overviewInlineId: 'overview'},
+            options: {teamPublicKey: 'team123', dungeonrouteFilterSelector: '#dungeonroute_filter', overviewInlineId: 'overview', runSheetInlineId: 'runsheet'},
             _routePicker: {setExistingPublicKeys: vi.fn(), reload: vi.fn()},
         });
     }
@@ -104,6 +104,7 @@ describe('TeamEdit route picker host', () => {
     let previousGlobals;
     let notifications;
     let overview;
+    let runSheet;
 
     beforeEach(() => {
         previousGlobals = {
@@ -114,7 +115,8 @@ describe('TeamEdit route picker host', () => {
         };
         globalThis.$ = jQuery;
         overview = {reload: vi.fn()};
-        globalThis._inlineManager = {getInlineCodeById: id => id === 'overview' ? overview : null};
+        runSheet = {reload: vi.fn()};
+        globalThis._inlineManager = {getInlineCodeById: id => ({overview, runsheet: runSheet})[id] ?? null};
         notifications = installFakeNoty();
         globalThis.lang = {get: (key, replacements) => replacements ? `${key}:${replacements.count}` : key};
     });
@@ -202,6 +204,7 @@ describe('TeamEdit route picker host', () => {
         expect(notifications).toEqual([]);
         expect(filterClicked).toHaveBeenCalledTimes(1);
         expect(overview.reload).toHaveBeenCalledTimes(1);
+        expect(runSheet.reload).toHaveBeenCalledTimes(1);
     });
 
     it('_onRoutesAdded_givenAResponseWithoutTheAddedRoutes_offersUndoForEveryPickedRoute', () => {
@@ -264,6 +267,7 @@ describe('TeamEdit route picker host', () => {
         expect(shownTexts(notifications, 'info')).toEqual(['js.team_add_routes_undone']);
         expect(filterClicked).toHaveBeenCalledTimes(1);
         expect(overview.reload).toHaveBeenCalledTimes(1);
+        expect(runSheet.reload).toHaveBeenCalledTimes(1);
     });
 
     it('_undoAddRoutes_givenARemoveFails_reportsIt', () => {

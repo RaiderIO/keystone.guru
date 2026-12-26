@@ -4,6 +4,7 @@ import {AFFIX_ENCRYPTED, AFFIX_SHROUDED, EXPANSION_SHADOWLANDS, METRIC_CATEGORY_
 import {abbreviateNumber, getHandlebarsDefaultVariables} from '../../util.ts';
 import {CarouselHandler} from '../common/dungeonroute/handlers/carouselhandler.ts';
 import {InlineCode} from '../inlinecode.ts';
+import {formatKeyLevels} from '../team/edittabs/agreedroutechanges.ts';
 import {ThumbnailRefresh} from './discover/thumbnailrefresh.ts';
 import type {AnyTableView, TableViewColumn} from './tableview.ts';
 
@@ -52,6 +53,8 @@ export interface DungeonRouteTableRow {
     enemy_forces_required_teeming: number;
     rating: number;
     rating_count: number;
+    level_min: number | null;
+    level_max: number | null;
     views: number;
     views_embed: number;
     metric_aggregations: {category: number, tag: string, value: number}[];
@@ -161,10 +164,11 @@ export class DungeonRouteTable extends InlineCode {
     }
 
     /**
-     * Redraws the table in place, without resetting to page 1.
+     * Redraws the table in place after a change to its routes, without resetting to page 1.
      */
     redrawKeepingPage() {
         this._dt!.draw(false);
+        $(this.options.tableSelector).trigger('routeschanged');
     }
 
     /**
@@ -383,6 +387,14 @@ export class DungeonRouteTable extends InlineCode {
     /**
      * @private
      */
+    _renderKeyLevels(row: DungeonRouteTableRow): string {
+        return row.level_min === null || row.level_max === null ? '' :
+            formatKeyLevels([{min: row.level_min, max: row.level_max}]);
+    }
+
+    /**
+     * @private
+     */
     _getDefaultSearchColumns(): ({search: TableViewColumn['defaultSearch']} | null)[] {
         // Get a list of strings of what columns we want
         let viewColumns = this._tableView!.getColumns(this._viewMode);
@@ -497,6 +509,15 @@ export class DungeonRouteTable extends InlineCode {
                     return self._renderAuthor(data, type, row, meta);
                 },
                 'className': 'd-none ' + (self._tableView!.getName() === 'profile' ? '' : 'd-lg-table-cell')
+            },
+            key_level: {
+                'title': lang.get('js.key_level_label'),
+                'data': 'level_min',
+                'name': 'key_level',
+                'orderable': false,
+                'render': function (data: any, type: string, row: DungeonRouteTableRow, meta: object) {
+                    return self._renderKeyLevels(row);
+                }
             },
             enemy_forces: {
                 'title': lang.get('js.enemy_forces_label'),

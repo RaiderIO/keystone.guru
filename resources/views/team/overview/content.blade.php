@@ -17,7 +17,7 @@ use App\Service\Team\Dtos\TeamOverview;
         <h2 class="h4">{{ __('view_team.overview.no_season') }}</h2>
         <p class="mb-0">{{ __('view_team.overview.no_season_description') }}</p>
     </div>
-@elseif($teamOverview->teamDungeonRouteCount === 0)
+@elseif($teamOverview->getTeamDungeonRouteCount() === 0)
     <div class="team_overview_content team_overview_empty">
         <h2 class="h4">{{ __('view_team.overview.no_routes') }}</h2>
         @if($userCanAddRoute)

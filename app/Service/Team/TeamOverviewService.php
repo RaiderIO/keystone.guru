@@ -63,7 +63,7 @@ class TeamOverviewService implements TeamOverviewServiceInterface
 
         return new TeamOverview(
             $season,
-            (int)$dungeonRouteCounts->sum(),
+            $dungeonRouteCounts,
             $lineups,
             $lineup,
             $dungeons,
@@ -72,7 +72,7 @@ class TeamOverviewService implements TeamOverviewServiceInterface
             $coverage,
             $dungeonRoutes,
             $this->getProposedLevels($season, $dungeonRoutes, $dungeonCoverage),
-            $this->teamAgreedRouteRepository->getByDungeonId($team->id, $lineup?->id, $dungeon->id),
+            $this->teamAgreedRouteRepository->getByDungeonIds($team->id, $lineup?->id, $dungeons->modelKeys()),
             array_values(array_filter([
                 $choice->lineup !== null && $this->findLineup($lineups, $choice) === null ? TeamOverviewNotice::LineupGone : null,
                 $choice->dungeon !== null && $dungeon->slug !== $choice->dungeon ? TeamOverviewNotice::DungeonNotInSeason : null,
