@@ -34,9 +34,9 @@ final class CalibrateSpellDamageTest extends PublicTestCase
             $this->app->instance(WowheadServiceInterface::class, $wowheadService);
 
             // Act
-            $this->artisan('wowhead:calibratespelldamage', ['--spellId' => self::SPELL_TO_CALIBRATE])
-                ->expectsOutput('1 measured, 0 unchanged, 0 disagreed with themselves, 0 unreadable.')
-                ->expectsOutput('Run mapping:save to export the new multipliers into the seeders.')
+            $this->artisan('wowhead:calibratespelldamage', ['--spellId' => [self::SPELL_TO_CALIBRATE]])
+                ->expectsOutput('1 measured for the first time, 0 out of date and corrected, 0 unchanged, 0 not measurable and left as they were.')
+                ->expectsOutput('Run wagotools:importspelldescriptions to put the new numbers in the descriptions, then mapping:save to export both.')
                 ->assertExitCode(0);
 
             // Assert
@@ -59,9 +59,10 @@ final class CalibrateSpellDamageTest extends PublicTestCase
             $this->app->instance(WowheadServiceInterface::class, $wowheadService);
 
             // Act
-            $this->artisan('wowhead:calibratespelldamage', ['--spellId' => self::SPELL_TO_CALIBRATE])
-                ->expectsOutput('0 measured, 0 unchanged, 0 disagreed with themselves, 1 unreadable.')
-                ->doesntExpectOutput('Run mapping:save to export the new multipliers into the seeders.')
+            $this->artisan('wowhead:calibratespelldamage', ['--spellId' => [self::SPELL_TO_CALIBRATE]])
+                ->expectsOutput('0 measured for the first time, 0 out of date and corrected, 0 unchanged, 1 not measurable and left as they were.')
+                ->expectsOutput(sprintf('Not measurable: %d', self::SPELL_TO_CALIBRATE))
+                ->doesntExpectOutput('Run wagotools:importspelldescriptions to put the new numbers in the descriptions, then mapping:save to export both.')
                 ->assertExitCode(0);
 
             // Assert

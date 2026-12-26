@@ -15,6 +15,7 @@ use App\Models\Spell\SpellSchool;
 use App\Service\Traits\Curl;
 use App\Service\Wowhead\Dtos\NpcDataResult;
 use App\Service\Wowhead\Dtos\SpellDataResult;
+use App\Service\Wowhead\Exceptions\WowheadRequestRefusedException;
 use App\Service\Wowhead\Logging\WowheadServiceLoggingInterface;
 use Carbon\CarbonInterval;
 use Illuminate\Support\Str;
@@ -416,9 +417,20 @@ class WowheadService implements WowheadServiceInterface
 
     public function getSpellTooltipText(int $spellId): ?string
     {
-        $response = $this->curlGet(sprintf(self::SPELL_TOOLTIP_URL, $spellId));
+        $response = $this->curlGetResponse(sprintf(self::SPELL_TOOLTIP_URL, $spellId));
 
-        $tooltip = json_decode($response, true)['tooltip'] ?? null;
+        if ($response['body'] === false) {
+            throw new RuntimeException(sprintf('Unable to fetch the tooltip of spell %d', $spellId));
+        }
+
+        $data = json_decode($response['body'], true);
+
+        // Every regular answer is JSON, one about a spell Wowhead does not know included; a captcha page is not
+        if (in_array($response['httpCode'], [403, 429], true) || !is_array($data)) {
+            throw new WowheadRequestRefusedException(sprintf('Wowhead refused the tooltip of spell %d (HTTP %d)', $spellId, $response['httpCode']));
+        }
+
+        $tooltip = $data['tooltip'] ?? null;
 
         if (!is_string($tooltip)) {
             $this->log->getSpellTooltipTextInvalidResponse(spellId: $spellId);

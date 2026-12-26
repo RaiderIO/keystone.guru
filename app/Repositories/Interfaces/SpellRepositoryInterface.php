@@ -43,6 +43,16 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
     public function findAllByIdWithTooltipRelations(Collection $spellIds): Collection;
 
     /**
+     * The spells with a description, with only the columns that say what its damage numbers are.
+     *
+     * @param  array<int, int>|null   $spellIds only these spells
+     * @return Collection<int, Spell>
+     */
+    public function getForDamageCalibration(?array $spellIds = null): Collection;
+
+    public function updateDamageMultiplier(int $spellId, float $damageMultiplier): void;
+
+    /**
      * @return Collection<int, Spell> keyed by spell ID
      */
     public function getAllWithCharacteristic(): Collection;

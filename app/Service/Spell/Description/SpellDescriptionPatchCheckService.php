@@ -207,6 +207,8 @@ class SpellDescriptionPatchCheckService implements SpellDescriptionPatchCheckSer
             'git add database/seeders/dungeondata/spells.json database/seeders/dungeondata/spell_tuning_builds.json database/seeders/dungeondata/spell_tuning_changes.json database/data/spell_description/import_state.json',
             '```',
             '',
+            'A patch can also change the damage of spells whose data did not change. `wowhead:calibratespelldamage` checks a few spells per known multiplier and measures all of them again where one moved: paste its count of out of date spells, and the ids it could not measure, into the PR.',
+            '',
             'Paste the summary table `spell:difftuning` prints into the PR - it is the readable version of the `spells.json` diff.',
         ]);
     }

@@ -9,13 +9,13 @@ use Monolog\Level;
 /**
  * @method void calibrateStart(int $spellCount)
  * @method void calibrateEnd()
- * @method void calibrateDisagreed(int $spellId, array<int, float> $candidates)
- * @method void calibrateMisaligned(int $spellId, float $ours, float $theirs)
+ * @method void calibrateUnmeasured(int $spellId, string $outcome)
+ * @method void calibrateRefused(string $message)
  */
 #[LogEvent('calibrateStart')]
 #[LogEvent('calibrateEnd')]
-#[LogEvent('calibrateDisagreed', Level::Debug)]
-#[LogEvent('calibrateMisaligned', Level::Debug)]
+#[LogEvent('calibrateUnmeasured', Level::Debug)]
+#[LogEvent('calibrateRefused', Level::Error)]
 interface SpellDamageCalibrationServiceLoggingInterface extends EventStructuredLoggingInterface
 {
 }
