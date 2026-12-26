@@ -6,6 +6,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Service\Wowhead\Dtos\NpcDataResult;
 use App\Service\Wowhead\Dtos\SpellDataResult;
+use App\Service\Wowhead\Exceptions\WowheadRequestRefusedException;
 
 interface WowheadServiceInterface
 {
@@ -35,7 +36,9 @@ interface WowheadServiceInterface
 
     /**
      * The plain text of Wowhead's rendered tooltip for a spell - the name, its range and cast time, and
-     * the description with its numbers already worked out.
+     * the description with its numbers already worked out. Null when Wowhead has no tooltip for it.
+     *
+     * @throws WowheadRequestRefusedException when Wowhead blocks us; stop requesting
      */
     public function getSpellTooltipText(int $spellId): ?string;
 }

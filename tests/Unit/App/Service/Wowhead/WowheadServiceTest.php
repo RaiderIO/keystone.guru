@@ -6,7 +6,11 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcType;
+use App\Service\Wowhead\Exceptions\WowheadRequestRefusedException;
+use App\Service\Wowhead\Logging\WowheadServiceLoggingInterface;
 use App\Service\Wowhead\WowheadService;
+use Mockery;
+use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -193,5 +197,35 @@ final class WowheadServiceTest extends TestCase
             '    linksButton.dataset.displayId = 118999;',
             '</body></html>',
         ]);
+    }
+
+    #[Test]
+    #[DataProvider('refusedResponseProvider')]
+    public function getSpellTooltipText_givenWowheadRefusesTheRequest_throwsException(int $httpCode, string $body): void
+    {
+        // Arrange
+        /** @var MockInterface&WowheadService $wowheadService */
+        $wowheadService = Mockery::mock(WowheadService::class, [$this->createStub(WowheadServiceLoggingInterface::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $wowheadService->shouldReceive('curlGetResponse')->once()->andReturn(['body' => $body, 'httpCode' => $httpCode]);
+
+        // Assert
+        $this->expectException(WowheadRequestRefusedException::class);
+
+        // Act
+        $wowheadService->getSpellTooltipText(1300044);
+    }
+
+    /**
+     * @return array<string, array{0: int, 1: string}>
+     */
+    public static function refusedResponseProvider(): array
+    {
+        return [
+            'forbidden'    => [403, '{"error":"Forbidden"}'],
+            'rate limited' => [429, '{"error":"Too many requests"}'],
+            'captcha page' => [200, '<html><body>Are you a human?</body></html>'],
+        ];
     }
 }

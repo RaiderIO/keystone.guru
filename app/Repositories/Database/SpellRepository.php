@@ -49,6 +49,20 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
             ->keyBy('id');
     }
 
+    public function getForDamageCalibration(?array $spellIds = null): Collection
+    {
+        return Spell::query()
+            ->whereNotNull('description_format')
+            ->when($spellIds !== null, static fn(Builder $query) => $query->whereKey($spellIds))
+            ->orderBy('id')
+            ->get(['id', 'description_format', 'description_values', 'damage_multiplier']);
+    }
+
+    public function updateDamageMultiplier(int $spellId, float $damageMultiplier): void
+    {
+        Spell::query()->whereKey($spellId)->update(['damage_multiplier' => $damageMultiplier]);
+    }
+
     /**
      * The effects come along because {@see CharacteristicEvidenceRule} judges every one of these spells on
      * them, and the extraction pipeline holds this catalog for the whole run.

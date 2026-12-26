@@ -13,8 +13,8 @@ class CalibrateSpellDamage extends Command
      * @var string
      */
     protected $signature = 'wowhead:calibratespelldamage
-                            {--force : Remeasure spells that already have a multiplier}
-                            {--spellId= : Measure a single spell}';
+                            {--force : Measure every spell again, instead of a few per known multiplier}
+                            {--spellId=* : Measure only these spells}';
 
     /**
      * The console command description.
@@ -25,7 +25,7 @@ class CalibrateSpellDamage extends Command
 
     public function handle(SpellDamageCalibrationServiceInterface $spellDamageCalibrationService): int
     {
-        $spellId = $this->option('spellId') === null ? null : (int)$this->option('spellId');
+        $spellIds = array_map(intval(...), (array)$this->option('spellId'));
 
         $this->info('Measuring spell damage multipliers.');
         $this->comment('This reads one page per spell, so it takes a while - run it by hand after a patch, never on a schedule.');
@@ -34,9 +34,10 @@ class CalibrateSpellDamage extends Command
 
         $result = $spellDamageCalibrationService->calibrate(
             (bool)$this->option('force'),
-            $spellId,
+            $spellIds === [] ? null : $spellIds,
             function (int $handled, int $total) use (&$progressBar): void {
                 $progressBar ??= $this->output->createProgressBar($total);
+                $progressBar->setMaxSteps($total);
                 $progressBar->setProgress($handled);
             },
         );
@@ -45,17 +46,27 @@ class CalibrateSpellDamage extends Command
         $this->newLine();
 
         $this->info(sprintf(
-            '%d measured, %d unchanged, %d disagreed with themselves, %d unreadable.',
-            $result['measured'],
-            $result['unchanged'],
-            $result['disagreed'],
-            $result['unreadable'],
+            '%d measured for the first time, %d out of date and corrected, %d unchanged, %d not measurable and left as they were.',
+            $result->measured,
+            $result->corrected,
+            $result->unchanged,
+            count($result->unmeasured),
         ));
 
-        if ($result['measured'] > 0) {
-            $this->comment('Run mapping:save to export the new multipliers into the seeders.');
+        if ($result->unmeasured !== []) {
+            $this->warn(sprintf('Not measurable: %s', implode(', ', $result->unmeasured)));
         }
 
-        return 0;
+        if ($result->measured + $result->corrected > 0) {
+            $this->comment('Run wagotools:importspelldescriptions to put the new numbers in the descriptions, then mapping:save to export both.');
+        }
+
+        if ($result->refused) {
+            $this->error('Wowhead refused a request, so this stopped early. What was measured is stored; run it again later.');
+
+            return self::FAILURE;
+        }
+
+        return self::SUCCESS;
     }
 }

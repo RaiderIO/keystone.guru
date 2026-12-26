@@ -32384,7 +32384,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "232,956",
                 "spellId": 268851,
                 "coefficient": 24,
                 "effectIndex": 0
@@ -32398,7 +32398,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "5,242",
+                "text": "218,210",
                 "spellId": 263257,
                 "coefficient": 22.5,
                 "effectIndex": 0
@@ -32456,7 +32456,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "3,495",
+                "text": "145,474",
                 "spellId": 263318,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -32492,7 +32492,7 @@
             },
             {
                 "kind": "damage",
-                "text": "6,990",
+                "text": "290,947",
                 "spellId": 263374,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -32516,7 +32516,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "6,990",
+                "text": "290,948",
                 "spellId": 263425,
                 "coefficient": 26.98263168335,
                 "effectIndex": 0
@@ -32530,7 +32530,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "5,243",
+                "text": "218,211",
                 "spellId": 263573,
                 "coefficient": 22.5,
                 "effectIndex": 0
@@ -32675,7 +32675,7 @@
             },
             {
                 "kind": "damage",
-                "text": "3,495",
+                "text": "145,474",
                 "spellId": 263914,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -33205,7 +33205,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "1,886",
+                "text": "78,506",
                 "spellId": 264587,
                 "coefficient": 8.09479045868,
                 "effectIndex": 0
@@ -33377,7 +33377,7 @@
             },
             {
                 "kind": "damage",
-                "text": "1,398",
+                "text": "58,189",
                 "spellId": 264763,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -33943,7 +33943,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "45,761",
+                "text": "87,284",
                 "spellId": 1312104,
                 "coefficient": 9,
                 "effectIndex": 0
@@ -33958,7 +33958,7 @@
             },
             {
                 "kind": "damage",
-                "text": "40,676",
+                "text": "77,586",
                 "spellId": 265773,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -33972,7 +33972,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "3,495",
+                "text": "145,474",
                 "spellId": 265781,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -34069,7 +34069,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "330,493",
+                "text": "630,386",
                 "spellId": 265910,
                 "coefficient": 65,
                 "effectIndex": 0
@@ -34122,7 +34122,7 @@
             },
             {
                 "kind": "damage",
-                "text": "3,763",
+                "text": "156,627",
                 "spellId": 265966,
                 "coefficient": 16.14999961853,
                 "effectIndex": 1
@@ -34147,7 +34147,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "2,330",
+                "text": "96,983",
                 "spellId": 265974,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -34267,7 +34267,7 @@
             },
             {
                 "kind": "damage",
-                "text": "177,958",
+                "text": "339,438",
                 "spellId": 266206,
                 "coefficient": 35,
                 "effectIndex": 1
@@ -34278,7 +34278,7 @@
             },
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 266191,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -34321,7 +34321,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "81,352",
+                "text": "155,172",
                 "spellId": 266231,
                 "coefficient": 16,
                 "effectIndex": 1
@@ -34332,7 +34332,7 @@
             },
             {
                 "kind": "damage",
-                "text": "35,592",
+                "text": "67,888",
                 "spellId": 266231,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -34350,7 +34350,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "381,338",
+                "text": "727,368",
                 "spellId": 266237,
                 "coefficient": 75,
                 "effectIndex": 0
@@ -34381,7 +34381,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "3,961",
+                "text": "164,870",
                 "spellId": 266512,
                 "coefficient": 17,
                 "effectIndex": 0
@@ -34468,7 +34468,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "872,842",
                 "spellId": 1310761,
                 "coefficient": 90,
                 "effectIndex": 0
@@ -34482,7 +34482,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "2,796",
+                "text": "116,379",
                 "spellId": 267027,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -34493,7 +34493,7 @@
             },
             {
                 "kind": "damage",
-                "text": "699",
+                "text": "29,095",
                 "spellId": 267027,
                 "coefficient": 3,
                 "effectIndex": 1
@@ -34596,7 +34596,7 @@
             },
             {
                 "kind": "damage",
-                "text": "2,796",
+                "text": "116,379",
                 "spellId": 267273,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -34735,7 +34735,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "872,842",
                 "spellId": 1310761,
                 "coefficient": 90,
                 "effectIndex": 0
@@ -34765,7 +34765,7 @@
             },
             {
                 "kind": "damage",
-                "text": "61,014",
+                "text": "116,379",
                 "spellId": 267618,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -34787,7 +34787,7 @@
             },
             {
                 "kind": "damage",
-                "text": "76,268",
+                "text": "145,474",
                 "spellId": 267639,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -35066,7 +35066,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "5,825",
+                "text": "242,456",
                 "spellId": 268013,
                 "coefficient": 25,
                 "effectIndex": 0
@@ -35077,7 +35077,7 @@
             },
             {
                 "kind": "damage",
-                "text": "1,864",
+                "text": "77,586",
                 "spellId": 268013,
                 "coefficient": 8,
                 "effectIndex": 1
@@ -35170,7 +35170,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "2,515",
+                "text": "104,674",
                 "spellId": 268061,
                 "coefficient": 10.79305362701,
                 "effectIndex": 0
@@ -36048,7 +36048,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "206,687",
+                "text": "394,238",
                 "spellId": 268936,
                 "coefficient": 40.65040588379,
                 "effectIndex": 0
@@ -36252,7 +36252,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "54,601",
+                "text": "67,888",
                 "spellId": 1303039,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -36263,7 +36263,7 @@
             },
             {
                 "kind": "damage",
-                "text": "31,201",
+                "text": "38,793",
                 "spellId": 1303039,
                 "coefficient": 4,
                 "effectIndex": 1
@@ -36274,7 +36274,7 @@
             },
             {
                 "kind": "damage",
-                "text": "117,002",
+                "text": "145,474",
                 "spellId": 269230,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -36288,7 +36288,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "35,592",
+                "text": "67,888",
                 "spellId": 1303039,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -36299,7 +36299,7 @@
             },
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 1303039,
                 "coefficient": 4,
                 "effectIndex": 1
@@ -36310,7 +36310,7 @@
             },
             {
                 "kind": "damage",
-                "text": "76,269",
+                "text": "145,474",
                 "spellId": 269230,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -36324,7 +36324,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "54,601",
+                "text": "67,888",
                 "spellId": 1303039,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -36335,7 +36335,7 @@
             },
             {
                 "kind": "damage",
-                "text": "31,201",
+                "text": "38,793",
                 "spellId": 1303039,
                 "coefficient": 4,
                 "effectIndex": 1
@@ -36346,7 +36346,7 @@
             },
             {
                 "kind": "damage",
-                "text": "117,002",
+                "text": "145,474",
                 "spellId": 269230,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -36641,7 +36641,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "193,965",
                 "spellId": 269932,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -36655,7 +36655,7 @@
         "description_values": [
             {
                 "kind": "healing",
-                "text": "4,594",
+                "text": "122,671",
                 "spellId": 269935,
                 "coefficient": 24.52966499329,
                 "effectIndex": 0
@@ -36701,7 +36701,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "2,796",
+                "text": "116,379",
                 "spellId": 269972,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -36712,7 +36712,7 @@
             },
             {
                 "kind": "damage",
-                "text": "932",
+                "text": "38,793",
                 "spellId": 269972,
                 "coefficient": 4,
                 "effectIndex": 1
@@ -36809,7 +36809,7 @@
             },
             {
                 "kind": "damage",
-                "text": "25,423",
+                "text": "48,491",
                 "spellId": 270084,
                 "coefficient": 5,
                 "effectIndex": 0
@@ -36927,7 +36927,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "91,521",
+                "text": "174,568",
                 "spellId": 270293,
                 "coefficient": 18,
                 "effectIndex": 0
@@ -36938,7 +36938,7 @@
             },
             {
                 "kind": "damage",
-                "text": "76,268",
+                "text": "145,473",
                 "spellId": 270292,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -36952,7 +36952,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "206,687",
+                "text": "394,238",
                 "spellId": 270485,
                 "coefficient": 40.65040588379,
                 "effectIndex": 0
@@ -37046,7 +37046,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "46,801",
+                "text": "58,190",
                 "spellId": 270499,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -37082,7 +37082,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "35,592",
+                "text": "67,888",
                 "spellId": 1303039,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -37093,7 +37093,7 @@
             },
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 1303039,
                 "coefficient": 4,
                 "effectIndex": 1
@@ -37104,7 +37104,7 @@
             },
             {
                 "kind": "damage",
-                "text": "76,269",
+                "text": "145,474",
                 "spellId": 269230,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -37189,7 +37189,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "203,380",
+                "text": "387,930",
                 "spellId": 270514,
                 "coefficient": 40,
                 "effectIndex": 1
@@ -37390,7 +37390,7 @@
             },
             {
                 "kind": "damage",
-                "text": "86,437",
+                "text": "164,870",
                 "spellId": 270928,
                 "coefficient": 17,
                 "effectIndex": 0
@@ -37438,7 +37438,7 @@
             },
             {
                 "kind": "damage",
-                "text": "54,601",
+                "text": "67,888",
                 "spellId": 270931,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -37629,7 +37629,7 @@
             },
             {
                 "kind": "damage",
-                "text": "40,676",
+                "text": "77,586",
                 "spellId": 271562,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -37665,7 +37665,7 @@
             },
             {
                 "kind": "damage",
-                "text": "78,001",
+                "text": "96,982",
                 "spellId": 271564,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -38095,7 +38095,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "17,474",
+                "text": "727,368",
                 "spellId": 272654,
                 "coefficient": 75,
                 "effectIndex": 0
@@ -38109,7 +38109,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "6,990",
+                "text": "290,947",
                 "spellId": 272655,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -38166,7 +38166,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "500",
+                "text": "26,169",
                 "spellId": 272658,
                 "coefficient": 2.69826364517,
                 "effectIndex": 0
@@ -59005,7 +59005,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "61,014",
+                "text": "116,379",
                 "spellId": 371984,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -59023,7 +59023,7 @@
             },
             {
                 "kind": "damage",
-                "text": "127,113",
+                "text": "242,456",
                 "spellId": 372794,
                 "coefficient": 25,
                 "effectIndex": 0
@@ -59038,7 +59038,7 @@
             },
             {
                 "kind": "damage",
-                "text": "12,711",
+                "text": "24,246",
                 "spellId": 1309705,
                 "coefficient": 2.5,
                 "effectIndex": 0
@@ -59052,7 +59052,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "203,380",
+                "text": "387,930",
                 "spellId": 372088,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -59063,7 +59063,7 @@
             },
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 372796,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -59114,14 +59114,14 @@
             },
             {
                 "kind": "damage",
-                "text": "152,535",
+                "text": "290,948",
                 "spellId": 372811,
                 "coefficient": 30,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "152,535",
+                "text": "290,948",
                 "spellId": 372811,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -59136,7 +59136,7 @@
             },
             {
                 "kind": "damage",
-                "text": "305,070",
+                "text": "581,895",
                 "spellId": 372819,
                 "coefficient": 60,
                 "effectIndex": 0
@@ -59746,7 +59746,7 @@
             },
             {
                 "kind": "damage",
-                "text": "254,225",
+                "text": "484,912",
                 "spellId": 372696,
                 "coefficient": 50,
                 "effectIndex": 0
@@ -59764,7 +59764,7 @@
             },
             {
                 "kind": "damage",
-                "text": "81,352",
+                "text": "155,172",
                 "spellId": 372697,
                 "coefficient": 16,
                 "effectIndex": 1
@@ -59847,14 +59847,14 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "279,648",
+                "text": "533,403",
                 "spellId": 372730,
                 "coefficient": 55,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "76,268",
+                "text": "145,474",
                 "spellId": 1305213,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -59872,7 +59872,7 @@
             },
             {
                 "kind": "damage",
-                "text": "71,183",
+                "text": "135,775",
                 "spellId": 372735,
                 "coefficient": 14,
                 "effectIndex": 0
@@ -59992,7 +59992,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "406,760",
+                "text": "775,859",
                 "spellId": 372808,
                 "coefficient": 80,
                 "effectIndex": 0
@@ -60090,7 +60090,7 @@
             },
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 372820,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -60127,7 +60127,7 @@
             },
             {
                 "kind": "damage",
-                "text": "21,609",
+                "text": "41,218",
                 "spellId": 397077,
                 "coefficient": 4.25,
                 "effectIndex": 0
@@ -60138,7 +60138,7 @@
             },
             {
                 "kind": "damage",
-                "text": "35,591",
+                "text": "67,888",
                 "spellId": 383925,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -60194,7 +60194,7 @@
             },
             {
                 "kind": "damage",
-                "text": "7,627",
+                "text": "14,547",
                 "spellId": 372860,
                 "coefficient": 1.5,
                 "effectIndex": 0
@@ -60212,7 +60212,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "76,268",
+                "text": "145,474",
                 "spellId": 1309540,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -60321,7 +60321,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "484,912",
                 "spellId": 373087,
                 "coefficient": 50,
                 "effectIndex": 0
@@ -60599,7 +60599,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "484,912",
                 "spellId": 373614,
                 "coefficient": 50,
                 "effectIndex": 0
@@ -60623,7 +60623,7 @@
             },
             {
                 "kind": "damage",
-                "text": "23,897",
+                "text": "45,582",
                 "spellId": 373688,
                 "coefficient": 4.69999980927,
                 "effectIndex": 0
@@ -60675,7 +60675,7 @@
             },
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 373692,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -60686,7 +60686,7 @@
             },
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 373692,
                 "coefficient": 4,
                 "effectIndex": 1
@@ -60708,7 +60708,7 @@
             },
             {
                 "kind": "damage",
-                "text": "27,456",
+                "text": "52,370",
                 "spellId": 373693,
                 "coefficient": 5.40000009537,
                 "effectIndex": 0
@@ -60723,7 +60723,7 @@
             },
             {
                 "kind": "damage",
-                "text": "36,608",
+                "text": "69,827",
                 "spellId": 1305923,
                 "coefficient": 7.19999980927,
                 "effectIndex": 0
@@ -61202,7 +61202,7 @@
             },
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 373973,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -61217,7 +61217,7 @@
             },
             {
                 "kind": "damage",
-                "text": "152,535",
+                "text": "290,947",
                 "spellId": 373977,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -65030,14 +65030,14 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "387,930",
                 "spellId": 381514,
                 "coefficient": 40,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "193,965",
                 "spellId": 381513,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -65114,7 +65114,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 381516,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -65136,7 +65136,7 @@
             },
             {
                 "kind": "damage",
-                "text": "5,085",
+                "text": "9,698",
                 "spellId": 381518,
                 "coefficient": 1,
                 "effectIndex": 0
@@ -65180,7 +65180,7 @@
             },
             {
                 "kind": "damage",
-                "text": "152,535",
+                "text": "290,947",
                 "spellId": 381526,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -65267,7 +65267,7 @@
             },
             {
                 "kind": "damage",
-                "text": "35,100",
+                "text": "43,642",
                 "spellId": 381862,
                 "coefficient": 4.5,
                 "effectIndex": 0
@@ -65282,7 +65282,7 @@
             },
             {
                 "kind": "damage",
-                "text": "35,100",
+                "text": "43,642",
                 "spellId": 381864,
                 "coefficient": 4.5,
                 "effectIndex": 1
@@ -66748,7 +66748,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "61,014",
+                "text": "116,379",
                 "spellId": 384194,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -67427,7 +67427,7 @@
             },
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 384773,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -67924,7 +67924,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "93,601",
+                "text": "116,379",
                 "spellId": 385310,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -67942,7 +67942,7 @@
             },
             {
                 "kind": "damage",
-                "text": "78,001",
+                "text": "96,982",
                 "spellId": 385311,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -67971,14 +67971,14 @@
             },
             {
                 "kind": "damage",
-                "text": "30,507",
+                "text": "58,189",
                 "spellId": 385316,
                 "coefficient": 6,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 385314,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -68232,14 +68232,14 @@
             },
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 385567,
                 "coefficient": 10,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "127,113",
+                "text": "242,456",
                 "spellId": 1305865,
                 "coefficient": 25,
                 "effectIndex": 0
@@ -71679,7 +71679,7 @@
         "description_values": [
             {
                 "kind": "healing",
-                "text": "26,218",
+                "text": "50,009",
                 "spellId": 391050,
                 "coefficient": 10,
                 "effectIndex": 1
@@ -71896,7 +71896,7 @@
             },
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 391724,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -71940,7 +71940,7 @@
             },
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 391727,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -72066,14 +72066,14 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "305,070",
+                "text": "581,895",
                 "spellId": 392394,
                 "coefficient": 60,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,983",
                 "spellId": 395292,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -72084,7 +72084,7 @@
             },
             {
                 "kind": "damage",
-                "text": "40,676",
+                "text": "77,586",
                 "spellId": 395292,
                 "coefficient": 8,
                 "effectIndex": 1
@@ -72102,14 +72102,14 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "305,070",
+                "text": "581,895",
                 "spellId": 392395,
                 "coefficient": 60,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "76,268",
+                "text": "145,474",
                 "spellId": 395303,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -72131,7 +72131,7 @@
             },
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 392399,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -72171,7 +72171,7 @@
             },
             {
                 "kind": "damage",
-                "text": "22,880",
+                "text": "43,642",
                 "spellId": 392406,
                 "coefficient": 4.5,
                 "effectIndex": 0
@@ -72245,7 +72245,7 @@
             },
             {
                 "kind": "damage",
-                "text": "55,930",
+                "text": "106,681",
                 "spellId": 392454,
                 "coefficient": 11,
                 "effectIndex": 1
@@ -72325,7 +72325,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "48,491",
                 "spellId": 392570,
                 "coefficient": 5,
                 "effectIndex": 0
@@ -72373,7 +72373,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "203,381",
+                "text": "387,930",
                 "spellId": 392576,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -72391,7 +72391,7 @@
             },
             {
                 "kind": "damage",
-                "text": "16,525",
+                "text": "31,519",
                 "spellId": 392641,
                 "coefficient": 3.25,
                 "effectIndex": 0
@@ -72486,7 +72486,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "55,930",
+                "text": "106,681",
                 "spellId": 392924,
                 "coefficient": 11,
                 "effectIndex": 0
@@ -72497,7 +72497,7 @@
             },
             {
                 "kind": "damage",
-                "text": "15,254",
+                "text": "29,095",
                 "spellId": 392924,
                 "coefficient": 3,
                 "effectIndex": 1
@@ -72716,14 +72716,14 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "468,006",
+                "text": "581,895",
                 "spellId": 392394,
                 "coefficient": 60,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "78,001",
+                "text": "96,983",
                 "spellId": 395292,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -72734,7 +72734,7 @@
             },
             {
                 "kind": "damage",
-                "text": "62,401",
+                "text": "77,586",
                 "spellId": 395292,
                 "coefficient": 8,
                 "effectIndex": 1
@@ -72752,14 +72752,14 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "468,006",
+                "text": "581,895",
                 "spellId": 392395,
                 "coefficient": 60,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "117,002",
+                "text": "145,474",
                 "spellId": 395303,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -73069,7 +73069,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "63,556",
+                "text": "121,228",
                 "spellId": 396044,
                 "coefficient": 12.5,
                 "effectIndex": 0
@@ -101747,7 +101747,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "279,648",
+                "text": "533,403",
                 "spellId": 473898,
                 "coefficient": 55,
                 "effectIndex": 0
@@ -101936,7 +101936,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "76,268",
+                "text": "145,474",
                 "spellId": 474197,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -101966,7 +101966,7 @@
             },
             {
                 "kind": "damage",
-                "text": "55,930",
+                "text": "106,681",
                 "spellId": 474234,
                 "coefficient": 11,
                 "effectIndex": 0
@@ -101984,7 +101984,7 @@
             },
             {
                 "kind": "damage",
-                "text": "55,930",
+                "text": "106,681",
                 "spellId": 474234,
                 "coefficient": 11,
                 "effectIndex": 0
@@ -102004,7 +102004,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "234,003",
+                "text": "290,947",
                 "spellId": 1223906,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -102109,7 +102109,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "81,352",
+                "text": "155,172",
                 "spellId": 474375,
                 "coefficient": 16,
                 "effectIndex": 0
@@ -102191,7 +102191,7 @@
             },
             {
                 "kind": "damage",
-                "text": "61,014",
+                "text": "116,379",
                 "spellId": 474457,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -102209,7 +102209,7 @@
             },
             {
                 "kind": "damage",
-                "text": "61,014",
+                "text": "116,379",
                 "spellId": 474457,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -102231,7 +102231,7 @@
             },
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 474483,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -102253,7 +102253,7 @@
             },
             {
                 "kind": "damage",
-                "text": "31,201",
+                "text": "38,793",
                 "spellId": 474483,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -102289,7 +102289,7 @@
             },
             {
                 "kind": "damage",
-                "text": "457,605",
+                "text": "872,842",
                 "spellId": 474515,
                 "coefficient": 90,
                 "effectIndex": 1
@@ -102325,7 +102325,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "312,004",
+                "text": "387,930",
                 "spellId": 474740,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -102336,7 +102336,7 @@
             },
             {
                 "kind": "damage",
-                "text": "702,009",
+                "text": "872,842",
                 "spellId": 474740,
                 "coefficient": 90,
                 "effectIndex": 2
@@ -102350,7 +102350,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "312,004",
+                "text": "387,930",
                 "spellId": 474740,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -102361,7 +102361,7 @@
             },
             {
                 "kind": "damage",
-                "text": "702,009",
+                "text": "872,842",
                 "spellId": 474740,
                 "coefficient": 90,
                 "effectIndex": 2
@@ -102390,7 +102390,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "312,004",
+                "text": "387,930",
                 "spellId": 474740,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -102401,7 +102401,7 @@
             },
             {
                 "kind": "damage",
-                "text": "702,009",
+                "text": "872,842",
                 "spellId": 474740,
                 "coefficient": 90,
                 "effectIndex": 2
@@ -102415,7 +102415,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "312,004",
+                "text": "387,930",
                 "spellId": 474768,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -102429,7 +102429,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "312,004",
+                "text": "387,930",
                 "spellId": 474768,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -102806,7 +102806,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "116,379",
                 "spellId": 1214355,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -102824,7 +102824,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "116,379",
                 "spellId": 1214355,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -102842,7 +102842,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "116,379",
                 "spellId": 1214355,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -102973,7 +102973,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "174,568",
                 "spellId": 1214663,
                 "coefficient": 18,
                 "effectIndex": 0
@@ -102987,7 +102987,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "312,004",
+                "text": "387,930",
                 "spellId": 474060,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -103023,7 +103023,7 @@
             },
             {
                 "kind": "damage",
-                "text": "2,542",
+                "text": "4,849",
                 "spellId": 1214650,
                 "coefficient": 0.5,
                 "effectIndex": 0
@@ -103037,7 +103037,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "174,568",
                 "spellId": 1214663,
                 "coefficient": 18,
                 "effectIndex": 0
@@ -103240,7 +103240,7 @@
             },
             {
                 "kind": "damage",
-                "text": "39,001",
+                "text": "48,491",
                 "spellId": 1214959,
                 "coefficient": 5,
                 "effectIndex": 0
@@ -103254,7 +103254,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "193,965",
                 "spellId": 1216538,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -103937,7 +103937,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "31,200",
+                "text": "38,793",
                 "spellId": 1216300,
                 "coefficient": 4,
                 "effectIndex": 1
@@ -103948,7 +103948,7 @@
             },
             {
                 "kind": "damage",
-                "text": "124,800",
+                "text": "155,172",
                 "spellId": 1216300,
                 "coefficient": 16,
                 "effectIndex": 2
@@ -104184,7 +104184,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "193,965",
                 "spellId": 1216590,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -104210,7 +104210,7 @@
             },
             {
                 "kind": "damage",
-                "text": "101,690",
+                "text": "193,965",
                 "spellId": 1216590,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -104554,7 +104554,7 @@
             },
             {
                 "kind": "damage",
-                "text": "10,169",
+                "text": "19,396",
                 "spellId": 1216945,
                 "coefficient": 2,
                 "effectIndex": 0
@@ -104568,7 +104568,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 1216955,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -104582,7 +104582,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "8,732",
+                "text": "10,857",
                 "spellId": 197640,
                 "coefficient": 1.11951172352,
                 "effectIndex": 0
@@ -104728,7 +104728,7 @@
             },
             {
                 "kind": "damage",
-                "text": "46,801",
+                "text": "58,189",
                 "spellId": 1217099,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -104746,7 +104746,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "116,379",
                 "spellId": 1214355,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -105073,7 +105073,7 @@
             },
             {
                 "kind": "damage",
-                "text": "7,627",
+                "text": "14,547",
                 "spellId": 1217384,
                 "coefficient": 1.5,
                 "effectIndex": 0
@@ -105196,7 +105196,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "43,218",
+                "text": "82,435",
                 "spellId": 1217633,
                 "coefficient": 8.5,
                 "effectIndex": 0
@@ -105207,7 +105207,7 @@
             },
             {
                 "kind": "damage",
-                "text": "45,760",
+                "text": "87,284",
                 "spellId": 1217633,
                 "coefficient": 9,
                 "effectIndex": 1
@@ -105339,7 +105339,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 1217881,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -105363,7 +105363,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "581,895",
                 "spellId": 1294789,
                 "coefficient": 50,
                 "effectIndex": 0
@@ -105502,7 +105502,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "203,380",
+                "text": "387,930",
                 "spellId": 474740,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -105513,7 +105513,7 @@
             },
             {
                 "kind": "damage",
-                "text": "457,605",
+                "text": "872,842",
                 "spellId": 474740,
                 "coefficient": 90,
                 "effectIndex": 2
@@ -105742,7 +105742,7 @@
             },
             {
                 "kind": "damage",
-                "text": "46,801",
+                "text": "58,189",
                 "spellId": 1217099,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -106240,7 +106240,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "93,601",
+                "text": "116,379",
                 "spellId": 1222103,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -106251,7 +106251,7 @@
             },
             {
                 "kind": "damage",
-                "text": "23,400",
+                "text": "29,095",
                 "spellId": 1222103,
                 "coefficient": 3,
                 "effectIndex": 2
@@ -106269,7 +106269,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "93,601",
+                "text": "116,379",
                 "spellId": 1222103,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -106280,7 +106280,7 @@
             },
             {
                 "kind": "damage",
-                "text": "23,400",
+                "text": "29,095",
                 "spellId": 1222103,
                 "coefficient": 3,
                 "effectIndex": 2
@@ -106402,7 +106402,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "312,004",
+                "text": "387,930",
                 "spellId": 474740,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -106413,7 +106413,7 @@
             },
             {
                 "kind": "damage",
-                "text": "702,009",
+                "text": "872,842",
                 "spellId": 474740,
                 "coefficient": 90,
                 "effectIndex": 2
@@ -106427,7 +106427,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "127,113",
+                "text": "242,456",
                 "spellId": 1222642,
                 "coefficient": 25,
                 "effectIndex": 0
@@ -106438,7 +106438,7 @@
             },
             {
                 "kind": "damage",
-                "text": "27,965",
+                "text": "53,340",
                 "spellId": 1222642,
                 "coefficient": 5.5,
                 "effectIndex": 1
@@ -106464,7 +106464,7 @@
             },
             {
                 "kind": "damage",
-                "text": "14,040",
+                "text": "17,457",
                 "spellId": 1222692,
                 "coefficient": 1.79999995232,
                 "effectIndex": 0
@@ -106486,7 +106486,7 @@
             },
             {
                 "kind": "damage",
-                "text": "9,152",
+                "text": "17,457",
                 "spellId": 1222692,
                 "coefficient": 1.79999995232,
                 "effectIndex": 0
@@ -106500,7 +106500,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "203,380",
+                "text": "387,930",
                 "spellId": 1222724,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -106514,7 +106514,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "203,380",
+                "text": "387,930",
                 "spellId": 1222724,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -106528,7 +106528,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "234,003",
+                "text": "290,947",
                 "spellId": 1222755,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -106542,7 +106542,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "228,803",
+                "text": "436,421",
                 "spellId": 1223939,
                 "coefficient": 45,
                 "effectIndex": 0
@@ -106639,7 +106639,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 1223204,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -106751,7 +106751,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "152,535",
+                "text": "290,947",
                 "spellId": 1223906,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -106771,7 +106771,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "351,005",
+                "text": "436,421",
                 "spellId": 1223939,
                 "coefficient": 45,
                 "effectIndex": 0
@@ -107206,14 +107206,14 @@
             },
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 1300351,
                 "coefficient": 4,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "101,689",
+                "text": "193,965",
                 "spellId": 1226031,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -107228,7 +107228,7 @@
             },
             {
                 "kind": "damage",
-                "text": "30,507",
+                "text": "58,190",
                 "spellId": 1226031,
                 "coefficient": 6,
                 "effectIndex": 1
@@ -107544,7 +107544,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "93,600",
+                "text": "116,379",
                 "spellId": 1300372,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -107559,7 +107559,7 @@
             },
             {
                 "kind": "damage",
-                "text": "11,700",
+                "text": "14,547",
                 "spellId": 1300372,
                 "coefficient": 1.5,
                 "effectIndex": 1
@@ -107573,7 +107573,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "152,535",
+                "text": "290,947",
                 "spellId": 1222755,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -107718,7 +107718,7 @@
             },
             {
                 "kind": "damage",
-                "text": "62,401",
+                "text": "77,586",
                 "spellId": 1228126,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -107758,7 +107758,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "30,507",
+                "text": "58,190",
                 "spellId": 1228198,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -107773,7 +107773,7 @@
             },
             {
                 "kind": "damage",
-                "text": "55,930",
+                "text": "106,681",
                 "spellId": 1228198,
                 "coefficient": 11,
                 "effectIndex": 1
@@ -107838,7 +107838,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "152,535",
+                "text": "290,947",
                 "spellId": 1230298,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -107964,7 +107964,7 @@
             },
             {
                 "kind": "damage",
-                "text": "30,507",
+                "text": "58,189",
                 "spellId": 1231353,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -107993,7 +107993,7 @@
             },
             {
                 "kind": "damage",
-                "text": "46,801",
+                "text": "58,189",
                 "spellId": 1231353,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -108178,7 +108178,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "117,002",
+                "text": "145,474",
                 "spellId": 1233535,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -108200,7 +108200,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "254,225",
+                "text": "484,912",
                 "spellId": 1234021,
                 "coefficient": 50,
                 "effectIndex": 1
@@ -108218,7 +108218,7 @@
             },
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 1234734,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -108243,7 +108243,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "86,437",
+                "text": "164,870",
                 "spellId": 1234681,
                 "coefficient": 17,
                 "effectIndex": 0
@@ -108258,7 +108258,7 @@
             },
             {
                 "kind": "damage",
-                "text": "15,254",
+                "text": "29,095",
                 "spellId": 1234681,
                 "coefficient": 3,
                 "effectIndex": 1
@@ -108276,7 +108276,7 @@
             },
             {
                 "kind": "damage",
-                "text": "78,001",
+                "text": "96,982",
                 "spellId": 1234734,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -108290,14 +108290,14 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "101,690",
+                "text": "193,965",
                 "spellId": 1234773,
                 "coefficient": 20,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "254,225",
+                "text": "484,912",
                 "spellId": 1234753,
                 "coefficient": 50,
                 "effectIndex": 0
@@ -108340,7 +108340,7 @@
             },
             {
                 "kind": "damage",
-                "text": "62,401",
+                "text": "77,586",
                 "spellId": 1234802,
                 "coefficient": 8,
                 "effectIndex": 2
@@ -108358,7 +108358,7 @@
             },
             {
                 "kind": "damage",
-                "text": "78,001",
+                "text": "96,982",
                 "spellId": 1234833,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -108376,7 +108376,7 @@
             },
             {
                 "kind": "damage",
-                "text": "10,169",
+                "text": "19,396",
                 "spellId": 1234846,
                 "coefficient": 2,
                 "effectIndex": 0
@@ -108394,7 +108394,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "86,437",
+                "text": "164,870",
                 "spellId": 1235546,
                 "coefficient": 17,
                 "effectIndex": 0
@@ -108416,7 +108416,7 @@
             },
             {
                 "kind": "damage",
-                "text": "70,201",
+                "text": "87,284",
                 "spellId": 1250695,
                 "coefficient": 9,
                 "effectIndex": 0
@@ -108434,7 +108434,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "312,004",
+                "text": "387,930",
                 "spellId": 1234917,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -108533,7 +108533,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "132,602",
+                "text": "164,870",
                 "spellId": 1235125,
                 "coefficient": 17,
                 "effectIndex": 0
@@ -108548,7 +108548,7 @@
             },
             {
                 "kind": "damage",
-                "text": "23,400",
+                "text": "29,095",
                 "spellId": 1235125,
                 "coefficient": 3,
                 "effectIndex": 1
@@ -108562,7 +108562,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "254,225",
+                "text": "484,912",
                 "spellId": 1235129,
                 "coefficient": 50,
                 "effectIndex": 1
@@ -108678,7 +108678,7 @@
             },
             {
                 "kind": "damage",
-                "text": "15,600",
+                "text": "19,396",
                 "spellId": 1235405,
                 "coefficient": 2,
                 "effectIndex": 0
@@ -108696,7 +108696,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "132,602",
+                "text": "164,870",
                 "spellId": 1235546,
                 "coefficient": 17,
                 "effectIndex": 0
@@ -108714,7 +108714,7 @@
             },
             {
                 "kind": "damage",
-                "text": "54,601",
+                "text": "67,888",
                 "spellId": 1235549,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -108736,7 +108736,7 @@
             },
             {
                 "kind": "damage",
-                "text": "35,592",
+                "text": "67,888",
                 "spellId": 1235549,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -108780,7 +108780,7 @@
             },
             {
                 "kind": "damage",
-                "text": "62,401",
+                "text": "77,586",
                 "spellId": 1235574,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -108798,7 +108798,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "61,014",
+                "text": "116,379",
                 "spellId": 1235616,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -108899,7 +108899,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 1235642,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -108910,7 +108910,7 @@
             },
             {
                 "kind": "damage",
-                "text": "40,676",
+                "text": "77,586",
                 "spellId": 1235865,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -108932,7 +108932,7 @@
             },
             {
                 "kind": "damage",
-                "text": "177,958",
+                "text": "339,439",
                 "spellId": 1235635,
                 "coefficient": 35,
                 "effectIndex": 0
@@ -108943,7 +108943,7 @@
             },
             {
                 "kind": "damage",
-                "text": "76,268",
+                "text": "145,474",
                 "spellId": 1235641,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -108957,7 +108957,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "78,001",
+                "text": "96,982",
                 "spellId": 1235642,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -108968,7 +108968,7 @@
             },
             {
                 "kind": "damage",
-                "text": "62,401",
+                "text": "77,586",
                 "spellId": 1235865,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -108990,7 +108990,7 @@
             },
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 1235658,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -109001,7 +109001,7 @@
             },
             {
                 "kind": "damage",
-                "text": "76,268",
+                "text": "145,474",
                 "spellId": 1297749,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -109019,7 +109019,7 @@
             },
             {
                 "kind": "damage",
-                "text": "31,200",
+                "text": "38,793",
                 "spellId": 1235658,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -109030,7 +109030,7 @@
             },
             {
                 "kind": "damage",
-                "text": "117,000",
+                "text": "145,474",
                 "spellId": 1297749,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -109052,7 +109052,7 @@
             },
             {
                 "kind": "damage",
-                "text": "11,700",
+                "text": "14,547",
                 "spellId": 1235752,
                 "coefficient": 2.5,
                 "effectIndex": 0
@@ -109128,7 +109128,7 @@
             },
             {
                 "kind": "damage",
-                "text": "312,004",
+                "text": "387,930",
                 "spellId": 1235795,
                 "coefficient": 40,
                 "effectIndex": 1
@@ -109168,7 +109168,7 @@
             },
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 1235828,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -109182,7 +109182,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 1235829,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -109204,7 +109204,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 1235642,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -109215,7 +109215,7 @@
             },
             {
                 "kind": "damage",
-                "text": "40,676",
+                "text": "77,586",
                 "spellId": 1235865,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -109307,7 +109307,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "156,002",
+                "text": "193,965",
                 "spellId": 1236289,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -109922,7 +109922,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "279,648",
+                "text": "533,403",
                 "spellId": 1237855,
                 "coefficient": 55,
                 "effectIndex": 0
@@ -109933,7 +109933,7 @@
             },
             {
                 "kind": "damage",
-                "text": "25,423",
+                "text": "48,491",
                 "spellId": 1237858,
                 "coefficient": 5,
                 "effectIndex": 2
@@ -109951,7 +109951,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "429,006",
+                "text": "533,403",
                 "spellId": 1237855,
                 "coefficient": 55,
                 "effectIndex": 0
@@ -109962,7 +109962,7 @@
             },
             {
                 "kind": "damage",
-                "text": "39,001",
+                "text": "48,491",
                 "spellId": 1237858,
                 "coefficient": 5,
                 "effectIndex": 2
@@ -110003,7 +110003,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "61,014",
+                "text": "116,379",
                 "spellId": 1238063,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -110017,7 +110017,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "46,801",
+                "text": "58,189",
                 "spellId": 1238071,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -110028,7 +110028,7 @@
             },
             {
                 "kind": "damage",
-                "text": "31,201",
+                "text": "38,793",
                 "spellId": 1238076,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -110046,7 +110046,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "46,801",
+                "text": "58,189",
                 "spellId": 1238071,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -110057,7 +110057,7 @@
             },
             {
                 "kind": "damage",
-                "text": "31,201",
+                "text": "38,793",
                 "spellId": 1238076,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -110075,7 +110075,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "30,507",
+                "text": "58,189",
                 "spellId": 1238071,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -110086,7 +110086,7 @@
             },
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 1238076,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -110130,7 +110130,7 @@
         "description_values": [
             {
                 "kind": "healing",
-                "text": "314,619",
+                "text": "600,108",
                 "spellId": 1238158,
                 "coefficient": 120,
                 "effectIndex": 0
@@ -110190,7 +110190,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "61,014",
+                "text": "116,379",
                 "spellId": 1238232,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -110234,7 +110234,7 @@
             },
             {
                 "kind": "damage",
-                "text": "30,507",
+                "text": "58,189",
                 "spellId": 1238463,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -110256,7 +110256,7 @@
             },
             {
                 "kind": "damage",
-                "text": "27,300",
+                "text": "33,944",
                 "spellId": 1238439,
                 "coefficient": 3.5,
                 "effectIndex": 0
@@ -110304,7 +110304,7 @@
             },
             {
                 "kind": "damage",
-                "text": "46,801",
+                "text": "58,189",
                 "spellId": 1238463,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -110679,7 +110679,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "25,423",
+                "text": "48,491",
                 "spellId": 1239821,
                 "coefficient": 5,
                 "effectIndex": 0
@@ -110719,7 +110719,7 @@
             },
             {
                 "kind": "damage",
-                "text": "36,466",
+                "text": "45,339",
                 "spellId": 1239825,
                 "coefficient": 4.67500019073,
                 "effectIndex": 0
@@ -110737,7 +110737,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "872,842",
                 "spellId": 1239855,
                 "coefficient": 90,
                 "effectIndex": 0
@@ -110751,7 +110751,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "872,842",
                 "spellId": 1239855,
                 "coefficient": 90,
                 "effectIndex": 0
@@ -110769,7 +110769,7 @@
             },
             {
                 "kind": "damage",
-                "text": "39,001",
+                "text": "48,491",
                 "spellId": 1239871,
                 "coefficient": 5,
                 "effectIndex": 0
@@ -110823,7 +110823,7 @@
             },
             {
                 "kind": "damage",
-                "text": "30,507",
+                "text": "58,189",
                 "spellId": 1239919,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -110927,7 +110927,7 @@
             },
             {
                 "kind": "damage",
-                "text": "234,003",
+                "text": "290,947",
                 "spellId": 1240152,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -111000,7 +111000,7 @@
             },
             {
                 "kind": "damage",
-                "text": "234,003",
+                "text": "290,947",
                 "spellId": 1240152,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -111022,7 +111022,7 @@
             },
             {
                 "kind": "damage",
-                "text": "76,268",
+                "text": "145,474",
                 "spellId": 1240257,
                 "coefficient": 15,
                 "effectIndex": 1
@@ -111059,7 +111059,7 @@
             },
             {
                 "kind": "damage",
-                "text": "117,002",
+                "text": "145,474",
                 "spellId": 1240257,
                 "coefficient": 15,
                 "effectIndex": 1
@@ -111145,7 +111145,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "76,268",
+                "text": "145,474",
                 "spellId": 1241058,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -111156,7 +111156,7 @@
             },
             {
                 "kind": "damage",
-                "text": "10,169",
+                "text": "19,397",
                 "spellId": 1241058,
                 "coefficient": 2,
                 "effectIndex": 1
@@ -111185,7 +111185,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "61,014",
+                "text": "116,379",
                 "spellId": 1241214,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -111229,7 +111229,7 @@
             },
             {
                 "kind": "damage",
-                "text": "31,200",
+                "text": "38,793",
                 "spellId": 1241464,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -111247,7 +111247,7 @@
             },
             {
                 "kind": "damage",
-                "text": "31,200",
+                "text": "38,793",
                 "spellId": 1241464,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -111382,7 +111382,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "203,380",
+                "text": "387,930",
                 "spellId": 1242135,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -111393,7 +111393,7 @@
             },
             {
                 "kind": "damage",
-                "text": "25,423",
+                "text": "48,491",
                 "spellId": 1242135,
                 "coefficient": 5,
                 "effectIndex": 1
@@ -111411,7 +111411,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "203,380",
+                "text": "387,930",
                 "spellId": 1242138,
                 "coefficient": 40,
                 "effectIndex": 1
@@ -111519,7 +111519,7 @@
             },
             {
                 "kind": "damage",
-                "text": "156,002",
+                "text": "193,965",
                 "spellId": 1242887,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -111541,7 +111541,7 @@
             },
             {
                 "kind": "damage",
-                "text": "101,690",
+                "text": "193,965",
                 "spellId": 1242887,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -111656,7 +111656,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "35,592",
+                "text": "67,888",
                 "spellId": 1243408,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -112271,7 +112271,7 @@
             },
             {
                 "kind": "damage",
-                "text": "76,268",
+                "text": "145,474",
                 "spellId": 1245593,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -112382,7 +112382,7 @@
             },
             {
                 "kind": "damage",
-                "text": "25,423",
+                "text": "48,491",
                 "spellId": 1246751,
                 "coefficient": 5,
                 "effectIndex": 0
@@ -112418,7 +112418,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "93,602",
+                "text": "116,379",
                 "spellId": 1246687,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -112436,7 +112436,7 @@
             },
             {
                 "kind": "damage",
-                "text": "39,001",
+                "text": "48,491",
                 "spellId": 1246751,
                 "coefficient": 5,
                 "effectIndex": 0
@@ -112454,7 +112454,7 @@
             },
             {
                 "kind": "damage",
-                "text": "124,802",
+                "text": "155,172",
                 "spellId": 1246753,
                 "coefficient": 16,
                 "effectIndex": 0
@@ -112494,7 +112494,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "36,368",
                 "spellId": 1246825,
                 "coefficient": 3.75,
                 "effectIndex": 0
@@ -112512,7 +112512,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "36,368",
                 "spellId": 1246825,
                 "coefficient": 3.75,
                 "effectIndex": 0
@@ -112526,7 +112526,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "101,690",
+                "text": "193,965",
                 "spellId": 1246847,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -112669,7 +112669,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 1247039,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -112683,7 +112683,7 @@
         "description_values": [
             {
                 "kind": "healing",
-                "text": "52,436",
+                "text": "100,018",
                 "spellId": 1247050,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -112777,7 +112777,7 @@
             },
             {
                 "kind": "damage",
-                "text": "25,423",
+                "text": "48,491",
                 "spellId": 1247644,
                 "coefficient": 5,
                 "effectIndex": 0
@@ -112839,7 +112839,7 @@
             },
             {
                 "kind": "damage",
-                "text": "39,001",
+                "text": "48,491",
                 "spellId": 1247644,
                 "coefficient": 5,
                 "effectIndex": 0
@@ -112853,7 +112853,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "25,423",
+                "text": "48,491",
                 "spellId": 1247669,
                 "coefficient": 5,
                 "effectIndex": 0
@@ -112867,7 +112867,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "101,690",
+                "text": "193,965",
                 "spellId": 1247685,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -112878,7 +112878,7 @@
             },
             {
                 "kind": "damage",
-                "text": "30,507",
+                "text": "58,190",
                 "spellId": 1247746,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -113358,7 +113358,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "195,003",
+                "text": "242,456",
                 "spellId": 1249238,
                 "coefficient": 25,
                 "effectIndex": 0
@@ -113369,7 +113369,7 @@
             },
             {
                 "kind": "damage",
-                "text": "39,001",
+                "text": "48,491",
                 "spellId": 1249238,
                 "coefficient": 5,
                 "effectIndex": 1
@@ -113387,7 +113387,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "195,003",
+                "text": "242,456",
                 "spellId": 1249238,
                 "coefficient": 25,
                 "effectIndex": 0
@@ -113398,7 +113398,7 @@
             },
             {
                 "kind": "damage",
-                "text": "39,001",
+                "text": "48,491",
                 "spellId": 1249238,
                 "coefficient": 5,
                 "effectIndex": 1
@@ -113452,7 +113452,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "155,172",
                 "spellId": 1249621,
                 "coefficient": 16,
                 "effectIndex": 0
@@ -113726,7 +113726,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "152,535",
+                "text": "290,947",
                 "spellId": 1250100,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -113776,7 +113776,7 @@
             },
             {
                 "kind": "damage",
-                "text": "77,961",
+                "text": "96,933",
                 "spellId": 1249712,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -113802,7 +113802,7 @@
             },
             {
                 "kind": "damage",
-                "text": "70,201",
+                "text": "87,284",
                 "spellId": 1250695,
                 "coefficient": 9,
                 "effectIndex": 0
@@ -113848,7 +113848,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "25,423",
+                "text": "48,491",
                 "spellId": 1250831,
                 "coefficient": 5,
                 "effectIndex": 1
@@ -113862,7 +113862,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "39,001",
+                "text": "48,491",
                 "spellId": 1250831,
                 "coefficient": 5,
                 "effectIndex": 1
@@ -113882,7 +113882,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "35,592",
+                "text": "67,888",
                 "spellId": 1250937,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -113893,7 +113893,7 @@
             },
             {
                 "kind": "damage",
-                "text": "30,507",
+                "text": "58,190",
                 "spellId": 1250937,
                 "coefficient": 6,
                 "effectIndex": 1
@@ -115455,7 +115455,7 @@
             },
             {
                 "kind": "damage",
-                "text": "101,690",
+                "text": "193,965",
                 "spellId": 1253813,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -115477,7 +115477,7 @@
             },
             {
                 "kind": "damage",
-                "text": "156,002",
+                "text": "193,965",
                 "spellId": 1253813,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -116359,7 +116359,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "61,014",
+                "text": "116,379",
                 "spellId": 1255205,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -116579,7 +116579,7 @@
             },
             {
                 "kind": "damage",
-                "text": "62,401",
+                "text": "77,586",
                 "spellId": 1255577,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -116601,7 +116601,7 @@
             },
             {
                 "kind": "damage",
-                "text": "62,401",
+                "text": "77,586",
                 "spellId": 1255577,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -116778,7 +116778,7 @@
             },
             {
                 "kind": "damage",
-                "text": "234,003",
+                "text": "290,947",
                 "spellId": 1256300,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -117652,7 +117652,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "61,014",
+                "text": "116,379",
                 "spellId": 1258431,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -118363,7 +118363,7 @@
             },
             {
                 "kind": "damage",
-                "text": "39,001",
+                "text": "48,491",
                 "spellId": 1237330,
                 "coefficient": 5,
                 "effectIndex": 0
@@ -118721,7 +118721,7 @@
             },
             {
                 "kind": "damage",
-                "text": "101,690",
+                "text": "193,965",
                 "spellId": 1261013,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -118747,7 +118747,7 @@
             },
             {
                 "kind": "damage",
-                "text": "156,002",
+                "text": "193,965",
                 "spellId": 1261013,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -119115,7 +119115,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "117,002",
+                "text": "145,474",
                 "spellId": 1262253,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -119396,7 +119396,7 @@
             },
             {
                 "kind": "damage",
-                "text": "62,401",
+                "text": "77,586",
                 "spellId": 1255577,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -119926,7 +119926,7 @@
             },
             {
                 "kind": "damage",
-                "text": "30,507",
+                "text": "58,190",
                 "spellId": 1263590,
                 "coefficient": 6,
                 "effectIndex": 0
@@ -119940,7 +119940,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "81,352",
+                "text": "155,172",
                 "spellId": 1263597,
                 "coefficient": 16,
                 "effectIndex": 0
@@ -119966,7 +119966,7 @@
             },
             {
                 "kind": "damage",
-                "text": "58,501",
+                "text": "72,737",
                 "spellId": 1263628,
                 "coefficient": 7.5,
                 "effectIndex": 0
@@ -119992,7 +119992,7 @@
             },
             {
                 "kind": "damage",
-                "text": "129,655",
+                "text": "247,305",
                 "spellId": 1263642,
                 "coefficient": 25.5,
                 "effectIndex": 0
@@ -120014,7 +120014,7 @@
             },
             {
                 "kind": "damage",
-                "text": "198,903",
+                "text": "247,305",
                 "spellId": 1263642,
                 "coefficient": 25.5,
                 "effectIndex": 0
@@ -120287,7 +120287,7 @@
             },
             {
                 "kind": "damage",
-                "text": "4,068",
+                "text": "7,759",
                 "spellId": 1287450,
                 "coefficient": 0.80000001192,
                 "effectIndex": 0
@@ -120427,7 +120427,7 @@
             },
             {
                 "kind": "damage",
-                "text": "5,085",
+                "text": "9,698",
                 "spellId": 1264110,
                 "coefficient": 1,
                 "effectIndex": 0
@@ -120972,7 +120972,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "35,592",
+                "text": "67,888",
                 "spellId": 1265400,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -120986,7 +120986,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "67,888",
                 "spellId": 1265400,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -121351,7 +121351,7 @@
             },
             {
                 "kind": "damage",
-                "text": "152,535",
+                "text": "290,947",
                 "spellId": 1266241,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -121569,7 +121569,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "62,401",
+                "text": "77,586",
                 "spellId": 1267894,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -121580,7 +121580,7 @@
             },
             {
                 "kind": "damage",
-                "text": "31,201",
+                "text": "38,793",
                 "spellId": 1267894,
                 "coefficient": 4,
                 "effectIndex": 1
@@ -121621,7 +121621,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "62,401",
+                "text": "77,586",
                 "spellId": 1267894,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -121632,7 +121632,7 @@
             },
             {
                 "kind": "damage",
-                "text": "31,201",
+                "text": "38,793",
                 "spellId": 1267894,
                 "coefficient": 4,
                 "effectIndex": 1
@@ -122168,7 +122168,7 @@
             },
             {
                 "kind": "damage",
-                "text": "38,134",
+                "text": "72,737",
                 "spellId": 1263628,
                 "coefficient": 7.5,
                 "effectIndex": 0
@@ -122544,7 +122544,7 @@
             },
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 1276586,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -124078,7 +124078,7 @@
             },
             {
                 "kind": "damage",
-                "text": "10,169",
+                "text": "19,396",
                 "spellId": 1216945,
                 "coefficient": 2,
                 "effectIndex": 0
@@ -124109,7 +124109,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "37,219",
+                "text": "145,474",
                 "spellId": 1287811,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -124200,7 +124200,7 @@
             },
             {
                 "kind": "damage",
-                "text": "290,945",
+                "text": "290,947",
                 "spellId": 1291734,
                 "coefficient": 30,
                 "effectIndex": 1
@@ -124228,7 +124228,7 @@
             },
             {
                 "kind": "damage",
-                "text": "45,761",
+                "text": "87,284",
                 "spellId": 1289258,
                 "coefficient": 9,
                 "effectIndex": 0
@@ -124250,7 +124250,7 @@
             },
             {
                 "kind": "damage",
-                "text": "70,201",
+                "text": "87,284",
                 "spellId": 1289258,
                 "coefficient": 9,
                 "effectIndex": 0
@@ -124308,7 +124308,7 @@
             },
             {
                 "kind": "damage",
-                "text": "290,945",
+                "text": "290,947",
                 "spellId": 1291734,
                 "coefficient": 30,
                 "effectIndex": 1
@@ -124545,7 +124545,7 @@
             },
             {
                 "kind": "damage",
-                "text": "290,945",
+                "text": "290,947",
                 "spellId": 1291734,
                 "coefficient": 30,
                 "effectIndex": 1
@@ -124677,7 +124677,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "20,338",
+                "text": "38,793",
                 "spellId": 1217881,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -125010,7 +125010,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "581,895",
                 "spellId": 1294789,
                 "coefficient": 50,
                 "effectIndex": 0
@@ -125370,7 +125370,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 1295455,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -125385,7 +125385,7 @@
             },
             {
                 "kind": "damage",
-                "text": "15,254",
+                "text": "29,095",
                 "spellId": 1295455,
                 "coefficient": 3,
                 "effectIndex": 1
@@ -125399,7 +125399,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "50,845",
+                "text": "96,982",
                 "spellId": 1295455,
                 "coefficient": 10,
                 "effectIndex": 0
@@ -125414,7 +125414,7 @@
             },
             {
                 "kind": "damage",
-                "text": "15,254",
+                "text": "29,095",
                 "spellId": 1295455,
                 "coefficient": 3,
                 "effectIndex": 1
@@ -125519,7 +125519,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "290,947",
                 "spellId": 1296069,
                 "coefficient": 30,
                 "effectIndex": 0
@@ -125566,7 +125566,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "10,545",
+                "text": "116,379",
                 "spellId": 1297876,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -125581,7 +125581,7 @@
             },
             {
                 "kind": "damage",
-                "text": "3,735",
+                "text": "41,218",
                 "spellId": 1307573,
                 "coefficient": 4.25,
                 "effectIndex": 0
@@ -125650,7 +125650,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "77,586",
                 "spellId": 1296719,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -125745,7 +125745,7 @@
             },
             {
                 "kind": "damage",
-                "text": "117,002",
+                "text": "145,474",
                 "spellId": 1296967,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -125759,7 +125759,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "218,403",
+                "text": "271,551",
                 "spellId": 1297017,
                 "coefficient": 28,
                 "effectIndex": 0
@@ -125915,7 +125915,7 @@
             },
             {
                 "kind": "damage",
-                "text": "31,200",
+                "text": "38,793",
                 "spellId": 1235658,
                 "coefficient": 4,
                 "effectIndex": 0
@@ -125926,7 +125926,7 @@
             },
             {
                 "kind": "damage",
-                "text": "117,000",
+                "text": "145,474",
                 "spellId": 1297749,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -126007,7 +126007,7 @@
             },
             {
                 "kind": "damage",
-                "text": "165,246",
+                "text": "315,193",
                 "spellId": 1297793,
                 "coefficient": 32.5,
                 "effectIndex": 0
@@ -126029,7 +126029,7 @@
             },
             {
                 "kind": "damage",
-                "text": "165,246",
+                "text": "315,193",
                 "spellId": 1297793,
                 "coefficient": 32.5,
                 "effectIndex": 0
@@ -126043,7 +126043,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "775,859",
                 "spellId": 1297797,
                 "coefficient": 80,
                 "effectIndex": 0
@@ -126057,7 +126057,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "41,218",
+                "text": "116,379",
                 "spellId": 1297876,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -126072,7 +126072,7 @@
             },
             {
                 "kind": "damage",
-                "text": "14,598",
+                "text": "41,218",
                 "spellId": 1307573,
                 "coefficient": 4.25,
                 "effectIndex": 0
@@ -126086,7 +126086,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "10,545",
+                "text": "116,379",
                 "spellId": 1297876,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -126101,7 +126101,7 @@
             },
             {
                 "kind": "damage",
-                "text": "3,735",
+                "text": "41,218",
                 "spellId": 1307573,
                 "coefficient": 4.25,
                 "effectIndex": 0
@@ -126182,7 +126182,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "473,120",
                 "spellId": 271684,
                 "coefficient": 48.78048706055,
                 "effectIndex": 0
@@ -126200,7 +126200,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "473,120",
                 "spellId": 271684,
                 "coefficient": 48.78048706055,
                 "effectIndex": 0
@@ -126229,7 +126229,7 @@
             },
             {
                 "kind": "damage",
-                "text": "290,945",
+                "text": "290,947",
                 "spellId": 1291734,
                 "coefficient": 30,
                 "effectIndex": 1
@@ -126243,7 +126243,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "41,218",
+                "text": "116,379",
                 "spellId": 1297876,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -126258,7 +126258,7 @@
             },
             {
                 "kind": "damage",
-                "text": "14,598",
+                "text": "41,218",
                 "spellId": 1307573,
                 "coefficient": 4.25,
                 "effectIndex": 0
@@ -126272,7 +126272,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "41,218",
+                "text": "116,379",
                 "spellId": 1297876,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -126287,7 +126287,7 @@
             },
             {
                 "kind": "damage",
-                "text": "14,598",
+                "text": "41,218",
                 "spellId": 1307573,
                 "coefficient": 4.25,
                 "effectIndex": 0
@@ -126394,7 +126394,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "173,688",
+                "text": "678,877",
                 "spellId": 1298949,
                 "coefficient": 70,
                 "effectIndex": 0
@@ -126412,7 +126412,7 @@
             },
             {
                 "kind": "damage",
-                "text": "2,481",
+                "text": "9,698",
                 "spellId": 1299080,
                 "coefficient": 1,
                 "effectIndex": 0
@@ -126434,7 +126434,7 @@
             },
             {
                 "kind": "damage",
-                "text": "2,481",
+                "text": "9,698",
                 "spellId": 1299080,
                 "coefficient": 1,
                 "effectIndex": 0
@@ -126452,7 +126452,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "99,250",
+                "text": "387,930",
                 "spellId": 1300083,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -126466,7 +126466,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "99,250",
+                "text": "387,930",
                 "spellId": 1300083,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -126480,7 +126480,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "22,331",
+                "text": "87,284",
                 "spellId": 1299189,
                 "coefficient": 9,
                 "effectIndex": 0
@@ -126495,7 +126495,7 @@
             },
             {
                 "kind": "damage",
-                "text": "4,342",
+                "text": "16,972",
                 "spellId": 1299189,
                 "coefficient": 1.75,
                 "effectIndex": 1
@@ -126538,7 +126538,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "22,331",
+                "text": "87,284",
                 "spellId": 1299189,
                 "coefficient": 9,
                 "effectIndex": 0
@@ -126553,7 +126553,7 @@
             },
             {
                 "kind": "damage",
-                "text": "4,342",
+                "text": "16,972",
                 "spellId": 1299189,
                 "coefficient": 1.75,
                 "effectIndex": 1
@@ -126750,7 +126750,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "99,250",
+                "text": "387,930",
                 "spellId": 1300044,
                 "coefficient": 40,
                 "effectIndex": 1
@@ -126764,7 +126764,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "99,250",
+                "text": "387,930",
                 "spellId": 1300083,
                 "coefficient": 40,
                 "effectIndex": 0
@@ -126800,7 +126800,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "43,642",
                 "spellId": 1300156,
                 "coefficient": 4.5,
                 "effectIndex": 0
@@ -126822,7 +126822,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "43,642",
                 "spellId": 1300156,
                 "coefficient": 4.5,
                 "effectIndex": 0
@@ -126913,14 +126913,14 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "91,521",
+                "text": "174,568",
                 "spellId": 1300259,
                 "coefficient": 18,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "127,113",
+                "text": "242,456",
                 "spellId": 1300262,
                 "coefficient": 25,
                 "effectIndex": 0
@@ -126934,14 +126934,14 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "140,402",
+                "text": "174,568",
                 "spellId": 1300259,
                 "coefficient": 18,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "195,003",
+                "text": "242,456",
                 "spellId": 1300262,
                 "coefficient": 25,
                 "effectIndex": 0
@@ -126959,14 +126959,14 @@
             },
             {
                 "kind": "damage",
-                "text": "31,200",
+                "text": "38,793",
                 "spellId": 1300351,
                 "coefficient": 4,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "156,000",
+                "text": "193,965",
                 "spellId": 1226031,
                 "coefficient": 20,
                 "effectIndex": 0
@@ -126981,7 +126981,7 @@
             },
             {
                 "kind": "damage",
-                "text": "46,800",
+                "text": "58,190",
                 "spellId": 1226031,
                 "coefficient": 6,
                 "effectIndex": 1
@@ -126999,7 +126999,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "61,016",
+                "text": "116,379",
                 "spellId": 1300372,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -127014,7 +127014,7 @@
             },
             {
                 "kind": "damage",
-                "text": "7,627",
+                "text": "14,547",
                 "spellId": 1300372,
                 "coefficient": 1.5,
                 "effectIndex": 1
@@ -127711,7 +127711,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "1,631",
+                "text": "67,888",
                 "spellId": 1303039,
                 "coefficient": 7,
                 "effectIndex": 0
@@ -127722,7 +127722,7 @@
             },
             {
                 "kind": "damage",
-                "text": "932",
+                "text": "38,793",
                 "spellId": 1303039,
                 "coefficient": 4,
                 "effectIndex": 1
@@ -127733,7 +127733,7 @@
             },
             {
                 "kind": "damage",
-                "text": "3,495",
+                "text": "145,474",
                 "spellId": 269230,
                 "coefficient": 15,
                 "effectIndex": 0
@@ -127747,7 +127747,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "164,870",
                 "spellId": 1303115,
                 "coefficient": 17,
                 "effectIndex": 0
@@ -127761,7 +127761,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "164,870",
                 "spellId": 1303115,
                 "coefficient": 17,
                 "effectIndex": 0
@@ -128315,7 +128315,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "116,379",
                 "spellId": 1306345,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -128853,7 +128853,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "13,112",
+                "text": "116,379",
                 "spellId": 1297876,
                 "coefficient": 12,
                 "effectIndex": 0
@@ -128868,7 +128868,7 @@
             },
             {
                 "kind": "damage",
-                "text": "4,644",
+                "text": "41,218",
                 "spellId": 1307573,
                 "coefficient": 4.25,
                 "effectIndex": 0
@@ -128912,7 +128912,7 @@
             },
             {
                 "kind": "damage",
-                "text": "7,444",
+                "text": "29,095",
                 "spellId": 1307700,
                 "coefficient": 3,
                 "effectIndex": 0
@@ -128947,14 +128947,14 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "81,882",
+                "text": "145,474",
                 "spellId": 1307894,
                 "coefficient": 15,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "180,140",
+                "text": "320,042",
                 "spellId": 1307915,
                 "coefficient": 33,
                 "effectIndex": 0
@@ -128972,14 +128972,14 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "81,882",
+                "text": "145,474",
                 "spellId": 1307894,
                 "coefficient": 15,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "180,140",
+                "text": "320,042",
                 "spellId": 1307915,
                 "coefficient": 33,
                 "effectIndex": 0
@@ -129023,7 +129023,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "43,642",
                 "spellId": 1308116,
                 "coefficient": 4.5,
                 "effectIndex": 0
@@ -129045,7 +129045,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "43,642",
                 "spellId": 1308116,
                 "coefficient": 4.5,
                 "effectIndex": 0
@@ -129371,7 +129371,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "33,944",
                 "spellId": 1309415,
                 "coefficient": 3.5,
                 "effectIndex": 0
@@ -129389,7 +129389,7 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "33,944",
                 "spellId": 1309415,
                 "coefficient": 3.5,
                 "effectIndex": 0
@@ -129625,7 +129625,7 @@
             },
             {
                 "kind": "damage",
-                "text": "62,401",
+                "text": "77,586",
                 "spellId": 1228126,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -129953,7 +129953,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "872,842",
                 "spellId": 1310761,
                 "coefficient": 90,
                 "effectIndex": 0
@@ -130010,7 +130010,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "77,586",
                 "spellId": 1311754,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -130046,14 +130046,14 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "31,519",
                 "spellId": 1311979,
                 "coefficient": 3.25,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "77,586",
                 "spellId": 1311964,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -130075,14 +130075,14 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "31,519",
                 "spellId": 1311979,
                 "coefficient": 3.25,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "77,586",
                 "spellId": 1311964,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -130104,14 +130104,14 @@
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "31,519",
                 "spellId": 1311981,
                 "coefficient": 3.25,
                 "effectIndex": 0
             },
             {
                 "kind": "damage",
-                "text": "",
+                "text": "77,586",
                 "spellId": 1311964,
                 "coefficient": 8,
                 "effectIndex": 0
@@ -130198,7 +130198,7 @@
         "description_values": [
             {
                 "kind": "damage",
-                "text": "",
+                "text": "193,965",
                 "spellId": 1312143,
                 "coefficient": 20,
                 "effectIndex": 0
