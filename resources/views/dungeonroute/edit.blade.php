@@ -35,6 +35,7 @@ $settingsIdPrefix = 'route_settings_';
         'attributesSelector' => sprintf('#%sattributes', $settingsIdPrefix),
         'seasonalIndexSelector' => sprintf('#%sseasonal_index', $settingsIdPrefix),
         'dungeonStartSelector' => sprintf('#%sdungeon_start_id', $settingsIdPrefix),
+        'dungeonDifficultySelector' => sprintf('#%sdungeon_difficulty_select', $settingsIdPrefix),
         'demoSelector' => sprintf('#%sdemo', $settingsIdPrefix),
         'affixesSelector' => sprintf('#%sroute_select_affixes', $settingsIdPrefix),
         'factionSelector' => sprintf('#%sfaction_id', $settingsIdPrefix),

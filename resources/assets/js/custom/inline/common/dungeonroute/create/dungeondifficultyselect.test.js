@@ -44,9 +44,10 @@ function buildDom(selectedDungeonId) {
 }
 
 /**
+ * @param {Object} [extraOptions]
  * @returns {CommonDungeonRouteCreateDungeonDifficultySelect}
  */
-function buildAndActivate(selectedDungeonId) {
+function buildAndActivate(selectedDungeonId, extraOptions = {}) {
     buildDom(selectedDungeonId);
 
     const code = new CommonDungeonRouteCreateDungeonDifficultySelect('dungeondifficultyselect', 'common/dungeonroute/create/dungeondifficultyselect', {
@@ -55,6 +56,8 @@ function buildAndActivate(selectedDungeonId) {
         dungeonDifficultySelectContainerSelector: '#dungeon_difficulty_select_container',
         speedrunDungeonIds: SPEEDRUN_DUNGEON_IDS,
         difficultyByDungeon: DIFFICULTY_BY_DUNGEON,
+        selectedDungeonDifficulty: null,
+        ...extraOptions,
     });
     code.activate();
 
@@ -83,6 +86,26 @@ describe('CommonDungeonRouteCreateDungeonDifficultySelect.activate', () => {
         // Assert: Tempest Keep only has 25-man enabled.
         const options = Array.from(document.getElementById('dungeon_difficulty_select').options);
         expect(options.map((option) => option.value)).toEqual([String(DIFFICULTY_25_MAN)]);
+    });
+
+    it('activate_givenRouteWithADifficulty_selectsIt', () => {
+        // Arrange + Act
+        buildAndActivate(CLASSIC_DUNGEON_SSC_ID, {selectedDungeonDifficulty: DIFFICULTY_25_MAN});
+
+        // Assert
+        const select = document.getElementById('dungeon_difficulty_select');
+        expect(select.value).toBe(String(DIFFICULTY_25_MAN));
+        expect(select.options).toHaveLength(2);
+    });
+
+    it('activate_givenRouteWithoutADifficulty_selectsNone', () => {
+        // Arrange + Act
+        buildAndActivate(CLASSIC_DUNGEON_SSC_ID, {selectedDungeonDifficulty: 0});
+
+        // Assert
+        const select = document.getElementById('dungeon_difficulty_select');
+        expect(select.value).toBe('');
+        expect(Array.from(select.options).map((option) => option.value)).toEqual(['', String(DIFFICULTY_10_MAN), String(DIFFICULTY_25_MAN)]);
     });
 
     it('activate_givenSpeedrunDungeon_labelsOptionsViaLangGetWithDifficultyKey', () => {

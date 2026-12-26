@@ -24,6 +24,7 @@ import {SettingsTab} from './settingstab.ts';
  * @property {string} attributesSelector
  * @property {string} seasonalIndexSelector
  * @property {string} dungeonStartSelector
+ * @property {string} dungeonDifficultySelector
  * @property {string} demoSelector
  * @property {string} affixesSelector
  * @property {string} factionSelector
@@ -50,6 +51,7 @@ export class SettingsTabRoute extends SettingsTab {
         this.vanityKeyField = null;
 
         this.partyChangedByUser = false;
+        this.teamChangedByUser = false;
     }
 
     activate() {
@@ -84,6 +86,13 @@ export class SettingsTabRoute extends SettingsTab {
                 this.partyChangedByUser = true;
             });
 
+            // The select shows no team when the route is on a team of somebody else, which is not a choice to take it off
+            $(this.options.teamSelector).on('change', (changeEvent) => {
+                if (changeEvent.originalEvent) {
+                    this.teamChangedByUser = true;
+                }
+            });
+
             // Save settings in the modal
             $(this.options.saveSelector).unbind('click').bind('click', this._saveRouteSettings.bind(this));
         }
@@ -115,19 +124,25 @@ export class SettingsTabRoute extends SettingsTab {
             return;
         }
 
+        let attributes = /** @type {string[]|undefined} */ ($(this.options.attributesSelector).val());
+
         /** @type {Object<string, any>} */
         let data = {
-            team_id: $(this.options.teamSelector).val(),
             dungeon_route_title: $(this.options.titleSelector).val(),
             dungeon_route_description: c.map.sanitizeText($(this.options.descriptionSelector).val()),
             dungeon_route_level: $(this.options.levelSelector).val(),
-            attributes: $(this.options.attributesSelector).val(),
+            // jQuery leaves an empty list out, which keeps the stored attributes; no attribute has id 0
+            attributes: attributes?.length === 0 ? ['0'] : attributes,
             seasonal_index: $(this.options.seasonalIndexSelector).val(),
             dungeon_start_id: $(this.options.dungeonStartSelector).val(),
+            // Empty while the route has no difficulty and none is chosen
+            dungeon_difficulty: $(this.options.dungeonDifficultySelector).val() || undefined,
             unlisted: 0,
             demo: $(this.options.demoSelector).is(':checked') && isUserAdmin ? 1 : 0,
             route_select_affixes: $(this.options.affixesSelector).val(),
             _method: 'PATCH',
+            // Left out, the server keeps the team the route is on
+            ...(this.teamChangedByUser ? {team_id: $(this.options.teamSelector).val()} : {}),
             // Left out, the server keeps the party the route has
             ...(this.partyChangedByUser ? this._readParty() : {}),
         };
@@ -168,12 +183,18 @@ export class SettingsTabRoute extends SettingsTab {
                     }
                 }
 
+                let mapContext = /** @type {MapContextDungeonRoute} */ (getState().getMapContext());
+
+                // The enemies and required NPCs on the map are those of the difficulty the page was loaded with
+                if (data.dungeon_difficulty !== undefined && parseInt(data.dungeon_difficulty) !== mapContext.getDungeonDifficulty()) {
+                    window.location.reload();
+                    return;
+                }
+
                 let $title = $('#route_title');
                 if ($title.length > 0) {
                     $title.text(json.title);
                 }
-
-                let mapContext = /** @type {MapContextDungeonRoute} */ (getState().getMapContext());
 
                 let $seasonalIndex = $(this.options.seasonalIndexSelector);
                 if ($seasonalIndex.length > 0) {

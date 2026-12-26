@@ -355,6 +355,7 @@ function buildInlineOptions({
             dungeonDifficultySelectContainerSelector: `#${difficultySelectId}_container`,
             speedrunDungeonIds: SPEEDRUN_DUNGEON_IDS,
             difficultyByDungeon: DIFFICULTY_BY_DUNGEON,
+            selectedDungeonDifficulty: null,
         },
         dungeonstartselect: {
             dungeonSelectId: `#${dungeonSelectId}`,

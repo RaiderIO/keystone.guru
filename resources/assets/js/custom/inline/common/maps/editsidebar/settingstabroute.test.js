@@ -23,6 +23,7 @@ function buildOptions() {
         attributesSelector:     `#${SETTINGS}attributes`,
         seasonalIndexSelector:  `#${SETTINGS}seasonal_index`,
         dungeonStartSelector:   `#${SETTINGS}dungeon_start_id`,
+        dungeonDifficultySelector: `#${SETTINGS}dungeon_difficulty_select`,
         demoSelector:           `#${SETTINGS}demo`,
         affixesSelector:        `#${SETTINGS}route_select_affixes`,
         factionSelector:        `#${SETTINGS}faction_id`,
@@ -59,6 +60,7 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
 
         mapContext = {
             getPublicKey:   () => 'abc1234',
+            getDungeonDifficulty: () => null,
             setLevelMin:    vi.fn(),
             setLevelMax:    vi.fn(),
             setDescription: vi.fn(),
@@ -154,20 +156,128 @@ describe('SettingsTabRoute._saveRouteSettings', () => {
         expect(sent).not.toHaveProperty('dungeon_start_id');
     });
 
-    test('_saveRouteSettings_givenNoTeamChosen_sendsThatChoice', () => {
-        // Arrange
-        document.body.insertAdjacentHTML('beforeend', `
-            <select id="${SETTINGS}team_id_select"><option value="-1" selected></option><option value="5"></option></select>`);
+    /**
+     * @param {string} html The select under test.
+     * @returns {Object} What a save sends.
+     */
+    function sentWith(html) {
+        document.body.insertAdjacentHTML('beforeend', html);
         let sent = null;
         globalThis.$.ajax = (options) => {
             sent = options.data;
         };
 
-        // Act
         new SettingsTabRoute(buildOptions())._saveRouteSettings();
 
+        return sent;
+    }
+
+    describe('the team', () => {
+        const TEAMS = `<select id="${SETTINGS}team_id_select"><option value="-1" selected></option><option value="5"></option></select>`;
+
+        /**
+         * @param {function(HTMLSelectElement): void} act
+         * @returns {Object} What a save sends after it.
+         */
+        function sentAfter(act) {
+            document.body.insertAdjacentHTML('beforeend', TEAMS);
+            let sent = null;
+            globalThis.$.ajax = (options) => {
+                sent = options.data;
+            };
+            globalThis.$.fn.rangeSlider = function () {
+                return this;
+            };
+            const tab = new SettingsTabRoute(buildOptions());
+            tab.activate();
+
+            act(/** @type {HTMLSelectElement} */ (document.getElementById(`${SETTINGS}team_id_select`)));
+            tab._saveRouteSettings();
+
+            return sent;
+        }
+
+        function choose(select, value) {
+            select.value = value;
+            select.dispatchEvent(new Event('change', {bubbles: true}));
+        }
+
+        test('_saveRouteSettings_givenAnUntouchedTeam_leavesItOut', () => {
+            // Act - a refresh of the select pickers triggers through jQuery
+            const sent = sentAfter((select) => $(select).trigger('change'));
+
+            // Assert
+            expect(sent).toMatchObject({dungeon_route_title: 'Old title'});
+            expect(sent).not.toHaveProperty('team_id');
+        });
+
+        test.each([['ATeam', ['5'], '5'], ['NoTeam', ['5', '-1'], '-1']])('_saveRouteSettings_given%sChosen_sendsIt', (label, choices, expected) => {
+            // Act
+            const sent = sentAfter((select) => choices.forEach((value) => choose(select, value)));
+
+            // Assert
+            expect(sent).toMatchObject({team_id: expected});
+        });
+    });
+
+    test.each([
+        ['Attributes', 'selected', ['3']],
+        ['NoAttributes', '', ['0']],
+    ])('_saveRouteSettings_given%s_sendsAListThatIsNotEmpty', (label, selected, expected) => {
+        // Arrange
+        const html = `<select multiple id="${SETTINGS}attributes"><option value="3" ${selected}></option></select>`;
+
+        // Act
+        const sent = sentWith(html);
+
         // Assert
-        expect(sent).toMatchObject({team_id: '-1'});
+        expect(sent).toMatchObject({attributes: expected});
+    });
+
+    test('_saveRouteSettings_givenADifficulty_sendsIt', () => {
+        // Arrange
+        const html = `<select id="${SETTINGS}dungeon_difficulty_select"><option value="1"></option><option value="2" selected></option></select>`;
+
+        // Act
+        const sent = sentWith(html);
+
+        // Assert
+        expect(sent).toMatchObject({dungeon_difficulty: '2'});
+    });
+
+    test('_saveRouteSettings_givenARouteWithoutADifficulty_leavesItOut', () => {
+        // Arrange
+        const html = `<select id="${SETTINGS}dungeon_difficulty_select"><option value=""></option><option value="1"></option></select>`;
+
+        // Act
+        const sent = sentWith(html);
+
+        // Assert
+        expect(sent).toMatchObject({dungeon_route_title: 'Old title'});
+        expect(sent).not.toHaveProperty('dungeon_difficulty');
+    });
+
+    test.each([
+        ['AnotherDifficulty', 1, 1],
+        ['TheSameDifficulty', 2, 0],
+        ['AFirstDifficulty', null, 1],
+    ])('_saveRouteSettings_given%s_reloadsOnlyWhenItChanged', (label, loadedDifficulty, reloads) => {
+        // Arrange
+        document.body.insertAdjacentHTML('beforeend',
+            `<select id="${SETTINGS}dungeon_difficulty_select"><option value="2" selected></option></select>`);
+        mapContext.getDungeonDifficulty = () => loadedDifficulty;
+        const reload = vi.fn();
+        vi.stubGlobal('window', {location: {reload}});
+
+        try {
+            // Act
+            saveWithResponse({public_key: 'abc1234', title: 'Title', description: ''});
+        } finally {
+            vi.unstubAllGlobals();
+        }
+
+        // Assert
+        expect(reload).toHaveBeenCalledTimes(reloads);
     });
 
     describe('the party', () => {
