@@ -40,6 +40,7 @@ final class DungeonDataSeederTest extends PublicTestCase
     private const int SENTINEL_DUNGEON_ID        = 9994004;
 
     private const string INVARIANT_SPELL_COLUMNS = 'Live spell behavior columns are preserved across a re-seed (#3354)';
+    private const string INVARIANT_ADMIN_CHOICE  = 'A spell an admin showed again stays visible across a re-seed (#6622)';
     private const string INVARIANT_PIVOT_ROWS    = 'Combat-log-derived pivot rows survive a re-seed (#3354)';
     private const string INVARIANT_DEMO_ROUTES   = 'Demo dungeon routes survive a re-seed with demo = true (#3376)';
     private const string INVARIANT_TRANSLATIONS  = 'Every locale\'s spell descriptions are loaded from its own seeder file';
@@ -57,7 +58,14 @@ final class DungeonDataSeederTest extends PublicTestCase
             'miss_types_mask' => $spell->miss_types_mask,
         ];
 
+        /** @var Spell $shownSpell */
+        $shownSpell = Spell::query()->where('hidden_on_map', true)->where('id', '!=', $spell->id)->firstOrFail();
+
         try {
+            Spell::query()->whereKey($shownSpell->id)->update([
+                'hidden_on_map'              => false,
+                'visibility_set_by_admin_at' => '2026-12-25 12:00:00',
+            ]);
             Spell::query()->where('id', $spell->id)->update([
                 'aura'            => true,
                 'debuff'          => true,
@@ -93,6 +101,13 @@ final class DungeonDataSeederTest extends PublicTestCase
                 'miss_types_mask' => 15,
             ], self::INVARIANT_SPELL_COLUMNS);
 
+            // Assert - the file hides this spell, the admin's choice on the live table wins.
+            $this->assertDatabaseHasWithMessage('spells', [
+                'id'                         => $shownSpell->id,
+                'hidden_on_map'              => 0,
+                'visibility_set_by_admin_at' => '2026-12-25 12:00:00',
+            ], self::INVARIANT_ADMIN_CHOICE);
+
             // Assert - the sentinel pivot rows are still there.
             $this->assertDatabaseHasWithMessage('npc_spells', [
                 'npc_id'   => self::SENTINEL_NPC_ID,
@@ -125,6 +140,7 @@ final class DungeonDataSeederTest extends PublicTestCase
                 );
             }
         } finally {
+            Spell::query()->whereKey($shownSpell->id)->update(['hidden_on_map' => true, 'visibility_set_by_admin_at' => null]);
             SpellDungeon::query()->where('spell_id', self::SENTINEL_SPELL_ID)->delete();
             NpcCharacteristic::query()->where('npc_id', self::SENTINEL_NPC_ID)->delete();
             NpcSpell::query()->where('npc_id', self::SENTINEL_NPC_ID)->delete();

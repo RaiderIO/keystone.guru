@@ -28,6 +28,19 @@ class NpcSpellRepository extends DatabaseRepository implements NpcSpellRepositor
     }
 
     /**
+     * {@inheritDoc}
+     */
+    public function getNpcIdsBySpellId(): array
+    {
+        $npcIdsBySpellId = [];
+        foreach (NpcSpell::query()->orderBy('npc_id')->toBase()->get(['npc_id', 'spell_id']) as $row) {
+            $npcIdsBySpellId[(int)$row->spell_id][] = (int)$row->npc_id;
+        }
+
+        return $npcIdsBySpellId;
+    }
+
+    /**
      * @param array<int, array{npc_id: int, spell_id: int}> $rows
      */
     public function insertOrIgnore(array $rows): int

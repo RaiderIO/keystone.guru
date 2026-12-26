@@ -20,6 +20,12 @@ class NpcRepository extends DatabaseRepository implements NpcRepositoryInterface
     {
         parent::__construct(Npc::class);
     }
+
+    public function getNamesById(Collection $npcIds): Collection
+    {
+        return Npc::query()->whereKey($npcIds)->pluck('name', 'id');
+    }
+
     /**
      * @return Collection<int, Npc>
      */

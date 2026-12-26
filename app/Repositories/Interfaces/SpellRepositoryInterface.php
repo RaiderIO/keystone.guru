@@ -73,6 +73,50 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
     public function getHiddenOnMapSpellIds(): Collection;
 
     /**
+     * The visible spells that at least one NPC has, without their relations.
+     *
+     * @return Collection<int, Spell> keyed by spell ID
+     */
+    public function getVisibleWithNpc(): Collection;
+
+    /**
+     * The visible spells of every NPC that has the given spell.
+     *
+     * @return Collection<int, Spell>
+     */
+    public function getVisibleOnNpcsOf(Spell $spell): Collection;
+
+    /**
+     * The hidden spells that have another one shown instead of them, as npc:hideduplicatespells hid them.
+     *
+     * @return Collection<int, Spell> keyed by spell ID
+     */
+    public function getHiddenAsDuplicate(): Collection;
+
+    /**
+     * Hides each spell as a duplicate of the spell it is keyed to, except those whose visibility an admin chose.
+     *
+     * @param  array<int, int> $keptIdByHiddenId
+     * @return int             The number of spells hidden
+     */
+    public function hideAsDuplicate(array $keptIdByHiddenId): int;
+
+    /**
+     * Takes a row lock on the spells until the surrounding transaction ends, in id order so that two callers cannot
+     * deadlock each other.
+     *
+     * @param Collection<int, int> $spellIds
+     */
+    public function lockForUpdate(Collection $spellIds): void;
+
+    /**
+     * Shows or hides the spells and records that an admin chose it.
+     *
+     * @param Collection<int, int> $spellIds
+     */
+    public function setVisibilityByAdmin(Collection $spellIds, bool $hiddenOnMap): void;
+
+    /**
      * The non-PVP spells of the given category that carry a characteristic, with the relations the class
      * compendium renders. Restricted to the mapping version's game version when one is given.
      *

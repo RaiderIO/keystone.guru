@@ -197,6 +197,8 @@ use App\Service\MDT\MDTMappingImportService;
 use App\Service\MDT\MDTMappingImportServiceInterface;
 use App\Service\MDT\MDTMappingVersionService;
 use App\Service\MDT\MDTMappingVersionServiceInterface;
+use App\Service\MDT\MDTNpcSpellService;
+use App\Service\MDT\MDTNpcSpellServiceInterface;
 use App\Service\MessageBanner\MessageBannerService;
 use App\Service\MessageBanner\MessageBannerServiceInterface;
 use App\Service\Metric\MetricService;
@@ -262,6 +264,8 @@ use App\Service\Spell\Description\SpellDescriptionParser;
 use App\Service\Spell\Description\SpellDescriptionParserInterface;
 use App\Service\Spell\Description\SpellDescriptionPatchCheckService;
 use App\Service\Spell\Description\SpellDescriptionPatchCheckServiceInterface;
+use App\Service\Spell\DuplicateSpellService;
+use App\Service\Spell\DuplicateSpellServiceInterface;
 use App\Service\Spell\SpellService;
 use App\Service\Spell\SpellServiceInterface;
 use App\Service\Spell\Tuning\SpellTuningDiffService;
@@ -368,6 +372,8 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(TeamMemberServiceInterface::class, TeamMemberService::class);
         $this->app->bind(StructuredLoggingServiceInterface::class, StructuredLoggingService::class);
         $this->app->bind(SpellServiceInterface::class, SpellService::class);
+        $this->app->bind(MDTNpcSpellServiceInterface::class, MDTNpcSpellService::class);
+        $this->app->scoped(DuplicateSpellServiceInterface::class, DuplicateSpellService::class);
         $this->app->bind(SpellDescriptionParserInterface::class, SpellDescriptionParser::class);
         // Depends on WagoToolsService, SpellDescriptionParser
         $this->app->bind(SpellDescriptionImportServiceInterface::class, SpellDescriptionImportService::class);

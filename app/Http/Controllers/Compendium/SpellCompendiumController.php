@@ -67,6 +67,11 @@ class SpellCompendiumController extends Controller
         SpellCompendiumServiceInterface      $spellCompendiumService,
         SpellTuningChangeRepositoryInterface $spellTuningChangeRepository,
     ): View|RedirectResponse {
+        $spellShownInstead = $request->spellShownInstead();
+        if ($spellShownInstead !== null) {
+            return redirect(route('spell.compendium.show', $spellShownInstead), 301);
+        }
+
         if (($request->route()?->originalParameters()['spell'] ?? '') !== $spell->getRouteKey()) {
             return redirect(route('spell.compendium.show', $spell), 301);
         }
