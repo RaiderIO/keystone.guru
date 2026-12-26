@@ -20,9 +20,9 @@ class LiveSessionCombatStateService implements LiveSessionCombatStateServiceInte
     /**
      * {@inheritDoc}
      */
-    public function setKilledEnemy(LiveSession $liveSession, int $npcId, int $mdtId): bool
+    public function setKilledEnemies(LiveSession $liveSession, Collection $enemies): int
     {
-        return $this->liveSessionEnemyStateRepository->addEnemy($liveSession, LiveSessionEnemyStateType::Killed, $npcId, $mdtId);
+        return $this->liveSessionEnemyStateRepository->addEnemies($liveSession, LiveSessionEnemyStateType::Killed, $enemies);
     }
 
     /**
