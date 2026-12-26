@@ -138,7 +138,7 @@ use (
         @endif
 
         <div class="row g-0 px-3 pt-2 hero_author">
-            <div class="col d-flex align-items-center">
+            <div class="col d-flex flex-wrap align-items-center column-gap-2">
                 @include('common.user.name', ['user' => $dungeonroute->author, 'link' => true, 'showAnonIcon' => false])
                 @includeWhen($authorScore !== null, 'common.user.raiderioscore', ['score' => $authorScore])
             </div>

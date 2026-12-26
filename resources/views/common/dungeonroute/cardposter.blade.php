@@ -128,7 +128,7 @@ use (
         <?php // The footer is styled in discover.css as part of the dark-imagery object (bg-card-footer is near-transparent in lux) ?>
         <div class="row g-0 px-2 py-1 poster_footer">
             <div class="col">
-                <div class="poster_author d-flex align-items-center">
+                <div class="poster_author d-flex flex-wrap align-items-center column-gap-1">
                     @include('common.user.name', ['user' => $dungeonroute->author, 'link' => true, 'showAnonIcon' => false])
                     @includeWhen($authorScore !== null, 'common.user.raiderioscore', ['score' => $authorScore])
                 </div>
