@@ -64,7 +64,7 @@ readonly class TravelDelayCalibrationService implements TravelDelayCalibrationSe
         DB::beginTransaction();
 
         try {
-            $dungeonRoute = new CombatLogRouteDungeonRouteBuilder(
+            $builder = new CombatLogRouteDungeonRouteBuilder(
                 $this->seasonService,
                 $this->seasonAffixGroupService,
                 $this->coordinatesService,
@@ -80,7 +80,8 @@ readonly class TravelDelayCalibrationService implements TravelDelayCalibrationSe
                 $this->dungeonRepository,
                 $combatLogRoute,
                 -1,
-            )->build();
+            );
+            $dungeonRoute = $builder->build();
 
             $options = new SimulationCraftRaidEventsOptions([
                 'key_level'                      => $combatLogRoute->challengeMode->level ?? 2,
@@ -107,18 +108,10 @@ readonly class TravelDelayCalibrationService implements TravelDelayCalibrationSe
                 ])
                 ->all();
 
-            /** @var array<int, int> $pullIndexByEnemyId */
-            $pullIndexByEnemyId = [];
-            foreach ($dungeonRoute->killZones as $killZone) {
-                foreach ($killZone->getEnemies() as $enemy) {
-                    $pullIndexByEnemyId[$enemy->id] ??= $killZone->index;
-                }
-            }
-
             return $this->createTransitions(
                 $dungeonRoute->dungeon->key,
                 $predictionsByPullIndex,
-                $this->getPullTimingsByPullIndex($combatLogRoute, $pullIndexByEnemyId),
+                $builder->getPullTimings(),
                 collect($combatLogRoute->playerDeaths ?? [])
                     ->map(static fn(CombatLogRoutePlayerDeathRequestDto $playerDeath): Carbon => $playerDeath->getDiedAt())
                     ->values(),
@@ -146,13 +139,11 @@ readonly class TravelDelayCalibrationService implements TravelDelayCalibrationSe
                 continue;
             }
 
-            $observedSeconds = ($pullTiming['start']->getTimestampMs() - $previousPullTiming['end']->getTimestampMs()) / 1000;
-
             $exclusion = null;
-            if ($observedSeconds < 0) {
+            if ($pullTiming->isChainedInto($previousPullTiming)) {
                 $exclusion = TravelDelayExclusion::Overlap;
             } elseif ($playerDeaths->contains(
-                static fn(Carbon $diedAt): bool => $diedAt->between($previousPullTiming['start'], $pullTiming['start']),
+                static fn(Carbon $diedAt): bool => $diedAt->between($previousPullTiming->firstEngagedAt, $pullTiming->firstEngagedAt),
             )) {
                 $exclusion = TravelDelayExclusion::PlayerDeath;
             }
@@ -161,11 +152,11 @@ readonly class TravelDelayCalibrationService implements TravelDelayCalibrationSe
                 $dungeonKey,
                 $pullIndex,
                 $predictionsByPullIndex[$pullIndex]['seconds'],
-                $observedSeconds,
+                $pullTiming->getSecondsAfter($previousPullTiming),
                 $exclusion,
                 $predictionsByPullIndex[$pullIndex]['yards'],
-                $previousPullTiming['end'],
-                $pullTiming['start'],
+                $previousPullTiming->lastDiedAt,
+                $pullTiming->firstEngagedAt,
             ));
         }
 
@@ -202,43 +193,6 @@ readonly class TravelDelayCalibrationService implements TravelDelayCalibrationSe
             $slope,
             $intercept,
         );
-    }
-
-    /**
-     * @param array<int, int> $pullIndexByEnemyId
-     *
-     * @return array<int, array{start: Carbon, end: Carbon}>
-     */
-    private function getPullTimingsByPullIndex(CombatLogRouteRequestDto $combatLogRoute, array $pullIndexByEnemyId): array
-    {
-        /** @var array<int, array{start: Carbon|null, end: Carbon|null}> $result */
-        $result = [];
-        foreach ($combatLogRoute->npcs ?? [] as $npc) {
-            $resolvedEnemy = $npc->getResolvedEnemy();
-            $pullIndex     = $resolvedEnemy === null ? null : ($pullIndexByEnemyId[$resolvedEnemy->id] ?? null);
-            if ($pullIndex === null || $npc->engagedAt === null || $npc->diedAt === null) {
-                continue;
-            }
-
-            // Parsed from the raw strings: building the route shifts the cached getDiedAt() Carbon in place
-            $engagedAt = Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $npc->engagedAt);
-            $diedAt    = Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $npc->diedAt);
-            if ($engagedAt === null || $diedAt === null) {
-                continue;
-            }
-
-            $timing = $result[$pullIndex] ?? ['start' => null, 'end' => null];
-            if ($timing['start'] === null || $engagedAt->isBefore($timing['start'])) {
-                $timing['start'] = $engagedAt;
-            }
-            if ($timing['end'] === null || $diedAt->isAfter($timing['end'])) {
-                $timing['end'] = $diedAt;
-            }
-            $result[$pullIndex] = $timing;
-        }
-
-        /** @var array<int, array{start: Carbon, end: Carbon}> $result */
-        return $result;
     }
 
     /**

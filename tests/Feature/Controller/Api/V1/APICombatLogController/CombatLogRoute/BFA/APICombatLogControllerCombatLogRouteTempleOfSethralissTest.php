@@ -34,6 +34,7 @@ class APICombatLogControllerCombatLogRouteTempleOfSethralissTest extends APIComb
         // This run completed the key (challengeMode.success), so the party necessarily reached 100% of the 687
         // enemy forces the mapping requires. Anything under that means enemies are still going missing.
         $this->validatePulls($postBody, $responseArr, 21, 688);
+        $this->validateChainedPulls($responseArr, [7, 10, 16, 17]);
         $this->validateAffixes($responseArr);
         $this->validateBossesResolved($postBody, $responseArr);
 

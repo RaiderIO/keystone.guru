@@ -7,6 +7,7 @@ use App\Dto\Request\CombatLog\Route\CombatLogRouteRequestDto;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
+use App\Service\CombatLog\Dtos\PullTiming;
 use App\Service\SimulationCraft\Dtos\TravelDelayTransition;
 use App\Service\SimulationCraft\Enums\TravelDelayExclusion;
 use App\Service\SimulationCraft\TravelDelayCalibrationServiceInterface;
@@ -47,8 +48,8 @@ final class TravelDelayCalibrationServiceTest extends PublicTestCase
             'some_dungeon',
             [1 => ['seconds' => 30, 'yards' => 210.0], 2 => ['seconds' => 20, 'yards' => 140.5]],
             [
-                2 => ['start' => $runStart->copy()->addMilliseconds(42500), 'end' => $runStart->copy()->addSeconds(60)],
-                1 => ['start' => $runStart->copy()->addSeconds(5), 'end' => $runStart->copy()->addSeconds(30)],
+                2 => new PullTiming($runStart->copy()->addMilliseconds(42500), $runStart->copy()->addSeconds(60)),
+                1 => new PullTiming($runStart->copy()->addSeconds(5), $runStart->copy()->addSeconds(30)),
             ],
             collect([$runStart->copy()->addSeconds(70)]),
         );
@@ -80,8 +81,8 @@ final class TravelDelayCalibrationServiceTest extends PublicTestCase
             'some_dungeon',
             [1 => ['seconds' => 30, 'yards' => 210.0], 2 => ['seconds' => 20, 'yards' => 140.5]],
             [
-                1 => ['start' => $runStart->copy()->addSeconds(5), 'end' => $runStart->copy()->addSeconds(30)],
-                2 => ['start' => $runStart->copy()->addSeconds(25), 'end' => $runStart->copy()->addSeconds(60)],
+                1 => new PullTiming($runStart->copy()->addSeconds(5), $runStart->copy()->addSeconds(30)),
+                2 => new PullTiming($runStart->copy()->addSeconds(25), $runStart->copy()->addSeconds(60)),
             ],
             collect(),
         );
@@ -103,8 +104,8 @@ final class TravelDelayCalibrationServiceTest extends PublicTestCase
             'some_dungeon',
             [1 => ['seconds' => 30, 'yards' => 210.0], 2 => ['seconds' => 20, 'yards' => 140.5]],
             [
-                1 => ['start' => $runStart->copy()->addSeconds(5), 'end' => $runStart->copy()->addSeconds(30)],
-                2 => ['start' => $runStart->copy()->addSeconds(50), 'end' => $runStart->copy()->addSeconds(60)],
+                1 => new PullTiming($runStart->copy()->addSeconds(5), $runStart->copy()->addSeconds(30)),
+                2 => new PullTiming($runStart->copy()->addSeconds(50), $runStart->copy()->addSeconds(60)),
             ],
             collect([$runStart->copy()->addSeconds(20)]),
         );
@@ -235,6 +236,26 @@ final class TravelDelayCalibrationServiceTest extends PublicTestCase
                 sprintf('Pull %d must be measured from a death time as logged', $transition->pullIndex),
             );
         }
+    }
+
+    #[Test]
+    public function measureCombatLogRoute_givenOverlappingPulls_predictsNoDelayForThem(): void
+    {
+        // Arrange
+        $combatLogRoute = CombatLogRouteRequestDto::createFromArray(
+            $this->getJsonData(self::FIXTURE_NAME, self::FIXTURE_ROOT_PATH),
+        );
+
+        // Act
+        $transitions = $this->service->measureCombatLogRoute($combatLogRoute, 0, false);
+
+        // Assert
+        [$overlaps, $others] = $transitions->partition(
+            static fn(TravelDelayTransition $transition): bool => $transition->exclusion === TravelDelayExclusion::Overlap,
+        );
+        $this->assertNotEmpty($overlaps, 'Precondition: the run has pulls that were chained');
+        $this->assertSame([0], $overlaps->pluck('predictedSeconds')->unique()->values()->all());
+        $this->assertNotContains(0, $others->pluck('predictedSeconds')->all());
     }
 
     /**

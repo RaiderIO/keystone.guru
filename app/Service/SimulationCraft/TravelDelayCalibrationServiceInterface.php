@@ -3,6 +3,7 @@
 namespace App\Service\SimulationCraft;
 
 use App\Dto\Request\CombatLog\Route\CombatLogRouteRequestDto;
+use App\Service\CombatLog\Dtos\PullTiming;
 use App\Service\SimulationCraft\Dtos\TravelDelayCalibrationSummary;
 use App\Service\SimulationCraft\Dtos\TravelDelayTransition;
 use Illuminate\Support\Carbon;
@@ -24,7 +25,7 @@ interface TravelDelayCalibrationServiceInterface
 
     /**
      * @param array<int, array{seconds: int, yards: float}> $predictionsByPullIndex Pull index => predicted delay and path length.
-     * @param array<int, array{start: Carbon, end: Carbon}> $pullTimingsByPullIndex Pull index => first engage and last death.
+     * @param array<int, PullTiming>                        $pullTimingsByPullIndex Pull index => first engage and last death.
      * @param Collection<int, Carbon>                       $playerDeaths           When players died during the run.
      *
      * @return Collection<int, TravelDelayTransition> One transition per pull that has a timed pull right before it.

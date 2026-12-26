@@ -4,10 +4,14 @@ namespace Tests\Unit\App\Logic\SimulationCraft;
 
 use App\Logic\SimulationCraft\RaidEventPull;
 use App\Logic\SimulationCraft\RaidEventsCollection;
+use App\Logic\Structs\IngameXY;
+use App\Logic\Structs\LatLng;
+use App\Logic\Structs\PathStep;
 use App\Models\CharacterClass;
 use App\Models\CharacterClassSpecialization;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
+use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
 use App\Models\KillZone\KillZone;
 use App\Models\Mapping\MappingVersion;
@@ -21,6 +25,7 @@ use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesSimulationCraftRaidEventsOptions;
@@ -198,6 +203,65 @@ final class RaidEventsCollectionTest extends TestCase
 
         // Assert
         Assert::assertSame(1, $result->getSimpleDpsMembers());
+    }
+
+    /**
+     * @param list<bool>   $chained          The flag of each pull.
+     * @param list<int>    $emptyPullIndexes
+     * @param list<string> $expectedDelays
+     */
+    #[Test]
+    #[DataProvider('chainedPullsProvider')]
+    public function toString_givenChainedPulls_returnsNoDelayForThePullsThatChainIntoAnother(array $chained, array $emptyPullIndexes, array $expectedDelays): void
+    {
+        // Arrange - every pull is a walk of 70 yards at 7 yards per second away from the one before it
+        config([
+            'keystoneguru.character.default_movement_speed_yards_second'     => 7,
+            'keystoneguru.simulationcraft.travel.drift_fraction_after_trash' => 0,
+            'keystoneguru.simulationcraft.travel.overhead_seconds'           => 1,
+        ]);
+        $killZones = [];
+        $paths     = [];
+        foreach ($chained as $i => $isChained) {
+            $killZone          = $this->makeKillZone($i + 1, in_array($i + 1, $emptyPullIndexes, true) ? null : $this->makeNpc(self::TRASH_NPC_ID, 'Trash'));
+            $killZone->chained = $isChained;
+            $killZones[]       = $killZone;
+
+            $floor                = new Floor();
+            $floor->id            = 1;
+            $paths[$killZone->id] = [new PathStep(new LatLng(0, 0, $floor)), new PathStep(new LatLng(0, 7, $floor))];
+        }
+        $coordinatesService = $this->createStub(CoordinatesServiceInterface::class);
+        $coordinatesService->method('calculateIngameLocationForMapLocation')->willReturn(new IngameXY());
+        $coordinatesService->method('distanceBetweenPoints')->willReturn(70.0);
+        $killZonePathService = $this->createStub(KillZonePathServiceInterface::class);
+        $killZonePathService->method('findPathsToKillZones')->willReturn($paths);
+
+        // Act
+        $result = new RaidEventsCollection($coordinatesService, $killZonePathService, $this->makeOptions($killZones))
+            ->calculateRaidEvents()
+            ->toString();
+
+        // Assert
+        preg_match_all('/^raid_events\+=\/pull,.*delay=(\d+),/m', $result, $matches);
+        Assert::assertSame($expectedDelays, $matches[1]);
+    }
+
+    /**
+     * @return array<string, array{list<bool>, list<int>, list<string>}>
+     */
+    public static function chainedPullsProvider(): array
+    {
+        return [
+            'no chained pulls'                                       => [[false, false, false], [], ['010', '011', '011']],
+            'a chained pull in the middle'                           => [[false, true, false], [], ['010', '000', '011']],
+            'a chained first pull is still walked to'                => [[true, false], [], ['010', '011']],
+            'chained into an empty first pull'                       => [[false, true, false], [1], ['010', '011']],
+            'chained into an empty pull that is not chained itself'  => [[false, false, true], [2], ['010', '011']],
+            'chained into an empty pull that is chained itself'      => [[false, true, true], [2], ['010', '000']],
+            'not chained into an empty pull that is chained itself'  => [[false, true, false], [2], ['010', '011']],
+            'chained behind two empty pulls of which one is chained' => [[false, false, true, true], [2, 3], ['010', '011']],
+        ];
     }
 
     /**

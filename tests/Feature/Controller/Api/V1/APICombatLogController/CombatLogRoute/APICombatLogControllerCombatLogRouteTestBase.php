@@ -131,6 +131,22 @@ abstract class APICombatLogControllerCombatLogRouteTestBase extends APICombatLog
 
     /**
      * @param array<string, mixed> $responseArr
+     * @param list<int>            $pullNumbers The pulls that started before the one before them was dead, counted from 1.
+     */
+    protected function validateChainedPulls(array $responseArr, array $pullNumbers): void
+    {
+        $chainedPullNumbers = [];
+        foreach ($responseArr['data']['pulls'] as $index => $pull) {
+            if ($pull['chained']) {
+                $chainedPullNumbers[] = $index + 1;
+            }
+        }
+
+        $this->assertSame($pullNumbers, $chainedPullNumbers);
+    }
+
+    /**
+     * @param array<string, mixed> $responseArr
      * @param array<int, int>      $mustHaveSpells
      */
     protected function validateSpells(array $responseArr, int $spellCount, array $mustHaveSpells = []): void

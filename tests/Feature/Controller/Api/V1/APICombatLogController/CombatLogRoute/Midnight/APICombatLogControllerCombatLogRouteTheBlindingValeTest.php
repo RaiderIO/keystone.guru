@@ -60,6 +60,7 @@ class APICombatLogControllerCombatLogRouteTheBlindingValeTest extends APICombatL
         $this->validateResponseStaticData($responseArr);
         $this->validateDungeon($responseArr);
         $this->validatePulls($postBody, $responseArr, 15, 685);
+        $this->validateChainedPulls($responseArr, [3, 4, 5, 6, 8, 10, 11, 14]);
         $this->validateAffixes($responseArr);
         $this->validateBossesResolved($postBody, $responseArr);
     }
