@@ -9,6 +9,7 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\Team;
+use App\Rules\ValidUtf8Rule;
 use App\Service\Cookies\GuestContext;
 use App\Service\DungeonRoute\DungeonRouteCollectionServiceInterface;
 use App\Service\GameVersion\GameVersionServiceInterface;
@@ -38,11 +39,13 @@ class DungeonRouteCollectionFormRequest extends FormRequest
             'name' => [
                 'required',
                 'string',
+                new ValidUtf8Rule(),
                 sprintf('max:%d', DungeonRouteCollection::MAX_NAME_LENGTH),
             ],
             'description' => [
                 'nullable',
                 'string',
+                new ValidUtf8Rule(),
                 'max:1000',
             ],
             'published_state' => [

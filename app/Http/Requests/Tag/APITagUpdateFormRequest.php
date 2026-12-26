@@ -4,6 +4,7 @@ namespace App\Http\Requests\Tag;
 
 use App\Models\Laratrust\Role;
 use App\Models\Tags\Tag;
+use App\Rules\ValidUtf8Rule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
@@ -21,11 +22,11 @@ class APITagUpdateFormRequest extends FormRequest
             Gate::forUser($this->user())->allows('editAll', $tag);
     }
 
-    /** @return array<string, array<int, string>|string> */
+    /** @return array<string, array<int, string|ValidUtf8Rule>|string> */
     public function rules(): array
     {
         return [
-            'name'  => 'required|string|max:255',
+            'name'  => ['required', 'string', new ValidUtf8Rule(), 'max:255'],
             'color' => [
                 'required',
                 'string',

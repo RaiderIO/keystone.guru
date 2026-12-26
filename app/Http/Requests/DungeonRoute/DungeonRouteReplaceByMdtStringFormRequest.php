@@ -5,6 +5,7 @@ namespace App\Http\Requests\DungeonRoute;
 use App\Http\Requests\MDT\ImportStringFormRequest;
 use App\Http\Requests\Traits\AuthorizesDungeonRoute;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Rules\ValidUtf8Rule;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
@@ -50,12 +51,12 @@ class DungeonRouteReplaceByMdtStringFormRequest extends FormRequest
     }
 
     /**
-     * @return array<string, array<int, string|Rule>|string|Rule>
+     * @return array<string, array<int, string|Rule|ValidUtf8Rule>|string|Rule>
      */
     public function rules(): array
     {
         return [
-            'import_string' => ['required', 'string', sprintf('max:%d', ImportStringFormRequest::IMPORT_STRING_MAX_LENGTH)],
+            'import_string' => ['required', 'string', new ValidUtf8Rule(), sprintf('max:%d', ImportStringFormRequest::IMPORT_STRING_MAX_LENGTH)],
             // No exists rule: a draft deleted since the author confirmed is the stale case the service answers with a 409
             'discard_existing_draft_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
         ];

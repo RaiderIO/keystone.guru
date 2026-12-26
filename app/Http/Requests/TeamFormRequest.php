@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\Team;
 use App\Models\User;
+use App\Rules\ValidUtf8Rule;
 use App\Rules\VanityKeyRule;
 use Auth;
 use Illuminate\Foundation\Http\FormRequest;
@@ -42,9 +43,9 @@ class TeamFormRequest extends FormRequest
         $team = $this->route('team');
 
         if ($team === null) {
-            $nameRules = 'required|string|max:32|unique:teams';
+            $nameRules = ['required', 'string', new ValidUtf8Rule(), 'max:32', 'unique:teams'];
         } else {
-            $nameRules = Rule::unique('teams')->ignore($team);
+            $nameRules = [new ValidUtf8Rule(), Rule::unique('teams')->ignore($team)];
         }
 
         /** @var User|null $user */
@@ -53,7 +54,7 @@ class TeamFormRequest extends FormRequest
 
         return [
             'name'        => $nameRules,
-            'description' => 'string|nullable|max:255',
+            'description' => ['string', 'nullable', new ValidUtf8Rule(), 'max:255'],
             'vanity_key'  => $canSetVanityKey
                 ? ['nullable', 'string', new VanityKeyRule(Team::class, $team, Team::RESERVED_VANITY_KEYS, publicKeyIsPrefix: true)]
                 : ['prohibited'],

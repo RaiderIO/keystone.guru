@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Laratrust\Role;
+use App\Rules\ValidUtf8Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UserReportFormRequest extends FormRequest
@@ -15,13 +16,13 @@ class UserReportFormRequest extends FormRequest
         return $this->user()?->hasRole(Role::ROLE_ALL) ?? false;
     }
 
-    /** @return array<string, array<int, string>|string> */
+    /** @return array<string, array<int, string|ValidUtf8Rule>|string> */
     public function rules(): array
     {
         return [
-            'category'   => 'required|max:255',
+            'category'   => ['required', new ValidUtf8Rule(), 'max:255'],
             'contact_ok' => 'bool',
-            'message'    => 'required|max:1000',
+            'message'    => ['required', new ValidUtf8Rule(), 'max:1000'],
         ];
     }
 }

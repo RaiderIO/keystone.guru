@@ -11,6 +11,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Repositories\Interfaces\Tags\TagCategoryRepositoryInterface;
 use App\Repositories\Interfaces\Tags\TagRepositoryInterface;
+use App\Rules\ValidUtf8Rule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
@@ -29,7 +30,7 @@ class APITagFormRequest extends FormRequest
     }
 
     /**
-     * @return array<string, array<int, string|Rule>|string|Rule>
+     * @return array<string, array<int, string|Rule|ValidUtf8Rule>|string|Rule>
      */
     public function rules(): array
     {
@@ -38,7 +39,7 @@ class APITagFormRequest extends FormRequest
             'context_class' => 'required|in:team,user',
             'category'      => [Rule::in(TagCategory::all()->pluck(['key']))],
             'model_id'      => 'required|string',
-            'name'          => 'required|string|max:255',
+            'name'          => ['required', 'string', new ValidUtf8Rule(), 'max:255'],
         ];
     }
 

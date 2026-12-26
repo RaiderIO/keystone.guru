@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ValidUtf8Rule;
 use App\Service\User\ApiTokenScope;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -20,7 +21,7 @@ class ProfileApiTokenFormRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'     => ['required', 'string', 'max:100'],
+            'name'     => ['required', 'string', new ValidUtf8Rule(), 'max:100'],
             'scopes'   => ['required', 'array', 'min:1'],
             'scopes.*' => ['required', 'string', 'distinct', Rule::in(ApiTokenScope::availableTo($this->user()))],
         ];
