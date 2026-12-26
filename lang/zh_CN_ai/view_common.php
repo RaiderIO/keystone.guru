@@ -150,6 +150,11 @@ return [
             'favorites' => '%s 次收藏',
             'pulls'     => '{1} :count 次拉怪|[2,*] :count 次拉怪',
         ],
+        'timedmark' => [
+            'label'           => '+:level',
+            'accessible_name' => '+:level：作者在此地下城限时完成的最高钥匙。点击可在 Raider.IO 上打开其角色。',
+            'tooltip'         => '作者在此地下城限时完成的最高钥匙为 +:level，取自此路线所属的赛季，且不一定使用了此路线。点击可在 Raider.IO 上打开其角色。',
+        ],
         'table' => [
             'team'                     => '团队',
             'filter'                   => '筛选',
@@ -173,6 +178,7 @@ return [
             'close'                    => '关闭',
             'source_mine'              => '您的路线',
             'source_mine_without_team' => '您的尚未分配给任何团队的路线',
+            'unpublished_team_note'    => '添加未发布的路线会将其与团队共享。如果该路线没有击杀所有必需敌人，您的团队只有在您发布后才能看到它。',
             'title_search'             => '标题',
             'title_search_placeholder' => '按标题搜索',
             'loading'                  => '正在加载路线...',
@@ -359,9 +365,12 @@ return [
             'tormented_preset_title'   => 'M+等级10及以上的受折磨敌人有%s个预设。您可以将多个词缀附加到您的路线中，包含任意组合的预设。在此选择将在地图上显示哪个预设。您可以随时从路线设置菜单中调整选择。',
         ],
         'composition' => [
-            'faction'         => '阵营',
-            'undo'            => '撤销',
-            'party_member_nr' => '队伍成员#%d',
+            'faction'             => '阵营',
+            'undo'                => '撤销',
+            'party_member_nr'     => '队伍成员#%d',
+            'character_help'      => '选择您的一个角色，以填入队伍成员的职业、种族和阵营。专精由您自行选择。',
+            'character_list_help' => '角色先按等级排序，再按名称排序。选择阵营后，仅列出该阵营的角色。',
+            'character_label'     => '用我的角色填入队伍成员#%d',
         ],
     ],
     'layout' => [
@@ -998,6 +1007,11 @@ return [
         'name' => [
             'avatar_alt' => '头像',
             'raider_io'  => 'Raider.IO',
+        ],
+        'raiderioscore' => [
+            'accessible_name'         => ':score: :tooltip',
+            'tooltip'                 => '本赛季的 Raider.IO M+ 评分。点击可在 Raider.IO 上打开其角色。',
+            'tooltip_previous_season' => '上赛季的 Raider.IO M+ 评分。点击可在 Raider.IO 上打开其角色。',
         ],
     ],
 

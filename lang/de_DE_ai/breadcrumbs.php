@@ -85,7 +85,6 @@ return [
                 'admin_tools'                                => 'Admin-Tools',
                 'view_exported_dungeondata'                  => 'Exportierte Dungeondaten',
                 'select_exception'                           => 'Eine Ausnahme auslösen',
-                'mdt_diff'                                   => 'MDT-Diff',
                 'view_mdt_string_contents'                   => 'MDT-String-Inhalte anzeigen',
                 'import_npcs'                                => 'NPCs per Massenimport importieren',
                 'spells_missing_info'                        => 'Zauber mit fehlenden Informationen',

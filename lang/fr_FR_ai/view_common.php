@@ -150,6 +150,11 @@ return [
             'favorites' => '%s favoris',
             'pulls'     => '{1} :count pull|[2,*] :count pulls',
         ],
+        'timedmark' => [
+            'label'           => '+:level',
+            'accessible_name' => '+:level : la clé la plus haute que l\'auteur a terminée dans les temps dans ce donjon. Ouvre son personnage sur Raider.IO.',
+            'tooltip'         => 'La clé la plus haute que l\'auteur a terminée dans les temps dans ce donjon est une +:level, pendant la saison de cet itinéraire et pas nécessairement avec cet itinéraire. Ouvre son personnage sur Raider.IO.',
+        ],
         'table' => [
             'team'                     => 'Équipe',
             'filter'                   => 'Filtrer',
@@ -173,6 +178,7 @@ return [
             'close'                    => 'Fermer',
             'source_mine'              => 'Vos itinéraires',
             'source_mine_without_team' => 'Vos itinéraires pas encore attribués à une équipe',
+            'unpublished_team_note'    => 'Ajouter un itinéraire non publié le partage avec l\'équipe. S\'il ne tue pas tous les ennemis requis, votre équipe ne le verra qu\'une fois que vous l\'aurez publié.',
             'title_search'             => 'Titre',
             'title_search_placeholder' => 'Rechercher par titre',
             'loading'                  => 'Chargement des itinéraires...',
@@ -359,9 +365,12 @@ return [
             'tormented_preset_title'   => 'Les ennemis tourmentés pour les niveaux M+ 10 et plus se présentent en %s préréglages. Vous pouvez attacher plusieurs affixes à votre itinéraire qui peuvent contenir n\'importe quelle combinaison de préréglages. Choisissez ici quel préréglage sera affiché sur la carte. Vous pouvez toujours ajuster votre sélection dans le menu des paramètres de l\'itinéraire plus tard.',
         ],
         'composition' => [
-            'faction'         => 'Faction',
-            'undo'            => 'Annuler',
-            'party_member_nr' => 'Membre du groupe #%d',
+            'faction'             => 'Faction',
+            'undo'                => 'Annuler',
+            'party_member_nr'     => 'Membre du groupe #%d',
+            'character_help'      => 'Choisissez l\'un de vos personnages pour renseigner la classe, la race et la faction d\'un membre du groupe. Le choix de la spécialisation vous revient.',
+            'character_list_help' => 'Les personnages sont triés par niveau, puis par nom. Une fois une faction choisie, seuls ses personnages sont listés.',
+            'character_label'     => 'Renseigner le membre du groupe #%d avec l\'un de mes personnages',
         ],
     ],
     'layout' => [
@@ -1005,6 +1014,11 @@ return [
         'name' => [
             'avatar_alt' => 'Avatar',
             'raider_io'  => 'Raider.IO',
+        ],
+        'raiderioscore' => [
+            'accessible_name'         => ':score: :tooltip',
+            'tooltip'                 => 'Score Mythic+ Raider.IO de cette saison. Ouvre son personnage sur Raider.IO.',
+            'tooltip_previous_season' => 'Score Mythic+ Raider.IO de la saison dernière. Ouvre son personnage sur Raider.IO.',
         ],
     ],
 

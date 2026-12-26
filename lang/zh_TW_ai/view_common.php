@@ -150,6 +150,11 @@ return [
             'favorites' => '',
             'pulls'     => '',
         ],
+        'timedmark' => [
+            'label'           => '',
+            'accessible_name' => '',
+            'tooltip'         => '',
+        ],
         'table' => [
             'team'                     => '隊伍',
             'filter'                   => '篩選',
@@ -173,6 +178,7 @@ return [
             'close'                    => '',
             'source_mine'              => '',
             'source_mine_without_team' => '',
+            'unpublished_team_note'    => '',
             'title_search'             => '',
             'title_search_placeholder' => '',
             'loading'                  => '',
@@ -359,9 +365,12 @@ return [
             'tormented_preset_title'   => '10級及以上的M+級別的痛苦敵人有 %s 預設。您可以將多個詞綴附加到您的路徑上，這些詞綴可以包含任何預設的組合。在此選擇將在地圖上顯示的預設。您隨時可以從路徑設置菜單中調整您的選擇。',
         ],
         'composition' => [
-            'faction'         => '陣營',
-            'undo'            => '撤銷',
-            'party_member_nr' => '隊員 #%d',
+            'faction'             => '陣營',
+            'undo'                => '撤銷',
+            'party_member_nr'     => '隊員 #%d',
+            'character_help'      => '',
+            'character_list_help' => '',
+            'character_label'     => '',
         ],
     ],
     'layout' => [
@@ -1001,6 +1010,11 @@ return [
         'name' => [
             'avatar_alt' => '頭像',
             'raider_io'  => 'Raider.IO',
+        ],
+        'raiderioscore' => [
+            'accessible_name'         => '',
+            'tooltip'                 => '',
+            'tooltip_previous_season' => '',
         ],
     ],
 

@@ -85,7 +85,6 @@ return [
                 'admin_tools'                                => '관리자 도구',
                 'view_exported_dungeondata'                  => '내보낸 던전 데이터',
                 'select_exception'                           => '예외 발생시키기',
-                'mdt_diff'                                   => 'MDT 차이',
                 'view_mdt_string_contents'                   => 'MDT 문자열 내용 보기',
                 'import_npcs'                                => 'NPC 일괄 가져오기',
                 'spells_missing_info'                        => '정보가 누락된 주문',

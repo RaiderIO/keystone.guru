@@ -150,6 +150,11 @@ return [
             'favorites' => '%s preferiti',
             'pulls'     => '{1} :count pull|[2,*] :count pull',
         ],
+        'timedmark' => [
+            'label'           => '+:level',
+            'accessible_name' => '+:level: la chiave più alta che l\'autore ha completato in tempo in questo dungeon. Apre il suo personaggio su Raider.IO.',
+            'tooltip'         => 'La chiave più alta che l\'autore ha completato in tempo in questo dungeon è +:level, nella stagione di questo percorso e non necessariamente con questo percorso. Apre il suo personaggio su Raider.IO.',
+        ],
         'table' => [
             'team'                     => 'Squadra',
             'filter'                   => 'Filtro',
@@ -173,6 +178,7 @@ return [
             'close'                    => 'Chiudi',
             'source_mine'              => 'I tuoi percorsi',
             'source_mine_without_team' => 'I tuoi percorsi non ancora assegnati a un team',
+            'unpublished_team_note'    => 'Aggiungendo un percorso non pubblicato lo condividi con il team. Se non uccide tutti i nemici obbligatori, il tuo team lo vedrà solo quando lo pubblicherai.',
             'title_search'             => 'Titolo',
             'title_search_placeholder' => 'Cerca per titolo',
             'loading'                  => 'Caricamento dei percorsi...',
@@ -359,9 +365,12 @@ return [
             'tormented_preset_title'   => 'I nemici tormentati per i livelli M+ 10 e superiori sono disponibili in %s preimpostazioni. Puoi allegare più affissi al tuo percorso che possono contenere qualsiasi combinazione di preimpostazioni. Scegli qui quale preimpostazione sarà visualizzata sulla mappa. Puoi sempre modificare la tua selezione dal menu Impostazioni Percorso in seguito.',
         ],
         'composition' => [
-            'faction'         => 'Fazione',
-            'undo'            => 'Annulla',
-            'party_member_nr' => 'Membro del gruppo #%d',
+            'faction'             => 'Fazione',
+            'undo'                => 'Annulla',
+            'party_member_nr'     => 'Membro del gruppo #%d',
+            'character_help'      => 'Scegli uno dei tuoi personaggi per compilare la classe, la razza e la fazione di un membro del gruppo. La specializzazione la scegli tu.',
+            'character_list_help' => 'I personaggi sono ordinati per livello, poi per nome. Una volta scelta una fazione, vengono elencati solo i suoi personaggi.',
+            'character_label'     => 'Compila il membro del gruppo #%d con uno dei miei personaggi',
         ],
     ],
     'layout' => [
@@ -1006,6 +1015,11 @@ return [
         'name' => [
             'avatar_alt' => 'Avatar',
             'raider_io'  => 'Raider.IO',
+        ],
+        'raiderioscore' => [
+            'accessible_name'         => ':score: :tooltip',
+            'tooltip'                 => 'Punteggio Mythic+ di Raider.IO in questa stagione. Apre il suo personaggio su Raider.IO.',
+            'tooltip_previous_season' => 'Punteggio Mythic+ di Raider.IO della scorsa stagione. Apre il suo personaggio su Raider.IO.',
         ],
     ],
 

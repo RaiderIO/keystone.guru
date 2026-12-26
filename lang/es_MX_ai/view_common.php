@@ -150,6 +150,11 @@ return [
             'favorites' => '%s favoritos',
             'pulls'     => '{1} :count pull|[2,*] :count pulls',
         ],
+        'timedmark' => [
+            'label'           => '+:level',
+            'accessible_name' => '+:level: la llave más alta que el autor completó a tiempo en esta mazmorra. Abre su personaje en Raider.IO.',
+            'tooltip'         => 'La llave más alta que el autor completó a tiempo en esta mazmorra es +:level, en la temporada de esta ruta y no necesariamente con esta ruta. Abre su personaje en Raider.IO.',
+        ],
         'table' => [
             'team'                     => 'Equipo',
             'filter'                   => 'Filtro',
@@ -173,6 +178,7 @@ return [
             'close'                    => 'Cerrar',
             'source_mine'              => 'Tus rutas',
             'source_mine_without_team' => 'Tus rutas que todavía no están en ningún equipo',
+            'unpublished_team_note'    => 'Al agregar una ruta no publicada, la compartes con el equipo. Si no mata a todos los enemigos obligatorios, tu equipo solo la verá cuando la publiques.',
             'title_search'             => 'Título',
             'title_search_placeholder' => 'Buscar por título',
             'loading'                  => 'Cargando rutas...',
@@ -359,9 +365,12 @@ return [
             'tormented_preset_title'   => 'Los enemigos atormentados para niveles M+ 10 y superiores vienen en %s presets. Puedes adjuntar múltiples afijos a tu ruta que pueden contener cualquier combinación de presets. Elige aquí qué preset se mostrará en el mapa. Siempre puedes ajustar tu selección desde el menú de Configuración de Ruta más tarde.',
         ],
         'composition' => [
-            'faction'         => 'Facción',
-            'undo'            => 'Deshacer',
-            'party_member_nr' => 'Miembro de grupo #%d',
+            'faction'             => 'Facción',
+            'undo'                => 'Deshacer',
+            'party_member_nr'     => 'Miembro de grupo #%d',
+            'character_help'      => 'Elige uno de tus personajes para completar la clase, la raza y la facción de un miembro del grupo. La especialización la eliges tú.',
+            'character_list_help' => 'Los personajes se ordenan por nivel y luego por nombre. Una vez elegida una facción, solo aparecen sus personajes.',
+            'character_label'     => 'Completar el miembro del grupo #%d con uno de mis personajes',
         ],
     ],
     'layout' => [
@@ -1005,6 +1014,11 @@ return [
         'name' => [
             'avatar_alt' => 'Avatar',
             'raider_io'  => 'Raider.IO',
+        ],
+        'raiderioscore' => [
+            'accessible_name'         => ':score: :tooltip',
+            'tooltip'                 => 'Puntuación de Mítica+ de Raider.IO en esta temporada. Abre su personaje en Raider.IO.',
+            'tooltip_previous_season' => 'Puntuación de Mítica+ de Raider.IO de la temporada pasada. Abre su personaje en Raider.IO.',
         ],
     ],
 

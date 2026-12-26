@@ -150,6 +150,11 @@ return [
             'favorites' => '즐겨찾기 %s회',
             'pulls'     => '{1} 풀 :count개|[2,*] 풀 :count개',
         ],
+        'timedmark' => [
+            'label'           => '+:level',
+            'accessible_name' => '+:level: 작성자가 이 던전에서 시간 내에 완료한 가장 높은 키입니다. Raider.IO에서 작성자의 캐릭터를 엽니다.',
+            'tooltip'         => '작성자가 이 던전에서 시간 내에 완료한 가장 높은 키는 +:level입니다. 이 경로의 시즌 기준이며, 반드시 이 경로로 완료한 것은 아닙니다. Raider.IO에서 작성자의 캐릭터를 엽니다.',
+        ],
         'table' => [
             'team'                     => '팀',
             'filter'                   => '필터',
@@ -173,6 +178,7 @@ return [
             'close'                    => '닫기',
             'source_mine'              => '내 경로',
             'source_mine_without_team' => '아직 팀에 속하지 않은 내 경로',
+            'unpublished_team_note'    => '미발행 경로를 추가하면 팀과 공유됩니다. 필수 적을 모두 처치하지 않는 경로는 게시한 후에만 팀에 표시됩니다.',
             'title_search'             => '제목',
             'title_search_placeholder' => '제목으로 검색',
             'loading'                  => '경로를 불러오는 중...',
@@ -359,9 +365,12 @@ return [
             'tormented_preset_title'   => 'M+ 레벨 10 이상에서는 %s개의 사전 설정으로 고통받는 적이 나옵니다. 경로에 여러 수식어를 첨부하여 사전 설정의 모든 조합을 포함할 수 있습니다. 여기에서 지도에 표시될 사전 설정을 선택하세요. 나중에 경로 설정 메뉴에서 선택을 조정할 수 있습니다.',
         ],
         'composition' => [
-            'faction'         => '진영',
-            'undo'            => '실행 취소',
-            'party_member_nr' => '파티원 #%d',
+            'faction'             => '진영',
+            'undo'                => '실행 취소',
+            'party_member_nr'     => '파티원 #%d',
+            'character_help'      => '내 캐릭터 중 하나를 선택하면 파티원의 클래스, 종족, 진영이 채워집니다. 전문화는 직접 선택하세요.',
+            'character_list_help' => '캐릭터는 레벨순, 이름순으로 정렬됩니다. 진영을 선택하면 해당 진영의 캐릭터만 표시됩니다.',
+            'character_label'     => '내 캐릭터로 파티원 #%d 채우기',
         ],
     ],
     'layout' => [
@@ -1001,6 +1010,11 @@ return [
         'name' => [
             'avatar_alt' => '아바타',
             'raider_io'  => 'Raider.IO',
+        ],
+        'raiderioscore' => [
+            'accessible_name'         => ':score: :tooltip',
+            'tooltip'                 => '이번 시즌 Raider.IO 신화+ 점수입니다. Raider.IO에서 해당 캐릭터를 엽니다.',
+            'tooltip_previous_season' => '지난 시즌 Raider.IO 신화+ 점수입니다. Raider.IO에서 해당 캐릭터를 엽니다.',
         ],
     ],
 

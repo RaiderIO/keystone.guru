@@ -30,6 +30,10 @@ return [
         'route_count'         => '{1} :count Route|[2,*] :count Routen',
         'dungeon_route_count' => '{1} :count Route für :dungeon|[2,*] :count Routen für :dungeon',
     ],
+    'timedkey' => [
+        'highest_timed'    => 'Höchster in der Zeit geschaffter Schlüssel dieser Saison: +:level',
+        'raiderio_profile' => ':name auf Raider.IO',
+    ],
     'stats' => [
         'route_count'              => '{0} Keine Routen|{1} :count Route|[2,*] :count Routen',
         'route_count_total'        => '{0} Keine veröffentlichten Routen|{1} :count Route insgesamt|[2,*] :count Routen insgesamt',
