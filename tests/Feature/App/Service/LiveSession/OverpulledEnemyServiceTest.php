@@ -4,17 +4,23 @@ namespace Tests\Feature\App\Service\LiveSession;
 
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
 use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionEnemyState;
 use App\Models\LiveSession\LiveSessionEnemyStateType;
 use App\Models\LiveSession\LiveSessionOverpulledEnemy;
+use App\Models\Npc\NpcEnemyForces;
 use App\Service\LiveSession\OverpulledEnemyServiceInterface;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
 
@@ -336,6 +342,157 @@ final class OverpulledEnemyServiceTest extends PublicTestCase
             DB::disableQueryLog();
             $this->cleanupSession($liveSession, $killZoneIds);
         }
+    }
+
+    #[Test]
+    public function getRouteCorrection_givenOverpullsOnTwoPullsBeforeTheSameEnemies_skipsAFurtherEnemyInsteadOfTheSameOneTwice(): void
+    {
+        // Arrange: 8 forces overpulled on pull 0 and 8 on pull 1; A (5), B (5) and a third enemy (4) come later
+        [$liveSession, $killZoneIds] = $this->arrangeSessionWithSkippableEnemiesOnPullsTwoAndFour();
+        $liveSession->dungeonRoute->update(['enemy_forces' => 0]);
+
+        foreach ([0, 5] as $index) {
+            $killZoneIds[$index] = KillZone::factory()->create(['dungeon_route_id' => $liveSession->dungeon_route_id, 'index' => $index])->id;
+        }
+        KillZoneEnemy::factory()->create([
+            'kill_zone_id' => $killZoneIds[5],
+            'npc_id'       => self::SKIPPABLE_NPC_ID,
+            'mdt_id'       => self::SKIPPABLE_MDT_ID,
+            'enemy_id'     => self::SKIPPABLE_ENEMY_ID,
+        ]);
+
+        try {
+            $this->overpullOn($liveSession, [$killZoneIds[0], $killZoneIds[1]]);
+
+            // Act
+            $correction = app(OverpulledEnemyServiceInterface::class)->getRouteCorrection($liveSession);
+
+            // Assert
+            $this->assertSame(
+                [self::SKIPPABLE_A_ENEMY_ID, self::SKIPPABLE_B_ENEMY_ID, self::SKIPPABLE_ENEMY_ID],
+                $correction->getObsoleteEnemies()->all(),
+            );
+            $this->assertSame(16 - 14, $correction->getEnemyForces());
+        } finally {
+            $this->cleanupSession($liveSession, $killZoneIds);
+        }
+    }
+
+    #[Test]
+    public function getRouteCorrection_givenEnemiesWithoutAPackInOnePull_skipsTheOnesThatFitOneByOne(): void
+    {
+        // Arrange: A (5), B (5) and a third enemy (4) in pull 2, none in a pack; 8 overpulled and 1 planned too much
+        [$liveSession, $killZoneIds] = $this->arrangeSessionWithSkippableEnemiesOnPullsTwoAndFour();
+        KillZoneEnemy::query()->where('kill_zone_id', $killZoneIds[4])->update(['kill_zone_id' => $killZoneIds[2]]);
+        KillZoneEnemy::factory()->create([
+            'kill_zone_id' => $killZoneIds[2],
+            'npc_id'       => self::SKIPPABLE_NPC_ID,
+            'mdt_id'       => self::SKIPPABLE_MDT_ID,
+            'enemy_id'     => self::SKIPPABLE_ENEMY_ID,
+        ]);
+        $requiredEnemyForces = $liveSession->dungeonRoute->getMappingVersionOrFail()->enemy_forces_required;
+        $liveSession->dungeonRoute->update(['enemy_forces' => $requiredEnemyForces + 1, 'teeming' => false]);
+
+        try {
+            $this->overpullOn($liveSession, [$killZoneIds[1]]);
+
+            // Act
+            $correction = app(OverpulledEnemyServiceInterface::class)->getRouteCorrection($liveSession);
+
+            // Assert: one of the enemies worth 5, then the one worth 4
+            $this->assertCount(2, $correction->getObsoleteEnemies());
+            $this->assertContains(self::SKIPPABLE_ENEMY_ID, $correction->getObsoleteEnemies()->all());
+            $this->assertSame($requiredEnemyForces, $correction->getEnemyForces());
+        } finally {
+            $this->cleanupSession($liveSession, $killZoneIds);
+        }
+    }
+
+    #[Test]
+    #[DataProvider('randomRoutes')]
+    public function getRouteCorrection_givenARandomRoute_neverSkipsMoreThanWasOverpulledOrPlannedTooMuch(int $seed, bool $teeming, int $surplus): void
+    {
+        // Arrange
+        $dungeon        = Dungeon::where('challenge_mode_id', self::FREEHOLD_CHALLENGE_MODE_ID)->firstOrFail();
+        $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+
+        $this->assertNotNull($mappingVersion, 'No current mapping version for Freehold');
+
+        $plannedEnemyForces = $surplus + (int)($teeming ? $mappingVersion->enemy_forces_required_teeming : $mappingVersion->enemy_forces_required);
+        $dungeonRoute       = DungeonRoute::factory()->create([
+            'dungeon_id'         => $dungeon->id,
+            'mapping_version_id' => $mappingVersion->id,
+            'teeming'            => $teeming,
+            'enemy_forces'       => $plannedEnemyForces,
+        ]);
+        /** @var LiveSession $liveSession */
+        $liveSession = LiveSession::factory()->create(['dungeon_route_id' => $dungeonRoute->id]);
+
+        $enemyForcesByNpcId = NpcEnemyForces::query()->where('mapping_version_id', $mappingVersion->id)->get()->keyBy('npc_id');
+        $getEnemyForces     = static function (Enemy $enemy) use ($enemyForcesByNpcId, $teeming): int {
+            $npcEnemyForces = $enemyForcesByNpcId->get($enemy->npc_id);
+
+            return $teeming
+                ? $enemy->enemy_forces_override_teeming ?? $npcEnemyForces->enemy_forces_teeming ?? $npcEnemyForces->enemy_forces ?? 0
+                : $enemy->enemy_forces_override ?? $npcEnemyForces->enemy_forces ?? 0;
+        };
+
+        $randomizer = new Randomizer(new Mt19937($seed));
+        /** @var Collection<int, Enemy> $enemies */
+        $enemies = collect($randomizer->shuffleArray(
+            Enemy::query()->where('mapping_version_id', $mappingVersion->id)->whereNotNull(['npc_id', 'mdt_id'])->orderBy('id')->get()->all(),
+        ));
+        $overpulledEnemies = $enemies->splice(0, 8);
+
+        $killZoneIds = [];
+
+        try {
+            foreach ($enemies->take(60)->chunk(4)->values() as $index => $enemiesInPull) {
+                $killZoneIds[$index] = KillZone::factory()->create(['dungeon_route_id' => $dungeonRoute->id, 'index' => $index])->id;
+                KillZoneEnemy::query()->insert($enemiesInPull->map(static fn(Enemy $enemy): array => [
+                    'kill_zone_id' => $killZoneIds[$index],
+                    'npc_id'       => $enemy->npc_id,
+                    'mdt_id'       => $enemy->mdt_id,
+                    'enemy_id'     => $enemy->id,
+                ])->values()->all());
+            }
+
+            LiveSessionOverpulledEnemy::query()->insert($overpulledEnemies->map(static fn(Enemy $enemy): array => [
+                'live_session_id' => $liveSession->id,
+                'kill_zone_id'    => $killZoneIds[$randomizer->getInt(0, 9)],
+                'npc_id'          => $enemy->npc_id,
+                'mdt_id'          => $enemy->mdt_id,
+            ])->all());
+
+            // Act
+            $correction = app(OverpulledEnemyServiceInterface::class)->getRouteCorrection($liveSession);
+
+            // Assert
+            $obsoleteEnemyIds      = $correction->getObsoleteEnemies();
+            $obsoleteEnemyForces   = $enemies->whereIn('id', $obsoleteEnemyIds->all())->sum($getEnemyForces);
+            $overpulledEnemyForces = $overpulledEnemies->sum($getEnemyForces);
+
+            $this->assertGreaterThan(0, $obsoleteEnemyForces);
+            $this->assertSame($obsoleteEnemyIds->unique()->all(), $obsoleteEnemyIds->all());
+            $this->assertLessThanOrEqual($overpulledEnemyForces + $surplus, $obsoleteEnemyForces);
+            $this->assertSame($plannedEnemyForces + $overpulledEnemyForces - $obsoleteEnemyForces, $correction->getEnemyForces());
+        } finally {
+            $this->cleanupSession($liveSession, $killZoneIds);
+        }
+    }
+
+    /**
+     * @return array<string, array{int, bool, int}>
+     */
+    public static function randomRoutes(): array
+    {
+        return [
+            'exactly the required forces'         => [1, false, 0],
+            'more than the required forces'       => [2, false, 7],
+            'teeming, exactly the required'       => [3, true, 0],
+            'teeming, more than the required'     => [4, true, 7],
+            'exactly the required, another route' => [5, false, 0],
+        ];
     }
 
     // -------------------------------------------------------------------------

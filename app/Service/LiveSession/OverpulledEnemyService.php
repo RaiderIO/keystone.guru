@@ -63,29 +63,32 @@ class OverpulledEnemyService implements OverpulledEnemyServiceInterface
                 foreach ($availableKillZones as $availableKillZone) {
                     $availableKillZone->setRelation('dungeonRoute', $liveSession->dungeonRoute);
 
-                    $skippableEnemyForces = $skippableEnemyForcesByKillZoneId[$availableKillZone->id] ??= $availableKillZone
+                    $skippableEnemyForcesByKillZoneId[$availableKillZone->id] ??= $availableKillZone
                         ->getSkippableEnemyForces($liveSession->dungeonRoute->teeming)
                         ->reject(static fn($row) => $killedEnemyIds->has($row->enemy_id));
 
-                    // Contains a list of enemies, grouped by pack, with the -1 pack being enemies that are not assigned to a pack being LAST
+                    // An enemy an earlier overpull already made obsolete has no enemy forces left to give
+                    $obsoleteEnemyIds     = $dungeonRouteCorrection->getObsoleteEnemies()->flip();
+                    $skippableEnemyForces = $skippableEnemyForcesByKillZoneId[$availableKillZone->id]
+                        ->reject(static fn($row) => $obsoleteEnemyIds->has($row->enemy_id));
+
+                    // Contains a list of enemies, grouped by pack, with one group for all enemies that are not assigned to a pack
                     $groupedBy = $skippableEnemyForces->groupBy('enemy_pack_id')->sortDesc();
 
-                    foreach ($groupedBy as $enemyPackId => $enemies) {
+                    foreach ($groupedBy as $enemies) {
                         /** @var Collection<int, mixed> $enemies */
                         $enemies = $enemies->sortByDesc(static fn($row) => $row->enemy_forces);
 
-                        if ($enemyPackId === -1) {
+                        if ($enemies->firstOrFail()->enemy_pack_id === null) {
                             foreach ($enemies as $enemy) {
                                 // Can skip each enemy individually here
                                 if ($enemyForcesLeftToCorrect >= $enemy->enemy_forces) {
                                     $enemyForcesLeftToCorrect -= $enemy->enemy_forces;
                                     $dungeonRouteCorrection->addObsoleteEnemy($enemy->enemy_id);
-                                } else {
-                                    break;
                                 }
                             }
 
-                            // We don't need to consider the whole '-1' pack as a whole pack as they're individual enemies
+                            // Enemies without a pack are individual enemies, so they are never skipped as a whole pack
                             continue;
                         }
 
