@@ -143,6 +143,31 @@ final class RaidEventsCollectionTest extends TestCase
     }
 
     #[Test]
+    public function getSimpleDpsMembers_givenTwoMembersOfOneClassAndOneSpecialization_countsBoth(): void
+    {
+        // Arrange - every mage deals damage, so the one without a specialization counts as well
+        $options = $this->makeOptions([$this->makeKillZone(1, $this->makeNpc(self::TRASH_NPC_ID, 'Trash'))], 27);
+        $this->setParty(
+            $options,
+            [
+                $this->makeSpecialization(self::SPEC_FIRE, self::CLASS_ID_MAGE),
+                $this->makeSpecialization(self::SPEC_HAVOC, self::CLASS_ID_DEMON_HUNTER),
+            ],
+            [
+                $this->makeClass(self::CLASS_ID_MAGE, CharacterClass::CHARACTER_CLASS_MAGE),
+                $this->makeClass(self::CLASS_ID_MAGE, CharacterClass::CHARACTER_CLASS_MAGE),
+                $this->makeClass(self::CLASS_ID_DEMON_HUNTER, CharacterClass::CHARACTER_CLASS_DEMON_HUNTER),
+            ],
+        );
+
+        // Act
+        $result = $this->makeRaidEventsCollection($options)->calculateRaidEvents()->getSimpleDpsMembers();
+
+        // Assert
+        Assert::assertSame(2, $result);
+    }
+
+    #[Test]
     public function toString_givenARouteWithoutAParty_simulatesThePlayerAlone(): void
     {
         // Arrange

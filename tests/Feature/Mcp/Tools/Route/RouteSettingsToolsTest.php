@@ -60,7 +60,7 @@ final class RouteSettingsToolsTest extends McpTestCase
             // Assert
             $response->assertHasNoErrors();
             $this->assertEqualsCanonicalizing(
-                $specializations->pluck('character_class_id')->unique()->values()->all(),
+                $specializations->pluck('character_class_id')->all(),
                 DungeonRoutePlayerClass::query()->where('dungeon_route_id', $dungeonRoute->id)->pluck('character_class_id')->map(static fn($id) => (int)$id)->all(),
             );
             $this->assertEqualsCanonicalizing(
@@ -109,6 +109,34 @@ final class RouteSettingsToolsTest extends McpTestCase
         $this->assertSame([$otherClass->id], DungeonRoutePlayerClass::query()->where('dungeon_route_id', $dungeonRoute->id)->pluck('character_class_id')->map(static fn($id) => (int)$id)->all());
         $this->assertSame(0, DungeonRoutePlayerSpecialization::query()->where('dungeon_route_id', $dungeonRoute->id)->count());
         $this->assertSame(0, DungeonRoutePlayerRace::query()->where('dungeon_route_id', $dungeonRoute->id)->count());
+    }
+
+    #[Test]
+    public function updateRouteSettings_givenMembersThatMissAValue_keepsEveryMemberTogether(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $user                       = $this->actingAsMcpUser($this->createUser());
+        $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
+        $specialization             = CharacterClassSpecialization::query()->orderBy('id')->firstOrFail();
+        $otherClass                 = CharacterClass::query()->whereKeyNot($specialization->character_class_id)->orderBy('id')->firstOrFail();
+        $race                       = CharacterRace::query()->orderBy('id')->firstOrFail();
+
+        // Act
+        $response = KeystoneGuruServer::tool(UpdateRouteSettingsTool::class, [
+            'route' => $dungeonRoute->public_key,
+            'party' => [
+                ['class_id' => $otherClass->id],
+                ['class_id' => $specialization->character_class_id, 'specialization_id' => $specialization->id, 'race_id' => $race->id],
+            ],
+        ]);
+
+        // Assert
+        $response->assertHasNoErrors();
+        $party = $this->structuredContent($response)['party'];
+        $this->assertSame([$otherClass->id, (int)$specialization->character_class_id], $party['class_ids']);
+        $this->assertSame([null, $specialization->id], $party['specialization_ids']);
+        $this->assertSame([null, $race->id], $party['race_ids']);
     }
 
     #[Test]

@@ -342,7 +342,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
     }
 
     /**
-     * Syncs the route's user-selected child collections (attributes, classes, specs, races) from the request.
+     * Syncs the route's user-selected child collections (attributes and party) from the request.
      *
      * @param array<string, mixed> $validated
      */
@@ -354,56 +354,67 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
                 $dungeonRoute,
                 $new,
                 DungeonRouteAttribute::class,
-                'route_attribute_id',
-                RouteAttribute::whereIn('id', $newAttributes)->pluck('id'),
+                RouteAttribute::whereIn('id', $newAttributes)->pluck('id')->map(static fn($id): array => ['route_attribute_id' => (int)$id])->all(),
             );
         }
 
-        $newClasses = $validated['class'] ?? [];
-        if (!empty($newClasses)) {
-            $this->syncChildModels(
-                $dungeonRoute,
-                $new,
-                DungeonRoutePlayerClass::class,
-                'character_class_id',
-                CharacterClass::whereIn('id', $newClasses)->pluck('id'),
-            );
+        $this->syncParty($dungeonRoute, $validated, $new);
+    }
+
+    /**
+     * Replaces the parts of the route's party that the request carries. Every value is stored with the slot of its party
+     * member. An unset select submits "0", so clearing the party is a list of zeros and not an empty one.
+     *
+     * @param array<string, mixed> $validated
+     */
+    private function syncParty(DungeonRoute $dungeonRoute, array $validated, bool $new): void
+    {
+        $submittedClasses         = (array)($validated['class'] ?? []);
+        $submittedSpecializations = (array)($validated['specialization'] ?? []);
+        $submittedRaces           = (array)($validated['race'] ?? []);
+
+        $knownClassIds           = CharacterClass::whereIn('id', $submittedClasses)->pluck('id', 'id');
+        $classIdBySpecialization = CharacterClassSpecialization::whereIn('id', $submittedSpecializations)->pluck('character_class_id', 'id');
+        $knownRaceIds            = CharacterRace::whereIn('id', $submittedRaces)->pluck('id', 'id');
+
+        $classRows          = [];
+        $specializationRows = [];
+        $raceRows           = [];
+        for ($slot = 0; $slot < (int)config('keystoneguru.party_size'); $slot++) {
+            $specializationId = (int)($submittedSpecializations[$slot] ?? 0);
+            // A specialization belongs to one class, and the form selects that class with it
+            $classId = $classIdBySpecialization->get($specializationId) ?? $knownClassIds->get((int)($submittedClasses[$slot] ?? 0));
+            $raceId  = $knownRaceIds->get((int)($submittedRaces[$slot] ?? 0));
+
+            if ($classId !== null) {
+                $classRows[] = ['character_class_id' => (int)$classId, 'slot' => $slot];
+            }
+            if ($classIdBySpecialization->has($specializationId)) {
+                $specializationRows[] = ['character_class_specialization_id' => $specializationId, 'slot' => $slot];
+            }
+            if ($raceId !== null) {
+                $raceRows[] = ['character_race_id' => (int)$raceId, 'slot' => $slot];
+            }
         }
 
-        $newSpecs = $validated['specialization'] ?? [];
-        if (!empty($newSpecs)) {
-            $this->syncChildModels(
-                $dungeonRoute,
-                $new,
-                DungeonRoutePlayerSpecialization::class,
-                'character_class_specialization_id',
-                CharacterClassSpecialization::whereIn('id', $newSpecs)->pluck('id'),
-            );
+        if ($submittedClasses !== []) {
+            $this->syncChildModels($dungeonRoute, $new, DungeonRoutePlayerClass::class, $classRows);
         }
-
-        // We don't _really_ care if this doesn't get saved properly, they can just set it again when editing.
-        $newRaces = $validated['race'] ?? [];
-        if (!empty($newRaces)) {
-            // Duplicates are kept on purpose - each one is a group slot. An unset slot submits "0"
-            $knownRaceIds = CharacterRace::whereIn('id', $newRaces)->pluck('id')->map(static fn($id): int => (int)$id);
-
-            $this->syncChildModels(
-                $dungeonRoute,
-                $new,
-                DungeonRoutePlayerRace::class,
-                'character_race_id',
-                array_filter((array)$newRaces, static fn($id): bool => $knownRaceIds->contains((int)$id)),
-            );
+        if ($submittedSpecializations !== []) {
+            $this->syncChildModels($dungeonRoute, $new, DungeonRoutePlayerSpecialization::class, $specializationRows);
+        }
+        if ($submittedRaces !== []) {
+            $this->syncChildModels($dungeonRoute, $new, DungeonRoutePlayerRace::class, $raceRows);
         }
     }
 
     /**
-     * Replaces all of a route's rows in a child pivot table with the given foreign-key IDs.
+     * Replaces all of a route's rows in a child table with the given ones.
      *
-     * @param class-string<Model>  $childModel
-     * @param iterable<int|string> $ids
+     * @param class-string<Model>       $childModel
+     * @param array<array<string, int>> $rows       Without the dungeon_route_id
      */
-    private function syncChildModels(DungeonRoute $dungeonRoute, bool $new, string $childModel, string $foreignKey, iterable $ids): void
+    private function syncChildModels(DungeonRoute $dungeonRoute, bool $new, string $childModel, array $rows): void
     {
         // A new route has no child rows, and deleting by its id only takes gap locks that deadlock
         // against concurrent route creations
@@ -411,16 +422,8 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             $childModel::where('dungeon_route_id', $dungeonRoute->id)->delete();
         }
 
-        $rows = [];
-        foreach ($ids as $id) {
-            $rows[] = [
-                'dungeon_route_id' => $dungeonRoute->id,
-                $foreignKey        => (int)$id,
-            ];
-        }
-
         if ($rows !== []) {
-            $childModel::insert($rows);
+            $childModel::insert(array_map(static fn(array $row): array => ['dungeon_route_id' => $dungeonRoute->id] + $row, $rows));
         }
     }
 

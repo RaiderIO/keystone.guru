@@ -15,6 +15,9 @@ use App\Models\Floor\Floor;
 $dungeon = $dungeonroute->dungeon->load(['expansion', 'floors']);
 
 $sandbox = $dungeonroute->isSandbox();
+
+// The create route modal can be on the page as well, with the same form and the same ids
+$settingsModalSelector = '#edit_route_settings_modal';
 ?>
 @extends('layouts.map', ['title' => sprintf(__('view_dungeonroute.edit.title'), $dungeonroute->title)])
 
@@ -24,6 +27,25 @@ $sandbox = $dungeonroute->isSandbox();
         'dungeonroute' => $dungeonroute,
         'levelMin' => $keyLevelMin,
         'levelMax' => $keyLevelMax,
+        'teamSelector' => sprintf('%s #team_id_select', $settingsModalSelector),
+        'titleSelector' => sprintf('%s #dungeon_route_title', $settingsModalSelector),
+        'descriptionSelector' => sprintf('%s #dungeon_route_description', $settingsModalSelector),
+        'vanityKeySelector' => sprintf('%s #dungeon_route_vanity_key', $settingsModalSelector),
+        'levelSelector' => sprintf('%s #dungeon_route_level', $settingsModalSelector),
+        'attributesSelector' => sprintf('%s #attributes', $settingsModalSelector),
+        'seasonalIndexSelector' => sprintf('%s #seasonal_index', $settingsModalSelector),
+        'dungeonStartSelector' => sprintf('%s #dungeon_start_id', $settingsModalSelector),
+        'teemingSelector' => sprintf('%s #teeming', $settingsModalSelector),
+        'unlistedSelector' => sprintf('%s #unlisted', $settingsModalSelector),
+        'demoSelector' => sprintf('%s #demo', $settingsModalSelector),
+        'affixesSelector' => sprintf('%s #route_select_affixes', $settingsModalSelector),
+        'factionSelector' => sprintf('%s #faction_id', $settingsModalSelector),
+        'classSelector' => sprintf('%s select.classselect', $settingsModalSelector),
+        'specializationSelector' => sprintf('%s select.specializationselect', $settingsModalSelector),
+        'raceSelector' => sprintf('%s select.raceselect', $settingsModalSelector),
+        'undoPartySelector' => sprintf('%s #reload_button', $settingsModalSelector),
+        'saveSelector' => sprintf('%s #save_route_settings', $settingsModalSelector),
+        'savingSelector' => sprintf('%s #save_route_settings_saving', $settingsModalSelector),
     ],
 ])
 

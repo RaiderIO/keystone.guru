@@ -194,16 +194,17 @@ class RaidEventsCollection implements RaidEventOutputInterface, RaidEventsCollec
 
         $dungeonRoute = $this->options->dungeonRoute;
 
-        $specializedClassIds = $dungeonRoute->specializations->pluck('character_class_id');
+        $specializedMembersByClassId = $dungeonRoute->specializations->countBy('character_class_id');
 
         $damageDealers = $dungeonRoute->specializations
             ->filter(static fn(CharacterClassSpecialization $specialization): bool => $specialization->isDamageDealer())
             ->count();
         // A class without a chosen specialization is only known to deal damage when it has nothing else to play
         $damageDealers += $dungeonRoute->classes
-            ->filter(static fn(CharacterClass $characterClass): bool => $characterClass->isDamageDealerOnly() &&
-                !$specializedClassIds->contains($characterClass->id))
-            ->count();
+            ->filter(static fn(CharacterClass $characterClass): bool => $characterClass->isDamageDealerOnly())
+            ->countBy('id')
+            ->map(static fn(int $members, int $classId): int => max(0, $members - $specializedMembersByClassId->get($classId, 0)))
+            ->sum();
 
         return max(0, min(self::MAX_SIMPLE_DPS_MEMBERS, $damageDealers - 1));
     }

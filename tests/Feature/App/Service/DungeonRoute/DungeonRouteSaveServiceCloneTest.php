@@ -3,8 +3,11 @@
 namespace Tests\Feature\App\Service\DungeonRoute;
 
 use App\Models\CharacterClassSpecialization;
+use App\Models\CharacterRace;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAiProvider;
+use App\Models\DungeonRoute\DungeonRoutePlayerClass;
+use App\Models\DungeonRoute\DungeonRoutePlayerRace;
 use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
@@ -295,6 +298,37 @@ final class DungeonRouteSaveServiceCloneTest extends DungeonRouteSaveServiceTest
             $cloneSpecializations = DungeonRoutePlayerSpecialization::query()->where('dungeon_route_id', $clone->id)->get();
             $this->assertCount(1, $cloneSpecializations, 'The clone must keep the source\'s player specializations');
             $this->assertEquals($specialization->id, $cloneSpecializations->firstOrFail()->character_class_specialization_id);
+        } finally {
+            if ($clone?->id !== null) {
+                $this->cleanupRoute($clone);
+            }
+            $this->cleanupRoute($source);
+        }
+    }
+
+    #[Test]
+    public function cloneRoute_givenAPartyWithGaps_keepsEveryValueInItsSlot(): void
+    {
+        // Arrange
+        $source         = DungeonRoute::factory()->create(['team_id' => null]);
+        $clone          = null;
+        $specialization = CharacterClassSpecialization::query()->firstOrFail();
+        $raceId         = (int)CharacterRace::query()->orderBy('id')->value('id');
+
+        try {
+            DungeonRoutePlayerClass::create(['dungeon_route_id' => $source->id, 'character_class_id' => $specialization->character_class_id, 'slot' => 3]);
+            DungeonRoutePlayerSpecialization::create(['dungeon_route_id' => $source->id, 'character_class_specialization_id' => $specialization->id, 'slot' => 3]);
+            DungeonRoutePlayerRace::create(['dungeon_route_id' => $source->id, 'character_race_id' => $raceId, 'slot' => 1]);
+            $thumbnailService = $this->createStubPublic(ThumbnailServiceInterface::class);
+            $thumbnailService->method('copyThumbnails')->willReturn(null);
+
+            // Act
+            $clone = $this->buildService(thumbnailService: $thumbnailService)->cloneRoute($source, User::findOrFail(1));
+
+            // Assert
+            $this->assertSame([3], $clone->playerClasses()->pluck('slot')->all());
+            $this->assertSame([3], $clone->playerSpecializations()->pluck('slot')->all());
+            $this->assertSame([1], $clone->playerRaces()->pluck('slot')->all());
         } finally {
             if ($clone?->id !== null) {
                 $this->cleanupRoute($clone);

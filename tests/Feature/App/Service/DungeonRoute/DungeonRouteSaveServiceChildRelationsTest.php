@@ -2,9 +2,13 @@
 
 namespace Tests\Feature\App\Service\DungeonRoute;
 
+use App\Models\CharacterClass;
+use App\Models\CharacterClassSpecialization;
 use App\Models\CharacterRace;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\DungeonRoute\DungeonRoutePlayerClass;
 use App\Models\DungeonRoute\DungeonRoutePlayerRace;
+use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\User;
@@ -12,6 +16,7 @@ use App\Service\DungeonRoute\DungeonRouteSaveService;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Stub;
@@ -97,14 +102,7 @@ final class DungeonRouteSaveServiceChildRelationsTest extends DungeonRouteSaveSe
         // Arrange
         $user                    = $this->createUser();
         [$oldRaceId, $newRaceId] = $this->getRaceIds(2);
-        $dungeon                 = $this->getRetailDungeon();
-        $route                   = DungeonRoute::factory()->create([
-            'author_id'          => $user->id,
-            'dungeon_id'         => $dungeon->id,
-            'mapping_version_id' => $dungeon->getCurrentMappingVersionOrFail()->id,
-            'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
-            'expires_at'         => null,
-        ]);
+        $route                   = $this->createExistingRoute($user);
         DungeonRoutePlayerRace::insert(['dungeon_route_id' => $route->id, 'character_race_id' => $oldRaceId]);
 
         try {
@@ -115,6 +113,132 @@ final class DungeonRouteSaveServiceChildRelationsTest extends DungeonRouteSaveSe
             // Assert
             $this->assertTrue($result);
             $this->assertSame([$newRaceId], $this->storedRaceIds($route));
+        } finally {
+            $this->cleanUp($route, $user);
+        }
+    }
+
+    /**
+     * @param list<string> $slots
+     * @param list<string> $expectedSlots
+     */
+    #[Test]
+    #[DataProvider('save_givenAParty_keepsEverySlotTogether_dataProvider')]
+    public function save_givenAParty_keepsEverySlotTogether(array $slots, array $expectedSlots): void
+    {
+        // Arrange - a party is on the route already, so a save that stores nothing cannot pass
+        $user  = $this->createUser();
+        $route = $this->createExistingRoute($user);
+        $this->insertParty($route, ['shaman restoration troll']);
+
+        try {
+            // Act
+            $result = $this->buildService(seasonService: $this->noSeasonService())->save($route, $this->partyRequest($slots), $user);
+
+            // Assert
+            $this->assertTrue($result);
+            $this->assertSame($expectedSlots, $this->partyAsRead($route));
+        } finally {
+            $this->cleanUp($route, $user);
+        }
+    }
+
+    /**
+     * Every slot is "class specialization race", with "-" for a select that is not set.
+     *
+     * @return array<string, array{list<string>, list<string>}>
+     */
+    public static function save_givenAParty_keepsEverySlotTogether_dataProvider(): array
+    {
+        return [
+            'duplicate classes, specializations and races, not in id order' => [
+                ['warrior fury orc', 'priest holy undead', 'mage frost troll', 'warrior arms tauren', 'warrior fury orc'],
+                ['warrior fury orc', 'priest holy undead', 'mage frost troll', 'warrior arms tauren', 'warrior fury orc'],
+            ],
+            'empty slots at the start, in the middle and at the end' => [
+                ['- - -', 'warrior fury orc', '- - -', 'mage frost troll', '- - -'],
+                ['- - -', 'warrior fury orc', '- - -', 'mage frost troll'],
+            ],
+            'a member without a race before one without a specialization' => [
+                ['warrior fury -', 'mage - troll'],
+                ['warrior fury -', 'mage - troll'],
+            ],
+            'a member without a specialization before a complete one' => [
+                ['warrior - -', 'priest holy undead'],
+                ['warrior - -', 'priest holy undead'],
+            ],
+            'a member with only a race before a complete one' => [
+                ['- - orc', 'priest holy undead'],
+                ['- - orc', 'priest holy undead'],
+            ],
+            'a specialization without its class' => [
+                ['mage - -', '- fury orc'],
+                ['mage - -', 'warrior fury orc'],
+            ],
+        ];
+    }
+
+    #[Test]
+    public function save_givenOnlyUnsetSlots_clearsTheParty(): void
+    {
+        // Arrange
+        $user  = $this->createUser();
+        $route = $this->createExistingRoute($user);
+        $this->insertParty($route, ['warrior fury orc', 'mage frost troll']);
+
+        try {
+            // Act
+            $result = $this->buildService(seasonService: $this->noSeasonService())
+                ->save($route, $this->partyRequest(array_fill(0, 5, '- - -')), $user);
+
+            // Assert
+            $this->assertTrue($result);
+            $this->assertSame([], $this->partyAsRead($route));
+        } finally {
+            $this->cleanUp($route, $user);
+        }
+    }
+
+    #[Test]
+    public function save_givenOnlyTheRaces_leavesTheClassesAndSpecializationsAlone(): void
+    {
+        // Arrange
+        $user  = $this->createUser();
+        $route = $this->createExistingRoute($user);
+        $this->insertParty($route, ['warrior fury orc', 'mage frost troll']);
+
+        try {
+            // Act
+            $result = $this->buildService(seasonService: $this->noSeasonService())
+                ->save($route, ['race' => $this->partyRequest(['- - tauren', '- - undead'])['race']], $user);
+
+            // Assert
+            $this->assertTrue($result);
+            $this->assertSame(['warrior fury tauren', 'mage frost undead'], $this->partyAsRead($route));
+        } finally {
+            $this->cleanUp($route, $user);
+        }
+    }
+
+    #[Test]
+    public function save_givenNoParty_leavesTheStoredPartyAlone(): void
+    {
+        // Arrange - an incomplete party: three specializations beside one class
+        $user  = $this->createUser();
+        $route = $this->createExistingRoute($user);
+        $this->insertParty($route, ['warrior fury orc', '- arms orc', '- protection tauren']);
+        $partyBefore = $this->partyAsRead($route);
+
+        try {
+            // Act
+            $result = $this->buildService(seasonService: $this->noSeasonService())
+                ->save($route, ['dungeon_route_title' => 'Another title'], $user);
+
+            // Assert
+            $this->assertTrue($result);
+            $this->assertSame('Another title', $route->fresh()?->title);
+            $this->assertCount(3, $partyBefore);
+            $this->assertSame($partyBefore, $this->partyAsRead($route));
         } finally {
             $this->cleanUp($route, $user);
         }
@@ -161,6 +285,77 @@ final class DungeonRouteSaveServiceChildRelationsTest extends DungeonRouteSaveSe
             ->all();
     }
 
+    private function createExistingRoute(User $user): DungeonRoute
+    {
+        $dungeon = $this->getRetailDungeon();
+
+        return DungeonRoute::factory()->create([
+            'author_id'          => $user->id,
+            'dungeon_id'         => $dungeon->id,
+            'mapping_version_id' => $dungeon->getCurrentMappingVersionOrFail()->id,
+            'published_state_id' => PublishedState::ALL[PublishedState::WORLD],
+            'expires_at'         => null,
+        ]);
+    }
+
+    /**
+     * @param  list<string>                                                                 $slots
+     * @return array{class: list<string>, specialization: list<string>, race: list<string>}
+     */
+    private function partyRequest(array $slots): array
+    {
+        $party = ['class' => [], 'specialization' => [], 'race' => []];
+        foreach ($slots as $slot) {
+            [$classKey, $specializationKey, $raceKey] = explode(' ', $slot);
+
+            // The class a specialization belongs to is needed to tell e.g. the two "holy" ones apart
+            $specialization = $specializationKey === '-' ? null : CharacterClassSpecialization::query()
+                ->where('key', $specializationKey)
+                ->when($classKey !== '-', static fn($query) => $query->whereRelation('class', 'key', $classKey))
+                ->firstOrFail();
+
+            $party['class'][]          = $classKey === '-' ? '0' : (string)CharacterClass::query()->where('key', $classKey)->firstOrFail()->id;
+            $party['specialization'][] = (string)($specialization->id ?? 0);
+            $party['race'][]           = $raceKey === '-' ? '0' : (string)CharacterRace::query()->where('key', $raceKey)->firstOrFail()->id;
+        }
+
+        return $party;
+    }
+
+    /**
+     * Stores a party without slots.
+     *
+     * @param list<string> $slots
+     */
+    private function insertParty(DungeonRoute $route, array $slots): void
+    {
+        $party = $this->partyRequest($slots);
+        foreach ([
+            [DungeonRoutePlayerClass::class, 'character_class_id', $party['class']],
+            [DungeonRoutePlayerSpecialization::class, 'character_class_specialization_id', $party['specialization']],
+            [DungeonRoutePlayerRace::class, 'character_race_id', $party['race']],
+        ] as [$model, $foreignKey, $ids]) {
+            foreach (array_filter($ids) as $id) {
+                $model::insert(['dungeon_route_id' => $route->id, $foreignKey => (int)$id]);
+            }
+        }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function partyAsRead(DungeonRoute $route): array
+    {
+        $route = DungeonRoute::query()->findOrFail($route->id);
+
+        return array_values($route->getPartySlots()->map(static fn(array $slot): string => sprintf(
+            '%s %s %s',
+            $slot['class']->key ?? '-',
+            $slot['specialization']->key ?? '-',
+            $slot['race']->key ?? '-',
+        ))->all());
+    }
+
     /**
      * @return Stub&SeasonServiceInterface
      */
@@ -184,7 +379,6 @@ final class DungeonRouteSaveServiceChildRelationsTest extends DungeonRouteSaveSe
     private function cleanUp(DungeonRoute $route, User $user): void
     {
         if ($route->exists) {
-            DungeonRoutePlayerRace::query()->where('dungeon_route_id', $route->id)->delete();
             $this->cleanupRoute($route);
         }
 
