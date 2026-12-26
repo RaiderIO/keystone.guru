@@ -20,10 +20,9 @@ class APIKillZoneMassFormRequest extends FormRequest
     {
         return [
             'killzones' => sprintf('nullable|array|max:%d', config('keystoneguru.dungeon_route_limits.kill_zones')),
-            // A kill zone the client names by id must exist: without this the row is created under a
-            // database-assigned id instead, and the client - which never re-reads the ids from this
-            // endpoint's response - keeps rendering the pull under the id it submitted
-            'killzones.*.id'    => 'nullable|integer|exists:kill_zones,id',
+            // Not required to exist: the save skips a kill zone that was deleted in the meantime, and failing here
+            // would throw away the changes to all the others
+            'killzones.*.id'    => 'nullable|integer',
             'killzones.*.color' => [
                 'required',
                 'regex:/^#([a-f0-9]{6}|[a-f0-9]{3})$/i',
