@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Override;
 
 /**
@@ -94,7 +95,12 @@ class UserBattleNetAccount extends Model
         parent::boot();
 
         static::deleting(static function (UserBattleNetAccount $userBattleNetAccount): void {
-            $userBattleNetAccount->characters()->delete();
+            DB::transaction(static function () use ($userBattleNetAccount): void {
+                // Deleted per-model: UserCharacter::deleting removes the best runs
+                foreach ($userBattleNetAccount->characters()->lockForUpdate()->get() as $userCharacter) {
+                    $userCharacter->delete();
+                }
+            }, 3);
         });
     }
 }

@@ -2,11 +2,15 @@
 
 namespace App\Service\RaiderIO;
 
+use App\Models\Dungeon;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Season;
 use App\Models\User;
+use App\Models\UserCharacter;
 use App\Service\CombatLogEvent\CombatLogEventServiceInterface;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
+use App\Service\RaiderIO\Dtos\CharacterTimedRun;
+use App\Service\RaiderIO\Dtos\CharacterTimedRunsResult;
 use App\Service\RaiderIO\Dtos\CombatLogSegment;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResponse;
 use App\Service\RaiderIO\Dtos\CombatLogSegmentsResult;
@@ -38,6 +42,9 @@ class RaiderIOKeystoneGuruApiService implements RaiderIOApiServiceInterface
 
     /** Faction used to populate fake runs that were not asked for a specific one. */
     private const RaiderIOFaction FAKE_FACTION = RaiderIOFaction::Alliance;
+
+    /** Key level of the fake timed run a linked character has of every dungeon in a season. */
+    private const int FAKE_TIMED_KEY_LEVEL = 10;
 
     public function __construct(
         private readonly SeasonServiceInterface         $seasonService,
@@ -118,6 +125,21 @@ class RaiderIOKeystoneGuruApiService implements RaiderIOApiServiceInterface
                 ),
             ],
         ));
+    }
+
+    public function getCharacterTimedRuns(UserCharacter $userCharacter, Season $season): CharacterTimedRunsResult
+    {
+        return CharacterTimedRunsResult::answered(
+            $userCharacter->characterClass->slug,
+            $season->dungeons()->whereNotNull('challenge_mode_id')->get()
+                ->map(static fn(Dungeon $dungeon): CharacterTimedRun => new CharacterTimedRun(
+                    challengeModeId:     (int)$dungeon->challenge_mode_id,
+                    keyLevel:            self::FAKE_TIMED_KEY_LEVEL,
+                    completedAt:         $season->start($userCharacter->gameServerRegion),
+                    isOfRequestedSeason: true,
+                ))
+                ->toBase(),
+        );
     }
 
     /**

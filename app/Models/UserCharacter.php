@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Database\Factories\UserCharacterFactory;
 use Eloquent;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * A World of Warcraft character on a user's linked Battle.net account. Private to its owner, unless the owner chose to
@@ -18,22 +21,24 @@ use Illuminate\Support\Carbon;
  * fails for the whole batch (MySQL error 3819): in the same transaction, first clear `public_user_id` on the incoming
  * characters that belong to someone else.
  *
- * @property int      $id
- * @property int      $user_id
- * @property int      $user_battle_net_account_id
- * @property int      $game_server_region_id
- * @property int      $blizzard_character_id      Blizzard's character id, only unique within a realm
- * @property string   $realm_slug
- * @property string   $realm_name
- * @property string   $name
- * @property int      $character_class_id
- * @property int      $character_race_id
- * @property int      $faction_id
- * @property int      $level
- * @property int|null $public_user_id             The owner's id when they show this character publicly, null when it is
- *                                                private. Unique, so a user shows at most one. The database rejects any
- *                                                id but the owner's.
- * @property Carbon   $synced_at
+ * @property int         $id
+ * @property int         $user_id
+ * @property int         $user_battle_net_account_id
+ * @property int         $game_server_region_id
+ * @property int         $blizzard_character_id      Blizzard's character id, only unique within a realm
+ * @property string      $realm_slug
+ * @property string      $realm_name
+ * @property string      $name
+ * @property int         $character_class_id
+ * @property int         $character_race_id
+ * @property int         $faction_id
+ * @property int         $level
+ * @property int|null    $public_user_id             The owner's id when they show this character publicly, null when it is
+ *                                                   private. Unique, so a user shows at most one. The database rejects any
+ *                                                   id but the owner's.
+ * @property Carbon      $synced_at
+ * @property Carbon|null $best_runs_checked_at       When Raider.IO last answered for this character, also when it has no
+ *                                                   runs. Null until it did for every season of the expansion.
  *
  * @property User                 $user
  * @property UserBattleNetAccount $userBattleNetAccount
@@ -41,6 +46,8 @@ use Illuminate\Support\Carbon;
  * @property CharacterClass       $characterClass
  * @property CharacterRace        $characterRace
  * @property Faction              $faction
+ *
+ * @property EloquentCollection<int, UserCharacterBestRun> $bestRuns
  *
  * @mixin Eloquent
  */
@@ -65,6 +72,7 @@ class UserCharacter extends Model
         'level',
         'public_user_id',
         'synced_at',
+        'best_runs_checked_at',
     ];
 
     protected $hidden = [
@@ -85,6 +93,7 @@ class UserCharacter extends Model
             'level'                      => 'integer',
             'public_user_id'             => 'integer',
             'synced_at'                  => 'datetime',
+            'best_runs_checked_at'       => 'datetime',
         ];
     }
 
@@ -122,5 +131,23 @@ class UserCharacter extends Model
     public function faction(): BelongsTo
     {
         return $this->belongsTo(Faction::class);
+    }
+
+    /** @return HasMany<UserCharacterBestRun, $this> */
+    public function bestRuns(): HasMany
+    {
+        return $this->hasMany(UserCharacterBestRun::class);
+    }
+
+    #[Override]
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        // Load the character with lockForUpdate(), in the transaction that deletes it: a refresh at the same moment would
+        // otherwise store runs between this and the character's own delete
+        static::deleting(static function (UserCharacter $userCharacter): void {
+            $userCharacter->bestRuns()->delete();
+        });
     }
 }

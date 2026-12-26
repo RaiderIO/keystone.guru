@@ -77,6 +77,9 @@ if ($appType === 'production') {
     $commands[] = Schedule::command('translation:prunesuggestions')->daily();
 }
 
+// The best timed Mythic+ runs of linked characters
+$commands[] = Schedule::command('raiderio:refreshbestruns')->dailyAt('06:15');
+
 // Refresh any membership status - if they're unsubbed, revoke their access. If they're subbed, add access
 $commands[] = Schedule::command('patreon:refreshmembers')->hourly();
 

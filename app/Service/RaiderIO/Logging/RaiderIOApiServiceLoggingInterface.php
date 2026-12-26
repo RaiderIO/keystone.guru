@@ -20,6 +20,7 @@ use Monolog\Level;
  * @method void getCombatLogSegmentsForRunEmptySegments(int $runId, int $sourceUserId)
  * @method void getCombatLogSegmentsForRunNotYetAvailable(int $runId, string $url, int $httpCode, string $response)
  * @method void getCombatLogSegmentsForRunEnd(int $runId)
+ * @method void getCharacterTimedRunsFailed(int $userCharacterId, string $failure, int $httpCode, int $curlErrorNumber, string $message)
  */
 #[LogEvent('getHeatmapDataStart')]
 // Debug only: invalid responses flood the logs, and the caller throws right after.
@@ -44,6 +45,8 @@ use Monolog\Level;
 // doesn't page Sentry (the sentry log channel alerts on error level; see config/logging.php).
 #[LogEvent('getCombatLogSegmentsForRunNotYetAvailable', Level::Info)]
 #[LogEvent('getCombatLogSegmentsForRunEnd')]
+// One character of many: UserCharacterBestRunsService reports on the whole pass
+#[LogEvent('getCharacterTimedRunsFailed', Level::Info)]
 interface RaiderIOApiServiceLoggingInterface extends EventStructuredLoggingInterface
 {
 }

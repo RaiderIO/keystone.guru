@@ -114,7 +114,7 @@ return [
         ],
         'battlenet' => [
             'title'                   => 'Battle.net',
-            'description'             => 'Link your Battle.net account to bring your World of Warcraft characters to Keystone.guru. We only read your characters, and nobody else sees them unless you choose to show one.',
+            'description'             => 'Link your Battle.net account to bring your World of Warcraft characters to Keystone.guru. We only read your characters, and nobody else sees them here unless you choose to show one. We send the name, realm and region of those near the level cap to Raider.IO to look up their Mythic+ runs. Raider.IO may then add or update them on its own site.',
             'login_unaffected'        => 'This does not change how you log in.',
             'region'                  => 'Region',
             'link'                    => 'Link Battle.net',

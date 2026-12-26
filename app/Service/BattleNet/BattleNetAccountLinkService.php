@@ -2,10 +2,12 @@
 
 namespace App\Service\BattleNet;
 
+use App\Jobs\RefreshCharacterBestRuns;
 use App\Models\GameServerRegion;
 use App\Models\User;
 use App\Models\UserBattleNetAccount;
 use App\Models\UserCharacter;
+use App\Models\UserCharacterBestRun;
 use App\Service\BattleNet\Dtos\AccountCharacter;
 use App\Service\BattleNet\Dtos\AccountCharactersFailure;
 use App\Service\BattleNet\Dtos\AccountLinkOutcome;
@@ -13,6 +15,7 @@ use App\Service\BattleNet\Dtos\AccountLinkResult;
 use App\Service\BattleNet\Dtos\BattleNetGrant;
 use App\Service\BattleNet\Dtos\SkippedCharacter;
 use App\Service\BattleNet\Logging\BattleNetAccountLinkServiceLoggingInterface;
+use App\Service\UserCharacter\Dtos\BestRunsPass;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -71,6 +74,8 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
                 $userBattleNetAccountId = $this->storeAccount($user, $region, $grant, $now);
                 $this->storeCharacters($user, $userBattleNetAccountId, $characters, $skippedCharacters, $now);
             }, self::TRANSACTION_ATTEMPTS);
+
+            RefreshCharacterBestRuns::dispatch(new BestRunsPass($user->id));
 
             $user->unsetRelation('battleNetAccount')->unsetRelation('characters')->unsetRelation('publicCharacter');
 
@@ -188,7 +193,7 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
             'level'                      => $character->level,
             'synced_at'                  => $now,
         ]);
-        $keys = $rows->mapWithKeys(fn(array $row): array => [$this->getCharacterKey($row) => true]);
+        $names = $rows->mapWithKeys(fn(array $row): array => [$this->getCharacterKey($row) => $row['name']]);
 
         // Every stored character that is in the answer, whoever it belongs to, plus the rest of this user's
         $storedCharacters = UserCharacter::query()
@@ -201,14 +206,23 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
             ->get();
 
         [$incoming, $others] = $storedCharacters->partition(
-            fn(UserCharacter $userCharacter): bool => $keys->has($this->getCharacterKey($userCharacter->getAttributes())),
+            fn(UserCharacter $userCharacter): bool => $names->has($this->getCharacterKey($userCharacter->getAttributes())),
         );
 
-        // The database rejects the whole upsert when a public character changes owner
+        // The new owner starts without the previous one's choice. The database would also reject the whole upsert when a
+        // public character changes owner
         UserCharacter::query()
             ->whereKey($incoming->where('user_id', '!=', $user->id)->modelKeys())
             ->whereNotNull('public_user_id')
             ->update(['public_user_id' => null]);
+
+        // Raider.IO is asked by name, so runs read under an old name can be those of the character that has it now
+        $rereadIds = $incoming->filter(
+            fn(UserCharacter $userCharacter): bool => $userCharacter->user_id !== $user->id
+                || $userCharacter->name !== $names->get($this->getCharacterKey($userCharacter->getAttributes())),
+        )->modelKeys();
+        UserCharacter::query()->whereKey($rereadIds)->update(['best_runs_checked_at' => null]);
+        UserCharacterBestRun::query()->whereIn('user_character_id', $rereadIds)->delete();
 
         [$identified, $unidentified] = $skippedCharacters->partition(
             static fn(SkippedCharacter $skippedCharacter): bool => $skippedCharacter->isIdentified(),
@@ -224,7 +238,9 @@ class BattleNetAccountLinkService implements BattleNetAccountLinkServiceInterfac
             fn(UserCharacter $userCharacter): bool => $incompleteRegionIds->contains($userCharacter->game_server_region_id)
                 || $skippedKeys->has($this->getCharacterKey($userCharacter->getAttributes())),
         );
-        UserCharacter::query()->whereKey($gone->modelKeys())->delete();
+        foreach ($gone as $userCharacter) {
+            $userCharacter->delete();
+        }
 
         if ($rows->isNotEmpty()) {
             UserCharacter::query()->upsert(

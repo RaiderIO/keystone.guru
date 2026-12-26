@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Models;
 use App\Models\User;
 use App\Models\UserBattleNetAccount;
 use App\Models\UserCharacter;
+use App\Models\UserCharacterBestRun;
 use Illuminate\Database\UniqueConstraintViolationException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -57,10 +58,13 @@ final class UserBattleNetAccountTest extends PublicTestCase
     public function delete_givenCharacters_deletesOnlyThoseOfTheAccount(): void
     {
         // Arrange
-        $account      = UserBattleNetAccount::factory()->create();
-        $otherAccount = UserBattleNetAccount::factory()->create();
-        UserCharacter::factory()->forAccount($account)->count(2)->create();
+        $account        = UserBattleNetAccount::factory()->create();
+        $otherAccount   = UserBattleNetAccount::factory()->create();
+        $characters     = UserCharacter::factory()->forAccount($account)->count(2)->create();
         $otherCharacter = UserCharacter::factory()->forAccount($otherAccount)->create();
+        foreach ([...$characters, $otherCharacter] as $character) {
+            UserCharacterBestRun::factory()->create(['user_character_id' => $character->id]);
+        }
 
         try {
             // Act
@@ -71,7 +75,12 @@ final class UserBattleNetAccountTest extends PublicTestCase
                 [$otherCharacter->id],
                 UserCharacter::query()->whereIn('user_id', [$account->user_id, $otherAccount->user_id])->pluck('id')->all(),
             );
+            $this->assertSame(
+                [$otherCharacter->id],
+                UserCharacterBestRun::query()->whereIn('user_character_id', [...$characters->modelKeys(), $otherCharacter->id])->pluck('user_character_id')->all(),
+            );
         } finally {
+            UserCharacterBestRun::query()->whereIn('user_character_id', [...$characters->modelKeys(), $otherCharacter->id])->delete();
             $account->user->delete();
             $otherAccount->user->delete();
         }
