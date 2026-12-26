@@ -8,6 +8,7 @@ use App\Models\Spell\SpellDescriptionImportState;
 use App\Models\Spell\SpellDescriptionTranslation;
 use App\Models\Spell\SpellEffect;
 use App\Service\Spell\Description\Dtos\SpellDescriptionImportResult;
+use App\Service\Spell\Description\Dtos\SpellEffectType;
 use App\Service\Spell\Description\SpellDescriptionImportServiceInterface;
 use App\Service\WagoTools\GameLocale;
 use Illuminate\Support\Facades\File;
@@ -155,6 +156,37 @@ final class SpellDescriptionImportServiceTest extends PublicTestCase
             $descriptionValues = self::freshModel($spell)->description_values;
             $this->assertNotNull($descriptionValues);
             $this->assertSame('5', $descriptionValues[0]['text']);
+        } finally {
+            $this->deleteTranslations();
+            $spell?->delete();
+            $this->clearImportState();
+            $this->removeDb2Tables();
+        }
+    }
+
+    #[Test]
+    public function importDescriptions_givenAHealingMultiplier_storesHealingScaledWithItInEveryLocale(): void
+    {
+        // Arrange
+        $spell = null;
+
+        try {
+            $this->writeDb2Tables(25, effectType: SpellEffectType::Heal);
+
+            $spell = $this->createSpell();
+            $spell->update(['healing_multiplier' => 4.0]);
+
+            // Act
+            $this->import();
+
+            // Assert - 25 coefficient / 10 x 4, where the damage multiplier would give 4
+            $this->assertSame('10', self::freshModel($spell)->description_values[0]['text'] ?? null);
+
+            $german = SpellDescriptionTranslation::query()
+                ->where('spell_id', self::SPELL_ID)
+                ->where('locale', GameLocale::German->value)
+                ->firstOrFail();
+            $this->assertSame('10', $german->description_values[0]['text'] ?? null);
         } finally {
             $this->deleteTranslations();
             $spell?->delete();
@@ -345,7 +377,7 @@ final class SpellDescriptionImportServiceTest extends PublicTestCase
      * @param array<string, string> $describedByLocale a locale's description template, for a locale that
      *                                                 should not describe the spell at all
      */
-    private function writeDb2Tables(int $basePoints, array $describedByLocale = [], int $chainTargets = 0): void
+    private function writeDb2Tables(int $basePoints, array $describedByLocale = [], int $chainTargets = 0, SpellEffectType $effectType = SpellEffectType::SchoolDamage): void
     {
         foreach (GameLocale::cases() as $locale) {
             $directory = $this->getDb2Directory($locale);
@@ -356,7 +388,7 @@ final class SpellDescriptionImportServiceTest extends PublicTestCase
 
             $description = $describedByLocale[$locale->value] ?? $this->getDescriptionTemplate($locale);
 
-            foreach ($this->getDb2Tables($basePoints, $locale, $description, $chainTargets) as $table => $contents) {
+            foreach ($this->getDb2Tables($basePoints, $locale, $description, $chainTargets, $effectType) as $table => $contents) {
                 // Heredocs keep the indentation of the code they sit in, which a CSV cannot have
                 file_put_contents(
                     sprintf('%s/%s.csv', $directory, $table),
@@ -375,7 +407,7 @@ final class SpellDescriptionImportServiceTest extends PublicTestCase
     /**
      * @return array<string, string>
      */
-    private function getDb2Tables(int $basePoints, GameLocale $locale, string $description, int $chainTargets): array
+    private function getDb2Tables(int $basePoints, GameLocale $locale, string $description, int $chainTargets, SpellEffectType $effectType): array
     {
         return [
             'Spell' => <<<CSV
@@ -395,7 +427,7 @@ final class SpellDescriptionImportServiceTest extends PublicTestCase
                 CSV,
             'SpellEffect' => <<<CSV
                 ID,DifficultyID,EffectIndex,Effect,EffectAuraPeriod,EffectChainTargets,Variance,EffectBasePointsF,EffectRadiusIndex_0,EffectRadiusIndex_1,SpellID
-                1,0,0,2,0,{$chainTargets},0,{$basePoints},0,0,999999911
+                1,0,0,{$effectType->value},0,{$chainTargets},0,{$basePoints},0,0,999999911
                 CSV,
             'SpellMisc' => <<<CSV
                 ID,DifficultyID,DurationIndex,SpellID

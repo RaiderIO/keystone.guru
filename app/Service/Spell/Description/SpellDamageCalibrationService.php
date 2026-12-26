@@ -130,13 +130,13 @@ class SpellDamageCalibrationService implements SpellDamageCalibrationServiceInte
         // Compared by the amounts it gives: the multipliers themselves differ in their last digits
         // between two runs, which would rewrite the seeder without changing a single number on the site
         if ($spell->damage_multiplier !== null
-            && $this->spellDamageMultiplierMeasurer->givesShownAmounts($spell->damage_multiplier, $measurement)) {
+            && $this->spellDamageMultiplierMeasurer->givesShownAmounts($measurement, $spell->damage_multiplier, $spell->healing_multiplier)) {
             $result->unchanged++;
 
             return true;
         }
 
-        $this->spellRepository->updateDamageMultiplier($spell->id, $measurement->multiplier);
+        $this->spellRepository->updateDamageMultiplier($spell->id, $measurement->multiplier, $measurement->healingMultiplier);
 
         if ($spell->damage_multiplier === null) {
             $result->measured++;

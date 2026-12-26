@@ -50,7 +50,10 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
      */
     public function getForDamageCalibration(?array $spellIds = null): Collection;
 
-    public function updateDamageMultiplier(int $spellId, float $damageMultiplier): void;
+    /**
+     * @param float|null $healingMultiplier only when the healing and absorbs scale differently from the damage
+     */
+    public function updateDamageMultiplier(int $spellId, float $damageMultiplier, ?float $healingMultiplier = null): void;
 
     /**
      * @return Collection<int, Spell> keyed by spell ID

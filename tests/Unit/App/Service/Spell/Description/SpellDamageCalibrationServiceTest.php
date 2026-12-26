@@ -105,6 +105,46 @@ final class SpellDamageCalibrationServiceTest extends PublicTestCase
     }
 
     /**
+     * Spiny Shield (1238581): its absorb scales differently from its damage.
+     */
+    #[Test]
+    public function calibrate_givenOnlyTheHealingMultiplierIsOutOfDate_returnsItCorrected(): void
+    {
+        // Arrange
+        $spells = new Collection([new Spell()->forceFill([
+            'id'                 => 1238581,
+            'description_format' => 'Absorbs %1$s damage and inflicts %2$s Nature damage.',
+            'description_values' => [
+                ['kind' => SpellDescriptionValueKind::Healing->value, 'text' => '262,180', 'coefficient' => 100],
+                ['kind' => SpellDescriptionValueKind::Damage->value, 'text' => '4,849', 'coefficient' => 0.5],
+            ],
+            'damage_multiplier'  => 96980.0,
+            'healing_multiplier' => 26218.0,
+        ])]);
+
+        $spellRepository = $this->createMockPublic(SpellRepositoryInterface::class);
+        $spellRepository->method('getForDamageCalibration')->willReturn($spells);
+
+        $wowheadService = $this->createStubPublic(WowheadServiceInterface::class);
+        $wowheadService->method('getSpellTooltipText')->willReturn('Absorbs 500090 damage and inflicts 4849 Nature damage.');
+
+        $service = new SpellDamageCalibrationService(
+            $wowheadService,
+            $spellRepository,
+            new SpellDamageMultiplierMeasurer(),
+            $this->createStubPublic(SpellDamageCalibrationServiceLoggingInterface::class),
+        );
+
+        // Assert
+        $spellRepository->expects($this->once())->method('updateDamageMultiplier')->with(1238581, 96980.0, 50009.0);
+
+        // Act
+        $result = $service->calibrate();
+
+        $this->assertSame(1, $result->corrected);
+    }
+
+    /**
      * @param array<int, float|null>      $multipliers the stored multiplier by spell id
      * @param callable(int): (int|string) $shownAmount what Wowhead shows as the spell's damage
      */

@@ -19,12 +19,15 @@ enum SpellEffectAuraType: int
 
     case SchoolAbsorb = 69;
 
+    /** Absorbs the healing the target receives, where SchoolAbsorb absorbs damage. */
+    case SchoolHealAbsorb = 301;
+
     /** What the points of an aura of this type mean. */
     public function getPointsKind(): SpellDescriptionValueKind
     {
         return match ($this) {
-            self::PeriodicHeal, self::SchoolAbsorb => SpellDescriptionValueKind::Healing,
-            default                                => SpellDescriptionValueKind::Damage,
+            self::PeriodicHeal, self::SchoolAbsorb, self::SchoolHealAbsorb => SpellDescriptionValueKind::Healing,
+            default                                                        => SpellDescriptionValueKind::Damage,
         };
     }
 }

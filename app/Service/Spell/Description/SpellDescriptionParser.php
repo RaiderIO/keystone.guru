@@ -3,6 +3,7 @@
 namespace App\Service\Spell\Description;
 
 use App\Service\Spell\Description\Dtos\RenderedSpellDescription;
+use App\Service\Spell\Description\Dtos\SpellAmountMultipliers;
 use App\Service\Spell\Description\Dtos\SpellDescriptionValue;
 use App\Service\Spell\Description\Dtos\SpellDescriptionValueKind;
 use App\Service\Spell\Description\Dtos\SpellDurationFormats;
@@ -54,11 +55,12 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
         int                              $spellId,
         string                           $template,
         float                            $damageMultiplier = 0.0,
+        ?float                           $healingMultiplier = null,
     ): RenderedSpellDescription {
         $builder    = new SpellDescriptionBuilder();
         $lastNumber = null;
 
-        $this->render($context, $spellId, $this->normalizeNewlines($template), 0, $lastNumber, $builder, $damageMultiplier);
+        $this->render($context, $spellId, $this->normalizeNewlines($template), 0, $lastNumber, $builder, new SpellAmountMultipliers($damageMultiplier, $healingMultiplier));
 
         return $builder->build();
     }
@@ -74,7 +76,7 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
         int                              $depth,
         ?float                           &                           $lastNumber,
         SpellDescriptionBuilder          $builder,
-        float                            $damageMultiplier,
+        SpellAmountMultipliers           $multipliers,
     ): void {
         $offset = 0;
         $length = strlen($template);
@@ -83,7 +85,7 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
             $character = $template[$offset];
 
             if ($character === '$') {
-                $this->renderDollarToken($context, $spellId, $template, $offset, $depth, $lastNumber, $builder, $damageMultiplier);
+                $this->renderDollarToken($context, $spellId, $template, $offset, $depth, $lastNumber, $builder, $multipliers);
             } elseif ($character === '|') {
                 $this->renderEscapeCode($template, $offset, $lastNumber, $builder);
             } else {
@@ -104,7 +106,7 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
         int                              $depth,
         ?float                           &                           $lastNumber,
         SpellDescriptionBuilder          $builder,
-        float                            $damageMultiplier,
+        SpellAmountMultipliers           $multipliers,
     ): void {
         $next = $template[$offset + 1] ?? '';
 
@@ -127,7 +129,7 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
 
             if ($value !== null) {
                 $lastNumber = abs($value);
-                $this->appendNumber($builder, $lastNumber, $kind, $damageMultiplier);
+                $this->appendNumber($builder, $lastNumber, $kind, $multipliers);
             }
 
             return;
@@ -144,7 +146,7 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
 
             if ($value !== null) {
                 $lastNumber = abs($value);
-                $this->appendNumber($builder, $lastNumber, $kind, $damageMultiplier);
+                $this->appendNumber($builder, $lastNumber, $kind, $multipliers);
             }
 
             return;
@@ -155,7 +157,7 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
             $branch = $this->readConditionalBranch($context, $spellId, $template, $offset, $depth);
 
             if ($branch !== null) {
-                $this->render($context, $spellId, $branch, $depth, $lastNumber, $builder, $damageMultiplier);
+                $this->render($context, $spellId, $branch, $depth, $lastNumber, $builder, $multipliers);
             }
 
             return;
@@ -163,7 +165,7 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
 
         if ($next === '@') {
             $offset += 2;
-            $this->renderFunction($context, $template, $offset, $depth, $builder, $damageMultiplier);
+            $this->renderFunction($context, $template, $offset, $depth, $builder, $multipliers);
 
             return;
         }
@@ -181,7 +183,7 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
             }
         }
 
-        $this->renderValueToken($context, $spellId, $template, $offset, $lastNumber, $builder, $damageMultiplier);
+        $this->renderValueToken($context, $spellId, $template, $offset, $lastNumber, $builder, $multipliers);
     }
 
     /**
@@ -195,7 +197,7 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
         int                              &                              $offset,
         ?float                           &                           $lastNumber,
         SpellDescriptionBuilder          $builder,
-        float                            $damageMultiplier,
+        SpellAmountMultipliers           $multipliers,
     ): void {
         $pattern = sprintf('/\G\$(\d*)(%s|[a-zA-Z])(\d{0,2})/', implode('|', array_keys(self::ALIAS_TOKENS)));
 
@@ -234,7 +236,7 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
             return;
         }
 
-        $this->appendNumber($builder, $value, $kind, $damageMultiplier, $referencedSpellId, $effectIndex);
+        $this->appendNumber($builder, $value, $kind, $multipliers, $referencedSpellId, $effectIndex);
     }
 
     /**
@@ -245,7 +247,7 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
         SpellDescriptionBuilder   $builder,
         float                     $value,
         SpellDescriptionValueKind $kind,
-        float                     $damageMultiplier,
+        SpellAmountMultipliers    $multipliers,
         ?int                      $spellId = null,
         ?int                      $effectIndex = null,
     ): void {
@@ -255,13 +257,15 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
             return;
         }
 
+        $multiplier = $multipliers->getForKind($kind);
+
         // A coefficient without its multiplier is not a number anyone can read - 10 where the game shows
         // 50,845 - so nothing is shown for it. The value itself is still recorded: it carries the
         // coefficient, which is what the calibration measures the multiplier from in the first place.
         // Dropping it here would leave calibration with nothing to work with (#3972 review).
-        $amount = $damageMultiplier > 0.0
+        $amount = $multiplier > 0.0
             // An amount of damage is a whole number; the fraction is an artefact of the coefficient
-            ? $this->formatNumber(round($value / self::COEFFICIENT_SCALE * $damageMultiplier))
+            ? $this->formatNumber(round($value / self::COEFFICIENT_SCALE * $multiplier))
             : '';
 
         $builder->appendValue(new SpellDescriptionValue(
@@ -428,7 +432,7 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
         int                              &                              $offset,
         int                              $depth,
         SpellDescriptionBuilder          $builder,
-        float                            $damageMultiplier,
+        SpellAmountMultipliers           $multipliers,
     ): void {
         if (preg_match('/\G([a-zA-Z]+)(\d*)/', $template, $matches, 0, $offset) !== 1) {
             return;
@@ -464,7 +468,7 @@ class SpellDescriptionParser implements SpellDescriptionParserInterface
                 $depth + 1,
                 $nestedLastNumber,
                 $builder,
-                $damageMultiplier,
+                $multipliers,
             );
         }
     }
