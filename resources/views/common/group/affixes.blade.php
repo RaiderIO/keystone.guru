@@ -14,6 +14,7 @@ use Illuminate\Support\Collection;
  * @var DungeonRoute                   $dungeonroute
  * @var array<int, int>                $defaultSelected
  * @var string|null                    $dungeonSelector
+ * @var string                         $seasonalIndexId
  * @var Collection<int, Affix>         $affixes
  * @var Collection<int, ExpansionData> $expansionsData
  * @var Collection<int, AffixGroup>    $allAffixGroups
@@ -32,9 +33,11 @@ elseif (empty($defaultSelected)) {
     $defaultSelected = $currentAffixes->pluck(['id'])->values();
 }
 
-$teemingSelector ??= null;
 $names           ??= true;
 $id              ??= 'route_select_affixes';
+$inputName       ??= $id;
+$seasonalIndexId ??= 'seasonal_index';
+$presetsId       = sprintf('%s_presets', $id);
 
 $allAffixGroupsWithSeasons = $allAffixGroups
     ->merge($currentSeason->affixGroups)
@@ -45,19 +48,19 @@ $allAffixGroupsWithSeasons = $allAffixGroups
     'dungeonroute'          => $dungeonroute ?? null,
     'selectSelector'        => '#' . $id,
     'dungeonSelector'       => $dungeonSelector,
-    'teemingSelector'       => $teemingSelector,
     'defaultSelected'       => $defaultSelected,
     'allAffixGroups'        => $allAffixGroups,
     'dungeonExpansions'     => $dungeonExpansions,
     'currentAffixes'        => $currentAffixes,
     'currentSeason'         => $currentSeason,
     'nextSeason'            => $nextSeason,
-    'seasonalIndexSelector' => '#seasonal_index',
+    'seasonalIndexSelector' => sprintf('#%s', $seasonalIndexId),
+    'presetsSelector'       => sprintf('#%s .presets', $presetsId),
 ]])
 
 <?php // @formatter:off ?>
 <div class="mb-3">
-    {{ html()->multiselect($id . '[]', $allAffixGroupsWithSeasons->pluck('id', 'id'))->id($id)->class('form-control affixselect d-none') }}
+    {{ html()->multiselect(sprintf('%s[]', $inputName), $allAffixGroupsWithSeasons->pluck('id', 'id'))->id($id)->class('form-control affixselect d-none') }}
     <div id="{{ $id }}_list_custom" class="affix_list col-lg-12">
         @if($nextSeason !== null)
             @foreach($nextSeason->affixGroups as $affixGroup)
@@ -74,19 +77,23 @@ $allAffixGroupsWithSeasons = $allAffixGroups
     </div>
 </div>
 
+<div id="{{ $presetsId }}">
 @foreach($expansionsData as $expansionData)
     @if($expansionData->getExpansionSeason()->isAwakened())
         @include('common.group.presets.awakened', [
+            'id'           => $seasonalIndexId,
             'expansion'    => $expansionData->getExpansion(),
             'season'       => $expansionData->getExpansionSeason()->getSeason(),
             'dungeonroute' => $dungeonroute ?? null,
         ])
     @elseif($expansionData->getExpansionSeason()->isTormented())
         @include('common.group.presets.tormented', [
+            'id'           => $seasonalIndexId,
             'expansion'    => $expansionData->getExpansion(),
             'season'       => $expansionData->getExpansionSeason()->getSeason(),
             'dungeonroute' => $dungeonroute ?? null,
         ])
     @endif
 @endforeach
+</div>
 <?php // @formatter:on ?>

@@ -6,8 +6,9 @@ export interface CommonGroupAffixesOptions {
     dungeonroute: object | null;
     selectSelector: string;
     dungeonSelector: string;
-    teemingSelector: string | null;
     seasonalIndexSelector: string;
+    /** The seasonal index choices of this form, one per expansion that has them. */
+    presetsSelector: string;
     /** An expansion without an affix group this week leaves a null. */
     defaultSelected: (number | null)[];
     allAffixGroups: AffixGroup[];
@@ -43,12 +44,6 @@ export class CommonGroupAffixes extends InlineCode {
         $(this.options.seasonalIndexSelector).on('change', function () {
             self._automaticSeasonalIndexChange = false;
         });
-
-        if (this.options.hasOwnProperty('teemingSelector')) {
-            $(this.options.teemingSelector!).bind('change', function () {
-                self._applyAffixRowSelection();
-            });
-        }
 
         $(`${this.options.selectSelector}_list_custom .affix_list_row`).unbind('click').bind('click', this._affixRowClicked.bind(this));
         $(`${this.options.dungeonSelector}`).on('change', this._dungeonChanged.bind(this));
@@ -113,21 +108,12 @@ export class CommonGroupAffixes extends InlineCode {
             }
 
             // Show the correct presets for this expansion (if any)
-            $(`.presets`).hide().filter(`.${this.currentSelectionExpansionKey}`).show();
+            $(this.options.presetsSelector).hide().filter(`.${this.currentSelectionExpansionKey}`).show();
 
             this._applyAffixRowSelection();
         } else {
             console.warn(`Could not find expansionKey`, expansionKeyOfDungeonAtRelease);
         }
-    }
-
-    /**
-     * Checks if teeming is currently selected or not
-     * @private
-     */
-    _isTeemingSelected(): boolean {
-        console.assert(this instanceof CommonGroupAffixes, 'this was not a CommonGroupAffixes', this);
-        return $(this.options.teemingSelector!).is(':checked');
     }
 
     /**
@@ -284,15 +270,6 @@ export class CommonGroupAffixes extends InlineCode {
         }
 
         $(this.options.selectSelector).val(this.currentSelection as any);
-
-        // Teeming is no longer a thing - this intervenes with the affix selection for expansions, re-instate if Teeming is ever a thing again
-        // if (this._isTeemingSelected()) {
-        //     $('.affix_row_no_teeming').hide();
-        //     $('.affix_row_teeming').show();
-        // } else {
-        //     $('.affix_row_no_teeming').show();
-        //     $('.affix_row_teeming').hide();
-        // }
     }
 
     overrideSelection(dungeonId: number, newAffixGroups: number[]) {

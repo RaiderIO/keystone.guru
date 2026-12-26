@@ -24,8 +24,6 @@ import {SettingsTab} from './settingstab.ts';
  * @property {string} attributesSelector
  * @property {string} seasonalIndexSelector
  * @property {string} dungeonStartSelector
- * @property {string} teemingSelector
- * @property {string} unlistedSelector
  * @property {string} demoSelector
  * @property {string} affixesSelector
  * @property {string} factionSelector
@@ -123,11 +121,10 @@ export class SettingsTabRoute extends SettingsTab {
             dungeon_route_title: $(this.options.titleSelector).val(),
             dungeon_route_description: c.map.sanitizeText($(this.options.descriptionSelector).val()),
             dungeon_route_level: $(this.options.levelSelector).val(),
-            // teeming: $(this.options.teemingSelector).is(':checked') ? 1 : 0,
             attributes: $(this.options.attributesSelector).val(),
             seasonal_index: $(this.options.seasonalIndexSelector).val(),
             dungeon_start_id: $(this.options.dungeonStartSelector).val(),
-            unlisted: $(this.options.unlistedSelector).is(':checked') ? 1 : 0,
+            unlisted: 0,
             demo: $(this.options.demoSelector).is(':checked') && isUserAdmin ? 1 : 0,
             route_select_affixes: $(this.options.affixesSelector).val(),
             _method: 'PATCH',
@@ -177,10 +174,6 @@ export class SettingsTabRoute extends SettingsTab {
                 let $seasonalIndex = $(this.options.seasonalIndexSelector);
                 if ($seasonalIndex.length > 0) {
                     mapContext.setSeasonalIndex(parseInt(/** @type {string} */ ($seasonalIndex.val())));
-                }
-                let $teeming = $(this.options.teemingSelector);
-                if ($teeming.length > 0) {
-                    mapContext.setTeeming($teeming.is(':checked'));
                 }
 
                 let levelSplit = /** @type {string} */ ($(this.options.levelSelector).val()).split(';');

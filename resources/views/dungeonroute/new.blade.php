@@ -3,6 +3,7 @@
 @section('header-title', __('view_dungeonroute.new.title'))
 
 @section('content')
-    @include('common.modal.createroute')
+    {{-- The create route modal, with its own prefix, can be opened on this page too --}}
+    @include('common.modal.createroute', ['idPrefix' => ''])
 @endsection
 

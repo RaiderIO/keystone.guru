@@ -97,9 +97,10 @@ function dungeonSelectHtml(dungeonIds, selectedId, id, name = 'dungeon_id') {
 
 /**
  * @param {boolean} hasTeams
+ * @param {string} idPrefix
  * @returns {string}
  */
-function teamSelectHtml(hasTeams) {
+function teamSelectHtml(hasTeams, idPrefix) {
     if (!hasTeams) {
         // common/team/select.blade.php only renders the <select> `@if(!$teams->isEmpty())` - with
         // no teams, `team_id` is entirely absent from the form (not just defaulted to -1).
@@ -110,7 +111,7 @@ function teamSelectHtml(hasTeams) {
         <div class="mb-3">
             <div class="row">
                 <div class="col">
-                    <select id="team_id_select" name="team_id" class="form-control selectpicker">
+                    <select id="${idPrefix}team_id_select" name="team_id" class="form-control selectpicker">
                         <option value="-1" selected>Select a team</option>
                         <option value="${TEAM_ID}">Sentinel Team</option>
                     </select>
@@ -147,9 +148,10 @@ function dungeonStartSelectHtml(id) {
 /**
  * @param {{id: number}[]} affixGroups
  * @param {boolean} withSeasonalIndexPreset
+ * @param {string} idPrefix
  * @returns {string}
  */
-function affixesHtml(affixGroups, withSeasonalIndexPreset) {
+function affixesHtml(affixGroups, withSeasonalIndexPreset, idPrefix) {
     const affixOptions = affixGroups.map(({id}) => `<option value="${id}">${id}</option>`).join('');
     const affixRows = affixGroups.map(({id}) => `
         <div class="row affix_list_row expansion ${RETAIL_EXPANSION_KEY} season season-${CURRENT_SEASON_ID}" data-id="${id}">
@@ -161,7 +163,7 @@ function affixesHtml(affixGroups, withSeasonalIndexPreset) {
 
     const seasonalIndexSelect = withSeasonalIndexPreset ? `
         <div class="mb-3 ${RETAIL_EXPANSION_KEY} presets">
-            <select id="seasonal_index" name="seasonal_index[]" class="form-control selectpicker">
+            <select id="${idPrefix}seasonal_index" name="seasonal_index[]" class="form-control selectpicker">
                 <option value="0">Preset 1</option>
                 <option value="1">Preset 2</option>
                 <option value="2">Preset 3</option>
@@ -170,18 +172,19 @@ function affixesHtml(affixGroups, withSeasonalIndexPreset) {
 
     return `
         <div class="mb-3">
-            <select id="route_select_affixes" name="route_select_affixes[]" multiple class="form-control affixselect d-none">${affixOptions}</select>
-            <div id="route_select_affixes_list_custom" class="affix_list col-lg-12">${affixRows}</div>
+            <select id="${idPrefix}route_select_affixes" name="route_select_affixes[]" multiple class="form-control affixselect d-none">${affixOptions}</select>
+            <div id="${idPrefix}route_select_affixes_list_custom" class="affix_list col-lg-12">${affixRows}</div>
         </div>
-        ${seasonalIndexSelect}`;
+        <div id="${idPrefix}route_select_affixes_presets">${seasonalIndexSelect}</div>`;
 }
 
 /**
+ * @param {string} idPrefix
  * @returns {string}
  */
-function attributesHtml() {
+function attributesHtml(idPrefix) {
     return `
-        <select multiple name="attributes[]" id="attributes" class="form-control selectpicker" size="2"
+        <select multiple name="attributes[]" id="${idPrefix}attributes" class="form-control selectpicker" size="2"
                 data-selected-text-format="count > 1" data-none-selected-text="Select attributes" data-count-selected-text="{0} attributes">
             <optgroup label="Meta">
                 <option value="${ATTRIBUTE_ALPHA_ID}">Attribute Alpha</option>
@@ -191,9 +194,10 @@ function attributesHtml() {
 }
 
 /**
+ * @param {string} idPrefix
  * @returns {string}
  */
-function compositionHtml() {
+function compositionHtml(idPrefix) {
     const factionOptions = `
         <option value="${FACTION_UNSPECIFIED_ID}" selected>Unspecified</option>
         <option value="${FACTION_HORDE_ID}">Horde</option>
@@ -202,14 +206,14 @@ function compositionHtml() {
     let partyMembers = '';
     for (let i = 1; i <= PARTY_SIZE; i++) {
         partyMembers += `
-            <select name="class[]" class="form-control selectpicker classselect" data-id="${i}"></select>
+            <select name="class[]" id="${idPrefix}class_${i}" class="form-control selectpicker classselect" data-id="${i}"></select>
             <select data-live-search="true" name="specialization[]" class="form-control selectpicker specializationselect" data-id="${i}"></select>
-            <select name="race[]" id="race_${i}" class="form-control selectpicker raceselect" data-id="${i}"></select>`;
+            <select name="race[]" id="${idPrefix}race_${i}" class="form-control selectpicker raceselect" data-id="${i}"></select>`;
     }
 
     return `
-        <div id="composition">
-            <select name="faction_id" id="faction_id" class="form-control selectpicker">${factionOptions}</select>
+        <div id="${idPrefix}composition">
+            <select name="faction_id" id="${idPrefix}faction_id" class="form-control selectpicker">${factionOptions}</select>
             ${partyMembers}
         </div>`;
 }
@@ -227,6 +231,8 @@ function compositionHtml() {
  * @param {{id: number}[]} [config.affixGroups] - affix rows to render (retail only); their seasonal indices come
  *        from buildInlineOptions().
  * @param {boolean} [config.withSeasonalIndexPreset] - render the awakened `#seasonal_index` preset select (retail only).
+ * @param {string} [config.idPrefix] - goes in front of every id, as each modal gives its own; ignored when temporary.
+ * @param {boolean} [config.append] - keep what is on the page already.
  * @returns {HTMLFormElement}
  */
 function buildCreateRouteForm({
@@ -237,12 +243,14 @@ function buildCreateRouteForm({
     selectedDungeonId = dungeonIds[0],
     affixGroups = [{id: AFFIX_GROUP_DEFAULT_ID}],
     withSeasonalIndexPreset = false,
+    idPrefix = '',
+    append = false,
 } = {}) {
     const hasSeasons        = gameVersion === 'retail';
-    const dungeonSelectId   = temporary ? 'dungeon_id_select_temporary' : 'dungeon_id_select';
-    const difficultySelectId = temporary ? 'dungeon_difficulty_select_temporary' : 'dungeon_difficulty_select';
-    const startSelectId     = temporary ? 'dungeon_start_id_temporary' : 'dungeon_start_id';
-    const levelInputId      = temporary ? 'temporary_dungeon_route_level' : 'dungeon_route_level';
+    const dungeonSelectId   = temporary ? 'dungeon_id_select_temporary' : `${idPrefix}dungeon_id_select`;
+    const difficultySelectId = temporary ? 'dungeon_difficulty_select_temporary' : `${idPrefix}dungeon_difficulty_select`;
+    const startSelectId     = temporary ? 'dungeon_start_id_temporary' : `${idPrefix}dungeon_start_id`;
+    const levelInputId      = temporary ? 'temporary_dungeon_route_level' : `${idPrefix}dungeon_route_level`;
 
     const levelHtml = hasSeasons ? `
         <input type="text" name="dungeon_route_level" id="${levelInputId}" class="form-control" style="display: none;" value="${KEY_LEVEL_MIN};${KEY_LEVEL_MAX}">` : '';
@@ -265,27 +273,30 @@ function buildCreateRouteForm({
         // createroute.blade.php (create branch, !isset($dungeonroute)): dungeon, team, difficulty,
         // start, title, level+affixes (retail only), attributes+composition (always).
         bodyHtml = `
-            <form id="createroute_form">
+            <form id="${idPrefix}createroute_form">
                 <div class="container">
                     ${dungeonSelectHtml(dungeonIds, selectedDungeonId, dungeonSelectId)}
-                    ${teamSelectHtml(hasTeams)}
+                    ${teamSelectHtml(hasTeams, idPrefix)}
                     ${dungeonDifficultySelectHtml(difficultySelectId, dungeonSelectId)}
                     ${dungeonStartSelectHtml(startSelectId)}
-                    <input type="text" name="dungeon_route_title" id="dungeon_route_title" class="form-control" value="">
+                    <input type="text" name="dungeon_route_title" id="${idPrefix}dungeon_route_title" class="form-control" value="">
                     ${levelHtml}
-                    ${hasSeasons ? affixesHtml(affixGroups, withSeasonalIndexPreset) : ''}
-                    <div id="create_route_advanced_collapse">
-                        ${attributesHtml()}
-                        ${compositionHtml()}
+                    ${hasSeasons ? affixesHtml(affixGroups, withSeasonalIndexPreset, idPrefix) : ''}
+                    <div id="${idPrefix}advanced_collapse">
+                        ${attributesHtml(idPrefix)}
+                        ${compositionHtml(idPrefix)}
                     </div>
                     <input type="submit" value="Create">
                 </div>
             </form>`;
     }
 
-    document.body.innerHTML = bodyHtml;
+    if (!append) {
+        document.body.innerHTML = '';
+    }
+    document.body.insertAdjacentHTML('beforeend', bodyHtml);
 
-    return document.getElementById(temporary ? 'createroutetemporary_form' : 'createroute_form');
+    return document.getElementById(temporary ? 'createroutetemporary_form' : `${idPrefix}createroute_form`);
 }
 
 /**
@@ -298,6 +309,7 @@ function buildCreateRouteForm({
  * @param {number[]} [config.defaultSelectedAffixes] - affix group ids pre-selected on load.
  * @param {{id: number, seasonalIndex: number|null}[]} [config.seasonAffixGroups] - the current season's affix
  *   groups with the `seasonal_index` each carries (in `currentSeason.affix_groups` and `allAffixGroups` alike).
+ * @param {string} [config.idPrefix] - the one the form was built with.
  * @returns {Object} keyed by inline class: createbase, dungeondifficultyselect, dungeonstartselect, affixes, composition
  */
 function buildInlineOptions({
@@ -308,11 +320,12 @@ function buildInlineOptions({
         {id: AFFIX_GROUP_ALT_A_ID, seasonalIndex: 0},
         {id: AFFIX_GROUP_ALT_B_ID, seasonalIndex: 0},
     ],
+    idPrefix = '',
 } = {}) {
-    const dungeonSelectId     = temporary ? 'dungeon_id_select_temporary' : 'dungeon_id_select';
-    const difficultySelectId = temporary ? 'dungeon_difficulty_select_temporary' : 'dungeon_difficulty_select';
-    const startSelectId       = temporary ? 'dungeon_start_id_temporary' : 'dungeon_start_id';
-    const levelSelector       = temporary ? '#temporary_dungeon_route_level' : '#dungeon_route_level';
+    const dungeonSelectId     = temporary ? 'dungeon_id_select_temporary' : `${idPrefix}dungeon_id_select`;
+    const difficultySelectId = temporary ? 'dungeon_difficulty_select_temporary' : `${idPrefix}dungeon_difficulty_select`;
+    const startSelectId       = temporary ? 'dungeon_start_id_temporary' : `${idPrefix}dungeon_start_id`;
+    const levelSelector       = temporary ? '#temporary_dungeon_route_level' : `#${idPrefix}dungeon_route_level`;
     const affixGroups         = seasonAffixGroups.map(({id, seasonalIndex}) => ({id, expansion_id: RETAIL_EXPANSION_ID, seasonal_index: seasonalIndex}));
 
     const currentSeason = {
@@ -352,9 +365,8 @@ function buildInlineOptions({
         },
         affixes: {
             dungeonroute: null,
-            selectSelector: '#route_select_affixes',
+            selectSelector: `#${idPrefix}route_select_affixes`,
             dungeonSelector: `#${dungeonSelectId}`,
-            teemingSelector: '#teeming',
             modal: false,
             defaultSelected: defaultSelectedAffixes,
             allAffixGroups: affixGroups.map((affixGroup) => ({...affixGroup})),
@@ -362,10 +374,13 @@ function buildInlineOptions({
             currentAffixes: {[RETAIL_EXPANSION_KEY]: null},
             currentSeason,
             nextSeason: null,
-            seasonalIndexSelector: '#seasonal_index',
+            seasonalIndexSelector: `#${idPrefix}seasonal_index`,
+            presetsSelector: `#${idPrefix}route_select_affixes_presets .presets`,
         },
         composition: {
-            rootSelector: '#composition',
+            rootSelector: `#${idPrefix}composition`,
+            factionSelector: `#${idPrefix}faction_id`,
+            undoSelector: `#${idPrefix}reload_button`,
             unspecifiedFactionId: FACTION_UNSPECIFIED_ID,
             factions: [
                 {id: FACTION_UNSPECIFIED_ID, key: 'unspecified', name: 'factions.unspecified.name'},
@@ -415,11 +430,11 @@ function activateCreateRouteForm(form, options) {
     new CommonDungeonRouteCreateDungeonDifficultySelect('dungeondifficultyselect', 'common/dungeonroute/create/dungeondifficultyselect', options.dungeondifficultyselect).activate();
     new CommonDungeonRouteCreateDungeonStartSelect('dungeonstartselect', 'common/dungeonroute/create/dungeonstartselect', options.dungeonstartselect).activate();
 
-    if (form.querySelector('#route_select_affixes') !== null) {
+    if (form.querySelector('.affixselect') !== null) {
         new CommonGroupAffixes('affixes', 'common/group/affixes', options.affixes).activate();
     }
 
-    if (form.querySelector('#faction_id') !== null) {
+    if (form.querySelector('[name="faction_id"]') !== null) {
         new CommonGroupComposition('composition', 'common/group/composition', options.composition).activate();
     }
 

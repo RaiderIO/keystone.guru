@@ -16,8 +16,8 @@ $dungeon = $dungeonroute->dungeon->load(['expansion', 'floors']);
 
 $sandbox = $dungeonroute->isSandbox();
 
-// The create route modal can be on the page as well, with the same form and the same ids
-$settingsModalSelector = '#edit_route_settings_modal';
+// As common.modal.routesettings gives it to its form
+$settingsIdPrefix = 'route_settings_';
 ?>
 @extends('layouts.map', ['title' => sprintf(__('view_dungeonroute.edit.title'), $dungeonroute->title)])
 
@@ -27,25 +27,23 @@ $settingsModalSelector = '#edit_route_settings_modal';
         'dungeonroute' => $dungeonroute,
         'levelMin' => $keyLevelMin,
         'levelMax' => $keyLevelMax,
-        'teamSelector' => sprintf('%s #team_id_select', $settingsModalSelector),
-        'titleSelector' => sprintf('%s #dungeon_route_title', $settingsModalSelector),
-        'descriptionSelector' => sprintf('%s #dungeon_route_description', $settingsModalSelector),
-        'vanityKeySelector' => sprintf('%s #dungeon_route_vanity_key', $settingsModalSelector),
-        'levelSelector' => sprintf('%s #dungeon_route_level', $settingsModalSelector),
-        'attributesSelector' => sprintf('%s #attributes', $settingsModalSelector),
-        'seasonalIndexSelector' => sprintf('%s #seasonal_index', $settingsModalSelector),
-        'dungeonStartSelector' => sprintf('%s #dungeon_start_id', $settingsModalSelector),
-        'teemingSelector' => sprintf('%s #teeming', $settingsModalSelector),
-        'unlistedSelector' => sprintf('%s #unlisted', $settingsModalSelector),
-        'demoSelector' => sprintf('%s #demo', $settingsModalSelector),
-        'affixesSelector' => sprintf('%s #route_select_affixes', $settingsModalSelector),
-        'factionSelector' => sprintf('%s #faction_id', $settingsModalSelector),
-        'classSelector' => sprintf('%s select.classselect', $settingsModalSelector),
-        'specializationSelector' => sprintf('%s select.specializationselect', $settingsModalSelector),
-        'raceSelector' => sprintf('%s select.raceselect', $settingsModalSelector),
-        'undoPartySelector' => sprintf('%s #reload_button', $settingsModalSelector),
-        'saveSelector' => sprintf('%s #save_route_settings', $settingsModalSelector),
-        'savingSelector' => sprintf('%s #save_route_settings_saving', $settingsModalSelector),
+        'teamSelector' => sprintf('#%steam_id_select', $settingsIdPrefix),
+        'titleSelector' => sprintf('#%sdungeon_route_title', $settingsIdPrefix),
+        'descriptionSelector' => sprintf('#%sdungeon_route_description', $settingsIdPrefix),
+        'vanityKeySelector' => sprintf('#%sdungeon_route_vanity_key', $settingsIdPrefix),
+        'levelSelector' => sprintf('#%sdungeon_route_level', $settingsIdPrefix),
+        'attributesSelector' => sprintf('#%sattributes', $settingsIdPrefix),
+        'seasonalIndexSelector' => sprintf('#%sseasonal_index', $settingsIdPrefix),
+        'dungeonStartSelector' => sprintf('#%sdungeon_start_id', $settingsIdPrefix),
+        'demoSelector' => sprintf('#%sdemo', $settingsIdPrefix),
+        'affixesSelector' => sprintf('#%sroute_select_affixes', $settingsIdPrefix),
+        'factionSelector' => sprintf('#%sfaction_id', $settingsIdPrefix),
+        'classSelector' => sprintf('#%scomposition select.classselect', $settingsIdPrefix),
+        'specializationSelector' => sprintf('#%scomposition select.specializationselect', $settingsIdPrefix),
+        'raceSelector' => sprintf('#%scomposition select.raceselect', $settingsIdPrefix),
+        'undoPartySelector' => sprintf('#%sreload_button', $settingsIdPrefix),
+        'saveSelector' => '#save_route_settings',
+        'savingSelector' => '#save_route_settings_saving',
     ],
 ])
 

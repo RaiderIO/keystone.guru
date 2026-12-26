@@ -4,6 +4,8 @@ import {CharacterPicker} from './characterpicker.ts';
 /**
  * @typedef {Object} CommonGroupCompositionOptions
  * @property {string} rootSelector
+ * @property {string} factionSelector
+ * @property {string} undoSelector
  * @property {number} unspecifiedFactionId
  * @property {Object[]} factions
  * @property {Object[]} classDetails
@@ -20,7 +22,7 @@ export class CommonGroupComposition extends InlineCode {
         super.activate();
 
         let self = this;
-        // A page can hold two route forms, with the same ids in both
+        // A page can hold two route forms
         this.$root = $(this.options.rootSelector);
         this._updatingInBulk = false;
         this._oldFaction = null;
@@ -30,7 +32,7 @@ export class CommonGroupComposition extends InlineCode {
         /** @type {CharacterPicker|null} */
         this._characterPicker = null;
 
-        this.$root.find('#faction_id').bind('change', function (changeEvent) {
+        $(this.options.factionSelector).bind('change', function (changeEvent) {
             self._factionChanged();
 
             self._selectionChanged();
@@ -54,7 +56,7 @@ export class CommonGroupComposition extends InlineCode {
             self._selectionChanged();
         });
 
-        this.$root.find('#reload_button').unbind('click').bind('click', function (e) {
+        $(this.options.undoSelector).unbind('click').bind('click', function (e) {
             e.preventDefault();
             self._loadDungeonRouteDefaults();
         });
@@ -66,6 +68,7 @@ export class CommonGroupComposition extends InlineCode {
 
         if (this.options.characters.length > 0) {
             this._characterPicker = new CharacterPicker(this.$root[0], {
+                factionSelector: this.options.factionSelector,
                 characters: this.options.characters,
                 classDetails: this.options.classDetails,
                 races: this.options.races,
@@ -271,7 +274,7 @@ export class CommonGroupComposition extends InlineCode {
      */
     _factionChanged() {
         // console.log('>> _factionChanged');
-        let newFactionId = parseInt(/** @type {string} */ (this.$root.find('#faction_id').val()));
+        let newFactionId = parseInt(/** @type {string} */ ($(this.options.factionSelector).val()));
 
         // Keep a list of classselects
         let $classSelects = this.$root.find('select.classselect');
@@ -359,7 +362,7 @@ export class CommonGroupComposition extends InlineCode {
                 let race = self._findRaceById(newRaceId);
                 let raceFactionId = race.faction_id;
 
-                let $faction = this.$root.find('#faction_id');
+                let $faction = $(this.options.factionSelector);
                 if (parseInt(/** @type {string} */ ($faction.val())) !== raceFactionId) {
                     // Trigger change event
                     $faction.val(raceFactionId).change();
@@ -393,7 +396,7 @@ export class CommonGroupComposition extends InlineCode {
             let optionRaceId = parseInt($option.attr('value'));
             let optionRace = self._findRaceById(optionRaceId);
 
-            let currentFactionId = parseInt(/** @type {string} */ (self.$root.find('#faction_id').val()));
+            let currentFactionId = parseInt(/** @type {string} */ ($(self.options.factionSelector).val()));
             if ((newClassId > 0 && !self._isClassPartOfRace(optionRaceId, newClassId)) ||
                 // Hide it if not part of the selected faction, but not if we have selected Unspecified as a faction
                 (currentFactionId !== optionRace.faction_id && currentFactionId !== self.options.unspecifiedFactionId)
@@ -477,7 +480,7 @@ export class CommonGroupComposition extends InlineCode {
      * @private
      */
     _fillFactions() {
-        let $factionSelect = this.$root.find('#faction_id');
+        let $factionSelect = $(this.options.factionSelector);
 
         // Remove existing options
         $factionSelect.find('option').remove();
@@ -632,7 +635,7 @@ export class CommonGroupComposition extends InlineCode {
 
         this._updatingInBulk = true;
 
-        let $faction = this.$root.find('#faction_id');
+        let $faction = $(this.options.factionSelector);
         $faction.val(this._oldFaction);
         // Have to manually trigger change..
         $faction.trigger('change');

@@ -10,6 +10,7 @@ use Illuminate\Support\Collection;
 
 $showNoAttributes ??= false;
 $id               ??= 'attributes';
+$inputName        ??= $id;
 ?>
 <div class="mb-3">
     @if($showNoAttributes)
@@ -42,7 +43,7 @@ $id               ??= 'attributes';
     /** @var Collection<string, Collection<int, RouteAttribute>> $routeAttributes */
     $selectedIds ??= !isset($dungeonroute) ? [] : $dungeonroute->routeAttributes->pluck('id')->toArray();
     ?>
-    <select multiple name="{{ sprintf('%s[]', $id) }}"
+    <select multiple name="{{ sprintf('%s[]', $inputName) }}"
             id="{{$id}}" class="form-control selectpicker"
             size="{{ $allRouteAttributeCount + $routeAttributes->count() }}"
             data-selected-text-format="count > 1"

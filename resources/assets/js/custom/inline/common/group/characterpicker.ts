@@ -11,6 +11,7 @@ export interface PartyCharacter {
 }
 
 export interface CharacterPickerOptions {
+    factionSelector: string;
     characters: PartyCharacter[];
     classDetails: Array<{id: number, key: string, name: string}>;
     races: Array<{id: number, faction_id: number, name: string}>;
@@ -65,7 +66,7 @@ export class CharacterPicker {
             this.showSpecializationHint(select);
         }
 
-        const factionId = Number(this.getSelect('#faction_id').value);
+        const factionId = Number(this.getSelect(this.options.factionSelector).value);
         const pickedIds = selects.map((select) => select.value);
 
         for (const select of selects) {
