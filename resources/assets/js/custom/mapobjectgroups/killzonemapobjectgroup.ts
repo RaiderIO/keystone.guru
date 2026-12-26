@@ -99,7 +99,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
 
         let toSave: KillZone[] = [];
 
-        let sortedObjects = (Object.values(this.objects) as KillZone[]).sort(compareKillZoneOrder);
+        let sortedObjects = this._getKillZonesInOrder();
         for (let i = 0; i < sortedObjects.length; i++) {
             let obj: KillZone = sortedObjects[i];
 
@@ -206,24 +206,20 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
     }
 
     /**
+     * @returns The pulls in the order the route shows them.
+     * @private
+     */
+    _getKillZonesInOrder(): KillZone[] {
+        return (Object.values(this.objects) as KillZone[]).sort(compareKillZoneOrder);
+    }
+
+    /**
      * @private
      */
     _findLastKillZone(): KillZone | null {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
 
-        let result = null;
-        let highestIndex = 0;
-
-        // Order of keys in this.objects is not necessarily by index
-        for (let key in this.objects) {
-            let objectCandidate = this.objects[key];
-            if (highestIndex < objectCandidate.index) {
-                highestIndex = objectCandidate.index;
-                result = objectCandidate;
-            }
-        }
-
-        return result;
+        return this._getKillZonesInOrder().at(-1) ?? null;
     }
 
     /**
@@ -251,9 +247,9 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
     /**
      * Creates a whole new pull.
      * @param enemyIds Any enemies that must be in the pull from the start
-     * @param afterIndex Insert the pull after this pull's index. Null to insert as the last pull
+     * @param afterKillZone Insert the pull directly behind this pull. Null to insert as the last pull
      */
-    createNewPull(enemyIds: number[] = [], afterIndex: number | null = null): KillZone | null {
+    createNewPull(enemyIds: number[] = [], afterKillZone: KillZone | null = null): KillZone | null {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
 
         if (this.hasPendingObject()) {
@@ -262,27 +258,27 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
         }
 
         let toSave: KillZone[] = [];
+        let lastKillZone = this._findLastKillZone();
+        let previousKillZone = afterKillZone ?? lastKillZone;
         // If we're inserting it last - we don't affect existing killzones
-        if (afterIndex !== null) {
+        if (afterKillZone !== null) {
             // But we do if it was inserted half way - we need to update all indices of everything that's after this pull
-            toSave = _.values(this.objects).filter((killzone: KillZone) => killzone.index > afterIndex!);
+            toSave = this._getKillZonesInOrder().filter(killZone => compareKillZoneOrder(killZone, afterKillZone) > 0);
 
-            for (let index in toSave) {
-                toSave[index].index++;
+            // A pull that shares the index of the pull we insert after must end up behind the new pull too
+            let shift = toSave[0]?.index === afterKillZone.index ? 2 : 1;
+            for (let killZone of toSave) {
+                killZone.index += shift;
             }
-        } else {
-            let objectValues = _.values(this.objects);
-            afterIndex = objectValues.length === 0 ? 0 : _.maxBy(objectValues, 'index').index;
         }
 
-        let lastKillZone = this._findLastKillZone();
         let killZone = this.loadMapObject({
             color: c.map.killzone.polygonOptions.color(lastKillZone !== null ? lastKillZone.color : null),
             floor_id: null, // Only for the killzone location which is not set from a 'new pull'
             enemies: enemyIds,
             lat: null,
             lng: null,
-            index: afterIndex! + 1,
+            index: (previousKillZone?.index ?? 0) + 1,
             // Bit of a hack, we don't want the synced event to be fired in this case, we only want it _after_ the ID has been
             // set by calling save() below. That will then trigger object:add and the killzone will have it's ID for the UI
             local: true
@@ -291,11 +287,11 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
         // Change the color as necessary - but don't save if we will do it later on
         if ((getState().getMapContext() as MapContextDungeonRoute).getPullGradientApplyAlways()) {
             // Also save the index we just changed up above
-            this.applyPullGradient(afterIndex === null, null);
+            this.applyPullGradient();
         }
 
         // Save both the color and the index
-        if (afterIndex !== null && toSave.length > 0) {
+        if (toSave.length > 0) {
             this.massSave(['color', 'index'], null, toSave);
         }
 
@@ -311,19 +307,11 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
     applyPullGradient(save: boolean = false, saveOnComplete: (() => void) | null = null, saveAdditionalFields: string[] = []) {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
 
-        let length = _.size(this.objects);
+        let killZones = this._getKillZonesInOrder();
         let handlers = getState().getPullGradientHandlers();
-        for (let i = 0; i < length; i++) {
-            for (let key in this.objects) {
-                if (this.objects.hasOwnProperty(key)) {
-                    let killZone = this.objects[key];
-                    if (killZone.getIndex() === (i + 1)) {
-                        // Prevent division by 0
-                        killZone.color = pickHexFromHandlers(handlers, length === 1 ? 50 : (i / length) * 100);
-                        break;
-                    }
-                }
-            }
+        for (let [position, killZone] of killZones.entries()) {
+            // Prevent division by 0
+            killZone.color = pickHexFromHandlers(handlers, killZones.length === 1 ? 50 : (position / killZones.length) * 100);
         }
 
         if (save) {

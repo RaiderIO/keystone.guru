@@ -72,6 +72,21 @@ describe('KillZoneMapObjectGroup objects', () => {
         expect(deleted.color).toBe('#000000');
     });
 
+    it.each([
+        {name: 'lowest id first', keyOrder: [1, 2, 3, 4]},
+        {name: 'highest id first', keyOrder: [4, 3, 2, 1]},
+    ])('applyPullGradient_givenPullsThatShareAnIndex_colorsAllInRouteOrder ($name)', ({keyOrder}) => {
+        // Arrange
+        const indexes = {1: 1, 2: 2, 3: 2, 4: 3};
+        const group = buildGroup(keyOrder.map(id => buildKillZone(id, indexes[id])));
+
+        // Act
+        group.applyPullGradient();
+
+        // Assert
+        expect([1, 2, 3, 4].map(id => group.objects[`killzone-${id}`].color)).toEqual(['#ff0000', '#bf0040', '#800080', '#4000bf']);
+    });
+
     it('createNewMapObject_givenOptions_passesThemToCreateMapObject', () => {
         // Arrange
         const group = buildGroup([]);
