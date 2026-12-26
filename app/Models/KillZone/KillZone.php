@@ -33,6 +33,7 @@ use stdClass;
  * @property int        $index
  * @property float|null $lat
  * @property float|null $lng
+ * @property int|null   $order_revision   Not a column: the number of the write that KillZoneService::saveKillZone() just did
  * @property bool       $chained          Pulled before the previous pull dies; read isEffectivelyChained() for whether that has an effect
  *
  * @property DungeonRoute                           $dungeonRoute
@@ -70,6 +71,7 @@ class KillZone extends Model implements BelongsToDungeonRouteInterface
         'enemies',
         'spells',
         'killzone_paths',
+        'order_revision',
     ];
 
     protected $with = ['spells:id,icon_name'];

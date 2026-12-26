@@ -41,6 +41,8 @@ class APIKillZoneFormRequest extends FormRequest
                 Rule::exists(Floor::class, 'id'),
             ],
             'color' => [
+                // An existing pull keeps the color it has
+                ...($this->isExistingKillZone() ? ['sometimes'] : []),
                 'required',
                 'string',
                 'regex:/^#([a-f0-9]{6}|[a-f0-9]{3})$/i',
@@ -56,6 +58,11 @@ class APIKillZoneFormRequest extends FormRequest
             'spells'    => 'array',
             'spells.*'  => Rule::exists(Spell::class, 'id'),
         ];
+    }
+
+    protected function isExistingKillZone(): bool
+    {
+        return $this->filled('id');
     }
 
     /**

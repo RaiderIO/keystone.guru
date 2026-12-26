@@ -67,6 +67,11 @@ export interface ModelChangedPayload<TModel extends EchoModel = EchoModel, TCoor
     model_data?: {coordinates?: MessageCoordinates<TCoordinates>};
 }
 
+export interface KillZoneChangedPayload extends ModelChangedPayload {
+    /** The number of this write of the pull, a later write has a higher one. Missing when the job is from before it. */
+    order_revision?: number | null;
+}
+
 /** Brushline, path and arrow changed events carry no model_data: the handler fetches it. */
 export type PolylineChangedPayload = ModelChangedPayload<EchoPolylineModel, MessageCoordinate[]>;
 

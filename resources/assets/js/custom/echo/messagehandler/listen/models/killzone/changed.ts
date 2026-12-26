@@ -1,6 +1,6 @@
 import {KillZoneChangedMessage} from '../../../../message/listen/models/killzone/changed.ts';
 import {ModelChangedHandler} from '../modelchangedhandler.ts';
-import type {ModelChangedPayload} from '../../../../../../types/echo.d.ts';
+import type {KillZoneChangedPayload} from '../../../../../../types/echo.d.ts';
 
 export class KillZoneChangedHandler extends ModelChangedHandler {
 
@@ -10,7 +10,7 @@ export class KillZoneChangedHandler extends ModelChangedHandler {
     }
 
 
-    onReceive(e: ModelChangedPayload): boolean {
+    onReceive(e: KillZoneChangedPayload): boolean {
         let shouldHandle = super.onReceive(e);
 
         console.log(`KillZoneChangedHandler::onReceive:`, shouldHandle, e);
@@ -23,7 +23,7 @@ export class KillZoneChangedHandler extends ModelChangedHandler {
                 e.model = $.extend({}, e.model, coordinates);
             }
 
-            let mapObject = killZoneMapObjectGroup.loadMapObject(e.model, null, e.user);
+            let mapObject = killZoneMapObjectGroup.loadMapObject({...e.model, order_revision: e.order_revision}, null, e.user);
             killZoneMapObjectGroup.setMapObjectVisibility(mapObject, true);
 
             let killZonePathMapObjectGroup = this.echo.map.mapObjectGroupManager.getKillZonePathMapObjectGroup()!;

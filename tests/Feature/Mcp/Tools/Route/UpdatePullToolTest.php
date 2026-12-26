@@ -11,6 +11,8 @@ use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneSpell;
 use App\Models\Spell\Spell;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Mcp\McpTestCase;
@@ -50,6 +52,38 @@ final class UpdatePullToolTest extends McpTestCase
             $killZone->killZoneEnemies()->pluck('enemy_id')->map(static fn($id) => (int)$id)->all(),
             'Enemies the call did not mention stay in the pull',
         );
+    }
+
+    #[Test]
+    public function handle_givenPullMovedAndRecoloredInTheEditorDuringTheCall_keepsItsNewPlaceAndColor(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $user                       = $this->actingAsMcpUser($this->createUser());
+        $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
+        [$pack]                     = $this->getPacksWithEnemies($mappingVersion, 1);
+        $killZone                   = $this->createPull($dungeonRoute, 1, $pack->enemies->pluck('id')->all());
+        // Right after the tool read the pull that it is about to save
+        KillZone::retrieved(static function (KillZone $retrieved) use ($killZone): void {
+            if ($retrieved->id === $killZone->id && $retrieved->index === 1 && DB::transactionLevel() > 0) {
+                KillZone::query()->whereKey($killZone->id)->toBase()->update(['index' => 5, 'color' => '#abcdef']);
+            }
+        });
+
+        // Act
+        try {
+            $response = KeystoneGuruServer::tool(UpdatePullTool::class, [
+                'route'       => $dungeonRoute->public_key,
+                'pull_id'     => $killZone->id,
+                'description' => 'Lust here',
+            ]);
+        } finally {
+            Event::forget('eloquent.retrieved: ' . KillZone::class);
+        }
+
+        // Assert
+        $response->assertHasNoErrors();
+        $this->assertSame([5, '#abcdef', 'Lust here'], [$killZone->refresh()->index, $killZone->color, $killZone->description]);
     }
 
     #[Test]

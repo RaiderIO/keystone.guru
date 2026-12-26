@@ -125,9 +125,9 @@ class UpdatePullTool extends McpTool
             $killZone = $dungeonRoute->killZones()->whereKey($validated['pull_id'])->with(['killZoneEnemies', 'killZoneSpells'])->firstOrFail();
 
             $data = [
-                'color'       => $validated['color'] ?? $killZone->color,
+                'id'          => $killZone->id,
+                'color'       => $validated['color'] ?? null,
                 'description' => array_key_exists('description', $validated) ? $validated['description'] : $killZone->description,
-                'index'       => $killZone->index,
                 'chained'     => $validated['chained'] ?? $killZone->chained,
                 'enemies'     => $this->resolveEnemyIds($dungeonRoute, $killZone, $validated),
                 'spells'      => array_key_exists('spell_ids', $validated) && $validated['spell_ids'] !== null ?
