@@ -1,5 +1,6 @@
 import jQuery from 'jquery';
 
+import {c} from '../constants.ts';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';
 
@@ -145,5 +146,15 @@ describe('MapObject popup colour pickers', () => {
 
         // Assert
         expect(mapObject.color).toBe(ORIGINAL_COLOR);
+    });
+
+    it('initPopup_givenTwoPickers_leavesTheSharedOptionsAsTheyWere', () => {
+        // Act
+        openPopup();
+
+        // Assert
+        expect(Object.keys(saveHandlers)).toHaveLength(2);
+        expect(c.map.colorPickerDefaultOptions).not.toHaveProperty('el');
+        expect(c.map.colorPickerDefaultOptions).not.toHaveProperty('default');
     });
 });

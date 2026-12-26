@@ -1,4 +1,5 @@
 import {c, cookieDefaultAttributes, DISPLAY_TYPE_ALL, DISPLAY_TYPE_DEFAULT, MAP_CONTEXT_TYPE_DUNGEON_EXPLORE, MAP_CONTEXT_TYPE_DUNGEON_ROUTE, MAP_CONTEXT_TYPE_DUNGEON_ROUTE_COMPARE, MAP_CONTEXT_TYPE_DUNGEON_ROUTE_SEARCH, MAP_CONTEXT_TYPE_LIVE_SESSION, MAP_CONTEXT_TYPE_MAPPING_VERSION_EDIT, MAP_FACADE_STYLE_FACADE, MAP_FACADE_STYLE_SPLIT_FLOORS, NUMBER_STYLE_ENEMY_FORCES, NUMBER_STYLE_PERCENTAGE} from './constants.ts';
+import {withoutAlpha} from './colorutil.ts';
 import {MapContextDungeonExplore} from './mapcontext/mapcontextdungeonexplore.ts';
 import {MapContextDungeonRoute} from './mapcontext/mapcontextdungeonroute.ts';
 import {MapContextDungeonRouteCompare} from './mapcontext/mapcontextdungeonroutecompare.ts';
@@ -759,7 +760,7 @@ export class StateManager extends Signalable {
                     // handler with no space in it, leaves values[1] undefined - so check for it
                     // before dereferencing rather than throwing on the way to drawing the map.
                     if (values.length > 1 && values[1].indexOf('#') === 0) {
-                        result.push([parseInt(('' + values[0]).replace('%', '')), values[1]]);
+                        result.push([parseInt(('' + values[0]).replace('%', '')), withoutAlpha(values[1])]);
                     } else {
                         console.warn('Invalid handler found:', handler);
                     }

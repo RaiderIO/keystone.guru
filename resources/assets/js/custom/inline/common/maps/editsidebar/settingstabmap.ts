@@ -1,3 +1,4 @@
+import {withoutAlpha} from '../../../../colorutil.ts';
 import {c, cookieDefaultAttributes} from '../../../../constants.ts';
 import {SettingsTab} from './settingstab.ts';
 import type {SettingsTabOptions} from './settingstab.ts';
@@ -33,7 +34,7 @@ export class SettingsTabMap extends SettingsTab {
         if ($editRouteFreedrawOptionsColor.length > 0) {
             this._colorPicker = Pickr.create(($.extend(true, {}, c.map.colorPickerDefaultOptions, {
                 el: `#edit_route_freedraw_options_color`,
-                default: Cookies.get('polyline_default_color'),
+                default: withoutAlpha(Cookies.get('polyline_default_color')),
                 components: {
                     interaction: {
                         clear: true
