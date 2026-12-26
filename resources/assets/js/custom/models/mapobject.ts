@@ -31,6 +31,13 @@ export interface MapObjectPopupOptions {
 /** Attribute values live on the map object itself, under the attribute's name */
 type AttributeBag = Record<string, any>;
 
+/** The popup of a map object while it is on screen */
+interface OpenPopup {
+    popup: L.Popup;
+    /** What the popup shows for each attribute the user did not touch, by the name of the attribute */
+    untouchedValues: Record<string, unknown>;
+}
+
 export class MapObject extends Signalable {
     static SIGNALS = Object.freeze({
         ...Signalable.SIGNALS,
@@ -70,6 +77,7 @@ export class MapObject extends Signalable {
     declare _sentSaveRevision: number | null;
     declare label: string;
     declare decorator: L.Layer | null;
+    declare _openPopup: OpenPopup | null;
     declare floor_id?: number | null;
     declare seasonal_index?: number | null;
     declare seasonal_type?: string | null;
@@ -112,6 +120,7 @@ export class MapObject extends Signalable {
         this._sentSaveRevision = null;
         this.label = 'default label';
         this.decorator = null;
+        this._openPopup = null;
 
         this.register(MapObject.SIGNALS.OBJECT_DELETED, this, function () {
             self._cleanDecorator();
@@ -298,11 +307,22 @@ export class MapObject extends Signalable {
         let self = this;
 
         if (layer !== null) {
+            let hasPopup = this.map.options.edit && this.isEditable() && this.isEditableByPopup();
+
+            if (this._openPopup) {
+                this._refreshOpenPopup();
+
+                // It holds what the user is entering, and closes along with the layer only while it is bound to it
+                if (hasPopup && layer.getPopup() === this._openPopup.popup) {
+                    return;
+                }
+            }
+
             // Always remove the popupopen event
             layer.off('popupopen');
             layer.unbindPopup();
 
-            if (this.map.options.edit && this.isEditable() && this.isEditableByPopup()) {
+            if (hasPopup) {
                 layer.bindPopup(this._getPopupHtml() as string, {
                     'maxWidth': '400',
                     'minWidth': '300',
@@ -318,9 +338,97 @@ export class MapObject extends Signalable {
                     $(popupOpenEvent.popup.getElement()!).siblings('.popupCustom').remove();
 
                     self._initPopup();
+                    self._trackOpenPopup(popupOpenEvent.popup, layer!);
                 };
 
                 layer.on('popupopen', popupOpenFn);
+            }
+        }
+    }
+
+    /**
+     * Keeps a popup that just opened up to date with this map object until it closes.
+     * @param popup
+     * @param layer The layer it was opened from
+     */
+    _trackOpenPopup(popup: L.Popup, layer: L.Layer): void {
+        let untouchedValues: Record<string, unknown> = {};
+        this._forEachPopupAttribute((attribute) => {
+            untouchedValues[attribute.name] = this._readPopupValue(attribute, this.id);
+        });
+        this._openPopup = {popup, untouchedValues};
+        // The popup of an animated layer is rendered while the values of the line are still being loaded
+        this._refreshOpenPopup();
+
+        // The arrow heads and the animated layer are replaced on every change, which would close the popup
+        if (this.layer !== null && layer !== this.layer && this.map.leafletMap.hasLayer(this.layer)) {
+            layer.unbindPopup();
+            this.layer.bindPopup(popup);
+        }
+
+        popup.once('remove', () => {
+            this._openPopup = null;
+            if (layer !== this.layer) {
+                this._assignPopup(layer);
+            }
+        });
+    }
+
+    /**
+     * Shows the current values of this map object in its open popup, except where the user entered something.
+     */
+    _refreshOpenPopup(): void {
+        let untouchedValues = this._openPopup!.untouchedValues;
+        let $current = $('<div>').html(this._getPopupHtml() as string);
+
+        this._forEachPopupAttribute((attribute) => {
+            let name = attribute.name;
+            // Pickr fills in the input of a color without an event, so only the value tells if the user touched it
+            if (!_.isEqual(this._readPopupValue(attribute, this.id), untouchedValues[name])) {
+                delete untouchedValues[name];
+            }
+            if (!untouchedValues.hasOwnProperty(name)) {
+                return;
+            }
+
+            let selector = `#map_${this.options.name}_edit_popup_${name}_${this.id}`;
+            let $element = $(selector);
+            let $currentElement = $current.find(selector);
+            let value = $currentElement.val()!;
+
+            if (attribute.type === 'bool') {
+                $element.prop('checked', $currentElement.prop('checked'));
+            } else if (!_.isEqual($element.val(), value)) {
+                $element.val(value);
+
+                if (attribute.type === 'color' && attribute._pickr) {
+                    // Silent, or the picker takes it for a pick. A silent setColor() leaves the button as it was.
+                    attribute._pickr.setColor(value === '' ? null : value as string, true);
+                    if (value !== '') {
+                        attribute._pickr.applyColor(true);
+                    }
+                }
+            }
+
+            untouchedValues[name] = this._readPopupValue(attribute, this.id);
+        });
+
+        refreshSelectPickers();
+    }
+
+    /**
+     * Calls back for every attribute that has a value in the popup, nested ones included.
+     */
+    _forEachPopupAttribute(callback: (attribute: Attribute) => void, attributes: Attribute[] = this._getAttributes()): void {
+        for (let attribute of attributes) {
+            if (!attribute.isEditable() || attribute.type === 'button') {
+                continue;
+            }
+
+            if (attribute.type === 'object') {
+                this._forEachPopupAttribute(callback, (attribute.attributes ?? []) as Attribute[]);
+            } else {
+                callback(attribute);
             }
         }
     }
@@ -747,6 +855,7 @@ export class MapObject extends Signalable {
         console.assert(this instanceof MapObject, 'this is not a MapObject', this);
 
         this._deleted = true;
+        this._openPopup?.popup.close();
         this.signal(MapObject.SIGNALS.OBJECT_DELETED, {mass_delete: massDelete});
     }
 
