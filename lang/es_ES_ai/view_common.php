@@ -151,9 +151,9 @@ return [
             'pulls'     => '{1} :count pull|[2,*] :count pulls',
         ],
         'timedmark' => [
-            'label'           => '',
-            'accessible_name' => '',
-            'tooltip'         => '',
+            'label'           => '+:level',
+            'accessible_name' => '+:level: la llave más alta que el autor ha completado a tiempo en esta mazmorra. Abre su personaje en Raider.IO.',
+            'tooltip'         => 'La llave más alta que el autor ha completado a tiempo en esta mazmorra es +:level, en la temporada de esta ruta y no necesariamente con esta ruta. Abre su personaje en Raider.IO.',
         ],
         'table' => [
             'team'                     => 'Equipo',
@@ -178,7 +178,7 @@ return [
             'close'                    => 'Cerrar',
             'source_mine'              => 'Tus rutas',
             'source_mine_without_team' => 'Tus rutas que todavía no están en ningún equipo',
-            'unpublished_team_note'    => '',
+            'unpublished_team_note'    => 'Al añadir una ruta no publicada, la compartes con el equipo. Si no mata a todos los enemigos obligatorios, tu equipo solo la verá cuando la publiques.',
             'title_search'             => 'Título',
             'title_search_placeholder' => 'Buscar por título',
             'loading'                  => 'Cargando rutas...',
@@ -368,9 +368,9 @@ return [
             'faction'             => 'Facción',
             'undo'                => 'Deshacer',
             'party_member_nr'     => 'Miembro del grupo #%d',
-            'character_help'      => '',
-            'character_list_help' => '',
-            'character_label'     => '',
+            'character_help'      => 'Elige uno de tus personajes para rellenar la clase, la raza y la facción de un miembro del grupo. La especialización la eliges tú.',
+            'character_list_help' => 'Los personajes se ordenan por nivel y después por nombre. Cuando se elige una facción, solo aparecen sus personajes.',
+            'character_label'     => 'Rellenar el miembro del grupo #%d con uno de mis personajes',
         ],
     ],
     'layout' => [
@@ -898,7 +898,7 @@ return [
             'copy_to_clipboard'                => 'Copiar al portapapeles',
         ],
         'simulate' => [
-            'intro' => 'Para usar la función de simulación, genera una cadena de SimulationCraft para tu personaje y pega la cadena generada de Keystone.guru bajo la cadena de salida de tu personaje. ¡Luego presiona Simular como lo harías normalmente! Si usas raidbots.com, crea la cadena SimC de tu personaje a través del addon o el sitio, selecciona Avanzado y pega la salida de Keystone.guru debajo de la cadena SimC de tu personaje.',
+            'intro'                      => 'Para usar la función de simulación, genera una cadena de SimulationCraft para tu personaje y pega la cadena generada de Keystone.guru bajo la cadena de salida de tu personaje. ¡Luego presiona Simular como lo harías normalmente! Si usas raidbots.com, crea la cadena SimC de tu personaje a través del addon o el sitio, selecciona Avanzado y pega la salida de Keystone.guru debajo de la cadena SimC de tu personaje.',
             'title'                      => 'Simular ruta',
             'get_simulationcraft_string' => 'Obtener cadena de SimulationCraft',
             'simulationcraft_string'     => 'Cadena de Simulationcraft',
@@ -1016,9 +1016,9 @@ return [
             'raider_io'  => 'Raider.IO',
         ],
         'raiderioscore' => [
-            'accessible_name'         => '',
-            'tooltip'                 => '',
-            'tooltip_previous_season' => '',
+            'accessible_name'         => ':score: :tooltip',
+            'tooltip'                 => 'Puntuación de Mítica+ de Raider.IO en esta temporada. Abre su personaje en Raider.IO.',
+            'tooltip_previous_season' => 'Puntuación de Mítica+ de Raider.IO de la temporada pasada. Abre su personaje en Raider.IO.',
         ],
     ],
 

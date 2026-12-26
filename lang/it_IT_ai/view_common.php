@@ -151,9 +151,9 @@ return [
             'pulls'     => '{1} :count pull|[2,*] :count pull',
         ],
         'timedmark' => [
-            'label'           => '',
-            'accessible_name' => '',
-            'tooltip'         => '',
+            'label'           => '+:level',
+            'accessible_name' => '+:level: la chiave più alta che l\'autore ha completato in tempo in questo dungeon. Apre il suo personaggio su Raider.IO.',
+            'tooltip'         => 'La chiave più alta che l\'autore ha completato in tempo in questo dungeon è +:level, nella stagione di questo percorso e non necessariamente con questo percorso. Apre il suo personaggio su Raider.IO.',
         ],
         'table' => [
             'team'                     => 'Squadra',
@@ -178,7 +178,7 @@ return [
             'close'                    => 'Chiudi',
             'source_mine'              => 'I tuoi percorsi',
             'source_mine_without_team' => 'I tuoi percorsi non ancora assegnati a un team',
-            'unpublished_team_note'    => '',
+            'unpublished_team_note'    => 'Aggiungendo un percorso non pubblicato lo condividi con il team. Se non uccide tutti i nemici obbligatori, il tuo team lo vedrà solo quando lo pubblicherai.',
             'title_search'             => 'Titolo',
             'title_search_placeholder' => 'Cerca per titolo',
             'loading'                  => 'Caricamento dei percorsi...',
@@ -368,9 +368,9 @@ return [
             'faction'             => 'Fazione',
             'undo'                => 'Annulla',
             'party_member_nr'     => 'Membro del gruppo #%d',
-            'character_help'      => '',
-            'character_list_help' => '',
-            'character_label'     => '',
+            'character_help'      => 'Scegli uno dei tuoi personaggi per compilare la classe, la razza e la fazione di un membro del gruppo. La specializzazione la scegli tu.',
+            'character_list_help' => 'I personaggi sono ordinati per livello, poi per nome. Una volta scelta una fazione, vengono elencati solo i suoi personaggi.',
+            'character_label'     => 'Compila il membro del gruppo #%d con uno dei miei personaggi',
         ],
     ],
     'layout' => [
@@ -1017,9 +1017,9 @@ return [
             'raider_io'  => 'Raider.IO',
         ],
         'raiderioscore' => [
-            'accessible_name'         => '',
-            'tooltip'                 => '',
-            'tooltip_previous_season' => '',
+            'accessible_name'         => ':score: :tooltip',
+            'tooltip'                 => 'Punteggio Mythic+ di Raider.IO in questa stagione. Apre il suo personaggio su Raider.IO.',
+            'tooltip_previous_season' => 'Punteggio Mythic+ di Raider.IO della scorsa stagione. Apre il suo personaggio su Raider.IO.',
         ],
     ],
 

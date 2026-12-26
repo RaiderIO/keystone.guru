@@ -31,8 +31,8 @@ return [
         'dungeon_route_count' => '{1} :dungeon 경로 :count개|[2,*] :dungeon 경로 :count개',
     ],
     'timedkey' => [
-        'highest_timed'    => '',
-        'raiderio_profile' => '',
+        'highest_timed'    => '이번 시즌 시간 내에 완료한 가장 높은 키: +:level',
+        'raiderio_profile' => 'Raider.IO의 :name',
     ],
     'stats' => [
         'route_count'              => '{0} 경로 없음|{1} 경로 :count개|[2,*] 경로 :count개',

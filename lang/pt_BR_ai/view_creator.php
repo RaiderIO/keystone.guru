@@ -31,8 +31,8 @@ return [
         'dungeon_route_count' => '{1} :count rota para :dungeon|[2,*] :count rotas para :dungeon',
     ],
     'timedkey' => [
-        'highest_timed'    => '',
-        'raiderio_profile' => '',
+        'highest_timed'    => 'Chave mais alta concluída dentro do tempo nesta temporada: +:level',
+        'raiderio_profile' => ':name no Raider.IO',
     ],
     'stats' => [
         'route_count'              => '{0} Nenhuma rota|{1} :count rota|[2,*] :count rotas',

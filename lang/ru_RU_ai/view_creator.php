@@ -31,8 +31,8 @@ return [
         'dungeon_route_count' => '{1} :count маршрут (:dungeon)|[2,*] Маршрутов (:dungeon): :count',
     ],
     'timedkey' => [
-        'highest_timed'    => '',
-        'raiderio_profile' => '',
+        'highest_timed'    => 'Самый высокий ключ, закрытый вовремя в этом сезоне: +:level',
+        'raiderio_profile' => ':name на Raider.IO',
     ],
     'stats' => [
         'route_count'              => '{0} Нет маршрутов|{1} :count маршрут|[2,*] Маршрутов: :count',

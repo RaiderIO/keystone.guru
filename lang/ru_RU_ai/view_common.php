@@ -151,9 +151,9 @@ return [
             'pulls'     => '{1} :count пул|[2,*] :count пулов',
         ],
         'timedmark' => [
-            'label'           => '',
-            'accessible_name' => '',
-            'tooltip'         => '',
+            'label'           => '+:level',
+            'accessible_name' => '+:level: самый высокий ключ, который автор закрыл вовремя в этом подземелье. Открывает персонажа автора на Raider.IO.',
+            'tooltip'         => 'Самый высокий ключ, который автор закрыл вовремя в этом подземелье: +:level, в сезоне этого маршрута и не обязательно по этому маршруту. Открывает персонажа автора на Raider.IO.',
         ],
         'table' => [
             'team'                     => 'Команда',
@@ -178,7 +178,7 @@ return [
             'close'                    => 'Закрыть',
             'source_mine'              => 'Ваши маршруты',
             'source_mine_without_team' => 'Ваши маршруты, ещё не привязанные ни к одной команде',
-            'unpublished_team_note'    => '',
+            'unpublished_team_note'    => 'Добавляя неопубликованный маршрут, Вы делитесь им с командой. Если он убивает не всех обязательных врагов, Ваша команда увидит его только после публикации.',
             'title_search'             => 'Название',
             'title_search_placeholder' => 'Поиск по названию',
             'loading'                  => 'Загрузка маршрутов...',
@@ -368,9 +368,9 @@ return [
             'faction'             => 'Фракция',
             'undo'                => 'Отменить',
             'party_member_nr'     => 'Член группы  #%d',
-            'character_help'      => '',
-            'character_list_help' => '',
-            'character_label'     => '',
+            'character_help'      => 'Выберите одного из своих персонажей, чтобы заполнить класс, расу и фракцию участника группы. Специализацию Вы выбираете сами.',
+            'character_list_help' => 'Персонажи отсортированы по уровню, затем по имени. После выбора фракции в списке остаются только ее персонажи.',
+            'character_label'     => 'Заполнить участника группы #%d одним из моих персонажей',
         ],
     ],
     'layout' => [
@@ -1017,9 +1017,9 @@ return [
             'raider_io'  => 'Raider.IO',
         ],
         'raiderioscore' => [
-            'accessible_name'         => '',
-            'tooltip'                 => '',
-            'tooltip_previous_season' => '',
+            'accessible_name'         => ':score: :tooltip',
+            'tooltip'                 => 'Рейтинг Mythic+ на Raider.IO за этот сезон. Открывает персонажа на Raider.IO.',
+            'tooltip_previous_season' => 'Рейтинг Mythic+ на Raider.IO за прошлый сезон. Открывает персонажа на Raider.IO.',
         ],
     ],
 

@@ -30,7 +30,7 @@ return [
     'vulpera'             => 'Vulpera',
     'earthenalliance'     => 'Terrano',
     'earthenhorde'        => 'Terrano',
-    'haraniralliance'     => '',
-    'haranirhorde'        => '',
+    'haraniralliance'     => 'Haranir',
+    'haranirhorde'        => 'Haranir',
 
 ];

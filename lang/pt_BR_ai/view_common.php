@@ -151,9 +151,9 @@ return [
             'pulls'     => '{1} :count pull|[2,*] :count pulls',
         ],
         'timedmark' => [
-            'label'           => '',
-            'accessible_name' => '',
-            'tooltip'         => '',
+            'label'           => '+:level',
+            'accessible_name' => '+:level: a chave mais alta que o autor concluiu dentro do tempo nesta masmorra. Abre o personagem dele no Raider.IO.',
+            'tooltip'         => 'A chave mais alta que o autor concluiu dentro do tempo nesta masmorra é +:level, na temporada desta rota e não necessariamente com esta rota. Abre o personagem dele no Raider.IO.',
         ],
         'table' => [
             'team'                     => 'Equipe',
@@ -178,7 +178,7 @@ return [
             'close'                    => 'Fechar',
             'source_mine'              => 'Suas rotas',
             'source_mine_without_team' => 'Suas rotas ainda não atribuídas a uma equipe',
-            'unpublished_team_note'    => '',
+            'unpublished_team_note'    => 'Ao adicionar uma rota não publicada, você a compartilha com a equipe. Se ela não matar todos os inimigos obrigatórios, sua equipe só a verá quando você a publicar.',
             'title_search'             => 'Título',
             'title_search_placeholder' => 'Pesquisar por título',
             'loading'                  => 'Carregando rotas...',
@@ -368,9 +368,9 @@ return [
             'faction'             => 'Facção',
             'undo'                => 'Desfazer',
             'party_member_nr'     => 'Membro do grupo #%d',
-            'character_help'      => '',
-            'character_list_help' => '',
-            'character_label'     => '',
+            'character_help'      => 'Escolha um dos seus personagens para preencher a classe, a raça e a facção de um membro do grupo. A especialização fica a seu critério.',
+            'character_list_help' => 'Os personagens são ordenados por nível e depois por nome. Depois que uma facção é escolhida, apenas os personagens dela são listados.',
+            'character_label'     => 'Preencher o membro do grupo #%d com um dos meus personagens',
         ],
     ],
     'layout' => [
@@ -1017,9 +1017,9 @@ return [
             'raider_io'  => 'Raider.IO',
         ],
         'raiderioscore' => [
-            'accessible_name'         => '',
-            'tooltip'                 => '',
-            'tooltip_previous_season' => '',
+            'accessible_name'         => ':score: :tooltip',
+            'tooltip'                 => 'Pontuação de Mythic+ do Raider.IO nesta temporada. Abre o personagem no Raider.IO.',
+            'tooltip_previous_season' => 'Pontuação de Mythic+ do Raider.IO da temporada passada. Abre o personagem no Raider.IO.',
         ],
     ],
 

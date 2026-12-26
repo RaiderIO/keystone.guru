@@ -151,9 +151,9 @@ return [
             'pulls'     => '{1} :count pull|[2,*] :count pulls',
         ],
         'timedmark' => [
-            'label'           => '',
-            'accessible_name' => '',
-            'tooltip'         => '',
+            'label'           => '+:level',
+            'accessible_name' => '+:level : la clé la plus haute que l\'auteur a terminée dans les temps dans ce donjon. Ouvre son personnage sur Raider.IO.',
+            'tooltip'         => 'La clé la plus haute que l\'auteur a terminée dans les temps dans ce donjon est une +:level, pendant la saison de cet itinéraire et pas nécessairement avec cet itinéraire. Ouvre son personnage sur Raider.IO.',
         ],
         'table' => [
             'team'                     => 'Équipe',
@@ -178,7 +178,7 @@ return [
             'close'                    => 'Fermer',
             'source_mine'              => 'Vos itinéraires',
             'source_mine_without_team' => 'Vos itinéraires pas encore attribués à une équipe',
-            'unpublished_team_note'    => '',
+            'unpublished_team_note'    => 'Ajouter un itinéraire non publié le partage avec l\'équipe. S\'il ne tue pas tous les ennemis requis, votre équipe ne le verra qu\'une fois que vous l\'aurez publié.',
             'title_search'             => 'Titre',
             'title_search_placeholder' => 'Rechercher par titre',
             'loading'                  => 'Chargement des itinéraires...',
@@ -368,9 +368,9 @@ return [
             'faction'             => 'Faction',
             'undo'                => 'Annuler',
             'party_member_nr'     => 'Membre du groupe #%d',
-            'character_help'      => '',
-            'character_list_help' => '',
-            'character_label'     => '',
+            'character_help'      => 'Choisissez l\'un de vos personnages pour renseigner la classe, la race et la faction d\'un membre du groupe. Le choix de la spécialisation vous revient.',
+            'character_list_help' => 'Les personnages sont triés par niveau, puis par nom. Une fois une faction choisie, seuls ses personnages sont listés.',
+            'character_label'     => 'Renseigner le membre du groupe #%d avec l\'un de mes personnages',
         ],
     ],
     'layout' => [
@@ -898,7 +898,7 @@ return [
             'copy_to_clipboard'                => 'Copier dans le presse-papiers',
         ],
         'simulate' => [
-            'intro' => 'Pour utiliser la fonction de simulation, générez une chaîne SimulationCraft pour votre personnage et collez la chaîne générée de Keystone.guru sous la chaîne de sortie de votre personnage. Ensuite, appuyez sur Simuler comme vous le feriez habituellement ! Si vous utilisez raidbots.com, créez la chaîne SimC de votre personnage soit via l\'addon soit sur le site, sélectionnez Avancé et collez la sortie de Keystone.guru sous la chaîne SimC de votre personnage.',
+            'intro'                      => 'Pour utiliser la fonction de simulation, générez une chaîne SimulationCraft pour votre personnage et collez la chaîne générée de Keystone.guru sous la chaîne de sortie de votre personnage. Ensuite, appuyez sur Simuler comme vous le feriez habituellement ! Si vous utilisez raidbots.com, créez la chaîne SimC de votre personnage soit via l\'addon soit sur le site, sélectionnez Avancé et collez la sortie de Keystone.guru sous la chaîne SimC de votre personnage.',
             'title'                      => 'Simuler l\'itinéraire',
             'get_simulationcraft_string' => 'Obtenir la chaîne SimulationCraft',
             'simulationcraft_string'     => 'Chaîne Simulationcraft',
@@ -1016,9 +1016,9 @@ return [
             'raider_io'  => 'Raider.IO',
         ],
         'raiderioscore' => [
-            'accessible_name'         => '',
-            'tooltip'                 => '',
-            'tooltip_previous_season' => '',
+            'accessible_name'         => ':score: :tooltip',
+            'tooltip'                 => 'Score Mythic+ Raider.IO de cette saison. Ouvre son personnage sur Raider.IO.',
+            'tooltip_previous_season' => 'Score Mythic+ Raider.IO de la saison dernière. Ouvre son personnage sur Raider.IO.',
         ],
     ],
 

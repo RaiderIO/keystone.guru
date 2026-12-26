@@ -31,8 +31,8 @@ return [
         'dungeon_route_count' => '{1} :count itinéraire (:dungeon)|[2,*] :count itinéraires (:dungeon)',
     ],
     'timedkey' => [
-        'highest_timed'    => '',
-        'raiderio_profile' => '',
+        'highest_timed'    => 'Clé la plus haute terminée dans les temps cette saison : +:level',
+        'raiderio_profile' => ':name sur Raider.IO',
     ],
     'stats' => [
         'route_count'              => '{0} Aucun itinéraire|{1} :count itinéraire|[2,*] :count itinéraires',

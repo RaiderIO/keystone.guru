@@ -151,9 +151,9 @@ return [
             'pulls'     => '{1} :count Pull|[2,*] :count Pulls',
         ],
         'timedmark' => [
-            'label'           => '',
-            'accessible_name' => '',
-            'tooltip'         => '',
+            'label'           => '+:level',
+            'accessible_name' => '+:level: der höchste Schlüssel, den der Autor in diesem Dungeon in der Zeit geschafft hat. Öffnet seinen Charakter auf Raider.IO.',
+            'tooltip'         => 'Der höchste Schlüssel, den der Autor in diesem Dungeon in der Zeit geschafft hat, ist +:level, in der Saison dieser Route und nicht unbedingt mit dieser Route. Öffnet seinen Charakter auf Raider.IO.',
         ],
         'table' => [
             'team'                     => 'Team',
@@ -178,7 +178,7 @@ return [
             'close'                    => 'Schließen',
             'source_mine'              => 'Deine Routen',
             'source_mine_without_team' => 'Deine Routen, die noch keinem Team zugeordnet sind',
-            'unpublished_team_note'    => '',
+            'unpublished_team_note'    => 'Wenn du eine unveröffentlichte Route hinzufügst, wird sie mit dem Team geteilt. Tötet sie nicht alle benötigten Gegner, sieht dein Team sie erst, wenn du sie veröffentlichst.',
             'title_search'             => 'Titel',
             'title_search_placeholder' => 'Nach Titel suchen',
             'loading'                  => 'Routen werden geladen...',
@@ -368,9 +368,9 @@ return [
             'faction'             => 'Fraktion',
             'undo'                => 'Rückgängig machen',
             'party_member_nr'     => 'Gruppenmitglied #%d',
-            'character_help'      => '',
-            'character_list_help' => '',
-            'character_label'     => '',
+            'character_help'      => 'Wähle einen deiner Charaktere, um Klasse, Rasse und Fraktion eines Gruppenmitglieds auszufüllen. Die Spezialisierung wählst du selbst.',
+            'character_list_help' => 'Charaktere sind nach Stufe und dann nach Name sortiert. Sobald eine Fraktion gewählt ist, werden nur ihre Charaktere aufgelistet.',
+            'character_label'     => 'Gruppenmitglied #%d mit einem meiner Charaktere ausfüllen',
         ],
     ],
     'layout' => [
@@ -1017,9 +1017,9 @@ return [
             'raider_io'  => 'Raider.IO',
         ],
         'raiderioscore' => [
-            'accessible_name'         => '',
-            'tooltip'                 => '',
-            'tooltip_previous_season' => '',
+            'accessible_name'         => ':score: :tooltip',
+            'tooltip'                 => 'Raider.IO-Mythic+-Wertung in dieser Saison. Öffnet den Charakter auf Raider.IO.',
+            'tooltip_previous_season' => 'Raider.IO-Mythic+-Wertung der letzten Saison. Öffnet den Charakter auf Raider.IO.',
         ],
     ],
 

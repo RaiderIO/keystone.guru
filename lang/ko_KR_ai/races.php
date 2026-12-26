@@ -30,7 +30,7 @@ return [
     'vulpera'             => '불페라',
     'earthenalliance'     => '대지의 연합',
     'earthenhorde'        => '대지의 무리',
-    'haraniralliance'     => '',
-    'haranirhorde'        => '',
+    'haraniralliance'     => '하라니르',
+    'haranirhorde'        => '하라니르',
 
 ];

@@ -31,8 +31,8 @@ return [
         'dungeon_route_count' => '{1} :count 条 :dungeon 路线|[2,*] :count 条 :dungeon 路线',
     ],
     'timedkey' => [
-        'highest_timed'    => '',
-        'raiderio_profile' => '',
+        'highest_timed'    => '本赛季限时完成的最高钥匙：+:level',
+        'raiderio_profile' => 'Raider.IO 上的 :name',
     ],
     'stats' => [
         'route_count'              => '{0} 没有路线|{1} :count 条路线|[2,*] :count 条路线',
