@@ -44,6 +44,7 @@ function buildGroup(killZones) {
     group.names = ['killzone'];
     group.objects = Object.fromEntries(killZones.map(killZone => [`killzone-${killZone.id}`, killZone]));
     group.signal = vi.fn();
+    group.manager = {map: {options: {edit: true}}};
 
     return group;
 }
@@ -132,7 +133,7 @@ describe('KillZoneMapObjectGroup massSave', () => {
         // Arrange
         const killZonePathGroup = {refresh: vi.fn()};
         const group = buildGroup([buildKillZone(1, 1)]);
-        group.manager = {getKillZonePathMapObjectGroup: () => killZonePathGroup};
+        group.manager.getKillZonePathMapObjectGroup = () => killZonePathGroup;
         const paths = [{points: [], from_kill_zone_id: null, to_kill_zone_id: 1}];
         group.massSave(['index']);
 
@@ -151,7 +152,7 @@ describe('KillZoneMapObjectGroup massSave', () => {
         const killZonePathGroup = {refresh: vi.fn()};
         const deleted = buildKillZone(2, 2);
         const group = buildGroup([buildKillZone(1, 1), deleted]);
-        group.manager = {getKillZonePathMapObjectGroup: () => killZonePathGroup};
+        group.manager.getKillZonePathMapObjectGroup = () => killZonePathGroup;
         group.massSave(['index']);
         completeDelete(group, deleted);
 
@@ -189,7 +190,7 @@ describe('KillZoneMapObjectGroup massSave', () => {
         // Arrange
         const killZonePathGroup = {refresh: vi.fn()};
         const group = buildGroup([buildKillZone(1, 1), buildKillZone(2, 2)]);
-        group.manager = {getKillZonePathMapObjectGroup: () => killZonePathGroup};
+        group.manager.getKillZonePathMapObjectGroup = () => killZonePathGroup;
         group.massSave(['index']);
 
         // Act
@@ -266,6 +267,24 @@ describe('KillZoneMapObjectGroup massSave', () => {
 
         // Assert
         expect(pulls.map(pull => [pull.id, pull.index])).toEqual([[9, 3], [5, 1], [7, 2]]);
+    });
+
+    it.each([
+        {page: 'edit', edit: true, requests: 1},
+        {page: 'view', edit: false, requests: 0},
+    ])('onObjectDeleted_givenALaterPull_renumbersItAndSavesOnlyOnAnEditPage ($page page)', ({edit, requests}) => {
+        // Arrange
+        const deleted = buildKillZone(1, 1);
+        const later = buildKillZone(2, 2);
+        const group = buildGroup([deleted, later]);
+        group.manager.map.options.edit = edit;
+
+        // Act
+        completeDelete(group, deleted);
+
+        // Assert
+        expect(later.index).toBe(1);
+        expect(ajaxCalls).toHaveLength(requests);
     });
 
     it('onObjectDeleted_givenPullsMassDeletedOutOfIndexOrder_savesNone', () => {

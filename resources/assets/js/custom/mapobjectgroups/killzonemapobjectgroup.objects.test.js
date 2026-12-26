@@ -37,6 +37,7 @@ function buildGroup(killZones) {
     group.objects = Object.fromEntries(killZones.map(killZone => [`killzone-${killZone.id}`, killZone]));
     group.signal = vi.fn();
     group.massSave = vi.fn();
+    group.manager = {map: {options: {edit: true}}};
 
     return group;
 }

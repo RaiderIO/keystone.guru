@@ -112,8 +112,9 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
         this.refreshChainedPulls();
 
         // If last pull is deleted, we don't need to change anything to pulls ahead of us (indices)
-        if (toSave.length > 0 && objectDeletedEvent.data.mass_delete !== true) {
-            // Every client that sees the delete sends this, so any other field could undo somebody else's newer change
+        // View pages receive the delete too, and the server refuses their save
+        if (toSave.length > 0 && objectDeletedEvent.data.mass_delete !== true && this.manager.map.options.edit) {
+            // Every editor that sees the delete sends this, so any other field could undo somebody else's newer change
             this.massSave(['index', 'color'], null, toSave);
         }
 
