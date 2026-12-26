@@ -16,6 +16,7 @@ use App\Service\MDT\MDTExportStringServiceInterface;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Tier\Tier;
 
 /**
  * The fixture is a real string of the client, in which MDT 6.3.37's own PresetText.lua and PresetObjects.lua placed
@@ -25,6 +26,7 @@ use PHPUnit\Framework\Attributes\Test;
 #[Group('MDTImportStringService')]
 #[Group('MDTExportStringService')]
 #[Group('MapTexts')]
+#[Group(Tier::FULL)]
 final class MDTStringServiceMapTextsTest extends MDTImportStringServiceTestBase
 {
     private const string FIXTURE = __DIR__ . '/Fixtures/mdt_import_mdt2_map_texts_kingsrest.txt';

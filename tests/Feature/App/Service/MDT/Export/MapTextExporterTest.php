@@ -8,9 +8,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\App\Service\MDT\MDTExportStringServiceTestBase;
+use Tests\Tier\Tier;
 
 #[Group('MDTExportStringService')]
 #[Group('MapTexts')]
+#[Group(Tier::FULL)]
 final class MapTextExporterTest extends MDTExportStringServiceTestBase
 {
     #[Test]
