@@ -35,6 +35,7 @@ const {
     AFFIX_GROUP_DEFAULT_ID,
     AFFIX_GROUP_ALT_A_ID,
     AFFIX_GROUP_ALT_B_ID,
+    CURRENT_SEASON_ID,
     ATTRIBUTE_ALPHA_ID,
     ATTRIBUTE_BETA_ID,
     FACTION_HORDE_ID,
@@ -395,9 +396,13 @@ describe('createroute.serialization', () => {
         });
         const chosenAffixes = temporary ? undefined : [String(AFFIX_GROUP_DEFAULT_ID)];
         const level = `${KEY_LEVEL_MIN};${KEY_LEVEL_MAX}`;
+        const options = buildInlineOptions({temporary});
+        if (!temporary) {
+            options.affixes.seasons[CURRENT_SEASON_ID].default_affix_group_id = AFFIX_GROUP_DEFAULT_ID;
+        }
 
         // Act
-        activateCreateRouteForm(form, buildInlineOptions({temporary}));
+        activateCreateRouteForm(form, options);
         const forTheRaid = readFields();
         selectValue(document.getElementById(dungeonSelectId), RETAIL_DUNGEON_ALPHA_ID);
         const forTheDungeon = readFields();

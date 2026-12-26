@@ -166,7 +166,8 @@ final class DungeonRouteEditSettingsSelectorsTest extends PublicTestCase
             // Assert
             $this->assertSame($affixGroupIds, $this->findOfferedAffixGroupIds($content));
             $affixOptions = $this->findInlineOptions($content, 'common/group/affixes');
-            $this->assertSame($affixGroupIds, array_column($affixOptions['routeAffixGroups'], 'id'));
+            $this->assertSame([$dungeonRoute->dungeon_id => $seasonId], $affixOptions['dungeonSeasonIds']);
+            $this->assertSame($affixGroupIds, array_column($affixOptions['seasons'][$seasonId]['affix_groups'], 'id'));
             $this->assertSame([$affixGroupIds[0]], $affixOptions['defaultSelected']);
             $this->assertSame(
                 ['key_level_min' => $season->key_level_min, 'key_level_max' => $season->key_level_max],
@@ -209,8 +210,10 @@ final class DungeonRouteEditSettingsSelectorsTest extends PublicTestCase
 
             // Assert
             $this->assertSame($expectedAffixGroupIds, $this->findOfferedAffixGroupIds($content));
-            $affixOptions = $this->findInlineOptions($content, 'common/group/affixes');
-            $this->assertSame($expectedAffixGroupIds, array_column($affixOptions['routeAffixGroups'], 'id'));
+            $affixOptions    = $this->findInlineOptions($content, 'common/group/affixes');
+            $offeredSeasonId = array_key_first($affixOptions['seasons']);
+            $this->assertSame([$dungeonRoute->dungeon_id => $offeredSeasonId], $affixOptions['dungeonSeasonIds']);
+            $this->assertSame($expectedAffixGroupIds, array_column($affixOptions['seasons'][$offeredSeasonId]['affix_groups'], 'id'));
             $this->assertSame($storedAffixGroupIds, $affixOptions['defaultSelected']);
         } finally {
             $dungeonRoute->delete();
@@ -254,7 +257,9 @@ final class DungeonRouteEditSettingsSelectorsTest extends PublicTestCase
 
             // Assert
             $this->assertSame($newestSeason->affixGroups->pluck('id')->all(), $this->findOfferedAffixGroupIds($content));
-            $this->assertSame([], $this->findInlineOptions($content, 'common/group/affixes')['defaultSelected']);
+            $affixOptions = $this->findInlineOptions($content, 'common/group/affixes');
+            $this->assertSame([$dungeonRoute->dungeon_id => $newestSeason->id], $affixOptions['dungeonSeasonIds']);
+            $this->assertSame([], $affixOptions['defaultSelected']);
             $this->assertNull($this->findInlineOptions($content, 'common/forms/createroute')['routeSeason']);
         } finally {
             $dungeonRoute->delete();

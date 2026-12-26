@@ -130,6 +130,34 @@ test('importStringPasted_givenCurrentDetailsAnswer_enablesSubmit', () => {
     }
 });
 
+test('resetButtonClick_givenAPreview_emptiesTheFormAndHidesItsControls', () => {
+    // Arrange
+    const form     = makeForm();
+    const requests = [];
+    const ajax     = $.ajax;
+    $.ajax         = (options) => requests.push(options);
+
+    try {
+        $('.import_mdt_string_reset_btn').hide();
+        form._importStringPasted(pasteEvent('!~MDT2~A'));
+        requests[0].success({...answer, has_this_weeks_affix_group: false});
+        expect($('.import_mdt_string_reset_btn').css('display')).not.toBe('none');
+        expect($('.import_as_this_week_container').css('display')).not.toBe('none');
+        expect($('#import_as_this_week').prop('checked')).toBe(true);
+
+        // Act
+        $('.import_mdt_string_reset_btn').trigger('click');
+
+        // Assert
+        expect($('.import_mdt_string_details').html()).toBe('');
+        expect($('.import_mdt_string_reset_btn').css('display')).toBe('none');
+        expect($('.import_as_this_week_container').css('display')).toBe('none');
+        expect($('#import_as_this_week').prop('checked')).toBe(false);
+    } finally {
+        $.ajax = ajax;
+    }
+});
+
 test('importStringPasted_givenEarlierRequestCompletingWhileNewerIsPending_keepsLoaderVisible', () => {
     // Arrange
     const form     = makeForm();
