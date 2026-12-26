@@ -22,6 +22,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Feature\Traits\ReadsDungeonSelect;
 use Tests\Fixtures\Traits\CreatesDungeon;
+use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\Fixtures\Traits\CreatesSpell;
 use Tests\Fixtures\Traits\GeneratesRetailCompendiumUrls;
 use Tests\TestCases\PublicTestCase;
@@ -35,6 +36,7 @@ final class SpellCompendiumControllerTest extends PublicTestCase
     use GeneratesRetailCompendiumUrls;
 
     use CreatesDungeon;
+    use CreatesNpc;
     use CreatesSpell;
     use ProvidesDungeon;
     use ReadsDungeonSelect;
@@ -368,11 +370,57 @@ final class SpellCompendiumControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function show_givenHiddenSpellWithOneVisibleSpellOfItsName_redirectsToThatSpell(): void
+    {
+        // Arrange
+        $npc    = $this->createNpcInDatabase();
+        $hidden = $this->createSpell(['name' => 'Test Redirect Spell', 'hidden_on_map' => true]);
+        $shown  = $this->createSpell(['name' => 'Test Redirect Spell']);
+        $other  = $this->createSpell(['name' => 'Test Other Spell']);
+
+        try {
+            foreach ([$hidden, $shown, $other] as $spell) {
+                NpcSpell::query()->create(['npc_id' => $npc->id, 'spell_id' => $spell->id]);
+            }
+
+            // Act
+            $response = $this->get(route('spell.compendium.show', $hidden));
+
+            // Assert
+            $response->assertStatus(301);
+            $response->assertRedirect(route('spell.compendium.show', $shown));
+        } finally {
+            NpcSpell::query()->where('npc_id', $npc->id)->delete();
+        }
+    }
+
+    #[Test]
+    public function show_givenHiddenSpellWithTwoVisibleSpellsOfItsName_returnsNotFound(): void
+    {
+        // Arrange
+        $npc    = $this->createNpcInDatabase();
+        $hidden = $this->createSpell(['name' => 'Test Redirect Spell', 'hidden_on_map' => true]);
+
+        try {
+            foreach ([$hidden, $this->createSpell(['name' => 'Test Redirect Spell']), $this->createSpell(['name' => 'Test Redirect Spell'])] as $spell) {
+                NpcSpell::query()->create(['npc_id' => $npc->id, 'spell_id' => $spell->id]);
+            }
+
+            // Act
+            $response = $this->get(route('spell.compendium.show', $hidden));
+
+            // Assert
+            $response->assertNotFound();
+        } finally {
+            NpcSpell::query()->where('npc_id', $npc->id)->delete();
+        }
+    }
+
+    #[Test]
     public function show_givenHiddenSpell_returnsNotFound(): void
     {
         // Arrange
-        $spell = Spell::where('hidden_on_map', true)->first();
-        $this->assertNotNull($spell);
+        $spell = $this->createSpell(['hidden_on_map' => true]);
 
         // Act
         $response = $this->get(route('spell.compendium.show', $spell));

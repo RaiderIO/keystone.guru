@@ -51,6 +51,10 @@
                         <small class="text-muted d-block">{{ __('view_admin.tools.list.manage_spell_visibility_description') }}</small>
                     </li>
                     <li class="list-group-item">
+                        <a href="{{ route('admin.tools.npc.duplicatespells') }}">{{ __('view_admin.tools.list.duplicate_spells') }}</a>
+                        <small class="text-muted d-block">{{ __('view_admin.tools.list.duplicate_spells_description') }}</small>
+                    </li>
+                    <li class="list-group-item">
                         <a href="{{ route('admin.tools.npcs.showmissingdisplayid') }}">{{ __('view_admin.tools.list.show_missing_npc_display_id') }}</a>
                         <small class="text-muted d-block">{{ __('view_admin.tools.list.show_missing_npc_display_id_description') }}</small>
                     </li>

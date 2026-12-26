@@ -127,6 +127,7 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
         $this->importDungeonRoutes();
         $this->flushModels();
         $this->preserveColumns();
+        $this->preserveChoices();
     }
 
     /**
@@ -307,6 +308,26 @@ class DungeonDataSeeder extends Seeder implements TableSeederInterface
                 $liveTable,
                 $setClauses,
             ));
+        }
+    }
+
+    private function preserveChoices(): void
+    {
+        foreach ($this->relationMapping as $mapping) {
+            foreach ($mapping->getPreservedChoices() as $chosenAtColumn => $columns) {
+                $setClauses = array_map(
+                    static fn(string $column): string => sprintf('t.%1$s = orig.%1$s', $column),
+                    [...$columns, $chosenAtColumn],
+                );
+
+                DB::statement(sprintf(
+                    'UPDATE %1$s t INNER JOIN %2$s orig ON orig.id = t.id SET %3$s WHERE orig.%4$s IS NOT NULL AND (t.%4$s IS NULL OR orig.%4$s > t.%4$s)',
+                    DatabaseSeeder::getTempTableName($mapping->getClass()),
+                    new ($mapping->getClass())()->getTable(),
+                    implode(', ', $setClauses),
+                    $chosenAtColumn,
+                ));
+            }
         }
     }
 

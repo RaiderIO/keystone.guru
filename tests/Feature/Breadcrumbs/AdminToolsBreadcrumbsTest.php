@@ -41,6 +41,7 @@ final class AdminToolsBreadcrumbsTest extends TestCase
             'mdt dungeonroute'                       => ['admin.tools.mdt.dungeonroute'],
             'mdt list'                               => ['admin.tools.mdt.list'],
             'messagebanner set'                      => ['admin.tools.messagebanner.set'],
+            'npc duplicate spells'                   => ['admin.tools.npc.duplicatespells'],
             'npc manage spell visibility'            => ['admin.tools.npc.managespellvisibility'],
             'wagogg import ingame coordinates'       => ['admin.tools.wagogg.importingamecoordinates'],
         ];

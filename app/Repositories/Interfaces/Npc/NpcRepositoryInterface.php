@@ -23,6 +23,12 @@ use Illuminate\Support\Collection;
  */
 interface NpcRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * @param  Collection<int, int>    $npcIds
+     * @return Collection<int, string> The translation keys of the names, keyed by NPC id
+     */
+    public function getNamesById(Collection $npcIds): Collection;
+
     /** The SQL expression for a dungeon's name in {@see self::getAdminListBuilder()}, falling back to English. */
     public const string ADMIN_LIST_DUNGEON_NAME_EXPRESSION = "COALESCE(NULLIF(dungeon_translations.translation, ''), dungeon_fallback_translations.translation)";
 

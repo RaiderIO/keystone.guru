@@ -48,6 +48,21 @@ class MappingExportServiceTest extends TestCase
         Assert::assertEmpty($leaked, sprintf('Appended accessors leaked into exported spells: %s', $this->describeLeaks($leaked)));
     }
 
+    #[Test]
+    public function serializeSpells_givenOneSpellAnAdminChoseFor_returnsTheChoiceOnThatSpellOnly(): void
+    {
+        // Arrange
+        $chosenSpell = $this->createSpell(['visibility_set_by_admin_at' => now()]);
+        $otherSpell  = $this->createSpell();
+
+        // Act
+        $serializedSpells = collect(app(MappingExportServiceInterface::class)->serializeSpells())->keyBy('id');
+
+        // Assert
+        Assert::assertArrayHasKey('visibility_set_by_admin_at', $serializedSpells->get($chosenSpell->id) ?? []);
+        Assert::assertArrayNotHasKey('visibility_set_by_admin_at', $serializedSpells->get($otherSpell->id) ?? ['visibility_set_by_admin_at' => null]);
+    }
+
     /**
      * Combat-log-derived behavior is re-applied per environment from the combatlog pipeline and must not
      * round-trip through the git seeders.
@@ -96,7 +111,8 @@ class MappingExportServiceTest extends TestCase
         $firstSpell = reset($serializedSpells);
         $exported   = array_keys($firstSpell);
         $omitted    = array_values(array_diff($columns, $exported));
-        $preserved  = new SpellRelationMapping()->getPreservedColumns();
+        $mapping    = new SpellRelationMapping();
+        $preserved  = [...$mapping->getPreservedColumns(), ...array_keys($mapping->getPreservedChoices()), ...array_merge(...array_values($mapping->getPreservedChoices()))];
 
         // Assert
         Assert::assertEmpty(

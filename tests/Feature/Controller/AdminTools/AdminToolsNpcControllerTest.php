@@ -12,6 +12,7 @@ use App\Models\Npc\NpcSpell;
 use App\Models\Npc\NpcType;
 use App\Models\Spell\SpellDungeon;
 use App\Models\User;
+use App\Service\Spell\DuplicateSpellServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
@@ -226,6 +227,102 @@ final class AdminToolsNpcControllerTest extends PublicTestCase
             SpellDungeon::query()->where('spell_id', $listedSpell->id)->delete();
             NpcSpell::query()->where('npc_id', $npc->id)->delete();
             NpcDungeon::query()->where('npc_id', $npc->id)->delete();
+        }
+    }
+
+    #[Test]
+    public function duplicateSpells_givenSameNameSpellsNothingDecides_showsBothAndRemindsTheAdmin(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+        app(DuplicateSpellServiceInterface::class)->forgetCandidateCount();
+
+        $npc    = $this->createNpcInDatabase();
+        $spells = [
+            $this->createSpell(['name' => 'Test Same Name', 'cast_time' => 2000, 'description_format' => 'Test damage 387,930.']),
+            $this->createSpell(['name' => 'Test Same Name', 'description_format' => 'Test damage 99,250.']),
+        ];
+
+        try {
+            foreach ($spells as $spell) {
+                NpcSpell::create(['npc_id' => $npc->id, 'spell_id' => $spell->id]);
+            }
+
+            // Act
+            $response = $this->get(route('admin.tools.npc.duplicatespells'));
+
+            // Assert
+            $response->assertOk();
+            foreach ($spells as $spell) {
+                $response->assertSee(sprintf('data-id="%d"', $spell->id), false);
+                $response->assertSeeText((string)$spell->description);
+            }
+            $response->assertSeeText(__('view_admin.tools.npc.duplicatespells.suggestion', ['id' => $spells[0]->id]));
+            $candidateCount = app(DuplicateSpellServiceInterface::class)->getCandidateCount();
+            $this->assertGreaterThan(0, $candidateCount);
+            $response->assertSeeInOrder([
+                'id="navbarDropdown"',
+                sprintf('<span class="badge text-bg-warning rounded-pill">%d</span>', $candidateCount),
+                'dropdown-menu',
+            ], false);
+        } finally {
+            NpcSpell::query()->where('npc_id', $npc->id)->delete();
+            app(DuplicateSpellServiceInterface::class)->forgetCandidateCount();
+        }
+    }
+
+    #[Test]
+    public function duplicateSpells_givenSpellThatIsTheLastOfItsNameOnAnNpc_locksItsBoxWithTheReason(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+
+        $npc       = $this->createNpcInDatabase();
+        $otherNpc  = $this->createNpcInDatabase();
+        $spell     = $this->createSpell(['name' => 'Test Same Name', 'cast_time' => 2000]);
+        $lastSpell = $this->createSpell(['name' => 'Test Same Name']);
+
+        try {
+            foreach ([[$npc, $spell], [$npc, $lastSpell], [$otherNpc, $lastSpell]] as [$linkedNpc, $linkedSpell]) {
+                NpcSpell::create(['npc_id' => $linkedNpc->id, 'spell_id' => $linkedSpell->id]);
+            }
+
+            // Act
+            $response = $this->get(route('admin.tools.npc.duplicatespells'));
+
+            // Assert
+            $response->assertOk();
+            $html = (string)$response->getContent();
+            $this->assertMatchesRegularExpression(sprintf('/data-id="%d"\s+disabled>/', $lastSpell->id), $html);
+            $this->assertMatchesRegularExpression(sprintf('/data-id="%d"\s*>/', $spell->id), $html);
+            $response->assertSeeText(trans_choice('view_admin.tools.npc.duplicatespells.last_of_npc', 1, ['npcs' => __($otherNpc->name)]));
+        } finally {
+            NpcSpell::query()->whereIn('npc_id', [$npc->id, $otherNpc->id])->delete();
+            app(DuplicateSpellServiceInterface::class)->forgetCandidateCount();
+        }
+    }
+
+    #[Test]
+    public function duplicateSpells_givenHiddenDuplicateWithoutAVisibleSpell_showsItAsMissing(): void
+    {
+        // Arrange
+        $this->be(User::findOrFail(self::ADMIN_USER_ID));
+
+        $npc   = $this->createNpcInDatabase();
+        $spell = $this->createSpell(['name' => 'Test Missing Spell', 'hidden_on_map' => true, 'duplicate_of_spell_id' => 116]);
+
+        try {
+            NpcSpell::create(['npc_id' => $npc->id, 'spell_id' => $spell->id]);
+
+            // Act
+            $response = $this->get(route('admin.tools.npc.duplicatespells'));
+
+            // Assert
+            $response->assertOk();
+            $response->assertSeeInOrder(['missing_spell_show', sprintf('data-id="%d"', $spell->id), sprintf('(%d)', $npc->id)], false);
+        } finally {
+            NpcSpell::query()->where('npc_id', $npc->id)->delete();
+            app(DuplicateSpellServiceInterface::class)->forgetCandidateCount();
         }
     }
 

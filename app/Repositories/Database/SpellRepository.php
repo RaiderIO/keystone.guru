@@ -104,6 +104,62 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
             ->pluck('id');
     }
 
+    public function getVisibleWithNpc(): Collection
+    {
+        return Spell::query()
+            ->visible()
+            ->whereIn('id', NpcSpell::query()->select('spell_id'))
+            ->get()
+            ->keyBy('id');
+    }
+
+    public function getVisibleOnNpcsOf(Spell $spell): Collection
+    {
+        return Spell::query()
+            ->visible()
+            ->whereIn('id', NpcSpell::query()
+                ->select('spell_id')
+                ->whereIn('npc_id', NpcSpell::query()->select('npc_id')->where('spell_id', $spell->id)))
+            ->get();
+    }
+
+    public function getHiddenAsDuplicate(): Collection
+    {
+        return Spell::query()
+            ->where('hidden_on_map', true)
+            ->whereNotNull('duplicate_of_spell_id')
+            ->get()
+            ->keyBy('id');
+    }
+
+    public function hideAsDuplicate(array $keptIdByHiddenId): int
+    {
+        $hidden = 0;
+        foreach ($keptIdByHiddenId as $hiddenId => $keptId) {
+            $hidden += Spell::query()
+                ->visible()
+                ->whereNull('visibility_set_by_admin_at')
+                ->whereKey($hiddenId)
+                ->update(['hidden_on_map' => true, 'duplicate_of_spell_id' => $keptId]);
+        }
+
+        return $hidden;
+    }
+
+    public function lockForUpdate(Collection $spellIds): void
+    {
+        Spell::query()->whereIn('id', $spellIds)->orderBy('id')->lockForUpdate()->toBase()->get(['id']);
+    }
+
+    public function setVisibilityByAdmin(Collection $spellIds, bool $hiddenOnMap): void
+    {
+        Spell::query()->whereIn('id', $spellIds)->update([
+            'hidden_on_map'              => $hiddenOnMap,
+            'visibility_set_by_admin_at' => now(),
+            'duplicate_of_spell_id'      => null,
+        ]);
+    }
+
     public function getCharacteristicSpellsForCategory(string $category, ?MappingVersion $mappingVersion): Collection
     {
         return Spell::query()

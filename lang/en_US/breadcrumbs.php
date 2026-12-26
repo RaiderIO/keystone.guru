@@ -110,6 +110,7 @@ return [
                 'mdt_list'                                   => 'Failed MDT imports',
                 'messagebanner_set'                          => 'Set message banner',
                 'npc_manage_spell_visibility'                => 'Manage NPC spell visibility',
+                'npc_duplicate_spells'                       => 'Duplicate NPC spells',
                 'wagogg_import_ingame_coordinates'           => 'Import in-game coordinates',
             ],
             'expansions' => [

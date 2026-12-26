@@ -19,6 +19,7 @@ class TimestampAttributeParser implements AttributeParserInterface
     {
         $fieldNames = [
             'fetched_data_at',
+            'visibility_set_by_admin_at',
             'created_at',
             'updated_at',
             'deleted_at',
