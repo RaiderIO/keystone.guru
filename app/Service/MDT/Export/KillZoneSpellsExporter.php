@@ -8,10 +8,12 @@ use App\Logic\Structs\IngameXY;
 use App\Logic\Structs\LatLng;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
+use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
 use App\Models\Spell\Spell;
 use App\Service\Coordinates\CoordinatesService;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\MDT\FacadeFloorHint;
 use App\Service\MDT\Import\ObjectImporter;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -39,6 +41,7 @@ class KillZoneSpellsExporter implements MDTObjectExporterInterface
 
     public function __construct(
         private readonly CoordinatesServiceInterface $coordinatesService,
+        private readonly FacadeFloorHint             $facadeFloorHint,
     ) {
     }
 
@@ -69,9 +72,9 @@ class KillZoneSpellsExporter implements MDTObjectExporterInterface
         $enemyIngameLocationsByFloorId = $this->getKillZoneEnemyIngameLocationsByFloorId($dungeonRoute);
 
         foreach ($killZonesWithSpells as $killZone) {
-            $latLng = $this->getKillZoneSpellsNoteLatLng($dungeonRoute, $killZone, $enemyIngameLocationsByFloorId);
+            $note = $this->getKillZoneSpellsNote($dungeonRoute, $killZone, $enemyIngameLocationsByFloorId);
 
-            if ($latLng === null) {
+            if ($note === null) {
                 $warnings->push(new ImportWarning(
                     sprintf(__('services.mdt.io.export_string.category.pull'), $killZone->index),
                     __('services.mdt.io.export_string.unable_to_place_kill_zone_spells_note'),
@@ -80,6 +83,7 @@ class KillZoneSpellsExporter implements MDTObjectExporterInterface
                 continue;
             }
 
+            $latLng         = $note['exportedLatLng'];
             $floor          = $latLng->getFloor();
             $mdtCoordinates = Conversion::convertLatLngToMDTCoordinateString($latLng);
 
@@ -95,6 +99,7 @@ class KillZoneSpellsExporter implements MDTObjectExporterInterface
                         ->unique()
                         ->implode("\n"),
                 ],
+                ...$this->facadeFloorHint->export($dungeonRoute->getMappingVersionOrFail(), $note['floor'], [$latLng]),
             ];
         }
 
@@ -129,9 +134,11 @@ class KillZoneSpellsExporter implements MDTObjectExporterInterface
      * spot where re-importing the string attaches the note to this pull and no other. Right on top of the pull's
      * lowest enemy when no spot next to its enemies does. A pull without enemies uses its kill area.
      *
-     * @param array<int, array<int, array{killZoneId: int, ingameXY: IngameXY}>> $enemyIngameLocationsByFloorId
+     * @param  array<int, array<int, array{killZoneId: int, ingameXY: IngameXY}>> $enemyIngameLocationsByFloorId
+     * @return array{floor: Floor|null, exportedLatLng: LatLng}|null              The floor the note is on, and its
+     *                                                                            location as exported.
      */
-    private function getKillZoneSpellsNoteLatLng(DungeonRoute $dungeonRoute, KillZone $killZone, array $enemyIngameLocationsByFloorId): ?LatLng
+    private function getKillZoneSpellsNote(DungeonRoute $dungeonRoute, KillZone $killZone, array $enemyIngameLocationsByFloorId): ?array
     {
         $enemies = $killZone->getEnemies();
 
@@ -142,7 +149,10 @@ class KillZoneSpellsExporter implements MDTObjectExporterInterface
 
             $killAreaLatLng = new LatLng($killZone->lat, $killZone->lng, $killZone->floor);
 
-            return $this->convertKillZoneSpellsNoteLatLngToExportedLatLng($dungeonRoute, $killAreaLatLng, $killAreaLatLng);
+            return [
+                'floor'          => $killZone->floor,
+                'exportedLatLng' => $this->convertKillZoneSpellsNoteLatLngToExportedLatLng($dungeonRoute, $killAreaLatLng, $killAreaLatLng),
+            ];
         }
 
         $dominantFloorId = $killZone->getDominantFloor(true)?->id;
@@ -159,22 +169,32 @@ class KillZoneSpellsExporter implements MDTObjectExporterInterface
             ->map(static fn(Enemy $enemy): LatLng => new LatLng($enemy->lat, $enemy->lng, $enemy->floor))
             ->values();
 
-        foreach (self::KILL_ZONE_SPELLS_NOTE_DISTANCE_FACTORS as $distanceFactor) {
-            foreach ($enemyLatLngs as $enemyLatLng) {
-                foreach (self::KILL_ZONE_SPELLS_NOTE_DIRECTIONS as [$latDirection, $lngDirection]) {
-                    $candidateLatLng = $this->getKillZoneSpellsNoteLatLngNextTo(
-                        $enemyLatLng,
-                        $latDirection * $distanceFactor * self::KILL_ZONE_SPELLS_NOTE_DISTANCE,
-                        $lngDirection * $distanceFactor * self::KILL_ZONE_SPELLS_NOTE_DISTANCE,
-                    );
+        // A spot whose location alone leads back to the pull is preferred over one that needs a facade floor hint
+        foreach ([false, true] as $withFloorHint) {
+            foreach (self::KILL_ZONE_SPELLS_NOTE_DISTANCE_FACTORS as $distanceFactor) {
+                foreach ($enemyLatLngs as $enemyLatLng) {
+                    foreach (self::KILL_ZONE_SPELLS_NOTE_DIRECTIONS as [$latDirection, $lngDirection]) {
+                        $candidateLatLng = $this->getKillZoneSpellsNoteLatLngNextTo(
+                            $enemyLatLng,
+                            $latDirection * $distanceFactor * self::KILL_ZONE_SPELLS_NOTE_DISTANCE,
+                            $lngDirection * $distanceFactor * self::KILL_ZONE_SPELLS_NOTE_DISTANCE,
+                        );
 
-                    if ($candidateLatLng === null) {
-                        continue;
-                    }
+                        if ($candidateLatLng === null) {
+                            continue;
+                        }
 
-                    $exportedLatLng = $this->convertKillZoneSpellsNoteLatLngToExportedLatLng($dungeonRoute, $candidateLatLng, $enemyLatLng);
-                    if ($this->getKillZoneIdsClaimingNoteOnImport($dungeonRoute, $exportedLatLng, $enemyIngameLocationsByFloorId) === [$killZone->id]) {
-                        return $exportedLatLng;
+                        $exportedLatLng = $this->convertKillZoneSpellsNoteLatLngToExportedLatLng($dungeonRoute, $candidateLatLng, $enemyLatLng);
+                        $killZoneIds    = $this->getKillZoneIdsClaimingNoteOnImport(
+                            $dungeonRoute,
+                            $exportedLatLng,
+                            $withFloorHint && $this->facadeFloorHint->isOnMap($exportedLatLng) ? $enemyLatLng->getFloor() : null,
+                            $enemyIngameLocationsByFloorId,
+                        );
+
+                        if ($killZoneIds === [$killZone->id]) {
+                            return ['floor' => $enemyLatLng->getFloor(), 'exportedLatLng' => $exportedLatLng];
+                        }
                     }
                 }
             }
@@ -183,7 +203,10 @@ class KillZoneSpellsExporter implements MDTObjectExporterInterface
         /** @var LatLng $lowestEnemyLatLng */
         $lowestEnemyLatLng = $enemyLatLngs->first();
 
-        return $this->convertKillZoneSpellsNoteLatLngToExportedLatLng($dungeonRoute, $lowestEnemyLatLng, $lowestEnemyLatLng);
+        return [
+            'floor'          => $lowestEnemyLatLng->getFloor(),
+            'exportedLatLng' => $this->convertKillZoneSpellsNoteLatLngToExportedLatLng($dungeonRoute, $lowestEnemyLatLng, $lowestEnemyLatLng),
+        ];
     }
 
     /**
@@ -235,13 +258,14 @@ class KillZoneSpellsExporter implements MDTObjectExporterInterface
 
     /**
      * Mirrors ObjectImporter attaching an imported note to a pull: through the rounded MDT coordinates the note is
-     * exported with and back, to the pull with the enemy nearest to it on its floor, within the importer's radius.
+     * exported with and back, to the pull with the enemy nearest to it on its floor, within the importer's radius. That
+     * floor is $hintedFloor when given, as for a note that carries a facade floor hint.
      *
      * @param  array<int, array<int, array{killZoneId: int, ingameXY: IngameXY}>> $enemyIngameLocationsByFloorId
      * @return array<int, int>                                                    The IDs of the kill zones tied for
      *                                                                            nearest; empty when none is in range.
      */
-    private function getKillZoneIdsClaimingNoteOnImport(DungeonRoute $dungeonRoute, LatLng $exportedLatLng, array $enemyIngameLocationsByFloorId): array
+    private function getKillZoneIdsClaimingNoteOnImport(DungeonRoute $dungeonRoute, LatLng $exportedLatLng, ?Floor $hintedFloor, array $enemyIngameLocationsByFloorId): array
     {
         $importedLatLng = Conversion::convertMDTCoordinateToLatLng(
             Conversion::convertLatLngToMDTCoordinate($exportedLatLng),
@@ -252,6 +276,7 @@ class KillZoneSpellsExporter implements MDTObjectExporterInterface
             $importedLatLng = $this->coordinatesService->convertFacadeMapLocationToMapLocation(
                 $dungeonRoute->getMappingVersionOrFail(),
                 $importedLatLng,
+                $hintedFloor,
             );
 
             if ($importedLatLng->getFloor()?->facade) {

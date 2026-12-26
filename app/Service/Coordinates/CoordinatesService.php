@@ -9,6 +9,7 @@ use App\Models\Floor\FloorUnion;
 use App\Models\Interfaces\ConvertsVerticesInterface;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Polyline;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 
@@ -108,47 +109,22 @@ class CoordinatesService implements CoordinatesServiceInterface
         // If it has unions, check if the lat/lng is inside the union floor area
         // If it is, we must use the target floor of the union instead to fetch the ingame_max_x etc.
         // Then, we must apply rotation to the MAP location (rotate it around union lat/lng) and do the conversion
-        $floorUnions = $mappingVersion->getFloorUnionsOnFloor($sourceFloor->id);
+        $floorUnion = $this->getFloorUnionForFacadeLatLng($mappingVersion, $latLng, $forceFloor);
 
-        foreach ($floorUnions as $floorUnion) {
-            /** @var FloorUnion $floorUnion */
+        if ($floorUnion !== null) {
+            $result->setFloor($floorUnion->target_floor_id === $forceFloor?->id ? $forceFloor : $floorUnion->targetFloor);
 
-            // We must find the floor union we should perform our translation on
-            $targetFloor = null;
+            // 1. Rotate the point according to the floor union's rotation
+            $result->rotate($floorUnion->getLatLng(), $floorUnion->rotation);
 
-            // If we're forcing the translation on a certain floor, check if this floor union matches that forced floor
-            if ($floorUnion->target_floor_id === $forceFloor?->id) {
-                $targetFloor = $forceFloor;
-            } else {
-                // Otherwise, check if the floor union area contains the target point, then we use this floor union's
-                // target floor
-                foreach ($floorUnion->floorUnionAreas as $floorUnionArea) {
-                    if ($floorUnionArea->containsPoint($this, $latLng)) {
-                        $targetFloor = $floorUnion->targetFloor;
-                        break;
-                    }
-                }
-            }
-
-            // Did we find the target floor, either through forced floor or through the floor union area?
-            if ($targetFloor !== null) {
-                $result->setFloor($targetFloor);
-
-                // 1. Rotate the point according to the floor union's rotation
-                $result->rotate($floorUnion->getLatLng(), $floorUnion->rotation);
-
-                // Move the point according to the floor union's latlng + size
-                // 2. Scale the point from the current floor map to the new floor map
-                $result->scale(
-                    $floorUnion->getLatLng(),
-                    $floorUnion->size,
-                    self::getMapCenterLatLng($floorUnion->targetFloor),
-                    self::MAP_SIZE,
-                );
-
-                // The point is now on the new map plane
-                break;
-            }
+            // Move the point according to the floor union's latlng + size
+            // 2. Scale the point from the current floor map to the new floor map
+            $result->scale(
+                $floorUnion->getLatLng(),
+                $floorUnion->size,
+                self::getMapCenterLatLng($floorUnion->targetFloor),
+                self::MAP_SIZE,
+            );
         }
 
         return $result;
@@ -392,6 +368,41 @@ class CoordinatesService implements CoordinatesServiceInterface
             ($gy * $stepY) + $floor->ingame_min_y,
             $floor,
         );
+    }
+
+    /**
+     * A forced floor wins from every area, also from one of another floor that contains the point. When the forced
+     * floor has several floor unions, the one whose area contains the point is preferred.
+     */
+    private function getFloorUnionForFacadeLatLng(MappingVersion $mappingVersion, LatLng $latLng, ?Floor $forceFloor): ?FloorUnion
+    {
+        $floorUnions = $mappingVersion->getFloorUnionsOnFloor((int)$latLng->getFloor()?->id);
+
+        if ($forceFloor !== null) {
+            $forcedFloorUnions = $floorUnions->where('target_floor_id', $forceFloor->id);
+
+            if ($forcedFloorUnions->isNotEmpty()) {
+                return $this->findFloorUnionContainingPoint($forcedFloorUnions, $latLng) ?? $forcedFloorUnions->first();
+            }
+        }
+
+        return $this->findFloorUnionContainingPoint($floorUnions, $latLng);
+    }
+
+    /**
+     * @param EloquentCollection<int, FloorUnion> $floorUnions
+     */
+    private function findFloorUnionContainingPoint(EloquentCollection $floorUnions, LatLng $latLng): ?FloorUnion
+    {
+        foreach ($floorUnions as $floorUnion) {
+            foreach ($floorUnion->floorUnionAreas as $floorUnionArea) {
+                if ($floorUnionArea->containsPoint($this, $latLng)) {
+                    return $floorUnion;
+                }
+            }
+        }
+
+        return null;
     }
 
     /**

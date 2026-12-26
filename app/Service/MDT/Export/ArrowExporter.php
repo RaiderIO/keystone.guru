@@ -7,12 +7,14 @@ use App\Logic\MDT\Exception\ImportWarning;
 use App\Models\Arrow;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\MDT\FacadeFloorHint;
 use Illuminate\Support\Collection;
 
 class ArrowExporter implements MDTObjectExporterInterface
 {
     public function __construct(
         private readonly CoordinatesServiceInterface $coordinatesService,
+        private readonly FacadeFloorHint             $facadeFloorHint,
     ) {
     }
 
@@ -48,6 +50,7 @@ class ArrowExporter implements MDTObjectExporterInterface
                 't' => [],
             ];
 
+            $exportedLatLngs        = [];
             $vertexIndex            = 1;
             $firstMdtCoordinates    = null;
             $lastMdtCoordinates     = null;
@@ -63,7 +66,8 @@ class ArrowExporter implements MDTObjectExporterInterface
                     $mdtLine['d'][3] = $vertexLatLng->getFloor()->mdt_sub_level ?? $vertexLatLng->getFloor()?->index;
                 }
 
-                $mdtCoordinates = Conversion::convertLatLngToMDTCoordinateString($vertexLatLng);
+                $exportedLatLngs[] = $vertexLatLng;
+                $mdtCoordinates    = Conversion::convertLatLngToMDTCoordinateString($vertexLatLng);
 
                 $firstMdtCoordinates ??= $mdtCoordinates;
                 $lastMdtCoordinates = $mdtCoordinates;
@@ -86,7 +90,10 @@ class ArrowExporter implements MDTObjectExporterInterface
                 $mdtLine['t'][1] = atan2($dy, $dx);
             }
 
-            $objects[] = $mdtLine;
+            $objects[] = [
+                ...$mdtLine,
+                ...$this->facadeFloorHint->export($dungeonRoute->getMappingVersionOrFail(), $arrow->floor, $exportedLatLngs),
+            ];
         }
 
         return $objects;

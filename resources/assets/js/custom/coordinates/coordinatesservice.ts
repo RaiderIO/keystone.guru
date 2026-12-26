@@ -96,45 +96,26 @@ export class CoordinatesService {
         // If it has unions, check if the lat/lng is inside the union floor area
         // If it is, we must use the target floor of the union instead to fetch the ingame_max_x etc.
         // Then, we must apply rotation to the MAP location (rotate it around union lat/lng) and do the conversion
-        let floorUnions = this._getFloorUnionsOnFloor(sourceFloor.id);
+        let floorUnion = this._getFloorUnionForFacadeLatLng(sourceFloor.id, latLng, forceFloor);
+        if (floorUnion === null) {
+            return result;
+        }
 
-        for (let floorUnion of floorUnions) {
-            // We must find the floor union we should perform our translation on
-            let targetFloor: Floor | null = null;
+        let targetFloor = forceFloor !== null && floorUnion.target_floor_id === forceFloor.id ? forceFloor : this._getTargetFloor(floorUnion);
+        if (targetFloor !== null) {
+            result.setFloor(targetFloor);
 
-            // If we're forcing the translation on a certain floor, check if this floor union matches that forced floor
-            if (forceFloor !== null && floorUnion.target_floor_id === forceFloor.id) {
-                targetFloor = forceFloor;
-            } else {
-                // Otherwise, check if the floor union area contains the target point, then we use this floor union's
-                // target floor
-                for (let floorUnionArea of this._getFloorUnionAreas(floorUnion)) {
-                    if (this._floorUnionAreaContainsPoint(floorUnionArea, latLng)) {
-                        targetFloor = this._getTargetFloor(floorUnion);
-                        break;
-                    }
-                }
-            }
+            // 1. Rotate the point according to the floor union's rotation
+            result.rotate(this._getFloorUnionLatLng(floorUnion), floorUnion.rotation);
 
-            // Did we find the target floor, either through forced floor or through the floor union area?
-            if (targetFloor !== null) {
-                result.setFloor(targetFloor);
-
-                // 1. Rotate the point according to the floor union's rotation
-                result.rotate(this._getFloorUnionLatLng(floorUnion), floorUnion.rotation);
-
-                // Move the point according to the floor union's latlng + size
-                // 2. Scale the point from the current floor map to the new floor map
-                result.scale(
-                    this._getFloorUnionLatLng(floorUnion),
-                    floorUnion.size,
-                    CoordinatesService.getMapCenterLatLng(targetFloor),
-                    MAP_SIZE
-                );
-
-                // The point is now on the new map plane
-                break;
-            }
+            // Move the point according to the floor union's latlng + size
+            // 2. Scale the point from the current floor map to the new floor map
+            result.scale(
+                this._getFloorUnionLatLng(floorUnion),
+                floorUnion.size,
+                CoordinatesService.getMapCenterLatLng(targetFloor),
+                MAP_SIZE
+            );
         }
 
         return result;
@@ -295,6 +276,31 @@ export class CoordinatesService {
      */
     _getFloorUnionsOnFloor(floorId: number): FloorUnion[] {
         return this._getFloorUnions().filter(floorUnion => floorUnion.floor_id === floorId);
+    }
+
+    /**
+     * A forced floor wins from every area, also from one of another floor that contains the point. When the forced
+     * floor has several floor unions, the one whose area contains the point is preferred.
+     */
+    _getFloorUnionForFacadeLatLng(facadeFloorId: number, latLng: LatLng, forceFloor: Floor | null): FloorUnion | null {
+        let floorUnions = this._getFloorUnionsOnFloor(facadeFloorId);
+
+        if (forceFloor !== null) {
+            let forcedFloorUnions = floorUnions.filter(floorUnion => floorUnion.target_floor_id === forceFloor.id);
+
+            if (forcedFloorUnions.length > 0) {
+                return this._findFloorUnionContainingPoint(forcedFloorUnions, latLng) ?? forcedFloorUnions[0]!;
+            }
+        }
+
+        return this._findFloorUnionContainingPoint(floorUnions, latLng);
+    }
+
+    _findFloorUnionContainingPoint(floorUnions: FloorUnion[], latLng: LatLng): FloorUnion | null {
+        return floorUnions.find(floorUnion =>
+            this._getFloorUnionAreas(floorUnion).some(floorUnionArea => this._floorUnionAreaContainsPoint(floorUnionArea, latLng)) &&
+            this._getTargetFloor(floorUnion) !== null
+        ) ?? null;
     }
 
     /**

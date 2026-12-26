@@ -11,6 +11,7 @@ use App\Models\Floor\Floor;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Spell\KnownSpell;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\MDT\FacadeFloorHint;
 use App\Service\MDT\Import\ObjectImporter;
 use App\Service\MDT\Models\ImportStringObjects;
 use Illuminate\Support\Collection;
@@ -187,11 +188,12 @@ final class ObjectImporterTest extends PublicTestCase
     }
 
     #[Test]
-    public function parseObjects_givenANoteOutOfBoundsOnTheFacade_skipsTheNoteWithAWarning(): void
+    #[DataProvider('parseObjects_noteOutOfBounds_dataProvider')]
+    public function parseObjects_givenANoteOutOfBoundsOnTheFacade_skipsTheNoteWithAWarning(bool $withFacadeFloorHint): void
     {
         // Arrange
-        [$mappingVersion, $facadeFloor] = $this->findFacadeDungeonWithEnemy();
-        $importStringObjects            = new ImportStringObjects(
+        [$mappingVersion, $facadeFloor, $enemy] = $this->findFacadeDungeonWithEnemy();
+        $importStringObjects                    = new ImportStringObjects(
             new Collection(),
             new Collection(),
             $mappingVersion->dungeon,
@@ -207,6 +209,12 @@ final class ObjectImporterTest extends PublicTestCase
                         true,
                         'note',
                     ],
+                    ...($withFacadeFloorHint ? [
+                        FacadeFloorHint::KEY => [
+                            'floor' => Floor::query()->findOrFail($enemy->floor_id)->index,
+                            ...self::OUT_OF_BOUNDS_MDT_COORDINATE,
+                        ],
+                    ] : []),
                 ],
             ],
         );
@@ -220,6 +228,17 @@ final class ObjectImporterTest extends PublicTestCase
             [__('services.mdt.io.import_string.object_out_of_bounds', ['comment' => 'note'])],
             $result->getWarnings()->map(static fn(ImportWarning $warning) => $warning->getMessage())->values()->all(),
         );
+    }
+
+    /**
+     * @return array<string, array{0: bool}>
+     */
+    public static function parseObjects_noteOutOfBounds_dataProvider(): array
+    {
+        return [
+            'without a floor hint' => [false],
+            'with a floor hint'    => [true],
+        ];
     }
 
     #[Test]
