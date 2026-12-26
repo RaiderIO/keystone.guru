@@ -7,10 +7,13 @@ use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\DungeonRoute\DungeonRouteCollectionCategory;
 use App\Models\GameVersion\GameVersion;
 use App\Models\PublishedState;
+use App\Models\Team;
+use App\Models\TeamUser;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteCollectionRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class DungeonRouteCollectionRepository extends DatabaseRepository implements DungeonRouteCollectionRepositoryInterface
 {
@@ -64,5 +67,18 @@ class DungeonRouteCollectionRepository extends DatabaseRepository implements Dun
             ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
+    }
+
+    public function getPublishedToTeam(Team $team): Collection
+    {
+        return DungeonRouteCollection::query()
+            ->withTileRelations()
+            ->with(['user'])
+            ->where('team_id', $team->id)
+            ->whereIn('user_id', TeamUser::query()->select('user_id')->where('team_id', $team->id))
+            ->where('published_state_id', PublishedState::ALL[PublishedState::TEAM])
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->get();
     }
 }

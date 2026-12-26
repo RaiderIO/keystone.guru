@@ -474,7 +474,8 @@ describe('TeamEdit tabs', () => {
         document.body.innerHTML = `
             <ul id="team_tabs"><li><a id="routes_tab" href="#routes">Routes <span class="count">2</span></a></li><li><a id="members_tab" href="#members"></a></li></ul>
             <button id="dungeonroute_filter"></button>
-            <table id="routes_table"></table>`;
+            <div id="no_routes"></div>
+            <div id="all_routes" hidden><table id="routes_table"></table></div>`;
         document.querySelectorAll('#team_tabs a').forEach(tab => {
             tab.scrollIntoView = vi.fn();
         });
@@ -498,6 +499,8 @@ describe('TeamEdit tabs', () => {
                 routesTabSelector: '#routes_tab',
                 routesTableSelector: '#routes_table',
                 routeCountSelector: '#routes_tab .count',
+                allRoutesSelector: '#all_routes',
+                noRoutesSelector: '#no_routes',
                 dungeonrouteFilterSelector: '#dungeonroute_filter',
             },
         });
@@ -526,7 +529,11 @@ describe('TeamEdit tabs', () => {
     it('_bindRouteCount_givenAFilteredTable_showsTheNumberOfRoutesOfTheTeam', () => {
         // Arrange
         let response;
-        jQuery.fn.DataTable = () => ({ajax: {json: () => response}, page: {info: () => ({recordsTotal: 1})}});
+        jQuery.fn.DataTable = () => ({
+            ajax: {json: () => response},
+            page: {info: () => ({recordsTotal: 1})},
+            columns: {adjust: vi.fn()},
+        });
         TeamEdit.prototype._bindRouteCount.call(buildContext());
 
         // Act
@@ -539,6 +546,31 @@ describe('TeamEdit tabs', () => {
 
         // Assert
         expect(shown).toEqual(['2', '5', '0']);
+    });
+
+    it('_bindRouteCount_givenTheFirstRouteIsAddedAndTheLastOneRemoved_showsTheTableOnlyInBetween', () => {
+        // Arrange
+        let teamRouteCount = 0;
+        const adjust = vi.fn();
+        jQuery.fn.DataTable = () => ({
+            ajax: {json: () => ({teamRouteCount})},
+            page: {info: () => ({recordsTotal: 0})},
+            columns: {adjust},
+        });
+        const isHidden = () => ['no_routes', 'all_routes'].map(id => document.getElementById(id).hidden);
+        TeamEdit.prototype._bindRouteCount.call(buildContext());
+
+        // Act
+        const shown = [0, 2, 3, 0].map(count => {
+            teamRouteCount = count;
+            jQuery('#routes_table').trigger('draw.dt');
+
+            return isHidden();
+        });
+
+        // Assert
+        expect(shown).toEqual([[false, true], [true, false], [true, false], [false, true]]);
+        expect(adjust).toHaveBeenCalledTimes(1);
     });
 });
 

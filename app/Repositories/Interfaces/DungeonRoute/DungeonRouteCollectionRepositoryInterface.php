@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\DungeonRoute\DungeonRouteCollectionCategory;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Team;
 use App\Repositories\BaseRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -48,4 +49,12 @@ interface DungeonRouteCollectionRepositoryInterface extends BaseRepositoryInterf
         ?Dungeon                        $dungeon,
         int                             $perPage,
     ): LengthAwarePaginator;
+
+    /**
+     * The collections its current members published to the team, with everything the collection tile and its author line
+     * read eager loaded. Leaving the team does not change the stored state of a collection.
+     *
+     * @return Collection<int, DungeonRouteCollection>
+     */
+    public function getPublishedToTeam(Team $team): Collection;
 }

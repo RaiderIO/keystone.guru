@@ -1122,19 +1122,22 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         );
     }
 
-    public function mayUserView(?User $user): bool
+    /**
+     * @param list<int>|null $userTeamIds The teams the user is in. Null looks it up, with a query for this route.
+     */
+    public function mayUserView(?User $user, ?array $userTeamIds = null): bool
     {
-        // Whoever may edit a route may always view it - a route its own author cannot open is a state
-        // the application offers no way out of, and a TEAM published route that lost its team (both
-        // removing the last member and deleting the team null team_id in bulk) lands in exactly that state
-        if ($this->mayUserEdit($user)) {
-            return true;
-        }
-
         return match ($this->published_state_id) {
-            PublishedState::ALL[PublishedState::TEAM]                                                        => ($this->team !== null && $this->team->isUserMember($user)) || ($user !== null && $user->hasRole(Role::ROLE_ADMIN)),
             PublishedState::ALL[PublishedState::WORLD_WITH_LINK], PublishedState::ALL[PublishedState::WORLD] => true,
-            default                                                                                          => false,
+            // The author and site admins may always view it: a TEAM published route that lost its team (both removing
+            // the last member and deleting the team null team_id in bulk) can be opened by nobody else. Whoever else
+            // may edit it is in the team
+            PublishedState::ALL[PublishedState::TEAM] => $this->isSandbox() ||
+                ($user !== null && ($this->isOwnedByUser($user) || $user->hasRole(Role::ROLE_ADMIN))) ||
+                ($this->team !== null && ($userTeamIds === null ? $this->team->isUserMember($user) : in_array($this->team_id, $userTeamIds, true))),
+            // Whoever may edit a route may always view it - a route its own author cannot open is a state the
+            // application offers no way out of
+            default => $this->mayUserEdit($user),
         };
     }
 
@@ -1147,8 +1150,8 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                 // Route is part of a team, user is a collaborator, and route is not unpublished
                 (
                     $this->team !== null &&
-                    $this->team->isUserCollaborator($user) &&
-                    $this->published_state_id !== PublishedState::ALL[PublishedState::UNPUBLISHED]
+                    $this->published_state_id !== PublishedState::ALL[PublishedState::UNPUBLISHED] &&
+                    $this->team->isUserCollaborator($user)
                 ) ||
                 // A draft is always unpublished, so a team collaborator may edit it whenever they may edit its original
                 (

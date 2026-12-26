@@ -58,7 +58,6 @@ import {TeamEdit} from './team/edit.ts';
 import {TeamEditTabsLineups} from './team/edittabs/lineups.ts';
 import {TeamEditTabsOverview} from './team/edittabs/overview.ts';
 import {TeamEditTabsRunSheet} from './team/edittabs/runsheet.ts';
-import {TeamList} from './team/list.ts';
 
 /**
  * Every inline code class a Blade template instantiates through `common.general.inline`, keyed by
@@ -128,5 +127,4 @@ export const INLINE_CODE_CLASSES = Object.freeze({
     'team/edittabs/lineups': TeamEditTabsLineups,
     'team/edittabs/overview': TeamEditTabsOverview,
     'team/edittabs/runsheet': TeamEditTabsRunSheet,
-    'team/list': TeamList,
 });

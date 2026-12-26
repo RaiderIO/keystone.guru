@@ -349,7 +349,6 @@ import * as inlineProfileEdit from './inline/profile/edit.ts';
 import * as inlineProfileEditTabsCreator from './inline/profile/edittabs/creator.ts';
 import * as inlineProfileView from './inline/profile/view.ts';
 import * as inlineTeamEdit from './inline/team/edit.ts';
-import * as inlineTeamList from './inline/team/list.ts';
 import * as inlineInlineregistry from './inline/inlineregistry.ts';
 import * as inlineInlinemanager from './inline/inlinemanager.ts';
 
@@ -700,7 +699,6 @@ Object.assign(
     inlineProfileEditTabsCreator,
     inlineProfileView,
     inlineTeamEdit,
-    inlineTeamList,
     inlineInlineregistry,
     inlineInlinemanager,
 );

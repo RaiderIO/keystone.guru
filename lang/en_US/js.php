@@ -674,7 +674,6 @@ return [
     'ad_free_giveaway_user_already_ad_free_giveaway_label' => 'User is already ad-free through a giveaway',
     'ad_free_giveaway_add_label'                           => 'Make ad-free',
     'ad_free_giveaway_remove_label'                        => 'Revoke ad-free',
-    'datatable_no_teams_in_table'                          => 'You are not a member of any team yet',
     'datatable_no_members_in_table'                        => 'This team has no members yet',
     'remove_route_label'                                   => 'Remove',
     'remove_member_confirm_label'                          => 'Are you sure you want to remove :name from the team? Any ad-free giveaways to this user will be removed.',
