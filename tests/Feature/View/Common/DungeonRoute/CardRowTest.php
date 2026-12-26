@@ -9,6 +9,7 @@ use App\Models\KillZone\KillZoneEnemy;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcClassification;
 use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\HtmlString;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -351,5 +352,51 @@ final class CardRowTest extends PublicTestCase
         KillZoneEnemy::query()->whereIn('kill_zone_id', $dungeonroute->killZones()->pluck('id'))->delete();
         $dungeonroute->killZones()->delete();
         $dungeonroute->delete();
+    }
+
+    #[Test]
+    public function render_givenRouteWithoutPublishedAt_returnsRowThatIsNotNew(): void
+    {
+        // Arrange
+        $dungeonroute = DungeonRoute::factory()->create(['published_at' => now()]);
+
+        try {
+            // Act
+            $newHtml = view('common.dungeonroute.cardrow', ['dungeonroute' => $dungeonroute, 'cache' => false])->render();
+            $dungeonroute->setAttribute('published_at', null);
+            $html = view('common.dungeonroute.cardrow', ['dungeonroute' => $dungeonroute, 'cache' => false])->render();
+
+            // Assert
+            $this->assertStringContainsString(__('view_common.dungeonroute.cardrow.new'), $newHtml);
+            $this->assertStringNotContainsString(__('view_common.dungeonroute.cardrow.new'), $html);
+            $this->assertStringContainsString(e($dungeonroute->title), $html);
+        } finally {
+            $dungeonroute->delete();
+        }
+    }
+
+    #[Test]
+    public function render_givenFooter_returnsItOutsideTheCachedRow(): void
+    {
+        // Arrange
+        $dungeonroute = DungeonRoute::factory()->create();
+        $render       = static fn(?HtmlString $footer): string => view('common.dungeonroute.cardrow', [
+            'dungeonroute' => $dungeonroute,
+            'cache'        => true,
+            'footer'       => $footer,
+        ])->render();
+
+        try {
+            // Act
+            $withFooter    = $render(new HtmlString('<b>The footer</b>'));
+            $withoutFooter = $render(null);
+
+            // Assert
+            $this->assertStringContainsString('<div class="leaderboard_footer"><b>The footer</b></div>', $withFooter);
+            $this->assertStringNotContainsString('leaderboard_footer', $withoutFooter);
+            $this->assertStringNotContainsString('The footer', $withoutFooter);
+        } finally {
+            $dungeonroute->delete();
+        }
     }
 }

@@ -55,6 +55,7 @@ import {ProfileEdit} from './profile/edit.ts';
 import {ProfileEditTabsCreator} from './profile/edittabs/creator.ts';
 import {ProfileView} from './profile/view.ts';
 import {TeamEdit} from './team/edit.ts';
+import {TeamEditTabsOverview} from './team/edittabs/overview.ts';
 import {TeamList} from './team/list.ts';
 
 /**
@@ -122,5 +123,6 @@ export const INLINE_CODE_CLASSES = Object.freeze({
     'profile/edittabs/creator': ProfileEditTabsCreator,
     'profile/view': ProfileView,
     'team/edit': TeamEdit,
+    'team/edittabs/overview': TeamEditTabsOverview,
     'team/list': TeamList,
 });

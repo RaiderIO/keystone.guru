@@ -140,7 +140,7 @@ $uncoveredDungeonNames = $dungeonRouteGroups
                                 </span>
                             </div>
 
-                            <div class="dungeonroute_leaderboard">
+                            <div class="dungeonroute_leaderboard dungeonroute_leaderboard_narrow">
                                 @foreach($dungeonRouteGroup->dungeonRoutes as $dungeonRoute)
                                     @include('common.dungeonroute.cardrow', [
                                         'dungeonroute' => $dungeonRoute,

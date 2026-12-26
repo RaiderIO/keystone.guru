@@ -48,6 +48,7 @@ class AjaxTeamAgreedRouteController extends Controller
             $request->getSeason(),
             $request->getTeamLineup($team),
             $request->getLevels(),
+            seenLevels: $request->getSeenLevels(),
         );
 
         return new TeamAgreedRouteResource($agreedRoute)->response();
@@ -69,6 +70,7 @@ class AjaxTeamAgreedRouteController extends Controller
             $request->getTeamLineup($team),
             $request->getLevels(),
             $agreedRoute,
+            $request->getSeenLevels(),
         );
 
         return new TeamAgreedRouteResource($newAgreedRoute)->response()->setStatusCode(Response::HTTP_OK);

@@ -58,10 +58,11 @@ interface TeamAgreedRouteServiceInterface
      * Agrees on a route for a range of key levels. Whatever this lineup (null: the team's default) already agreed on in
      * that range is shortened, split or removed.
      *
-     * @param TeamAgreedRoute|null $replaces An agreed route of this team to change into this one: it is gone afterwards, outside $levels too
+     * @param TeamAgreedRoute|null           $replaces   An agreed route of this team to change into this one: it is gone afterwards, outside $levels too
+     * @param array<int, KeyLevelRange>|null $seenLevels By id: the agreed routes the moderator could see. Null to change those they could not see as well.
      *
      * @throws TeamAgreedRouteRefusedException
-     * @throws TeamAgreedRouteGoneException    When the team does not have the agreed route to replace (any more)
+     * @throws TeamAgreedRouteGoneException    When the team does not have the agreed route to replace (any more), or one that is in the way is not among $seenLevels
      */
     public function agree(
         Team             $team,
@@ -70,6 +71,7 @@ interface TeamAgreedRouteServiceInterface
         ?TeamLineup      $lineup,
         KeyLevelRange    $levels,
         ?TeamAgreedRoute $replaces = null,
+        ?array           $seenLevels = null,
     ): TeamAgreedRoute;
 
     public function remove(TeamAgreedRoute $agreedRoute): void;
