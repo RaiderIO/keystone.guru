@@ -41,7 +41,8 @@ class MapContextStaticData implements Arrayable
      */
     public function toArray(): array
     {
-        $staticKey = sprintf('static_data_%s', $this->locale);
+        // Raise the number when the payload gets another shape: an entry of an earlier release lives on for a day
+        $staticKey = sprintf('static_data_2_%s', $this->locale);
 
         $static = $this->rememberLocal($staticKey, 86400, function () use (
             $staticKey,
@@ -69,6 +70,7 @@ class MapContextStaticData implements Arrayable
                 ->all();
 
             $characterClasses = CharacterClass::all();
+            $specializations  = CharacterClassSpecialization::query()->with('class')->get()->append('icon_url')->makeHidden('class');
             $mapIconTypes     = MapIconType::all()->keyBy('id');
 
             return $this->cacheService->remember($staticKey, static fn() => [
@@ -77,7 +79,7 @@ class MapContextStaticData implements Arrayable
                 'awakenedObeliskGatewayMapIconType' => $mapIconTypes->get(MapIconType::ALL[MapIconType::MAP_ICON_TYPE_GATEWAY]),
                 'classColors'                       => $characterClasses->pluck('color'),
                 'characterClasses'                  => $characterClasses,
-                'characterClassSpecializations'     => CharacterClassSpecialization::all(),
+                'characterClassSpecializations'     => $specializations,
                 'raidMarkers'                       => RaidMarker::all(),
                 'factions'                          => Faction::where('key', '<>', Faction::FACTION_UNSPECIFIED)->get(),
                 'publishStates'                     => PublishedState::all(),

@@ -182,6 +182,7 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
                 $importStringObjects->getLines()->count(),
                 $importStringObjects->getArrows()->count(),
                 $importStringObjects->getMapIcons()->count(),
+                $importStringObjects->getMapTexts()->count(),
                 $importStringPulls->getEnemyForces(),
                 $importStringPulls->isRouteTeeming() ?
                     $importStringPulls->getMappingVersion()->enemy_forces_required_teeming :

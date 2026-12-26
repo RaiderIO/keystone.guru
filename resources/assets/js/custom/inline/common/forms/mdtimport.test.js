@@ -12,6 +12,7 @@ const answer = {
     lines:                      0,
     arrows:                     0,
     notes:                      0,
+    map_texts:                  77,
     enemy_forces:               1,
     enemy_forces_max:           2,
     has_this_weeks_affix_group: true,
@@ -81,6 +82,7 @@ test('importStringPasted_givenEarlierDetailsAnsweringAfterResetAndNewPaste_shows
 
         // Assert
         expect($('.import_mdt_string_details').html()).toContain('latest');
+        expect($('.import_mdt_string_details').html()).toContain('|77|');
         expect($('.import_mdt_string_details').html()).not.toContain('earlier');
     } finally {
         $.ajax = ajax;

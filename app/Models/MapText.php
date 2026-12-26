@@ -52,6 +52,9 @@ class MapText extends Model implements BelongsToDungeonRouteInterface, HasLatLng
 
     public const int TEXT_MAX_LENGTH = 2000;
 
+    /** @var int Generous: the map is 256 by 384, and nothing stops a text from starting next to it */
+    public const int MAX_COORDINATE = 1024;
+
     /** @var list<int> */
     public const array FONT_SIZES = [6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48];
 

@@ -116,7 +116,7 @@ describe('MapText', () => {
         it('initPopup_givenAFontScale_previewsTheTextAtThatScale', () => {
             // Arrange
             document.querySelector('.leaflet-popup-content').insertAdjacentHTML('beforeend', '<input id="map_map_text_edit_popup_font_size_5" value="24">');
-            mapText._getAttributes = () => ['color', 'font_size'].map((name) => ({name, type: 'text', isEditable: () => true}));
+            mapText._getAttributes = () => ['text', 'color', 'font_size'].map((name) => ({name, type: 'text', isEditable: () => true}));
             mapText.font_scale = 2;
             mapText._initPopup();
 
