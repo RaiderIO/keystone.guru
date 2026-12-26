@@ -13,7 +13,7 @@ use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
 
 /**
- * Midnight season 2 starts on 2026-08-11 15:00 UTC in the Americas and on 2026-08-12 07:00 UTC in Europe, with 8
+ * Midnight season 2 starts on 2026-08-18 15:00 UTC in the Americas and on 2026-08-19 07:00 UTC in Europe, with 8
  * affix groups.
  */
 #[Group('SeasonAffixGroupService')]
@@ -42,9 +42,9 @@ final class GetAffixGroupIterationsAtTest extends PublicTestCase
     public static function getWeeksSinceStartAt_provider(): array
     {
         return [
-            'americas, at the start'               => [Carbon::parse('2026-08-11 15:00:00', 'UTC'), GameServerRegion::AMERICAS, 0],
-            'americas, seventeen weeks in'         => [Carbon::parse('2026-12-08 17:00:00', 'UTC'), GameServerRegion::AMERICAS, 17],
-            'europe, before its seventeenth reset' => [Carbon::parse('2026-12-08 17:00:00', 'UTC'), GameServerRegion::EUROPE, 16],
+            'americas, at the start'             => [Carbon::parse('2026-08-18 15:00:00', 'UTC'), GameServerRegion::AMERICAS, 0],
+            'americas, sixteen weeks in'         => [Carbon::parse('2026-12-08 17:00:00', 'UTC'), GameServerRegion::AMERICAS, 16],
+            'europe, before its sixteenth reset' => [Carbon::parse('2026-12-08 17:00:00', 'UTC'), GameServerRegion::EUROPE, 15],
         ];
     }
 
@@ -70,8 +70,8 @@ final class GetAffixGroupIterationsAtTest extends PublicTestCase
     {
         return [
             'first rotation'               => [Carbon::parse('2026-09-01 17:00:00', 'UTC'), 0],
-            'last week of second rotation' => [Carbon::parse('2026-11-24 17:00:00', 'UTC'), 1],
-            'first week of third rotation' => [Carbon::parse('2026-12-01 17:00:00', 'UTC'), 2],
+            'last week of second rotation' => [Carbon::parse('2026-12-01 17:00:00', 'UTC'), 1],
+            'first week of third rotation' => [Carbon::parse('2026-12-08 17:00:00', 'UTC'), 2],
         ];
     }
 }

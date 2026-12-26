@@ -74,6 +74,9 @@ final class GetAffixGroupAtTest extends PublicTestCase
             '2026-09-22' => ['2026-09-23 12:00:00', $tyrannicalFirst(Affix::AFFIX_XALATATHS_BARGAIN_VOIDBOUND)],
             '2026-09-29' => ['2026-09-30 12:00:00', $fortifiedFirst(Affix::AFFIX_XALATATHS_BARGAIN_DEVOUR)],
             '2026-10-06' => ['2026-10-07 12:00:00', $tyrannicalFirst(Affix::AFFIX_XALATATHS_BARGAIN_ASCENDANT)],
+            '2026-10-13' => ['2026-10-14 12:00:00', $fortifiedFirst(Affix::AFFIX_XALATATHS_BARGAIN_PULSAR)],
+            '2026-11-10' => ['2026-11-11 12:00:00', $fortifiedFirst(Affix::AFFIX_XALATATHS_BARGAIN_ASCENDANT)],
+            '2026-12-22' => ['2026-12-23 12:00:00', $fortifiedFirst(Affix::AFFIX_XALATATHS_BARGAIN_DEVOUR)],
         ];
     }
 }

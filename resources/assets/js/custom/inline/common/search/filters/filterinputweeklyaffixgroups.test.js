@@ -2,14 +2,14 @@
 // Regression suite for #4456: the week filter used to turn a week index into a URL period by adding it to the
 // season's start period. That number is passed through to Raider.IO verbatim as a keystone leaderboard period,
 // and the addition is wrong whenever the season's raw start date already falls on or after the region's reset -
-// Midnight season 2 (start_period 1076, week 1 also period 1076) then asked for week 2's data under week 1's
+// a season with start_period 1076 and week 1 also in period 1076 then asked for week 2's data under week 1's
 // label. The filter now looks both directions up in the list SeasonService::getSeasonWeeks() computed.
 // ---------------------------------------------------------------------------
 import {SearchFilterWeeklyAffixGroups} from './filterinputweeklyaffixgroups.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 
-// Midnight season 2 as seeded: raw start 2026-08-12, start_period 1076, week 1 falling in period 1076 as well.
+// A season with raw start 2026-08-12, start_period 1076 and week 1 falling in period 1076 as well.
 // The old `seasonStartPeriod + week` would have produced 1077 for week 1.
 const SEASON_WEEKS = [
     {week: 1, period: 1076},
