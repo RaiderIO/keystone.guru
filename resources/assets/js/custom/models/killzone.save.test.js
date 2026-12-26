@@ -1,5 +1,5 @@
 import {fakeMapObjectGroupManager} from '#test/fixtures/mapObjectGroupManager';
-import {MAP_OBJECT_GROUP_ENEMY} from '../constants.ts';
+import {MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_KILLZONE} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.ts';
 import {Enemy} from './enemy.ts';
 import {KillZone} from './killzone.ts';
@@ -103,13 +103,17 @@ function makeSavedKillZone() {
         objects: enemies,
     };
     const genericGroup = {register: () => {}, unregister: () => {}, findMapObjectById: () => null};
+    const groups = {
+        [MAP_OBJECT_GROUP_ENEMY]: enemyGroup,
+        [MAP_OBJECT_GROUP_KILLZONE]: {...genericGroup, refreshChainedPulls: () => {}},
+    };
 
     const map = Object.assign(Object.create(DungeonMap.prototype), {
         options: {edit: true, noUI: true, factions: [], teemingOptions: []},
         register: () => {},
         unregister: () => {},
         leafletMap: {closePopup: () => {}, removeLayer: () => {}},
-        mapObjectGroupManager: fakeMapObjectGroupManager((name) => name === MAP_OBJECT_GROUP_ENEMY ? enemyGroup : genericGroup),
+        mapObjectGroupManager: fakeMapObjectGroupManager((name) => groups[name] ?? genericGroup),
     });
 
     const killZone = new KillZone(map, null);

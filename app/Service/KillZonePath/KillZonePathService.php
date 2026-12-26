@@ -109,7 +109,6 @@ class KillZonePathService implements KillZonePathServiceInterface
 
         $killZones = $dungeonRoute->killZones()
             ->with(['floor', 'enemies.floor', 'enemies.npc'])
-            ->orderBy('index')
             ->get();
         $dungeonRoute->setRelation('killZones', $killZones);
 
@@ -469,7 +468,7 @@ class KillZonePathService implements KillZonePathServiceInterface
      * @param Collection<int, DungeonTransport> $transportsById
      * @param Collection<int, Floor>            $floorsById      the floors of the route's dungeon
      *
-     * @return list<array{points: list<LatLng>, transport: bool}>
+     * @return list<array{points: list<LatLng>, transport: bool, from_kill_zone_id: int|null, to_kill_zone_id: int}>
      */
     private function computePathSegments(
         array      $nodes,
@@ -478,17 +477,20 @@ class KillZonePathService implements KillZonePathServiceInterface
         Collection $transportsById,
         Collection $floorsById,
     ): array {
-        $nodeIdList = array_values($killZoneNodeIds);
-        $segments   = [];
+        $segments       = [];
+        $fromKillZoneId = null;
+        $fromNodeId     = isset($nodes['start']) ? 'start' : null;
 
-        if (isset($nodes['start'])) {
-            $path = $this->pathFindingService->findShortestPathSteps($nodes, $edges, 'start', $nodeIdList[0]);
-            array_push($segments, ...$this->splitPathAtTransports($path, $transportsById, $floorsById));
-        }
+        foreach ($killZoneNodeIds as $killZoneId => $nodeId) {
+            if ($fromNodeId !== null) {
+                $path = $this->pathFindingService->findShortestPathSteps($nodes, $edges, $fromNodeId, $nodeId);
+                foreach ($this->splitPathAtTransports($path, $transportsById, $floorsById) as $segment) {
+                    $segments[] = [...$segment, 'from_kill_zone_id' => $fromKillZoneId, 'to_kill_zone_id' => $killZoneId];
+                }
+            }
 
-        for ($i = 0; $i < count($nodeIdList) - 1; $i++) {
-            $path = $this->pathFindingService->findShortestPathSteps($nodes, $edges, $nodeIdList[$i], $nodeIdList[$i + 1]);
-            array_push($segments, ...$this->splitPathAtTransports($path, $transportsById, $floorsById));
+            $fromKillZoneId = $killZoneId;
+            $fromNodeId     = $nodeId;
         }
 
         return $segments;
@@ -593,9 +595,9 @@ class KillZonePathService implements KillZonePathServiceInterface
     }
 
     /**
-     * @param list<array{points: list<LatLng>, transport: bool}> $segments
+     * @param list<array{points: list<LatLng>, transport: bool, from_kill_zone_id: int|null, to_kill_zone_id: int}> $segments
      *
-     * @return list<list<array{lat: float, lng: float, floor_id: int|null}>|array{points: list<array{lat: float, lng: float, floor_id: int|null}>, transport: true}>
+     * @return list<array{points: list<array{lat: float, lng: float, floor_id: int|null}>, transport: bool, from_kill_zone_id: int|null, to_kill_zone_id: int}>
      */
     private function convertSegmentsToOutput(array $segments, DungeonRoute $dungeonRoute, bool $useFacade): array
     {
@@ -611,8 +613,7 @@ class KillZonePathService implements KillZonePathServiceInterface
                 }
                 $points[] = $latLng->toArrayWithFloor();
             }
-            // A walked segment stays a bare list of points: a map page left open across a deploy still reads that
-            $result[] = $segment['transport'] ? ['points' => $points, 'transport' => true] : $points;
+            $result[] = [...$segment, 'points' => $points];
         }
 
         return $result;

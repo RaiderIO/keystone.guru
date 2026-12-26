@@ -310,6 +310,8 @@ export const LEAFLET_PANE_SHADOW = 'shadowPane';
 export const LEAFLET_PANE_MARKER = 'markerPane';
 export const LEAFLET_PANE_TOOLTIP = 'tooltipPane';
 export const LEAFLET_PANE_POPUP = 'popupPane';
+// Created when the first border around a chained pull is drawn
+export const CHAINED_PULL_PANE = 'chainedPullPane';
 export const ENEMY_CANVAS_PANE = 'enemyCanvasPane';
 
 /**
@@ -679,6 +681,10 @@ export const c = {
                 animate: true,
                 duration: 1
             }
+        },
+        chainedPull: {
+            // Pixels that the border sticks out on each side of the line it goes around
+            borderWidth: 3,
         },
         killZonePath: {
             defaultHandlers: [[0, '#ff0000'], [50, '#0000BB'], [100, '#00ff00']] as [number, string][],

@@ -310,7 +310,7 @@ final class KillZonePathServiceAggroTest extends PublicTestCase
     }
 
     /**
-     * @param array<int, array<mixed>> $segments
+     * @param list<array{points: list<array{lat: float, lng: float, floor_id: int|null}>, transport: bool, from_kill_zone_id: int|null, to_kill_zone_id: int}> $segments
      *
      * @return list<list<array{lat: float, lng: float, floor_id: int|null}>>
      */
@@ -318,13 +318,12 @@ final class KillZonePathServiceAggroTest extends PublicTestCase
     {
         $result = [];
         foreach ($segments as $segment) {
-            $this->assertArrayNotHasKey('transport', $segment);
-            /** @var list<array{lat: float, lng: float, floor_id: int|null}> $segment */
+            $this->assertFalse($segment['transport']);
             $result[] = array_map(static fn(array $point): array => [
                 'lat'      => round($point['lat'], 4),
                 'lng'      => round($point['lng'], 4),
                 'floor_id' => $point['floor_id'],
-            ], $segment);
+            ], $segment['points']);
         }
 
         return $result;
