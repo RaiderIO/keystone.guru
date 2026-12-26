@@ -2,13 +2,13 @@
 
 namespace App\Console\Commands\Localization\Datatables;
 
-use App\Service\Traits\Curl;
+use App\Service\Traits\SendsHttpRequests;
 use Exception;
 use Illuminate\Console\Command;
 
 class DownloadLocalizations extends Command
 {
-    use Curl;
+    use SendsHttpRequests;
 
     /**
      * The name and signature of the console command.
@@ -55,7 +55,7 @@ class DownloadLocalizations extends Command
                 $localeMapping[$locale['long']] ?? $localeDt,
             );
 
-            $response = $this->curlGet($url);
+            $response = $this->httpGet($url, $this->http()->throw());
 
             if (empty($response)) {
                 $this->error(sprintf('Failed to download localizations for %s', $locale['long']));
