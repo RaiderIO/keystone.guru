@@ -22,6 +22,8 @@ export interface AgreedRouteLineup {
 export interface AgreedRouteContext {
     /** The chosen lineup, null when the team has none. */
     lineup: AgreedRouteLineup | null;
+    /** Whether there is another lineup next to the chosen one. */
+    hasLineupChoice: boolean;
     /** Of the chosen lineup and of the whole team. */
     agreedRoutes: AgreedRoute[];
 }

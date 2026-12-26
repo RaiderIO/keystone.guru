@@ -71,7 +71,10 @@ export class AgreedRouteDialog {
 
         this._find('.team_agree_scope').prop('hidden', context.lineup === null);
         this._find('.team_agree_lineup_name').text(context.lineup?.name ?? '');
-        let isForTeam = context.lineup === null || (this._agreedRoute !== null && this._agreedRoute.lineupId === null);
+        // What a team agrees on with a single lineup also has to count for the lineups it makes later
+        let isForTeam = this._agreedRoute === null ?
+            context.lineup === null || !context.hasLineupChoice :
+            this._agreedRoute.lineupId === null;
         this._find('#team_agree_scope_team').prop('checked', isForTeam);
         this._find('#team_agree_scope_lineup').prop('checked', !isForTeam);
 

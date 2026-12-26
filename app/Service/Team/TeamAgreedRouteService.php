@@ -12,6 +12,7 @@ use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\Team\TeamAgreedRouteRepositoryInterface;
 use App\Repositories\Interfaces\Team\TeamLineupRepositoryInterface;
 use App\Repositories\Interfaces\TeamRepositoryInterface;
+use App\Service\Team\Dtos\TeamAgreedRouteCopyResult;
 use App\Service\Team\Dtos\TeamAgreedRouteCoverage;
 use App\Service\Team\Enums\TeamAgreedRouteRefusal;
 use App\Service\Team\Exceptions\TeamAgreedRouteGoneException;
@@ -73,7 +74,7 @@ class TeamAgreedRouteService implements TeamAgreedRouteServiceInterface
             return TeamAgreedRouteRefusal::RouteNotOpenToTeam;
         }
 
-        if ($season === null || !$season->seasonDungeons()->where('dungeon_id', $dungeonRoute->dungeon_id)->exists()) {
+        if ($season === null || !$season->loadMissing('seasonDungeons')->seasonDungeons->contains('dungeon_id', $dungeonRoute->dungeon_id)) {
             return TeamAgreedRouteRefusal::DungeonNotInSeason;
         }
 
@@ -141,9 +142,72 @@ class TeamAgreedRouteService implements TeamAgreedRouteServiceInterface
         }, 3);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public function getCopyableCounts(Team $team, ?Season $season): Collection
+    {
+        return $this->teamAgreedRouteRepository->getOwnOfLineups($team->id)
+            ->filter(fn(TeamAgreedRoute $agreedRoute): bool => $this->getCopyableLevels($team, $agreedRoute, $agreedRoute->dungeonRoute, $season) !== null)
+            ->countBy('team_lineup_id');
+    }
+
+    public function copyToLineup(Team $team, TeamLineup $source, TeamLineup $target, ?Season $season): TeamAgreedRouteCopyResult
+    {
+        return DB::transaction(function () use ($team, $source, $target, $season): TeamAgreedRouteCopyResult {
+            $this->teamRepository->lockForUpdate($team);
+
+            foreach ([$source, $target] as $lineup) {
+                if ($this->teamLineupRepository->findByTeamIdForUpdate($team->id, $lineup->id) === null) {
+                    throw new TeamAgreedRouteRefusedException(TeamAgreedRouteRefusal::LineupNotInTeam);
+                }
+            }
+
+            $agreedRoutes = $this->teamAgreedRouteRepository->getOwnOfLineups($team->id, $source->id);
+            // Held, so that a route leaving the team right now waits and then deletes its copy as well
+            $dungeonRoutes = $this->dungeonRouteRepository->getByIdsForUpdate($agreedRoutes->pluck('dungeon_route_id')->unique()->values()->all());
+
+            $copiedCount = 0;
+            foreach ($agreedRoutes as $agreedRoute) {
+                $levels = $this->getCopyableLevels($team, $agreedRoute, $dungeonRoutes->get($agreedRoute->dungeon_route_id), $season);
+                if ($levels === null) {
+                    continue;
+                }
+
+                $this->clearLevels($team->id, $target->id, $agreedRoute->dungeon_id, $levels);
+                $this->teamAgreedRouteRepository->create([
+                    'team_id'          => $team->id,
+                    'team_lineup_id'   => $target->id,
+                    'dungeon_id'       => $agreedRoute->dungeon_id,
+                    'dungeon_route_id' => $agreedRoute->dungeon_route_id,
+                    'level_min'        => $levels->min,
+                    'level_max'        => $levels->max,
+                ]);
+                $copiedCount++;
+            }
+
+            return new TeamAgreedRouteCopyResult($copiedCount, $agreedRoutes->count() - $copiedCount);
+        }, 3);
+    }
+
     public function remove(TeamAgreedRoute $agreedRoute): void
     {
         $this->teamAgreedRouteRepository->delete($agreedRoute);
+    }
+
+    /**
+     * The levels another lineup could agree on this route for, null when the team cannot agree on it (any more).
+     *
+     * @param DungeonRoute|null $dungeonRoute The route as it is now, null when it was deleted
+     */
+    private function getCopyableLevels(Team $team, TeamAgreedRoute $agreedRoute, ?DungeonRoute $dungeonRoute, ?Season $season): ?KeyLevelRange
+    {
+        $levels = $season === null ? null : $agreedRoute->getKeyLevelRange()->intersect($season->getKeyLevelRange());
+        if ($levels === null || $dungeonRoute === null || $dungeonRoute->dungeon_id !== $agreedRoute->dungeon_id) {
+            return null;
+        }
+
+        return $this->getRefusal($team, $dungeonRoute, $season, null, $levels) === null ? $levels : null;
     }
 
     /**

@@ -1,6 +1,6 @@
 import {InlineCode} from '../../inlinecode.ts';
 import {defaultAjaxErrorFn, showConfirmYesCancel, showErrorNotification, showSuccessNotification} from '../../layouts/app.ts';
-import {type Lineup, type LineupClass, LineupDialog, type LineupMember} from './lineupdialog.ts';
+import {type Lineup, type LineupClass, LineupDialog, type LineupMember, type LineupRoutesSource} from './lineupdialog.ts';
 import type {TeamEditTabsOverview} from './overview.ts';
 
 export interface TeamEditTabsLineupsOptions {
@@ -58,7 +58,7 @@ export class TeamEditTabsLineups extends InlineCode {
         this._dialog.activate();
 
         // The overview replaces its own button with every choice made there
-        $(document).on('click', this.options.newSelector, clickEvent => this._openDialog(clickEvent.currentTarget as HTMLElement, null));
+        $(document).on('click', this.options.newSelector, clickEvent => this._openNew(clickEvent.currentTarget as HTMLElement));
         $(this.options.rootSelector)
             .on('click', '.team_lineups_edit', clickEvent => this._withFreshLineup(clickEvent.currentTarget, (lineup, item) =>
                 this._openDialog(item.querySelector<HTMLElement>('.team_lineups_edit')!, lineup)))
@@ -123,15 +123,43 @@ export class TeamEditTabsLineups extends InlineCode {
     }
 
     /**
+     * Routes agreed on since the page was opened can be copied as well.
      * @private
      */
-    _openDialog(opener: HTMLElement, lineup: Lineup | null) {
+    _openNew(opener: HTMLElement) {
+        let isOpenedFromOverview = opener.closest(this.options.overviewSelector) !== null;
+        let clickCount = ++this._clickCount;
+
+        this.reload(() => {
+            if (clickCount === this._clickCount) {
+                this._openDialog(opener, null, isOpenedFromOverview);
+            }
+        });
+    }
+
+    /**
+     * @private
+     */
+    _openDialog(opener: HTMLElement, lineup: Lineup | null, isOpenedFromOverview: boolean = false) {
         this._clickCount++;
         this._opener = opener;
-        this._isOpenedFromOverview = opener.closest(this.options.overviewSelector) !== null;
+        this._isOpenedFromOverview = isOpenedFromOverview;
 
         let members = $(this.options.rootSelector).find(this.options.contentSelector).attr('data-members')!;
-        this._dialog.open(lineup, JSON.parse(members) as LineupMember[]);
+        this._dialog.open(lineup, JSON.parse(members) as LineupMember[], this._getRoutesSources());
+    }
+
+    /**
+     * @private
+     */
+    _getRoutesSources(): LineupRoutesSource[] {
+        return this._getItems()
+            .map(item => {
+                let {id, name} = this._getLineup(item);
+
+                return {id, name, routeCount: parseInt(item.dataset.copyableRoutes!)};
+            })
+            .filter(source => source.routeCount > 0);
     }
 
     /**

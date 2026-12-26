@@ -227,6 +227,14 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     public function lockForUpdate(DungeonRoute $dungeonRoute): void;
 
     /**
+     * Holds these routes until the transaction ends.
+     *
+     * @param  array<int, int>               $dungeonRouteIds
+     * @return Collection<int, DungeonRoute> By id, with the values under the lock. A deleted route is absent
+     */
+    public function getByIdsForUpdate(array $dungeonRouteIds): Collection;
+
+    /**
      * Marks a route an AI client just created through the MCP server: its provenance, and that the AI manages it.
      */
     public function updatePublishedStateAndAiProvider(

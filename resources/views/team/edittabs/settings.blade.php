@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 /**
  * @var Team                        $team
  * @var Collection<int, TeamLineup> $lineups
+ * @var Collection<int, int>        $copyableRouteCounts
  * @var string                      $overviewInlineId
  * @var string                      $routePublishingTableInlineId
  */
@@ -25,6 +26,7 @@ use Illuminate\Support\Collection;
     @include('team.edittabs.lineups', [
         'team' => $team,
         'lineups' => $lineups,
+        'copyableRouteCounts' => $copyableRouteCounts,
         'overviewInlineId' => $overviewInlineId,
     ])
 
