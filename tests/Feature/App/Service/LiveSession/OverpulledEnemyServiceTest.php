@@ -12,6 +12,7 @@ use App\Models\LiveSession\LiveSessionEnemyStateType;
 use App\Models\LiveSession\LiveSessionOverpulledEnemy;
 use App\Service\LiveSession\OverpulledEnemyServiceInterface;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -287,6 +288,56 @@ final class OverpulledEnemyServiceTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function getRouteCorrection_givenOverpullsOnTwoPulls_takesEachFromItsOwnLaterPullsOnly(): void
+    {
+        // Arrange: the second overpull comes after enemy A's pull, so only B is left for it
+        [$liveSession, $killZoneIds] = $this->arrangeSessionWithSkippableEnemiesOnPullsTwoAndFour();
+
+        try {
+            $this->overpullOn($liveSession, [$killZoneIds[1], $killZoneIds[3]]);
+
+            // Act
+            $correction = app(OverpulledEnemyServiceInterface::class)->getRouteCorrection($liveSession);
+
+            // Assert
+            $this->assertSame(
+                [self::SKIPPABLE_A_ENEMY_ID, self::SKIPPABLE_B_ENEMY_ID],
+                $correction->getObsoleteEnemies()->all(),
+            );
+        } finally {
+            $this->cleanupSession($liveSession, $killZoneIds);
+        }
+    }
+
+    #[Test]
+    public function getRouteCorrection_givenSeveralOverpulledPulls_readsTheSkippableEnemiesOfEachLaterPullOnce(): void
+    {
+        // Arrange
+        [$liveSession, $killZoneIds] = $this->arrangeSessionWithSkippableEnemiesOnPullsTwoAndFour();
+
+        try {
+            $this->overpullOn($liveSession, [$killZoneIds[1], $killZoneIds[2], $killZoneIds[3]]);
+
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+
+            // Act
+            app(OverpulledEnemyServiceInterface::class)->getRouteCorrection($liveSession);
+
+            // Assert
+            $readKillZoneIds = collect(DB::getQueryLog())
+                ->filter(static fn(array $query): bool => str_contains($query['query'], 'enemies.skippable = 1'))
+                ->map(static fn(array $query): int => $query['bindings']['kill_zone_id'])
+                ->values()
+                ->all();
+            $this->assertSame([$killZoneIds[2], $killZoneIds[3], $killZoneIds[4]], $readKillZoneIds);
+        } finally {
+            DB::disableQueryLog();
+            $this->cleanupSession($liveSession, $killZoneIds);
+        }
+    }
+
     // -------------------------------------------------------------------------
     // withOverpullLock
     // -------------------------------------------------------------------------
@@ -357,5 +408,72 @@ final class OverpulledEnemyServiceTest extends PublicTestCase
         } catch (LockTimeoutException) {
             return false;
         }
+    }
+
+    /**
+     * @return array{0: LiveSession, 1: array<int, int>} The session and the ids of its route's four pulls by index
+     */
+    private function arrangeSessionWithSkippableEnemiesOnPullsTwoAndFour(): array
+    {
+        $dungeon        = Dungeon::where('challenge_mode_id', self::FREEHOLD_CHALLENGE_MODE_ID)->firstOrFail();
+        $mappingVersion = $dungeon->getCurrentMappingVersion(null, null);
+
+        $this->assertNotNull($mappingVersion, 'No current mapping version for Freehold');
+
+        $dungeonRoute = DungeonRoute::factory()->create([
+            'dungeon_id'         => $dungeon->id,
+            'mapping_version_id' => $mappingVersion->id,
+        ]);
+
+        /** @var LiveSession $liveSession */
+        $liveSession = LiveSession::factory()->create(['dungeon_route_id' => $dungeonRoute->id]);
+
+        $killZoneIds = [];
+        foreach (range(1, 4) as $index) {
+            $killZoneIds[$index] = KillZone::factory()->create(['dungeon_route_id' => $dungeonRoute->id, 'index' => $index])->id;
+        }
+
+        KillZoneEnemy::factory()->create([
+            'kill_zone_id' => $killZoneIds[2],
+            'npc_id'       => self::SKIPPABLE_A_NPC_ID,
+            'mdt_id'       => self::SKIPPABLE_A_MDT_ID,
+            'enemy_id'     => self::SKIPPABLE_A_ENEMY_ID,
+        ]);
+        KillZoneEnemy::factory()->create([
+            'kill_zone_id' => $killZoneIds[4],
+            'npc_id'       => self::SKIPPABLE_B_NPC_ID,
+            'mdt_id'       => self::SKIPPABLE_B_MDT_ID,
+            'enemy_id'     => self::SKIPPABLE_B_ENEMY_ID,
+        ]);
+
+        return [$liveSession->load('dungeonRoute.mappingVersion'), $killZoneIds];
+    }
+
+    /**
+     * @param array<int, int> $killZoneIds
+     */
+    private function overpullOn(LiveSession $liveSession, array $killZoneIds): void
+    {
+        foreach ($killZoneIds as $killZoneId) {
+            LiveSessionOverpulledEnemy::query()->create([
+                'live_session_id' => $liveSession->id,
+                'kill_zone_id'    => $killZoneId,
+                'npc_id'          => self::OVERPULL_NPC_ID,
+                'mdt_id'          => self::OVERPULL_MDT_ID,
+            ]);
+        }
+    }
+
+    /**
+     * @param array<int, int> $killZoneIds
+     */
+    private function cleanupSession(LiveSession $liveSession, array $killZoneIds): void
+    {
+        LiveSessionOverpulledEnemy::query()->where('live_session_id', $liveSession->id)->delete();
+        KillZoneEnemy::query()->whereIn('kill_zone_id', $killZoneIds)->delete();
+        KillZone::query()->whereIn('id', $killZoneIds)->delete();
+        $dungeonRoute = $liveSession->dungeonRoute;
+        $liveSession->delete();
+        $dungeonRoute->delete();
     }
 }

@@ -8,6 +8,7 @@ use App\Models\LiveSession\LiveSessionEnemyStateType;
 use App\Service\Cache\CacheServiceInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 class OverpulledEnemyService implements OverpulledEnemyServiceInterface
 {
@@ -41,6 +42,10 @@ class OverpulledEnemyService implements OverpulledEnemyServiceInterface
             // Start with the first mistake that was made and work on trying to reduce the value of this until it is 0 or lower
             $enemyForcesLeftToCorrect = $tooMuchEnemyForces;
 
+            // Every overpulled pull walks the same later pulls again
+            /** @var array<int, Collection<int, stdClass>> $skippableEnemyForcesByKillZoneId */
+            $skippableEnemyForcesByKillZoneId = [];
+
             // Get the first overpulled enemy forces we should take into account. Contains a kill zone and the enemies
             // that were killed during/after that kill zone, but shouldn't have
             foreach ($overpulledEnemyForces as $overpulledEnemyForce) {
@@ -58,7 +63,8 @@ class OverpulledEnemyService implements OverpulledEnemyServiceInterface
                 foreach ($availableKillZones as $availableKillZone) {
                     $availableKillZone->setRelation('dungeonRoute', $liveSession->dungeonRoute);
 
-                    $skippableEnemyForces = $availableKillZone->getSkippableEnemyForces($liveSession->dungeonRoute->teeming)
+                    $skippableEnemyForces = $skippableEnemyForcesByKillZoneId[$availableKillZone->id] ??= $availableKillZone
+                        ->getSkippableEnemyForces($liveSession->dungeonRoute->teeming)
                         ->reject(static fn($row) => $killedEnemyIds->has($row->enemy_id));
 
                     // Contains a list of enemies, grouped by pack, with the -1 pack being enemies that are not assigned to a pack being LAST
