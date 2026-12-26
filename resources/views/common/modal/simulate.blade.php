@@ -51,7 +51,7 @@ use App\Models\DungeonRoute\DungeonRoute;
             <label for="simulationcraft_export_result">
                 {{ __('view_common.modal.simulate.simulationcraft_string') }}
             </label>
-            <textarea id="simulationcraft_export_result" class="w-100" style="height: 400px" readonly></textarea>
+            <textarea id="simulationcraft_export_result" class="form-control w-100" style="height: 400px" readonly></textarea>
         </div>
     </div>
     <div class="mb-3">
