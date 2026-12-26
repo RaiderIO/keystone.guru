@@ -5,6 +5,7 @@ use App\Models\CharacterClassSpecialization;
 use App\Models\CharacterRace;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Faction;
+use App\Models\UserCharacter;
 use Illuminate\Support\Collection;
 
 /**
@@ -13,19 +14,33 @@ use Illuminate\Support\Collection;
  * @var Collection<int, CharacterClassSpecialization> $specializations
  * @var Collection<int, CharacterRace>                $racesClasses
  * @var Collection<int, Faction>                      $allFactions
+ * @var Collection<int, UserCharacter>                $userCharacters
  */
 
 $factions ??= $allFactions;
 // A page can hold two route forms (route settings and the lazily loaded create route modal), so this instance has to be found by id
 $compositionInlineId = bin2hex(random_bytes(16));
+$compositionRootId   = sprintf('composition_%s', $compositionInlineId);
+
+$characters = $userCharacters->map(static fn(UserCharacter $userCharacter): array => [
+    'id'                 => $userCharacter->id,
+    'name'               => $userCharacter->name,
+    'level'              => $userCharacter->level,
+    'realm'              => $userCharacter->realm_name,
+    'region'             => $userCharacter->gameServerRegion->name,
+    'character_class_id' => $userCharacter->character_class_id,
+    'character_race_id'  => $userCharacter->character_race_id,
+])->values();
 ?>
 @include('common.general.inline', ['path' => 'common/group/composition', 'id' => $compositionInlineId,
 'options' => [
+    'rootSelector'         => sprintf('#%s', $compositionRootId),
     'unspecifiedFactionId' => $factions->firstWhere('key', Faction::FACTION_UNSPECIFIED)->id,
     'factions'             => $factions,
     'classDetails'         => $classes,
     'specializations'      => $specializations,
     'races'                => $racesClasses,
+    'characters'           => $characters,
 ]])
 
 @section('head')
@@ -118,53 +133,78 @@ $compositionInlineId = bin2hex(random_bytes(16));
     </script>
 @endsection
 
-<div class="row">
-    <div class="col-md-4 offset-md-4">
-        <div class="mb-3">
-            {{ html()->label(__('view_common.group.composition.faction'), 'faction_id') }}
-            {{--array_combine because we want keys to be equal to values https://stackoverflow.com/questions/6175548/array-copy-values-to-keys-in-php--}}
-            {{ html()->select('faction_id', $factions->pluck('name', 'id')->mapWithKeys(static fn(
-                string $name,
-                int    $id,
-            ) => [$id => __($name)]), old('faction_id'))->class('form-control selectpicker') }}
-        </div>
-    </div>
-    @isset($dungeonroute)
-        <div class="col-md-1">
+<div id="{{ $compositionRootId }}">
+    <div class="row">
+        <div class="col-md-4 offset-md-4">
             <div class="mb-3">
-                <button id="reload_button" class="btn btn-warning">
-                    <i class="fas fa-undo"></i> {{ __('view_common.group.composition.undo') }}
-                </button>
+                {{ html()->label(__('view_common.group.composition.faction'), 'faction_id') }}
+                {{--array_combine because we want keys to be equal to values https://stackoverflow.com/questions/6175548/array-copy-values-to-keys-in-php--}}
+                {{ html()->select('faction_id', $factions->pluck('name', 'id')->mapWithKeys(static fn(
+                    string $name,
+                    int    $id,
+                ) => [$id => __($name)]), old('faction_id'))->class('form-control selectpicker') }}
             </div>
         </div>
-    @endisset
-</div>
-<div class="row">
-    <?php for ($i = 1;
-               $i <= config('keystoneguru.party_size');
-               ++$i){ ?>
-    <div class="col-md ps-1 pe-1">
-
-        <div class="mb-3">
-            {{ html()->label(sprintf(__('view_common.group.composition.party_member_nr'), $i), 'class[]') }}
-            <select name="class[]" class="form-control selectpicker classselect" data-id="{{$i}}">
-
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <select data-live-search="true" name="specialization[]"
-                    class="form-control selectpicker specializationselect" data-id="{{$i}}">
-
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <select name="race[]" id="race_{{ $i }}" class="form-control selectpicker raceselect" data-id="{{$i}}">
-
-            </select>
-        </div>
+        @isset($dungeonroute)
+            <div class="col-md-1">
+                <div class="mb-3">
+                    <button id="reload_button" class="btn btn-warning">
+                        <i class="fas fa-undo"></i> {{ __('view_common.group.composition.undo') }}
+                    </button>
+                </div>
+            </div>
+        @endisset
     </div>
-    <?php }
-    ?>
+    @if($characters->isNotEmpty())
+        <p class="small mb-3">
+            {{ __('view_common.group.composition.character_help') }}
+            {{ __('view_common.group.composition.character_list_help') }}
+        </p>
+    @endif
+    <div class="row">
+        <?php for ($i = 1;
+                   $i <= config('keystoneguru.party_size');
+                   ++$i){ ?>
+        <div class="col-md ps-1 pe-1">
+
+            <div class="mb-3">
+                {{ html()->label(sprintf(__('view_common.group.composition.party_member_nr'), $i), 'class[]') }}
+                @if($characters->isNotEmpty())
+                    @php($characterSelectId = sprintf('%s_character_%d', $compositionRootId, $i))
+                    <label for="{{ $characterSelectId }}" class="visually-hidden">
+                        {{ sprintf(__('view_common.group.composition.character_label'), $i) }}
+                    </label>
+                    <div class="mb-3">
+                        {{-- Without a name, so it is not submitted. Tom Select gives the aria-label to its search field --}}
+                        <select id="{{ $characterSelectId }}" data-live-search="true"
+                                aria-label="{{ sprintf(__('view_common.group.composition.character_label'), $i) }}"
+                                class="form-control selectpicker characterselect" data-id="{{ $i }}">
+
+                        </select>
+                    </div>
+                @endif
+                <select name="class[]" class="form-control selectpicker classselect" data-id="{{$i}}">
+
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <select data-live-search="true" name="specialization[]"
+                        class="form-control selectpicker specializationselect" data-id="{{$i}}">
+
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <select name="race[]" id="race_{{ $i }}" class="form-control selectpicker raceselect" data-id="{{$i}}">
+
+                </select>
+            </div>
+            @if($characters->isNotEmpty())
+                <div class="characterselect_hint small mb-3" data-id="{{ $i }}" role="status"></div>
+            @endif
+        </div>
+        <?php }
+        ?>
+    </div>
 </div>

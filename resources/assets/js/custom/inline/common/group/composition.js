@@ -1,12 +1,15 @@
 import {InlineCode} from '../../inlinecode.ts';
+import {CharacterPicker} from './characterpicker.ts';
 
 /**
  * @typedef {Object} CommonGroupCompositionOptions
+ * @property {string} rootSelector
  * @property {number} unspecifiedFactionId
  * @property {Object[]} factions
  * @property {Object[]} classDetails
  * @property {Object[]} specializations
  * @property {Object[]} races
+ * @property {import('./characterpicker.ts').PartyCharacter[]} characters The user's own characters, empty when they cannot pick one
  */
 
 /**
@@ -17,45 +20,41 @@ export class CommonGroupComposition extends InlineCode {
         super.activate();
 
         let self = this;
-        this._loadingDefaults = false;
+        // A page can hold two route forms, with the same ids in both
+        this.$root = $(this.options.rootSelector);
+        this._updatingInBulk = false;
         this._oldFaction = null;
         this._oldClasses = null;
         this._oldSpecializations = null;
         this._oldRaces = null;
+        /** @type {CharacterPicker|null} */
+        this._characterPicker = null;
 
-        $('#faction_id').bind('change', function (changeEvent) {
+        this.$root.find('#faction_id').bind('change', function (changeEvent) {
             self._factionChanged();
 
-            if (!self._loadingDefaults) {
-                refreshSelectPickers();
-            }
+            self._selectionChanged();
         });
 
-        $('.classselect').bind('change', function (changeEvent) {
+        this.$root.find('.classselect').bind('change', function (changeEvent) {
             self._classChanged(changeEvent);
 
-            if (!self._loadingDefaults) {
-                refreshSelectPickers();
-            }
+            self._selectionChanged();
         });
 
-        $('.specializationselect').bind('change', function (changeEvent) {
+        this.$root.find('.specializationselect').bind('change', function (changeEvent) {
             self._specializationChanged(changeEvent);
 
-            if (!self._loadingDefaults) {
-                refreshSelectPickers();
-            }
+            self._selectionChanged();
         });
 
-        $('.raceselect').bind('change', function (changeEvent) {
+        this.$root.find('.raceselect').bind('change', function (changeEvent) {
             self._raceChanged(changeEvent);
 
-            if (!self._loadingDefaults) {
-                refreshSelectPickers();
-            }
+            self._selectionChanged();
         });
 
-        $('#reload_button').unbind('click').bind('click', function (e) {
+        this.$root.find('#reload_button').unbind('click').bind('click', function (e) {
             e.preventDefault();
             self._loadDungeonRouteDefaults();
         });
@@ -64,6 +63,65 @@ export class CommonGroupComposition extends InlineCode {
         this._fillSpecializations();
         this._fillClasses();
         this._fillRaces();
+
+        if (this.options.characters.length > 0) {
+            this._characterPicker = new CharacterPicker(this.$root[0], {
+                characters: this.options.characters,
+                classDetails: this.options.classDetails,
+                races: this.options.races,
+                unspecifiedFactionId: this.options.unspecifiedFactionId,
+                isClassPartOfRace: this._isClassPartOfRace.bind(this),
+            }, this._fillSlot.bind(this));
+        }
+    }
+
+    /**
+     * Applies the choices on the form to the select pickers, unless more changes are about to follow.
+     *
+     * @private
+     */
+    _selectionChanged() {
+        if (this._updatingInBulk) {
+            return;
+        }
+
+        this._characterPicker?.sync();
+        refreshSelectPickers();
+    }
+
+    /**
+     * Gives a party member the class and race of a character, as if the user chose both by hand. The race brings its
+     * faction along. A class and race the form cannot hold together leave the party member as it was.
+     *
+     * @param {string} slotId
+     * @param {import('./characterpicker.ts').PartyCharacter|null} character
+     * @private
+     */
+    _fillSlot(slotId, character) {
+        if (character !== null && this._isClassPartOfRace(character.character_race_id, character.character_class_id)) {
+            this._updatingInBulk = true;
+            // Cleared first: the filters of the previous class and race would otherwise apply to the new ones
+            this._choose('specializationselect', slotId, 0);
+            this._choose('raceselect', slotId, 0);
+            this._choose('classselect', slotId, character.character_class_id);
+            this._choose('raceselect', slotId, character.character_race_id);
+            this._updatingInBulk = false;
+        }
+
+        this._selectionChanged();
+    }
+
+    /**
+     * @param {string} selectClass
+     * @param {string} slotId
+     * @param {number} value
+     * @private
+     */
+    _choose(selectClass, slotId, value) {
+        const select = /** @type {HTMLSelectElement} */ (this.$root.find(`select.${selectClass}[data-id='${slotId}']`)[0]);
+        select.value = String(value);
+        // Native: the change handlers skip most of the filters for an event without an originalEvent
+        select.dispatchEvent(new Event('change', {bubbles: true}));
     }
 
     /**
@@ -213,15 +271,15 @@ export class CommonGroupComposition extends InlineCode {
      */
     _factionChanged() {
         // console.log('>> _factionChanged');
-        let newFactionId = parseInt(/** @type {string} */ ($('#faction_id').val()));
+        let newFactionId = parseInt(/** @type {string} */ (this.$root.find('#faction_id').val()));
 
         // Keep a list of classselects
-        let $classSelects = $('select.classselect');
+        let $classSelects = this.$root.find('select.classselect');
 
         let self = this;
 
         // For each race select there is ..
-        $.each($('select.raceselect'), function (index, select) {
+        $.each(this.$root.find('select.raceselect'), function (index, select) {
             let $select = $(select);
             let $classSelect = $($classSelects[index]);
             let currentClassId = parseInt(/** @type {string} */ ($classSelect.val()));
@@ -270,7 +328,7 @@ export class CommonGroupComposition extends InlineCode {
             let $raceSelect = $(changeEvent.target);
             let newRaceId = parseInt(/** @type {string} */ ($raceSelect.val()));
 
-            let $classSelect = $(`select.classselect[data-id='${$raceSelect.data('id')}']`);
+            let $classSelect = this.$root.find(`select.classselect[data-id='${$raceSelect.data('id')}']`);
 
             if (newRaceId > 0) {
                 // Check if the current class we've selected is still valid with this new race
@@ -301,7 +359,7 @@ export class CommonGroupComposition extends InlineCode {
                 let race = self._findRaceById(newRaceId);
                 let raceFactionId = race.faction_id;
 
-                let $faction = $('#faction_id');
+                let $faction = this.$root.find('#faction_id');
                 if (parseInt(/** @type {string} */ ($faction.val())) !== raceFactionId) {
                     // Trigger change event
                     $faction.val(raceFactionId).change();
@@ -321,7 +379,7 @@ export class CommonGroupComposition extends InlineCode {
         let $classSelect = $(changeEvent.target);
         let newClassId = parseInt(/** @type {string} */ ($classSelect.val()));
 
-        let $raceSelect = $(`select.raceselect[data-id='${$classSelect.data('id')}']`);
+        let $raceSelect = this.$root.find(`select.raceselect[data-id='${$classSelect.data('id')}']`);
         let self = this;
 
         // For each race select there is ..
@@ -335,7 +393,7 @@ export class CommonGroupComposition extends InlineCode {
             let optionRaceId = parseInt($option.attr('value'));
             let optionRace = self._findRaceById(optionRaceId);
 
-            let currentFactionId = parseInt(/** @type {string} */ ($('#faction_id').val()));
+            let currentFactionId = parseInt(/** @type {string} */ (self.$root.find('#faction_id').val()));
             if ((newClassId > 0 && !self._isClassPartOfRace(optionRaceId, newClassId)) ||
                 // Hide it if not part of the selected faction, but not if we have selected Unspecified as a faction
                 (currentFactionId !== optionRace.faction_id && currentFactionId !== self.options.unspecifiedFactionId)
@@ -348,7 +406,7 @@ export class CommonGroupComposition extends InlineCode {
 
         // Only update specs when updated by user, otherwise this event originated from changing a spec in the first place
         if (changeEvent.originalEvent) {
-            let $specSelect = $(`select.specializationselect[data-id='${$classSelect.data('id')}']`);
+            let $specSelect = this.$root.find(`select.specializationselect[data-id='${$classSelect.data('id')}']`);
 
             if (newClassId > 0) {
                 // Adjust current selections in spec if the class changed, if spec was set to Enhancement, and the class was changed
@@ -390,7 +448,7 @@ export class CommonGroupComposition extends InlineCode {
         let $specSelect = $(changeEvent.target);
         let newSpecId = parseInt(/** @type {string} */ ($specSelect.val()));
 
-        let $classSelect = $(`select.classselect[data-id='${$specSelect.data('id')}']`);
+        let $classSelect = this.$root.find(`select.classselect[data-id='${$specSelect.data('id')}']`);
         // For each race select there is ..
         $.each($classSelect.find('option'), function (index, value) {
             // Hide the classes that do not have this spec (all but one)
@@ -419,7 +477,7 @@ export class CommonGroupComposition extends InlineCode {
      * @private
      */
     _fillFactions() {
-        let $factionSelect = $('#faction_id');
+        let $factionSelect = this.$root.find('#faction_id');
 
         // Remove existing options
         $factionSelect.find('option').remove();
@@ -434,7 +492,7 @@ export class CommonGroupComposition extends InlineCode {
     _fillSpecializations() {
         let self = this;
 
-        $.each($('select.specializationselect'), function (index, value) {
+        $.each(this.$root.find('select.specializationselect'), function (index, value) {
             let $specializationSelect = $(value);
 
             // Remove existing options
@@ -459,7 +517,7 @@ export class CommonGroupComposition extends InlineCode {
     _fillClasses() {
         let self = this;
 
-        $.each($('select.classselect'), function (index, value) {
+        $.each(this.$root.find('select.classselect'), function (index, value) {
             let $classSelect = $(value);
 
             // Remove existing options
@@ -481,7 +539,7 @@ export class CommonGroupComposition extends InlineCode {
     _fillRaces() {
         let self = this;
 
-        $.each($('select.raceselect'), function (index, value) {
+        $.each(this.$root.find('select.raceselect'), function (index, value) {
             let $raceSelect = $(value);
 
             // Remove existing options
@@ -572,16 +630,16 @@ export class CommonGroupComposition extends InlineCode {
             return;
         }
 
-        this._loadingDefaults = true;
+        this._updatingInBulk = true;
 
-        let $faction = $("#faction_id");
+        let $faction = this.$root.find('#faction_id');
         $faction.val(this._oldFaction);
         // Have to manually trigger change..
         $faction.trigger('change');
 
-        let $specializationsSelects = $('select.specializationselect');
-        let $racesSelects = $('select.raceselect');
-        let $classSelects = $('select.classselect');
+        let $specializationsSelects = this.$root.find('select.specializationselect');
+        let $racesSelects = this.$root.find('select.raceselect');
+        let $classSelects = this.$root.find('select.classselect');
 
         // For each class
         for (let i = 0; i < this._oldClasses.length; i++) {
@@ -610,7 +668,7 @@ export class CommonGroupComposition extends InlineCode {
             $raceSelect.trigger('change');
         }
 
-        refreshSelectPickers();
-        this._loadingDefaults = false;
+        this._updatingInBulk = false;
+        this._selectionChanged();
     }
 }

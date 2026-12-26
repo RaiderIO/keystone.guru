@@ -59,11 +59,13 @@ function dispatchNativeChange(element) {
  */
 function buildAndActivate(withMage = false) {
     document.body.innerHTML = `
+        <div id="composition">
         <select name="faction_id" id="faction_id" class="form-control selectpicker"></select>
         <select name="class[]" class="form-control selectpicker classselect" data-id="1"></select>
         <select data-live-search="true" name="specialization[]" class="form-control selectpicker specializationselect" data-id="1"></select>
         <select name="race[]" id="race_1" class="form-control selectpicker raceselect" data-id="1"></select>
-        <button id="reload_button"></button>`;
+        <button id="reload_button"></button>
+        </div>`;
 
     const options = buildInlineOptions().composition;
     // Add a second race belonging to a different faction than RACE_ORC_ID (Horde), so the
