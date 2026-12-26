@@ -1,6 +1,8 @@
+import {MapObjectGroup} from '../../mapobjectgroups/mapobjectgroup.ts';
 import {Enemy} from '../../models/enemy.ts';
 import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.ts';
 import {EnemySelection} from './enemyselection.ts';
+import type {SignalEvent} from '../../signalable.ts';
 
 export class ViewKillZoneEnemySelection extends EnemySelection<KillZone> {
     constructor(map: DungeonMap, sourceMapObject: KillZone) {
@@ -9,6 +11,32 @@ export class ViewKillZoneEnemySelection extends EnemySelection<KillZone> {
 
     getName() {
         return 'ViewKillZoneEnemySelection';
+    }
+
+    start() {
+        console.assert(this instanceof ViewKillZoneEnemySelection, 'this is not a ViewKillZoneEnemySelection', this);
+        super.start();
+
+        this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!
+            .register(MapObjectGroup.SIGNALS.OBJECT_DELETED, this, this._onMapObjectDeleted.bind(this));
+    }
+
+    stop() {
+        console.assert(this instanceof ViewKillZoneEnemySelection, 'this is not a ViewKillZoneEnemySelection', this);
+        this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!.unregister(MapObjectGroup.SIGNALS.OBJECT_DELETED, this);
+
+        super.stop();
+    }
+
+    /**
+     * Called when a pull was deleted by another user while a pull is selected.
+     */
+    _onMapObjectDeleted(mapObjectDeletedEvent: SignalEvent) {
+        console.assert(this instanceof ViewKillZoneEnemySelection, 'this is not a ViewKillZoneEnemySelection', this);
+
+        if (mapObjectDeletedEvent.data.object === this.sourceMapObject) {
+            this.map.setMapState(null);
+        }
     }
 
     /**
