@@ -35,13 +35,13 @@ export class EditKillZoneEnemySelection extends EnemySelection<KillZone> {
         if (this._previousKillZoneEnemySelection instanceof EditKillZoneEnemySelection) {
             this._blackListedKillZoneIds = this._previousKillZoneEnemySelection._changedKillZoneIds;
 
-            // Once the save:success is called, we can safely remove them from the blacklist
+            // Once their save has ended, we can safely remove them from the blacklist
             for (let index in this._blackListedKillZoneIds) {
                 if (this._blackListedKillZoneIds.hasOwnProperty(index)) {
                     let killZoneId = this._blackListedKillZoneIds[index];
                     let killZone = killZoneMapObjectGroup!.findMapObjectById(killZoneId);
                     if (killZone !== null) {
-                        killZone.register(MapObject.SIGNALS.SAVE_SUCCESS, this, this._killZoneSaveSuccess.bind(this));
+                        killZone.register([MapObject.SIGNALS.SAVE_SUCCESS, MapObject.SIGNALS.SAVE_ERROR], this, this._killZoneSaveEnded.bind(this));
                     }
                 }
             }
@@ -71,15 +71,15 @@ export class EditKillZoneEnemySelection extends EnemySelection<KillZone> {
      *
      * @private
      */
-    _killZoneSaveSuccess(saveSuccessEvent: SignalEvent) {
-        let index = $.inArray(saveSuccessEvent.context.id, this._blackListedKillZoneIds);
+    _killZoneSaveEnded(saveEndedEvent: SignalEvent) {
+        let index = $.inArray(saveEndedEvent.context.id, this._blackListedKillZoneIds);
         if (index !== -1) {
             // Remove it
             this._blackListedKillZoneIds.splice(index, 1);
         }
 
         // Unreg - we're done
-        saveSuccessEvent.context.unregister(MapObject.SIGNALS.SAVE_SUCCESS, this);
+        saveEndedEvent.context.unregister([MapObject.SIGNALS.SAVE_SUCCESS, MapObject.SIGNALS.SAVE_ERROR], this);
     }
 
     /**
@@ -158,10 +158,9 @@ export class EditKillZoneEnemySelection extends EnemySelection<KillZone> {
         // Save all the killzones that were changed
         for (let i = 0; i < this._changedKillZoneIds.length; i++) {
             let killZone = killZoneMapObjectGroup.findMapObjectById(this._changedKillZoneIds[i]);
-            // Only when the killzone was not deleted already and only if the killzone was already created
-            if (killZone !== null && killZone.synced) {
-                killZone.save();
-            }
+            // Null when the killzone was deleted already, or not created yet. Not `synced`: that is also false after a
+            // failed request, and nothing else would save these changes
+            killZone?.save();
         }
 
         this.cleanup();
@@ -173,13 +172,13 @@ export class EditKillZoneEnemySelection extends EnemySelection<KillZone> {
         let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
         killZoneMapObjectGroup.unregister(MapObjectGroup.SIGNALS.OBJECT_DELETED, this);
 
-        // If there's any black listed killzones left - unreg from save:success
+        // If there's any black listed killzones left - unreg from the end of their save
         for (let index in this._blackListedKillZoneIds) {
             if (this._blackListedKillZoneIds.hasOwnProperty(index)) {
                 let killZoneId = this._blackListedKillZoneIds[index];
                 let killZone = killZoneMapObjectGroup.findMapObjectById(killZoneId);
                 if (killZone !== null) {
-                    killZone.unregister(MapObject.SIGNALS.SAVE_SUCCESS, this);
+                    killZone.unregister([MapObject.SIGNALS.SAVE_SUCCESS, MapObject.SIGNALS.SAVE_ERROR], this);
                 }
             }
         }
