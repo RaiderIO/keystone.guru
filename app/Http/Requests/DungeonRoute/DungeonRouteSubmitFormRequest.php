@@ -11,6 +11,7 @@ use App\Models\Patreon\PatreonBenefit;
 use App\Models\User;
 use App\Rules\DungeonRouteLevelRule;
 use App\Rules\FactionSelectionRequiredRule;
+use App\Rules\ValidUtf8Rule;
 use App\Rules\VanityKeyRule;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
@@ -52,7 +53,7 @@ class DungeonRouteSubmitFormRequest extends FormRequest
         $dungeonRoute = $this->route()?->parameter('dungeonRoute');
 
         $rules = [
-            'dungeon_route_title'      => sprintf('nullable|string|max:%d', DungeonRoute::TITLE_MAX_LENGTH),
+            'dungeon_route_title'      => ['nullable', 'string', new ValidUtf8Rule(), sprintf('max:%d', DungeonRoute::TITLE_MAX_LENGTH)],
             'dungeon_route_vanity_key' => $user !== null && $user->hasPatreonBenefit(PatreonBenefit::CUSTOM_URLS)
                 ? ['nullable', 'string', new VanityKeyRule(DungeonRoute::class, $dungeonRoute)]
                 : ['prohibited'],

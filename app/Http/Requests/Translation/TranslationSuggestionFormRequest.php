@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Translation;
 
 use App\Rules\TranslationKeepsMarkupRule;
+use App\Rules\ValidUtf8Rule;
 use App\Service\Translation\Dtos\TranslatableString;
 use App\Service\Translation\TranslationCatalogServiceInterface;
 use Closure;
@@ -40,6 +41,7 @@ class TranslationSuggestionFormRequest extends FormRequest
             'suggestion' => array_merge([
                 'required',
                 'string',
+                new ValidUtf8Rule(),
                 sprintf('max:%d', config('keystoneguru.translations.max_suggestion_length')),
             ], $translatableString === null ? [] : [new TranslationKeepsMarkupRule($translatableString->source)]),
         ];

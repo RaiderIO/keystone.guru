@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\MDT;
 
+use App\Rules\ValidUtf8Rule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -18,12 +19,12 @@ class ImportStringFormRequest extends FormRequest
     {
         return true;
     }    /**
-     * @return array<string, array<int, string|Rule>|string|Rule>
+     * @return array<string, array<int, string|Rule|ValidUtf8Rule>|string|Rule>
      */
     public function rules(): array
     {
         return [
-            'import_string'         => 'required|string|max:' . self::IMPORT_STRING_MAX_LENGTH,
+            'import_string'         => ['required', 'string', new ValidUtf8Rule(), sprintf('max:%d', self::IMPORT_STRING_MAX_LENGTH)],
             'mdt_import_sandbox'    => 'bool',
             'assign_notes_to_pulls' => 'bool',
             'import_as_this_week'   => 'bool',

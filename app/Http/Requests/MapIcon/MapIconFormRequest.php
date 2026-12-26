@@ -11,6 +11,7 @@ use App\Models\MapIconType;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Team;
 use App\Rules\MapIconTypeRoleCheckRule;
+use App\Rules\ValidUtf8Rule;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
@@ -84,7 +85,7 @@ class MapIconFormRequest extends FormRequest
             'linked_awakened_obelisk_id' => 'nullable|int',
             'lat'                        => 'numeric',
             'lng'                        => 'numeric',
-            'comment'                    => sprintf('nullable|string|max:%d', MapIcon::COMMENT_MAX_LENGTH),
+            'comment'                    => ['nullable', 'string', new ValidUtf8Rule(), sprintf('max:%d', MapIcon::COMMENT_MAX_LENGTH)],
             'permanent_tooltip'          => 'boolean',
             'seasonal_index'             => 'nullable|int',
         ];

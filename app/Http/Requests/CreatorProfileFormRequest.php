@@ -8,6 +8,7 @@ use App\Models\UserPinnedDungeonRoute;
 use App\Models\UserPinnedDungeonRouteCollection;
 use App\Models\UserSocialLink;
 use App\Models\UserSocialLinkPlatform;
+use App\Rules\ValidUtf8Rule;
 use App\Service\UrlThreat\UrlThreatServiceInterface;
 use Closure;
 use Illuminate\Contracts\Database\Query\Builder;
@@ -44,6 +45,7 @@ class CreatorProfileFormRequest extends FormRequest
             'bio' => [
                 'nullable',
                 'string',
+                new ValidUtf8Rule(),
                 'max:500',
             ],
             'hide_from_creator_directory' => [

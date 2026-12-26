@@ -66,6 +66,34 @@ final class AjaxUserReportControllerTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function dungeonrouteStore_givenAMessageThatIsNotValidUtf8_returnsValidationErrorAndStoresNothing(): void
+    {
+        // Arrange
+        $reporter     = $this->createUserWithUserRole();
+        $dungeonRoute = $this->createRouteOwnedByAnotherUser(PublishedState::WORLD);
+
+        try {
+            $this->actingAs($reporter);
+
+            // Act
+            $response = $this->post(
+                sprintf('/ajax/userreport/dungeonroute/%s', $dungeonRoute->public_key),
+                [...$this->validPayload(), 'message' => "Wrong pull \xC0\xA7"],
+                ['Accept' => 'application/json'],
+            );
+
+            // Assert
+            $response->assertUnprocessable();
+            $response->assertJsonValidationErrors(['message' => __('rules.valid_utf8_rule.invalid')]);
+            $this->assertSame(0, $this->reportsFor($dungeonRoute)->count());
+        } finally {
+            $this->reportsFor($dungeonRoute)->delete();
+            $dungeonRoute->delete();
+            $reporter->delete();
+        }
+    }
+
+    #[Test]
     public function dungeonrouteStore_givenNoMessage_returnsValidationErrorAndStoresNothing(): void
     {
         // Arrange

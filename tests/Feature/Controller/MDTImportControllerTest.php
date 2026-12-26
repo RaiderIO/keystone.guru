@@ -70,6 +70,23 @@ final class MDTImportControllerTest extends PublicTestCase
     }
 
     #[Test]
+    public function import_givenAStringThatIsNotValidUtf8_returnsToTheFormWithAFieldErrorAndRecordsNothing(): void
+    {
+        // Arrange - posted as a form: JSON cannot carry these bytes
+        $lastMdtImportId = (int)MDTImport::query()->max('id');
+
+        // Act
+        $response = $this->from(route('home'))->post(route('dungeonroute.new.mdtimport'), [
+            'import_string' => "\xC0\xA7\xC0\xA2",
+        ]);
+
+        // Assert
+        $response->assertRedirect(route('home'));
+        $response->assertSessionHasErrors(['import_string' => __('rules.valid_utf8_rule.invalid')]);
+        $this->assertSame(0, MDTImport::query()->where('id', '>', $lastMdtImportId)->count());
+    }
+
+    #[Test]
     #[DataProvider('details_givenMangledMdt2String_returnsMessageForThatDefect_Provider')]
     public function details_givenMangledMdt2String_returnsMessageForThatDefect(string $importString, string $expectedMessageKey): void
     {

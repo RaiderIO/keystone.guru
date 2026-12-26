@@ -6,6 +6,7 @@ use App\Http\Requests\Traits\CastInputData;
 use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
 use App\Models\Spell\Spell;
+use App\Rules\ValidUtf8Rule;
 use App\Service\Coordinates\CoordinatesService;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
@@ -30,7 +31,7 @@ class APIKillZoneFormRequest extends FormRequest
     }
 
     /**
-     * @return array<string, array<int, string|Rule>|string|Rule>
+     * @return array<string, array<int, string|Rule|ValidUtf8Rule>|string|Rule>
      */
     public function rules(): array
     {
@@ -45,7 +46,7 @@ class APIKillZoneFormRequest extends FormRequest
                 'string',
                 'regex:/^#([a-f0-9]{6}|[a-f0-9]{3})$/i',
             ],
-            'description' => sprintf('nullable|string|max:%d', KillZone::DESCRIPTION_MAX_LENGTH),
+            'description' => ['nullable', 'string', new ValidUtf8Rule(), sprintf('max:%d', KillZone::DESCRIPTION_MAX_LENGTH)],
             'lat'         => 'nullable|numeric',
             'lng'         => 'nullable|numeric',
             'index'       => 'int',
