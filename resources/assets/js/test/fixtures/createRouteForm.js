@@ -21,6 +21,9 @@ const CLASSIC_DUNGEON_NONSPEEDRUN_ID = 9101;
 const CLASSIC_DUNGEON_SSC_ID          = 9201;
 const CLASSIC_DUNGEON_TK_ID           = 9202;
 
+// A retail raid: selectable, but it was never part of a season and has no entry in DUNGEON_EXPANSIONS.
+const RETAIL_RAID_ID = 9003;
+
 const SPEEDRUN_DUNGEON_IDS = [CLASSIC_DUNGEON_SSC_ID, CLASSIC_DUNGEON_TK_ID];
 
 // DungeonDifficulty::TEN_MAN = 1, DungeonDifficulty::TWENTY_FIVE_MAN = 2 - identical in every environment.
@@ -252,6 +255,8 @@ function buildCreateRouteForm({
     const startSelectId     = temporary ? 'dungeon_start_id_temporary' : `${idPrefix}dungeon_start_id`;
     const levelInputId      = temporary ? 'temporary_dungeon_route_level' : `${idPrefix}dungeon_route_level`;
 
+    const seasonFieldsId    = temporary ? 'temporary_season_fields' : `${idPrefix}season_fields`;
+
     const levelHtml = hasSeasons ? `
         <input type="text" name="dungeon_route_level" id="${levelInputId}" class="form-control" style="display: none;" value="${KEY_LEVEL_MIN};${KEY_LEVEL_MAX}">` : '';
 
@@ -263,7 +268,7 @@ function buildCreateRouteForm({
             <form id="createroutetemporary_form">
                 <div class="container">
                     ${dungeonSelectHtml(dungeonIds, selectedDungeonId, dungeonSelectId)}
-                    ${levelHtml}
+                    ${hasSeasons ? `<div id="${seasonFieldsId}">${levelHtml}</div>` : ''}
                     ${dungeonDifficultySelectHtml(difficultySelectId, dungeonSelectId)}
                     ${dungeonStartSelectHtml(startSelectId)}
                     <input type="submit" value="Create">
@@ -280,8 +285,7 @@ function buildCreateRouteForm({
                     ${dungeonDifficultySelectHtml(difficultySelectId, dungeonSelectId)}
                     ${dungeonStartSelectHtml(startSelectId)}
                     <input type="text" name="dungeon_route_title" id="${idPrefix}dungeon_route_title" class="form-control" value="">
-                    ${levelHtml}
-                    ${hasSeasons ? affixesHtml(affixGroups, withSeasonalIndexPreset, idPrefix) : ''}
+                    ${hasSeasons ? `<div id="${seasonFieldsId}">${levelHtml}${affixesHtml(affixGroups, withSeasonalIndexPreset, idPrefix)}</div>` : ''}
                     <div id="${idPrefix}advanced_collapse">
                         ${attributesHtml(idPrefix)}
                         ${compositionHtml(idPrefix)}
@@ -344,6 +348,8 @@ function buildInlineOptions({
             dungeonSelector: `#${dungeonSelectId}`,
             currentSeason,
             nextSeason: null,
+            seasonDungeonIds: CURRENT_SEASON_DUNGEON_IDS,
+            seasonFieldsSelector: temporary ? '#temporary_season_fields' : `#${idPrefix}season_fields`,
             routeSeason: null,
             keyLevelMinDefault: KEY_LEVEL_MIN,
             keyLevelMaxDefault: KEY_LEVEL_MAX,
@@ -448,6 +454,7 @@ module.exports = {
     // Dungeons
     RETAIL_DUNGEON_ALPHA_ID,
     RETAIL_DUNGEON_BETA_ID,
+    RETAIL_RAID_ID,
     CLASSIC_DUNGEON_NONSPEEDRUN_ID,
     CLASSIC_DUNGEON_SSC_ID,
     CLASSIC_DUNGEON_TK_ID,

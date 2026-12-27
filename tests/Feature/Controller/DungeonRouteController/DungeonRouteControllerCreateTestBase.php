@@ -28,6 +28,7 @@ abstract class DungeonRouteControllerCreateTestBase extends PublicTestCase
             ->where('expansions.active', true)
             ->where('dungeons.active', true)
             ->where('dungeons.speedrun_enabled', false)
+            ->has('seasonDungeons')
             ->select('dungeons.*')
             ->firstOrFail();
     }

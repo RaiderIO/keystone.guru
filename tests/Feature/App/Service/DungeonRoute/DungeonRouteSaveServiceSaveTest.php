@@ -30,10 +30,13 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Stub;
 use Tests\Fixtures\LoggingFixtures;
+use Tests\Fixtures\Traits\CreatesDungeon;
 
 #[Group('DungeonRouteSaveService')]
 final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestCase
 {
+    use CreatesDungeon;
+
     private User $user;
 
     #[\Override]
@@ -936,6 +939,64 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
                 $this->cleanupRoute($route);
             }
         }
+    }
+
+    /**
+     * @param array{0: int|null, 1: int|null, 2: int|null, 3: int} $expected Level min, level max, season id and number of affix groups.
+     */
+    #[Test]
+    #[DataProvider('seasonMembershipDataProvider')]
+    public function save_givenKeyLevelsAndAffixGroups_storesThemOnlyForADungeonOfASeason(bool $hasBeenInSeason, bool $new, array $expected): void
+    {
+        // Arrange
+        $dungeon    = $hasBeenInSeason ? $this->getRetailDungeon() : $this->createDungeon();
+        $season     = $this->loadTwwS3Season();
+        $affixGroup = $season->affixGroups->firstOrFail();
+        $service    = $this->buildService(seasonService: $this->seasonServiceReturning($season), thumbnailService: $this->thumbnailServiceAllowingRefresh());
+        $route      = new DungeonRoute();
+
+        try {
+            if (!$new) {
+                $route = DungeonRoute::factory()->create([
+                    'dungeon_id'         => $dungeon->id,
+                    'mapping_version_id' => $dungeon->getCurrentMappingVersionOrFail()->id,
+                    'season_id'          => $season->id,
+                    'level_min'          => 2,
+                    'level_max'          => 30,
+                ]);
+                DungeonRouteAffixGroup::create(['dungeon_route_id' => $route->id, 'affix_group_id' => $affixGroup->id]);
+            }
+
+            // Act
+            $service->save($route, [
+                'dungeon_id'           => $dungeon->id,
+                'faction_id'           => 1,
+                'dungeon_route_title'  => 'Season membership test',
+                'dungeon_route_level'  => '5;12',
+                'route_select_affixes' => [(string)$affixGroup->id],
+            ], $this->user);
+
+            // Assert
+            $saved = self::freshModel($route);
+            $this->assertSame($expected, [$saved->level_min, $saved->level_max, $saved->season_id, count($this->affixGroupIdsOf($route))]);
+        } finally {
+            if ($route->exists) {
+                $this->cleanupRoute($route);
+            }
+        }
+    }
+
+    /**
+     * @return array<string, array{0: bool, 1: bool, 2: array{0: int|null, 1: int|null, 2: int|null, 3: int}}>
+     */
+    public static function seasonMembershipDataProvider(): array
+    {
+        return [
+            'new route, dungeon of a season'          => [true, true, [5, 12, Season::SEASON_TWW_S3, 1]],
+            'new route, dungeon outside seasons'      => [false, true, [null, null, null, 0]],
+            'existing route, dungeon of a season'     => [true, false, [5, 12, Season::SEASON_TWW_S3, 1]],
+            'existing route, dungeon outside seasons' => [false, false, [null, null, null, 0]],
+        ];
     }
 
     #[Test]

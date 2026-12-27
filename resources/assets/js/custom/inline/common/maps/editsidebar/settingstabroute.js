@@ -213,10 +213,14 @@ export class SettingsTabRoute extends SettingsTab {
                     mapContext.setSeasonalIndex(parseInt(/** @type {string} */ ($seasonalIndex.val())));
                 }
 
-                let levelSplit = /** @type {string} */ ($(this.options.levelSelector).val()).split(';');
+                // Only a route of a dungeon that has key levels has the field
+                let level = /** @type {string|undefined} */ ($(this.options.levelSelector).val());
+                if (level !== undefined) {
+                    let levelSplit = level.split(';');
 
-                mapContext.setLevelMin(parseInt(levelSplit[0]));
-                mapContext.setLevelMax(parseInt(levelSplit[1]));
+                    mapContext.setLevelMin(parseInt(levelSplit[0]));
+                    mapContext.setLevelMax(parseInt(levelSplit[1]));
+                }
                 mapContext.setDescription(json.description);
 
                 $('#killzones_description').html(json.description);

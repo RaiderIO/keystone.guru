@@ -36,7 +36,7 @@ class DungeonRouteFactory extends Factory
                 throw new \Exception('Unable to find a dungeon to create a route for!');
             }
 
-            $dungeon               = Dungeon::whereNotNull('challenge_mode_id')->inRandomOrder()->firstOrFail();
+            $dungeon               = Dungeon::whereNotNull('challenge_mode_id')->has('seasonDungeons')->inRandomOrder()->firstOrFail();
             $currentMappingVersion = $dungeon->getCurrentMappingVersionOrDefault(null);
             $count++;
         } while ($currentMappingVersion === null || $dungeon->floors->isEmpty());

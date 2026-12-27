@@ -55,7 +55,7 @@ abstract class DungeonRouteSaveServiceTestCase extends PublicTestCase
 
     protected function getRetailDungeon(): Dungeon
     {
-        return $this->getDungeonWithNonFacadeFloor(fn(Builder $query) => $query->whereNotNull('challenge_mode_id'));
+        return $this->getDungeonWithNonFacadeFloor(fn(Builder $query) => $query->whereNotNull('challenge_mode_id')->has('seasonDungeons'));
     }
 
     protected function cleanupRoute(DungeonRoute $route): void

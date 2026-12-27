@@ -390,7 +390,7 @@ describe('CommonGroupAffixes._dungeonChanged', () => {
         expect(displayOf(`.affix_list_row.season-${CURRENT_SEASON_ID}`)).toEqual(['none', 'none', 'none']);
     });
 
-    it('dungeonChanged_givenADungeonWithoutAKnownExpansion_leavesTheAffixesAsTheyWere', () => {
+    it('dungeonChanged_givenADungeonWithoutAKnownExpansion_leavesTheAffixesAsTheyWereWithoutAWarning', () => {
         // Arrange
         buildAndActivate({
             affixGroups: [{id: AFFIX_GROUP_DEFAULT_ID}, {id: AFFIX_GROUP_ALT_A_ID}],
@@ -405,7 +405,7 @@ describe('CommonGroupAffixes._dungeonChanged', () => {
         // Assert
         expect(displayOf('.affix_list_row')).not.toContain('none');
         expect($('#route_select_affixes').val()).toEqual([String(AFFIX_GROUP_ALT_A_ID)]);
-        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn).not.toHaveBeenCalled();
     });
 
     it('overrideSelection_givenADungeonAndAffixGroups_selectsBoth', () => {

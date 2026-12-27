@@ -8,17 +8,21 @@ use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
+use App\Models\SeasonDungeon;
 use App\Models\User;
 use App\Service\Dungeon\DungeonServiceInterface;
 use App\Service\View\RequestViewContextInterface;
 use App\Service\View\ViewServiceInterface;
+use Dom\HTMLDocument;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\IsolatesSeededUpcomingSeasons;
+use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
 
@@ -32,6 +36,7 @@ use Tests\Tier\Tier;
 #[Group(Tier::FULL)]
 final class CreateRouteFormComposerTest extends PublicTestCase
 {
+    use CreatesDungeon;
     use IsolatesSeededUpcomingSeasons;
 
     #[\Override]
@@ -195,6 +200,58 @@ final class CreateRouteFormComposerTest extends PublicTestCase
         $composedSeason = $view->getData()['currentSeason']->toArray();
         $this->assertArrayNotHasKey('dungeons', $composedSeason);
         $this->assertArrayHasKey('season_dungeons', $composedSeason);
+    }
+
+    #[Test]
+    public function compose_givenDungeonsInAndOutsideSeasons_listsOnlyThoseOfASeason(): void
+    {
+        // Arrange
+        $dungeonOutsideSeasons = $this->createDungeon();
+        $dungeonIdOfOldSeason  = SeasonDungeon::query()->orderBy('season_id')->firstOrFail()->dungeon_id;
+        $view                  = view('common.forms.createroute');
+
+        // Act
+        app(CreateRouteFormComposer::class)->compose($view);
+
+        // Assert
+        $seasonDungeonIds = $view->getData()['seasonDungeonIds'];
+        $this->assertContains($dungeonIdOfOldSeason, $seasonDungeonIds);
+        $this->assertNotContains($dungeonOutsideSeasons->id, $seasonDungeonIds);
+    }
+
+    /**
+     * @param list<string> $fieldSelectors
+     */
+    #[Test]
+    #[DataProvider('seasonFieldsDataProvider')]
+    public function ajaxView_givenTheCreateRouteModal_putsTheSeasonFieldsInTheElementTheScriptToggles(string $path, array $fieldSelectors): void
+    {
+        // Act
+        $response = $this->actingAs(User::query()->firstOrFail())
+            ->get(route('ajax.view', ['view' => 'common.modal.createroute']), ['X-Requested-With' => 'XMLHttpRequest']);
+
+        // Assert
+        $response->assertOk();
+        $content = (string)$response->content();
+        $this->assertSame(1, preg_match(sprintf("/_inlineManager\\.init\\('[^']+', '%s', (.+)\\);/", preg_quote($path, '/')), $content, $matches));
+        $options = json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
+        $this->assertNotEmpty($options['seasonDungeonIds']);
+        $document = HTMLDocument::createFromString($content, LIBXML_NOERROR);
+        foreach ($fieldSelectors as $fieldSelector) {
+            $this->assertCount(1, $document->querySelectorAll(sprintf('%s %s', $options['seasonFieldsSelector'], $fieldSelector)), $fieldSelector);
+        }
+        $this->assertCount(0, $document->querySelectorAll(sprintf('%s [name="dungeon_id"]', $options['seasonFieldsSelector'])));
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: list<string>}>
+     */
+    public static function seasonFieldsDataProvider(): array
+    {
+        return [
+            'create'    => ['common/forms/createroute', ['[name="dungeon_route_level"]', '[name="route_select_affixes[]"]']],
+            'temporary' => ['common/forms/createroutetemporary', ['[name="dungeon_route_level"]']],
+        ];
     }
 
     private function deleteSeason(Season $season): void

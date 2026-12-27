@@ -138,7 +138,7 @@ abstract class McpTestCase extends PublicTestCase
             dungeonActive: true,
             minEnemies: 10,
             minEnemyPacks: 3,
-            constraint: static fn($query) => $query->whereHas('expansion', static fn($expansion) => $expansion->where('active', true)),
+            constraint: static fn($query) => $query->has('seasonDungeons')->whereHas('expansion', static fn($expansion) => $expansion->where('active', true)),
             resolve: static function (Dungeon $dungeon, MappingVersion $mappingVersion) use ($requireDungeonStart, $resolve): mixed {
                 if ($requireDungeonStart && !$mappingVersion->dungeonStarts()->exists()) {
                     return null;

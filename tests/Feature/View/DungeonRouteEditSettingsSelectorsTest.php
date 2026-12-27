@@ -21,6 +21,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
+use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
 
 /**
@@ -32,6 +33,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('full')]
 final class DungeonRouteEditSettingsSelectorsTest extends PublicTestCase
 {
+    use CreatesDungeon;
     use ProvidesDungeon;
 
     #[Test]
@@ -78,7 +80,7 @@ final class DungeonRouteEditSettingsSelectorsTest extends PublicTestCase
                 facadeEnabled:       false,
                 dungeonActive:       true,
                 requireDefaultFloor: true,
-                resolve:             static fn(Dungeon $dungeon) => true,
+                constraint:          static fn($query) => $query->has('seasonDungeons'),
             );
             $dungeonRoute = DungeonRoute::factory()->create([
                 'author_id'          => $owner->id,
@@ -257,6 +259,42 @@ final class DungeonRouteEditSettingsSelectorsTest extends PublicTestCase
         } finally {
             $dungeonRoute->delete();
         }
+    }
+
+    #[Test]
+    #[DataProvider('seasonMembershipDataProvider')]
+    public function edit_givenRoute_offersKeyLevelsAndAffixesOnlyForADungeonOfASeason(bool $hasBeenInSeason, int $expectedFields): void
+    {
+        // Arrange
+        $attributes = [];
+        if (!$hasBeenInSeason) {
+            $dungeon    = $this->createDungeon(['active' => true]);
+            $attributes = ['dungeon_id' => $dungeon->id, 'mapping_version_id' => $dungeon->getCurrentMappingVersionOrFail()->id, 'season_id' => null];
+        }
+        $dungeonRoute = $this->createRouteForSettings($attributes);
+
+        try {
+            // Act
+            $document = HTMLDocument::createFromString($this->getEditPage($dungeonRoute), LIBXML_NOERROR);
+
+            // Assert
+            $this->assertCount(1, $document->querySelectorAll('#route_settings_dungeon_route_title'));
+            $this->assertCount($expectedFields, $document->querySelectorAll('#route_settings_dungeon_route_level'));
+            $this->assertCount($expectedFields, $document->querySelectorAll('#route_settings_route_select_affixes'));
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{0: bool, 1: int}>
+     */
+    public static function seasonMembershipDataProvider(): array
+    {
+        return [
+            'dungeon of a season'     => [true, 1],
+            'dungeon outside seasons' => [false, 0],
+        ];
     }
 
     /**

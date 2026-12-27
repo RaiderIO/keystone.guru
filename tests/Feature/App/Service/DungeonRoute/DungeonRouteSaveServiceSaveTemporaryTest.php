@@ -10,6 +10,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Season;
 use App\Models\User;
 use App\Service\Season\SeasonServiceInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Stub;
@@ -119,6 +120,54 @@ final class DungeonRouteSaveServiceSaveTemporaryTest extends DungeonRouteSaveSer
                 $this->cleanupRoute($route);
             }
         }
+    }
+
+    /**
+     * @param array{0: int|null, 1: int|null, 2: int|null, 3: int} $expected Level min, level max, season id and number of affix groups.
+     */
+    #[Test]
+    #[DataProvider('seasonMembershipDataProvider')]
+    public function saveTemporary_givenKeyLevels_storesASeasonOnlyForADungeonOfASeason(bool $hasBeenInSeason, array $expected): void
+    {
+        // Arrange
+        $dungeon       = $hasBeenInSeason ? $this->getRetailDungeon() : $this->createDungeon();
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
+        $seasonService->method('getCurrentSeason')->willReturn(Season::with('affixGroups.affixes')->findOrFail(Season::SEASON_TWW_S3));
+        $route = new DungeonRoute();
+
+        try {
+            // Act
+            $this->buildService(seasonService: $seasonService)->saveTemporary(
+                $route,
+                ['dungeon_id' => $dungeon->id, 'dungeon_route_level' => '5;12'],
+                null,
+                GameVersion::getUserOrDefaultGameVersion(null),
+            );
+
+            // Assert
+            $saved = self::freshModel($route);
+            $this->assertSame($expected, [
+                $saved->level_min,
+                $saved->level_max,
+                $saved->season_id,
+                DungeonRouteAffixGroup::where('dungeon_route_id', $route->id)->count(),
+            ]);
+        } finally {
+            if ($route->exists) {
+                $this->cleanupRoute($route);
+            }
+        }
+    }
+
+    /**
+     * @return array<string, array{0: bool, 1: array{0: int|null, 1: int|null, 2: int|null, 3: int}}>
+     */
+    public static function seasonMembershipDataProvider(): array
+    {
+        return [
+            'dungeon of a season'     => [true, [5, 12, Season::SEASON_TWW_S3, 1]],
+            'dungeon outside seasons' => [false, [null, null, null, 0]],
+        ];
     }
 
     #[Test]
