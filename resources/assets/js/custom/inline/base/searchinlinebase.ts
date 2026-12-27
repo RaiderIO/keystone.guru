@@ -87,6 +87,28 @@ export class SearchInlineBase extends InlineCode {
         }
     }
 
+    /**
+     * Restores a multi select that a subclass sends along with its searches without registering it as a filter.
+     */
+    protected _restoreSelectFromQueryParams(selector: string, paramName: string) {
+        let values = (getQueryParams()[paramName] ?? '').toString().split(',').filter((value) => value.length > 0);
+        if (values.length === 0) {
+            return;
+        }
+
+        let select = $<HTMLSelectElement>(selector)[0];
+        if (!select) {
+            return;
+        }
+
+        if (select.tomselect) {
+            // Silent: activate() searches once on its own, and a change here would have it search twice
+            select.tomselect.setValue(values, true);
+        } else {
+            $(select).val(values);
+        }
+    }
+
     protected _updateFilters() {
         console.assert(this instanceof SearchInlineBase, 'this is not a SearchInlineBase!', this);
 

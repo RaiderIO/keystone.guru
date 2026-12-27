@@ -1,3 +1,4 @@
+import {Signalable} from '../../../signalable.ts';
 import {SearchFilterInput} from '../search/filters/filterinput.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
 import {CommonMapsCombatLogRouteEnemyResolutions} from './combatlogrouteenemyresolutions.ts';
@@ -353,21 +354,43 @@ describe('CommonMapsCombatLogRouteEnemyResolutions', () => {
      * The layer group survives a floor switch, so without clearing it by hand the previous floor's lines would stay
      * on the map on top of the new floor's.
      */
-    test('floorChange_clearsTheLayerAndRedrawsForTheNewFloor', () => {
-        const instance = createInstance();
-        instance.activate();
+    test('floorChange_givenAppDebug_redrawsLinesAndGroupsForTheNewFloorWithoutAnError', () => {
+        // Arrange
+        class FloorState extends Signalable {
+            static SIGNALS = {FLOORID_CHANGED: 'floorid:changed'};
+        }
+        const emitter = new FloorState();
+        stateStub.register = (name, listener, fn) => emitter.register(name, listener, fn);
+        globalThis.L.layerGroup = () => ({
+            layers: [],
+            addTo: function () { return this; },
+            clearLayers: function () { this.layers = []; },
+        });
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const debug = Signalable.debug;
+        Signalable.debug = true;
 
-        instance._lines = [line({floor_id: 5}), line({floor_id: 6, lat: -30, lng: 40})];
-        instance._redrawLines();
-        expect(layerGroupStub.layers.length).toBe(1);
-        expect(layerGroupStub.layers[0].latLngs).toEqual([[-10, 20], [-12, 22]]);
+        try {
+            const instance = createInstance();
+            instance.activate();
+            instance._lines  = [line({floor_id: 5}), line({floor_id: 6, lat: -30, lng: 40})];
+            instance._groups = [group({floor_id: 5}), group({floor_id: 6, mapped_centroid: {lat: -1, lng: 2}, engaged_centroid: {lat: -3, lng: 4}})];
+            instance._redrawLines();
+            instance._redrawGroups();
 
-        const floorChanged = stateStub.register.mock.calls.find((call) => call[0] === 'floorid:changed')[2];
-        currentFloor = {id: 6};
-        floorChanged();
+            // Act
+            currentFloor = {id: 6};
+            emitter.signal('floorid:changed');
 
-        expect(layerGroupStub.layers.length).toBe(1);
-        expect(layerGroupStub.layers[0].latLngs).toEqual([[-30, 40], [-12, 22]]);
+            // Assert
+            expect(instance._lineLayerGroup.layers.map((layer) => layer.latLngs)).toEqual([[[-30, 40], [-12, 22]]]);
+            expect(instance._groupLayerGroup.layers.length).toBe(3);
+            expect(instance._groupLayerGroup.layers[0].latLngs).toEqual([[-1, 2], [-3, 4]]);
+            expect(error).not.toHaveBeenCalled();
+        } finally {
+            Signalable.debug = debug;
+            error.mockRestore();
+        }
     });
 
     test('redrawLines_givenCheckboxUnchecked_drawsNothing', () => {
@@ -530,21 +553,6 @@ describe('CommonMapsCombatLogRouteEnemyResolutions', () => {
         instance._redrawGroups();
 
         expect(layerGroupStub.layers).toEqual([]);
-    });
-
-    test('floorChange_redrawsTheGroupsForTheNewFloor', () => {
-        const instance = createInstance();
-        instance.activate();
-        instance._groups = [group({floor_id: 5}), group({floor_id: 6, mapped_centroid: {lat: -1, lng: 2}, engaged_centroid: {lat: -3, lng: 4}})];
-        instance._redrawGroups();
-
-        currentFloor = {id: 6};
-        stateStub.register.mock.calls
-            .filter((call) => call[0] === 'floorid:changed')
-            .forEach((call) => call[2]());
-
-        expect(layerGroupStub.layers.length).toBe(3);
-        expect(layerGroupStub.layers[0].latLngs).toEqual([[-1, 2], [-3, 4]]);
     });
 
     test('fetchGroups_givenStaleFailureArrivingLate_keepsTheNewerGroups', () => {
