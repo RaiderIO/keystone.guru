@@ -14,6 +14,7 @@ use App\Models\KillZone\KillZone;
 use App\Models\MapIcon;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Path;
+use App\Models\Polygon;
 use App\Models\Polyline;
 use App\Models\Spell\KnownSpell;
 use App\Service\Coordinates\CoordinatesService;
@@ -69,12 +70,12 @@ final class MDTFacadeFloorRoundTripTest extends MDTImportStringServiceTestBase
     }
 
     /**
-     * @param class-string<Arrow|Brushline|Path>            $modelClass
+     * @param class-string<Arrow|Brushline|Path|Polygon>    $modelClass
      * @param Closure(DungeonRoute): (Arrow|Brushline|Path) $getImported
      */
     #[Test]
     #[DataProvider('getDungeonRoute_givenLineInTheAreaOfAnotherFloor_dataProvider')]
-    public function getDungeonRoute_givenLineInTheAreaOfAnotherFloor_returnsLineOnItsOwnFloor(string $modelClass, Closure $getImported): void
+    public function getDungeonRoute_givenLineInTheAreaOfAnotherFloor_returnsLineOnItsOwnFloor(string $modelClass, Closure $getImported, int $expectedVertexCount): void
     {
         $dungeonRoute  = null;
         $importedRoute = null;
@@ -103,7 +104,7 @@ final class MDTFacadeFloorRoundTripTest extends MDTImportStringServiceTestBase
             $imported = $getImported($importedRoute);
             $vertices = json_decode((string)$imported->polyline?->vertices_json, true);
             $this->assertSame($latLng->getFloor()?->id, $imported->floor_id);
-            $this->assertCount(2, $vertices);
+            $this->assertCount($expectedVertexCount, $vertices);
             $this->assertIsAt($latLng, $vertices[0]['lat'], $vertices[0]['lng']);
             $this->assertIsAt($endLatLng, $vertices[1]['lat'], $vertices[1]['lng']);
         } finally {
@@ -113,15 +114,17 @@ final class MDTFacadeFloorRoundTripTest extends MDTImportStringServiceTestBase
     }
 
     /**
-     * @return array<string, array{0: class-string<Arrow|Brushline|Path>, 1: Closure(DungeonRoute): (Arrow|Brushline|Path)}>
+     * @return array<string, array{0: class-string<Arrow|Brushline|Path|Polygon>, 1: Closure(DungeonRoute): (Arrow|Brushline|Path), 2: int}>
      */
     public static function getDungeonRoute_givenLineInTheAreaOfAnotherFloor_dataProvider(): array
     {
         return [
             // Every line without an arrow head comes back as a brushline
-            'path'      => [Path::class, static fn(DungeonRoute $dungeonRoute): Brushline => $dungeonRoute->brushLines()->sole()],
-            'brushline' => [Brushline::class, static fn(DungeonRoute $dungeonRoute): Brushline => $dungeonRoute->brushLines()->sole()],
-            'arrow'     => [Arrow::class, static fn(DungeonRoute $dungeonRoute): Arrow => $dungeonRoute->arrows()->sole()],
+            'path'      => [Path::class, static fn(DungeonRoute $dungeonRoute): Brushline => $dungeonRoute->brushLines()->sole(), 2],
+            'brushline' => [Brushline::class, static fn(DungeonRoute $dungeonRoute): Brushline => $dungeonRoute->brushLines()->sole(), 2],
+            'arrow'     => [Arrow::class, static fn(DungeonRoute $dungeonRoute): Arrow => $dungeonRoute->arrows()->sole(), 2],
+            // A polygon comes back as its outline: back to where it started, with the corner between its two lines twice
+            'polygon' => [Polygon::class, static fn(DungeonRoute $dungeonRoute): Brushline => $dungeonRoute->brushLines()->sole(), 4],
         ];
     }
 
