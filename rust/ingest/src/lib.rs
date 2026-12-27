@@ -15,6 +15,7 @@ pub mod walk_graph;
 
 pub mod npc_characteristic;
 
+use std::borrow::Cow;
 use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
@@ -90,7 +91,9 @@ pub fn facts(
         let mut line = bytes.as_slice();
         line = line.strip_suffix(b"\n").unwrap_or(line);
         line = line.strip_suffix(b"\r").unwrap_or(line);
-        let line = String::from_utf8_lossy(line);
+        // from_utf8_lossy() alone scans every line twice, and nearly every line is valid
+        let line =
+            std::str::from_utf8(line).map_or_else(|_| String::from_utf8_lossy(line), Cow::Borrowed);
 
         let mut entry = CombatLogEntry::new(&line);
         match entry.parse_event(&[], Some(combat_log_version)) {
