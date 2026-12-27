@@ -54,7 +54,7 @@ export class MapText extends MapObject implements MapTextStyle {
         this._afterSaving = null;
 
         this.setSynced(false);
-        this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, this._refreshLabel.bind(this));
+        this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, this._onObjectChanged.bind(this));
         this.register(MapObject.SIGNALS.SAVE_BEFORESEND, this, this._onSaveBeforeSend.bind(this));
         this.register(MapObject.SIGNALS.SAVE_COMPLETE, this, this._onSaveComplete.bind(this));
         // The popup keeps what the user entered, to be corrected
@@ -264,6 +264,17 @@ export class MapText extends MapObject implements MapTextStyle {
 
     _restoreSavedStyle(): void {
         Object.assign(this, this._savedStyle);
+    }
+
+    /**
+     * An open popup keeps what the user entered when somebody else changes this text, and so does its preview.
+     */
+    _onObjectChanged(): void {
+        if (this._openPopup) {
+            this._previewLabel();
+        } else {
+            this._refreshLabel();
+        }
     }
 
     _refreshLabel(): void {

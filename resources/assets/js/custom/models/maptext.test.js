@@ -205,6 +205,25 @@ describe('MapText', () => {
             expect(mapText._label.textContent).toBe('Go left');
         });
 
+        it('objectChanged_givenAnOpenPopup_showsWhatIsEnteredUntilItCloses', () => {
+            // Arrange
+            document.body.innerHTML = '<div class="leaflet-popup-content"><textarea id="map_map_text_edit_popup_text_5">Being typed</textarea><input id="map_map_text_edit_popup_color_5" value="#ff0000"></div>';
+            mapText._getAttributes = () => [{name: 'text', type: 'textarea', isEditable: () => true}, {name: 'color', type: 'color', isEditable: () => true}];
+            vi.spyOn(MapObject.prototype, '_initPopup').mockImplementation(() => {});
+            mapText._initPopup();
+            mapText._openPopup = {};
+            mapText.text = 'Go left';
+
+            // Act
+            mapText.signal(MapObject.SIGNALS.OBJECT_CHANGED);
+            const preview = mapText._label.textContent;
+            mapText.layer.fire('popupclose');
+
+            // Assert
+            expect(preview).toBe('Being typed');
+            expect(mapText._label.textContent).toBe('Go left');
+        });
+
         it('save_givenADraggedText_sendsItsPositionToItsOwnUrl', () => {
             // Arrange
             mapText.layer.setLatLng([-30, 40]);

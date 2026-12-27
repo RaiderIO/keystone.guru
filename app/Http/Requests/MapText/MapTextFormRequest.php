@@ -6,6 +6,7 @@ use App\Http\Requests\Traits\StoresDungeonRouteMapObject;
 use App\Models\DungeonRoute\DungeonRouteLimitType;
 use App\Models\MapText;
 use App\Models\MapTextAlign;
+use App\Rules\ValidUtf8Rule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,6 +29,7 @@ class MapTextFormRequest extends FormRequest
             'text' => [
                 'required',
                 'string',
+                new ValidUtf8Rule(),
                 sprintf('max:%d', MapText::TEXT_MAX_LENGTH),
             ],
             'color' => [

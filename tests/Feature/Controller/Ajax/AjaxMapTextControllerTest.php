@@ -141,6 +141,22 @@ final class AjaxMapTextControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
+    public function store_givenTextThatIsNotValidUtf8_returnsValidationError(): void
+    {
+        // Act: as form data, since JSON cannot hold these bytes
+        $response = $this->post(
+            route('ajax.dungeonroute.maptext.create', ['dungeonRoute' => $this->dungeonRoute]),
+            $this->payload(['text' => "Wait here \xC0\xA7"]),
+            ['Accept' => 'application/json'],
+        );
+
+        // Assert
+        $response->assertUnprocessable();
+        $response->assertOnlyJsonValidationErrors(['text' => __('rules.valid_utf8_rule.invalid')]);
+        $this->assertSame(0, $this->dungeonRoute->mapTexts()->count());
+    }
+
+    #[Test]
     public function store_givenAFloorOfAnotherDungeon_returnsValidationError(): void
     {
         // Arrange
