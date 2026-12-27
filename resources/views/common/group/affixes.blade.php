@@ -39,11 +39,14 @@ $inputName       ??= $id;
 $seasonalIndexId ??= 'seasonal_index';
 $presetsId       = sprintf('%s_presets', $id);
 
-// An existing route stays in its own season, also when its dungeon is part of a newer one
-$routeSeason      = isset($dungeonroute) ? $dungeonroute->getSeasonWithAffixGroups() : null;
-$routeAffixGroups = $routeSeason?->affixGroups
-    ->filter(static fn(AffixGroup $affixGroup): bool => $affixGroup->hasAffix(Affix::AFFIX_TEEMING) === (bool)$dungeonroute->teeming)
-    ->values();
+// An existing route stays in its own season, also when its dungeon is part of a newer one. DungeonRouteSaveService takes
+// the same season
+$routeSeason = isset($dungeonroute)
+    ? $dungeonroute->getSeasonWithAffixGroups()
+        ?? $seasonService->getUpcomingSeasonForDungeon($dungeonroute->dungeon)
+        ?? $seasonService->getMostRecentSeasonForDungeon($dungeonroute->dungeon)
+    : null;
+$routeAffixGroups = $routeSeason !== null ? $dungeonroute->getSelectableAffixGroups($routeSeason) : null;
 
 $allAffixGroupsWithSeasons = $routeAffixGroups ?? $allAffixGroups
     ->merge($currentSeason->affixGroups)

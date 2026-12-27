@@ -861,6 +861,52 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
         }
     }
 
+    /**
+     * @param list<int> $affixGroupIds
+     */
+    #[Test]
+    #[DataProvider('storedAffixGroupsDataProvider')]
+    public function save_givenTheAffixGroupsTheRouteHas_keepsThem(?int $seasonId, bool $teeming, array $affixGroupIds, int $expectedSeasonId): void
+    {
+        // Arrange
+        $route = DungeonRoute::factory()->create(['season_id' => $seasonId, 'teeming' => $teeming]);
+        foreach ($affixGroupIds as $affixGroupId) {
+            DungeonRouteAffixGroup::create(['dungeon_route_id' => $route->id, 'affix_group_id' => $affixGroupId]);
+        }
+        $service   = $this->buildService(seasonService: $this->seasonServiceReturning($this->loadTwwS3Season()));
+        $validated = [
+            'dungeon_id'           => $route->dungeon_id,
+            'faction_id'           => $route->faction_id,
+            'route_select_affixes' => array_map(strval(...), $affixGroupIds),
+        ];
+
+        try {
+            // Act
+            $service->save($route, $validated, $this->user);
+
+            // Assert
+            $this->assertSame($affixGroupIds, $this->affixGroupIdsOf($route));
+            $this->assertSame($expectedSeasonId, self::freshModel($route)->season_id);
+        } finally {
+            $this->cleanupRoute($route);
+        }
+    }
+
+    /**
+     * @return array<string, array{0: int|null, 1: bool, 2: list<int>, 3: int}> Season id of the route, whether it has
+     *                                                                          teeming, its affix groups, and its season
+     *                                                                          id after the save.
+     */
+    public static function storedAffixGroupsDataProvider(): array
+    {
+        return [
+            'no season'                      => [null, false, [37, 38], Season::SEASON_BFA_S4],
+            'most of one season'             => [null, false, [1, 2, 109], Season::SEASON_BFA_S1],
+            'season none of them is of'      => [Season::SEASON_DF_S2, false, [1, 2], Season::SEASON_DF_S2],
+            'teeming in a season without it' => [Season::SEASON_DF_S2, true, [109], Season::SEASON_DF_S2],
+        ];
+    }
+
     #[Test]
     public function save_givenNewRouteWithoutAffixSelection_ensuresDefaultAffixGroup(): void
     {
@@ -964,7 +1010,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
     }
 
     #[Test]
-    public function save_givenAffixSelectionButNoActiveSeason_clearsExistingAffixes(): void
+    public function save_givenAffixSelectionButNoActiveSeason_keepsExistingAffixes(): void
     {
         // Arrange
         $route      = DungeonRoute::factory()->create(['season_id' => null]);
@@ -977,7 +1023,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
             'affix_group_id'   => $affixGroup->id,
         ]);
 
-        // No active season for the edit path
+        // The dungeon has no season
         $service   = $this->buildService(seasonService: $this->noSeasonService());
         $validated = [
             'dungeon_id'           => $route->dungeon_id,
@@ -990,11 +1036,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
             $service->save($route, $validated, $this->user);
 
             // Assert
-            $this->assertEquals(
-                0,
-                DungeonRouteAffixGroup::where('dungeon_route_id', $route->id)->count(),
-                'Selecting affixes without an active season must clear existing affix groups',
-            );
+            $this->assertSame([$affixGroup->id], $this->affixGroupIdsOf($route));
         } finally {
             $this->cleanupRoute($route);
         }

@@ -14,8 +14,8 @@
         "dungeon_start_id": null,
         "title": "Wailing Caverns",
         "description": "",
-        "level_min": 10,
-        "level_max": 15,
+        "level_min": null,
+        "level_max": null,
         "difficulty": "Casual",
         "seasonal_index": 0,
         "enemy_forces": 0,
@@ -47,11 +47,7 @@
         ],
         "player_classes": [],
         "route_attributes_raw": [],
-        "affix_groups": [
-            {
-                "affix_group_id": 118
-            }
-        ],
+        "affix_groups": [],
         "brush_lines": [],
         "paths": [],
         "kill_zones": [

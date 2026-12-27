@@ -1587,12 +1587,39 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /**
-     * The season whose affix groups and key levels this route takes. Null when the route has no season, or one without
-     * affix groups, in which case its dungeon decides.
+     * The season whose affix groups and key levels this route takes: its own, unless all affix groups it has are of other
+     * seasons. Then it is the season most of them are of, the newest of those with as many. Null when the route has no
+     * affix groups either, or its season has none, in which case its dungeon decides.
      */
     public function getSeasonWithAffixGroups(): ?Season
     {
+        $affixGroupCounts = $this->affixes->countBy('season_id')->sortKeysDesc()->sortDesc();
+
+        if ($affixGroupCounts->isNotEmpty() && !$affixGroupCounts->has((int)$this->season_id)) {
+            return Season::with(['affixGroups', 'expansion'])->find($affixGroupCounts->keys()->first());
+        }
+
         return $this->season?->affixGroups->isNotEmpty() ? $this->season : null;
+    }
+
+    /**
+     * The affix groups of the season that this route may have: those that match its teeming, or all when none does. The
+     * ones it has already are always part of it, so a save that leaves them alone keeps them.
+     *
+     * @return Collection<int, AffixGroup>
+     */
+    public function getSelectableAffixGroups(Season $season): Collection
+    {
+        $matching = $season->affixGroups->filter(
+            fn(AffixGroup $affixGroup): bool => $affixGroup->hasAffix(Affix::AFFIX_TEEMING) === (bool)$this->teeming,
+        );
+
+        return ($matching->isEmpty() ? $season->affixGroups : $matching)
+            ->toBase()
+            ->merge($this->affixes)
+            ->unique('id')
+            ->sortBy('id')
+            ->values();
     }
 
     public function getSeasonalAffix(): ?Affix
