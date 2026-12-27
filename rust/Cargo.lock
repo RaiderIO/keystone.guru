@@ -698,7 +698,7 @@ checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
 [[package]]
 name = "wow-combat-log"
 version = "0.1.0"
-source = "git+https://github.com/Wotuu/wow-combat-log-rs?rev=ce0787e#ce0787e8d2ec709cbdc46cf5edcf42fe781add26"
+source = "git+https://github.com/Wotuu/wow-combat-log-rs?rev=dbd0b7d#dbd0b7d60fa680b1c9444f5643dada85b16114e0"
 dependencies = [
  "thiserror",
 ]
