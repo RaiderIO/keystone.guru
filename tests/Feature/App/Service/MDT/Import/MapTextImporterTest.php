@@ -10,6 +10,7 @@ use App\Models\Floor\Floor;
 use App\Models\Mapping\MappingVersion;
 use App\Models\MapText;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\MDT\FacadeFloorHint;
 use App\Service\MDT\Import\MapTextImporter;
 use App\Service\MDT\Import\ObjectImporter;
 use App\Service\MDT\Models\ImportStringObjects;
@@ -274,7 +275,7 @@ final class MapTextImporterTest extends PublicTestCase
             ->willReturnArgument(1);
 
         // Act
-        new MapTextImporter($coordinatesService)->parseMapTexts($importStringObjects, collect(array_fill(0, $limit + 5, $mapText)), collect([$facadeFloor]));
+        new MapTextImporter($coordinatesService, new FacadeFloorHint($coordinatesService))->parseMapTexts($importStringObjects, collect(array_fill(0, $limit + 5, $mapText)), collect([$facadeFloor]));
 
         // Assert
         $this->assertCount($limit, $importStringObjects->getMapTexts());

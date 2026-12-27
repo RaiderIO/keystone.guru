@@ -10,6 +10,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\MapText;
 use App\Models\MapTextAlign;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\MDT\FacadeFloorHint;
 use App\Service\MDT\Import\Traits\NormalizesMdtColor;
 use App\Service\MDT\Models\ImportStringObjects;
 use Illuminate\Support\Collection;
@@ -31,6 +32,7 @@ class MapTextImporter
 
     public function __construct(
         private readonly CoordinatesServiceInterface $coordinatesService,
+        private readonly FacadeFloorHint             $facadeFloorHint,
     ) {
     }
 
@@ -65,7 +67,7 @@ class MapTextImporter
                 continue;
             }
 
-            $latLng = $text === null ? null : $this->parseLatLng($importStringObjects->getMappingVersion(), $details, $floors);
+            $latLng = $text === null ? null : $this->parseLatLng($importStringObjects->getMappingVersion(), $mdtMapText, $details, $floors);
             if ($text === null || $latLng === null) {
                 $leftOutCount++;
 
@@ -122,10 +124,11 @@ class MapTextImporter
     }
 
     /**
+     * @param array<int|string, mixed> $mdtMapText
      * @param array<int|string, mixed> $details
      * @param Collection<int, Floor>   $floors
      */
-    private function parseLatLng(MappingVersion $mappingVersion, array $details, Collection $floors): ?LatLng
+    private function parseLatLng(MappingVersion $mappingVersion, array $mdtMapText, array $details, Collection $floors): ?LatLng
     {
         $x        = $this->parseNumber($details[1] ?? null);
         $y        = $this->parseNumber($details[2] ?? null);
@@ -146,7 +149,11 @@ class MapTextImporter
 
         // A text next to the rooms stays on the facade, as it does when it is placed there in the route editor
         return $floor->facade ?
-            $this->coordinatesService->convertFacadeMapLocationToMapLocation($mappingVersion, $latLng) :
+            $this->coordinatesService->convertFacadeMapLocationToMapLocation(
+                $mappingVersion,
+                $latLng,
+                $this->facadeFloorHint->import($mappingVersion, $floor, $mdtMapText, $x, $y),
+            ) :
             $latLng;
     }
 

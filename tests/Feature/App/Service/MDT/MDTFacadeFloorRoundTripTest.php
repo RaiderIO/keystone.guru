@@ -13,6 +13,7 @@ use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
 use App\Models\MapIcon;
 use App\Models\Mapping\MappingVersion;
+use App\Models\MapText;
 use App\Models\Path;
 use App\Models\Polygon;
 use App\Models\Polyline;
@@ -63,6 +64,35 @@ final class MDTFacadeFloorRoundTripTest extends MDTImportStringServiceTestBase
             $mapIcon = $importedRoute->mapIcons()->sole();
             $this->assertSame($latLng->getFloor()?->id, $mapIcon->floor_id);
             $this->assertIsAt($latLng, $mapIcon->lat, $mapIcon->lng);
+        } finally {
+            $importedRoute?->delete();
+            $dungeonRoute?->delete();
+        }
+    }
+
+    #[Test]
+    public function getDungeonRoute_givenMapTextInTheAreaOfAnotherFloor_returnsMapTextOnItsOwnFloor(): void
+    {
+        $dungeonRoute  = null;
+        $importedRoute = null;
+
+        try {
+            // Arrange
+            [$dungeonRoute, $latLng] = $this->createRouteWithMisleadingLocation();
+            MapText::factory()->create([
+                'dungeon_route_id' => $dungeonRoute->id,
+                'floor_id'         => $latLng->getFloor()?->id,
+                'lat'              => $latLng->getLat(),
+                'lng'              => $latLng->getLng(),
+            ]);
+
+            // Act
+            $importedRoute = $this->importStringToDungeonRoute($this->exportDungeonRouteToString($dungeonRoute));
+
+            // Assert
+            $mapText = $importedRoute->mapTexts()->sole();
+            $this->assertSame($latLng->getFloor()?->id, $mapText->floor_id);
+            $this->assertIsAt($latLng, $mapText->lat, $mapText->lng);
         } finally {
             $importedRoute?->delete();
             $dungeonRoute?->delete();

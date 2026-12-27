@@ -7,6 +7,7 @@ use App\Logic\MDT\Exception\ImportWarning;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\MapText;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\MDT\FacadeFloorHint;
 use Illuminate\Support\Collection;
 
 /**
@@ -17,6 +18,7 @@ class MapTextExporter implements MDTObjectExporterInterface
 {
     public function __construct(
         private readonly CoordinatesServiceInterface $coordinatesService,
+        private readonly FacadeFloorHint             $facadeFloorHint,
     ) {
     }
 
@@ -62,6 +64,7 @@ class MapTextExporter implements MDTObjectExporterInterface
                 'n'  => true,
                 'tx' => true,
                 'd'  => $details,
+                ...$this->facadeFloorHint->export($mappingVersion, $mapText->floor, [$latLng]),
             ];
         }
 
