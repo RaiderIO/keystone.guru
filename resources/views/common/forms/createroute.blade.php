@@ -25,7 +25,7 @@ use Illuminate\Support\Collection;
 
 $idPrefix ??= '';
 
-$defaultSelectedAffixes = old('affixes') ?? [];
+$defaultSelectedAffixes = array_map(intval(...), array_values((array)old('route_select_affixes', [])));
 
 // Make sure $model exists
 $dungeonroute    ??= null;

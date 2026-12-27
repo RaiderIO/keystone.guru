@@ -14,8 +14,6 @@ use Illuminate\Support\Collection;
  */
 class ImportStringDetails implements Arrayable
 {
-    private ?string $faction = null;
-
     /**
      * @param Collection<int, ImportWarning> $warnings
      * @param Collection<int, ImportError>   $errors
@@ -105,18 +103,6 @@ class ImportStringDetails implements Arrayable
     public function getMappingVersion(): ?MappingVersion
     {
         return $this->mappingVersion;
-    }
-
-    public function getFaction(): ?string
-    {
-        return $this->faction;
-    }
-
-    public function setFaction(string $faction): ImportStringDetails
-    {
-        $this->faction = $faction;
-
-        return $this;
     }
 
     public function toArray(): array

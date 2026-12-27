@@ -243,7 +243,6 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
                 $dungeonRoute,
                 $validated['route_select_affixes'] ?? [],
                 $activeSeason,
-                $new,
                 GameServerRegion::getUserOrDefaultRegion($user),
             );
         } elseif (!$new) {
@@ -441,7 +440,8 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
     }
 
     /**
-     * Applies the user-selected affix groups, or ensures a default one for new routes without a selection.
+     * Replaces the route's affix groups with the selected ones it may have. When none of them is valid, or
+     * nothing was selected, the route keeps the groups it has, and a route without any gets the season's default.
      *
      * @param array<int, mixed> $newAffixes
      */
@@ -449,46 +449,27 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         DungeonRoute     $dungeonRoute,
         array            $newAffixes,
         ?Season          $activeSeason,
-        bool             $new,
         GameServerRegion $region,
     ): void {
-        if (empty($newAffixes)) {
-            if ($new && $activeSeason !== null) {
-                $dungeonRoute->ensureAffixGroup($activeSeason, $region);
-            }
-
+        if ($activeSeason === null) {
             return;
         }
 
-        $affixGroups = $activeSeason === null ? null : $dungeonRoute->getSelectableAffixGroups($activeSeason);
+        $affixGroupIds = $dungeonRoute->getSelectableAffixGroups($activeSeason)
+            ->pluck('id')
+            ->intersect(array_map(intval(...), $newAffixes));
+
+        if ($affixGroupIds->isEmpty()) {
+            $dungeonRoute->ensureAffixGroup($activeSeason, $region);
+
+            return;
+        }
 
         $dungeonRoute->affixgroups()->delete();
-
-        if ($affixGroups === null) {
-            return;
-        }
-
-        foreach ($newAffixes as $value) {
-            $value = (int)$value;
-
-            // Use the already-loaded collection to avoid N+1
-            $affixGroup = $affixGroups->firstWhere('id', $value);
-
-            if ($affixGroup === null) {
-                // Attempted to assign an affix that the dungeon cannot have - abort it
-                continue;
-            }
-
-            // Check disabled to support dungeons not being tied to expansions but to seasons instead.
-            // Impact is that people could assign affixes to routes that don't make sense if they edit the request, meh w/e
-            // Skip any affixes that don't exist, and don't match our current expansion
-            // if (!AffixGroup::where('id', $value)->where('expansion_id', $dungeonRoute->dungeon->expansion_id)->exists()) {
-            //     continue;
-            // }
-
+        foreach ($affixGroupIds as $affixGroupId) {
             DungeonRouteAffixGroup::create([
                 'dungeon_route_id' => $dungeonRoute->id,
-                'affix_group_id'   => $affixGroup->id,
+                'affix_group_id'   => $affixGroupId,
             ]);
         }
 

@@ -58,6 +58,11 @@ class SeasonAffixGroupServiceStub implements SeasonAffixGroupServiceInterface
         return null;
     }
 
+    public function getDefaultAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup
+    {
+        return null;
+    }
+
     public function getNextAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup
     {
         return null;

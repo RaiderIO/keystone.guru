@@ -312,7 +312,7 @@ function buildCreateRouteForm({
  * @param {boolean} [config.temporary]
  * @param {number[]} [config.defaultSelectedAffixes] - affix group ids pre-selected on load.
  * @param {{id: number, seasonalIndex: number|null}[]} [config.seasonAffixGroups] - the current season's affix
- *   groups with the `seasonal_index` each carries (in `currentSeason.affix_groups` and `allAffixGroups` alike).
+ *   groups with the `seasonal_index` each carries.
  * @param {string} [config.idPrefix] - the one the form was built with.
  * @returns {Object} keyed by inline class: createbase, dungeondifficultyselect, dungeonstartselect, affixes, composition
  */
@@ -377,12 +377,10 @@ function buildInlineOptions({
             dungeonSelector: `#${dungeonSelectId}`,
             modal: false,
             defaultSelected: defaultSelectedAffixes,
-            allAffixGroups: affixGroups.map((affixGroup) => ({...affixGroup})),
-            dungeonExpansions: DUNGEON_EXPANSIONS,
-            currentAffixes: {[RETAIL_EXPANSION_KEY]: null},
-            currentSeason,
-            nextSeason: null,
-            routeAffixGroups: null,
+            // As the blade passes them: only retail dungeons have a season
+            dungeonSeasonIds: Object.fromEntries(CURRENT_SEASON_DUNGEON_IDS.map((dungeonId) => [dungeonId, CURRENT_SEASON_ID])),
+            seasons: {[CURRENT_SEASON_ID]: {id: CURRENT_SEASON_ID, default_affix_group_id: null, affix_groups: affixGroups}},
+            presetExpansions: DUNGEON_EXPANSIONS,
             seasonalIndexSelector: `#${idPrefix}seasonal_index`,
             presetsSelector: `#${idPrefix}route_select_affixes_presets .presets`,
         },

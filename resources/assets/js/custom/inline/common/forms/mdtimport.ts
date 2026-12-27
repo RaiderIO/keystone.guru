@@ -8,7 +8,6 @@ export interface FormsMdtImportOptions {
 
 /** What the MDT details endpoint answers for a pasted string. */
 export interface MdtImportStringDetails {
-    faction?: string;
     dungeon: string;
     affixes: string[];
     has_this_weeks_affix_group: boolean;
@@ -117,9 +116,6 @@ export class CommonFormsMdtImport extends InlineCode {
                 let detailsTemplate = Handlebars.templates['import_string_details_template'];
 
                 let details = [];
-                if (responseData.hasOwnProperty('faction')) {
-                    details.push({key: lang.get('js.mdt_faction'), value: responseData.faction});
-                }
                 details.push({key: lang.get('js.mdt_dungeon'), value: responseData.dungeon});
                 details.push({key: lang.get('js.mdt_affixes'), value: responseData.affixes.join('<br>')});
                 details.push({key: lang.get('js.mdt_pulls'), value: responseData.pulls});
@@ -185,6 +181,10 @@ export class CommonFormsMdtImport extends InlineCode {
         this.$warnings.html('');
         this.$errors.html('');
 
+        this.$importAsThisWeek.prop('checked', false);
+        this.$importAsThisWeekContainer.hide();
+
         this.$submitBtn.prop('disabled', true);
+        this.$resetBtn.hide();
     }
 }
