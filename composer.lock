@@ -13804,16 +13804,16 @@
         },
         {
             "name": "wotuu/wow-combat-log-php",
-            "version": "v0.1.0",
+            "version": "v0.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Wotuu/wow-combat-log-php.git",
-                "reference": "626e8b50d319964e9e2d77b39dd7585d692a18de"
+                "reference": "69668f297418ac496af914999caa9ba43de3d8b8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Wotuu/wow-combat-log-php/zipball/626e8b50d319964e9e2d77b39dd7585d692a18de",
-                "reference": "626e8b50d319964e9e2d77b39dd7585d692a18de",
+                "url": "https://api.github.com/repos/Wotuu/wow-combat-log-php/zipball/69668f297418ac496af914999caa9ba43de3d8b8",
+                "reference": "69668f297418ac496af914999caa9ba43de3d8b8",
                 "shasum": ""
             },
             "require": {
@@ -13825,6 +13825,9 @@
                 "phpstan/phpstan": "^2.1",
                 "phpunit/phpunit": "^13.5"
             },
+            "bin": [
+                "bin/wow-combat-log"
+            ],
             "type": "library",
             "autoload": {
                 "psr-4": {
@@ -13856,10 +13859,10 @@
                 "wow"
             ],
             "support": {
-                "source": "https://github.com/Wotuu/wow-combat-log-php/tree/v0.1.0",
+                "source": "https://github.com/Wotuu/wow-combat-log-php/tree/v0.1.1",
                 "issues": "https://github.com/Wotuu/wow-combat-log-php/issues"
             },
-            "time": "2026-12-14T18:16:26+00:00"
+            "time": "2026-12-27T21:44:03+00:00"
         },
         {
             "name": "zircote/swagger-php",
