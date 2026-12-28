@@ -71,7 +71,7 @@ describe('KillZoneDeletedHandler.onReceive', () => {
             findMapObjectById: (id) => enemies[id] ?? null,
         };
         const killZoneGroup = Object.assign(signalableWith(KillZoneMapObjectGroup.SIGNALS), {findMapObjectById: () => killZone});
-        const pathGroup = {fetchAndRefresh: vi.fn()};
+        const pathGroup = {scheduleFetchAndRefresh: vi.fn()};
         const map = Object.assign(Object.create(DungeonMap.prototype), new Signalable(), {
             options: {edit: false, noUI: true, factions: [], teemingOptions: []},
             mapObjectGroupManager: fakeMapObjectGroupManager((name) => ({

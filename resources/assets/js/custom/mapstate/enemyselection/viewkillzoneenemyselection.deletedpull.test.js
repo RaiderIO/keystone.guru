@@ -71,7 +71,7 @@ describe('ViewKillZoneEnemySelection with a deleted pull', () => {
         map.mapObjectGroupManager = fakeMapObjectGroupManager((name) => ({
             [MAP_OBJECT_GROUP_ENEMY]: {objects: enemies, findMapObjectById: (id) => enemies[id] ?? null},
             [MAP_OBJECT_GROUP_KILLZONE]: group,
-        }[name] ?? {fetchAndRefresh: () => {}}));
+        }[name] ?? {scheduleFetchAndRefresh: () => {}}));
         map.mapObjectGroupManager.map = map;
 
         vi.spyOn(KillZone.prototype, '_createVisual').mockReturnValue({redraw: () => {}, remove: () => {}, setChained: () => {}});

@@ -20,6 +20,9 @@ globalThis.$ = globalThis.$ ?? {
     extend: (target, ...sources) => Object.assign(target, ...sources),
 };
 
+// Lodash: a constructor that debounces needs it.
+globalThis._ = globalThis._ ?? require('lodash');
+
 // Leaflet and leaflet-draw. maptilelayer.ts, hotkeys.ts and the models extend and patch them (the models register
 // their L.Draw handlers) while the converted modules load, so DOM tests get the real libraries; neither loads without
 // a window.

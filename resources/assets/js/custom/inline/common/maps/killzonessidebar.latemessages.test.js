@@ -70,7 +70,7 @@ describe('CommonMapsKillZonesSidebar late messages', () => {
             leafletMap: {closePopup: () => {}, hasLayer: () => false, addLayer: () => {}, removeLayer: () => {}},
             isRefreshingMap: () => false,
         });
-        const pathGroup = {fetchAndRefresh: () => {}, refresh: () => {}};
+        const pathGroup = {scheduleFetchAndRefresh: () => {}, refresh: () => {}};
         map.mapObjectGroupManager = fakeMapObjectGroupManager((name) => ({
             [MAP_OBJECT_GROUP_ENEMY]: {objects: {}, findMapObjectById: () => null},
             [MAP_OBJECT_GROUP_KILLZONE]: group,

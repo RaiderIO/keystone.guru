@@ -48,6 +48,8 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup<KillZoneP
     declare _renderedSegments: RenderedSegment[] | null;
     // Assigned by refresh()
     declare currentId: number;
+    /** Like fetchAndRefresh(), but once for a burst of messages from other users */
+    declare scheduleFetchAndRefresh: (routeKey: string) => void;
 
     constructor(manager: MapObjectGroupManager, editable: boolean) {
         super(manager, MAP_OBJECT_GROUP_KILLZONE_PATH, editable);
@@ -59,6 +61,8 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup<KillZoneP
 
         /** The {points, color, transport, path} descriptors currently drawn, or null before the first draw */
         this._renderedSegments = null;
+
+        this.scheduleFetchAndRefresh = _.debounce(this.fetchAndRefresh.bind(this), c.map.echo.burstWaitMs, {maxWait: c.map.echo.burstMaxWaitMs});
     }
 
     /**

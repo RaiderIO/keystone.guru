@@ -74,13 +74,21 @@ export class ModelChangedHandler extends BaseModelHandler {
     _showChangedFromEchoNotification(localMapObject: MapObject, user: EchoMessageUser) {
         console.assert(this instanceof ModelChangedHandler, 'this is not a ModelChangedHandler', this);
 
+        this._showEchoNotification('js.echo_object_changed_notification', {object: localMapObject.toString()}, user);
+    }
+
+    /**
+     * @param replacements The placeholders of the text, except for the user
+     * @protected
+     */
+    _showEchoNotification(langKey: string, replacements: Record<string, string>, user: EchoMessageUser) {
+        console.assert(this instanceof ModelChangedHandler, 'this is not a ModelChangedHandler', this);
+
         let state = getState();
         if (state.isEchoEnabled() && state.getUser().public_key !== user.public_key && user.name !== null) {
-            // The notification renders as HTML, and both values can hold another user's text
-            showInfoNotification(lang.get('js.echo_object_changed_notification', {
-                object: Handlebars.escapeExpression(localMapObject.toString()),
-                user: Handlebars.escapeExpression(user.name)
-            }));
+            // The notification renders as HTML, and the values can hold another user's text
+            let escaped = Object.entries({...replacements, user: user.name}).map(([name, value]) => [name, Handlebars.escapeExpression(value)]);
+            showInfoNotification(lang.get(langKey, Object.fromEntries(escaped)));
         }
     }
 }
