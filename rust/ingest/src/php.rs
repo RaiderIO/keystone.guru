@@ -143,6 +143,9 @@ pub fn json_float(value: f64) -> Option<String> {
 
 /// `$value ** 2`: PHP calls libm `pow()`, which differs from `value * value` in the last bit for
 /// about 0.1% of values. The opaque exponent keeps the compiler from folding it into a multiply.
+/// Limit: the musl build can still differ from PHP in the last bit (about 0.06% of values), as
+/// musl's `pow()` is not glibc's. No real log shows it in the facts, and `cargo test` on the gnu
+/// target does not see it.
 pub fn square(value: f64) -> f64 {
     value.powf(std::hint::black_box(2.0))
 }
