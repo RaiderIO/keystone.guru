@@ -323,9 +323,9 @@ export type ConfirmYesCancelOptions = Noty.Options & {
 
 export function showConfirmYesCancel(text: string, yesCallback: (() => void) | null, noCallback: (() => void) | null, opts: ConfirmYesCancelOptions = {}) {
     let {
-        yesLabel = lang.get('js.yes_label'),
+        yesLabel = lang.get<string>('js.yes_label'),
         yesClass = 'btn btn-success me-1',
-        cancelLabel = lang.get('js.cancel_label'),
+        cancelLabel = lang.get<string>('js.cancel_label'),
         cancelClass = 'btn btn-danger',
         ...notyOpts
     } = opts;
