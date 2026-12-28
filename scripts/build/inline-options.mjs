@@ -1,5 +1,5 @@
 import path from 'node:path';
-import {API} from 'typescript/unstable/sync';
+import {API} from 'typescript/sync';
 import {findBladeInlinePaths, INLINE_INCLUDE, readSources, REGISTRY_FILE} from './inline-registry.mjs';
 
 /**
@@ -17,7 +17,7 @@ const COMMON_KEYS = ['dependencies', 'dependenciesById'];
 
 const PHP_TOKEN = /\/\*[\s\S]*?\*\/|(?:\/\/|#(?!\[))[^\n]*|'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|\?->|\?\?=?|=>|->|::|\.\.\.|[=!<>]=+|\$?[A-Za-z_\\][\w\\]*|\d[\w.]*|[^\s]/g;
 
-/** TypeScript's internal flags, which `typescript/unstable/sync` does not export */
+/** TypeScript's internal flags, which `typescript/sync` does not export */
 const TYPE_FLAGS_ANY = 1;
 const SYMBOL_FLAGS_OPTIONAL = 16777216;
 
@@ -251,7 +251,7 @@ export function readInlineOptionsTypes(rootDir, registryFile = REGISTRY_FILE, co
 
     try {
         const configPath = path.join(rootDir, configFile);
-        const {checker, program} = api.updateSnapshot({openProjects: [configPath]}).getProject(configPath);
+        const {checker, program} = api.createSnapshot({openProjects: [configPath]}).getConfiguredProject(configPath);
         const registryModule = checker.getSymbolAtLocation(program.getSourceFile(path.join(rootDir, registryFile)));
         const registry = checker.getTypeOfSymbol(checker.getMemberInModuleExports(registryModule, 'INLINE_CODE_CLASSES'));
         const typeOfProperty = (type, name) => checker.getTypeOfSymbol(checker.getPropertyOfType(type, name));
