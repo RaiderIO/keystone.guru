@@ -1,6 +1,9 @@
 import {fakeMapObjectGroupManager} from '#test/fixtures/mapObjectGroupManager';
 import {MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_KILLZONE} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.ts';
+import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.ts';
+import {EditKillZoneEnemySelection} from '../mapstate/enemyselection/editkillzoneenemyselection.ts';
+import {Signalable} from '../signalable.ts';
 import {Enemy} from './enemy.ts';
 import {KillZone} from './killzone.ts';
 
@@ -37,7 +40,7 @@ global.getState = () => fakeState;
 /** @type {Object[]} Every $.ajax() call, with its data serialized at call time like jQuery does. */
 let ajaxRequests = [];
 
-global.$ = Object.assign(() => ({attr() {}, removeAttr() {}}), {
+global.$ = Object.assign(() => ({attr() {}, removeAttr() {}, addClass: () => ({refreshTooltips() {}})}), {
     fn: {},
     inArray: (value, array) => (Array.isArray(array) ? array.indexOf(value) : -1),
     each: (obj, callback) => Object.keys(obj ?? {}).forEach((key) => callback(key, obj[key])),
@@ -83,6 +86,8 @@ function makeFakeEnemy(id) {
         isObsolete: () => false,
         shouldBeIgnored: () => false,
         getEnemyForces: () => 10,
+        isSelectable: () => false,
+        setSelectable: () => {},
     });
 }
 
@@ -113,6 +118,7 @@ function makeSavedKillZone() {
         register: () => {},
         unregister: () => {},
         leafletMap: {closePopup: () => {}, removeLayer: () => {}},
+        editableLayers: {getLayers: () => []},
         mapObjectGroupManager: fakeMapObjectGroupManager((name) => groups[name] ?? genericGroup),
     });
 
@@ -569,5 +575,143 @@ describe('KillZone chained flag', () => {
         expect(whileFirst).toBeNull();
         expect(second.chained).toBe(true);
         expect(second.getChainedPreviousKillZone()).toBe(first);
+    });
+});
+
+describe('Editing the enemies of a pull', () => {
+    /**
+     * @param {KillZone} killZone
+     * @param {(function(): void)|null} edit
+     * @param {EditKillZoneEnemySelection|null} previous
+     * @returns {EditKillZoneEnemySelection}
+     */
+    function selectPull(killZone, edit = null, previous = null) {
+        const selection = new EditKillZoneEnemySelection(killZone.map, killZone, previous);
+        selection.start();
+        edit?.();
+
+        return selection;
+    }
+
+    /**
+     * @returns {{killZone: KillZone, enemies: Object}}
+     */
+    function makeSelectableKillZone() {
+        const {killZone, enemies} = makeSavedKillZone();
+        Object.assign(killZone.map.mapObjectGroupManager.getKillZoneMapObjectGroup(), {
+            objects: {'killzone-5': killZone},
+            findMapObjectById: (id) => id === killZone.id ? killZone : null,
+        });
+
+        return {killZone, enemies};
+    }
+
+    it.each([
+        ['delete', 'delete'],
+        ['save', 'save'],
+    ])('stop_givenTheLastRequestOfThePullFailed_savesTheChangedEnemies (%s)', (name, method) => {
+        // Arrange
+        const {killZone, enemies} = makeSelectableKillZone();
+        killZone[method]();
+        respondWithServerError(ajaxRequests[0]);
+
+        // Act
+        selectPull(killZone, () => killZone._addEnemy(enemies[4])).stop();
+
+        // Assert
+        expect(ajaxRequests).toHaveLength(2);
+        expect(ajaxRequests[1].type).toBe('PUT');
+        expect(sorted(ajaxRequests[1].sentData.enemies)).toEqual([1, 2, 3, 4]);
+    });
+
+    it('stop_givenThePullChangedInTheNextSelectionAfterItsSaveFailed_savesTheChangedEnemies', () => {
+        // Arrange: the next selection starts while the save of the previous one is still on its way
+        const {killZone, enemies} = makeSelectableKillZone();
+        const previous = selectPull(killZone, () => killZone._addEnemy(enemies[4]));
+        const next = selectPull(killZone, null, previous);
+        previous.stop();
+        respondWithServerError(ajaxRequests[0]);
+
+        // Act
+        killZone._addEnemy(enemies[5]);
+        next.stop();
+
+        // Assert
+        expect(ajaxRequests).toHaveLength(2);
+        expect(sorted(ajaxRequests[1].sentData.enemies)).toEqual([1, 2, 3, 4, 5]);
+    });
+});
+
+describe('A new pull that changes while it is being created', () => {
+    /**
+     * Pulls 1 and 2 are saved, and pull 3 has been sent to the server.
+     *
+     * @returns {{group: KillZoneMapObjectGroup, first: KillZone, second: KillZone, created: KillZone}}
+     */
+    function makeRouteWithPendingPull() {
+        const {map} = makeSavedKillZone().killZone;
+        const group = Object.assign(Object.create(KillZoneMapObjectGroup.prototype), new Signalable(), {
+            names: [MAP_OBJECT_GROUP_KILLZONE],
+            objects: {},
+            manager: {map, getKillZonePathMapObjectGroup: () => null},
+            _initialized: false,
+        });
+        const enemyGroup = map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        const otherGroup = {register: () => {}, unregister: () => {}, findMapObjectById: () => null};
+        map.mapObjectGroupManager.getByName = (name) => ({
+            [MAP_OBJECT_GROUP_ENEMY]: enemyGroup,
+            [MAP_OBJECT_GROUP_KILLZONE]: group,
+        })[name] ?? otherGroup;
+
+        const [first, second, created] = [101, 102, -1].map((id, position) => {
+            const killZone = group._createNewMapObject(id, null, {});
+            killZone.redrawConnectionsToEnemies = () => {};
+
+            return Object.assign(killZone, {floor_id: 1, index: position + 1, color: '#aaaaaa'});
+        });
+        created.save();
+
+        return {group, first, second, created};
+    }
+
+    it('save_givenAnotherPullIsDeletedMeanwhile_savesTheNewIndex', () => {
+        // Arrange
+        const {first, second, created} = makeRouteWithPendingPull();
+
+        // Act
+        first.localDelete();
+        respondWithSentKillZone(ajaxRequests[0], {id: 103, order_revision: 10});
+
+        // Assert
+        expect([second.index, created.index]).toEqual([1, 2]);
+        expect(ajaxRequests.map(({type}) => type)).toEqual(['POST', 'PUT', 'PUT']);
+        expect(ajaxRequests[0].sentData.index).toBe(3);
+        expect(ajaxRequests[2].sentData.killzones).toEqual([{id: 103, color: '#aaaaaa', index: 2}]);
+    });
+
+    it('save_givenItGotAnotherColorMeanwhile_savesTheNewColor', () => {
+        // Arrange
+        const {created} = makeRouteWithPendingPull();
+
+        // Act
+        created.color = '#bbbbbb';
+        respondWithSentKillZone(ajaxRequests[0], {id: 103, order_revision: 10});
+
+        // Assert
+        expect(created.color).toBe('#bbbbbb');
+        expect(ajaxRequests).toHaveLength(2);
+        expect(ajaxRequests[1].sentData.killzones).toEqual([{id: 103, color: '#bbbbbb'}]);
+    });
+
+    it('save_givenNothingChangedMeanwhile_sendsNoOtherRequest', () => {
+        // Arrange
+        const {created} = makeRouteWithPendingPull();
+
+        // Act
+        respondWithSentKillZone(ajaxRequests[0], {id: 103, order_revision: 10});
+
+        // Assert
+        expect(created.id).toBe(103);
+        expect(ajaxRequests).toHaveLength(1);
     });
 });

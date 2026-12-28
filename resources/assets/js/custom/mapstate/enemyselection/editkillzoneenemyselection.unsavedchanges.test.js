@@ -133,7 +133,7 @@ describe('EditKillZoneEnemySelection constructor (#4431)', () => {
         expect(killZoneMapObjectGroup.register).toHaveBeenCalledExactlyOnceWith('object:deleted', selection, expect.any(Function));
     });
 
-    it('constructor_givenPreviousSelectionWithQueuedKillZones_ignoresThemUntilTheirSaveSucceeds', () => {
+    it('constructor_givenPreviousSelectionWithQueuedKillZones_ignoresThemUntilTheirSaveHasEnded', () => {
         // Arrange
         const queuedKillZone = {register: vi.fn()};
         const killZoneMapObjectGroup = {
@@ -152,7 +152,7 @@ describe('EditKillZoneEnemySelection constructor (#4431)', () => {
 
         // Assert
         expect(selection._blackListedKillZoneIds).toEqual([5, 6]);
-        expect(queuedKillZone.register).toHaveBeenCalledExactlyOnceWith('save:success', selection, expect.any(Function));
+        expect(queuedKillZone.register).toHaveBeenCalledExactlyOnceWith(['save:success', 'save:error'], selection, expect.any(Function));
     });
 });
 

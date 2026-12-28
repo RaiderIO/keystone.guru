@@ -49,7 +49,8 @@ export class NewestValue<T> {
 
         let {value, revision} = this._candidate;
         this._candidate = null;
-        if (this._revision !== null && revision < this._revision) {
+        // The same revision again is the same value again, which an edit made since has replaced
+        if (this._revision !== null && revision <= this._revision) {
             return null;
         }
         this._revision = revision;

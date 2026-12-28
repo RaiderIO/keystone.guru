@@ -20,6 +20,7 @@ function buildKillZone(id, index) {
         enemies: [id],
         _deleted: false,
         _isDeleteInFlight: false,
+        _fieldsChangedDuringCreate: [],
         getSaveData(fields) {
             return Object.fromEntries(['id', 'index', 'color', 'enemies'].filter(name => name === 'id' || fields === '*' || fields.includes(name)).map(name => [name, this[name]]));
         },
