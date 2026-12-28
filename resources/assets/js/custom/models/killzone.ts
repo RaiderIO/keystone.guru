@@ -1118,6 +1118,26 @@ export class KillZone extends MapObject {
     }
 
     /**
+     * @inheritDoc
+     */
+    save(): void {
+        if (!this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()?.warnIfRouteReplaced()) {
+            super.save();
+        }
+    }
+
+    /**
+     * @inheritDoc
+     */
+    delete(): void {
+        if (this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()?.warnIfRouteReplaced()) {
+            this.signal(MapObject.SIGNALS.DELETE_ERROR);
+        } else {
+            super.delete();
+        }
+    }
+
+    /**
      * Saving a pull leaves out its index: it is outdated while somebody else's reorder is still arriving. Only a reorder
      * names it, and a new pull.
      * @inheritDoc

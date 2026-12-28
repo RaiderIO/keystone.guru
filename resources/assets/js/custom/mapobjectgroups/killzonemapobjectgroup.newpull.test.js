@@ -31,6 +31,7 @@ describe('KillZoneMapObjectGroup createNewPull', () => {
 
     afterEach(() => {
         vi.restoreAllMocks();
+        vi.unstubAllGlobals();
         Object.assign(globalThis, previous);
     });
 
@@ -64,6 +65,22 @@ describe('KillZoneMapObjectGroup createNewPull', () => {
         const saved = group.massSave.mock.calls.flatMap(([, , killZones]) => killZones);
         expect(Object.fromEntries(saved.map(killZone => [killZone.id, killZone.index]))).toEqual(moved);
         expect(newPull.save).toHaveBeenCalledTimes(1);
+    });
+
+    it('createNewPull_givenTheRouteWasReplaced_addsNoPullAndAsksForAReload', () => {
+        // Arrange
+        vi.stubGlobal('showErrorNotification', vi.fn());
+        setPulls([buildKillZone(1, 1), buildKillZone(2, 2)]);
+        group._isRouteReplaced = true;
+
+        // Act
+        const newPull = group.createNewPull([], group.objects['killzone-1']);
+
+        // Assert
+        expect(newPull).toBeNull();
+        expect(shownIds()).toEqual([1, 2]);
+        expect(group.objects['killzone-2'].index).toBe(2);
+        expect(showErrorNotification.mock.calls).toEqual([['js.killzone_route_replaced']]);
     });
 
     it.each([

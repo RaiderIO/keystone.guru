@@ -110,7 +110,7 @@ function makeSavedKillZone() {
     const genericGroup = {register: () => {}, unregister: () => {}, findMapObjectById: () => null};
     const groups = {
         [MAP_OBJECT_GROUP_ENEMY]: enemyGroup,
-        [MAP_OBJECT_GROUP_KILLZONE]: {...genericGroup, refreshChainedPulls: () => {}},
+        [MAP_OBJECT_GROUP_KILLZONE]: {...genericGroup, refreshChainedPulls: () => {}, warnIfRouteReplaced: () => false},
     };
 
     const map = Object.assign(Object.create(DungeonMap.prototype), {
@@ -804,6 +804,28 @@ describe('A new pull that has no id yet', () => {
         editEnemiesOf(created);
         expect(showErrorNotification).toHaveBeenCalledTimes(3);
         expect(ajaxRequests).toHaveLength(1);
+    });
+
+    it('save_givenTheRouteWasReplaced_sendsNothingAboutAnyPull', () => {
+        // Arrange
+        const {group, first, created} = makeRouteWithPendingPull();
+        respondWithServerError(ajaxRequests[0]);
+        group._isRouteReplaced = true;
+        ajaxRequests = [];
+        showErrorNotification.mockClear();
+        const onDeleteError = vi.fn();
+        first.register(KillZone.SIGNALS.DELETE_ERROR, {}, onDeleteError);
+
+        // Act
+        first.save();
+        created.retryFailedCreate();
+        first.delete();
+
+        // Assert
+        expect(ajaxRequests).toEqual([]);
+        expect(first._isDeleteInFlight).toBe(false);
+        expect(onDeleteError).toHaveBeenCalledTimes(1);
+        expect(showErrorNotification.mock.calls).toEqual(Array(3).fill(['js.killzone_route_replaced']));
     });
 
     it.each([[403], [422], [500]])('save_givenCreatingThePullIsRefused_showsTheErrorOfTheServer (%i)', (status) => {
