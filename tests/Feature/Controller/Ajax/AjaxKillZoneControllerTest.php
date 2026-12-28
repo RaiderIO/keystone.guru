@@ -4,6 +4,8 @@ namespace Tests\Feature\Controller\Ajax;
 
 use App\Events\Models\KillZone\KillZoneChangedEvent;
 use App\Events\Models\KillZone\KillZoneDeletedEvent;
+use App\Http\Requests\KillZone\AjaxKillZoneFormRequest;
+use App\Http\Requests\KillZone\AjaxKillZoneMassFormRequest;
 use App\Logic\Structs\LatLng;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -22,8 +24,10 @@ use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -107,12 +111,13 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
-    public function storeAll_givenNonexistentKillZoneId_returnsValidationErrorAndCreatesNothing(): void
+    public function storeAll_givenNonexistentKillZoneId_savesTheOtherPullsAndCreatesNothing(): void
     {
         // Arrange - an id no kill zone has, as a client that lost the race against a concurrent
         // delete would still submit
         $clientSuppliedId = 2_000_000_000;
         $this->assertNull(KillZone::find($clientSuppliedId));
+        $killZone = $this->createKillZoneOnRoute($this->dungeonRoute);
 
         try {
             // Act
@@ -123,13 +128,18 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
                         'color' => '#00ff00',
                         'index' => 1,
                     ],
+                    [
+                        'id'    => $killZone->id,
+                        'color' => '#ff0000',
+                        'index' => 2,
+                    ],
                 ],
             ]);
 
             // Assert
-            $response->assertUnprocessable();
-            $response->assertJsonValidationErrors('killzones.0.id');
-            $this->assertSame(0, $this->dungeonRoute->killZones()->count());
+            $response->assertOk();
+            $this->assertSame([null, $killZone->id], $response->json('killzone_ids'));
+            $this->assertSame([$killZone->id => '#ff0000'], $this->dungeonRoute->killZones()->pluck('color', 'id')->all());
             $this->assertNull(KillZone::find($clientSuppliedId));
         } finally {
             $this->deleteKillZones();
@@ -1321,6 +1331,123 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
         }
     }
 
+    #[Test]
+    public function storeAll_givenAPullDeletedAfterValidation_savesTheOtherPullsAndSkipsIt(): void
+    {
+        // Arrange
+        Event::fake([KillZoneChangedEvent::class]);
+        $enemies  = $this->getRouteEnemies(3)->values();
+        $first    = $this->createKillZoneWithEnemies($enemies->slice(0, 1), 1);
+        $deleted  = $this->createKillZoneWithEnemies($enemies->slice(1, 1), 2);
+        $third    = $this->createKillZoneWithEnemies($enemies->slice(2, 1), 3);
+        $enemyIds = $enemies->pluck('id');
+        $this->deleteAfterValidationOf(AjaxKillZoneMassFormRequest::class, $deleted);
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/mass', $this->dungeonRoute->public_key), [
+                'killzones' => [
+                    ['id' => $first->id, 'color' => '#ff0000', 'index' => 3, 'enemies' => [$enemyIds[0]]],
+                    ['id' => $deleted->id, 'color' => '#ff0000', 'index' => 2, 'enemies' => [$enemyIds[1]]],
+                    ['id' => $third->id, 'color' => '#ff0000', 'index' => 1, 'enemies' => [$enemyIds[2]]],
+                    ['color' => '#00ff00', 'index' => 4],
+                ],
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $killZones = $this->dungeonRoute->killZones()->orderBy('index')->get();
+            $this->assertSame([$third->id, $first->id], $killZones->take(2)->pluck('id')->all());
+            $this->assertSame(['#ff0000', '#ff0000', '#00ff00'], $killZones->pluck('color')->all());
+            $this->assertSame([$first->id, null, $third->id, $killZones->last()?->id], $response->json('killzone_ids'));
+            $this->assertEqualsCanonicalizing(
+                [[$first->id, $enemyIds[0]], [$third->id, $enemyIds[2]]],
+                KillZoneEnemy::query()->whereIn('kill_zone_id', [$deleted->id, ...$killZones->pluck('id')])->get()
+                    ->map(static fn(KillZoneEnemy $killZoneEnemy): array => [$killZoneEnemy->kill_zone_id, $killZoneEnemy->enemy_id])->all(),
+            );
+            Event::assertDispatchedTimes(KillZoneChangedEvent::class, 3);
+            $this->assertSame(3, DungeonRouteChange::query()->where('dungeon_route_id', $this->dungeonRoute->id)->count());
+        } finally {
+            $this->deleteKillZones();
+        }
+    }
+
+    #[Test]
+    public function storeAll_givenADeleteWhileTheBatchIsBeingSaved_makesTheDeleteWait(): void
+    {
+        // Arrange
+        $enemies = $this->getRouteEnemies(2)->values();
+        $first   = $this->createKillZoneWithEnemies($enemies->slice(0, 1), 1);
+        $second  = $this->createKillZoneWithEnemies($enemies->slice(1, 1), 2);
+
+        // Another request deletes the second pull right after the first one was saved
+        config(['database.connections.other_request' => config(sprintf('database.connections.%s', config('database.default')))]);
+        $errorCodes = [];
+        KillZone::updated(static function (KillZone $killZone) use ($first, $second, &$errorCodes): void {
+            if ($killZone->id !== $first->id) {
+                return;
+            }
+
+            try {
+                DB::connection('other_request')->transaction(static function () use ($second): void {
+                    DB::connection('other_request')->select('select id from kill_zones where id = ? for update nowait', [$second->id]);
+                    DB::connection('other_request')->table('kill_zones')->where('id', $second->id)->delete();
+                });
+                $errorCodes[] = null;
+            } catch (QueryException $exception) {
+                $errorCodes[] = $exception->errorInfo[1] ?? 0;
+            }
+        });
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/mass', $this->dungeonRoute->public_key), [
+                'killzones' => [
+                    ['id' => $first->id, 'color' => '#ff0000', 'index' => 2],
+                    ['id' => $second->id, 'color' => '#ff0000', 'index' => 1],
+                ],
+            ]);
+
+            // Assert - 3572 is MySQL's "lock(s) could not be acquired immediately and NOWAIT is set"
+            $response->assertOk();
+            $this->assertSame([3572], $errorCodes);
+            $this->assertSame([$first->id, $second->id], $response->json('killzone_ids'));
+        } finally {
+            Event::forget('eloquent.updated: ' . KillZone::class);
+            DB::purge('other_request');
+            $this->deleteKillZones();
+        }
+    }
+
+    #[Test]
+    public function store_givenAPullDeletedAfterValidation_returnsNotFoundAndCreatesNothing(): void
+    {
+        // Arrange
+        Event::fake([KillZoneChangedEvent::class]);
+        $enemies  = $this->getRouteEnemies(1);
+        $killZone = $this->createKillZoneWithEnemies($enemies);
+        $this->deleteAfterValidationOf(AjaxKillZoneFormRequest::class, $killZone);
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id), [
+                'color'   => '#ff0000',
+                'index'   => 1,
+                'enemies' => $enemies->pluck('id')->all(),
+                'spells'  => [],
+            ]);
+
+            // Assert
+            $this->assertSame(0, $this->dungeonRoute->killZones()->count());
+            $response->assertNotFound();
+            $response->assertJson(['message' => __('controller.killzone.error.pull_no_longer_exists')]);
+            $this->assertSame(0, KillZoneEnemy::query()->where('kill_zone_id', $killZone->id)->count());
+            Event::assertNotDispatched(KillZoneChangedEvent::class);
+        } finally {
+            $this->deleteKillZones();
+        }
+    }
+
     /**
      * Guards #4260: delete() is six writes - KillZone::deleting cascading into kill_zone_enemies and
      * kill_zone_spells, the row itself, the route's enemy_forces, a change log row and a touch() -
@@ -1708,6 +1835,18 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
         ]);
 
         return $killZone;
+    }
+
+    /**
+     * Another request deletes the kill zone once the form request has passed, right before the controller saves.
+     *
+     * @param class-string $formRequestClass
+     */
+    private function deleteAfterValidationOf(string $formRequestClass, KillZone $killZone): void
+    {
+        app()->afterResolving($formRequestClass, static function () use ($killZone): void {
+            KillZone::query()->whereKey($killZone->id)->firstOrFail()->delete();
+        });
     }
 
     private function deleteKillZones(): void

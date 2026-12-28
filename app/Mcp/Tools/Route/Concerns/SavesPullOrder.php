@@ -6,6 +6,7 @@ use App\Http\Requests\KillZone\APIKillZoneMassFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\KillZone\KillZone;
 use App\Models\User;
+use App\Service\KillZone\Exceptions\KillZoneNotFoundException;
 use App\Service\KillZone\KillZoneServiceInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -40,7 +41,11 @@ trait SavesPullOrder
 
         DB::transaction(function () use ($dungeonRoute, $massData, $user): void {
             foreach ($massData['killzones'] as $killZoneData) {
-                $this->killZoneService->saveKillZone($dungeonRoute, $killZoneData, $user, false);
+                try {
+                    $this->killZoneService->saveKillZone($dungeonRoute, $killZoneData, $user, false);
+                } catch (KillZoneNotFoundException) {
+                    // Deleted in the meantime: the order of the other pulls still stands
+                }
             }
         }, 3);
     }

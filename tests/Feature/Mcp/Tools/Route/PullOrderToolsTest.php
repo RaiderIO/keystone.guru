@@ -7,6 +7,7 @@ use App\Mcp\Tools\Route\GetRouteTool;
 use App\Mcp\Tools\Route\RemovePullTool;
 use App\Mcp\Tools\Route\ReorderPullsTool;
 use App\Models\KillZone\KillZone;
+use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Mcp\McpTestCase;
@@ -87,6 +88,37 @@ final class PullOrderToolsTest extends McpTestCase
         $response->assertHasErrors(['every pull id']);
         $this->assertSame(1, self::freshModel($firstPull)->index);
         $this->assertSame(2, self::freshModel($secondPull)->index);
+    }
+
+    #[Test]
+    public function reorder_givenPullDeletedDuringTheSave_ordersTheOthersAndCreatesNothing(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $user                       = $this->actingAsMcpUser($this->createUser());
+        $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
+        $packs                      = $this->getPacksWithEnemies($mappingVersion, 3);
+        $pulls                      = collect($packs)->map(fn($pack, int $i) => $this->createPull($dungeonRoute, $i + 1, $pack->enemies->pluck('id')->all()));
+        [$first, $second, $third]   = [self::itemAt($pulls, 0), self::itemAt($pulls, 1), self::itemAt($pulls, 2)];
+        KillZone::updated(static function (KillZone $killZone) use ($second, $third): void {
+            if ($killZone->id === $third->id) {
+                KillZone::query()->whereKey($second->id)->firstOrFail()->delete();
+            }
+        });
+
+        try {
+            // Act
+            $response = KeystoneGuruServer::tool(ReorderPullsTool::class, [
+                'route'    => $dungeonRoute->public_key,
+                'pull_ids' => [$third->id, $second->id, $first->id],
+            ]);
+        } finally {
+            Event::forget('eloquent.updated: ' . KillZone::class);
+        }
+
+        // Assert
+        $response->assertHasNoErrors();
+        $this->assertSame([$third->id => 1, $first->id => 3], $dungeonRoute->killZones()->orderBy('index')->pluck('index', 'id')->all());
     }
 
     #[Test]

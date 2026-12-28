@@ -6,6 +6,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\KillZone\KillZone;
 use App\Models\User;
 use App\Service\KillZone\Exceptions\KillZoneDeleteRefusedException;
+use App\Service\KillZone\Exceptions\KillZoneNotFoundException;
 use Exception;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -13,12 +14,14 @@ interface KillZoneServiceInterface
 {
     /**
      * Creates or updates a kill zone of the route from validated kill zone data (the shape of APIKillZoneFormRequest),
-     * including its enemies and spells. Opens no transaction of its own: the caller wraps it in a (retried) one.
+     * including its enemies and spells. Data without an id creates one. Opens no transaction of its own: the caller
+     * wraps it in a (retried) one.
      *
      * @param array<string, mixed> $data
      * @param ?User                $user The user making the change; collaborators are told about it only when set.
      *
-     * @throws HttpException when the route's kill zone limit is reached, or a facade location belongs to no floor
+     * @throws KillZoneNotFoundException when the data names a kill zone the route does not have (any more)
+     * @throws HttpException             when the route's kill zone limit is reached, or a facade location belongs to no floor
      * @throws Exception
      */
     public function saveKillZone(DungeonRoute $dungeonRoute, array $data, ?User $user, bool $recalculateEnemyForces = true): KillZone;
