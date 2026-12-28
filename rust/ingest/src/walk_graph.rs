@@ -7,6 +7,7 @@ use schemars::JsonSchema;
 use serde::Serialize;
 use wow_combat_log::Event;
 
+use crate::php;
 use crate::reference::{Reference, WalkGraphSettings};
 use crate::timestamp_ms;
 
@@ -187,8 +188,8 @@ impl<'r> Collector<'r> {
 /// `WalkGrid::cellCoordinate()` of both axes.
 fn cell(x: f64, y: f64, settings: &WalkGraphSettings) -> (i64, i64) {
     (
-        (x / settings.cell_size).floor() as i64,
-        (y / settings.cell_size).floor() as i64,
+        php::float_to_int((x / settings.cell_size).floor()),
+        php::float_to_int((y / settings.cell_size).floor()),
     )
 }
 

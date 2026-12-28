@@ -22,6 +22,14 @@ pub fn int_cast(value: &str) -> i64 {
     if negative { -result } else { result }
 }
 
+/// `(int)$float`: 0 for an infinite or not-a-number value, the low 64 bits outside the integer
+/// range. Rust's own cast stops at the largest or lowest integer.
+pub fn float_to_int(value: f64) -> i64 {
+    const TWO_POW_64: f64 = 18_446_744_073_709_551_616.0;
+
+    (value % TWO_POW_64) as i128 as i64
+}
+
 /// `hexdec($string)`: every character that is not a hexadecimal digit is skipped.
 pub fn hexdec(value: &str) -> i64 {
     value
@@ -168,6 +176,25 @@ mod tests {
         assert_eq!(int_cast("0000000005"), 5);
         assert_eq!(int_cast("abc"), 0);
         assert_eq!(int_cast(""), 0);
+    }
+
+    #[test]
+    fn float_to_int_given_values_an_integer_cannot_hold_returns_what_php_returns() {
+        // PHP 8.4's `(int)$value` in the app container
+        for (value, int) in [
+            (f64::INFINITY, 0),
+            (f64::NEG_INFINITY, 0),
+            (f64::NAN, 0),
+            (1e300, 0),
+            (1e19, -8_446_744_073_709_551_616),
+            (-1e19, 8_446_744_073_709_551_616),
+            (1e25, 1_590_897_979_265_384_448),
+            (9_223_372_036_854_775_808.0, i64::MIN),
+            (1_048_575.0, 1_048_575),
+            (-3.0, -3),
+        ] {
+            assert_eq!(float_to_int(value), int, "{value}");
+        }
     }
 
     #[test]
