@@ -11,7 +11,6 @@ declare var Pusher: any;
 declare var LaravelEcho: import('laravel-echo').default<any> | null;
 declare function startLaravelEcho(): import('laravel-echo').default<any> | null;
 declare function stopLaravelEcho(): void;
-declare var axios: typeof import('axios').default;
 declare var datatables: any;
 declare var leaflet: typeof L;
 declare var leafletdraw: any;
