@@ -15,7 +15,7 @@ globalThis._ = require('lodash');
  */
 function buildGroup(chained) {
     const group = Object.create(KillZoneMapObjectGroup.prototype);
-    const map = {mapObjectGroupManager: {getKillZoneMapObjectGroup: () => group}};
+    const map = {options: {edit: true}, mapObjectGroupManager: {getKillZoneMapObjectGroup: () => group}};
 
     const killZones = chained.map((isChained, index) => Object.assign(Object.create(KillZone.prototype), {
         id: index + 1,
@@ -35,6 +35,7 @@ function buildGroup(chained) {
     }));
 
     group.names = ['killzone'];
+    group.manager = {map};
     group.objects = Object.fromEntries(killZones.map(killZone => [`killzone-${killZone.id}`, killZone]));
     group.chainedPulls = new ChainedPulls();
     group.signal = vi.fn();
