@@ -41,7 +41,7 @@ runs:
     # ~889 MB across 46 branches and 448 tags, which is what made jobs stall for 10-15 minutes (#4135).
 
     - name: Set up PHP
-      uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
       with:
         # setup-php takes major.minor only; the patch is whatever ppa:ondrej/php ships
         php-version: '8.4'
