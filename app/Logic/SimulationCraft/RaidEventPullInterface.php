@@ -13,6 +13,7 @@ interface RaidEventPullInterface
      * @param list<PathStep> $path             Ordered steps from the previous kill zone (or dungeon start) to this kill zone.
      * @param KillZone|null  $previousKillZone The preceding pull, or null when this pull is walked to from the dungeon start.
      * @param int|null       $pullNumber       The `pull=` number SimulationCraft knows this pull by, or null for the kill zone's index.
+     * @param bool           $chained          Whether this pull is started before the preceding pull dies, which leaves nothing to travel.
      *
      * @return $this
      */
@@ -21,6 +22,7 @@ interface RaidEventPullInterface
         array     $path,
         ?KillZone $previousKillZone = null,
         ?int      $pullNumber = null,
+        bool      $chained = false,
     ): self;
 
     /**
@@ -28,8 +30,9 @@ interface RaidEventPullInterface
      * @param KillZone|null  $previousKillZone The preceding pull. When set, the group starts the path part of the
      *                                         way along it, having drifted towards this pull while fighting, and the
      *                                         fixed overhead between pulls is added.
+     * @param bool           $chained          Whether this pull is started before the preceding pull dies: no delay at all.
      */
-    public function calculateDelay(array $path, ?KillZone $previousKillZone = null): float;
+    public function calculateDelay(array $path, ?KillZone $previousKillZone = null, bool $chained = false): float;
 
     /**
      * @param list<PathStep> $path Ordered steps representing the travel path to this pull.

@@ -23,6 +23,7 @@ use App\Repositories\Interfaces\KillZone\KillZoneSpellRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\CombatLog\Builders\Logging\CombatLogRouteDungeonRouteBuilderLoggingInterface;
+use App\Service\CombatLog\Dtos\PullTiming;
 use App\Service\CombatLog\Exceptions\DungeonNotSupportedException;
 use App\Service\CombatLog\Models\ActivePull\ActivePull;
 use App\Service\CombatLog\Models\ActivePull\ActivePullEnemy;
@@ -31,6 +32,7 @@ use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Override;
 use Random\RandomException;
 
 /**
@@ -125,6 +127,69 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
         $this->buildFinished();
 
         return $this->dungeonRoute;
+    }
+
+    /**
+     * When the pulls of the built route were fought according to the log, by pull index. Read from the finished pulls, so
+     * that merged pulls are measured as the one pull they became. A pull without a logged engage and death, such as one
+     * of only kills that a rule awarded, is left out.
+     *
+     * @return array<int, PullTiming>
+     */
+    public function getPullTimings(): array
+    {
+        /** @var array<int, int> $pullIndexByEnemyId */
+        $pullIndexByEnemyId = [];
+        foreach ($this->killZones as $killZone) {
+            foreach ($killZone->getEnemies() as $enemy) {
+                $pullIndexByEnemyId[$enemy->id] ??= $killZone->index;
+            }
+        }
+
+        /** @var array<int, PullTiming> $result */
+        $result = [];
+        foreach ($this->combatLogRoute->getNpcs() as $npc) {
+            $resolvedEnemy = $npc->getResolvedEnemy();
+            $pullIndex     = $resolvedEnemy === null ? null : ($pullIndexByEnemyId[$resolvedEnemy->id] ?? null);
+            if ($pullIndex === null || $npc->engagedAt === null || $npc->diedAt === null) {
+                continue;
+            }
+
+            // Parsed from the raw strings: building the route shifts the cached getDiedAt() Carbon in place
+            $engagedAt = Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $npc->engagedAt);
+            $diedAt    = Carbon::createFromFormat(CombatLogRouteRequestDto::DATE_TIME_FORMAT, $npc->diedAt);
+            if ($engagedAt === null || $diedAt === null) {
+                continue;
+            }
+
+            $result[$pullIndex] = isset($result[$pullIndex]) ?
+                $result[$pullIndex]->including($engagedAt, $diedAt) :
+                new PullTiming($engagedAt, $diedAt);
+        }
+
+        return $result;
+    }
+
+    #[Override]
+    protected function buildFinished(): void
+    {
+        $this->markChainedPulls();
+
+        parent::buildFinished();
+    }
+
+    private function markChainedPulls(): void
+    {
+        $pullTimings = $this->getPullTimings();
+
+        foreach ($this->killZones as $killZone) {
+            $pullTiming         = $pullTimings[$killZone->index] ?? null;
+            $previousPullTiming = $pullTimings[$killZone->index - 1] ?? null;
+
+            if ($pullTiming !== null && $previousPullTiming !== null && $pullTiming->isChainedInto($previousPullTiming)) {
+                $this->killZoneRepository->update($killZone, ['chained' => true]);
+            }
+        }
     }
 
     private function buildKillZones(): void

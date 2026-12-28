@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Console\Commands\CombatLog;
 
+use App\Service\SimulationCraft\Enums\TravelDelayExclusion;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -42,7 +43,7 @@ final class CalibrateTravelDelayTest extends PublicTestCase
     }
 
     #[Test]
-    public function handle_givenOverheadOverride_addsItToEveryPullAfterTheFirst(): void
+    public function handle_givenOverheadOverride_addsItToEveryPullThatIsNotChained(): void
     {
         // Arrange
         $csvFilePaths = [
@@ -61,21 +62,30 @@ final class CalibrateTravelDelayTest extends PublicTestCase
             }
 
             // Assert
-            $predictedSecondsByOverhead = array_map(
+            $rowsByOverhead = array_map(
                 function (string $csvFilePath): array {
                     $lines = file($csvFilePath, FILE_IGNORE_NEW_LINES);
                     $this->assertIsArray($lines);
 
                     return array_map(
-                        static fn(string $line): int => (int)str_getcsv($line, escape: '')[2],
+                        static function (string $line): array {
+                            $columns = str_getcsv($line, escape: '');
+
+                            return ['predictedSeconds' => (int)$columns[2], 'exclusion' => $columns[4]];
+                        },
                         array_slice($lines, 1),
                     );
                 },
                 $csvFilePaths,
             );
-            $this->assertNotEmpty($predictedSecondsByOverhead[0]);
-            foreach ($predictedSecondsByOverhead[0] as $index => $predictedSeconds) {
-                $this->assertSame($predictedSeconds + 10, $predictedSecondsByOverhead[10][$index]);
+            $exclusions = array_column($rowsByOverhead[0], 'exclusion');
+            $this->assertContains(TravelDelayExclusion::Overlap->value, $exclusions, 'Precondition: the run has a chained pull');
+            $this->assertNotEmpty(array_diff($exclusions, [TravelDelayExclusion::Overlap->value]), 'Precondition: the run has a pull that is not chained');
+            foreach ($rowsByOverhead[0] as $index => $row) {
+                $this->assertSame(
+                    $row['exclusion'] === TravelDelayExclusion::Overlap->value ? 0 : $row['predictedSeconds'] + 10,
+                    $rowsByOverhead[10][$index]['predictedSeconds'],
+                );
             }
         } finally {
             array_map(unlink(...), $csvFilePaths);
