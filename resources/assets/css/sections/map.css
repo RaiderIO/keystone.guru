@@ -587,6 +587,10 @@
     position: relative;
 }
 
+.leaflet-pane > svg path.chained_pull_border {
+    stroke: var(--theme-chained-pull);
+}
+
 .route_sidebar .map_killzonessidebar_killzone.chained::before,
 .route_sidebar .map_killzonessidebar_killzone:has(+ .chained)::before,
 .route_sidebar .map_killzonessidebar_killzone:has(+ .map_killzonessidebar_floor_switch + .chained)::before,

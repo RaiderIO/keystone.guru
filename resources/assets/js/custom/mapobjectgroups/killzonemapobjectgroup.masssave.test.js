@@ -107,6 +107,21 @@ describe('KillZoneMapObjectGroup massSave', () => {
         expect(deleting.setSynced).not.toHaveBeenCalled();
     });
 
+    it('massSave_givenTheResponseHasNewPaths_drawsThem', () => {
+        // Arrange
+        const killZonePathGroup = {refresh: vi.fn()};
+        const group = buildGroup([buildKillZone(1, 1)]);
+        group.manager = {getKillZonePathMapObjectGroup: () => killZonePathGroup};
+        const paths = [{points: [], from_kill_zone_id: null, to_kill_zone_id: 1}];
+        group.massSave(['index']);
+
+        // Act
+        ajaxCalls[0].success({enemy_forces: 0, killzone_paths: paths});
+
+        // Assert
+        expect(killZonePathGroup.refresh.mock.calls).toEqual([[paths]]);
+    });
+
     it('onObjectDeleted_givenTwoPullsDeletedInQuickSuccession_neverSavesAPullBeingDeletedAndEndsContiguous', () => {
         // Arrange
         const first = buildKillZone(1, 1);

@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Service\KillZonePath;
 use App\Models\Dungeon;
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\DungeonStart;
 use App\Models\Enemy;
 use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
@@ -295,6 +296,41 @@ final class KillZonePathServiceTest extends PublicTestCase
         } finally {
             $realKillZone->delete();
             $facadeKillZone->delete();
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function calculateForRoute_givenKillZoneWithoutLocation_namesTheKillZonesEachSegmentLiesBetween(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion, $dungeonStart] = $this->findDungeon(
+            facadeEnabled: false,
+            resolve: static fn(Dungeon $dungeon, MappingVersion $mappingVersion) => DungeonStart::query()
+                ->where('mapping_version_id', $mappingVersion->id)
+                ->orderBy('id')
+                ->first(),
+        );
+        $dungeonRoute = DungeonRoute::factory()->create([
+            'dungeon_id'         => $dungeon->id,
+            'mapping_version_id' => $mappingVersion->id,
+        ]);
+        $location  = ['dungeon_route_id' => $dungeonRoute->id, 'floor_id' => $dungeonStart->floor_id, 'lat' => -100.0];
+        $killZone1 = KillZone::factory()->create([...$location, 'lng' => 100.0, 'index' => 1]);
+        $killZone2 = KillZone::factory()->create([...$location, 'floor_id' => null, 'lat' => null, 'lng' => null, 'index' => 2]);
+        $killZone3 = KillZone::factory()->create([...$location, 'lng' => 150.0, 'index' => 3]);
+
+        try {
+            // Act
+            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false, false);
+
+            // Assert
+            $pairs = array_map(static fn(array $segment): array => [$segment['from_kill_zone_id'], $segment['to_kill_zone_id']], $result);
+            $this->assertSame([[null, $killZone1->id], [$killZone1->id, $killZone3->id]], array_values(array_unique($pairs, SORT_REGULAR)));
+        } finally {
+            $killZone3->delete();
+            $killZone2->delete();
+            $killZone1->delete();
             $dungeonRoute->delete();
         }
     }

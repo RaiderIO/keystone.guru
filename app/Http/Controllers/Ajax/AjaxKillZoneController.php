@@ -30,7 +30,7 @@ class AjaxKillZoneController extends Controller
     use ChangesDungeonRoute;
 
     /**
-     * @return list<list<array{lat: float, lng: float, floor_id: int|null}>|array{points: list<array{lat: float, lng: float, floor_id: int|null}>, transport: true}>
+     * @return list<array{points: list<array{lat: float, lng: float, floor_id: int|null}>, transport: bool, from_kill_zone_id: int|null, to_kill_zone_id: int}>
      */
     private function getKillZonePaths(
         KillZonePathServiceInterface $killZonePathService,
@@ -52,7 +52,7 @@ class AjaxKillZoneController extends Controller
      * The paths for the response of a write that has already committed and broadcast. Computing them is cosmetic, so a
      * failure must not make the client believe the write failed and retry it - an id-less retry creates a duplicate.
      *
-     * @return list<list<array{lat: float, lng: float, floor_id: int|null}>|array{points: list<array{lat: float, lng: float, floor_id: int|null}>, transport: true}>
+     * @return list<array{points: list<array{lat: float, lng: float, floor_id: int|null}>, transport: bool, from_kill_zone_id: int|null, to_kill_zone_id: int}>
      */
     private function getKillZonePathsAfterTheWrite(
         KillZonePathServiceInterface $killZonePathService,

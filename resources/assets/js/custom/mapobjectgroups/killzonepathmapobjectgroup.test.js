@@ -2,7 +2,7 @@ import {pickHexFromHandlers} from '../colorutil.ts';
 import {c} from '../constants.ts';
 import {KillZonePathMapObjectGroup} from './killzonepathmapobjectgroup.ts';
 
-const {signalsOf} = require('../../test/signals');
+const {fakeEmitterOf, signalsOf} = require('../../test/signals');
 
 const point = (floorId, lat, lng) => ({floor_id: floorId, lat: lat, lng: lng});
 const segment = (floorId, offset) => [point(floorId, offset, offset), point(floorId, offset + 1, offset + 1)];
@@ -25,7 +25,8 @@ function buildGroup(currentFloorId = 1) {
     group.objects = [];
     group.currentId = 1;
     group.clear = vi.fn();
-    group.createNewPath = vi.fn((points, options) => ({points: points, color: options.polyline.color, cleanup: vi.fn(), localDelete: vi.fn()}));
+    group.createNewPath = vi.fn((points, options) => ({points: points, color: options.polyline.color, cleanup: vi.fn(), localDelete: vi.fn(), setChained: vi.fn()}));
+    group.manager = {getKillZoneMapObjectGroup: () => null};
     group.setMapObjectVisibility = vi.fn();
     group.setLayerToMapObject = vi.fn();
 
@@ -168,6 +169,169 @@ describe('KillZonePathMapObjectGroup.refresh', () => {
 
         expect(group.clear).toHaveBeenCalledOnce();
         expect(group.createNewPath).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('KillZonePathMapObjectGroup chained pulls', () => {
+    const connection = (fromId, toId, points, transport = false) =>
+        ({points: points, transport: transport, from_kill_zone_id: fromId, to_kill_zone_id: toId});
+
+    /**
+     * @param {Array<Number[]>} chains Pairs of pull ids that are connected.
+     * @returns {{group: KillZonePathMapObjectGroup, chains: Array<Number[]>}}
+     */
+    function buildChainedGroup(chains) {
+        const group = buildGroup();
+        const killZones = {1: {id: 1}, 2: {id: 2}, 3: {id: 3}};
+        group.manager = {
+            getKillZoneMapObjectGroup: () => ({
+                findMapObjectById: (id) => killZones[id] ?? null,
+                chainedPulls: {isConnected: (from, to) => chains.some(([fromId, toId]) => fromId === from.id && toId === to.id)},
+            }),
+        };
+
+        return {group, chains};
+    }
+
+    const markedStates = (group) => group._renderedSegments.map(({path}) => path.setChained.mock.lastCall[0]);
+
+    it('refresh_givenAChain_marksEveryPartOfTheLineBetweenItsPullsOnly', () => {
+        // Arrange
+        const {group} = buildChainedGroup([[1, 2]]);
+
+        // Act
+        group.refresh([
+            connection(null, 1, segment(1, 0)),
+            connection(1, 2, segment(1, 10)),
+            connection(1, 2, segment(1, 20), true),
+            connection(2, 3, segment(1, 30)),
+        ]);
+
+        // Assert
+        expect(markedStates(group)).toEqual([false, true, true, false]);
+    });
+
+    it('refresh_givenASegmentWithoutPulls_leavesItUnmarked', () => {
+        // Arrange
+        const {group} = buildChainedGroup([[1, 2]]);
+
+        // Act
+        group.refresh([segment(1, 0), connection(1, 2, segment(1, 10))]);
+
+        // Assert
+        expect(markedStates(group)).toEqual([false, true]);
+    });
+
+    it('refresh_givenAPullThatIsGone_leavesItsLineUnmarked', () => {
+        // Arrange
+        const {group} = buildChainedGroup([[1, 2]]);
+
+        // Act
+        group.refresh([connection(1, 2, segment(1, 0)), connection(2, 99, segment(1, 10))]);
+
+        // Assert
+        expect(markedStates(group)).toEqual([true, false]);
+    });
+
+    it('refresh_givenTheSameLineBetweenOtherPulls_marksItWithoutDrawingItAgain', () => {
+        // Arrange
+        const {group} = buildChainedGroup([[1, 2]]);
+        group.refresh([connection(1, 3, segment(1, 0))]);
+        const markedBefore = markedStates(group);
+        forgetCalls(group);
+
+        // Act
+        group.refresh([connection(1, 2, segment(1, 0))]);
+
+        // Assert
+        expect(group.createNewPath).not.toHaveBeenCalled();
+        expect(markedBefore).toEqual([false]);
+        expect(markedStates(group)).toEqual([true]);
+    });
+
+    it('refresh_givenAMovedLineOfAChain_marksTheNewLine', () => {
+        // Arrange
+        const {group} = buildChainedGroup([[1, 2]]);
+        group.refresh([connection(1, 2, segment(1, 0))]);
+        const replaced = group._renderedSegments[0].path;
+
+        // Act
+        group.refresh([connection(1, 2, segment(1, 50))]);
+
+        // Assert
+        expect(group._renderedSegments[0].path).not.toBe(replaced);
+        expect(markedStates(group)).toEqual([true]);
+    });
+
+    describe('load', () => {
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        /**
+         * @returns {{group: KillZonePathMapObjectGroup, chains: Number[][], killZoneMapObjectGroup: Signalable, state: Signalable}}
+         */
+        function buildLoadableGroup() {
+            const {group, chains} = buildChainedGroup([]);
+            const killZoneMapObjectGroup = Object.assign(fakeEmitterOf('KillZoneMapObjectGroup'), group.manager.getKillZoneMapObjectGroup());
+            const state = Object.assign(fakeEmitterOf('StateManager'), {
+                getCurrentFloor: () => ({id: 1}),
+                getMapContext: () => ({getKillZonePaths: () => [connection(1, 2, segment(1, 0))]}),
+            });
+            group.manager = {getKillZoneMapObjectGroup: () => killZoneMapObjectGroup};
+            group._subscriptions = new Map();
+            globalThis.StateManager = {SIGNALS: signalsOf('StateManager')};
+            globalThis.KillZoneMapObjectGroup = {SIGNALS: signalsOf('KillZoneMapObjectGroup')};
+            globalThis.getState = () => state;
+
+            return {group, chains, killZoneMapObjectGroup, state};
+        }
+
+        it('load_givenTheChainsChangeLater_updatesTheMarkingWithoutNewPaths', () => {
+            // Arrange
+            const {group, chains, killZoneMapObjectGroup} = buildLoadableGroup();
+            group.load();
+            const markedBefore = markedStates(group);
+            forgetCalls(group);
+
+            // Act
+            chains.push([1, 2]);
+            killZoneMapObjectGroup.signal('chainedpulls:changed');
+
+            // Assert
+            expect(markedBefore).toEqual([false]);
+            expect(markedStates(group)).toEqual([true]);
+            expect(group.createNewPath).not.toHaveBeenCalled();
+        });
+
+        it('load_givenAnotherRouteIsLoaded_handlesEachSignalOnce', () => {
+            // Arrange - as in production: in debug mode Signalable ignores the second listener
+            vi.spyOn(Signalable, 'debug', 'get').mockReturnValue(false);
+            const {group, killZoneMapObjectGroup, state} = buildLoadableGroup();
+            group.load();
+            group.load();
+            group.refresh = vi.fn();
+            group._refreshChainedSegments = vi.fn();
+            group._fetchAndRefreshCurrentRoute = vi.fn();
+            const sent = [
+                () => killZoneMapObjectGroup.signal('save:success', {object: {}}),
+                () => killZoneMapObjectGroup.signal('delete:success', {json: {}}),
+                () => killZoneMapObjectGroup.signal('chainedpulls:changed'),
+                () => state.signal(StateManager.SIGNALS.KILLZONEPATHWEIGHT_CHANGED),
+                () => state.signal(StateManager.SIGNALS.KILLZONEPATHWALKED_CHANGED),
+            ];
+
+            // Act
+            const callCounts = sent.map(send => {
+                vi.clearAllMocks();
+                send();
+
+                return [group.refresh, group._refreshChainedSegments, group._fetchAndRefreshCurrentRoute].map(fn => fn.mock.calls.length);
+            });
+
+            // Assert
+            expect(callCounts).toEqual([[1, 0, 0], [1, 0, 0], [0, 1, 0], [1, 0, 0], [0, 0, 1]]);
+        });
     });
 });
 

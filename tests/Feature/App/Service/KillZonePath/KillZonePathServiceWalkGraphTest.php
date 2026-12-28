@@ -490,7 +490,7 @@ final class KillZonePathServiceWalkGraphTest extends PublicTestCase
             'lat'      => round($point['lat'], 4),
             'lng'      => round($point['lng'], 4),
             'floor_id' => $point['floor_id'],
-        ], $segment), $segments);
+        ], $segment['points']), $segments);
     }
 
     /**

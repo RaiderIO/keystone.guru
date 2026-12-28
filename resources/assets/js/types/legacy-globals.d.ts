@@ -629,6 +629,7 @@ declare global {
     var LEAFLET_PANE_MARKER: typeof constants.LEAFLET_PANE_MARKER;
     var LEAFLET_PANE_TOOLTIP: typeof constants.LEAFLET_PANE_TOOLTIP;
     var LEAFLET_PANE_POPUP: typeof constants.LEAFLET_PANE_POPUP;
+    var CHAINED_PULL_PANE: typeof constants.CHAINED_PULL_PANE;
     var ENEMY_CANVAS_PANE: typeof constants.ENEMY_CANVAS_PANE;
     var polylineDefaultColor: typeof constants.polylineDefaultColor;
     var c: typeof constants.c;

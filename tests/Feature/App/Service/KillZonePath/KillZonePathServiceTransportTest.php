@@ -252,21 +252,20 @@ final class KillZonePathServiceTransportTest extends PublicTestCase
 
         try {
             $this->createTransportPair($this->floor, 0, 10, $this->floor, 300, 10);
-            $this->createKillZone($dungeonRoute, $this->floor, 0, 0, 1);
-            $this->createKillZone($dungeonRoute, $this->floor, 300, 0, 2);
+            $from = $this->createKillZone($dungeonRoute, $this->floor, 0, 0, 1);
+            $to   = $this->createKillZone($dungeonRoute, $this->floor, 300, 0, 2);
 
             // Act
             $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false, false);
 
             // Assert - a walk to the transport, the ride, and a walk on from where it arrives
-            $this->assertCount(3, $result);
-            $this->assertTrue(array_is_list($result[0]), 'A walked segment is a bare list of points');
-            $this->assertTrue(array_is_list($result[2]), 'A walked segment is a bare list of points');
-            $this->assertCount(2, $result[0]);
-            $this->assertCount(2, $result[2]);
-            $this->assertLatLngs([[0, 10]], [$result[0][1]]);
-            $this->assertLatLngs([[300, 10]], [$result[2][0]]);
-            $this->assertTrue($result[1]['transport']);
+            $this->assertSame([false, true, false], array_column($result, 'transport'));
+            $this->assertSame(array_fill(0, 3, $from->id), array_column($result, 'from_kill_zone_id'));
+            $this->assertSame(array_fill(0, 3, $to->id), array_column($result, 'to_kill_zone_id'));
+            $this->assertCount(2, $result[0]['points']);
+            $this->assertCount(2, $result[2]['points']);
+            $this->assertLatLngs([[0, 10]], [$result[0]['points'][1]]);
+            $this->assertLatLngs([[300, 10]], [$result[2]['points'][0]]);
             $this->assertLatLngs([[0, 10], [300, 10]], $result[1]['points']);
         } finally {
             $dungeonRoute->delete();

@@ -3,6 +3,7 @@ import {isColorDark} from '../colorutil.ts';
 import {c} from '../constants.ts';
 import {MapContextLiveSession} from '../mapcontext/mapcontextlivesession.ts';
 import {getHandlebarsDefaultVariables} from '../util.ts';
+import {getChainedBorderOptions} from './chainedborder.ts';
 import {KillZoneGeometry} from './killzonegeometry.ts';
 
 /** What a {@see KillZoneVisual} asks of the pull it draws. */
@@ -42,6 +43,9 @@ export class KillZoneVisual {
     declare owner: KillZoneVisualOwner;
     declare enemyConnectionsLayerGroup: L.LayerGroup | null;
     declare enemiesLayer: L.Polygon | AntPath | null;
+    declare _outline: [number, number][] | null;
+    declare _chainedBorderLayer: L.Polygon | null;
+    declare _isChained: boolean;
     declare _parentLayerGroup: L.LayerGroup | null;
     declare _labelDirection: L.Direction;
     declare _selectable: boolean;
@@ -55,6 +59,9 @@ export class KillZoneVisual {
         this.enemyConnectionsLayerGroup = null;
         /** The outline the user can click on to select the pull */
         this.enemiesLayer = null;
+        this._outline = null;
+        this._chainedBorderLayer = null;
+        this._isChained = false;
         this._parentLayerGroup = null;
         this._labelDirection = 'center';
         this._selectable = options.selectable ?? true;
@@ -75,6 +82,19 @@ export class KillZoneVisual {
     }
 
     /**
+     * Sets whether the pull is part of a chain, which puts a border around its outline.
+     */
+    setChained(isChained: boolean) {
+        if (this._isChained === isChained) {
+            return;
+        }
+
+        this._isChained = isChained;
+        this._removeChainedBorder();
+        this._addChainedBorder();
+    }
+
+    /**
      * Throws away the current outline and label, and draws them anew.
      */
     redraw() {
@@ -91,6 +111,7 @@ export class KillZoneVisual {
         if (outline === null) {
             return;
         }
+        this._outline = outline;
 
         let opts: L.PolylineOptions & Record<string, any> = this.owner.getVisualPolygonOptions();
         if (this.isSelected()) {
@@ -107,6 +128,7 @@ export class KillZoneVisual {
         this.enemyConnectionsLayerGroup.setZIndex(-1000);
 
         this.enemyConnectionsLayerGroup.addLayer(this.enemiesLayer);
+        this._addChainedBorder();
 
         this.bindTooltip();
 
@@ -122,6 +144,9 @@ export class KillZoneVisual {
         if (this.enemyConnectionsLayerGroup === null) {
             return;
         }
+
+        this._removeChainedBorder();
+        this._outline = null;
 
         if (this.enemiesLayer !== null) {
             this.enemyConnectionsLayerGroup.removeLayer(this.enemiesLayer);
@@ -167,6 +192,31 @@ export class KillZoneVisual {
             });
         } catch (error) {
             console.warn('Too fast adding new pulls - couldn\'t add tooltip to killzone because previous was not actually added to map yet!');
+        }
+    }
+
+    /**
+     * @private
+     */
+    _addChainedBorder() {
+        if (!this._isChained || this._outline === null) {
+            return;
+        }
+
+        this._chainedBorderLayer = L.polygon(
+            this._outline,
+            getChainedBorderOptions(this.map, c.map.killzone.polygonOptions.weight),
+        );
+        this.enemyConnectionsLayerGroup!.addLayer(this._chainedBorderLayer);
+    }
+
+    /**
+     * @private
+     */
+    _removeChainedBorder() {
+        if (this._chainedBorderLayer !== null) {
+            this.enemyConnectionsLayerGroup!.removeLayer(this._chainedBorderLayer);
+            this._chainedBorderLayer = null;
         }
     }
 

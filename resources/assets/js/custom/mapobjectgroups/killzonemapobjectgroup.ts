@@ -1,5 +1,6 @@
 import {pickHexFromHandlers} from '../colorutil.ts';
 import {MAP_OBJECT_GROUP_KILLZONE, c} from '../constants.ts';
+import {ChainedPulls} from '../killzonevisuals/chainedpulls.ts';
 import {MapObjectGroup} from './mapobjectgroup.ts';
 import type {SignalEvent} from '../signalable.ts';
 import type {EchoMessageUser, RemoteMapObject} from './mapobjectgroup.ts';
@@ -15,12 +16,47 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
         KILLZONE_OVERPULLEDENEMYADDED: 'killzone:overpulledenemyadded',
         KILLZONE_OBSOLETEENEMYCHANGED: 'killzone:obsoleteenemychanged',
         KILLZONE_NEW: 'killzone:new',
+        CHAINEDPULLS_CHANGED: 'chainedpulls:changed',
     });
+
+    declare chainedPulls: ChainedPulls;
 
     constructor(manager: MapObjectGroupManager, editable: boolean) {
         super(manager, MAP_OBJECT_GROUP_KILLZONE, editable);
 
         this.fa_class = 'fa-bullseye';
+        this.chainedPulls = new ChainedPulls();
+    }
+
+    /**
+     * @inheritDoc
+     */
+    load() {
+        super.load();
+
+        this.refreshChainedPulls();
+    }
+
+    /**
+     * Marks the pulls that are part of a chain. Call it after anything that changes the order of the pulls or which of
+     * them are chained.
+     */
+    refreshChainedPulls() {
+        // Most pulls are still missing during the initial load
+        if (!this._initialized) {
+            return;
+        }
+
+        let killZones = Object.values(this.objects);
+        if (!this.chainedPulls.refresh(killZones)) {
+            return;
+        }
+
+        for (let killZone of killZones) {
+            killZone.visual.setChained(this.chainedPulls.includes(killZone));
+        }
+
+        this.signal(KillZoneMapObjectGroup.SIGNALS.CHAINEDPULLS_CHANGED);
     }
 
     /**
@@ -70,6 +106,8 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
                 obj.setIndex(i + 1);
             }
         }
+
+        this.refreshChainedPulls();
 
         // If last pull is deleted, we don't need to change anything to pulls ahead of us (indices)
         if (toSave.length > 0 && objectDeletedEvent.data.mass_delete !== true) {
@@ -159,6 +197,8 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
 
     _onObjectChanged(objectChangedEvent: {context: KillZone}) {
         super._onObjectChanged(objectChangedEvent);
+
+        this.refreshChainedPulls();
 
         this.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_CHANGED, {killzone: objectChangedEvent.context});
     }
@@ -296,11 +336,15 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
     massSave(fields: string | string[] = '*', onComplete: (() => void) | null = null, killZones: KillZone[] | Record<string, KillZone> = []) {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
 
+        // The indices may be among what is about to be saved
+        this.refreshChainedPulls();
+
         // All killzones if not supplied
         if (killZones.length === 0) {
             killZones = this.objects;
         }
 
+        let self = this;
         let savedKillZones = [];
         let killZonesData = [];
         for (let key in killZones) {
@@ -324,6 +368,11 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
                 for (let killZone of savedKillZones) {
                     killZone.setSynced(true, true);
                     killZone.onSaveSuccess(json, true);
+                }
+
+                // A new order runs the lines between other pulls
+                if (json.killzone_paths !== undefined) {
+                    self.manager.getKillZonePathMapObjectGroup()?.refresh(json.killzone_paths);
                 }
             },
             complete: function () {

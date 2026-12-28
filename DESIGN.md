@@ -105,7 +105,7 @@ is informational (gold for Raider.IO staff, red for required/danger).
 
 ### Tertiary
 - **Raider Gold** (#ffbd0a): reserved exclusively for Raider.IO staff attribution.
-- **Chain Cyan** (#00e5ff; #0097a7 in lux; `--theme-chained-pull`): joins a chained pull to the pull before it. It comes on top of the pull's own color, always with a link icon.
+- **Chain Cyan** (#00e5ff; #0097a7 in lux; `--theme-chained-pull`): joins a chained pull to the pull before it. It comes on top of the pull's own color. In the sidebar it always has a link icon; on the map and in thumbnails it is a border around the outlines of both pulls and along the line between them.
 - **Required Red** (#c40000): required-field markers (`--theme-form-required`).
 
 ### Named Rules

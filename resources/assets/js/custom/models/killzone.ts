@@ -8,6 +8,7 @@ import {StateManager} from '../statemanager.ts';
 import {getCenteroid, getFormattedPercentage} from '../util.ts';
 import {Attribute} from './attribute.ts';
 import {Enemy} from './enemy.ts';
+import {compareKillZoneOrder} from './killzoneorder.ts';
 import {MapObject} from './mapobject.ts';
 import type {Spell} from './static/spell.ts';
 import type {Floor} from '../../types/mapping.d.ts';
@@ -681,7 +682,7 @@ export class KillZone extends MapObject {
     _onKillZoneChanged(killZoneChangedEvent: {data: {killzone: KillZone}}): void {
         console.assert(this instanceof KillZone, 'this is not a KillZone', this);
         // Refresh percentages of killzone text should the need arise
-        if (killZoneChangedEvent.data.killzone.index < this.index &&
+        if (compareKillZoneOrder(killZoneChangedEvent.data.killzone, this) < 0 &&
             getState().getMapZoomLevel() >= c.map.killzone.getCurrentFloorPercentageDisplayZoom()) {
             this.bindTooltip();
         }
@@ -858,7 +859,7 @@ export class KillZone extends MapObject {
         let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
         for (let key in killZoneMapObjectGroup.objects) {
             let killZone: KillZone = killZoneMapObjectGroup.objects[key];
-            if (killZone.getIndex() <= this.getIndex()) {
+            if (compareKillZoneOrder(killZone, this) <= 0) {
                 result += killZone.getShroudedEnemyStacks();
             }
         }
@@ -875,7 +876,7 @@ export class KillZone extends MapObject {
         let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
         for (let key in killZoneMapObjectGroup.objects) {
             let killZone: KillZone = killZoneMapObjectGroup.objects[key];
-            if (killZone.getIndex() <= this.getIndex()) {
+            if (compareKillZoneOrder(killZone, this) <= 0) {
                 result += killZone.getEnemyForces();
             }
         }
@@ -1006,6 +1007,7 @@ export class KillZone extends MapObject {
         if (this.chained !== chained) {
             this.chained = chained;
             this._chainedRevision++;
+            this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()?.refreshChainedPulls();
         }
     }
 
@@ -1024,7 +1026,7 @@ export class KillZone extends MapObject {
         let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
         let result: KillZone | null = null;
         for (let killZone of Object.values(killZoneMapObjectGroup.objects) as KillZone[]) {
-            if (killZone.index < this.index && (result === null || killZone.index > result.index)) {
+            if (compareKillZoneOrder(killZone, this) < 0 && (result === null || compareKillZoneOrder(killZone, result) > 0)) {
                 result = killZone;
             }
         }

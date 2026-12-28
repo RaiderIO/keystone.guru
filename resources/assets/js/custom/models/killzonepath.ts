@@ -1,5 +1,6 @@
 import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.ts';
+import {getChainedBorderOptions} from '../killzonevisuals/chainedborder.ts';
 import {Polyline} from './polyline.ts';
 
 L.Draw.KillZonePath = L.Draw.Polyline.extend({
@@ -42,13 +43,53 @@ L.Draw.KillZonePath.prototype._getTooltipText = function () {
 }
 
 export class KillZonePath extends Polyline {
+    declare _chainedBorderLayer: L.Polyline | null;
+
     constructor(map: DungeonMap, layer: L.Polyline | null) {
         super(map, layer, {name: 'killzonepath'});
 
         this.label = 'KillZonePath';
         this.decorator = null;
+        this._chainedBorderLayer = null;
 
         this.setSynced(false);
+    }
+
+    /**
+     * Sets whether this path connects two pulls of a chain, which puts a border along it.
+     */
+    setChained(isChained: boolean): void {
+        if (isChained === (this._chainedBorderLayer !== null)) {
+            return;
+        }
+
+        let layer = this.layer!;
+        if (this._chainedBorderLayer !== null) {
+            layer.off('add remove', this._syncChainedBorder, this);
+            this._chainedBorderLayer.remove();
+            this._chainedBorderLayer = null;
+            return;
+        }
+
+        this._chainedBorderLayer = L.polyline(
+            layer.getLatLngs() as L.LatLng[],
+            getChainedBorderOptions(this.map, layer.options.weight!),
+        );
+        // The path comes and goes with the floor and the visibility of its group
+        layer.on('add remove', this._syncChainedBorder, this);
+        this._syncChainedBorder();
+    }
+
+    /**
+     * @private
+     */
+    _syncChainedBorder(): void {
+        let leafletMap = this.map.leafletMap;
+        if (leafletMap.hasLayer(this.layer!)) {
+            this._chainedBorderLayer!.addTo(leafletMap);
+        } else {
+            this._chainedBorderLayer!.remove();
+        }
     }
 
     _getPolylineColorDefault(): string {
