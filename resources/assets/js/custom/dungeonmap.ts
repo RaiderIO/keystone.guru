@@ -662,8 +662,8 @@ export class DungeonMap extends Signalable {
                 }
 
                 // Create a new pull; all UI will update based on the events fired here.
-                let selectedKillZoneIndex = currentMapState instanceof EditKillZoneEnemySelection ? currentMapState.getMapObject().index : null;
-                let newKillZone = killZoneMapObjectGroup.createNewPull(enemyIds, selectedKillZoneIndex);
+                let selectedKillZone = currentMapState instanceof EditKillZoneEnemySelection ? currentMapState.getMapObject() : null;
+                let newKillZone = killZoneMapObjectGroup.createNewPull(enemyIds, selectedKillZone);
                 if (newKillZone === null) {
                     return;
                 }

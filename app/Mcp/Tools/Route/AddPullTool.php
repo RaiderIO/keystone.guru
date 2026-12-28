@@ -98,7 +98,7 @@ class AddPullTool extends McpTool
             $this->ensureNotPulledYet($dungeonRoute, $enemyIds);
 
             $killZoneData = $this->validateWithFormRequest(APIKillZoneFormRequest::class, $user, array_filter([
-                'color'       => $validated['color'] ?? nextPullColor($dungeonRoute->killZones()->orderByDesc('index')->value('color')),
+                'color'       => $validated['color'] ?? nextPullColor($dungeonRoute->killZones()->reorder('index', 'desc')->orderByDesc('id')->value('color')),
                 'description' => $validated['description'] ?? null,
                 'index'       => (int)$dungeonRoute->killZones()->max('index') + 1,
                 'enemies'     => $enemyIds,

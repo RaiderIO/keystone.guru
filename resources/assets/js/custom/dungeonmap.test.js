@@ -182,6 +182,36 @@ describe('DungeonMap._enemyClicked', () => {
         expect(EditKillZoneEnemySelection.isEnemySelectable).toHaveBeenCalledWith(enemy);
     });
 
+    it('asks for a new pull behind the open pull when an enemy is shift-clicked', () => {
+        const originalSelection = global.EditKillZoneEnemySelection;
+        try {
+            global.EditKillZoneEnemySelection = class {
+                static isEnemySelectable = () => true;
+
+                constructor(map, killZone) {
+                    this.killZone = killZone;
+                }
+
+                getMapObject() {
+                    return this.killZone;
+                }
+            };
+            const openPull = {id: 2, index: 2};
+            const createNewPull = vi.fn(() => null);
+            const map = Object.create(DungeonMap.prototype);
+            map.options = {edit: true};
+            map.mapObjectGroupManager = fakeMapObjectGroupManager((name) => (name === 'killzone' ? {createNewPull} : null));
+            map.mapState = new EditKillZoneEnemySelection(map, openPull);
+            const enemy = {id: 5, getKillZone: () => null, getPackBuddies: () => []};
+
+            map._enemyClicked({context: enemy, data: {clickEvent: {originalEvent: {shiftKey: true, ctrlKey: false}}}});
+
+            expect(createNewPull).toHaveBeenCalledWith([5], openPull);
+        } finally {
+            global.EditKillZoneEnemySelection = originalSelection;
+        }
+    });
+
     it('does nothing in a live session, even with a killzone map object group', () => {
         const originalGetState = global.getState;
         try {
