@@ -60,6 +60,21 @@ final class JsonSchemaValidatorTest extends PublicTestCase
     }
 
     #[Test]
+    public function findMismatch_givenSchemaUsedBefore_doesNotReadItsFileAgain(): void
+    {
+        // Arrange
+        $data = json_decode('{"runs":[]}');
+        JsonSchemaValidator::findMismatch($data, $this->schemaPath);
+        file_put_contents($this->schemaPath, '{"type":"string"}');
+
+        // Act
+        $mismatch = JsonSchemaValidator::findMismatch($data, $this->schemaPath);
+
+        // Assert
+        $this->assertNull($mismatch);
+    }
+
+    #[Test]
     #[DataProvider('findMismatch_givenUnusableSchema_dataProvider')]
     public function findMismatch_givenUnusableSchema_throws(?string $schema): void
     {

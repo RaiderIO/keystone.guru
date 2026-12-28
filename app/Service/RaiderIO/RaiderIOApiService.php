@@ -344,7 +344,8 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         $hasReadableRun   = false;
         $firstRunMismatch = null;
         foreach (['mythic_plus_best_runs', 'mythic_plus_highest_level_runs'] as $list) {
-            foreach ($profile->{$list} ?? [] as $index => $run) {
+            $runs = $profile->{$list} ?? null;
+            foreach (is_array($runs) ? $runs : [] as $index => $run) {
                 $runMismatch = $this->findCharacterRunMismatch($run, sprintf('/%s/%d', $list, $index));
                 if ($runMismatch !== null) {
                     $firstRunMismatch ??= $runMismatch;
@@ -420,7 +421,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
      */
     private function classifyCombatLogSegmentsFailure(stdClass $error, int $httpCode): CombatLogSegmentsUnavailableReason
     {
-        $statusCode = $error->statusCode ?? $httpCode;
+        $statusCode = is_int($error->statusCode ?? null) ? $error->statusCode : $httpCode;
         $message    = $error->message ?? '';
 
         if ($statusCode === Http::UNAUTHORIZED || $statusCode === Http::FORBIDDEN) {

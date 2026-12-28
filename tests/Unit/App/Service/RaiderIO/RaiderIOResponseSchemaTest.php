@@ -132,6 +132,67 @@ final class RaiderIOResponseSchemaTest extends PublicTestCase
     }
 
     #[Test]
+    #[DataProvider('getCharacterTimedRuns_givenHighestRunsOfAnotherType_dataProvider')]
+    public function getCharacterTimedRuns_givenHighestRunsOfAnotherType_returnsTheBestRunsAndScores(string $highestRuns): void
+    {
+        // Arrange
+        $service = $this->makeService(sprintf(
+            '{"class":"Mage","mythic_plus_highest_level_runs":%s,"mythic_plus_best_runs":[{"map_challenge_mode_id":249,"mythic_level":12,"num_keystone_upgrades":1,"completed_at":"2026-09-21T14:13:20.000Z"}],"mythic_plus_scores_by_season":[{"season":"season-mn-1","segments":{"all":{"score":3012,"color":"#ff8000"}}}]}',
+            $highestRuns,
+        ));
+
+        // Act
+        $result = $service->getCharacterTimedRuns($this->makeUserCharacter(), $this->makeSeason(), collect([$this->makeSeason()]));
+
+        // Assert
+        $this->assertNull($result->failure);
+        $this->assertSame([249], $result->runs->map(static fn(CharacterTimedRun $run): int => $run->challengeModeId)->all());
+        $this->assertSame([17], $result->scores->keys()->all());
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function getCharacterTimedRuns_givenHighestRunsOfAnotherType_dataProvider(): array
+    {
+        return [
+            'boolean' => ['false'],
+            'string'  => ['"x"'],
+            'number'  => ['5'],
+            'object'  => ['{}'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('getCharacterTimedRuns_givenOddErrorDocument_dataProvider')]
+    public function getCharacterTimedRuns_givenOddErrorDocument_usesTheMessageOnlyWhenItIsText(string $body, CharacterTimedRunsFailure $expectedFailure, ?string $expectedLoggedMessage): void
+    {
+        // Arrange
+        $service = $this->makeService($body, Http::BAD_REQUEST);
+
+        // Act
+        $result = $service->getCharacterTimedRuns($this->makeUserCharacter(), $this->makeSeason(), collect());
+
+        // Assert
+        $this->assertSame($expectedFailure, $result->failure);
+        $this->assertSame(
+            $expectedLoggedMessage,
+            $this->events->count('getCharacterTimedRunsFailed') === 0 ? null : $this->events->context('getCharacterTimedRunsFailed')['message'],
+        );
+    }
+
+    /**
+     * @return array<string, array{string, CharacterTimedRunsFailure, string|null}>
+     */
+    public static function getCharacterTimedRuns_givenOddErrorDocument_dataProvider(): array
+    {
+        return [
+            'status as text'    => ['{"statusCode":"400","message":"Profile is private"}', CharacterTimedRunsFailure::NotFound, null],
+            'message as number' => ['{"statusCode":400,"message":5}', CharacterTimedRunsFailure::Unusable, ''],
+        ];
+    }
+
+    #[Test]
     #[DataProvider('searchAdvancedRuns_givenMismatch_dataProvider')]
     public function searchAdvancedRuns_givenMismatch_hasNoTotalAndLogsWhereItIs(string $body, ?string $expectedResponse, string $expectedMismatch): void
     {
@@ -217,6 +278,19 @@ final class RaiderIOResponseSchemaTest extends PublicTestCase
     }
 
     #[Test]
+    public function getCombatLogSegmentsForRun_givenErrorWithItsStatusAsText_isNotUploadedYet(): void
+    {
+        // Arrange
+        $service = $this->makeService('{"statusCode":"404","message":"No logged run found for this keystone run"}', Http::NOT_FOUND);
+
+        // Act
+        $result = $service->getCombatLogSegmentsForRun($this->makeSeason(), 1);
+
+        // Assert
+        $this->assertSame(CombatLogSegmentsUnavailableReason::NotUploadedYet, $result->unavailableReason);
+    }
+
+    #[Test]
     public function getCombatLogSegmentsForRun_givenUnknownAndNullFields_returnsTheSegments(): void
     {
         // Arrange
@@ -248,6 +322,7 @@ final class RaiderIOResponseSchemaTest extends PublicTestCase
 
         // Assert
         $this->assertSame('Invalid response from Raider.IO API', $exception?->getMessage());
+        $this->assertNull($exception->getResponse());
         $context = $this->events->context('getHeatmapDataInvalidResponse');
         $this->assertNull($context['response']);
         $this->assertSame($expectedMismatch, $context['mismatch']);
@@ -298,7 +373,7 @@ final class RaiderIOResponseSchemaTest extends PublicTestCase
         ];
     }
 
-    private function makeService(string $body): RaiderIOApiService&Stub
+    private function makeService(string $body, int $httpCode = Http::OK): RaiderIOApiService&Stub
     {
         $service = $this->getStubBuilder(RaiderIOApiService::class)
             ->setConstructorArgs([
@@ -312,7 +387,7 @@ final class RaiderIOResponseSchemaTest extends PublicTestCase
         $service->method('curlGet')->willReturn($body);
         $service->method('curlGetResponse')->willReturn([
             'body'            => $body,
-            'httpCode'        => Http::OK,
+            'httpCode'        => $httpCode,
             'errorNumber'     => CURLE_OK,
             'errorMessage'    => '',
             'durationSeconds' => 0.0,

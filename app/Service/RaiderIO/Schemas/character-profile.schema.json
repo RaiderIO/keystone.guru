@@ -7,6 +7,6 @@
   "properties": {
     "class": { "type": "string" },
     "mythic_plus_best_runs": { "type": "array" },
-    "mythic_plus_highest_level_runs": { "type": ["array", "null"] }
+    "mythic_plus_highest_level_runs": { "description": "Any type: without a list of them, the best runs still count." }
   }
 }
