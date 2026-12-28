@@ -53,6 +53,7 @@ export class MapObject extends Signalable {
         SAVE_COMPLETE: 'save:complete',
         SAVE_ERROR: 'save:error',
         DELETE_SUCCESS: 'delete:success',
+        DELETE_ERROR: 'delete:error',
     });
 
     // Assigned in the constructor, or by _setDefaults()/loadRemoteMapObject() under the attribute's name; callers
@@ -1312,6 +1313,8 @@ export class MapObject extends Signalable {
                 self.setSynced(false);
 
                 (defaultAjaxErrorFn as (...args: unknown[]) => void)(xhr, textStatus, errorThrown);
+
+                self.signal(MapObject.SIGNALS.DELETE_ERROR);
             }
         });
     }

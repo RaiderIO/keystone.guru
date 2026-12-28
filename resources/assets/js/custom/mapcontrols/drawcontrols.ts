@@ -1,6 +1,7 @@
 import {c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.ts';
 import {Hotkeys} from '../hotkeys.ts';
+import {AddKillZoneMapState} from '../mapstate/addkillzonemapstate.ts';
 import {PatherMapState} from '../mapstate/pathermapstate.ts';
 import {MapControl} from './mapcontrol.ts';
 import type {EditToolbar, ToolbarAction} from 'leaflet';
@@ -123,6 +124,11 @@ export class DrawControls extends MapControl {
                 $brushlineButton.removeClass('leaflet-draw-toolbar-button-enabled');
             }
             $brushlineButton.attr('aria-pressed', enabled ? 'true' : 'false');
+
+            // The state started the tool, and without the state there is no pull to give the kill area to
+            if (toggleEvent.data.previousMapState instanceof AddKillZoneMapState) {
+                self._mapControl?._toolbars.draw._modes.killzone?.handler.disable();
+            }
         });
 
         this.map.register(DungeonMap.SIGNALS.MAP_PATHERTOGGLED, this, function (toggleEvent) {
