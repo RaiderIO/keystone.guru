@@ -18,12 +18,14 @@ use App\Service\RaiderIO\Dtos\CombatLogSegmentsResult;
 use App\Service\RaiderIO\Dtos\HeatmapDataFilter;
 use App\Service\RaiderIO\Dtos\HeatmapDataResponse\HeatmapDataResponse;
 use App\Service\RaiderIO\Dtos\RaiderIOHeatmapGridResponse;
+use App\Service\RaiderIO\Dtos\RaiderIOResponse;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRun;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsFilter;
 use App\Service\RaiderIO\Dtos\SearchAdvancedRunsResponse;
 use App\Service\RaiderIO\Enums\CharacterTimedRunsFailure;
 use App\Service\RaiderIO\Enums\CombatLogSegmentsUnavailableReason;
 use App\Service\RaiderIO\Enums\RaiderIOFaction;
+use App\Service\RaiderIO\Enums\RaiderIOResponseSchema;
 use App\Service\RaiderIO\Exceptions\InvalidApiResponseException;
 use App\Service\RaiderIO\Logging\RaiderIOApiServiceLoggingInterface;
 use App\Service\Season\SeasonServiceInterface;
@@ -31,6 +33,7 @@ use App\Service\Traits\Curl;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use RuntimeException;
+use stdClass;
 use Str;
 use Teapot\StatusCode\Http;
 use Teapot\StatusCode\RFC\RFC6585;
@@ -167,24 +170,21 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         try {
             $this->log->searchAdvancedRunsStart(url: $url);
 
-            $response = '';
-
             try {
                 // Cloudflare occasionally answers with a 504 gateway-timeout HTML page instead of
                 // JSON - transient and gone on the next attempt, so retry a few times with backoff
                 // before treating it as a real failure.
-                $json = retry(3, function () use ($url, &$response) {
-                    $response = $this->curlGet($url);
-                    $json     = json_decode($response, true);
+                $json = retry(3, function () use ($url): array {
+                    $response = RaiderIOResponse::fromBody($this->curlGet($url), RaiderIOResponseSchema::SearchAdvanced);
 
-                    if (!is_array($json) || !isset($json['matches']) || !is_array($json['matches'])) {
-                        throw new InvalidApiResponseException('Invalid response from Raider.IO API', $url, $response);
+                    if ($response->mismatch !== null) {
+                        throw new InvalidApiResponseException('Invalid response from Raider.IO API', $url, $response->getErrorBody(), $response->mismatch);
                     }
 
-                    return $json;
+                    return $response->toArray();
                 }, static fn(int $attempt) => $attempt * 500);
-            } catch (InvalidApiResponseException) {
-                $this->log->searchAdvancedRunsInvalidResponse(url: $url, response: $response);
+            } catch (InvalidApiResponseException $exception) {
+                $this->log->searchAdvancedRunsInvalidResponse(url: $url, response: $exception->getResponse(), mismatch: $exception->getMismatch());
 
                 // A null total is what tells a caller this was an error rather than a genuinely empty
                 // result set - a valid response always carries one. combatlog:pollruns counts it from
@@ -201,13 +201,10 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
             }
 
             // An empty result set returns a scalar `"total": 0` instead of `{"value": n}`
-            $total = match (true) {
-                isset($json['total']['value'])     => (int)$json['total']['value'],
-                is_numeric($json['total'] ?? null) => (int)$json['total'],
-                default                            => null,
-            };
+            $total = $json['total'] ?? null;
+            $total = is_array($total) ? $total['value'] ?? null : $total;
 
-            return new SearchAdvancedRunsResponse($runs, $total);
+            return new SearchAdvancedRunsResponse($runs, $total === null ? null : (int)$total);
         } finally {
             $this->log->searchAdvancedRunsEnd(count: count($runs ?? []));
         }
@@ -236,22 +233,24 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
                 ));
             }
 
-            $response = $curlResponse['body'];
+            $body     = $curlResponse['body'];
             $httpCode = $curlResponse['httpCode'];
-            $json     = json_decode($response, true);
+            $response = RaiderIOResponse::fromBody($body, RaiderIOResponseSchema::CombatLogSegments);
 
-            if (!is_array($json) || !isset($json['sourceUserId'], $json['segments']) || !is_array($json['segments'])) {
-                $reason      = $this->classifyCombatLogSegmentsFailure($json, $httpCode);
+            if ($response->mismatch !== null) {
+                $reason      = $this->classifyCombatLogSegmentsFailure($this->readErrorDocument($body), $httpCode);
                 $scrubbedUrl = SensitiveDataRedactor::scrubString($url);
 
                 match ($reason) {
-                    CombatLogSegmentsUnavailableReason::NotUploadedYet => $this->log->getCombatLogSegmentsForRunNotYetAvailable(runId: $runId, url: $scrubbedUrl, httpCode: $httpCode, response: $response),
-                    CombatLogSegmentsUnavailableReason::AccessDenied   => $this->log->getCombatLogSegmentsForRunAccessDenied(runId: $runId, url: $scrubbedUrl, httpCode: $httpCode, response: $response),
-                    default                                            => $this->log->getCombatLogSegmentsForRunInvalidResponse(runId: $runId, url: $scrubbedUrl, httpCode: $httpCode, curlErrorNumber: $curlResponse['errorNumber'], response: $response),
+                    CombatLogSegmentsUnavailableReason::NotUploadedYet => $this->log->getCombatLogSegmentsForRunNotYetAvailable(runId: $runId, url: $scrubbedUrl, httpCode: $httpCode, response: $body),
+                    CombatLogSegmentsUnavailableReason::AccessDenied   => $this->log->getCombatLogSegmentsForRunAccessDenied(runId: $runId, url: $scrubbedUrl, httpCode: $httpCode, response: $body),
+                    default                                            => $this->log->getCombatLogSegmentsForRunInvalidResponse(runId: $runId, url: $scrubbedUrl, httpCode: $httpCode, curlErrorNumber: $curlResponse['errorNumber'], response: $response->getErrorBody(), mismatch: $response->mismatch),
                 };
 
                 return CombatLogSegmentsResult::unavailable($reason);
             }
+
+            $json = $response->toArray();
 
             if ($json['segments'] === []) {
                 $this->log->getCombatLogSegmentsForRunEmptySegments(runId: $runId, sourceUserId: (int)$json['sourceUserId']);
@@ -301,11 +300,11 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
         ]);
 
         $httpCode = $curlResponse['httpCode'];
-        $json     = json_decode((string)$curlResponse['body'], true);
-        $message  = is_array($json) && is_string($json['message'] ?? null) ? $json['message'] : '';
+        $body     = (string)$curlResponse['body'];
+        $message  = $this->readErrorDocument($body)->message ?? '';
 
         if ($httpCode === Http::OK && $curlResponse['errorNumber'] === CURLE_OK) {
-            $result = $this->parseCharacterTimedRuns($json, $scoreSeasonIds);
+            $result = $this->parseCharacterTimedRuns($body, $scoreSeasonIds);
         } elseif (Str::contains($message, self::CHARACTER_NOT_FOUND_MESSAGES)) {
             return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::NotFound);
         } else {
@@ -322,6 +321,7 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
                 httpCode: $httpCode,
                 curlErrorNumber: $curlResponse['errorNumber'],
                 message: $message,
+                mismatch: $result->mismatch,
             );
         }
 
@@ -331,73 +331,72 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
     /**
      * @param array<string, int> $scoreSeasonIds By season slug
      */
-    private function parseCharacterTimedRuns(mixed $json, array $scoreSeasonIds): CharacterTimedRunsResult
+    private function parseCharacterTimedRuns(string $body, array $scoreSeasonIds): CharacterTimedRunsResult
     {
-        $scores = $scoreSeasonIds === [] ? collect() : $this->parseCharacterScores($json['mythic_plus_scores_by_season'] ?? null, $scoreSeasonIds);
-
-        if ($scores === null
-            || !is_array($json)
-            || !is_string($json['class'] ?? null)
-            || !is_array($json['mythic_plus_best_runs'] ?? null)) {
-            return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::Unusable);
+        $response = RaiderIOResponse::fromBody($body, RaiderIOResponseSchema::CharacterProfile);
+        $profile  = $response->document;
+        $mismatch = $response->mismatch ?? ($scoreSeasonIds === [] ? null : RaiderIOResponseSchema::CharacterProfileScores->findMismatch($profile));
+        if ($mismatch !== null) {
+            return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::Unusable, $mismatch);
         }
 
-        $bestRuns     = array_values($json['mythic_plus_best_runs']);
-        $highestRuns  = $json['mythic_plus_highest_level_runs'] ?? null;
-        $runs         = [...$bestRuns, ...(is_array($highestRuns) ? array_values($highestRuns) : [])];
-        $readableRuns = array_filter($runs, static fn(mixed $run): bool => is_array($run)
-            && is_int($run['map_challenge_mode_id'] ?? null)
-            && is_int($run['mythic_level'] ?? null)
-            && is_int($run['num_keystone_upgrades'] ?? null)
-            && is_string($run['completed_at'] ?? null)
-            && strtotime($run['completed_at']) !== false);
+        $timedRuns        = collect();
+        $hasReadableRun   = false;
+        $firstRunMismatch = null;
+        foreach (['mythic_plus_best_runs', 'mythic_plus_highest_level_runs'] as $list) {
+            foreach ($profile->{$list} ?? [] as $index => $run) {
+                $runMismatch = $this->findCharacterRunMismatch($run, sprintf('/%s/%d', $list, $index));
+                if ($runMismatch !== null) {
+                    $firstRunMismatch ??= $runMismatch;
 
-        if ($runs !== [] && $readableRuns === []) {
-            return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::Unusable);
+                    continue;
+                }
+
+                $hasReadableRun = true;
+                // 0 upgrades is a run over time
+                if ($run->num_keystone_upgrades > 0) {
+                    $timedRuns->push(new CharacterTimedRun(
+                        challengeModeId:     (int)$run->map_challenge_mode_id,
+                        keyLevel:            (int)$run->mythic_level,
+                        completedAt:         Carbon::parse($run->completed_at),
+                        isOfRequestedSeason: $list === 'mythic_plus_best_runs',
+                    ));
+                }
+            }
+        }
+
+        if ($firstRunMismatch !== null && !$hasReadableRun) {
+            return CharacterTimedRunsResult::failed(CharacterTimedRunsFailure::Unusable, $firstRunMismatch);
         }
 
         return CharacterTimedRunsResult::answered(
-            Str::slug($json['class']),
-            collect($readableRuns)
-                // 0 upgrades is a run over time
-                ->filter(static fn(array $run): bool => $run['num_keystone_upgrades'] > 0)
-                ->map(static fn(array $run, int $index): CharacterTimedRun => new CharacterTimedRun(
-                    challengeModeId:     $run['map_challenge_mode_id'],
-                    keyLevel:            $run['mythic_level'],
-                    completedAt:         Carbon::parse($run['completed_at']),
-                    isOfRequestedSeason: $index < count($bestRuns),
-                ))
-                ->values(),
-            $scores,
+            Str::slug($profile->class),
+            $timedRuns,
+            $scoreSeasonIds === [] ? collect() : $this->mapCharacterScores($profile->mythic_plus_scores_by_season, $scoreSeasonIds),
         );
     }
 
-    /**
-     * @param  array<string, int>                   $scoreSeasonIds By season slug
-     * @return Collection<int, CharacterScore>|null By season id. Null when the answer is not what we know.
-     */
-    private function parseCharacterScores(mixed $seasonScores, array $scoreSeasonIds): ?Collection
+    private function findCharacterRunMismatch(mixed $run, string $path): ?string
     {
-        if (!is_array($seasonScores)) {
-            return null;
-        }
+        return RaiderIOResponseSchema::CharacterProfileRun->findMismatch($run, $path)
+            ?? (strtotime($run->completed_at) === false ? sprintf('at %s/completed_at: not a time', $path) : null);
+    }
 
+    /**
+     * @param  list<stdClass>                  $seasonScores
+     * @param  array<string, int>              $scoreSeasonIds By season slug
+     * @return Collection<int, CharacterScore> By season id
+     */
+    private function mapCharacterScores(array $seasonScores, array $scoreSeasonIds): Collection
+    {
         $scores = collect();
         // Leaves out a season that Raider.IO has not started
         foreach ($seasonScores as $seasonScore) {
-            $slug  = $seasonScore['season'] ?? null;
-            $score = $seasonScore['segments']['all']['score'] ?? null;
-            $color = $seasonScore['segments']['all']['color'] ?? null;
-            if (!is_string($slug)
-                || !(is_int($score) || is_float($score))
-                || !is_string($color)
-                || preg_match('/^#[0-9a-f]{6}$/iD', $color) !== 1) {
-                return null;
-            }
+            $overall = $seasonScore->segments->all;
 
             // A character without a score has a zero
-            if (isset($scoreSeasonIds[$slug]) && $score > 0) {
-                $scores->put($scoreSeasonIds[$slug], new CharacterScore((float)$score, strtolower($color)));
+            if (isset($scoreSeasonIds[$seasonScore->season]) && $overall->score > 0) {
+                $scores->put($scoreSeasonIds[$seasonScore->season], new CharacterScore((float)$overall->score, strtolower($overall->color)));
             }
         }
 
@@ -405,14 +404,24 @@ class RaiderIOApiService implements RaiderIOApiServiceInterface
     }
 
     /**
+     * @return stdClass Empty when the body is not an error document that we know
+     */
+    private function readErrorDocument(string $body): stdClass
+    {
+        $error = RaiderIOResponse::fromBody($body, RaiderIOResponseSchema::Error);
+
+        return $error->mismatch === null ? $error->document : new stdClass();
+    }
+
+    /**
      * The upstream API is hapi-style: an error answers with {"statusCode", "error", "message"}. Its 404s are
      * told apart by message, since hapi's own route-not-found (wrong path, unrecognized season) carries the
      * same status code but is a broken integration rather than a run that has not been uploaded yet.
      */
-    private function classifyCombatLogSegmentsFailure(mixed $json, int $httpCode): CombatLogSegmentsUnavailableReason
+    private function classifyCombatLogSegmentsFailure(stdClass $error, int $httpCode): CombatLogSegmentsUnavailableReason
     {
-        $statusCode = is_array($json) && is_int($json['statusCode'] ?? null) ? $json['statusCode'] : $httpCode;
-        $message    = is_array($json) ? (string)($json['message'] ?? '') : '';
+        $statusCode = $error->statusCode ?? $httpCode;
+        $message    = $error->message ?? '';
 
         if ($statusCode === Http::UNAUTHORIZED || $statusCode === Http::FORBIDDEN) {
             return CombatLogSegmentsUnavailableReason::AccessDenied;

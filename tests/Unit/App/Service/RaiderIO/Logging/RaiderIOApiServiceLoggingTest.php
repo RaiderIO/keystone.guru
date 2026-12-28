@@ -68,7 +68,7 @@ final class RaiderIOApiServiceLoggingTest extends PublicTestCase
         $log = app(RaiderIOApiServiceLoggingInterface::class);
 
         // Act
-        $log->getCombatLogSegmentsForRunInvalidResponse(runId: 37830910, url: 'https://raider.io/segments', httpCode: 502, curlErrorNumber: 0, response: 'not json');
+        $log->getCombatLogSegmentsForRunInvalidResponse(runId: 37830910, url: 'https://raider.io/segments', httpCode: 502, curlErrorNumber: 0, response: 'not json', mismatch: 'not JSON');
     }
 
     /**
@@ -87,6 +87,6 @@ final class RaiderIOApiServiceLoggingTest extends PublicTestCase
         $log = app(RaiderIOApiServiceLoggingInterface::class);
 
         // Act
-        $log->searchAdvancedRunsInvalidResponse(url: 'https://raider.io/api/search-advanced', response: '<html>502 Bad gateway</html>');
+        $log->searchAdvancedRunsInvalidResponse(url: 'https://raider.io/api/search-advanced', response: '<html>502 Bad gateway</html>', mismatch: 'not JSON');
     }
 }

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Combat log segments of a run",
+  "type": "object",
+  "required": ["sourceUserId", "segments"],
+  "properties": {
+    "sourceUserId": { "type": ["integer", "string"], "pattern": "^[0-9]+$" },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "downloadUrl"],
+        "properties": {
+          "id": { "type": ["integer", "string", "null"], "pattern": "^[0-9]+$" },
+          "type": { "type": ["string", "null"] },
+          "downloadUrl": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

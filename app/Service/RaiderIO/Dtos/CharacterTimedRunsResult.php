@@ -14,12 +14,14 @@ readonly class CharacterTimedRunsResult
     /**
      * @param Collection<int, CharacterTimedRun> $runs
      * @param Collection<int, CharacterScore>    $scores
+     * @param string|null                        $mismatch Where the answer is not what we know, when that is the failure
      */
     private function __construct(
         public ?string                    $classSlug,
         public Collection                 $runs,
         public Collection                 $scores,
         public ?CharacterTimedRunsFailure $failure,
+        public ?string                    $mismatch = null,
     ) {
     }
 
@@ -33,8 +35,8 @@ readonly class CharacterTimedRunsResult
         return new self($classSlug, $runs, $scores, null);
     }
 
-    public static function failed(CharacterTimedRunsFailure $failure): self
+    public static function failed(CharacterTimedRunsFailure $failure, ?string $mismatch = null): self
     {
-        return new self(null, collect(), collect(), $failure);
+        return new self(null, collect(), collect(), $failure, $mismatch);
     }
 }

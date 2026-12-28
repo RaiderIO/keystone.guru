@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Heatmap grid",
+  "description": "A floor has either a list of x, y and count in turn, or a count by \"x,y\". Its cells are not validated: a large grid has tens of thousands.",
+  "type": "object",
+  "required": ["gridsByFloor", "numRuns", "maxSamplesInGrid"],
+  "properties": {
+    "gridsByFloor": {
+      "description": "By floor id. An empty one may be a list.",
+      "type": ["object", "array"],
+      "additionalProperties": { "type": ["object", "array"] }
+    },
+    "numRuns": { "type": "integer" },
+    "maxSamplesInGrid": { "type": "integer" }
+  }
+}

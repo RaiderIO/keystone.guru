@@ -8,19 +8,19 @@ use Monolog\Level;
 
 /**
  * @method void getHeatmapDataStart(string $url)
- * @method void getHeatmapDataInvalidResponse(string $dungeonName, string $url, string $response)
+ * @method void getHeatmapDataInvalidResponse(string $dungeonName, string $url, ?string $response, ?string $mismatch)
  * @method void getHeatmapDataRequestFailed(string $url, string $message)
  * @method void getHeatmapDataEnd()
  * @method void searchAdvancedRunsStart(string $url)
- * @method void searchAdvancedRunsInvalidResponse(string $url, string $response)
+ * @method void searchAdvancedRunsInvalidResponse(string $url, ?string $response, ?string $mismatch)
  * @method void searchAdvancedRunsEnd(int $count)
  * @method void getCombatLogSegmentsForRunStart(int $runId)
- * @method void getCombatLogSegmentsForRunInvalidResponse(int $runId, string $url, int $httpCode, int $curlErrorNumber, string $response)
+ * @method void getCombatLogSegmentsForRunInvalidResponse(int $runId, string $url, int $httpCode, int $curlErrorNumber, ?string $response, ?string $mismatch)
  * @method void getCombatLogSegmentsForRunAccessDenied(int $runId, string $url, int $httpCode, string $response)
  * @method void getCombatLogSegmentsForRunEmptySegments(int $runId, int $sourceUserId)
  * @method void getCombatLogSegmentsForRunNotYetAvailable(int $runId, string $url, int $httpCode, string $response)
  * @method void getCombatLogSegmentsForRunEnd(int $runId)
- * @method void getCharacterTimedRunsFailed(int $userCharacterId, string $failure, int $httpCode, int $curlErrorNumber, string $message)
+ * @method void getCharacterTimedRunsFailed(int $userCharacterId, string $failure, int $httpCode, int $curlErrorNumber, string $message, ?string $mismatch)
  */
 #[LogEvent('getHeatmapDataStart')]
 // Debug only: invalid responses flood the logs, and the caller throws right after.
