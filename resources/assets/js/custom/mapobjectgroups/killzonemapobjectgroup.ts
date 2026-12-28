@@ -1,6 +1,7 @@
 import {pickHexFromHandlers} from '../colorutil.ts';
 import {MAP_OBJECT_GROUP_KILLZONE, c} from '../constants.ts';
 import {ChainedPulls} from '../killzonevisuals/chainedpulls.ts';
+import {compareKillZoneOrder} from '../models/killzoneorder.ts';
 import {MapObjectGroup} from './mapobjectgroup.ts';
 import type {SignalEvent} from '../signalable.ts';
 import type {EchoMessageUser, RemoteMapObject} from './mapobjectgroup.ts';
@@ -97,7 +98,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
 
         let toSave: KillZone[] = [];
 
-        let sortedObjects = _.sortBy(_.values(this.objects), 'index');
+        let sortedObjects = (Object.values(this.objects) as KillZone[]).sort(compareKillZoneOrder);
         for (let i = 0; i < sortedObjects.length; i++) {
             let obj: KillZone = sortedObjects[i];
 

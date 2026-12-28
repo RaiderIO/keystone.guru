@@ -123,6 +123,20 @@ describe('CommonMapsKillZonesSidebar hotkeys', () => {
             expect(previous.index).toBe(1);
         });
 
+        test('_getAdjacentKillZone_givenPullsWithTheSameIndex_visitsEachInTheOrderOfTheirIds', () => {
+            // Arrange
+            killZones.forEach((killZone) => (killZone.index = 1));
+            const middle = killZones[2];
+
+            // Act
+            const next     = sidebar._getAdjacentKillZone(middle, 1);
+            const previous = sidebar._getAdjacentKillZone(middle, -1);
+
+            // Assert
+            expect(next?.id).toBe(12);
+            expect(previous?.id).toBe(10);
+        });
+
         test('_getAdjacentKillZone_givenNoPulls_returnsNull', () => {
             // Arrange
             killZones.length = 0;
