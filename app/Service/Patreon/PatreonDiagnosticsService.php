@@ -45,12 +45,11 @@ class PatreonDiagnosticsService implements PatreonDiagnosticsServiceInterface
 
     public function getCampaignDiagnostics(): ?PatreonCampaignDiagnostics
     {
-        $campaignBenefits = $this->patreonService->loadCampaignBenefits();
-        $campaignTiers    = $this->patreonService->loadCampaignTiers();
-
-        if ($campaignBenefits === null || $campaignTiers === null) {
+        $campaign = $this->loadBenefitsAndTiers();
+        if ($campaign === null) {
             return null;
         }
+        [$campaignBenefits, $campaignTiers] = $campaign;
 
         $benefitTitlesById = [];
         foreach ($campaignBenefits as $campaignBenefit) {
@@ -94,12 +93,11 @@ class PatreonDiagnosticsService implements PatreonDiagnosticsServiceInterface
 
     public function getSyncDryRun(): ?PatreonSyncDryRun
     {
-        $campaignBenefits = $this->patreonService->loadCampaignBenefits();
-        $campaignTiers    = $this->patreonService->loadCampaignTiers();
-
-        if ($campaignBenefits === null || $campaignTiers === null) {
+        $campaign = $this->loadBenefitsAndTiers();
+        if ($campaign === null) {
             return null;
         }
+        [$campaignBenefits, $campaignTiers] = $campaign;
 
         // Every member a truncated fetch missed would report as one about to lose their benefits
         $campaignMembers = $this->patreonService->loadCampaignMembers();
@@ -162,13 +160,14 @@ class PatreonDiagnosticsService implements PatreonDiagnosticsServiceInterface
         /** @var array<int, string> $lowercasedMemberEmails */
         $lowercasedMemberEmails = [];
 
-        $campaignBenefits = $this->patreonService->loadCampaignBenefits();
-        $campaignTiers    = $this->patreonService->loadCampaignTiers();
-        $campaignMembers  = $this->patreonService->loadCampaignMembers();
+        $campaign        = $this->loadBenefitsAndTiers();
+        $campaignMembers = $campaign === null ? null : $this->patreonService->loadCampaignMembers();
 
         // A truncated member list is not searched: not finding the member in it would wrongly read as
         // "the campaign no longer lists this patron"
-        if ($campaignBenefits !== null && $campaignTiers !== null && $campaignMembers !== null && !$campaignMembers->truncated) {
+        if ($campaign !== null && $campaignMembers !== null && !$campaignMembers->truncated) {
+            [$campaignBenefits, $campaignTiers] = $campaign;
+
             foreach ($campaignMembers->members as $campaignMember) {
                 $memberEmail = $campaignMember['attributes']['email'] ?? null;
                 if (!is_string($memberEmail) || $memberEmail === '') {
@@ -222,12 +221,11 @@ class PatreonDiagnosticsService implements PatreonDiagnosticsServiceInterface
      */
     public function getBenefitReconciliation(): ?PatreonBenefitReconciliation
     {
-        $campaignBenefits = $this->patreonService->loadCampaignBenefits();
-        $campaignTiers    = $this->patreonService->loadCampaignTiers();
-
-        if ($campaignBenefits === null || $campaignTiers === null) {
+        $campaign = $this->loadBenefitsAndTiers();
+        if ($campaign === null) {
             return null;
         }
+        [$campaignBenefits, $campaignTiers] = $campaign;
 
         // A partial member list makes every member it does not contain look like an account the campaign
         // no longer matches - which is the exact thing this report is looking for, so a truncated fetch
@@ -375,6 +373,23 @@ class PatreonDiagnosticsService implements PatreonDiagnosticsServiceInterface
             unmatchedHolders: $unmatchedHolders,
             blockedHolders: $blockedHolders,
         );
+    }
+
+    /**
+     * Stops at the first load that fails: every further one can wait for the whole timeout again.
+     *
+     * @return array{array<int, array<string, mixed>>, array<int, array<string, mixed>>}|null
+     */
+    private function loadBenefitsAndTiers(): ?array
+    {
+        $campaignBenefits = $this->patreonService->loadCampaignBenefits();
+        if ($campaignBenefits === null) {
+            return null;
+        }
+
+        $campaignTiers = $this->patreonService->loadCampaignTiers();
+
+        return $campaignTiers === null ? null : [$campaignBenefits, $campaignTiers];
     }
 
     /**
