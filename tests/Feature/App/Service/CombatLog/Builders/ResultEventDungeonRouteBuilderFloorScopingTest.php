@@ -5,12 +5,7 @@ namespace Tests\Feature\App\Service\CombatLog\Builders;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
-use App\Repositories\Interfaces\EnemyRepositoryInterface;
-use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
-use App\Repositories\Stub\DungeonRoute\DungeonRouteRepository;
-use App\Repositories\Stub\KillZone\KillZoneEnemyRepository;
-use App\Repositories\Stub\KillZone\KillZoneRepository;
-use App\Repositories\Stub\KillZone\KillZoneSpellRepository;
+use App\Service\CombatLog\Builders\Repositories\RouteRepositoryFactory;
 use App\Service\CombatLog\Builders\ResultEventDungeonRouteBuilder;
 use App\Service\CombatLog\ResultEvents\BaseResultEvent;
 use App\Service\CombatLog\ResultEvents\MapChange;
@@ -107,12 +102,8 @@ final class ResultEventDungeonRouteBuilderFloorScopingTest extends PublicTestCas
 
         return new class(
             app(CoordinatesServiceInterface::class),
-            new DungeonRouteRepository(),
-            new KillZoneRepository(),
-            new KillZoneEnemyRepository(),
-            new KillZoneSpellRepository(),
-            app(EnemyRepositoryInterface::class),
-            app(NpcRepositoryInterface::class),
+            app(RouteRepositoryFactory::class)->stubWriters(),
+            app(RouteRepositoryFactory::class)->databaseReadCatalog(),
             $dungeonRoute,
             $resultEvents,
         ) extends ResultEventDungeonRouteBuilder {

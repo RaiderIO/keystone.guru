@@ -8,17 +8,8 @@ use App\Logic\SimulationCraft\RaidEventPull;
 use App\Logic\SimulationCraft\RaidEventsCollection;
 use App\Logic\Utils\Statistics;
 use App\Models\SimulationCraft\SimulationCraftRaidEventsOptions;
-use App\Repositories\Interfaces\DungeonRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
-use App\Repositories\Interfaces\EnemyRepositoryInterface;
-use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneEnemyRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneSpellRepositoryInterface;
-use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
-use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\CombatLog\Builders\CombatLogRouteDungeonRouteBuilder;
+use App\Service\CombatLog\Builders\Repositories\RouteRepositoryFactory;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
@@ -33,20 +24,11 @@ use Illuminate\Support\Facades\DB;
 readonly class TravelDelayCalibrationService implements TravelDelayCalibrationServiceInterface
 {
     public function __construct(
-        private CoordinatesServiceInterface               $coordinatesService,
-        private KillZonePathServiceInterface              $killZonePathService,
-        private SeasonServiceInterface                    $seasonService,
-        private SeasonAffixGroupServiceInterface          $seasonAffixGroupService,
-        private DungeonRouteRepositoryInterface           $dungeonRouteRepository,
-        private DungeonRouteAffixGroupRepositoryInterface $dungeonRouteAffixGroupRepository,
-        private KillZoneRepositoryInterface               $killZoneRepository,
-        private KillZoneEnemyRepositoryInterface          $killZoneEnemyRepository,
-        private KillZoneSpellRepositoryInterface          $killZoneSpellRepository,
-        private EnemyRepositoryInterface                  $enemyRepository,
-        private NpcRepositoryInterface                    $npcRepository,
-        private SpellRepositoryInterface                  $spellRepository,
-        private FloorRepositoryInterface                  $floorRepository,
-        private DungeonRepositoryInterface                $dungeonRepository,
+        private CoordinatesServiceInterface      $coordinatesService,
+        private KillZonePathServiceInterface     $killZonePathService,
+        private SeasonServiceInterface           $seasonService,
+        private SeasonAffixGroupServiceInterface $seasonAffixGroupService,
+        private RouteRepositoryFactory           $routeRepositoryFactory,
     ) {
     }
 
@@ -68,16 +50,8 @@ readonly class TravelDelayCalibrationService implements TravelDelayCalibrationSe
                 $this->seasonService,
                 $this->seasonAffixGroupService,
                 $this->coordinatesService,
-                $this->dungeonRouteRepository,
-                $this->dungeonRouteAffixGroupRepository,
-                $this->killZoneRepository,
-                $this->killZoneEnemyRepository,
-                $this->killZoneSpellRepository,
-                $this->enemyRepository,
-                $this->npcRepository,
-                $this->spellRepository,
-                $this->floorRepository,
-                $this->dungeonRepository,
+                $this->routeRepositoryFactory->databaseWriters(),
+                $this->routeRepositoryFactory->databaseReadCatalog(),
                 $combatLogRoute,
                 -1,
             );

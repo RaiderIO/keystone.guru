@@ -10,15 +10,9 @@ use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionCombatLogBatch;
 use App\Models\LiveSession\LiveSessionCombatLogBuffer;
 use App\Models\Mapping\MappingVersion;
-use App\Repositories\Interfaces\EnemyRepositoryInterface;
-use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
 use App\Repositories\Interfaces\LiveSession\LiveSessionCombatLogBatchRepositoryInterface;
 use App\Repositories\Interfaces\LiveSession\LiveSessionCombatLogBufferRepositoryInterface;
-use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
-use App\Repositories\Stub\DungeonRoute\DungeonRouteRepository as DungeonRouteRepositoryStub;
-use App\Repositories\Stub\KillZone\KillZoneEnemyRepository as KillZoneEnemyRepositoryStub;
-use App\Repositories\Stub\KillZone\KillZoneRepository as KillZoneRepositoryStub;
-use App\Repositories\Stub\KillZone\KillZoneSpellRepository as KillZoneSpellRepositoryStub;
+use App\Service\CombatLog\Builders\Repositories\RouteRepositoryFactory;
 use App\Service\CombatLog\Builders\ResultEventDungeonRouteBuilder;
 use App\Service\CombatLog\CombatLogServiceInterface;
 use App\Service\CombatLog\Filters\BaseCombatLogFilter;
@@ -56,9 +50,7 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
 
     public function __construct(
         private readonly CombatLogServiceInterface                          $combatLogService,
-        private readonly NpcRepositoryInterface                             $npcRepository,
-        private readonly EnemyRepositoryInterface                           $enemyRepository,
-        private readonly FloorRepositoryInterface                           $floorRepository,
+        private readonly RouteRepositoryFactory                             $routeRepositoryFactory,
         private readonly LiveSessionCombatLogBatchRepositoryInterface       $liveSessionCombatLogBatchRepository,
         private readonly LiveSessionCombatLogBufferRepositoryInterface      $liveSessionCombatLogBufferRepository,
         private readonly CoordinatesServiceInterface                        $coordinatesService,
@@ -116,7 +108,7 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
 
                 $mappingVersion = $liveSession->dungeonRoute->getMappingVersionOrFail();
 
-                $validNpcIds                 = $this->npcRepository->getInUseNpcIds($mappingVersion);
+                $validNpcIds                 = $this->routeRepositoryFactory->databaseReadCatalog()->npcRepository->getInUseNpcIds($mappingVersion);
                 $combatLogDungeonRouteFilter = new CombatLogDungeonRouteFilter();
                 $combatLogDungeonRouteFilter->setValidNpcIds($validNpcIds);
                 $bufferFilters = $this->makeBufferFilters();
@@ -469,7 +461,7 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
             $floor = $dungeonFloors->get($uiMapId);
             if ($floor === null) {
                 if (!array_key_exists($uiMapId, $aliasedFloorsByUiMapId)) {
-                    $aliasedFloorsByUiMapId[$uiMapId] = $this->floorRepository->findByUiMapId($uiMapId, $mappingVersion->dungeon_id);
+                    $aliasedFloorsByUiMapId[$uiMapId] = $this->routeRepositoryFactory->databaseReadCatalog()->floorRepository->findByUiMapId($uiMapId, $mappingVersion->dungeon_id);
                 }
 
                 $floor = $aliasedFloorsByUiMapId[$uiMapId] ?? $defaultFloor;
@@ -567,10 +559,10 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
      */
     private function createDungeonRouteBuilder(MappingVersion $mappingVersion, Collection $resultEvents): ResultEventDungeonRouteBuilder
     {
-        $dungeonRouteRepository = new DungeonRouteRepositoryStub();
+        $writers = $this->routeRepositoryFactory->stubWriters();
 
         /** @var DungeonRoute $dungeonRoute */
-        $dungeonRoute = $dungeonRouteRepository->create([
+        $dungeonRoute = $writers->dungeonRouteRepository->create([
             'dungeon_id'         => $mappingVersion->dungeon_id,
             'mapping_version_id' => $mappingVersion->id,
         ]);
@@ -580,12 +572,8 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
 
         return new ResultEventDungeonRouteBuilder(
             $this->coordinatesService,
-            $dungeonRouteRepository,
-            new KillZoneRepositoryStub(),
-            new KillZoneEnemyRepositoryStub(),
-            new KillZoneSpellRepositoryStub(),
-            $this->enemyRepository,
-            $this->npcRepository,
+            $writers,
+            $this->routeRepositoryFactory->databaseReadCatalog(),
             $dungeonRoute,
             $resultEvents,
         );

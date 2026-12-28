@@ -12,17 +12,9 @@ use App\Models\Enemy;
 use App\Models\Floor\Floor;
 use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
-use App\Repositories\Interfaces\DungeonRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
-use App\Repositories\Interfaces\EnemyRepositoryInterface;
-use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneEnemyRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneSpellRepositoryInterface;
-use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
-use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\CombatLog\Builders\Logging\CombatLogRouteDungeonRouteBuilderLoggingInterface;
+use App\Service\CombatLog\Builders\Repositories\RouteReadCatalog;
+use App\Service\CombatLog\Builders\Repositories\RouteWriterSet;
 use App\Service\CombatLog\Dtos\PullTiming;
 use App\Service\CombatLog\Exceptions\DungeonNotSupportedException;
 use App\Service\CombatLog\Models\ActivePull\ActivePull;
@@ -79,16 +71,8 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
         private readonly SeasonServiceInterface           $seasonService,
         private readonly SeasonAffixGroupServiceInterface $seasonAffixGroupService,
         CoordinatesServiceInterface                       $coordinatesService,
-        DungeonRouteRepositoryInterface                   $dungeonRouteRepository,
-        DungeonRouteAffixGroupRepositoryInterface         $dungeonRouteAffixGroupRepository,
-        KillZoneRepositoryInterface                       $killZoneRepository,
-        KillZoneEnemyRepositoryInterface                  $killZoneEnemyRepository,
-        KillZoneSpellRepositoryInterface                  $killZoneSpellRepository,
-        EnemyRepositoryInterface                          $enemyRepository,
-        NpcRepositoryInterface                            $npcRepository,
-        protected readonly SpellRepositoryInterface       $spellRepository,
-        protected readonly FloorRepositoryInterface       $floorRepository,
-        protected readonly DungeonRepositoryInterface     $dungeonRepository,
+        RouteWriterSet                                    $writers,
+        RouteReadCatalog                                  $readCatalog,
         protected readonly CombatLogRouteRequestDto       $combatLogRoute,
         ?int                                              $userId = null,
     ) {
@@ -96,24 +80,20 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
 
         parent::__construct(
             $coordinatesService,
-            $dungeonRouteRepository,
-            $killZoneRepository,
-            $killZoneEnemyRepository,
-            $killZoneSpellRepository,
-            $enemyRepository,
-            $npcRepository,
+            $writers,
+            $readCatalog,
             $this->combatLogRoute->createDungeonRoute(
                 $this->seasonService,
                 $this->seasonAffixGroupService,
-                $dungeonRouteRepository,
-                $dungeonRouteAffixGroupRepository,
-                $this->dungeonRepository,
+                $writers->dungeonRouteRepository,
+                $writers->dungeonRouteAffixGroupRepository,
+                $readCatalog->dungeonRepository,
                 $userId,
             ),
             $log,
         );
 
-        $this->validSpellsById           = $this->spellRepository->findAllById(collect(self::VALID_SPELL_IDS));
+        $this->validSpellsById           = $this->readCatalog->spellRepository->findAllById(collect(self::VALID_SPELL_IDS));
         $this->floorsByDungeonAndUiMapId = collect();
 
         /** @var CombatLogRouteDungeonRouteBuilderLoggingInterface $log */
@@ -187,7 +167,7 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
             $previousPullTiming = $pullTimings[$killZone->index - 1] ?? null;
 
             if ($pullTiming !== null && $previousPullTiming !== null && $pullTiming->isChainedInto($previousPullTiming)) {
-                $this->killZoneRepository->update($killZone, ['chained' => true]);
+                $this->writers->killZoneRepository->update($killZone, ['chained' => true]);
             }
         }
     }
@@ -246,7 +226,7 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
                 if ($newFloor === null) {
                     // First floor ever, can't find it? Assign the default floor
                     if ($this->currentFloor === null) {
-                        $this->currentFloor = $this->floorRepository->getDefaultFloorForDungeon($this->dungeonRoute->dungeon_id);
+                        $this->currentFloor = $this->readCatalog->floorRepository->getDefaultFloorForDungeon($this->dungeonRoute->dungeon_id);
 
                         $this->log->buildKillZonesFloorAssigningDefaultFloor(currentFloorId: $this->currentFloor?->id);
                     }
@@ -386,11 +366,11 @@ class CombatLogRouteDungeonRouteBuilder extends DungeonRouteBuilder
         if (!$this->floorsByDungeonAndUiMapId->has($key)) {
             $this->floorsByDungeonAndUiMapId->put(
                 $key,
-                $this->floorRepository->findAllByUiMapId($uiMapId, $this->dungeonRoute->dungeon_id),
+                $this->readCatalog->floorRepository->findAllByUiMapId($uiMapId, $this->dungeonRoute->dungeon_id),
             );
         }
 
-        return $this->floorRepository->pickFloorInVisitOrder($this->floorsByDungeonAndUiMapId->get($key) ?? collect(), $this->currentFloor);
+        return $this->readCatalog->floorRepository->pickFloorInVisitOrder($this->floorsByDungeonAndUiMapId->get($key) ?? collect(), $this->currentFloor);
     }
 
     /**
