@@ -288,6 +288,49 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
     }
 
     #[Test]
+    public function store_givenNewKillZoneWithAnIdInTheBodyAndNoColor_returnsAColorErrorAndCreatesNothing(): void
+    {
+        // Arrange
+        $killZone = KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 1]);
+
+        try {
+            // Act
+            $response = $this->postJson(sprintf('/ajax/%s/killzone', $this->dungeonRoute->public_key), [
+                'id'    => $killZone->id,
+                'index' => 2,
+            ]);
+
+            // Assert
+            $this->assertSame(422, $response->status());
+            $response->assertJsonValidationErrors(['color']);
+            $this->assertSame(1, $this->dungeonRoute->killZones()->count());
+        } finally {
+            $this->dungeonRoute->killZones()->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenExistingKillZoneWithoutColor_keepsItsColor(): void
+    {
+        // Arrange
+        $killZone = KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 1, 'color' => '#00ff00']);
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/%d', $this->dungeonRoute->public_key, $killZone->id), [
+                'description' => 'Changed',
+            ]);
+
+            // Assert
+            $this->assertSame([200, '#00ff00'], [$response->status(), $response->json('color')]);
+            $savedKillZone = self::freshModel($killZone);
+            $this->assertSame(['#00ff00', 'Changed'], [$savedKillZone->color, $savedKillZone->description]);
+        } finally {
+            $this->dungeonRoute->killZones()->delete();
+        }
+    }
+
+    #[Test]
     public function store_givenNewKillZoneOnAnotherUsersRoute_returnsForbidden(): void
     {
         // Arrange
@@ -350,6 +393,32 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             $response->assertSuccessful();
             $response->assertJsonPath('killzone_paths', []);
             $this->assertSame(1, $this->dungeonRoute->killZones()->count());
+        } finally {
+            $this->dungeonRoute->killZones()->delete();
+        }
+    }
+
+    #[Test]
+    public function storeAll_givenPathCalculationThatThrowsAfterTheCommit_returnsTheSavedPullsWithoutPaths(): void
+    {
+        // Arrange
+        $killZone                = KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 1]);
+        $killZonePathServiceMock = Mockery::mock(KillZonePathServiceInterface::class);
+        /** @var Mockery\Expectation $expectation */
+        $expectation = $killZonePathServiceMock->shouldReceive('calculateForRoute');
+        $expectation->andThrow(new \Exception('boom'));
+        app()->instance(KillZonePathServiceInterface::class, $killZonePathServiceMock);
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/mass', $this->dungeonRoute->public_key), [
+                'killzones' => [['id' => $killZone->id, 'color' => '#ff0000', 'index' => 2]],
+            ]);
+
+            // Assert
+            $this->assertSame(200, $response->status());
+            $this->assertSame([[$killZone->id], []], [$response->json('killzone_ids'), $response->json('killzone_paths')]);
+            $this->assertSame(2, self::freshModel($killZone)->index);
         } finally {
             $this->dungeonRoute->killZones()->delete();
         }
@@ -593,6 +662,39 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             Event::assertDispatched(
                 KillZoneChangedEvent::class,
                 static fn(KillZoneChangedEvent $event): bool => $event->broadcastWith()['user']['public_key'] === $user->public_key,
+            );
+        } finally {
+            $this->deleteKillZones();
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function store_givenExistingPullWithoutItsIndex_keepsItsPlaceAndNumbersTheSave(): void
+    {
+        // Arrange
+        Event::fake([KillZoneChangedEvent::class]);
+        $user     = User::factory()->create();
+        $killZone = KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 4]);
+
+        try {
+            $this->actingAs($user);
+
+            // Act
+            $response = $this->put(sprintf('/ajax/%s/killzone/%s', $this->dungeonRoute->public_key, $killZone->id), [
+                'color'   => '#ff0000',
+                'enemies' => [],
+                'spells'  => [],
+            ]);
+
+            // Assert
+            $response->assertSuccessful();
+            $this->assertSame(4, self::freshModel($killZone)->index);
+            $this->assertSame(4, $response->json('index'));
+            $this->assertIsInt($response->json('order_revision'));
+            Event::assertDispatched(
+                KillZoneChangedEvent::class,
+                static fn(KillZoneChangedEvent $event): bool => $event->broadcastWith()['order_revision'] === $response->json('order_revision'),
             );
         } finally {
             $this->deleteKillZones();
@@ -1360,6 +1462,7 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             $this->assertSame([$third->id, $first->id], $killZones->take(2)->pluck('id')->all());
             $this->assertSame(['#ff0000', '#ff0000', '#00ff00'], $killZones->pluck('color')->all());
             $this->assertSame([$first->id, null, $third->id, $killZones->last()?->id], $response->json('killzone_ids'));
+            $this->assertSame(['integer', 'NULL', 'integer', 'integer'], array_map(gettype(...), $response->json('killzone_order_revisions')));
             $this->assertEqualsCanonicalizing(
                 [[$first->id, $enemyIds[0]], [$third->id, $enemyIds[2]]],
                 KillZoneEnemy::query()->whereIn('kill_zone_id', [$deleted->id, ...$killZones->pluck('id')])->get()

@@ -147,6 +147,16 @@ class KillZoneService implements KillZoneServiceInterface
     }
 
     /**
+     * Numbers a write of a pull, so that a client can tell which of two messages about that pull is the newest. Call it
+     * while the pull is locked: writes of one pull then never overlap, and the later one gets the higher number. The clock
+     * is that of the database, the only one all web servers share; UTC, because local time runs back once a year.
+     */
+    private function readOrderRevision(): int
+    {
+        return (int)DB::scalar("SELECT TIMESTAMPDIFF(MICROSECOND, '1970-01-01', UTC_TIMESTAMP(6))");
+    }
+
+    /**
      * Deliberately opens no transaction of its own - every caller wraps it in one, so that
      * AjaxKillZoneController::storeAll()'s batch is atomic as a whole rather than per pull, and so that a retry after a
      * deadlock re-runs the entire unit instead of a savepoint MySQL has already discarded. Every
@@ -295,15 +305,20 @@ class KillZoneService implements KillZoneServiceInterface
                 $killZone->setRelation('floor', $submittedFacadeLatLng->getFloor());
             }
 
+            $orderRevision = $this->readOrderRevision();
+            $killZone->setAttribute('order_revision', $orderRevision);
+            // Not a column, so it may never be part of a later update of this model
+            $killZone->syncOriginalAttribute('order_revision');
+
             if ($user !== null) {
                 // Something's updated; broadcast it
                 // afterCommit: collaborators must not be told about a pull that a rollback (or a
                 // retried attempt) then took away again - they would render enemies that are not
                 // part of it. Runs immediately when no transaction is open.
                 $coordinatesService = $this->coordinatesService;
-                DB::afterCommit(static function () use ($coordinatesService, $dungeonroute, $user, $killZone): void {
+                DB::afterCommit(static function () use ($coordinatesService, $dungeonroute, $user, $killZone, $orderRevision): void {
                     try {
-                        broadcast(new KillZoneChangedEvent($coordinatesService, $dungeonroute, $user, $killZone));
+                        broadcast(new KillZoneChangedEvent($coordinatesService, $dungeonroute, $user, $killZone, $orderRevision));
                     } catch (BroadcastException) {
                         // Ignore broadcast failures
                     }

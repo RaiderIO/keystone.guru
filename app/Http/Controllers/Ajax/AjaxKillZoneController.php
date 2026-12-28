@@ -143,6 +143,8 @@ class AjaxKillZoneController extends Controller
         // The id each submitted entry was saved to, in submission order - the only way a caller can
         // learn the id of an entry it submitted without one. Null for an entry that was deleted in the meantime
         $killZoneIds = [];
+        // KillZone::$order_revision of each entry, in the same order
+        $orderRevisions = [];
 
         // One transaction for the whole batch, not one per pull: the bulk enemy delete at the bottom spans every
         // pull in the request, and a failure before the matching insert must not empty them. Retried because
@@ -153,6 +155,7 @@ class AjaxKillZoneController extends Controller
             $validated,
             $user,
             &$killZoneIds,
+            &$orderRevisions,
         ): int {
             // Before anything else is read: a pull is then either gone for this whole transaction, or cannot be deleted
             // until it commits. The enemy forces at the bottom would still count a pull that is deleted in between
@@ -194,6 +197,10 @@ class AjaxKillZoneController extends Controller
 
             $killZoneIds = array_map(
                 static fn(int|string $index): ?int => $killZones->get($index)?->id,
+                array_keys($validated['killzones'] ?? []),
+            );
+            $orderRevisions = array_map(
+                static fn(int|string $index): ?int => $killZones->get($index)?->order_revision,
                 array_keys($validated['killzones'] ?? []),
             );
 
@@ -253,9 +260,10 @@ class AjaxKillZoneController extends Controller
         $dungeonRoute->setAttribute('enemy_forces', $enemyForces);
 
         return [
-            'enemy_forces'   => $enemyForces,
-            'killzone_ids'   => $killZoneIds,
-            'killzone_paths' => $this->getKillZonePaths($killZonePathService, $requestViewContext, $dungeonRoute),
+            'enemy_forces'             => $enemyForces,
+            'killzone_ids'             => $killZoneIds,
+            'killzone_order_revisions' => $orderRevisions,
+            'killzone_paths'           => $this->getKillZonePathsAfterTheWrite($killZonePathService, $requestViewContext, $dungeonRoute),
         ];
     }
 

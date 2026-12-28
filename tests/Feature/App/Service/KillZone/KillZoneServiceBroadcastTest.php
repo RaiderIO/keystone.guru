@@ -7,13 +7,16 @@ use App\Events\Models\KillZone\KillZoneDeletedEvent;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\KillZone\KillZone;
 use App\Models\User;
+use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZone\Exceptions\KillZoneNotFoundException;
 use App\Service\KillZone\KillZoneServiceInterface;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use ReflectionClass;
 use Tests\Feature\Controller\DungeonRouteTestBase;
 
 #[Group('KillZone')]
@@ -104,6 +107,122 @@ final class KillZoneServiceBroadcastTest extends DungeonRouteTestBase
             'chained'                    => [['chained' => true], true],
             'new pull without the field' => [[], false],
         ];
+    }
+
+    #[Test]
+    public function saveKillZone_givenTwoSavesOfAPull_numbersTheLaterOneHigherForTheUserAndForTheOthers(): void
+    {
+        // Arrange
+        Event::fake([KillZoneChangedEvent::class]);
+        $user     = User::factory()->create();
+        $killZone = KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 1]);
+        $save     = fn(int $index): ?int => DB::transaction(fn(): ?int => app(KillZoneServiceInterface::class)->saveKillZone(
+            $this->dungeonRoute,
+            ['id' => $killZone->id, 'index' => $index],
+            $user,
+            false,
+        )->order_revision);
+
+        try {
+            // Act
+            $revisions = [$save(2), $save(3)];
+
+            // Assert
+            $broadcastRevisions = Event::dispatched(KillZoneChangedEvent::class)
+                ->map(static fn(array $arguments): ?int => $arguments[0]->broadcastWith()['order_revision'])
+                ->all();
+            $this->assertGreaterThan($revisions[0], $revisions[1]);
+            $this->assertSame($revisions, $broadcastRevisions);
+        } finally {
+            $this->dungeonRoute->killZones()->delete();
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function saveKillZone_givenExistingPull_numbersTheSaveWhileItHoldsTheLock(): void
+    {
+        // Arrange - numbered before the wait for the lock, a save would get a lower number than the one it waited for
+        $killZone = KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 1]);
+        $steps    = [];
+        DB::listen(static function (QueryExecuted $query) use (&$steps): void {
+            foreach (['lock' => 'for update', 'number' => 'utc_timestamp(6)'] as $step => $sql) {
+                if (str_contains(strtolower($query->sql), $sql)) {
+                    $steps[] = $step;
+                }
+            }
+        });
+
+        try {
+            // Act
+            app(KillZoneServiceInterface::class)->saveKillZone($this->dungeonRoute, ['id' => $killZone->id, 'index' => 2], null, false);
+
+            // Assert
+            $this->assertSame(['lock', 'number'], $steps);
+        } finally {
+            $this->dungeonRoute->killZones()->delete();
+        }
+    }
+
+    #[Test]
+    public function saveKillZone_givenNewPull_returnsAModelWithoutUnsavedAttributes(): void
+    {
+        try {
+            // Act
+            $killZone = app(KillZoneServiceInterface::class)->saveKillZone($this->dungeonRoute, $this->killZoneData(), null, false);
+
+            // Assert - the number has no column, so an update that includes it fails
+            $this->assertIsInt($killZone->order_revision);
+            $this->assertSame([], $killZone->getDirty());
+        } finally {
+            $this->dungeonRoute->killZones()->delete();
+        }
+    }
+
+    #[Test]
+    public function broadcastWith_givenPullMovedAgainBeforeTheWorkerRuns_sendsTheNewPlaceWithTheNumberOfItsOwnSave(): void
+    {
+        // Arrange
+        $killZone = KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 1]);
+        $event    = new KillZoneChangedEvent(app(CoordinatesServiceInterface::class), $this->dungeonRoute, User::factory()->make(['id' => 1]), $killZone, 1234);
+
+        try {
+            $job = serialize($event);
+            KillZone::query()->whereKey($killZone->id)->update(['index' => 7]);
+
+            // Act
+            /** @var KillZoneChangedEvent $queuedEvent */
+            $queuedEvent = unserialize($job);
+            $payload     = $queuedEvent->broadcastWith();
+
+            // Assert
+            $this->assertSame([7, 1234], [$payload['model']->index, $payload['order_revision']]);
+        } finally {
+            $this->dungeonRoute->killZones()->delete();
+        }
+    }
+
+    #[Test]
+    public function broadcastWith_givenJobQueuedBeforeSavesWereNumbered_sendsNoNumber(): void
+    {
+        // Arrange
+        $killZone = KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 1]);
+        $event    = new KillZoneChangedEvent(app(CoordinatesServiceInterface::class), $this->dungeonRoute, User::factory()->make(['id' => 1]), $killZone, 1234);
+
+        try {
+            $oldJob = array_filter($event->__serialize(), static fn(string $property): bool => !str_contains($property, 'orderRevision'), ARRAY_FILTER_USE_KEY);
+
+            // Act
+            $queuedEvent = new ReflectionClass(KillZoneChangedEvent::class)->newInstanceWithoutConstructor();
+            $queuedEvent->__unserialize($oldJob);
+            $payload = $queuedEvent->broadcastWith();
+
+            // Assert
+            $this->assertCount(count($event->__serialize()) - 1, $oldJob);
+            $this->assertSame([1, null], [$payload['model']->index, $payload['order_revision']]);
+        } finally {
+            $this->dungeonRoute->killZones()->delete();
+        }
     }
 
     #[Test]
