@@ -166,7 +166,11 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
         // A new pull was created; make sure it's selected by default
         if (this._newPullKillZone !== null && this._newPullKillZone.id > 0) {
-            rowElementKillZone.select(true);
+            // By now the user may be editing another pull, whose row is selected
+            let mapState = this.map.getMapState();
+            if (!(mapState instanceof EnemySelection) || mapState.getMapObject() === killZone) {
+                rowElementKillZone.select(true);
+            }
 
             this._newPullKillZone = null;
         }

@@ -33,7 +33,8 @@ export class EditKillZoneEnemySelection extends EnemySelection<KillZone> {
         // save it as 'this killzone changed', which is not what we want. This code prevents those calls from
         // affecting the new selection instance
         if (this._previousKillZoneEnemySelection instanceof EditKillZoneEnemySelection) {
-            this._blackListedKillZoneIds = this._previousKillZoneEnemySelection._changedKillZoneIds;
+            // Every new pull is -1 until it is saved, so that id may stand for another pull by now
+            this._blackListedKillZoneIds = this._previousKillZoneEnemySelection._changedKillZoneIds.filter(id => id > 0);
 
             // Once their save has ended, we can safely remove them from the blacklist
             for (let index in this._blackListedKillZoneIds) {
@@ -161,6 +162,11 @@ export class EditKillZoneEnemySelection extends EnemySelection<KillZone> {
             // Null when the killzone was deleted already, or not created yet. Not `synced`: that is also false after a
             // failed request, and nothing else would save these changes
             killZone?.save();
+        }
+
+        // Not found by its id above
+        if (this._changedKillZoneIds.includes(-1)) {
+            killZoneMapObjectGroup.retryFailedCreate();
         }
 
         this.cleanup();
