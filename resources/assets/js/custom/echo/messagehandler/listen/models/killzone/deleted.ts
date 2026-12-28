@@ -20,6 +20,8 @@ export class KillZoneDeletedHandler extends ModelDeletedHandler {
             let mapObject = killZoneMapObjectGroup.findMapObjectById(e.model_id);
             if (mapObject !== null) {
                 mapObject.localDelete();
+                // Detaching the enemies redraws the outline around the kill area that is left
+                mapObject.cleanup();
 
                 let killZonePathMapObjectGroup = this.echo.map.mapObjectGroupManager.getKillZonePathMapObjectGroup()!;
                 killZonePathMapObjectGroup.fetchAndRefresh(e.context_route_key);
