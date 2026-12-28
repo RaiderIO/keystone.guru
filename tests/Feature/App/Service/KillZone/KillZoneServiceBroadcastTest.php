@@ -140,6 +140,81 @@ final class KillZoneServiceBroadcastTest extends DungeonRouteTestBase
     }
 
     #[Test]
+    public function saveKillZone_givenASaveThatChangesNothing_numbersItButBroadcastsOnlyTheChange(): void
+    {
+        // Arrange
+        Event::fake([KillZoneChangedEvent::class]);
+        $user     = User::factory()->create();
+        $killZone = KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 2, 'color' => '#ff0000']);
+        // Strings, like the fields of a submitted form
+        $save = fn(string $index): ?int => app(KillZoneServiceInterface::class)->saveKillZone(
+            $this->dungeonRoute,
+            ['id' => (string)$killZone->id, 'index' => $index, 'color' => '#ff0000'],
+            $user,
+            false,
+        )->order_revision;
+
+        try {
+            // Act
+            $unchangedRevision = $save('2');
+            $changedRevision   = $save('3');
+
+            // Assert
+            $broadcastRevisions = Event::dispatched(KillZoneChangedEvent::class)
+                ->map(static fn(array $arguments): ?int => $arguments[0]->broadcastWith()['order_revision'])
+                ->all();
+            $this->assertSame([$changedRevision], $broadcastRevisions);
+            $this->assertIsInt($unchangedRevision);
+            $this->assertGreaterThan($unchangedRevision, $changedRevision);
+        } finally {
+            $this->dungeonRoute->killZones()->delete();
+            $user->delete();
+        }
+    }
+
+    /**
+     * @param array<string, list<int>> $data
+     */
+    #[Test]
+    #[DataProvider('saveKillZone_givenEnemiesOrSpellsWithAnUnchangedPull_broadcasts_dataProvider')]
+    public function saveKillZone_givenEnemiesOrSpellsWithAnUnchangedPull_broadcasts(array $data, bool $enemiesSavedByCaller): void
+    {
+        // Arrange
+        Event::fake([KillZoneChangedEvent::class]);
+        $user     = User::factory()->create();
+        $killZone = KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 2]);
+
+        try {
+            // Act
+            app(KillZoneServiceInterface::class)->saveKillZone(
+                $this->dungeonRoute,
+                ['id' => $killZone->id, 'index' => 2, ...$data],
+                $user,
+                false,
+                $enemiesSavedByCaller,
+            );
+
+            // Assert
+            Event::assertDispatchedTimes(KillZoneChangedEvent::class, 1);
+        } finally {
+            $this->dungeonRoute->killZones()->delete();
+            $user->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{array<string, list<int>>, bool}>
+     */
+    public static function saveKillZone_givenEnemiesOrSpellsWithAnUnchangedPull_broadcasts_dataProvider(): array
+    {
+        return [
+            'enemies'                     => [['enemies' => []], false],
+            'spells'                      => [['spells' => []], false],
+            'enemies saved by the caller' => [[], true],
+        ];
+    }
+
+    #[Test]
     public function saveKillZone_givenExistingPull_numbersTheSaveWhileItHoldsTheLock(): void
     {
         // Arrange - numbered before the wait for the lock, a save would get a lower number than the one it waited for

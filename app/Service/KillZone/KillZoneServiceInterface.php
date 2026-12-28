@@ -18,13 +18,22 @@ interface KillZoneServiceInterface
      * wraps it in a (retried) one.
      *
      * @param array<string, mixed> $data
-     * @param ?User                $user The user making the change; collaborators are told about it only when set.
+     * @param ?User                $user                 The user making the change; collaborators are told about it only when set, and
+     *                                                   not about an existing kill zone that the save leaves as it was.
+     * @param bool                 $enemiesSavedByCaller Whether the caller writes the enemies itself after this call, in the same
+     *                                                   transaction. The save then counts as a change.
      *
      * @throws KillZoneNotFoundException when the data names a kill zone the route does not have (any more)
      * @throws HttpException             when the route's kill zone limit is reached, or a facade location belongs to no floor
      * @throws Exception
      */
-    public function saveKillZone(DungeonRoute $dungeonRoute, array $data, ?User $user, bool $recalculateEnemyForces = true): KillZone;
+    public function saveKillZone(
+        DungeonRoute $dungeonRoute,
+        array        $data,
+        ?User        $user,
+        bool         $recalculateEnemyForces = true,
+        bool         $enemiesSavedByCaller = false,
+    ): KillZone;
 
     /**
      * Deletes a single kill zone of the route in its own transaction and returns the route's new enemy forces.

@@ -166,6 +166,8 @@ class AjaxKillZoneController extends Controller
             // names no id at all is created under a database-assigned one
             /** @var Collection<int|string, KillZone> $killZones */
             $killZones = new Collection();
+            // The enemy phase replaces the enemies of every pull in the batch as soon as one entry has any
+            $savesEnemies = array_filter(array_column($validated['killzones'] ?? [], 'enemies')) !== [];
             foreach ($validated['killzones'] ?? [] as $index => $killZoneData) {
                 // Unset the enemies since we're quicker to update that in bulk here
                 $kzDataWithoutEnemies = $killZoneData;
@@ -180,6 +182,7 @@ class AjaxKillZoneController extends Controller
                             $kzDataWithoutEnemies,
                             $user,
                             false,
+                            $savesEnemies,
                         ),
                     );
                 } catch (KillZoneNotFoundException) {

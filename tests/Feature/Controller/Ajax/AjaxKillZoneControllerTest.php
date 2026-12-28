@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Testing\TestResponse;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -1431,6 +1432,70 @@ final class AjaxKillZoneControllerTest extends DungeonRouteTestBase
             $this->assertSame('#000000', self::freshModel($secondKillZone)->color);
         } finally {
             Event::forget('eloquent.creating: ' . DungeonRouteChange::class);
+            $this->deleteKillZones();
+        }
+    }
+
+    #[Test]
+    public function storeAll_givenAnOrderThatIsAlreadyStored_answersWithNumbersButBroadcastsNothing(): void
+    {
+        // Arrange
+        Event::fake([KillZoneChangedEvent::class]);
+        $killZones = [
+            KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 2]),
+            KillZone::factory()->create(['dungeon_route_id' => $this->dungeonRoute->id, 'index' => 3]),
+        ];
+        $renumber = fn(): TestResponse => $this->put(sprintf('/ajax/%s/killzone/mass', $this->dungeonRoute->public_key), [
+            'killzones' => array_map(static fn(KillZone $killZone, int $position): array => [
+                'id'    => (string)$killZone->id,
+                'color' => $killZone->color,
+                'index' => (string)($position + 1),
+            ], $killZones, array_keys($killZones)),
+        ]);
+
+        try {
+            // Act
+            $first           = $renumber();
+            $broadcastsFirst = Event::dispatched(KillZoneChangedEvent::class)->count();
+            $second          = $renumber();
+
+            // Assert
+            $first->assertOk();
+            $second->assertOk();
+            $this->assertSame(2, $broadcastsFirst);
+            Event::assertDispatchedTimes(KillZoneChangedEvent::class, 2);
+            $this->assertSame(['integer', 'integer'], array_map(gettype(...), $second->json('killzone_order_revisions')));
+            $this->assertGreaterThan(max($first->json('killzone_order_revisions')), min($second->json('killzone_order_revisions')));
+        } finally {
+            $this->deleteKillZones();
+        }
+    }
+
+    #[Test]
+    public function storeAll_givenOnlyNewEnemies_broadcastsEveryPullOfTheBatch(): void
+    {
+        // Arrange - one pull with enemies makes the request replace those of the other pull too
+        Event::fake([KillZoneChangedEvent::class]);
+        $enemies = $this->getRouteEnemies(3)->values();
+        $first   = $this->createKillZoneWithEnemies($enemies->slice(0, 1), 1);
+        $second  = $this->createKillZoneWithEnemies($enemies->slice(1, 1), 2);
+
+        try {
+            // Act
+            $response = $this->putJson(sprintf('/ajax/%s/killzone/mass', $this->dungeonRoute->public_key), [
+                'killzones' => [
+                    ['id' => $first->id, 'color' => $first->color, 'index' => 1, 'enemies' => [$enemies[2]->id]],
+                    ['id' => $second->id, 'color' => $second->color, 'index' => 2],
+                ],
+            ]);
+
+            // Assert
+            $response->assertOk();
+            $broadcastIds = Event::dispatched(KillZoneChangedEvent::class)
+                ->map(static fn(array $arguments): int => $arguments[0]->broadcastWith()['model']->id)
+                ->all();
+            $this->assertSame([$first->id, $second->id], $broadcastIds);
+        } finally {
             $this->deleteKillZones();
         }
     }
