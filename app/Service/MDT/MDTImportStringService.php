@@ -269,9 +269,11 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
                 $gameVersion,
             ) ?? throw new InvalidMDTStringException(sprintf('No mapping version found for dungeon %s', $dungeon->key));
 
+            $affixGroup = $this->parseAffixes($warnings, $decoded, $dungeon, $region, $importAsThisWeek);
+
             // Create a dungeon route
             $titleSlug   = Str::slug($decoded['text']);
-            $season      = $this->seasonService->getMostRecentSeasonForDungeon($dungeon);
+            $season      = $affixGroup?->loadMissing('season')->season ?? $this->seasonService->getMostRecentSeasonForDungeon($dungeon);
             $mdtKeyLevel = filter_var($decoded['difficulty'] ?? null, FILTER_VALIDATE_INT, [
                 'options' => ['min_range' => 1, 'max_range' => self::MAX_KEY_LEVEL],
             ]);
@@ -305,8 +307,6 @@ class MDTImportStringService extends MDTBaseService implements MDTImportStringSe
             $dungeonRoute->setRelation('mappingVersion', $currentMappingVersion);
 
             // Set the affix for this route
-            $affixGroup = $this->parseAffixes($warnings, $decoded, $dungeonRoute->dungeon, $region, $importAsThisWeek);
-
             $this->applyAffixGroupToDungeonRoute($affixGroup, $dungeonRoute);
 
             // Create a path and map icons for MDT rift offsets
