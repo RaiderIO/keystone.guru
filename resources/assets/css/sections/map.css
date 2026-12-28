@@ -581,6 +581,60 @@
     color: unset !important;
 }
 
+/** A chained pull: one band that runs from the pull above it, across any floor switch in between, to its own end */
+.route_sidebar .map_killzonessidebar_killzone,
+.route_sidebar .map_killzonessidebar_floor_switch {
+    position: relative;
+}
+
+.route_sidebar .map_killzonessidebar_killzone.chained::before,
+.route_sidebar .map_killzonessidebar_killzone:has(+ .chained)::before,
+.route_sidebar .map_killzonessidebar_killzone:has(+ .map_killzonessidebar_floor_switch + .chained)::before,
+.route_sidebar .map_killzonessidebar_floor_switch:has(+ .chained)::before {
+    background-color: var(--theme-chained-pull);
+    bottom: 0;
+    content: "";
+    left: 0;
+    position: absolute;
+    top: 0;
+    width: 5px;
+}
+
+/** Two chains that follow each other must not read as one */
+.route_sidebar .map_killzonessidebar_killzone:not(.chained)::before {
+    top: 10px;
+}
+
+.route_sidebar .map_killzonessidebar_killzone.chained:not(:has(+ .chained)):not(:has(+ .map_killzonessidebar_floor_switch + .chained))::before {
+    bottom: 10px;
+}
+
+.pull_workbench #map_killzonessidebar_killzone_chained.active {
+    background-color: var(--theme-chained-pull);
+    border-color: var(--theme-chained-pull);
+    color: var(--theme-chained-pull-text);
+}
+
+.route_sidebar .map_killzonessidebar_killzone .map_killzonessidebar_killzone_chained {
+    align-items: center;
+    background-color: var(--theme-chained-pull);
+    border-radius: 50%;
+    color: var(--theme-chained-pull-text);
+    display: none;
+    font-size: 10px;
+    height: 18px;
+    justify-content: center;
+    left: 0;
+    position: absolute;
+    top: -9px;
+    width: 18px;
+    z-index: 1;
+}
+
+.route_sidebar .map_killzonessidebar_killzone.chained .map_killzonessidebar_killzone_chained {
+    display: flex;
+}
+
 .route_sidebar .map_killzonessidebar_killzone .spell_container {
     max-width: 50%;
 }

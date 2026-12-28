@@ -36,6 +36,8 @@ use Laravel\Mcp\Server\Attributes\Description;
     - kill_area: where the pull is killed, as {floor_id, x, y} in in-game coordinates on a floor of the route's
       dungeon. clear_kill_area removes it.
     - color (e.g. #ff0000) and description (a short note shown in the pull list).
+    - chained: whether the pull is started before the previous pull dies (a chain pull). The first pull of a route
+      keeps the flag without it having an effect; effectively_chained in the result tells whether it has.
     TEXT)]
 class UpdatePullTool extends McpTool
 {
@@ -76,6 +78,7 @@ class UpdatePullTool extends McpTool
             'clear_kill_area' => $schema->boolean()->description('Removes the pull\'s kill area.'),
             'color'           => $schema->string()->pattern('^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$')->description('The pull\'s color.'),
             'description'     => $schema->string()->max(KillZone::DESCRIPTION_MAX_LENGTH)->description('A note on the pull; an empty string clears it.'),
+            'chained'         => $schema->boolean()->description('Whether the pull is started before the previous pull dies.'),
         ];
     }
 
@@ -104,6 +107,7 @@ class UpdatePullTool extends McpTool
             'clear_kill_area'    => ['nullable', 'boolean', 'prohibits:kill_area'],
             'color'              => ['nullable', 'string'],
             'description'        => ['nullable', 'string'],
+            'chained'            => ['nullable', 'boolean'],
         ]);
 
         $dungeonRoute = $this->findOwnDungeonRoute($user, $validated['route'], 'edit');
@@ -124,6 +128,7 @@ class UpdatePullTool extends McpTool
                 'color'       => $validated['color'] ?? $killZone->color,
                 'description' => array_key_exists('description', $validated) ? $validated['description'] : $killZone->description,
                 'index'       => $killZone->index,
+                'chained'     => $validated['chained'] ?? $killZone->chained,
                 'enemies'     => $this->resolveEnemyIds($dungeonRoute, $killZone, $validated),
                 'spells'      => array_key_exists('spell_ids', $validated) && $validated['spell_ids'] !== null ?
                     $this->resolveSpellIds($validated['spell_ids']) :
@@ -145,7 +150,7 @@ class UpdatePullTool extends McpTool
         $savedKillZone->load(['killZoneEnemies', 'spells', 'floor']);
 
         return Response::structured([
-            'pull'                  => $this->dungeonRouteFormatter->formatPull($savedKillZone),
+            'pull'                  => $this->dungeonRouteFormatter->formatPull($savedKillZone, $dungeonRoute->killZones()->get()),
             'route_enemy_forces'    => $dungeonRoute->getEnemyForces(),
             'enemy_forces_required' => $dungeonRoute->getMappingVersionOrFail()->enemy_forces_required,
         ]);

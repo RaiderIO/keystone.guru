@@ -18,7 +18,7 @@ function chainable(elements) {
             return this;
         }),
     };
-    ['show', 'hide', 'text', 'attr', 'val', 'on', 'unbind', 'bind', 'refreshTooltips', 'removeClass', 'addClass'].forEach((method) => {
+    ['show', 'hide', 'text', 'attr', 'val', 'on', 'unbind', 'bind', 'refreshTooltips', 'removeClass', 'addClass', 'toggleClass', 'prop', 'data'].forEach((method) => {
         obj[method] = vi.fn(() => obj);
     });
     return obj;
@@ -42,7 +42,7 @@ global.bootstrap = {
 const {fakeMapObjectGroupManager} = require('#test/fixtures/mapObjectGroupManager');
 
 function makeFakeKillZone(id, hasKillArea = false) {
-    return {id, index: id, hasKillArea: () => hasKillArea};
+    return {id, index: id, hasKillArea: () => hasKillArea, getPreviousKillZone: () => null, getChainedPreviousKillZone: () => null};
 }
 
 function makeWorkBench(killZonesById) {

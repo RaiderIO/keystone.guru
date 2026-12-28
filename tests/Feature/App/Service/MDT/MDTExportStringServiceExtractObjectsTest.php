@@ -104,4 +104,34 @@ class MDTExportStringServiceExtractObjectsTest extends MDTExportStringServiceTes
             $dungeonRoute?->delete();
         }
     }
+
+    #[Test]
+    #[Group('MDTExportStringServiceExtractObjects')]
+    public function getEncodedString_givenChainedPull_leavesTheFlagOutOfTheString(): void
+    {
+        $dungeonRoute = null;
+
+        try {
+            // Arrange
+            $mdtExportStringService = app()->make(MDTExportStringServiceInterface::class);
+            $dungeonRoute           = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
+            KillZone::factory()->create(['dungeon_route_id' => $dungeonRoute->id, 'index' => 1, 'description' => null]);
+            KillZone::factory()->withEnemies($this->getSafeMdtEnemies($dungeonRoute)->firstOrFail())->create(['dungeon_route_id' => $dungeonRoute->id, 'index' => 2, 'description' => null, 'chained' => true]);
+            $warnings = collect();
+
+            // Act
+            $encodedString = $mdtExportStringService->setDungeonRoute($dungeonRoute)->getEncodedString($warnings);
+
+            // Assert - a pull is its enemies by their number in MDT, and its color
+            $decodedString = $this->decode($encodedString);
+            Assert::assertIsArray($decodedString);
+            $stringKeysByPull = array_map(
+                static fn(array $pull): array => array_values(array_filter(array_keys($pull), is_string(...))),
+                array_values($decodedString['value']['pulls']),
+            );
+            $this->assertSame([['color'], ['color']], $stringKeysByPull);
+        } finally {
+            $dungeonRoute?->delete();
+        }
+    }
 }

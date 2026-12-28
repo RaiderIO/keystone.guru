@@ -65,6 +65,8 @@ export class KillZone extends MapObject {
     declare color: string;
     declare description: string | null;
     declare index: number;
+    // Pulled before the previous pull dies; see getChainedPreviousKillZone() for whether that has an effect
+    declare chained: boolean;
     // List of IDs of selected enemies
     declare enemies: number[];
     declare spellIds: number[];
@@ -73,6 +75,8 @@ export class KillZone extends MapObject {
     declare _isBulkUpdating: boolean;
     // Bumped on every change to this.enemies
     declare _enemiesRevision: number;
+    // Bumped on every local change to this.chained
+    declare _chainedRevision: number;
     declare lat: number | null;
     declare lng: number | null;
     declare killzone_paths: unknown[] | undefined;
@@ -87,6 +91,7 @@ export class KillZone extends MapObject {
         this.color = '#000'; // This is just a default that should never be used anywhere
         this.description = '';
         this.index = 0;
+        this.chained = false;
         // List of IDs of selected enemies
         this.enemies = [];
         this.spellIds = [];
@@ -95,6 +100,7 @@ export class KillZone extends MapObject {
         this._isBulkUpdating = false;
         // Bumped on every change to this.enemies
         this._enemiesRevision = 0;
+        this._chainedRevision = 0;
 
         this.setSynced(false);
 
@@ -207,6 +213,12 @@ export class KillZone extends MapObject {
                 default: 1
             }),
             new Attribute({
+                name: 'chained',
+                type: 'bool',
+                edit: false, // Not directly changeable by user
+                default: false
+            }),
+            new Attribute({
                 name: 'enemies',
                 type: 'array',
                 edit: false,
@@ -248,7 +260,7 @@ export class KillZone extends MapObject {
      * @inheritDoc
      */
     _getSaveRevision(): number {
-        return this._enemiesRevision;
+        return this._enemiesRevision + this._chainedRevision;
     }
 
     /**
@@ -985,6 +997,39 @@ export class KillZone extends MapObject {
         this.index = index;
 
         // this.bindTooltip();
+    }
+
+    /**
+     * Sets whether this pull is chained into the pull before it. Does not save.
+     */
+    setChained(chained: boolean): void {
+        if (this.chained !== chained) {
+            this.chained = chained;
+            this._chainedRevision++;
+        }
+    }
+
+    /**
+     * The pull this pull really is chained into, null when it is not. The first pull of a route keeps its flag, but has
+     * nothing to chain into. KillZone::isEffectivelyChained() is the same rule for the server.
+     */
+    getChainedPreviousKillZone(): KillZone | null {
+        return this.chained ? this.getPreviousKillZone() : null;
+    }
+
+    /**
+     * Null for the first pull of the route.
+     */
+    getPreviousKillZone(): KillZone | null {
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
+        let result: KillZone | null = null;
+        for (let killZone of Object.values(killZoneMapObjectGroup.objects) as KillZone[]) {
+            if (killZone.index < this.index && (result === null || killZone.index > result.index)) {
+                result = killZone;
+            }
+        }
+
+        return result;
     }
 
     isVisible(): boolean {

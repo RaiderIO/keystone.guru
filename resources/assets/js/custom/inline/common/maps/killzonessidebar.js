@@ -285,7 +285,6 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      * @param {Number} minIndex
-     * @private
      */
     _updatePullTexts(minIndex = 0) {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
@@ -299,6 +298,10 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
                 self._updatePullText(killZone);
             }
         });
+
+        if (this.pullWorkBench.isActive()) {
+            this.pullWorkBench.refreshChainedButton();
+        }
     }
 
     /**

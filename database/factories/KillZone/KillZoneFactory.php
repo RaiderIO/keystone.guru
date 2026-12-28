@@ -38,6 +38,7 @@ class KillZoneFactory extends Factory
             'index'            => $this->faker->numberBetween(1, 100),
             'lat'              => $floorId === null ? null : $this->faker->randomFloat(2, CoordinatesService::MAP_MAX_LAT, 0),
             'lng'              => $floorId === null ? null : $this->faker->randomFloat(2, 0, CoordinatesService::MAP_MAX_LNG),
+            'chained'          => false,
             'created_at'       => Carbon::now(),
             'updated_at'       => Carbon::now(),
         ];

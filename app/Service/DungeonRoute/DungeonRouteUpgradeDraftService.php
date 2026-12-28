@@ -37,6 +37,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
     public const string MDT_IMPORT_LOSS_MAP_ICONS              = 'map_icons';
     public const string MDT_IMPORT_LOSS_PULL_COLORS            = 'pull_colors';
     public const string MDT_IMPORT_LOSS_PULL_DESCRIPTIONS      = 'pull_descriptions';
+    public const string MDT_IMPORT_LOSS_CHAINED_PULLS          = 'chained_pulls';
     public const string MDT_IMPORT_LOSS_RAID_MARKERS           = 'raid_markers';
     public const string MDT_IMPORT_LOSS_PLAYER_CLASSES         = 'player_classes';
     public const string MDT_IMPORT_LOSS_PLAYER_SPECIALIZATIONS = 'player_specializations';
@@ -252,6 +253,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
             self::MDT_IMPORT_LOSS_MAP_ICONS              => $original->routeMapIcons()->count(),
             self::MDT_IMPORT_LOSS_PULL_COLORS            => $original->killZones()->whereNotNull('color')->where('color', '!=', '')->count(),
             self::MDT_IMPORT_LOSS_PULL_DESCRIPTIONS      => $original->killZones()->whereNotNull('description')->where('description', '!=', '')->count(),
+            self::MDT_IMPORT_LOSS_CHAINED_PULLS          => $original->killZones()->where('chained', true)->count(),
             self::MDT_IMPORT_LOSS_RAID_MARKERS           => $original->enemyRaidMarkers()->count(),
             self::MDT_IMPORT_LOSS_PLAYER_CLASSES         => $original->playerClasses()->count(),
             self::MDT_IMPORT_LOSS_PLAYER_SPECIALIZATIONS => $original->playerSpecializations()->count(),

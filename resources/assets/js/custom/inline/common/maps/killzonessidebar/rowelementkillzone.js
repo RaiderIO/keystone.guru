@@ -151,6 +151,8 @@ export class RowElementKillZone extends RowElement {
             // console.warn('refresh tooltips enemy forces', this.killZone.id);
         }
         $(`#map_killzonessidebar_killzone_${this.killZone.id}_index:not(.draggable--original)`).text(this.killZone.getIndex());
+        // Not by id: while a row is dragged there are two of it, and jQuery finds only the first element with an id
+        $(`.map_killzonessidebar_killzone[data-id="${this.killZone.id}"]`).toggleClass('chained', this.killZone.getChainedPreviousKillZone() !== null);
 
         // Show boss icon or not
         let bossNames = [];
@@ -344,6 +346,8 @@ export class RowElementKillZone extends RowElement {
         console.assert(this instanceof RowElementKillZone, 'this is not a RowElementKillZone', this);
 
         let self = this;
+
+        this.$visual.find('.map_killzonessidebar_killzone_chained').refreshTooltips();
 
         // Make it interactive
         $(`#map_killzonessidebar_killzone_${self.killZone.id}.selectable`).unbind('click').bind('click', this._killZoneRowClicked);

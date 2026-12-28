@@ -112,7 +112,7 @@ class AddPullTool extends McpTool
         $killZone->load(['killZoneEnemies', 'spells', 'floor']);
 
         return Response::structured([
-            'pull'                  => $this->dungeonRouteFormatter->formatPull($killZone),
+            'pull'                  => $this->dungeonRouteFormatter->formatPull($killZone, $dungeonRoute->killZones()->get()),
             'route_enemy_forces'    => $dungeonRoute->getEnemyForces(),
             'enemy_forces_required' => $dungeonRoute->getMappingVersionOrFail()->enemy_forces_required,
             'aggro_aware'           => true,

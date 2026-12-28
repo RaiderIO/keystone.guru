@@ -8,6 +8,7 @@ use App\Models\KillZone\KillZone;
 use App\Models\User;
 use App\Service\KillZone\KillZoneServiceInterface;
 use Illuminate\Support\Facades\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Controller\DungeonRouteTestBase;
@@ -63,6 +64,43 @@ final class KillZoneServiceBroadcastTest extends DungeonRouteTestBase
         } finally {
             $this->dungeonRoute->killZones()->delete();
         }
+    }
+
+    /**
+     * @param array<string, bool> $chainedData
+     */
+    #[Test]
+    #[DataProvider('saveKillZone_givenChainedData_broadcastsTheFlagToTheOtherUsers_dataProvider')]
+    public function saveKillZone_givenChainedData_broadcastsTheFlagToTheOtherUsers(array $chainedData, bool $expected): void
+    {
+        // Arrange
+        Event::fake([KillZoneChangedEvent::class]);
+        $user = User::factory()->create();
+
+        try {
+            // Act
+            app(KillZoneServiceInterface::class)->saveKillZone($this->dungeonRoute, [...$this->killZoneData(), ...$chainedData], $user);
+
+            // Assert
+            Event::assertDispatched(
+                KillZoneChangedEvent::class,
+                static fn(KillZoneChangedEvent $event): bool => ($event->broadcastWith()['model']->toArray()['chained'] ?? null) === $expected,
+            );
+        } finally {
+            $this->dungeonRoute->killZones()->delete();
+            $user->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{array<string, bool>, bool}>
+     */
+    public static function saveKillZone_givenChainedData_broadcastsTheFlagToTheOtherUsers_dataProvider(): array
+    {
+        return [
+            'chained'                    => [['chained' => true], true],
+            'new pull without the field' => [[], false],
+        ];
     }
 
     #[Test]

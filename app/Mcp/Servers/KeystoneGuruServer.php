@@ -34,8 +34,8 @@ use Laravel\Mcp\Server\Attributes\Version;
 
     Start with list_dungeons, then get_dungeon_packs for the dungeon you plan: it lists every pack with its enemies,
     their enemy forces, in-game coordinates (yards) and the distance to the nearest packs. Create the route with
-    create_route, add pulls in kill order with add_pull, refine each pull (spells such as Bloodlust, kill area, color,
-    note) with update_pull, set the party and other settings with update_route_settings, and check the result with
+    create_route, add pulls in kill order with add_pull, refine each pull (spells such as Bloodlust, kill area,
+    chaining, color, note) with update_pull, set the party and other settings with update_route_settings, and check the result with
     validate_route. get_route_options lists the ids those tools accept. For planning, list_dungeon_npcs and get_npc
     give each NPC's enemy forces and health at a key level, and for users with the NPC Compendium Patreon benefit its
     spells and characteristics; list_class_spells the party's spells; list_seasons and list_affixes the season's

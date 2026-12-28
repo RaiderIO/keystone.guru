@@ -55,6 +55,30 @@ final class MDTImportStringServiceKillZoneSpellsTest extends MDTImportStringServ
     }
 
     #[Test]
+    public function getDungeonRoute_givenExportedChainedPull_importsItUnchained(): void
+    {
+        $dungeonRoute  = null;
+        $importedRoute = null;
+
+        try {
+            // Arrange
+            $dungeonRoute = $this->getMDTCompatibleDungeonRouteWithSafeEnemies(enemyCount: 2);
+            $enemies      = $this->getSafeMdtEnemies($dungeonRoute, limit: 2);
+            $this->createKillZone($dungeonRoute, 1, [], $enemies->firstOrFail());
+            $this->createKillZone($dungeonRoute, 2, [], $enemies->slice(1)->firstOrFail())->update(['chained' => true]);
+
+            // Act
+            $importedRoute = $this->importStringToDungeonRoute($this->exportDungeonRouteToString($dungeonRoute));
+
+            // Assert
+            $this->assertSame([1 => false, 2 => false], $importedRoute->killZones()->get()->pluck('chained', 'index')->all());
+        } finally {
+            $importedRoute?->delete();
+            $dungeonRoute?->delete();
+        }
+    }
+
+    #[Test]
     public function getDungeonRoute_givenExportedKillZonesWithSeveralSpells_assignsEverySpellToItsPull(): void
     {
         $dungeonRoute  = null;
