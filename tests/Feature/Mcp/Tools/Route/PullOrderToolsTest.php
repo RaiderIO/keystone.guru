@@ -7,9 +7,12 @@ use App\Mcp\Tools\Route\GetRouteTool;
 use App\Mcp\Tools\Route\RemovePullTool;
 use App\Mcp\Tools\Route\ReorderPullsTool;
 use App\Models\KillZone\KillZone;
+use App\Models\KillZone\KillZoneEnemy;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\Feature\Mcp\McpTestCase;
 
 /**
@@ -165,6 +168,69 @@ final class PullOrderToolsTest extends McpTestCase
         $this->assertSame(1, self::freshModel(self::itemAt($pulls, 0))->index);
         $this->assertSame(2, self::freshModel(self::itemAt($pulls, 2))->index);
         $this->assertSame(2, $this->structuredContent($response)['pull_count']);
+    }
+
+    #[Test]
+    public function remove_givenPullDeletedDuringTheCall_returnsPullNotFoundWithoutReportingIt(): void
+    {
+        // Arrange
+        Exceptions::fake();
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $user                       = $this->actingAsMcpUser($this->createUser());
+        $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
+        [$firstPack, $secondPack]   = $this->getPacksWithEnemies($mappingVersion, 2);
+        $deletedPull                = $this->createPull($dungeonRoute, 1, $firstPack->enemies->pluck('id')->all());
+        $otherPull                  = $this->createPull($dungeonRoute, 2, $secondPack->enemies->pluck('id')->all());
+        // Right after the tool has found the pull
+        KillZone::retrieved(static function (KillZone $killZone) use ($deletedPull): void {
+            if ($killZone->id === $deletedPull->id) {
+                KillZoneEnemy::query()->where('kill_zone_id', $deletedPull->id)->delete();
+                KillZone::query()->whereKey($deletedPull->id)->toBase()->delete();
+            }
+        });
+
+        try {
+            // Act
+            $response = KeystoneGuruServer::tool(RemovePullTool::class, [
+                'route'   => $dungeonRoute->public_key,
+                'pull_id' => $deletedPull->id,
+            ]);
+        } finally {
+            Event::forget('eloquent.retrieved: ' . KillZone::class);
+        }
+
+        // Assert
+        $response->assertHasErrors([__('mcp.error.pull_not_found', ['pull' => $deletedPull->id])]);
+        Exceptions::assertNothingReported();
+        $this->assertSame([$otherPull->id => 2], $dungeonRoute->killZones()->pluck('index', 'id')->all());
+    }
+
+    #[Test]
+    public function remove_givenTheDeleteFails_reportsItAndKeepsThePull(): void
+    {
+        // Arrange
+        Exceptions::fake();
+        [$dungeon, $mappingVersion] = $this->findPackDungeon();
+        $user                       = $this->actingAsMcpUser($this->createUser());
+        $dungeonRoute               = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
+        [$pack]                     = $this->getPacksWithEnemies($mappingVersion, 1);
+        $pull                       = $this->createPull($dungeonRoute, 1, $pack->enemies->pluck('id')->all());
+        KillZone::deleted(static fn() => throw new RuntimeException('Simulated failure'));
+
+        try {
+            // Act
+            $response = KeystoneGuruServer::tool(RemovePullTool::class, [
+                'route'   => $dungeonRoute->public_key,
+                'pull_id' => $pull->id,
+            ]);
+        } finally {
+            Event::forget('eloquent.deleted: ' . KillZone::class);
+        }
+
+        // Assert
+        $response->assertHasErrors([__('mcp.error.unable_to_delete_pull')]);
+        Exceptions::assertReported(RuntimeException::class);
+        $this->assertNotNull(KillZone::find($pull->id));
     }
 
     #[Test]

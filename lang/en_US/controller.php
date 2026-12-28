@@ -148,7 +148,7 @@ return [
         'error' => [
             'facade_location_not_convertible' => 'Unable to place the pull here - this location does not belong to any floor of this dungeon',
             'location_outside_map'            => 'Unable to place the pull here - this location is outside the map',
-            'pull_no_longer_exists'           => 'Unable to save the pull - it has been deleted in the meantime',
+            'pull_no_longer_exists'           => 'This pull has been deleted in the meantime',
             'unable_to_delete_pull'           => 'Unable to delete pull',
         ],
     ],

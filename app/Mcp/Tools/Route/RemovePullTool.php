@@ -9,7 +9,7 @@ use App\Models\KillZone\KillZone;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
-use App\Service\KillZone\Exceptions\KillZoneDeleteRefusedException;
+use App\Service\KillZone\Exceptions\KillZoneNotFoundException;
 use App\Service\KillZone\KillZoneServiceInterface;
 use App\Service\User\ApiTokenScope;
 use Exception;
@@ -71,14 +71,13 @@ class RemovePullTool extends McpTool
 
         try {
             $enemyForces = $this->killZoneService->deleteKillZone($dungeonRoute, $killZone, $user);
-        } catch (KillZoneDeleteRefusedException $exception) {
-            report($exception);
-
-            throw new McpToolException(__('mcp.error.unable_to_delete_pull'));
+        } catch (KillZoneNotFoundException) {
+            // Deleted by someone else since the check above
+            throw new McpToolException(__('mcp.error.pull_not_found', ['pull' => $validated['pull_id']]));
         } catch (Exception $exception) {
             report($exception);
 
-            throw new McpToolException(__('mcp.error.pull_not_found', ['pull' => $validated['pull_id']]));
+            throw new McpToolException(__('mcp.error.unable_to_delete_pull'));
         }
 
         // Close the gap the removed pull left, so pull numbers stay 1..n like the editor shows them

@@ -354,7 +354,7 @@ class KillZoneService implements KillZoneServiceInterface
             $freshKillZone = KillZone::query()->lockForUpdate()->find($killZone->id);
 
             if ($freshKillZone === null) {
-                throw new Exception('Kill zone no longer exists');
+                throw new KillZoneNotFoundException();
             }
 
             if (!$freshKillZone->delete()) {
