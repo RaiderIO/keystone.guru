@@ -2,93 +2,40 @@
 
 namespace App\Http\Controllers\Ajax\Floor;
 
-use App\Events\Models\FloorUnion\FloorUnionChangedEvent;
-use App\Events\Models\FloorUnion\FloorUnionDeletedEvent;
-use App\Events\Models\ModelChangedEvent;
-use App\Http\Controllers\Ajax\AjaxMappingModelBaseController;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Floor\FloorUnionFormRequest;
 use App\Models\Floor\FloorUnion;
-use App\Models\Mapping\MappingModelInterface;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
-use App\Service\Coordinates\CoordinatesServiceInterface;
-use DB;
-use Illuminate\Broadcasting\BroadcastException;
-use Illuminate\Contracts\Routing\ResponseFactory;
-use Illuminate\Database\Eloquent\Model;
+use App\Service\MapObject\MapObjectServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Auth;
-use Override;
 use Throwable;
 
-class AjaxFloorUnionController extends AjaxMappingModelBaseController
+class AjaxFloorUnionController extends Controller
 {
-    #[Override]
-    protected function shouldCallMappingChanged(
-        ?MappingModelInterface $beforeModel,
-        ?MappingModelInterface $afterModel,
-    ): bool {
-        return false;
-    }
-
-    /**
-     * A floor union positions a floor onto the facade floor - its own lat/lng is a facade
-     * coordinate and must be stored exactly as it came in.
-     */
-    #[Override]
-    protected function shouldConvertFacadeCoordinates(): bool
-    {
-        return false;
-    }
-
     /**
      * @throws Throwable
      */
     public function store(
-        FloorUnionFormRequest       $request,
-        CoordinatesServiceInterface $coordinatesService,
-        MappingVersion              $mappingVersion,
-        ?FloorUnion                 $floorUnion = null,
-    ): FloorUnion|Model {
-        $validated = $request->validated();
-
-        return $this->storeModel($coordinatesService, $mappingVersion, $validated, FloorUnion::class, $floorUnion);
+        FloorUnionFormRequest     $request,
+        MapObjectServiceInterface $mapObjectService,
+        MappingVersion            $mappingVersion,
+        ?FloorUnion               $floorUnion = null,
+    ): FloorUnion {
+        return $mapObjectService->saveMapObject(FloorUnion::class, $floorUnion, $request->validated(), $mappingVersion, null, $request->user());
     }
 
     /**
-     * @return Response|ResponseFactory
-     *
      * @throws Throwable
      */
-    public function delete(Request $request, MappingVersion $mappingVersion, FloorUnion $floorUnion)
-    {
-        return DB::transaction(static function () use ($floorUnion) {
-            if ($floorUnion->delete()) {
-                if (Auth::check()) {
-                    /** @var User $user */
-                    $user = Auth::getUser();
+    public function delete(
+        Request                   $request,
+        MapObjectServiceInterface $mapObjectService,
+        MappingVersion            $mappingVersion,
+        FloorUnion                $floorUnion,
+    ): Response {
+        $mapObjectService->deleteMapObject($floorUnion, null, $request->user());
 
-                    try {
-                        broadcast(new FloorUnionDeletedEvent($floorUnion->floor->dungeon, $user, $floorUnion));
-                    } catch (BroadcastException) {
-                        // Ignore broadcast failures
-                    }
-                }
-            }
-
-            $result = response()->noContent();
-
-            return $result;
-        });
-    }
-
-    protected function getModelChangedEvent(
-        CoordinatesServiceInterface $coordinatesService,
-        Model                       $context,
-        User                        $user,
-        Model                       $model,
-    ): ModelChangedEvent {
-        return new FloorUnionChangedEvent($context, $user, $model);
+        return response()->noContent();
     }
 }

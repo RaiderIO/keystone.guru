@@ -2,68 +2,40 @@
 
 namespace App\Http\Controllers\Ajax;
 
-use App\Events\Models\DungeonFloorSwitchMarker\DungeonFloorSwitchMarkerChangedEvent;
-use App\Events\Models\DungeonFloorSwitchMarker\DungeonFloorSwitchMarkerDeletedEvent;
-use App\Events\Models\ModelChangedEvent;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\DungeonFloorSwitchMarker\DungeonFloorSwitchMarkerFormRequest;
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
-use App\Service\Coordinates\CoordinatesServiceInterface;
-use Illuminate\Broadcasting\BroadcastException;
-use Illuminate\Database\Eloquent\Model;
+use App\Service\MapObject\MapObjectServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Auth;
 use Throwable;
 
-class AjaxDungeonFloorSwitchMarkerController extends AjaxMappingModelBaseController
+class AjaxDungeonFloorSwitchMarkerController extends Controller
 {
     /**
      * @throws Throwable
      */
     public function store(
         DungeonFloorSwitchMarkerFormRequest $request,
-        CoordinatesServiceInterface         $coordinatesService,
+        MapObjectServiceInterface           $mapObjectService,
         MappingVersion                      $mappingVersion,
         ?DungeonFloorSwitchMarker           $dungeonFloorSwitchMarker = null,
-    ): DungeonFloorSwitchMarker|Model {
-        return $this->storeModel($coordinatesService, $mappingVersion, $request->validated(), DungeonFloorSwitchMarker::class, $dungeonFloorSwitchMarker);
+    ): DungeonFloorSwitchMarker {
+        return $mapObjectService->saveMapObject(DungeonFloorSwitchMarker::class, $dungeonFloorSwitchMarker, $request->validated(), $mappingVersion, null, $request->user());
     }
 
+    /**
+     * @throws Throwable
+     */
     public function delete(
-        Request                  $request,
-        MappingVersion           $mappingVersion,
-        DungeonFloorSwitchMarker $dungeonFloorSwitchMarker,
+        Request                   $request,
+        MapObjectServiceInterface $mapObjectService,
+        MappingVersion            $mappingVersion,
+        DungeonFloorSwitchMarker  $dungeonFloorSwitchMarker,
     ): Response {
-        $dungeon = $dungeonFloorSwitchMarker->floor->dungeon;
-        if ($dungeonFloorSwitchMarker->delete()) {
-            if (Auth::check()) {
-                /** @var User $user */
-                $user = Auth::getUser();
+        $mapObjectService->deleteMapObject($dungeonFloorSwitchMarker, null, $request->user());
 
-                try {
-                    broadcast(new DungeonFloorSwitchMarkerDeletedEvent($dungeon, $user, $dungeonFloorSwitchMarker));
-                } catch (BroadcastException) {
-                    // Ignore broadcast failures
-                }
-            }
-
-            // Trigger mapping changed event so the mapping gets saved across all environments
-            $this->mappingChanged($dungeonFloorSwitchMarker, null);
-        }
-
-        $result = response()->noContent();
-
-        return $result;
-    }
-
-    protected function getModelChangedEvent(
-        CoordinatesServiceInterface $coordinatesService,
-        Model                       $context,
-        User                        $user,
-        Model                       $model,
-    ): ModelChangedEvent {
-        return new DungeonFloorSwitchMarkerChangedEvent($context, $user, $model);
+        return response()->noContent();
     }
 }

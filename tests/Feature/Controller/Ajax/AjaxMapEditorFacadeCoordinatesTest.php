@@ -9,7 +9,6 @@ use App\Models\EnemyPack;
 use App\Models\EnemyPatrol;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorUnion;
-use App\Models\Floor\FloorUnionArea;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
 use App\Models\Mapping\MapFacadeStyle;
@@ -19,18 +18,17 @@ use App\Models\Path;
 use App\Models\Polyline;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
-use Closure;
-use Illuminate\Support\Collection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Fixtures\PolylineFixtures;
 use Tests\Feature\Traits\GeneratesDungeonRoutes;
+use Tests\Feature\Traits\ProvidesFacadeLocation;
 use Tests\TestCases\AjaxPublicTestCase;
 
 /**
  * The map editor posts facade coordinates whenever the user drew on the facade floor - the floor id
- * it sends is the facade floor's. AjaxMappingModelBaseController::storeModel() converts those onto
- * the floor they actually belong to before writing, and echoes the facade coordinates back so the
+ * it sends is the facade floor's. MapObjectService::saveMapObject() converts those onto the
+ * floor they actually belong to before writing, and echoes the facade coordinates back so the
  * client that drew them can still place what it gets in return.
  */
 #[Group('Controller')]
@@ -38,6 +36,7 @@ use Tests\TestCases\AjaxPublicTestCase;
 final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
 {
     use GeneratesDungeonRoutes;
+    use ProvidesFacadeLocation;
 
     private const int TOO_LONG_VERTEX_COUNT = 2000;
 
@@ -619,63 +618,6 @@ final class AjaxMapEditorFacadeCoordinatesTest extends AjaxPublicTestCase
                 FloorUnion::query()->whereKey($floorUnionId)->delete();
             }
         }
-    }
-
-    /**
-     * Finds a seeded facade mapping version together with a facade lat/lng that genuinely converts
-     * onto another floor at other coordinates. A facade point outside every floor union area converts
-     * to itself, which would make these tests assert nothing.
-     *
-     * @param  int|null                                                $precision Decimals to round the facade location to before it is checked
-     * @param  (Closure(MappingVersion, LatLng): bool)|null            $accept    Further requirement the facade location must meet
-     * @return array{0: MappingVersion, 1: Floor, 2: LatLng, 3: Floor}
-     */
-    private function findConvertibleFacadeLocation(?int $precision = null, ?Closure $accept = null): array
-    {
-        /** @var CoordinatesServiceInterface $coordinatesService */
-        $coordinatesService = app(CoordinatesServiceInterface::class);
-
-        return $this->findDungeon(
-            facadeEnabled: true,
-            resolve:       static function ($dungeon, MappingVersion $mappingVersion) use ($coordinatesService, $precision, $accept) {
-                $mappingVersion->load(['floorUnions.floor', 'floorUnions.floorUnionAreas']);
-
-                /** @var FloorUnion $floorUnion */
-                foreach ($mappingVersion->floorUnions as $floorUnion) {
-                    /** @var FloorUnionArea $floorUnionArea */
-                    foreach ($floorUnion->floorUnionAreas as $floorUnionArea) {
-                        /** @var Collection<int, LatLng> $vertices */
-                        $vertices = $floorUnionArea->getDecodedLatLngs();
-
-                        if ($vertices->isEmpty()) {
-                            continue;
-                        }
-
-                        // The centroid of the area is the point most likely to sit inside it
-                        $facadeLatLng = new LatLng(
-                            (float)$vertices->avg(static fn(LatLng $latLng) => $latLng->getLat()),
-                            (float)$vertices->avg(static fn(LatLng $latLng) => $latLng->getLng()),
-                            $floorUnion->floor,
-                        );
-
-                        if ($precision !== null) {
-                            $facadeLatLng = new LatLng($facadeLatLng->getLat($precision), $facadeLatLng->getLng($precision), $floorUnion->floor);
-                        }
-
-                        $converted = $coordinatesService->convertFacadeMapLocationToMapLocation($mappingVersion, $facadeLatLng);
-
-                        // A floor union can overlay its target floor 1:1 (Darkflame Cleft), changing the floor but not the coordinates
-                        if ($converted->getFloor()?->id !== $floorUnion->floor_id
-                            && abs($converted->getLat() - $facadeLatLng->getLat()) > 0.0001
-                            && ($accept === null || $accept($mappingVersion, $facadeLatLng))) {
-                            return [$mappingVersion, $floorUnion->floor, $facadeLatLng, $converted->getFloor()];
-                        }
-                    }
-                }
-
-                return null;
-            },
-        )[2];
     }
 
     /**

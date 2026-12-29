@@ -2,144 +2,72 @@
 
 namespace App\Http\Controllers\Ajax;
 
-use App\Events\Models\MapIcon\MapIconChangedEvent;
-use App\Events\Models\MapIcon\MapIconDeletedEvent;
-use App\Events\Models\ModelChangedEvent;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\MapIcon\MapIconDeleteFormRequest;
 use App\Http\Requests\MapIcon\MapIconFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\MapIcon;
-use App\Models\Mapping\MappingModelInterface;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
-use App\Service\Coordinates\CoordinatesServiceInterface;
-use Illuminate\Broadcasting\BroadcastException;
-use Illuminate\Contracts\Routing\ResponseFactory;
-use Illuminate\Database\Eloquent\Model;
+use App\Service\MapObject\MapObjectServiceInterface;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Override;
 use Throwable;
 
-class AjaxMapIconController extends AjaxMappingModelBaseController
+class AjaxMapIconController extends Controller
 {
-    #[Override]
-    protected function shouldCallMappingChanged(
-        ?MappingModelInterface $beforeModel,
-        ?MappingModelInterface $afterModel,
-    ): bool {
-        /** @var MapIcon|null $beforeModel */
-        /** @var MapIcon|null $afterModel */
-        // An icon that is shared with a team has no route either, so only its mapping version tells it is part of the mapping
-        return $beforeModel?->mapping_version_id !== null || $afterModel?->mapping_version_id !== null;
-    }
-
     /**
-     * @return array<string, mixed>|ResponseFactory|Response
+     * @return array<string, mixed>|Response
      *
      * @throws Throwable
      */
-    public function delete(MapIconDeleteFormRequest $request, ?DungeonRoute $dungeonRoute, MapIcon $mapIcon): array|ResponseFactory|Response
-    {
-        // route:cache serializes this method; a body whose only $this usage sits inside a
-        // nested closure is reconstructed unbound. Delegating keeps a top-level $this read
-        // here, and the closures below compile normally inside a regular method (#4329).
-        return $this->deleteMapIcon($request, $dungeonRoute, $mapIcon);
-    }
-
-    /**
-     * @return array<string, mixed>|ResponseFactory|Response
-     *
-     * @throws Throwable
-     */
-    private function deleteMapIcon(MapIconDeleteFormRequest $request, ?DungeonRoute $dungeonRoute, MapIcon $mapIcon): array|ResponseFactory|Response
-    {
-        $dungeonRoute = $mapIcon->dungeonRoute;
-
-        $deleted = DB::transaction(function () use ($dungeonRoute, $mapIcon): bool {
-            // Nothing has been written yet, so there is nothing to roll back
-            if (!$mapIcon->delete()) {
-                return false;
-            }
-
-            // Trigger mapping changed event so the mapping gets saved across all environments
-            if ($this->shouldCallMappingChanged($mapIcon, null)) {
-                $this->mappingChanged($mapIcon, null);
-            }
-
-            if ($dungeonRoute !== null) {
-                $this->dungeonRouteChanged($dungeonRoute, $mapIcon, null);
-
-                $dungeonRoute->touch();
-            }
-
-            return true;
-        });
-
-        if ($deleted) {
-            // Broadcast only once the delete is committed, so no listener can read pre-commit state
-            $user = Auth::user();
-            if ($user !== null) {
-                try {
-                    broadcast(new MapIconDeletedEvent($dungeonRoute ?? $mapIcon->floor->dungeon, $user, $mapIcon));
-                } catch (BroadcastException) {
-                    // Ignore broadcast failures
-                }
-            }
-
-            $result = response()->noContent();
-        } else {
-            $result = ['result' => 'error'];
+    public function delete(
+        MapIconDeleteFormRequest  $request,
+        MapObjectServiceInterface $mapObjectService,
+        ?DungeonRoute             $dungeonRoute,
+        MapIcon                   $mapIcon,
+    ): array|Response {
+        if (!$mapObjectService->deleteMapObject($mapIcon, $mapIcon->dungeonRoute, $request->user())) {
+            return ['result' => 'error'];
         }
 
-        return $result;
+        return response()->noContent();
     }
 
     /**
      * @throws Throwable
      */
     public function dungeonRouteStore(
-        CoordinatesServiceInterface $coordinatesService,
-        MapIconFormRequest          $request,
-        DungeonRoute                $dungeonRoute,
-        ?MapIcon                    $mapIcon = null,
+        MapObjectServiceInterface $mapObjectService,
+        MapIconFormRequest        $request,
+        DungeonRoute              $dungeonRoute,
+        ?MapIcon                  $mapIcon = null,
     ): MapIcon {
-        return $this->storeMapIcon($coordinatesService, $request, null, $mapIcon);
+        return $this->storeMapIcon($mapObjectService, $request, null, $mapIcon);
     }
 
     /**
      * @throws Throwable
      */
     public function adminStore(
-        CoordinatesServiceInterface $coordinatesService,
-        MapIconFormRequest          $request,
-        MappingVersion              $mappingVersion,
-        ?MapIcon                    $mapIcon = null,
+        MapObjectServiceInterface $mapObjectService,
+        MapIconFormRequest        $request,
+        MappingVersion            $mappingVersion,
+        ?MapIcon                  $mapIcon = null,
     ): MapIcon {
-        return $this->storeMapIcon($coordinatesService, $request, $mappingVersion, $mapIcon);
+        return $this->storeMapIcon($mapObjectService, $request, $mappingVersion, $mapIcon);
     }
 
     /**
-     * @return array<string, mixed>|ResponseFactory|Response
+     * @return array<string, mixed>|Response
      *
      * @throws Throwable
      */
-    public function adminDelete(MapIconDeleteFormRequest $request, MappingVersion $mappingVersion, MapIcon $mapIcon): array|ResponseFactory|Response
-    {
-        return $this->delete($request, null, $mapIcon);
-    }
-
-    protected function getModelChangedEvent(
-        CoordinatesServiceInterface $coordinatesService,
-        Model                       $context,
-        User                        $user,
-        MapIcon|Model               $model,
-    ): ModelChangedEvent {
-        /** @var \App\Models\User $authUser */
-        $authUser = Auth::getUser();
-
-        return new MapIconChangedEvent($coordinatesService, $context, $authUser, $model);
+    public function adminDelete(
+        MapIconDeleteFormRequest  $request,
+        MapObjectServiceInterface $mapObjectService,
+        MappingVersion            $mappingVersion,
+        MapIcon                   $mapIcon,
+    ): array|Response {
+        return $this->delete($request, $mapObjectService, null, $mapIcon);
     }
 
     /**
@@ -148,38 +76,21 @@ class AjaxMapIconController extends AjaxMappingModelBaseController
      * @throws Throwable
      */
     private function storeMapIcon(
-        CoordinatesServiceInterface $coordinatesService,
-        MapIconFormRequest          $request,
-        ?MappingVersion             $mappingVersion,
-        ?MapIcon                    $mapIcon,
+        MapObjectServiceInterface $mapObjectService,
+        MapIconFormRequest        $request,
+        ?MappingVersion           $mappingVersion,
+        ?MapIcon                  $mapIcon,
     ): MapIcon {
-        $dungeonRoute                  = $request->getDungeonRoute();
-        $validated                     = $request->validated();
-        $validated['dungeon_route_id'] = $dungeonRoute?->id;
-        // The team is only assigned once the icon is saved, and only when the user may share icons with it
-        $validated['team_id'] = null;
-        $assignableTeam       = $request->getAssignableTeam();
+        // Only a team the user may share icons with, whichever one was posted
+        $data = array_merge($request->validated(), ['team_id' => $request->getAssignableTeam()?->id]);
 
-        /** @var MapIcon */
-        return $this->storeModel(
-            $coordinatesService,
-            $mappingVersion,
-            $validated,
+        return $mapObjectService->saveMapObject(
             MapIcon::class,
             $mapIcon,
-            static function (MapIcon $mapIcon) use ($validated, $assignableTeam) {
-                if ($assignableTeam !== null) {
-                    $mapIcon->update([
-                        'team_id'          => $assignableTeam->id,
-                        'dungeon_route_id' => null,
-                    ]);
-                }
-
-                // Set or unset the linked awakened obelisks now that we have an ID
-                $mapIcon->setLinkedAwakenedObeliskByMapIconId($validated['linked_awakened_obelisk_id'] ?? null);
-            },
-            // Can be null, it will then default to the dungeon internally
-            $dungeonRoute,
+            $data,
+            $mappingVersion,
+            $request->getDungeonRoute(),
+            $request->user(),
         );
     }
 }

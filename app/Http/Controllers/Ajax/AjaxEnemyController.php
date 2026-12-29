@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers\Ajax;
 
-use App\Events\Models\Enemy\EnemyChangedEvent;
-use App\Events\Models\Enemy\EnemyDeletedEvent;
-use App\Events\Models\ModelChangedEvent;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Enemy\APIEnemyFormRequest;
 use App\Http\Requests\Enemy\APIEnemyRaidMarkerFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -12,79 +10,31 @@ use App\Models\DungeonRoute\DungeonRouteEnemyRaidMarker;
 use App\Models\Enemy;
 use App\Models\Mapping\MappingVersion;
 use App\Models\RaidMarker;
-use App\Models\User;
-use App\Service\Coordinates\CoordinatesServiceInterface;
-use DB;
-use Illuminate\Broadcasting\BroadcastException;
+use App\Service\MapObject\MapObjectServiceInterface;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Auth;
 use Throwable;
 
-class AjaxEnemyController extends AjaxMappingModelBaseController
+class AjaxEnemyController extends Controller
 {
     /**
-     * @param  APIEnemyFormRequest         $request
-     * @param  CoordinatesServiceInterface $coordinatesService
-     * @param  MappingVersion              $mappingVersion
-     * @param  Enemy|null                  $enemy
-     * @return Enemy|Model
-     *
      * @throws Throwable
      */
     public function store(
-        APIEnemyFormRequest         $request,
-        CoordinatesServiceInterface $coordinatesService,
-        MappingVersion              $mappingVersion,
-        ?Enemy                      $enemy = null,
-    ): Enemy|Model {
+        APIEnemyFormRequest       $request,
+        MapObjectServiceInterface $mapObjectService,
+        MappingVersion            $mappingVersion,
+        ?Enemy                    $enemy = null,
+    ): Enemy {
         $validated = $request->validated();
-
-        $previousFloor = null;
-        if ($enemy !== null) {
-            // Load the enemy from database - don't use the given enemy's floor since that'll be the new floor potentially
-            $previousEnemy = Enemy::with(['floor'])->find($enemy->id);
-            $previousFloor = $previousEnemy?->floor;
-        }
 
         $validated['kill_priority'] = in_array((int)$validated['kill_priority'], [
             0,
             -1,
         ]) ? null : (int)$validated['kill_priority'];
 
-        return $this->storeModel($coordinatesService, $mappingVersion, $validated, Enemy::class, $enemy, static function (
-            Enemy $enemy,
-        ) use ($coordinatesService, $previousFloor) {
-            $enemy->load([
-                'npc',
-                'npc.enemyForces',
-                // The admin map re-assigns the enemy's npc from this response - include what the visuals/tooltips read
-                'npc.type',
-                'npc.class',
-                'npc.npcBolsteringWhitelists',
-                'npc.npcHealths',
-                'npc.spells',
-                'floor',
-            ])->makeHidden(['floor']);
-            // Perform floor change and move enemy to the correct location on the new floor
-            if ($previousFloor !== null && $enemy->floor->id !== $previousFloor->id) {
-                $ingameXY  = $coordinatesService->calculateIngameLocationForMapLocation($enemy->getLatLng()->setFloor($previousFloor));
-                $newLatLng = $coordinatesService->calculateMapLocationForIngameLocation($ingameXY->setFloor($enemy->floor));
-
-                $enemy->update($newLatLng->toArray());
-            }
-
-            if ($enemy->npc !== null) {
-                $enemy->npc->name = __($enemy->npc->name);
-                foreach ($enemy->npc->spells as $spell) {
-                    $spell->name           = $spell->getTranslatedName();
-                    $spell->category       = __($spell->category);
-                    $spell->cooldown_group = __($spell->cooldown_group);
-                }
-            }
-        });
+        return $mapObjectService->saveMapObject(Enemy::class, $enemy, $validated, $mappingVersion, null, $request->user());
     }
 
     /**
@@ -144,60 +94,16 @@ class AjaxEnemyController extends AjaxMappingModelBaseController
     }
 
     /**
-     * @return Response
-     *
      * @throws Throwable
      */
     public function delete(
-        Request        $request,
-        MappingVersion $mappingVersion,
-        Enemy          $enemy,
+        Request                   $request,
+        MapObjectServiceInterface $mapObjectService,
+        MappingVersion            $mappingVersion,
+        Enemy                     $enemy,
     ): Response {
-        // route:cache serializes this method; a body whose only $this usage sits inside a
-        // nested closure is reconstructed unbound. Delegating keeps a top-level $this read
-        // here, and the closures below compile normally inside a regular method (#4329).
-        return $this->deleteEnemy($request, $mappingVersion, $enemy);
-    }
+        $mapObjectService->deleteMapObject($enemy, null, $request->user());
 
-    /**
-     * @return Response
-     *
-     * @throws Throwable
-     */
-    private function deleteEnemy(
-        Request        $request,
-        MappingVersion $mappingVersion,
-        Enemy          $enemy,
-    ): Response {
-        return DB::transaction(function () use ($enemy) {
-            if ($enemy->delete()) {
-                // Trigger mapping changed event so the mapping gets saved across all environments
-                $this->mappingChanged($enemy, null);
-
-                if (Auth::check()) {
-                    /** @var User $user */
-                    $user = Auth::getUser();
-
-                    try {
-                        broadcast(new EnemyDeletedEvent($enemy->floor->dungeon, $user, $enemy));
-                    } catch (BroadcastException) {
-                        // Ignore broadcast failures
-                    }
-                }
-            }
-
-            $result = response()->noContent();
-
-            return $result;
-        });
-    }
-
-    protected function getModelChangedEvent(
-        CoordinatesServiceInterface $coordinatesService,
-        Model                       $context,
-        User                        $user,
-        Model                       $model,
-    ): ModelChangedEvent {
-        return new EnemyChangedEvent($coordinatesService, $context, $user, $model);
+        return response()->noContent();
     }
 }

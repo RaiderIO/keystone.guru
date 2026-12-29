@@ -2,91 +2,40 @@
 
 namespace App\Http\Controllers\Ajax;
 
-use App\Events\Models\ModelChangedEvent;
-use App\Events\Models\MountableArea\MountableAreaChangedEvent;
-use App\Events\Models\MountableArea\MountableAreaDeletedEvent;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\MountableArea\MountableAreaFormRequest;
 use App\Models\Mapping\MappingVersion;
 use App\Models\MountableArea;
-use App\Models\User;
-use App\Service\Coordinates\CoordinatesServiceInterface;
-use DB;
-use Illuminate\Broadcasting\BroadcastException;
-use Illuminate\Contracts\Routing\ResponseFactory;
-use Illuminate\Database\Eloquent\Model;
+use App\Service\MapObject\MapObjectServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Auth;
 use Throwable;
 
-class AjaxMountableAreaController extends AjaxMappingModelBaseController
+class AjaxMountableAreaController extends Controller
 {
     /**
-     * @return MountableArea
-     *
      * @throws Throwable
      */
     public function store(
-        MountableAreaFormRequest    $request,
-        CoordinatesServiceInterface $coordinatesService,
-        MappingVersion              $mappingVersion,
-        ?MountableArea              $mountableArea = null,
+        MountableAreaFormRequest  $request,
+        MapObjectServiceInterface $mapObjectService,
+        MappingVersion            $mappingVersion,
+        ?MountableArea            $mountableArea = null,
     ): MountableArea {
-        $validated = $request->validated();
-
-        /** @var MountableArea */
-        return $this->storeModel($coordinatesService, $mappingVersion, $validated, MountableArea::class, $mountableArea);
+        return $mapObjectService->saveMapObject(MountableArea::class, $mountableArea, $request->validated(), $mappingVersion, null, $request->user());
     }
 
     /**
-     * @return Response|ResponseFactory
-     *
      * @throws Throwable
      */
-    public function delete(Request $request, MappingVersion $mappingVersion, MountableArea $mountableArea)
-    {
-        // route:cache serializes this method; a body whose only $this usage sits inside a
-        // nested closure is reconstructed unbound. Delegating keeps a top-level $this read
-        // here, and the closures below compile normally inside a regular method (#4329).
-        return $this->deleteMountableArea($request, $mappingVersion, $mountableArea);
-    }
+    public function delete(
+        Request                   $request,
+        MapObjectServiceInterface $mapObjectService,
+        MappingVersion            $mappingVersion,
+        MountableArea             $mountableArea,
+    ): Response {
+        $mapObjectService->deleteMapObject($mountableArea, null, $request->user());
 
-    /**
-     * @return Response|ResponseFactory
-     *
-     * @throws Throwable
-     */
-    private function deleteMountableArea(Request $request, MappingVersion $mappingVersion, MountableArea $mountableArea)
-    {
-        return DB::transaction(function () use ($mountableArea) {
-            if ($mountableArea->delete()) {
-                // Trigger mapping changed event so the mapping gets saved across all environments
-                $this->mappingChanged($mountableArea, null);
-
-                if (Auth::check()) {
-                    /** @var User $user */
-                    $user = Auth::user();
-
-                    try {
-                        broadcast(new MountableAreaDeletedEvent($mountableArea->floor->dungeon, $user, $mountableArea));
-                    } catch (BroadcastException) {
-                        // Ignore broadcast failures
-                    }
-                }
-            }
-
-            $result = response()->noContent();
-
-            return $result;
-        });
-    }
-
-    protected function getModelChangedEvent(
-        CoordinatesServiceInterface $coordinatesService,
-        Model                       $context,
-        User                        $user,
-        Model                       $model,
-    ): ModelChangedEvent {
-        return new MountableAreaChangedEvent($context, $user, $model);
+        return response()->noContent();
     }
 }

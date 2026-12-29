@@ -2,87 +2,40 @@
 
 namespace App\Http\Controllers\Ajax\Floor;
 
-use App\Events\Models\FloorUnionArea\FloorUnionAreaChangedEvent;
-use App\Events\Models\FloorUnionArea\FloorUnionAreaDeletedEvent;
-use App\Events\Models\ModelChangedEvent;
-use App\Http\Controllers\Ajax\AjaxMappingModelBaseController;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Floor\FloorUnionAreaFormRequest;
 use App\Models\Floor\FloorUnionArea;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
-use App\Service\Coordinates\CoordinatesServiceInterface;
-use DB;
-use Illuminate\Broadcasting\BroadcastException;
-use Illuminate\Contracts\Routing\ResponseFactory;
-use Illuminate\Database\Eloquent\Model;
+use App\Service\MapObject\MapObjectServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Auth;
 use Throwable;
 
-class AjaxFloorUnionAreaController extends AjaxMappingModelBaseController
+class AjaxFloorUnionAreaController extends Controller
 {
     /**
      * @throws Throwable
      */
     public function store(
-        FloorUnionAreaFormRequest   $request,
-        CoordinatesServiceInterface $coordinatesService,
-        MappingVersion              $mappingVersion,
-        ?FloorUnionArea             $floorUnionArea = null,
-    ): FloorUnionArea|Model {
-        return $this->storeModel($coordinatesService, $mappingVersion, $request->validated(), FloorUnionArea::class, $floorUnionArea);
+        FloorUnionAreaFormRequest $request,
+        MapObjectServiceInterface $mapObjectService,
+        MappingVersion            $mappingVersion,
+        ?FloorUnionArea           $floorUnionArea = null,
+    ): FloorUnionArea {
+        return $mapObjectService->saveMapObject(FloorUnionArea::class, $floorUnionArea, $request->validated(), $mappingVersion, null, $request->user());
     }
 
     /**
-     * @return Response|ResponseFactory
-     *
      * @throws Throwable
      */
-    public function delete(Request $request, MappingVersion $mappingVersion, FloorUnionArea $floorUnionArea)
-    {
-        // route:cache serializes this method; a body whose only $this usage sits inside a
-        // nested closure is reconstructed unbound. Delegating keeps a top-level $this read
-        // here, and the closures below compile normally inside a regular method (#4329).
-        return $this->deleteFloorUnionArea($request, $mappingVersion, $floorUnionArea);
-    }
+    public function delete(
+        Request                   $request,
+        MapObjectServiceInterface $mapObjectService,
+        MappingVersion            $mappingVersion,
+        FloorUnionArea            $floorUnionArea,
+    ): Response {
+        $mapObjectService->deleteMapObject($floorUnionArea, null, $request->user());
 
-    /**
-     * @return Response|ResponseFactory
-     *
-     * @throws Throwable
-     */
-    private function deleteFloorUnionArea(Request $request, MappingVersion $mappingVersion, FloorUnionArea $floorUnionArea)
-    {
-        return DB::transaction(function () use ($floorUnionArea) {
-            if ($floorUnionArea->delete()) {
-                // Trigger mapping changed event so the mapping gets saved across all environments
-                $this->mappingChanged($floorUnionArea, null);
-
-                if (Auth::check()) {
-                    /** @var User $user */
-                    $user = Auth::getUser();
-
-                    try {
-                        broadcast(new FloorUnionAreaDeletedEvent($floorUnionArea->floor->dungeon, $user, $floorUnionArea));
-                    } catch (BroadcastException) {
-                        // Ignore broadcast failures
-                    }
-                }
-            }
-
-            $result = response()->noContent();
-
-            return $result;
-        });
-    }
-
-    protected function getModelChangedEvent(
-        CoordinatesServiceInterface $coordinatesService,
-        Model                       $context,
-        User                        $user,
-        Model                       $model,
-    ): ModelChangedEvent {
-        return new FloorUnionAreaChangedEvent($context, $user, $model);
+        return response()->noContent();
     }
 }
