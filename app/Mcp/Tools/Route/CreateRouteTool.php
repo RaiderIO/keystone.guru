@@ -106,8 +106,8 @@ class CreateRouteTool extends McpTool
         ], static fn($value) => $value !== null);
 
         $validatedFormData = $this->validateWithFormRequest(DungeonRouteSubmitFormRequest::class, $user, $formData);
-        // Never clone a template or flag a demo route from an AI client
-        unset($validatedFormData['template'], $validatedFormData['demo']);
+        // Never flag a demo route from an AI client
+        unset($validatedFormData['demo']);
 
         $dungeonRoute = new DungeonRoute();
         if (!$this->dungeonRouteSaveService->save($dungeonRoute, $validatedFormData, $user)) {
