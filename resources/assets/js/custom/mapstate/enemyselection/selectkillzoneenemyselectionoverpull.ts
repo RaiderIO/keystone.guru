@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../ajaxrequest.ts';
 import {Enemy} from '../../models/enemy.ts';
 import {KillZone, LeafletKillZoneIconEditMode} from '../../models/killzone.ts';
 import {LiveSessionEnemy} from '../../models/livesessionenemy.ts';
@@ -140,7 +141,7 @@ export class SelectKillZoneEnemySelectionOverpull extends EnemySelection<KillZon
 
         // Prevent having these two requests running at the same time and causing race conditions and wrong results
         if (deletedIds.length > 0) {
-            $.ajax({
+            ajaxRequest<{obsolete_enemy_ids: number[]} | undefined>({
                 type: 'DELETE',
                 url: `/ajax/${mapContext.getPublicKey()}/live/${mapContext.getLiveSessionPublicKey()}/overpulledenemy`,
                 dataType: 'json',
@@ -173,7 +174,7 @@ export class SelectKillZoneEnemySelectionOverpull extends EnemySelection<KillZon
 
         let mapContext = getState().getMapContext() as MapContextLiveSession;
 
-        $.ajax({
+        ajaxRequest<{obsolete_enemy_ids: number[]} | undefined>({
             type: 'POST',
             url: `/ajax/${mapContext.getPublicKey()}/live/${mapContext.getLiveSessionPublicKey()}/overpulledenemy`,
             dataType: 'json',

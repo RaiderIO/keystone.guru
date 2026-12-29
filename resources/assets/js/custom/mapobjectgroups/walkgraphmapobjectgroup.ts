@@ -1,6 +1,7 @@
 import {LEAFLET_PANE_OVERLAY, MAP_OBJECT_GROUP_WALK_GRAPH, WALK_GRAPH_LAYER_STYLE_AREA, c} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.ts';
 import type {Floor} from '../../types/mapping.d.ts';
+import {ajaxRequest} from '../ajaxrequest.ts';
 import type {RemoteMapObject} from './mapobjectgroup.ts';
 
 export interface WalkGraphFloorResponse {
@@ -124,7 +125,7 @@ export class WalkGraphMapObjectGroup extends MapObjectGroup {
     _fetch(floorId: number) {
         let isAreaStyle = this._style === WALK_GRAPH_LAYER_STYLE_AREA;
 
-        $.ajax({
+        ajaxRequest<WalkGraphFloorResponse | WalkGraphFloorAreaResponse>({
             type: 'GET',
             url: isAreaStyle ? `/ajax/floor/${floorId}/walkgraph/area` : `/ajax/floor/${floorId}/walkgraph`,
             // A facade floor's area is placed through the floor unions of the mapping version on display

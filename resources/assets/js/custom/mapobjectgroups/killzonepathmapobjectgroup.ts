@@ -4,6 +4,7 @@ import {MapObjectGroup} from './mapobjectgroup.ts';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.ts';
 import type {SignalEvent} from '../signalable.ts';
 import type {Floor} from '../../types/mapping.d.ts';
+import {ajaxRequest} from '../ajaxrequest.ts';
 import type {RemoteMapObject} from './mapobjectgroup.ts';
 
 /** A point of a path segment, as the server computed it */
@@ -112,7 +113,7 @@ export class KillZonePathMapObjectGroup extends PolylineMapObjectGroup<KillZoneP
     fetchAndRefresh(routeKey: string) {
         console.assert(this instanceof KillZonePathMapObjectGroup, 'this is not a KillZonePathMapObjectGroup', this);
 
-        $.ajax({
+        ajaxRequest<{killzone_paths?: KillZonePathSegment[]}>({
             type: 'GET',
             url: `/ajax/${routeKey}/killzone/paths`,
             success: (response) => {

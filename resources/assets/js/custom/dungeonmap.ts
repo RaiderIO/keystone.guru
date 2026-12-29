@@ -16,6 +16,7 @@ import {StateManager} from './statemanager.ts';
 import {getHandlebarsDefaultVariables} from './util.ts';
 import type {DrawEvents} from 'leaflet';
 import type {Floor} from '../types/mapping.d.ts';
+import {ajaxRequest} from './ajaxrequest.ts';
 import type {MapControl} from './mapcontrols/mapcontrol.ts';
 import type {MapPlugin} from './mapplugins/mapplugin.ts';
 import type {SignalEvent} from './signalable.ts';
@@ -528,11 +529,11 @@ export class DungeonMap extends Signalable {
 
                 posting = true;
 
-                $.ajax({
+                ajaxRequest<UpgradeDraftActionResponse>({
                     type: 'POST',
                     url: url,
                     dataType: 'json',
-                    success: function (json: UpgradeDraftActionResponse) {
+                    success: function (json) {
                         // A refused action answers with a warning and a redirect back to this same draft;
                         // following it would reload the page and drop the warning unseen
                         if (typeof json.warning === 'string' && json.warning !== '') {
