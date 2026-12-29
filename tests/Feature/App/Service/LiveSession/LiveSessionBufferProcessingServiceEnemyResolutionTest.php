@@ -8,9 +8,11 @@ use App\Logic\Structs\LatLng;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\DungeonRoute\DungeonRouteAffixGroup;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
+use App\Models\KillZone\KillZoneSpell;
 use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionCombatLogBatch;
 use App\Models\LiveSession\LiveSessionCombatLogBuffer;
@@ -421,6 +423,44 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
         }
     }
 
+    /**
+     * The route the matcher builds is only scaffolding, and its id is always 1. A builder with the writers that save would
+     * add its pulls to the real route with that id on every pass.
+     */
+    #[Test]
+    public function processBuffer_givenAKill_savesNoRouteOrPulls(): void
+    {
+        // Arrange
+        Event::fake([LiveSessionStateChangedEvent::class]);
+
+        [$mappingVersion, $enemyX] = $this->findTwoEnemiesAloneInTheirGroup();
+        $spy                       = $this->createOverpullDetectionSpy();
+        $liveSession               = null;
+
+        try {
+            $liveSession = $this->createLiveSessionWithKillZone($mappingVersion, collect());
+            $service     = app()->make(LiveSessionBufferProcessingService::class, ['overpullDetectionService' => $spy]);
+
+            $this->storeBatch($liveSession['liveSession'], array_merge($this->logHeader($mappingVersion, $enemyX), [
+                $this->engagedLine('00:01:00', $enemyX, 'A00000000A', $enemyX),
+                $this->diedLine('00:01:20', $enemyX, 'A00000000A'),
+            ]), 1);
+            $liveSession['liveSession']->load(['dungeonRoute.mappingVersion.dungeon.floors']);
+            $rowCountsBefore = $this->getRouteRowCounts();
+
+            // Act
+            $service->processBuffer($liveSession['liveSession']);
+
+            // Assert
+            $this->assertSame([$enemyX->id], $spy->passes[0]['kills'] ?? null, 'The kill must be resolved, or no route was built at all');
+            $this->assertSame($rowCountsBefore, $this->getRouteRowCounts());
+        } finally {
+            if ($liveSession !== null) {
+                $this->deleteLiveSession($liveSession);
+            }
+        }
+    }
+
     // -------------------------------------------------------------------------
 
     /**
@@ -611,6 +651,20 @@ final class LiveSessionBufferProcessingServiceEnemyResolutionTest extends Public
             ->sort()
             ->values()
             ->all();
+    }
+
+    /**
+     * @return array<class-string, int>
+     */
+    private function getRouteRowCounts(): array
+    {
+        return [
+            DungeonRoute::class           => DungeonRoute::query()->count(),
+            DungeonRouteAffixGroup::class => DungeonRouteAffixGroup::query()->count(),
+            KillZone::class               => KillZone::query()->count(),
+            KillZoneEnemy::class          => KillZoneEnemy::query()->count(),
+            KillZoneSpell::class          => KillZoneSpell::query()->count(),
+        ];
     }
 
     /**
