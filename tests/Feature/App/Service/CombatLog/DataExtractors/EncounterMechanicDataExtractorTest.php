@@ -12,6 +12,7 @@ use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use App\Service\CombatLog\FactSet\EncounterMechanicFactsPersister;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -254,9 +255,53 @@ final class EncounterMechanicDataExtractorTest extends PublicTestCase
         // Assert
         $waves = CombatLogEncounterObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole()->data['npcs'][self::ADD_NPC_ID]['waves'];
         $this->assertEquals([
-            ['t' => 29_500, 'count' => 2, 'boss_hp_pct' => 80.0],
-            ['t' => 42_000, 'count' => 1, 'boss_hp_pct' => 45.5],
+            ['t' => 29_500, 'count' => 2, 'boss_hp_pct' => 80.0, 'start_hp_pct' => null],
+            ['t' => 42_000, 'count' => 1, 'boss_hp_pct' => 45.5, 'start_hp_pct' => null],
         ], $waves);
+    }
+
+    /**
+     * @param list<array{int, int, int, int, int}> $hits
+     */
+    #[Test]
+    #[DataProvider('startHealthProvider')]
+    public function afterExtract_givenTheFirstHitsOnAnAdd_writesTheHealthItAppearedWith(int $absorbedInFull, array $hits, float $expected): void
+    {
+        // Arrange
+        $extractor = $this->createExtractor();
+        $addGuid   = $this->creatureGuid(self::ADD_NPC_ID, 1);
+        $events    = [$this->encounterStart(0)];
+        if ($absorbedInFull > 0) {
+            $events[] = $this->absorbedHit(1_000, $addGuid, $absorbedInFull);
+        }
+
+        foreach ($hits as $index => $hit) {
+            $events[] = $this->hit(2_000 + $index * 100, $addGuid, ...$hit);
+        }
+
+        $events[] = $this->encounterEnd(20_000, true);
+
+        // Act
+        $this->extract($extractor, $events);
+
+        // Assert
+        $waves = CombatLogEncounterObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->sole()->data['npcs'][self::ADD_NPC_ID]['waves'];
+        $this->assertEquals([$expected], array_column($waves, 'start_hp_pct'));
+    }
+
+    /**
+     * @return array<string, array{int, list<array{int, int, int, int, int}>, float}>
+     */
+    public static function startHealthProvider(): array
+    {
+        // The maximum health is 10,000; a hit is [health left, shield left, damage, overkill, absorbed damage]
+        return [
+            'full'                             => [0, [[9_000, 0, 1_000, -1, 0], [2_000, 0, 7_000, -1, 0]], 100.0],
+            'half'                             => [0, [[4_000, 0, 1_000, -1, 0]], 50.0],
+            'killed by the first hit'          => [0, [[0, 0, 7_500, 5_000, 0]], 25.0],
+            'one health and a shield'          => [0, [[1, 7_999, 0, -1, 2_000]], 100.0],
+            'a shield that ate the first hits' => [6_000, [[0, 0, 1, -1, 3_999]], 100.0],
+        ];
     }
 
     #[Test]
@@ -866,6 +911,36 @@ final class EncounterMechanicDataExtractorTest extends PublicTestCase
     /**
      * A cast whose advanced data describes the caster.
      */
+    private function hit(int $offsetMs, string $destGuid, int $currentHp, int $shield, int $amount, int $overKill, int $absorbed): ?BaseEvent
+    {
+        return $this->parse($offsetMs, sprintf(
+            'SPELL_DAMAGE,%s,"Source",%s,0x80000000,%s,"Target",%s,0x80000000,1242035,"Worldsoul Aegis",0x8,%s,0000000000000000,%d,10000,0,0,1470,0,0,%d,0,9916,9916,0,4593.88,-5211.15,2514,0.1991,90,%d,1829,%d,8,0,0,%d,1,nil,nil,ST',
+            self::PLAYER_GUID,
+            self::FLAGS_PLAYER,
+            $destGuid,
+            self::FLAGS_HOSTILE,
+            $destGuid,
+            $currentHp,
+            $shield,
+            $amount,
+            $overKill,
+            $absorbed,
+        ));
+    }
+
+    private function absorbedHit(int $offsetMs, string $destGuid, int $amount): ?BaseEvent
+    {
+        return $this->parse($offsetMs, sprintf(
+            'SPELL_MISSED,%s,"Source",%s,0x80000000,%s,"Target",%s,0x80000000,1242035,"Worldsoul Aegis",0x8,ABSORB,nil,%d,%d,nil,ST',
+            self::PLAYER_GUID,
+            self::FLAGS_PLAYER,
+            $destGuid,
+            self::FLAGS_HOSTILE,
+            $amount,
+            $amount,
+        ));
+    }
+
     private function castSuccess(
         int    $offsetMs,
         string $sourceGuid,

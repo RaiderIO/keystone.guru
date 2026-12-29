@@ -8,7 +8,7 @@ use std::fmt::Write;
 
 use schemars::JsonSchema;
 use serde::Serialize;
-use wow_combat_log::{AdvancedData, Event, GenericData, PrefixData};
+use wow_combat_log::{AdvancedData, Event, GenericData, Guid, PrefixData, SuffixData};
 
 use crate::context::Context;
 use crate::php;
@@ -71,6 +71,8 @@ struct Unit {
     max_hp: i64,
     hp_pct: Option<f64>,
     min_hp_pct: Option<f64>,
+    start_hp_pct: Option<f64>,
+    absorbed_before_start_hp: i64,
     hp_samples: HashMap<i64, f64>,
     player_damage_events: i64,
     last_player_damage_ms: Option<i64>,
@@ -115,6 +117,19 @@ fn is_player_controlled(guid: &str, flags: &str) -> bool {
     guid.starts_with("Player-")
         || guid.starts_with("Pet-")
         || parse_unit_flags(flags) & UNIT_FLAG_CONTROL_PLAYER != 0
+}
+
+/// `Statistics::median()`, or `None` where it throws.
+fn median(values: &[f64]) -> Option<f64> {
+    let mut values = values.to_vec();
+    values.sort_by(f64::total_cmp);
+    let middle = values.len() / 2;
+
+    if values.len() % 2 == 1 {
+        Some(values[middle])
+    } else {
+        Some((values.get(middle.checked_sub(1)?)? + values[middle]) / 2.0)
+    }
 }
 
 fn round_pct(pct: Option<f64>) -> Option<f64> {
@@ -187,6 +202,8 @@ impl Observation {
             max_hp: 0,
             hp_pct: None,
             min_hp_pct: None,
+            start_hp_pct: None,
+            absorbed_before_start_hp: 0,
             hp_samples: HashMap::new(),
             player_damage_events: 0,
             last_player_damage_ms: None,
@@ -202,6 +219,24 @@ impl Observation {
         self.unit(guid)
             .is_some_and(|index| self.units[index].player_owned)
             || is_player_controlled(guid, flags)
+    }
+
+    /// `$hp` is the health and absorb shield from before the event that shows them.
+    fn record_start_health(&mut self, index: usize, hp: i64, max_hp: i64) {
+        let unit = &mut self.units[index];
+        if max_hp <= 0 || unit.start_hp_pct.is_some() {
+            return;
+        }
+
+        unit.start_hp_pct =
+            Some(php::percentage(hp + unit.absorbed_before_start_hp, max_hp).min(100.0));
+    }
+
+    fn record_absorbed_hit(&mut self, index: usize, amount: i64) {
+        let unit = &mut self.units[index];
+        if unit.start_hp_pct.is_none() {
+            unit.absorbed_before_start_hp += amount;
+        }
     }
 
     fn record_health(&mut self, index: usize, current_hp: i64, max_hp: i64, timestamp_ms: i64) {
@@ -414,6 +449,7 @@ impl Observation {
             let mut lifetimes_ms: Vec<i64> = Vec::new();
             let mut vanished_after_ms: Vec<i64> = Vec::new();
             let mut waves: Vec<(i64, i64, Option<f64>)> = Vec::new();
+            let mut start_hp_pcts: Vec<Vec<f64>> = Vec::new();
             let mut last_first_seen_ms: Option<i64> = None;
 
             for unit in npc_units.iter() {
@@ -445,11 +481,19 @@ impl Observation {
                     (Some(last), Some(wave)) if unit.first_seen_ms - last <= WAVE_GAP_MS => {
                         wave.1 += 1;
                     }
-                    _ => waves.push((
-                        unit.first_seen_ms,
-                        1,
-                        round_pct(unit.boss_hp_pct_at_first_seen),
-                    )),
+                    _ => {
+                        waves.push((
+                            unit.first_seen_ms,
+                            1,
+                            round_pct(unit.boss_hp_pct_at_first_seen),
+                        ));
+                        start_hp_pcts.push(Vec::new());
+                    }
+                }
+                if let (Some(start_hp_pct), Some(wave)) =
+                    (unit.start_hp_pct, start_hp_pcts.last_mut())
+                {
+                    wave.push(start_hp_pct);
                 }
                 last_first_seen_ms = Some(unit.first_seen_ms);
             }
@@ -469,13 +513,19 @@ impl Observation {
                 optional_int(summoned_by_npc_id),
                 self.optional_float(round_pct(min_hp_pct)),
             );
-            write_list(data, &waves, |data, &(t, count, boss_hp_pct)| {
-                let _ = write!(
-                    data,
-                    "{{\"t\":{t},\"count\":{count},\"boss_hp_pct\":{}}}",
-                    self.optional_float(boss_hp_pct)
-                );
-            });
+            let waves: Vec<_> = waves.into_iter().zip(start_hp_pcts).collect();
+            write_list(
+                data,
+                &waves,
+                |data, ((t, count, boss_hp_pct), start_hp_pcts)| {
+                    let _ = write!(
+                        data,
+                        "{{\"t\":{t},\"count\":{count},\"boss_hp_pct\":{},\"start_hp_pct\":{}}}",
+                        self.optional_float(*boss_hp_pct),
+                        self.optional_float(round_pct(median(start_hp_pcts)))
+                    );
+                },
+            );
             data.push_str(",\"lifetimes_ms\":");
             write_ints(data, &lifetimes_ms);
             data.push_str(",\"vanished_after_ms\":");
@@ -665,19 +715,12 @@ impl Observation {
                 }
             }
 
-            let middle = distances.len() / 2;
-            let median = if distances.len() % 2 == 1 {
-                distances[middle]
-            } else {
-                (distances[middle - 1] + distances[middle]) / 2.0
-            };
-
             let _ = write!(
                 data,
                 "{{\"t\":{start_ms},\"duration_ms\":{},\"players\":{},\"median_distance\":{},\"cast_spell_ids\":",
                 (last + MOVEMENT_SPAN_SECONDS - first) * 1000,
                 distances.len(),
-                self.float(php::round(median, 1)),
+                self.optional_float(round_pct(median(distances))),
             );
             write_ints(data, &cast_spell_ids);
             data.push('}');
@@ -861,6 +904,7 @@ impl<'r> Collector<'r> {
                 timestamp_ms(combat_event.base.timestamp()),
                 &combat_event.generic_data,
                 &combat_event.prefix,
+                &combat_event.suffix,
                 None,
             ),
             Event::AdvancedCombatLogEvent(combat_event) => extract_combat_event(
@@ -870,6 +914,7 @@ impl<'r> Collector<'r> {
                 timestamp_ms(combat_event.base.timestamp()),
                 &combat_event.generic_data,
                 &combat_event.prefix,
+                &combat_event.suffix,
                 Some(&combat_event.advanced_data),
             ),
             Event::UnitDied(died) => observation.record_death(
@@ -906,6 +951,15 @@ impl<'r> Collector<'r> {
     }
 }
 
+/// What a damage event took off its target's health and absorb shield together.
+fn hit_size(suffix: &SuffixData<'_>) -> i64 {
+    // Overkill is -1 for a non-lethal hit
+    suffix.damage().map_or(0, |damage| {
+        damage.amount - damage.over_kill.max(0) + damage.absorbed
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
 fn extract_combat_event(
     observation: &mut Observation,
     reference: &Reference,
@@ -913,6 +967,7 @@ fn extract_combat_event(
     timestamp_ms: i64,
     generic_data: &GenericData<'_>,
     prefix: &PrefixData<'_>,
+    suffix: &SuffixData<'_>,
     advanced_data: Option<&AdvancedData<'_>>,
 ) {
     let source_guid = generic_data.source_guid_raw();
@@ -936,6 +991,19 @@ fn extract_combat_event(
             if advanced_data.owner_guid_raw().starts_with("Player-") {
                 observation.units[index].player_owned = true;
             } else {
+                if observation.units[index].start_hp_pct.is_none() {
+                    let hit_size = if info_guid == dest_guid {
+                        hit_size(suffix)
+                    } else {
+                        0
+                    };
+                    observation.record_start_health(
+                        index,
+                        advanced_data.current_hp() + advanced_data.absorb() + hit_size,
+                        advanced_data.max_hp(),
+                    );
+                }
+
                 observation.record_health(
                     index,
                     advanced_data.current_hp(),
@@ -944,6 +1012,11 @@ fn extract_combat_event(
                 );
             }
         }
+    } else if let SuffixData::Missed(_, missed) = suffix
+        && matches!(missed.miss_type, Guid::Absorb(_))
+        && let Some(dest) = observation.unit(dest_guid)
+    {
+        observation.record_absorbed_hit(dest, missed.amount_missed);
     }
 
     match event_name {

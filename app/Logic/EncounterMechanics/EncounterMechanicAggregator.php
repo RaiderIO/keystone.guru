@@ -132,7 +132,7 @@ class EncounterMechanicAggregator
                 continue;
             }
 
-            /** @var list<list<array{t: int, count: int, boss_hp_pct: float|null}>> $wavesPerRun */
+            /** @var list<list<array{t: int, count: int, boss_hp_pct: float|null, start_hp_pct?: float|null}>> $wavesPerRun */
             $wavesPerRun = array_values(array_filter(
                 array_map(static fn(array $appearance) => array_values($appearance['npc']['waves'] ?? []), $appearances),
                 static fn(array $waves) => $waves !== [],
@@ -167,6 +167,12 @@ class EncounterMechanicAggregator
                 );
             }
 
+            // Not every stored observation has this key
+            $startHealthPcts = array_filter(
+                array_column(array_merge(...$wavesPerRun), 'start_hp_pct'),
+                static fn(float|int|null $startHealthPct) => $startHealthPct !== null,
+            );
+
             $this->addNpcIds[$npcId] = true;
             $rows[]                  = $this->row(
                 NpcEncounterMechanicType::Adds,
@@ -184,6 +190,7 @@ class EncounterMechanicAggregator
                     'attackable' => $this->isMostly($appearances, fn(array $npc) => ($npc['player_damage_events'] ?? 0) > 0 &&
                         100 - ($npc['min_hp_pct'] ?? 100) >= $this->addsMinHealthLostPct),
                     'summoned_by_boss' => $this->isMostly($appearances, fn(array $npc) => isset($this->bossNpcIds[(int)($npc['summoned_by_npc_id'] ?? 0)])),
+                    'start_health_pct' => $startHealthPcts === [] ? null : round(Statistics::median($startHealthPcts), 1),
                 ],
             );
         }

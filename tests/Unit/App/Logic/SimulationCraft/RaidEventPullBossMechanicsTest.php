@@ -344,6 +344,44 @@ final class RaidEventPullBossMechanicsTest extends TestCase
         );
     }
 
+    /**
+     * @param array<string, float|null> $data
+     */
+    #[Test]
+    #[DataProvider('startHealthProvider')]
+    public function toString_givenTheHealthAddsAppearWith_givesThemThatShareOfTheirHealth(array $data, int $expectedHealth): void
+    {
+        // Arrange
+        $sentinel      = $this->makeNpc(self::SENTINEL_NPC_ID, 'Sentinel of Winter', true, self::SENTINEL_HEALTH);
+        $raidEventPull = $this->makeRaidEventPull(collect([
+            $this->makeMechanic(NpcEncounterMechanicType::Boss, self::SENTINEL_NPC_ID),
+            $this->makeAddsMechanic($this->makeShivercore(), ['data' => ['attackable' => true, ...$data]]),
+        ]), $sentinel);
+
+        // Act
+        $result = $raidEventPull->toString();
+
+        // Assert
+        Assert::assertStringContainsString(
+            sprintf('name=Adds_05_fractured-shivercore,count=2,health=%d,', $expectedHealth),
+            $result,
+        );
+    }
+
+    /**
+     * @return array<string, array{array<string, float|null>, int}>
+     */
+    public static function startHealthProvider(): array
+    {
+        return [
+            'half'                           => [['start_health_pct' => 50.0], intdiv(self::SHIVERCORE_FORTIFIED_HEALTH, 2)],
+            'full'                           => [['start_health_pct' => 100.0], self::SHIVERCORE_FORTIFIED_HEALTH],
+            'none left'                      => [['start_health_pct' => 0.0], 1],
+            'never seen'                     => [['start_health_pct' => null], self::SHIVERCORE_FORTIFIED_HEALTH],
+            'a row from before it was known' => [[], self::SHIVERCORE_FORTIFIED_HEALTH],
+        ];
+    }
+
     #[Test]
     #[DataProvider('sharedHealthProvider')]
     public function toString_givenSharedHealthGroup_marksThePullOnlyWhenTheGroupHoldsEveryEnemy(bool $withTrash, bool $expectedSharedHealth): void

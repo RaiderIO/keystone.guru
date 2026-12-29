@@ -7,6 +7,9 @@ use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
 use Wotuu\WowCombatLog\CombatEvents\CombatLogEvent;
 use Wotuu\WowCombatLog\CombatEvents\Prefixes\Range;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Damage\DamageInterface;
+use Wotuu\WowCombatLog\CombatEvents\Suffixes\Missed\MissedInterface;
+use Wotuu\WowCombatLog\Guid\MissType\Absorb;
 use Wotuu\WowCombatLog\SpecialEvents\EncounterEnd\EncounterEndInterface;
 use Wotuu\WowCombatLog\SpecialEvents\EncounterStart\EncounterStartInterface;
 use Wotuu\WowCombatLog\SpecialEvents\SpecialEvent;
@@ -148,8 +151,21 @@ final class EncounterMechanicFactsCollector
                 if (str_starts_with($advancedData->getOwnerGuidRaw(), 'Player-')) {
                     $encounterObservation->markPlayerOwned($infoGuid);
                 } else {
+                    if (!$encounterObservation->hasStartHealth($infoGuid)) {
+                        $encounterObservation->recordStartHealth(
+                            $infoGuid,
+                            $advancedData->getCurrentHP() + $advancedData->getAbsorb() + ($infoGuid === $destGuid ? $this->getHitSize($combatLogEvent) : 0),
+                            $advancedData->getMaxHP(),
+                        );
+                    }
+
                     $encounterObservation->recordHealth($infoGuid, $advancedData->getCurrentHP(), $advancedData->getMaxHP(), $timestampMs);
                 }
+            }
+        } elseif (!$encounterObservation->hasStartHealth($destGuid) && $encounterObservation->isTracked($destGuid)) {
+            $suffix = $combatLogEvent->getSuffix();
+            if ($suffix instanceof MissedInterface && $suffix->getMissType() instanceof Absorb) {
+                $encounterObservation->recordAbsorbedHit($destGuid, $suffix->getAmountMissed());
             }
         }
 
@@ -178,5 +194,19 @@ final class EncounterMechanicFactsCollector
                 $destGuid,
             );
         }
+    }
+
+    /**
+     * What a damage event took off its target's health and absorb shield together.
+     */
+    private function getHitSize(CombatLogEvent $combatLogEvent): int
+    {
+        $suffix = $combatLogEvent->getSuffix();
+        if (!$suffix instanceof DamageInterface) {
+            return 0;
+        }
+
+        // Overkill is -1 for a non-lethal hit
+        return $suffix->getAmount() - max(0, $suffix->getOverKill()) + $suffix->getAbsorbed();
     }
 }
