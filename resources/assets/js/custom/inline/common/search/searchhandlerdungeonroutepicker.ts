@@ -1,30 +1,36 @@
 import {SearchHandler} from './searchhandler.ts';
+import type {SearchHandlerOptions} from './searchhandler.ts';
+
+export interface SearchHandlerDungeonRoutePickerOptions extends SearchHandlerOptions {
+    /** Server-side paged route list (DataTables protocol). */
+    listUrl: string;
+    /** Sent with every list request, selects where the routes come from. */
+    sourceParameters: Record<string, any>;
+    /** Sent with every list request, the constraints the user cannot change. */
+    lockedParameters: Record<string, any>;
+}
 
 /**
  * Lists routes through /ajax/routes, which speaks the DataTables server-side protocol: the filters' flat search params
  * are turned into the columns, paging and extra parameters that endpoint reads.
  */
-export class SearchHandlerDungeonRoutePicker extends SearchHandler {
-    getSearchUrl() {
+export class SearchHandlerDungeonRoutePicker extends SearchHandler<SearchHandlerDungeonRoutePickerOptions> {
+    protected getSearchUrl(): string {
         console.assert(this instanceof SearchHandlerDungeonRoutePicker, 'this is not a SearchHandlerDungeonRoutePicker', this);
 
         return this.options.listUrl;
     }
 
-    getAjaxOptions() {
+    protected getAjaxOptions(): JQuery.AjaxSettings {
         return {
             dataType: 'json',
             cache: false,
         };
     }
 
-    /**
-     * @param {SearchParams} searchParams
-     * @returns {Object}
-     */
-    getRequestData(searchParams) {
+    protected getRequestData(searchParams: SearchParams): Record<string, any> {
         let params = searchParams.params;
-        let column = function (data, name, searchValue, orderable) {
+        let column = function (data: string, name: string, searchValue: string | string[], orderable: boolean) {
             return {
                 data: data,
                 name: name,

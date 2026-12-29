@@ -1,64 +1,124 @@
 import {isColorDark} from '../../../colorutil.ts';
 import {abbreviateNumber} from '../../../util.ts';
 
+/** One row of the /ajax/routes response, or a search result in the same shape, as far as the route picker reads it. */
+export interface PickerDungeonRouteRow {
+    public_key: string;
+    title: string;
+    published: string;
+    teeming: number;
+    level_min: number | null;
+    level_max: number | null;
+    views: number;
+    rating: number;
+    rating_count: number;
+    enemy_forces: number;
+    enemy_forces_required: number;
+    enemy_forces_required_teeming: number;
+    has_thumbnail: boolean | number;
+    thumbnails?: {url: string}[];
+    /** Only on a search result */
+    mapping_version_id?: number;
+    dungeon: {id: number, name: string, key: string, expansion: {key: string}};
+    /** Only on the routes of a user */
+    tags_personal?: PickerDungeonRouteTag[];
+    /** Only on the routes of a team */
+    tags_team?: PickerDungeonRouteTag[];
+    /** Only when the request asks for them */
+    pull_forces?: {enemy_forces: number, has_boss: boolean}[];
+    /** Only when the request asks for it, null when the author did not time the dungeon high enough */
+    author_timed_run?: {key_level: number, character_url: string} | null;
+    url?: string;
+}
+
+export interface PickerDungeonRouteTag {
+    name: string;
+    color: string | null;
+}
+
+export interface PickerDungeonRouteTimedMark {
+    label: string;
+    name: string;
+    title: string;
+    url: string;
+}
+
+export interface PickerDungeonRouteRating {
+    /** The icon classes of five stars */
+    stars: string[];
+    title: string;
+}
+
+export interface PickerDungeonRoutePullGraph {
+    width: number;
+    height: number;
+    title: string;
+    bars: {x: number, y: number, width: number, height: number, fill: string}[];
+}
+
+/** The variables of the dungeonroute_picker_row template. */
+export interface PickerDungeonRouteTemplateData {
+    public_key: string;
+    title: string;
+    dungeon_name: string;
+    tags: {name: string, color: string | null, dark: boolean}[];
+    thumbnail_url: string;
+    is_unpublished: boolean;
+    /** Empty for a route without key levels */
+    key_range: string;
+    timed_mark: PickerDungeonRouteTimedMark | null;
+    /** Empty for a route that makes the required count */
+    enemy_forces_warning: string;
+    rating: PickerDungeonRouteRating | null;
+    pull_graph: PickerDungeonRoutePullGraph | null;
+    /** Empty when the row does not carry the route's page */
+    view_url: string;
+    views: string;
+    views_title: string;
+}
+
 /**
  * A route as /ajax/routes lists it, and what the route picker's row shows of it.
  */
 export class PickerDungeonRoute {
 
+    declare json: PickerDungeonRouteRow;
+    declare publicKey: string;
+    declare title: string;
+    declare dungeonId: number;
+
     /**
-     * @param {Object} json One row of the /ajax/routes response.
+     * @param json One row of the /ajax/routes response.
      */
-    constructor(json) {
+    constructor(json: PickerDungeonRouteRow) {
         this.json = json;
 
-        /** @type {string} */
         this.publicKey = json.public_key;
-        /** @type {string} */
         this.title = json.title;
-        /** @type {Number} */
         this.dungeonId = json.dungeon.id;
     }
 
-    /**
-     * @returns {string}
-     */
-    getDungeonName() {
+    getDungeonName(): string {
         return lang.get(this.json.dungeon.name);
     }
 
-    /**
-     * @returns {Number}
-     */
-    getEnemyForces() {
-        return parseInt(this.json.enemy_forces) || 0;
+    getEnemyForces(): number {
+        return parseInt(String(this.json.enemy_forces)) || 0;
     }
 
-    /**
-     * @returns {Number}
-     */
-    getEnemyForcesRequired() {
-        return parseInt(this.json.teeming === 1 ? this.json.enemy_forces_required_teeming : this.json.enemy_forces_required) || 0;
+    getEnemyForcesRequired(): number {
+        return parseInt(String(this.json.teeming === 1 ? this.json.enemy_forces_required_teeming : this.json.enemy_forces_required)) || 0;
     }
 
-    /**
-     * @returns {boolean}
-     */
-    hasEnoughEnemyForces() {
+    hasEnoughEnemyForces(): boolean {
         return this.getEnemyForces() >= this.getEnemyForcesRequired();
     }
 
-    /**
-     * @returns {boolean}
-     */
-    isUnpublished() {
+    isUnpublished(): boolean {
         return this.json.published === 'unpublished';
     }
 
-    /**
-     * @returns {{name: string, color: string|null, dark: boolean}[]}
-     */
-    getTags() {
+    getTags(): PickerDungeonRouteTemplateData['tags'] {
         let tags = this.json.tags_personal ?? this.json.tags_team ?? [];
 
         return tags.map(tag => ({
@@ -68,11 +128,7 @@ export class PickerDungeonRoute {
         }));
     }
 
-    /**
-     * @param {string} fallbackImageBaseUrl
-     * @returns {string}
-     */
-    getThumbnailUrl(fallbackImageBaseUrl) {
+    getThumbnailUrl(fallbackImageBaseUrl: string): string {
         if (this.json.has_thumbnail && this.json.thumbnails && this.json.thumbnails.length > 0) {
             return this.json.thumbnails[0].url;
         }
@@ -81,9 +137,9 @@ export class PickerDungeonRoute {
     }
 
     /**
-     * @returns {string} Empty for a route without key levels.
+     * @returns Empty for a route without key levels.
      */
-    getKeyRangeText() {
+    getKeyRangeText(): string {
         let min = this.json.level_min;
         let max = this.json.level_max;
 
@@ -99,10 +155,10 @@ export class PickerDungeonRoute {
     }
 
     /**
-     * @returns {{label: string, name: string, title: string, url: string}|null} Null unless the author timed the dungeon at
+     * @returns Null unless the author timed the dungeon at
      * this route's lowest key level or higher.
      */
-    getTimedMark() {
+    getTimedMark(): PickerDungeonRouteTimedMark | null {
         let timedRun = this.json.author_timed_run ?? null;
         if (timedRun === null) {
             return null;
@@ -119,15 +175,15 @@ export class PickerDungeonRoute {
     /**
      * Five stars, half and empty ones included - the stars of common.dungeonroute.rating.
      *
-     * @returns {{stars: string[], title: string}|null} Null for a route nobody rated.
+     * @returns Null for a route nobody rated.
      */
-    getRating() {
-        let count = parseInt(this.json.rating_count) || 0;
+    getRating(): PickerDungeonRouteRating | null {
+        let count = parseInt(String(this.json.rating_count)) || 0;
         if (count === 0) {
             return null;
         }
 
-        let rating = Math.round(parseFloat(this.json.rating) || 0);
+        let rating = Math.round(parseFloat(String(this.json.rating)) || 0);
         let stars = [];
 
         for (let star = 1; star <= 5; star++) {
@@ -148,9 +204,9 @@ export class PickerDungeonRoute {
      * height in the accent colour. Mirrors common.dungeonroute.pullgraph, which draws the same graph on the route rows
      * of the site.
      *
-     * @returns {{width: Number, height: Number, title: string, bars: Object[]}|null} Null without a pull worth drawing.
+     * @returns Null without a pull worth drawing.
      */
-    getPullGraph() {
+    getPullGraph(): PickerDungeonRoutePullGraph | null {
         let barWidth = 3;
         let barGap = 1;
         let minBar = 2;
@@ -191,25 +247,21 @@ export class PickerDungeonRoute {
     }
 
     /**
-     * @returns {string} Empty when the row does not carry the route's page.
+     * @returns Empty when the row does not carry the route's page.
      */
-    getViewUrl() {
+    getViewUrl(): string {
         return this.json.url ?? '';
     }
 
-    /**
-     * @returns {string}
-     */
-    getViewsAbbreviated() {
+    getViewsAbbreviated(): string {
         return abbreviateNumber(this.json.views);
     }
 
     /**
-     * @param {string} fallbackImageBaseUrl
-     * @param {boolean} showTags Whether the row lists the route's tags.
-     * @returns {Object} The variables of the dungeonroute_picker_row template.
+     * @param showTags Whether the row lists the route's tags.
+     * @returns The variables of the dungeonroute_picker_row template.
      */
-    toTemplateData(fallbackImageBaseUrl, showTags = false) {
+    toTemplateData(fallbackImageBaseUrl: string, showTags: boolean = false): PickerDungeonRouteTemplateData {
         return {
             public_key: this.publicKey,
             title: this.title,
@@ -229,7 +281,7 @@ export class PickerDungeonRoute {
             pull_graph: this.getPullGraph(),
             view_url: this.getViewUrl(),
             views: this.getViewsAbbreviated(),
-            views_title: lang.get('js.dungeonroute_picker_views', {count: parseInt(this.json.views) || 0}),
+            views_title: lang.get('js.dungeonroute_picker_views', {count: parseInt(String(this.json.views)) || 0}),
         };
     }
 }

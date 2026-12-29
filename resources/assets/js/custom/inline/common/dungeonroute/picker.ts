@@ -1,6 +1,7 @@
 import {getHandlebarsDefaultVariables} from '../../../util.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
 import {DrawerDialog} from '../drawer/drawerdialog.ts';
+import type {PickerDungeonRouteRow} from './pickerdungeonroute.ts';
 
 export interface CommonDungeonRoutePickerOptions {
     /** The .offcanvas element of the drawer. */
@@ -377,7 +378,7 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
                 }
                 self._setState('loading');
             },
-            success: function (json: {recordsFiltered: number, data: any[]}) {
+            success: function (json: {recordsFiltered: number, data: PickerDungeonRouteRow[]}) {
                 self._total = json.recordsFiltered;
                 self._renderRows(json.data.map(row => new PickerDungeonRoute(row)));
                 self._setState(json.data.length === 0 ? 'empty' : 'loaded');

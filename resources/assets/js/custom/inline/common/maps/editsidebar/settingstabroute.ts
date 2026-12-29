@@ -2,52 +2,52 @@ import {c} from '../../../../constants.ts';
 import {VanityKeyField} from '../../../../vanitykeyfield.ts';
 import {KeyLevelHandler} from '../../dungeonroute/handlers/keylevelhandler.ts';
 import {SettingsTab} from './settingstab.ts';
+import type {MapContextDungeonRoute} from '../../../../mapcontext/mapcontextdungeonroute.ts';
 
-/**
- * @typedef {Object} RouteParty
- * @property {string} faction_id
- * @property {string[]} class
- * @property {string[]} specialization
- * @property {string[]} race
- */
+export interface RouteParty {
+    faction_id: string;
+    class: string[];
+    specialization: string[];
+    race: string[];
+}
 
-/**
- * @typedef {Object} SettingsTabRouteOptions
- * @property {{level_min: number, level_max: number}} dungeonroute
- * @property {number} levelMin
- * @property {number} levelMax
- * @property {string} teamSelector
- * @property {string} titleSelector
- * @property {string} descriptionSelector
- * @property {string} vanityKeySelector
- * @property {string} levelSelector
- * @property {string} attributesSelector
- * @property {string} seasonalIndexSelector
- * @property {string} dungeonStartSelector
- * @property {string} dungeonDifficultySelector
- * @property {string} demoSelector
- * @property {string} affixesSelector
- * @property {string} factionSelector
- * @property {string} classSelector
- * @property {string} specializationSelector
- * @property {string} raceSelector
- * @property {string} undoPartySelector
- * @property {string} saveSelector
- * @property {string} savingSelector
- */
+export interface SettingsTabRouteOptions {
+    dungeonroute: {level_min: number, level_max: number};
+    levelMin: number;
+    levelMax: number;
+    teamSelector: string;
+    titleSelector: string;
+    descriptionSelector: string;
+    vanityKeySelector: string;
+    levelSelector: string;
+    attributesSelector: string;
+    seasonalIndexSelector: string;
+    dungeonStartSelector: string;
+    dungeonDifficultySelector: string;
+    demoSelector: string;
+    affixesSelector: string;
+    factionSelector: string;
+    classSelector: string;
+    specializationSelector: string;
+    raceSelector: string;
+    undoPartySelector: string;
+    saveSelector: string;
+    savingSelector: string;
+}
 
 export class SettingsTabRoute extends SettingsTab {
 
-    /**
-     * @param {SettingsTabRouteOptions} options
-     */
-    constructor(options) {
+    declare options: SettingsTabRouteOptions;
+    declare vanityKeyField: VanityKeyField | null;
+    declare partyChangedByUser: boolean;
+    declare teamChangedByUser: boolean;
+    declare affixesChangedByUser: boolean;
+
+    constructor(options: SettingsTabRouteOptions) {
         super(options);
 
-        /** @type {SettingsTabRouteOptions} */
         this.options = options;
 
-        /** @type {VanityKeyField|null} */
         this.vanityKeyField = null;
 
         this.partyChangedByUser = false;
@@ -65,7 +65,7 @@ export class SettingsTabRoute extends SettingsTab {
                     to: this.options.dungeonroute.level_max,
                 }));
 
-            let vanityKeyInput = /** @type {HTMLInputElement|null} */ (document.querySelector(this.options.vanityKeySelector));
+            let vanityKeyInput = document.querySelector(this.options.vanityKeySelector) as HTMLInputElement | null;
             if (vanityKeyInput !== null) {
                 this.vanityKeyField = new VanityKeyField(vanityKeyInput);
                 this.vanityKeyField.bind();
@@ -104,15 +104,14 @@ export class SettingsTabRoute extends SettingsTab {
     }
 
     /**
-     * @returns {RouteParty}
      * @private
      */
-    _readParty() {
-        const values = (/** @type {string} */ selector) => $(selector).get()
-            .map((select) => /** @type {HTMLSelectElement} */ (select).value);
+    _readParty(): RouteParty {
+        const values = (selector: string) => $(selector).get()
+            .map((select) => (select as HTMLSelectElement).value);
 
         return {
-            faction_id: /** @type {string} */ ($(this.options.factionSelector).val()),
+            faction_id: $(this.options.factionSelector).val() as string,
             class: values(this.options.classSelector),
             specialization: values(this.options.specializationSelector),
             race: values(this.options.raceSelector),
@@ -129,17 +128,16 @@ export class SettingsTabRoute extends SettingsTab {
             return;
         }
 
-        let affixes = /** @type {string[]|undefined} */ ($(this.options.affixesSelector).val());
+        let affixes = $(this.options.affixesSelector).val() as string[] | undefined;
         // jQuery leaves an empty list out, so the server would keep the affixes that were just taken away
         if (this.affixesChangedByUser && affixes?.length === 0) {
             showErrorNotification(lang.get('js.affixes_required'));
             return;
         }
 
-        let attributes = /** @type {string[]|undefined} */ ($(this.options.attributesSelector).val());
+        let attributes = $(this.options.attributesSelector).val() as string[] | undefined;
 
-        /** @type {Object<string, any>} */
-        let data = {
+        let data: Record<string, any> = {
             dungeon_route_title: $(this.options.titleSelector).val(),
             dungeon_route_description: c.map.sanitizeText($(this.options.descriptionSelector).val()),
             dungeon_route_level: $(this.options.levelSelector).val(),
@@ -195,7 +193,7 @@ export class SettingsTabRoute extends SettingsTab {
                     }
                 }
 
-                let mapContext = /** @type {MapContextDungeonRoute} */ (getState().getMapContext());
+                let mapContext = getState().getMapContext() as MapContextDungeonRoute;
 
                 // The enemies and required NPCs on the map are those of the difficulty the page was loaded with
                 if (data.dungeon_difficulty !== undefined && parseInt(data.dungeon_difficulty) !== mapContext.getDungeonDifficulty()) {
@@ -210,11 +208,11 @@ export class SettingsTabRoute extends SettingsTab {
 
                 let $seasonalIndex = $(this.options.seasonalIndexSelector);
                 if ($seasonalIndex.length > 0) {
-                    mapContext.setSeasonalIndex(parseInt(/** @type {string} */ ($seasonalIndex.val())));
+                    mapContext.setSeasonalIndex(parseInt($seasonalIndex.val() as string));
                 }
 
                 // Only a route of a dungeon that has key levels has the field
-                let level = /** @type {string|undefined} */ ($(this.options.levelSelector).val());
+                let level = $(this.options.levelSelector).val() as string | undefined;
                 if (level !== undefined) {
                     let levelSplit = level.split(';');
 

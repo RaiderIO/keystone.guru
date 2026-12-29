@@ -4,22 +4,24 @@ import {AddKillZoneMapState} from '../../../../mapstate/addkillzonemapstate.ts';
 import {MapObjectGroup} from '../../../../mapobjectgroups/mapobjectgroup.ts';
 import {MapObject} from '../../../../models/mapobject.ts';
 import {Signalable} from '../../../../signalable.ts';
+import type PickrModule from '@simonwep/pickr';
 
 /** The windows that edit the open pull */
 const MODAL_SELECTOR = '#map_killzonessidebar_killzone_description_modal, #map_killzonessidebar_killzone_spells_modal';
 
 export class PullWorkBench extends Signalable {
 
-    /**
-     * @param {CommonMapsKillZonesSidebar} killZonesSidebar
-     */
-    constructor(killZonesSidebar) {
+    declare killZonesSidebar: CommonMapsKillZonesSidebar;
+    declare killZone: KillZone | null;
+    declare colorPicker: PickrModule | null;
+    /** Set by activate(), which only runs on a page that edits a route */
+    declare $workbench: JQuery;
+
+    constructor(killZonesSidebar: CommonMapsKillZonesSidebar) {
         super();
 
         this.killZonesSidebar = killZonesSidebar;
-        /** @type {KillZone|null} */
         this.killZone = null;
-        /** @type {import('@simonwep/pickr').default|null} */
         this.colorPicker = null;
     }
 
@@ -35,12 +37,12 @@ export class PullWorkBench extends Signalable {
         // If we finished adding a killzone (kill area) we refresh the workbench to update tooltips
         getState().getDungeonMap().register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent) {
             if (mapStateChangedEvent.data.previousMapState instanceof AddKillZoneMapState && self.isActive()) {
-                self.editPull(self.killZone.id, {forceReopen: true});
+                self.editPull(self.killZone!.id, {forceReopen: true});
             }
         });
 
         // By this user, or by another one
-        this.killZonesSidebar.map.mapObjectGroupManager.getKillZoneMapObjectGroup().register(MapObjectGroup.SIGNALS.OBJECT_DELETED, this, function (killZoneDeletedEvent) {
+        this.killZonesSidebar.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!.register(MapObjectGroup.SIGNALS.OBJECT_DELETED, this, function (killZoneDeletedEvent) {
             if (self.isOpenFor(killZoneDeletedEvent.data.object)) {
                 self._close();
             }
@@ -75,25 +77,24 @@ export class PullWorkBench extends Signalable {
 
     /**
      * Initializes a color picker.
-     * @returns {*}
      * @private
      */
-    _initColorPicker() {
+    _initColorPicker(): PickrModule {
         console.assert(this instanceof PullWorkBench, 'this is not a PullWorkBench', this);
 
         let self = this;
 
         // Simple example, see optional options for more configuration.
-        return Pickr.create(/** @type {import('@simonwep/pickr').default.Options} */ ($.extend(true, {}, c.map.colorPickerDefaultOptions, {
+        return Pickr.create(($.extend(true, {}, c.map.colorPickerDefaultOptions, {
             el: `#map_killzonessidebar_killzone_color`,
             default: '#000', // self.killZone.color
-        }))).on('save', (color, instance) => {
+        }) as PickrModule.Options)).on('save', (color: PickrModule.HSVaColor, instance: PickrModule) => {
             // Apply the new color
             let newColor = '#' + color.toHEXA().join('');
             // Only save when the color is valid
-            if (self.killZone.color !== newColor && newColor.length === 7) {
-                self.killZone.color = newColor;
-                self.killZone.save();
+            if (self.killZone!.color !== newColor && newColor.length === 7) {
+                self.killZone!.color = newColor;
+                self.killZone!.save();
             }
 
             // Reset ourselves
@@ -108,15 +109,13 @@ export class PullWorkBench extends Signalable {
     }
 
     /**
-     *
-     * @param killZoneId
-     * @param {Object} [options]
-     * @param {boolean} [options.forceReopen] Skip the "close on same id" toggle behavior. Used by
+     * @param options
+     * @param options.forceReopen Skip the "close on same id" toggle behavior. Used by
      *   internal refresh calls (after add/remove kill area) which pass the currently open pull's
      *   own id purely to re-render, and must not be mistaken for the external "click the edit
      *   button of the already-open pull again to close it" interaction.
      */
-    editPull(killZoneId, {forceReopen = false} = {}) {
+    editPull(killZoneId: number, {forceReopen = false}: {forceReopen?: boolean} = {}) {
         console.assert(this instanceof PullWorkBench, 'this is not a PullWorkBench', this);
 
         // Depress a toggle button
@@ -130,8 +129,7 @@ export class PullWorkBench extends Signalable {
             oldKillZoneId = this.killZone.id;
         }
 
-        /** @type KillZoneMapObjectGroup */
-        let killZoneMapObjectGroup = this.killZonesSidebar.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+        let killZoneMapObjectGroup = this.killZonesSidebar.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
 
         this.killZone = killZoneMapObjectGroup.findMapObjectById(killZoneId);
         if (this.killZone === null) {
@@ -168,7 +166,7 @@ export class PullWorkBench extends Signalable {
         let self = this;
 
         $(`#map_killzonessidebar_killzone_description_modal_label`).text(
-            lang.get('js.pull_workbench_pull_description_label', {index: String(this.killZone.index)})
+            lang.get('js.pull_workbench_pull_description_label', {index: String(this.killZone!.index)})
         );
         $(`#map_killzonessidebar_killzone_description_modal_supported_html_tags`).text(
             lang.get('js.pull_workbench_pull_supported_tags_label', {tags: c.map.sanitizeTextDefaultAllowedTags.join(', ')})
@@ -180,28 +178,28 @@ export class PullWorkBench extends Signalable {
         refreshTooltips($supportedDomains);
 
         $(`#map_killzonessidebar_killzone_description_modal_textarea`).val(
-            this.killZone.description ?? ''
+            this.killZone!.description ?? ''
         ).on('keydown', this._descriptionKeyDown);
 
         $(`#map_killzonessidebar_killzone_spells_modal_select`).val(
-            this.killZone.spellIds.map(String)
+            this.killZone!.spellIds.map(String)
         );
 
         this._descriptionKeyDown();
         refreshSelectPickers();
         $(`#map_killzonessidebar_killzone_description_modal_save`).unbind('click').bind('click', function () {
-            self.killZone.description = /** @type {string} */ ($(`#map_killzonessidebar_killzone_description_modal_textarea`).val());
-            self.killZone.save();
+            self.killZone!.description = ($(`#map_killzonessidebar_killzone_description_modal_textarea`).val() as string);
+            self.killZone!.save();
         });
         $(`#map_killzonessidebar_killzone_spells_modal_save`).unbind('click').bind('click', function () {
-            self.killZone.setSpells(/** @type {string[]} */ ($(`#map_killzonessidebar_killzone_spells_modal_select`).val()));
-            self.killZone.save();
+            self.killZone!.setSpells(($(`#map_killzonessidebar_killzone_spells_modal_select`).val() as string[]));
+            self.killZone!.save();
         });
     }
 
     _descriptionKeyDown() {
         // Show or hide the warning
-        let description = /** @type {string} */ ($(`#map_killzonessidebar_killzone_description_modal_textarea`).val());
+        let description = ($(`#map_killzonessidebar_killzone_description_modal_textarea`).val() as string);
 
         $(`#map_killzonessidebar_killzone_description_modal_remaining_characters`).toggle(
             description.length > c.map.editsidebar.pullsWorkbench.description.maxLength *
@@ -230,9 +228,9 @@ export class PullWorkBench extends Signalable {
         let $killAreaButton = $(`#map_killzonessidebar_killzone_has_killzone`);
         let $killAreaIcon = $(`#map_killzonessidebar_killzone_has_killzone_icon`);
 
-        let resultMessage;
+        let resultMessage: string;
         // Set and is currently 0
-        if (this.killZone.hasKillArea()) {
+        if (this.killZone!.hasKillArea()) {
             // It was not, update it
             resultMessage = lang.get('js.pull_workbench_remove_kill_area_label');
             $killAreaButton.removeClass('btn-primary').addClass('btn-danger');
@@ -247,22 +245,22 @@ export class PullWorkBench extends Signalable {
         $killAreaLabel.attr('title', resultMessage).refreshTooltips();
 
         let $hasKillZone = $(`#map_killzonessidebar_killzone_has_killzone`).unbind('click').bind('click', function () {
-            if (self.killZone.layer === null) {
+            if (self.killZone!.layer === null) {
                 getState().getDungeonMap().setMapState(
-                    new AddKillZoneMapState(getState().getDungeonMap(), self.killZone)
+                    new AddKillZoneMapState(getState().getDungeonMap(), self.killZone!)
                 );
             } else {
-                self.killZone.removeKillArea();
+                self.killZone!.removeKillArea();
 
                 // Re-init the workbench
-                self.editPull(self.killZone.id, {forceReopen: true});
+                self.editPull(self.killZone!.id, {forceReopen: true});
             }
         });
 
         // Sync the toggle button's pressed state to whether we actually have a killzone layer.
         // Compare against the current state rather than blindly toggling - this method may run
         // more than once for the same pull (e.g. a `forceReopen` refresh after add/remove).
-        let hasKillArea = self.killZone.hasKillArea();
+        let hasKillArea = self.killZone!.hasKillArea();
         $hasKillZone.each(function () {
             if (this.classList.contains('active') !== hasKillArea) {
                 bootstrap.Button.getOrCreateInstance(this).toggle();
@@ -280,14 +278,14 @@ export class PullWorkBench extends Signalable {
         if (this.colorPicker !== null) {
             // SetColor is slow, check if we really need to set it
             let oldColor = '#' + this.colorPicker.getColor().toHEXA().join('');
-            if (oldColor !== this.killZone.color) {
+            if (oldColor !== this.killZone!.color) {
                 // Silent, or the picker's save event saves a pull whose color is written differently, such as #ABC.
                 // A silent setColor() leaves the button as it was.
-                this.colorPicker.setColor(this.killZone.color, true);
+                this.colorPicker.setColor(this.killZone!.color, true);
                 this.colorPicker.applyColor(true);
             }
         } else {
-            console.warn('Color picker not found!', this.killZone, this.killZone.id);
+            console.warn('Color picker not found!', this.killZone, this.killZone!.id);
         }
     }
 
@@ -299,20 +297,16 @@ export class PullWorkBench extends Signalable {
         console.assert(this instanceof PullWorkBench, 'this is not a PullWorkBench', this);
 
         $(`#map_killzonessidebar_killzone_chained`).unbind('click').bind('click', () => {
-            this.killZone.setChained(!this.killZone.chained);
-            this.killZone.save();
+            this.killZone!.setChained(!this.killZone!.chained);
+            this.killZone!.save();
 
-            this.killZonesSidebar._updatePullTexts(this.killZone.getIndex());
+            this.killZonesSidebar._updatePullTexts(this.killZone!.getIndex());
         });
 
         this.refreshChainedButton();
     }
 
-    /**
-     * @param {KillZone} killZone
-     * @returns {boolean}
-     */
-    isOpenFor(killZone) {
+    isOpenFor(killZone: KillZone): boolean {
         return this.killZone === killZone;
     }
 
@@ -329,7 +323,7 @@ export class PullWorkBench extends Signalable {
      */
     _refreshHeader() {
         $(`#pull_sidebar_workbench_header`).text(
-            lang.get('js.pull_workbench_header_label', {index: String(this.killZone.index)})
+            lang.get('js.pull_workbench_header_label', {index: String(this.killZone!.index)})
         );
     }
 
@@ -339,8 +333,8 @@ export class PullWorkBench extends Signalable {
     refreshChainedButton() {
         console.assert(this instanceof PullWorkBench, 'this is not a PullWorkBench', this);
 
-        let isFirstPull = this.killZone.getPreviousKillZone() === null;
-        let isChained = this.killZone.getChainedPreviousKillZone() !== null;
+        let isFirstPull = this.killZone!.getPreviousKillZone() === null;
+        let isChained = this.killZone!.getChainedPreviousKillZone() !== null;
 
         $(`#map_killzonessidebar_killzone_chained`)
             .toggleClass('active', isChained)

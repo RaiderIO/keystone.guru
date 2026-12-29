@@ -15,13 +15,12 @@ export interface SearchHandlerSearchOptions {
     resetOffset?: boolean;
 }
 
-export class SearchHandler {
-    /** Loose for searchhandlerdungeonroutepicker.ts, which has no options type yet. */
-    declare options: SearchHandlerOptions & Record<string, any>;
+export class SearchHandler<T extends SearchHandlerOptions = SearchHandlerOptions> {
+    declare options: T;
     declare loading: boolean;
     declare _activeXhr: JQuery.jqXHR | null;
 
-    constructor(options: SearchHandlerOptions & Record<string, any>) {
+    constructor(options: T) {
         this.options = options;
 
         this.loading = false;
