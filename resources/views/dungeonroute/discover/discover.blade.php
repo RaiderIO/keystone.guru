@@ -97,7 +97,6 @@ $pageTitle = match (true) {
         'showMore' => $dungeonroutes['new']->count() >= config('keystoneguru.discover.limits.overview'),
         'showDungeonImage' => true,
         'authorCharacterResolver' => $authorCharacterResolver,
-        'cache' => false,
     ])
 
     @component('common.general.modal', ['id' => 'userreport_dungeonroute_modal'])

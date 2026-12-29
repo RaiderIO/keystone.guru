@@ -45,6 +45,7 @@ use App\Models\Team;
 use App\Models\Team\TeamAgreedRoute;
 use App\Models\Traits\GeneratesPublicKey;
 use App\Models\Traits\HasMetrics;
+use App\Models\Traits\LoadsMissingRelations;
 use App\Models\Traits\Reportable;
 use App\Models\Traits\SerializesDates;
 use App\Models\Traits\Taggable;
@@ -182,6 +183,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     /** @use HasFactory<DungeonRouteFactory> */
     use HasFactory;
     use HasMetrics;
+    use LoadsMissingRelations;
     use Taggable;
     use Reportable;
     use SerializesDates;
@@ -1080,7 +1082,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     {
         // Explicitly load the relation so this appended attribute also works on routes hydrated
         // in a collection (preventLazyLoading)
-        $this->loadMissing('thumbnails');
+        $this->loadMissingUnlessAutoloaded('thumbnails');
 
         return $this->thumbnails->isNotEmpty();
     }
@@ -1092,7 +1094,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     public function getHeroThumbnailUrl(): ?string
     {
         // Explicitly load the relations so this also works on routes hydrated in a collection (preventLazyLoading)
-        $this->loadMissing(['heroThumbnails', 'thumbnails']);
+        $this->loadMissingUnlessAutoloaded(['heroThumbnails', 'thumbnails']);
 
         $heroThumbnail = $this->heroThumbnails->first();
         if ($heroThumbnail !== null) {
@@ -1115,7 +1117,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     public function getFrontPageThumbnails(): Collection
     {
         // Explicitly load the relation so this also works on routes hydrated in a collection (preventLazyLoading)
-        $this->loadMissing('dungeonRouteThumbnails');
+        $this->loadMissingUnlessAutoloaded('dungeonRouteThumbnails');
 
         return $this->dungeonRouteThumbnails
             ->whereIn('variant', [DungeonRouteThumbnailVariant::FrontPage, DungeonRouteThumbnailVariant::Standard])

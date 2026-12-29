@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Models\GameVersion\GameVersion;
-use App\Models\Mapping\MappingVersion;
 use App\Models\Traits\SeederModel;
 use Eloquent;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -226,30 +225,6 @@ class Expansion extends Model
 
         foreach ($this->raids->filter($filterFn) as $raid) {
             foreach ($raid->mappingVersions as $mappingVersion) {
-                if ($gameVersion->listsDungeonOfMappingVersion($mappingVersion)) {
-                    $result = true;
-                    break 2;
-                }
-            }
-        }
-
-        return $result;
-    }
-
-    public function hasDungeonForGameVersion(GameVersion $gameVersion, ?callable $filterFn = null): bool
-    {
-        $filterFn ??= fn(Dungeon $dungeon) => true;
-        $result = false;
-
-        $this->dungeons->loadMissing([
-            'mappingVersions' => function (HasMany $query): void {
-                $query->without('dungeon');
-            },
-        ]);
-
-        foreach ($this->dungeons->filter($filterFn) as $dungeon) {
-            foreach ($dungeon->mappingVersions as $mappingVersion) {
-                /** @var MappingVersion $mappingVersion */
                 if ($gameVersion->listsDungeonOfMappingVersion($mappingVersion)) {
                     $result = true;
                     break 2;

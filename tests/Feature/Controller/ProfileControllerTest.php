@@ -9,6 +9,7 @@ use App\Features\CreatorProfiles;
 use App\Features\Notifications;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
+use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\LiveSession\LiveSession;
 use App\Models\Notification\Enums\NotificationChannel;
@@ -44,6 +45,7 @@ use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
 use RuntimeException;
 use Tests\Feature\Traits\ProvidesDungeon;
+use Tests\Feature\Traits\ReadsDungeonSelect;
 use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
 
@@ -53,31 +55,56 @@ use Tests\Tier\Tier;
 final class ProfileControllerTest extends PublicTestCase
 {
     use ProvidesDungeon;
+    use ReadsDungeonSelect;
 
     #[Test]
-    public function view_givenProfile_loadsDungeonMappingVersionsInBoundedQueries(): void
+    public function view_givenProfile_offersTheDungeonsOfTheGameVersionWithoutReadingMappingVersions(): void
     {
-        // Arrange - the route table's dungeon select lists every expansion holding a dungeon of the game version
+        // Arrange - the first view fills the caches of the reference data
         $this->actingAsGuest();
-        $user = User::findOrFail(1);
+        $url = route('profile.view', ['user' => User::findOrFail(1)]);
+        $this->get($url)->assertOk();
+        $expectedDungeonIds = $this->dungeonsOfferedByDungeonSelect(GameVersion::getDefaultGameVersion())->pluck('id')->all();
 
         /** @var array<int, string> $mappingVersionQueries */
         $mappingVersionQueries = [];
         DB::listen(static function (QueryExecuted $query) use (&$mappingVersionQueries): void {
-            if (str_contains($query->sql, 'from `mapping_versions` where `mapping_versions`.`dungeon_id` in')) {
+            if (str_contains($query->sql, 'from `mapping_versions`')) {
                 $mappingVersionQueries[] = $query->sql;
             }
         });
 
         // Act
-        $response = $this->get(route('profile.view', ['user' => $user]));
+        $response = $this->get($url);
 
-        // Assert - one query for the expansions' dungeons and one for the listed dungeons, however many expansions there are
+        // Assert
         $response->assertOk();
-        $this->assertLessThanOrEqual(2, count($mappingVersionQueries), sprintf(
-            'Mapping versions were loaded in %d queries, expected one per dungeon list, not one per expansion',
-            count($mappingVersionQueries),
-        ));
+        $this->assertSame([], $mappingVersionQueries);
+        $this->assertNotSame([], $expectedDungeonIds);
+        $this->assertEqualsCanonicalizing($expectedDungeonIds, array_values(array_unique(
+            $this->getOfferedDungeonIds((string)$response->getContent(), 'dungeonroute_search_dungeon_id'),
+        )));
+    }
+
+    #[Test]
+    public function view_givenProfile_offersTheCurrentSeasonsDungeonsInTheOrderOfTheSeason(): void
+    {
+        // Arrange
+        $this->actingAsGuest();
+        $season = app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion());
+        $this->assertNotNull($season);
+        $dungeonIds = $season->seasonDungeons()->orderBy('id')->pluck('dungeon_id')->all();
+        $this->assertGreaterThan(1, count($dungeonIds));
+
+        // Act
+        $response = $this->get(route('profile.view', ['user' => User::findOrFail(1)]));
+
+        // Assert
+        $response->assertOk();
+        $this->assertStringContainsString(
+            sprintf(',%s,', implode(',', $dungeonIds)),
+            sprintf(',%s,', implode(',', $this->getOfferedDungeonIds((string)$response->getContent(), 'dungeonroute_search_dungeon_id'))),
+        );
     }
 
     #[Test]

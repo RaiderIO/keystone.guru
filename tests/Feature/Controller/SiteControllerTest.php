@@ -9,11 +9,14 @@ use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\Season;
+use App\Models\Team;
 use App\Models\User;
 use App\Service\DungeonRoute\DiscoverServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -35,6 +38,26 @@ final class SiteControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertViewIs('home.layout');
+    }
+
+    #[Test]
+    public function index_givenNoWeeklyRoutes_doesNotQueryTheirDungeons(): void
+    {
+        // Arrange
+        config(['keystoneguru.raider_io.team_id' => (int)Team::query()->max('id') + 1000]);
+        $queries = [];
+        DB::listen(static function (QueryExecuted $query) use (&$queries): void {
+            $queries[] = $query->sql;
+        });
+
+        // Act
+        $response = $this->get(route('home'));
+
+        // Assert
+        $response->assertOk();
+        $this->assertTrue($response->viewData('weeklyRouteDungeons')->isEmpty());
+        $this->assertNotSame([], $queries);
+        $this->assertSame([], array_values(array_filter($queries, static fn(string $sql): bool => str_contains($sql, '0 = 1'))));
     }
 
     #[Test]

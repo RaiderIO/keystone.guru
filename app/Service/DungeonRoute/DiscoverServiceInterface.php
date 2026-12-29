@@ -73,8 +73,11 @@ interface DiscoverServiceInterface
     /** @return Collection<int, mixed> */
     public function popular(): Collection;
 
-    /** @return Collection<string, mixed> */
-    public function popularGroupedByDungeon(): Collection;
+    /**
+     * @param  int|null                  $routesPerDungeon Null for as many as the discover pages show.
+     * @return Collection<string, mixed>
+     */
+    public function popularGroupedByDungeon(?int $routesPerDungeon = null): Collection;
 
     /** @return Collection<int, mixed> */
     public function popularByAffixGroup(AffixGroupBase $affixGroup): Collection;
