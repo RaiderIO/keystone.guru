@@ -93,7 +93,7 @@ describe('CommonGeneralMenuItemsAnchor.activate', () => {
         document.querySelector('a[href="#account"]').click();
 
         // Assert
-        expect(replaceStateSpy).toHaveBeenCalledWith(undefined, undefined, '#account');
+        expect(replaceStateSpy).toHaveBeenCalledWith(undefined, '', '#account');
         expect(window.location.hash).toBe('#account');
     });
 
@@ -113,7 +113,7 @@ describe('CommonGeneralMenuItemsAnchor.activate', () => {
 
         // Assert
         expect(replaceStateSpy).toHaveBeenCalledTimes(1);
-        expect(replaceStateSpy).toHaveBeenCalledWith(undefined, undefined, '#profile');
+        expect(replaceStateSpy).toHaveBeenCalledWith(undefined, '', '#profile');
         expect(history.length).toBe(historyLength);
     });
 
