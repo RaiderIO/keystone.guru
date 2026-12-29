@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <title>{{config('l5-swagger.documentations.'.$documentation.'.api.title')}}</title>
+    @include('common.general.linkpreview', [
+        'title' => config('l5-swagger.documentations.'.$documentation.'.api.title'),
+        'description' => __('view_common.general.linkpreview.api_documentation_description'),
+    ])
     <link rel="stylesheet" type="text/css" href="{{ url('vendor/l5-swagger/swagger-ui.css') }}">
     <link rel="icon" type="image/png" href="{{ url('vendor/l5-swagger/favicon-32x32.png') }}" sizes="32x32"/>
     <link rel="icon" type="image/png" href="{{ url('vendor/l5-swagger/favicon-16x16.png') }}" sizes="16x16"/>

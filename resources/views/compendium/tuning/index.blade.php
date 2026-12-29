@@ -32,7 +32,6 @@ $title = $contextDungeon === null
         'description' => $contextDungeon === null
             ? __('view_compendium.tuning.index.linkpreview_description')
             : __('view_compendium.tuning.index.linkpreview_description_dungeon', ['dungeon' => __($contextDungeon->name)]),
-        'descriptionIsComplete' => true,
         'image' => $contextDungeon?->getLinkPreviewImageUrl(),
     ])
 @endsection

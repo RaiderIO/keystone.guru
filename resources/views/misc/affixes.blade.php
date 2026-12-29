@@ -6,6 +6,13 @@
     'title' => __('view_misc.affixes.title'),
 ])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => __('view_misc.affixes.title'),
+        'description' => __('view_misc.affixes.linkpreview_description'),
+    ])
+@endsection
+
 @section('header-title', __('view_misc.affixes.title'))
 <?php
 

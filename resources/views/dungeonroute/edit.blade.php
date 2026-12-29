@@ -49,15 +49,7 @@ $settingsIdPrefix = 'route_settings_';
 ])
 
 @section('linkpreview')
-    @include('common.general.linkpreview', [
-        'title' => sprintf(__('view_dungeonroute.edit.linkpreview_title'), $dungeonroute->title),
-        'description' => !empty($dungeonroute->description) ?
-            $dungeonroute->description :
-            ($dungeonroute->isSandbox() ?
-            sprintf(__('view_dungeonroute.edit.linkpreview_default_description_sandbox'), __($dungeonroute->dungeon->name)) :
-            sprintf(__('view_dungeonroute.edit.linkpreview_default_description'), __($dungeonroute->dungeon->name), $dungeonroute->author->name)),
-            'image' => $dungeonroute->dungeon->getLinkPreviewImageUrl(),
-    ])
+    @include('dungeonroute.sections.linkpreview', ['dungeonroute' => $dungeonroute])
 @endsection
 
 @section('content')

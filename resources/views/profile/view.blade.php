@@ -42,6 +42,13 @@ $header = sprintf(__('view_profile.view.header'), $user->name);
     'breadcrumbsParams' => [$user],
 ])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => $title,
+        'description' => __('view_profile.view.linkpreview_description', ['name' => $user->name]),
+    ])
+@endsection
+
 @include('common.general.inline', ['path' => 'profile/view', 'options' => [
     'dependencies' => ['dungeonroute/table'],
     'user' => $user,

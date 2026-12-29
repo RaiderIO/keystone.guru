@@ -363,10 +363,11 @@ return [
     ],
     'general' => [
         'linkpreview' => [
-            'title'               => ':title | Keystone.guru',
-            'description'         => ':description Plan routes online cooperatively with your team or discover routes that suit your play style and skill level. Keystone.guru is the one place to manage and share your M+ routes.',
-            'twitter_title'       => ':title | Keystone.guru',
-            'twitter_description' => ':description Keystone.guru is the one place to find, manage and share your M+ routes.',
+            'title'                         => ':title | Keystone.guru',
+            'api_documentation_description' => 'The endpoints of the Keystone.guru API with their parameters and responses, to use routes and dungeon data in your own tools.',
+            'description'                   => ':description Plan routes online cooperatively with your team or discover routes that suit your play style and skill level. Keystone.guru is the one place to manage and share your M+ routes.',
+            'twitter_title'                 => ':title | Keystone.guru',
+            'twitter_description'           => ':description Keystone.guru is the one place to find, manage and share your M+ routes.',
         ],
     ],
     'group' => [

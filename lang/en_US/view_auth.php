@@ -19,11 +19,13 @@ return [
         ],
     ],
     'login' => [
-        'title' => 'Login',
+        'title'                   => 'Login',
+        'linkpreview_description' => 'Log in to Keystone.guru to save your Mythic+ routes, work on them with your team and keep your favorite routes at hand.',
     ],
     'register' => [
-        'title'  => 'Register',
-        'header' => 'Register',
+        'title'                   => 'Register',
+        'linkpreview_description' => 'Create a free Keystone.guru account to save your Mythic+ routes, share them with others and work on them with your team.',
+        'header'                  => 'Register',
     ],
 
 ];

@@ -47,7 +47,6 @@ $title       = __('view_compendium.class.show.title', $titleParams);
     @include('common.general.linkpreview', [
         'title' => $title,
         'description' => __('view_compendium.class.show.linkpreview_description', $titleParams),
-        'descriptionIsComplete' => true,
         'image' => $contextDungeon->getLinkPreviewImageUrl(),
     ])
 @endsection

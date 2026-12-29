@@ -10,6 +10,7 @@ use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use App\Service\View\RequestViewContextInterface;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * @var DungeonRouteCollection                       $dungeonRouteCollection
@@ -54,6 +55,17 @@ $uncoveredDungeonNames = $dungeonRouteGroups
     'title' => $title,
     'breadcrumbsParams' => [$dungeonRouteCollection],
 ])
+
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => $title,
+        'description' => Str::limit(sprintf(
+            '%s %s',
+            trans_choice('view_collection.view.linkpreview_description', $dungeonRoutes->count(), ['author' => $author->name, 'count' => $dungeonRoutes->count()]),
+            Str::squish((string)$dungeonRouteCollection->description) ?: __('view_collection.view.linkpreview_details'),
+        ), 300, '...', true),
+    ])
+@endsection
 
 @include('common.general.inline', ['path' => 'collection/view', 'options' => [
     'copyLinkButtonSelector' => '#collection_copy_link',

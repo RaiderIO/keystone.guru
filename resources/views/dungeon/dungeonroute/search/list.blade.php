@@ -18,6 +18,13 @@ use Illuminate\Support\Collection;
     'title' => __('view_dungeon.dungeonroute.search.list.title'),
 ])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => __('view_dungeon.dungeonroute.search.list.title'),
+        'description' => __('view_dungeon.dungeonroute.search.list.description'),
+    ])
+@endsection
+
 @section('header-title')
     {{ __('view_dungeon.dungeonroute.search.list.header') }}
 @endsection

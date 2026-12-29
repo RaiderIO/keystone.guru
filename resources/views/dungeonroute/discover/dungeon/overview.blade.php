@@ -36,6 +36,14 @@ use Illuminate\Support\Collection;
     ]),
 ])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => sprintf('%s routes', __($dungeon->name)),
+        'description' => __('view_dungeonroute.discover.dungeon.overview.linkpreview_description', ['dungeon' => __($dungeon->name)]),
+        'image' => $dungeon->getLinkPreviewImageUrl(),
+    ])
+@endsection
+
 @section('header-title', sprintf('%s routes', __($dungeon->name)))
 
 @include('common.general.inline', ['path' => 'dungeonroute/discover/discover',

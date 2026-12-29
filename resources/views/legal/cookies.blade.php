@@ -1,5 +1,12 @@
 @extends('layouts.sitepage', ['showLegalModal' => false, 'title' => __('view_legal.cookies.title')])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => __('view_legal.cookies.title'),
+        'description' => __('view_legal.cookies.linkpreview_description'),
+    ])
+@endsection
+
 @section('header-title', __('view_legal.cookies.header'))
 
 @section('content')

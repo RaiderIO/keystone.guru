@@ -30,6 +30,13 @@ use Illuminate\Support\Collection;
     ]),
 ])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => __('view_layouts.app.linkpreview_title'),
+        'description' => __('view_home.linkpreview_description'),
+    ])
+@endsection
+
 @section('header-title', __('view_home.header'))
 
 @include('common.general.inline', ['path' => 'home/layout', 'options' => [

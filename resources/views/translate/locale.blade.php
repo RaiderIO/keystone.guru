@@ -15,6 +15,13 @@ use Illuminate\Support\Collection;
     'breadcrumbsParams' => [$locale, $localeName],
 ])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => __('view_translate.locale.title', ['language' => $localeName]),
+        'description' => __('view_translate.locale.linkpreview_description', ['language' => $localeName]),
+    ])
+@endsection
+
 @section('header-title')
     {{ __('view_translate.locale.header', ['language' => $localeName]) }}
 @endsection

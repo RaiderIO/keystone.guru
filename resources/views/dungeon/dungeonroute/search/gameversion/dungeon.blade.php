@@ -15,16 +15,11 @@ use Illuminate\Support\Facades\Auth;
  * @var array{maxRoutes: int, mappingVersionId: int, compareUrl: string, compareUrlRouteKeys: string, hiddenQueryParameter: string}|null $routeCompare
  */
 ?>
-@extends('layouts.map', ['custom' => true, 'footer' => false, 'header' => false, 'title' => $title])
+@extends('layouts.map', ['custom' => true, 'footer' => false, 'header' => false, 'title' => __('view_dungeon.dungeonroute.search.gameversion.dungeon.title', ['dungeon' => __($dungeon->name)])])
 @section('linkpreview')
-    <?php
-    $defaultDescription = __('view_dungeon.dungeonroute.search.gameversion.dungeon.linkpreview_default_description_search', [
-        'dungeon' => __($dungeon->name),
-    ]);
-    ?>
     @include('common.general.linkpreview', [
-        'title' => __('view_dungeon.dungeonroute.search.gameversion.dungeon.linkpreview_title', ['title' => $title]),
-        'description' => $defaultDescription,
+        'title' => __('view_dungeon.dungeonroute.search.gameversion.dungeon.title', ['dungeon' => __($dungeon->name)]),
+        'description' => __('view_dungeon.dungeonroute.search.gameversion.dungeon.linkpreview_description', ['dungeon' => __($dungeon->name)]),
         'image' => $dungeon->getLinkPreviewImageUrl(),
     ])
 @endsection

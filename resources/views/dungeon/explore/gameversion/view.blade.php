@@ -13,7 +13,6 @@ use Illuminate\Support\Collection;
  * @var Dungeon                           $dungeon
  * @var Floor                             $floor
  * @var MappingVersion                    $mappingVersion
- * @var string                            $title
  * @var MapContextBase                    $mapContext
  * @var int                               $keyLevelMin
  * @var int                               $keyLevelMax
@@ -26,14 +25,11 @@ use Illuminate\Support\Collection;
  * @var list<DungeonDifficulty>           $dungeonDifficulties
  */
 ?>
-@extends('layouts.map', ['custom' => true, 'footer' => false, 'header' => false, 'title' => $title])
+@extends('layouts.map', ['custom' => true, 'footer' => false, 'header' => false, 'title' => __('view_dungeon.explore.gameversion.view.title', ['dungeon' => __($dungeon->name)])])
 @section('linkpreview')
-    <?php
-    $defaultDescription = sprintf(__('view_dungeonroute.view.linkpreview_default_description_explore'), __($dungeon->name))
-    ?>
     @include('common.general.linkpreview', [
-        'title' => sprintf(__('view_dungeonroute.view.linkpreview_title'), $title),
-        'description' => $defaultDescription,
+        'title' => __('view_dungeon.explore.gameversion.view.title', ['dungeon' => __($dungeon->name)]),
+        'description' => __('view_dungeon.explore.gameversion.view.linkpreview_description', ['dungeon' => __($dungeon->name)]),
         'image' => $dungeon->getLinkPreviewImageUrl(),
     ])
 @endsection

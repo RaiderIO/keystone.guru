@@ -41,14 +41,28 @@ $pageTitle = match (true) {
     $season !== null    => __('view_dungeonroute.discover.discover.title_named', ['name' => $season->name]),
     default             => __('view_dungeonroute.discover.discover.title'),
 };
+// The heading stands next to breadcrumbs that say which expansion the season is of, a search result does not
+$linkPreviewName = match (true) {
+    $season !== null    => $season->name_long,
+    $expansion !== null => __($expansion->name),
+    default             => __($gameVersion->name),
+};
+$linkPreviewTitle = __('view_dungeonroute.discover.discover.title_named', ['name' => $linkPreviewName]);
 ?>
 @extends('layouts.sitepage', [
     'rootClass' => 'discover col-xl-8 offset-xl-2',
     'disableDefaultRootClasses' => true,
     'breadcrumbs' => $breadcrumbs,
     'breadcrumbsParams' => $breadcrumbsParams,
-    'title' => $pageTitle,
+    'title' => $linkPreviewTitle,
 ])
+
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => $linkPreviewTitle,
+        'description' => __('view_dungeonroute.discover.discover.linkpreview_description', ['name' => $linkPreviewName]),
+    ])
+@endsection
 
 @section('header-title', $pageTitle)
 @include('common.general.inline', ['path' => 'dungeonroute/discover/discover'])

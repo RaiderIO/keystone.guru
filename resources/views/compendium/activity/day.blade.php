@@ -29,7 +29,6 @@ $title       = __('view_compendium.activity.day.title', $titleParams);
     @include('common.general.linkpreview', [
         'title' => $title,
         'description' => trans_choice('view_compendium.activity.day.linkpreview_description', $events->count(), $titleParams),
-        'descriptionIsComplete' => true,
         'image' => $contextDungeon->getLinkPreviewImageUrl(),
     ])
 @endsection

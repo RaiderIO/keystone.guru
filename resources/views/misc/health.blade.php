@@ -12,6 +12,13 @@ $gameVersion = GameVersion::find(GameVersion::ALL[GameVersion::GAME_VERSION_RETA
 ?>
 @extends('layouts.sitepage', ['cookieConsent' => false, 'showAds' => false, 'analytics' => false, 'title' => __('view_misc.health.title')])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => __('view_misc.health.title'),
+        'description' => __('view_misc.health.linkpreview_description'),
+    ])
+@endsection
+
 @section('header-title', __('view_misc.health.header'))
 
 @section('content')

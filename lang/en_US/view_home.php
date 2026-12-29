@@ -6,6 +6,7 @@ return [
              not a supported browser. No really, it really does not work at all. Please try either Google Chrome, Mozilla
              Firefox or Microsoft Edge.',
     'header'                          => 'Keystone.guru',
+    'linkpreview_description'         => 'Plan Mythic+ routes for World of Warcraft on interactive dungeon maps, alone or together with your team, or find a route that others have shared.',
     'tagline'                         => 'M+ routes made easy',
     'tagline_description'             => 'Plan routes online cooperatively with your team or discover routes that suit your play style and skill level. Keystone.guru is the one place to manage and share your M+ routes.',
     'discover_routes'                 => 'Discover routes',

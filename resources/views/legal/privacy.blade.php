@@ -1,5 +1,12 @@
 @extends('layouts.sitepage', ['showLegalModal' => false, 'title' => __('view_legal.privacy.title')])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => __('view_legal.privacy.title'),
+        'description' => __('view_legal.privacy.linkpreview_description'),
+    ])
+@endsection
+
 @section('header-title', __('view_legal.privacy.header'))
 
 @section('content')
