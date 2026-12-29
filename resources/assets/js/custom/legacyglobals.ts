@@ -257,7 +257,7 @@ import * as inlineCommonFormsPasswordInput from './inline/common/forms/passwordi
 import * as inlineCommonFormsSharedLevelSliderInitializer from './inline/common/forms/shared/levelSliderInitializer.ts';
 import * as inlineCommonGeneralDungeonsheet from './inline/common/general/dungeonsheet.ts';
 import * as inlineCommonGeneralDungeonstrip from './inline/common/general/dungeonstrip.ts';
-import * as inlineCommonGeneralMenuItemsAnchor from './inline/common/general/menuitemsanchor.js';
+import * as inlineCommonGeneralMenuItemsAnchor from './inline/common/general/menuitemsanchor.ts';
 import * as inlineCommonGeneralSiteHeader from './inline/common/general/siteheader.ts';
 import * as inlineCommonGroupAffixes from './inline/common/group/affixes.ts';
 import * as inlineCommonGroupComposition from './inline/common/group/composition.ts';

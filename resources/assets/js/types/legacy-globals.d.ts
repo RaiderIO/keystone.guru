@@ -256,7 +256,7 @@ import type * as inlineCommonFormsPasswordInput from '../custom/inline/common/fo
 import type * as inlineCommonFormsSharedLevelSliderInitializer from '../custom/inline/common/forms/shared/levelSliderInitializer.ts';
 import type * as inlineCommonGeneralDungeonsheet from '../custom/inline/common/general/dungeonsheet.ts';
 import type * as inlineCommonGeneralDungeonstrip from '../custom/inline/common/general/dungeonstrip.ts';
-import type * as inlineCommonGeneralMenuItemsAnchor from '../custom/inline/common/general/menuitemsanchor.js';
+import type * as inlineCommonGeneralMenuItemsAnchor from '../custom/inline/common/general/menuitemsanchor.ts';
 import type * as inlineCommonGeneralSiteHeader from '../custom/inline/common/general/siteheader.ts';
 import type * as inlineCommonGroupAffixes from '../custom/inline/common/group/affixes.ts';
 import type * as inlineCommonGroupComposition from '../custom/inline/common/group/composition.ts';
@@ -1676,7 +1676,7 @@ declare global {
     var DungeonStrip: typeof inlineCommonGeneralDungeonstrip.DungeonStrip;
     type DungeonStrip = inlineCommonGeneralDungeonstrip.DungeonStrip;
 
-    // inline/common/general/menuitemsanchor.js
+    // inline/common/general/menuitemsanchor.ts
     var CommonGeneralMenuItemsAnchor: typeof inlineCommonGeneralMenuItemsAnchor.CommonGeneralMenuItemsAnchor;
     type CommonGeneralMenuItemsAnchor = inlineCommonGeneralMenuItemsAnchor.CommonGeneralMenuItemsAnchor;
 

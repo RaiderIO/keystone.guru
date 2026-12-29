@@ -7,7 +7,7 @@
 //   2. Stub `bootstrap.Tab` so the on-load anchor block does not throw.
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../inlinecode.ts';
-import {CommonGeneralMenuItemsAnchor} from './menuitemsanchor.js';
+import {CommonGeneralMenuItemsAnchor} from './menuitemsanchor.ts';
 
 globalThis.$ = require('jquery');
 
