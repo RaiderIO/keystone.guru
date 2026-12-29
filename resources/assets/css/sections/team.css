@@ -423,6 +423,21 @@
     display: none;
 }
 
+.team_overview_start {
+    max-width: 70ch;
+    margin-bottom: 1.5rem;
+}
+
+.theme .team_overview_start > p {
+    margin-bottom: 0.5rem;
+    text-wrap: pretty;
+}
+
+.theme .team_overview_start > .team_overview_start_note {
+    color: var(--bs-secondary-color);
+    overflow-wrap: anywhere;
+}
+
 .team_overview_notices {
     display: flex;
     gap: 0.75rem;
@@ -585,7 +600,7 @@
 }
 
 /* The filter sits on the image alone: the name keeps its contrast */
-.team_overview_dungeon:not(.agreed):not(.outdated) .team_overview_dungeon_image {
+.team_overview_dungeon:not(.agreed, .outdated, .has_routes) .team_overview_dungeon_image {
     filter: grayscale(1) brightness(0.65);
 }
 
@@ -666,8 +681,13 @@
     align-items: start;
 }
 
-.team_overview_result_empty {
+.team_overview_result_single {
     grid-template-columns: minmax(0, 1fr);
+}
+
+/* In line with the heading and the dungeons, which take the full width */
+.team_overview_result_single .dungeonroute_leaderboard {
+    max-width: none;
 }
 
 .team_overview_answer:focus-visible {
@@ -760,6 +780,10 @@
     align-items: center;
     gap: 0.25rem 1rem;
     margin: 0.375rem 0 0 calc(96px + 0.75rem);
+}
+
+.team_overview_result_single .leaderboard_footer {
+    margin-left: calc(72px + 0.75rem);
 }
 
 .team_overview_routes .leaderboard_footer .btn-link {

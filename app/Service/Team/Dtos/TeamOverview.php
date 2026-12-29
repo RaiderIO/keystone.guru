@@ -29,6 +29,7 @@ readonly class TeamOverview
      * @param Collection<int, TeamAgreedRoute>                          $agreedRoutes       What agreeing on a route for any of $dungeons can change, unpublished routes included
      * @param Collection<int, TeamAgreedRouteContinuation>              $continuations      By agreed route id: what the user can do about those of $dungeon that are from an earlier season
      * @param array<int, TeamOverviewNotice>                            $notices
+     * @param bool                                                      $isStarting         The team has routes, but no agreed route at all: not for any lineup, dungeon or season
      */
     public function __construct(
         public Season      $season,
@@ -44,6 +45,7 @@ readonly class TeamOverview
         public Collection  $agreedRoutes,
         public Collection  $continuations,
         public array       $notices,
+        public bool        $isStarting,
     ) {
     }
 
@@ -162,6 +164,9 @@ readonly class TeamOverview
 
     /**
      * What is shown, as the choice that leads here. Give a lineup, dungeon or level to get the choice next to it.
+     *
+     * A team that is starting sees no key levels. Without one here, the overview opens on the levels of the first route
+     * that is agreed on.
      */
     public function getChoice(?TeamLineup $lineup = null, ?Dungeon $dungeon = null, ?int $keyLevel = null): TeamOverviewChoice
     {
@@ -170,7 +175,7 @@ readonly class TeamOverview
         return new TeamOverviewChoice(
             $this->hasLineupChoice() && $lineup !== null ? (string)$lineup->id : null,
             ($dungeon ?? $this->dungeon)->slug,
-            $keyLevel ?? $this->keyLevel,
+            $keyLevel ?? ($this->isStarting ? null : $this->keyLevel),
         );
     }
 

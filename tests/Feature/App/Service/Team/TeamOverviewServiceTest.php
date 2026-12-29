@@ -115,6 +115,33 @@ final class TeamOverviewServiceTest extends PublicTestCase
     }
 
     #[Test]
+    public function getOverview_givenRoutesOrAgreedRoutes_returnsWhetherTheTeamIsStarting(): void
+    {
+        // Arrange
+        $lineup      = $this->createLineup();
+        $otherLineup = $this->createLineup();
+        $choice      = new TeamOverviewChoice((string)$lineup->id);
+
+        // Act
+        $withoutRoutes = $this->overview($choice)->isStarting;
+        $dungeonRoute  = $this->createTeamDungeonRoute($this->team, $this->dungeon->id);
+        $withRoute     = $this->overview($choice)->isStarting;
+
+        $ofOtherLineup         = $this->agree($dungeonRoute, 2, 10, $otherLineup);
+        $withOtherLineupsRoute = $this->overview($choice)->isStarting;
+        $ofOtherLineup->delete();
+
+        $this->agree($this->createTeamDungeonRoute($this->team, $this->dungeonOutsideSeason->id), 2, 10);
+        $withRouteOutsideSeason = $this->overview($choice)->isStarting;
+
+        // Assert
+        $this->assertSame(
+            [false, true, false, false],
+            [$withoutRoutes, $withRoute, $withOtherLineupsRoute, $withRouteOutsideSeason],
+        );
+    }
+
+    #[Test]
     public function getOverview_givenRememberedChoice_returnsItOnlyWhereNothingIsChosen(): void
     {
         // Arrange

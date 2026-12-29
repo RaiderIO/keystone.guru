@@ -196,7 +196,7 @@ final class TeamOverviewTest extends PublicTestCase
     public function edit_givenRole_returnsTheLineupsAndForModeratorsTheWayToMakeOne(TeamUserRole $role, int $lineupCount, array $expected): void
     {
         // Arrange
-        $this->createRoute(0);
+        $this->agree($this->createRoute(0), 2, 10);
         for ($i = 1; $i <= $lineupCount; $i++) {
             $this->createLineup()->update(['name' => sprintf('Lineup %d', $i)]);
         }
@@ -314,6 +314,114 @@ final class TeamOverviewTest extends PublicTestCase
         $this->assertCount($expectedButtons, $withoutDungeonRoutes->querySelectorAll(self::ADD_ROUTES_BUTTON));
     }
 
+    /**
+     * @param list<non-empty-string> $expectedIntroduction
+     */
+    #[Test]
+    #[TestWith([TeamUserRole::Member, ['Your team has not agreed on its routes yet', 'Once a moderator chooses', 'Who can choose them: '], 0])]
+    #[TestWith([TeamUserRole::Collaborator, ['Your team has not agreed on its routes yet', 'Once a moderator chooses', 'Who can choose them: '], 0])]
+    #[TestWith([TeamUserRole::Moderator, ['Choose the routes your team runs', 'Agree on one route', 'Tags, route publishing'], 1])]
+    public function edit_givenNoAgreedRouteAtAll_returnsTheIntroductionForThisRoleAndNoLevels(
+        TeamUserRole $role,
+        array        $expectedIntroduction,
+        int          $expectedAgreeButtons,
+    ): void {
+        // Arrange
+        $this->createRoute(0);
+        $moderator = $this->createTeamUser($this->team, TeamUserRole::Moderator);
+        $admin     = $this->createTeamUser($this->team, TeamUserRole::Admin);
+        $this->actingAs($this->createTeamUser($this->team, $role));
+
+        // Act
+        $page = $this->getPage();
+
+        // Assert
+        $introduction = $this->texts($page, '.team_overview_start > *');
+        $this->assertCount(count($expectedIntroduction), $introduction);
+        foreach ($expectedIntroduction as $index => $expectedStart) {
+            $this->assertStringStartsWith($expectedStart, $introduction[$index]);
+        }
+        if ($role !== TeamUserRole::Moderator) {
+            $this->assertSame(sprintf('Who can choose them: %s, %s', $admin->name, $moderator->name), $introduction[2]);
+        }
+        $this->assertCount(0, $page->querySelectorAll('.team_overview_level'));
+        $this->assertCount(0, $page->querySelectorAll('#team_overview .team_overview_lineups'));
+        $this->assertCount(0, $page->querySelectorAll('#team_overview .hero_title'));
+        $this->assertCount(1, $page->querySelectorAll('#team_overview_answer .leaderboard_title'));
+        $this->assertCount($expectedAgreeButtons, $page->querySelectorAll('#team_overview ' . self::AGREE_BUTTON));
+        $this->assertSame(
+            [__($this->dungeon(0)->name), sprintf('%s no routes', __($this->dungeon(1)->name))],
+            array_slice($this->texts($page, '.team_overview_dungeon'), 0, 2),
+        );
+        $this->assertCount(1, $page->querySelectorAll('.team_overview_dungeon.has_routes'));
+    }
+
+    #[Test]
+    public function edit_givenManyModerators_returnsTheIntroductionWithoutTheirNames(): void
+    {
+        // Arrange
+        $this->createRoute(0);
+        for ($i = 0; $i < 5; $i++) {
+            $this->createTeamUser($this->team, TeamUserRole::Moderator);
+        }
+        $this->actingAs($this->createTeamUser($this->team, TeamUserRole::Member));
+
+        // Act
+        $withFive = $this->getPage();
+        $this->createTeamUser($this->team, TeamUserRole::Admin);
+        $withSix = $this->getPage();
+
+        // Assert
+        $this->assertCount(1, $withFive->querySelectorAll('.team_overview_start_note'));
+        $this->assertCount(1, $withSix->querySelectorAll('.team_overview_start'));
+        $this->assertCount(0, $withSix->querySelectorAll('.team_overview_start_note'));
+    }
+
+    #[Test]
+    public function edit_givenLineupsButNoAgreedRoute_returnsTheLineupsWithTheIntroduction(): void
+    {
+        // Arrange
+        $this->createRoute(0);
+        $this->createLineup();
+        $this->actingAs($this->createTeamUser($this->team, TeamUserRole::Moderator));
+
+        // Act
+        $page = $this->getPage();
+
+        // Assert
+        $this->assertCount(1, $page->querySelectorAll('.team_overview_start'));
+        $this->assertCount(1, $page->querySelectorAll('#team_overview .team_overview_only_lineup'));
+        $this->assertCount(1, $page->querySelectorAll('#team_overview_new_lineup'));
+    }
+
+    #[Test]
+    public function view_givenFirstRouteAgreedOn_returnsThatRouteForTheSameAddress(): void
+    {
+        // Arrange
+        $dungeonRoute = $this->createRoute(0, ['title' => 'The first one']);
+        $this->actingAs($this->createTeamUser($this->team, TeamUserRole::Moderator));
+        $url = (string)$this->getPage()->querySelector('.team_overview_content')?->getAttribute('data-url');
+        parse_str((string)parse_url($url, PHP_URL_QUERY), $query);
+        /** @var array<string, string> $query */
+
+        // Act
+        $before = $this->getOverview($query);
+        $cookie = $before->getCookie(sprintf('team_overview_%d', $this->team->id));
+        $this->agree($dungeonRoute, 10, 14);
+        $after = HTMLDocument::createFromString(
+            (string)$this->withCookie((string)$cookie?->getName(), (string)$cookie?->getValue())->getOverview($query)->assertOk()->getContent(),
+            LIBXML_NOERROR,
+        );
+
+        // Assert
+        $this->assertNotNull($cookie);
+        $this->assertSame(['dungeon' => $this->dungeon(0)->slug], $query);
+        $this->assertStringContainsString('team_overview_start', (string)$before->getContent());
+        $this->assertCount(0, $after->querySelectorAll('.team_overview_start'));
+        $this->assertSame('10 agreed route', $this->text($after, '.team_overview_level[aria-current]'));
+        $this->assertSame('The first one', $this->text($after, '#team_overview_answer .hero_title'));
+    }
+
     #[Test]
     public function edit_givenAgreedRoutes_returnsMarksThatDoNotDependOnColour(): void
     {
@@ -363,7 +471,7 @@ final class TeamOverviewTest extends PublicTestCase
         // Arrange
         $this->createLineup();
         $lineup = $this->createLineup();
-        $this->createRoute(0);
+        $this->agree($this->createRoute(0), 2, 10);
         $user = $this->createTeamUser($this->team, TeamUserRole::Member);
         $this->actingAs($user);
 
