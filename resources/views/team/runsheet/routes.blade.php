@@ -10,7 +10,7 @@ use App\Service\Team\Dtos\TeamOverview;
  *
  * @var TeamOverview       $teamOverview
  * @var bool               $userCanAddRoute
- * @var bool               $userCanManageAgreedRoutes
+ * @var bool               $userCanManageAssignedRoutes
  * @var KeyLevelRange|null $wantedLevels
  */
 $dungeonName = __($teamOverview->dungeon->name);
@@ -39,7 +39,7 @@ $dungeonName = __($teamOverview->dungeon->name);
                 app(DungeonRouteKillZoneServiceInterface::class),
                 $teamOverview->dungeonRoutes,
             ),
-            'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
+            'userCanManageAssignedRoutes' => $userCanManageAssignedRoutes,
             'idPrefix' => 'team_run_sheet',
             'wantedLevels' => $wantedLevels,
         ])

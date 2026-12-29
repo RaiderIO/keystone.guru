@@ -161,13 +161,13 @@ return [
             'min'    => 'Limit the routes to at least one dungeon, or leave the dungeons out.',
             'exists' => 'One or more of those dungeons do not exist.',
         ],
-        'team_agreed_route' => [
-            'route_not_in_team'      => 'You can only agree on a route that belongs to this team.',
+        'team_assigned_route' => [
+            'route_not_in_team'      => 'You can only assign a route that belongs to this team.',
             'route_not_open_to_team' => 'This route is not published, so the members of your team cannot open it. Its author has to publish it first.',
             'dungeon_not_in_season'  => 'This route is for a dungeon that is not in the current season.',
             'lineup_not_in_team'     => 'This lineup does not exist (any more).',
             'levels_not_in_season'   => 'Choose key levels that exist in the current season, the lowest one first.',
-            'cannot_continue'        => 'This agreed route cannot be continued in the current season. Reload the page to see what your team agreed on.',
+            'cannot_continue'        => 'This assigned route cannot be continued in the current season. Reload the page to see the routes of your team.',
         ],
         'team_lineup' => [
             'tank_missing'                => 'Choose a class and specialization for the tank.',

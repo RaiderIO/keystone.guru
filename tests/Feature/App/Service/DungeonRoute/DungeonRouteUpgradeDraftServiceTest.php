@@ -21,7 +21,7 @@ use App\Models\PublishedState;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
-use App\Models\Team\TeamAgreedRoute;
+use App\Models\Team\TeamAssignedRoute;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteServiceInterface;
@@ -510,13 +510,13 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
     #[Test]
     #[TestWith([true])]
     #[TestWith([false])]
-    public function apply_givenRouteATeamAgreedOn_returnsItAgreedOnOnlyWhileItsDungeonStaysTheSame(bool $changesDungeon): void
+    public function apply_givenRouteATeamAssigned_returnsItAssignedOnlyWhileItsDungeonStaysTheSame(bool $changesDungeon): void
     {
         try {
             // Arrange
-            $team        = $this->createTeam();
-            [$original]  = $this->createOutdatedRoute(['team_id' => $team->id]);
-            $agreedRoute = TeamAgreedRoute::factory()->forDungeonRoute($original)->create();
+            $team          = $this->createTeam();
+            [$original]    = $this->createOutdatedRoute(['team_id' => $team->id]);
+            $assignedRoute = TeamAssignedRoute::factory()->forDungeonRoute($original)->create();
 
             $service = $this->buildUpgradeDraftService();
             $draft   = $service->findOrCreateDraft($original);
@@ -529,8 +529,8 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
             $applied = $service->apply($draft);
 
             // Assert
-            $this->assertSame($changesDungeon, $applied->dungeon_id !== $agreedRoute->dungeon_id);
-            $this->assertSame($changesDungeon ? 0 : 1, $team->agreedRoutes()->count());
+            $this->assertSame($changesDungeon, $applied->dungeon_id !== $assignedRoute->dungeon_id);
+            $this->assertSame($changesDungeon ? 0 : 1, $team->assignedRoutes()->count());
         } finally {
             $this->tearDownCleanup();
         }

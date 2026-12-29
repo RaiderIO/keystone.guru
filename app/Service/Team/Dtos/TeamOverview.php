@@ -6,7 +6,7 @@ use App\Logic\Structs\KeyLevelRange;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Season;
-use App\Models\Team\TeamAgreedRoute;
+use App\Models\Team\TeamAssignedRoute;
 use App\Models\Team\TeamLineup;
 use App\Service\DungeonRoute\Dtos\KeyLevelCoverageRow;
 use App\Service\DungeonRoute\Dtos\KeyLevelCoverageSegment;
@@ -19,17 +19,17 @@ use Illuminate\Support\Collection;
 readonly class TeamOverview
 {
     /**
-     * @param Collection<int, int>                                      $dungeonRouteCounts By dungeon id: the team's routes for it. Of every dungeon that has any, in or out of the season
-     * @param Collection<int, TeamLineup>                               $lineups
-     * @param TeamLineup|null                                           $lineup             Null when the team has no lineups
-     * @param Collection<int, Dungeon>                                  $dungeons           Of the season
-     * @param Collection<int, Collection<int, TeamAgreedRouteCoverage>> $coverage           By dungeon id, for $lineup
-     * @param Collection<int, DungeonRoute>                             $dungeonRoutes      Every route of the team for $dungeon, the agreed ones first
-     * @param Collection<int, KeyLevelRange>                            $proposedLevels     By route id: the levels to agree on each of $dungeonRoutes for, unless a moderator changes them
-     * @param Collection<int, TeamAgreedRoute>                          $agreedRoutes       What agreeing on a route for any of $dungeons can change, unpublished routes included
-     * @param Collection<int, TeamAgreedRouteContinuation>              $continuations      By agreed route id: what the user can do about those of $dungeon that are from an earlier season
-     * @param array<int, TeamOverviewNotice>                            $notices
-     * @param bool                                                      $isStarting         The team has routes, but no agreed route at all: not for any lineup, dungeon or season
+     * @param Collection<int, int>                                        $dungeonRouteCounts By dungeon id: the team's routes for it. Of every dungeon that has any, in or out of the season
+     * @param Collection<int, TeamLineup>                                 $lineups
+     * @param TeamLineup|null                                             $lineup             Null when the team has no lineups
+     * @param Collection<int, Dungeon>                                    $dungeons           Of the season
+     * @param Collection<int, Collection<int, TeamAssignedRouteCoverage>> $coverage           By dungeon id, for $lineup
+     * @param Collection<int, DungeonRoute>                               $dungeonRoutes      Every route of the team for $dungeon, the assigned ones first
+     * @param Collection<int, KeyLevelRange>                              $proposedLevels     By route id: the levels to assign each of $dungeonRoutes to, unless a moderator changes them
+     * @param Collection<int, TeamAssignedRoute>                          $assignedRoutes     What assigning a route to any of $dungeons can change, unpublished routes included
+     * @param Collection<int, TeamAssignedRouteContinuation>              $continuations      By assigned route id: what the user can do about those of $dungeon that are from an earlier season
+     * @param array<int, TeamOverviewNotice>                              $notices
+     * @param bool                                                        $isStarting         The team has routes, but no assigned route at all: not for any lineup, dungeon or season
      */
     public function __construct(
         public Season      $season,
@@ -42,7 +42,7 @@ readonly class TeamOverview
         public Collection  $coverage,
         public Collection  $dungeonRoutes,
         public Collection  $proposedLevels,
-        public Collection  $agreedRoutes,
+        public Collection  $assignedRoutes,
         public Collection  $continuations,
         public array       $notices,
         public bool        $isStarting,
@@ -63,22 +63,22 @@ readonly class TeamOverview
     }
 
     /**
-     * @return Collection<int, TeamAgreedRouteCoverage>
+     * @return Collection<int, TeamAssignedRouteCoverage>
      */
     public function getDungeonCoverage(): Collection
     {
         return $this->coverage->get($this->dungeon->id, collect());
     }
 
-    public function getAnswer(): ?TeamAgreedRouteCoverage
+    public function getAnswer(): ?TeamAssignedRouteCoverage
     {
         return $this->getDungeonCoverage()
-            ->first(fn(TeamAgreedRouteCoverage $coverage): bool => $coverage->levels->contains($this->keyLevel));
+            ->first(fn(TeamAssignedRouteCoverage $coverage): bool => $coverage->levels->contains($this->keyLevel));
     }
 
     public function getAnswerDungeonRoute(): ?DungeonRoute
     {
-        return $this->dungeonRoutes->firstWhere('id', $this->getAnswer()?->agreedRoute->dungeon_route_id);
+        return $this->dungeonRoutes->firstWhere('id', $this->getAnswer()?->assignedRoute->dungeon_route_id);
     }
 
     /**
@@ -90,20 +90,20 @@ readonly class TeamOverview
     }
 
     /**
-     * Whether there is an agreed route for the dungeon, on this level when one is given. One from an earlier season does
-     * not settle anything, see hasOutdatedAgreedRoute().
+     * Whether there is an assigned route for the dungeon, on this level when one is given. One from an earlier season does
+     * not settle anything, see hasOutdatedAssignedRoute().
      */
-    public function hasAgreedRoute(Dungeon $dungeon, ?int $keyLevel = null): bool
+    public function hasAssignedRoute(Dungeon $dungeon, ?int $keyLevel = null): bool
     {
         return $this->hasCoverage($dungeon, $keyLevel, false);
     }
 
     /**
-     * Whether an agreed route from an earlier season is all there is.
+     * Whether an assigned route from an earlier season is all there is.
      */
-    public function hasOutdatedAgreedRoute(Dungeon $dungeon, ?int $keyLevel = null): bool
+    public function hasOutdatedAssignedRoute(Dungeon $dungeon, ?int $keyLevel = null): bool
     {
-        return !$this->hasAgreedRoute($dungeon, $keyLevel) && $this->hasCoverage($dungeon, $keyLevel, true);
+        return !$this->hasAssignedRoute($dungeon, $keyLevel) && $this->hasCoverage($dungeon, $keyLevel, true);
     }
 
     /**
@@ -120,7 +120,7 @@ readonly class TeamOverview
     }
 
     /**
-     * Which key levels have an agreed route, for every dungeon of the season.
+     * Which key levels have an assigned route, for every dungeon of the season.
      *
      * @return Collection<int, KeyLevelCoverageRow>
      */
@@ -129,12 +129,12 @@ readonly class TeamOverview
         return $this->dungeons->map(fn(Dungeon $dungeon): KeyLevelCoverageRow => KeyLevelCoverageRow::fromCovered(
             $dungeon,
             $this->season->getKeyLevelRange(),
-            $this->coverage->get($dungeon->id, collect())->map(fn(TeamAgreedRouteCoverage $coverage): KeyLevelCoverageSegment => new KeyLevelCoverageSegment(
+            $this->coverage->get($dungeon->id, collect())->map(fn(TeamAssignedRouteCoverage $coverage): KeyLevelCoverageSegment => new KeyLevelCoverageSegment(
                 $coverage->levels,
-                $coverage->agreedRoute->dungeonRoute,
+                $coverage->assignedRoute->dungeonRoute,
                 // Without a choice of lineups there is nothing the team's default is an exception to
                 $this->hasLineupChoice() && $coverage->isTeamDefault(),
-                $this->getEarlierSeason($coverage->agreedRoute->dungeonRoute),
+                $this->getEarlierSeason($coverage->assignedRoute->dungeonRoute),
             )),
             $this->dungeonRouteCounts->get($dungeon->id, 0),
             $this->getHiddenLevels($dungeon),
@@ -142,22 +142,22 @@ readonly class TeamOverview
     }
 
     /**
-     * What the dialog that agrees on a route for $dungeon has to know, see agreedroutechanges.ts.
+     * What the dialog that assigns a route for $dungeon has to know, see assignedroutechanges.ts.
      *
      * @return array<string, mixed>
      */
-    public function getAgreedRouteContext(): array
+    public function getAssignedRouteContext(): array
     {
         return [
             'lineup'          => $this->lineup === null ? null : ['id' => $this->lineup->id, 'name' => $this->lineup->name],
             'hasLineupChoice' => $this->hasLineupChoice(),
-            'agreedRoutes'    => $this->agreedRoutes->where('dungeon_id', $this->dungeon->id)->map(static fn(TeamAgreedRoute $agreedRoute): array => [
-                'id'        => $agreedRoute->id,
-                'lineupId'  => $agreedRoute->team_lineup_id,
-                'levels'    => ['min' => $agreedRoute->level_min, 'max' => $agreedRoute->level_max],
-                'publicKey' => $agreedRoute->dungeonRoute->public_key,
+            'assignedRoutes'  => $this->assignedRoutes->where('dungeon_id', $this->dungeon->id)->map(static fn(TeamAssignedRoute $assignedRoute): array => [
+                'id'        => $assignedRoute->id,
+                'lineupId'  => $assignedRoute->team_lineup_id,
+                'levels'    => ['min' => $assignedRoute->level_min, 'max' => $assignedRoute->level_max],
+                'publicKey' => $assignedRoute->dungeonRoute->public_key,
                 // The title of an unpublished route is its author's business
-                'title' => self::isOpenToTeam($agreedRoute->dungeonRoute) ? $agreedRoute->dungeonRoute->title : null,
+                'title' => self::isOpenToTeam($assignedRoute->dungeonRoute) ? $assignedRoute->dungeonRoute->title : null,
             ])->values()->all(),
         ];
     }
@@ -166,7 +166,7 @@ readonly class TeamOverview
      * What is shown, as the choice that leads here. Give a lineup, dungeon or level to get the choice next to it.
      *
      * A team that is starting sees no key levels. Without one here, the overview opens on the levels of the first route
-     * that is agreed on.
+     * that is assigned.
      */
     public function getChoice(?TeamLineup $lineup = null, ?Dungeon $dungeon = null, ?int $keyLevel = null): TeamOverviewChoice
     {
@@ -180,23 +180,23 @@ readonly class TeamOverview
     }
 
     /**
-     * The levels that lack their agreed route only because it is not published. The team's default is not missed where the
+     * The levels that lack their assigned route only because it is not published. The team's default is not missed where the
      * lineup has a route of its own.
      *
      * @return Collection<int, KeyLevelRange>
      */
     private function getHiddenLevels(Dungeon $dungeon): Collection
     {
-        [$defaults, $own] = $this->agreedRoutes
+        [$defaults, $own] = $this->assignedRoutes
             ->where('dungeon_id', $dungeon->id)
-            ->partition(static fn(TeamAgreedRoute $agreedRoute): bool => $agreedRoute->isTeamDefault());
-        $isHidden = static fn(TeamAgreedRoute $agreedRoute): bool => !self::isOpenToTeam($agreedRoute->dungeonRoute);
-        $getRange = static fn(TeamAgreedRoute $agreedRoute): KeyLevelRange => $agreedRoute->getKeyLevelRange();
+            ->partition(static fn(TeamAssignedRoute $assignedRoute): bool => $assignedRoute->isTeamDefault());
+        $isHidden = static fn(TeamAssignedRoute $assignedRoute): bool => !self::isOpenToTeam($assignedRoute->dungeonRoute);
+        $getRange = static fn(TeamAssignedRoute $assignedRoute): KeyLevelRange => $assignedRoute->getKeyLevelRange();
 
         return $own->filter($isHidden)->map($getRange)->values()
             ->concat($own->reduce(
-                static fn(Collection $levels, TeamAgreedRoute $agreedRoute): Collection => $levels
-                    ->flatMap(static fn(KeyLevelRange $range): array => $range->subtract($agreedRoute->getKeyLevelRange())),
+                static fn(Collection $levels, TeamAssignedRoute $assignedRoute): Collection => $levels
+                    ->flatMap(static fn(KeyLevelRange $range): array => $range->subtract($assignedRoute->getKeyLevelRange())),
                 $defaults->filter($isHidden)->map($getRange)->values(),
             ))
             ->sortBy(static fn(KeyLevelRange $range): int => $range->min)
@@ -206,8 +206,8 @@ readonly class TeamOverview
     private function hasCoverage(Dungeon $dungeon, ?int $keyLevel, bool $isOutdated): bool
     {
         return $this->coverage->get($dungeon->id, collect())
-            ->contains(fn(TeamAgreedRouteCoverage $coverage): bool => ($keyLevel === null || $coverage->levels->contains($keyLevel)) &&
-                ($this->getEarlierSeason($coverage->agreedRoute->dungeonRoute) !== null) === $isOutdated);
+            ->contains(fn(TeamAssignedRouteCoverage $coverage): bool => ($keyLevel === null || $coverage->levels->contains($keyLevel)) &&
+                ($this->getEarlierSeason($coverage->assignedRoute->dungeonRoute) !== null) === $isOutdated);
     }
 
     private static function isOpenToTeam(DungeonRoute $dungeonRoute): bool

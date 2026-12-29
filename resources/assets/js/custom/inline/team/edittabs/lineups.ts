@@ -63,10 +63,10 @@ export class TeamEditTabsLineups extends InlineCode {
             .on('click', '.team_lineups_edit', clickEvent => this._withFreshLineup(clickEvent.currentTarget, (lineup, item) =>
                 this._openDialog(item.querySelector<HTMLElement>('.team_lineups_edit')!, lineup)))
             .on('click', '.team_lineups_delete', clickEvent => this._withFreshLineup(clickEvent.currentTarget, (lineup, item) =>
-                this._confirmDelete(lineup, parseInt(item.dataset.agreedRoutes!))))
+                this._confirmDelete(lineup, parseInt(item.dataset.assignedRoutes!))))
             .on('click', '.team_lineups_move', clickEvent => this._move(clickEvent.currentTarget));
 
-        // Routes can have been agreed on for a lineup on the overview
+        // Routes can have been assigned for a lineup on the overview
         $(this.options.settingsTabSelector).on('shown.bs.tab', () => this.reload());
     }
 
@@ -123,7 +123,7 @@ export class TeamEditTabsLineups extends InlineCode {
     }
 
     /**
-     * Routes agreed on since the page was opened can be copied as well.
+     * Routes assigned since the page was opened can be copied as well.
      * @private
      */
     _openNew(opener: HTMLElement) {
@@ -199,11 +199,11 @@ export class TeamEditTabsLineups extends InlineCode {
     /**
      * @private
      */
-    _confirmDelete(lineup: Lineup, agreedRouteCount: number) {
-        let routes = agreedRouteCount === 0 ? 'none' : (agreedRouteCount === 1 ? 'one' : 'many');
+    _confirmDelete(lineup: Lineup, assignedRouteCount: number) {
+        let routes = assignedRouteCount === 0 ? 'none' : (assignedRouteCount === 1 ? 'one' : 'many');
         let texts = [
             lang.get('js.team_lineup_delete_confirm', {name: Handlebars.escapeExpression(lineup.name)}),
-            lang.get(`js.team_lineup_delete_routes_${routes}`, {count: agreedRouteCount}),
+            lang.get(`js.team_lineup_delete_routes_${routes}`, {count: assignedRouteCount}),
         ];
 
         showConfirmYesCancel(texts.join('<br><br>'), () => this._delete(lineup), () => this._focus(`team_lineup_delete_${lineup.id}`), {

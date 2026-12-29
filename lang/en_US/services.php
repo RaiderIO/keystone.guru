@@ -113,8 +113,8 @@ return [
         ],
     ],
     'team' => [
-        'agreed_route' => [
-            'gone'                    => 'Somebody else changed or removed this agreed route in the meantime. Reload the page to see what your team agreed on.',
+        'assigned_route' => [
+            'gone'                    => 'Somebody else changed or removed this assigned route in the meantime. Reload the page to see the routes of your team.',
             'continuation_incomplete' => 'Your copy for this season is made, but it cannot be published yet: it misses enemies that have to be killed. Complete the copy, then use it here.',
         ],
         'lineup' => [

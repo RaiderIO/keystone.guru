@@ -10,8 +10,8 @@ use Illuminate\Support\Collection;
  * Rendered with the page, and again by itself after every change.
  *
  * @var Team                        $team
- * @var Collection<int, TeamLineup> $lineups             With `agreed_routes_count`
- * @var Collection<int, int>        $copyableRouteCounts By lineup id: the agreed routes a new lineup can start with
+ * @var Collection<int, TeamLineup> $lineups             With `assigned_routes_count`
+ * @var Collection<int, int>        $copyableRouteCounts By lineup id: the assigned routes a new lineup can start with
  */
 $explanation = match ($lineups->count()) {
     0       => 'none',
@@ -33,7 +33,7 @@ $members = $team->teamUsers->map(static fn(TeamUser $teamUser): array => [
         <ol class="team_lineups_list" role="list">
             @foreach($lineups as $lineup)
                 <li class="team_lineups_item" data-lineup="{{ json_encode(new TeamLineupResource($lineup)) }}"
-                    data-agreed-routes="{{ $lineup->agreed_routes_count }}" data-copyable-routes="{{ $copyableRouteCounts->get($lineup->id, 0) }}">
+                    data-assigned-routes="{{ $lineup->assigned_routes_count }}" data-copyable-routes="{{ $copyableRouteCounts->get($lineup->id, 0) }}">
                     @if($lineups->count() > 1)
                         <div class="team_lineups_order">
                             @foreach(['up' => $loop->first, 'down' => $loop->last] as $direction => $isAtTheEnd)
@@ -61,7 +61,7 @@ $members = $team->teamUsers->map(static fn(TeamUser $teamUser): array => [
                             @endforeach
                         </ul>
                         <p class="team_lineups_routes mb-0">
-                            {{ trans_choice('view_team.lineups.agreed_routes', $lineup->agreed_routes_count) }}
+                            {{ trans_choice('view_team.lineups.assigned_routes', $lineup->assigned_routes_count) }}
                         </p>
                     </div>
                     <div class="team_lineups_actions">

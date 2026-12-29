@@ -18,7 +18,7 @@ return [
     'add_path_limit_reached'                      => 'Unable to add more than :limit paths to a single route.',
     'add_arrow_limit_reached'                     => 'Unable to add more than :limit arrows to a single route.',
     'add_map_icon_limit_reached'                  => 'Unable to add more than :limit map icons to a single route.',
-    'schedule_publish_route_not_in_team'          => 'Unable to schedule publish: this route is not assigned to a team.',
+    'schedule_publish_route_not_in_team'          => 'Unable to schedule publish: this route is not in a team.',
     'game_version_not_active'                     => 'This game version is no longer active.',
     'expansion_not_active'                        => 'This expansion is no longer active.',
     'dungeon_not_active'                          => 'This dungeon is no longer active.',

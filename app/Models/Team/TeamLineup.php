@@ -24,10 +24,10 @@ use Override;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  *
- * @property Team                                     $team
- * @property EloquentCollection<int, TeamLineupSlot>  $slots
- * @property EloquentCollection<int, TeamAgreedRoute> $agreedRoutes
- * @property int|null                                 $agreed_routes_count Only when counted by the query
+ * @property Team                                       $team
+ * @property EloquentCollection<int, TeamLineupSlot>    $slots
+ * @property EloquentCollection<int, TeamAssignedRoute> $assignedRoutes
+ * @property int|null                                   $assigned_routes_count Only when counted by the query
  *
  * @mixin Eloquent
  */
@@ -67,13 +67,13 @@ class TeamLineup extends Model
     }
 
     /**
-     * The lineup's own agreed routes, without the team's default ones.
+     * The lineup's own assigned routes, without the team's default ones.
      *
-     * @return HasMany<TeamAgreedRoute, $this>
+     * @return HasMany<TeamAssignedRoute, $this>
      */
-    public function agreedRoutes(): HasMany
+    public function assignedRoutes(): HasMany
     {
-        return $this->hasMany(TeamAgreedRoute::class);
+        return $this->hasMany(TeamAssignedRoute::class);
     }
 
     /**
@@ -98,7 +98,7 @@ class TeamLineup extends Model
         parent::boot();
 
         static::deleting(static function (TeamLineup $teamLineup): void {
-            $teamLineup->agreedRoutes()->delete();
+            $teamLineup->assignedRoutes()->delete();
             $teamLineup->slots()->delete();
         });
     }

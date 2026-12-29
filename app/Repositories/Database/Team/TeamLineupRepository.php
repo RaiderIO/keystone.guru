@@ -26,9 +26,9 @@ class TeamLineupRepository extends DatabaseRepository implements TeamLineupRepos
     /**
      * {@inheritDoc}
      */
-    public function getByTeamIdWithAgreedRouteCounts(int $teamId): Collection
+    public function getByTeamIdWithAssignedRouteCounts(int $teamId): Collection
     {
-        return $this->getByTeamIdQuery($teamId)->withCount('agreedRoutes')->get();
+        return $this->getByTeamIdQuery($teamId)->withCount('assignedRoutes')->get();
     }
 
     public function getMaxPosition(int $teamId): int

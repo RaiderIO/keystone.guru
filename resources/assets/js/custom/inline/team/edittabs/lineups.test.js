@@ -18,14 +18,14 @@ const OPTIONS = {
 
 /**
  * @param {number[]} ids
- * @param {number} agreedRoutes
+ * @param {number} assignedRoutes
  * @param {Object[]} members
  * @param {Object<number, number>} copyableRoutes By lineup id
  * @returns {string} What the server renders for these lineups
  */
-function list(ids, agreedRoutes = 0, members = [], copyableRoutes = {}) {
+function list(ids, assignedRoutes = 0, members = [], copyableRoutes = {}) {
     const items = ids.map((id, index) => `
-        <li data-lineup='${JSON.stringify({id, name: `Lineup &lt;b&gt;${id}`, slots: []})}' data-agreed-routes="${agreedRoutes}" data-copyable-routes="${copyableRoutes[id] ?? 0}">
+        <li data-lineup='${JSON.stringify({id, name: `Lineup &lt;b&gt;${id}`, slots: []})}' data-assigned-routes="${assignedRoutes}" data-copyable-routes="${copyableRoutes[id] ?? 0}">
             <button id="team_lineup_up_${id}" class="team_lineups_move" data-direction="up" aria-disabled="${index === 0}"></button>
             <button id="team_lineup_down_${id}" class="team_lineups_move" data-direction="down" aria-disabled="${index === ids.length - 1}"></button>
             <button id="team_lineup_edit_${id}" class="team_lineups_edit"></button>
@@ -93,7 +93,7 @@ describe('TeamEditTabsLineups', () => {
         expect(requests[1]).toMatchObject({type: 'GET', url: URL});
     });
 
-    it('new_givenRoutesAgreedOnSinceThePageWasOpened_offersThoseOfTheLineupsThatHaveAny', () => {
+    it('new_givenRoutesAssignedSinceThePageWasOpened_offersThoseOfTheLineupsThatHaveAny', () => {
         // Act
         click('team_overview_new_lineup');
         const opensAtOnce = lineups._dialog.open.mock.calls.length;
@@ -205,7 +205,7 @@ describe('TeamEditTabsLineups', () => {
         expect(ids()).toEqual([1, 3]);
     });
 
-    it.each([[0, 'none'], [1, 'one'], [4, 'many']])('delete_given%iAgreedRoutes_saysWhatGoesWithIt', (count, key) => {
+    it.each([[0, 'none'], [1, 'one'], [4, 'many']])('delete_given%iAssignedRoutes_saysWhatGoesWithIt', (count, key) => {
         // Act
         click('team_lineup_delete_2');
         succeed(requests[0], list([1, 2, 3], count));

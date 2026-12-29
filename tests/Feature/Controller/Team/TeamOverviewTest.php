@@ -9,7 +9,7 @@ use App\Models\GameServerRegion;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\Team;
-use App\Models\Team\TeamAgreedRoute;
+use App\Models\Team\TeamAssignedRoute;
 use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamLineupSlot;
 use App\Models\Team\TeamUserRole;
@@ -38,7 +38,7 @@ final class TeamOverviewTest extends PublicTestCase
     use CreatesSeason;
     use CreatesTeam;
 
-    private const string AGREE_BUTTON = '.team_overview_agree';
+    private const string ASSIGN_BUTTON = '.team_overview_assign';
 
     private const string ADD_ROUTES_BUTTON = '#team_overview .team_overview_add_routes';
 
@@ -63,15 +63,15 @@ final class TeamOverviewTest extends PublicTestCase
     }
 
     #[Test]
-    public function edit_givenChoiceInTheAddress_returnsTheAgreedRouteForIt(): void
+    public function edit_givenChoiceInTheAddress_returnsTheAssignedRouteForIt(): void
     {
         // Arrange
         $teamRoute   = $this->createRoute(1, ['title' => 'For the whole team']);
         $lineupRoute = $this->createRoute(1, ['title' => 'For the second lineup']);
         $this->createLineup();
         $lineup = $this->createLineup();
-        $this->agree($teamRoute, 2, 15);
-        $this->agree($lineupRoute, 10, 12, $lineup);
+        $this->assign($teamRoute, 2, 15);
+        $this->assign($lineupRoute, 10, 12, $lineup);
         $this->actingAs($this->createTeamUser($this->team, TeamUserRole::Member));
 
         // Act
@@ -81,7 +81,7 @@ final class TeamOverviewTest extends PublicTestCase
         // Assert
         $this->assertSame('For the second lineup', $this->text($forLineup, '#team_overview_answer .hero_title'));
         $this->assertSame('+10 – +12', $this->text($forLineup, '.team_overview_answer_levels'));
-        $this->assertSame(sprintf('Agreed for %s', $lineup->name), $this->text($forLineup, '.team_overview_answer_source'));
+        $this->assertSame(sprintf('Assigned for %s', $lineup->name), $this->text($forLineup, '.team_overview_answer_source'));
         $this->assertSame('For the whole team', $this->text($forTeam, '#team_overview_answer .hero_title'));
         $this->assertSame('+13 – +15', $this->text($forTeam, '.team_overview_answer_levels'));
         $this->assertStringContainsString("The whole team's route for +2 – +15.", $this->text($forTeam, '.team_overview_answer_source'));
@@ -90,18 +90,18 @@ final class TeamOverviewTest extends PublicTestCase
             (string)$forTeam->querySelector('#team_overview_answer .hero_open')?->getAttribute('href'),
         );
         $this->assertSame(
-            [(string)$lineup->name, __($this->dungeon(1)->name), '14 agreed route'],
+            [(string)$lineup->name, __($this->dungeon(1)->name), '14 route assigned'],
             $this->texts($forTeam, '#team_overview [aria-current]'),
         );
     }
 
     #[Test]
-    public function edit_givenLinkFromTheOverview_returnsTheAgreedRouteInThreeClicks(): void
+    public function edit_givenLinkFromTheOverview_returnsTheAssignedRouteInThreeClicks(): void
     {
         // Arrange
-        $this->agree($this->createRoute(0), 2, 5);
+        $this->assign($this->createRoute(0), 2, 5);
         $route = $this->createRoute(2, ['title' => 'Three clicks away']);
-        $this->agree($route, 7, 9);
+        $this->assign($route, 7, 9);
         $this->actingAs($this->createTeamUser($this->team, TeamUserRole::Member));
 
         // Act
@@ -118,7 +118,7 @@ final class TeamOverviewTest extends PublicTestCase
     public function edit_givenOutdatedLink_returnsThePageWithWhatIsLeftOfIt(): void
     {
         // Arrange
-        $this->agree($this->createRoute(0, ['title' => 'Still there']), 2, $this->season->key_level_max);
+        $this->assign($this->createRoute(0, ['title' => 'Still there']), 2, $this->season->key_level_max);
         $this->actingAs($this->createTeamUser($this->team, TeamUserRole::Member));
 
         // Act
@@ -168,7 +168,7 @@ final class TeamOverviewTest extends PublicTestCase
     public function edit_givenLineups_returnsTheLineupRowOnlyWhenThereIsAChoice(int $lineupCount, int $expected): void
     {
         // Arrange
-        $this->agree($this->createRoute(0), 2, 10);
+        $this->assign($this->createRoute(0), 2, 10);
         for ($i = 0; $i < $lineupCount; $i++) {
             $this->createLineup();
         }
@@ -196,7 +196,7 @@ final class TeamOverviewTest extends PublicTestCase
     public function edit_givenRole_returnsTheLineupsAndForModeratorsTheWayToMakeOne(TeamUserRole $role, int $lineupCount, array $expected): void
     {
         // Arrange
-        $this->agree($this->createRoute(0), 2, 10);
+        $this->assign($this->createRoute(0), 2, 10);
         for ($i = 1; $i <= $lineupCount; $i++) {
             $this->createLineup()->update(['name' => sprintf('Lineup %d', $i)]);
         }
@@ -242,14 +242,14 @@ final class TeamOverviewTest extends PublicTestCase
     #[TestWith([TeamUserRole::Collaborator, 0])]
     #[TestWith([TeamUserRole::Moderator, 3])]
     #[TestWith([TeamUserRole::Admin, 3])]
-    public function edit_givenRole_returnsTheSameRoutesAndTheAgreeButtonsForModerators(TeamUserRole $role, int $expectedButtons): void
+    public function edit_givenRole_returnsTheSameRoutesAndTheAssignButtonsForModerators(TeamUserRole $role, int $expectedButtons): void
     {
         // Arrange
-        $agreed = $this->createRoute(0, ['title' => 'Agreed']);
+        $assigned = $this->createRoute(0, ['title' => 'Assigned']);
         $this->createRoute(0, ['title' => 'Public', 'published_state_id' => PublishedState::ALL[PublishedState::WORLD]]);
         $this->createRoute(0, ['title' => 'Not published', 'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]]);
         $this->createRoute(0, ['title' => 'Of a sandbox', 'expires_at' => now()->addHour()]);
-        $this->agree($agreed, 2, 10);
+        $this->assign($assigned, 2, 10);
         $this->actingAs($this->createTeamUser($this->team, $role));
 
         // Act
@@ -268,25 +268,25 @@ final class TeamOverviewTest extends PublicTestCase
 
         // Assert
         $titles = $this->texts($page, '#team_overview .leaderboard_title a');
-        $this->assertSame(['Agreed', 'Public'], $titles);
+        $this->assertSame(['Assigned', 'Public'], $titles);
         $this->assertEqualsCanonicalizing($titlesInTable, $titles);
-        $this->assertCount($expectedButtons, $page->querySelectorAll(self::AGREE_BUTTON));
+        $this->assertCount($expectedButtons, $page->querySelectorAll(self::ASSIGN_BUTTON));
     }
 
     /**
      * @param list<string>     $expectedStepButtons
-     * @param non-empty-string $expectedAgreeText
+     * @param non-empty-string $expectedAssignText
      */
     #[Test]
-    #[TestWith([TeamUserRole::Member, 0, ['Invite'], 'A moderator chooses the route'])]
-    #[TestWith([TeamUserRole::Collaborator, 1, ['Invite', 'Add routes'], 'A moderator chooses the route'])]
+    #[TestWith([TeamUserRole::Member, 0, ['Invite'], 'A moderator assigns a route'])]
+    #[TestWith([TeamUserRole::Collaborator, 1, ['Invite', 'Add routes'], 'A moderator assigns a route'])]
     #[TestWith([TeamUserRole::Moderator, 1, ['Invite', 'Add routes'], 'Once there is a route, choose here'])]
     #[TestWith([TeamUserRole::Admin, 1, ['Invite', 'Add routes'], 'Once there is a route, choose here'])]
     public function edit_givenNoRoutes_returnsWhatThisRoleCanDoNext(
         TeamUserRole $role,
         int          $expectedButtons,
         array        $expectedStepButtons,
-        string       $expectedAgreeText,
+        string       $expectedAssignText,
     ): void {
         // Arrange
         $this->actingAs($this->createTeamUser($this->team, $role));
@@ -300,7 +300,7 @@ final class TeamOverviewTest extends PublicTestCase
         $this->assertSame('This team has no routes yet', $this->text($withoutRoutes, '#team_overview h2'));
         $this->assertCount(3, $withoutRoutes->querySelectorAll('.team_next_steps > li'));
         $this->assertSame($expectedStepButtons, $this->texts($withoutRoutes, '.team_next_steps button'));
-        $this->assertStringStartsWith($expectedAgreeText, $this->text($withoutRoutes, '.team_next_steps > li:last-child p'));
+        $this->assertStringStartsWith($expectedAssignText, $this->text($withoutRoutes, '.team_next_steps > li:last-child p'));
         $this->assertCount($expectedButtons, $withoutRoutes->querySelectorAll(self::ADD_ROUTES_BUTTON));
         $this->assertNotNull($withoutRoutes->querySelector('#team_all_routes[hidden]'));
         $this->assertNotNull($withoutRoutes->querySelector('#team_no_routes:not([hidden])'));
@@ -318,13 +318,13 @@ final class TeamOverviewTest extends PublicTestCase
      * @param list<non-empty-string> $expectedIntroduction
      */
     #[Test]
-    #[TestWith([TeamUserRole::Member, ['Your team has not agreed on its routes yet', 'Once a moderator chooses', 'Who can choose them: '], 0])]
-    #[TestWith([TeamUserRole::Collaborator, ['Your team has not agreed on its routes yet', 'Once a moderator chooses', 'Who can choose them: '], 0])]
-    #[TestWith([TeamUserRole::Moderator, ['Choose the routes your team runs', 'Agree on one route', 'Tags, route publishing'], 1])]
-    public function edit_givenNoAgreedRouteAtAll_returnsTheIntroductionForThisRoleAndNoLevels(
+    #[TestWith([TeamUserRole::Member, ['Your team has no assigned routes yet', 'Once a moderator assigns', 'Who can assign them: '], 0])]
+    #[TestWith([TeamUserRole::Collaborator, ['Your team has no assigned routes yet', 'Once a moderator assigns', 'Who can assign them: '], 0])]
+    #[TestWith([TeamUserRole::Moderator, ['Choose the routes your team runs', 'Assign a route', 'Tags, route publishing'], 1])]
+    public function edit_givenNoAssignedRouteAtAll_returnsTheIntroductionForThisRoleAndNoLevels(
         TeamUserRole $role,
         array        $expectedIntroduction,
-        int          $expectedAgreeButtons,
+        int          $expectedAssignButtons,
     ): void {
         // Arrange
         $this->createRoute(0);
@@ -342,13 +342,13 @@ final class TeamOverviewTest extends PublicTestCase
             $this->assertStringStartsWith($expectedStart, $introduction[$index]);
         }
         if ($role !== TeamUserRole::Moderator) {
-            $this->assertSame(sprintf('Who can choose them: %s, %s', $admin->name, $moderator->name), $introduction[2]);
+            $this->assertSame(sprintf('Who can assign them: %s, %s', $admin->name, $moderator->name), $introduction[2]);
         }
         $this->assertCount(0, $page->querySelectorAll('.team_overview_level'));
         $this->assertCount(0, $page->querySelectorAll('#team_overview .team_overview_lineups'));
         $this->assertCount(0, $page->querySelectorAll('#team_overview .hero_title'));
         $this->assertCount(1, $page->querySelectorAll('#team_overview_answer .leaderboard_title'));
-        $this->assertCount($expectedAgreeButtons, $page->querySelectorAll('#team_overview ' . self::AGREE_BUTTON));
+        $this->assertCount($expectedAssignButtons, $page->querySelectorAll('#team_overview ' . self::ASSIGN_BUTTON));
         $this->assertSame(
             [__($this->dungeon(0)->name), sprintf('%s no routes', __($this->dungeon(1)->name))],
             array_slice($this->texts($page, '.team_overview_dungeon'), 0, 2),
@@ -378,7 +378,7 @@ final class TeamOverviewTest extends PublicTestCase
     }
 
     #[Test]
-    public function edit_givenLineupsButNoAgreedRoute_returnsTheLineupsWithTheIntroduction(): void
+    public function edit_givenLineupsButNoAssignedRoute_returnsTheLineupsWithTheIntroduction(): void
     {
         // Arrange
         $this->createRoute(0);
@@ -395,7 +395,7 @@ final class TeamOverviewTest extends PublicTestCase
     }
 
     #[Test]
-    public function view_givenFirstRouteAgreedOn_returnsThatRouteForTheSameAddress(): void
+    public function view_givenFirstRouteAssigned_returnsThatRouteForTheSameAddress(): void
     {
         // Arrange
         $dungeonRoute = $this->createRoute(0, ['title' => 'The first one']);
@@ -407,7 +407,7 @@ final class TeamOverviewTest extends PublicTestCase
         // Act
         $before = $this->getOverview($query);
         $cookie = $before->getCookie(sprintf('team_overview_%d', $this->team->id));
-        $this->agree($dungeonRoute, 10, 14);
+        $this->assign($dungeonRoute, 10, 14);
         $after = HTMLDocument::createFromString(
             (string)$this->withCookie((string)$cookie?->getName(), (string)$cookie?->getValue())->getOverview($query)->assertOk()->getContent(),
             LIBXML_NOERROR,
@@ -418,26 +418,26 @@ final class TeamOverviewTest extends PublicTestCase
         $this->assertSame(['dungeon' => $this->dungeon(0)->slug], $query);
         $this->assertStringContainsString('team_overview_start', (string)$before->getContent());
         $this->assertCount(0, $after->querySelectorAll('.team_overview_start'));
-        $this->assertSame('10 agreed route', $this->text($after, '.team_overview_level[aria-current]'));
+        $this->assertSame('10 route assigned', $this->text($after, '.team_overview_level[aria-current]'));
         $this->assertSame('The first one', $this->text($after, '#team_overview_answer .hero_title'));
     }
 
     #[Test]
-    public function edit_givenAgreedRoutes_returnsMarksThatDoNotDependOnColour(): void
+    public function edit_givenAssignedRoutes_returnsMarksThatDoNotDependOnColour(): void
     {
         // Arrange
-        $this->agree($this->createRoute(0), 3, 4);
+        $this->assign($this->createRoute(0), 3, 4);
         $this->actingAs($this->createTeamUser($this->team, TeamUserRole::Member));
 
         // Act
         $page = $this->getPage();
 
         // Assert
-        $this->assertSame(['3 agreed route', '4 agreed route', '5'], array_slice($this->texts($page, '.team_overview_level'), 1, 3));
+        $this->assertSame(['3 route assigned', '4 route assigned', '5'], array_slice($this->texts($page, '.team_overview_level'), 1, 3));
         $this->assertCount(2, $page->querySelectorAll('.team_overview_level .team_overview_check'));
         $dungeons = $this->texts($page, '.team_overview_dungeon');
         $this->assertSame(__($this->dungeon(0)->name), $dungeons[0]);
-        $this->assertSame(sprintf('%s no agreed route', __($this->dungeon(1)->name)), $dungeons[1]);
+        $this->assertSame(sprintf('%s no route assigned', __($this->dungeon(1)->name)), $dungeons[1]);
         $this->assertCount(1, $page->querySelectorAll('.team_overview_dungeon .team_overview_check'));
     }
 
@@ -447,7 +447,7 @@ final class TeamOverviewTest extends PublicTestCase
     public function view_givenRole_returnsExpectedStatus(?TeamUserRole $role, int $expectedStatus): void
     {
         // Arrange
-        $this->agree($this->createRoute(0, ['title' => 'Only for the team']), 2, 10);
+        $this->assign($this->createRoute(0, ['title' => 'Only for the team']), 2, 10);
         $this->actingAs($this->createTeamUser($this->team, $role));
 
         // Act
@@ -471,7 +471,7 @@ final class TeamOverviewTest extends PublicTestCase
         // Arrange
         $this->createLineup();
         $lineup = $this->createLineup();
-        $this->agree($this->createRoute(0), 2, 10);
+        $this->assign($this->createRoute(0), 2, 10);
         $user = $this->createTeamUser($this->team, TeamUserRole::Member);
         $this->actingAs($user);
 
@@ -485,7 +485,7 @@ final class TeamOverviewTest extends PublicTestCase
             ['lineup' => (string)$lineup->id, 'dungeon' => $this->dungeon(1)->slug, 'level' => 9],
             json_decode((string)$cookie?->getValue(), true),
         );
-        $this->assertSame([$lineup->name, sprintf('%s no agreed route', __($this->dungeon(1)->name)), '9'], $this->texts($page, '#team_overview [aria-current]'));
+        $this->assertSame([$lineup->name, sprintf('%s no route assigned', __($this->dungeon(1)->name)), '9'], $this->texts($page, '#team_overview [aria-current]'));
         $this->assertNotSame($cookie?->getName(), TeamEditFormRequest::getOverviewCookieName($this->createTeam()));
     }
 
@@ -508,12 +508,12 @@ final class TeamOverviewTest extends PublicTestCase
     #[TestWith([TeamUserRole::Member, false])]
     #[TestWith([TeamUserRole::Collaborator, false])]
     #[TestWith([TeamUserRole::Moderator, true])]
-    public function edit_givenAgreedRouteFromAnEarlierSeason_returnsItMarkedAndLetsModeratorsContinueIt(TeamUserRole $role, bool $canContinue): void
+    public function edit_givenAssignedRouteFromAnEarlierSeason_returnsItMarkedAndLetsModeratorsContinueIt(TeamUserRole $role, bool $canContinue): void
     {
         // Arrange
         $earlierSeason = $this->createSeason([], [$this->dungeon(0)->id]);
-        $agreedRoute   = $this->agree($this->createRoute(0, ['title' => 'From before', 'season_id' => $earlierSeason->id]), 4, 5);
-        $this->agree($this->createRoute(1), 4, 5);
+        $assignedRoute = $this->assign($this->createRoute(0, ['title' => 'From before', 'season_id' => $earlierSeason->id]), 4, 5);
+        $this->assign($this->createRoute(1), 4, 5);
         $this->actingAs($this->createTeamUser($this->team, $role));
 
         // Act
@@ -523,14 +523,14 @@ final class TeamOverviewTest extends PublicTestCase
         $madeFor = sprintf('Made for %s', __($earlierSeason->name_long));
         $this->assertStringContainsString('From before', $this->text($page, '#team_overview_answer'));
         $this->assertSame([$madeFor, $madeFor], $this->texts($page, '#team_overview .team_overview_earlier_season'));
-        $this->assertCount(1, $page->querySelectorAll('.team_overview_dungeon.outdated:not(.agreed)'));
-        $this->assertCount(1, $page->querySelectorAll('.team_overview_dungeon.agreed:not(.outdated)'));
+        $this->assertCount(1, $page->querySelectorAll('.team_overview_dungeon.outdated:not(.assigned)'));
+        $this->assertCount(1, $page->querySelectorAll('.team_overview_dungeon.assigned:not(.outdated)'));
         $this->assertCount(2, $page->querySelectorAll('.team_overview_level.outdated .fa-history'));
-        $this->assertCount(0, $page->querySelectorAll('.team_overview_level.agreed'));
+        $this->assertCount(0, $page->querySelectorAll('.team_overview_level.assigned'));
         $this->assertSame(
-            $canContinue ? [(string)$agreedRoute->id, (string)$agreedRoute->id] : [],
+            $canContinue ? [(string)$assignedRoute->id, (string)$assignedRoute->id] : [],
             array_map(
-                static fn(Element $button): ?string => $button->getAttribute('data-agreed-route-id'),
+                static fn(Element $button): ?string => $button->getAttribute('data-assigned-route-id'),
                 iterator_to_array($page->querySelectorAll('#team_overview .team_overview_continue'), false),
             ),
         );
@@ -542,7 +542,7 @@ final class TeamOverviewTest extends PublicTestCase
         // Arrange
         $earlierSeason = $this->createSeason([], [$this->dungeon(0)->id]);
         $dungeonRoute  = $this->createRoute(0, ['season_id' => $earlierSeason->id]);
-        $this->agree($dungeonRoute, 4, 5);
+        $this->assign($dungeonRoute, 4, 5);
         $this->createRoute(0, [
             'title'              => 'Not finished',
             'season_id'          => $this->season->id,
@@ -573,18 +573,18 @@ final class TeamOverviewTest extends PublicTestCase
         $this->createLineup(withSlot: true);
         $this->createLineup(withSlot: true);
         $earlierSeason = $this->createSeason([], $this->dungeons->pluck('id')->all());
-        $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(0, $earlierSeason), 2, 3);
+        $this->assign($this->createRouteWithOwnAuthorAndMappingVersion(0, $earlierSeason), 2, 3);
         $this->createRouteWithOwnAuthorAndMappingVersion(0);
         // Fills what is cached between requests
         $this->getOverview()->assertOk();
 
         // Act
         $queryCount = $this->countQueries(fn(): TestResponse => $this->getOverview());
-        $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(0), 4, 5);
-        $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(0, $earlierSeason), 6, 7);
+        $this->assign($this->createRouteWithOwnAuthorAndMappingVersion(0), 4, 5);
+        $this->assign($this->createRouteWithOwnAuthorAndMappingVersion(0, $earlierSeason), 6, 7);
         $this->createRouteWithOwnAuthorAndMappingVersion(0);
-        $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(1), 2, 5);
-        $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(2), 2, 5);
+        $this->assign($this->createRouteWithOwnAuthorAndMappingVersion(1), 2, 5);
+        $this->assign($this->createRouteWithOwnAuthorAndMappingVersion(2), 2, 5);
         $this->createLineup(withSlot: true);
         $response       = null;
         $moreQueryCount = $this->countQueries(function () use (&$response): void {
@@ -594,7 +594,7 @@ final class TeamOverviewTest extends PublicTestCase
         // Assert
         $page = HTMLDocument::createFromString((string)$response?->getContent(), LIBXML_NOERROR);
         $this->assertCount(5, $page->querySelectorAll('.leaderboard_row'));
-        $this->assertCount(3, $page->querySelectorAll('.team_overview_dungeon.agreed'));
+        $this->assertCount(3, $page->querySelectorAll('.team_overview_dungeon.assigned'));
         $this->assertCount(2, $page->querySelectorAll('.leaderboard_row .team_overview_earlier_season'));
         $this->assertGreaterThan(0, $queryCount);
         $this->assertSame($queryCount, $moreQueryCount);
@@ -693,9 +693,9 @@ final class TeamOverviewTest extends PublicTestCase
         return $lineup;
     }
 
-    private function agree(DungeonRoute $dungeonRoute, int $min, int $max, ?TeamLineup $lineup = null): TeamAgreedRoute
+    private function assign(DungeonRoute $dungeonRoute, int $min, int $max, ?TeamLineup $lineup = null): TeamAssignedRoute
     {
-        return TeamAgreedRoute::factory()->forDungeonRoute($dungeonRoute)->create([
+        return TeamAssignedRoute::factory()->forDungeonRoute($dungeonRoute)->create([
             'team_lineup_id' => $lineup?->id,
             'level_min'      => $min,
             'level_max'      => $max,

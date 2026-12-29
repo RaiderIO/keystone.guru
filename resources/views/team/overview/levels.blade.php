@@ -14,17 +14,17 @@ use App\Service\Team\Dtos\TeamOverviewChoice;
     <ul class="team_overview_levels">
         @foreach(range($teamOverview->season->key_level_min, $teamOverview->season->key_level_max) as $level)
             <?php
-            $isAgreed   = $teamOverview->hasAgreedRoute($teamOverview->dungeon, $level);
-            $isOutdated = $teamOverview->hasOutdatedAgreedRoute($teamOverview->dungeon, $level);
+            $isAssigned   = $teamOverview->hasAssignedRoute($teamOverview->dungeon, $level);
+            $isOutdated = $teamOverview->hasOutdatedAssignedRoute($teamOverview->dungeon, $level);
             ?>
             <li>
-                <a id="team_overview_level_{{ $level }}" class="team_overview_choice team_overview_level {{ $isAgreed ? 'agreed' : '' }} {{ $isOutdated ? 'outdated' : '' }}"
+                <a id="team_overview_level_{{ $level }}" class="team_overview_choice team_overview_level {{ $isAssigned ? 'assigned' : '' }} {{ $isOutdated ? 'outdated' : '' }}"
                    href="{{ $choiceUrl($teamOverview->getChoice(keyLevel: $level)) }}"
                    @if($level === $teamOverview->keyLevel) aria-current="true" @endif>
                     {{ $level }}
-                    @if($isAgreed)
+                    @if($isAssigned)
                         <i class="fas fa-check team_overview_check" aria-hidden="true"></i>
-                        <span class="visually-hidden">{{ __('view_team.overview.agreed_route_short') }}</span>
+                        <span class="visually-hidden">{{ __('view_team.overview.assigned_route_short') }}</span>
                     @elseif($isOutdated)
                         <i class="fas fa-history team_overview_check" aria-hidden="true"></i>
                         <span class="visually-hidden">{{ __('view_team.overview.outdated_route_short') }}</span>
@@ -35,7 +35,7 @@ use App\Service\Team\Dtos\TeamOverviewChoice;
     </ul>
     <p class="team_overview_legend" aria-hidden="true">
         <span><i class="fas fa-check"></i> {{ __('view_team.overview.legend') }}</span>
-        @if($teamOverview->dungeons->contains(static fn(Dungeon $dungeonChoice): bool => $teamOverview->hasOutdatedAgreedRoute($dungeonChoice)))
+        @if($teamOverview->dungeons->contains(static fn(Dungeon $dungeonChoice): bool => $teamOverview->hasOutdatedAssignedRoute($dungeonChoice)))
             <span><i class="fas fa-history"></i> {{ __('view_team.overview.legend_outdated') }}</span>
         @endif
     </p>

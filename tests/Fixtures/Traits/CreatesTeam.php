@@ -18,7 +18,7 @@ use Tests\TestCase;
  * A team of the test's own, with members and routes.
  *
  * Everything created here is deleted again when the test's application is torn down, a team together with its lineups and
- * agreed routes.
+ * assigned routes.
  *
  * @mixin TestCase
  */

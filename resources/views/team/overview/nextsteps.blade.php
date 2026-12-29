@@ -7,7 +7,7 @@ use App\Models\Team;
  *
  * @var Team $team
  * @var bool $userCanAddRoute
- * @var bool $userCanManageAgreedRoutes
+ * @var bool $userCanManageAssignedRoutes
  */
 $memberCount = $team->teamUsers->count();
 ?>
@@ -38,8 +38,8 @@ $memberCount = $team->teamUsers->count();
         </li>
         <li>
             <div class="team_next_step_text">
-                <h3 class="h6">{{ __('view_team.overview.next_steps.agree') }}</h3>
-                <p>{{ __($userCanManageAgreedRoutes ? 'view_team.overview.next_steps.agree_description' : 'view_team.overview.next_steps.agree_description_member') }}</p>
+                <h3 class="h6">{{ __('view_team.overview.next_steps.assign') }}</h3>
+                <p>{{ __($userCanManageAssignedRoutes ? 'view_team.overview.next_steps.assign_description' : 'view_team.overview.next_steps.assign_description_member') }}</p>
             </div>
         </li>
     </ol>

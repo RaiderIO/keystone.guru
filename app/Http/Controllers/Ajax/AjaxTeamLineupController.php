@@ -7,11 +7,11 @@ use App\Http\Requests\Team\TeamLineupCreateFormRequest;
 use App\Http\Requests\Team\TeamLineupFormRequest;
 use App\Http\Requests\Team\TeamLineupListFormRequest;
 use App\Http\Requests\Team\TeamLineupOrderFormRequest;
-use App\Http\Requests\Team\TeamManageAgreedRoutesFormRequest;
+use App\Http\Requests\Team\TeamManageAssignedRoutesFormRequest;
 use App\Http\Resources\Team\TeamLineupResource;
 use App\Models\Team;
 use App\Models\Team\TeamLineup;
-use App\Service\Team\TeamAgreedRouteServiceInterface;
+use App\Service\Team\TeamAssignedRouteServiceInterface;
 use App\Service\Team\TeamLineupServiceInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
@@ -22,15 +22,15 @@ class AjaxTeamLineupController extends Controller
      * The team's lineups as the settings show them, to put in place of the ones on the page.
      */
     public function index(
-        TeamLineupListFormRequest       $request,
-        Team                            $team,
-        TeamLineupServiceInterface      $teamLineupService,
-        TeamAgreedRouteServiceInterface $teamAgreedRouteService,
+        TeamLineupListFormRequest         $request,
+        Team                              $team,
+        TeamLineupServiceInterface        $teamLineupService,
+        TeamAssignedRouteServiceInterface $teamAssignedRouteService,
     ): View {
         return view('team.lineups.list', [
             'team'                => $team->load('teamUsers.user'),
-            'lineups'             => $teamLineupService->getLineupsWithAgreedRouteCounts($team),
-            'copyableRouteCounts' => $teamAgreedRouteService->getCopyableCounts($team, $request->getSeason()),
+            'lineups'             => $teamLineupService->getLineupsWithAssignedRouteCounts($team),
+            'copyableRouteCounts' => $teamAssignedRouteService->getCopyableCounts($team, $request->getSeason()),
         ]);
     }
 
@@ -88,10 +88,10 @@ class AjaxTeamLineupController extends Controller
     }
 
     public function delete(
-        TeamManageAgreedRoutesFormRequest $request,
-        Team                              $team,
-        TeamLineup                        $lineup,
-        TeamLineupServiceInterface        $teamLineupService,
+        TeamManageAssignedRoutesFormRequest $request,
+        Team                                $team,
+        TeamLineup                          $lineup,
+        TeamLineupServiceInterface          $teamLineupService,
     ): Response {
         $teamLineupService->delete($team, $lineup);
 

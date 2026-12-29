@@ -4,12 +4,12 @@ namespace App\Http\Requests\Team;
 
 use App\Http\Requests\Team\Concerns\ResolvesCurrentSeason;
 use App\Models\Team\TeamLineup;
-use App\Service\Team\Enums\TeamAgreedRouteRefusal;
+use App\Service\Team\Enums\TeamAssignedRouteRefusal;
 use Illuminate\Validation\Rule;
 use Override;
 
 /**
- * Creates a lineup, with a copy of the agreed routes of another one when that is given.
+ * Creates a lineup, with a copy of the assigned routes of another one when that is given.
  */
 class TeamLineupCreateFormRequest extends TeamLineupFormRequest
 {
@@ -33,12 +33,12 @@ class TeamLineupCreateFormRequest extends TeamLineupFormRequest
     public function messages(): array
     {
         return [
-            'routes_from_lineup_id.exists' => TeamAgreedRouteRefusal::LineupNotInTeam->getMessage(),
+            'routes_from_lineup_id.exists' => TeamAssignedRouteRefusal::LineupNotInTeam->getMessage(),
         ];
     }
 
     /**
-     * The lineup whose agreed routes the new one starts with.
+     * The lineup whose assigned routes the new one starts with.
      */
     public function getRoutesFromLineup(): ?TeamLineup
     {

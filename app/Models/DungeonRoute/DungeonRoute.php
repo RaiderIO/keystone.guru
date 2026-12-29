@@ -42,7 +42,7 @@ use App\Models\Season;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
-use App\Models\Team\TeamAgreedRoute;
+use App\Models\Team\TeamAssignedRoute;
 use App\Models\Traits\GeneratesPublicKey;
 use App\Models\Traits\HasMetrics;
 use App\Models\Traits\Reportable;
@@ -1980,12 +1980,12 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     /**
-     * Deletes what a team agreed on for this route while it was on another team or for another dungeon. A write to
+     * Deletes the key levels this route was assigned to while it was on another team or for another dungeon. A write to
      * either column that skips the model events has to call this itself.
      */
-    public function deleteMismatchedTeamAgreedRoutes(): void
+    public function deleteMismatchedTeamAssignedRoutes(): void
     {
-        TeamAgreedRoute::query()
+        TeamAssignedRoute::query()
             ->where('dungeon_route_id', $this->id)
             ->when($this->team_id !== null, fn(Builder $query): Builder => $query
                 ->where(fn(Builder $query): Builder => $query
@@ -2022,17 +2022,17 @@ class DungeonRoute extends Model implements TracksPageViewInterface
             }
         });
 
-        // A team agrees on a route of its own, for the route's dungeon
+        // A team assigns a route of its own, for the route's dungeon
         static::updated(static function (DungeonRoute $dungeonRoute): void {
             if ($dungeonRoute->wasChanged(['team_id', 'dungeon_id'])) {
-                $dungeonRoute->deleteMismatchedTeamAgreedRoutes();
+                $dungeonRoute->deleteMismatchedTeamAssignedRoutes();
             }
         });
 
-        // Once the row is gone rather than in deleting(): a moderator agreeing on this route holds its row lock, so
+        // Once the row is gone rather than in deleting(): a moderator assigning this route holds its row lock, so
         // what they wrote is there to be deleted by now
         static::deleted(static function (DungeonRoute $dungeonRoute): void {
-            TeamAgreedRoute::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
+            TeamAssignedRoute::query()->where('dungeon_route_id', $dungeonRoute->id)->delete();
         });
 
         // Delete route properly if it gets deleted

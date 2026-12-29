@@ -26,7 +26,7 @@ use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteCollectionServiceInterface;
-use App\Service\Team\TeamAgreedRouteServiceInterface;
+use App\Service\Team\TeamAssignedRouteServiceInterface;
 use App\Service\Team\TeamLineupServiceInterface;
 use App\Service\Team\TeamOverviewServiceInterface;
 use Exception;
@@ -94,7 +94,7 @@ class TeamController extends Controller
         Team                                   $team,
         TeamOverviewServiceInterface           $teamOverviewService,
         TeamLineupServiceInterface             $teamLineupService,
-        TeamAgreedRouteServiceInterface        $teamAgreedRouteService,
+        TeamAssignedRouteServiceInterface      $teamAssignedRouteService,
         DungeonRouteCollectionServiceInterface $dungeonRouteCollectionService,
     ): View|RedirectResponse {
         if (($request->route()?->originalParameters()['team'] ?? '') !== $team->getRouteKey()) {
@@ -102,9 +102,9 @@ class TeamController extends Controller
         }
 
         /** @var User $user */
-        $user                      = $request->user();
-        $userCanManageAgreedRoutes = $user->can('manage-agreed-routes', $team);
-        $dungeonRouteCollections   = Feature::active(CreatorProfiles::class)
+        $user                        = $request->user();
+        $userCanManageAssignedRoutes = $user->can('manage-assigned-routes', $team);
+        $dungeonRouteCollections     = Feature::active(CreatorProfiles::class)
             ? $dungeonRouteCollectionService->getTeamCollections($team, $user, GameServerRegion::getUserOrDefaultRegion($user))
             : collect();
 
@@ -115,9 +115,9 @@ class TeamController extends Controller
             'userIsModerator'                        => $team->isUserModerator($user) || $user->hasRole(Role::ROLE_ADMIN),
             'userCanAddRoute'                        => $team->canAddRoute($user),
             'userCanRemoveOwnRoute'                  => $team->canRemoveOwnRoute($user),
-            'userCanManageAgreedRoutes'              => $userCanManageAgreedRoutes,
-            'lineups'                                => $userCanManageAgreedRoutes ? $teamLineupService->getLineupsWithAgreedRouteCounts($team) : null,
-            'copyableRouteCounts'                    => $userCanManageAgreedRoutes ? $teamAgreedRouteService->getCopyableCounts($team, $request->getSeason()) : null,
+            'userCanManageAssignedRoutes'            => $userCanManageAssignedRoutes,
+            'lineups'                                => $userCanManageAssignedRoutes ? $teamLineupService->getLineupsWithAssignedRouteCounts($team) : null,
+            'copyableRouteCounts'                    => $userCanManageAssignedRoutes ? $teamAssignedRouteService->getCopyableCounts($team, $request->getSeason()) : null,
             'dungeonRouteCollections'                => $dungeonRouteCollections,
             'dungeonRouteCollectionTileContents'     => $dungeonRouteCollectionService->getTileContents($dungeonRouteCollections, $user),
             'team'                                   => $team,

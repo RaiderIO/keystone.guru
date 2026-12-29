@@ -8,7 +8,7 @@ import {handlebarsGroupSetupParse} from '../common/handlebars/groupsetup.ts';
 import {handlebarsRouteAttributesParse} from '../common/handlebars/routeattributes.ts';
 import {handlebarsThumbnailCarouselParse} from '../common/handlebars/thumbnailcarousel.ts';
 import {InlineCode} from '../inlinecode.ts';
-import {formatKeyLevels} from '../team/edittabs/agreedroutechanges.ts';
+import {formatKeyLevels} from '../team/edittabs/assignedroutechanges.ts';
 import {ThumbnailRefresh} from './discover/thumbnailrefresh.ts';
 import type {AnyTableView, TableViewColumn} from './tableview.ts';
 

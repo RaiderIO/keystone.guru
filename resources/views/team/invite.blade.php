@@ -67,7 +67,7 @@ $isMember = $teamSummary->role !== null;
 
             <h2 class="h5 team_invite_after">{{ __('view_team.invite.after_joining') }}</h2>
             <ul class="team_invite_benefits">
-                @foreach(['agreed_routes', 'all_routes', 'members'] as $benefit)
+                @foreach(['assigned_routes', 'all_routes', 'members'] as $benefit)
                     <li>
                         <i class="fas fa-check" aria-hidden="true"></i>
                         <span>{{ __(sprintf('view_team.invite.after_joining_%s', $benefit)) }}</span>

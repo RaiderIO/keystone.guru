@@ -34,7 +34,7 @@ export interface Lineup {
     slots: LineupSlot[];
 }
 
-/** A lineup whose agreed routes a new one can start with. */
+/** A lineup whose assigned routes a new one can start with. */
 export interface LineupRoutesSource {
     id: number;
     name: string;

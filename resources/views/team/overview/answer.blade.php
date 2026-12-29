@@ -8,14 +8,14 @@ use Illuminate\Support\HtmlString;
  * @var TeamOverview                        $teamOverview
  * @var DungeonRouteEnemyForcesPageResolver $pullForcesResolver
  * @var bool                                $userCanAddRoute
- * @var bool                                $userCanManageAgreedRoutes
+ * @var bool                                $userCanManageAssignedRoutes
  */
 
 $dungeonName        = __($teamOverview->dungeon->name);
 $answer             = $teamOverview->getAnswer();
 $answerDungeonRoute = $teamOverview->getAnswerDungeonRoute();
 $hasDungeonRoutes   = $teamOverview->dungeonRoutes->isNotEmpty();
-// Every level would say that there is no agreed route, which the introduction above the dungeons does already
+// Every level would say that there is no assigned route, which the introduction above the dungeons does already
 $showsAnswer       = !$teamOverview->isStarting || !$hasDungeonRoutes;
 ?>
 <div class="team_overview_result {{ $hasDungeonRoutes && $showsAnswer ? '' : 'team_overview_result_single' }}">
@@ -35,7 +35,7 @@ $showsAnswer       = !$teamOverview->isStarting || !$hasDungeonRoutes;
                         'dungeonRoute' => $answerDungeonRoute,
                         'season' => $teamOverview->season,
                         'earlierSeason' => $teamOverview->getEarlierSeason($answerDungeonRoute),
-                        'continuation' => $teamOverview->continuations->get($answer->agreedRoute->id),
+                        'continuation' => $teamOverview->continuations->get($answer->assignedRoute->id),
                         // Without a choice of lineups there is nothing the team's default is an exception to
                         'lineup' => $teamOverview->hasLineupChoice() ? $teamOverview->lineup : null,
                     ])->render()),
@@ -47,14 +47,14 @@ $showsAnswer       = !$teamOverview->isStarting || !$hasDungeonRoutes;
                      style="background-image: url('{{ $teamOverview->dungeon->getImageUrl() }}');">
                     <div class="hero_scrim d-flex flex-column justify-content-end p-3">
                         @if($hasDungeonRoutes)
-                            <h3 class="hero_title">{{ __('view_team.overview.no_agreed_route', ['dungeon' => $dungeonName, 'level' => $teamOverview->keyLevel]) }}</h3>
+                            <h3 class="hero_title">{{ __('view_team.overview.no_assigned_route', ['dungeon' => $dungeonName, 'level' => $teamOverview->keyLevel]) }}</h3>
                             <p class="mb-0">
-                                @if($userCanManageAgreedRoutes)
-                                    {{ __('view_team.overview.no_agreed_route_moderator') }}
+                                @if($userCanManageAssignedRoutes)
+                                    {{ __('view_team.overview.no_assigned_route_moderator') }}
                                 @elseif($teamOverview->getDungeonCoverage()->isEmpty())
-                                    {{ __('view_team.overview.no_agreed_route_dungeon_member') }}
+                                    {{ __('view_team.overview.no_assigned_route_dungeon_member') }}
                                 @else
-                                    {{ __('view_team.overview.no_agreed_route_member') }}
+                                    {{ __('view_team.overview.no_assigned_route_member') }}
                                 @endif
                             </p>
                         @else
@@ -87,7 +87,7 @@ $showsAnswer       = !$teamOverview->isStarting || !$hasDungeonRoutes;
                 @include('team.overview.routelist', [
                     'teamOverview' => $teamOverview,
                     'pullForcesResolver' => $pullForcesResolver,
-                    'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
+                    'userCanManageAssignedRoutes' => $userCanManageAssignedRoutes,
                     'idPrefix' => 'team_overview',
                 ])
             </div>

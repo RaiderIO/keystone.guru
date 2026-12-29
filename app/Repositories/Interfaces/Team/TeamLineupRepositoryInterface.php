@@ -25,9 +25,9 @@ interface TeamLineupRepositoryInterface extends BaseRepositoryInterface
     public function getByTeamId(int $teamId): Collection;
 
     /**
-     * @return Collection<int, TeamLineup> As {@see getByTeamId()}, with `agreed_routes_count`
+     * @return Collection<int, TeamLineup> As {@see getByTeamId()}, with `assigned_routes_count`
      */
-    public function getByTeamIdWithAgreedRouteCounts(int $teamId): Collection;
+    public function getByTeamIdWithAssignedRouteCounts(int $teamId): Collection;
 
     /**
      * @return int The position of the team's last lineup, 0 when it has none
