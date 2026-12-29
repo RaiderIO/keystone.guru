@@ -486,6 +486,7 @@ return [
     'vote'                                         => 'vote',
     'votes'                                        => 'votes',
     'route_delete_confirm'                         => 'Are you sure you wish to delete this route?',
+    'route_delete_permanently_confirm'             => 'Are you sure you want to permanently delete this dungeon route? This cannot be undone.',
     'route_delete_confirm_yes'                     => 'Delete route',
     'route_delete_successful'                      => 'Route deleted successfully',
     'routes_delete_successful_one'                 => '1 route deleted successfully',

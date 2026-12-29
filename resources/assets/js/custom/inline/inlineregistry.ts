@@ -1,9 +1,14 @@
+import {AdminDungeonRouteList} from './admin/dungeonroute/list.ts';
+import {AdminNpcList} from './admin/npc/list.ts';
 import {AdminNpcHealthEdit} from './admin/npchealth/edit.ts';
 import {AdminToolsCombatLogRunData} from './admin/tools/combatlog/rundata.ts';
 import {AdminToolsDatabaseOrphanAudit} from './admin/tools/database/orphanaudit.ts';
 import {AdminToolsDungeonRouteGenerateTestRoutes} from './admin/tools/dungeonroute/generatetestroutes.ts';
 import {AdminToolsNotificationsList} from './admin/tools/notifications/list.ts';
+import {AdminToolsNpcDuplicateSpells} from './admin/tools/npc/duplicatespells.ts';
 import {AdminToolsTelemetry} from './admin/tools/telemetry.ts';
+import {AdminUserList} from './admin/user/list.ts';
+import {AdminUserReportList} from './admin/userreport/list.ts';
 import {CollectionView} from './collection/view.ts';
 import {CommonCollectionAddToCollection} from './common/collection/addtocollection.ts';
 import {CommonCollectionDetails} from './common/collection/details.ts';
@@ -65,12 +70,17 @@ import {TeamList} from './team/list.ts';
  * @type {Readonly<Record<string, typeof InlineCode>>}
  */
 export const INLINE_CODE_CLASSES = Object.freeze({
+    'admin/dungeonroute/list': AdminDungeonRouteList,
+    'admin/npc/list': AdminNpcList,
     'admin/npchealth/edit': AdminNpcHealthEdit,
     'admin/tools/combatlog/rundata': AdminToolsCombatLogRunData,
     'admin/tools/database/orphanaudit': AdminToolsDatabaseOrphanAudit,
     'admin/tools/dungeonroute/generatetestroutes': AdminToolsDungeonRouteGenerateTestRoutes,
     'admin/tools/notifications/list': AdminToolsNotificationsList,
+    'admin/tools/npc/duplicatespells': AdminToolsNpcDuplicateSpells,
     'admin/tools/telemetry': AdminToolsTelemetry,
+    'admin/user/list': AdminUserList,
+    'admin/userreport/list': AdminUserReportList,
     'collection/view': CollectionView,
     'common/collection/addtocollection': CommonCollectionAddToCollection,
     'common/collection/details': CommonCollectionDetails,

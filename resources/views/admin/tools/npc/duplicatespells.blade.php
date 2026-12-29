@@ -19,55 +19,12 @@ use Illuminate\Support\Collection;
 
 @section('header-title', __('view_admin.tools.npc.duplicatespells.header'))
 
-@section('scripts')
-    @parent
-
-    <script type="text/javascript">
-        $(function () {
-            $('.missing_spell_show').on('click', function () {
-                let $button = $(this).prop('disabled', true);
-                $.ajax({
-                    type: 'PUT',
-                    url: `/ajax/admin/spell/${$button.data('id')}`,
-                    data: {
-                        hidden_on_map: 0
-                    },
-                    dataType: 'json'
-                }).done(function () {
-                    showSuccessNotification(lang.get('js.toggle_spell_visibility_success'));
-                    $button.closest('li').remove();
-                }).fail(function () {
-                    showErrorNotification(lang.get('js.toggle_spell_visibility_error'));
-                    $button.prop('disabled', false);
-                });
-            });
-
-            $('.duplicate_spell_group').on('change', '.duplicate_spell', function () {
-                let $group = $(this).closest('.duplicate_spell_group');
-                $group.find('.duplicate_spell_save').prop('disabled', $group.find('.duplicate_spell:checked').length === 0);
-            }).on('click', '.duplicate_spell_save', function () {
-                let $button = $(this).prop('disabled', true);
-                let $group = $button.closest('.duplicate_spell_group');
-                let getIds = (selector) => $group.find(selector).map((index, element) => $(element).data('id')).get();
-
-                $.ajax({
-                    type: 'PUT',
-                    url: '/ajax/admin/duplicate-spells',
-                    data: {
-                        shown: getIds('.duplicate_spell:checked'),
-                        hidden: getIds('.duplicate_spell:not(:checked)')
-                    }
-                }).done(function () {
-                    showSuccessNotification(lang.get('js.toggle_spell_visibility_success'));
-                    $group.remove();
-                }).fail(function (xhr) {
-                    showErrorNotification(xhr.responseJSON?.errors?.hidden?.[0] ?? lang.get('js.toggle_spell_visibility_error'));
-                    $button.prop('disabled', false);
-                });
-            });
-        });
-    </script>
-@endsection
+@include('common.general.inline', ['path' => 'admin/tools/npc/duplicatespells', 'options' => [
+    'showMissingSpellSelector' => '.missing_spell_show',
+    'groupSelector' => '.duplicate_spell_group',
+    'spellSelector' => '.duplicate_spell',
+    'saveSelector' => '.duplicate_spell_save',
+]])
 
 @section('content')
     @if($numToHide > 0)

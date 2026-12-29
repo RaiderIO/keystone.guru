@@ -18,37 +18,11 @@ use Illuminate\Support\Collection;
     {{ __('view_admin.dungeonroute.list.header') }}
 @endsection
 
-@section('scripts')
-    @parent
-
-    <script type="text/javascript">
-        $(function () {
-            $('#admin_dungeonroute_table').on('draw.dt', function () {
-                refreshTooltips();
-            }).DataTable({
-                'aaSorting': [[6, 'desc']],
-                'lengthMenu': [50, 100, 200],
-            });
-
-            $('#admin_dungeonroute_filters').on('submit', function () {
-                return true;
-            });
-
-            $('.admin-dungeonroute-delete').on('click', function (e) {
-                if (!confirm('{{ __('view_admin.dungeonroute.list.confirm_delete') }}')) {
-                    e.preventDefault();
-                }
-            });
-
-            $('.admin-dungeonroute-copy-mdt').on('click', function () {
-                const string = $(this).data('mdt-string');
-                navigator.clipboard.writeText(string).then(function () {
-                    showSuccessNotification(lang.get('js.copied_to_clipboard'));
-                });
-            });
-        });
-    </script>
-@endsection
+@include('common.general.inline', ['path' => 'admin/dungeonroute/list', 'options' => [
+    'tableSelector' => '#admin_dungeonroute_table',
+    'deleteSelector' => '.admin-dungeonroute-delete',
+    'copyMdtStringSelector' => '.admin-dungeonroute-copy-mdt',
+]])
 
 @section('content')
     {{-- Filter form --}}
