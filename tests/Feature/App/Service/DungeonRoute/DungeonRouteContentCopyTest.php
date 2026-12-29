@@ -145,6 +145,7 @@ final class DungeonRouteContentCopyTest extends DungeonRouteSaveServiceTestCase
         'live_sessions',
         'mdt_imports',
         'simulation_craft_raid_events_options',
+        'team_assigned_routes',
         'user_pinned_dungeon_routes',
     ];
 
