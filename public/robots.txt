@@ -1,2 +1,64 @@
+# Crawlers that collect pages for AI training or datasets, and SEO tools.
+# An operator's search crawler has a token of its own and does not belong here.
+
+# AI training and datasets
+User-agent: AI2Bot
+User-agent: Amazonbot
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: CCBot
+User-agent: ClaudeBot
+User-agent: ClueWeb-Crawler
+User-agent: Cotoyogi
+User-agent: ElevenlabsCrawler
+User-agent: GPTBot
+User-agent: ImagesiftBot
+User-agent: KimiBot
+User-agent: meta-externalagent
+User-agent: MistralAI-Training
+User-agent: omgili
+User-agent: omgilibot
+User-agent: panscient.com
+User-agent: Reflectionbot
+User-agent: VelenPublicWebCrawler
+User-agent: Webzio
+User-agent: Webzio-Extended
+# SEO tools
+User-agent: AhrefsBot
+User-agent: AhrefsSiteAudit
+User-agent: barkrowler
+User-agent: BLEXBot
+User-agent: DataForSeoBot
+User-agent: dotbot
+User-agent: MJ12bot
+User-agent: rogerbot
+User-agent: RyteBot
+User-agent: SemrushBot
+User-agent: SemrushBot-BA
+User-agent: SemrushBot-ESI
+User-agent: SemrushBot-FT
+User-agent: SemrushBot-OCOB
+User-agent: SemrushBot-SI
+User-agent: SemrushBot-SWA
+User-agent: SEOkicks
+User-agent: SERankingBacklinksBot
+User-agent: serpstatbot
+User-agent: SiteAuditBot
+User-agent: SplitSignalBot
+# Operator unknown
+User-agent: carbon-umbrella-bot
+User-agent: MetadataScraper
+Disallow: /
+
+# Everyone else. A crawler named in a group of its own ignores the rules of *, and Google's ad
+# crawlers ignore * altogether, so they are named here.
+User-agent: AdsBot-Google
+User-agent: AdsBot-Google-Mobile
+User-agent: Mediapartners-Google
 User-agent: *
-Disallow:
+Disallow: /login
+Disallow: /register
+Disallow: /translate
+Disallow: /index.php/login
+Disallow: /index.php/register
+Disallow: /index.php/translate
