@@ -56,7 +56,8 @@ final class CreatorTimedKeyTest extends PublicTestCase
             $response->assertSee('href="https://raiderio.com/characters/eu/tarren-mill/Zzqthr%C3%A4llgar" target="_blank" rel="noopener"', false);
             $response->assertSee(sprintf('background-color: %s', $character->refresh()->characterClass->color), false);
             $this->assertMatchesRegularExpression('/<a class="raiderio_score [^>]*style="color: #ff8000"[^>]*>3012<\/a>/', (string)$response->getContent());
-            $response->assertDontSee('3999');
+            // As in the badge: the author's name ends in a random number that can hold these digits
+            $response->assertDontSee('>3999<', false);
             $response->assertDontSee('+25');
             $response->assertDontSee('+26');
             $response->assertDontSee(self::CHARACTER_NAME);
