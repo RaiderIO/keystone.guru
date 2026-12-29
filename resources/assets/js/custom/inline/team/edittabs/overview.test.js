@@ -95,6 +95,7 @@ describe('TeamEditTabsOverview', () => {
 
     afterEach(() => {
         window.removeEventListener('popstate', popStateListener);
+        vi.unstubAllGlobals();
         Object.assign(globalThis, previousGlobals);
         delete Element.prototype.scrollIntoView;
         delete globalThis.matchMedia;
@@ -202,6 +203,21 @@ describe('TeamEditTabsOverview', () => {
         expect(requests[0].abort).toHaveBeenCalledTimes(1);
         expect(whileLoading).toEqual(['level_7']);
         expect(location.search).toBe('?level=7');
+    });
+
+    it('choice_givenItsAnswerFails_saysSoAndMarksTheShownOneAgain', () => {
+        // Arrange
+        vi.stubGlobal('defaultAjaxErrorFn', vi.fn());
+        click('#level_7');
+
+        // Act
+        requests[0].settings.error({status: 500}, 'error', '');
+        requests[0].settings.complete(requests[0], 'error');
+
+        // Assert
+        expect(defaultAjaxErrorFn).toHaveBeenCalledTimes(1);
+        expect(chosen()).toEqual(['level_5']);
+        expect(document.querySelector('#team_overview').getAttribute('aria-busy')).toBe('false');
     });
 
     it('choice_givenTheShownOneAgain_staysThere', () => {

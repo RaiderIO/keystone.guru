@@ -22,11 +22,11 @@ export class DungeonRouteTableTeam {
         let self = this;
         let teamPublicKey = this._dungeonrouteTable.getTableView().getTeamPublicKey!();
         if (teamPublicKey !== null) {
-            let key = $(clickEvent.currentTarget).attr('data-publickey');
+            let key = $(clickEvent.currentTarget).attr('data-publickey')!;
 
             guardedAjaxClick(clickEvent.currentTarget, {
                 type: 'POST',
-                url: `/ajax/team/${teamPublicKey}/route/${key}`,
+                url: this._dungeonrouteTable.options.removeFromTeamUrl.replace(':teamPublicKey', teamPublicKey).replace(':publicKey', key),
                 data: {
                     _method: 'DELETE'
                 },

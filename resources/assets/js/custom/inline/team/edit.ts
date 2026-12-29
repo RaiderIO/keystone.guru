@@ -1,4 +1,5 @@
 import type {Api, ColumnOptions} from 'datatables.net';
+import {ajaxRequest} from '../../ajaxrequest.ts';
 import {copyToClipboard, getHandlebarsDefaultVariables} from '../../util.ts';
 import {VanityKeyField} from '../../vanitykeyfield.ts';
 import {InlineCode} from '../inlinecode.ts';
@@ -26,8 +27,15 @@ export interface TeamEditOptions {
     routePickerInlineId: string | null;
     data: TeamEditMember[];
     teamName: string;
-    teamPublicKey: string;
     teamListUrl: string;
+    changeRoleUrl: string;
+    /** With :publicKey in place of the route's public key. */
+    removeRouteUrl: string;
+    /** With :id in place of the member's user id, as are the two urls below. */
+    removeMemberUrl: string;
+    removalImpactUrl: string;
+    adFreeGiveawayUrl: string;
+    refreshInviteLinkUrl: string;
     userIsModerator: boolean;
     /** Whether the user may take the routes they wrote themselves out of the team. */
     userCanRemoveOwnRoute: boolean;
@@ -202,9 +210,9 @@ export class TeamEdit extends InlineCode {
     _changeRole(username: string, role: string) {
         let self = this;
 
-        $.ajax({
+        ajaxRequest({
             type: 'PUT',
-            url: `/ajax/team/${this.options.teamPublicKey}/changerole`,
+            url: this.options.changeRoleUrl,
             dataType: 'json',
             data: {
                 username: username,
@@ -314,9 +322,9 @@ export class TeamEdit extends InlineCode {
         let removals = publicKeys.map(function (publicKey) {
             let removal = $.Deferred();
 
-            $.ajax({
+            ajaxRequest({
                 type: 'POST',
-                url: `/ajax/team/${self.options.teamPublicKey}/route/${publicKey}`,
+                url: self.options.removeRouteUrl.replace(':publicKey', publicKey),
                 data: {
                     _method: 'DELETE'
                 },
@@ -402,7 +410,7 @@ export class TeamEdit extends InlineCode {
 
         guardedAjaxClick(trigger, {
             type: 'POST',
-            url: `/ajax/team/${self.options.teamPublicKey}/member/${userId}/adfree`,
+            url: self.options.adFreeGiveawayUrl.replace(':id', `${userId}`),
             data: add ? {} : {
                 _method: 'DELETE'
             },
@@ -432,9 +440,9 @@ export class TeamEdit extends InlineCode {
     _removeUserFromTeam(userId: number) {
         let self = this;
 
-        $.ajax({
+        ajaxRequest({
             type: 'POST',
-            url: `/ajax/team/${self.options.teamPublicKey}/member/${userId}`,
+            url: self.options.removeMemberUrl.replace(':id', `${userId}`),
             data: {
                 _method: 'DELETE'
             },
@@ -655,9 +663,9 @@ export class TeamEdit extends InlineCode {
      * @private
      */
     _withRemovalImpact(userId: number, callback: (impact: TeamMemberRemovalImpact) => void) {
-        $.ajax({
+        ajaxRequest<TeamMemberRemovalImpact>({
             type: 'GET',
-            url: `/ajax/team/${this.options.teamPublicKey}/member/${userId}/removalimpact`,
+            url: this.options.removalImpactUrl.replace(':id', `${userId}`),
             dataType: 'json',
             success: callback,
         });
@@ -714,9 +722,9 @@ export class TeamEdit extends InlineCode {
     refreshInviteLink() {
         let self = this;
 
-        $.ajax({
+        ajaxRequest<{new_invite_link: string}>({
             type: 'POST',
-            url: `/ajax/team/${this.options.teamPublicKey}/refreshlink`,
+            url: this.options.refreshInviteLinkUrl,
             dataType: 'json',
             success: function (response) {
                 $(self.options.inviteLinkInputSelector).val(response.new_invite_link);

@@ -93,7 +93,6 @@ foreach ($team->teamUsers as $teamUser) {
 
     'data' => $data,
     'teamName' => $team->name,
-    'teamPublicKey' => $team->public_key,
     'userIsModerator' => $userIsModerator,
     'userCanRemoveOwnRoute' => $userCanRemoveOwnRoute,
     'currentUserId' => $user->id,
@@ -102,6 +101,12 @@ foreach ($team->teamUsers as $teamUser) {
     'adFreeGiveawayLeft' => $userAdFreeTeamMembersRemaining,
 
     'teamListUrl' => route('team.list'),
+    'changeRoleUrl' => route('ajax.team.changerole', ['team' => $team->public_key]),
+    'removeRouteUrl' => route('ajax.team.route.delete', ['team' => $team->public_key, 'dungeonroute' => ':publicKey']),
+    'removeMemberUrl' => route('ajax.team.member.delete', ['team' => $team->public_key, 'user' => ':id']),
+    'removalImpactUrl' => route('ajax.team.member.removalimpact', ['team' => $team->public_key, 'user' => ':id']),
+    'adFreeGiveawayUrl' => route('ajax.team.member.adfree.create', ['team' => $team->public_key, 'user' => ':id']),
+    'refreshInviteLinkUrl' => route('ajax.team.refreshlink', ['team' => $team->public_key]),
 
     'tabsSelector' => '#team_tabs',
     'routesTabSelector' => '#routes_tab',

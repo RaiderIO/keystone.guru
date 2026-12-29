@@ -485,6 +485,17 @@ describe('DungeonRouteTable._applyFilters', () => {
     });
 });
 
+/** The urls as Blade passes them. */
+const URL_OPTIONS = {
+    listUrl:             '/ajax/routes',
+    deleteUrl:           '/ajax/:publicKey',
+    publishedStateUrl:   '/ajax/:publicKey/publishedState',
+    scheduledPublishUrl: '/ajax/:publicKey/scheduledPublish',
+    cloneToTeamUrl:      '/ajax/:publicKey/clone/team/:teamPublicKey',
+    migrateUrl:          '/ajax/:publicKey/migrate/:seasonalType',
+    continueUrl:         '/ajax/:publicKey/continue',
+};
+
 /**
  * A `this` context whose DataTable is a spy, with a `#filter` button that records clicks so a test
  * can assert the action redrew in place instead of going through the filter button.
@@ -499,7 +510,7 @@ function arrangeRowActionContext() {
     globalThis.showConfirmYesCancel = (message, onYes) => onYes();
     vi.spyOn($, 'ajax').mockImplementation((settings) => settings.success({}));
     const dt = {draw: vi.fn()};
-    const context = Object.assign(Object.create(DungeonRouteTable.prototype), {_dt: dt, options: {filterButtonSelector: '#filter'}});
+    const context = Object.assign(Object.create(DungeonRouteTable.prototype), {_dt: dt, options: {...URL_OPTIONS, filterButtonSelector: '#filter'}});
 
     return {context, dt, filterClicked};
 }
@@ -624,6 +635,80 @@ describe('DungeonRouteTable.overrideSelection', () => {
 
         // Assert
         expect(refreshedValues).toEqual([{dungeon: '5', affixes: ['12']}, 'filtered']);
+    });
+});
+
+describe('DungeonRouteTable.refreshTable', () => {
+    useRealJQuery();
+
+    let previousGlobals;
+
+    beforeEach(() => {
+        previousGlobals = Object.fromEntries(['lang', 'Cookies', 'refreshTooltips', 'showSuccessNotification'].map(key => [key, globalThis[key]]));
+        globalThis.lang = {get: (key) => key, locale: 'en_US', messages: {}};
+        globalThis.Cookies = {set: vi.fn()};
+        globalThis.refreshTooltips = vi.fn();
+        globalThis.showSuccessNotification = vi.fn();
+        document.body.innerHTML = `<table id="routes"></table>
+            <div class="scheduled-publish-form" data-public-key="abc123">
+                <select class="scheduled-publish-state"><option value="world" selected></option></select>
+                <input class="scheduled-publish-at" value="2027-03-01T18:00">
+                <button class="scheduled-publish-save"></button><button class="scheduled-publish-clear"></button>
+            </div>`;
+    });
+
+    afterEach(() => {
+        delete $.fn.DataTable;
+        Object.assign(globalThis, previousGlobals);
+        document.body.innerHTML = '';
+    });
+
+    /**
+     * @returns {{context: Object, dt: Object, settings: Object}} With the settings the table was built with, after its first draw.
+     */
+    function drawTable() {
+        const listeners = {};
+        const dt = {on: (event, ...args) => listeners[event] = args.at(-1), draw: vi.fn()};
+        $.fn.DataTable = vi.fn(() => dt);
+        const context = Object.assign(Object.create(DungeonRouteTable.prototype), {
+            _dt: null,
+            _viewMode: 'list',
+            _getColumns: () => [],
+            _getDefaultSearchColumns: () => [],
+            _tagsHandler: {activate: vi.fn()},
+            _teamsHandler: {activate: vi.fn()},
+            carouselHandler: {refreshCarousel: vi.fn()},
+            options: {...URL_OPTIONS, tableSelector: '#routes'},
+        });
+        context.refreshTable();
+        listeners['draw.dt']();
+
+        return {context, dt, settings: $.fn.DataTable.mock.calls[0][0]};
+    }
+
+    it('refreshTable_givenATable_listsTheRoutesOfTheListUrl', () => {
+        // Act
+        const {settings} = drawTable();
+
+        // Assert
+        expect(settings.ajax.url).toBe('/ajax/routes');
+    });
+
+    it.each([
+        ['save', {type: 'PUT', data: {published_state: 'world', publish_at: '2027-03-01T18:00'}}, 'js.scheduled_publish_saved'],
+        ['clear', {type: 'DELETE'}, 'js.scheduled_publish_cleared'],
+    ])('refreshTable_givenScheduledPublish%sClicked_sendsItAndRedrawsInPlace', (button, expectedRequest, expectedText) => {
+        // Arrange
+        const {dt} = drawTable();
+        vi.spyOn($, 'ajax').mockImplementation((settings) => settings.success({}));
+
+        // Act
+        $(`.scheduled-publish-${button}`).trigger('click');
+
+        // Assert
+        expect($.ajax).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({...expectedRequest, url: '/ajax/abc123/scheduledPublish'}));
+        expect(showSuccessNotification).toHaveBeenCalledExactlyOnceWith(expectedText);
+        expect(dt.draw).toHaveBeenCalledExactlyOnceWith(false);
     });
 });
 
@@ -1058,7 +1143,7 @@ describe('DungeonRouteTable clone actions', () => {
         const dt = {draw: vi.fn()};
         const context = Object.assign(Object.create(DungeonRouteTable.prototype), {
             _dt: dt,
-            options: {teams: [{public_key: 'teamA', name: 'Team A'}, {public_key: 'teamB', name: 'Team B'}]},
+            options: {...URL_OPTIONS, teams: [{public_key: 'teamA', name: 'Team A'}, {public_key: 'teamB', name: 'Team B'}]},
         });
 
         return {context, dt};
