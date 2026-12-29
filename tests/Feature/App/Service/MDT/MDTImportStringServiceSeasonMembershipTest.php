@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\App\Service\MDT;
 
+use App\Logic\MDT\Conversion;
 use App\Logic\MDT\IO\MDT2Codec;
 use App\Models\Dungeon;
+use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
 use App\Service\Season\SeasonServiceInterface;
+use Illuminate\Database\Eloquent\Builder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -28,7 +31,7 @@ final class MDTImportStringServiceSeasonMembershipTest extends MDTImportStringSe
 
         try {
             // Arrange
-            $dungeonRoute          = $this->getMDTCompatibleDungeonRouteWithSafeEnemies();
+            $dungeonRoute          = $this->createMDTCompatibleDungeonRouteOfAStartedSeason();
             $decoded               = $this->decode($this->exportDungeonRouteToString($dungeonRoute));
             $decoded['difficulty'] = 17;
             $decoded['week']       = 1;
@@ -70,5 +73,24 @@ final class MDTImportStringServiceSeasonMembershipTest extends MDTImportStringSe
             'dungeon of a season'     => [true, 17, 1],
             'dungeon outside seasons' => [false, null, 0],
         ];
+    }
+
+    /**
+     * A dungeon that is only in the placeholder season of 2050 has been in a season, but the import finds no affix group for it.
+     */
+    private function createMDTCompatibleDungeonRouteOfAStartedSeason(): DungeonRoute
+    {
+        [$dungeon, $mappingVersion] = $this->findDungeon(
+            constraint: static fn(Builder $query) => $query->whereHas(
+                'seasonDungeons.season',
+                static fn(Builder $query) => $query->where('start', '<=', now())->has('affixGroups'),
+            ),
+            resolve: static fn(Dungeon $dungeon) => Conversion::hasMDTDungeonName($dungeon->key) ? true : null,
+        );
+
+        return DungeonRoute::factory()->create([
+            'dungeon_id'         => $dungeon->id,
+            'mapping_version_id' => $mappingVersion->id,
+        ]);
     }
 }
