@@ -13,7 +13,7 @@ import {getHandlebarsDefaultVariables} from '../util.ts';
 import type {MapState} from '../mapstate/mapstate.ts';
 import type {AdminEnemyForcesCheckpoint} from './adminenemyforcescheckpoint.ts';
 import type {AdminEnemyPatrol} from './adminenemypatrol.ts';
-import type {NpcHealth} from '../../types/mapping.d.ts';
+import type {NpcHealthPayload} from '../../types/map-payload.d.ts';
 
 export class AdminEnemy extends Enemy {
     declare enemyPatrol: AdminEnemyPatrol | null;
@@ -475,7 +475,7 @@ export class AdminEnemy extends Enemy {
 
         let healths: {game_version: string, health: string, percentage: number | null}[] = [];
         if (this.npc !== null) {
-            healths = this.npc.npc_healths!.map(function (this: AdminEnemy, health: NpcHealth) {
+            healths = this.npc.npc_healths!.map(function (this: AdminEnemy, health: NpcHealthPayload) {
                 return {
                     'game_version': lang.get(mapContext.getGameVersionById(health.game_version_id)!.name!),
                     'health': mapContext.getNpcHealth(this.npc!, false, health.game_version_id).toLocaleString(),

@@ -2,7 +2,8 @@ import {KillZoneMapObjectGroup} from '../mapobjectgroups/killzonemapobjectgroup.
 import {StateManager} from '../statemanager.ts';
 import {MapControl} from './mapcontrol.ts';
 import type {MapControlOptions} from './mapcontrol.ts';
-import type {DungeonSpeedrunRequiredNpc, Floor} from '../../types/mapping.d.ts';
+import type {DungeonSpeedrunRequiredNpcPayload} from '../../types/map-payload.d.ts';
+import type {Floor} from '../../types/mapping.d.ts';
 import type {SignalEvent} from '../signalable.ts';
 
 export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
@@ -103,7 +104,7 @@ export class DungeonSpeedrunRequiredNpcsControls extends MapControl {
      * real floors, so on the facade floor every npc belongs in the main container instead.
      * @private
      */
-    _isOverflowNpc(requiredNpc: DungeonSpeedrunRequiredNpc, currentFloorId: number, isFacadeFloor: boolean): boolean {
+    _isOverflowNpc(requiredNpc: DungeonSpeedrunRequiredNpcPayload, currentFloorId: number, isFacadeFloor: boolean): boolean {
         return !isFacadeFloor && requiredNpc.floor_id !== currentFloorId;
     }
 

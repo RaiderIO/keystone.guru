@@ -2,6 +2,7 @@ import {c} from '../constants.ts';
 import {Attribute} from '../models/attribute.ts';
 import {Icon} from '../models/icon.ts';
 import {rotateLatLng} from '../util.ts';
+import type {FloorUnionPayload} from '../../types/map-payload.d.ts';
 import type {DungeonMap} from '../dungeonmap.ts';
 
 export let LeafletIconFloorUnion = L.divIcon({
@@ -146,7 +147,7 @@ export class FloorUnion extends Icon {
     /**
      * @inheritDoc
      */
-    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
+    loadRemoteMapObject(remoteMapObject: Partial<FloorUnionPayload> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         // When in admin mode, show all map icons

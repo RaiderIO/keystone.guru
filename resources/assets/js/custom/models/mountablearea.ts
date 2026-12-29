@@ -3,6 +3,7 @@ import {DungeonMap} from '../dungeonmap.ts';
 import {MapContextMappingVersionEdit} from '../mapcontext/mapcontextmappingversionedit.ts';
 import {Attribute} from './attribute.ts';
 import {HullPolyline} from './hullpolyline.ts';
+import type {MountableAreaPayload} from '../../types/map-payload.d.ts';
 
 // $(function () {
 L.Draw.MountableArea = L.Draw.Polygon.extend({
@@ -79,7 +80,7 @@ export class MountableArea extends HullPolyline {
     /**
      * @inheritDoc
      **/
-    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
+    loadRemoteMapObject(remoteMapObject: Partial<MountableAreaPayload> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         // The nested polyline is loaded through this same method; build the hull once, for the area itself

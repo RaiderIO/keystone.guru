@@ -8,6 +8,7 @@ import {Attribute} from './attribute.ts';
 import {HullPolyline} from './hullpolyline.ts';
 import {MapObject} from './mapobject.ts';
 import type {Enemy} from './enemy.ts';
+import type {EnemyPackPayload} from '../../types/map-payload.d.ts';
 import type {Floor} from '../../types/mapping.d.ts';
 
 // $(function () {
@@ -125,13 +126,13 @@ export class EnemyPack extends HullPolyline {
     /**
      * @inheritDoc
      **/
-    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
+    loadRemoteMapObject(remoteMapObject: Partial<EnemyPackPayload> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         // The nested polyline is loaded through this same method; only the pack itself carries its enemies
         if (parentAttribute === null && !(getState().getMapContext() instanceof MapContextMappingVersionEdit)) {
             // Re-set the layer now that we know of the raw enemies
-            this.setRawEnemies(remoteMapObject!.enemies);
+            this.setRawEnemies(remoteMapObject!.enemies!);
             this._updateHullLayer();
         }
     }

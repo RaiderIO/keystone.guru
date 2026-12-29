@@ -1,23 +1,18 @@
 /**
- * Shapes of the mapping rows the map context payload carries (see MapContextService.php), as far as
- * the typed custom/ modules read them.
+ * Shapes of mapping rows as far as the typed custom/ modules read them, for rows no single payload defines. What the
+ * cached parts of the map context send is in map-payload.d.ts.
  */
 
-export interface Dungeon {
-    id: number;
-    key: string;
-    expansion?: {key: string};
-    mdt_supported?: boolean;
-}
+import type {FloorUnionPayload, NpcEnemyForcesPayload, NpcPayload} from './map-payload.d.ts';
 
 export interface Floor {
     id: number;
     index?: number;
     zoom_max?: number | null;
     name: string;
-    facade?: boolean;
-    facade_navigation?: boolean;
-    default?: boolean | number;
+    facade?: number;
+    facade_navigation?: number;
+    default?: number;
     ingame_min_x: number;
     ingame_max_x: number;
     ingame_min_y: number;
@@ -33,17 +28,9 @@ export interface Vertex {
     lng: number;
 }
 
-export interface FloorUnion {
-    id: number;
-    floor_id: number;
-    target_floor_id: number;
-    lat: number;
-    lng: number;
-    size: number;
-    rotation: number;
-    target_floor?: Floor | null;
-    floor_union_areas?: FloorUnionArea[];
-}
+/** Either a payload row or a live mapping editor object, which has no nested rows */
+export type FloorUnion = Pick<FloorUnionPayload, 'id' | 'floor_id' | 'target_floor_id' | 'lat' | 'lng' | 'size' | 'rotation'>
+    & Partial<Pick<FloorUnionPayload, 'target_floor' | 'floor_union_areas'>>;
 
 /**
  * Either a payload row, which carries its polygon as vertices_json, or a live mapping editor
@@ -57,44 +44,11 @@ export interface FloorUnionArea {
     _cachedVertices?: Vertex[];
 }
 
-export interface NpcEnemyForces {
-    enemy_forces: number;
-    enemy_forces_teeming: number | null;
-}
-
-export interface NpcHealth {
-    game_version_id: number;
-    health: number;
-    percentage: number | null;
-}
-
-export interface Npc {
-    id: number;
-    name: string;
-    dungeon_id: number;
-    classification_id: number;
-    npc_type_id: number;
-    aggressiveness: string;
-    dangerous: number;
-    class: {key: string} | null;
-    type: {type: string};
-    runs_away_in_fear: number;
-    enemy_forces: NpcEnemyForces | null;
-    npc_bolstering_whitelists?: {whitelist_npc: {name: string}}[];
-    spell_ids?: number[];
-    truesight: boolean;
-    enemy_portrait_url: string;
-    npc_healths?: NpcHealth[];
+/** An NPC of the payload, as the map context keeps it */
+export interface Npc extends NpcPayload {
+    enemy_forces: NpcEnemyForcesPayload | null;
     /** Set on a copy of the row for an NPC that has only part of its health */
     percentage?: number;
-}
-
-export interface DungeonSpeedrunRequiredNpc {
-    id: number;
-    floor_id: number;
-    difficulty: number;
-    count: number;
-    dungeon_speedrun_required_npc_npcs: {npc_id: number}[];
 }
 
 export interface Faction {
@@ -133,19 +87,6 @@ export interface GameVersion {
     id: number;
     key: string;
     name?: string;
-}
-
-export interface MappingVersion {
-    id: number;
-    dungeon_id: number;
-    version: number;
-    facade_enabled: boolean;
-    timer_max_seconds: number;
-    enemy_forces_required: number;
-    enemy_forces_required_teeming: number;
-    enemy_forces_shrouded: number;
-    enemy_forces_shrouded_zul_gamux: number;
-    game_version: GameVersion;
 }
 
 export interface AffixGroup {

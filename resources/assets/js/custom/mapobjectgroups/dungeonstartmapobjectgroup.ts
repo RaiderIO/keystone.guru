@@ -1,6 +1,6 @@
 import {MAP_OBJECT_GROUP_DUNGEON_START} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.ts';
-import type {RemoteMapObject} from './mapobjectgroup.ts';
+import type {DungeonStartPayload} from '../../types/map-payload.d.ts';
 
 export class DungeonStartMapObjectGroup extends MapObjectGroup<DungeonStart> {
     constructor(manager: MapObjectGroupManager, editable: boolean) {
@@ -12,14 +12,14 @@ export class DungeonStartMapObjectGroup extends MapObjectGroup<DungeonStart> {
     /**
      * @inheritDoc
      **/
-    _getRawObjects(): RemoteMapObject[] {
+    _getRawObjects(): DungeonStartPayload[] {
         return getState().getMapContext().getDungeonStarts();
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject: RemoteMapObject): L.Marker {
+    _createLayer(remoteMapObject: DungeonStartPayload): L.Marker {
         console.assert(this instanceof DungeonStartMapObjectGroup, 'this is not a DungeonStartMapObjectGroup', this);
         let layer = new LeafletDungeonStartMarker();
         layer.setLatLng(L.latLng(remoteMapObject.lat, remoteMapObject.lng));

@@ -1,6 +1,6 @@
 import {MAP_OBJECT_GROUP_FLOOR_UNION_AREA, c} from '../constants.ts';
 import {PolygonMapObjectGroup} from './polygonmapobjectgroup.ts';
-import type {RemoteMapObject} from './mapobjectgroup.ts';
+import type {FloorUnionAreaPayload} from '../../types/map-payload.d.ts';
 
 export class FloorUnionAreaMapObjectGroup extends PolygonMapObjectGroup<FloorUnionArea> {
     constructor(manager: MapObjectGroupManager, editable: boolean) {
@@ -17,7 +17,7 @@ export class FloorUnionAreaMapObjectGroup extends PolygonMapObjectGroup<FloorUni
     /**
      * @inheritDoc
      **/
-    _getRawObjects(): RemoteMapObject[] {
+    _getRawObjects(): FloorUnionAreaPayload[] {
         return getState().getMapContext().getFloorUnionAreas();
     }
 

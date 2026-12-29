@@ -1,5 +1,6 @@
 import {MAP_OBJECT_GROUP_MAPICON, MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.ts';
+import type {MapIconPayload} from '../../types/map-payload.d.ts';
 import type {RemoteMapObject} from './mapobjectgroup.ts';
 
 export class MapIconMapObjectGroup extends MapObjectGroup<MapIcon> {
@@ -22,14 +23,14 @@ export class MapIconMapObjectGroup extends MapObjectGroup<MapIcon> {
     /**
      * @inheritDoc
      */
-    _getOptions(remoteMapObject: RemoteMapObject): {mapIconType: MapIconType} {
+    _getOptions(remoteMapObject: Pick<MapIconPayload, 'map_icon_type_id'>): {mapIconType: MapIconType} {
         return {mapIconType: getState().getMapContext().getMapIconType(remoteMapObject.map_icon_type_id)};
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject: RemoteMapObject): L.Marker {
+    _createLayer(remoteMapObject: Pick<MapIconPayload, 'lat' | 'lng'>): L.Marker {
         let layer = new LeafletIconMarker();
         layer.setLatLng(L.latLng(remoteMapObject.lat, remoteMapObject.lng));
         return layer;

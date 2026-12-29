@@ -1,7 +1,7 @@
 import {MAP_OBJECT_GROUP_DUNGEON_TRANSPORT} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.ts';
 import type {Floor} from '../../types/mapping.d.ts';
-import type {RemoteMapObject} from './mapobjectgroup.ts';
+import type {DungeonTransportPayload} from '../../types/map-payload.d.ts';
 
 export class DungeonTransportMapObjectGroup extends MapObjectGroup<DungeonTransport> {
     constructor(manager: MapObjectGroupManager, editable: boolean) {
@@ -43,14 +43,14 @@ export class DungeonTransportMapObjectGroup extends MapObjectGroup<DungeonTransp
     /**
      * @inheritDoc
      **/
-    _getRawObjects(): RemoteMapObject[] {
+    _getRawObjects(): DungeonTransportPayload[] {
         return getState().getMapContext().getDungeonTransports();
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject: RemoteMapObject): L.Marker {
+    _createLayer(remoteMapObject: DungeonTransportPayload): L.Marker {
         console.assert(this instanceof DungeonTransportMapObjectGroup, 'this is not a DungeonTransportMapObjectGroup', this);
         let layer = new LeafletIconMarker();
         layer.setLatLng(L.latLng(remoteMapObject.lat, remoteMapObject.lng));

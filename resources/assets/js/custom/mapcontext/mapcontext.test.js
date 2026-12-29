@@ -25,6 +25,28 @@ describe('MapContext', () => {
         expect(dungeonTransports).toEqual([{id: 7}]);
     });
 
+    test.each([
+        'getEnemyForcesRequiredTeeming',
+        'getEnemyForcesShrouded',
+        'getEnemyForcesShroudedZulGamux',
+    ])('%s_givenMappingVersionWithoutThem_returnsZero', (method) => {
+        // Arrange
+        const mapContext = Object.create(MapContext.prototype);
+        mapContext._options = {
+            mappingVersion: {
+                enemy_forces_required_teeming: null,
+                enemy_forces_shrouded: null,
+                enemy_forces_shrouded_zul_gamux: null,
+            },
+        };
+
+        // Act
+        const enemyForces = mapContext[method]();
+
+        // Assert
+        expect(enemyForces).toBe(0);
+    });
+
     describe('getNpcWorthScore', () => {
         const npcWorthScores = {
             42: [

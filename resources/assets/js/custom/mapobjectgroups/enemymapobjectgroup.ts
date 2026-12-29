@@ -2,6 +2,7 @@ import {AFFIX_AWAKENED, ENEMY_CANVAS_PANE, MAP_OBJECT_GROUP_ENEMY, NPC_CLASSIFIC
 import {MapObjectGroup} from './mapobjectgroup.ts';
 import {EnemyPatrolMapObjectGroup} from './enemypatrolmapobjectgroup.ts';
 import type {EnemyCanvasLayerGroupConstructor, EnemyCanvasLayerGroupInstance, EnemyCanvasMarker, EnemyCanvasRendererConstructor, EnemyPathInstance} from '../../types/enemy-canvas.d.ts';
+import type {EnemyPayload} from '../../types/map-payload.d.ts';
 import type {RemoteMapObject} from './mapobjectgroup.ts';
 
 export class EnemyMapObjectGroup extends MapObjectGroup<Enemy> {
@@ -190,7 +191,7 @@ export class EnemyMapObjectGroup extends MapObjectGroup<Enemy> {
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject: RemoteMapObject): L.Marker {
+    _createLayer(remoteMapObject: Pick<EnemyPayload, 'lat' | 'lng'>): L.Marker {
         let layer = new LeafletEnemyMarker();
         layer.setLatLng(L.latLng(remoteMapObject.lat, remoteMapObject.lng));
         return layer;

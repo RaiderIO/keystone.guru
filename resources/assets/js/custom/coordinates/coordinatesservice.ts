@@ -20,7 +20,7 @@ import type {Floor, FloorUnion, FloorUnionArea, Vertex} from '../../types/mappin
  */
 export class CoordinatesService {
     mapContext: MapContext;
-    _warnedMissingTargetFloorIds: number[];
+    _warnedMissingTargetFloorIds: (number | null)[];
 
     constructor(mapContext: MapContext) {
         this.mapContext = mapContext;
@@ -356,7 +356,7 @@ export class CoordinatesService {
             return Object.values(getFloorUnionMapObjectGroup()!.objects) as unknown as FloorUnion[];
         }
 
-        return (this.mapContext.getFloorUnions() as FloorUnion[]) ?? [];
+        return this.mapContext.getFloorUnions() ?? [];
     }
 
     /**
@@ -370,7 +370,7 @@ export class CoordinatesService {
         }
 
         return floorUnion.floor_union_areas ??
-            ((this.mapContext.getFloorUnionAreas() as FloorUnionArea[]) ?? []).filter(floorUnionArea => floorUnionArea.floor_union_id === floorUnion.id);
+            (this.mapContext.getFloorUnionAreas() ?? []).filter(floorUnionArea => floorUnionArea.floor_union_id === floorUnion.id);
     }
 
     /**
@@ -399,7 +399,7 @@ export class CoordinatesService {
     _getTargetFloor(floorUnion: FloorUnion): Floor | null {
         // target_floor is nested in the map context payload; the lookup covers the mapping editor,
         // whose visibleFloors holds every floor, and a payload cached before that nesting existed
-        let targetFloor = floorUnion.target_floor ?? this.mapContext.getFloorById(floorUnion.target_floor_id);
+        let targetFloor = floorUnion.target_floor ?? this.mapContext.getFloorById(floorUnion.target_floor_id!);
 
         if (typeof targetFloor !== 'object' || targetFloor === null) {
             if (!this._warnedMissingTargetFloorIds.includes(floorUnion.target_floor_id)) {

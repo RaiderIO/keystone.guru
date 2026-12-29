@@ -265,11 +265,6 @@ export class EnemyVisualMain extends EnemyVisualIcon {
             if (!state.isMapAdmin()) {
                 console.warn('Enemy has no NPC!', this.enemyvisual.enemy);
             }
-        } else {
-            // Special catch for all dungeon enemies
-            if (this.enemyvisual.enemy.npc.dungeon_id === -1) {
-                health = (mapContext.getNpcsMinHealth() + mapContext.getNpcsMaxHealth()) / 2;
-            }
         }
         let calculatedSize = c.map.enemy.calculateSize(
             health,

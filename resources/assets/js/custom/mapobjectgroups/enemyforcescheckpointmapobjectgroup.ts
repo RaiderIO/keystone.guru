@@ -1,6 +1,6 @@
 import {MAP_OBJECT_GROUP_ENEMY_FORCES_CHECKPOINT} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.ts';
-import type {RemoteMapObject} from './mapobjectgroup.ts';
+import type {EnemyForcesCheckpointPayload} from '../../types/map-payload.d.ts';
 
 export class EnemyForcesCheckpointMapObjectGroup extends MapObjectGroup<EnemyForcesCheckpoint> {
     constructor(manager: MapObjectGroupManager, editable: boolean) {
@@ -12,14 +12,14 @@ export class EnemyForcesCheckpointMapObjectGroup extends MapObjectGroup<EnemyFor
     /**
      * @inheritDoc
      **/
-    _getRawObjects(): RemoteMapObject[] {
+    _getRawObjects(): EnemyForcesCheckpointPayload[] {
         return getState().getMapContext().getEnemyForcesCheckpoints();
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject: RemoteMapObject): L.Marker {
+    _createLayer(remoteMapObject: EnemyForcesCheckpointPayload): L.Marker {
         console.assert(this instanceof EnemyForcesCheckpointMapObjectGroup, 'this is not an EnemyForcesCheckpointMapObjectGroup', this);
 
         let layer = new LeafletEnemyForcesCheckpointMarker();

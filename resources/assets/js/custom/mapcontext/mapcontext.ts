@@ -1,19 +1,31 @@
 import {c} from '../constants.ts';
 import {Signalable} from '../signalable.ts';
 import type {
+    DungeonFloorSwitchMarkerPayload,
+    DungeonPayload,
+    DungeonSpeedrunRequiredNpcPayload,
+    DungeonStartPayload,
+    DungeonTransportPayload,
+    EnemyForcesCheckpointPayload,
+    EnemyPackPayload,
+    EnemyPatrolPayload,
+    EnemyPayload,
+    FloorUnionAreaPayload,
+    FloorUnionPayload,
+    LatestMappingVersionPayload,
+    MapContextDungeonDataPayload,
+    MapContextMappingVersionDataPayload,
+    MappingVersionPayload,
+    MountableAreaPayload,
+    NpcHealthPayload,
+} from '../../types/map-payload.d.ts';
+import type {
     CharacterClass,
     CharacterClassSpecialization,
-    Dungeon,
-    DungeonSpeedrunRequiredNpc,
     Faction,
     Floor,
-    FloorUnion,
-    FloorUnionArea,
     GameVersion,
-    MappingVersion,
     Npc,
-    NpcEnemyForces,
-    NpcHealth,
     RaidMarker,
 } from '../../types/mapping.d.ts';
 import type {RemoteMapObject} from '../mapobjectgroups/mapobjectgroup.ts';
@@ -69,41 +81,16 @@ export interface MapContextStaticOptions {
     bloodlustySpellIds: number[];
 }
 
-/** The `dungeon` part of the payload, see MapContextMappingVersionData.php */
-export interface MapContextDungeonOptions extends Dungeon {
-    speedrun_enabled: boolean;
-    dungeon_speedrun_required_npcs: DungeonSpeedrunRequiredNpc[];
-    latestMappingVersion: {id: number, dungeon_id: number, version: number, facade_enabled: boolean};
-    enemies: RemoteMapObject[];
-    enemyPacks: RemoteMapObject[];
-    enemyPatrols: RemoteMapObject[];
-    mapIcons: RemoteMapObject[];
-    dungeonFloorSwitchMarkers: RemoteMapObject[];
-    dungeonStarts: RemoteMapObject[];
-    dungeonTransports?: RemoteMapObject[];
-    mountableAreas: RemoteMapObject[];
-    enemyForcesCheckpoints?: RemoteMapObject[];
-    floorUnions: FloorUnion[];
-    floorUnionAreas: FloorUnionArea[];
-}
-
 /** What every map context is constructed with; empty values are left out of the payload (see MapContextBase.php) */
-export interface MapContextOptions {
+export interface MapContextOptions extends Omit<MapContextDungeonDataPayload, 'dungeonNpcs'>, MapContextMappingVersionDataPayload {
     environment: string;
     type: string;
     echoChannelName: string;
     static: MapContextStaticOptions;
-    dungeon: MapContextDungeonOptions;
-    mappingVersion: MappingVersion;
     visibleFloors: Floor[];
+    /** As sent, with the enemy forces of `npcEnemyForces` added to them by the constructor */
     dungeonNpcs: Npc[];
-    dungeonSpells: SpellRemoteObject[];
-    npcEnemyForces: {id: number, enemy_forces: NpcEnemyForces | null}[];
     npcWorthScores?: Record<number, NpcWorthScore[]>;
-    npcsMinHealth: number;
-    npcsMaxHealth: number;
-    minEnemySizeDefault: number;
-    maxEnemySizeDefault: number;
     faction: string;
     teeming: boolean;
     dungeonStartNavigation?: Record<number, DungeonStartNavigation>;
@@ -193,7 +180,7 @@ export class MapContext extends Signalable {
     /**
      * Get the Map Icon Type for an ID in the MAP_ICON_TYPES array.
      */
-    getMapIconType(mapIconTypeId: number): MapIconType {
+    getMapIconType(mapIconTypeId: number | null): MapIconType {
         let mapIconType = this.getUnknownMapIconType();
         for (let i = 0; i < this.mapIconTypes.length; i++) {
             if (this.mapIconTypes[i].id === mapIconTypeId) {
@@ -402,7 +389,7 @@ export class MapContext extends Signalable {
         return this._options.visibleFloors;
     }
 
-    getDungeon(): MapContextDungeonOptions {
+    getDungeon(): DungeonPayload {
         return this._options.dungeon;
     }
 
@@ -410,15 +397,15 @@ export class MapContext extends Signalable {
         return this._options.mappingVersion.game_version;
     }
 
-    getEnemies(): RemoteMapObject[] {
+    getEnemies(): EnemyPayload[] {
         return this._options.dungeon.enemies;
     }
 
-    getEnemyPacks(): RemoteMapObject[] {
+    getEnemyPacks(): EnemyPackPayload[] {
         return this._options.dungeon.enemyPacks;
     }
 
-    getEnemyPatrols(): RemoteMapObject[] {
+    getEnemyPatrols(): EnemyPatrolPayload[] {
         return this._options.dungeon.enemyPatrols;
     }
 
@@ -426,15 +413,15 @@ export class MapContext extends Signalable {
         return this._options.dungeon.mapIcons;
     }
 
-    getDungeonFloorSwitchMarkers(): RemoteMapObject[] {
+    getDungeonFloorSwitchMarkers(): DungeonFloorSwitchMarkerPayload[] {
         return this._options.dungeon.dungeonFloorSwitchMarkers;
     }
 
-    getDungeonStarts(): RemoteMapObject[] {
+    getDungeonStarts(): DungeonStartPayload[] {
         return this._options.dungeon.dungeonStarts;
     }
 
-    getDungeonTransports(): RemoteMapObject[] {
+    getDungeonTransports(): DungeonTransportPayload[] {
         return this._options.dungeon.dungeonTransports ?? [];
     }
 
@@ -482,22 +469,22 @@ export class MapContext extends Signalable {
         return this._options.focusedDungeonTransportId ?? null;
     }
 
-    getMountableAreas(): RemoteMapObject[] {
+    getMountableAreas(): MountableAreaPayload[] {
         return this._options.dungeon.mountableAreas;
     }
 
     /**
      * The mapper-defined enemy forces checkpoints (e.g. corridors) of this dungeon.
      */
-    getEnemyForcesCheckpoints(): RemoteMapObject[] {
+    getEnemyForcesCheckpoints(): EnemyForcesCheckpointPayload[] {
         return this._options.dungeon.enemyForcesCheckpoints ?? [];
     }
 
-    getFloorUnions(): FloorUnion[] {
+    getFloorUnions(): FloorUnionPayload[] {
         return this._options.dungeon.floorUnions;
     }
 
-    getFloorUnionAreas(): FloorUnionArea[] {
+    getFloorUnionAreas(): FloorUnionAreaPayload[] {
         return this._options.dungeon.floorUnionAreas;
     }
 
@@ -518,7 +505,7 @@ export class MapContext extends Signalable {
         return result;
     }
 
-    _getNpcHealthObj(npc: Npc, gameVersionId: number | null = null): NpcHealth | null {
+    _getNpcHealthObj(npc: Npc, gameVersionId: number | null = null): NpcHealthPayload | null {
         let mapContext = getState().getMapContext();
         gameVersionId = gameVersionId ?? mapContext.getMappingVersion().game_version.id;
 
@@ -582,33 +569,33 @@ export class MapContext extends Signalable {
     }
 
     getEnemyForcesRequiredTeeming(): number {
-        return this._options.mappingVersion.enemy_forces_required_teeming;
+        return this._options.mappingVersion.enemy_forces_required_teeming ?? 0;
     }
 
     getEnemyForcesShrouded(): number {
-        return this._options.mappingVersion.enemy_forces_shrouded;
+        return this._options.mappingVersion.enemy_forces_shrouded ?? 0;
     }
 
     getEnemyForcesShroudedZulGamux(): number {
-        return this._options.mappingVersion.enemy_forces_shrouded_zul_gamux;
+        return this._options.mappingVersion.enemy_forces_shrouded_zul_gamux ?? 0;
     }
 
     /**
      */
-    getDungeonSpeedrunRequiredNpcs(difficulty: number | null): DungeonSpeedrunRequiredNpc[] {
+    getDungeonSpeedrunRequiredNpcs(difficulty: number | null): DungeonSpeedrunRequiredNpcPayload[] {
         return this._options.dungeon.dungeon_speedrun_required_npcs
             .filter(requiredNpc => requiredNpc.difficulty === difficulty);
     }
 
     isDungeonSpeedrunEnabled(): boolean {
-        return this._options.dungeon.speedrun_enabled;
+        return !!this._options.dungeon.speedrun_enabled;
     }
 
-    getDungeonLatestMappingVersion(): MapContextDungeonOptions['latestMappingVersion'] {
+    getDungeonLatestMappingVersion(): LatestMappingVersionPayload {
         return this._options.dungeon.latestMappingVersion;
     }
 
-    getMappingVersion(): MappingVersion {
+    getMappingVersion(): MappingVersionPayload {
         return this._options.mappingVersion;
     }
 
