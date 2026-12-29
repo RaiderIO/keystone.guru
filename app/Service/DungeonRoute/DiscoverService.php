@@ -195,7 +195,7 @@ class DiscoverService extends BaseDiscoverService
      * The builders sort every route they match. With whole rows in that sort MySQL takes about three times as long as
      * with only the ids, so the rows are read afterwards, for the routes that made the list.
      *
-     * A cached list can name a route that is no longer listed for everyone; it is left out here. A card that comes from
+     * A cached list can name a route that was deleted or unpublished since; it is left out here. A card that comes from
      * the card cache reads no relation of its route, so the routes come without any. The first card that does render
      * loads each relation it reads for all of these routes at once.
      *
@@ -242,8 +242,8 @@ class DiscoverService extends BaseDiscoverService
     }
 
     /**
-     * Reads the routes of all the lists in one query. A cached list that names a route which may not be shown any more is
-     * queried again, or it would stay short until it expires.
+     * Reads the routes of all the lists in one query. A cached list that names a route which is left out is queried
+     * again, or it would stay short until it expires.
      *
      * @param  array<string, Closure(): array<string, list<int>>>                       $lists By cache key.
      * @return array<string, Collection<string, EloquentCollection<int, DungeonRoute>>> By cache key, grouped as the list is.
