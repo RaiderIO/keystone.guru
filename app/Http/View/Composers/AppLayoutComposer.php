@@ -18,6 +18,11 @@ readonly class AppLayoutComposer implements ViewComposerInterface
 
     public function compose(View $view): void
     {
+        // A layout passes its variables on to the layout it extends, and both are bound to this composer
+        if (array_key_exists('readOnlyEnabled', $view->getData())) {
+            return;
+        }
+
         $appVersionInfo = $this->viewService->getAppVersionInfo();
         $view->with('version', $appVersionInfo['version']);
         $view->with('revision', $appVersionInfo['revision']);

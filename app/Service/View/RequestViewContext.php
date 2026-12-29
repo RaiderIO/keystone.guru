@@ -24,6 +24,7 @@ use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Route;
+use Jenssegers\Agent\Agent;
 use Laravel\Pennant\Feature;
 
 class RequestViewContext implements RequestViewContextInterface
@@ -40,6 +41,8 @@ class RequestViewContext implements RequestViewContextInterface
     private ?bool $isUserAdmin = null;
 
     private ?bool $isAdFree = null;
+
+    private ?bool $isMobile = null;
 
     private ?bool $isCurrentRouteGuestOnly = null;
 
@@ -125,6 +128,11 @@ class RequestViewContext implements RequestViewContextInterface
     {
         return $this->isAdFree ??= $this->getUser()?->hasPatreonBenefit(PatreonBenefit::AD_FREE)
             || $this->getUser()?->hasAdFreeGiveaway();
+    }
+
+    public function isMobile(): bool
+    {
+        return $this->isMobile ??= new Agent()->isMobile();
     }
 
     public function getNumOpenUserReports(): int

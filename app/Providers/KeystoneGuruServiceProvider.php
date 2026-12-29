@@ -534,7 +534,8 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(TranslationCatalogServiceInterface::class, TranslationCatalogService::class);
 
         // Depends on all of the above - pretty much
-        $this->app->bind(ViewServiceInterface::class, ViewService::class);
+        // Request-scoped because it memoizes every cached value it reads; one instance per consumer reads each key again
+        $this->app->scoped(ViewServiceInterface::class, ViewService::class);
 
         // Request-scoped so per-request memoized values are reset between requests under Octane
         $this->app->scoped(RequestViewContextInterface::class, RequestViewContext::class);

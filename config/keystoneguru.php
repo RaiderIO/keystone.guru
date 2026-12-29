@@ -128,6 +128,14 @@ return [
             'ttl'     => 3600,
             'enabled' => env('SEASONS_OF_EXPANSION_CACHE_ENABLED', true),
         ],
+        // How long an expansion launch may go unnoticed after the region's reset
+        'current_expansion' => [
+            'ttl'     => 300,
+            'enabled' => env('CURRENT_EXPANSION_CACHE_ENABLED', true),
+        ],
+        'guest_feature_value' => [
+            'ttl' => '5 minutes',
+        ],
         'default_game_region' => [
             'ttl' => '1 hour',
         ],

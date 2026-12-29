@@ -118,14 +118,16 @@ class GameServerRegion extends Model
      */
     public static function getDefaultRegion(): GameServerRegion
     {
-        /** @var CacheServiceInterface $cacheService */
-        $cacheService = App::make(CacheServiceInterface::class);
+        return once(static function (): GameServerRegion {
+            /** @var CacheServiceInterface $cacheService */
+            $cacheService = App::make(CacheServiceInterface::class);
 
-        return $cacheService->remember(
-            'default_game_server_region',
-            static fn() => GameServerRegion::where('key', self::DEFAULT_REGION)->firstOrFail(),
-            config('keystoneguru.cache.default_game_region.ttl'),
-        );
+            return $cacheService->remember(
+                'default_game_server_region',
+                static fn() => GameServerRegion::where('key', self::DEFAULT_REGION)->firstOrFail(),
+                config('keystoneguru.cache.default_game_region.ttl'),
+            );
+        });
     }
 
     /**

@@ -8,6 +8,8 @@ use App\Models\Season;
 use App\Models\User;
 use App\Service\Expansion\ExpansionService;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -79,6 +81,29 @@ final class ExpansionServiceCurrentSeasonTest extends PublicTestCase
         } finally {
             $europeanUser->delete();
             Carbon::setTestNow();
+        }
+    }
+
+    #[Test]
+    public function getCurrentExpansion_givenAnExpansionCachedByAnEarlierRequest_runsNoQuery(): void
+    {
+        // Arrange
+        config(['keystoneguru.cache.current_expansion.enabled' => true]);
+        Cache::store('tmp_file')->flush();
+        $region = GameServerRegion::getDefaultRegion();
+
+        try {
+            $expectedExpansion = new ExpansionService()->getCurrentExpansion($region);
+            DB::enableQueryLog();
+
+            // Act
+            $expansion = new ExpansionService()->getCurrentExpansion($region);
+
+            // Assert
+            $this->assertSame($expectedExpansion->id, $expansion->id);
+            $this->assertSame([], DB::getQueryLog());
+        } finally {
+            Cache::store('tmp_file')->flush();
         }
     }
 }

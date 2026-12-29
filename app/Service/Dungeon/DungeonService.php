@@ -40,20 +40,11 @@ class DungeonService implements DungeonServiceInterface
 
     public function getDungeonContext(?User $user, GuestContext $guestContext): Dungeon
     {
-        $dungeon = null;
-        if ($user === null) {
-            $dungeonKey = $guestContext->getDungeonKey();
-            if ($dungeonKey !== null) {
-                $dungeon = Dungeon::firstWhere('key', $dungeonKey);
-            }
-        } else {
-            $dungeon = $user->dungeon;
-        }
-
         // Use the service so the game_version cookie is respected for guests
         $gameVersion = $this->gameVersionService->getGameVersion($user, $guestContext);
         // The header resolves the context on every page; the season's dungeon list is cached, its mapping versions are not
         $gameVersionDungeons = $this->getDungeonsForGameVersion($gameVersion, GameServerRegion::getUserOrDefaultRegion($user));
+        $dungeon             = $user === null ? $this->getGuestDungeon($guestContext, $gameVersionDungeons) : $user->dungeon;
         if ($dungeon !== null && (
             ($dungeon->active && $gameVersionDungeons->contains('id', $dungeon->id)) ||
             $this->isUsableInGameVersion($dungeon, $gameVersion)
@@ -142,6 +133,29 @@ class DungeonService implements DungeonServiceInterface
         }
 
         return $views->map(static fn(int $dungeonViews): float => $dungeonViews / $mostViews);
+    }
+
+    /**
+     * @param Collection<int, Dungeon> $gameVersionDungeons The cached dungeons to look in before asking the database.
+     */
+    private function getGuestDungeon(GuestContext $guestContext, Collection $gameVersionDungeons): ?Dungeon
+    {
+        $dungeonKey = $guestContext->getDungeonKey();
+        if ($dungeonKey === null) {
+            return null;
+        }
+
+        $listedDungeon = $gameVersionDungeons->firstWhere('key', $dungeonKey);
+        if ($listedDungeon === null) {
+            return Dungeon::firstWhere('key', $dungeonKey);
+        }
+
+        // Callers load relations onto the context dungeon, which must reach neither the season cache the list lives in
+        // nor Eloquent's lazy-load prevention for models of a multi-row result
+        $dungeon                      = clone $listedDungeon;
+        $dungeon->preventsLazyLoading = false;
+
+        return $dungeon;
     }
 
     /**
