@@ -1,0 +1,26 @@
+// Sass 2 dropped these five global functions, and Bootstrap 5.3 and Bootswatch still call them. A call to a missing
+// function is no error: it ends up in the CSS as plain text.
+// Can go once Bootstrap supports Sass 2: https://github.com/twbs/bootstrap/issues/43850
+@use "sass:color";
+@use "sass:math";
+
+// Rounded like the originals: Bootstrap uses the channel as an index into a list
+@function red($color) {
+  @return math.round(color.channel($color, "red", $space: rgb));
+}
+
+@function green($color) {
+  @return math.round(color.channel($color, "green", $space: rgb));
+}
+
+@function blue($color) {
+  @return math.round(color.channel($color, "blue", $space: rgb));
+}
+
+@function lighten($color, $amount) {
+  @return color.adjust($color, $lightness: $amount, $space: hsl);
+}
+
+@function darken($color, $amount) {
+  @return color.adjust($color, $lightness: -$amount, $space: hsl);
+}

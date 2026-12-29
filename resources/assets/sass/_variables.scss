@@ -1,3 +1,5 @@
+@import "legacycolorfunctions";
+
 // Body
 // NOTE: $body-bg must NOT be pre-set globally here. Bootstrap 5 derives --bs-body-bg from it and
 // feeds that variable into cards, modals, dropdowns and list-groups, so a global value would leak
