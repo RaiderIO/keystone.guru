@@ -237,6 +237,10 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
     ): void {
     }
 
+    public function updateEnemyForces(DungeonRoute $dungeonRoute, int $enemyForces): void
+    {
+    }
+
     public function handOverToUser(DungeonRoute $dungeonRoute): void
     {
     }

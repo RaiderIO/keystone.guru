@@ -16,6 +16,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcEnemyForces;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\MDT\Logging\MDTMappingExportServiceLoggingInterface;
 use App\Service\MDT\Lua\LuaLiteral;
@@ -26,6 +27,7 @@ class MDTMappingExportService implements MDTMappingExportServiceInterface
 {
     public function __construct(
         private readonly CoordinatesServiceInterface             $coordinatesService,
+        private readonly NpcRepositoryInterface                  $npcRepository,
         private readonly MDTMappingExportServiceLoggingInterface $log,
     ) {
     }
@@ -388,13 +390,7 @@ MDT.mapPOIs[dungeonIndex] = {};
     ): string {
         $dungeonEnemies = [];
 
-        /** @var Collection<int, Npc> $npcs */
-        $npcs = Npc::with(['npcEnemyForces', 'type', 'characteristics', 'spells', 'npcHealths'])
-            ->join('npc_dungeons', 'npc_dungeons.npc_id', '=', 'npcs.id')
-            ->select('npcs.*')
-            ->where('npc_dungeons.dungeon_id', $mappingVersion->dungeon_id)
-            ->get()
-            ->keyBy('id');
+        $npcs = $this->npcRepository->getForMdtMappingExport($mappingVersion->dungeon_id);
 
         // A variable for storing my enemy packs and assigning them a group numbers
         $enemyPackGroups   = collect();

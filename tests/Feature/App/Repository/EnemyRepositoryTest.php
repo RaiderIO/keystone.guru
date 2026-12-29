@@ -13,6 +13,7 @@ use App\Repositories\Database\EnemyRepository;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
+use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
 
@@ -20,6 +21,7 @@ use Tests\Tier\Tier;
 #[Group(Tier::FULL)]
 final class EnemyRepositoryTest extends PublicTestCase
 {
+    use CreatesDungeon;
     use ProvidesDungeon;
 
     /** Lightwarden Ruia, a boss of The Blinding Vale - mapped nowhere in Temple of Sethraliss */
@@ -33,6 +35,43 @@ final class EnemyRepositoryTest extends PublicTestCase
         parent::setUp();
 
         $this->repository = new EnemyRepository();
+    }
+
+    #[Test]
+    public function updateEnemyPatrolIdByEnemyPackId_givenEnemiesOfAnotherPack_updatesOnlyThePacksOwn(): void
+    {
+        // Arrange - the enemies go with the mapping version, when the created dungeon is deleted
+        $mappingVersionId = $this->createDungeon()->mappingVersions()->firstOrFail()->id;
+        $enemyIds         = collect([2_000_000_001, 2_000_000_001, 2_000_000_002, null])->map(static fn(?int $enemyPackId) => Enemy::factory()->create([
+            'mapping_version_id' => $mappingVersionId,
+            'enemy_pack_id'      => $enemyPackId,
+        ])->id);
+
+        // Act
+        $result = $this->repository->updateEnemyPatrolIdByEnemyPackId(2_000_000_001, 123);
+
+        // Assert
+        $this->assertSame(2, $result);
+        $this->assertSame([123, 123, null, null], Enemy::query()->whereKey($enemyIds)->orderBy('id')->pluck('enemy_patrol_id')->all());
+    }
+
+    #[Test]
+    public function findByNpcIdOnFloorOrFail_givenEnemiesThatDoNotMatch_returnsTheOneThatDoes(): void
+    {
+        // Arrange - each of the first three misses on exactly one of the conditions
+        $mappingVersion      = $this->createDungeon()->mappingVersions()->firstOrFail();
+        $otherMappingVersion = $this->createDungeon()->mappingVersions()->firstOrFail();
+
+        Enemy::factory()->create(['mapping_version_id' => $mappingVersion->id, 'npc_id' => 2_000_000_002, 'floor_id' => 1]);
+        Enemy::factory()->create(['mapping_version_id' => $otherMappingVersion->id, 'npc_id' => 2_000_000_001, 'floor_id' => 1]);
+        Enemy::factory()->create(['mapping_version_id' => $mappingVersion->id, 'npc_id' => 2_000_000_001, 'floor_id' => 2]);
+        $expected = Enemy::factory()->create(['mapping_version_id' => $mappingVersion->id, 'npc_id' => 2_000_000_001, 'floor_id' => 1]);
+
+        // Act
+        $result = $this->repository->findByNpcIdOnFloorOrFail($mappingVersion, 2_000_000_001, 1);
+
+        // Assert
+        $this->assertSame($expected->id, $result->id);
     }
 
     #[Test]

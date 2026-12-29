@@ -3,6 +3,7 @@
 namespace App\Repositories\Interfaces;
 
 use App\Models\MapIcon;
+use App\Models\Mapping\MappingVersion;
 use App\Repositories\BaseRepositoryInterface;
 use Illuminate\Support\Collection;
 
@@ -19,4 +20,18 @@ use Illuminate\Support\Collection;
  */
 interface MapIconRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * The first map icon of the type on any of the floors that shows in the seasonal index, or in every one.
+     *
+     * @param Collection<int, int> $floorIds
+     */
+    public function findByTypeOnFloorsOrFail(int $mapIconTypeId, Collection $floorIds, int $seasonalIndex): MapIcon;
+
+    /**
+     * Deletes the mapping version's own map icons of the given types, without model events.
+     *
+     * @param  array<int, int> $mapIconTypeIds
+     * @return int             The number of map icons deleted
+     */
+    public function deleteByTypes(MappingVersion $mappingVersion, array $mapIconTypeIds): int;
 }

@@ -45,6 +45,20 @@ class EnemyRepository extends DatabaseRepository implements EnemyRepositoryInter
         return Enemy::where('npc_id', $oldNpcId)->update(['npc_id' => $newNpcId]);
     }
 
+    public function updateEnemyPatrolIdByEnemyPackId(int $enemyPackId, int $enemyPatrolId): int
+    {
+        return Enemy::query()->where('enemy_pack_id', $enemyPackId)->update(['enemy_patrol_id' => $enemyPatrolId]);
+    }
+
+    public function findByNpcIdOnFloorOrFail(MappingVersion $mappingVersion, int $npcId, int $floorId): Enemy
+    {
+        return Enemy::query()
+            ->where('npc_id', $npcId)
+            ->where('mapping_version_id', $mappingVersion->id)
+            ->where('floor_id', $floorId)
+            ->firstOrFail();
+    }
+
     public function hasDungeonDifficultyEnemies(MappingVersion $mappingVersion): bool
     {
         return $mappingVersion->enemies()->whereNotNull('dungeon_difficulty')->exists();

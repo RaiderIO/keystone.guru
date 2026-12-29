@@ -10,17 +10,27 @@ use App\Models\MapIcon;
 use App\Models\MapIconType;
 use App\Models\Path;
 use App\Models\Patreon\PatreonBenefit;
-use App\Models\Polyline;
 use App\Models\User;
+use App\Repositories\Interfaces\EnemyRepositoryInterface;
+use App\Repositories\Interfaces\MapIconRepositoryInterface;
+use App\Repositories\Interfaces\PathRepositoryInterface;
+use App\Repositories\Interfaces\PolylineRepositoryInterface;
 use App\Service\MDT\Models\ImportStringRiftOffsets;
 use Exception;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class RiftOffsetImporter
 {
+    public function __construct(
+        private readonly EnemyRepositoryInterface    $enemyRepository,
+        private readonly MapIconRepositoryInterface  $mapIconRepository,
+        private readonly PathRepositoryInterface     $pathRepository,
+        private readonly PolylineRepositoryInterface $polylineRepository,
+    ) {
+    }
+
     /**
      * @throws ImportWarning
      */
@@ -39,24 +49,29 @@ class RiftOffsetImporter
         $floorIds = $importStringRiftOffsets->getDungeon()->floors->pluck('id');
 
         try {
-            $seasonalIndexWhere = static function (Builder $query) use ($importStringRiftOffsets) {
-                $query->whereNull('seasonal_index')
-                    ->orWhere('seasonal_index', $importStringRiftOffsets->getSeasonalIndex() ?? 1);
-            };
+            $seasonalIndex = $importStringRiftOffsets->getSeasonalIndex() ?? 1;
 
             $npcIdToMapIconMapping = [
-                161124 => MapIcon::where('map_icon_type_id', MapIconType::ALL[MapIconType::MAP_ICON_TYPE_AWAKENED_OBELISK_BRUTAL])
-                    ->whereIn('floor_id', $floorIds) // Urg'roth, Brutal spire
-                    ->where($seasonalIndexWhere)->firstOrFail(),
-                161241 => MapIcon::where('map_icon_type_id', MapIconType::ALL[MapIconType::MAP_ICON_TYPE_AWAKENED_OBELISK_CURSED])
-                    ->whereIn('floor_id', $floorIds) // Cursed spire
-                    ->where($seasonalIndexWhere)->firstOrFail(),
-                161244 => MapIcon::where('map_icon_type_id', MapIconType::ALL[MapIconType::MAP_ICON_TYPE_AWAKENED_OBELISK_DEFILED])
-                    ->whereIn('floor_id', $floorIds) // Blood of the Corruptor, Defiled spire
-                    ->where($seasonalIndexWhere)->firstOrFail(),
-                161243 => MapIcon::where('map_icon_type_id', MapIconType::ALL[MapIconType::MAP_ICON_TYPE_AWAKENED_OBELISK_ENTROPIC])
-                    ->whereIn('floor_id', $floorIds) // Samh'rek, Entropic spire
-                    ->where($seasonalIndexWhere)->firstOrFail(),
+                161124 => $this->mapIconRepository->findByTypeOnFloorsOrFail(
+                    MapIconType::ALL[MapIconType::MAP_ICON_TYPE_AWAKENED_OBELISK_BRUTAL], // Urg'roth, Brutal spire
+                    $floorIds,
+                    $seasonalIndex,
+                ),
+                161241 => $this->mapIconRepository->findByTypeOnFloorsOrFail(
+                    MapIconType::ALL[MapIconType::MAP_ICON_TYPE_AWAKENED_OBELISK_CURSED], // Cursed spire
+                    $floorIds,
+                    $seasonalIndex,
+                ),
+                161244 => $this->mapIconRepository->findByTypeOnFloorsOrFail(
+                    MapIconType::ALL[MapIconType::MAP_ICON_TYPE_AWAKENED_OBELISK_DEFILED], // Blood of the Corruptor, Defiled spire
+                    $floorIds,
+                    $seasonalIndex,
+                ),
+                161243 => $this->mapIconRepository->findByTypeOnFloorsOrFail(
+                    MapIconType::ALL[MapIconType::MAP_ICON_TYPE_AWAKENED_OBELISK_ENTROPIC], // Samh'rek, Entropic spire
+                    $floorIds,
+                    $seasonalIndex,
+                ),
             ];
         } catch (Exception) {
             throw new ImportWarning(
@@ -86,11 +101,11 @@ class RiftOffsetImporter
                 // exist only on older ones - #3935), and the same npc_id can additionally be placed
                 // on multiple floors of the same dungeon, so the obelisk icon's floor is the only
                 // reliable disambiguator between those duplicates.
-                /** @var Enemy $enemy */
-                $enemy = Enemy::where('npc_id', $npcId)
-                    ->where('mapping_version_id', $importStringRiftOffsets->getMappingVersion()->id)
-                    ->where('floor_id', $obeliskMapIcon->floor_id)
-                    ->firstOrFail();
+                $enemy = $this->enemyRepository->findByNpcIdOnFloorOrFail(
+                    $importStringRiftOffsets->getMappingVersion(),
+                    $npcId,
+                    $obeliskMapIcon->floor_id,
+                );
 
                 if (isset($mdtXy['sublevel'])) {
                     throw new ImportWarning(
@@ -200,7 +215,7 @@ class RiftOffsetImporter
             ]);
         }
 
-        MapIcon::insert($mapIconsAttributes);
+        $this->mapIconRepository->insert($mapIconsAttributes);
 
         $polyLinesAttributes = [];
 
@@ -216,7 +231,7 @@ class RiftOffsetImporter
             $polyLinesAttributes[] = $path['polyline'];
         }
 
-        Path::insert($pathsAttributes);
+        $this->pathRepository->insert($pathsAttributes);
 
         // Get only the paths that have no assigned polyline for this route
         $polyLineIndex = 0;
@@ -233,18 +248,12 @@ class RiftOffsetImporter
             $polyLineIndex++;
         }
 
-        Polyline::insert($polyLinesAttributes);
-
-        // Assign the polylines back to the brushlines/paths
-        $polyLines = Polyline::whereIn('model_id', $paths->pluck('id'))
-            ->where('model_class', Path::class)
-            ->orderBy('id')
-            ->get('id');
+        $polylineIds = $this->polylineRepository->insertAndGetIds($polyLinesAttributes, [Path::class => $paths->pluck('id')]);
 
         // Assign the polylines back to the brushlines/paths
         $polyLineIndex = 0;
         foreach ($paths as $path) {
-            $path->update(['polyline_id' => $polyLines->get($polyLineIndex)?->id]);
+            $path->update(['polyline_id' => $polylineIds->get($polyLineIndex)]);
 
             $polyLineIndex++;
         }

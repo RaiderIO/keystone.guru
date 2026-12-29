@@ -7,6 +7,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClassification;
+use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcEnemyForces;
 use App\Models\Translation\Translation;
 use App\Repositories\Database\Npc\NpcRepository;
@@ -15,6 +16,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
+use Tests\Fixtures\Traits\CreatesDungeon;
+use Tests\Fixtures\Traits\CreatesNpc;
 use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
 
@@ -22,6 +25,8 @@ use Tests\Tier\Tier;
 #[Group(Tier::FULL)]
 final class NpcRepositoryTest extends PublicTestCase
 {
+    use CreatesDungeon;
+    use CreatesNpc;
     use ProvidesDungeon;
 
     private NpcRepository $repository;
@@ -32,6 +37,35 @@ final class NpcRepositoryTest extends PublicTestCase
         parent::setUp();
 
         $this->repository = new NpcRepository();
+    }
+
+    #[Test]
+    public function getForMdtMappingExport_givenNpcOfAnotherDungeon_returnsTheDungeonsNpcsByIdWithTheirRelations(): void
+    {
+        // Arrange
+        $dungeonId = $this->createDungeon()->id;
+        $npc       = $this->createNpcInDatabase();
+        $otherNpc  = $this->createNpcInDatabase();
+
+        try {
+            NpcDungeon::query()->insert([
+                ['npc_id' => $npc->id, 'dungeon_id' => $dungeonId],
+                ['npc_id' => $otherNpc->id, 'dungeon_id' => $this->createDungeon()->id],
+            ]);
+
+            // Act
+            $result = $this->repository->getForMdtMappingExport($dungeonId);
+
+            // Assert
+            $this->assertSame([$npc->id], $result->keys()->all());
+            $this->assertSame($npc->id, $result->firstOrFail()->id);
+            $this->assertEqualsCanonicalizing(
+                ['npcEnemyForces', 'type', 'characteristics', 'spells', 'npcHealths'],
+                array_keys($result->firstOrFail()->getRelations()),
+            );
+        } finally {
+            NpcDungeon::query()->whereIn('npc_id', [$npc->id, $otherNpc->id])->delete();
+        }
     }
 
     #[Test]

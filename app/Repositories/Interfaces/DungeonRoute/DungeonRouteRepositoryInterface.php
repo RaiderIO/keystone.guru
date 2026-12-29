@@ -259,6 +259,11 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     public function handOverToUser(DungeonRoute $dungeonRoute): void;
 
     /**
+     * Writes the enemy forces by key, leaving the given model as it is, so that a retried transaction writes them again.
+     */
+    public function updateEnemyForces(DungeonRoute $dungeonRoute, int $enemyForces): void;
+
+    /**
      * The authors of the routes that a newer mapping version of their dungeon makes upgradable:
      * routes on a mapping version of that dungeon and game version below $version, edited since
      * $updatedSince, leaving out sandbox routes, demo routes and upgrade drafts.

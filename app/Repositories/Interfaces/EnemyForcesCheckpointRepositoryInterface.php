@@ -19,4 +19,12 @@ use Illuminate\Support\Collection;
  */
 interface EnemyForcesCheckpointRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * Deletes the checkpoints without model events, so their member enemies are not released: only for checkpoints
+     * that have none.
+     *
+     * @param  Collection<int, int> $enemyForcesCheckpointIds
+     * @return int                  The number of checkpoints deleted
+     */
+    public function deleteByIds(Collection $enemyForcesCheckpointIds): int;
 }

@@ -6,12 +6,12 @@ use App\Logic\MDT\Conversion;
 use App\Logic\MDT\Data\MDTDungeon;
 use App\Logic\MDT\Entity\MDTMapPOIType;
 use App\Models\Dungeon;
-use App\Models\DungeonFloorSwitchMarker;
-use App\Models\DungeonStart;
 use App\Models\Floor\Floor;
-use App\Models\MapIcon;
 use App\Models\MapIconType;
 use App\Models\Mapping\MappingVersion;
+use App\Repositories\Interfaces\DungeonFloorSwitchMarkerRepositoryInterface;
+use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
+use App\Repositories\Interfaces\MapIconRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\MDT\Logging\MDTMappingImportServiceLoggingInterface;
 use Exception;
@@ -22,8 +22,11 @@ use UnexpectedValueException;
 class MapPOIImporter
 {
     public function __construct(
-        private readonly CoordinatesServiceInterface             $coordinatesService,
-        private readonly MDTMappingImportServiceLoggingInterface $log,
+        private readonly CoordinatesServiceInterface                 $coordinatesService,
+        private readonly DungeonFloorSwitchMarkerRepositoryInterface $dungeonFloorSwitchMarkerRepository,
+        private readonly DungeonStartRepositoryInterface             $dungeonStartRepository,
+        private readonly MapIconRepositoryInterface                  $mapIconRepository,
+        private readonly MDTMappingImportServiceLoggingInterface     $log,
     ) {
     }
 
@@ -79,7 +82,7 @@ class MapPOIImporter
                             continue;
                         }
 
-                        $dungeonStart = DungeonStart::create(array_merge([
+                        $dungeonStart = $this->dungeonStartRepository->create(array_merge([
                             'mapping_version_id' => $newMappingVersion->id,
                         ], $latLng->toArrayWithFloor()));
                         $newMappingVersionHasDungeonStart = true;
@@ -108,7 +111,7 @@ class MapPOIImporter
                                 }
                             }
 
-                            $mapIcon = MapIcon::create(array_merge(array_filter([
+                            $mapIcon = $this->mapIconRepository->create(array_merge(array_filter([
                                 'mapping_version_id' => $newMappingVersion->id,
                                 'map_icon_type_id'   => $mapIconTypeId,
                                 'comment'            => $translationKey,
@@ -145,7 +148,7 @@ class MapPOIImporter
                             ], $floor);
                             $latLng = $this->coordinatesService->convertFacadeMapLocationToMapLocation($newMappingVersion, $latLng);
 
-                            $dungeonFloorSwitchMarker = DungeonFloorSwitchMarker::create(array_merge([
+                            $dungeonFloorSwitchMarker = $this->dungeonFloorSwitchMarkerRepository->create(array_merge([
                                 'mapping_version_id' => $newMappingVersion->id,
                                 'floor_id'           => $floor->id,
                                 'target_floor_id'    => $this->findFloorByMdtSubLevel($dungeon, $newMappingVersion, $mdtMapPOI->getTarget() ?? throw new InvalidArgumentException('Floor switch marker has no target'))->id,
@@ -213,9 +216,7 @@ class MapPOIImporter
      */
     private function deleteClonedGenericItemMapIcons(MappingVersion $newMappingVersion, array $genericItemMapIconTypeIds): void
     {
-        $deletedCount = $newMappingVersion->mapIcons()
-            ->whereIn('map_icon_type_id', $genericItemMapIconTypeIds)
-            ->delete();
+        $deletedCount = $this->mapIconRepository->deleteByTypes($newMappingVersion, $genericItemMapIconTypeIds);
 
         if ($deletedCount > 0) {
             $this->log->importMapPOIsDeletedClonedGenericItemMapIcons(deletedCount: $deletedCount);

@@ -34,6 +34,18 @@ interface EnemyRepositoryInterface extends BaseRepositoryInterface
     public function updateNpcId(int $oldNpcId, int $newNpcId): int;
 
     /**
+     * Attach every enemy of the pack to the patrol.
+     *
+     * @return int The number of enemies updated
+     */
+    public function updateEnemyPatrolIdByEnemyPackId(int $enemyPackId, int $enemyPatrolId): int;
+
+    /**
+     * The first enemy of the NPC on the floor in the mapping version.
+     */
+    public function findByNpcIdOnFloorOrFail(MappingVersion $mappingVersion, int $npcId, int $floorId): Enemy;
+
+    /**
      * Whether any enemy of the mapping version only exists on a specific dungeon difficulty (e.g. 25-man).
      */
     public function hasDungeonDifficultyEnemies(MappingVersion $mappingVersion): bool;

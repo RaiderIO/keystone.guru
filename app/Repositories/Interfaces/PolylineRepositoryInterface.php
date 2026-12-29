@@ -19,4 +19,13 @@ use Illuminate\Support\Collection;
  */
 interface PolylineRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * Inserts the polylines, then reads back the ids of every polyline of the given owners in the order they were
+     * inserted. The owners must not have had any polylines before, or theirs come back as well.
+     *
+     * @param  array<int, array<string, mixed>>          $attributes
+     * @param  array<class-string, Collection<int, int>> $modelIdsByModelClass The owners' ids, by their model class
+     * @return Collection<int, int>
+     */
+    public function insertAndGetIds(array $attributes, array $modelIdsByModelClass): Collection;
 }

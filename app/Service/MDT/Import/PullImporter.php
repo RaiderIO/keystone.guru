@@ -9,10 +9,13 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\KillZone\KillZone;
-use App\Models\KillZone\KillZoneEnemy;
-use App\Models\KillZone\KillZoneSpell;
 use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Npc\NpcEnemyForces;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
+use App\Repositories\Interfaces\KillZone\KillZoneEnemyRepositoryInterface;
+use App\Repositories\Interfaces\KillZone\KillZoneRepositoryInterface;
+use App\Repositories\Interfaces\KillZone\KillZoneSpellRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcEnemyForcesRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\MDT\Import\Traits\AppliesMdtCloneIndexHack;
@@ -31,6 +34,11 @@ class PullImporter
     public function __construct(
         private readonly CacheServiceInterface                  $cacheService,
         private readonly CoordinatesServiceInterface            $coordinatesService,
+        private readonly DungeonRouteRepositoryInterface        $dungeonRouteRepository,
+        private readonly KillZoneRepositoryInterface            $killZoneRepository,
+        private readonly KillZoneEnemyRepositoryInterface       $killZoneEnemyRepository,
+        private readonly KillZoneSpellRepositoryInterface       $killZoneSpellRepository,
+        private readonly NpcEnemyForcesRepositoryInterface      $npcEnemyForcesRepository,
         private readonly MDTImportStringServiceLoggingInterface $log,
     ) {
     }
@@ -62,7 +70,7 @@ class PullImporter
 
         // Group so that we pre-process the list once and fetch a grouped list later to greatly improve performance
         $enemiesByNpcId      = $enemies->groupBy('npc_id');
-        $enemyForcesByNpcIds = NpcEnemyForces::where('mapping_version_id', $importStringPulls->getMappingVersion()->id)->get()->keyBy('npc_id');
+        $enemyForcesByNpcIds = $this->npcEnemyForcesRepository->getByMappingVersionKeyedByNpcId($importStringPulls->getMappingVersion());
 
         // Fetch all enemies of this dungeon
         $mdtEnemies = new MDTDungeon($this->cacheService, $this->coordinatesService, $importStringPulls->getDungeon())
@@ -311,11 +319,11 @@ class PullImporter
     {
         $enemyForces = $importStringPulls->getEnemyForces();
 
-        // Written through the query builder rather than $dungeonRoute->update(): Eloquent's dirty
+        // Written through the repository rather than $dungeonRoute->update(): Eloquent's dirty
         // tracking survives a transaction rollback, so on a retry the in-memory attribute already
         // holds the target value, the model counts as clean, and update() would issue no SQL at
         // all - silently losing this write while the rest of the body re-ran fine (#4250).
-        DungeonRoute::query()->whereKey($dungeonRoute->id)->update(['enemy_forces' => $enemyForces]);
+        $this->dungeonRouteRepository->updateEnemyForces($dungeonRoute, $enemyForces);
         $dungeonRoute->enemy_forces = $enemyForces;
 
         $killZones       = [];
@@ -332,7 +340,7 @@ class PullImporter
             $killZoneSpells[$killZoneAttributes['index']]  = $killZoneAttributes['spells'];
         }
 
-        KillZone::insert($killZones);
+        $this->killZoneRepository->insert($killZones);
         $dungeonRoute->load(['killZones']);
 
         // For each of the saved killzones, assign the enemies
@@ -345,7 +353,7 @@ class PullImporter
             }
         }
 
-        KillZoneEnemy::insert($flatKillZoneEnemies);
+        $this->killZoneEnemyRepository->insert($flatKillZoneEnemies);
 
         // For each of the saved spells, assign the enemies
         $flatKillZoneSpells = [];
@@ -356,6 +364,6 @@ class PullImporter
             }
         }
 
-        KillZoneSpell::insert($flatKillZoneSpells);
+        $this->killZoneSpellRepository->insert($flatKillZoneSpells);
     }
 }

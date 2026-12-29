@@ -19,4 +19,8 @@ use Illuminate\Support\Collection;
  */
 interface NpcHealthRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * The NPC's health in the game version, created with the placeholder health when it has none yet.
+     */
+    public function firstOrCreatePlaceholder(int $npcId, int $gameVersionId): NpcHealth;
 }

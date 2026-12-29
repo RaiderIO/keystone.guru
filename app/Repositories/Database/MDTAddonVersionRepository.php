@@ -31,4 +31,9 @@ class MDTAddonVersionRepository extends DatabaseRepository implements MDTAddonVe
 
         return $mdtAddonVersion?->addon_version;
     }
+
+    public function upsertReleaseDates(array $rows): void
+    {
+        MDTAddonVersion::query()->upsert($rows, ['addon_version'], ['released_at']);
+    }
 }

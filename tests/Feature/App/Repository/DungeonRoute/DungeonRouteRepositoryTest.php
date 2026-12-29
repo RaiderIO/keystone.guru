@@ -57,6 +57,31 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
+    public function updateEnemyForces_givenModelThatHoldsTheValueAlready_writesOnlyThatRoute(): void
+    {
+        $dungeonRoute = $otherDungeonRoute = null;
+
+        try {
+            // Arrange - an update() on this model would find nothing changed, and write nothing
+            $dungeonRoute               = DungeonRoute::factory()->create(['enemy_forces' => 50]);
+            $otherDungeonRoute          = DungeonRoute::factory()->create(['enemy_forces' => 50]);
+            $dungeonRoute->enemy_forces = 100;
+            $dungeonRoute->syncOriginal();
+
+            // Act
+            $this->repository->updateEnemyForces($dungeonRoute, 100);
+
+            // Assert
+            $this->assertSame(100, DungeonRoute::query()->findOrFail($dungeonRoute->id)->enemy_forces);
+            $this->assertSame(50, DungeonRoute::query()->findOrFail($otherDungeonRoute->id)->enemy_forces);
+        } finally {
+            $dungeonRoute?->delete();
+            $otherDungeonRoute?->delete();
+        }
+    }
+
+    #[Test]
     public function findCombatLogRouteByPublicKey_givenNullKey_returnsNull(): void
     {
         // Act

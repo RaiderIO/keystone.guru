@@ -252,6 +252,19 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
     }
 
     /**
+     * @param  array<int, int>        $spellIds
+     * @return Collection<int, Spell>
+     */
+    public function getNamesOfSelectableOrInIds(array $spellIds): Collection
+    {
+        return Spell::query()
+            ->where('selectable', true)
+            ->orWhereIn('id', $spellIds)
+            ->orderBy('id')
+            ->get(['id', 'name']);
+    }
+
+    /**
      * @param  array<int, int>      $spellIds
      * @return Collection<int, int>
      */

@@ -8,6 +8,7 @@ use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\EnemyForcesCheckpoint;
 use App\Models\Mapping\MappingVersion;
+use App\Repositories\Interfaces\EnemyForcesCheckpointRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\MDT\Logging\MDTMappingImportServiceLoggingInterface;
 use Exception;
@@ -27,8 +28,9 @@ class EnemyImporter
     ];
 
     public function __construct(
-        private readonly CoordinatesServiceInterface             $coordinatesService,
-        private readonly MDTMappingImportServiceLoggingInterface $log,
+        private readonly CoordinatesServiceInterface              $coordinatesService,
+        private readonly EnemyForcesCheckpointRepositoryInterface $enemyForcesCheckpointRepository,
+        private readonly MDTMappingImportServiceLoggingInterface  $log,
     ) {
     }
 
@@ -259,8 +261,6 @@ class EnemyImporter
         // A bulk query builder delete rather than looping model deletes: it skips per-model events, including
         // the EnemyForcesCheckpoint `deleted` hook - which only releases member enemies, and these checkpoints
         // have none by definition, so skipping it here is fine.
-        EnemyForcesCheckpoint::query()
-            ->whereIn('id', $enemyForcesCheckpointsToPrune->pluck('id'))
-            ->delete();
+        $this->enemyForcesCheckpointRepository->deleteByIds($enemyForcesCheckpointsToPrune->pluck('id'));
     }
 }

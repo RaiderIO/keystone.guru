@@ -11,7 +11,18 @@ use App\Models\Enemy;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
-use App\Models\Npc\NpcDungeon;
+use App\Repositories\Interfaces\DungeonFloorSwitchMarkerRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRepositoryInterface;
+use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
+use App\Repositories\Interfaces\EnemyForcesCheckpointRepositoryInterface;
+use App\Repositories\Interfaces\EnemyPackRepositoryInterface;
+use App\Repositories\Interfaces\EnemyPatrolRepositoryInterface;
+use App\Repositories\Interfaces\EnemyRepositoryInterface;
+use App\Repositories\Interfaces\MapIconRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcDungeonRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcEnemyForcesRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcHealthRepositoryInterface;
+use App\Repositories\Interfaces\PolylineRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\Mapping\MappingServiceInterface;
@@ -52,15 +63,27 @@ class MDTMappingImportService implements MDTMappingImportServiceInterface
         private readonly CacheServiceInterface                   $cacheService,
         private readonly CoordinatesServiceInterface             $coordinatesService,
         private readonly MDTAddonVersionServiceInterface         $mdtAddonVersionService,
+        private readonly DungeonRepositoryInterface              $dungeonRepository,
+        private readonly NpcDungeonRepositoryInterface           $npcDungeonRepository,
+        DungeonFloorSwitchMarkerRepositoryInterface              $dungeonFloorSwitchMarkerRepository,
+        DungeonStartRepositoryInterface                          $dungeonStartRepository,
+        EnemyRepositoryInterface                                 $enemyRepository,
+        EnemyForcesCheckpointRepositoryInterface                 $enemyForcesCheckpointRepository,
+        EnemyPackRepositoryInterface                             $enemyPackRepository,
+        EnemyPatrolRepositoryInterface                           $enemyPatrolRepository,
+        MapIconRepositoryInterface                               $mapIconRepository,
+        PolylineRepositoryInterface                              $polylineRepository,
+        NpcEnemyForcesRepositoryInterface                        $npcEnemyForcesRepository,
+        NpcHealthRepositoryInterface                             $npcHealthRepository,
         private readonly MDTMappingImportServiceLoggingInterface $log,
     ) {
         // Built here rather than injected: every importer must log through this exact Logging instance so its
         // lines carry importMappingVersionFromMDT()'s start/end context and depth.
-        $this->npcImporter         = new NpcImporter($this->log);
-        $this->enemyImporter       = new EnemyImporter($this->coordinatesService, $this->log);
-        $this->enemyPackImporter   = new EnemyPackImporter($this->log);
-        $this->enemyPatrolImporter = new EnemyPatrolImporter($this->coordinatesService, $this->log);
-        $this->mapPOIImporter      = new MapPOIImporter($this->coordinatesService, $this->log);
+        $this->npcImporter         = new NpcImporter($this->npcDungeonRepository, $npcEnemyForcesRepository, $npcHealthRepository, $this->log);
+        $this->enemyImporter       = new EnemyImporter($this->coordinatesService, $enemyForcesCheckpointRepository, $this->log);
+        $this->enemyPackImporter   = new EnemyPackImporter($enemyPackRepository, $polylineRepository, $this->log);
+        $this->enemyPatrolImporter = new EnemyPatrolImporter($this->coordinatesService, $enemyRepository, $enemyPatrolRepository, $polylineRepository, $this->log);
+        $this->mapPOIImporter      = new MapPOIImporter($this->coordinatesService, $dungeonFloorSwitchMarkerRepository, $dungeonStartRepository, $mapIconRepository, $this->log);
     }
 
     /**
@@ -404,20 +427,13 @@ class MDTMappingImportService implements MDTMappingImportServiceInterface
      */
     private function findDungeonKeyOwningNpcs(Dungeon $dungeon, array $npcIds): ?string
     {
-        /** @var NpcDungeon|null $topNpcDungeon */
-        $topNpcDungeon = NpcDungeon::query()
-            ->selectRaw('dungeon_id, COUNT(*) AS npc_count')
-            ->whereIn('npc_id', $npcIds)
-            ->whereNot('dungeon_id', $dungeon->id)
-            ->groupBy('dungeon_id')
-            ->orderByDesc('npc_count')
-            ->first();
+        $topNpcDungeon = $this->npcDungeonRepository->findOtherDungeonWithMostNpcs($dungeon, $npcIds);
 
         if ($topNpcDungeon === null || $topNpcDungeon->npc_count < count($npcIds) / 2) {
             return null;
         }
 
-        return Dungeon::find($topNpcDungeon->dungeon_id)?->key;
+        return $this->dungeonRepository->find($topNpcDungeon->dungeon_id)?->key;
     }
 
     /**

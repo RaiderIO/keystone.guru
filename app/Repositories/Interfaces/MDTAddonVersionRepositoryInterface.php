@@ -31,4 +31,11 @@ interface MDTAddonVersionRepositoryInterface extends BaseRepositoryInterface
      * version that was live at that moment. Null when the date predates every known release.
      */
     public function findLatestAddonVersionAtDate(CarbonInterface $date): ?int;
+
+    /**
+     * Adds the addon versions, and overwrites the release date of those that exist already.
+     *
+     * @param array<int, array{addon_version: int, released_at: string}> $rows
+     */
+    public function upsertReleaseDates(array $rows): void;
 }

@@ -8,7 +8,8 @@ use App\Models\Enemy;
 use App\Models\EnemyPack;
 use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
-use App\Models\Polyline;
+use App\Repositories\Interfaces\EnemyPackRepositoryInterface;
+use App\Repositories\Interfaces\PolylineRepositoryInterface;
 use App\Service\MDT\Import\Traits\FindsSavedEnemyFromCloneEnemy;
 use App\Service\MDT\Logging\MDTMappingImportServiceLoggingInterface;
 use Exception;
@@ -20,6 +21,8 @@ class EnemyPackImporter
     use FindsSavedEnemyFromCloneEnemy;
 
     public function __construct(
+        private readonly EnemyPackRepositoryInterface            $enemyPackRepository,
+        private readonly PolylineRepositoryInterface             $polylineRepository,
         private readonly MDTMappingImportServiceLoggingInterface $log,
     ) {
     }
@@ -78,7 +81,7 @@ class EnemyPackImporter
                 /** @var Enemy $firstEnemy */
                 $firstEnemy = ($boundingBoxEnemies->first() ?? $mdtEnemiesWithGroupsByEnemyPack->first());
 
-                $enemyPack = EnemyPack::create([
+                $enemyPack = $this->enemyPackRepository->create([
                     'mapping_version_id' => $newMappingVersion->id,
                     'floor_id'           => $firstEnemy->floor_id,
                     'group'              => $groupIndex,
@@ -86,7 +89,7 @@ class EnemyPackImporter
                     'faction'            => MapObjectFaction::Any,
                     'label'              => sprintf('Imported from MDT - group %d', $groupIndex),
                 ]);
-                $enemyPackPolyline = Polyline::create([
+                $enemyPackPolyline = $this->polylineRepository->create([
                     'model_id'    => $enemyPack->id,
                     'model_class' => EnemyPack::class,
                     'color'       => EnemyPack::DEFAULT_COLOR,
