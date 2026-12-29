@@ -22,7 +22,7 @@ const SPELL_CATEGORIES = ['groupcd', 'external', 'defensive', 'cc', 'interrupt',
 export function getMapTextIconSections(): MapTextIconSection[] {
     let mapContext = getState().getMapContext();
     let classes = mapContext.getStaticCharacterClasses();
-    let classNames = new Map(classes.map((characterClass) => [characterClass.key, lang.get(characterClass.name)]));
+    let classNames = new Map<string, string>(classes.map((characterClass) => [characterClass.key, lang.get(characterClass.name)]));
     let mapTextSpells = mapContext.getStaticMapTextSpells();
     let mapTextSpellIds = new Set(mapTextSpells.map(({id}) => id));
 
