@@ -105,7 +105,7 @@ final class DiscoverServiceRouteListTest extends PublicTestCase
         $second       = $this->createRoute($season, $dungeon, popularity: 10);
         $first        = $this->createRoute($season, $dungeon, popularity: 20);
         $other        = $this->createRoute($season, $otherDungeon);
-        $newService    = static fn(): DiscoverServiceInterface => app(DiscoverServiceInterface::class)->withSeason($season)->withGameVersion(GameVersion::getDefaultGameVersion());
+        $newService   = static fn(): DiscoverServiceInterface => app(DiscoverServiceInterface::class)->withSeason($season)->withGameVersion(GameVersion::getDefaultGameVersion());
 
         // Act
         $onePerDungeon = $newService()->popularGroupedByDungeon(1);
