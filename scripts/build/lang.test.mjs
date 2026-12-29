@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import Lang from 'lang.js';
 import {describe, expect, it, vi} from 'vitest';
-import {buildLangBundles, mergeTranslationsWithFallback, parseBuildLocales, parsePhpTranslationFile, shouldBuildLocale} from './lang.mjs';
+import {buildLangBundles, LANG_GROUPS, LANG_NAME_GROUPS, mergeTranslationsWithFallback, parseBuildLocales, parsePhpTranslationFile, shouldBuildLocale} from './lang.mjs';
 
 /**
  * Runs `callback` with the given environment variables set (or unset, for `undefined`), restoring them afterwards.
@@ -302,14 +302,91 @@ describe('buildLangBundles', () => {
             'uk_UA',
             'uk_UA',
             {
-                js:    "<?php\n\nreturn ['edit_label' => 'Редагувати', 'uk_only_label' => 'Лише тут'];\n",
-                extra: "<?php\n\nreturn ['note' => 'Нотатка'];\n",
+                js:         "<?php\n\nreturn ['edit_label' => 'Редагувати', 'uk_only_label' => 'Лише тут'];\n",
+                datatables: "<?php\n\nreturn ['note' => 'Нотатка'];\n",
             },
             {js: "<?php\n\nreturn ['edit_label' => 'Edit'];\n"},
         );
 
         expect(lang.get('js.uk_only_label')).toBe('Лише тут');
-        expect(lang.get('extra.note')).toBe('Нотатка');
+        expect(lang.get('datatables.note')).toBe('Нотатка');
+    });
+});
+
+describe('buildLangBundles group selection', () => {
+    const rootDir = path.join(import.meta.dirname, '..', '..');
+
+    /**
+     * @param {string[]} groups Groups that lang/en_US holds, each with one `label` key.
+     * @returns {{main: Object, names: Object, lang: Lang}} The messages after only the main bundle ran, after the names
+     * bundle ran on top of it, and the Lang instance they filled.
+     */
+    function buildAndRunBothBundles(groups) {
+        const buildDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ksg-lang-'));
+
+        try {
+            fs.mkdirSync(path.join(buildDir, 'lang', 'en_US'), {recursive: true});
+            for (const group of groups) {
+                fs.writeFileSync(path.join(buildDir, 'lang', 'en_US', `${group}.php`), `<?php\n\nreturn ['label' => '${group} text'];\n`);
+            }
+
+            withEnv({APP_ENV: 'testing'}, () => buildLangBundles(buildDir, 'v1', true));
+
+            const window = {Lang, lang: new Lang({messages: {}, locale: 'en_US'})};
+            const run    = name => new Function('window', fs.readFileSync(path.join(buildDir, 'public', 'js', name), 'utf8'))(window);
+
+            run('lang-en_US-v1.js');
+            const main = {...window.lang.messages};
+            run('lang-names-en_US-v1.js');
+
+            return {main, names: {...window.lang.messages}, lang: window.lang};
+        } finally {
+            fs.rmSync(buildDir, {recursive: true, force: true});
+        }
+    }
+
+    it('buildLangBundles_givenGroupsOnAndOffTheAllowList_shipsOnlyTheListedOnes', () => {
+        // Act
+        const {main, names} = buildAndRunBothBundles(['js', 'npcs', 'spells', 'validation', 'view_admin']);
+
+        // Assert
+        expect(Object.keys(main)).toEqual(['en_US.js']);
+        expect(Object.keys(names)).toEqual(['en_US.js', 'en_US.npcs', 'en_US.spells']);
+    });
+
+    it('buildLangBundles_givenNamesBundleAfterTheMainOne_resolvesTheGroupsOfBoth', () => {
+        // Act
+        const {lang} = buildAndRunBothBundles(['js', 'npcs']);
+
+        // Assert
+        expect(lang.get('js.label')).toBe('js text');
+        expect(lang.get('npcs.label')).toBe('npcs text');
+    });
+
+    it('langGroups_givenEveryListedGroup_hasAnEnUsFile', () => {
+        const missing = [...LANG_GROUPS, ...LANG_NAME_GROUPS]
+            .filter(group => !fs.existsSync(path.join(rootDir, 'lang', 'en_US', `${group}.php`)));
+
+        expect(missing).toEqual([]);
+    });
+
+    it('langGroups_givenLiteralLookupsInTheSource_listEveryGroupTheyUse', () => {
+        // Arrange: lang.get('<group>.…'), lang.has(`<group>.…`) and lang.messages[`${lang.locale}.<group>`]
+        const lookup = /\blang\.(?:(?:get|has|choice)(?:<[^>()]*>)?\(\s*['"`]([a-z_]+)\.|messages\[`\$\{[^}]+\}\.([a-z_]+)`)/g;
+        const files  = ['resources/assets/js', 'resources/views'].flatMap(dir => fs.readdirSync(path.join(rootDir, dir), {recursive: true})
+            .filter(file => /\.(js|ts|blade\.php)$/.test(file) && !/\.test\.(js|ts)$/.test(file))
+            .map(file => path.join(dir, file)));
+
+        // Act
+        const usages = files.flatMap(file => [...fs.readFileSync(path.join(rootDir, file), 'utf8').matchAll(lookup)]
+            .map(match => ({file, group: match[1] ?? match[2]})));
+        const unlisted = usages
+            .filter(({group}) => !LANG_GROUPS.includes(group) && !LANG_NAME_GROUPS.includes(group))
+            .map(({file, group}) => `${group} (${file})`);
+
+        // Assert
+        expect([...new Set(usages.map(({group}) => group))]).toEqual(expect.arrayContaining(['js', 'datatables', 'leafletdraw', 'enemies', 'dungeons']));
+        expect(unlisted).toEqual([]);
     });
 });
 

@@ -248,6 +248,8 @@ $getFloorSwitchFloors = static fn() => $floorSwitchFloors ?? ($isAdmin ? $dungeo
     'walkGraphLayerStyle' => $walkGraphLayerStyle,
 ], $adminOptions)])
 
+@section('lang-names', true)
+
 @section('scripts')
     {{-- Make sure we don't override the scripts of the page this thing is included in --}}
     @parent
