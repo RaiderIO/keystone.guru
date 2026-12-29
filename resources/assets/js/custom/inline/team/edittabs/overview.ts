@@ -1,12 +1,12 @@
 import {ThumbnailRefresh} from '../../dungeonroute/discover/thumbnailrefresh.ts';
 import {InlineCode} from '../../inlinecode.ts';
 import {defaultAjaxErrorFn, guardedAjaxClick, refreshTooltips, showErrorNotification, showSuccessNotification} from '../../layouts/app.ts';
-import type {AgreedRouteContext} from './agreedroutechanges.ts';
-import {AgreedRouteDialog, type AgreedRouteDialogCallbacks} from './agreedroutedialog.ts';
+import type {AssignedRouteContext} from './assignedroutechanges.ts';
+import {AssignedRouteDialog, type AssignedRouteDialogCallbacks} from './assignedroutedialog.ts';
 
 export interface TeamEditTabsOverviewOptions {
     overviewUrl: string;
-    agreedRouteUrl: string;
+    assignedRouteUrl: string;
     tabSelector: string;
     rootSelector: string;
     statusSelector: string;
@@ -17,12 +17,12 @@ export interface TeamEditTabsOverviewOptions {
     answerHeadingSelector: string;
     addRoutesSelector: string;
     headerAddRoutesSelector: string;
-    agreeSelector: string;
+    assignSelector: string;
     continueSelector: string;
     dialogSelector: string;
 }
 
-type AgreedRouteLoss = {
+type AssignedRouteLoss = {
     original_enemy_count: number;
     enemy_count: number;
     original_enemy_forces_percentage: number;
@@ -36,19 +36,19 @@ type AgreedRouteLoss = {
  */
 export class TeamEditTabsOverview extends InlineCode {
     declare options: TeamEditTabsOverviewOptions;
-    declare _dialog: AgreedRouteDialog;
+    declare _dialog: AssignedRouteDialog;
     declare _thumbnailRefresh: ThumbnailRefresh;
     declare _request: JQuery.jqXHR | null;
     declare _shownSearch: string;
-    declare _dialogCallbacks: AgreedRouteDialogCallbacks;
+    declare _dialogCallbacks: AssignedRouteDialogCallbacks;
     declare _continuedIds: Set<string>;
 
     constructor(id: string, bladePath: string, options: TeamEditTabsOverviewOptions) {
         super(id, bladePath, options);
 
-        this._dialog = new AgreedRouteDialog({
+        this._dialog = new AssignedRouteDialog({
             dialogSelector: options.dialogSelector,
-            agreedRouteUrl: options.agreedRouteUrl,
+            assignedRouteUrl: options.assignedRouteUrl,
             onChanged: () => this._dialogCallbacks.onChanged(),
             onHidden: () => this._dialogCallbacks.onHidden(),
         });
@@ -69,8 +69,8 @@ export class TeamEditTabsOverview extends InlineCode {
             .on('click', this.options.addRoutesSelector, () => {
                 $(this.options.headerAddRoutesSelector).trigger('click');
             })
-            .on('click', this.options.agreeSelector, clickEvent => this._openDialog(clickEvent.currentTarget as HTMLElement))
-            .on('click', this.options.continueSelector, clickEvent => this.continueAgreedRoute(clickEvent.currentTarget as HTMLElement, () => this.reload()));
+            .on('click', this.options.assignSelector, clickEvent => this._openDialog(clickEvent.currentTarget as HTMLElement))
+            .on('click', this.options.continueSelector, clickEvent => this.continueAssignedRoute(clickEvent.currentTarget as HTMLElement, () => this.reload()));
 
         window.addEventListener('popstate', () => this._onPopState());
         // Routes can have been added, removed or published on the other tabs, the run sheet can have put another lineup in
@@ -238,7 +238,7 @@ export class TeamEditTabsOverview extends InlineCode {
     }
 
     /**
-     * The new content may lack the element, such as the button of an agreed route that does not exist any more.
+     * The new content may lack the element, such as the button of an assigned route that does not exist any more.
      * @private
      */
     _focus(id: string) {
@@ -305,34 +305,34 @@ export class TeamEditTabsOverview extends InlineCode {
     _openDialog(button: HTMLElement) {
         let context = $(this.options.rootSelector).find(this.options.contentSelector).attr('data-context');
 
-        this.openAgreedRouteDialog(button, context!, {
+        this.openAssignedRouteDialog(button, context!, {
             onChanged: () => this.reload(),
             onHidden: () => this._focus(button.id),
         });
     }
 
     /**
-     * Brings an agreed route from an earlier season into this one, for the buttons of
+     * Brings an assigned route from an earlier season into this one, for the buttons of
      * team/overview/continuation.blade.php on any tab.
      * @param onChanged Called when what the page shows is out of date
      */
-    continueAgreedRoute(button: HTMLElement, onChanged: () => void) {
-        let agreedRouteId = button.dataset.agreedRouteId!;
-        if (this._continuedIds.has(agreedRouteId)) {
+    continueAssignedRoute(button: HTMLElement, onChanged: () => void) {
+        let assignedRouteId = button.dataset.assignedRouteId!;
+        if (this._continuedIds.has(assignedRouteId)) {
             return;
         }
-        this._continuedIds.add(agreedRouteId);
+        this._continuedIds.add(assignedRouteId);
 
-        // The answer, the list below it and the run sheet each have a button for the same agreed route
-        guardedAjaxClick($(`${this.options.continueSelector}[data-agreed-route-id="${agreedRouteId}"]`), {
+        // The answer, the list below it and the run sheet each have a button for the same assigned route
+        guardedAjaxClick($(`${this.options.continueSelector}[data-assigned-route-id="${assignedRouteId}"]`), {
             type: 'POST',
-            url: `${this.options.agreedRouteUrl}/${agreedRouteId}/continue`,
+            url: `${this.options.assignedRouteUrl}/${assignedRouteId}/continue`,
             dataType: 'json',
-            success: ({data}: {data: {loss: AgreedRouteLoss | null}}) => this._showContinued(data.loss),
+            success: ({data}: {data: {loss: AssignedRouteLoss | null}}) => this._showContinued(data.loss),
             error: (xhr: JQuery.jqXHR, textStatus: string, errorThrown: string) => {
-                this._continuedIds.delete(agreedRouteId);
+                this._continuedIds.delete(assignedRouteId);
                 if (xhr.status === 404) {
-                    showErrorNotification(lang.get('js.team_agree_gone'));
+                    showErrorNotification(lang.get('js.team_assign_gone'));
                 } else if (typeof xhr.responseJSON?.edit_url === 'string') {
                     // The copy is there but cannot be published yet. Stays until it is closed: there is something to do
                     showErrorNotification(
@@ -356,21 +356,21 @@ export class TeamEditTabsOverview extends InlineCode {
      * @param loss What the copy does less than the route it was made from
      * @private
      */
-    _showContinued(loss: AgreedRouteLoss | null) {
+    _showContinued(loss: AssignedRouteLoss | null) {
         if (loss === null) {
-            showSuccessNotification(lang.get('js.team_agree_continued'));
+            showSuccessNotification(lang.get('js.team_assign_continued'));
 
             return;
         }
 
-        let lossText = lang.get('js.team_agree_continued_with_loss', {
+        let lossText = lang.get('js.team_assign_continued_with_loss', {
             enemies: loss.enemy_count,
             originalEnemies: loss.original_enemy_count,
             forces: loss.enemy_forces_percentage,
             originalForces: loss.original_enemy_forces_percentage,
         });
         // Stays until it is closed: there is something to do
-        showSuccessNotification(`${lang.get('js.team_agree_continued')} ${lossText} ${this._getCopyLink(loss.edit_url)}`, {timeout: false});
+        showSuccessNotification(`${lang.get('js.team_assign_continued')} ${lossText} ${this._getCopyLink(loss.edit_url)}`, {timeout: false});
     }
 
     /**
@@ -378,22 +378,22 @@ export class TeamEditTabsOverview extends InlineCode {
      */
     _getCopyLink(url: string): string {
         // The colour of a link is hard to read on a notification
-        return $('<a class="text-reset text-decoration-underline">').attr('href', url).text(lang.get('js.team_agree_open_copy')).prop('outerHTML');
+        return $('<a class="text-reset text-decoration-underline">').attr('href', url).text(lang.get('js.team_assign_open_copy')).prop('outerHTML');
     }
 
     /**
      * The page has one dialog, for the buttons of team/overview/rowfooter.blade.php on any tab.
      * @param context As JSON, of the dungeon the button's route is for
      */
-    openAgreedRouteDialog(button: HTMLElement, context: string, callbacks: AgreedRouteDialogCallbacks) {
-        let agreedRouteId = button.dataset.agreedRouteId;
+    openAssignedRouteDialog(button: HTMLElement, context: string, callbacks: AssignedRouteDialogCallbacks) {
+        let assignedRouteId = button.dataset.assignedRouteId;
 
         this._dialogCallbacks = callbacks;
         this._dialog.open({
             publicKey: button.dataset.publicKey!,
             title: button.dataset.title!,
             levels: {min: parseInt(button.dataset.levelMin!), max: parseInt(button.dataset.levelMax!)},
-            agreedRouteId: agreedRouteId === undefined ? null : parseInt(agreedRouteId),
-        }, (JSON.parse(context) as AgreedRouteContext));
+            assignedRouteId: assignedRouteId === undefined ? null : parseInt(assignedRouteId),
+        }, (JSON.parse(context) as AssignedRouteContext));
     }
 }

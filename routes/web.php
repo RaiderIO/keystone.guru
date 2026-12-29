@@ -69,7 +69,7 @@ use App\Http\Controllers\Ajax\AjaxProfileController;
 use App\Http\Controllers\Ajax\AjaxSiteController;
 use App\Http\Controllers\Ajax\AjaxSpellController;
 use App\Http\Controllers\Ajax\AjaxTagController;
-use App\Http\Controllers\Ajax\AjaxTeamAgreedRouteController;
+use App\Http\Controllers\Ajax\AjaxTeamAssignedRouteController;
 use App\Http\Controllers\Ajax\AjaxTeamController;
 use App\Http\Controllers\Ajax\AjaxTeamLineupController;
 use App\Http\Controllers\Ajax\AjaxTeamOverviewController;
@@ -988,17 +988,17 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                 Route::delete('/member/{user}/adfree', [AjaxTeamController::class, 'removeAdFreeGiveaway']);
                 Route::get('/overview', [AjaxTeamOverviewController::class, 'view'])->name('ajax.team.overview');
                 Route::get('/runsheet', [AjaxTeamRunSheetController::class, 'view'])->name('ajax.team.runsheet');
-                // Lineups and the routes the team agreed on
+                // Lineups and the routes the team assigned
                 Route::get('/lineup', [AjaxTeamLineupController::class, 'index'])->name('ajax.team.lineup.list');
                 Route::put('/lineup/order', [AjaxTeamLineupController::class, 'reorder'])->name('ajax.team.lineup.reorder');
                 Route::post('/lineup', [AjaxTeamLineupController::class, 'store'])->name('ajax.team.lineup.create');
                 Route::put('/lineup/{lineup}', [AjaxTeamLineupController::class, 'update'])->scopeBindings()->name('ajax.team.lineup.update');
                 Route::delete('/lineup/{lineup}', [AjaxTeamLineupController::class, 'delete'])->scopeBindings()->name('ajax.team.lineup.delete');
-                Route::get('/agreedroute', [AjaxTeamAgreedRouteController::class, 'lookup'])->name('ajax.team.agreedroute.lookup');
-                Route::post('/agreedroute', [AjaxTeamAgreedRouteController::class, 'store'])->name('ajax.team.agreedroute.create');
-                Route::put('/agreedroute/{agreedRoute}', [AjaxTeamAgreedRouteController::class, 'update'])->scopeBindings()->name('ajax.team.agreedroute.update');
-                Route::post('/agreedroute/{agreedRoute}/continue', [AjaxTeamAgreedRouteController::class, 'continueInCurrentSeason'])->scopeBindings()->name('ajax.team.agreedroute.continue');
-                Route::delete('/agreedroute/{agreedRoute}', [AjaxTeamAgreedRouteController::class, 'delete'])->scopeBindings()->name('ajax.team.agreedroute.delete');
+                Route::get('/assignedroute', [AjaxTeamAssignedRouteController::class, 'lookup'])->name('ajax.team.assignedroute.lookup');
+                Route::post('/assignedroute', [AjaxTeamAssignedRouteController::class, 'store'])->name('ajax.team.assignedroute.create');
+                Route::put('/assignedroute/{assignedRoute}', [AjaxTeamAssignedRouteController::class, 'update'])->scopeBindings()->name('ajax.team.assignedroute.update');
+                Route::post('/assignedroute/{assignedRoute}/continue', [AjaxTeamAssignedRouteController::class, 'continueInCurrentSeason'])->scopeBindings()->name('ajax.team.assignedroute.continue');
+                Route::delete('/assignedroute/{assignedRoute}', [AjaxTeamAssignedRouteController::class, 'delete'])->scopeBindings()->name('ajax.team.assignedroute.delete');
             });
             // User
             Route::prefix('user/{publicKey}')->group(static function () {

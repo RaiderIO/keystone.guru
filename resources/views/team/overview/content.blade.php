@@ -9,7 +9,7 @@ use App\Service\Team\Dtos\TeamOverview;
  * @var Team              $team
  * @var TeamOverview|null $teamOverview Null when there is no season to choose a dungeon from
  * @var bool              $userCanAddRoute
- * @var bool              $userCanManageAgreedRoutes
+ * @var bool              $userCanManageAssignedRoutes
  */
 ?>
 @if($teamOverview === null)
@@ -21,13 +21,13 @@ use App\Service\Team\Dtos\TeamOverview;
     @include('team.overview.nextsteps', [
         'team' => $team,
         'userCanAddRoute' => $userCanAddRoute,
-        'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
+        'userCanManageAssignedRoutes' => $userCanManageAssignedRoutes,
     ])
 @else
     @include('team.overview.picker', [
         'team' => $team,
         'teamOverview' => $teamOverview,
         'userCanAddRoute' => $userCanAddRoute,
-        'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
+        'userCanManageAssignedRoutes' => $userCanManageAssignedRoutes,
     ])
 @endif

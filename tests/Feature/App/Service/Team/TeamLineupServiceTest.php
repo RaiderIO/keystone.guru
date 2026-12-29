@@ -6,15 +6,15 @@ use App\Models\CharacterClass;
 use App\Models\CharacterClassSpecialization;
 use App\Models\Dungeon;
 use App\Models\Team;
-use App\Models\Team\TeamAgreedRoute;
+use App\Models\Team\TeamAssignedRoute;
 use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamLineupSlot;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use App\Service\Team\Dtos\TeamLineupSlotAssignment;
-use App\Service\Team\Enums\TeamAgreedRouteRefusal;
+use App\Service\Team\Enums\TeamAssignedRouteRefusal;
 use App\Service\Team\Enums\TeamLineupSlotRefusal;
-use App\Service\Team\Exceptions\TeamAgreedRouteRefusedException;
+use App\Service\Team\Exceptions\TeamAssignedRouteRefusedException;
 use App\Service\Team\Exceptions\TeamLineupOrderOutdatedException;
 use App\Service\Team\Exceptions\TeamLineupRefusedException;
 use App\Service\Team\TeamLineupServiceInterface;
@@ -139,12 +139,12 @@ final class TeamLineupServiceTest extends PublicTestCase
         // Act
         try {
             $this->service->createWithRoutesOf($this->team, 'Guardian Druid', [$this->slot(1, self::GUARDIAN_DRUID)], $source, null);
-        } catch (TeamAgreedRouteRefusedException $exception) {
+        } catch (TeamAssignedRouteRefusedException $exception) {
             $actual = $exception->refusal;
         }
 
         // Assert
-        $this->assertSame(TeamAgreedRouteRefusal::LineupNotInTeam, $actual);
+        $this->assertSame(TeamAssignedRouteRefusal::LineupNotInTeam, $actual);
         $this->assertSame(0, $this->team->lineups()->count());
     }
 
@@ -240,13 +240,13 @@ final class TeamLineupServiceTest extends PublicTestCase
     }
 
     #[Test]
-    public function getLineupsWithAgreedRouteCounts_givenRoutesOfTheLineupAndOfTheTeam_returnsOnlyItsOwn(): void
+    public function getLineupsWithAssignedRouteCounts_givenRoutesOfTheLineupAndOfTheTeam_returnsOnlyItsOwn(): void
     {
         // Arrange
         [$first, $second] = $this->createLineups(2);
         $route            = $this->createTeamDungeonRoute($this->team, Dungeon::query()->where('active', true)->firstOrFail()->id);
         foreach ([[$first, 2], [$first, 3], [null, 4]] as [$lineup, $level]) {
-            TeamAgreedRoute::factory()->create([
+            TeamAssignedRoute::factory()->create([
                 'team_id'          => $this->team->id,
                 'team_lineup_id'   => $lineup?->id,
                 'dungeon_id'       => $route->dungeon_id,
@@ -257,10 +257,10 @@ final class TeamLineupServiceTest extends PublicTestCase
         }
 
         // Act
-        $lineups = $this->service->getLineupsWithAgreedRouteCounts($this->team);
+        $lineups = $this->service->getLineupsWithAssignedRouteCounts($this->team);
 
         // Assert
-        $this->assertSame([$first->id => 2, $second->id => 0], $lineups->pluck('agreed_routes_count', 'id')->all());
+        $this->assertSame([$first->id => 2, $second->id => 0], $lineups->pluck('assigned_routes_count', 'id')->all());
     }
 
     #[Test]

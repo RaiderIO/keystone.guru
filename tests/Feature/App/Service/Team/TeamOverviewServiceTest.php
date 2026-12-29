@@ -7,7 +7,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\Team;
-use App\Models\Team\TeamAgreedRoute;
+use App\Models\Team\TeamAssignedRoute;
 use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamLineupSlot;
 use App\Models\Team\TeamUserRole;
@@ -83,12 +83,12 @@ final class TeamOverviewServiceTest extends PublicTestCase
     }
 
     #[Test]
-    public function getOverview_givenNoChoice_returnsTheFirstDungeonAndLevelWithAnAgreedRoute(): void
+    public function getOverview_givenNoChoice_returnsTheFirstDungeonAndLevelWithAnAssignedRoute(): void
     {
         // Arrange
         $this->createTeamDungeonRoute($this->team, $this->dungeon->id);
-        $agreedRoute = $this->createTeamDungeonRoute($this->team, $this->otherDungeon->id);
-        $this->agree($agreedRoute, 12, 14);
+        $assignedRoute = $this->createTeamDungeonRoute($this->team, $this->otherDungeon->id);
+        $this->assign($assignedRoute, 12, 14);
 
         // Act
         $overview = $this->overview();
@@ -96,12 +96,12 @@ final class TeamOverviewServiceTest extends PublicTestCase
         // Assert
         $this->assertSame($this->otherDungeon->id, $overview->dungeon->id);
         $this->assertSame(12, $overview->keyLevel);
-        $this->assertSame($agreedRoute->id, $overview->getAnswerDungeonRoute()?->id);
+        $this->assertSame($assignedRoute->id, $overview->getAnswerDungeonRoute()?->id);
         $this->assertSame(2, $overview->getTeamDungeonRouteCount());
     }
 
     #[Test]
-    public function getOverview_givenNoAgreedRoute_returnsTheFirstDungeonWithARoute(): void
+    public function getOverview_givenNoAssignedRoute_returnsTheFirstDungeonWithARoute(): void
     {
         // Arrange
         $this->createTeamDungeonRoute($this->team, $this->otherDungeon->id);
@@ -115,7 +115,7 @@ final class TeamOverviewServiceTest extends PublicTestCase
     }
 
     #[Test]
-    public function getOverview_givenRoutesOrAgreedRoutes_returnsWhetherTheTeamIsStarting(): void
+    public function getOverview_givenRoutesOrAssignedRoutes_returnsWhetherTheTeamIsStarting(): void
     {
         // Arrange
         $lineup      = $this->createLineup();
@@ -127,11 +127,11 @@ final class TeamOverviewServiceTest extends PublicTestCase
         $dungeonRoute  = $this->createTeamDungeonRoute($this->team, $this->dungeon->id);
         $withRoute     = $this->overview($choice)->isStarting;
 
-        $ofOtherLineup         = $this->agree($dungeonRoute, 2, 10, $otherLineup);
+        $ofOtherLineup         = $this->assign($dungeonRoute, 2, 10, $otherLineup);
         $withOtherLineupsRoute = $this->overview($choice)->isStarting;
         $ofOtherLineup->delete();
 
-        $this->agree($this->createTeamDungeonRoute($this->team, $this->dungeonOutsideSeason->id), 2, 10);
+        $this->assign($this->createTeamDungeonRoute($this->team, $this->dungeonOutsideSeason->id), 2, 10);
         $withRouteOutsideSeason = $this->overview($choice)->isStarting;
 
         // Assert
@@ -238,7 +238,7 @@ final class TeamOverviewServiceTest extends PublicTestCase
         // Assert
         $this->assertSame($lineup->id, $overview->lineup?->id);
         $this->assertSame($expected, $overview->hasLineupChoice());
-        $this->assertSame($expected, $overview->getAgreedRouteContext()['hasLineupChoice']);
+        $this->assertSame($expected, $overview->getAssignedRouteContext()['hasLineupChoice']);
         $this->assertSame($expected ? (string)$lineup->id : null, $overview->getChoice()->lineup);
     }
 
@@ -249,8 +249,8 @@ final class TeamOverviewServiceTest extends PublicTestCase
         $lineup      = $this->createLineup();
         $teamRoute   = $this->createTeamDungeonRoute($this->team, $this->dungeon->id);
         $lineupRoute = $this->createTeamDungeonRoute($this->team, $this->dungeon->id);
-        $this->agree($teamRoute, 2, 15);
-        $this->agree($lineupRoute, 10, 12, $lineup);
+        $this->assign($teamRoute, 2, 15);
+        $this->assign($lineupRoute, 10, 12, $lineup);
 
         // Act
         $answers = array_map(function (int $level): array {
@@ -270,11 +270,11 @@ final class TeamOverviewServiceTest extends PublicTestCase
     }
 
     #[Test]
-    public function getOverview_givenAgreedRouteThatIsUnpublished_returnsNoAnswerButKeepsItInWhatCanChange(): void
+    public function getOverview_givenAssignedRouteThatIsUnpublished_returnsNoAnswerButKeepsItInWhatCanChange(): void
     {
         // Arrange
-        $route       = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]]);
-        $agreedRoute = $this->agree($route, 2, 10);
+        $route         = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]]);
+        $assignedRoute = $this->assign($route, 2, 10);
 
         // Act
         $overview = $this->overview(new TeamOverviewChoice(null, $this->dungeon->slug, 5));
@@ -282,16 +282,16 @@ final class TeamOverviewServiceTest extends PublicTestCase
         // Assert
         $this->assertNull($overview->getAnswerDungeonRoute());
         $this->assertCount(0, $overview->dungeonRoutes);
-        $this->assertSame([$agreedRoute->id], $overview->agreedRoutes->pluck('id')->all());
+        $this->assertSame([$assignedRoute->id], $overview->assignedRoutes->pluck('id')->all());
     }
 
     #[Test]
-    public function getOverview_givenTeamRoutes_returnsTheVisibleOnesAgreedFirstThenByLevel(): void
+    public function getOverview_givenTeamRoutes_returnsTheVisibleOnesAssignedFirstThenByLevel(): void
     {
         // Arrange
         $highRoute = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['level_min' => 15, 'level_max' => 20]);
         $lowRoute  = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['level_min' => 4, 'level_max' => 8]);
-        $agreed    = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['level_min' => 18, 'level_max' => 20]);
+        $assigned  = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['level_min' => 18, 'level_max' => 20]);
         $worldWide = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, [
             'level_min'          => 9,
             'level_max'          => 10,
@@ -301,24 +301,24 @@ final class TeamOverviewServiceTest extends PublicTestCase
         $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['expires_at' => now()->addHour()]);
         $this->createTeamDungeonRoute($this->team, $this->otherDungeon->id);
         $this->createTeamDungeonRoute($this->createTeam(), $this->dungeon->id);
-        $this->agree($agreed, 18, 20);
+        $this->assign($assigned, 18, 20);
 
         // Act
         $overview = $this->overview(new TeamOverviewChoice(null, $this->dungeon->slug, null));
 
         // Assert
-        $this->assertSame([$agreed->id, $lowRoute->id, $worldWide->id, $highRoute->id], $overview->dungeonRoutes->pluck('id')->all());
+        $this->assertSame([$assigned->id, $lowRoute->id, $worldWide->id, $highRoute->id], $overview->dungeonRoutes->pluck('id')->all());
         $this->assertSame(5, $overview->getTeamDungeonRouteCount());
     }
 
     #[Test]
-    public function getProposedLevels_givenRoutes_returnsTheirOwnLevelsUnlessAlreadyAgreed(): void
+    public function getProposedLevels_givenRoutes_returnsTheirOwnLevelsUnlessAlreadyAssigned(): void
     {
         // Arrange
         $route        = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['level_min' => 6, 'level_max' => 9]);
-        $agreed       = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['level_min' => 6, 'level_max' => 9]);
+        $assigned     = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['level_min' => 6, 'level_max' => 9]);
         $outsideRange = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['level_min' => 28, 'level_max' => 30]);
-        $this->agree($agreed, 10, 12);
+        $this->assign($assigned, 10, 12);
 
         // Act
         $overview = $this->overview(new TeamOverviewChoice(null, $this->dungeon->slug, 17));
@@ -326,35 +326,35 @@ final class TeamOverviewServiceTest extends PublicTestCase
         // Assert
         $proposed = array_map(
             static fn(DungeonRoute $dungeonRoute): string => $overview->getProposedLevels($dungeonRoute)->getLabel(),
-            [$route, $agreed, $outsideRange],
+            [$route, $assigned, $outsideRange],
         );
         $this->assertSame(['+6 – +9', '+17', '+17'], $proposed);
     }
 
     #[Test]
-    public function getOverview_givenAgreedRouteFromAnEarlierSeason_returnsItAsTheAnswerButNotAsSettled(): void
+    public function getOverview_givenAssignedRouteFromAnEarlierSeason_returnsItAsTheAnswerButNotAsSettled(): void
     {
         // Arrange
         $earlierSeason = $this->createSeason(['start' => now()->subYears(3)], [$this->dungeon->id]);
         $outdated      = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['season_id' => $earlierSeason->id]);
         $current       = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['season_id' => $this->season->id]);
-        $this->agree($outdated, 5, 9);
+        $this->assign($outdated, 5, 9);
 
         // Act
         $before = $this->overview();
-        $this->agree($current, 10, 12);
+        $this->assign($current, 10, 12);
         $after = $this->overview();
 
         // Assert
-        $this->assertSame($outdated->id, $before->getAnswer()?->agreedRoute->dungeon_route_id);
+        $this->assertSame($outdated->id, $before->getAnswer()?->assignedRoute->dungeon_route_id);
         $this->assertSame($earlierSeason->id, $before->getEarlierSeason($outdated)?->id);
-        $this->assertSame([false, true], [$before->hasAgreedRoute($this->dungeon), $before->hasOutdatedAgreedRoute($this->dungeon)]);
-        $this->assertSame([true, false], [$after->hasAgreedRoute($this->dungeon), $after->hasOutdatedAgreedRoute($this->dungeon)]);
+        $this->assertSame([false, true], [$before->hasAssignedRoute($this->dungeon), $before->hasOutdatedAssignedRoute($this->dungeon)]);
+        $this->assertSame([true, false], [$after->hasAssignedRoute($this->dungeon), $after->hasOutdatedAssignedRoute($this->dungeon)]);
         $this->assertSame(
             [[false, false], [false, true], [true, false]],
             array_map(fn(int $level): array => [
-                $after->hasAgreedRoute($this->dungeon, $level),
-                $after->hasOutdatedAgreedRoute($this->dungeon, $level),
+                $after->hasAssignedRoute($this->dungeon, $level),
+                $after->hasOutdatedAssignedRoute($this->dungeon, $level),
             ], [4, 9, 10]),
         );
         $row = $before->getKeyLevelCoverageRows()->firstOrFail();
@@ -368,15 +368,15 @@ final class TeamOverviewServiceTest extends PublicTestCase
         $upcomingSeason = $this->createSeason(['start' => now()->addWeeks(4)]);
         $withoutSeason  = $this->createTeamDungeonRoute($this->team, $this->dungeon->id, ['season_id' => null]);
         $upcoming       = $this->createTeamDungeonRoute($this->team, $this->otherDungeon->id, ['season_id' => $upcomingSeason->id]);
-        $this->agree($withoutSeason, 5, 9);
-        $this->agree($upcoming, 5, 9);
+        $this->assign($withoutSeason, 5, 9);
+        $this->assign($upcoming, 5, 9);
 
         // Act
         $overview = $this->overview();
 
         // Assert
         $this->assertSame([null, null], [$overview->getEarlierSeason($withoutSeason), $overview->getEarlierSeason($upcoming)]);
-        $this->assertSame([true, true], [$overview->hasAgreedRoute($this->dungeon), $overview->hasAgreedRoute($this->otherDungeon)]);
+        $this->assertSame([true, true], [$overview->hasAssignedRoute($this->dungeon), $overview->hasAssignedRoute($this->otherDungeon)]);
     }
 
     private function overview(
@@ -403,9 +403,9 @@ final class TeamOverviewServiceTest extends PublicTestCase
         return TeamLineup::factory()->create(['team_id' => $this->team->id]);
     }
 
-    private function agree(DungeonRoute $dungeonRoute, int $min, int $max, ?TeamLineup $lineup = null): TeamAgreedRoute
+    private function assign(DungeonRoute $dungeonRoute, int $min, int $max, ?TeamLineup $lineup = null): TeamAssignedRoute
     {
-        return TeamAgreedRoute::factory()->forDungeonRoute($dungeonRoute)->create([
+        return TeamAssignedRoute::factory()->forDungeonRoute($dungeonRoute)->create([
             'team_lineup_id' => $lineup?->id,
             'level_min'      => $min,
             'level_max'      => $max,

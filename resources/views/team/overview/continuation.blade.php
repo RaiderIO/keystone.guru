@@ -2,15 +2,15 @@
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Season;
-use App\Service\Team\Dtos\TeamAgreedRouteContinuation;
+use App\Service\Team\Dtos\TeamAssignedRouteContinuation;
 
 /**
- * Brings an agreed route from an earlier season into the current one. The script handles the button.
+ * Brings an assigned route from an earlier season into the current one. The script handles the button.
  *
  * @var string                      $id
- * @var int                         $agreedRouteId
+ * @var int                         $assignedRouteId
  * @var DungeonRoute                $dungeonRoute
- * @var TeamAgreedRouteContinuation $continuation
+ * @var TeamAssignedRouteContinuation $continuation
  * @var Season                      $season
  */
 $label = match (true) {
@@ -27,7 +27,7 @@ $translations = ['season' => __($season->name_long), 'author' => $continuation->
     </p>
 @else
     <button type="button" id="{{ $id }}" class="btn btn-sm btn-accent team_overview_continue"
-            data-agreed-route-id="{{ $agreedRouteId }}" aria-describedby="{{ $id }}_hint">
+            data-assigned-route-id="{{ $assignedRouteId }}" aria-describedby="{{ $id }}_hint">
         {{ __(sprintf('view_team.overview.%s', $label), $translations) }}
         <span class="visually-hidden">{{ $dungeonRoute->title }}</span>
     </button>

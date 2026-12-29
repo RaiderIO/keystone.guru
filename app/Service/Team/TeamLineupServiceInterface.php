@@ -8,7 +8,7 @@ use App\Models\Team\TeamLineup;
 use App\Service\Team\Dtos\TeamLineupSlotAssignment;
 use App\Service\Team\Dtos\TeamLineupWithCopiedRoutes;
 use App\Service\Team\Enums\TeamLineupSlotRefusal;
-use App\Service\Team\Exceptions\TeamAgreedRouteRefusedException;
+use App\Service\Team\Exceptions\TeamAssignedRouteRefusedException;
 use App\Service\Team\Exceptions\TeamLineupLimitReachedException;
 use App\Service\Team\Exceptions\TeamLineupOrderOutdatedException;
 use App\Service\Team\Exceptions\TeamLineupOutdatedException;
@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 
 /**
- * The parties a team plays with. Callers authorize the user: `manage-agreed-routes` to change them, `edit` to read them.
+ * The parties a team plays with. Callers authorize the user: `manage-assigned-routes` to change them, `edit` to read them.
  */
 interface TeamLineupServiceInterface
 {
@@ -27,9 +27,9 @@ interface TeamLineupServiceInterface
     public function getLineups(Team $team): Collection;
 
     /**
-     * @return Collection<int, TeamLineup> As {@see getLineups()}, with `agreed_routes_count`: what goes when the lineup is deleted
+     * @return Collection<int, TeamLineup> As {@see getLineups()}, with `assigned_routes_count`: what goes when the lineup is deleted
      */
-    public function getLineupsWithAgreedRouteCounts(Team $team): Collection;
+    public function getLineupsWithAssignedRouteCounts(Team $team): Collection;
 
     /**
      * @param  array<int, TeamLineupSlotAssignment> $slots One per position at most
@@ -49,20 +49,20 @@ interface TeamLineupServiceInterface
     public function create(Team $team, string $name, array $slots): TeamLineup;
 
     /**
-     * As {@see create()}, with a copy of the agreed routes that $source has of its own. Both are stored, or neither.
+     * As {@see create()}, with a copy of the assigned routes that $source has of its own. Both are stored, or neither.
      *
      * @param array<int, TeamLineupSlotAssignment> $slots  One per position at most, the tank's among them
      * @param Season|null                          $season The season the routes have to be for, null when there is none
      *
      * @throws TeamLineupRefusedException
      * @throws TeamLineupLimitReachedException
-     * @throws TeamAgreedRouteRefusedException When $source is not a lineup of the team (any more)
+     * @throws TeamAssignedRouteRefusedException When $source is not a lineup of the team (any more)
      * @throws ModelNotFoundException<Team>
      */
     public function createWithRoutesOf(Team $team, string $name, array $slots, TeamLineup $source, ?Season $season): TeamLineupWithCopiedRoutes;
 
     /**
-     * Renames the lineup and replaces all of its slots. Its agreed routes stay.
+     * Renames the lineup and replaces all of its slots. Its assigned routes stay.
      *
      * @param array<int, TeamLineupSlotAssignment> $slots   One per position at most, the tank's among them
      * @param string|null                          $version TeamLineup::getVersion() of what the change started from, null to overwrite whatever is there
@@ -84,7 +84,7 @@ interface TeamLineupServiceInterface
     public function reorder(Team $team, array $lineupIds): void;
 
     /**
-     * Deletes the lineup and its own agreed routes. The team's default routes stay.
+     * Deletes the lineup and its own assigned routes. The team's default routes stay.
      */
     public function delete(Team $team, TeamLineup $lineup): void;
 }

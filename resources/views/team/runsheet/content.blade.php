@@ -13,7 +13,7 @@ use Illuminate\Support\HtmlString;
  * @var Team               $team
  * @var TeamOverview|null  $teamOverview
  * @var bool               $userCanAddRoute
- * @var bool               $userCanManageAgreedRoutes
+ * @var bool               $userCanManageAssignedRoutes
  * @var bool               $isOpen       Whether the row of the overview's dungeon is open
  * @var KeyLevelRange|null $wantedLevels The gap that is being filled
  */
@@ -23,18 +23,18 @@ $rows         = $teamOverview?->getKeyLevelCoverageRows() ?? collect();
 $missingCount  = $rows->reject(static fn(KeyLevelCoverageRow $row): bool => $row->hasRoute() || $row->hasOutdatedRoute())->count();
 $outdatedCount = $rows->filter(static fn(KeyLevelCoverageRow $row): bool => $row->hasOutdatedRoute())->count();
 ?>
-{{-- Without routes there is nothing to agree on: the overview tells what to do about that --}}
+{{-- Without routes there is nothing to assign: the overview tells what to do about that --}}
 @if($teamOverview === null || $teamOverview->getTeamDungeonRouteCount() === 0)
     <div class="team_run_sheet_content"></div>
 @else
     <section class="team_run_sheet_content" aria-labelledby="team_run_sheet_heading"
-             @if($userCanManageAgreedRoutes && $isOpen) data-context="{{ json_encode($teamOverview->getAgreedRouteContext()) }}" @endif>
+             @if($userCanManageAssignedRoutes && $isOpen) data-context="{{ json_encode($teamOverview->getAssignedRouteContext()) }}" @endif>
         <div class="team_run_sheet_header">
             <h2 id="team_run_sheet_heading" class="h4">{{ __('view_team.runsheet.title', ['season' => __($teamOverview->season->name_long)]) }}</h2>
-            @if($userCanManageAgreedRoutes && $missingCount > 0)
+            @if($userCanManageAssignedRoutes && $missingCount > 0)
                 <p>{{ trans_choice('view_team.runsheet.missing', $missingCount) }}</p>
             @endif
-            @if($userCanManageAgreedRoutes && $outdatedCount > 0)
+            @if($userCanManageAssignedRoutes && $outdatedCount > 0)
                 <p>{{ trans_choice('view_team.runsheet.outdated', $outdatedCount) }}</p>
             @endif
         </div>
@@ -58,7 +58,7 @@ $outdatedCount = $rows->filter(static fn(KeyLevelCoverageRow $row): bool => $row
                 </ul>
                 <p class="team_run_sheet_legend" aria-hidden="true">
                     <span><i class="key_level_coverage_swatch"></i> {{ __('view_team.runsheet.legend_lineup') }}</span>
-                    <span><i class="key_level_coverage_swatch fallback"></i> {{ __('view_team.overview.agree.scope_team') }}</span>
+                    <span><i class="key_level_coverage_swatch fallback"></i> {{ __('view_team.overview.assign.scope_team') }}</span>
                 </p>
             </div>
         @endif
@@ -67,15 +67,15 @@ $outdatedCount = $rows->filter(static fn(KeyLevelCoverageRow $row): bool => $row
             'id' => 'team_run_sheet',
             'levels' => $teamOverview->season->getKeyLevelRange(),
             'rows' => $rows,
-            'canFillGaps' => $userCanManageAgreedRoutes,
-            'gapLabel' => __('view_team.runsheet.no_agreed_route'),
-            'fallbackLabel' => __('view_team.overview.agree.scope_team'),
+            'canFillGaps' => $userCanManageAssignedRoutes,
+            'gapLabel' => __('view_team.runsheet.no_assigned_route'),
+            'fallbackLabel' => __('view_team.overview.assign.scope_team'),
             'openDungeon' => $isOpen ? $teamOverview->dungeon : null,
             'openContent' => !$isOpen ? null : new HtmlString(view('team.runsheet.routes', [
                 'teamOverview' => $teamOverview,
                 'userCanAddRoute' => $userCanAddRoute,
-                'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
-                'wantedLevels' => $userCanManageAgreedRoutes ? $wantedLevels : null,
+                'userCanManageAssignedRoutes' => $userCanManageAssignedRoutes,
+                'wantedLevels' => $userCanManageAssignedRoutes ? $wantedLevels : null,
             ])->render()),
         ])
     </section>

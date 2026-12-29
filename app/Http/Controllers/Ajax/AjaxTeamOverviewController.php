@@ -30,10 +30,10 @@ class AjaxTeamOverviewController extends Controller
         );
 
         $response = response()->view('team.overview.content', [
-            'team'                      => $team,
-            'teamOverview'              => $teamOverview,
-            'userCanAddRoute'           => $team->canAddRoute($user),
-            'userCanManageAgreedRoutes' => $user->can('manage-agreed-routes', $team),
+            'team'                        => $team,
+            'teamOverview'                => $teamOverview,
+            'userCanAddRoute'             => $team->canAddRoute($user),
+            'userCanManageAssignedRoutes' => $user->can('manage-assigned-routes', $team),
         ]);
 
         return $teamOverview === null ? $response : $response->withCookie($request->makeOverviewCookie($teamOverview->getChoice()));

@@ -8,12 +8,12 @@ use App\Service\Team\Dtos\TeamOverview;
  * @var TeamOverview|null $teamOverview
  * @var string            $inlineId
  * @var bool              $userCanAddRoute
- * @var bool              $userCanManageAgreedRoutes
+ * @var bool              $userCanManageAssignedRoutes
  */
 ?>
 @include('common.general.inline', ['path' => 'team/edittabs/overview', 'id' => $inlineId, 'options' => [
     'overviewUrl' => route('ajax.team.overview', ['team' => $team->public_key]),
-    'agreedRouteUrl' => route('ajax.team.agreedroute.create', ['team' => $team->public_key]),
+    'assignedRouteUrl' => route('ajax.team.assignedroute.create', ['team' => $team->public_key]),
     'tabSelector' => '#overview_tab',
     'rootSelector' => '#team_overview',
     'statusSelector' => '#team_overview_status',
@@ -24,9 +24,9 @@ use App\Service\Team\Dtos\TeamOverview;
     'answerHeadingSelector' => '#team_overview_answer :is(h2, h3)',
     'addRoutesSelector' => '.team_overview_add_routes',
     'headerAddRoutesSelector' => '#add_route_btn',
-    'agreeSelector' => '.team_overview_agree',
+    'assignSelector' => '.team_overview_assign',
     'continueSelector' => '.team_overview_continue',
-    'dialogSelector' => '#team_agree_modal',
+    'dialogSelector' => '#team_assign_modal',
 ]])
 
 <div class="tab-pane fade show active" id="overview" role="tabpanel" aria-labelledby="overview_tab">
@@ -35,14 +35,14 @@ use App\Service\Team\Dtos\TeamOverview;
             'team' => $team,
             'teamOverview' => $teamOverview,
             'userCanAddRoute' => $userCanAddRoute,
-            'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
+            'userCanManageAssignedRoutes' => $userCanManageAssignedRoutes,
         ])
     </div>
     <div id="team_overview_status" class="visually-hidden" role="status"></div>
 </div>
 
-@if($userCanManageAgreedRoutes && $teamOverview !== null)
-    @include('team.overview.agreemodal', ['season' => $teamOverview->season])
+@if($userCanManageAssignedRoutes && $teamOverview !== null)
+    @include('team.overview.assignmodal', ['season' => $teamOverview->season])
 @endif
 
 @component('common.general.modal', ['id' => 'userreport_dungeonroute_modal'])

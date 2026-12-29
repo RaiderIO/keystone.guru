@@ -1,7 +1,7 @@
 import {ThumbnailRefresh} from '../../dungeonroute/discover/thumbnailrefresh.ts';
 import {InlineCode} from '../../inlinecode.ts';
 import {defaultAjaxErrorFn, refreshTooltips} from '../../layouts/app.ts';
-import type {KeyLevels} from './agreedroutechanges.ts';
+import type {KeyLevels} from './assignedroutechanges.ts';
 import type {TeamEditTabsOverview} from './overview.ts';
 
 export interface TeamEditTabsRunSheetOptions {
@@ -18,7 +18,7 @@ export interface TeamEditTabsRunSheetOptions {
     routesHeadingSelector: string;
     addRoutesSelector: string;
     headerAddRoutesSelector: string;
-    agreeSelector: string;
+    assignSelector: string;
     continueSelector: string;
 }
 
@@ -57,12 +57,12 @@ export class TeamEditTabsRunSheet extends InlineCode {
             .on('click', this.options.addRoutesSelector, () => {
                 $(this.options.headerAddRoutesSelector).trigger('click');
             })
-            .on('click', this.options.agreeSelector, clickEvent => this._openDialog(clickEvent.currentTarget as HTMLElement))
+            .on('click', this.options.assignSelector, clickEvent => this._openDialog(clickEvent.currentTarget as HTMLElement))
             .on('click', this.options.continueSelector, clickEvent => this._getOverview()
-                .continueAgreedRoute(clickEvent.currentTarget as HTMLElement, () => this.reload()));
+                .continueAssignedRoute(clickEvent.currentTarget as HTMLElement, () => this.reload()));
 
         window.addEventListener('popstate', () => this._reloadIfVisible());
-        // The lineup or the agreed routes can have changed on the overview
+        // The lineup or the assigned routes can have changed on the overview
         $(this.options.tabSelector).on('shown.bs.tab', () => this.reload());
     }
 
@@ -207,7 +207,7 @@ export class TeamEditTabsRunSheet extends InlineCode {
      * @private
      */
     _openDialog(button: HTMLElement) {
-        this._getOverview().openAgreedRouteDialog(button, $(this.options.rootSelector).find(this.options.contentSelector).attr('data-context')!, {
+        this._getOverview().openAssignedRouteDialog(button, $(this.options.rootSelector).find(this.options.contentSelector).attr('data-context')!, {
             onChanged: () => {
                 if (this._openRow !== null) {
                     // The gap is filled, or a part of it

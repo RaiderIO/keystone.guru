@@ -9,7 +9,7 @@ use App\Models\GameServerRegion;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\Team;
-use App\Models\Team\TeamAgreedRoute;
+use App\Models\Team\TeamAssignedRoute;
 use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamLineupSlot;
 use App\Models\Team\TeamUserRole;
@@ -71,7 +71,7 @@ final class TeamRunSheetTest extends PublicTestCase
     {
         // Arrange
         $route = $this->createRoute(0, ['title' => 'Up to nine']);
-        $this->agree($route, 4, 9);
+        $this->assign($route, 4, 9);
         $this->actingAs($this->createTeamUser($this->team, $role));
 
         // Act
@@ -83,7 +83,7 @@ final class TeamRunSheetTest extends PublicTestCase
         $this->assertCount($hasButtons ? $gapCount : 0, $page->querySelectorAll(self::GAP_BUTTON));
         $this->assertCount($hasButtons ? 0 : $gapCount, $page->querySelectorAll(self::GAP_TEXT));
 
-        $choice = $hasButtons ? 'Choose a route' : 'No agreed route';
+        $choice = $hasButtons ? 'Choose a route' : 'No route assigned';
         $this->assertSame([
             sprintf('+2 – +3 %s', $choice),
             '+4 – +9 Up to nine',
@@ -101,8 +101,8 @@ final class TeamRunSheetTest extends PublicTestCase
         // Arrange
         $this->createLineup();
         $lineup = $this->createLineup();
-        $this->agree($this->createRoute(0, ['title' => 'For all']), 2, 15);
-        $this->agree($this->createRoute(0, ['title' => 'For the lineup']), 10, 12, $lineup);
+        $this->assign($this->createRoute(0, ['title' => 'For all']), 2, 15);
+        $this->assign($this->createRoute(0, ['title' => 'For the lineup']), 10, 12, $lineup);
         $this->actingAs($this->createTeamUser($this->team, TeamUserRole::Member));
 
         // Act
@@ -122,8 +122,8 @@ final class TeamRunSheetTest extends PublicTestCase
     {
         // Arrange
         $lineup = $this->createLineup();
-        $this->agree($this->createRoute(0), 2, 9);
-        $this->agree($this->createRoute(0), 10, 12, $lineup);
+        $this->assign($this->createRoute(0), 2, 9);
+        $this->assign($this->createRoute(0), 10, 12, $lineup);
         $this->actingAs($this->createTeamUser($this->team, TeamUserRole::Member));
 
         // Act
@@ -154,7 +154,7 @@ final class TeamRunSheetTest extends PublicTestCase
             [sprintf('2 routes %s', __($this->dungeon(1)->name))],
             $this->texts($open, '.key_level_coverage_toggle[aria-expanded="true"]'),
         );
-        $this->assertCount(0, $open->querySelectorAll('.team_overview_agree'));
+        $this->assertCount(0, $open->querySelectorAll('.team_overview_assign'));
     }
 
     #[Test]
@@ -171,7 +171,7 @@ final class TeamRunSheetTest extends PublicTestCase
         $sheet = $this->parse($this->getRunSheet(['open' => $this->dungeon(0)->slug, 'open_min' => 12, 'open_max' => 18]));
 
         // Assert
-        $button = $sheet->querySelector('.team_overview_agree');
+        $button = $sheet->querySelector('.team_overview_assign');
         $this->assertSame(
             [(string)$expectedMin, (string)$expectedMax],
             [$button?->getAttribute('data-level-min'), $button?->getAttribute('data-level-max')],
@@ -185,10 +185,10 @@ final class TeamRunSheetTest extends PublicTestCase
     #[Test]
     #[TestWith([TeamUserRole::Moderator, 1])]
     #[TestWith([TeamUserRole::Member, 0])]
-    public function view_givenAgreedRouteThatIsUnpublished_returnsAGapWithAHintForModerators(TeamUserRole $role, int $expectedHints): void
+    public function view_givenAssignedRouteThatIsUnpublished_returnsAGapWithAHintForModerators(TeamUserRole $role, int $expectedHints): void
     {
         // Arrange
-        $this->agree($this->createRoute(0, [
+        $this->assign($this->createRoute(0, [
             'title'              => 'Not for your eyes',
             'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
         ]), 5, 8);
@@ -226,10 +226,10 @@ final class TeamRunSheetTest extends PublicTestCase
         // Arrange
         $unpublished = ['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]];
         $lineup      = $this->createLineup();
-        $this->agree($this->createRoute(0, $unpublished), 5, 12);
+        $this->assign($this->createRoute(0, $unpublished), 5, 12);
         $this->createRoute(1);
         if ($lineupLevels !== null) {
-            $this->agree($this->createRoute(0, $isLineupRouteUnpublished ? $unpublished : []), $lineupLevels[0], $lineupLevels[1], $lineup);
+            $this->assign($this->createRoute(0, $isLineupRouteUnpublished ? $unpublished : []), $lineupLevels[0], $lineupLevels[1], $lineup);
         }
         $this->actingAs($this->createTeamUser($this->team, TeamUserRole::Moderator));
 
@@ -357,12 +357,12 @@ final class TeamRunSheetTest extends PublicTestCase
     #[Test]
     #[TestWith([TeamUserRole::Member, false])]
     #[TestWith([TeamUserRole::Moderator, true])]
-    public function view_givenAgreedRouteFromAnEarlierSeason_returnsItInItsPlaceMarkedAndCountedApart(TeamUserRole $role, bool $isModerator): void
+    public function view_givenAssignedRouteFromAnEarlierSeason_returnsItInItsPlaceMarkedAndCountedApart(TeamUserRole $role, bool $isModerator): void
     {
         // Arrange
         $earlierSeason = $this->createSeason([], [$this->dungeon(0)->id]);
-        $this->agree($this->createRoute(0, ['title' => 'From before', 'season_id' => $earlierSeason->id]), 4, 9);
-        $this->agree($this->createRoute(1), 4, 9);
+        $this->assign($this->createRoute(0, ['title' => 'From before', 'season_id' => $earlierSeason->id]), 4, 9);
+        $this->assign($this->createRoute(1), 4, 9);
         $this->actingAs($this->createTeamUser($this->team, $role));
 
         // Act
@@ -375,8 +375,8 @@ final class TeamRunSheetTest extends PublicTestCase
         $this->assertSame([$madeFor], $this->texts($sheet, '.team_overview_earlier_season'));
         $this->assertCount($isModerator ? 1 : 0, $sheet->querySelectorAll('.team_overview_continue'));
         $text = implode(' ', $this->texts($sheet, 'p'));
-        $this->assertSame($isModerator, str_contains($text, '1 dungeon has an agreed route from an earlier season'));
-        $this->assertSame($isModerator, str_contains($text, sprintf('%d dungeons have no agreed route', $this->dungeons->count() - 2)));
+        $this->assertSame($isModerator, str_contains($text, '1 dungeon has an assigned route from an earlier season'));
+        $this->assertSame($isModerator, str_contains($text, sprintf('%d dungeons have no assigned route', $this->dungeons->count() - 2)));
     }
 
     #[Test]
@@ -390,15 +390,15 @@ final class TeamRunSheetTest extends PublicTestCase
         $lineup        = $this->createLineup(withSlot: true);
         $open          = ['lineup' => $lineup->id, 'open' => $this->dungeon(0)->slug];
         $earlierSeason = $this->createSeason([], $this->dungeons->pluck('id')->all());
-        $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(0, $earlierSeason), 2, 3);
+        $this->assign($this->createRouteWithOwnAuthorAndMappingVersion(0, $earlierSeason), 2, 3);
         // Fills what is cached between requests
         $this->getRunSheet($open)->assertOk();
 
         // Act
         $queryCount = $this->countQueries(fn(): TestResponse => $this->getRunSheet($open));
         foreach ($this->dungeons->keys() as $dungeonIndex) {
-            $this->agree($this->createRouteWithOwnAuthorAndMappingVersion($dungeonIndex, $earlierSeason), 5, 6);
-            $this->agree($this->createRouteWithOwnAuthorAndMappingVersion($dungeonIndex), 8, 9, $lineup);
+            $this->assign($this->createRouteWithOwnAuthorAndMappingVersion($dungeonIndex, $earlierSeason), 5, 6);
+            $this->assign($this->createRouteWithOwnAuthorAndMappingVersion($dungeonIndex), 8, 9, $lineup);
         }
         $response       = null;
         $moreQueryCount = $this->countQueries(function () use (&$response, $open): void {
@@ -505,9 +505,9 @@ final class TeamRunSheetTest extends PublicTestCase
         return $lineup;
     }
 
-    private function agree(DungeonRoute $dungeonRoute, int $min, int $max, ?TeamLineup $lineup = null): TeamAgreedRoute
+    private function assign(DungeonRoute $dungeonRoute, int $min, int $max, ?TeamLineup $lineup = null): TeamAssignedRoute
     {
-        return TeamAgreedRoute::factory()->forDungeonRoute($dungeonRoute)->create([
+        return TeamAssignedRoute::factory()->forDungeonRoute($dungeonRoute)->create([
             'team_lineup_id' => $lineup?->id,
             'level_min'      => $min,
             'level_max'      => $max,

@@ -320,7 +320,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 ]);
 
                 $original->refresh();
-                $original->deleteMismatchedTeamAgreedRoutes();
+                $original->deleteMismatchedTeamAssignedRoutes();
 
                 $lockedDraft->cloneRelationsInto($original, $this->contentRelationsOf($lockedDraft));
 

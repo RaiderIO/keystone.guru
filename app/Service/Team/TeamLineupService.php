@@ -24,10 +24,10 @@ use Illuminate\Support\Facades\DB;
 class TeamLineupService implements TeamLineupServiceInterface
 {
     public function __construct(
-        private readonly TeamAgreedRouteServiceInterface $teamAgreedRouteService,
-        private readonly TeamRepositoryInterface         $teamRepository,
-        private readonly TeamUserRepositoryInterface     $teamUserRepository,
-        private readonly TeamLineupRepositoryInterface   $teamLineupRepository,
+        private readonly TeamAssignedRouteServiceInterface $teamAssignedRouteService,
+        private readonly TeamRepositoryInterface           $teamRepository,
+        private readonly TeamUserRepositoryInterface       $teamUserRepository,
+        private readonly TeamLineupRepositoryInterface     $teamLineupRepository,
     ) {
     }
 
@@ -42,9 +42,9 @@ class TeamLineupService implements TeamLineupServiceInterface
     /**
      * {@inheritDoc}
      */
-    public function getLineupsWithAgreedRouteCounts(Team $team): Collection
+    public function getLineupsWithAssignedRouteCounts(Team $team): Collection
     {
-        return $this->teamLineupRepository->getByTeamIdWithAgreedRouteCounts($team->id);
+        return $this->teamLineupRepository->getByTeamIdWithAssignedRouteCounts($team->id);
     }
 
     /**
@@ -114,7 +114,7 @@ class TeamLineupService implements TeamLineupServiceInterface
 
             return new TeamLineupWithCopiedRoutes(
                 $lineup,
-                $this->teamAgreedRouteService->copyToLineup($team, $source, $lineup, $season),
+                $this->teamAssignedRouteService->copyToLineup($team, $source, $lineup, $season),
             );
         }, 3);
     }
@@ -169,7 +169,7 @@ class TeamLineupService implements TeamLineupServiceInterface
     public function delete(Team $team, TeamLineup $lineup): void
     {
         DB::transaction(function () use ($team, $lineup): void {
-            // Nobody can agree on a route for this lineup until it is gone
+            // Nobody can assign a route for this lineup until it is gone
             $this->teamRepository->lockForUpdate($team);
 
             $this->teamLineupRepository->findByTeamIdForUpdate($team->id, $lineup->id)?->delete();

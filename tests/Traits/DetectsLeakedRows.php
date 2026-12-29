@@ -31,7 +31,7 @@ use App\Models\Spell\Spell;
 use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
-use App\Models\Team\TeamAgreedRoute;
+use App\Models\Team\TeamAssignedRoute;
 use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamLineupSlot;
 use App\Models\User;
@@ -69,7 +69,7 @@ trait DetectsLeakedRows
             SeasonDungeon::class, Dungeon::class, MappingVersion::class, Expansion::class, GameVersion::class,
             GameServerRegion::class, Floor::class, AffixGroup::class, Role::class, Tag::class, TagCategory::class,
             PatreonBenefit::class, MapIconType::class, PublishedState::class, Npc::class,
-            TeamLineup::class, TeamLineupSlot::class, TeamAgreedRoute::class,
+            TeamLineup::class, TeamLineupSlot::class, TeamAssignedRoute::class,
         ],
         'combatlog' => [
             ChallengeModeRun::class, ChallengeModeRunData::class, CombatLogRouteEnemyFailure::class,

@@ -3,15 +3,15 @@
 use App\Models\Team;
 
 /**
- * What agreed routes are, for a team that has routes but never agreed on one.
+ * What assigned routes are, for a team that has routes but never assigned one.
  *
  * @var Team $team
- * @var bool $userCanManageAgreedRoutes
+ * @var bool $userCanManageAssignedRoutes
  */
-$moderators = $userCanManageAgreedRoutes ? collect() : $team->getModerators();
+$moderators = $userCanManageAssignedRoutes ? collect() : $team->getModerators();
 ?>
 <div class="team_overview_start">
-    @if($userCanManageAgreedRoutes)
+    @if($userCanManageAssignedRoutes)
         <h2 class="h4">{{ __('view_team.overview.start.title') }}</h2>
         <p>{{ __('view_team.overview.start.description') }}</p>
         <p class="team_overview_start_note">{{ __('view_team.overview.start.settings') }}</p>

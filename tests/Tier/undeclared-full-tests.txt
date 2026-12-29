@@ -56,8 +56,8 @@ tests/Feature/App/Service/Season/SeasonService/GetHeatmapSeasonsForDungeonTest.p
 tests/Feature/App/Service/Season/SeasonService/GetNewestSeasonsForDungeonsTest.php
 tests/Feature/App/Service/Season/SeasonService/GetSeasonFromShortStringTest.php
 tests/Feature/App/Service/SimulationCraft/TravelDelayCalibrationServiceTest.php
-tests/Feature/App/Service/Team/TeamAgreedRouteCleanUpTest.php
-tests/Feature/App/Service/Team/TeamAgreedRouteServiceTest.php
+tests/Feature/App/Service/Team/TeamAssignedRouteCleanUpTest.php
+tests/Feature/App/Service/Team/TeamAssignedRouteServiceTest.php
 tests/Feature/App/Service/Team/TeamLineupServiceTest.php
 tests/Feature/App/Service/Team/TeamOverviewServiceTest.php
 tests/Feature/App/Service/UserCharacter/UserCharacterBestRunsServiceTest.php
@@ -86,7 +86,7 @@ tests/Feature/Controller/Ajax/AjaxKillZonePathsControllerTest.php
 tests/Feature/Controller/Ajax/AjaxMapEditorFacadeCoordinatesTest.php
 tests/Feature/Controller/Ajax/AjaxMapTextControllerTest.php
 tests/Feature/Controller/Ajax/AjaxPolygonControllerTest.php
-tests/Feature/Controller/Ajax/AjaxTeamAgreedRouteControllerTest.php
+tests/Feature/Controller/Ajax/AjaxTeamAssignedRouteControllerTest.php
 tests/Feature/Controller/Ajax/AjaxTeamControllerRemoveMemberTest.php
 tests/Feature/Controller/Ajax/AjaxTeamLineupControllerTest.php
 tests/Feature/Controller/Api/V1/APICombatLogController/CombatLogRoute/BFA/APICombatLogControllerCombatLogRouteTempleOfSethralissTest.php

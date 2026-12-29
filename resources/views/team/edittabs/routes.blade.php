@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
  * @var Team              $team
  * @var bool              $hasRoutes
  * @var bool              $userCanAddRoute
- * @var bool              $userCanManageAgreedRoutes
+ * @var bool              $userCanManageAssignedRoutes
  * @var TeamOverview|null $teamOverview
  * @var string            $inlineId
  * @var string            $runSheetInlineId
@@ -38,7 +38,7 @@ use Illuminate\Support\Collection;
     'routesHeadingSelector' => '.team_run_sheet_routes_heading',
     'addRoutesSelector' => '.team_overview_add_routes',
     'headerAddRoutesSelector' => '#add_route_btn',
-    'agreeSelector' => '.team_overview_agree',
+    'assignSelector' => '.team_overview_assign',
     'continueSelector' => '.team_overview_continue',
 ]])
 
@@ -48,7 +48,7 @@ use Illuminate\Support\Collection;
             'team' => $team,
             'teamOverview' => $teamOverview,
             'userCanAddRoute' => $userCanAddRoute,
-            'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
+            'userCanManageAssignedRoutes' => $userCanManageAssignedRoutes,
         ])
     </div>
 

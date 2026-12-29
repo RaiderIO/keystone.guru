@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
  * @var bool $userHasAdFreeTeamMembersPatreonBenefit
  * @var int  $userAdFreeTeamMembersRemaining
  * @var int  $userAdFreeTeamMembersMax
- * @var bool $userCanManageAgreedRoutes
+ * @var bool $userCanManageAssignedRoutes
  * @var TeamOverview|null $teamOverview
  * @var Collection<int, DungeonRouteCollection> $dungeonRouteCollections Published to the team
  * @var array{dungeonRoutes: Collection<int, Collection<int, DungeonRoute>>, coveredDungeonCounts: Collection<int, int>} $dungeonRouteCollectionTileContents
@@ -161,7 +161,7 @@ foreach ($team->teamUsers as $teamUser) {
             'teamOverview' => $teamOverview,
             'inlineId' => $overviewInlineId,
             'userCanAddRoute' => $userCanAddRoute,
-            'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
+            'userCanManageAssignedRoutes' => $userCanManageAssignedRoutes,
         ])
         @include('team.edittabs.routes', [
             'inlineId' => $routesTableInlineId,
@@ -172,7 +172,7 @@ foreach ($team->teamUsers as $teamUser) {
             'dungeonRouteCollectionTileContents' => $dungeonRouteCollectionTileContents,
             'team' => $team,
             'teamOverview' => $teamOverview,
-            'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
+            'userCanManageAssignedRoutes' => $userCanManageAssignedRoutes,
             'userCanAddRoute' => $userCanAddRoute,
             'routePickerId' => $routePickerId,
         ])

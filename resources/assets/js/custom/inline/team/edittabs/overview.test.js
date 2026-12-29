@@ -3,7 +3,7 @@ import {TeamEditTabsOverview} from './overview.ts';
 const PAGE = '/team/abc-club';
 const OPTIONS = {
     overviewUrl: '/ajax/team/abc/overview',
-    agreedRouteUrl: '/ajax/team/abc/agreedroute',
+    assignedRouteUrl: '/ajax/team/abc/assignedroute',
     tabSelector: '#overview_tab',
     rootSelector: '#team_overview',
     statusSelector: '#team_overview_status',
@@ -14,9 +14,9 @@ const OPTIONS = {
     answerHeadingSelector: '#team_overview_answer h2',
     addRoutesSelector: '.team_overview_add_routes',
     headerAddRoutesSelector: '#add_route_btn',
-    agreeSelector: '.team_overview_agree',
+    assignSelector: '.team_overview_assign',
     continueSelector: '.team_overview_continue',
-    dialogSelector: '#team_agree_modal',
+    dialogSelector: '#team_assign_modal',
 };
 
 /**
@@ -27,12 +27,12 @@ function content(level) {
     const levels = [5, 6, 7].map(choice =>
         `<li><a id="level_${choice}" class="team_overview_choice" href="${PAGE}?level=${choice}"${choice === level ? ' aria-current="true"' : ''}>${choice}</a></li>`);
 
-    return `<div class="team_overview_content" data-url="${PAGE}?level=${level}" data-context='{"lineup":null,"agreedRoutes":[]}'>
+    return `<div class="team_overview_content" data-url="${PAGE}?level=${level}" data-context='{"lineup":null,"assignedRoutes":[]}'>
         <ul class="team_overview_levels">${levels.join('')}</ul>
         <section id="team_overview_answer" tabindex="-1"><h2>Level ${level}</h2></section>
         <button class="team_overview_add_routes"></button>
-        <button id="continue_3" class="team_overview_continue" data-agreed-route-id="3"></button>
-        <button id="agree_1" class="team_overview_agree" data-public-key="key" data-title="Route" data-level-min="6" data-level-max="8"></button>
+        <button id="continue_3" class="team_overview_continue" data-assigned-route-id="3"></button>
+        <button id="assign_1" class="team_overview_assign" data-public-key="key" data-title="Route" data-level-min="6" data-level-max="8"></button>
     </div>`;
 }
 
@@ -338,33 +338,33 @@ describe('TeamEditTabsOverview', () => {
         expect(opened).toHaveBeenCalledTimes(1);
     });
 
-    it('agree_givenAClick_opensTheDialogAndGetsTheFocusBack', () => {
+    it('assign_givenAClick_opensTheDialogAndGetsTheFocusBack', () => {
         // Arrange
         const open = vi.spyOn(overview._dialog, 'open').mockImplementation(() => undefined);
 
         // Act
-        click('#agree_1');
+        click('#assign_1');
         overview._dialog._options.onHidden();
 
         // Assert
         expect(open).toHaveBeenCalledExactlyOnceWith(
-            {publicKey: 'key', title: 'Route', levels: {min: 6, max: 8}, agreedRouteId: null},
-            {lineup: null, agreedRoutes: []},
+            {publicKey: 'key', title: 'Route', levels: {min: 6, max: 8}, assignedRouteId: null},
+            {lineup: null, assignedRoutes: []},
         );
-        expect(document.activeElement.id).toBe('agree_1');
+        expect(document.activeElement.id).toBe('assign_1');
     });
 
     it('focus_givenTheButtonIsGone_goesToTheAnswer', () => {
         // Act
-        overview._focus('agree_2');
+        overview._focus('assign_2');
 
         // Assert
         expect(document.activeElement.id).toBe('team_overview_answer');
     });
 
-    it('continue_givenAnotherButtonForTheSameAgreedRoute_sendsOneRequestAndDisablesBoth', () => {
+    it('continue_givenAnotherButtonForTheSameAssignedRoute_sendsOneRequestAndDisablesBoth', () => {
         // Arrange
-        document.body.insertAdjacentHTML('beforeend', '<button id="elsewhere_3" class="team_overview_continue" data-agreed-route-id="3"></button>');
+        document.body.insertAdjacentHTML('beforeend', '<button id="elsewhere_3" class="team_overview_continue" data-assigned-route-id="3"></button>');
         const elsewhere = document.querySelector('#elsewhere_3');
 
         // Act
@@ -431,8 +431,8 @@ describe('TeamEditTabsOverview', () => {
             // Assert
             expect(shown).toHaveLength(1);
             expect(shown[0].timeout).toBe(false);
-            expect(shown[0].text).toContain('js.team_agree_continued js.team_agree_continued_with_loss{"enemies":61,"originalEnemies":64,"forces":96,"originalForces":100}');
-            expect(shown[0].text).toContain('href="/route/dungeon/key&quot;/title/edit">js.team_agree_open_copy</a>');
+            expect(shown[0].text).toContain('js.team_assign_continued js.team_assign_continued_with_loss{"enemies":61,"originalEnemies":64,"forces":96,"originalForces":100}');
+            expect(shown[0].text).toContain('href="/route/dungeon/key&quot;/title/edit">js.team_assign_open_copy</a>');
         } finally {
             delete globalThis.Noty;
         }
@@ -468,7 +468,7 @@ describe('TeamEditTabsOverview', () => {
     it.each([
         ['success', null, 'The copy'],
         ['refusal', {status: 409, responseJSON: {message: 'Somebody else was first'}}, 'Somebody else was first'],
-        ['missing agreed route', {status: 404, responseJSON: {message: 'No TeamAgreedRoute 3'}}, '</i> js.team_agree_gone'],
+        ['missing assigned route', {status: 404, responseJSON: {message: 'No TeamAssignedRoute 3'}}, '</i> js.team_assign_gone'],
     ])('continue_givenA%s_saysSoAndReloadsWithTheFocusOnTheAnswer', (outcome, refusal, expected) => {
         // Arrange
         const noty = vi.fn();
@@ -482,7 +482,7 @@ describe('TeamEditTabsOverview', () => {
                 return this;
             }
         };
-        vi.spyOn(globalThis.lang, 'get').mockImplementation(key => key === 'js.team_agree_continued' ? 'The copy' : key);
+        vi.spyOn(globalThis.lang, 'get').mockImplementation(key => key === 'js.team_assign_continued' ? 'The copy' : key);
         document.querySelector('#continue_3').focus();
 
         try {
@@ -500,7 +500,7 @@ describe('TeamEditTabsOverview', () => {
 
             // Assert
             expect(requests.map(request => [request.settings.type ?? 'GET', request.settings.url])).toEqual([
-                ['POST', '/ajax/team/abc/agreedroute/3/continue'],
+                ['POST', '/ajax/team/abc/assignedroute/3/continue'],
                 ['GET', '/ajax/team/abc/overview?level=5'],
             ]);
             expect(noty).toHaveBeenCalledTimes(1);

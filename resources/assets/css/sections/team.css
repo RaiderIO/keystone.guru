@@ -497,7 +497,7 @@
 }
 
 /* One mark for the chosen lineup, dungeon and level: a ring around it, with a gap so that it shows on any ground.
-   Green means agreed. */
+   Green means assigned. */
 .theme .team_overview_choice[aria-current] {
     box-shadow: 0 0 0 1px var(--bs-body-bg), 0 0 0 3px var(--theme-text-contrast);
     font-weight: 700;
@@ -600,7 +600,7 @@
 }
 
 /* The filter sits on the image alone: the name keeps its contrast */
-.team_overview_dungeon:not(.agreed, .outdated, .has_routes) .team_overview_dungeon_image {
+.team_overview_dungeon:not(.assigned, .outdated, .has_routes) .team_overview_dungeon_image {
     filter: grayscale(1) brightness(0.65);
 }
 
@@ -650,7 +650,7 @@
     color: var(--theme-text-contrast);
 }
 
-.theme .team_overview_level.agreed {
+.theme .team_overview_level.assigned {
     background-color: var(--theme-btn-accent-hover);
     color: #fff;
 }
@@ -664,7 +664,7 @@
     background-color: rgba(0, 0, 0, 0.75);
 }
 
-.theme .team_overview_level.agreed:hover {
+.theme .team_overview_level.assigned:hover {
     background-color: color-mix(in srgb, var(--theme-btn-accent-hover) 80%, #fff);
 }
 
@@ -790,76 +790,76 @@
     padding-inline: 0;
 }
 
-.team_overview_agreement {
+.team_overview_assignment {
     display: contents;
 }
 
-.team_overview_agreement_text i {
+.team_overview_assignment_text i {
     color: var(--theme-btn-accent);
 }
 
-/* On lines of their own between the agreed levels and the buttons */
+/* On lines of their own between the assigned levels and the buttons */
 .team_overview_routes .team_overview_earlier_season,
 .team_overview_routes .team_overview_continuation {
     flex-basis: 100%;
 }
 
-.team_agree_route {
+.team_assign_route {
     font-weight: 700;
     overflow-wrap: anywhere;
 }
 
 /* The whole line is the target */
-.team_agree_scope .form-check-label {
+.team_assign_scope .form-check-label {
     display: block;
     padding-block: 0.2rem;
 }
 
-.team_agree_scope .form-check-input {
+.team_assign_scope .form-check-input {
     margin-top: 0.45rem;
 }
 
 @media (pointer: coarse) {
-    .team_agree_scope .form-check-label {
+    .team_assign_scope .form-check-label {
         padding-block: 0.625rem;
     }
 
-    .team_agree_scope .form-check-input {
+    .team_assign_scope .form-check-input {
         margin-top: 0.875rem;
     }
 }
 
-.team_agree_levels {
+.team_assign_levels {
     display: flex;
     gap: 1rem;
 }
 
-.team_agree_levels > div {
+.team_assign_levels > div {
     flex: 1 1 0;
 }
 
-.team_agree_impact {
+.team_assign_impact {
     margin: 0 0 1rem;
     padding-left: 1.25rem;
     overflow-wrap: anywhere;
 }
 
-.team_agree_impact:empty {
+.team_assign_impact:empty {
     display: none;
 }
 
-.theme .team_agree_reload:not([hidden]) {
+.theme .team_assign_reload:not([hidden]) {
     display: block;
     margin-top: 0.75rem;
 }
 
-.team_agree_actions {
+.team_assign_actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
 }
 
-.team_agree_remove {
+.team_assign_remove {
     margin-left: auto;
 }
 
@@ -1134,7 +1134,7 @@
     }
 
     .team_overview .hero_open,
-    .team_overview .team_overview_agree,
+    .team_overview .team_overview_assign,
     .team_overview .team_overview_add_routes {
         display: inline-flex;
         align-items: center;

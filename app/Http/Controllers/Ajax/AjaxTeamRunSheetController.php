@@ -33,10 +33,10 @@ class AjaxTeamRunSheetController extends Controller
         );
 
         $response = response()->view('team.runsheet.content', [
-            'team'                      => $team,
-            'teamOverview'              => $teamOverview,
-            'userCanAddRoute'           => $team->canAddRoute($user),
-            'userCanManageAgreedRoutes' => $user->can('manage-agreed-routes', $team),
+            'team'                        => $team,
+            'teamOverview'                => $teamOverview,
+            'userCanAddRoute'             => $team->canAddRoute($user),
+            'userCanManageAssignedRoutes' => $user->can('manage-assigned-routes', $team),
             // A dungeon that left the season has no row
             'isOpen'       => $teamOverview !== null && $request->getOpenDungeon() === $teamOverview->dungeon->slug,
             'wantedLevels' => $request->getWantedLevels(),

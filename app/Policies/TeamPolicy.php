@@ -64,10 +64,10 @@ class TeamPolicy
     }
 
     /**
-     * Determine whether the user can create, change and delete the team's lineups and the routes it agreed on. Whoever
+     * Determine whether the user can create, change and delete the team's lineups and the routes it assigned. Whoever
      * may open the team's page may read them.
      */
-    public function manageAgreedRoutes(User $user, Team $team): bool
+    public function manageAssignedRoutes(User $user, Team $team): bool
     {
         return $team->isUserModerator($user) || $user->hasRole(Role::ROLE_ADMIN);
     }

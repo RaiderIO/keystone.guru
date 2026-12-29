@@ -15,7 +15,7 @@ use Override;
 /**
  * Creates a lineup, or replaces the name and every slot of an existing one.
  */
-class TeamLineupFormRequest extends TeamManageAgreedRoutesFormRequest
+class TeamLineupFormRequest extends TeamManageAssignedRoutesFormRequest
 {
     /**
      * @return array<string, mixed>

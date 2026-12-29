@@ -9,7 +9,7 @@ use Override;
 /**
  * Puts all lineups of the team in a new order.
  */
-class TeamLineupOrderFormRequest extends TeamManageAgreedRoutesFormRequest
+class TeamLineupOrderFormRequest extends TeamManageAssignedRoutesFormRequest
 {
     /** Every lineup is looked up in the database: not for a list that is too long. */
     protected $stopOnFirstFailure = true;
