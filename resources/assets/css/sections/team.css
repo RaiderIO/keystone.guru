@@ -230,10 +230,13 @@
     font-weight: 700;
 }
 
-.team_overview .team_overview_lineups {
+.theme .team_overview_lineups {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 .theme .team_overview_lineup {
@@ -535,6 +538,61 @@
     margin-left: auto;
 }
 
+.team_run_sheet {
+    margin-bottom: 2rem;
+    transition: opacity 0.15s ease;
+}
+
+.team_run_sheet:has(> div:empty) {
+    margin-bottom: 0;
+}
+
+.team_run_sheet[aria-busy="true"] {
+    opacity: 0.6;
+    transition-delay: 0.2s;
+}
+
+.team_run_sheet_header,
+.team_run_sheet_lineups {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.theme .team_run_sheet_header > *,
+.theme .team_run_sheet_lineups > * {
+    margin: 0;
+}
+
+.theme .team_run_sheet_header p,
+.theme .team_run_sheet_legend {
+    color: var(--bs-secondary-color);
+}
+
+.team_run_sheet_legend {
+    display: flex;
+    gap: 1.25rem;
+    font-size: 0.875rem;
+}
+
+.team_run_sheet_legend .key_level_coverage_swatch {
+    margin-right: 0.25rem;
+}
+
+.team_run_sheet_routes_heading {
+    width: fit-content;
+}
+
+/* The thumbnail of a row in a list this wide is smaller than on the overview */
+@media (min-width: 768px) {
+    .team_run_sheet .leaderboard_footer {
+        margin-left: calc(72px + 0.75rem);
+    }
+}
+
 .theme .team_lineups_list {
     margin: 0 0 1rem;
     padding: 0;
@@ -673,6 +731,11 @@
 }
 
 @media (max-width: 767.98px) {
+    /* The list on a phone says of each route whose it is */
+    .team_run_sheet_legend {
+        display: none;
+    }
+
     .team_lineups_item {
         flex-wrap: wrap;
         align-items: flex-start;

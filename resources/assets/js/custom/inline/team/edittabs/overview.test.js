@@ -275,6 +275,17 @@ describe('TeamEditTabsOverview', () => {
         expect(requests[0].abort).toHaveBeenCalledTimes(1);
     });
 
+    it('tab_givenAnotherLineupInTheAddress_loadsThatLineup', () => {
+        // Arrange - what choosing a lineup on the run sheet does
+        history.pushState(null, '', `${PAGE}?lineup=7&level=5#routes`);
+
+        // Act
+        $('#overview_tab').trigger('shown.bs.tab');
+
+        // Assert
+        expect(requests.map(request => request.settings.url)).toEqual(['/ajax/team/abc/overview?lineup=7&level=5']);
+    });
+
     it('tab_givenItIsShownAgain_loadsWhatChangedElsewhere', () => {
         // Act
         $('#overview_tab').trigger('shown.bs.tab');
@@ -283,6 +294,34 @@ describe('TeamEditTabsOverview', () => {
         // Assert
         expect(requests.map(request => request.settings.url)).toEqual(['/ajax/team/abc/overview?level=5']);
         expect(document.querySelector('#team_overview_answer').textContent).toBe('Level 5, changed');
+    });
+
+    it('reload_givenAnotherTabIsShown_leavesTheAddressAndLoadsItOnceTheOverviewIsShown', () => {
+        // Arrange - the run sheet put another lineup in the address
+        showTab('routes_tab');
+        history.replaceState(null, '', `${PAGE}?level=7#routes`);
+
+        // Act
+        overview.reload();
+        requests.slice().forEach(request => request.succeed(content(5)));
+        const whileHidden = [requests.length, location.search];
+        showTab('overview_tab');
+
+        // Assert
+        expect(whileHidden).toEqual([0, '?level=7']);
+        expect(requests.map(request => request.settings.url)).toEqual(['/ajax/team/abc/overview?level=7']);
+    });
+
+    it('choice_givenAnotherTabIsShownBeforeTheAnswer_leavesTheAddress', () => {
+        // Arrange
+        click('#level_7');
+        showTab('routes_tab');
+
+        // Act
+        requests[0].succeed(content(7));
+
+        // Assert
+        expect(location.search + location.hash).toBe('?level=5#routes');
     });
 
     it('addRoutes_givenAClick_opensTheDrawerOfTheHeader', () => {

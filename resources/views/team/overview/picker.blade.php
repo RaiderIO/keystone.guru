@@ -1,9 +1,6 @@
 <?php
 
-use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Team;
-use App\Models\Team\TeamAgreedRoute;
-use App\Models\Team\TeamLineupSlot;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
 use App\Service\Team\Dtos\TeamAgreedRouteCoverage;
@@ -18,49 +15,16 @@ use App\Service\Team\Dtos\TeamOverviewChoice;
  */
 
 $choiceUrl         = static fn(TeamOverviewChoice $choice): string => route('team.edit', ['team' => $team, ...$choice->toArray()]);
-$lineup            = $teamOverview->lineup;
 $dungeon           = $teamOverview->dungeon;
-$dungeonName       = __($dungeon->name);
 $keyLevel          = $teamOverview->keyLevel;
 $dungeonCoverage   = $teamOverview->getDungeonCoverage();
-$coverageByRouteId = $dungeonCoverage->groupBy(static fn(TeamAgreedRouteCoverage $coverage): int => $coverage->agreedRoute->dungeon_route_id);
 
 // Read by the dialog that agrees on a route
-$context = !$userCanManageAgreedRoutes ? null : [
-    'lineup'       => $lineup === null ? null : ['id' => $lineup->id, 'name' => $lineup->name],
-    'agreedRoutes' => $teamOverview->agreedRoutes->map(static fn(TeamAgreedRoute $agreedRoute): array => [
-        'id'        => $agreedRoute->id,
-        'lineupId'  => $agreedRoute->team_lineup_id,
-        'levels'    => ['min' => $agreedRoute->level_min, 'max' => $agreedRoute->level_max],
-        'publicKey' => $agreedRoute->dungeonRoute->public_key,
-        // The title of an unpublished route is its author's business
-        'title'     => in_array($agreedRoute->dungeonRoute->published_state_id, DungeonRoute::OPEN_TO_TEAM_PUBLISHED_STATE_IDS, true)
-            ? $agreedRoute->dungeonRoute->title
-            : null,
-    ])->values(),
-];
+$context = $userCanManageAgreedRoutes ? $teamOverview->getAgreedRouteContext() : null;
 ?>
 <div class="team_overview_content" data-url="{{ $choiceUrl($teamOverview->getChoice()) }}"
      @if($context !== null) data-context="{{ json_encode($context) }}" @endif>
-    @if($teamOverview->notices !== [])
-        <div class="team_overview_notices" role="status">
-            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
-            <div>
-                @foreach($teamOverview->notices as $notice)
-                    <p class="mb-0">
-                        {{ __(sprintf('view_team.overview.notices.%s', $notice->value), [
-                            'lineup'  => $lineup->name ?? __('view_team.overview.agree.scope_team'),
-                            'dungeon' => $dungeonName,
-                            'season'  => __($teamOverview->season->name_long),
-                            'min'     => $teamOverview->season->key_level_min,
-                            'max'     => $teamOverview->season->key_level_max,
-                            'level'   => $keyLevel,
-                        ]) }}
-                    </p>
-                @endforeach
-            </div>
-        </div>
-    @endif
+    @include('team.overview.notices', ['teamOverview' => $teamOverview, 'notices' => $teamOverview->notices])
 
     <a href="#team_overview_answer" class="visually-hidden-focusable">{{ __('view_team.overview.skip_to_route') }}</a>
 
@@ -68,28 +32,21 @@ $context = !$userCanManageAgreedRoutes ? null : [
         <div class="team_overview_group" role="group" aria-labelledby="team_overview_lineups_label">
             <span id="team_overview_lineups_label" class="team_overview_label">{{ __('view_team.overview.lineup') }}</span>
             <ul class="team_overview_lineups">
-                @foreach($teamOverview->lineups as $lineupChoice)
-                    <?php $tankSlot = $lineupChoice->slots->firstWhere('position', TeamLineupSlot::POSITION_TANK); ?>
-                    <li>
-                        @if($teamOverview->hasLineupChoice())
-                            <a id="team_overview_lineup_{{ $lineupChoice->id }}" class="team_overview_choice team_overview_lineup"
-                               href="{{ $choiceUrl($teamOverview->getChoice(lineup: $lineupChoice)) }}"
-                               @if($lineupChoice->is($lineup)) aria-current="true" @endif>
-                                @if($tankSlot !== null)
-                                    <img src="{{ $tankSlot->characterClassSpecialization->icon_url }}" alt="" width="24" height="24">
-                                @endif
-                                {{ $lineupChoice->name }}
-                            </a>
-                        @else
+                @if($teamOverview->hasLineupChoice())
+                    @include('team.overview.lineupchoices', [
+                        'team' => $team,
+                        'teamOverview' => $teamOverview,
+                        'idPrefix' => 'team_overview',
+                    ])
+                @else
+                    @foreach($teamOverview->lineups as $onlyLineup)
+                        <li>
                             <span class="team_overview_only_lineup">
-                                @if($tankSlot !== null)
-                                    <img src="{{ $tankSlot->characterClassSpecialization->icon_url }}" alt="" width="24" height="24">
-                                @endif
-                                {{ $lineupChoice->name }}
+                                @include('team.overview.lineupname', ['lineup' => $onlyLineup])
                             </span>
-                        @endif
-                    </li>
-                @endforeach
+                        </li>
+                    @endforeach
+                @endif
                 @if($userCanManageAgreedRoutes)
                     @if($teamOverview->lineups->isEmpty())
                         <li>{{ __('view_team.lineups.explanation_none') }}</li>
@@ -151,7 +108,6 @@ $context = !$userCanManageAgreedRoutes ? null : [
 
     @include('team.overview.answer', [
         'teamOverview' => $teamOverview,
-        'coverageByRouteId' => $coverageByRouteId,
         'userCanAddRoute' => $userCanAddRoute,
         'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
         // One query for the pulls of the large card and every row together

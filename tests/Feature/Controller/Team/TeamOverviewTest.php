@@ -124,7 +124,7 @@ final class TeamOverviewTest extends PublicTestCase
 
         // Assert
         $this->assertSame('Still there', $this->text($page, '#team_overview_answer .hero_title'));
-        $this->assertCount(3, $page->querySelectorAll('.team_overview_notices p'));
+        $this->assertCount(3, $page->querySelectorAll('#team_overview .team_overview_notices p'));
         $this->assertSame(
             sprintf('?dungeon=%s&level=%d', $this->dungeon(0)->slug, $this->season->key_level_max),
             strstr((string)$page->querySelector('.team_overview_content')?->getAttribute('data-url'), '?'),
@@ -177,7 +177,7 @@ final class TeamOverviewTest extends PublicTestCase
 
         // Assert
         $this->assertCount(1, $page->querySelectorAll('#team_overview_answer .hero_open'));
-        $this->assertCount($expected, $page->querySelectorAll('.team_overview_lineup'));
+        $this->assertCount($expected, $page->querySelectorAll('#team_overview .team_overview_lineup'));
         $this->assertCount($expected === 0 ? 0 : 1, $page->querySelectorAll('.team_overview_answer_source'));
     }
 
@@ -204,9 +204,9 @@ final class TeamOverviewTest extends PublicTestCase
         $page = $this->getPage();
 
         // Assert
-        $this->assertSame($expected, $this->texts($page, '.team_overview_lineups > li'));
+        $this->assertSame($expected, $this->texts($page, '#team_overview .team_overview_lineups > li'));
         // With a single lineup there is nothing to choose
-        $this->assertCount($lineupCount > 1 ? 2 : 0, $page->querySelectorAll('.team_overview_lineups a'));
+        $this->assertCount($lineupCount > 1 ? 2 : 0, $page->querySelectorAll('#team_overview .team_overview_lineups a'));
         $this->assertCount($role === TeamUserRole::Moderator ? 1 : 0, $page->querySelectorAll('#team_lineup_modal'));
     }
 

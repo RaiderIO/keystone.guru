@@ -1,0 +1,374 @@
+/* Which key levels of each dungeon have a route, see common/dungeonroute/coverage/keylevel.blade.php */
+
+.theme .key_level_coverage_rows,
+.theme .key_level_coverage_lane {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.key_level_coverage {
+    --lane: repeat(var(--levels), minmax(0, 1fr));
+}
+
+.key_level_coverage_axis,
+.key_level_coverage_row {
+    display: grid;
+    grid-template:
+        "dungeon lane toggle"
+        "routes routes routes" / 15rem minmax(0, 1fr) 7.5rem;
+    align-items: center;
+}
+
+.key_level_coverage_axis {
+    padding-bottom: 0.25rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.key_level_coverage_ticks {
+    display: grid;
+    grid-area: lane;
+    grid-template-columns: var(--lane);
+}
+
+.key_level_coverage_ticks > span {
+    grid-column: var(--from) / span 1;
+    white-space: nowrap;
+}
+
+.key_level_coverage_row {
+    border-top: 1px solid rgba(128, 128, 128, 0.25);
+    background-color: var(--theme-bg-card);
+}
+
+.theme .key_level_coverage_dungeon {
+    display: flex;
+    grid-area: dungeon;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.key_level_coverage_image {
+    flex: none;
+    width: 51px;
+    height: 34px;
+    border-radius: 0.25rem;
+    background-position: center;
+    background-size: cover;
+}
+
+.key_level_coverage_hidden {
+    padding: 0.25rem;
+    color: var(--bs-warning);
+}
+
+/* A line at every fifth level */
+.theme .key_level_coverage_lane {
+    display: grid;
+    grid-area: lane;
+    grid-template-columns: var(--lane);
+    padding-block: 3px;
+    background-image: linear-gradient(90deg, rgba(128, 128, 128, 0.3) 1px, transparent 1px);
+    /* A percentage here is of the room the image leaves */
+    background-position: calc(100% / (var(--levels) - 5) * var(--first-tick)) 0;
+    background-repeat: repeat no-repeat;
+    background-size: calc(100% / var(--levels) * 5) 100%;
+}
+
+.key_level_coverage_lane > li {
+    grid-column: var(--from) / span var(--span);
+    grid-row: 1;
+    min-width: 0;
+    padding-inline: 1px;
+    container-type: inline-size;
+}
+
+.theme .key_level_coverage_bar,
+.theme .key_level_coverage_gap {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 34px;
+    border-radius: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+}
+
+.theme .key_level_coverage_bar,
+.key_level_coverage_swatch {
+    border: 1px solid transparent;
+    background-color: var(--theme-btn-accent-hover);
+    color: #fff;
+}
+
+.theme .key_level_coverage_bar {
+    padding-inline: 0.5rem;
+    text-decoration: none;
+}
+
+.theme .key_level_coverage_bar:hover {
+    background-color: color-mix(in srgb, var(--theme-btn-accent-hover) 80%, #fff);
+}
+
+.theme .key_level_coverage_bar.fallback,
+.key_level_coverage_swatch.fallback {
+    border-color: var(--theme-btn-accent);
+    background-color: color-mix(in srgb, var(--theme-btn-accent-hover) 20%, var(--theme-bg-card));
+    color: var(--theme-text-contrast);
+}
+
+.theme .key_level_coverage_bar.fallback:hover {
+    background-color: color-mix(in srgb, var(--theme-btn-accent-hover) 45%, var(--theme-bg-card));
+}
+
+.key_level_coverage_swatch {
+    display: inline-block;
+    width: 1.5rem;
+    height: 0.75rem;
+    border-radius: 0.1875rem;
+}
+
+.key_level_coverage_title {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.theme .key_level_coverage_gap {
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0;
+    border: 1px dashed rgba(128, 128, 128, 0.7);
+    background: none;
+    color: var(--bs-secondary-color);
+    text-align: center;
+}
+
+/* Keeps the lines of the axis out of the text */
+.key_level_coverage_gap > :not(.key_level_coverage_levels) {
+    background-color: var(--theme-bg-card);
+    box-shadow: 0 0 0 0.25rem var(--theme-bg-card);
+}
+
+.key_level_coverage_gap:hover > * {
+    background: none;
+    box-shadow: none;
+}
+
+.theme button.key_level_coverage_gap:hover {
+    border-style: solid;
+    background-color: color-mix(in srgb, var(--theme-bg-card) 75%, #808080);
+    color: var(--theme-text-contrast);
+}
+
+.theme .key_level_coverage_bar:focus-visible,
+.key_level_coverage_gap:focus-visible,
+.key_level_coverage_toggle:focus-visible,
+.team_run_sheet_routes_heading:focus-visible {
+    outline: 2px solid var(--theme-btn-accent);
+    outline-offset: 2px;
+}
+
+.key_level_coverage_toggle:focus-visible {
+    outline-offset: -2px;
+}
+
+.key_level_coverage_toggle {
+    grid-area: toggle;
+    min-height: 36px;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: none;
+    color: var(--bs-secondary-color);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Without a button around it the text needs its own centering, and the width of the arrow to line up */
+span.key_level_coverage_toggle {
+    padding-right: 2rem;
+    line-height: 36px;
+}
+
+.key_level_coverage_toggle i {
+    width: 1rem;
+    text-align: center;
+}
+
+.theme button.key_level_coverage_toggle:hover,
+.theme .key_level_coverage_toggle[aria-expanded="true"] {
+    color: var(--theme-text-contrast);
+}
+
+.key_level_coverage_toggle[aria-expanded="true"] i {
+    transform: rotate(180deg);
+}
+
+.key_level_coverage_routes {
+    grid-area: routes;
+    min-width: 0;
+    padding: 0.75rem;
+    background-color: var(--theme-darker);
+}
+
+.key_level_coverage_hint i {
+    color: var(--bs-warning);
+}
+
+@media (min-width: 768px) {
+    /* The axis, the style of the bar and the tooltip show these */
+    .key_level_coverage_levels,
+    .key_level_coverage_source {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    @container (max-width: 3rem) {
+        .key_level_coverage_title {
+            clip-path: inset(50%);
+        }
+    }
+
+    @container (max-width: 5.5rem) {
+        span.key_level_coverage_gap .key_level_coverage_text {
+            clip-path: inset(50%);
+        }
+    }
+
+    @container (max-width: 8.5rem) {
+        button.key_level_coverage_gap .key_level_coverage_text {
+            position: absolute;
+            clip-path: inset(50%);
+        }
+    }
+}
+
+@media (max-width: 991.98px) {
+    .key_level_coverage_axis,
+    .key_level_coverage_row {
+        grid-template-columns: 11rem minmax(0, 1fr) 7.5rem;
+    }
+}
+
+/* A list of key levels with their route instead of bars */
+@media (max-width: 767.98px) {
+    .key_level_coverage_axis {
+        display: none;
+    }
+
+    .key_level_coverage_row {
+        grid-template:
+            "dungeon toggle"
+            "lane lane"
+            "routes routes" / minmax(0, 1fr) auto;
+        padding-top: 0.5rem;
+    }
+
+    .theme .key_level_coverage_lane {
+        display: block;
+        padding: 0.25rem 0.75rem 0.5rem;
+        background: none;
+    }
+
+    .key_level_coverage_lane > li {
+        padding: 0;
+        container-type: normal;
+    }
+
+    .theme .key_level_coverage_bar,
+    .theme .key_level_coverage_gap {
+        display: grid;
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+        gap: 0 0.625rem;
+        height: auto;
+        min-height: 44px;
+        padding: 0.25rem 0;
+        border: 0;
+        background: none;
+        color: var(--bs-body-color);
+        font-size: 0.9375rem;
+        line-height: 1.3;
+        text-align: left;
+    }
+
+    .theme .key_level_coverage_bar:hover,
+    .theme .key_level_coverage_bar.fallback,
+    .theme .key_level_coverage_bar.fallback:hover,
+    .theme button.key_level_coverage_gap:hover {
+        background: none;
+    }
+
+    .key_level_coverage_levels {
+        grid-row: 1 / span 2;
+        align-self: center;
+        padding: 0.15rem 0.25rem;
+        border: 1px solid transparent;
+        border-radius: 0.25rem;
+        background-color: var(--theme-btn-accent-hover);
+        color: #fff;
+        font-size: 0.875rem;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .key_level_coverage_title {
+        align-self: center;
+    }
+
+    /* Where the route comes from has the second line */
+    .key_level_coverage_title:last-child {
+        grid-row: 1 / span 2;
+    }
+
+    .key_level_coverage_source {
+        color: var(--bs-secondary-color);
+        font-size: 0.8125rem;
+    }
+
+    .fallback .key_level_coverage_levels {
+        border-color: var(--theme-btn-accent);
+        background-color: color-mix(in srgb, var(--theme-btn-accent-hover) 20%, var(--theme-bg-card));
+        color: var(--theme-text-contrast);
+    }
+
+    .theme .key_level_coverage_gap {
+        color: var(--bs-secondary-color);
+    }
+
+    .key_level_coverage_gap .key_level_coverage_levels {
+        grid-row: 1;
+        border: 1px dashed rgba(128, 128, 128, 0.7);
+        background: none;
+        color: inherit;
+    }
+
+    .theme button.key_level_coverage_gap {
+        grid-template-columns: 5.5rem auto minmax(0, 1fr);
+        align-items: center;
+        gap: 0.375rem;
+    }
+
+    button.key_level_coverage_gap i {
+        margin-left: 0.25rem;
+    }
+
+    button.key_level_coverage_toggle {
+        min-height: 44px;
+    }
+}

@@ -675,16 +675,43 @@ describe('DungeonRouteTable._stepBackFromEmptyPage', () => {
 });
 
 describe('DungeonRouteTable.redrawKeepingPage', () => {
+    let previousJQuery;
+
+    beforeEach(() => {
+        previousJQuery = globalThis.$;
+        globalThis.$ = require('jquery');
+        document.body.innerHTML = '<table id="routes_table"></table>';
+    });
+
+    afterEach(() => {
+        globalThis.$ = previousJQuery;
+        document.body.innerHTML = '';
+    });
+
     it('redrawKeepingPage_givenBuiltTable_redrawsWithoutResettingPaging', () => {
         // Arrange
         const dt = {draw: vi.fn()};
-        const context = Object.assign(Object.create(DungeonRouteTable.prototype), {_dt: dt});
+        const context = Object.assign(Object.create(DungeonRouteTable.prototype), {_dt: dt, options: {tableSelector: '#routes_table'}});
+        const onRoutesChanged = vi.fn();
+        $('#routes_table').on('routeschanged', onRoutesChanged);
 
         // Act
         DungeonRouteTable.prototype.redrawKeepingPage.call(context);
 
         // Assert
         expect(dt.draw).toHaveBeenCalledExactlyOnceWith(false);
+        expect(onRoutesChanged).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('DungeonRouteTable._renderKeyLevels', () => {
+    it.each([
+        [2, 9, '+2 – +9'],
+        [12, 12, '+12'],
+        [null, null, ''],
+    ])('_renderKeyLevels_givenLevels%sTo%s_returnsTheRange', (min, max, expected) => {
+        // Act & Assert
+        expect(DungeonRouteTable.prototype._renderKeyLevels({level_min: min, level_max: max})).toBe(expected);
     });
 });
 

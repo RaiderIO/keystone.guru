@@ -7,13 +7,16 @@ import {
     type KeyLevels,
 } from './agreedroutechanges.ts';
 
-export interface AgreedRouteDialogOptions {
-    dialogSelector: string;
-    agreedRouteUrl: string;
+export interface AgreedRouteDialogCallbacks {
     /** Called when what the page shows is out of date. */
     onChanged: () => void;
     /** Called when the dialog is gone, to put the focus back on the page. */
     onHidden: () => void;
+}
+
+export interface AgreedRouteDialogOptions extends AgreedRouteDialogCallbacks {
+    dialogSelector: string;
+    agreedRouteUrl: string;
 }
 
 /** The route the dialog is opened for. */

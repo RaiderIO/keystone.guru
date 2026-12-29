@@ -11,8 +11,6 @@ use Illuminate\Http\Response;
 
 class AjaxTeamOverviewController extends Controller
 {
-    private const int REMEMBER_MINUTES = 60 * 24 * 90;
-
     /**
      * The content of the team's overview for the lineup, dungeon and key level in the query. Remembers them for this team.
      */
@@ -38,10 +36,6 @@ class AjaxTeamOverviewController extends Controller
             'userCanManageAgreedRoutes' => $user->can('manage-agreed-routes', $team),
         ]);
 
-        return $teamOverview === null ? $response : $response->withCookie(cookie(
-            TeamEditFormRequest::getOverviewCookieName($team),
-            (string)json_encode($teamOverview->getChoice()->toArray()),
-            self::REMEMBER_MINUTES,
-        ));
+        return $teamOverview === null ? $response : $response->withCookie($request->makeOverviewCookie($teamOverview->getChoice()));
     }
 }

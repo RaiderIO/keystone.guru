@@ -74,7 +74,7 @@ final class TeamOverviewServiceTest extends PublicTestCase
         $overview = $this->overview();
 
         // Assert
-        $this->assertSame(0, $overview->teamDungeonRouteCount);
+        $this->assertSame(0, $overview->getTeamDungeonRouteCount());
         $this->assertSame($this->dungeon->id, $overview->dungeon->id);
         $this->assertSame(2, $overview->keyLevel);
         $this->assertNull($overview->lineup);
@@ -97,7 +97,7 @@ final class TeamOverviewServiceTest extends PublicTestCase
         $this->assertSame($this->otherDungeon->id, $overview->dungeon->id);
         $this->assertSame(12, $overview->keyLevel);
         $this->assertSame($agreedRoute->id, $overview->getAnswerDungeonRoute()?->id);
-        $this->assertSame(2, $overview->teamDungeonRouteCount);
+        $this->assertSame(2, $overview->getTeamDungeonRouteCount());
     }
 
     #[Test]
@@ -280,7 +280,7 @@ final class TeamOverviewServiceTest extends PublicTestCase
 
         // Assert
         $this->assertSame([$agreed->id, $lowRoute->id, $worldWide->id, $highRoute->id], $overview->dungeonRoutes->pluck('id')->all());
-        $this->assertSame(5, $overview->teamDungeonRouteCount);
+        $this->assertSame(5, $overview->getTeamDungeonRouteCount());
     }
 
     #[Test]

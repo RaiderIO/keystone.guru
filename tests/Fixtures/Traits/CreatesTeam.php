@@ -2,13 +2,16 @@
 
 namespace Tests\Fixtures\Traits;
 
+use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\GameServerRegion;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
+use App\Service\Season\SeasonServiceInterface;
 use Tests\TestCase;
 
 /**
@@ -66,9 +69,15 @@ trait CreatesTeam
     {
         $this->registerTeamCleanUp();
 
+        // The factory takes these from a random dungeon
+        $season = app(SeasonServiceInterface::class)->getActiveSeasonForDungeon(Dungeon::findOrFail($dungeonId), GameServerRegion::getDefaultRegion());
+
         return $this->createdTeamDungeonRoutes[] = DungeonRoute::factory()->create(array_merge([
             'team_id'            => $team->id,
             'dungeon_id'         => $dungeonId,
+            'season_id'          => $season?->id,
+            'level_min'          => $season->key_level_min ?? config('keystoneguru.keystone.levels.default_min'),
+            'level_max'          => $season->key_level_max ?? config('keystoneguru.keystone.levels.default_max'),
             'published_state_id' => PublishedState::ALL[PublishedState::TEAM],
             'expires_at'         => null,
         ], $attributes));
