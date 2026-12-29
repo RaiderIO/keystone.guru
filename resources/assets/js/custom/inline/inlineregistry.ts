@@ -1,14 +1,20 @@
+import {AdminDungeonRouteList} from './admin/dungeonroute/list.ts';
+import {AdminNpcList} from './admin/npc/list.ts';
 import {AdminNpcHealthEdit} from './admin/npchealth/edit.ts';
 import {AdminToolsCombatLogRunData} from './admin/tools/combatlog/rundata.ts';
 import {AdminToolsDatabaseOrphanAudit} from './admin/tools/database/orphanaudit.ts';
 import {AdminToolsDungeonRouteGenerateTestRoutes} from './admin/tools/dungeonroute/generatetestroutes.ts';
 import {AdminToolsNotificationsList} from './admin/tools/notifications/list.ts';
+import {AdminToolsNpcDuplicateSpells} from './admin/tools/npc/duplicatespells.ts';
 import {AdminToolsTelemetry} from './admin/tools/telemetry.ts';
+import {AdminUserList} from './admin/user/list.ts';
+import {AdminUserReportList} from './admin/userreport/list.ts';
 import {CollectionView} from './collection/view.ts';
 import {CommonCollectionAddToCollection} from './common/collection/addtocollection.ts';
 import {CommonCollectionDetails} from './common/collection/details.ts';
 import {CommonCollectionPublishRoutesConfirm} from './common/collection/publishroutesconfirm.ts';
 import {CommonCollectionRoutes} from './common/collection/routes.ts';
+import {CommonCompendiumTable} from './common/compendium/table.ts';
 import {CommonDungeonRouteCoverageAffixGroup} from './common/dungeonroute/coverage/affixgroup.ts';
 import {CommonDungeonRouteCreateDungeonDifficultySelect} from './common/dungeonroute/create/dungeondifficultyselect.ts';
 import {CommonDungeonRouteCreateDungeonStartSelect} from './common/dungeonroute/create/dungeonstartselect.ts';
@@ -28,6 +34,8 @@ import {CommonGeneralMenuItemsAnchor} from './common/general/menuitemsanchor.js'
 import {CommonGeneralSiteHeader} from './common/general/siteheader.ts';
 import {CommonGroupAffixes} from './common/group/affixes.ts';
 import {CommonGroupComposition} from './common/group/composition.js';
+import {CommonHandlebarsAffixGroupsSelect} from './common/handlebars/affixgroupsselect.ts';
+import {CommonHandlebarsAffixWeekSelect} from './common/handlebars/affixweekselect.ts';
 import {CommonMapsCombatLogRouteEnemyFailures} from './common/maps/combatlogrouteenemyfailures.ts';
 import {CommonMapsCombatLogRouteEnemyResolutions} from './common/maps/combatlogrouteenemyresolutions.ts';
 import {CommonMapsCopyMdtString} from './common/maps/copymdtstring.ts';
@@ -39,6 +47,7 @@ import {CommonMapsHeatmapSearchSidebar} from './common/maps/heatmapsearchsidebar
 import {CommonMapsKillZonesSidebar} from './common/maps/killzonessidebar.js';
 import {CommonMapsMap} from './common/maps/map.ts';
 import {CommonMapsRouteLegend} from './common/maps/routelegend.ts';
+import {CommonModalLegal} from './common/modal/legal.ts';
 import {CommonModalMappingVersion} from './common/modal/mappingversion.ts';
 import {CommonModalMdtImportOverwrite} from './common/modal/mdtimportoverwrite.ts';
 import {CommonTagTagManager} from './common/tag/tagmanager.ts';
@@ -65,17 +74,23 @@ import {TeamList} from './team/list.ts';
  * @type {Readonly<Record<string, typeof InlineCode>>}
  */
 export const INLINE_CODE_CLASSES = Object.freeze({
+    'admin/dungeonroute/list': AdminDungeonRouteList,
+    'admin/npc/list': AdminNpcList,
     'admin/npchealth/edit': AdminNpcHealthEdit,
     'admin/tools/combatlog/rundata': AdminToolsCombatLogRunData,
     'admin/tools/database/orphanaudit': AdminToolsDatabaseOrphanAudit,
     'admin/tools/dungeonroute/generatetestroutes': AdminToolsDungeonRouteGenerateTestRoutes,
     'admin/tools/notifications/list': AdminToolsNotificationsList,
+    'admin/tools/npc/duplicatespells': AdminToolsNpcDuplicateSpells,
     'admin/tools/telemetry': AdminToolsTelemetry,
+    'admin/user/list': AdminUserList,
+    'admin/userreport/list': AdminUserReportList,
     'collection/view': CollectionView,
     'common/collection/addtocollection': CommonCollectionAddToCollection,
     'common/collection/details': CommonCollectionDetails,
     'common/collection/publishroutesconfirm': CommonCollectionPublishRoutesConfirm,
     'common/collection/routes': CommonCollectionRoutes,
+    'common/compendium/table': CommonCompendiumTable,
     'common/dungeonroute/coverage/affixgroup': CommonDungeonRouteCoverageAffixGroup,
     'common/dungeonroute/create/dungeondifficultyselect': CommonDungeonRouteCreateDungeonDifficultySelect,
     'common/dungeonroute/create/dungeonstartselect': CommonDungeonRouteCreateDungeonStartSelect,
@@ -95,6 +110,8 @@ export const INLINE_CODE_CLASSES = Object.freeze({
     'common/general/siteheader': CommonGeneralSiteHeader,
     'common/group/affixes': CommonGroupAffixes,
     'common/group/composition': CommonGroupComposition,
+    'common/handlebars/affixgroupsselect': CommonHandlebarsAffixGroupsSelect,
+    'common/handlebars/affixweekselect': CommonHandlebarsAffixWeekSelect,
     'common/maps/combatlogrouteenemyfailures': CommonMapsCombatLogRouteEnemyFailures,
     'common/maps/combatlogrouteenemyresolutions': CommonMapsCombatLogRouteEnemyResolutions,
     'common/maps/copymdtstring': CommonMapsCopyMdtString,
@@ -106,6 +123,7 @@ export const INLINE_CODE_CLASSES = Object.freeze({
     'common/maps/killzonessidebar': CommonMapsKillZonesSidebar,
     'common/maps/map': CommonMapsMap,
     'common/maps/routelegend': CommonMapsRouteLegend,
+    'common/modal/legal': CommonModalLegal,
     'common/modal/mappingversion': CommonModalMappingVersion,
     'common/modal/mdtimportoverwrite': CommonModalMdtImportOverwrite,
     'common/tag/tagmanager': CommonTagTagManager,

@@ -169,14 +169,11 @@ final class DungeonRoutePartySlotsTest extends PublicTestCase
             });
 
             // Assert
-            $defaults = preg_replace('/\s+/', '', (string)$scripts);
-            $this->assertStringContainsString(sprintf(
-                '[{"id":%d},{"id":0},{"id":%d}],[{"id":0},{"id":0},{"id":%d}],[{"id":0},{"id":0},{"id":%d}]',
-                $warrior->id,
-                $mage->id,
-                $frost->id,
-                $orc->id,
-            ), (string)$defaults);
+            $this->assertTrue(preg_match("/'common\\/group\\/composition', (\\{.*\\})\\);/", (string)$scripts, $matches) === 1);
+            $defaults = json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR)['defaults'];
+            $this->assertSame([$warrior->id, 0, $mage->id], array_column($defaults['classes'], 'id'));
+            $this->assertSame([0, 0, $frost->id], array_column($defaults['specializations'], 'id'));
+            $this->assertSame([0, 0, $orc->id], array_column($defaults['races'], 'id'));
         } finally {
             $route->delete();
         }

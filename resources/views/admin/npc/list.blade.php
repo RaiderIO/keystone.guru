@@ -18,89 +18,9 @@
 // eager load the classification
 ?>
 
-@section('scripts')
-    @parent
-
-    <script type="text/javascript">
-        $(function () {
-            $('#admin_npc_table').DataTable({
-                'processing': true,
-                'serverSide': true,
-                'responsive': true,
-                'searching': true,
-                'ajax': {
-                    'url': '/ajax/admin/npc'
-                },
-                'lengthMenu': [25],
-                'bLengthChange': false,
-                // Order by affixes by default
-                'order': [[0, 'asc']],
-                'columns': [
-                    {
-                        'title': lang.get('js.id_label'),
-                        'data': 'id',
-                        'name': 'id',
-                    },
-                    {
-                        'title': lang.get('js.name_label'),
-                        'data': 'name',
-                        'name': 'name',
-                    },
-                    {
-                        'title': lang.get('js.dungeons_label'),
-                        'data': 'dungeon_names',
-                        'name': 'dungeon_id',
-                    },
-                    {
-                        'title': lang.get('js.enemy_forces_label'),
-                        'data': 'enemy_forces',
-                        'name': 'enemy_forces',
-                        'searchable': false,
-                        'render': function (data, type, row) {
-                            return lang.get(typeof row.enemy_forces !== 'undefined' && row.enemy_forces !== null
-                                ? row.enemy_forces.enemy_forces
-                                : 0);
-                        },
-                    },
-                    {
-                        'title': lang.get('js.enemy_count_label'),
-                        'data': 'enemy_count',
-                        'name': 'enemy_count',
-                        'searchable': false
-                    },
-                    {
-                        'title': lang.get('js.classification_label'),
-                        'data': 'classification.name',
-                        'name': 'classification.name',
-                        'searchable': false,
-                        'render': function (data, type, row) {
-                            if (row.classification === null) {
-                                console.log(row);
-                                return 'Unknown';
-                            }
-                            return lang.get(row.classification.name);
-                        },
-                    },
-                    {
-                        'title': lang.get('js.actions_label'),
-                        'data': 'id',
-                        'name': 'id',
-                        'orderable': false,
-                        'searchable': false,
-                        'render': function (data, type, row) {
-                            return `<a class="btn btn-primary" href="/admin/npc/${row.id}">` +
-                                `    <i class="fas fa-edit"></i> ${lang.get('js.edit_label')}` +
-                                `</a>`;
-                        }
-                    }
-                ],
-                'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {
-                    'emptyTable': lang.get('js.datatable_no_npcs_in_table')
-                })
-            });
-        });
-    </script>
-@endsection
+@include('common.general.inline', ['path' => 'admin/npc/list', 'options' => [
+    'tableSelector' => '#admin_npc_table',
+]])
 
 @section('content')
     <table id="admin_npc_table" class="tablesorter default_table table-striped">

@@ -22,51 +22,8 @@ if (!isset($affixgroups)) {
 
 $id ??= 'Affixes';
 ?>
-<script>
-    let _affixGroups{{ $id }} = @json($affixgroups);
-
-    $(function () {
-        handlebarsLoadAffixGroupSelect{{ $id }}();
-    });
-
-    /**
-     * Converts a received setup from a dungeon route (setup property) to a parsed handlebars template.
-     * @returns {*}
-     */
-    function handlebarsLoadAffixGroupSelect{{ $id }}() {
-        let affixSelectSelector = '#{{ $id }}';
-        for (let i in _affixGroups{{ $id }}) {
-            if (_affixGroups{{ $id }}.hasOwnProperty(i)) {
-                let affixGroup = _affixGroups{{ $id }}[i];
-                let template = Handlebars.templates['affixgroup_select_option_template'];
-
-                let affixes = [];
-                for (let j in affixGroup.affixes) {
-                    if (affixGroup.affixes.hasOwnProperty(j)) {
-                        let affix = affixGroup.affixes[j];
-
-                        affixes.push({
-                            class: affix.image_name,
-                            name: affix.name
-                        });
-                    }
-                }
-
-                let handlebarsData = {
-                    affixes: affixes,
-                };
-
-                let html = template(handlebarsData);
-                let selector = affixSelectSelector + ' option[value=' + affixGroup.id + ']';
-                $(selector).attr('data-content', html);
-            }
-        }
-
-        let $affixSelect = $(affixSelectSelector);
-        if (typeof $affixSelect.attr('readonly') !== 'undefined') {
-            $affixSelect.find('option').attr('disabled', true);
-        }
-
-        refreshSelectPickers();
-    }
-</script>
+{{-- With an id of its own: $id would otherwise be the one of the select --}}
+@include('common.general.inline', ['path' => 'common/handlebars/affixgroupsselect', 'section' => false, 'id' => bin2hex(random_bytes(16)), 'options' => [
+    'selectSelector' => sprintf('#%s', $id),
+    'affixGroups' => $affixgroups,
+]])

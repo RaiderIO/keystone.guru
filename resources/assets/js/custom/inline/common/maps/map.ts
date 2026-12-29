@@ -6,13 +6,17 @@ import {MapObjectGroup} from '../../../mapobjectgroups/mapobjectgroup.ts';
 import {Enemy} from '../../../models/enemy.ts';
 import {StateManager} from '../../../statemanager.ts';
 import {getDistance, getHandlebarsDefaultVariables, getMapObjectGroup, isNumeric, trimEnd} from '../../../util.ts';
+import {handlebarsAffixGroupsParse} from '../handlebars/affixgroups.ts';
+import {handlebarsGroupSetupParse} from '../handlebars/groupsetup.ts';
 import {InlineCode} from '../../inlinecode.ts';
 import {SettingsTabMap} from './editsidebar/settingstabmap.ts';
 import {SettingsTabPull} from './editsidebar/settingstabpull.ts';
-import type {AffixGroup, Floor} from '../../../../types/mapping.d.ts';
+import type {Floor} from '../../../../types/mapping.d.ts';
 import type {DungeonMapOptions} from '../../../dungeonmap.ts';
 import type {SignalEvent} from '../../../signalable.ts';
 import type {InlineCodeOptions} from '../../inlinecode.ts';
+import type {AffixGroupData} from '../handlebars/affixgroups.ts';
+import type {GroupSetupData} from '../handlebars/groupsetup.ts';
 import type {MdtExportResponse} from './copymdtstring.ts';
 
 /** The page's validated query string; its numbers may arrive as text */
@@ -26,7 +30,7 @@ export interface CommonMapsMapParameters {
 
 export interface CommonMapsMapOptions extends DungeonMapOptions, InlineCodeOptions {
     /** Null on a map without a route */
-    dungeonroute: {affixes: AffixGroup[], setup: object} | null;
+    dungeonroute: {affixes: AffixGroupData[], setup: GroupSetupData} | null;
     /** An empty array when the page has no query string */
     parameters: CommonMapsMapParameters;
     /** Null when the visitor's game version has no compendium */

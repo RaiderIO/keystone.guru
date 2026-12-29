@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\View\Common\Group;
 
+use App\Models\CharacterRace;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\DungeonRoute\DungeonRoutePlayerRace;
+use App\Models\Faction;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -12,18 +15,17 @@ use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
 
 /**
- * The group composition is rendered in the route settings modal and again in the lazily loaded create route
- * modal, so a page can hold two instances of its inline code. Looking it up by blade path then answers an
- * array instead of an instance, so each rendered copy has to look up its own instance by id.
+ * The group composition is rendered in the route settings modal and again in the lazily loaded create route modal, so its
+ * options have to name the form they belong to.
  */
 #[Group('View')]
 #[Group(Tier::FULL)]
-final class CompositionInlineCodeLookupTest extends PublicTestCase
+final class CompositionDefaultsTest extends PublicTestCase
 {
     use ProvidesDungeon;
 
     #[Test]
-    public function edit_givenTheRouteSettingsComposition_looksItUpByItsOwnInlineId(): void
+    public function edit_givenARoute_passesItsPartyToTheRouteSettingsComposition(): void
     {
         // Arrange
         $owner        = null;
@@ -42,6 +44,12 @@ final class CompositionInlineCodeLookupTest extends PublicTestCase
                 'dungeon_id'         => $dungeon->id,
                 'mapping_version_id' => $mappingVersion->id,
                 'expires_at'         => null,
+                'faction_id'         => Faction::ALL[Faction::FACTION_ALLIANCE],
+            ]);
+            $race = CharacterRace::query()->firstOrFail();
+            DungeonRoutePlayerRace::query()->create([
+                'dungeon_route_id'  => $dungeonRoute->id,
+                'character_race_id' => $race->id,
             ]);
 
             // Act
@@ -51,12 +59,13 @@ final class CompositionInlineCodeLookupTest extends PublicTestCase
                 'title'        => $dungeonRoute->getTitleSlug(),
             ]));
 
-            // Assert - one lookup sets the route's defaults, the other loads them when the advanced options open
+            // Assert
             $response->assertOk();
-            $content = $response->content();
-            $this->assertTrue(preg_match("/_inlineManager\\.init\\('([0-9a-f]+)', 'common\\/group\\/composition'/", $content, $matches) === 1);
-            $this->assertSame(2, substr_count($content, sprintf("_inlineManager.getInlineCodeById('%s')", $matches[1])));
-            $this->assertStringNotContainsString("getInlineCode('common/group/composition')", $content);
+            $this->assertTrue(preg_match("/'common\\/group\\/composition', (\\{.*\\})\\);/", $response->content(), $matches) === 1);
+            $options = json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame('#route_settings_composition', $options['rootSelector']);
+            $this->assertSame((string)Faction::ALL[Faction::FACTION_ALLIANCE], $options['defaults']['faction']);
+            $this->assertSame([['id' => $race->id]], $options['defaults']['races']);
         } finally {
             $dungeonRoute?->delete();
             $owner?->delete();

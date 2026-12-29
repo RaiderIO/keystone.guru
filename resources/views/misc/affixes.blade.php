@@ -61,12 +61,6 @@ foreach ($seasonAffixGroupService->getDisplayedAffixGroups($userOrDefaultRegion,
 ?>
 @include('common.general.inline', ['path' => 'dungeonroute/discover/discover'])
 
-@section('scripts')
-    @parent
-
-    @include('common.handlebars.affixgroups')
-@endsection
-
 <?php
 
 try {

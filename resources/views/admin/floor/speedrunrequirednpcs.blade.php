@@ -21,14 +21,11 @@ $difficultiesWithData = array_filter(
 
     <script type="text/javascript">
         $(function () {
-            let $tables = $('.admin_speedrun_required_npcs_table');
-            $tables.DataTable({
-                'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {})
-            });
+            let tables = initDataTable('.admin_speedrun_required_npcs_table');
 
             // Recalculate column widths when a tab becomes visible, otherwise DataTables misaligns headers
             $('#admin_speedrun_required_npcs_tabs a[data-bs-toggle="tab"]').on('shown.bs.tab', function () {
-                $tables.DataTable().columns.adjust();
+                tables.columns.adjust();
             });
         });
     </script>

@@ -27,14 +27,10 @@ use Illuminate\Support\Collection;
 
     <script type="text/javascript">
         $(function () {
-            $('#admin_dungeon_table').on('draw.dt', function (e, settings, json, xhr) {
-                refreshTooltips();
-            }).DataTable({
-                'aaSorting': [],
-                'lengthMenu': [50],
-                'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {
-
-                })
+            initDataTable('#admin_dungeon_table', {
+                'drawCallback': () => refreshTooltips(),
+                'order': [],
+                'lengthMenu': [50]
             });
         });
     </script>

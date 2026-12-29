@@ -14,41 +14,9 @@ use Illuminate\Support\Collection;
 //dd($models);
 ?>
 
-@section('scripts')
-    @parent
-
-    <script type="text/javascript">
-        $(function () {
-            let userReportsDatatable = $('#admin_user_reports_table').DataTable({
-                'drawCallback': function (settings) {
-                    refreshTooltips();
-
-                    $('.mark_as_handled_btn').unbind('click').bind('click', function () {
-                        let $this = $(this);
-                        let id = $this.data('id');
-                        $.ajax({
-                            type: 'PUT',
-                            url: `/ajax/userreport/${id}/status`,
-                            dataType: 'json',
-                            data: {
-                                status: 1
-                            },
-                            success: function (json) {
-                                showSuccessNotification(lang.get('js.user_report_handled_success'));
-
-                                // Refresh the table
-                                userReportsDatatable.row($this.closest('tr')).remove().draw();
-                            },
-                        });
-                    });
-                },
-                'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {
-
-                })
-            });
-        });
-    </script>
-@endsection
+@include('common.general.inline', ['path' => 'admin/userreport/list', 'options' => [
+    'tableSelector' => '#admin_user_reports_table',
+]])
 
 @section('content')
     <table id="admin_user_reports_table" class="tablesorter default_table table-striped">

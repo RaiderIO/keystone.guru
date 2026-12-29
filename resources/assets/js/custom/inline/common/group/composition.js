@@ -12,6 +12,8 @@ import {CharacterPicker} from './characterpicker.ts';
  * @property {Object[]} specializations
  * @property {Object[]} races
  * @property {import('./characterpicker.ts').PartyCharacter[]} characters The user's own characters, empty when they cannot pick one
+ * @property {{faction: string, classes: {id: number|string}[], specializations: {id: number|string}[], races: {id: number|string}[]}|null} defaults
+ * @property {string|null} collapseSelector The collapse the form is in, null when it is visible right away
  */
 
 /**
@@ -75,6 +77,18 @@ export class CommonGroupComposition extends InlineCode {
                 unspecifiedFactionId: this.options.unspecifiedFactionId,
                 isClassPartOfRace: this._isClassPartOfRace.bind(this),
             }, this._fillSlot.bind(this));
+        }
+
+        if (this.options.defaults !== null) {
+            let {faction, classes, specializations, races} = this.options.defaults;
+            this.setDefaults(faction, classes, specializations, races);
+
+            // Filling the selects is slow, so a collapsed form waits until it is opened
+            if (this.options.collapseSelector === null) {
+                this._loadDungeonRouteDefaults();
+            } else {
+                $(this.options.collapseSelector).on('shown.bs.collapse', this._loadDungeonRouteDefaults.bind(this));
+            }
         }
     }
 

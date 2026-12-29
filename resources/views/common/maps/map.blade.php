@@ -252,9 +252,6 @@ $getFloorSwitchFloors = static fn() => $floorSwitchFloors ?? ($isAdmin ? $dungeo
     {{-- Make sure we don't override the scripts of the page this thing is included in --}}
     @parent
 
-    @include('common.handlebars.groupsetup')
-    @include('common.handlebars.affixgroups')
-
     @if(config('app.type') === 'local')
         <script src="{{ route('js.mapcontext.dungeon_data', [
                 'dungeon' => $dungeon,

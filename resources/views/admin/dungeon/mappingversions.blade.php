@@ -18,12 +18,8 @@ $gameVersionsSelect = $allGameVersions
     <!--suppress HtmlDeprecatedAttribute -->
     <script type="text/javascript">
         $(function () {
-            $('#admin_dungeon_mapping_versions_table').DataTable({
-                'order': [[2, 'desc']],
-                'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {
-
-                })
-
+            initDataTable('#admin_dungeon_mapping_versions_table', {
+                'order': [[2, 'desc']]
             });
         });
     </script>

@@ -14,17 +14,14 @@ ob_start();
         let code{{ $id }} = _inlineManager.init('{{ $id }}', '{{ $path }}', @json($options));
 
         if (!code{{ $id }}.isActivated()) {
-            <?php
-            /** If modal is set, only load this when we're actually opening the modal to speed up loading. */
-            if ($modal){ ?>
+            {{-- If modal is set, only load this when we're actually opening the modal to speed up loading. --}}
+            @if($modal)
             $('{{$modal}}').on('shown.bs.modal', function () {
-                <?php }
-                ?>
+                @endif
                 _inlineManager.activate('{{ $id }}');
-                <?php if ($modal){ ?>
+                @if($modal)
             });
-            <?php }
-            ?>
+            @endif
         }
         @if(!$async)
     });

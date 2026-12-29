@@ -13,11 +13,8 @@ use App\Models\Npc\NpcHealth;
 
     <script type="text/javascript">
         $(function () {
-            $('#admin_npc_npc_health_table').DataTable({
-                'order': [[1, 'asc']],
-                'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {
-
-                })
+            initDataTable('#admin_npc_npc_health_table', {
+                'order': [[1, 'asc']]
             });
         });
     </script>

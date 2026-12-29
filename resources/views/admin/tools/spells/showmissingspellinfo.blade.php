@@ -19,11 +19,7 @@ use Illuminate\Support\Collection;
 
     <script type="text/javascript">
         $(function () {
-            $('#spells_table').DataTable({
-                'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {
-
-                })
-            });
+            initDataTable('#spells_table');
         });
     </script>
 @endsection

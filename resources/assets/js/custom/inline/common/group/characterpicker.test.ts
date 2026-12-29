@@ -59,6 +59,8 @@ function activateForm(characters: PartyCharacter[], rootId = 'composition') {
             {id: HUMAN, key: 'human', name: 'Human', faction_id: ALLIANCE, classes: [{id: WARRIOR}, {id: MAGE}]},
         ],
         characters,
+        defaults: null,
+        collapseSelector: null,
     }).activate();
 
     const root = document.getElementById(rootId)!;

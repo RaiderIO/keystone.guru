@@ -158,7 +158,7 @@ final class NpcCompendiumControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $this->assertNoDungeonSelected($response->content());
-        $response->assertSee(sprintf('const contextDungeonId = %d;', $dungeon->id), false);
+        $response->assertSee(sprintf('"dungeonId":%d,', $dungeon->id), false);
     }
 
     #[Test]
