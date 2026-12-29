@@ -182,7 +182,7 @@ export class DrawControls extends MapControl {
             options: {
                 shapeOptions: {
                     color: c.map.polyline.defaultColor(),
-                    weight: c.map.polyline.defaultWeight,
+                    weight: c.map.polyline.defaultWeight(),
                     opacity: 1.0
                 },
                 zIndexOffset: 1000,
@@ -231,7 +231,7 @@ export class DrawControls extends MapControl {
             options: {
                 shapeOptions: {
                     color: c.map.polyline.defaultColor(),
-                    weight: c.map.polyline.defaultWeight,
+                    weight: c.map.polyline.defaultWeight(),
                     opacity: 1.0
                 },
                 zIndexOffset: 1000,
@@ -249,7 +249,7 @@ export class DrawControls extends MapControl {
                 drawError: c.map.polygon.drawError,
                 shapeOptions: {
                     color: c.map.polyline.defaultColor(),
-                    weight: c.map.polygon.defaultWeight(),
+                    weight: c.map.polyline.defaultWeight(),
                     opacity: 1.0,
                     fillOpacity: c.map.polygon.defaultFillOpacity() / 100,
                     pane: POLYGON_PANE,

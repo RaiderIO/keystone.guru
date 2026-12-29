@@ -77,13 +77,6 @@ export class Polygon extends Polyline {
     /**
      * @inheritDoc
      */
-    _getPolylineWeightDefault(): number {
-        return c.map.polygon.defaultWeight();
-    }
-
-    /**
-     * @inheritDoc
-     */
     _isAnimatable(): boolean {
         return false;
     }

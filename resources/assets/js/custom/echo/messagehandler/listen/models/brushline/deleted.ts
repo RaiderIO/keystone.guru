@@ -1,28 +1,10 @@
 import {BrushlineDeletedMessage} from '../../../../message/listen/models/brushline/deleted.ts';
-import {ModelDeletedHandler} from '../modeldeletedhandler.ts';
-import type {ModelDeletedPayload} from '../../../../../../types/echo.d.ts';
+import {PolylineDeletedHandler} from '../polylinedeletedhandler.ts';
+import type {BrushlineChangedHandler} from './changed.ts';
 
-export class BrushlineDeletedHandler extends ModelDeletedHandler {
+export class BrushlineDeletedHandler extends PolylineDeletedHandler<Brushline> {
 
-    constructor(echo: EchoHandler) {
-        super(echo, BrushlineDeletedMessage.getName());
-    }
-
-    onReceive(e: ModelDeletedPayload) {
-        let shouldHandle = super.onReceive(e);
-
-        console.log(`BrushlineDeletedHandler::onReceive: ${e.model_id} ${e.model_class}`);
-
-        if (shouldHandle) {
-            let brushlineMapObjectGroup = this.echo.map.mapObjectGroupManager.getBrushlineMapObjectGroup()!;
-
-            let mapObject = brushlineMapObjectGroup.findMapObjectById(e.model_id);
-            if (mapObject !== null) {
-                mapObject.localDelete();
-                this._showDeletedFromEcho(mapObject, e.user);
-            }
-        }
-
-        return shouldHandle;
+    constructor(echo: EchoHandler, changedHandler: BrushlineChangedHandler) {
+        super(echo, BrushlineDeletedMessage.getName(), changedHandler);
     }
 }
