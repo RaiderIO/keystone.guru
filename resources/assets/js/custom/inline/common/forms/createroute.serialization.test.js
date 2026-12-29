@@ -17,7 +17,7 @@ import {refreshSelectPickers} from '../../../../selectpicker.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 globalThis.Handlebars = {templates: {composition_icon_option_template: () => ''}};
-// dungeondifficultyselect.ts/dungeonstartselect.ts/affixes.ts/composition.js all call it as a bare global, which
+// dungeondifficultyselect.ts/dungeonstartselect.ts/affixes.ts/composition.ts all call it as a bare global, which
 // bootstrap.ts puts on window in the browser
 globalThis.refreshSelectPickers = refreshSelectPickers;
 

@@ -15,7 +15,7 @@
 // cross-filter scenario has something to filter.
 // ---------------------------------------------------------------------------
 import {InlineCode} from '../../inlinecode.ts';
-import {CommonGroupComposition} from './composition.js';
+import {CommonGroupComposition} from './composition.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
 

@@ -5,7 +5,7 @@ import {Enemy} from '../../../models/enemy.ts';
 import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.ts';
 import {getEnemyMapObjectGroup, getHandlebarsDefaultVariables} from '../../../util.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
-import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.js';
+import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.ts';
 import {CommonMapsDungeonRouteCompare} from './dungeonroutecompare.ts';
 import type {DungeonRouteProperties} from '../../../mapcontext/mapcontextdungeonroute.ts';
 import type {SearchHandlerDungeonRouteSearchOptions} from '../search/searchhandlerdungeonroutesearch.ts';

@@ -4,7 +4,7 @@ import {MapContextLiveSession} from '../../../../mapcontext/mapcontextlivesessio
 import {SelectKillZoneEnemySelectionOverpull} from '../../../../mapstate/enemyselection/selectkillzoneenemyselectionoverpull.ts';
 import {ViewKillZoneEnemySelection} from '../../../../mapstate/enemyselection/viewkillzoneenemyselection.ts';
 import {KillZone} from '../../../../models/killzone.ts';
-import {RowElementKillZone} from './rowelementkillzone.js';
+import {RowElementKillZone} from './rowelementkillzone.ts';
 
 const jQuery = require('jquery');
 

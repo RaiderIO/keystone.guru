@@ -1,6 +1,6 @@
 // The map and the texts of the rows are stubs; the rows are real elements.
-import {CommonMapsKillZonesSidebar} from './killzonessidebar.js';
-import {RowElementKillZone} from './killzonessidebar/rowelementkillzone.js';
+import {CommonMapsKillZonesSidebar} from './killzonessidebar.ts';
+import {RowElementKillZone} from './killzonessidebar/rowelementkillzone.ts';
 import {KillZone} from '../../../models/killzone.ts';
 import {MapObject} from '../../../models/mapobject.ts';
 const jQuery = require('jquery');

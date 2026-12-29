@@ -11,7 +11,7 @@ import {compareKillZoneOrder} from '../../../models/killzoneorder.ts';
 import {MapObject} from '../../../models/mapobject.ts';
 import {StateManager} from '../../../statemanager.ts';
 import {InlineCode} from '../../inlinecode.ts';
-import {PullWorkBench} from './editsidebar/pullworkbench.js';
+import {PullWorkBench} from './editsidebar/pullworkbench.ts';
 import {movePullRows, placePullId, sortPullIds} from './killzonessidebar/pullroworder.ts';
 
 /**

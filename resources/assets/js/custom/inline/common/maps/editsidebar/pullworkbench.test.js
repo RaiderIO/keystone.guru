@@ -2,7 +2,7 @@
 // "refresh after add/remove kill area" calls into editPull() must not be mistaken for the
 // external "click the same pull's edit button twice to close it" interaction, which would hide
 // the workbench and null out `killZone` right after a re-render was requested.
-import {PullWorkBench} from './pullworkbench.js';
+import {PullWorkBench} from './pullworkbench.ts';
 
 global.MAP_OBJECT_GROUP_KILLZONE = 'killzone';
 

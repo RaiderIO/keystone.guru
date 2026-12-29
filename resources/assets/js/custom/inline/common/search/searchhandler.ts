@@ -16,7 +16,7 @@ export interface SearchHandlerSearchOptions {
 }
 
 export class SearchHandler {
-    /** Loose for searchhandlerdungeonroutepicker.js, which has no options type yet. */
+    /** Loose for searchhandlerdungeonroutepicker.ts, which has no options type yet. */
     declare options: SearchHandlerOptions & Record<string, any>;
     declare loading: boolean;
     declare _activeXhr: JQuery.jqXHR | null;

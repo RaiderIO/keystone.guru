@@ -4,7 +4,7 @@
 // it is told.
 // ---------------------------------------------------------------------------
 import {CommonFormsOrderedSelect} from '../../common/forms/orderedselect.ts';
-import {PickerDungeonRoute} from '../../common/dungeonroute/pickerdungeonroute.js';
+import {PickerDungeonRoute} from '../../common/dungeonroute/pickerdungeonroute.ts';
 import {ProfileEditTabsCreator} from './creator.ts';
 
 const jQuery = require('jquery');

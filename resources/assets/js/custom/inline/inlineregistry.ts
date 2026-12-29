@@ -33,7 +33,7 @@ import {CommonFormsPasswordInput} from './common/forms/passwordinput.ts';
 import {CommonGeneralMenuItemsAnchor} from './common/general/menuitemsanchor.js';
 import {CommonGeneralSiteHeader} from './common/general/siteheader.ts';
 import {CommonGroupAffixes} from './common/group/affixes.ts';
-import {CommonGroupComposition} from './common/group/composition.js';
+import {CommonGroupComposition} from './common/group/composition.ts';
 import {CommonHandlebarsAffixGroupsSelect} from './common/handlebars/affixgroupsselect.ts';
 import {CommonHandlebarsAffixWeekSelect} from './common/handlebars/affixweekselect.ts';
 import {CommonMapsCombatLogRouteEnemyFailures} from './common/maps/combatlogrouteenemyfailures.ts';
@@ -44,7 +44,7 @@ import {CommonMapsDungeonRouteSearchSidebar} from './common/maps/dungeonroutesea
 import {CommonMapsEmbedMessageApi} from './common/maps/embedmessageapi.ts';
 import {CommonMapsEmbedTopBar} from './common/maps/embedtopbar.ts';
 import {CommonMapsHeatmapSearchSidebar} from './common/maps/heatmapsearchsidebar.ts';
-import {CommonMapsKillZonesSidebar} from './common/maps/killzonessidebar.js';
+import {CommonMapsKillZonesSidebar} from './common/maps/killzonessidebar.ts';
 import {CommonMapsMap} from './common/maps/map.ts';
 import {CommonMapsRouteLegend} from './common/maps/routelegend.ts';
 import {CommonModalLegal} from './common/modal/legal.ts';

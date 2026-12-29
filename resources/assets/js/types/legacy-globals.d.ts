@@ -240,7 +240,7 @@ import type * as inlineCommonDungeonrouteHandlersKeylevelhandler from '../custom
 import type * as inlineCommonDungeonrouteHandlersMinsamplesrequiredhandler from '../custom/inline/common/dungeonroute/handlers/minsamplesrequiredhandler.ts';
 import type * as inlineCommonDungeonrouteHandlersPlayerdeathshandler from '../custom/inline/common/dungeonroute/handlers/playerdeathshandler.ts';
 import type * as inlineCommonDungeonRoutePicker from '../custom/inline/common/dungeonroute/picker.ts';
-import type * as inlineCommonDungeonRoutePickerdungeonroute from '../custom/inline/common/dungeonroute/pickerdungeonroute.js';
+import type * as inlineCommonDungeonRoutePickerdungeonroute from '../custom/inline/common/dungeonroute/pickerdungeonroute.ts';
 import type * as inlineCommonDungeonRoutePublish from '../custom/inline/common/dungeonroute/publish.ts';
 import type * as inlineCommonDungeonRouteReport from '../custom/inline/common/dungeonroute/report.ts';
 import type * as inlineCommonDungeonRouteShare from '../custom/inline/common/dungeonroute/share.ts';
@@ -259,17 +259,17 @@ import type * as inlineCommonGeneralDungeonstrip from '../custom/inline/common/g
 import type * as inlineCommonGeneralMenuItemsAnchor from '../custom/inline/common/general/menuitemsanchor.js';
 import type * as inlineCommonGeneralSiteHeader from '../custom/inline/common/general/siteheader.ts';
 import type * as inlineCommonGroupAffixes from '../custom/inline/common/group/affixes.ts';
-import type * as inlineCommonGroupComposition from '../custom/inline/common/group/composition.js';
+import type * as inlineCommonGroupComposition from '../custom/inline/common/group/composition.ts';
 import type * as inlineCommonMapsCombatLogRouteEnemyFailures from '../custom/inline/common/maps/combatlogrouteenemyfailures.ts';
 import type * as inlineCommonMapsCombatLogRouteEnemyResolutions from '../custom/inline/common/maps/combatlogrouteenemyresolutions.ts';
 import type * as inlineCommonMapsCopyMdtString from '../custom/inline/common/maps/copymdtstring.ts';
 import type * as inlineCommonMapsDungeonRouteCompare from '../custom/inline/common/maps/dungeonroutecompare.ts';
 import type * as inlineCommonMapsDungeonRouteSearchSidebar from '../custom/inline/common/maps/dungeonroutesearchsidebar.ts';
-import type * as inlineCommonMapsEditsidebarPullworkbench from '../custom/inline/common/maps/editsidebar/pullworkbench.js';
+import type * as inlineCommonMapsEditsidebarPullworkbench from '../custom/inline/common/maps/editsidebar/pullworkbench.ts';
 import type * as inlineCommonMapsEditsidebarSettingstab from '../custom/inline/common/maps/editsidebar/settingstab.ts';
 import type * as inlineCommonMapsEditsidebarSettingstabmap from '../custom/inline/common/maps/editsidebar/settingstabmap.ts';
 import type * as inlineCommonMapsEditsidebarSettingstabpull from '../custom/inline/common/maps/editsidebar/settingstabpull.ts';
-import type * as inlineCommonMapsEditsidebarSettingstabroute from '../custom/inline/common/maps/editsidebar/settingstabroute.js';
+import type * as inlineCommonMapsEditsidebarSettingstabroute from '../custom/inline/common/maps/editsidebar/settingstabroute.ts';
 import type * as inlineCommonMapsEmbedMessageApi from '../custom/inline/common/maps/embedmessageapi.ts';
 import type * as inlineCommonMapsEmbedTopBar from '../custom/inline/common/maps/embedtopbar.ts';
 import type * as inlineCommonMapsHandlersHeatoptionblurhandler from '../custom/inline/common/maps/handlers/heatoptionblurhandler.ts';
@@ -278,10 +278,10 @@ import type * as inlineCommonMapsHandlersHeatoptionmaxzoomhandler from '../custo
 import type * as inlineCommonMapsHandlersHeatoptionminopacityhandler from '../custom/inline/common/maps/handlers/heatoptionminopacityhandler.ts';
 import type * as inlineCommonMapsHandlersHeatoptionradiushandler from '../custom/inline/common/maps/handlers/heatoptionradiushandler.ts';
 import type * as inlineCommonMapsHeatmapSearchSidebar from '../custom/inline/common/maps/heatmapsearchsidebar.ts';
-import type * as inlineCommonMapsKillZonesSidebar from '../custom/inline/common/maps/killzonessidebar.js';
+import type * as inlineCommonMapsKillZonesSidebar from '../custom/inline/common/maps/killzonessidebar.ts';
 import type * as inlineCommonMapsKillZonesSidebarRowelement from '../custom/inline/common/maps/killzonessidebar/rowelement.ts';
 import type * as inlineCommonMapsKillZonesSidebarRowelementfloorswitch from '../custom/inline/common/maps/killzonessidebar/rowelementfloorswitch.ts';
-import type * as inlineCommonMapsKillZonesSidebarRowelementkillzone from '../custom/inline/common/maps/killzonessidebar/rowelementkillzone.js';
+import type * as inlineCommonMapsKillZonesSidebarRowelementkillzone from '../custom/inline/common/maps/killzonessidebar/rowelementkillzone.ts';
 import type * as inlineCommonMapsMap from '../custom/inline/common/maps/map.ts';
 import type * as inlineCommonMapsRouteLegend from '../custom/inline/common/maps/routelegend.ts';
 import type * as inlineCommonMapsSidebar from '../custom/inline/common/maps/sidebar.ts';
@@ -322,7 +322,7 @@ import type * as inlineCommonSearchSearchhandlercombatlogrouteenemyfailures from
 import type * as inlineCommonSearchSearchhandlercombatlogrouteenemyresolutions from '../custom/inline/common/search/searchhandlercombatlogrouteenemyresolutions.ts';
 import type * as inlineCommonSearchSearchhandlerdungeonroute from '../custom/inline/common/search/searchhandlerdungeonroute.ts';
 import type * as inlineCommonSearchSearchhandlerdungeonroutecategory from '../custom/inline/common/search/searchhandlerdungeonroutecategory.ts';
-import type * as inlineCommonSearchSearchhandlerdungeonroutepicker from '../custom/inline/common/search/searchhandlerdungeonroutepicker.js';
+import type * as inlineCommonSearchSearchhandlerdungeonroutepicker from '../custom/inline/common/search/searchhandlerdungeonroutepicker.ts';
 import type * as inlineCommonSearchSearchhandlerdungeonroutesearch from '../custom/inline/common/search/searchhandlerdungeonroutesearch.ts';
 import type * as inlineCommonSearchSearchhandlerheatmap from '../custom/inline/common/search/searchhandlerheatmap.ts';
 import type * as inlineCommonSearchSearchparams from '../custom/inline/common/search/searchparams.ts';
@@ -1613,7 +1613,7 @@ declare global {
     var CommonDungeonRoutePicker: typeof inlineCommonDungeonRoutePicker.CommonDungeonRoutePicker;
     type CommonDungeonRoutePicker = inlineCommonDungeonRoutePicker.CommonDungeonRoutePicker;
 
-    // inline/common/dungeonroute/pickerdungeonroute.js
+    // inline/common/dungeonroute/pickerdungeonroute.ts
     var PickerDungeonRoute: typeof inlineCommonDungeonRoutePickerdungeonroute.PickerDungeonRoute;
     type PickerDungeonRoute = inlineCommonDungeonRoutePickerdungeonroute.PickerDungeonRoute;
 
@@ -1694,7 +1694,7 @@ declare global {
     var CommonGroupAffixes: typeof inlineCommonGroupAffixes.CommonGroupAffixes;
     type CommonGroupAffixes = inlineCommonGroupAffixes.CommonGroupAffixes;
 
-    // inline/common/group/composition.js
+    // inline/common/group/composition.ts
     var CommonGroupComposition: typeof inlineCommonGroupComposition.CommonGroupComposition;
     type CommonGroupComposition = inlineCommonGroupComposition.CommonGroupComposition;
 
@@ -1718,7 +1718,7 @@ declare global {
     var CommonMapsDungeonRouteSearchSidebar: typeof inlineCommonMapsDungeonRouteSearchSidebar.CommonMapsDungeonRouteSearchSidebar;
     type CommonMapsDungeonRouteSearchSidebar = inlineCommonMapsDungeonRouteSearchSidebar.CommonMapsDungeonRouteSearchSidebar;
 
-    // inline/common/maps/editsidebar/pullworkbench.js
+    // inline/common/maps/editsidebar/pullworkbench.ts
     var PullWorkBench: typeof inlineCommonMapsEditsidebarPullworkbench.PullWorkBench;
     type PullWorkBench = inlineCommonMapsEditsidebarPullworkbench.PullWorkBench;
 
@@ -1734,7 +1734,7 @@ declare global {
     var SettingsTabPull: typeof inlineCommonMapsEditsidebarSettingstabpull.SettingsTabPull;
     type SettingsTabPull = inlineCommonMapsEditsidebarSettingstabpull.SettingsTabPull;
 
-    // inline/common/maps/editsidebar/settingstabroute.js
+    // inline/common/maps/editsidebar/settingstabroute.ts
     var SettingsTabRoute: typeof inlineCommonMapsEditsidebarSettingstabroute.SettingsTabRoute;
     type SettingsTabRoute = inlineCommonMapsEditsidebarSettingstabroute.SettingsTabRoute;
 
@@ -1770,7 +1770,7 @@ declare global {
     var CommonMapsHeatmapSearchSidebar: typeof inlineCommonMapsHeatmapSearchSidebar.CommonMapsHeatmapSearchSidebar;
     type CommonMapsHeatmapSearchSidebar = inlineCommonMapsHeatmapSearchSidebar.CommonMapsHeatmapSearchSidebar;
 
-    // inline/common/maps/killzonessidebar.js
+    // inline/common/maps/killzonessidebar.ts
     var CommonMapsKillZonesSidebar: typeof inlineCommonMapsKillZonesSidebar.CommonMapsKillZonesSidebar;
     type CommonMapsKillZonesSidebar = inlineCommonMapsKillZonesSidebar.CommonMapsKillZonesSidebar;
 
@@ -1782,7 +1782,7 @@ declare global {
     var RowElementFloorSwitch: typeof inlineCommonMapsKillZonesSidebarRowelementfloorswitch.RowElementFloorSwitch;
     type RowElementFloorSwitch = inlineCommonMapsKillZonesSidebarRowelementfloorswitch.RowElementFloorSwitch;
 
-    // inline/common/maps/killzonessidebar/rowelementkillzone.js
+    // inline/common/maps/killzonessidebar/rowelementkillzone.ts
     var RowElementKillZone: typeof inlineCommonMapsKillZonesSidebarRowelementkillzone.RowElementKillZone;
     type RowElementKillZone = inlineCommonMapsKillZonesSidebarRowelementkillzone.RowElementKillZone;
 
@@ -1946,7 +1946,7 @@ declare global {
     var SearchHandlerDungeonRouteCategory: typeof inlineCommonSearchSearchhandlerdungeonroutecategory.SearchHandlerDungeonRouteCategory;
     type SearchHandlerDungeonRouteCategory = inlineCommonSearchSearchhandlerdungeonroutecategory.SearchHandlerDungeonRouteCategory;
 
-    // inline/common/search/searchhandlerdungeonroutepicker.js
+    // inline/common/search/searchhandlerdungeonroutepicker.ts
     var SearchHandlerDungeonRoutePicker: typeof inlineCommonSearchSearchhandlerdungeonroutepicker.SearchHandlerDungeonRoutePicker;
     type SearchHandlerDungeonRoutePicker = inlineCommonSearchSearchhandlerdungeonroutepicker.SearchHandlerDungeonRoutePicker;
 

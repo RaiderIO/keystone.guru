@@ -1,8 +1,8 @@
 // The chained band of a row and the toggle in the workbench, on the real templates' markup hooks and the real jQuery.
 import {KillZone} from '../../../../models/killzone.ts';
-import {PullWorkBench} from '../editsidebar/pullworkbench.js';
-import {CommonMapsKillZonesSidebar} from '../killzonessidebar.js';
-import {RowElementKillZone} from './rowelementkillzone.js';
+import {PullWorkBench} from '../editsidebar/pullworkbench.ts';
+import {CommonMapsKillZonesSidebar} from '../killzonessidebar.ts';
+import {RowElementKillZone} from './rowelementkillzone.ts';
 
 const fs = require('fs');
 const path = require('path');

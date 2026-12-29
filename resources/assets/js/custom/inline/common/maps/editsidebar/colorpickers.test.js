@@ -3,7 +3,7 @@ import jQuery from 'jquery';
 
 import {withPickrDefaultColorFix} from '../../../../../pickr-default-color-fix.ts';
 import {c} from '../../../../constants.ts';
-import {PullWorkBench} from './pullworkbench.js';
+import {PullWorkBench} from './pullworkbench.ts';
 import {SettingsTabMap} from './settingstabmap.ts';
 import {SettingsTabPull} from './settingstabpull.ts';
 

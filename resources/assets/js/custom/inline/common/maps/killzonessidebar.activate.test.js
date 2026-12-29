@@ -1,5 +1,5 @@
 // Runs the real activate(): the subscriptions are what is tested. The rows are bare elements, Draggable is a fake.
-import {CommonMapsKillZonesSidebar} from './killzonessidebar.js';
+import {CommonMapsKillZonesSidebar} from './killzonessidebar.ts';
 import {KillZone} from '../../../models/killzone.ts';
 const jQuery = require('jquery');
 const _      = require('lodash');

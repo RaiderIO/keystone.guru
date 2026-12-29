@@ -5,7 +5,7 @@
 // ---------------------------------------------------------------------------
 import {CommonFormsOrderedSelect} from '../forms/orderedselect.ts';
 import {CommonCollectionRoutes} from './routes.ts';
-import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.js';
+import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.ts';
 
 const jQuery = require('jquery');
 const Lang   = require('lang.js');
