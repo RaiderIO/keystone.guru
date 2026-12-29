@@ -22,6 +22,7 @@ use App\Models\KillZone\KillZoneEnemy;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
 use App\Models\Path;
+use App\Models\Polygon;
 use App\Models\Polyline;
 use App\Models\RaidMarker;
 use App\Models\RouteAttribute;
@@ -189,7 +190,7 @@ class DungeonRouteDeleteContentRelationsTest extends PublicTestCase
     }
 
     #[Test]
-    public function deleteContentRelations_givenRouteWithPathsArrowsRaidMarkersAndSettings_deletesThemAll(): void
+    public function deleteContentRelations_givenRouteWithPathsArrowsPolygonsRaidMarkersAndSettings_deletesThemAll(): void
     {
         // Arrange
         $owner = null;
@@ -206,8 +207,9 @@ class DungeonRouteDeleteContentRelationsTest extends PublicTestCase
                 'expires_at' => null,
             ]);
 
-            $path  = Path::create(['dungeon_route_id' => $route->id, 'floor_id' => $floor->id, 'polyline_id' => -1]);
-            $arrow = Arrow::create(['dungeon_route_id' => $route->id, 'floor_id' => $floor->id, 'polyline_id' => -1]);
+            $path    = Path::create(['dungeon_route_id' => $route->id, 'floor_id' => $floor->id, 'polyline_id' => -1]);
+            $arrow   = Arrow::create(['dungeon_route_id' => $route->id, 'floor_id' => $floor->id, 'polyline_id' => -1]);
+            $polygon = Polygon::factory()->withPolyline()->create(['dungeon_route_id' => $route->id, 'floor_id' => $floor->id]);
             DungeonRouteEnemyRaidMarker::create([
                 'dungeon_route_id' => $route->id,
                 'raid_marker_id'   => RaidMarker::ALL['skull'],
@@ -230,6 +232,8 @@ class DungeonRouteDeleteContentRelationsTest extends PublicTestCase
             // Assert
             $this->assertNull(Path::find($path->id), 'The path should be deleted');
             $this->assertNull(Arrow::find($arrow->id), 'The arrow should be deleted');
+            $this->assertNull(Polygon::find($polygon->id), 'The polygon should be deleted');
+            $this->assertNull(Polyline::find($polygon->polyline_id), 'The polyline of the polygon should be deleted');
             $this->assertSame(0, DungeonRouteEnemyRaidMarker::where('dungeon_route_id', $route->id)->count(), 'The raid markers should be deleted');
             $this->assertSame(0, DungeonRouteAffixGroup::where('dungeon_route_id', $route->id)->count(), 'The affix groups should be deleted');
             $this->assertSame(0, DungeonRouteAttribute::where('dungeon_route_id', $route->id)->count(), 'The route attributes should be deleted');

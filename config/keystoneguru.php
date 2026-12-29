@@ -271,6 +271,7 @@ return [
         'brushlines' => 150,
         'paths'      => 150,
         'arrows'     => 50,
+        'polygons'   => 50,
         'map_icons'  => 150,
     ],
 

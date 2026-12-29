@@ -34,6 +34,7 @@ export const MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK = 'awakenedobeliskgateway
 export const MAP_OBJECT_GROUP_MOUNTABLE_AREA = 'mountablearea';
 export const MAP_OBJECT_GROUP_PATH = 'path';
 export const MAP_OBJECT_GROUP_ARROW = 'arrow';
+export const MAP_OBJECT_GROUP_POLYGON = 'polygon';
 export const MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER = 'dungeonfloorswitchmarker';
 export const MAP_OBJECT_GROUP_DUNGEON_START = 'dungeonstart';
 export const MAP_OBJECT_GROUP_DUNGEON_TRANSPORT = 'dungeontransport';
@@ -60,6 +61,7 @@ export const MAP_OBJECT_GROUP_NAMES = [
     MAP_OBJECT_GROUP_DUNGEON_TRANSPORT,
     MAP_OBJECT_GROUP_BRUSHLINE,
     MAP_OBJECT_GROUP_ARROW,
+    MAP_OBJECT_GROUP_POLYGON,
     MAP_OBJECT_GROUP_MAPICON,
     // MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK is missing on purpose; it's an alias for MAPICON
     // Depends on MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER
@@ -79,6 +81,7 @@ export const MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE = [
     MAP_OBJECT_GROUP_PATH,
     MAP_OBJECT_GROUP_BRUSHLINE,
     MAP_OBJECT_GROUP_ARROW,
+    MAP_OBJECT_GROUP_POLYGON,
     MAP_OBJECT_GROUP_MAPICON,
     MAP_OBJECT_GROUP_KILLZONE,
     MAP_OBJECT_GROUP_KILLZONE_PATH,
@@ -313,6 +316,7 @@ export const LEAFLET_PANE_POPUP = 'popupPane';
 // Created when the first border around a chained pull is drawn
 export const CHAINED_PULL_PANE = 'chainedPullPane';
 export const ENEMY_CANVAS_PANE = 'enemyCanvasPane';
+export const POLYGON_PANE = 'polygonPane';
 
 /**
  * Returns a function which returns the polyline_default_color cookie value or a random color if none was set.
@@ -325,6 +329,25 @@ export function polylineDefaultColor(): string {
     } else {
         return withoutAlpha(defaultColor);
     }
+}
+
+/**
+ * @returns The polyline_default_weight cookie value, or 3 if none was set. Browsers can hold a cookie of 0,
+ * which stands for the thinnest line.
+ */
+export function polylineDefaultWeight(): number {
+    let defaultWeight = parseInt(Cookies.get('polyline_default_weight') ?? '');
+
+    return isNaN(defaultWeight) ? 3 : Math.min(c.map.polyline.maxWeight, Math.max(c.map.polyline.minWeight, defaultWeight));
+}
+
+/**
+ * @returns The polygon_default_fill_opacity cookie value in percent, or 20 if none was set.
+ */
+export function polygonDefaultFillOpacity(): number {
+    let defaultFillOpacity = parseInt(Cookies.get('polygon_default_fill_opacity') ?? '');
+
+    return isNaN(defaultFillOpacity) ? 20 : defaultFillOpacity;
 }
 
 export const c = {
@@ -591,10 +614,21 @@ export const c = {
         arrow: {
             defaultColor: polylineDefaultColor,
         },
+        polygon: {
+            defaultFillOpacity: polygonDefaultFillOpacity,
+            fillOpacityStep: 10,
+            // Must match Polygon::VERTICES_MAX
+            maxVertices: 100,
+            drawError: {
+                color: '#e1e100',
+                timeout: 2500,
+            },
+        },
         polyline: {
             defaultColor: polylineDefaultColor,
             defaultColorAnimated: '#F00',
-            defaultWeight: Cookies.get('polyline_default_weight'),
+            defaultWeight: polylineDefaultWeight,
+            // Must match Polyline::WEIGHT_MIN and Polyline::WEIGHT_MAX
             minWeight: 1,
             maxWeight: 5,
             polylineOptionsAnimated: {

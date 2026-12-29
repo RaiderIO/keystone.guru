@@ -32,7 +32,7 @@ describe('custom/ modules', () => {
     function exportedNames(file) {
         const source = fs.readFileSync(path.join(rootDir, file), 'utf8');
 
-        return [...source.matchAll(/^export\s+(?:async\s+)?(?:class|function\*?|const|let)\s+([A-Za-z_$][\w$]*)/gm)].map(match => match[1]);
+        return [...source.matchAll(/^export\s+(?:(?:async|abstract)\s+)?(?:class|function\*?|const|let)\s+([A-Za-z_$][\w$]*)/gm)].map(match => match[1]);
     }
 
     it('customFiles_givenRepository_areAllReachedFromTheBundleEntry', () => {

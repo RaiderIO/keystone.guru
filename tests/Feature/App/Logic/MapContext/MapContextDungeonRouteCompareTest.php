@@ -128,6 +128,7 @@ final class MapContextDungeonRouteCompareTest extends PublicTestCase
                 'paths',
                 'brushlines',
                 'arrows',
+                'polygons',
                 'enemyRaidMarkers',
                 'uniqueAffixes',
                 'dungeonRouteClass',

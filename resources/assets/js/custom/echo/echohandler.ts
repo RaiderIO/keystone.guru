@@ -1,5 +1,7 @@
 import {ArrowChangedHandler} from './messagehandler/listen/models/arrow/changed.ts';
 import {ArrowDeletedHandler} from './messagehandler/listen/models/arrow/deleted.ts';
+import {PolygonChangedHandler} from './messagehandler/listen/models/polygon/changed.ts';
+import {PolygonDeletedHandler} from './messagehandler/listen/models/polygon/deleted.ts';
 import {BrushlineChangedHandler} from './messagehandler/listen/models/brushline/changed.ts';
 import {BrushlineDeletedHandler} from './messagehandler/listen/models/brushline/deleted.ts';
 import {DungeonMap} from '../dungeonmap.ts';
@@ -57,6 +59,11 @@ export class EchoHandler extends Signalable {
         this._echoUserRefollow = null;
         this._unfollowUserListener = this.unfollowUser.bind(this);
 
+        let brushlineChangedHandler = new BrushlineChangedHandler(this);
+        let arrowChangedHandler = new ArrowChangedHandler(this);
+        let pathChangedHandler = new PathChangedHandler(this);
+        let polygonChangedHandler = new PolygonChangedHandler(this);
+
         this._handlers = [
             // Live Session
             new InviteHandler(this),
@@ -65,11 +72,14 @@ export class EchoHandler extends Signalable {
             new LiveSessionStateHandler(this),
 
             // Brushline
-            new BrushlineChangedHandler(this),
-            new BrushlineDeletedHandler(this),
+            brushlineChangedHandler,
+            new BrushlineDeletedHandler(this, brushlineChangedHandler),
             // Arrow
-            new ArrowChangedHandler(this),
-            new ArrowDeletedHandler(this),
+            arrowChangedHandler,
+            new ArrowDeletedHandler(this, arrowChangedHandler),
+            // Polygon
+            polygonChangedHandler,
+            new PolygonDeletedHandler(this, polygonChangedHandler),
             // KillZone
             new KillZoneChangedHandler(this),
             new KillZoneDeletedHandler(this),
@@ -79,8 +89,8 @@ export class EchoHandler extends Signalable {
             // NPC
             new NpcChangedHandler(this),
             // Path
-            new PathChangedHandler(this),
-            new PathDeletedHandler(this),
+            pathChangedHandler,
+            new PathDeletedHandler(this, pathChangedHandler),
 
             // Color changed
             new UserColorChangedHandler(this),

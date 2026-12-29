@@ -253,6 +253,6 @@ describe('Polyline constructor', () => {
         // Assert
         expect(polyline.floor_id).toBe(3);
         expect(polyline.mapping_version_id).toBe(7);
-        expect(polyline.polyline).toMatchObject({color_animated: null, weight: c.map.polyline.defaultWeight});
+        expect(polyline.polyline).toMatchObject({color_animated: null, weight: 3});
     });
 });
