@@ -7,7 +7,6 @@ use App\Email\PasswordChangedEmail;
 use App\Events\UserColorChangedEvent;
 use App\Features\BattleNetCharacters;
 use App\Features\CreatorProfiles;
-use App\Features\Notifications;
 use App\Http\Requests\CreatorProfileFormRequest;
 use App\Http\Requests\NotificationPreferencesFormRequest;
 use App\Http\Requests\Profile\ProfileDeleteFormRequest;
@@ -540,25 +539,14 @@ class ProfileController extends Controller
     }
 
     /**
-     * @return array{notificationsActive: bool, notificationPreferences: array<string, array<string, bool>>, availableNotificationChannels: array<int, NotificationChannel>}
+     * @return array{notificationPreferences: array<string, array<string, bool>>, availableNotificationChannels: array<int, NotificationChannel>}
      */
     private function notificationPreferencesEditViewData(NotificationServiceInterface $notificationService): array
     {
-        $notificationsActive = Feature::active(Notifications::class);
-
-        if (!$notificationsActive) {
-            return [
-                'notificationsActive'           => false,
-                'notificationPreferences'       => [],
-                'availableNotificationChannels' => [],
-            ];
-        }
-
         /** @var User $user */
         $user = Auth::user();
 
         return [
-            'notificationsActive'           => true,
             'notificationPreferences'       => $notificationService->getPreferences($user),
             'availableNotificationChannels' => array_values(array_filter(
                 NotificationChannel::cases(),

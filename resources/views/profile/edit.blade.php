@@ -23,7 +23,6 @@ use Illuminate\Support\Collection;
  * @var bool                              $battleNetCharactersActive
  * @var UserBattleNetAccount|null         $userBattleNetAccount
  * @var Collection<int, UserCharacter>    $userCharacters
- * @var bool                              $notificationsActive
  * @var array<string, array<string, bool>> $notificationPreferences
  * @var array<int, NotificationChannel>   $availableNotificationChannels
  * @var Collection<int, CreatorFollow>    $creatorFollows
@@ -52,11 +51,7 @@ if ($creatorProfileActive) {
 }
 
 $menuItems[] = ['icon' => 'fa-plug', 'text' => __('view_profile.edit.api_tokens'), 'target' => '#api-tokens'];
-
-if ($notificationsActive) {
-    $menuItems[] = ['icon' => 'fa-bell', 'text' => __('view_profile.edit.notifications'), 'target' => '#notifications'];
-}
-
+$menuItems[] = ['icon' => 'fa-bell', 'text' => __('view_profile.edit.notifications'), 'target' => '#notifications'];
 $menuItems[] = ['icon' => 'fa-user-secret', 'text' => __('view_profile.edit.privacy'), 'target' => '#privacy'];
 $menuItems[] = ['icon' => 'fa-flag', 'text' => __('view_profile.edit.reports'), 'target' => '#reports'];
 
@@ -140,13 +135,11 @@ $headerTitle = sprintf(__('view_profile.edit.menu_title'), $user->name);
             'selectableApiTokenScopes' => $selectableApiTokenScopes,
         ])
 
-        @if($notificationsActive)
-            @include('profile.edittabs.notifications', [
-                'user' => $user,
-                'notificationPreferences' => $notificationPreferences,
-                'availableNotificationChannels' => $availableNotificationChannels,
-            ])
-        @endif
+        @include('profile.edittabs.notifications', [
+            'user' => $user,
+            'notificationPreferences' => $notificationPreferences,
+            'availableNotificationChannels' => $availableNotificationChannels,
+        ])
 
         @include('profile.edittabs.privacy', ['user' => $user])
     </div>

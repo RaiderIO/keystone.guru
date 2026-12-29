@@ -2,11 +2,9 @@
 
 namespace Tests\Browser;
 
-use App\Features\DungeonRouteCompare;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
-use App\Models\Feature\Feature;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\KillZone\KillZone;
@@ -22,7 +20,6 @@ use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Laravel\Pennant\Feature as PennantFeature;
 use RuntimeException;
 
 /**
@@ -32,7 +29,6 @@ use RuntimeException;
  * @phpstan-type SmokeState array{
  *     userId: int,
  *     teamId: int,
- *     compareFeatureWasActive: bool|null,
  *     login: array{email: string, password: string},
  *     paths: array<string, string>,
  * }
@@ -75,14 +71,11 @@ class SmokeFixtures
             $dungeonRoute   = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
             $otherRoute     = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
 
-            $compareFeatureWasActive = $this->activateCompareFeature();
-
             return [
-                'userId'                  => $user->id,
-                'teamId'                  => $team->id,
-                'compareFeatureWasActive' => $compareFeatureWasActive,
-                'login'                   => ['email' => $user->email, 'password' => $password],
-                'paths'                   => $this->getPaths($team, $dungeon, $mappingVersion, $dungeonRoute, $otherRoute),
+                'userId' => $user->id,
+                'teamId' => $team->id,
+                'login'  => ['email' => $user->email, 'password' => $password],
+                'paths'  => $this->getPaths($team, $dungeon, $mappingVersion, $dungeonRoute, $otherRoute),
             ];
         });
     }
@@ -97,13 +90,6 @@ class SmokeFixtures
         Team::query()->find($state['teamId'])?->delete();
         // Takes the user's routes with it
         User::query()->find($state['userId'])?->delete();
-
-        $admin = PennantFeature::for(User::query()->findOrFail(Feature::ADMIN_USER_ID));
-        match ($state['compareFeatureWasActive']) {
-            true  => $admin->activate(DungeonRouteCompare::class),
-            false => $admin->deactivate(DungeonRouteCompare::class),
-            null  => $admin->forget(DungeonRouteCompare::class),
-        };
     }
 
     /**
@@ -179,21 +165,6 @@ class SmokeFixtures
         }
 
         return $dungeonRoute;
-    }
-
-    /**
-     * @return bool|null What was stored before, null when nothing was
-     */
-    private function activateCompareFeature(): ?bool
-    {
-        $storedValue = Feature::query()
-            ->where('name', DungeonRouteCompare::class)
-            ->where('scope', sprintf('%s|%d', User::class, Feature::ADMIN_USER_ID))
-            ->value('value');
-
-        PennantFeature::for(User::query()->findOrFail(Feature::ADMIN_USER_ID))->activate(DungeonRouteCompare::class);
-
-        return $storedValue === null ? null : $storedValue === 'true';
     }
 
     /**

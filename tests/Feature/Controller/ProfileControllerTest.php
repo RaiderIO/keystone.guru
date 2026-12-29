@@ -6,7 +6,6 @@ use App\Email\EmailChangedEmail;
 use App\Email\PasswordChangedEmail;
 use App\Events\UserColorChangedEvent;
 use App\Features\CreatorProfiles;
-use App\Features\Notifications;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
 use App\Models\Laratrust\Role;
@@ -708,7 +707,6 @@ final class ProfileControllerTest extends PublicTestCase
         try {
             // Arrange
             $user = $this->userWithUserRole();
-            Feature::for($user)->activate(Notifications::class);
 
             // Act
             $response = $this->actingAs($user)->patch(sprintf('/profile/%d/notifications', $user->id), [
@@ -743,7 +741,6 @@ final class ProfileControllerTest extends PublicTestCase
             // Arrange
             $attacker = $this->userWithUserRole();
             $victim   = $this->userWithUserRole();
-            Feature::for($attacker)->activate(Notifications::class);
 
             // Act
             $response = $this->actingAs($attacker)->patch(sprintf('/profile/%d/notifications', $victim->id), [
@@ -771,7 +768,6 @@ final class ProfileControllerTest extends PublicTestCase
         try {
             // Arrange
             $user = $this->userWithUserRole();
-            Feature::for($user)->activate(Notifications::class);
 
             // Act
             $response = $this->actingAs($user)->patch(sprintf('/profile/%d/notifications', $user->id), [
@@ -790,14 +786,13 @@ final class ProfileControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function edit_givenNotificationsActive_rendersThePreferenceMatrix(): void
+    public function edit_givenUserWithoutEarlyAccess_rendersTheNotificationPreferenceMatrix(): void
     {
         $user = null;
 
         try {
             // Arrange
             $user = $this->userWithUserRole();
-            Feature::for($user)->activate(Notifications::class);
 
             // Act
             $response = $this->actingAs($user)->get(route('profile.edit'));
@@ -806,28 +801,6 @@ final class ProfileControllerTest extends PublicTestCase
             $response->assertOk();
             $response->assertSee('href="#notifications"', false);
             $response->assertSee(sprintf('name="preferences[%s][%s]"', NotificationType::AdminCustom->value, NotificationChannel::Internal->value), false);
-        } finally {
-            $user?->delete();
-        }
-    }
-
-    #[Test]
-    public function edit_givenNotificationsInactive_rendersNoNotificationsTab(): void
-    {
-        $user = null;
-
-        try {
-            // Arrange
-            $user = $this->userWithUserRole();
-            Feature::for($user)->deactivate(Notifications::class);
-
-            // Act
-            $response = $this->actingAs($user)->get(route('profile.edit'));
-
-            // Assert
-            $response->assertOk();
-            $response->assertSee('href="#privacy"', false);
-            $response->assertDontSee('href="#notifications"', false);
         } finally {
             $user?->delete();
         }

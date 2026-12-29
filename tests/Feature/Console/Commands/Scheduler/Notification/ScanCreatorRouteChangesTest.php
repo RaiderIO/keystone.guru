@@ -3,7 +3,6 @@
 namespace Tests\Feature\Console\Commands\Scheduler\Notification;
 
 use App\Console\Commands\Scheduler\Notification\ScanRouteChanges;
-use App\Features\Notifications;
 use App\Jobs\Notification\FanOutNotification;
 use App\Models\Creator\CreatorFollow;
 use App\Models\DungeonRoute\DungeonRoute;
@@ -19,7 +18,6 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Queue;
-use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -651,7 +649,6 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
     private function allowNotifications(User $user): void
     {
         $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
-        Feature::for($user)->activate(Notifications::class);
     }
 
     /**
@@ -776,7 +773,6 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             CreatorFollow::query()->where('user_id', $user->id)->orWhere('creator_user_id', $user->id)->delete();
             UserNotificationPreference::query()->where('user_id', $user->id)->delete();
             UserNotification::query()->where('user_id', $user->id)->delete();
-            Feature::for($user)->forget(Notifications::class);
             $user->delete();
         }
     }
