@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
  * @var bool         $isProduction
  * @var string       $revision
  * @var string       $theme
+ * @var string|null  $canonicalUrl
  */
 
 // Show ads or not
@@ -15,6 +16,8 @@ $showAds ??= true;
 $user    = Auth::user();
 // Show the legal modal or not if people didn't agree to it yet
 $showLegalModal ??= true;
+// An error page answers under the address of a page it is not
+$isErrorPage ??= false;
 // Setup the title
 $title = isset($title) ? $title . ' - ' : '';
 // Any additional parameters to pass to the login/register blade
@@ -40,6 +43,9 @@ $rootClass ??= '';
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @if($canonicalUrl !== null && !$isErrorPage)
+        <link rel="canonical" href="{{ $canonicalUrl }}">
+    @endif
     @hasSection('linkpreview')
         @yield('linkpreview')
     @endif

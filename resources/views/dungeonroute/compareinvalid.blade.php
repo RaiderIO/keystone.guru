@@ -5,6 +5,7 @@
 ?>
 @extends('layouts.sitepage', [
     'showLegalModal' => false,
+    'isErrorPage' => true,
     'title' => __('view_dungeonroute.compareinvalid.title'),
 ])
 
