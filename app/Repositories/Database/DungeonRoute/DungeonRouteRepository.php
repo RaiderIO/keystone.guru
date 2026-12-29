@@ -32,6 +32,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\LazyCollection;
 use Random\RandomException;
 use stdClass;
 
@@ -104,6 +105,34 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
             // Limit the amount of routes at a time, do not overflow the queue since we cannot process more anyway
             ->limit(config('keystoneguru.thumbnail.refresh_outdated_count'))
             ->get();
+    }
+
+    /**
+     * @param Collection<int, int> $exceptDungeonRouteIds
+     */
+    public function resetPopularityExcept(Collection $exceptDungeonRouteIds, int $chunkSize): int
+    {
+        $exceptLookup    = $exceptDungeonRouteIds->flip();
+        $resetRouteCount = 0;
+
+        // A plain (non-locking) read first, so that each UPDATE only locks the rows it changes. Through the base query
+        // builder: Eloquent would bump updated_at, which drives the age falloff and marks the thumbnail as stale
+        DungeonRoute::query()
+            ->toBase()
+            ->select('id')
+            ->where('popularity', '>', 0)
+            ->cursor()
+            ->map(static fn(object $row): int => (int)$row->id)
+            ->reject(static fn(int $id): bool => $exceptLookup->has($id))
+            ->chunk($chunkSize)
+            ->each(static function (LazyCollection $ids) use (&$resetRouteCount): void {
+                $resetRouteCount += DungeonRoute::query()
+                    ->toBase()
+                    ->whereIn('id', $ids->values()->all())
+                    ->update(['popularity' => 0]);
+            });
+
+        return $resetRouteCount;
     }
 
     /**
@@ -628,7 +657,9 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
             ->where('published_state_id', PublishedState::ALL[PublishedState::WORLD])
             ->whereNull('clone_of')
             ->whereNull('expires_at')
-            ->orderByDesc('popularity');
+            ->orderByDesc('popularity')
+            // Many routes share a popularity of 0
+            ->orderByDesc('id');
 
         if ($filter->includedEnemies !== null) {
             $pairs = $this->parseEnemyPairs($filter->includedEnemies);

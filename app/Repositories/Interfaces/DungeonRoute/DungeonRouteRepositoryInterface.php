@@ -50,6 +50,15 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     public function stampLastAccessedAt(Collection $dungeonRouteIds): int;
 
     /**
+     * Sets the popularity of every route that has any to 0, except for the given routes, without touching updated_at.
+     *
+     * @param  Collection<int, int> $exceptDungeonRouteIds
+     * @param  int                  $chunkSize             The amount of routes written per statement.
+     * @return int                  The amount of routes that were reset.
+     */
+    public function resetPopularityExcept(Collection $exceptDungeonRouteIds, int $chunkSize): int;
+
+    /**
      * Sets last_hero_at to now for the given routes, without touching updated_at.
      *
      * @param  Collection<int, int> $dungeonRouteIds

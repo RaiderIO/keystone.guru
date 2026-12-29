@@ -68,7 +68,7 @@ final class UpdatePopularityTest extends PublicTestCase
     }
 
     #[Test]
-    public function handle_givenRouteWithOnlyPageViewsOutsideThePopularWindow_returnsPopularityKept(): void
+    public function handle_givenRouteWithOnlyPageViewsOutsideThePopularWindow_returnsPopularityReset(): void
     {
         // Arrange
         $viewedRoute = $this->createRoute(0);
@@ -85,7 +85,7 @@ final class UpdatePopularityTest extends PublicTestCase
 
         // Assert
         $this->assertSame(self::VIEW_COUNT, $viewedRoute->refresh()->popularity);
-        $this->assertSame(7, $staleRoute->refresh()->popularity);
+        $this->assertSame(0, $staleRoute->refresh()->popularity);
     }
 
     private function createRoute(int $popularity): DungeonRoute

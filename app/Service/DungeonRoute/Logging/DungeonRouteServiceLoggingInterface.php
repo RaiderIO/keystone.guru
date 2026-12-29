@@ -8,7 +8,7 @@ use Monolog\Level;
 
 /**
  * @method void updatePopularityStart()
- * @method void updatePopularityEnd(int $updatedRouteCount)
+ * @method void updatePopularityEnd(int $updatedRouteCount, int $resetRouteCount)
  * @method void updateRatingStart()
  * @method void updateRatingEnd(int $updatedRouteCount)
  * @method void refreshOutdatedThumbnailsStart()
