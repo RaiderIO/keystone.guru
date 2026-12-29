@@ -27,6 +27,7 @@ readonly class TeamOverview
      * @param Collection<int, DungeonRoute>                             $dungeonRoutes      Every route of the team for $dungeon, the agreed ones first
      * @param Collection<int, KeyLevelRange>                            $proposedLevels     By route id: the levels to agree on each of $dungeonRoutes for, unless a moderator changes them
      * @param Collection<int, TeamAgreedRoute>                          $agreedRoutes       What agreeing on a route for any of $dungeons can change, unpublished routes included
+     * @param Collection<int, TeamAgreedRouteContinuation>              $continuations      By agreed route id: what the user can do about those of $dungeon that are from an earlier season
      * @param array<int, TeamOverviewNotice>                            $notices
      */
     public function __construct(
@@ -41,6 +42,7 @@ readonly class TeamOverview
         public Collection  $dungeonRoutes,
         public Collection  $proposedLevels,
         public Collection  $agreedRoutes,
+        public Collection  $continuations,
         public array       $notices,
     ) {
     }
@@ -78,6 +80,31 @@ readonly class TeamOverview
     }
 
     /**
+     * The season a route was made for when that started before the one shown, else null.
+     */
+    public function getEarlierSeason(DungeonRoute $dungeonRoute): ?Season
+    {
+        return $dungeonRoute->isFromBefore($this->season) ? $dungeonRoute->season : null;
+    }
+
+    /**
+     * Whether there is an agreed route for the dungeon, on this level when one is given. One from an earlier season does
+     * not settle anything, see hasOutdatedAgreedRoute().
+     */
+    public function hasAgreedRoute(Dungeon $dungeon, ?int $keyLevel = null): bool
+    {
+        return $this->hasCoverage($dungeon, $keyLevel, false);
+    }
+
+    /**
+     * Whether an agreed route from an earlier season is all there is.
+     */
+    public function hasOutdatedAgreedRoute(Dungeon $dungeon, ?int $keyLevel = null): bool
+    {
+        return !$this->hasAgreedRoute($dungeon, $keyLevel) && $this->hasCoverage($dungeon, $keyLevel, true);
+    }
+
+    /**
      * @param KeyLevelRange|null $wantedLevels The levels a route is wanted for, null when that is just the level shown
      */
     public function getProposedLevels(DungeonRoute $dungeonRoute, ?KeyLevelRange $wantedLevels = null): KeyLevelRange
@@ -105,6 +132,7 @@ readonly class TeamOverview
                 $coverage->agreedRoute->dungeonRoute,
                 // Without a choice of lineups there is nothing the team's default is an exception to
                 $this->hasLineupChoice() && $coverage->isTeamDefault(),
+                $this->getEarlierSeason($coverage->agreedRoute->dungeonRoute),
             )),
             $this->dungeonRouteCounts->get($dungeon->id, 0),
             $this->getHiddenLevels($dungeon),
@@ -168,6 +196,13 @@ readonly class TeamOverview
             ))
             ->sortBy(static fn(KeyLevelRange $range): int => $range->min)
             ->values();
+    }
+
+    private function hasCoverage(Dungeon $dungeon, ?int $keyLevel, bool $isOutdated): bool
+    {
+        return $this->coverage->get($dungeon->id, collect())
+            ->contains(fn(TeamAgreedRouteCoverage $coverage): bool => ($keyLevel === null || $coverage->levels->contains($keyLevel)) &&
+                ($this->getEarlierSeason($coverage->agreedRoute->dungeonRoute) !== null) === $isOutdated);
     }
 
     private static function isOpenToTeam(DungeonRoute $dungeonRoute): bool

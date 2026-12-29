@@ -23,6 +23,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\HttpFoundation\Response;
+use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\Fixtures\Traits\CreatesTeam;
 use Tests\TestCases\PublicTestCase;
 
@@ -34,6 +35,7 @@ use Tests\TestCases\PublicTestCase;
 #[Group('TeamRunSheet')]
 final class TeamRunSheetTest extends PublicTestCase
 {
+    use CreatesSeason;
     use CreatesTeam;
 
     private const string GAP_BUTTON = '#team_run_sheet button.key_level_coverage_gap';
@@ -353,6 +355,31 @@ final class TeamRunSheetTest extends PublicTestCase
     }
 
     #[Test]
+    #[TestWith([TeamUserRole::Member, false])]
+    #[TestWith([TeamUserRole::Moderator, true])]
+    public function view_givenAgreedRouteFromAnEarlierSeason_returnsItInItsPlaceMarkedAndCountedApart(TeamUserRole $role, bool $isModerator): void
+    {
+        // Arrange
+        $earlierSeason = $this->createSeason([], [$this->dungeon(0)->id]);
+        $this->agree($this->createRoute(0, ['title' => 'From before', 'season_id' => $earlierSeason->id]), 4, 9);
+        $this->agree($this->createRoute(1), 4, 9);
+        $this->actingAs($this->createTeamUser($this->team, $role));
+
+        // Act
+        $sheet = $this->parse($this->getRunSheet(['open' => $this->dungeon(0)->slug]));
+
+        // Assert
+        $madeFor = sprintf('Made for %s', __($earlierSeason->name_long));
+        $this->assertSame([sprintf('+4 – +9 From before %s', $madeFor)], $this->texts($sheet, '.key_level_coverage_bar.outdated'));
+        $this->assertCount(2, $sheet->querySelectorAll('.key_level_coverage_bar'));
+        $this->assertSame([$madeFor], $this->texts($sheet, '.team_overview_earlier_season'));
+        $this->assertCount($isModerator ? 1 : 0, $sheet->querySelectorAll('.team_overview_continue'));
+        $text = implode(' ', $this->texts($sheet, 'p'));
+        $this->assertSame($isModerator, str_contains($text, '1 dungeon has an agreed route from an earlier season'));
+        $this->assertSame($isModerator, str_contains($text, sprintf('%d dungeons have no agreed route', $this->dungeons->count() - 2)));
+    }
+
+    #[Test]
     #[TestWith([TeamUserRole::Member])]
     #[TestWith([TeamUserRole::Moderator])]
     public function view_givenMoreRoutesAndDungeons_returnsThemWithTheSameNumberOfQueries(TeamUserRole $role): void
@@ -360,16 +387,17 @@ final class TeamRunSheetTest extends PublicTestCase
         // Arrange
         $this->actingAs($this->createTeamUser($this->team, $role));
         $this->createLineup(withSlot: true);
-        $lineup = $this->createLineup(withSlot: true);
-        $open   = ['lineup' => $lineup->id, 'open' => $this->dungeon(0)->slug];
-        $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(0), 2, 3);
+        $lineup        = $this->createLineup(withSlot: true);
+        $open          = ['lineup' => $lineup->id, 'open' => $this->dungeon(0)->slug];
+        $earlierSeason = $this->createSeason([], $this->dungeons->pluck('id')->all());
+        $this->agree($this->createRouteWithOwnAuthorAndMappingVersion(0, $earlierSeason), 2, 3);
         // Fills what is cached between requests
         $this->getRunSheet($open)->assertOk();
 
         // Act
         $queryCount = $this->countQueries(fn(): TestResponse => $this->getRunSheet($open));
         foreach ($this->dungeons->keys() as $dungeonIndex) {
-            $this->agree($this->createRouteWithOwnAuthorAndMappingVersion($dungeonIndex), 5, 6);
+            $this->agree($this->createRouteWithOwnAuthorAndMappingVersion($dungeonIndex, $earlierSeason), 5, 6);
             $this->agree($this->createRouteWithOwnAuthorAndMappingVersion($dungeonIndex), 8, 9, $lineup);
         }
         $response       = null;
@@ -382,6 +410,7 @@ final class TeamRunSheetTest extends PublicTestCase
         $sheet = $this->parse($response);
         $this->assertCount(1 + 2 * $this->dungeons->count(), $sheet->querySelectorAll('.key_level_coverage_bar'));
         $this->assertCount(3, $sheet->querySelectorAll('.leaderboard_row'));
+        $this->assertCount(1 + $this->dungeons->count(), $sheet->querySelectorAll('.key_level_coverage_bar.outdated'));
         $this->assertGreaterThan(0, $queryCount);
         $this->assertSame($queryCount, $moreQueryCount);
     }
@@ -455,13 +484,14 @@ final class TeamRunSheetTest extends PublicTestCase
         return $this->createTeamDungeonRoute($this->team, $this->dungeon($dungeonIndex)->id, $attributes);
     }
 
-    private function createRouteWithOwnAuthorAndMappingVersion(int $dungeonIndex): DungeonRoute
+    private function createRouteWithOwnAuthorAndMappingVersion(int $dungeonIndex, ?Season $earlierSeason = null): DungeonRoute
     {
         $mappingVersionIds = $this->dungeon($dungeonIndex)->mappingVersions()->orderBy('id')->pluck('id');
 
         return $this->createRoute($dungeonIndex, [
             'author_id'          => $this->createTeamUser($this->team, TeamUserRole::Collaborator)->id,
             'mapping_version_id' => $mappingVersionIds->get($this->team->dungeonRoutes()->count() % $mappingVersionIds->count()),
+            'season_id'          => $earlierSeason->id ?? $this->season->id,
         ]);
     }
 

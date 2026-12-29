@@ -459,6 +459,9 @@
 }
 
 .theme .team_overview_legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
     grid-area: legend;
     margin: 0;
     color: var(--bs-secondary-color);
@@ -582,7 +585,7 @@
 }
 
 /* The filter sits on the image alone: the name keeps its contrast */
-.team_overview_dungeon:not(.agreed) .team_overview_dungeon_image {
+.team_overview_dungeon:not(.agreed):not(.outdated) .team_overview_dungeon_image {
     filter: grayscale(1) brightness(0.65);
 }
 
@@ -635,6 +638,15 @@
 .theme .team_overview_level.agreed {
     background-color: var(--theme-btn-accent-hover);
     color: #fff;
+}
+
+/* Dashed: chosen once, to be looked at again */
+.theme .team_overview_level.outdated {
+    border: 1px dashed var(--theme-text-contrast);
+}
+
+.team_overview_dungeon.outdated .team_overview_check {
+    background-color: rgba(0, 0, 0, 0.75);
 }
 
 .theme .team_overview_level.agreed:hover {
@@ -697,6 +709,34 @@
     font-variant-numeric: tabular-nums;
 }
 
+.team_overview_answer_levels.outdated {
+    border: 1px dashed #fff;
+    background-color: rgba(0, 0, 0, 0.75);
+}
+
+.theme .team_overview_answer_season {
+    margin: 0.5rem 0 0;
+    color: #fff;
+    font-weight: 700;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.team_overview_answer .team_overview_continuation {
+    margin-top: 0.75rem;
+}
+
+.theme .team_overview_continuation_hint {
+    max-width: 50ch;
+    margin: 0.25rem 0 0;
+    color: var(--bs-secondary-color);
+    font-size: 0.8125rem;
+}
+
+.theme .team_overview_answer .team_overview_continuation_hint {
+    color: #fff;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9);
+}
+
 .theme .team_overview_answer_source {
     max-width: 50ch;
     margin: 0.5rem 0 0;
@@ -732,6 +772,12 @@
 
 .team_overview_agreement_text i {
     color: var(--theme-btn-accent);
+}
+
+/* On lines of their own between the agreed levels and the buttons */
+.team_overview_routes .team_overview_earlier_season,
+.team_overview_routes .team_overview_continuation {
+    flex-basis: 100%;
 }
 
 .team_agree_route {

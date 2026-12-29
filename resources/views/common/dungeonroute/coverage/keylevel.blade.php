@@ -62,14 +62,23 @@ $ticks = array_filter(range($levels->min, $levels->max), static fn(int $level): 
                         /** @var KeyLevelCoverageSegment $segment */
                         $route      = $segment->dungeonRoute;
                         $levelLabel = $segment->levels->getLabel();
+                        $madeFor    = $segment->earlierSeason === null ? null : __('view_common.dungeonroute.coverage.keylevel.made_for', [
+                            'season' => __($segment->earlierSeason->name_long),
+                        ]);
                         ?>
                         <li style="{{ $column($segment->levels) }}">
                             @if($route !== null)
-                                <a class="key_level_coverage_bar {{ $segment->isFallback ? 'fallback' : '' }}"
+                                <a class="key_level_coverage_bar {{ $segment->isFallback ? 'fallback' : '' }} {{ $madeFor === null ? '' : 'outdated' }}"
                                    href="{{ route('dungeonroute.view', ['dungeon' => $row->dungeon, 'dungeonroute' => $route, 'title' => $route->getTitleSlug()]) }}"
-                                   title="{{ sprintf('%s: %s', $levelLabel, $route->title) }}" data-bs-toggle="tooltip">
+                                   title="{{ implode('. ', array_filter([sprintf('%s: %s', $levelLabel, $route->title), $madeFor])) }}" data-bs-toggle="tooltip">
                                     <span class="key_level_coverage_levels">{{ $levelLabel }}</span>
+                                    @if($madeFor !== null)
+                                        <i class="fas fa-history" aria-hidden="true"></i>
+                                    @endif
                                     <span class="key_level_coverage_title">{{ $route->title }}</span>
+                                    @if($madeFor !== null)
+                                        <span class="key_level_coverage_season">{{ $madeFor }}</span>
+                                    @endif
                                     @if($segment->isFallback && $fallbackLabel !== null)
                                         <span class="key_level_coverage_source">{{ $fallbackLabel }}</span>
                                     @endif

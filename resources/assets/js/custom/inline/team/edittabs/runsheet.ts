@@ -19,6 +19,7 @@ export interface TeamEditTabsRunSheetOptions {
     addRoutesSelector: string;
     headerAddRoutesSelector: string;
     agreeSelector: string;
+    continueSelector: string;
 }
 
 /** The row whose routes are shown. */
@@ -56,7 +57,9 @@ export class TeamEditTabsRunSheet extends InlineCode {
             .on('click', this.options.addRoutesSelector, () => {
                 $(this.options.headerAddRoutesSelector).trigger('click');
             })
-            .on('click', this.options.agreeSelector, clickEvent => this._openDialog(clickEvent.currentTarget as HTMLElement));
+            .on('click', this.options.agreeSelector, clickEvent => this._openDialog(clickEvent.currentTarget as HTMLElement))
+            .on('click', this.options.continueSelector, clickEvent => this._getOverview()
+                .continueAgreedRoute(clickEvent.currentTarget as HTMLElement, () => this.reload()));
 
         window.addEventListener('popstate', () => this._reloadIfVisible());
         // The lineup or the agreed routes can have changed on the overview
@@ -204,9 +207,7 @@ export class TeamEditTabsRunSheet extends InlineCode {
      * @private
      */
     _openDialog(button: HTMLElement) {
-        let overview = _inlineManager.getInlineCodeById(this.options.overviewInlineId) as TeamEditTabsOverview;
-
-        overview.openAgreedRouteDialog(button, $(this.options.rootSelector).find(this.options.contentSelector).attr('data-context')!, {
+        this._getOverview().openAgreedRouteDialog(button, $(this.options.rootSelector).find(this.options.contentSelector).attr('data-context')!, {
             onChanged: () => {
                 if (this._openRow !== null) {
                     // The gap is filled, or a part of it
@@ -216,6 +217,13 @@ export class TeamEditTabsRunSheet extends InlineCode {
             },
             onHidden: () => this._focus(button.id),
         });
+    }
+
+    /**
+     * @private
+     */
+    _getOverview(): TeamEditTabsOverview {
+        return _inlineManager.getInlineCodeById(this.options.overviewInlineId) as TeamEditTabsOverview;
     }
 
     /**

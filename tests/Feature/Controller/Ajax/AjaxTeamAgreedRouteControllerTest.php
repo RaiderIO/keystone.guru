@@ -4,7 +4,11 @@ namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Enemy;
 use App\Models\GameServerRegion;
+use App\Models\KillZone\KillZone;
+use App\Models\KillZone\KillZoneEnemy;
+use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\Season;
 use App\Models\Team;
@@ -13,11 +17,13 @@ use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use App\Service\Season\SeasonServiceInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Fixtures\Traits\CreatesSeason;
 use Tests\Fixtures\Traits\CreatesTeam;
 use Tests\TestCases\AjaxPublicTestCase;
 
@@ -26,6 +32,7 @@ use Tests\TestCases\AjaxPublicTestCase;
 #[Group('TeamAgreedRoute')]
 final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
 {
+    use CreatesSeason;
     use CreatesTeam;
 
     private const string GUEST = 'guest';
@@ -93,6 +100,159 @@ final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
             [$allowed ? $this->season->key_level_max : $agreedRoute->level_min],
             $this->team->agreedRoutes()->pluck('level_min')->all(),
         );
+    }
+
+    #[Test]
+    #[DataProvider('manageProvider')]
+    public function continueInCurrentSeason_givenActorAndACopyInTheTeam_returnsExpectedStatus(string $actor, bool $allowed, int $deniedStatus): void
+    {
+        // Arrange
+        $agreedRoute = $this->outdatedAgreedRoute();
+        $copy        = $this->createTeamDungeonRoute($this->team, $this->dungeonRoute->dungeon_id, [
+            'season_id' => $this->season->id,
+            'clone_of'  => $this->dungeonRoute->public_key,
+        ]);
+        $this->actAs($actor);
+
+        // Act
+        $response = $this->postJson(sprintf('%s/continue', $this->url($agreedRoute)));
+
+        // Assert
+        $response->assertStatus($allowed ? 200 : $deniedStatus);
+        $this->assertSame([$allowed ? $copy->id : $this->dungeonRoute->id], $this->team->agreedRoutes()->pluck('dungeon_route_id')->all());
+    }
+
+    #[Test]
+    public function continueInCurrentSeason_givenRouteForTheCurrentSeason_returnsUnprocessable(): void
+    {
+        // Arrange
+        $agreedRoute = $this->agreedRoute();
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        // Act
+        $response = $this->postJson(sprintf('%s/continue', $this->url($agreedRoute)));
+
+        // Assert
+        $response->assertUnprocessable()->assertJsonValidationErrors(['agreed_route' => __('validation.custom.team_agreed_route.cannot_continue')]);
+        $this->assertSame(1, $this->team->dungeonRoutes()->count());
+    }
+
+    #[Test]
+    public function continueInCurrentSeason_givenOwnCopyWithoutEnemyForces_returnsTheLossWithALinkToIt(): void
+    {
+        // Arrange
+        $mappingVersion = Dungeon::findOrFail($this->dungeonRoute->dungeon_id)->getCurrentMappingVersionOrFail();
+        $this->dungeonRoute->update(['mapping_version_id' => $mappingVersion->id, 'enemy_forces' => $mappingVersion->enemy_forces_required]);
+        $agreedRoute = $this->outdatedAgreedRoute();
+        $moderator   = $this->createTeamUser($this->team, TeamUserRole::Moderator);
+        $copy        = $this->createTeamDungeonRoute($this->team, $this->dungeonRoute->dungeon_id, [
+            'author_id'          => $moderator->id,
+            'season_id'          => $this->season->id,
+            'clone_of'           => $this->dungeonRoute->public_key,
+            'mapping_version_id' => $mappingVersion->id,
+            'enemy_forces'       => 0,
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+        // Without these it cannot be published
+        $requiredEnemies = Enemy::query()->where('mapping_version_id', $mappingVersion->id)->where('required', true)->get();
+        $killZone        = KillZone::create(['dungeon_route_id' => $copy->id, 'index' => 1, 'color' => '#ff0000']);
+        foreach ($requiredEnemies as $enemy) {
+            KillZoneEnemy::create(['kill_zone_id' => $killZone->id, 'npc_id' => $enemy->npc_id, 'mdt_id' => $enemy->mdt_id, 'enemy_id' => $enemy->id]);
+        }
+        $this->actingAs($moderator);
+
+        // Act
+        $response = $this->postJson(sprintf('%s/continue', $this->url($agreedRoute)));
+
+        // Assert
+        $response->assertOk()->assertJsonPath('data.dungeon_route.public_key', $copy->public_key)->assertJsonPath('data.loss', [
+            'original_enemy_count'             => 0,
+            'enemy_count'                      => $requiredEnemies->count(),
+            'original_enemy_forces_percentage' => 100,
+            'enemy_forces_percentage'          => 0,
+            'edit_url'                         => route('dungeonroute.edit', ['dungeon' => $copy->dungeon, 'dungeonroute' => $copy, 'title' => $copy->getTitleSlug()]),
+        ]);
+    }
+
+    #[Test]
+    public function continueInCurrentSeason_givenOwnCopyThatMissesARequiredEnemy_returnsUnprocessableWithALinkToIt(): void
+    {
+        // Arrange
+        $agreedRoute      = $this->outdatedAgreedRoute();
+        $moderator        = $this->createTeamUser($this->team, TeamUserRole::Moderator);
+        $mappingVersionId = MappingVersion::query()
+            ->where('dungeon_id', $this->dungeonRoute->dungeon_id)
+            ->whereHas('enemies', static fn(Builder $query): Builder => $query->where('required', true)->whereNull('teeming'))
+            ->firstOrFail()->id;
+        $copy = $this->createTeamDungeonRoute($this->team, $this->dungeonRoute->dungeon_id, [
+            'author_id'          => $moderator->id,
+            'season_id'          => $this->season->id,
+            'clone_of'           => $this->dungeonRoute->public_key,
+            'mapping_version_id' => $mappingVersionId,
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+        $this->actingAs($moderator);
+
+        // Act
+        $response = $this->postJson(sprintf('%s/continue', $this->url($agreedRoute)));
+
+        // Assert
+        $response->assertUnprocessable()->assertExactJson([
+            'message'  => __('services.team.agreed_route.continuation_incomplete'),
+            'edit_url' => route('dungeonroute.edit', ['dungeon' => $copy->dungeon, 'dungeonroute' => $copy, 'title' => $copy->getTitleSlug()]),
+        ]);
+        $this->assertSame([$agreedRoute->id], $this->team->agreedRoutes()->pluck('id')->all());
+    }
+
+    #[Test]
+    public function continueInCurrentSeason_givenSomebodyElsesUnpublishedCopy_returnsUnprocessable(): void
+    {
+        // Arrange
+        $agreedRoute = $this->outdatedAgreedRoute();
+        $this->createTeamDungeonRoute($this->team, $this->dungeonRoute->dungeon_id, [
+            'season_id'          => $this->season->id,
+            'clone_of'           => $this->dungeonRoute->public_key,
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        // Act
+        $response = $this->postJson(sprintf('%s/continue', $this->url($agreedRoute)));
+
+        // Assert
+        $response->assertUnprocessable()->assertJsonValidationErrors(['agreed_route' => __('validation.custom.team_agreed_route.cannot_continue')]);
+        $this->assertSame([$agreedRoute->id], $this->team->agreedRoutes()->pluck('id')->all());
+    }
+
+    #[Test]
+    public function continueInCurrentSeason_givenNoRoutesLeftToCreate_returnsUnprocessable(): void
+    {
+        // Arrange
+        $agreedRoute = $this->outdatedAgreedRoute();
+        config(['keystoneguru.registered_user_dungeonroute_limit' => 0]);
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        // Act
+        $response = $this->postJson(sprintf('%s/continue', $this->url($agreedRoute)));
+
+        // Assert
+        $response->assertUnprocessable()->assertJsonValidationErrors(['agreed_route' => __('controller.dungeonroute.continue_in_newer_season.limit_reached')]);
+        $this->assertSame(1, $this->team->dungeonRoutes()->count());
+    }
+
+    #[Test]
+    public function continueInCurrentSeason_givenAgreedRouteOfAnotherTeam_returnsNotFound(): void
+    {
+        // Arrange
+        $otherRoute       = $this->createTeamDungeonRoute($this->createTeam(), $this->dungeonRoute->dungeon_id);
+        $otherAgreedRoute = TeamAgreedRoute::factory()->forDungeonRoute($otherRoute)->create();
+        $this->actAs(TeamUserRole::Admin->value);
+
+        // Act
+        $response = $this->postJson(sprintf('%s/continue', $this->url($otherAgreedRoute)));
+
+        // Assert
+        $response->assertNotFound();
     }
 
     #[Test]
@@ -438,6 +598,13 @@ final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
             'level_min' => $this->season->key_level_min + 1,
             'level_max' => $this->season->key_level_max,
         ]);
+    }
+
+    private function outdatedAgreedRoute(): TeamAgreedRoute
+    {
+        $this->dungeonRoute->update(['season_id' => $this->createSeason([], [$this->dungeonRoute->dungeon_id])->id]);
+
+        return $this->agreedRoute();
     }
 
     private function actAs(string $actor): void

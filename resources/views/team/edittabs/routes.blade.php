@@ -39,6 +39,7 @@ use Illuminate\Support\Collection;
     'addRoutesSelector' => '.team_overview_add_routes',
     'headerAddRoutesSelector' => '#add_route_btn',
     'agreeSelector' => '.team_overview_agree',
+    'continueSelector' => '.team_overview_continue',
 ]])
 
 <div class="tab-pane fade" id="routes" role="tabpanel" aria-labelledby="routes_tab">

@@ -7,27 +7,31 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Season;
 use App\Models\Team;
+use App\Models\Team\TeamAgreedRoute;
 use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamLineupSlot;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
 use App\Repositories\Interfaces\Team\TeamAgreedRouteRepositoryInterface;
+use App\Service\Team\Dtos\TeamAgreedRouteContinuation;
 use App\Service\Team\Dtos\TeamAgreedRouteCoverage;
 use App\Service\Team\Dtos\TeamOverview;
 use App\Service\Team\Dtos\TeamOverviewChoice;
 use App\Service\Team\Enums\TeamOverviewNotice;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Override;
 
 class TeamOverviewService implements TeamOverviewServiceInterface
 {
     public function __construct(
-        private readonly TeamAgreedRouteServiceInterface    $teamAgreedRouteService,
-        private readonly TeamLineupServiceInterface         $teamLineupService,
-        private readonly TeamAgreedRouteRepositoryInterface $teamAgreedRouteRepository,
-        private readonly DungeonRouteRepositoryInterface    $dungeonRouteRepository,
-        private readonly MappingVersionRepositoryInterface  $mappingVersionRepository,
+        private readonly TeamAgreedRouteServiceInterface             $teamAgreedRouteService,
+        private readonly TeamAgreedRouteContinuationServiceInterface $teamAgreedRouteContinuationService,
+        private readonly TeamLineupServiceInterface                  $teamLineupService,
+        private readonly TeamAgreedRouteRepositoryInterface          $teamAgreedRouteRepository,
+        private readonly DungeonRouteRepositoryInterface             $dungeonRouteRepository,
+        private readonly MappingVersionRepositoryInterface           $mappingVersionRepository,
     ) {
     }
 
@@ -73,11 +77,30 @@ class TeamOverviewService implements TeamOverviewServiceInterface
             $dungeonRoutes,
             $this->getProposedLevels($season, $dungeonRoutes, $dungeonCoverage),
             $this->teamAgreedRouteRepository->getByDungeonIds($team->id, $lineup?->id, $dungeons->modelKeys()),
+            $this->getContinuations($team, $season, $user, $dungeonCoverage),
             array_values(array_filter([
                 $choice->lineup !== null && $this->findLineup($lineups, $choice) === null ? TeamOverviewNotice::LineupGone : null,
                 $choice->dungeon !== null && $dungeon->slug !== $choice->dungeon ? TeamOverviewNotice::DungeonNotInSeason : null,
                 $choice->level !== null && $this->clampLevel($season, $choice->level) !== $choice->level ? TeamOverviewNotice::LevelNotInSeason : null,
             ])),
+        );
+    }
+
+    /**
+     * @param  Collection<int, TeamAgreedRouteCoverage>     $dungeonCoverage
+     * @return Collection<int, TeamAgreedRouteContinuation> By agreed route id
+     */
+    private function getContinuations(Team $team, Season $season, ?User $user, Collection $dungeonCoverage): Collection
+    {
+        if ($user === null || Gate::forUser($user)->denies('manage-agreed-routes', $team)) {
+            return collect();
+        }
+
+        return $this->teamAgreedRouteContinuationService->getContinuations(
+            $team,
+            $user,
+            $season,
+            $dungeonCoverage->map(static fn(TeamAgreedRouteCoverage $coverage): TeamAgreedRoute => $coverage->agreedRoute)->unique('id'),
         );
     }
 

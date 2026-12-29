@@ -5,6 +5,7 @@ namespace Tests\Unit\App\Service\DungeonRoute\Dtos;
 use App\Logic\Structs\KeyLevelRange;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Season;
 use App\Service\DungeonRoute\Dtos\KeyLevelCoverageRow;
 use App\Service\DungeonRoute\Dtos\KeyLevelCoverageSegment;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -57,6 +58,26 @@ final class KeyLevelCoverageRowTest extends PublicTestCase
             'wholly outside the axis' => [[[26, 30]], ['gap 2-20']],
             'highest levels first'    => [[[11, 20], [2, 9]], ['route 2-9', 'gap 10-10', 'route 11-20']],
         ];
+    }
+
+    #[Test]
+    public function hasRoute_givenOnlyRoutesFromAnEarlierSeason_returnsFalseUntilThereIsACurrentOne(): void
+    {
+        // Arrange
+        $earlierSeason = new Season();
+        $outdated      = new KeyLevelCoverageSegment(new KeyLevelRange(1, 9), new DungeonRoute(), earlierSeason: $earlierSeason);
+        $current       = new KeyLevelCoverageSegment(new KeyLevelRange(10, 12), new DungeonRoute());
+
+        // Act
+        [$onlyOutdated, $both] = array_map(
+            static fn(array $segments): KeyLevelCoverageRow => KeyLevelCoverageRow::fromCovered(new Dungeon(), new KeyLevelRange(2, 20), collect($segments), 3, collect()),
+            [[$outdated], [$outdated, $current]],
+        );
+
+        // Assert
+        $this->assertSame([false, true], [$onlyOutdated->hasRoute(), $onlyOutdated->hasOutdatedRoute()]);
+        $this->assertSame([true, true], [$both->hasRoute(), $both->hasOutdatedRoute()]);
+        $this->assertSame($earlierSeason, $onlyOutdated->segments->firstOrFail()->earlierSeason);
     }
 
     #[Test]

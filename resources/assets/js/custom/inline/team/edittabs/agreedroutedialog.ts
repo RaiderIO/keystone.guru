@@ -180,7 +180,10 @@ export class AgreedRouteDialog {
         let message = '';
         if (xhr !== null) {
             let errors = Object.values((xhr.responseJSON?.errors ?? {}) as Record<string, string[]>).flat();
-            message = errors.join(' ') || xhr.responseJSON?.message || lang.get('js.ajax_error_default');
+            // The message of a 404 names the missing model
+            message = xhr.status === 404 ?
+                lang.get('js.team_agree_gone') :
+                errors.join(' ') || xhr.responseJSON?.message || lang.get('js.ajax_error_default');
         }
 
         this._find('.team_agree_error').prop('hidden', xhr === null);

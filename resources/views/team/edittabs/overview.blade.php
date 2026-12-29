@@ -25,6 +25,7 @@ use App\Service\Team\Dtos\TeamOverview;
     'addRoutesSelector' => '.team_overview_add_routes',
     'headerAddRoutesSelector' => '#add_route_btn',
     'agreeSelector' => '.team_overview_agree',
+    'continueSelector' => '.team_overview_continue',
     'dialogSelector' => '#team_agree_modal',
 ]])
 

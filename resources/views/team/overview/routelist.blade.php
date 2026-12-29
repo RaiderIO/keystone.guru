@@ -20,12 +20,15 @@ $coverageByRouteId = $teamOverview->getDungeonCoverage()
     ->groupBy(static fn(TeamAgreedRouteCoverage $coverage): int => $coverage->agreedRoute->dungeon_route_id);
 ?>
 @foreach($teamOverview->dungeonRoutes as $dungeonRoute)
-    <?php $routeCoverage = $coverageByRouteId->get($dungeonRoute->id, collect()); ?>
+    <?php
+    $routeCoverage = $coverageByRouteId->get($dungeonRoute->id, collect());
+    $hasFooter     = $userCanManageAgreedRoutes || $routeCoverage->isNotEmpty() || $teamOverview->getEarlierSeason($dungeonRoute) !== null;
+    ?>
     @include('common.dungeonroute.cardrow', [
         'dungeonroute' => $dungeonRoute,
         'cache' => false,
         'pullForcesResolver' => $pullForcesResolver,
-        'footer' => $routeCoverage->isEmpty() && !$userCanManageAgreedRoutes ? null : new HtmlString(view('team.overview.rowfooter', [
+        'footer' => !$hasFooter ? null : new HtmlString(view('team.overview.rowfooter', [
             'teamOverview' => $teamOverview,
             'dungeonRoute' => $dungeonRoute,
             'routeCoverage' => $routeCoverage,

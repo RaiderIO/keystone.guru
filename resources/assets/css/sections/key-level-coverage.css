@@ -128,6 +128,24 @@
     background-color: color-mix(in srgb, var(--theme-btn-accent-hover) 45%, var(--theme-bg-card));
 }
 
+/* Dashed like a gap: the route is there, but the levels are not settled */
+.theme .key_level_coverage_bar.outdated {
+    gap: 0.375rem;
+    border: 1px dashed var(--theme-text-contrast);
+    background-color: var(--theme-bg-card);
+    color: var(--theme-text-contrast);
+}
+
+.theme .key_level_coverage_bar.outdated:hover {
+    background-color: color-mix(in srgb, var(--theme-bg-card) 75%, #808080);
+}
+
+.key_level_coverage_season {
+    flex: none;
+    margin-left: auto;
+    color: var(--bs-secondary-color);
+}
+
 .key_level_coverage_swatch {
     display: inline-block;
     width: 1.5rem;
@@ -238,6 +256,14 @@ span.key_level_coverage_toggle {
         white-space: nowrap;
     }
 
+    /* The icon stays, the tooltip has the text */
+    @container (max-width: 22rem) {
+        .key_level_coverage_season {
+            position: absolute;
+            clip-path: inset(50%);
+        }
+    }
+
     @container (max-width: 3rem) {
         .key_level_coverage_title {
             clip-path: inset(50%);
@@ -309,6 +335,8 @@ span.key_level_coverage_toggle {
     .theme .key_level_coverage_bar:hover,
     .theme .key_level_coverage_bar.fallback,
     .theme .key_level_coverage_bar.fallback:hover,
+    .theme .key_level_coverage_bar.outdated,
+    .theme .key_level_coverage_bar.outdated:hover,
     .theme button.key_level_coverage_gap:hover {
         background: none;
     }
@@ -345,6 +373,29 @@ span.key_level_coverage_toggle {
         border-color: var(--theme-btn-accent);
         background-color: color-mix(in srgb, var(--theme-btn-accent-hover) 20%, var(--theme-bg-card));
         color: var(--theme-text-contrast);
+    }
+
+    .theme .key_level_coverage_bar.outdated {
+        grid-template-columns: 5.5rem auto minmax(0, 1fr);
+        gap: 0 0.375rem;
+        border: 0;
+    }
+
+    .outdated .key_level_coverage_levels {
+        margin-right: 0.25rem;
+        border: 1px dashed var(--theme-text-contrast);
+        background: none;
+        color: var(--theme-text-contrast);
+    }
+
+    .outdated :is(.key_level_coverage_season, .key_level_coverage_source) {
+        grid-column: 2 / -1;
+        margin-left: 0;
+        font-size: 0.8125rem;
+    }
+
+    .outdated .key_level_coverage_levels:has(~ .key_level_coverage_source) {
+        grid-row: 1 / span 3;
     }
 
     .theme .key_level_coverage_gap {

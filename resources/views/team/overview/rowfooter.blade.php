@@ -14,15 +14,22 @@ use Illuminate\Support\Collection;
  * @var string                                   $idPrefix
  * @var KeyLevelRange                            $proposedLevels To agree on this route for, unless the moderator changes them
  */
+$earlierSeason = $teamOverview->getEarlierSeason($dungeonRoute);
 ?>
+@if($earlierSeason !== null)
+    @include('team.overview.earlierseason', ['earlierSeason' => $earlierSeason])
+@endif
 @foreach($routeCoverage->groupBy(static fn(TeamAgreedRouteCoverage $coverage): int => $coverage->agreedRoute->id) as $agreedCoverage)
     <?php
-    $agreedRoute = $agreedCoverage->first()->agreedRoute;
+    $agreedRoute  = $agreedCoverage->first()->agreedRoute;
+    $continuation = $teamOverview->continuations->get($agreedRoute->id);
     $levelLabels = $agreedCoverage->map(static fn(TeamAgreedRouteCoverage $coverage): string => $coverage->levels->getLabel())->implode(', ');
     ?>
     <div class="team_overview_agreement">
         <span class="team_overview_agreement_text">
-            <i class="fas fa-check" aria-hidden="true"></i>
+            @if($earlierSeason === null)
+                <i class="fas fa-check" aria-hidden="true"></i>
+            @endif
             {{ __($teamOverview->hasLineupChoice() && $agreedRoute->isTeamDefault() ? 'view_team.overview.agreed_for_team' : 'view_team.overview.agreed_for', ['levels' => $levelLabels]) }}
         </span>
         @if($userCanManageAgreedRoutes)
@@ -35,6 +42,15 @@ use Illuminate\Support\Collection;
             </button>
         @endif
     </div>
+    @if($continuation !== null)
+        @include('team.overview.continuation', [
+            'id' => sprintf('%s_continue_%d', $idPrefix, $agreedRoute->id),
+            'agreedRouteId' => $agreedRoute->id,
+            'dungeonRoute' => $dungeonRoute,
+            'continuation' => $continuation,
+            'season' => $teamOverview->season,
+        ])
+    @endif
 @endforeach
 @if($userCanManageAgreedRoutes)
     <button type="button" id="{{ $idPrefix }}_agree_{{ $dungeonRoute->id }}"

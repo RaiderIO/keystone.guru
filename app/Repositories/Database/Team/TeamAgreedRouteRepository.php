@@ -23,7 +23,7 @@ class TeamAgreedRouteRepository extends DatabaseRepository implements TeamAgreed
     public function getOpenToTeam(int $teamId, ?int $teamLineupId, array $dungeonIds): Collection
     {
         return TeamAgreedRoute::query()
-            ->with('dungeonRoute')
+            ->with('dungeonRoute.season.expansion')
             ->where('team_id', $teamId)
             ->whereIn('dungeon_id', $dungeonIds)
             ->where(static fn(Builder $query): Builder => $query

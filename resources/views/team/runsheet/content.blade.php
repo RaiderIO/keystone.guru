@@ -20,7 +20,8 @@ use Illuminate\Support\HtmlString;
 $isOpen       ??= false;
 $wantedLevels ??= null;
 $rows         = $teamOverview?->getKeyLevelCoverageRows() ?? collect();
-$missingCount = $rows->reject(static fn(KeyLevelCoverageRow $row): bool => $row->hasRoute())->count();
+$missingCount  = $rows->reject(static fn(KeyLevelCoverageRow $row): bool => $row->hasRoute() || $row->hasOutdatedRoute())->count();
+$outdatedCount = $rows->filter(static fn(KeyLevelCoverageRow $row): bool => $row->hasOutdatedRoute())->count();
 ?>
 {{-- Without routes there is nothing to agree on: the overview tells what to do about that --}}
 @if($teamOverview === null || $teamOverview->getTeamDungeonRouteCount() === 0)
@@ -32,6 +33,9 @@ $missingCount = $rows->reject(static fn(KeyLevelCoverageRow $row): bool => $row-
             <h2 id="team_run_sheet_heading" class="h4">{{ __('view_team.runsheet.title', ['season' => __($teamOverview->season->name_long)]) }}</h2>
             @if($userCanManageAgreedRoutes && $missingCount > 0)
                 <p>{{ trans_choice('view_team.runsheet.missing', $missingCount) }}</p>
+            @endif
+            @if($userCanManageAgreedRoutes && $outdatedCount > 0)
+                <p>{{ trans_choice('view_team.runsheet.outdated', $outdatedCount) }}</p>
             @endif
         </div>
         {{-- The dungeon and key level of the address are the overview's --}}

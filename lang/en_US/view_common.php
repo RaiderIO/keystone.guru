@@ -104,6 +104,7 @@ return [
             'keylevel' => [
                 'routes'          => '{0} No routes|{1} 1 route|[2,*] :count routes',
                 'fill_gap'        => 'Choose a route',
+                'made_for'        => 'Made for :season',
                 'fill_gap_levels' => 'Choose a route for :levels',
                 'hidden_levels'   => 'The route for :levels is not published, so nobody sees it. Publish it, or choose another route for these levels.',
             ],

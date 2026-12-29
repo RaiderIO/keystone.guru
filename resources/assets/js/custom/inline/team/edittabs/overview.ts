@@ -1,6 +1,6 @@
 import {ThumbnailRefresh} from '../../dungeonroute/discover/thumbnailrefresh.ts';
 import {InlineCode} from '../../inlinecode.ts';
-import {defaultAjaxErrorFn, refreshTooltips} from '../../layouts/app.ts';
+import {defaultAjaxErrorFn, guardedAjaxClick, refreshTooltips, showErrorNotification, showSuccessNotification} from '../../layouts/app.ts';
 import type {AgreedRouteContext} from './agreedroutechanges.ts';
 import {AgreedRouteDialog, type AgreedRouteDialogCallbacks} from './agreedroutedialog.ts';
 
@@ -18,8 +18,17 @@ export interface TeamEditTabsOverviewOptions {
     addRoutesSelector: string;
     headerAddRoutesSelector: string;
     agreeSelector: string;
+    continueSelector: string;
     dialogSelector: string;
 }
+
+type AgreedRouteLoss = {
+    original_enemy_count: number;
+    enemy_count: number;
+    original_enemy_forces_percentage: number;
+    enemy_forces_percentage: number;
+    edit_url: string;
+};
 
 /**
  * The lineup, dungeon and key level are links to this page with that choice in the address. The server renders the
@@ -32,6 +41,7 @@ export class TeamEditTabsOverview extends InlineCode {
     declare _request: JQuery.jqXHR | null;
     declare _shownSearch: string;
     declare _dialogCallbacks: AgreedRouteDialogCallbacks;
+    declare _continuedIds: Set<string>;
 
     constructor(id: string, bladePath: string, options: TeamEditTabsOverviewOptions) {
         super(id, bladePath, options);
@@ -44,6 +54,7 @@ export class TeamEditTabsOverview extends InlineCode {
         });
         this._dialogCallbacks = {onChanged: () => {}, onHidden: () => {}};
         this._thumbnailRefresh = new ThumbnailRefresh();
+        this._continuedIds = new Set();
         this._request = null;
         this._shownSearch = '';
     }
@@ -58,7 +69,8 @@ export class TeamEditTabsOverview extends InlineCode {
             .on('click', this.options.addRoutesSelector, () => {
                 $(this.options.headerAddRoutesSelector).trigger('click');
             })
-            .on('click', this.options.agreeSelector, clickEvent => this._openDialog(clickEvent.currentTarget as HTMLElement));
+            .on('click', this.options.agreeSelector, clickEvent => this._openDialog(clickEvent.currentTarget as HTMLElement))
+            .on('click', this.options.continueSelector, clickEvent => this.continueAgreedRoute(clickEvent.currentTarget as HTMLElement, () => this.reload()));
 
         window.addEventListener('popstate', () => this._onPopState());
         // Routes can have been added, removed or published on the other tabs, the run sheet can have put another lineup in
@@ -297,6 +309,76 @@ export class TeamEditTabsOverview extends InlineCode {
             onChanged: () => this.reload(),
             onHidden: () => this._focus(button.id),
         });
+    }
+
+    /**
+     * Brings an agreed route from an earlier season into this one, for the buttons of
+     * team/overview/continuation.blade.php on any tab.
+     * @param onChanged Called when what the page shows is out of date
+     */
+    continueAgreedRoute(button: HTMLElement, onChanged: () => void) {
+        let agreedRouteId = button.dataset.agreedRouteId!;
+        if (this._continuedIds.has(agreedRouteId)) {
+            return;
+        }
+        this._continuedIds.add(agreedRouteId);
+
+        // The answer, the list below it and the run sheet each have a button for the same agreed route
+        guardedAjaxClick($(`${this.options.continueSelector}[data-agreed-route-id="${agreedRouteId}"]`), {
+            type: 'POST',
+            url: `${this.options.agreedRouteUrl}/${agreedRouteId}/continue`,
+            dataType: 'json',
+            success: ({data}: {data: {loss: AgreedRouteLoss | null}}) => this._showContinued(data.loss),
+            error: (xhr: JQuery.jqXHR, textStatus: string, errorThrown: string) => {
+                this._continuedIds.delete(agreedRouteId);
+                if (xhr.status === 404) {
+                    showErrorNotification(lang.get('js.team_agree_gone'));
+                } else if (typeof xhr.responseJSON?.edit_url === 'string') {
+                    // The copy is there but cannot be published yet. Stays until it is closed: there is something to do
+                    showErrorNotification(
+                        `${$('<div>').text(xhr.responseJSON.message).html()} ${this._getCopyLink(xhr.responseJSON.edit_url)}`,
+                        {timeout: false},
+                    );
+                } else {
+                    defaultAjaxErrorFn(xhr, textStatus, errorThrown);
+                }
+            },
+            complete: () => {
+                // The browser drops the focus of a button that is disabled, and the new content takes over where it is
+                button.focus({preventScroll: true});
+                // Also after a refusal: somebody else was first, or the copy is there but not complete
+                onChanged();
+            },
+        });
+    }
+
+    /**
+     * @param loss What the copy does less than the route it was made from
+     * @private
+     */
+    _showContinued(loss: AgreedRouteLoss | null) {
+        if (loss === null) {
+            showSuccessNotification(lang.get('js.team_agree_continued'));
+
+            return;
+        }
+
+        let lossText = lang.get('js.team_agree_continued_with_loss', {
+            enemies: loss.enemy_count,
+            originalEnemies: loss.original_enemy_count,
+            forces: loss.enemy_forces_percentage,
+            originalForces: loss.original_enemy_forces_percentage,
+        });
+        // Stays until it is closed: there is something to do
+        showSuccessNotification(`${lang.get('js.team_agree_continued')} ${lossText} ${this._getCopyLink(loss.edit_url)}`, {timeout: false});
+    }
+
+    /**
+     * @private
+     */
+    _getCopyLink(url: string): string {
+        // The colour of a link is hard to read on a notification
+        return $('<a class="text-reset text-decoration-underline">').attr('href', url).text(lang.get('js.team_agree_open_copy')).prop('outerHTML');
     }
 
     /**
