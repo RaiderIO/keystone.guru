@@ -13,22 +13,27 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Override;
 
 class DiscoverService extends BaseDiscoverService
 {
     use RemembersToFile;
+
+    /** The group of a list that is not grouped by anything. */
+    private const string SINGLE_GROUP = 'all';
 
     private function getCacheKey(string $key): string
     {
         $this->ensureGameVersion();
 
         if ($this->season !== null) {
-            return sprintf('discover:%s:season-%d-%d:t-%d:%s:%d', $this->getGameVersion()->key, $this->season->index, $this->season->id, $this->excludeTeam?->id ?? 0, $key, $this->limit); // @phpstan-ignore nullsafe.neverNull
+            return sprintf('discover:route_ids:%s:season-%d-%d:t-%d:%s:%d', $this->getGameVersion()->key, $this->season->index, $this->season->id, $this->excludeTeam?->id ?? 0, $key, $this->limit); // @phpstan-ignore nullsafe.neverNull
         } elseif ($this->expansion !== null) {
-            return sprintf('discover:expansion-%s:t-%d:%s:%d', $this->expansion->key, $this->excludeTeam?->id ?? 0, $key, $this->limit); // @phpstan-ignore nullsafe.neverNull
+            return sprintf('discover:route_ids:expansion-%s:t-%d:%s:%d', $this->expansion->key, $this->excludeTeam?->id ?? 0, $key, $this->limit); // @phpstan-ignore nullsafe.neverNull
         } else {
-            return sprintf('discover:%s:t-%d:%s:%d', $this->getGameVersion()->key, $this->excludeTeam?->id ?? 0, $key, $this->limit); // @phpstan-ignore nullsafe.neverNull
+            return sprintf('discover:route_ids:%s:t-%d:%s:%d', $this->getGameVersion()->key, $this->excludeTeam?->id ?? 0, $key, $this->limit); // @phpstan-ignore nullsafe.neverNull
         }
     }
 
@@ -46,10 +51,10 @@ class DiscoverService extends BaseDiscoverService
     }
 
     /**
-     * Gets a builder that provides a template for popular routes. It selects ids only, see readRows().
+     * Gets a builder that provides a template for popular routes. It selects ids only, see readRoutes().
      * @return Builder<DungeonRoute>
      */
-    private function popularBuilder(): Builder
+    private function popularBuilder(?int $limit = null): Builder
     {
         $this->ensureGameVersion();
 
@@ -65,7 +70,7 @@ class DiscoverService extends BaseDiscoverService
 
         return DungeonRoute::query()
             ->select('dungeon_routes.id')
-            ->limit($this->limit)
+            ->limit($limit ?? $this->limit)
             ->when($this->closure !== null, $this->closure)
             // This query makes sure that routes which are 'catch all' for affixes drop down since they aren't as specific
             // as routes who only have say 1 or 2 affixes assigned to them.
@@ -122,7 +127,7 @@ class DiscoverService extends BaseDiscoverService
     }
 
     /**
-     * Gets a builder that provides a template for new routes. It selects ids only, see readRows().
+     * Gets a builder that provides a template for new routes. It selects ids only, see readRoutes().
      * @return Builder<DungeonRoute>
      */
     private function newBuilder(): Builder
@@ -190,49 +195,178 @@ class DiscoverService extends BaseDiscoverService
      * The builders sort every route they match. With whole rows in that sort MySQL takes about three times as long as
      * with only the ids, so the rows are read afterwards, for the routes that made the list.
      *
-     * @param  Collection<int, DungeonRoute>         $dungeonRoutes As the builders select them.
-     * @return EloquentCollection<int, DungeonRoute>
+     * A cached list can name a route that is no longer listed for everyone; it is left out here. A card that comes from
+     * the card cache reads no relation of its route, so the routes come without any. The first card that does render
+     * loads each relation it reads for all of these routes at once.
+     *
+     * @param  array<int, int>                       $routeIds
+     * @return EloquentCollection<int, DungeonRoute> By id.
      */
-    private function readRows(Collection $dungeonRoutes): EloquentCollection
+    private function readRoutes(array $routeIds): EloquentCollection
     {
-        $positionById = $dungeonRoutes->pluck('id')->flip();
-
-        return DungeonRoute::query()
+        $dungeonRoutes = DungeonRoute::query()
             ->withCount('favorites')
-            ->findMany($positionById->keys())
-            ->sortBy(static fn(DungeonRoute $dungeonRoute) => $positionById->get($dungeonRoute->id))
-            ->values();
+            ->where('published_state_id', PublishedState::ALL[PublishedState::WORLD])
+            ->whereNull('expires_at')
+            ->findMany(array_unique($routeIds));
+
+        return $dungeonRoutes->withRelationshipAutoloading()->keyBy('id');
     }
 
     /**
-     * @param  Closure(): Collection<array-key, mixed> $compute
-     * @return Collection<array-key, mixed>
+     * @param  EloquentCollection<int, DungeonRoute> $routesById
+     * @param  list<int>                             $routeIds
+     * @return EloquentCollection<int, DungeonRoute> In the order of the ids.
      */
-    private function rememberRoutes(string $cacheKey, Closure $compute): Collection
+    private function pickRoutes(EloquentCollection $routesById, array $routeIds): EloquentCollection
     {
-        $routes = $this->rememberLocal($cacheKey, $this->getLocalCacheDuration(), fn() => $this->cacheService->rememberWhen(
+        return new EloquentCollection(array_values(array_filter(
+            array_map(static fn(int $routeId) => $routesById->get($routeId), $routeIds),
+        )));
+    }
+
+    /**
+     * Only the ids are cached, so that a route is always shown as it is now.
+     *
+     * @param  Closure(): array<string, list<int>> $queryRouteIds
+     * @return array<string, list<int>>            Groups of route ids.
+     */
+    private function rememberRouteIds(string $cacheKey, Closure $queryRouteIds): array
+    {
+        return $this->rememberLocal($cacheKey, $this->getLocalCacheDuration(), fn() => $this->cacheService->rememberWhen(
             $this->closure === null,
             $cacheKey,
-            $compute,
+            $queryRouteIds,
             config('keystoneguru.discover.service.popular.ttl'),
         ), $this->isLocalCacheEnabled());
-
-        return $this->autoloadRelations($routes);
     }
 
     /**
-     * A card that comes from the card cache reads no relation of its route, so the routes come without any. The first
-     * card that does render loads each relation it reads for all of these routes at once.
+     * Reads the routes of all the lists in one query. A cached list that names a route which may not be shown any more is
+     * queried again, or it would stay short until it expires.
      *
-     * @template TCollection of Collection
-     * @param  TCollection $routes The routes, or groups of them.
-     * @return TCollection
+     * @param  array<string, Closure(): array<string, list<int>>>                       $lists By cache key.
+     * @return array<string, Collection<string, EloquentCollection<int, DungeonRoute>>> By cache key, grouped as the list is.
      */
-    private function autoloadRelations(Collection $routes): Collection
+    private function getLists(array $lists): array
     {
-        (new EloquentCollection($routes->flatten(1)->all()))->withRelationshipAutoloading();
+        $routeIdsByList = [];
+        foreach ($lists as $cacheKey => $queryRouteIds) {
+            $routeIdsByList[$cacheKey] = $this->rememberRouteIds($cacheKey, $queryRouteIds);
+        }
 
-        return $routes;
+        $routesById = $this->readRoutes(Arr::flatten($routeIdsByList));
+
+        if ($this->isLocalCacheEnabled()) {
+            $outdatedLists = array_filter(
+                $routeIdsByList,
+                static fn(array $groups) => array_diff(Arr::flatten($groups), $routesById->modelKeys()) !== [],
+            );
+            foreach (array_keys($outdatedLists) as $cacheKey) {
+                $this->forgetLocal($cacheKey);
+                $this->cacheService->unset($cacheKey);
+                $routeIdsByList[$cacheKey] = $this->rememberRouteIds($cacheKey, $lists[$cacheKey]);
+            }
+
+            if ($outdatedLists !== []) {
+                $routesById = $this->readRoutes(Arr::flatten($routeIdsByList));
+            }
+        }
+
+        return array_map(
+            fn(array $groups) => collect($groups)->map(fn(array $routeIds) => $this->pickRoutes($routesById, $routeIds)),
+            $routeIdsByList,
+        );
+    }
+
+    /**
+     * @param  Closure(): Builder<DungeonRoute>      $getBuilder
+     * @return EloquentCollection<int, DungeonRoute>
+     */
+    private function getList(string $cacheKey, Closure $getBuilder): EloquentCollection
+    {
+        return $this->getLists([$cacheKey => $this->asSingleGroup($getBuilder)])[$cacheKey][self::SINGLE_GROUP];
+    }
+
+    /**
+     * @param  Closure(): Builder<DungeonRoute>    $getBuilder
+     * @return Closure(): array<string, list<int>>
+     */
+    private function asSingleGroup(Closure $getBuilder): Closure
+    {
+        return fn() => [self::SINGLE_GROUP => $this->queryRouteIds($getBuilder())];
+    }
+
+    /**
+     * @param  Builder<DungeonRoute> $builder
+     * @return list<int>
+     */
+    private function queryRouteIds(Builder $builder): array
+    {
+        return array_values($builder->pluck('id')->all());
+    }
+
+    /**
+     * @param  Closure(Dungeon): Builder<DungeonRoute> $getBuilder
+     * @return array<string, list<int>>                By the translation key of the dungeon's name: the list is cached for every locale.
+     */
+    private function queryRouteIdsByDungeon(Closure $getBuilder): array
+    {
+        /** @var Collection<int, Dungeon> $activeDungeons */
+        $activeDungeons = ($this->season !== null ? $this->season->dungeons() : ($this->expansion ?? $this->getGameVersion()->expansion)->dungeonsAndRaids())->active()->get();
+
+        return $activeDungeons
+            ->mapWithKeys(fn(Dungeon $dungeon) => [$dungeon->name => $this->queryRouteIds($getBuilder($dungeon))])
+            ->all();
+    }
+
+    /**
+     * @param  Collection<string, EloquentCollection<int, DungeonRoute>> $routesByDungeonName By the translation key of the name.
+     * @return Collection<string, EloquentCollection<int, DungeonRoute>> By the name.
+     */
+    private function translateDungeonNames(Collection $routesByDungeonName): Collection
+    {
+        return $routesByDungeonName->mapWithKeys(static fn(EloquentCollection $dungeonRoutes, string $name) => [__($name) => $dungeonRoutes]);
+    }
+
+    private function getPopularGroupedByDungeonCacheKey(int $routesPerDungeon): string
+    {
+        return $this->getCacheKey(sprintf('grouped_by_dungeon_%d:popular', $routesPerDungeon));
+    }
+
+    /**
+     * @return array<string, list<int>> See queryRouteIdsByDungeon().
+     */
+    private function queryPopularRouteIdsByDungeon(int $routesPerDungeon): array
+    {
+        return $this->queryRouteIdsByDungeon(
+            fn(Dungeon $dungeon) => $this->popularBuilder($routesPerDungeon)->where('dungeon_routes.dungeon_id', $dungeon->id),
+        );
+    }
+
+    private function getRoutesPerDungeon(): int
+    {
+        return (int)config('keystoneguru.discover.limits.per_dungeon');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function overview(): array
+    {
+        $newCacheKey     = $this->getCacheKey('new');
+        $popularCacheKey = $this->getPopularGroupedByDungeonCacheKey($this->getRoutesPerDungeon());
+
+        $lists = $this->getLists([
+            $newCacheKey     => $this->asSingleGroup($this->newBuilder(...)),
+            $popularCacheKey => fn() => $this->queryPopularRouteIdsByDungeon($this->getRoutesPerDungeon()),
+        ]);
+
+        return [
+            'new'     => $lists[$newCacheKey][self::SINGLE_GROUP],
+            'popular' => $this->translateDungeonNames($lists[$popularCacheKey]),
+        ];
     }
 
     /**
@@ -240,9 +374,7 @@ class DiscoverService extends BaseDiscoverService
      */
     public function popular(): Collection
     {
-        $cacheKey = $this->getCacheKey('popular');
-
-        return $this->rememberRoutes($cacheKey, fn() => $this->readRows($this->popularBuilder()->get()));
+        return $this->getList($this->getCacheKey('popular'), fn() => $this->popularBuilder());
     }
 
     /**
@@ -250,30 +382,12 @@ class DiscoverService extends BaseDiscoverService
      */
     public function popularGroupedByDungeon(?int $routesPerDungeon = null): Collection
     {
-        $routesPerDungeon ??= (int)config('keystoneguru.discover.limits.per_dungeon');
-        $cacheKey = $this->getCacheKey(sprintf('grouped_by_dungeon_%d:popular', $routesPerDungeon));
+        $routesPerDungeon ??= $this->getRoutesPerDungeon();
+        $cacheKey = $this->getPopularGroupedByDungeonCacheKey($routesPerDungeon);
 
-        return $this->rememberRoutes($cacheKey, function () use ($routesPerDungeon) {
-            $result = collect();
-
-            /** @var Collection<int, Dungeon> $activeDungeons */
-            $activeDungeons = ($this->season !== null ? $this->season->dungeons() : ($this->expansion ?? $this->getGameVersion()->expansion)->dungeonsAndRaids())->active()->get();
-            foreach ($activeDungeons as $dungeon) {
-                // The pivot holds the whole season, which would be cached with the routes
-                $dungeon->unsetRelation('pivot');
-
-                // Limit the amount of results of our queries
-                $result = $result->merge(
-                    collect([
-                        __($dungeon->name) => $this->withLimit($routesPerDungeon)
-                            ->popularByDungeon($dungeon)
-                            ->each(static fn(DungeonRoute $dungeonRoute) => $dungeonRoute->setRelation('dungeon', $dungeon)),
-                    ]),
-                );
-            }
-
-            return $result;
-        });
+        return $this->translateDungeonNames(
+            $this->getLists([$cacheKey => fn() => $this->queryPopularRouteIdsByDungeon($routesPerDungeon)])[$cacheKey],
+        );
     }
 
     /**
@@ -281,15 +395,14 @@ class DiscoverService extends BaseDiscoverService
      */
     public function popularByAffixGroup(AffixGroupBase $affixGroup): Collection
     {
-        $cacheKey = $this->getCacheKey(sprintf('affix_group_%d:popular', $affixGroup->id));
-
-        return $this->rememberRoutes($cacheKey, fn() => $this->readRows(
-            $this->applyAffixGroupCountPenalty(
+        return $this->getList(
+            $this->getCacheKey(sprintf('affix_group_%d:popular', $affixGroup->id)),
+            fn() => $this->applyAffixGroupCountPenalty(
                 $this->popularBuilder()
                     ->join('dungeon_route_affix_groups', 'dungeon_routes.id', '=', 'dungeon_route_affix_groups.dungeon_route_id')
                     ->where('dungeon_route_affix_groups.affix_group_id', $affixGroup->id),
-            )->get(),
-        ));
+            ),
+        );
     }
 
     /**
@@ -297,24 +410,14 @@ class DiscoverService extends BaseDiscoverService
      */
     public function popularGroupedByDungeonByAffixGroup(AffixGroupBase $affixGroup): Collection
     {
-        $cacheKey = $this->getCacheKey(sprintf('grouped_by_dungeon:affix_group_%d:popular', $affixGroup->id));
+        $cacheKey         = $this->getCacheKey(sprintf('grouped_by_dungeon:affix_group_%d:popular', $affixGroup->id));
+        $routesPerDungeon = $this->getRoutesPerDungeon();
 
-        return $this->rememberRoutes($cacheKey, function () use ($affixGroup) {
-            $result = collect();
-
-            /** @var Collection<int, Dungeon> $activeDungeons */
-            $activeDungeons = ($this->season !== null ? $this->season->dungeons() : ($this->expansion ?? $this->getGameVersion()->expansion)->dungeonsAndRaids())->active()->get();
-            foreach ($activeDungeons as $dungeon) {
-                // Limit the amount of results of our queries
-                $result = $result->merge(
-                    collect([
-                        __($dungeon->name) => $this->withLimit(config('keystoneguru.discover.limits.per_dungeon'))->popularByDungeonAndAffixGroup($dungeon, $affixGroup),
-                    ]),
-                );
-            }
-
-            return $result;
-        });
+        return $this->translateDungeonNames($this->getLists([
+            $cacheKey => fn() => $this->queryRouteIdsByDungeon(
+                fn(Dungeon $dungeon) => $this->popularByDungeonAndAffixGroupBuilder($dungeon, $affixGroup, $routesPerDungeon),
+            ),
+        ])[$cacheKey]);
     }
 
     /**
@@ -322,13 +425,10 @@ class DiscoverService extends BaseDiscoverService
      */
     public function popularByDungeon(Dungeon $dungeon): Collection
     {
-        $cacheKey = $this->getCacheKey(sprintf('%s:popular', $dungeon->key));
-
-        return $this->rememberRoutes($cacheKey, fn() => $this->readRows(
-            $this->popularBuilder()
-                ->where('dungeon_routes.dungeon_id', $dungeon->id)
-                ->get(),
-        ));
+        return $this->getList(
+            $this->getCacheKey(sprintf('%s:popular', $dungeon->key)),
+            fn() => $this->popularBuilder()->where('dungeon_routes.dungeon_id', $dungeon->id),
+        );
     }
 
     /**
@@ -341,10 +441,9 @@ class DiscoverService extends BaseDiscoverService
         $paginator = $this->popularBuilder()
             ->where('dungeon_routes.dungeon_id', $dungeon->id)
             ->paginate($perPage);
+        $routeIds = array_values($paginator->getCollection()->pluck('id')->all());
 
-        return $paginator->setCollection(
-            $this->autoloadRelations($this->readRows($paginator->getCollection())),
-        );
+        return $paginator->setCollection($this->pickRoutes($this->readRoutes($routeIds), $routeIds));
     }
 
     /**
@@ -352,25 +451,17 @@ class DiscoverService extends BaseDiscoverService
      */
     public function popularByDungeonAndAffixGroup(Dungeon $dungeon, AffixGroupBase $affixGroup): Collection
     {
-        $cacheKey = $this->getCacheKey(sprintf('%s:affix_group_%s:popular', $dungeon->key, $affixGroup->id));
-
-        return $this->rememberRoutes($cacheKey, fn() => $this->readRows(
-            $this->applyAffixGroupCountPenalty(
-                $this->popularBuilder()
-                    ->join('dungeon_route_affix_groups', 'dungeon_routes.id', '=', 'dungeon_route_affix_groups.dungeon_route_id')
-                    ->where('dungeon_routes.dungeon_id', $dungeon->id)
-                    ->where('dungeon_route_affix_groups.affix_group_id', $affixGroup->id),
-            )->get(),
-        ));
+        return $this->getList(
+            $this->getCacheKey(sprintf('%s:affix_group_%s:popular', $dungeon->key, $affixGroup->id)),
+            fn() => $this->popularByDungeonAndAffixGroupBuilder($dungeon, $affixGroup),
+        );
     }
 
     public function popularBySeason(Season $season): Collection
     {
         $this->withSeason($season);
 
-        $cacheKey = $this->getCacheKey('popular');
-
-        return $this->rememberRoutes($cacheKey, fn() => $this->readRows($this->popularBuilder()->get()));
+        return $this->popular();
     }
 
     /**
@@ -378,9 +469,7 @@ class DiscoverService extends BaseDiscoverService
      */
     public function new(): Collection
     {
-        $cacheKey = $this->getCacheKey('new');
-
-        return $this->rememberRoutes($cacheKey, fn() => $this->readRows($this->newBuilder()->get()));
+        return $this->getList($this->getCacheKey('new'), $this->newBuilder(...));
     }
 
     /**
@@ -388,14 +477,12 @@ class DiscoverService extends BaseDiscoverService
      */
     public function newByAffixGroup(AffixGroupBase $affixGroup): Collection
     {
-        $cacheKey = $this->getCacheKey(sprintf('affix_group_%d:new', $affixGroup->id));
-
-        return $this->rememberRoutes($cacheKey, fn() => $this->readRows(
-            $this->newBuilder()
+        return $this->getList(
+            $this->getCacheKey(sprintf('affix_group_%d:new', $affixGroup->id)),
+            fn() => $this->newBuilder()
                 ->join('dungeon_route_affix_groups', 'dungeon_routes.id', '=', 'dungeon_route_affix_groups.dungeon_route_id')
-                ->where('dungeon_route_affix_groups.affix_group_id', $affixGroup->id)
-                ->get(),
-        ));
+                ->where('dungeon_route_affix_groups.affix_group_id', $affixGroup->id),
+        );
     }
 
     /**
@@ -403,13 +490,10 @@ class DiscoverService extends BaseDiscoverService
      */
     public function newByDungeon(Dungeon $dungeon): Collection
     {
-        $cacheKey = $this->getCacheKey(sprintf('%s:new', $dungeon->key));
-
-        return $this->rememberRoutes($cacheKey, fn() => $this->readRows(
-            $this->newBuilder()
-                ->where('dungeon_routes.dungeon_id', $dungeon->id)
-                ->get(),
-        ));
+        return $this->getList(
+            $this->getCacheKey(sprintf('%s:new', $dungeon->key)),
+            fn() => $this->newBuilder()->where('dungeon_routes.dungeon_id', $dungeon->id),
+        );
     }
 
     /**
@@ -417,37 +501,39 @@ class DiscoverService extends BaseDiscoverService
      */
     public function newByDungeonAndAffixGroup(Dungeon $dungeon, AffixGroupBase $affixGroup): Collection
     {
-        $cacheKey = $this->getCacheKey(sprintf('%s:affix_group_%s:new', $dungeon->key, $affixGroup->id));
-
-        return $this->rememberRoutes($cacheKey, fn() => $this->readRows(
-            $this->newBuilder()
+        return $this->getList(
+            $this->getCacheKey(sprintf('%s:affix_group_%s:new', $dungeon->key, $affixGroup->id)),
+            fn() => $this->newBuilder()
                 ->where('dungeon_routes.dungeon_id', $dungeon->id)
                 ->join('dungeon_route_affix_groups', 'dungeon_routes.id', '=', 'dungeon_route_affix_groups.dungeon_route_id')
-                ->where('dungeon_route_affix_groups.affix_group_id', $affixGroup->id)
-                ->get(),
-        ));
+                ->where('dungeon_route_affix_groups.affix_group_id', $affixGroup->id),
+        );
     }
 
     public function newBySeason(Season $season): Collection
     {
         $this->withSeason($season);
 
-        $cacheKey = $this->getCacheKey('new');
-
-        return $this->rememberRoutes($cacheKey, fn() => $this->readRows($this->newBuilder()->get()));
+        return $this->new();
     }
 
     public function newBySeasonAndAffixGroup(Season $season, AffixGroupBase $affixGroup): Collection
     {
         $this->withSeason($season);
 
-        $cacheKey = $this->getCacheKey(sprintf('affix_group_%s:new', $affixGroup->id));
+        return $this->newByAffixGroup($affixGroup);
+    }
 
-        return $this->rememberRoutes($cacheKey, fn() => $this->readRows(
-            $this->newBuilder()
+    /**
+     * @return Builder<DungeonRoute>
+     */
+    private function popularByDungeonAndAffixGroupBuilder(Dungeon $dungeon, AffixGroupBase $affixGroup, ?int $limit = null): Builder
+    {
+        return $this->applyAffixGroupCountPenalty(
+            $this->popularBuilder($limit)
                 ->join('dungeon_route_affix_groups', 'dungeon_routes.id', '=', 'dungeon_route_affix_groups.dungeon_route_id')
-                ->where('dungeon_route_affix_groups.affix_group_id', $affixGroup->id)
-                ->get(),
-        ));
+                ->where('dungeon_routes.dungeon_id', $dungeon->id)
+                ->where('dungeon_route_affix_groups.affix_group_id', $affixGroup->id),
+        );
     }
 }

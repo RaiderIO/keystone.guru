@@ -34,9 +34,8 @@ class DungeonRouteDiscoverExpansionSeasonController extends Controller
             ->withExpansion($expansion)
             ->withSeason($season);
 
-        $newDungeonRoutes     = $discoverService->new();
-        $popularDungeonRoutes = $discoverService->popularGroupedByDungeon();
-        $thumbnailService->dungeonRoutesDisplayed($newDungeonRoutes->merge($popularDungeonRoutes->flatten(1)));
+        $dungeonRoutes = $discoverService->overview();
+        $thumbnailService->dungeonRoutesDisplayed($dungeonRoutes['new']->merge($dungeonRoutes['popular']->flatten(1)));
 
         return view('dungeonroute.discover.discover', [
             'breadcrumbs'       => 'dungeonroutes.expansion.season',
@@ -48,10 +47,7 @@ class DungeonRouteDiscoverExpansionSeasonController extends Controller
             'gameVersion'   => $gameVersion,
             'expansion'     => $expansion,
             'season'        => $season,
-            'dungeonroutes' => [
-                'new'     => $newDungeonRoutes,
-                'popular' => $popularDungeonRoutes,
-            ],
+            'dungeonroutes' => $dungeonRoutes,
         ]);
     }
 
