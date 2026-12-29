@@ -16,6 +16,7 @@ use Illuminate\Support\Collection;
 
 @include('common.general.inline', ['path' => 'admin/userreport/list', 'options' => [
     'tableSelector' => '#admin_user_reports_table',
+    'statusUrl' => route('ajax.userreport.status', ['userreport' => ':id']),
 ]])
 
 @section('content')

@@ -1,3 +1,4 @@
+import {ajaxRequest, type AjaxRequestOptions} from '../../../../ajaxrequest.ts';
 import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocessor.ts';
 import type {AjaxBatchState, InlineCodeAjaxBatchProcessorOptions} from '../../../inlinecodeajaxbatchprocessor.ts';
 
@@ -164,12 +165,12 @@ export class AdminToolsDungeonRouteGenerateTestRoutes extends InlineCodeAjaxBatc
     /**
      * @private
      */
-    _request<TResponse>(ajaxOptions: JQuery.AjaxSettings, onSuccess: (response: TResponse) => void, onError: (xhr: JQuery.jqXHR) => void) {
+    _request<TResponse>(ajaxOptions: AjaxRequestOptions<TResponse>, onSuccess: (response: TResponse) => void, onError: (xhr: JQuery.jqXHR) => void) {
         let self  = this;
         let runId = this._runId;
 
         this._requestInFlight = true;
-        $.ajax($.extend({type: 'POST', dataType: 'json'}, ajaxOptions))
+        ajaxRequest<TResponse>({type: 'POST', dataType: 'json', ...ajaxOptions})
             .done(function (response) {
                 self._requestInFlight = false;
                 if (runId === self._runId) {

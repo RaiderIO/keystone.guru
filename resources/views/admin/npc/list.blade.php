@@ -20,6 +20,7 @@
 
 @include('common.general.inline', ['path' => 'admin/npc/list', 'options' => [
     'tableSelector' => '#admin_npc_table',
+    'listUrl' => route('ajax.admin.npc.list'),
 ]])
 
 @section('content')

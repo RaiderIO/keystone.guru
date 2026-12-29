@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../../ajaxrequest.ts';
 import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocessor.ts';
 import type {InlineCodeAjaxBatchProcessorOptions} from '../../../inlinecodeajaxbatchprocessor.ts';
 
@@ -130,7 +131,7 @@ export class AdminToolsDatabaseOrphanAudit extends InlineCodeAjaxBatchProcessor 
         this._setRemainingCount(this._queue.length - this._currentIndex);
 
         this._inFlight = true;
-        $.ajax({
+        ajaxRequest<OrphanAuditResult>({
             type: 'POST',
             url: this.options.batchUrl,
             dataType: 'json',
@@ -152,6 +153,7 @@ export class AdminToolsDatabaseOrphanAudit extends InlineCodeAjaxBatchProcessor 
                 self._currentIndex++;
                 self._runNext();
             },
+            notifyError: false,
             error: function (xhr) {
                 if (generation !== self._generation) {
                     return;

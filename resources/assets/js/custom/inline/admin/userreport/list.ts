@@ -1,9 +1,12 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {initDataTable} from '../../datatable.ts';
 import {InlineCode} from '../../inlinecode.ts';
 import {refreshTooltips, showSuccessNotification} from '../../layouts/app.ts';
 
 export interface AdminUserReportListOptions {
     tableSelector: string;
+    /** With :id in place of the report's id. */
+    statusUrl: string;
 }
 
 export class AdminUserReportList extends InlineCode {
@@ -27,9 +30,9 @@ export class AdminUserReportList extends InlineCode {
     }
 
     _markAsHandled($button: JQuery) {
-        $.ajax({
+        ajaxRequest({
             type: 'PUT',
-            url: `/ajax/userreport/${$button.data('id')}/status`,
+            url: this.options.statusUrl.replace(':id', $button.data('id')),
             dataType: 'json',
             data: {
                 status: 1

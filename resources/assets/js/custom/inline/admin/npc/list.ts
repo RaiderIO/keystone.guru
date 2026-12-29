@@ -9,6 +9,7 @@ interface NpcRow {
 
 export interface AdminNpcListOptions {
     tableSelector: string;
+    listUrl: string;
 }
 
 export class AdminNpcList extends InlineCode {
@@ -19,7 +20,7 @@ export class AdminNpcList extends InlineCode {
 
         initDataTable(this.options.tableSelector, {
             ajax: {
-                url: '/ajax/admin/npc'
+                url: this.options.listUrl
             },
             columns: [
                 {

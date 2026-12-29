@@ -1,4 +1,5 @@
 import type {ChartDataset} from 'chart.js';
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {InlineCode} from '../../inlinecode.ts';
 
 export interface AdminToolsTelemetryOptions {
@@ -66,12 +67,12 @@ export class AdminToolsTelemetry extends InlineCode {
             data.name = name;
         }
 
-        $.ajax({
+        ajaxRequest<AdminToolsTelemetryResponse>({
             type: 'GET',
             url: this.options.dataUrl,
             dataType: 'json',
             data: data,
-            success: function (response: AdminToolsTelemetryResponse) {
+            success: function (response) {
                 if (response.labels.length === 0) {
                     self._replaceWithMessage($canvas, self.options.noDataText);
                     return;
@@ -79,6 +80,7 @@ export class AdminToolsTelemetry extends InlineCode {
 
                 self._renderChart($canvas, response);
             },
+            notifyError: false,
             error: function () {
                 self._replaceWithMessage($canvas, self.options.loadFailedText);
             }

@@ -18,6 +18,9 @@ use Illuminate\Support\Collection;
 
 @include('common.general.inline', ['path' => 'admin/user/list', 'options' => [
     'tableSelector' => '#admin_user_table',
+    'listUrl' => route('ajax.admin.user.list'),
+    'benefitsUrl' => route('ajax.user.patreon.benefits', ['user' => ':id']),
+    'roleUrl' => route('ajax.admin.user.role.update', ['user' => ':id']),
     'ipAddressesModalSelector' => '#user_ip_addresses_modal',
     'ipAddressesTextareaSelector' => '#user_ip_addresses_textarea',
     'grantAllBenefitsModalSelector' => '#grant_all_benefits_modal',
