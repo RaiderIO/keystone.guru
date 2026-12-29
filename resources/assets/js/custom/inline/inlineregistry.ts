@@ -14,6 +14,7 @@ import {CommonCollectionAddToCollection} from './common/collection/addtocollecti
 import {CommonCollectionDetails} from './common/collection/details.ts';
 import {CommonCollectionPublishRoutesConfirm} from './common/collection/publishroutesconfirm.ts';
 import {CommonCollectionRoutes} from './common/collection/routes.ts';
+import {CommonCompendiumTable} from './common/compendium/table.ts';
 import {CommonDungeonRouteCoverageAffixGroup} from './common/dungeonroute/coverage/affixgroup.ts';
 import {CommonDungeonRouteCreateDungeonDifficultySelect} from './common/dungeonroute/create/dungeondifficultyselect.ts';
 import {CommonDungeonRouteCreateDungeonStartSelect} from './common/dungeonroute/create/dungeonstartselect.ts';
@@ -86,6 +87,7 @@ export const INLINE_CODE_CLASSES = Object.freeze({
     'common/collection/details': CommonCollectionDetails,
     'common/collection/publishroutesconfirm': CommonCollectionPublishRoutesConfirm,
     'common/collection/routes': CommonCollectionRoutes,
+    'common/compendium/table': CommonCompendiumTable,
     'common/dungeonroute/coverage/affixgroup': CommonDungeonRouteCoverageAffixGroup,
     'common/dungeonroute/create/dungeondifficultyselect': CommonDungeonRouteCreateDungeonDifficultySelect,
     'common/dungeonroute/create/dungeonstartselect': CommonDungeonRouteCreateDungeonStartSelect,
