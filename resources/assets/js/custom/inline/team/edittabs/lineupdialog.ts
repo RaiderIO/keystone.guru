@@ -34,6 +34,20 @@ export interface Lineup {
     slots: LineupSlot[];
 }
 
+/** A lineup whose agreed routes a new one can start with. */
+export interface LineupRoutesSource {
+    id: number;
+    name: string;
+    /** Of the routes that would be copied. */
+    routeCount: number;
+}
+
+/** What became of the routes of the lineup the new one started with. */
+export interface CopiedRoutes {
+    copied: number;
+    left_out: number;
+}
+
 export interface LineupDialogOptions {
     dialogSelector: string;
     lineupUrl: string;
@@ -63,6 +77,7 @@ export class LineupDialog {
     declare _options: LineupDialogOptions;
     declare _lineup: Lineup | null;
     declare _members: LineupMember[];
+    declare _routesSources: LineupRoutesSource[];
     /** Whether the name still follows the tank. */
     declare _isNameSuggested: boolean;
 
@@ -70,6 +85,7 @@ export class LineupDialog {
         this._options = options;
         this._lineup = null;
         this._members = [];
+        this._routesSources = [];
         this._isNameSuggested = true;
     }
 
@@ -90,10 +106,12 @@ export class LineupDialog {
     /**
      * @param lineup Null to create one
      * @param members Of the team, everybody who has a slot in the lineup included
+     * @param routesSources The lineups that have routes to start a new one with
      */
-    open(lineup: Lineup | null, members: LineupMember[]) {
+    open(lineup: Lineup | null, members: LineupMember[], routesSources: LineupRoutesSource[] = []) {
         this._lineup = lineup;
         this._members = members;
+        this._routesSources = lineup === null ? routesSources : [];
         this._isNameSuggested = lineup === null;
 
         this._find('#team_lineup_modal_title').text(lang.get(lineup === null ? 'js.team_lineup_title_new' : 'js.team_lineup_title_edit'));
@@ -108,6 +126,7 @@ export class LineupDialog {
             this._showSlotError(position, '');
         }
         this._fillMembers(new Map(lineup?.slots.map(slot => [slot.position, slot.user_id ?? 0])));
+        this._fillRoutesSources();
         refreshSelectPickers();
 
         this._showError('');
@@ -208,6 +227,27 @@ export class LineupDialog {
     }
 
     /**
+     * With several to choose from the moderator has to say which one is meant.
+     * @private
+     */
+    _fillRoutesSources() {
+        let sources = this._routesSources;
+        let selected = sources.length === 1 ? sources[0]!.id : '';
+
+        this._find('.team_lineup_routes').prop('hidden', sources.length === 0);
+        this._find('[name="routes_from_lineup_id"]').empty().append(
+            $('<option>', {value: '', text: lang.get('js.team_lineup_routes_from_none')}),
+            ...sources.map(source => $('<option>', {
+                value: source.id,
+                text: lang.get(source.routeCount === 1 ? 'js.team_lineup_routes_from_one' : 'js.team_lineup_routes_from_many', {
+                    name: source.name,
+                    count: source.routeCount,
+                }),
+            })),
+        ).val(`${selected}`);
+    }
+
+    /**
      * The options look like the ones of common/group/composition. Refresh the select pickers afterwards.
      * @private
      */
@@ -276,6 +316,7 @@ export class LineupDialog {
         }
 
         let isNew = this._lineup === null;
+        let routesSource = this._routesSources.find(source => `${source.id}` === this._find('[name="routes_from_lineup_id"]').val());
         this._showError('');
 
         guardedAjaxClick(this._find('.team_lineup_save'), {
@@ -283,18 +324,42 @@ export class LineupDialog {
             url: isNew ? this._options.lineupUrl : `${this._options.lineupUrl}/${this._lineup!.id}`,
             dataType: 'json',
             data: {
-                ...(isNew ? {} : {_method: 'PUT', version: this._lineup!.version}),
+                ...(isNew ? {routes_from_lineup_id: routesSource?.id ?? ''} : {_method: 'PUT', version: this._lineup!.version}),
                 name: this._getName(),
                 // An empty field reads as null
                 slots: slots.map(slot => ({...slot, user_id: slot.user_id ?? ''})),
             },
-            success: (response: {data: Lineup}) => {
-                showSuccessNotification(lang.get(isNew ? 'js.team_lineup_created' : 'js.team_lineup_saved'));
+            success: (response: {data: Lineup, copied_routes?: CopiedRoutes | null}) => {
+                showSuccessNotification(isNew ?
+                    this._describeCreated(routesSource, response.copied_routes ?? null) :
+                    lang.get('js.team_lineup_saved'));
                 this._getModal().hide();
                 this._options.onSaved(response.data, isNew);
             },
             error: (xhr: JQuery.jqXHR) => this._onSaveFailed(xhr, slots),
         });
+    }
+
+    /**
+     * Says which routes the new lineup runs, as HTML.
+     * @private
+     */
+    _describeCreated(source: LineupRoutesSource | undefined, copiedRoutes: CopiedRoutes | null): string {
+        if (source === undefined || copiedRoutes === null) {
+            return lang.get('js.team_lineup_created');
+        }
+
+        let {copied, left_out: leftOut} = copiedRoutes;
+        let created = copied === 0 ? 'without_routes' : (copied === 1 ? 'with_route' : 'with_routes');
+        let sentences = [lang.get(`js.team_lineup_created_${created}`, {
+            name: Handlebars.escapeExpression(source.name),
+            count: copied,
+        })];
+        if (leftOut > 0) {
+            sentences.push(lang.get(leftOut === 1 ? 'js.team_lineup_route_left_out' : 'js.team_lineup_routes_left_out', {count: leftOut}));
+        }
+
+        return sentences.join(' ');
     }
 
     /**

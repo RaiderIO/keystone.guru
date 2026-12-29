@@ -445,6 +445,92 @@ final class TeamAgreedRouteServiceTest extends PublicTestCase
         $this->assertSame([$kept->id], $this->team->agreedRoutes()->pluck('id')->all());
     }
 
+    #[Test]
+    public function copyToLineup_givenAgreedRoutes_returnsCopiesOfTheLineupsOwnThatChangeByThemselves(): void
+    {
+        // Arrange
+        $source = TeamLineup::factory()->create(['team_id' => $this->team->id]);
+        $target = TeamLineup::factory()->create(['team_id' => $this->team->id]);
+        $other  = TeamLineup::factory()->create(['team_id' => $this->team->id]);
+        $route  = $this->createTeamDungeonRoute($this->team, $this->dungeonId);
+        $second = $this->createTeamDungeonRoute($this->team, $this->otherDungeonId);
+        $this->agree($route, 2, 10, $source);
+        $this->agree($second, 5, 8, $source);
+        $this->agree($route, 11, 20);
+        $this->agree($route, 3, 4, $other);
+
+        // Act
+        $counts = $this->service->getCopyableCounts($this->team, $this->season);
+        $result = $this->service->copyToLineup($this->team, $source, $target, $this->season);
+        $copies = $this->rangesOf($target);
+        $this->agree($second, 2, 25, $target);
+
+        // Assert
+        $this->assertEquals([$source->id => 2, $other->id => 1], $counts->all());
+        $this->assertSame([2, 0], [$result->copiedCount, $result->leftOutCount]);
+        $this->assertSame([[$route->id, 2, 10], [$second->id, 5, 8]], $copies);
+        $this->assertSame([[$route->id, 2, 10], [$second->id, 5, 8]], $this->rangesOf($source));
+    }
+
+    #[Test]
+    public function copyToLineup_givenRoutesTheTeamCannotAgreeOnAnyMore_returnsThemLeftOut(): void
+    {
+        // Arrange
+        $source  = TeamLineup::factory()->create(['team_id' => $this->team->id]);
+        $target  = TeamLineup::factory()->create(['team_id' => $this->team->id]);
+        $partly  = $this->createTeamDungeonRoute($this->team, $this->dungeonId);
+        $hidden  = $this->createTeamDungeonRoute($this->team, $this->dungeonId, ['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]]);
+        $outside = $this->createTeamDungeonRoute($this->team, $this->dungeonIdOutsideSeason);
+        foreach ([[$partly, 20, 30], [$partly, 26, 28], [$hidden, 2, 5], [$outside, 2, 5]] as [$dungeonRoute, $min, $max]) {
+            TeamAgreedRoute::factory()->forDungeonRoute($dungeonRoute)->create(['team_lineup_id' => $source->id, 'level_min' => $min, 'level_max' => $max]);
+        }
+
+        // Act
+        $counts = $this->service->getCopyableCounts($this->team, $this->season);
+        $result = $this->service->copyToLineup($this->team, $source, $target, $this->season);
+
+        // Assert
+        $this->assertSame([$source->id => 1], $counts->all());
+        $this->assertSame([1, 3], [$result->copiedCount, $result->leftOutCount]);
+        $this->assertSame([[$partly->id, 20, 25]], $this->rangesOf($target));
+    }
+
+    #[Test]
+    public function getCopyableCounts_givenMoreAgreedRoutes_returnsThemWithTheSameNumberOfQueries(): void
+    {
+        // Arrange
+        $lineup = TeamLineup::factory()->create(['team_id' => $this->team->id]);
+        $this->agree($this->createTeamDungeonRoute($this->team, $this->dungeonId), 2, 5, $lineup);
+        $countQueries = function (): int {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->service->getCopyableCounts($this->team, Season::findOrFail($this->season->id));
+            DB::disableQueryLog();
+
+            return count(DB::getQueryLog());
+        };
+        $before = $countQueries();
+        $this->agree($this->createTeamDungeonRoute($this->team, $this->dungeonId), 6, 9, $lineup);
+        $this->agree($this->createTeamDungeonRoute($this->team, $this->otherDungeonId), 6, 9, $lineup);
+
+        // Act
+        $after = $countQueries();
+
+        // Assert
+        $this->assertSame($before, $after);
+        $this->assertSame([$lineup->id => 3], $this->service->getCopyableCounts($this->team, $this->season)->all());
+    }
+
+    /**
+     * @return list<array{0: int, 1: int, 2: int}> The route and levels of each agreed route the lineup has of its own
+     */
+    private function rangesOf(TeamLineup $lineup): array
+    {
+        return array_values($lineup->agreedRoutes()->orderBy('level_min')->get()
+            ->map(static fn(TeamAgreedRoute $agreedRoute): array => [$agreedRoute->dungeon_route_id, $agreedRoute->level_min, $agreedRoute->level_max])
+            ->all());
+    }
+
     private function agree(DungeonRoute $dungeonRoute, int $min, int $max, ?TeamLineup $lineup = null): TeamAgreedRoute
     {
         return $this->service->agree($this->team, $dungeonRoute, $this->season, $lineup, new KeyLevelRange($min, $max));

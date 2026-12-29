@@ -3,6 +3,7 @@
 namespace App\Service\Team;
 
 use App\Models\CharacterClassSpecialization;
+use App\Models\Season;
 use App\Models\Team;
 use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamLineupSlot;
@@ -10,6 +11,7 @@ use App\Repositories\Interfaces\Team\TeamLineupRepositoryInterface;
 use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Repositories\Interfaces\TeamUserRepositoryInterface;
 use App\Service\Team\Dtos\TeamLineupSlotAssignment;
+use App\Service\Team\Dtos\TeamLineupWithCopiedRoutes;
 use App\Service\Team\Enums\TeamLineupSlotRefusal;
 use App\Service\Team\Exceptions\TeamLineupLimitReachedException;
 use App\Service\Team\Exceptions\TeamLineupOrderOutdatedException;
@@ -22,9 +24,10 @@ use Illuminate\Support\Facades\DB;
 class TeamLineupService implements TeamLineupServiceInterface
 {
     public function __construct(
-        private readonly TeamRepositoryInterface       $teamRepository,
-        private readonly TeamUserRepositoryInterface   $teamUserRepository,
-        private readonly TeamLineupRepositoryInterface $teamLineupRepository,
+        private readonly TeamAgreedRouteServiceInterface $teamAgreedRouteService,
+        private readonly TeamRepositoryInterface         $teamRepository,
+        private readonly TeamUserRepositoryInterface     $teamUserRepository,
+        private readonly TeamLineupRepositoryInterface   $teamLineupRepository,
     ) {
     }
 
@@ -98,6 +101,21 @@ class TeamLineupService implements TeamLineupServiceInterface
             $this->createSlots($lineup, $slots);
 
             return $lineup;
+        }, 3);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function createWithRoutesOf(Team $team, string $name, array $slots, TeamLineup $source, ?Season $season): TeamLineupWithCopiedRoutes
+    {
+        return DB::transaction(function () use ($team, $name, $slots, $source, $season): TeamLineupWithCopiedRoutes {
+            $lineup = $this->create($team, $name, $slots);
+
+            return new TeamLineupWithCopiedRoutes(
+                $lineup,
+                $this->teamAgreedRouteService->copyToLineup($team, $source, $lineup, $season),
+            );
         }, 3);
     }
 

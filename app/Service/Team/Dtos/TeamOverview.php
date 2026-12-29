@@ -119,8 +119,9 @@ readonly class TeamOverview
     public function getAgreedRouteContext(): array
     {
         return [
-            'lineup'       => $this->lineup === null ? null : ['id' => $this->lineup->id, 'name' => $this->lineup->name],
-            'agreedRoutes' => $this->agreedRoutes->where('dungeon_id', $this->dungeon->id)->map(static fn(TeamAgreedRoute $agreedRoute): array => [
+            'lineup'          => $this->lineup === null ? null : ['id' => $this->lineup->id, 'name' => $this->lineup->name],
+            'hasLineupChoice' => $this->hasLineupChoice(),
+            'agreedRoutes'    => $this->agreedRoutes->where('dungeon_id', $this->dungeon->id)->map(static fn(TeamAgreedRoute $agreedRoute): array => [
                 'id'        => $agreedRoute->id,
                 'lineupId'  => $agreedRoute->team_lineup_id,
                 'levels'    => ['min' => $agreedRoute->level_min, 'max' => $agreedRoute->level_max],

@@ -25,6 +25,7 @@ use Illuminate\Support\Collection;
  * @var Collection<int, DungeonRouteCollection> $dungeonRouteCollections Published to the team
  * @var array{dungeonRoutes: Collection<int, Collection<int, DungeonRoute>>, coveredDungeonCounts: Collection<int, int>} $dungeonRouteCollectionTileContents
  * @var Collection<int, TeamLineup>|null $lineups Null for whoever may not manage them
+ * @var Collection<int, int>|null $copyableRouteCounts Null for whoever may not manage them
  */
 
 $title                        = sprintf(__('view_team.edit.title'), $team->name);
@@ -187,6 +188,7 @@ foreach ($team->teamUsers as $teamUser) {
             @include('team.edittabs.settings', [
                 'team' => $team,
                 'lineups' => $lineups,
+                'copyableRouteCounts' => $copyableRouteCounts,
                 'overviewInlineId' => $overviewInlineId,
                 'routePublishingTableInlineId' => $routePublishingTableInlineId,
             ])

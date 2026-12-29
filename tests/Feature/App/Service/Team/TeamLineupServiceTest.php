@@ -12,7 +12,9 @@ use App\Models\Team\TeamLineupSlot;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
 use App\Service\Team\Dtos\TeamLineupSlotAssignment;
+use App\Service\Team\Enums\TeamAgreedRouteRefusal;
 use App\Service\Team\Enums\TeamLineupSlotRefusal;
+use App\Service\Team\Exceptions\TeamAgreedRouteRefusedException;
 use App\Service\Team\Exceptions\TeamLineupOrderOutdatedException;
 use App\Service\Team\Exceptions\TeamLineupRefusedException;
 use App\Service\Team\TeamLineupServiceInterface;
@@ -123,6 +125,26 @@ final class TeamLineupServiceTest extends PublicTestCase
 
         // Assert
         $this->assertSame([1, TeamLineupSlotRefusal::UserNotInTeam], $actual);
+        $this->assertSame(0, $this->team->lineups()->count());
+    }
+
+    #[Test]
+    public function createWithRoutesOf_givenALineupThatIsGone_throwsRefusalAndStoresNothing(): void
+    {
+        // Arrange
+        $source = TeamLineup::factory()->create(['team_id' => $this->team->id]);
+        TeamLineup::query()->whereKey($source->id)->delete();
+        $actual = null;
+
+        // Act
+        try {
+            $this->service->createWithRoutesOf($this->team, 'Guardian Druid', [$this->slot(1, self::GUARDIAN_DRUID)], $source, null);
+        } catch (TeamAgreedRouteRefusedException $exception) {
+            $actual = $exception->refusal;
+        }
+
+        // Assert
+        $this->assertSame(TeamAgreedRouteRefusal::LineupNotInTeam, $actual);
         $this->assertSame(0, $this->team->lineups()->count());
     }
 

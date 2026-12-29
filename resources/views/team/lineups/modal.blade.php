@@ -45,6 +45,12 @@ $slotPositions = range(TeamLineupSlot::POSITION_TANK, TeamLineupSlot::POSITION_L
             <input type="text" id="team_lineup_name" name="name" class="form-control" maxlength="{{ TeamLineup::NAME_MAX_LENGTH }}" autocomplete="off">
         </div>
 
+        <div class="team_lineup_routes" hidden>
+            <label for="team_lineup_routes_from" class="form-label mb-1">{{ __('view_team.lineups.routes_from') }}</label>
+            <select id="team_lineup_routes_from" name="routes_from_lineup_id" class="form-select" aria-describedby="team_lineup_routes_hint"></select>
+            <p id="team_lineup_routes_hint" class="form-text mb-0">{{ __('view_team.lineups.routes_from_hint') }}</p>
+        </div>
+
         <div class="alert alert-danger team_lineup_error" role="alert" hidden></div>
 
         <div class="team_lineup_actions">

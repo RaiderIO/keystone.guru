@@ -211,6 +211,7 @@ final class TeamOverviewServiceTest extends PublicTestCase
         // Assert
         $this->assertSame($lineup->id, $overview->lineup?->id);
         $this->assertSame($expected, $overview->hasLineupChoice());
+        $this->assertSame($expected, $overview->getAgreedRouteContext()['hasLineupChoice']);
         $this->assertSame($expected ? (string)$lineup->id : null, $overview->getChoice()->lineup);
     }
 

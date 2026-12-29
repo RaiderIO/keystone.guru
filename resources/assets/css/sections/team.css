@@ -962,7 +962,8 @@
     transform: rotate(90deg);
 }
 
-.team_lineup_name {
+.team_lineup_name,
+.team_lineup_routes {
     margin-bottom: 1rem;
 }
 

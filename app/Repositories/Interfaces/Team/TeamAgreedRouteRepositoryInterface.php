@@ -39,6 +39,14 @@ interface TeamAgreedRouteRepositoryInterface extends BaseRepositoryInterface
     public function getByDungeonIds(int $teamId, ?int $teamLineupId, array $dungeonIds): Collection;
 
     /**
+     * What was agreed on for lineups of their own, without the team's default. Includes unpublished routes.
+     *
+     * @param  int|null                         $teamLineupId Null for every lineup of the team
+     * @return Collection<int, TeamAgreedRoute> With their route loaded
+     */
+    public function getOwnOfLineups(int $teamId, ?int $teamLineupId = null): Collection;
+
+    /**
      * The rows whose levels overlap $levels, for exactly this lineup (null: the team's default). Must be called in a
      * transaction, which holds the rows until it ends.
      *

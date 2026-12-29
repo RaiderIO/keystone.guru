@@ -87,6 +87,8 @@ return [
         'specialization'          => 'Specialization',
         'member'                  => 'Team member who plays it (optional)',
         'name'                    => 'Name',
+        'routes_from'             => 'Start with the routes of',
+        'routes_from_hint'        => 'The new lineup gets its own copy. Changing it does not change the other lineup.',
         'cancel'                  => 'Cancel',
     ],
     'list' => [

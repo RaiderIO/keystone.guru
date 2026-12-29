@@ -3,11 +3,15 @@
 namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\CharacterClassSpecialization;
+use App\Models\GameServerRegion;
+use App\Models\PublishedState;
 use App\Models\Team;
+use App\Models\Team\TeamAgreedRoute;
 use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamLineupSlot;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
+use App\Service\Season\SeasonServiceInterface;
 use Dom\HTMLDocument;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -214,6 +218,35 @@ final class AjaxTeamLineupControllerTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function store_givenALineupToStartWith_returnsHowManyOfItsRoutesTheNewOneGot(): void
+    {
+        // Arrange
+        $this->actAs(TeamUserRole::Moderator->value);
+        $source = $this->lineupWithAgreedRoute($this->team);
+        TeamAgreedRoute::factory()
+            ->forDungeonRoute($this->createTeamDungeonRoute($this->team, $this->dungeonId(1), ['published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED]]))
+            ->create(['team_lineup_id' => $source->id, 'level_min' => 5, 'level_max' => 10]);
+        $list = $this->getJson($this->url())->assertOk();
+
+        // Act
+        $response = $this->postJson($this->url(), array_merge($this->body(), ['routes_from_lineup_id' => $source->id]));
+
+        // Assert
+        $response->assertCreated()->assertJsonPath('copied_routes', ['copied' => 1, 'left_out' => 1]);
+        $this->assertSame(1, TeamAgreedRoute::query()->where('team_lineup_id', $response->json('data.id'))->count());
+        $item = HTMLDocument::createFromString((string)$list->getContent(), LIBXML_NOERROR)->querySelector('.team_lineups_item');
+        $this->assertSame(['2', '1'], [$item?->getAttribute('data-agreed-routes'), $item?->getAttribute('data-copyable-routes')]);
+    }
+
+    #[Test]
+    public function store_givenALineupOfAnotherTeamToStartWith_returnsUnprocessable(): void
+    {
+        $this->assertStoreRefused('routes_from_lineup_id', array_merge($this->body(), [
+            'routes_from_lineup_id' => $this->lineupWithAgreedRoute($this->createTeam())->id,
+        ]));
+    }
+
+    #[Test]
     public function store_givenATeamWithAsManyLineupsAsItCanHave_returnsUnprocessableUntilOneIsDeleted(): void
     {
         // Arrange
@@ -367,6 +400,22 @@ final class AjaxTeamLineupControllerTest extends AjaxPublicTestCase
     private function lineup(Team $team): TeamLineup
     {
         return TeamLineup::factory()->create(['team_id' => $team->id, 'name' => 'Old name']);
+    }
+
+    private function lineupWithAgreedRoute(Team $team): TeamLineup
+    {
+        $lineup = $this->lineup($team);
+        TeamAgreedRoute::factory()
+            ->forDungeonRoute($this->createTeamDungeonRoute($team, $this->dungeonId(0)))
+            ->create(['team_lineup_id' => $lineup->id, 'level_min' => 5, 'level_max' => 10]);
+
+        return $lineup;
+    }
+
+    private function dungeonId(int $index): int
+    {
+        return app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getDefaultRegion())
+            ?->dungeons()->where('active', true)->get()->values()->get($index)->id ?? 0;
     }
 
     /**

@@ -31,10 +31,11 @@ describe('LineupDialog', () => {
         const jQuery = require('jquery');
         globalThis.$ = jQuery;
         globalThis.lang = {
-            get: (key, replacements = {}) => key === 'js.team_lineup_name_of_member' ? `${replacements.member}: ${replacements.specialization}`
+            get: (key, replacements = {}) => key.startsWith('js.team_lineup_routes_from') || key.startsWith('js.team_lineup_created') || key.endsWith('left_out')
+                ? [key, ...Object.values(replacements)].join('|') : key === 'js.team_lineup_name_of_member' ? `${replacements.member}: ${replacements.specialization}`
                 : (key === 'js.team_lineup_specialization_of_class' ? `${replacements.specialization} ${replacements.class}` : key),
         };
-        globalThis.Handlebars = {templates: {composition_icon_option_template: data => `${data.css_class}|${data.name}`}};
+        globalThis.Handlebars = {escapeExpression: require('handlebars').escapeExpression, templates: {composition_icon_option_template: data => `${data.css_class}|${data.name}`}};
         globalThis.refreshSelectPickers = vi.fn();
         notifications = installFakeNoty();
         modal = {show: vi.fn(), hide: vi.fn()};
@@ -51,6 +52,7 @@ describe('LineupDialog', () => {
                     <button type="button" class="team_lineup_party_toggle" aria-expanded="false"></button>
                     <div id="team_lineup_party" hidden>${[2, 3, 4, 5].map(slot).join('')}</div>
                     <input name="name" maxlength="30">
+                    <div class="team_lineup_routes" hidden><select name="routes_from_lineup_id"></select></div>
                     <div class="team_lineup_error" hidden></div>
                     <button type="submit" class="team_lineup_save"></button>
                 </form>
@@ -74,6 +76,7 @@ describe('LineupDialog', () => {
     const typeName = value => $(name()).val(value).trigger('input');
     const submit = () => $('#dialog form').trigger('submit');
     const slotError = position => document.querySelector(`#team_lineup_error_${position}`);
+    const routesFrom = () => document.querySelector('[name="routes_from_lineup_id"]');
     const isPartyShown = () => !document.querySelector('#team_lineup_party').hidden;
 
     it('open_givenNoLineup_asksForTheTankOnly', () => {
@@ -118,7 +121,7 @@ describe('LineupDialog', () => {
         dialog.open(null, MEMBERS);
 
         // Assert
-        expect([...document.querySelectorAll('select')].map(select => select.value)).toEqual(Array(15).fill('0'));
+        expect([...document.querySelectorAll('[data-position] select')].map(select => select.value)).toEqual(Array(15).fill('0'));
         expect(name().value).toBe('');
     });
 
@@ -250,9 +253,75 @@ describe('LineupDialog', () => {
         expect(ajax).toHaveBeenCalledTimes(1);
         expect(ajax.mock.calls[0][0]).toMatchObject({type: 'POST', url: URL});
         expect(ajax.mock.calls[0][0].data).toEqual({
+            routes_from_lineup_id: '',
             name: 'guardian druid',
             slots: [{position: 1, character_class_id: 3, character_class_specialization_id: 31, user_id: ''}],
         });
+    });
+
+    it.each([
+        ['none', [], true, ''],
+        ['one', [{id: 5, name: 'Main', routeCount: 8}], false, 5],
+        ['several', [{id: 5, name: 'Main', routeCount: 8}, {id: 6, name: '<b>Alt</b>', routeCount: 1}], false, ''],
+    ])('open_given%sWithRoutesToStartWith_choosesTheOnlyOneInAdvance', (description, sources, isHidden, expected) => {
+        // Act
+        dialog.open(null, MEMBERS, sources);
+        choose(1, 'class', 3);
+        submit();
+
+        // Assert
+        expect(document.querySelector('.team_lineup_routes').hidden).toBe(isHidden);
+        expect([...routesFrom().options].map(option => option.textContent)).toEqual([
+            'js.team_lineup_routes_from_none',
+            ...['js.team_lineup_routes_from_many|Main|8', 'js.team_lineup_routes_from_one|<b>Alt</b>|1'].slice(0, sources.length),
+        ]);
+        expect(ajax.mock.calls[0][0].data.routes_from_lineup_id).toBe(expected);
+    });
+
+    it('open_givenALineupToEditAfterANewOne_offersNoRoutes', () => {
+        // Arrange
+        const sources = [{id: 5, name: 'Main', routeCount: 8}];
+        dialog.open(null, MEMBERS, sources);
+        const isOfferedAtFirst = !document.querySelector('.team_lineup_routes').hidden;
+
+        // Act
+        dialog.open(LINEUP, MEMBERS, sources);
+
+        // Assert
+        expect(isOfferedAtFirst).toBe(true);
+        expect(document.querySelector('.team_lineup_routes').hidden).toBe(true);
+    });
+
+    it.each([
+        [{copied: 8, left_out: 0}, 'js.team_lineup_created_with_routes|&lt;b&gt;Main|8'],
+        [{copied: 1, left_out: 1}, 'js.team_lineup_created_with_route|&lt;b&gt;Main|1 js.team_lineup_route_left_out|1'],
+        [{copied: 0, left_out: 3}, 'js.team_lineup_created_without_routes|&lt;b&gt;Main|0 js.team_lineup_routes_left_out|3'],
+    ])('save_givenCopiedRoutes%j_saysWhichRoutesTheLineupRuns', (copiedRoutes, expected) => {
+        // Arrange
+        dialog.open(null, MEMBERS, [{id: 5, name: '<b>Main', routeCount: 8}]);
+        choose(1, 'class', 3);
+        submit();
+
+        // Act
+        ajax.mock.calls[0][0].success({data: LINEUP, copied_routes: copiedRoutes});
+
+        // Assert
+        expect(shownTexts(notifications, 'success')).toEqual([expected]);
+    });
+
+    it('save_givenTheRoutesAreNotWanted_createsTheLineupWithoutThem', () => {
+        // Arrange
+        dialog.open(null, MEMBERS, [{id: 5, name: 'Main', routeCount: 8}]);
+        choose(1, 'class', 3);
+
+        // Act
+        $(routesFrom()).val('').trigger('change');
+        submit();
+        ajax.mock.calls[0][0].success({data: LINEUP, copied_routes: null});
+
+        // Assert
+        expect(ajax.mock.calls[0][0].data.routes_from_lineup_id).toBe('');
+        expect(shownTexts(notifications, 'success')).toEqual(['js.team_lineup_created']);
     });
 
     it('save_givenAnExistingLineup_replacesIt', () => {

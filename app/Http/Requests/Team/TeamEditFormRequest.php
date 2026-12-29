@@ -2,10 +2,8 @@
 
 namespace App\Http\Requests\Team;
 
-use App\Models\GameServerRegion;
-use App\Models\Season;
+use App\Http\Requests\Team\Concerns\ResolvesCurrentSeason;
 use App\Models\Team;
-use App\Service\Season\SeasonServiceInterface;
 use App\Service\Team\Dtos\TeamOverviewChoice;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
@@ -20,6 +18,8 @@ use Symfony\Component\HttpFoundation\Cookie;
  */
 class TeamEditFormRequest extends FormRequest
 {
+    use ResolvesCurrentSeason;
+
     private const int REMEMBER_MINUTES = 60 * 24 * 90;
 
     public function authorize(): Response
@@ -57,11 +57,6 @@ class TeamEditFormRequest extends FormRequest
     public function makeOverviewCookie(TeamOverviewChoice $choice): Cookie
     {
         return cookie(self::getOverviewCookieName($this->getTeam()), (string)json_encode($choice->toArray()), self::REMEMBER_MINUTES);
-    }
-
-    public function getSeason(): ?Season
-    {
-        return app(SeasonServiceInterface::class)->getCurrentSeason(GameServerRegion::getUserOrDefaultRegion($this->user()));
     }
 
     /**

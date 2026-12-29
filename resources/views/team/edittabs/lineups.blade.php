@@ -9,6 +9,7 @@ use Illuminate\Support\Collection;
 /**
  * @var Team                            $team
  * @var Collection<int, TeamLineup>     $lineups
+ * @var Collection<int, int>            $copyableRouteCounts
  * @var string                          $overviewInlineId
  * @var Collection<int, CharacterClass> $classes
  */
@@ -43,7 +44,7 @@ use Illuminate\Support\Collection;
     </h2>
 
     <div id="team_lineups">
-        @include('team.lineups.list', ['team' => $team, 'lineups' => $lineups])
+        @include('team.lineups.list', ['team' => $team, 'lineups' => $lineups, 'copyableRouteCounts' => $copyableRouteCounts])
     </div>
     <div id="team_lineups_status" class="visually-hidden" role="status"></div>
 

@@ -2,10 +2,13 @@
 
 namespace App\Service\Team;
 
+use App\Models\Season;
 use App\Models\Team;
 use App\Models\Team\TeamLineup;
 use App\Service\Team\Dtos\TeamLineupSlotAssignment;
+use App\Service\Team\Dtos\TeamLineupWithCopiedRoutes;
 use App\Service\Team\Enums\TeamLineupSlotRefusal;
+use App\Service\Team\Exceptions\TeamAgreedRouteRefusedException;
 use App\Service\Team\Exceptions\TeamLineupLimitReachedException;
 use App\Service\Team\Exceptions\TeamLineupOrderOutdatedException;
 use App\Service\Team\Exceptions\TeamLineupOutdatedException;
@@ -44,6 +47,19 @@ interface TeamLineupServiceInterface
      * @throws ModelNotFoundException<Team>    When the team was deleted in the meantime
      */
     public function create(Team $team, string $name, array $slots): TeamLineup;
+
+    /**
+     * As {@see create()}, with a copy of the agreed routes that $source has of its own. Both are stored, or neither.
+     *
+     * @param array<int, TeamLineupSlotAssignment> $slots  One per position at most, the tank's among them
+     * @param Season|null                          $season The season the routes have to be for, null when there is none
+     *
+     * @throws TeamLineupRefusedException
+     * @throws TeamLineupLimitReachedException
+     * @throws TeamAgreedRouteRefusedException When $source is not a lineup of the team (any more)
+     * @throws ModelNotFoundException<Team>
+     */
+    public function createWithRoutesOf(Team $team, string $name, array $slots, TeamLineup $source, ?Season $season): TeamLineupWithCopiedRoutes;
 
     /**
      * Renames the lineup and replaces all of its slots. Its agreed routes stay.
