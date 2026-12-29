@@ -76,7 +76,7 @@ declare var appDebug: boolean;
 declare var isUserAdmin: boolean;
 
 // Defined by resources/views/common/handlebars/*.blade.php
-declare let thumbnailCarouselImageBaseUrl: string;
+declare var thumbnailCarouselImageBaseUrl: string;
 declare function handlebarsBiglistFeaturesParse(data: any): any;
 
 // Added by resources/assets/js/custom/util.ts
