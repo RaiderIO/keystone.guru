@@ -61,6 +61,9 @@ interface Window {
     adsbygoogle?: object[];
 }
 
+// Loaded from wowhead.com, which an ad blocker can stop
+declare var $WowheadPower: {refreshLinks(): void} | undefined;
+
 // Copied to public/js/lib by scripts/build/copy.mjs and loaded with a <script> tag
 declare var Chart: typeof import('chart.js').Chart;
 
@@ -73,11 +76,8 @@ declare var appDebug: boolean;
 declare var isUserAdmin: boolean;
 
 // Defined by resources/views/common/handlebars/*.blade.php
-declare function handlebarsAffixGroupsParse(data: any): any;
+declare let thumbnailCarouselImageBaseUrl: string;
 declare function handlebarsBiglistFeaturesParse(data: any): any;
-declare function handlebarsGroupSetupParse(data: any): any;
-declare function handlebarsRouteAttributesParse(data: any): any;
-declare function handlebarsThumbnailCarouselParse(data: any): any;
 
 // Added by resources/assets/js/custom/util.ts
 interface ObjectConstructor {

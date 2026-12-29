@@ -55,10 +55,12 @@ function dispatchNativeChange(element) {
 /**
  * @param {boolean} withMage - add a Mage class (with a Frost spec) that only Human can play, so the
  *        race/class/specialization cross-filters have something to filter.
+ * @param {Object} extraOptions
  * @returns {CommonGroupComposition}
  */
-function buildAndActivate(withMage = false) {
+function buildAndActivate(withMage = false, extraOptions = {}) {
     document.body.innerHTML = `
+        <div id="collapse"></div>
         <div id="composition">
         <select name="faction_id" id="faction_id" class="form-control selectpicker"></select>
         <select name="class[]" class="form-control selectpicker classselect" data-id="1"></select>
@@ -67,7 +69,7 @@ function buildAndActivate(withMage = false) {
         <button id="reload_button"></button>
         </div>`;
 
-    const options = buildInlineOptions().composition;
+    const options = {...buildInlineOptions().composition, ...extraOptions};
     // Add a second race belonging to a different faction than RACE_ORC_ID (Horde), so the
     // faction cross-filter scenario has an incompatible option to hide.
     options.races = [...options.races, {id: RACE_HUMAN_ID, key: 'human', name: 'races.human.name', faction_id: FACTION_ALLIANCE_ID, classes: []}];
@@ -117,6 +119,38 @@ describe('CommonGroupComposition.activate', () => {
         expect(valuesOf('.classselect[data-id="1"]')).toEqual(['0', String(CLASS_WARRIOR_ID)]);
         expect(valuesOf('.specializationselect[data-id="1"]')).toEqual(['0', String(SPEC_FURY_ID)]);
         expect(valuesOf('.raceselect[data-id="1"]')).toEqual(['0', String(RACE_ORC_ID), String(RACE_HUMAN_ID)]);
+    });
+
+    const DEFAULTS = {
+        faction: String(FACTION_HORDE_ID),
+        classes: [{id: CLASS_WARRIOR_ID}],
+        specializations: [{id: SPEC_FURY_ID}],
+        races: [{id: RACE_ORC_ID}],
+    };
+
+    function chosenValues() {
+        return ['#faction_id', '.classselect', '.specializationselect', '.raceselect'].map((selector) => document.querySelector(selector).value);
+    }
+
+    it('activate_givenDefaults_choosesThem', () => {
+        // Arrange + Act
+        buildAndActivate(false, {defaults: DEFAULTS});
+
+        // Assert
+        expect(chosenValues()).toEqual([FACTION_HORDE_ID, CLASS_WARRIOR_ID, SPEC_FURY_ID, RACE_ORC_ID].map(String));
+    });
+
+    it('activate_givenDefaultsInACollapse_choosesThemWhenItOpens', () => {
+        // Arrange
+        buildAndActivate(false, {defaults: DEFAULTS, collapseSelector: '#collapse'});
+        const before = chosenValues();
+
+        // Act
+        $('#collapse').trigger('shown.bs.collapse');
+
+        // Assert
+        expect(before.slice(1)).toEqual(['0', '0', '0']);
+        expect(chosenValues()).toEqual([FACTION_HORDE_ID, CLASS_WARRIOR_ID, SPEC_FURY_ID, RACE_ORC_ID].map(String));
     });
 
     it('activate_givenNoSelectionMade_fillsFactionSelectWithEveryFaction', () => {

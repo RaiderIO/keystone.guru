@@ -404,6 +404,8 @@ function buildInlineOptions({
                 {id: RACE_ORC_ID, key: 'orc', name: 'races.orc.name', faction_id: FACTION_HORDE_ID, classes: [{id: CLASS_WARRIOR_ID}]},
             ],
             characters: [],
+            defaults: null,
+            collapseSelector: null,
         },
     };
 }

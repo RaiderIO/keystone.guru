@@ -153,7 +153,7 @@ $selectableSpellsByCategory = $selectableSpellsByCategory->mapWithKeys(static fn
     'leafletHeatOptionsGradientSelector' => '#heatmap_heat_option_gradient',
     'leafletHeatOptionsPaneSelector' => '#heatmap_heat_option_pane',
 
-    'dependencies' => ['common/maps/map'],
+    'dependencies' => ['common/maps/map', 'common/handlebars/affixweekselect'],
     // Mobile sidebar options
     'sidebarSelector' => '#heatmap_search_sidebar',
     'sidebarToggleSelector' => '#heatmap_search_sidebar_trigger',

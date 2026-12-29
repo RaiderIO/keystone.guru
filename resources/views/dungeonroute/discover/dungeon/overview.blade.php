@@ -43,12 +43,6 @@ use Illuminate\Support\Collection;
         ],
 ])
 
-@section('scripts')
-    @parent
-
-    @include('common.handlebars.affixgroups')
-@endsection
-
 @section('content')
     @include('dungeonroute.discover.wallpaper', ['dungeon' => $dungeon])
 

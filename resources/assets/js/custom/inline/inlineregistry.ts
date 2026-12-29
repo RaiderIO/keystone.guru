@@ -34,6 +34,8 @@ import {CommonGeneralMenuItemsAnchor} from './common/general/menuitemsanchor.js'
 import {CommonGeneralSiteHeader} from './common/general/siteheader.ts';
 import {CommonGroupAffixes} from './common/group/affixes.ts';
 import {CommonGroupComposition} from './common/group/composition.js';
+import {CommonHandlebarsAffixGroupsSelect} from './common/handlebars/affixgroupsselect.ts';
+import {CommonHandlebarsAffixWeekSelect} from './common/handlebars/affixweekselect.ts';
 import {CommonMapsCombatLogRouteEnemyFailures} from './common/maps/combatlogrouteenemyfailures.ts';
 import {CommonMapsCombatLogRouteEnemyResolutions} from './common/maps/combatlogrouteenemyresolutions.ts';
 import {CommonMapsCopyMdtString} from './common/maps/copymdtstring.ts';
@@ -45,6 +47,7 @@ import {CommonMapsHeatmapSearchSidebar} from './common/maps/heatmapsearchsidebar
 import {CommonMapsKillZonesSidebar} from './common/maps/killzonessidebar.js';
 import {CommonMapsMap} from './common/maps/map.ts';
 import {CommonMapsRouteLegend} from './common/maps/routelegend.ts';
+import {CommonModalLegal} from './common/modal/legal.ts';
 import {CommonModalMappingVersion} from './common/modal/mappingversion.ts';
 import {CommonModalMdtImportOverwrite} from './common/modal/mdtimportoverwrite.ts';
 import {CommonTagTagManager} from './common/tag/tagmanager.ts';
@@ -107,6 +110,8 @@ export const INLINE_CODE_CLASSES = Object.freeze({
     'common/general/siteheader': CommonGeneralSiteHeader,
     'common/group/affixes': CommonGroupAffixes,
     'common/group/composition': CommonGroupComposition,
+    'common/handlebars/affixgroupsselect': CommonHandlebarsAffixGroupsSelect,
+    'common/handlebars/affixweekselect': CommonHandlebarsAffixWeekSelect,
     'common/maps/combatlogrouteenemyfailures': CommonMapsCombatLogRouteEnemyFailures,
     'common/maps/combatlogrouteenemyresolutions': CommonMapsCombatLogRouteEnemyResolutions,
     'common/maps/copymdtstring': CommonMapsCopyMdtString,
@@ -118,6 +123,7 @@ export const INLINE_CODE_CLASSES = Object.freeze({
     'common/maps/killzonessidebar': CommonMapsKillZonesSidebar,
     'common/maps/map': CommonMapsMap,
     'common/maps/routelegend': CommonMapsRouteLegend,
+    'common/modal/legal': CommonModalLegal,
     'common/modal/mappingversion': CommonModalMappingVersion,
     'common/modal/mdtimportoverwrite': CommonModalMdtImportOverwrite,
     'common/tag/tagmanager': CommonTagTagManager,

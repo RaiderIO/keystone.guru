@@ -1,4 +1,7 @@
 import {DungeonMap} from './dungeonmap.ts';
+import {handlebarsAffixGroupsParse} from './inline/common/handlebars/affixgroups.ts';
+import {handlebarsGroupSetupParse} from './inline/common/handlebars/groupsetup.ts';
+import {handlebarsRouteAttributesParse} from './inline/common/handlebars/routeattributes.ts';
 import {initDataTable} from './inline/datatable.ts';
 import {InlineManager} from './inline/inlinemanager.ts';
 import {guardedAjaxClick, refreshTooltips, showErrorNotification, showSuccessNotification} from './inline/layouts/app.ts';
@@ -17,6 +20,9 @@ Object.assign(window, {
     copyToClipboard,
     getHandlebarsDefaultVariables,
     guardedAjaxClick,
+    handlebarsAffixGroupsParse,
+    handlebarsGroupSetupParse,
+    handlebarsRouteAttributesParse,
     initDataTable,
     refreshTooltips,
     showErrorNotification,

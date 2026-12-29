@@ -18,63 +18,8 @@ use Illuminate\Support\Collection;
 
 $id ??= 'affixes';
 ?>
-<script>``
-    let _seasonWeeklyAffixGroups{{ $id }} = @json($seasonWeeklyAffixGroups);
-
-    // Load it immediately so that the search headers can take advantage of the data that is set in the option elements
-    handlebarsLoadWeekAffixGroupSelect{{ $id }}();
-
-    /**
-     * @returns {*}
-     */
-    function handlebarsLoadWeekAffixGroupSelect{{ $id }}() {
-        let affixWeekSelectSelector = '#{{ $id }}';
-        let handlebarsDefaultVariables = $.extend({}, getHandlebarsDefaultVariables());
-        for (let i in _seasonWeeklyAffixGroups{{ $id }}) {
-            if (_seasonWeeklyAffixGroups{{ $id }}.hasOwnProperty(i)) {
-                let week = parseInt(i) + 1;
-
-                let seasonWeeklyAffixGroup = _seasonWeeklyAffixGroups{{ $id }}[i];
-                let affixGroup = seasonWeeklyAffixGroup.affixGroup;
-
-                let template = Handlebars.templates['weekly_affix_group_select_option_template'];
-
-                let affixes = [];
-                for (let j in affixGroup.affixes) {
-                    if (affixGroup.affixes.hasOwnProperty(j)) {
-                        let affix = affixGroup.affixes[j];
-
-                        affixes.push({
-                            class: affix.image_name,
-                            name: affix.name
-                        });
-                    }
-                }
-
-                // Use Intl.DateTimeFormat to format the date in DD/MM/YYYY
-                const formattedDate = new Intl.DateTimeFormat('default', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: '2-digit'
-                }).format(new Date(seasonWeeklyAffixGroup.date));
-
-                let handlebarsData = {
-                    week: seasonWeeklyAffixGroup.week,
-                    date: formattedDate,
-                    affixes: affixes,
-                };
-
-                let html = template($.extend(handlebarsDefaultVariables, handlebarsData));
-                let selector = affixWeekSelectSelector + ' option[value=' + week + ']';
-                $(selector).attr('data-content', html).attr('data-date', formattedDate);
-            }
-        }
-
-        let $affixSelect = $(affixWeekSelectSelector);
-        if (typeof $affixSelect.attr('readonly') !== 'undefined') {
-            $affixSelect.find('option').attr('disabled', true);
-        }
-
-        refreshSelectPickers();
-    }
-</script>
+{{-- With an id of its own: $id would otherwise be the one of the select --}}
+@include('common.general.inline', ['path' => 'common/handlebars/affixweekselect', 'section' => false, 'id' => bin2hex(random_bytes(16)), 'options' => [
+    'selectSelector' => sprintf('#%s', $id),
+    'weeklyAffixGroups' => $seasonWeeklyAffixGroups,
+]])
