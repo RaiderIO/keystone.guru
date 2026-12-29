@@ -2,11 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\CrawlerUserAgent;
 use Closure;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
-use Jenssegers\Agent\Agent;
 use Override;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -95,9 +95,7 @@ class StartSessionUnlessThrowaway extends StartSession
             return false;
         }
 
-        $userAgent = trim($request->userAgent() ?? '');
-
-        return $userAgent === '' || new Agent()->isRobot($userAgent);
+        return CrawlerUserAgent::matches($request->userAgent());
     }
 
     /**
