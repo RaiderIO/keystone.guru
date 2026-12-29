@@ -22,11 +22,8 @@ use Illuminate\Support\Collection;
 
     <script type="text/javascript">
         $(function () {
-            $('#admin_season_table').DataTable({
-                'aaSorting': [],
-                'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {
-
-                })
+            initDataTable('#admin_season_table', {
+                'order': []
             });
         });
     </script>

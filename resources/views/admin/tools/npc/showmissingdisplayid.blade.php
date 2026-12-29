@@ -16,11 +16,7 @@ use Illuminate\Support\Collection;
 
     <script type="text/javascript">
         $(function () {
-            $('#npcs_table').DataTable({
-                'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {
-
-                })
-            });
+            initDataTable('#npcs_table');
         });
     </script>
 @endsection

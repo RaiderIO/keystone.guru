@@ -13,11 +13,8 @@ use App\Models\Season;
 
     <script type="text/javascript">
         $(function () {
-            $('#admin_season_affixgroup_table').DataTable({
-                'aaSorting': [],
-                'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {
-
-                })
+            initDataTable('#admin_season_affixgroup_table', {
+                'order': []
             });
         });
     </script>

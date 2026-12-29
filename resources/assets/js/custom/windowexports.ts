@@ -1,4 +1,5 @@
 import {DungeonMap} from './dungeonmap.ts';
+import {initDataTable} from './inline/datatable.ts';
 import {InlineManager} from './inline/inlinemanager.ts';
 import {guardedAjaxClick, refreshTooltips, showErrorNotification, showSuccessNotification} from './inline/layouts/app.ts';
 import {StateManager} from './statemanager.ts';
@@ -16,6 +17,7 @@ Object.assign(window, {
     copyToClipboard,
     getHandlebarsDefaultVariables,
     guardedAjaxClick,
+    initDataTable,
     refreshTooltips,
     showErrorNotification,
     showSuccessNotification,

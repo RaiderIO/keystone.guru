@@ -17,12 +17,8 @@ use App\Models\Mapping\MappingVersion;
 
     <script type="text/javascript">
         $(function () {
-            $('#admin_dungeon_route_mapping_versions_unused_table').DataTable({
-                'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {})
-            });
-            $('#admin_dungeon_route_mapping_versions_used_table').DataTable({
-                'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {})
-            });
+            initDataTable('#admin_dungeon_route_mapping_versions_unused_table');
+            initDataTable('#admin_dungeon_route_mapping_versions_used_table');
         });
     </script>
 @endsection

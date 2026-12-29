@@ -54,11 +54,10 @@ $gameVersionsSelect   = $allGameVersions
 
     <script type="text/javascript">
         $(function () {
-            $('#admin_npc_npc_health_table').DataTable({
+            initDataTable('#admin_npc_npc_health_table', {
                 'order': [[3, 'desc']],
                 // Amount per page
-                'pageLength': 25,
-                'language': $.extend({}, lang.messages[`${lang.locale}.datatables`], {})
+                'pageLength': 25
             });
 
             $('.apply-health').on('click', function (e) {
