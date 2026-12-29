@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
  * @var bool           $isMobile
  * @var int            $keyLevelMin
  * @var int            $keyLevelMax
- * @var array{maxRoutes: int, mappingVersionId: int, compareUrl: string, compareUrlRouteKeys: string, hiddenQueryParameter: string}|null $routeCompare Set when several routes may be shown together
+ * @var array{maxRoutes: int, mappingVersionId: int, compareUrl: string, compareUrlRouteKeys: string, hiddenQueryParameter: string} $routeCompare
  */
 
 // By default, show it if we're not mobile, but allow overrides
@@ -32,9 +32,8 @@ $filterExpandedCookiePrefix     = 'dungeonroute_search_expanded';
 $isDungeonRouteSearchSidebarDefaultVisible = $defaultState === 1;
 $hideOnMove                                ??= $isMobile;
 $showAds                                   ??= true;
-$routeCompare                              ??= null;
 ?>
-@include('common.general.inline', ['path' => 'common/maps/dungeonroutesearchsidebar', 'options' => array_merge([
+@include('common.general.inline', ['path' => 'common/maps/dungeonroutesearchsidebar', 'options' => [
     'stateCookie' => 'dungeonroute_search_sidebar_state',
     'defaultState' => $defaultState,
     'hideOnMove' => $hideOnMove,
@@ -64,9 +63,10 @@ $routeCompare                              ??= null;
     'fallbackImageBaseUrl' => trim(ksgAssetImage(), '/'),
     'anchor' => 'right',
     'edit' => $edit,
-], $routeCompare === null ? [] : ['routeCompare' => array_merge($routeCompare, [
-    'compareLinkSelector' => '#dungeonroute_search_compare_link',
-])])])
+    'routeCompare' => array_merge($routeCompare, [
+        'compareLinkSelector' => '#dungeonroute_search_compare_link',
+    ]),
+]])
 
 <!--suppress HtmlFormInputWithoutLabel -->
 <nav id="dungeonroute_search_sidebar"
@@ -137,13 +137,11 @@ $routeCompare                              ??= null;
                     <input id="filter_username" type="text" class="form-control" name="username" value="{{ old('username') }}"/>
                 @endcomponent
 
-                @if($routeCompare !== null)
-                    <a id="dungeonroute_search_compare_link" class="btn btn-primary w-100 mb-2" href="#" hidden
-                       title="{{ __('view_common.maps.controls.dungeonroutesearch.compare.link_title') }}">
-                        <i class="fas fa-layer-group" aria-hidden="true"></i>
-                        {{ __('view_common.maps.controls.dungeonroutesearch.compare.link') }}
-                    </a>
-                @endif
+                <a id="dungeonroute_search_compare_link" class="btn btn-primary w-100 mb-2" href="#" hidden
+                   title="{{ __('view_common.maps.controls.dungeonroutesearch.compare.link_title') }}">
+                    <i class="fas fa-layer-group" aria-hidden="true"></i>
+                    {{ __('view_common.maps.controls.dungeonroutesearch.compare.link') }}
+                </a>
 
                 <div id="dungeonroute_search_routes_container" class="route_picker mb-3">
 
@@ -154,8 +152,6 @@ $routeCompare                              ??= null;
     </div>
 </nav>
 
-@if($routeCompare !== null)
-    @include('common.maps.controls.routelegend', [
-        'dependencies' => ['common/maps/dungeonroutesearchsidebar'],
-    ])
-@endif
+@include('common.maps.controls.routelegend', [
+    'dependencies' => ['common/maps/dungeonroutesearchsidebar'],
+])

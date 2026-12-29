@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Console\Commands\Notification;
 
-use App\Features\Notifications;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Expansion;
@@ -19,7 +18,6 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
-use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
@@ -98,7 +96,6 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
             $dungeon = $this->createDungeon(['active' => true]);
             $owner   = $this->createUser();
             $owner->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
-            Feature::for($owner)->activate(Notifications::class);
             $this->createRoute($dungeon, $owner);
             $this->createNextMappingVersion($dungeon);
             $this->notify();
@@ -485,7 +482,6 @@ final class NotifyUpgradableRouteOwnersTest extends PublicTestCase
 
         foreach ($this->users as $user) {
             UserNotification::query()->where('user_id', $user->id)->delete();
-            Feature::for($user)->forget(Notifications::class);
             $user->delete();
         }
     }

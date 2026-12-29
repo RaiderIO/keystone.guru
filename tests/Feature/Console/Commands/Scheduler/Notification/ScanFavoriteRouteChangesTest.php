@@ -4,7 +4,6 @@ namespace Tests\Feature\Console\Commands\Scheduler\Notification;
 
 use App\Console\Commands\Scheduler\DungeonRoute\Touch;
 use App\Console\Commands\Scheduler\Notification\ScanRouteChanges;
-use App\Features\Notifications;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteFavorite;
 use App\Models\Laratrust\Role;
@@ -16,7 +15,6 @@ use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
-use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -498,7 +496,6 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
     private function allowNotifications(User $user): void
     {
         $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
-        Feature::for($user)->activate(Notifications::class);
     }
 
     /**
@@ -608,7 +605,6 @@ final class ScanFavoriteRouteChangesTest extends PublicTestCase
 
         foreach ($this->users as $user) {
             UserNotification::query()->where('user_id', $user->id)->delete();
-            Feature::for($user)->forget(Notifications::class);
             $user->delete();
         }
     }

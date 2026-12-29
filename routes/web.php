@@ -13,8 +13,6 @@
 
 use App\Features\BattleNetCharacters;
 use App\Features\CreatorProfiles;
-use App\Features\DungeonRouteCompare;
-use App\Features\Notifications;
 use App\Http\Controllers\Admin\AdminDungeonRouteController;
 use App\Http\Controllers\AdminTools\AdminToolsArtisanCommandsController;
 use App\Http\Controllers\AdminTools\AdminToolsAutoRouteCoverageController;
@@ -352,13 +350,12 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
     });
 
     // Several routes of one dungeon on one map, routeKeys being their public keys separated by commas
-    Route::middleware(sprintf('feature_active:%s', DungeonRouteCompare::class))
-        ->prefix('compare/{dungeon}/{routeKeys}')->group(static function () {
-            Route::get('/', [DungeonRouteCompareController::class, 'view'])->name('dungeonroute.compare');
-            Route::get('embed', [DungeonRouteCompareController::class, 'embed'])->name('dungeonroute.compare.embed');
-            Route::get('embed/{floorIndex}', [DungeonRouteCompareController::class, 'embed'])->name('dungeonroute.compare.embed.floor');
-            Route::get('{floorIndex}', [DungeonRouteCompareController::class, 'viewFloor'])->name('dungeonroute.compare.floor');
-        });
+    Route::prefix('compare/{dungeon}/{routeKeys}')->group(static function () {
+        Route::get('/', [DungeonRouteCompareController::class, 'view'])->name('dungeonroute.compare');
+        Route::get('embed', [DungeonRouteCompareController::class, 'embed'])->name('dungeonroute.compare.embed');
+        Route::get('embed/{floorIndex}', [DungeonRouteCompareController::class, 'embed'])->name('dungeonroute.compare.embed.floor');
+        Route::get('{floorIndex}', [DungeonRouteCompareController::class, 'viewFloor'])->name('dungeonroute.compare.floor');
+    });
 
     // May be accessed without being logged in
     Route::get('team/invite/{invitecode}', [TeamController::class, 'invite'])->name('team.invite');
@@ -399,14 +396,13 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
         Route::get('patreon-link', [PatreonController::class, 'link'])->middleware('throttle:oauth')->name('patreon.link');
         Route::delete('patreon-unlink', [PatreonController::class, 'unlink'])->name('patreon.unlink');
         // Notifications
-        Route::middleware(sprintf('feature_active:%s', Notifications::class))
-            ->prefix('notifications')->group(static function () {
-                Route::get('/', [NotificationController::class, 'index'])->name('notifications.index');
-                Route::get('popover', [NotificationController::class, 'popover'])->name('notifications.popover');
-                Route::post('read-all', [NotificationController::class, 'readAll'])->name('notifications.readall');
-                Route::post('{notificationMessage}/read', [NotificationController::class, 'read'])->name('notifications.read');
-                Route::post('{notificationMessage}/go', [NotificationController::class, 'go'])->name('notifications.go');
-            });
+        Route::prefix('notifications')->group(static function () {
+            Route::get('/', [NotificationController::class, 'index'])->name('notifications.index');
+            Route::get('popover', [NotificationController::class, 'popover'])->name('notifications.popover');
+            Route::post('read-all', [NotificationController::class, 'readAll'])->name('notifications.readall');
+            Route::post('{notificationMessage}/read', [NotificationController::class, 'read'])->name('notifications.read');
+            Route::post('{notificationMessage}/go', [NotificationController::class, 'go'])->name('notifications.go');
+        });
 
         // Profile routes
         Route::prefix('profile')->group(static function () {
@@ -431,8 +427,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
             Route::middleware('throttle:change-password')->patch('{user}', [ProfileController::class, 'update'])->name('profile.update');
             Route::delete('delete', [ProfileController::class, 'delete'])->name('profile.delete');
             Route::patch('{user}/privacy', [ProfileController::class, 'updatePrivacy'])->name('profile.updateprivacy');
-            Route::middleware(sprintf('feature_active:%s', Notifications::class))
-                ->patch('{user}/notifications', [ProfileController::class, 'updateNotificationPreferences'])->name('profile.updatenotificationpreferences');
+            Route::patch('{user}/notifications', [ProfileController::class, 'updateNotificationPreferences'])->name('profile.updatenotificationpreferences');
             Route::middleware('throttle:change-password')->patch('/', [ProfileController::class, 'changepassword'])->name('profile.changepassword');
             Route::middleware('throttle:create-tag')->group(static function () {
                 Route::post('tag', [ProfileController::class, 'createTag'])->name('profile.tag.create');

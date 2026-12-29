@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Controller\DungeonRoute;
 
-use App\Features\DungeonRouteCompare;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
@@ -14,7 +13,6 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
-use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
@@ -35,13 +33,6 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
     /** @var list<User> */
     private array $createdUsers = [];
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        Feature::define(DungeonRouteCompare::class, true);
-    }
-
     protected function tearDown(): void
     {
         foreach ($this->createdDungeonRoutes as $dungeonRoute) {
@@ -55,22 +46,6 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
         $this->createdUsers = [];
 
         parent::tearDown();
-    }
-
-    #[Test]
-    public function viewFloor_givenDungeonRouteCompareInactive_returnsNotFound(): void
-    {
-        // Arrange
-        Feature::define(DungeonRouteCompare::class, false);
-        [$dungeon, $mappingVersion] = $this->findCompareDungeon();
-        $routeA                     = $this->createRoute($dungeon, $mappingVersion);
-        $routeB                     = $this->createRoute($dungeon, $mappingVersion);
-
-        // Act
-        $response = $this->get($this->compareFloorUrl($dungeon, $mappingVersion, [$routeA, $routeB]));
-
-        // Assert
-        $response->assertNotFound();
     }
 
     #[Test]
@@ -326,22 +301,6 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
         $response->assertOk();
         $this->assertSame(0, DungeonRoute::query()->whereKey($routeA->id)->value('views'));
         $this->assertSame(0, DungeonRoute::query()->whereKey($routeB->id)->value('views'));
-    }
-
-    #[Test]
-    public function embed_givenDungeonRouteCompareInactive_returnsNotFound(): void
-    {
-        // Arrange
-        Feature::define(DungeonRouteCompare::class, false);
-        [$dungeon, $mappingVersion] = $this->findCompareDungeon();
-        $routeA                     = $this->createRoute($dungeon, $mappingVersion);
-        $routeB                     = $this->createRoute($dungeon, $mappingVersion);
-
-        // Act
-        $response = $this->get($this->compareEmbedUrl($dungeon, [$routeA, $routeB]));
-
-        // Assert
-        $response->assertNotFound();
     }
 
     #[Test]

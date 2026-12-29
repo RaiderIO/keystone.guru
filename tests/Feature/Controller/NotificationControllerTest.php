@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Controller;
 
-use App\Features\Notifications;
 use App\Models\Laratrust\Role;
 use App\Models\Notification\GlobalNotificationRead;
 use App\Models\Notification\NotificationMessage;
@@ -11,7 +10,6 @@ use App\Models\User;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Notification\NotificationTarget;
 use Illuminate\Support\Carbon;
-use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -34,34 +32,6 @@ final class NotificationControllerTest extends PublicTestCase
         $this->notificationService = app(NotificationServiceInterface::class);
     }
 
-    /**
-     * The feature gate is what keeps this merged dark, so a user it does not resolve for must not
-     * reach the page at all.
-     */
-    #[Test]
-    public function index_givenFeatureInactive_returnsNotFound(): void
-    {
-        // Arrange
-        $user = null;
-
-        try {
-            $user = $this->createUser();
-            Feature::for($user)->deactivate(Notifications::class);
-            $this->be($user);
-
-            // Act
-            $response = $this->get(route('notifications.index'));
-
-            // Assert
-            $response->assertNotFound();
-        } finally {
-            if ($user !== null) {
-                Feature::for($user)->forget(Notifications::class);
-            }
-            $this->cleanUp($user);
-        }
-    }
-
     #[Test]
     public function index_givenUserWithANotification_showsIt(): void
     {
@@ -69,7 +39,7 @@ final class NotificationControllerTest extends PublicTestCase
         $user = null;
 
         try {
-            $user = $this->createUser(featureActive: true);
+            $user = $this->createUser();
             $this->notificationService->sendCustom(
                 'Please join the beta test',
                 NotificationTarget::user($user),
@@ -85,7 +55,6 @@ final class NotificationControllerTest extends PublicTestCase
             $response->assertSee('Please join the beta test');
             $response->assertSee(__('notifications.admin_custom.title'));
         } finally {
-            $this->forgetFeature($user);
             $this->cleanUp($user);
         }
     }
@@ -97,7 +66,7 @@ final class NotificationControllerTest extends PublicTestCase
         $user = null;
 
         try {
-            $user                = $this->createUser(featureActive: true);
+            $user                = $this->createUser();
             $notificationMessage = $this->notificationService->sendCustom(
                 'Mark me',
                 NotificationTarget::user($user),
@@ -112,7 +81,6 @@ final class NotificationControllerTest extends PublicTestCase
             $response->assertRedirect(route('notifications.index'));
             self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($user)));
         } finally {
-            $this->forgetFeature($user);
             $this->cleanUp($user);
         }
     }
@@ -126,7 +94,7 @@ final class NotificationControllerTest extends PublicTestCase
 
         try {
             $recipient           = $this->createUser();
-            $outsider            = $this->createUser(featureActive: true);
+            $outsider            = $this->createUser();
             $notificationMessage = $this->notificationService->sendCustom(
                 'Not for the outsider',
                 NotificationTarget::user($recipient),
@@ -141,7 +109,6 @@ final class NotificationControllerTest extends PublicTestCase
             $response->assertNotFound();
             self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($recipient)));
         } finally {
-            $this->forgetFeature($outsider);
             $this->cleanUp($recipient, $outsider);
         }
     }
@@ -153,7 +120,7 @@ final class NotificationControllerTest extends PublicTestCase
         $user = null;
 
         try {
-            $user = $this->createUser(featureActive: true);
+            $user = $this->createUser();
             $this->notificationService->sendCustom('Targeted', NotificationTarget::user($user), self::ADMIN_USER_ID);
             $this->notificationService->sendCustom('Site-wide', NotificationTarget::everyone(), self::ADMIN_USER_ID);
             $this->be($user);
@@ -165,7 +132,6 @@ final class NotificationControllerTest extends PublicTestCase
             $response->assertRedirect(route('notifications.index'));
             self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($user)));
         } finally {
-            $this->forgetFeature($user);
             $this->cleanUp($user);
         }
     }
@@ -181,7 +147,7 @@ final class NotificationControllerTest extends PublicTestCase
         $user = null;
 
         try {
-            $user                = $this->createUser(featureActive: true);
+            $user                = $this->createUser();
             $notificationMessage = $this->notificationService->sendCustom(
                 'Go somewhere',
                 NotificationTarget::user($user),
@@ -197,7 +163,6 @@ final class NotificationControllerTest extends PublicTestCase
             $response->assertMethodNotAllowed();
             self::assertSame(1, $this->notificationService->getUnreadCount(self::freshModel($user)));
         } finally {
-            $this->forgetFeature($user);
             $this->cleanUp($user);
         }
     }
@@ -209,7 +174,7 @@ final class NotificationControllerTest extends PublicTestCase
         $user = null;
 
         try {
-            $user                = $this->createUser(featureActive: true);
+            $user                = $this->createUser();
             $notificationMessage = $this->notificationService->sendCustom(
                 'Go somewhere',
                 NotificationTarget::user($user),
@@ -225,7 +190,6 @@ final class NotificationControllerTest extends PublicTestCase
             $response->assertRedirect('/discover');
             self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($user)));
         } finally {
-            $this->forgetFeature($user);
             $this->cleanUp($user);
         }
     }
@@ -241,7 +205,7 @@ final class NotificationControllerTest extends PublicTestCase
         $user = null;
 
         try {
-            $user                = $this->createUser(featureActive: true);
+            $user                = $this->createUser();
             $notificationMessage = $this->notificationService->sendCustom(
                 'Off-site',
                 NotificationTarget::user($user),
@@ -258,7 +222,6 @@ final class NotificationControllerTest extends PublicTestCase
             $response->assertRedirect(route('notifications.index'));
             self::assertSame(0, $this->notificationService->getUnreadCount(self::freshModel($user)));
         } finally {
-            $this->forgetFeature($user);
             $this->cleanUp($user);
         }
     }
@@ -275,7 +238,7 @@ final class NotificationControllerTest extends PublicTestCase
         $user = null;
 
         try {
-            $user                = $this->createUser(featureActive: true);
+            $user                = $this->createUser();
             $notificationMessage = $this->notificationService->sendCustom(
                 'Protocol relative',
                 NotificationTarget::user($user),
@@ -291,7 +254,6 @@ final class NotificationControllerTest extends PublicTestCase
             // Assert
             $response->assertRedirect(route('notifications.index'));
         } finally {
-            $this->forgetFeature($user);
             $this->cleanUp($user);
         }
     }
@@ -303,7 +265,7 @@ final class NotificationControllerTest extends PublicTestCase
         $user = null;
 
         try {
-            $user                = $this->createUser(featureActive: true);
+            $user                = $this->createUser();
             $notificationMessage = $this->notificationService->sendCustom(
                 'Already expired',
                 NotificationTarget::user($user),
@@ -324,29 +286,6 @@ final class NotificationControllerTest extends PublicTestCase
             $this->post(route('notifications.read', ['notificationMessage' => $notificationMessage->id]))
                 ->assertNotFound();
         } finally {
-            $this->forgetFeature($user);
-            $this->cleanUp($user);
-        }
-    }
-
-    #[Test]
-    public function popover_givenFeatureInactive_returnsNotFound(): void
-    {
-        // Arrange
-        $user = null;
-
-        try {
-            $user = $this->createUser();
-            Feature::for($user)->deactivate(Notifications::class);
-            $this->be($user);
-
-            // Act
-            $response = $this->get(route('notifications.popover'));
-
-            // Assert
-            $response->assertNotFound();
-        } finally {
-            $this->forgetFeature($user);
             $this->cleanUp($user);
         }
     }
@@ -372,7 +311,7 @@ final class NotificationControllerTest extends PublicTestCase
         $user = null;
 
         try {
-            $user = $this->createUser(featureActive: true);
+            $user = $this->createUser();
             for ($i = 1; $i <= 6; $i++) {
                 $this->notificationService->sendCustom(
                     sprintf('Popover notification %d', $i),
@@ -407,7 +346,6 @@ final class NotificationControllerTest extends PublicTestCase
             $response->assertDontSee('Popover notification 1');
             $response->assertSee('notification_bell_item_unread', false);
         } finally {
-            $this->forgetFeature($user);
             $this->cleanUp($user);
         }
     }
@@ -419,7 +357,7 @@ final class NotificationControllerTest extends PublicTestCase
         $user = null;
 
         try {
-            $user = $this->createUser(featureActive: true);
+            $user = $this->createUser();
             $this->be($user);
 
             // Act
@@ -431,7 +369,6 @@ final class NotificationControllerTest extends PublicTestCase
             $response->assertSee(__('view_notification.popover.empty'));
             $response->assertDontSee('notification_bell_item', false);
         } finally {
-            $this->forgetFeature($user);
             $this->cleanUp($user);
         }
     }
@@ -443,7 +380,7 @@ final class NotificationControllerTest extends PublicTestCase
         $user = null;
 
         try {
-            $user                = $this->createUser(featureActive: true);
+            $user                = $this->createUser();
             $notificationMessage = $this->notificationService->sendCustom(
                 'Already seen',
                 NotificationTarget::user($user),
@@ -461,7 +398,6 @@ final class NotificationControllerTest extends PublicTestCase
             $response->assertSee('data-notification-bell-unread-count="0"', false);
             $response->assertDontSee('notification_bell_item_unread', false);
         } finally {
-            $this->forgetFeature($user);
             $this->cleanUp($user);
         }
     }
@@ -473,7 +409,7 @@ final class NotificationControllerTest extends PublicTestCase
         $user = null;
 
         try {
-            $user = $this->createUser(featureActive: true);
+            $user = $this->createUser();
             $this->notificationService->sendCustom('One', NotificationTarget::user($user), self::ADMIN_USER_ID);
             $this->notificationService->sendCustom('Two', NotificationTarget::user($user), self::ADMIN_USER_ID);
             $this->be($user);
@@ -488,7 +424,6 @@ final class NotificationControllerTest extends PublicTestCase
             $response->assertDontSee('text-bg-warning d-none', false);
             $response->assertSee(sprintf('href="%s"', route('notifications.index')), false);
         } finally {
-            $this->forgetFeature($user);
             $this->cleanUp($user);
         }
     }
@@ -500,7 +435,7 @@ final class NotificationControllerTest extends PublicTestCase
         $user = null;
 
         try {
-            $user = $this->createUser(featureActive: true);
+            $user = $this->createUser();
             $this->be($user);
 
             // Act
@@ -512,52 +447,16 @@ final class NotificationControllerTest extends PublicTestCase
             $response->assertSee('text-bg-warning d-none', false);
             $response->assertSee('<span data-notification-bell-count>0</span>', false);
         } finally {
-            $this->forgetFeature($user);
             $this->cleanUp($user);
         }
     }
 
-    #[Test]
-    public function header_givenFeatureInactive_hasNoBell(): void
-    {
-        // Arrange
-        $user = null;
-
-        try {
-            $user = $this->createUser();
-            Feature::for($user)->deactivate(Notifications::class);
-            $this->be($user);
-
-            // Act
-            $response = $this->get(route('home'));
-
-            // Assert
-            $response->assertOk();
-            $response->assertSee('id="navbarDropdown"', false);
-            $response->assertDontSee('data-notification-bell-url', false);
-        } finally {
-            $this->forgetFeature($user);
-            $this->cleanUp($user);
-        }
-    }
-
-    private function createUser(bool $featureActive = false): User
+    private function createUser(): User
     {
         $user = User::factory()->create();
         $user->addRole(Role::query()->where('name', Role::ROLE_USER)->firstOrFail());
 
-        if ($featureActive) {
-            Feature::for($user)->activate(Notifications::class);
-        }
-
         return $user;
-    }
-
-    private function forgetFeature(?User $user): void
-    {
-        if ($user !== null) {
-            Feature::for($user)->forget(Notifications::class);
-        }
     }
 
     private function cleanUp(?User ...$users): void

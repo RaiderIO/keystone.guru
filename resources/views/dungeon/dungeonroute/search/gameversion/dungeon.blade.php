@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
  * @var Dungeon        $dungeon
  * @var Floor          $floor
  * @var MapContextBase $mapContext
- * @var array{maxRoutes: int, mappingVersionId: int, compareUrl: string, compareUrlRouteKeys: string, hiddenQueryParameter: string}|null $routeCompare
+ * @var array{maxRoutes: int, mappingVersionId: int, compareUrl: string, compareUrlRouteKeys: string, hiddenQueryParameter: string} $routeCompare
  */
 ?>
 @extends('layouts.map', ['custom' => true, 'footer' => false, 'header' => false, 'title' => $title])

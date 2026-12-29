@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\DungeonRoute;
 
-use App\Features\DungeonRouteCompare;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DungeonRoute\DungeonRouteCompareFormRequest;
 use App\Models\Dungeon;
@@ -18,7 +17,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
 use Illuminate\View\View;
-use Laravel\Pennant\Feature;
 
 class DungeonRouteSearchController extends Controller
 {
@@ -102,7 +100,7 @@ class DungeonRouteSearchController extends Controller
             'keyLevelMax'         => $season?->key_level_max ?? config('keystoneguru.keystone.levels.default_max'), // @phpstan-ignore nullsafe.neverNull
             'gameVersionDungeons' => $dungeonService->getDungeonsForGameVersion($gameVersion, GameServerRegion::getUserOrDefaultRegion($request->user())),
             // Only routes on the mapping version the search lists may be shown together
-            'routeCompare' => Feature::active(DungeonRouteCompare::class) ? [
+            'routeCompare' => [
                 'maxRoutes'        => (int)config('keystoneguru.dungeon_route_compare.max_routes'),
                 'mappingVersionId' => $mappingVersion->id,
                 'compareUrl'       => route('dungeonroute.compare', [
@@ -111,7 +109,7 @@ class DungeonRouteSearchController extends Controller
                 ]),
                 'compareUrlRouteKeys'  => self::COMPARE_URL_ROUTE_KEYS,
                 'hiddenQueryParameter' => DungeonRouteCompareFormRequest::HIDDEN_QUERY_PARAMETER,
-            ] : null,
+            ],
         ]);
     }
 }
