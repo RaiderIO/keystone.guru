@@ -6,13 +6,14 @@ use App\Events\LiveSession\RouteReplacedEvent;
 use App\Jobs\RefreshEnemyForces;
 use App\Logic\MDT\Exception\ImportWarning;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteAffixGroup;
 use App\Models\DungeonRoute\DungeonRouteDraftSource;
 use App\Models\GameServerRegion;
-use App\Models\MDTImport;
 use App\Models\PublishedState;
 use App\Models\User;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
+use App\Repositories\Interfaces\MDTImportRepositoryInterface;
 use App\Service\DungeonRoute\Exceptions\DraftMissesRequiredEnemiesException;
 use App\Service\DungeonRoute\Exceptions\PendingUpgradeDraftException;
 use App\Service\DungeonRoute\Exceptions\StaleUpgradeDraftException;
@@ -53,6 +54,9 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
         private MDTImportStringServiceInterface                 $mdtImportStringService,
         private MappingServiceInterface                         $mappingService,
         private DungeonStartRepositoryInterface                 $dungeonStartRepository,
+        private DungeonRouteRepositoryInterface                 $dungeonRouteRepository,
+        private DungeonRouteAffixGroupRepositoryInterface       $dungeonRouteAffixGroupRepository,
+        private MDTImportRepositoryInterface                    $mdtImportRepository,
     ) {
     }
 
@@ -82,7 +86,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
 
             try {
                 $draft = DB::transaction(function () use ($original): DungeonRoute {
-                    $draft = DungeonRoute::create([
+                    $draft = $this->dungeonRouteRepository->create([
                         'public_key'                  => DungeonRoute::generateRandomPublicKey(),
                         'upgrade_of_dungeon_route_id' => $original->id,
                         'draft_source'                => DungeonRouteDraftSource::MappingUpgrade,
@@ -116,7 +120,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                     ]);
 
                     // demo is deliberately not fillable, so it is set through the query builder instead
-                    DungeonRoute::query()->whereKey($draft->id)->update([
+                    $this->dungeonRouteRepository->updateById($draft->id, [
                         'demo' => $original->demo,
                     ]);
 
@@ -128,7 +132,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 // Lost the race to create the draft (dungeon_routes_upgrade_of_unique) - a concurrent
                 // request for the same original won and already committed its draft, so return that one
                 // instead of failing this request too
-                $draft = DungeonRoute::query()->where('upgrade_of_dungeon_route_id', $original->id)->firstOrFail();
+                $draft = $this->dungeonRouteRepository->findUpgradeDraftOfOrFail($original->id);
                 $this->log->findOrCreateDraftExistingDraftFound(originalDungeonRouteId: $original->id, draftDungeonRouteId: $draft->id);
 
                 return $draft;
@@ -179,7 +183,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
             }
 
             $this->assertExistingDraftMayBeDiscarded(
-                DungeonRoute::query()->where('upgrade_of_dungeon_route_id', $original->id)->value('id'),
+                $this->dungeonRouteRepository->findUpgradeDraftIdOf($original->id),
                 $discardExistingDraftId,
             );
 
@@ -280,10 +284,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
         try {
             $original = DB::transaction(function () use ($draft, $enforcePublishInvariant): DungeonRoute {
                 // Pessimistic lock on the original - this is the two-people-hit-Apply guard
-                $original = DungeonRoute::query()
-                    ->whereKey($draft->upgrade_of_dungeon_route_id)
-                    ->lockForUpdate()
-                    ->first();
+                $original = $this->dungeonRouteRepository->findByIdForUpdate($draft->upgrade_of_dungeon_route_id ?? 0);
 
                 if ($original === null) {
                     throw new UpgradeDraftException('The route this draft upgrades no longer exists.');
@@ -293,7 +294,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 // won the race. This is also the arbiter between two Auto Route Creator regenerations of the
                 // same route, which is why it throws its own exception type - the loser has to tell this
                 // apart from the refusals it cannot retry (#4297).
-                $lockedDraft = DungeonRoute::query()->whereKey($draft->id)->first();
+                $lockedDraft = $this->dungeonRouteRepository->find($draft->id);
                 if ($lockedDraft === null || $lockedDraft->upgrade_of_dungeon_route_id !== $original->id) {
                     throw new UpgradeDraftGoneException('This upgrade draft has already been applied or discarded.');
                 }
@@ -318,7 +319,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 // rollback, so on a retried transaction the save would silently become a no-op (#4250).
                 // The transaction below is deliberately not retried for the same family of reasons, but
                 // this keeps the write correct regardless of who calls it.
-                DungeonRoute::query()->whereKey($original->id)->update([
+                $this->dungeonRouteRepository->updateById($original->id, [
                     ...$this->applyAttributes($lockedDraft),
                     'content_updated_at' => Carbon::now(),
                 ]);
@@ -334,8 +335,8 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
 
                 // The import that produced this content now describes the original, replacing its previous one
                 if ($lockedDraft->getEffectiveDraftSource() === DungeonRouteDraftSource::MdtImport) {
-                    MDTImport::query()->where('dungeon_route_id', $original->id)->delete();
-                    MDTImport::query()->where('dungeon_route_id', $lockedDraft->id)->update(['dungeon_route_id' => $original->id]);
+                    $this->mdtImportRepository->deleteByDungeonRouteId($original->id);
+                    $this->mdtImportRepository->updateDungeonRouteId($lockedDraft->id, $original->id);
                 }
 
                 // cloneRelationsInto() copies rather than moves, so the draft still owns its own rows and
@@ -466,9 +467,9 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
     {
         $dungeonStartId = $this->findOriginalDungeonStartIdFor($original, $draft);
 
-        DB::transaction(static function () use ($original, $draft, $dungeonStartId): void {
+        DB::transaction(function () use ($original, $draft, $dungeonStartId): void {
             // The query builder: demo is not fillable, and a retried Eloquent save would silently no-op
-            DungeonRoute::query()->whereKey($draft->id)->update([
+            $this->dungeonRouteRepository->updateById($draft->id, [
                 'draft_source'       => DungeonRouteDraftSource::MdtImport->value,
                 'author_id'          => $original->author_id,
                 'team_id'            => $original->team_id,
@@ -488,8 +489,8 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 'dungeon_start_id'           => $dungeonStartId,
             ]);
 
-            DungeonRouteAffixGroup::query()->where('dungeon_route_id', $draft->id)->delete();
-            DungeonRouteAffixGroup::query()->insert(
+            $this->dungeonRouteAffixGroupRepository->deleteByDungeonRouteId($draft->id);
+            $this->dungeonRouteAffixGroupRepository->insert(
                 $original->affixGroups()->pluck('affix_group_id')
                     ->map(static fn(int $affixGroupId): array => [
                         'dungeon_route_id' => $draft->id,
@@ -533,12 +534,12 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
         // Deliberately no retry count: a retry after the existing draft's delete was rolled back could only
         // repeat the same writes, and the caller removes the replacement on any failure
         return DB::transaction(function () use ($original, $draft, $discardExistingDraftId): ?int {
-            $lockedOriginal = DungeonRoute::query()->whereKey($original->id)->lockForUpdate()->first();
+            $lockedOriginal = $this->dungeonRouteRepository->findByIdForUpdate($original->id);
             if ($lockedOriginal === null) {
                 throw new UpgradeDraftException('The route this draft is for no longer exists.');
             }
 
-            $existingDraft = DungeonRoute::query()->where('upgrade_of_dungeon_route_id', $lockedOriginal->id)->first();
+            $existingDraft = $this->dungeonRouteRepository->findUpgradeDraftOf($lockedOriginal->id);
             $this->assertExistingDraftMayBeDiscarded($existingDraft?->id, $discardExistingDraftId);
 
             if ($existingDraft !== null) {
@@ -547,7 +548,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 $existingDraft->delete();
             }
 
-            DungeonRoute::query()->whereKey($draft->id)->update([
+            $this->dungeonRouteRepository->updateById($draft->id, [
                 'upgrade_of_dungeon_route_id' => $lockedOriginal->id,
             ]);
 

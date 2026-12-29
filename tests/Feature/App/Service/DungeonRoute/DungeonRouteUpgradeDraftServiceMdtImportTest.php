@@ -22,6 +22,9 @@ use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
+use App\Repositories\Database\MDTImportRepository;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteServiceInterface;
@@ -989,6 +992,9 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
             $mdtImportStringService ?? app(MDTImportStringServiceInterface::class),
             app(MappingServiceInterface::class),
             app(DungeonStartRepositoryInterface::class),
+            app(DungeonRouteRepositoryInterface::class),
+            app(DungeonRouteAffixGroupRepositoryInterface::class),
+            new MDTImportRepository(),
         );
     }
 

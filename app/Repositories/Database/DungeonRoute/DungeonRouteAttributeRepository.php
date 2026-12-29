@@ -12,4 +12,9 @@ class DungeonRouteAttributeRepository extends DatabaseRepository implements Dung
     {
         parent::__construct(DungeonRouteAttribute::class);
     }
+
+    public function deleteByDungeonRouteId(int $dungeonRouteId): int
+    {
+        return DungeonRouteAttribute::query()->where('dungeon_route_id', $dungeonRouteId)->delete();
+    }
 }

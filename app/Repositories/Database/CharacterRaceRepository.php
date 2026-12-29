@@ -20,4 +20,9 @@ class CharacterRaceRepository extends DatabaseRepository implements CharacterRac
     {
         return CharacterRace::query()->with('faction')->orderBy('id')->get();
     }
+
+    public function getExistingIdsKeyedById(array $characterRaceIds): Collection
+    {
+        return CharacterRace::whereIn('id', $characterRaceIds)->pluck('id', 'id');
+    }
 }

@@ -25,7 +25,10 @@ use App\Models\Tags\TagCategory;
 use App\Models\Team;
 use App\Models\Team\TeamAssignedRoute;
 use App\Models\User;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
+use App\Repositories\Interfaces\MDTImportRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteUpgradeDraftService;
 use App\Service\DungeonRoute\Exceptions\UpgradeDraftException;
@@ -65,6 +68,9 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
             app(MDTImportStringServiceInterface::class),
             app(MappingServiceInterface::class),
             app(DungeonStartRepositoryInterface::class),
+            app(DungeonRouteRepositoryInterface::class),
+            app(DungeonRouteAffixGroupRepositoryInterface::class),
+            app(MDTImportRepositoryInterface::class),
         );
     }
 

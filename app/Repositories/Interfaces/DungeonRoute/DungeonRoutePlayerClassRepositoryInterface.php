@@ -3,7 +3,6 @@
 namespace App\Repositories\Interfaces\DungeonRoute;
 
 use App\Models\DungeonRoute\DungeonRoutePlayerClass;
-use App\Repositories\BaseRepositoryInterface;
 use Illuminate\Support\Collection;
 
 /**
@@ -17,6 +16,6 @@ use Illuminate\Support\Collection;
  * @method Collection<int, DungeonRoutePlayerClass> all()
  * @method bool                                     exists(array<int, string> $columns)
  */
-interface DungeonRoutePlayerClassRepositoryInterface extends BaseRepositoryInterface
+interface DungeonRoutePlayerClassRepositoryInterface extends DungeonRouteChildRepositoryInterface
 {
 }

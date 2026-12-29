@@ -12,4 +12,9 @@ class DungeonRouteAffixGroupRepository extends DatabaseRepository implements Dun
     {
         parent::__construct(DungeonRouteAffixGroup::class);
     }
+
+    public function deleteByDungeonRouteId(int $dungeonRouteId): int
+    {
+        return DungeonRouteAffixGroup::query()->where('dungeon_route_id', $dungeonRouteId)->delete();
+    }
 }

@@ -6,7 +6,19 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonStart;
 use App\Models\Mapping\MappingVersion;
+use App\Repositories\Interfaces\CharacterClassRepositoryInterface;
+use App\Repositories\Interfaces\CharacterClassSpecializationRepositoryInterface;
+use App\Repositories\Interfaces\CharacterRaceRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAttributeRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRoutePlayerClassRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRoutePlayerRaceRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRoutePlayerSpecializationRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
+use App\Repositories\Interfaces\RouteAttributeRepositoryInterface;
+use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteSaveService;
 use App\Service\DungeonRoute\Logging\DungeonRouteSaveServiceLoggingInterface;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
@@ -31,6 +43,18 @@ abstract class DungeonRouteSaveServiceTestCase extends PublicTestCase
             $thumbnailService ?? $this->createStubPublic(ThumbnailServiceInterface::class),
             $log ?? $this->createStubPublic(DungeonRouteSaveServiceLoggingInterface::class),
             $dungeonStartRepository ?? app(DungeonStartRepositoryInterface::class),
+            app(DungeonRouteRepositoryInterface::class),
+            app(DungeonRepositoryInterface::class),
+            app(TeamRepositoryInterface::class),
+            app(RouteAttributeRepositoryInterface::class),
+            app(CharacterClassRepositoryInterface::class),
+            app(CharacterClassSpecializationRepositoryInterface::class),
+            app(CharacterRaceRepositoryInterface::class),
+            app(DungeonRouteAffixGroupRepositoryInterface::class),
+            app(DungeonRouteAttributeRepositoryInterface::class),
+            app(DungeonRoutePlayerClassRepositoryInterface::class),
+            app(DungeonRoutePlayerSpecializationRepositoryInterface::class),
+            app(DungeonRoutePlayerRaceRepositoryInterface::class),
         );
     }
 

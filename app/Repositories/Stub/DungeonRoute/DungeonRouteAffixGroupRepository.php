@@ -12,4 +12,9 @@ class DungeonRouteAffixGroupRepository extends StubRepository implements Dungeon
     {
         parent::__construct(DungeonRouteAffixGroup::class);
     }
+
+    public function deleteByDungeonRouteId(int $dungeonRouteId): int
+    {
+        return 0;
+    }
 }

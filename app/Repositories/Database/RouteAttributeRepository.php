@@ -20,4 +20,9 @@ class RouteAttributeRepository extends DatabaseRepository implements RouteAttrib
     {
         return RouteAttribute::query()->orderBy('id')->get();
     }
+
+    public function getExistingIds(array $routeAttributeIds): Collection
+    {
+        return RouteAttribute::whereIn('id', $routeAttributeIds)->pluck('id');
+    }
 }

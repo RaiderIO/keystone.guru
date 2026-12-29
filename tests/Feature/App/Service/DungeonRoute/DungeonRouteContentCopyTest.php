@@ -33,7 +33,10 @@ use App\Models\RouteAttribute;
 use App\Models\Season;
 use App\Models\Spell\Spell;
 use App\Models\User;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
+use App\Repositories\Interfaces\MDTImportRepositoryInterface;
 use App\Service\DungeonRoute\DungeonRouteServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteUpgradeDraftService;
 use App\Service\DungeonRoute\Logging\DungeonRouteUpgradeDraftServiceLoggingInterface;
@@ -240,6 +243,9 @@ final class DungeonRouteContentCopyTest extends DungeonRouteSaveServiceTestCase
             app(MDTImportStringServiceInterface::class),
             app(MappingServiceInterface::class),
             app(DungeonStartRepositoryInterface::class),
+            app(DungeonRouteRepositoryInterface::class),
+            app(DungeonRouteAffixGroupRepositoryInterface::class),
+            app(MDTImportRepositoryInterface::class),
         );
 
         // Act

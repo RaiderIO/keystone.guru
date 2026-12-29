@@ -23,4 +23,12 @@ interface RouteAttributeRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, RouteAttribute>
      */
     public function getAllOrderedById(): Collection;
+
+    /**
+     * Those of the given ids that exist.
+     *
+     * @param  array<int, int|string> $routeAttributeIds
+     * @return Collection<int, int>
+     */
+    public function getExistingIds(array $routeAttributeIds): Collection;
 }
