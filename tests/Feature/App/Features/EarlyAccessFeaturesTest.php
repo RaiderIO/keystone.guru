@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\App\Features;
 
+use App\Features\BattleNetCharacters;
 use App\Features\CreatorProfiles;
 use App\Features\SimulationCraftBossMechanics;
 use App\Features\WalkGraphKillZonePaths;
@@ -21,20 +22,18 @@ use Tests\Tier\Tier;
 final class EarlyAccessFeaturesTest extends PublicTestCase
 {
     /**
-     * @param class-string<CreatorProfiles|SimulationCraftBossMechanics|WalkGraphKillZonePaths|XalatathTheme> $featureClass
+     * @param class-string<BattleNetCharacters|CreatorProfiles|SimulationCraftBossMechanics|WalkGraphKillZonePaths|XalatathTheme> $featureClass
      */
     #[Test]
-    #[DataProvider('featureRoleProvider')]
-    public function resolve_givenAdminSwitchOn_resolvesPerRole(string $featureClass, ?string $role, bool $expected): void
+    #[DataProvider('featureAudienceProvider')]
+    public function resolve_givenStoredAudience_resolvesPerRole(string $featureClass, string $storedValue, ?string $role, bool $expected): void
     {
         // Arrange
-        $adminRow           = $this->findAdminRow($featureClass);
-        $adminRowExisted    = $adminRow !== null;
-        $originalAdminValue = $adminRow?->value;
-        $this->setAdminValue($featureClass, true);
-        $user = User::factory()->create();
+        $originalValue = $this->findAdminRow($featureClass)?->value;
+        $user          = User::factory()->create();
 
         try {
+            $this->setAdminValue($featureClass, $storedValue);
             if ($role !== null) {
                 $user->addRole($role);
             }
@@ -46,8 +45,8 @@ final class EarlyAccessFeaturesTest extends PublicTestCase
             $this->assertSame($expected, $result);
         } finally {
             $user->delete();
-            if ($adminRowExisted) {
-                $this->setAdminValue($featureClass, $originalAdminValue === 'true');
+            if ($originalValue !== null) {
+                $this->setAdminValue($featureClass, $originalValue);
             } else {
                 $this->findAdminRow($featureClass)?->delete();
             }
@@ -55,16 +54,18 @@ final class EarlyAccessFeaturesTest extends PublicTestCase
     }
 
     /**
-     * @return array<string, array{0: class-string, 1: string|null, 2: bool}>
+     * @return array<string, array{0: class-string, 1: string, 2: string|null, 3: bool}>
      */
-    public static function featureRoleProvider(): array
+    public static function featureAudienceProvider(): array
     {
         $result = [];
-        foreach ([CreatorProfiles::class, SimulationCraftBossMechanics::class, WalkGraphKillZonePaths::class, XalatathTheme::class] as $featureClass) {
-            $shortName                                        = class_basename($featureClass);
-            $result[sprintf('%s, beta tester', $shortName)]   = [$featureClass, Role::ROLE_BETA_TESTER, true];
-            $result[sprintf('%s, internal team', $shortName)] = [$featureClass, Role::ROLE_INTERNAL_TEAM, true];
-            $result[sprintf('%s, no role', $shortName)]       = [$featureClass, null, false];
+        foreach ([BattleNetCharacters::class, CreatorProfiles::class, SimulationCraftBossMechanics::class, WalkGraphKillZonePaths::class, XalatathTheme::class] as $featureClass) {
+            $shortName                                                      = class_basename($featureClass);
+            $result[sprintf('%s, off, beta tester', $shortName)]            = [$featureClass, 'false', Role::ROLE_BETA_TESTER, false];
+            $result[sprintf('%s, early access, beta tester', $shortName)]   = [$featureClass, 'true', Role::ROLE_BETA_TESTER, true];
+            $result[sprintf('%s, early access, internal team', $shortName)] = [$featureClass, 'true', Role::ROLE_INTERNAL_TEAM, true];
+            $result[sprintf('%s, early access, no role', $shortName)]       = [$featureClass, 'true', null, false];
+            $result[sprintf('%s, everyone, no role', $shortName)]           = [$featureClass, '"everyone"', null, true];
         }
 
         return $result;
@@ -78,12 +79,12 @@ final class EarlyAccessFeaturesTest extends PublicTestCase
             ->first();
     }
 
-    private function setAdminValue(string $featureClass, bool $active): void
+    private function setAdminValue(string $featureClass, string $value): void
     {
         $adminRow        = $this->findAdminRow($featureClass) ?? new Feature();
         $adminRow->name  = $featureClass;
         $adminRow->scope = sprintf('%s|%d', User::class, Feature::ADMIN_USER_ID);
-        $adminRow->value = $active ? 'true' : 'false';
+        $adminRow->value = $value;
         $adminRow->save();
     }
 }

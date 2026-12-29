@@ -688,7 +688,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
 
                 // Feature management
                 Route::get('features', [AdminToolsFeaturesController::class, 'listFeatures'])->name('admin.tools.features.list');
-                Route::post('features/toggle', [AdminToolsFeaturesController::class, 'toggleFeature'])->name('admin.tools.features.toggle');
+                Route::post('features/audience', [AdminToolsFeaturesController::class, 'updateFeatureAudience'])->name('admin.tools.features.audience.update');
                 Route::post('features/forget', [AdminToolsFeaturesController::class, 'forgetFeature'])->name('admin.tools.features.forget');
 
                 // Artisan commands
