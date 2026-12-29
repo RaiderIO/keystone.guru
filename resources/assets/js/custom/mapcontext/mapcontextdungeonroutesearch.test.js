@@ -17,6 +17,7 @@ const GETTER_TO_GROUP = {
     getBrushlines:    constants.MAP_OBJECT_GROUP_BRUSHLINE,
     getArrows:        constants.MAP_OBJECT_GROUP_ARROW,
     getPolygons:      constants.MAP_OBJECT_GROUP_POLYGON,
+    getMapTexts:      constants.MAP_OBJECT_GROUP_MAP_TEXT,
     getKillZones:     constants.MAP_OBJECT_GROUP_KILLZONE,
     getMapIcons:      constants.MAP_OBJECT_GROUP_MAPICON,
     getKillZonePaths: constants.MAP_OBJECT_GROUP_KILLZONE_PATH,
@@ -52,6 +53,20 @@ describe('MapContextDungeonRouteSearch', () => {
         expect(arrowGroup.load).toHaveBeenCalledTimes(1);
         expect(mapContext.getArrows()).toEqual([{id: 1}]);
         expect(redrawMapContents).toHaveBeenCalledTimes(1);
+    });
+
+    test('getMapTexts_givenRouteWithAndWithoutTexts_returnsThoseOfTheRoute', () => {
+        // Arrange
+        const mapContext = new MapContextDungeonRouteSearch(rawMapContext());
+
+        // Act
+        mapContext.setDungeonRoute({publicKey: 'abc', mapTexts: [{id: 1}]});
+        const mapTexts = mapContext.getMapTexts();
+        mapContext.setDungeonRoute(null);
+
+        // Assert
+        expect(mapTexts).toEqual([{id: 1}]);
+        expect(mapContext.getMapTexts()).toEqual([]);
     });
 
     test('setDungeonRoute_givenNull_reloadsTheArrowGroupEmpty', () => {

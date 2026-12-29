@@ -63,6 +63,7 @@ $mappingFacadeToggleUrl = $facadeToggleAvailable ? route('admin.floor.edit.mappi
             'hiddenMapObjectGroups' => [
                 'arrow',
                 'polygon',
+                'maptext',
                 'brushline',
                 'path',
                 'killzone',

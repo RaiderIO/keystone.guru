@@ -78,6 +78,7 @@ use Illuminate\Support\Collection;
             'hiddenMapObjectGroups' => [
                 'arrow',
                 'polygon',
+                'maptext',
                 'brushline',
                 'floorunion',
                 'floorunionarea',

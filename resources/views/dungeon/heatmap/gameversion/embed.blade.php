@@ -80,6 +80,7 @@ $showHeader = !isset($embedOptions['show']['header']) || $embedOptions['show']['
             'hiddenMapObjectGroups' => [
                 'arrow',
                 'polygon',
+                'maptext',
                 'brushline',
                 'floorunion',
                 'floorunionarea',
