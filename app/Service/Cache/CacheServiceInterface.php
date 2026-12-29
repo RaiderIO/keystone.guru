@@ -26,7 +26,8 @@ interface CacheServiceInterface
 
     /**
      * Remembers a value in a single Redis hash, keyed by field. All fields of a hash can then be dropped in one
-     * operation with {@see self::dropHashCache()}, regardless of how many fields exist.
+     * operation with {@see self::dropHashCache()}, regardless of how many fields exist. The TTL runs from the first
+     * field that is written: all fields expire together.
      *
      * @template T
      *

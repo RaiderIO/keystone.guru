@@ -6,14 +6,21 @@ use App\Mcp\Servers\KeystoneGuruServer;
 use App\Mcp\Tools\Route\GetRouteTool;
 use App\Mcp\Tools\Route\RemovePullTool;
 use App\Mcp\Tools\Route\ReorderPullsTool;
+use App\Models\Dungeon;
+use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
+use App\Models\Mapping\MappingVersion;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\Feature\Mcp\McpTestCase;
+use Tests\Fixtures\Traits\RendersCachedRouteCards;
 
 /**
  * reorder_pulls and remove_pull: both only ever touch the caller's own route, and keep pull numbers 1..n.
@@ -22,6 +29,8 @@ use Tests\Feature\Mcp\McpTestCase;
 #[Group('McpPullOrder')]
 final class PullOrderToolsTest extends McpTestCase
 {
+    use RendersCachedRouteCards;
+
     #[Test]
     public function reorder_givenEveryPullId_savesTheNewOrder(): void
     {
@@ -44,6 +53,46 @@ final class PullOrderToolsTest extends McpTestCase
         $this->assertSame(2, self::freshModel(self::itemAt($pulls, 0))->index);
         $this->assertSame(3, self::freshModel(self::itemAt($pulls, 1))->index);
         $this->assertSame([self::itemAt($pulls, 2)->id, self::itemAt($pulls, 0)->id, self::itemAt($pulls, 1)->id], array_column($this->structuredContent($response)['pulls'], 'id'));
+    }
+
+    #[Test]
+    public function reorder_givenACachedCard_showsThePullsInTheNewOrder(): void
+    {
+        // Arrange - two pulls of different sizes, so their bars on the card differ in height
+        [$dungeon, $mappingVersion, $enemies] = $this->findPackDungeon(resolve: static function (Dungeon $dungeon, MappingVersion $mappingVersion): ?Collection {
+            $enemies = $mappingVersion->enemies()
+                ->tap(self::alwaysPullable(...))
+                ->whereNull('mdt_npc_id')
+                ->whereHas('npc.npcEnemyForces', static fn(Builder $builder) => $builder
+                    ->where('mapping_version_id', $mappingVersion->id)
+                    ->where('enemy_forces', '>', 0))
+                ->limit(4)
+                ->pluck('id');
+
+            return $enemies->count() === 4 ? $enemies : null;
+        });
+        $user         = $this->actingAsMcpUser($this->createUser());
+        $dungeonRoute = $this->createDungeonRoute($user, $dungeon, $mappingVersion);
+        $smallPull    = $this->createPull($dungeonRoute, 1, $enemies->take(1)->all());
+        $largePull    = $this->createPull($dungeonRoute, 2, $enemies->all());
+        $this->enableCardCache();
+
+        try {
+            $before = $this->readBarHeights($dungeonRoute);
+
+            // Act
+            $response = KeystoneGuruServer::tool(ReorderPullsTool::class, [
+                'route'    => $dungeonRoute->public_key,
+                'pull_ids' => [$largePull->id, $smallPull->id],
+            ]);
+
+            // Assert
+            $response->assertHasNoErrors();
+            $this->assertCount(2, array_unique($before));
+            $this->assertSame(array_reverse($before), $this->readBarHeights($dungeonRoute));
+        } finally {
+            DungeonRoute::dropCaches($dungeonRoute->id);
+        }
     }
 
     #[Test]
@@ -278,5 +327,22 @@ final class PullOrderToolsTest extends McpTestCase
             ['index' => 1, 'chained' => true, 'effectively_chained' => false],
             ['index' => 2, 'chained' => false, 'effectively_chained' => false],
         ], array_map(static fn(array $pull) => array_intersect_key($pull, ['index' => true, 'chained' => true, 'effectively_chained' => true]), $this->structuredContent($response)['pulls']));
+    }
+
+    /**
+     * @return list<string> the heights of the bars in the card's pull graph, one per pull
+     */
+    private function readBarHeights(DungeonRoute $dungeonRoute): array
+    {
+        // A page is rendered for the web guard; the tools authenticate with the api guard
+        Auth::shouldUse('web');
+
+        try {
+            preg_match_all('/<rect [^>]*height="(\d+)"/', $this->renderCachedCard($dungeonRoute), $heights);
+        } finally {
+            Auth::shouldUse('api');
+        }
+
+        return $heights[1];
     }
 }

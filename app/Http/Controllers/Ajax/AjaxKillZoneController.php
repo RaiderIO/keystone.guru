@@ -264,6 +264,7 @@ class AjaxKillZoneController extends Controller
                 // a save that changes enemies may replace the total
                 ...($killZoneEnemies !== [] ? ['enemy_forces' => $enemyForces] : []),
             ]);
+            DungeonRoute::dropCaches($dungeonRoute->id);
 
             return $enemyForces;
         }, 3);
@@ -359,6 +360,7 @@ class AjaxKillZoneController extends Controller
                 'content_updated_at' => $now,
             ]);
             $dungeonRoute->setAttribute('enemy_forces', 0);
+            DungeonRoute::dropCaches($dungeonRoute->id);
         }, 3);
 
         return [

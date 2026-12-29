@@ -282,6 +282,7 @@ class KillZoneService implements KillZoneServiceInterface
                     'updated_at'         => $now,
                     'content_updated_at' => $now,
                 ]);
+                DungeonRoute::dropCaches($dungeonroute->id);
 
                 // afterCommit: the caller wraps this in a transaction, and a queue worker that picks
                 // the job up before it commits would recalculate the enemy forces from pre-commit
@@ -385,6 +386,7 @@ class KillZoneService implements KillZoneServiceInterface
                 'content_updated_at' => $now,
             ]);
             $dungeonRoute->setAttribute('enemy_forces', $enemyForces);
+            DungeonRoute::dropCaches($dungeonRoute->id);
 
             $this->dungeonRouteChanged($dungeonRoute, $freshKillZone, null);
 
