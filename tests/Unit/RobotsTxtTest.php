@@ -64,8 +64,8 @@ final class RobotsTxtTest extends TestCase
     {
         return self::toDataSets([
             'Googlebot', 'Bingbot', 'Applebot', 'Baiduspider', 'DuckDuckBot', 'PetalBot', 'SeekportBot', 'YandexBot', 'YepBot',
-            'Amzn-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'DuckAssistBot', 'Epochal-Search', 'ExaSearchBot',
-            'KeenableBot', 'Kimi-SearchBot', 'meta-webindexer', 'MistralAI-Index', 'OAI-SearchBot', 'PerplexityBot', 'ShapBot',
+            'Amzn-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'DuckAssistBot',
+            'Kimi-SearchBot', 'meta-webindexer', 'MistralAI-Index', 'OAI-SearchBot', 'PerplexityBot',
             'facebookexternalhit', 'CriteoBot', 'ias_crawler', 'proximic',
             'some-crawler-nobody-named',
         ]);
@@ -113,6 +113,7 @@ final class RobotsTxtTest extends TestCase
             'AI2Bot', 'Amazonbot', 'Applebot-Extended', 'Bytespider', 'CCBot', 'ClaudeBot', 'ClueWeb-Crawler', 'Cotoyogi',
             'ElevenlabsCrawler', 'GPTBot', 'ImagesiftBot', 'KimiBot', 'meta-externalagent', 'MistralAI-Training', 'omgili', 'omgilibot',
             'panscient.com', 'Reflectionbot', 'VelenPublicWebCrawler', 'Webzio', 'Webzio-Extended',
+            'Epochal-Search', 'ExaSearchBot', 'KeenableBot', 'ShapBot',
             'AhrefsBot', 'AhrefsSiteAudit', 'barkrowler', 'BLEXBot', 'DataForSeoBot', 'dotbot', 'MJ12bot', 'rogerbot', 'RyteBot',
             'SemrushBot', 'SemrushBot-BA', 'SemrushBot-ESI', 'SemrushBot-FT', 'SemrushBot-OCOB', 'SemrushBot-SI', 'SemrushBot-SWA',
             'SEOkicks', 'SERankingBacklinksBot', 'serpstatbot', 'SiteAuditBot', 'SplitSignalBot',

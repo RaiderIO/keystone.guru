@@ -1,5 +1,6 @@
-# Crawlers that collect pages for AI training or datasets, and SEO tools.
-# An operator's search crawler has a token of its own and does not belong here.
+# Crawlers that collect pages for AI training, datasets or resale as a search index, and SEO tools.
+# The search crawler of an AI assistant that people use themselves has a token of its own and does
+# not belong here.
 
 # AI training and datasets
 User-agent: AI2Bot
@@ -23,6 +24,12 @@ User-agent: Reflectionbot
 User-agent: VelenPublicWebCrawler
 User-agent: Webzio
 User-agent: Webzio-Extended
+# Search indexes for AI tools: sold to developers as an API, not a search engine or assistant that
+# visitors use
+User-agent: Epochal-Search
+User-agent: ExaSearchBot
+User-agent: KeenableBot
+User-agent: ShapBot
 # SEO tools
 User-agent: AhrefsBot
 User-agent: AhrefsSiteAudit
