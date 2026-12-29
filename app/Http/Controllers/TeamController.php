@@ -8,11 +8,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Features\CreatorProfiles;
 use App\Http\Requests\Team\TeamDeleteFormRequest;
 use App\Http\Requests\Team\TeamEditFormRequest;
 use App\Http\Requests\Team\TeamInviteFormRequest;
+use App\Http\Requests\Team\TeamOpenInviteFormRequest;
 use App\Http\Requests\Team\TeamTagFormRequest;
 use App\Http\Requests\TeamFormRequest;
+use App\Models\GameServerRegion;
 use App\Models\Laratrust\Role;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
 use App\Models\Patreon\PatreonBenefit;
@@ -21,12 +24,15 @@ use App\Models\Tags\TagCategory;
 use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
+use App\Repositories\Interfaces\TeamRepositoryInterface;
+use App\Service\DungeonRoute\DungeonRouteCollectionServiceInterface;
 use App\Service\Team\TeamLineupServiceInterface;
 use App\Service\Team\TeamOverviewServiceInterface;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Laravel\Pennant\Feature;
 use Session;
 
 class TeamController extends Controller
@@ -83,10 +89,11 @@ class TeamController extends Controller
     }
 
     public function edit(
-        TeamEditFormRequest          $request,
-        Team                         $team,
-        TeamOverviewServiceInterface $teamOverviewService,
-        TeamLineupServiceInterface   $teamLineupService,
+        TeamEditFormRequest                    $request,
+        Team                                   $team,
+        TeamOverviewServiceInterface           $teamOverviewService,
+        TeamLineupServiceInterface             $teamLineupService,
+        DungeonRouteCollectionServiceInterface $dungeonRouteCollectionService,
     ): View|RedirectResponse {
         if (($request->route()?->originalParameters()['team'] ?? '') !== $team->getRouteKey()) {
             return redirect(route('team.edit', ['team' => $team, ...$request->getOverviewChoice()->toArray()]), 301);
@@ -95,6 +102,9 @@ class TeamController extends Controller
         /** @var User $user */
         $user                      = $request->user();
         $userCanManageAgreedRoutes = $user->can('manage-agreed-routes', $team);
+        $dungeonRouteCollections   = Feature::active(CreatorProfiles::class)
+            ? $dungeonRouteCollectionService->getTeamCollections($team, $user, GameServerRegion::getUserOrDefaultRegion($user))
+            : collect();
 
         return view('team.edit', [
             'userHasAdFreeTeamMembersPatreonBenefit' => $user->hasPatreonBenefit(PatreonBenefit::AD_FREE_TEAM_MEMBERS),
@@ -105,6 +115,8 @@ class TeamController extends Controller
             'userCanRemoveOwnRoute'                  => $team->canRemoveOwnRoute($user),
             'userCanManageAgreedRoutes'              => $userCanManageAgreedRoutes,
             'lineups'                                => $userCanManageAgreedRoutes ? $teamLineupService->getLineupsWithAgreedRouteCounts($team) : null,
+            'dungeonRouteCollections'                => $dungeonRouteCollections,
+            'dungeonRouteCollectionTileContents'     => $dungeonRouteCollectionService->getTileContents($dungeonRouteCollections, $user),
             'team'                                   => $team,
             'teamOverview'                           => $teamOverviewService->getOverview(
                 $team,
@@ -150,58 +162,42 @@ class TeamController extends Controller
         return redirect()->route('team.edit', ['team' => $team]);
     }
 
-    /**
-     * Handles the viewing of a collection of items in a table.
-     *
-     * @return View
-     */
-    public function get(Request $request): View
+    public function get(Request $request, TeamRepositoryInterface $teamRepository): View
     {
         /** @var User $user */
         $user = $request->user();
 
-        return view('team.list', ['models' => $user->teams]);
+        return view('team.list', ['teamSummaries' => $teamRepository->getSummariesOfUser($user)]);
     }
 
     /**
-     * @return View
+     * Leads to the invitation an invite link stands for.
      */
-    public function invite(TeamInviteFormRequest $request)
+    public function openInvite(TeamOpenInviteFormRequest $request): RedirectResponse
     {
-        $team = $request->getTeam();
-
-        if ($team->isUserMember($request->user())) {
-            return view('team.invite', [
-                'team'   => $team,
-                'member' => true,
-            ]);
-        }
-
-        return view('team.invite', ['team' => $team]);
+        return redirect()->route('team.invite', ['invitecode' => $request->getTeam()->invite_code]);
     }
 
-    /**
-     * @return View|RedirectResponse
-     */
-    public function inviteaccept(TeamInviteFormRequest $request)
+    public function invite(TeamInviteFormRequest $request, TeamRepositoryInterface $teamRepository): View
+    {
+        return view('team.invite', ['teamSummary' => $teamRepository->getSummary($request->getTeam(), $request->user())]);
+    }
+
+    public function inviteaccept(TeamInviteFormRequest $request, TeamRepositoryInterface $teamRepository): View|RedirectResponse
     {
         $team = $request->getTeam();
+        /** @var User $user */
+        $user = $request->user();
 
-        if ($team->isUserMember($request->user())) {
-            $result = view('team.invite', [
-                'team'   => $team,
-                'member' => true,
-            ]);
-        } else {
-            /** @var User $user */
-            $user = $request->user();
-            $team->addMember($user, TeamUserRole::Member);
-
-            Session::flash('status', sprintf(__('controller.team.flash.invite_accept_success'), $team->name));
-            $result = redirect()->route('team.edit', ['team' => $team]);
+        if ($team->isUserMember($user)) {
+            return view('team.invite', ['teamSummary' => $teamRepository->getSummary($team, $user)]);
         }
 
-        return $result;
+        $team->addMember($user, TeamUserRole::Member);
+
+        Session::flash('status', sprintf(__('controller.team.flash.invite_accept_success'), $team->name));
+
+        return redirect()->route('team.edit', ['team' => $team]);
     }
 
     public function inviteacceptredirect(string $invitecode): RedirectResponse

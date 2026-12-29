@@ -1,12 +1,16 @@
 <?php
 
 use App\Http\Requests\Team\TeamAddRoutesFormRequest;
+use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Team;
 use App\Service\Team\Dtos\TeamOverview;
+use Illuminate\Support\Collection;
 
 /**
  * @var Team              $team
+ * @var bool              $hasRoutes
  * @var bool              $userCanAddRoute
  * @var bool              $userCanManageAgreedRoutes
  * @var TeamOverview|null $teamOverview
@@ -15,6 +19,8 @@ use App\Service\Team\Dtos\TeamOverview;
  * @var string            $overviewInlineId
  * @var string            $routePickerId
  * @var GameVersion       $currentUserGameVersion
+ * @var Collection<int, DungeonRouteCollection> $dungeonRouteCollections
+ * @var array{dungeonRoutes: Collection<int, Collection<int, DungeonRoute>>, coveredDungeonCounts: Collection<int, int>} $dungeonRouteCollectionTileContents
  */
 ?>
 @include('common.general.inline', ['path' => 'team/edittabs/runsheet', 'id' => $runSheetInlineId, 'options' => [
@@ -45,8 +51,25 @@ use App\Service\Team\Dtos\TeamOverview;
         ])
     </div>
 
-    <h2 class="h4">{{ __('view_team.runsheet.all_routes') }}</h2>
-    @include('common.dungeonroute.table', ['inlineId' => $inlineId, 'view' => 'team', 'team' => $team])
+    @include('team.edittabs.collections', [
+        'dungeonRouteCollections' => $dungeonRouteCollections,
+        'dungeonRouteCollectionTileContents' => $dungeonRouteCollectionTileContents,
+    ])
+
+    <section id="team_no_routes" class="team_overview_empty" @if($hasRoutes) hidden @endif>
+        <h2 class="h4">{{ __('view_team.overview.no_routes') }}</h2>
+        <p>{{ __($userCanAddRoute ? 'view_team.edittabs.routes.empty' : 'view_team.edittabs.routes.empty_member') }}</p>
+        @if($userCanAddRoute)
+            <button type="button" class="btn btn-accent team_routes_add_first">
+                <i class="fas fa-plus" aria-hidden="true"></i> {{ __('view_team.edittabs.routes.add_route') }}
+            </button>
+        @endif
+    </section>
+
+    <div id="team_all_routes" @if(!$hasRoutes) hidden @endif>
+        <h2 class="h4">{{ __('view_team.runsheet.all_routes') }}</h2>
+        @include('common.dungeonroute.table', ['inlineId' => $inlineId, 'view' => 'team', 'team' => $team])
+    </div>
 </div>
 
 @if($userCanAddRoute)
@@ -58,6 +81,6 @@ use App\Service\Team\Dtos\TeamOverview;
         'lockedGameVersion' => $currentUserGameVersion,
         'max' => TeamAddRoutesFormRequest::MAX_ROUTES_PER_REQUEST,
         'actionUrl' => sprintf('/ajax/team/%s/route', $team->public_key),
-        'openButtonSelector' => '#add_route_btn',
+        'openButtonSelector' => '#add_route_btn, .team_routes_add_first',
     ])
 @endif

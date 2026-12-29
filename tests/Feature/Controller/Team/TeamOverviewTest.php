@@ -271,12 +271,21 @@ final class TeamOverviewTest extends PublicTestCase
         $this->assertCount($expectedButtons, $page->querySelectorAll(self::AGREE_BUTTON));
     }
 
+    /**
+     * @param list<string>     $expectedStepButtons
+     * @param non-empty-string $expectedAgreeText
+     */
     #[Test]
-    #[TestWith([TeamUserRole::Member, 0])]
-    #[TestWith([TeamUserRole::Collaborator, 1])]
-    #[TestWith([TeamUserRole::Moderator, 1])]
-    public function edit_givenNoRoutes_returnsWhatThisRoleCanDoNext(TeamUserRole $role, int $expectedButtons): void
-    {
+    #[TestWith([TeamUserRole::Member, 0, ['Invite'], 'A moderator chooses the route'])]
+    #[TestWith([TeamUserRole::Collaborator, 1, ['Invite', 'Add routes'], 'A moderator chooses the route'])]
+    #[TestWith([TeamUserRole::Moderator, 1, ['Invite', 'Add routes'], 'Once there is a route, choose here'])]
+    #[TestWith([TeamUserRole::Admin, 1, ['Invite', 'Add routes'], 'Once there is a route, choose here'])]
+    public function edit_givenNoRoutes_returnsWhatThisRoleCanDoNext(
+        TeamUserRole $role,
+        int          $expectedButtons,
+        array        $expectedStepButtons,
+        string       $expectedAgreeText,
+    ): void {
         // Arrange
         $this->actingAs($this->createTeamUser($this->team, $role));
 
@@ -287,7 +296,15 @@ final class TeamOverviewTest extends PublicTestCase
 
         // Assert
         $this->assertSame('This team has no routes yet', $this->text($withoutRoutes, '#team_overview h2'));
+        $this->assertCount(3, $withoutRoutes->querySelectorAll('.team_next_steps > li'));
+        $this->assertSame($expectedStepButtons, $this->texts($withoutRoutes, '.team_next_steps button'));
+        $this->assertStringStartsWith($expectedAgreeText, $this->text($withoutRoutes, '.team_next_steps > li:last-child p'));
         $this->assertCount($expectedButtons, $withoutRoutes->querySelectorAll(self::ADD_ROUTES_BUTTON));
+        $this->assertNotNull($withoutRoutes->querySelector('#team_all_routes[hidden]'));
+        $this->assertNotNull($withoutRoutes->querySelector('#team_no_routes:not([hidden])'));
+        $this->assertCount($expectedButtons, $withoutRoutes->querySelectorAll('#team_no_routes button'));
+        $this->assertNotNull($withoutDungeonRoutes->querySelector('#team_all_routes:not([hidden])'));
+        $this->assertNotNull($withoutDungeonRoutes->querySelector('#team_no_routes[hidden]'));
         $this->assertSame(
             sprintf('No routes for %s yet', __($this->dungeon(1)->name)),
             $this->text($withoutDungeonRoutes, '#team_overview .hero_title'),

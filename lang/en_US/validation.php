@@ -25,6 +25,10 @@ return [
     'confirmed'        => 'The :attribute confirmation does not match.',
     'current_password' => 'The password is incorrect.',
     'custom'           => [
+        'team_open_invite' => [
+            'required'  => 'Paste the invite link first.',
+            'not_found' => 'This invite link does not work. It may have been replaced: ask your team for the current one.',
+        ],
         'dungeon_route_compare' => [
             'too_few_routes'        => 'A comparison needs at least two routes.',
             'too_many_routes'       => 'At most :max routes can be compared at once.',

@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\Laratrust\Role;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\Team;
@@ -20,6 +22,8 @@ use Illuminate\Support\Collection;
  * @var int  $userAdFreeTeamMembersMax
  * @var bool $userCanManageAgreedRoutes
  * @var TeamOverview|null $teamOverview
+ * @var Collection<int, DungeonRouteCollection> $dungeonRouteCollections Published to the team
+ * @var array{dungeonRoutes: Collection<int, Collection<int, DungeonRoute>>, coveredDungeonCounts: Collection<int, int>} $dungeonRouteCollectionTileContents
  * @var Collection<int, TeamLineup>|null $lineups Null for whoever may not manage them
  */
 
@@ -101,6 +105,8 @@ foreach ($team->teamUsers as $teamUser) {
     'tabsSelector' => '#team_tabs',
     'routesTabSelector' => '#routes_tab',
     'routesTableSelector' => '#routes_table',
+    'allRoutesSelector' => '#team_all_routes',
+    'noRoutesSelector' => '#team_no_routes',
     'routeCountSelector' => '#routes_tab .team_tab_count',
     'memberCountSelector' => '#members_tab .team_tab_count',
     'inviteLinkCopyButtonSelector' => '#team_invite_link_copy_to_clipboard',
@@ -160,6 +166,9 @@ foreach ($team->teamUsers as $teamUser) {
             'inlineId' => $routesTableInlineId,
             'runSheetInlineId' => $runSheetInlineId,
             'overviewInlineId' => $overviewInlineId,
+            'hasRoutes' => $visibleRouteCount > 0,
+            'dungeonRouteCollections' => $dungeonRouteCollections,
+            'dungeonRouteCollectionTileContents' => $dungeonRouteCollectionTileContents,
             'team' => $team,
             'teamOverview' => $teamOverview,
             'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,

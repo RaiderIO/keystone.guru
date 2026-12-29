@@ -1,11 +1,11 @@
 <?php
 
-use App\Models\Team;
 use App\Service\Cookies\CookieServiceInterface;
+use App\Service\Team\Dtos\TeamSummary;
 use Illuminate\Support\Collection;
 
 /**
- * @var Collection<int, Team> $models
+ * @var Collection<int, TeamSummary> $teamSummaries
  */
 
 $cookieService = resolve(CookieServiceInterface::class);
@@ -14,40 +14,41 @@ $cookieService->setCookie('viewed_teams', true)
 @extends('layouts.sitepage', ['showAds' => false, 'title' => __('view_team.list.title')])
 
 @section('header-title', __('view_team.list.header'))
-@section('header-addition')
-    <a href="{{ route('team.new') }}" class="btn btn-success" role="button">
-        <i class="fas fa-plus"></i> {{ __('view_team.list.create_team') }}
-    </a>
-@endsection
-@include('common.general.inline', ['path' => 'team/list', 'options' => [
-    'tableSelector' => '#team_table',
-]])
+@if($teamSummaries->isNotEmpty())
+    @section('header-addition')
+        <a href="{{ route('team.new') }}" class="btn btn-success" role="button">
+            <i class="fas fa-plus"></i> {{ __('view_team.list.create_team') }}
+        </a>
+    @endsection
+@endif
 
 @section('content')
-    <table id="team_table" class="tablesorter default_table table-striped">
-        <thead>
-        <tr>
-            <th width="80%">{{ __('view_team.list.table_header_team') }}</th>
-            <th width="10%">{{ __('view_team.list.table_header_members') }}</th>
-            <th width="10%">{{ __('view_team.list.table_header_routes') }}</th>
-        </tr>
-        </thead>
-
-        <tbody>
-        @foreach ($models as $team)
-            <tr data-teamid="{{ $team->getRouteKey() }}">
-                <td class="clickable">
-                    @isset($team->iconFile)
-                        <img alt="Icon" class="me-1" src="{{ $team->iconFile->getURL() }}"
-                             style="max-width: 48px"/>
-                    @endisset
-                    {{ $team->name }}
-                </td>
-                <td class="clickable">{{ $team->members()->count() }}</td>
-                <td class="clickable">{{ $team->getVisibleRouteCount() }}</td>
-            </tr>
-        @endforeach
-        </tbody>
-
-    </table>
-@endsection()
+    @if($teamSummaries->isEmpty())
+        @include('team.list.empty')
+    @else
+        <ul class="team_list">
+            @foreach($teamSummaries as $teamSummary)
+                <li>
+                    <a href="{{ route('team.edit', ['team' => $teamSummary->team]) }}" class="team_list_row">
+                        @include('common.team.icon', ['team' => $teamSummary->team])
+                        <span class="team_list_text">
+                            <span class="team_list_name">{{ $teamSummary->team->name }}</span>
+                            <span class="team_facts">
+                                @if($teamSummary->role !== null)
+                                    <span>{{ __(sprintf('teamroles.%s', $teamSummary->role->value)) }}</span>
+                                @endif
+                                <span>{{ trans_choice('view_team.list.member_count', $teamSummary->memberCount) }}</span>
+                                <span>{{ trans_choice('view_team.list.route_count', $teamSummary->routeCount) }}</span>
+                            </span>
+                        </span>
+                        @if($teamSummary->newestRouteCreatedAt !== null)
+                            <span class="team_list_newest">
+                                {{ __('view_team.list.newest_route', ['time' => $teamSummary->newestRouteCreatedAt->diffForHumans()]) }}
+                            </span>
+                        @endif
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+@endsection

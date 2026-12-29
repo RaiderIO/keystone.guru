@@ -11,11 +11,13 @@ use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
 use App\Models\Season;
+use App\Models\Team;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteCollectionRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteCollectionRouteRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\SeasonRepositoryInterface;
+use App\Repositories\Interfaces\TeamUserRepositoryInterface;
 use App\Service\DungeonRoute\Dtos\DungeonRouteCollectionGroup;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -38,6 +40,7 @@ class DungeonRouteCollectionService implements DungeonRouteCollectionServiceInte
         private readonly DungeonRouteCollectionRepositoryInterface      $dungeonRouteCollectionRepository,
         private readonly DungeonRouteCollectionRouteRepositoryInterface $dungeonRouteCollectionRouteRepository,
         private readonly DungeonRouteRepositoryInterface                $dungeonRouteRepository,
+        private readonly TeamUserRepositoryInterface                    $teamUserRepository,
     ) {
     }
 
@@ -163,9 +166,10 @@ class DungeonRouteCollectionService implements DungeonRouteCollectionServiceInte
     {
         $dungeonRoutes        = collect();
         $coveredDungeonCounts = collect();
+        $viewerTeamIds        = $viewer === null || $dungeonRouteCollections->isEmpty() ? [] : $this->teamUserRepository->getTeamIdsByUserId($viewer->id);
 
         foreach ($dungeonRouteCollections as $dungeonRouteCollection) {
-            $viewableDungeonRoutes = $dungeonRouteCollection->getViewableDungeonRoutes($viewer);
+            $viewableDungeonRoutes = $dungeonRouteCollection->getViewableDungeonRoutes($viewer, $viewerTeamIds);
 
             $dungeonRoutes->put($dungeonRouteCollection->id, $viewableDungeonRoutes);
             $coveredDungeonCounts->put(
@@ -178,6 +182,16 @@ class DungeonRouteCollectionService implements DungeonRouteCollectionServiceInte
             'dungeonRoutes'        => $dungeonRoutes,
             'coveredDungeonCounts' => $coveredDungeonCounts,
         ];
+    }
+
+    public function getTeamCollections(Team $team, User $viewer, GameServerRegion $region): Collection
+    {
+        // DungeonRouteCollection::mayUserView() for the team state, asked once instead of for every collection
+        if (!$team->isUserMember($viewer) && !$viewer->hasRole(Role::ROLE_ADMIN)) {
+            return collect();
+        }
+
+        return $this->sortForOverview($this->dungeonRouteCollectionRepository->getPublishedToTeam($team), $region);
     }
 
     public function sortForOverview(Collection $dungeonRouteCollections, GameServerRegion $region): Collection

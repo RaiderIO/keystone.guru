@@ -7,6 +7,7 @@ use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Season;
+use App\Models\Team;
 use App\Models\User;
 use App\Service\DungeonRoute\Dtos\DungeonRouteCollectionGroup;
 use Illuminate\Support\Collection;
@@ -116,6 +117,14 @@ interface DungeonRouteCollectionServiceInterface
      * @return array{dungeonRoutes: Collection<int, Collection<int, DungeonRoute>>, coveredDungeonCounts: Collection<int, int>} Both keyed by collection id.
      */
     public function getTileContents(Collection $dungeonRouteCollections, ?User $viewer): array;
+
+    /**
+     * The collections published to the team that the viewer may see, in the order of the overview.
+     *
+     * @param  GameServerRegion                        $region The region whose current season comes first.
+     * @return Collection<int, DungeonRouteCollection> With their tile relations and author loaded.
+     */
+    public function getTeamCollections(Team $team, User $viewer, GameServerRegion $region): Collection;
 
     /**
      * Sorts collections for the overview: sets of the current season first, then free-form collections, then sets

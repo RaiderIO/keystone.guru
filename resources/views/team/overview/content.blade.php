@@ -18,17 +18,11 @@ use App\Service\Team\Dtos\TeamOverview;
         <p class="mb-0">{{ __('view_team.overview.no_season_description') }}</p>
     </div>
 @elseif($teamOverview->getTeamDungeonRouteCount() === 0)
-    <div class="team_overview_content team_overview_empty">
-        <h2 class="h4">{{ __('view_team.overview.no_routes') }}</h2>
-        @if($userCanAddRoute)
-            <p>{{ __($userCanManageAgreedRoutes ? 'view_team.overview.no_routes_moderator' : 'view_team.overview.no_routes_collaborator') }}</p>
-            <button type="button" class="btn btn-accent team_overview_add_routes">
-                <i class="fas fa-plus" aria-hidden="true"></i> {{ __('view_team.edittabs.routes.add_route') }}
-            </button>
-        @else
-            <p class="mb-0">{{ __('view_team.overview.no_routes_member') }}</p>
-        @endif
-    </div>
+    @include('team.overview.nextsteps', [
+        'team' => $team,
+        'userCanAddRoute' => $userCanAddRoute,
+        'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
+    ])
 @else
     @include('team.overview.picker', [
         'team' => $team,
