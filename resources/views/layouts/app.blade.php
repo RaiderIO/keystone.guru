@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -35,6 +36,11 @@ $analytics ??= $isProduction;
 $bodyClass ??= '';
 $rootClass ??= '';
 
+$themeStylesheets = [];
+foreach (User::THEME_ALL as $availableTheme) {
+    $themeStylesheets[$availableTheme] = ksgCompiledAsset(sprintf('css/bootstrap-%s-%s.css', $availableTheme, $revision)) . $devCacheBuster;
+}
+
 ?><!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', str_replace('_ai', '', app()->getLocale())) }}" class="theme {{$theme}}">
 <head>
@@ -56,6 +62,7 @@ $rootClass ??= '';
     <title>{{ $title . config('app.name', 'Laravel') }}</title>
 
     <!-- Styles -->
+    <link id="theme_stylesheet" href="{{ $themeStylesheets[$theme] }}" rel="stylesheet">
     <link href="{{ ksgCompiledAsset(sprintf('css/app-%s.css', $revision)) . $devCacheBuster }}" rel="stylesheet">
     <link href="{{ ksgCompiledAsset(sprintf('css/custom-%s.css', $revision)) . $devCacheBuster }}" rel="stylesheet">
     {{--    <link href="{{ asset(sprintf('css/lib-%s.css', $version)) . $devCacheBuster }}" rel="stylesheet">--}}
@@ -66,7 +73,7 @@ $rootClass ??= '';
     @yield('head')
 
     @include('common.general.inlinemanager')
-    @include('common.general.inline', ['path' => 'layouts/app', 'section' => false, 'options' => ['guest' => Auth::guest()]])
+    @include('common.general.inline', ['path' => 'layouts/app', 'section' => false, 'options' => ['guest' => Auth::guest(), 'themeStylesheets' => $themeStylesheets]])
     @include('common.general.sitescripts', ['showLegalModal' => $showLegalModal])
 
     @isset($menuItems)

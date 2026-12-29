@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {afterEach, beforeEach, describe, expect, it} from 'vitest';
-import {createSassImporter, hoistPlainCssImports, normalizeUrl, rewritePlainCssImports, scopeThemeRootSelectors} from './sass.mjs';
+import {afterAll, afterEach, beforeAll, beforeEach, describe, expect, it} from 'vitest';
+import {THEMES, buildSassBundles, createSassImporter, hoistPlainCssImports, normalizeUrl, rewritePlainCssImports, scopeThemeRootSelectors} from './sass.mjs';
 
 const rootDir = path.resolve(import.meta.dirname, '..', '..');
 
@@ -215,5 +215,48 @@ describe('createSassImporter against a scratch node_modules', () => {
 
         expect(result.syntax).toBe('css');
         expect(result.contents).toBe('@import "other.css";\n.pkg { color: red; }');
+    });
+});
+
+describe('buildSassBundles', () => {
+    let scratchRoot;
+
+    /**
+     * @param {string} name
+     * @returns {string}
+     */
+    function readBundle(name) {
+        return fs.readFileSync(path.join(scratchRoot, 'public', 'css', `${name}-test.css`), 'utf8');
+    }
+
+    // The real stylesheets, with the output in a scratch directory
+    beforeAll(() => {
+        scratchRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ksg-sass-build-'));
+        fs.symlinkSync(path.join(rootDir, 'node_modules'), path.join(scratchRoot, 'node_modules'));
+        fs.symlinkSync(path.join(rootDir, 'resources'), path.join(scratchRoot, 'resources'));
+
+        buildSassBundles(scratchRoot, 'test', true);
+    }, 60000);
+
+    afterAll(() => {
+        fs.rmSync(scratchRoot, {recursive: true, force: true});
+    });
+
+    it.each(THEMES)('buildSassBundles_given%sTheme_writesItsBootstrapWithoutTheOtherThemes', theme => {
+        const css = readBundle(`bootstrap-${theme}`);
+
+        expect(css).toContain(`.${theme} .btn-primary{`);
+        expect(css).toMatch(new RegExp(`:root\\.${theme}[,{][^}]*--bs-body-bg:`));
+        for (const otherTheme of THEMES.filter(name => name !== theme)) {
+            expect(css).not.toMatch(new RegExp(`\\.${otherTheme}(?![\\w-])`));
+        }
+    });
+
+    it('buildSassBundles_givenTheSharedStylesheet_holdsTheVendorStylesAndNoTheme', () => {
+        const css = readBundle('app');
+
+        expect(css).toContain('.leaflet-container');
+        expect(css).not.toMatch(new RegExp(`\\.(${THEMES.join('|')})(?![\\w-])`));
+        expect(css).not.toContain('.btn-primary{');
     });
 });

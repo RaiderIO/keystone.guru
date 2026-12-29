@@ -4,8 +4,11 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import * as sass from 'sass';
 import {transformSync} from 'esbuild';
 
+/** Mirrors User::THEME_ALL. */
+export const THEMES = ['darkly', 'lux', 'vapor'];
+
 /**
- * Compiles the four sass entries into public/css (replaces mix.sass + sass-loader).
+ * Compiles the sass entries into public/css (replaces mix.sass + sass-loader).
  *
  * Parity notes vs the old webpack pipeline:
  * - `$asset-url` is prepended to every entry exactly like sass-loader's `additionalData` did.
@@ -23,6 +26,8 @@ import {transformSync} from 'esbuild';
  * - Dev builds get linked .map files; production is minified (esbuild) and ships no maps.
  */
 const sassEntries = [
+    // Bootstrap once per theme. A page links only the current theme's file, before app.css
+    ...THEMES.map(theme => [`resources/assets/sass/theme/${theme}/${theme}.scss`, `bootstrap-${theme}`]),
     ['resources/assets/sass/app.scss', 'app'],
     ['resources/assets/sass/theme/theme.scss', 'theme'],
     ['resources/assets/sass/custom/custom.scss', 'custom-compiled'],
@@ -143,7 +148,7 @@ export function hoistPlainCssImports(css) {
  * Re-scopes Bootstrap 5's `:root` design-token blocks so they resolve inside our theme classes,
  * replicating the `scopedThemeRootFix` postcss plugin the old webpack pipeline ran.
  *
- * Each theme wraps all of Bootstrap in a class (`.darkly { @import bootstrap }`, in app.scss), so
+ * Each theme wraps all of Bootstrap in a class (`.darkly { @import bootstrap }`, in theme/darkly), so
  * Bootstrap's `:root { --bs-* }` and bootswatch's `:root { color-scheme }` blocks compile to the
  * descendant selector `.darkly :root` — which can never match, since `:root` IS the <html> element
  * that carries the theme class. Rewrite `.<theme> :root` to `:root.<theme>` so the variables (and

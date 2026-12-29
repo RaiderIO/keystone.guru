@@ -1,8 +1,5 @@
-// Variables
-@import "variables";
-@import "theme/darkly/darkly";
-@import "theme/lux/lux";
-@import "theme/vapor/vapor";
+// Shared by every theme. Pages link bootstrap-{theme}.css first, so these rules win over Bootstrap at equal
+// specificity.
 
 // Tom Select (Bootstrap 5 theme), drives the .selectpicker selects
 @import "~tom-select/dist/css/tom-select.bootstrap5.min.css";

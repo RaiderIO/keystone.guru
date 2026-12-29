@@ -31,7 +31,9 @@ readonly class GlobalComposer implements ViewComposerInterface
         } elseif (!isset($view->getData()['viewName'])) {
             $view->with('viewName', 'home');
         }
-        $view->with('theme', $_COOKIE['theme'] ?? User::DEFAULT_THEME);
+        // The cookie picks the stylesheet a page links, and any other value has none
+        $theme = $_COOKIE['theme'] ?? null;
+        $view->with('theme', in_array($theme, User::THEME_ALL, true) ? $theme : User::DEFAULT_THEME);
         $view->with('isUserAdmin', $this->requestViewContext->isUserAdmin());
         $view->with('adFree', $this->requestViewContext->isAdFree());
         $view->with('userOrDefaultRegion', $this->requestViewContext->getUserOrDefaultRegion());

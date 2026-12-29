@@ -4,10 +4,13 @@ import {InlineCode} from '../inlinecode.ts';
 
 export interface LayoutsAppOptions {
     guest: boolean;
+    /** The url of each theme's Bootstrap stylesheet, by theme */
+    themeStylesheets: Record<string, string>;
 }
 
 export class LayoutsApp extends InlineCode {
     declare options: LayoutsAppOptions;
+    private _pendingThemeStylesheet: HTMLLinkElement | null = null;
 
     activate() {
         super.activate();
@@ -47,6 +50,7 @@ export class LayoutsApp extends InlineCode {
         }
 
         // Theme switch button
+        const self = this;
         $('.theme_switch_btn').unbind('click').bind('click', function () {
             let theme = $(this).data('theme');
             let previousTheme = Cookies.get('theme');
@@ -57,13 +61,7 @@ export class LayoutsApp extends InlineCode {
                 $(`.${previousTheme}_image`).hide();
                 $(`.${theme}_image`).show();
 
-                if (theme === THEME_LUX) {
-                    $('.navbar-dark').removeClass('navbar-dark').addClass('navbar-light');
-                } else if (theme === THEME_DARKLY || theme === THEME_XALATATH) {
-                    $('.navbar-light').removeClass('navbar-light').addClass('navbar-dark');
-                }
-
-                $('html').removeClass(`${THEME_LUX} ${THEME_DARKLY} ${THEME_XALATATH}`).addClass(theme);
+                self._switchTheme(theme);
 
                 Cookies.set('theme', theme, cookieDefaultAttributes);
 
@@ -93,6 +91,39 @@ export class LayoutsApp extends InlineCode {
         if (typeof Cookies.get('route_coverage_new_route_style') === 'undefined') {
             Cookies.set('route_coverage_new_route_style', 'search', cookieDefaultAttributes);
         }
+    }
+
+    /**
+     * Loads the theme's stylesheet beside the current one, and changes the theme once it is there: without it, the
+     * page has no Bootstrap at all.
+     */
+    _switchTheme(theme: string) {
+        const current = document.getElementById('theme_stylesheet') as HTMLLinkElement;
+        const next = document.createElement('link');
+        next.rel = 'stylesheet';
+        next.href = this.options.themeStylesheets[theme];
+        next.addEventListener('load', () => {
+            // Another theme was picked while this one was loading
+            if (this._pendingThemeStylesheet !== next) {
+                next.remove();
+                return;
+            }
+
+            if (theme === THEME_LUX) {
+                $('.navbar-dark').removeClass('navbar-dark').addClass('navbar-light');
+            } else if (theme === THEME_DARKLY || theme === THEME_XALATATH) {
+                $('.navbar-light').removeClass('navbar-light').addClass('navbar-dark');
+            }
+
+            $('html').removeClass(`${THEME_LUX} ${THEME_DARKLY} ${THEME_XALATATH}`).addClass(theme);
+
+            current.remove();
+            next.id = 'theme_stylesheet';
+        });
+
+        this._pendingThemeStylesheet = next;
+        // Not at the end of the head: the shared stylesheets have to keep winning over Bootstrap
+        current.after(next);
     }
 
     /**
