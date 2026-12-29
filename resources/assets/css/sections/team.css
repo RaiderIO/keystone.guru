@@ -263,6 +263,30 @@
     color: var(--theme-text-contrast);
 }
 
+/* Not a choice, so it does not look like one */
+.team_overview_only_lineup {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-right: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.team_overview_only_lineup img {
+    flex: none;
+    border-radius: 0.25rem;
+}
+
+.team_overview_lineups > li {
+    display: flex;
+    align-items: center;
+}
+
+.team_overview_lineups .team_lineups_new {
+    min-height: 40px;
+    padding-inline: 0.25rem;
+}
+
 .team_overview .team_overview_dungeons {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
@@ -511,6 +535,129 @@
     margin-left: auto;
 }
 
+.theme .team_lineups_list {
+    margin: 0 0 1rem;
+    padding: 0;
+    border-top: 1px solid rgba(128, 128, 128, 0.5);
+    list-style: none;
+}
+
+.team_lineups_item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.5);
+}
+
+.team_lineups_order {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.team_lineups_move[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.team_lineups_text {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.theme .team_lineups_party {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0 0 0.25rem;
+    padding: 0;
+    list-style: none;
+}
+
+.team_lineups_party > li {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.team_lineups_party img {
+    flex: none;
+    border-radius: 0.25rem;
+}
+
+.theme .team_lineups_routes {
+    color: var(--bs-secondary-color);
+}
+
+.team_lineups_actions {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
+}
+
+/* Room for three pickers next to each other */
+.theme #team_lineup_modal .modal-dialog {
+    max-width: 720px;
+}
+
+.theme .team_lineup_slot {
+    margin-bottom: 0.75rem;
+}
+
+/* The float of every legend counts on the fields being right behind it */
+.team_lineup_slot legend {
+    float: none;
+    margin-bottom: 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.team_lineup_slot_fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.team_lineup_slot .ts-control .item {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.team_lineup_slot .ts-control .item .row {
+    flex-wrap: nowrap;
+}
+
+.theme .team_lineup_slot_error {
+    margin: 0 0 0.25rem;
+    color: var(--bs-form-invalid-color);
+}
+
+.theme .team_lineup_party_toggle {
+    margin-bottom: 0.5rem;
+    padding-inline: 0;
+}
+
+.team_lineup_party_toggle > :first-child {
+    transition: transform 0.15s ease;
+}
+
+.team_lineup_party_toggle[aria-expanded="true"] > :first-child {
+    transform: rotate(90deg);
+}
+
+.team_lineup_name {
+    margin-bottom: 1rem;
+}
+
+.team_lineup_actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
 /* Stays beside a list of routes that is longer than the card */
 @media (min-width: 992px) {
     .team_overview_answer {
@@ -526,6 +673,32 @@
 }
 
 @media (max-width: 767.98px) {
+    .team_lineups_item {
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .team_lineups_text {
+        flex-basis: 60%;
+    }
+
+    .team_lineups_actions {
+        flex-basis: 100%;
+    }
+
+    .team_lineups_move,
+    .team_lineups_actions .btn,
+    .team_lineup_party_toggle,
+    .team_lineup_actions .btn,
+    .team_overview_lineups .team_lineups_new {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .team_lineup_slot_fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     .team_overview_group {
         grid-template:
             "label legend"

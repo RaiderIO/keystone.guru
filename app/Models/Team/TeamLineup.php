@@ -20,12 +20,14 @@ use Override;
  * @property int    $id
  * @property int    $team_id
  * @property string $name
+ * @property int    $position   Lowest first; lineups that share one are listed oldest first
  * @property Carbon $created_at
  * @property Carbon $updated_at
  *
  * @property Team                                     $team
  * @property EloquentCollection<int, TeamLineupSlot>  $slots
  * @property EloquentCollection<int, TeamAgreedRoute> $agreedRoutes
+ * @property int|null                                 $agreed_routes_count Only when counted by the query
  *
  * @mixin Eloquent
  */
@@ -36,15 +38,19 @@ class TeamLineup extends Model
 
     public const int NAME_MAX_LENGTH = 80;
 
+    public const int MAX_PER_TEAM = 25;
+
     protected $fillable = [
         'team_id',
         'name',
+        'position',
     ];
 
     protected function casts(): array
     {
         return [
-            'team_id' => 'integer',
+            'team_id'  => 'integer',
+            'position' => 'integer',
         ];
     }
 
@@ -68,6 +74,22 @@ class TeamLineup extends Model
     public function agreedRoutes(): HasMany
     {
         return $this->hasMany(TeamAgreedRoute::class);
+    }
+
+    /**
+     * Another one for every change to the name or the slots.
+     */
+    public function getVersion(): string
+    {
+        return md5((string)json_encode([
+            $this->name,
+            $this->slots->map(static fn(TeamLineupSlot $slot): array => [
+                $slot->position,
+                $slot->character_class_id,
+                $slot->character_class_specialization_id,
+                $slot->user_id,
+            ]),
+        ]));
     }
 
     #[Override]

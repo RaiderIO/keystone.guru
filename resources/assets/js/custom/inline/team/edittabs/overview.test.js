@@ -140,6 +140,16 @@ describe('TeamEditTabsOverview', () => {
         return [...document.querySelectorAll('[aria-current]')].map(choice => choice.id);
     }
 
+    it('showLineup_givenANewLineup_showsItForTheSameLevelAndPutsItInTheAddress', () => {
+        // Act
+        overview.showLineup(9);
+        requests[0].succeed(content(5).replace(`${PAGE}?level=5" data-context`, `${PAGE}?level=5&amp;lineup=9" data-context`));
+
+        // Assert
+        expect(requests[0].settings.url).toBe(`${OPTIONS.overviewUrl}?level=5&lineup=9`);
+        expect(location.search).toBe('?level=5&lineup=9');
+    });
+
     it('activate_givenAnAddressWithoutAChoice_putsWhatIsShownInTheAddress', () => {
         // Assert
         expect(location.search).toBe('?level=5');

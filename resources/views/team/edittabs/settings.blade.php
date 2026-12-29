@@ -2,10 +2,14 @@
 
 use App\Models\Tags\TagCategory;
 use App\Models\Team;
+use App\Models\Team\TeamLineup;
+use Illuminate\Support\Collection;
 
 /**
- * @var Team   $team
- * @var string $routePublishingTableInlineId
+ * @var Team                        $team
+ * @var Collection<int, TeamLineup> $lineups
+ * @var string                      $overviewInlineId
+ * @var string                      $routePublishingTableInlineId
  */
 ?>
 {{-- Every section keeps the anchor it had as a tab of its own: common/general/menuitemsanchor opens the tab around it --}}
@@ -17,6 +21,12 @@ use App\Models\Team;
 
         @include('common.team.details', ['model' => $team])
     </section>
+
+    @include('team.edittabs.lineups', [
+        'team' => $team,
+        'lineups' => $lineups,
+        'overviewInlineId' => $overviewInlineId,
+    ])
 
     <section id="team_tags" class="team_settings_section">
         <span id="teamtags"></span>
@@ -57,3 +67,6 @@ use App\Models\Team;
         ])
     </section>
 </div>
+
+{{-- Outside the tab, because the overview opens it as well --}}
+@include('team.lineups.modal')

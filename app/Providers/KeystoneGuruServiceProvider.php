@@ -632,7 +632,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         view()->composer('common.group.affixes', AffixesComposer::class);
 
         // Displaying a composition
-        view()->composer('common.group.composition', CompositionComposer::class);
+        view()->composer(['common.group.composition', 'team.edittabs.lineups'], CompositionComposer::class);
 
         // Dungeon grid display
         view()->composer('common.dungeon.gridtabs', DungeonGridTabsComposer::class);

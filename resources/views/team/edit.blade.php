@@ -3,10 +3,12 @@
 use App\Models\Laratrust\Role;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\Team;
+use App\Models\Team\TeamLineup;
 use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use App\Service\Team\Dtos\TeamOverview;
+use Illuminate\Support\Collection;
 
 /**
  * @var Team $team
@@ -18,6 +20,7 @@ use App\Service\Team\Dtos\TeamOverview;
  * @var int  $userAdFreeTeamMembersMax
  * @var bool $userCanManageAgreedRoutes
  * @var TeamOverview|null $teamOverview
+ * @var Collection<int, TeamLineup>|null $lineups Null for whoever may not manage them
  */
 
 $title                        = sprintf(__('view_team.edit.title'), $team->name);
@@ -167,6 +170,8 @@ foreach ($team->teamUsers as $teamUser) {
         @if($userIsModerator)
             @include('team.edittabs.settings', [
                 'team' => $team,
+                'lineups' => $lineups,
+                'overviewInlineId' => $overviewInlineId,
                 'routePublishingTableInlineId' => $routePublishingTableInlineId,
             ])
         @endif

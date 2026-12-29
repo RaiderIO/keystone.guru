@@ -64,23 +64,42 @@ $context = !$userCanManageAgreedRoutes ? null : [
 
     <a href="#team_overview_answer" class="visually-hidden-focusable">{{ __('view_team.overview.skip_to_route') }}</a>
 
-    @if($teamOverview->hasLineupChoice())
+    @if($teamOverview->hasLineupChoice() || $userCanManageAgreedRoutes)
         <div class="team_overview_group" role="group" aria-labelledby="team_overview_lineups_label">
             <span id="team_overview_lineups_label" class="team_overview_label">{{ __('view_team.overview.lineup') }}</span>
             <ul class="team_overview_lineups">
                 @foreach($teamOverview->lineups as $lineupChoice)
                     <?php $tankSlot = $lineupChoice->slots->firstWhere('position', TeamLineupSlot::POSITION_TANK); ?>
                     <li>
-                        <a id="team_overview_lineup_{{ $lineupChoice->id }}" class="team_overview_choice team_overview_lineup"
-                           href="{{ $choiceUrl($teamOverview->getChoice(lineup: $lineupChoice)) }}"
-                           @if($lineupChoice->is($lineup)) aria-current="true" @endif>
-                            @if($tankSlot !== null)
-                                <img src="{{ $tankSlot->characterClassSpecialization->icon_url }}" alt="" width="24" height="24">
-                            @endif
-                            {{ $lineupChoice->name }}
-                        </a>
+                        @if($teamOverview->hasLineupChoice())
+                            <a id="team_overview_lineup_{{ $lineupChoice->id }}" class="team_overview_choice team_overview_lineup"
+                               href="{{ $choiceUrl($teamOverview->getChoice(lineup: $lineupChoice)) }}"
+                               @if($lineupChoice->is($lineup)) aria-current="true" @endif>
+                                @if($tankSlot !== null)
+                                    <img src="{{ $tankSlot->characterClassSpecialization->icon_url }}" alt="" width="24" height="24">
+                                @endif
+                                {{ $lineupChoice->name }}
+                            </a>
+                        @else
+                            <span class="team_overview_only_lineup">
+                                @if($tankSlot !== null)
+                                    <img src="{{ $tankSlot->characterClassSpecialization->icon_url }}" alt="" width="24" height="24">
+                                @endif
+                                {{ $lineupChoice->name }}
+                            </span>
+                        @endif
                     </li>
                 @endforeach
+                @if($userCanManageAgreedRoutes)
+                    @if($teamOverview->lineups->isEmpty())
+                        <li>{{ __('view_team.lineups.explanation_none') }}</li>
+                    @endif
+                    <li>
+                        <button type="button" id="team_overview_new_lineup" class="btn btn-link team_lineups_new">
+                            <i class="fas fa-plus" aria-hidden="true"></i> {{ __('view_team.lineups.new') }}
+                        </button>
+                    </li>
+                @endif
             </ul>
         </div>
     @endif

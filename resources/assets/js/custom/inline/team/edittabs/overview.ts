@@ -78,6 +78,16 @@ export class TeamEditTabsOverview extends InlineCode {
     }
 
     /**
+     * Shows the same dungeon and key level for this lineup.
+     */
+    showLineup(lineupId: number) {
+        let search = new URLSearchParams(this._shownSearch);
+        search.set('lineup', `${lineupId}`);
+
+        this._load(`?${search}`, () => history.pushState(null, '', location.pathname + this._shownSearch));
+    }
+
+    /**
      * @private
      */
     _onChoiceClicked(clickEvent: JQuery.TriggeredEvent) {
