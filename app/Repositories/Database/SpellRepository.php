@@ -43,7 +43,7 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
     public function findAllByIdWithTooltipRelations(Collection $spellIds): Collection
     {
         return Spell::query()
-            ->with('descriptionTranslation')
+            ->with(Spell::getTooltipRelations())
             ->whereIn('id', $spellIds)
             ->get()
             ->keyBy('id');
@@ -95,11 +95,13 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
     }
 
     /**
+     * @param  Collection<int, int>|null $spellIds
      * @return Collection<int, int>
      */
-    public function getHiddenOnMapSpellIds(): Collection
+    public function getHiddenOnMapSpellIds(?Collection $spellIds = null): Collection
     {
         return Spell::query()
+            ->when($spellIds, static fn(Builder $query, Collection $spellIds) => $query->whereIntegerInRaw('id', $spellIds))
             ->where('hidden_on_map', true)
             ->pluck('id');
     }

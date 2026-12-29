@@ -70,6 +70,18 @@ $eventEvidenceKey = static fn(CombatLogNpcEvent|CombatLogSpellEvent $event): str
     $event instanceof CombatLogNpcEvent ? 'npc' : 'spell',
 );
 
+// A feed names the same few spells and NPCs over and over
+$spellLinks = [];
+$npcLinks   = [];
+
+$spellLink = static function (Spell $spell) use (&$spellLinks): string {
+    return $spellLinks[$spell->id] ??= view('common.spell.link', ['spell' => $spell])->render();
+};
+
+$npcLink = static function (Npc $npc) use (&$npcLinks): string {
+    return $npcLinks[$npc->id] ??= view('common.npc.link', ['npc' => $npc])->render();
+};
+
 $spellPropertyName = static function (?SpellProperty $property): string {
     if ($property === null) {
         return '';
@@ -87,13 +99,13 @@ $spellPropertyName = static function (?SpellProperty $property): string {
  * When the row already leads with the spell as its subject link ($subjectShown), the
  * description switches to the subject-less wording instead of repeating the spell name.
  */
-$eventDescription = static function (CombatLogNpcEvent|CombatLogSpellEvent $event, bool $subjectShown) use ($spellPropertyName): string {
+$eventDescription = static function (CombatLogNpcEvent|CombatLogSpellEvent $event, bool $subjectShown) use ($spellPropertyName, $spellLink): string {
     if ($event instanceof CombatLogNpcEvent) {
         $model = $event->model;
 
         // An assigned spell has its own compendium page - render the name as a spell link
         $modelName = $model instanceof Spell
-            ? view('common.spell.link', ['spell' => $model])->render()
+            ? $spellLink($model)
             : e($model ? __($model->getAttribute('name')) : sprintf('#%d', $event->model_id));
 
         return match ($event->event_type) {
@@ -157,7 +169,7 @@ $eventAnchorId = (static fn(CombatLogNpcEvent|CombatLogSpellEvent $event): strin
     ? sprintf('npc-event-%d', $event->id)
     : sprintf('spell-event-%d', $event->id));
 
-$eventSubjectHtml = static function (CombatLogNpcEvent|CombatLogSpellEvent $event): string {
+$eventSubjectHtml = static function (CombatLogNpcEvent|CombatLogSpellEvent $event) use ($spellLink, $npcLink): string {
     if ($event instanceof CombatLogNpcEvent) {
         /** @var Npc|null $npc */
         $npc = $event->getRelation('npc');
@@ -166,13 +178,13 @@ $eventSubjectHtml = static function (CombatLogNpcEvent|CombatLogSpellEvent $even
             return sprintf('#%d', $event->npc_id);
         }
 
-        return view('common.npc.link', ['npc' => $npc])->render();
+        return $npcLink($npc);
     }
 
     /** @var Spell|null $spell */
     $spell = $event->getRelation('spell');
 
-    return $spell ? view('common.spell.link', ['spell' => $spell])->render() : '';
+    return $spell ? $spellLink($spell) : '';
 };
 ?>
 @isset($date)

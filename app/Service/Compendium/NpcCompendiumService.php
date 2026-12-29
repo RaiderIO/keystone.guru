@@ -20,7 +20,6 @@ use App\Repositories\Interfaces\Npc\NpcSpellRepositoryInterface;
 use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\Compendium\Dtos\NpcEncounterMechanics;
 use App\Service\Npc\NpcWorthScoreServiceInterface;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -50,18 +49,26 @@ class NpcCompendiumService implements NpcCompendiumServiceInterface
 
     public function buildEventFeed(Npc $npc, ?GameVersion $gameVersion = null): Collection
     {
-        $hiddenSpellIds = $this->getHiddenSpellIds();
+        $npcSpellIds = $npc->npcSpells->pluck('spell_id');
+
+        // Sending the whole exclusion list of well over a thousand ids costs more than the event query itself
+        $hiddenSpellIds = $this->getHiddenSpellIdsAmong(
+            $npcSpellIds->merge($this->combatLogNpcEventRepository->getSpellIdsByNpcId($npc->id))->unique(),
+        );
+
+        /** @var Collection<int, Spell> $loadedSpells */
+        $loadedSpells = $npc->relationLoaded('spells') ? $npc->spells->keyBy('id')->toBase() : collect();
 
         $npcEvents = $this->combatLogNpcEventRepository->getLatestByNpcId($npc->id, $hiddenSpellIds, self::FEED_LIMIT, $gameVersion);
-        $this->hydrateModelRelation($npcEvents);
+        $this->hydrateModelRelation($npcEvents, $loadedSpells);
 
         $spellEvents = $this->combatLogSpellEventRepository->getLatestBySpellIds(
-            $npc->npcSpells->pluck('spell_id'),
+            $npcSpellIds,
             $hiddenSpellIds,
             self::FEED_LIMIT,
             $gameVersion,
         );
-        $this->hydrateSpellRelation($spellEvents);
+        $this->hydrateSpellRelation($spellEvents, $loadedSpells);
 
         return $npcEvents->concat($spellEvents)
             ->sortByDesc('created_at')
@@ -219,22 +226,43 @@ class NpcCompendiumService implements NpcCompendiumServiceInterface
     }
 
     /**
+     * The same exclusion list as {@see self::getHiddenSpellIds()}, limited to the given spells.
+     *
+     * @param Collection<int, int> $spellIds
+     *
+     * @return Collection<int, int>
+     */
+    private function getHiddenSpellIdsAmong(Collection $spellIds): Collection
+    {
+        if ($spellIds->isEmpty()) {
+            return collect();
+        }
+
+        return $this->spellRepository->getHiddenOnMapSpellIds($spellIds)
+            ->merge($spellIds->intersect(KnownSpell::combatLogBlockedSpellIds()))
+            ->unique()
+            ->values();
+    }
+
+    /**
      * Sets the polymorphic `model` relation on NPC events. The target class varies per row, so no single
      * repository can resolve it - the rows are grouped by class and each group is loaded through its own model.
      *
      * @param Collection<int, CombatLogNpcEvent> $npcEvents
+     * @param Collection<int, Spell>|null        $loadedSpells spells already loaded with their tooltip relations, keyed by id
      */
-    private function hydrateModelRelation(Collection $npcEvents): void
+    private function hydrateModelRelation(Collection $npcEvents, ?Collection $loadedSpells = null): void
     {
-        $npcEvents->groupBy('model_class')->each(function (Collection $group, string $class): void {
+        $npcEvents->groupBy('model_class')->each(function (Collection $group, string $class) use ($loadedSpells): void {
             /** @var class-string<Model> $class */
             // A spell model is rendered as a spell link, whose tooltip reads the description of the
             // locale being viewed
-            $models = $class::query()
-                ->when($class === Spell::class, static fn(Builder $builder) => $builder->with('descriptionTranslation'))
-                ->whereIn('id', $group->pluck('model_id'))
-                ->get()
-                ->keyBy('id');
+            $models = $class === Spell::class
+                ? $this->getSpellsForTooltip($group->pluck('model_id'), $loadedSpells)
+                : $class::query()
+                    ->whereIn('id', $group->pluck('model_id'))
+                    ->get()
+                    ->keyBy('id');
             $group->each(fn(CombatLogNpcEvent $event) => $event->setRelation('model', $models->get($event->model_id)));
         });
     }
@@ -255,16 +283,33 @@ class NpcCompendiumService implements NpcCompendiumServiceInterface
 
     /**
      * @param Collection<int, CombatLogSpellEvent> $spellEvents
+     * @param Collection<int, Spell>|null          $loadedSpells spells already loaded with their tooltip relations, keyed by id
      */
-    private function hydrateSpellRelation(Collection $spellEvents): void
+    private function hydrateSpellRelation(Collection $spellEvents, ?Collection $loadedSpells = null): void
     {
         if ($spellEvents->isEmpty()) {
             return;
         }
 
-        $spells = $this->spellRepository->findAllByIdWithTooltipRelations($spellEvents->pluck('spell_id')->unique());
+        $spells = $this->getSpellsForTooltip($spellEvents->pluck('spell_id'), $loadedSpells);
 
         $spellEvents->each(fn(CombatLogSpellEvent $event) => $event->setRelation('spell', $spells->get($event->spell_id)));
+    }
+
+    /**
+     * @param Collection<int, int>        $spellIds
+     * @param Collection<int, Spell>|null $loadedSpells
+     *
+     * @return Collection<int, Spell> keyed by id
+     */
+    private function getSpellsForTooltip(Collection $spellIds, ?Collection $loadedSpells): Collection
+    {
+        $loadedSpells ??= collect();
+        $missingSpellIds = $spellIds->unique()->reject(static fn(int $spellId): bool => $loadedSpells->has($spellId));
+
+        return $missingSpellIds->isEmpty()
+            ? $loadedSpells
+            : $loadedSpells->union($this->spellRepository->findAllByIdWithTooltipRelations($missingSpellIds));
     }
 
     /**

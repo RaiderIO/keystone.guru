@@ -15,6 +15,7 @@ use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
+use App\Models\Spell\Spell;
 use App\Service\Compendium\NpcCompendiumServiceInterface;
 use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
@@ -72,12 +73,14 @@ class NpcCompendiumController extends Controller
         $npc->load([
             'classification',
             'type',
-            'dungeons.expansion',
+            // The page shows no expansion, which a dungeon loads by default
+            'dungeons' => static fn(BelongsToMany $query) => $query->without('expansion'),
             'npcSpells',
             'npcHealths',
             'characteristics',
-            'spells' => static fn(BelongsToMany $query) => $query->whereNotIn('spells.id', KnownSpell::combatLogBlockedSpellIds()),
-            'spells.descriptionTranslation',
+            'spells' => static fn(BelongsToMany $query) => $query
+                ->with(Spell::getTooltipRelations())
+                ->whereNotIn('spells.id', KnownSpell::combatLogBlockedSpellIds()),
         ]);
 
         $currentNpcHealth = $npc->getHealthByGameVersion($gameVersion);

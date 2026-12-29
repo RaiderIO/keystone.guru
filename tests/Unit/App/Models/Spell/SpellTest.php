@@ -40,6 +40,34 @@ final class SpellTest extends PublicTestCase
         $this->assertSame('Magic', $tooltipData['dispelType']);
     }
 
+    /**
+     * @param array<int, string> $expectedRelations
+     */
+    #[Test]
+    #[DataProvider('tooltipRelationsProvider')]
+    public function getTooltipRelations_givenLocale_returnsTheTranslationOnlyOutsideEnglish(string $locale, array $expectedRelations): void
+    {
+        // Arrange
+        app()->setLocale($locale);
+
+        // Act
+        $relations = Spell::getTooltipRelations();
+
+        // Assert
+        $this->assertSame($expectedRelations, $relations);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: array<int, string>}>
+     */
+    public static function tooltipRelationsProvider(): array
+    {
+        return [
+            'English' => ['en_US', []],
+            'French'  => ['fr_FR_ai', ['descriptionTranslation']],
+        ];
+    }
+
     #[Test]
     public function getTranslatedName_givenLocaleWithTranslation_returnsThatTranslation(): void
     {

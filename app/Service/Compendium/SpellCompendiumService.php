@@ -5,15 +5,20 @@ namespace App\Service\Compendium;
 use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\GameVersion\GameVersion;
-use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 class SpellCompendiumService implements SpellCompendiumServiceInterface
 {
-    public function buildEventFeed(Spell $spell, ?GameVersion $gameVersion = null): Collection
+    public function __construct(
+        private readonly NpcRepositoryInterface $npcRepository,
+    ) {
+    }
+
+    public function buildEventFeed(Spell $spell, ?GameVersion $gameVersion = null, ?Collection $loadedNpcs = null): Collection
     {
         if (KnownSpell::isBlockedInCombatLogs($spell->id)) {
             return collect();
@@ -42,11 +47,11 @@ class SpellCompendiumService implements SpellCompendiumServiceInterface
             $npcEvents->each(fn(CombatLogNpcEvent $event) => $event->setRelation('model', $spell));
 
             // Load the NPC relation - cannot do that directly due to the different DB connection
-            $npcs = Npc::whereIn('id', $npcEvents->pluck('npc_id')->unique())
-                // What the NPC links' hover tooltips read (#4096)
-                ->with(['classification', 'type', 'characteristics', 'npcHealths'])
-                ->get()
-                ->keyBy('id');
+            $npcs          = ($loadedNpcs ?? collect())->toBase()->keyBy('id');
+            $missingNpcIds = $npcEvents->pluck('npc_id')->unique()->reject(static fn(int $npcId): bool => $npcs->has($npcId));
+            if ($missingNpcIds->isNotEmpty()) {
+                $npcs = $npcs->union($this->npcRepository->findAllByIdWithTooltipRelations($missingNpcIds));
+            }
             $npcEvents->each(fn(CombatLogNpcEvent $event) => $event->setRelation('npc', $npcs->get($event->npc_id)));
         }
 

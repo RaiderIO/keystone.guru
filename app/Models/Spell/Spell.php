@@ -447,6 +447,16 @@ class Spell extends Model implements MappingModelInterface
     }
 
     /**
+     * The relations the hover tooltip reads in the locale being viewed. English is the spell's own columns.
+     *
+     * @return array<int, string>
+     */
+    public static function getTooltipRelations(): array
+    {
+        return GameLocale::forAppLocale(app()->getLocale()) === GameLocale::English ? [] : ['descriptionTranslation'];
+    }
+
+    /**
      * The description in every locale the game client publishes besides English. Eager load it with a
      * locale constraint to build a tooltip for a locale other than the application's.
      *

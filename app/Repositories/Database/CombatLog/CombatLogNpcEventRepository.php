@@ -5,14 +5,16 @@ namespace App\Repositories\Database\CombatLog;
 use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Spell\Spell;
+use App\Repositories\Database\CombatLog\Traits\FiltersOnCreatedDates;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\CombatLog\CombatLogNpcEventRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 class CombatLogNpcEventRepository extends DatabaseRepository implements CombatLogNpcEventRepositoryInterface
 {
+    use FiltersOnCreatedDates;
+
     public function __construct()
     {
         parent::__construct(CombatLogNpcEvent::class);
@@ -33,11 +35,20 @@ class CombatLogNpcEventRepository extends DatabaseRepository implements CombatLo
             ->get();
     }
 
+    public function getSpellIdsByNpcId(int $npcId): Collection
+    {
+        return CombatLogNpcEvent::query()
+            ->where('npc_id', $npcId)
+            ->where('model_class', Spell::class)
+            ->distinct()
+            ->pluck('model_id');
+    }
+
     public function getDistinctEventDates(Collection $hiddenSpellIds, ?Collection $npcIds = null, ?GameVersion $gameVersion = null): Collection
     {
         return $this->rejectHiddenSpellEvents(CombatLogNpcEvent::query(), $hiddenSpellIds)
             ->selectRaw('DATE(created_at) as event_date')
-            ->when($npcIds !== null, static fn(Builder $builder) => $builder->whereIn('npc_id', $npcIds))
+            ->when($npcIds, static fn(Builder $builder, Collection $npcIds) => $builder->whereIntegerInRaw('npc_id', $npcIds))
             ->when($gameVersion, static fn(Builder $builder, GameVersion $gameVersion) => $builder->forGameVersion($gameVersion))
             ->groupByRaw('DATE(created_at)')
             ->pluck('event_date');
@@ -49,16 +60,16 @@ class CombatLogNpcEventRepository extends DatabaseRepository implements CombatLo
             return collect();
         }
 
-        return $this->rejectHiddenSpellEvents(CombatLogNpcEvent::query(), $hiddenSpellIds)
-            ->whereIn(DB::raw('DATE(created_at)'), $dates->values()->all())
-            ->when($npcIds !== null, static fn(Builder $builder) => $builder->whereIn('npc_id', $npcIds))
+        return $this->whereCreatedOnDates($this->rejectHiddenSpellEvents(CombatLogNpcEvent::query(), $hiddenSpellIds), $dates)
+            ->when($npcIds, static fn(Builder $builder, Collection $npcIds) => $builder->whereIntegerInRaw('npc_id', $npcIds))
             ->when($gameVersion, static fn(Builder $builder, GameVersion $gameVersion) => $builder->forGameVersion($gameVersion))
             ->latest('created_at')
+            ->latest('id')
             ->get();
     }
 
     /**
-     * The NPC-event equivalent of {@see CombatLogSpellEventRepository::rejectHiddenSpellEvents()}: an NPC event whose
+     * The NPC-event equivalent of {@see CombatLogSpellEventRepository::whereVisibleSpell()}: an NPC event whose
      * polymorphic target is a hidden spell (a `SpellAssigned`, in practice) is excluded. NPC events pointing at any
      * other model class are untouched. Applied to the query rather than to the result, so that a burst of
      * hidden-spell events cannot consume a feed's limit budget, and so that a day whose only events are hidden does
@@ -76,7 +87,7 @@ class CombatLogNpcEventRepository extends DatabaseRepository implements CombatLo
         }
 
         return $query->whereNot(static function (Builder $builder) use ($hiddenSpellIds): void {
-            $builder->where('model_class', Spell::class)->whereIn('model_id', $hiddenSpellIds);
+            $builder->where('model_class', Spell::class)->whereIntegerInRaw('model_id', $hiddenSpellIds);
         });
     }
 }
