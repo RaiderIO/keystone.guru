@@ -3,6 +3,7 @@
 namespace App\Logic\MapContext;
 
 use App\Logic\Datatables\ColumnHandler\Spell\NameColumnHandler as SpellNameColumnHandler;
+use App\Logic\MDT\Data\MDTMapTextSpells;
 use App\Models\CharacterClass;
 use App\Models\CharacterClassSpecialization;
 use App\Models\Faction;
@@ -42,7 +43,7 @@ class MapContextStaticData implements Arrayable
     public function toArray(): array
     {
         // Raise the number when the payload gets another shape: an entry of an earlier release lives on for a day
-        $staticKey = sprintf('static_data_2_%s', $this->locale);
+        $staticKey = sprintf('static_data_3_%s', $this->locale);
 
         $static = $this->rememberLocal($staticKey, 86400, function () use (
             $staticKey,
@@ -69,6 +70,7 @@ class MapContextStaticData implements Arrayable
                 ]))
                 ->all();
 
+            $mapTextSpells    = $this->getMapTextSpells();
             $characterClasses = CharacterClass::all();
             $specializations  = CharacterClassSpecialization::query()->with('class')->get()->append('icon_url')->makeHidden('class');
             $mapIconTypes     = MapIconType::all()->keyBy('id');
@@ -85,6 +87,7 @@ class MapContextStaticData implements Arrayable
                 'publishStates'                     => PublishedState::all(),
                 'gameVersions'                      => GameVersion::all(),
                 'selectableSpells'                  => $selectableSpells,
+                'mapTextSpells'                     => $mapTextSpells,
                 'spellSchools'                      => SpellSchool::slugsByBit(),
                 'spellMissTypes'                    => SpellMissType::slugsByBit(),
                 'spellDispelTypes'                  => SpellDispelType::values(),
@@ -95,5 +98,38 @@ class MapContextStaticData implements Arrayable
         return [
             'static' => $static,
         ];
+    }
+
+    /**
+     * The spells an author can put in a text on the map. Not all of them are in our database, and those that are would be
+     * too much to load whole: a map only needs their icon.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function getMapTextSpells(): array
+    {
+        $names = SpellNameColumnHandler::joinNameTranslations(Spell::query(), $this->locale, config('app.fallback_locale'))
+            ->whereIn('spells.id', array_merge(...array_map(array_keys(...), array_values(MDTMapTextSpells::ALL))))
+            ->selectRaw(sprintf('spells.id, %s as name', SpellNameColumnHandler::NAME_EXPRESSION))
+            ->toBase()
+            ->pluck('name', 'id');
+
+        $mapTextSpells = [];
+        foreach (MDTMapTextSpells::ALL as $category => $spells) {
+            foreach ($spells as $spellId => [$englishName, $class, $iconName]) {
+                $name = $names->get($spellId) ?: $englishName;
+
+                $mapTextSpells[] = [
+                    'id'   => $spellId,
+                    'name' => $name,
+                    ...($name === $englishName ? [] : ['english_name' => $englishName]),
+                    'category' => $category,
+                    'class'    => $class,
+                    'icon_url' => ksgAssetImage(sprintf('spells/%s.jpg', $iconName)),
+                ];
+            }
+        }
+
+        return $mapTextSpells;
     }
 }

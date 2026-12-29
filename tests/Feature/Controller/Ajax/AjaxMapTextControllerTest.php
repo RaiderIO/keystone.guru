@@ -27,7 +27,7 @@ final class AjaxMapTextControllerTest extends DungeonRouteTestBase
         // Act
         $response = $this->postJson(
             route('ajax.dungeonroute.maptext.create', ['dungeonRoute' => $this->dungeonRoute]),
-            $this->payload(['text' => "  Wait here\nfor the patrol  "] + $style),
+            $this->payload(['text' => "Wait here\nfor the patrol"] + $style),
         );
 
         // Assert
@@ -64,6 +64,7 @@ final class AjaxMapTextControllerTest extends DungeonRouteTestBase
         return [
             'tags'   => ['<script>alert(1)</script>Pull <b>both</b>'],
             'arrows' => ['pull <boss then <-- go left'],
+            'spaces' => ["\n  |cffff3030 Wait|r {tank} \n"],
         ];
     }
 
@@ -246,13 +247,13 @@ final class AjaxMapTextControllerTest extends DungeonRouteTestBase
         DungeonRoute::query()->whereKey($this->dungeonRoute->id)->update(['updated_at' => '2020-01-01 00:00:00']);
 
         // Act
-        $response = $this->putJson($this->mapTextUrl('update', $mapText), $this->payload(['text' => 'Changed', 'font_size' => 48]));
+        $response = $this->putJson($this->mapTextUrl('update', $mapText), $this->payload(['text' => "  Changed\n", 'font_size' => 48]));
 
         // Assert
         $response->assertOk();
         $updated = $this->dungeonRoute->mapTexts()->sole();
         $this->assertSame($mapText->id, $updated->id);
-        $this->assertSame(['Changed', 48, -100.5], [$updated->text, $updated->font_size, $updated->lat]);
+        $this->assertSame(["  Changed\n", 48, -100.5], [$updated->text, $updated->font_size, $updated->lat]);
         $this->assertGreaterThan(2020, DungeonRoute::query()->findOrFail($this->dungeonRoute->id)->updated_at->year);
     }
 

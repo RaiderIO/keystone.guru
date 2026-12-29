@@ -635,10 +635,21 @@ export const c = {
             defaultColor: '#ffffff',
             // Must match MapText::TEXT_MAX_LENGTH
             maxLength: 2000,
+            // The colours Mythic Dungeon Tools offers for a part of a text, next to those of the classes
+            basicColors: [
+                {key: 'white', color: '#ffffff'},
+                {key: 'gray', color: '#9d9d9d'},
+                {key: 'yellow', color: '#ffd100'},
+                {key: 'orange', color: '#ff8000'},
+                {key: 'red', color: '#ff3030'},
+                {key: 'green', color: '#1eff00'},
+                {key: 'blue', color: '#0070dd'},
+                {key: 'purple', color: '#a335ee'},
+            ],
             // A font size is in the pixels of Mythic Dungeon Tools' map, which has this many to a map unit
             pixelsPerMapUnit: 2.185,
-            // The height of the page's header, and what the popup grows by once its selects are in place
-            popupPanPadding: [5, 160] as L.PointTuple,
+            // The height of the page's header, and what the popup grows by once its selects and its text editor are in place
+            popupPanPadding: [5, 185] as L.PointTuple,
         },
         polyline: {
             defaultColor: polylineDefaultColor,

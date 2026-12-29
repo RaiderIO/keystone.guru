@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {createMapTextContext, installMapTextEditorTemplate} from '../../test/fixtures/mapTextContext.js';
 import {MAP_TEXT_PANE} from '../constants.ts';
 import {MapObject} from './mapobject.ts';
 import {MapText} from './maptext.ts';
@@ -27,6 +28,13 @@ function buildMapText(properties = {}) {
         font_scale: 1,
         setSynced: () => {},
     }, properties);
+}
+
+/** Replaces the whole text in the editor of the popup, as if it was typed */
+function typeText(text) {
+    const field = document.querySelector('.map_text_editor_field');
+    field.textContent = text;
+    field.dispatchEvent(new Event('input', {bubbles: true}));
 }
 
 describe('MapText', () => {
@@ -62,20 +70,22 @@ describe('MapText', () => {
 
     describe('popup', () => {
         const originalJQuery = globalThis.$;
+        const originalGetState = globalThis.getState;
         let mapText;
-        let textarea;
 
         afterEach(() => {
             globalThis.$ = originalJQuery;
+            globalThis.getState = originalGetState;
         });
 
         beforeEach(() => {
             globalThis.$ = jQuery;
+            globalThis.getState = () => ({getMapContext: createMapTextContext});
+            installMapTextEditorTemplate();
             vi.spyOn(MapObject.prototype, '_initPopup').mockImplementation(() => {});
             document.body.innerHTML = `<div class="leaflet-popup-content">
                 <textarea id="map_map_text_edit_popup_text_5">Wait here</textarea>
                 <input id="map_map_text_edit_popup_color_5" value="#ff0000"></div>`;
-            textarea = document.querySelector('textarea');
             mapText = buildMapText({layer: L.marker([0, 0])});
             mapText._getAttributes = () => [{name: 'text', type: 'textarea', isEditable: () => true}, {name: 'color', type: 'color', isEditable: () => true}, {name: 'lat', isEditable: () => false}];
             mapText._refreshLabel();
@@ -86,8 +96,7 @@ describe('MapText', () => {
             mapText._initPopup();
 
             // Act
-            textarea.value = 'Typed <b>text</b>';
-            $(textarea).trigger('input');
+            typeText('Typed <b>text</b>');
             const preview = mapText._label.textContent;
             mapText.layer.fire('popupclose');
 
@@ -106,7 +115,7 @@ describe('MapText', () => {
             mapText._initPopup();
 
             // Act
-            document.querySelector('input').value = '#00ff00';
+            document.querySelector('#map_map_text_edit_popup_color_5').value = '#00ff00';
             listeners.save?.();
 
             // Assert
@@ -121,7 +130,7 @@ describe('MapText', () => {
             mapText._initPopup();
 
             // Act
-            $(textarea).trigger('input');
+            typeText('Bigger');
 
             // Assert
             expect(mapText._label.style.fontSize).toBe('48px');
@@ -149,8 +158,69 @@ describe('MapText', () => {
             mapText._initPopup();
 
             // Assert
-            expect(document.activeElement === textarea).toBe(isJustPlaced);
-            expect(textarea.maxLength).toBe(2000);
+            expect(document.activeElement === document.querySelector('.map_text_editor_field')).toBe(isJustPlaced);
+            expect(document.getSelection().toString()).toBe(isJustPlaced ? 'Wait here' : '');
+        });
+
+        it('initPopup_givenThePopupOpensAgain_editsTheTextOnce', () => {
+            // Arrange
+            mapText._initPopup();
+            mapText.layer.fire('popupclose');
+            document.querySelector('.map_text_editor').remove();
+
+            // Act
+            mapText._initPopup();
+            typeText('Again');
+
+            // Assert
+            expect(document.querySelectorAll('.map_text_editor')).toHaveLength(1);
+            expect(mapText._label.textContent).toBe('Again');
+        });
+
+        it('readPopupValue_givenMarkupATextareaWouldChange_returnsItToTheLetter', () => {
+            // Arrange
+            mapText.text = '\n|cFF3030ffred\r\n{foo}';
+            mapText._initPopup();
+
+            // Act
+            const text = mapText._readPopupValue({name: 'text', type: 'textarea'}, 5);
+
+            // Assert
+            expect(text).toBe('\n|cFF3030ffred\r\n{foo}');
+        });
+
+        it.each([
+            [false, '{tank} left', '{tank} left'],
+            [true, '{tank} left', 'Being typed'],
+        ])('refreshOpenPopup_givenSomebodyElseSavesAndTheUserTyped%s_keepsWhatTheUserTyped', (hasTyped, remoteText, expected) => {
+            // Arrange
+            const attribute = {name: 'text', type: 'textarea', isEditable: () => true};
+            const originalLodash = globalThis._;
+            const originalRefreshSelectPickers = globalThis.refreshSelectPickers;
+            globalThis._ = require('lodash');
+            globalThis.refreshSelectPickers = () => {};
+            mapText._initPopup();
+            mapText._openPopup = {popup: {}, untouchedValues: {text: mapText._readPopupValue(attribute, 5)}};
+            mapText._getPopupHtml = () => {
+                const textarea = document.createElement('textarea');
+                textarea.id = 'map_map_text_edit_popup_text_5';
+                textarea.textContent = mapText.text;
+
+                return `${textarea.outerHTML}<input id="map_map_text_edit_popup_color_5" value="#ff0000">`;
+            };
+            if (hasTyped) {
+                typeText('Being typed');
+            }
+
+            // Act
+            mapText.text = remoteText;
+            mapText._refreshOpenPopup();
+            globalThis._ = originalLodash;
+            globalThis.refreshSelectPickers = originalRefreshSelectPickers;
+
+            // Assert
+            expect(mapText._readPopupValue(attribute, 5)).toBe(expected);
+            expect(document.querySelector('.map_text_editor_field img') === null).toBe(hasTyped);
         });
     });
 
@@ -170,7 +240,7 @@ describe('MapText', () => {
             globalThis.defaultAjaxErrorFn = vi.fn();
             globalThis.getState = () => ({
                 getCurrentFloor: () => ({id: 1}),
-                getMapContext: () => ({getPublicKey: () => 'abc'}),
+                getMapContext: createMapTextContext,
                 isMapAdmin: () => false,
             });
             vi.spyOn(MapObject.prototype, '_assignPopup').mockImplementation(() => {});
@@ -207,10 +277,12 @@ describe('MapText', () => {
 
         it('objectChanged_givenAnOpenPopup_showsWhatIsEnteredUntilItCloses', () => {
             // Arrange
-            document.body.innerHTML = '<div class="leaflet-popup-content"><textarea id="map_map_text_edit_popup_text_5">Being typed</textarea><input id="map_map_text_edit_popup_color_5" value="#ff0000"></div>';
+            installMapTextEditorTemplate();
+            document.body.innerHTML = '<div class="leaflet-popup-content"><textarea id="map_map_text_edit_popup_text_5"></textarea><input id="map_map_text_edit_popup_color_5" value="#ff0000"></div>';
             mapText._getAttributes = () => [{name: 'text', type: 'textarea', isEditable: () => true}, {name: 'color', type: 'color', isEditable: () => true}];
             vi.spyOn(MapObject.prototype, '_initPopup').mockImplementation(() => {});
             mapText._initPopup();
+            typeText('Being typed');
             mapText._openPopup = {};
             mapText.text = 'Go left';
 
@@ -222,6 +294,14 @@ describe('MapText', () => {
             // Assert
             expect(preview).toBe('Being typed');
             expect(mapText._label.textContent).toBe('Go left');
+        });
+
+        it('toString_givenMarkup_leavesOutItsColors', () => {
+            // Arrange
+            mapText.text = '|cffff0000red|r {tank}';
+
+            // Act, Assert
+            expect(mapText.toString()).toBe('js.map_text (red {tank})');
         });
 
         it('save_givenADraggedText_sendsItsPositionToItsOwnUrl', () => {

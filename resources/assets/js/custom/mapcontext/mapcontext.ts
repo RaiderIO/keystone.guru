@@ -37,6 +37,18 @@ export interface DungeonTransportNavigation {
     url: string;
 }
 
+/** A spell whose icon can be put in a text on the map, see MDTMapTextSpells.php */
+export interface MapTextSpell {
+    id: number;
+    name: string;
+    /** Only when the name is another in the user's language */
+    english_name?: string;
+    category: string;
+    /** The key of its class, or null when it is of none */
+    class: string | null;
+    icon_url: string;
+}
+
 /** The `static` part of the payload, see MapContextStaticData.php */
 export interface MapContextStaticOptions {
     mapIconTypes: MapIconTypeRemoteObject[];
@@ -50,6 +62,7 @@ export interface MapContextStaticOptions {
     publishStates: {id: number, key: string, name: string}[];
     gameVersions: GameVersion[];
     selectableSpells: SpellRemoteObject[];
+    mapTextSpells: MapTextSpell[];
     spellSchools: Record<string, string | number>;
     spellMissTypes: Record<string, string | number>;
     spellDispelTypes: string[];
@@ -225,6 +238,18 @@ export class MapContext extends Signalable {
 
     findSpellById(spellId: number): Spell | null {
         return this.spells[spellId] ?? null;
+    }
+
+    getStaticMapTextSpells(): MapTextSpell[] {
+        return this._options.static.mapTextSpells;
+    }
+
+    findStaticMapTextSpellById(spellId: number): MapTextSpell | null {
+        return this._options.static.mapTextSpells.find((spell) => spell.id === spellId) ?? null;
+    }
+
+    getDungeonSpells(): SpellRemoteObject[] {
+        return this._options.dungeonSpells;
     }
 
     /**
