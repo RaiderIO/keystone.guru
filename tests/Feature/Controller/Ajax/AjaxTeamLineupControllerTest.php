@@ -1,0 +1,243 @@
+<?php
+
+namespace Tests\Feature\Controller\Ajax;
+
+use App\Models\CharacterClassSpecialization;
+use App\Models\Team;
+use App\Models\Team\TeamLineup;
+use App\Models\Team\TeamLineupSlot;
+use App\Models\Team\TeamUserRole;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\Traits\CreatesTeam;
+use Tests\TestCases\AjaxPublicTestCase;
+
+#[Group('Controller')]
+#[Group('Team')]
+#[Group('TeamLineup')]
+final class AjaxTeamLineupControllerTest extends AjaxPublicTestCase
+{
+    use CreatesTeam;
+
+    private const string GUEST = 'guest';
+
+    private const string OUTSIDER = 'outsider';
+
+    private const string SITE_ADMIN = 'site admin';
+
+    private Team $team;
+
+    private CharacterClassSpecialization $tank;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->team = $this->createTeam();
+        $this->tank = CharacterClassSpecialization::query()
+            ->whereIn('specialization_id', CharacterClassSpecialization::TANK_SPECIALIZATION_IDS)
+            ->firstOrFail();
+    }
+
+    #[Test]
+    #[DataProvider('manageProvider')]
+    public function store_givenActor_returnsExpectedStatus(string $actor, bool $allowed, int $deniedStatus): void
+    {
+        // Arrange
+        $this->actAs($actor);
+
+        // Act
+        $response = $this->postJson($this->url(), $this->body());
+
+        // Assert
+        $response->assertStatus($allowed ? 201 : $deniedStatus);
+        $this->assertSame($allowed ? ['New name'] : [], $this->team->lineups()->pluck('name')->all());
+    }
+
+    #[Test]
+    #[DataProvider('manageProvider')]
+    public function update_givenActor_returnsExpectedStatus(string $actor, bool $allowed, int $deniedStatus): void
+    {
+        // Arrange
+        $lineup = $this->lineup($this->team);
+        $this->actAs($actor);
+
+        // Act
+        $response = $this->putJson($this->url($lineup), $this->body());
+
+        // Assert
+        $response->assertStatus($allowed ? 200 : $deniedStatus);
+        $this->assertSame($allowed ? 'New name' : 'Old name', $lineup->fresh()?->name);
+    }
+
+    #[Test]
+    #[DataProvider('manageProvider')]
+    public function delete_givenActor_returnsExpectedStatus(string $actor, bool $allowed, int $deniedStatus): void
+    {
+        // Arrange
+        $lineup = $this->lineup($this->team);
+        $this->actAs($actor);
+
+        // Act
+        $response = $this->deleteJson($this->url($lineup));
+
+        // Assert
+        $response->assertStatus($allowed ? 204 : $deniedStatus);
+        $this->assertSame($allowed ? 0 : 1, $this->team->lineups()->count());
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: bool, 2: int}>
+     */
+    public static function manageProvider(): array
+    {
+        return [
+            'guest'        => [self::GUEST, false, 401],
+            'not in team'  => [self::OUTSIDER, false, 403],
+            'member'       => [TeamUserRole::Member->value, false, 403],
+            'collaborator' => [TeamUserRole::Collaborator->value, false, 403],
+            'moderator'    => [TeamUserRole::Moderator->value, true, 403],
+            'admin'        => [TeamUserRole::Admin->value, true, 403],
+            'site admin'   => [self::SITE_ADMIN, true, 403],
+        ];
+    }
+
+    #[Test]
+    public function store_givenAMemberInTheTanksSlot_returnsTheLineup(): void
+    {
+        // Arrange
+        $member = $this->createTeamUser($this->team, TeamUserRole::Member);
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        // Act
+        $response = $this->postJson($this->url(), $this->body(['user_id' => $member->id]));
+
+        // Assert
+        $response->assertCreated()->assertJsonPath('data.slots', [[
+            'position'                          => TeamLineupSlot::POSITION_TANK,
+            'character_class_id'                => $this->tank->character_class_id,
+            'character_class_specialization_id' => $this->tank->id,
+            'user_id'                           => $member->id,
+        ]]);
+    }
+
+    #[Test]
+    public function store_givenAUserWhoIsNotInTheTeam_returnsUnprocessable(): void
+    {
+        // Arrange
+        $outsider = $this->createTeamUser($this->team, null);
+
+        // Act & Assert
+        $this->assertStoreRefused('slots.0', $this->body(['user_id' => $outsider->id]));
+    }
+
+    #[Test]
+    public function store_givenNoTank_returnsUnprocessable(): void
+    {
+        $this->assertStoreRefused('slots', $this->body(['position' => 2]));
+    }
+
+    #[Test]
+    public function store_givenAPositionThatDoesNotExist_returnsUnprocessable(): void
+    {
+        $this->assertStoreRefused('slots.0.position', $this->body(['position' => 6]));
+    }
+
+    #[Test]
+    public function store_givenTheSamePositionTwice_returnsUnprocessable(): void
+    {
+        // Arrange
+        $body            = $this->body();
+        $body['slots'][] = $body['slots'][0];
+
+        // Act & Assert
+        $this->assertStoreRefused('slots.1.position', $body, ['slots.0.position']);
+    }
+
+    #[Test]
+    #[DataProvider('scopedMethodProvider')]
+    public function change_givenLineupOfAnotherTeam_returnsNotFound(string $method): void
+    {
+        // Arrange
+        $otherLineup = $this->lineup($this->createTeam());
+        $this->actAs(TeamUserRole::Admin->value);
+
+        // Act
+        $response = $this->json($method, $this->url($otherLineup), $this->body());
+
+        // Assert
+        $response->assertNotFound();
+        $this->assertSame('Old name', $otherLineup->fresh()?->name);
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function scopedMethodProvider(): array
+    {
+        return [
+            'update' => ['PUT'],
+            'delete' => ['DELETE'],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $body
+     * @param array<int, string>   $otherFields
+     */
+    private function assertStoreRefused(string $field, array $body, array $otherFields = []): void
+    {
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        $response = $this->postJson($this->url(), $body);
+
+        $response->assertUnprocessable();
+        $this->assertEqualsCanonicalizing([$field, ...$otherFields], array_keys($response->json('errors')));
+        $this->assertSame(0, $this->team->lineups()->count());
+    }
+
+    private function lineup(Team $team): TeamLineup
+    {
+        return TeamLineup::factory()->create(['team_id' => $team->id, 'name' => 'Old name']);
+    }
+
+    /**
+     * @param  array<string, mixed> $slotAttributes
+     * @return array<string, mixed>
+     */
+    private function body(array $slotAttributes = []): array
+    {
+        return [
+            'name'  => 'New name',
+            'slots' => [
+                array_merge([
+                    'position'                          => TeamLineupSlot::POSITION_TANK,
+                    'character_class_id'                => $this->tank->character_class_id,
+                    'character_class_specialization_id' => $this->tank->id,
+                ], $slotAttributes),
+            ],
+        ];
+    }
+
+    private function actAs(string $actor): void
+    {
+        if ($actor === self::GUEST) {
+            Auth::logout();
+
+            return;
+        }
+
+        $this->actingAs($actor === self::SITE_ADMIN
+            ? User::findOrFail(1)
+            : $this->createTeamUser($this->team, TeamUserRole::tryFrom($actor)));
+    }
+
+    private function url(?TeamLineup $lineup = null): string
+    {
+        return sprintf('/ajax/team/%s/lineup%s', $this->team->getRouteKey(), $lineup === null ? '' : sprintf('/%d', $lineup->id));
+    }
+}

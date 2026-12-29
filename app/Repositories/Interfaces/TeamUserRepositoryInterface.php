@@ -23,4 +23,10 @@ interface TeamUserRepositoryInterface extends BaseRepositoryInterface
      * @return array<int, int>
      */
     public function getUserIdsByTeamId(int $teamId): array;
+
+    /**
+     * Takes a row lock on every membership of the team until the surrounding transaction ends, so that nobody leaves it
+     * in the meantime.
+     */
+    public function lockByTeamId(int $teamId): void;
 }

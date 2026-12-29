@@ -23,4 +23,9 @@ class TeamUserRepository extends DatabaseRepository implements TeamUserRepositor
             ->map(static fn($userId): int => (int)$userId)
             ->all();
     }
+
+    public function lockByTeamId(int $teamId): void
+    {
+        TeamUser::query()->where('team_id', $teamId)->lockForUpdate()->pluck('id');
+    }
 }
