@@ -5,7 +5,7 @@ export interface DungeonRouteDiscoverSearchLoadMoreOptions {
     routeContainerListSelector: string;
     routeLoadMoreSelector: string;
     loaderSelector: string;
-    category: string;
+    searchUrl: string;
     loadMoreCount: number;
     gameVersion: {id: number};
     /** Null on discover pages that are not scoped to a dungeon. */
@@ -24,7 +24,8 @@ export class DungeonRouteDiscoverSearchLoadMore extends InlineCode {
         this.searchHandler = new SearchHandlerDungeonRouteCategory(
             this.options.routeContainerListSelector,
             this.options.routeLoadMoreSelector,
-            this.options.category, {
+            {
+                searchUrl: this.options.searchUrl,
                 loaderSelector: this.options.loaderSelector,
                 limit: this.options.loadMoreCount,
                 data: {

@@ -51,6 +51,8 @@ const ROUTE_COMPARE = {
 };
 
 const OPTIONS = {
+    searchUrl: '/ajax/dungeonroute/search/retail/dungeon',
+    mapContextUrl: '/ajax/dungeonroute/:publicKey/mapcontext',
     sidebarSearchResultSelector: '#dungeonroute_search_routes_container',
     enabledStateCookie:          'dungeonroute_search_enabled',
     enabledStateSelector:        '#dungeonroute_search_toggle',

@@ -1,6 +1,7 @@
 import {getHandlebarsDefaultVariables} from '../../../util.ts';
 import {SearchHandler} from './searchhandler.ts';
 import type {SearchHandlerOptions} from './searchhandler.ts';
+import type {AjaxRequestOptions} from '../../../ajaxrequest.ts';
 
 export class SearchHandlerHeatmap extends SearchHandler {
     constructor(options: SearchHandlerOptions) {
@@ -43,15 +44,12 @@ export class SearchHandlerHeatmap extends SearchHandler {
         }, options));
     }
 
-    protected getSearchUrl(): string {
-        console.assert(this instanceof SearchHandlerHeatmap, 'this is not a SearchHandlerHeatmap', this);
-        return `/ajax/heatmap/data`;
-    }
-
-    protected getAjaxOptions(): JQuery.AjaxSettings {
+    protected getAjaxOptions(): AjaxRequestOptions {
         return {
             type: 'GET',
-            dataType: 'json'
+            dataType: 'json',
+            // The snackbar of loaderFn shows the failure
+            notifyError: false,
         };
     }
 }

@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {c, cookieDefaultAttributes} from '../../../constants.ts';
 import {DungeonRouteSearchEnemySelection} from '../../../mapstate/enemyselection/dungeonroutesearchenemyselection.ts';
 import {EnemySelection} from '../../../mapstate/enemyselection/enemyselection.ts';
@@ -9,9 +10,11 @@ import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.ts';
 import type {PickerDungeonRouteRow} from '../dungeonroute/pickerdungeonroute.ts';
 import {CommonMapsDungeonRouteCompare} from './dungeonroutecompare.ts';
 import type {DungeonRouteProperties} from '../../../mapcontext/mapcontextdungeonroute.ts';
-import type {SearchHandlerDungeonRouteSearchOptions} from '../search/searchhandlerdungeonroutesearch.ts';
 
-export interface DungeonRouteSearchOptions extends Pick<SearchHandlerDungeonRouteSearchOptions, 'gameVersion' | 'dungeon'> {
+export interface DungeonRouteSearchOptions {
+    searchUrl: string;
+    /** With :publicKey in place of the route's public key. */
+    mapContextUrl: string;
     stateCookie: string;
     defaultState: number;
     hideOnMove: boolean;
@@ -522,9 +525,9 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
         this._loadingPublicKeys[publicKey] = true;
 
         let self = this;
-        $.ajax({
+        ajaxRequest<DungeonRouteProperties>({
             type: 'GET',
-            url: `/ajax/dungeonroute/${publicKey}/mapcontext`,
+            url: this.options.mapContextUrl.replace(':publicKey', publicKey),
             success: function (json) {
                 delete self._loadingPublicKeys[publicKey];
                 self.dungeonRouteCache[publicKey] = json;
@@ -586,9 +589,9 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
         }
 
         let self = this;
-        $.ajax({
+        ajaxRequest<DungeonRouteProperties>({
             type: 'GET',
-            url: `/ajax/dungeonroute/${publicKey}/mapcontext`,
+            url: this.options.mapContextUrl.replace(':publicKey', publicKey),
             success: function (json) {
                 self.dungeonRouteCache[publicKey] = json;
 

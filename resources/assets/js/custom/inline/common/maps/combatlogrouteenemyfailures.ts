@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {StateManager} from '../../../statemanager.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
 import type {CombatLogRouteEnemyFailuresSearchOptions} from '../search/searchhandlercombatlogrouteenemyfailures.ts';
@@ -75,7 +76,7 @@ export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
         this._restoreSelectFromQueryParams(this.options.filterNpcIdSelector, 'npc_id');
 
         $(this.options.clearButtonSelector).on('click', () => {
-            $.ajax({type: 'DELETE', url: this.options.deleteUrl, data: {dungeon_id: this.options.dungeonId}})
+            ajaxRequest({type: 'DELETE', url: this.options.deleteUrl, data: {dungeon_id: this.options.dungeonId}})
                 .done(() => {
                     // The failure counts in both filters are rendered server-side - reload to reset them
                     this._reload();
@@ -151,7 +152,7 @@ export class CommonMapsCombatLogRouteEnemyFailures extends SearchInlineBase {
         // arrives later would show clusters for a selection that is no longer active
         let requestId = this._clusterRequestId = (this._clusterRequestId || 0) + 1;
 
-        $.ajax({type: 'GET', url: this.options.clustersUrl, data: data, dataType: 'json'})
+        ajaxRequest<{data?: EnemyFailureCluster[]}>({type: 'GET', url: this.options.clustersUrl, data: data, dataType: 'json'})
             .done((json) => {
                 if (requestId !== this._clusterRequestId) {
                     return;
