@@ -82,6 +82,13 @@ interface DungeonRepositoryInterface extends BaseRepositoryInterface
     public function getAllWithMappingVersions(): Collection;
 
     /**
+     * Every active dungeon with its mapping versions loaded, by id.
+     *
+     * @return Collection<int, Dungeon>
+     */
+    public function getActiveWithMappingVersions(): Collection;
+
+    /**
      * Every active dungeon of an active expansion, by id, with its expansion, floors and speedrun difficulties.
      *
      * @return Collection<int, Dungeon>
