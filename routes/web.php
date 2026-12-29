@@ -754,12 +754,12 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
         });
 
         Route::middleware('throttle:search-dungeonroute')->group(static function () {
-            Route::get('/routes', [AjaxDungeonRouteController::class, 'get']);
+            Route::get('/routes', [AjaxDungeonRouteController::class, 'get'])->name('ajax.dungeonroute.list');
 
-            Route::get('/search/{category}', [AjaxDungeonRouteController::class, 'htmlsearchcategory']);
+            Route::get('/search/{category}', [AjaxDungeonRouteController::class, 'htmlsearchcategory'])->name('ajax.dungeonroute.search.category');
 
-            Route::get('/dungeonroute/{dungeonRoute}/mapcontext', [AjaxDungeonRouteSearchController::class, 'getMapContext']);
-            Route::post('/dungeonroute/search/{gameVersion}/{dungeon}', [AjaxDungeonRouteSearchController::class, 'get']);
+            Route::get('/dungeonroute/{dungeonRoute}/mapcontext', [AjaxDungeonRouteSearchController::class, 'getMapContext'])->name('ajax.dungeonroute.mapcontext');
+            Route::post('/dungeonroute/search/{gameVersion}/{dungeon}', [AjaxDungeonRouteSearchController::class, 'get'])->name('ajax.dungeonroute.search');
         });
 
         Route::middleware(['auth', 'role:user|admin', 'throttle:delete-dungeonroutes'])->group(static function () {
@@ -774,7 +774,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
         // authenticated user (e.g. the seeded Internal Team account) must still be able to clear the
         // legal modal, which re-shows on every page until legal_agreed is set.
         Route::middleware('auth')->group(static function () {
-            Route::post('/profile/legal', [AjaxProfileController::class, 'legalAgree']);
+            Route::post('/profile/legal', [AjaxProfileController::class, 'legalAgree'])->name('ajax.profile.legal');
         });
         Route::middleware(['auth', 'role:user|admin'])->group(static function () {
             Route::post('/profile/adfree/{user:public_key}', [AjaxProfileController::class, 'addAdFreeGiveaway']);
@@ -816,16 +816,16 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
         // Must be an admin to perform these actions
         Route::middleware(['auth', 'role:admin'])->group(static function () {
             Route::prefix('admin')->group(static function () {
-                Route::get('/user', [AjaxUserController::class, 'get']);
+                Route::get('/user', [AjaxUserController::class, 'get'])->name('ajax.admin.user.list');
                 Route::post('/user/{user}/role', [AjaxUserController::class, 'updateRole'])->name('ajax.admin.user.role.update');
-                Route::get('/npc', [AjaxNpcController::class, 'get']);
+                Route::get('/npc', [AjaxNpcController::class, 'get'])->name('ajax.admin.npc.list');
                 Route::post('/thumbnail/{dungeonroute}/refresh', [AjaxDungeonRouteController::class, 'refreshThumbnail']);
 
-                Route::put('/spell/{spell}', [AjaxSpellController::class, 'update']);
+                Route::put('/spell/{spell}', [AjaxSpellController::class, 'update'])->name('ajax.admin.spell.update');
                 Route::put('/duplicate-spells', [AjaxDuplicateSpellController::class, 'update'])->name('ajax.admin.duplicatespells.update');
 
                 Route::prefix('mappingVersion/{mappingVersion}')->scopeBindings()->group(static function () {
-                    Route::patch('/', [AjaxMappingVersionController::class, 'store']);
+                    Route::patch('/', [AjaxMappingVersionController::class, 'store'])->name('ajax.admin.mappingversion.update');
                     Route::post('/enemy', [AjaxEnemyController::class, 'store']);
                     Route::put('/enemy/{enemy}', [AjaxEnemyController::class, 'store']);
                     Route::delete('/enemy/{enemy}', [AjaxEnemyController::class, 'delete']);
@@ -888,8 +888,8 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                         ->name('ajax.admin.combatlogroute.enemy_resolutions.delete');
                 });
             });
-            Route::put('/userreport/{userreport}/status', [AjaxUserReportController::class, 'status']);
-            Route::put('/user/{user}/patreon/benefits', [UserController::class, 'storePatreonBenefits']);
+            Route::put('/userreport/{userreport}/status', [AjaxUserReportController::class, 'status'])->name('ajax.userreport.status');
+            Route::put('/user/{user}/patreon/benefits', [UserController::class, 'storePatreonBenefits'])->name('ajax.user.patreon.benefits');
         });
 
         // May be performed without being logged in (sandbox functionality)
@@ -966,7 +966,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
 
                 Route::prefix('/live/{liveSession}')->group(static function () {
                     // A live session may run on any route its creator can view, so ending it depends on the session alone
-                    Route::delete('/', [AjaxLiveSessionController::class, 'delete'])->can('end', 'liveSession');
+                    Route::delete('/', [AjaxLiveSessionController::class, 'delete'])->can('end', 'liveSession')->name('ajax.dungeonroute.livesession.delete');
                     Route::get('/state', [AjaxLiveSessionController::class, 'state'])
                         ->scopeBindings()
                         ->middleware(['can:view,dungeonRoute', 'can:view,liveSession']);
