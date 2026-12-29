@@ -3,7 +3,7 @@ import path from 'node:path';
 import Handlebars from 'handlebars';
 import jQuery from 'jquery';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {CommonGroupComposition} from './composition.js';
+import {CommonGroupComposition} from './composition.ts';
 import type {PartyCharacter} from './characterpicker.ts';
 
 const UNSPECIFIED = 1;

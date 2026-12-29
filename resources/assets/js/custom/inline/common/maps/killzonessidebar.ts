@@ -11,34 +11,51 @@ import {compareKillZoneOrder} from '../../../models/killzoneorder.ts';
 import {MapObject} from '../../../models/mapobject.ts';
 import {StateManager} from '../../../statemanager.ts';
 import {InlineCode} from '../../inlinecode.ts';
-import {PullWorkBench} from './editsidebar/pullworkbench.js';
+import {PullWorkBench} from './editsidebar/pullworkbench.ts';
 import {movePullRows, placePullId, sortPullIds} from './killzonessidebar/pullroworder.ts';
+import type {Floor} from '../../../../types/mapping.d.ts';
+import type {SignalEvent} from '../../../signalable.ts';
+import type {DragStopEvent, DragStoppedEvent, Sortable, SortableEventNames} from '@shopify/draggable';
+import type PickrModule from '@simonwep/pickr';
 
-/**
- * @typedef {Object} CommonMapsKillZonesSidebarOptions
- * @property {string} stateCookie
- * @property {number} defaultState
- * @property {boolean} hideOnMove
- * @property {string} sidebarSelector
- * @property {string} sidebarToggleSelector
- * @property {string} sidebarScrollSelector
- * @property {string} anchor
- * @property {string} newKillZoneSelector
- * @property {string} killZonesContainerSelector
- * @property {string} killZonesPullsSettingsMapNumberStyleSelector
- * @property {string} killZonesPullsSettingsNumberStyleSelector
- * @property {string} killZonesPullsSettingsDeleteAllSelector
- * @property {string} killZonesPullsSettingsPullsSidebarFloorSwitchVisibilitySelector
- * @property {boolean} edit
- */
+export interface CommonMapsKillZonesSidebarOptions {
+    stateCookie: string;
+    defaultState: number;
+    hideOnMove: boolean;
+    sidebarSelector: string;
+    sidebarToggleSelector: string;
+    sidebarScrollSelector: string;
+    anchor: string;
+    newKillZoneSelector: string;
+    killZonesContainerSelector: string;
+    killZonesPullsSettingsMapNumberStyleSelector: string;
+    killZonesPullsSettingsNumberStyleSelector: string;
+    killZonesPullsSettingsDeleteAllSelector: string;
+    killZonesPullsSettingsPullsSidebarFloorSwitchVisibilitySelector: string;
+    edit: boolean;
+}
 
-/**
- * @property {CommonMapsKillZonesSidebarOptions} options
- */
 export class CommonMapsKillZonesSidebar extends InlineCode {
 
+    declare options: CommonMapsKillZonesSidebarOptions;
+    /** Set by activate() */
+    declare map: DungeonMap;
+    declare sidebar: Sidebar;
+    declare pullWorkBench: PullWorkBench;
+    declare _currentlyActiveColorPicker: PickrModule | null;
+    /** The pull the user just made, until its row is there */
+    declare _newPullKillZone: KillZone | null;
+    declare _draggable: Sortable<SortableEventNames | 'drag:stopped'> | null;
+    declare rowElements: RowElement[];
+    /** The order of the rows when the current drag began, null when no row is being dragged */
+    declare _dragStartOrder: number[] | null;
+    /** The pull indexes the rows were last put in order for */
+    declare _appliedPullIndexes: string | null;
+    /** Whether a pull changed since the texts of all rows were last updated */
+    declare _arePullTextsOutdated: boolean;
+    declare _schedulePullOrder: (() => void) & {cancel(): void};
 
-    constructor(id, bladePath, options) {
+    constructor(id: string, bladePath: string, options: CommonMapsKillZonesSidebarOptions) {
         super(id, bladePath, options);
 
         this.sidebar = new Sidebar(options);
@@ -48,14 +65,10 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         this._newPullKillZone = null;
         this._draggable = null;
 
-        /** @type RowElement[] */
         this.rowElements = [];
 
-        /** @type {number[]|null} The order of the rows when the current drag began, null when no row is being dragged */
         this._dragStartOrder = null;
-        /** @type {string|null} The pull indexes the rows were last put in order for */
         this._appliedPullIndexes = null;
-        /** @type {boolean} Whether a pull changed since the texts of all rows were last updated */
         this._arePullTextsOutdated = false;
         // Another user's reorder arrives as one message per pull, and the order is only right after the last one
         this._schedulePullOrder = _.debounce(this._applyPullOrder.bind(this), 100);
@@ -66,17 +79,15 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
      * @private
      */
     _newPullClicked() {
-        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
         killZoneMapObjectGroup.createNewPull();
     }
 
     /**
      *
-     * @param killZone
-     * @returns {RowElementKillZone|null}
      * @private
      */
-    _getRowElementKillZone(killZone) {
+    _getRowElementKillZone(killZone: KillZone): RowElementKillZone | null {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
         console.assert(killZone instanceof KillZone, 'killZone is not a KillZone', this);
 
@@ -95,11 +106,9 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      * Triggered whenever the user has selected a killzone
-     * @param {KillZone} killZone
-     * @param {Boolean} selected
      * @private
      */
-    _selectKillZone(killZone, selected) {
+    _selectKillZone(killZone: KillZone, selected: boolean) {
         for (let index in this.rowElements) {
             let rowElement = this.rowElements[index];
             if (rowElement instanceof RowElementKillZone) {
@@ -111,10 +120,9 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      * Adds a killzone to the sidebar.
-     * @param {KillZone} killZone
      * @private
      */
-    _addKillZone(killZone) {
+    _addKillZone(killZone: KillZone) {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         if (killZone.id <= 0) {
@@ -127,8 +135,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             this._addFloorSwitch(killZone, getState().getMapContext().getDefaultFloor(), true);
         }
 
-        /** @type KillZoneMapObjectGroup */
-        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
 
         let previousKillZoneRowElementVisual = null;
         let previousKillZone = killZoneMapObjectGroup.findKillZoneByIndex(killZone.index - 1);
@@ -158,7 +165,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
                 if (killZoneFloorIds.length > 0 && previousKillZoneFloorIds.length > 0) {
                     let floorDifference = _.difference(killZoneFloorIds, previousKillZoneFloorIds);
                     if (floorDifference.length > 0) {
-                        this._addFloorSwitch(killZone, getState().getMapContext().getFloorById(floorDifference[0]));
+                        this._addFloorSwitch(killZone, getState().getMapContext().getFloorById(floorDifference[0]) as Floor);
                     }
                 }
             }
@@ -178,12 +185,9 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      *
-     * @param {KillZone} killZone
-     * @param {Object} targetFloor
-     * @param {Boolean} start
      * @private
      */
-    _addFloorSwitch(killZone, targetFloor, start = false) {
+    _addFloorSwitch(killZone: KillZone, targetFloor: Floor, start: boolean = false) {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         let $killZoneElement = $(`#map_killzonessidebar_killzone_${killZone.id}`);
@@ -207,7 +211,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
     _rebuildFloorSwitches() {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
-        let toRemove = [];
+        let toRemove: number[] = [];
 
         for (let i = 0; i < this.rowElements.length; i++) {
             if (this.rowElements[i] instanceof RowElementFloorSwitch) {
@@ -229,14 +233,12 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         // Re-add them only if we should
         if (state.getPullsSidebarFloorSwitchVisibility()) {
             let mapContext = state.getMapContext();
-            let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
-            /** @type KillZone */
-            let previousKillZone = null;
-            let previousKillZoneFloorIds = [];
-            let killZoneFloorIds = [];
+            let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
+            let previousKillZone: KillZone | null = null;
+            let previousKillZoneFloorIds: number[] = [];
+            let killZoneFloorIds: number[] = [];
 
-            /** @type KillZone[] */
-            let sortedObjects = _.values(killZoneMapObjectGroup.objects).sort(compareKillZoneOrder);
+            let sortedObjects: KillZone[] = _.values(killZoneMapObjectGroup.objects).sort(compareKillZoneOrder);
             for (let i = 0; i < sortedObjects.length; i++) {
                 let killZone = sortedObjects[i];
 
@@ -253,7 +255,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
                     if (killZoneFloorIds.length > 0 && previousKillZoneFloorIds.length > 0) {
                         let floorDifference = _.difference(killZoneFloorIds, previousKillZoneFloorIds);
                         if (floorDifference.length > 0) {
-                            this._addFloorSwitch(killZone, mapContext.getFloorById(floorDifference[0]));
+                            this._addFloorSwitch(killZone, mapContext.getFloorById(floorDifference[0]) as Floor);
                         }
                     }
                 }
@@ -266,24 +268,22 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      * The row of each pull, in the order they are shown in.
-     * @returns {Map<number, HTMLElement>}
      * @private
      */
-    _getPullRows() {
+    _getPullRows(): Map<number, HTMLElement> {
         // While a row is dragged its original stays behind, hidden, and a mirror of it follows the mouse
-        let rows = /** @type {JQuery<HTMLElement>} */ ($(this.options.killZonesContainerSelector)
-            .children('.map_killzonessidebar_killzone:not(.draggable--original, .draggable-mirror)'));
+        let rows = $(this.options.killZonesContainerSelector)
+            .children('.map_killzonessidebar_killzone:not(.draggable--original, .draggable-mirror)') as JQuery<HTMLElement>;
 
         return new Map(rows.toArray().map((row) => [Number(row.dataset.id), row]));
     }
 
     /**
-     * @returns {Map<number, number>} The index of each saved pull, by id
+     * @returns The index of each saved pull, by id
      * @private
      */
-    _getPullIndexes() {
-        /** @type {KillZone[]} */
-        let killZones = _.values(this.map.mapObjectGroupManager.getKillZoneMapObjectGroup().objects);
+    _getPullIndexes(): Map<number, number> {
+        let killZones: KillZone[] = _.values(this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!.objects);
 
         return new Map(killZones.filter((killZone) => killZone.id > 0).map((killZone) => [killZone.id, killZone.getIndex()]));
     }
@@ -319,11 +319,10 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      * Should be called whenever something's changed in the killzone that warrants a UI update
-     * @param {KillZone} killZone
-     * @param {Boolean} cascadeRefresh True to cascade refreshes to all subsequent killzones, false to just update their pull texts instead
+     * @param cascadeRefresh True to cascade refreshes to all subsequent killzones, false to just update their pull texts instead
      * @private
      */
-    _refreshKillZone(killZone, cascadeRefresh = false) {
+    _refreshKillZone(killZone: KillZone, cascadeRefresh: boolean = false) {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
         let self = this;
 
@@ -338,11 +337,11 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         rowElement.refresh();
 
         if (cascadeRefresh) {
-            let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
-            $.each(/** @type {Object<string, KillZone>} */ (killZoneMapObjectGroup.objects), function (index, futureKillZone) {
+            let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
+            $.each(killZoneMapObjectGroup.objects, function (index, futureKillZone) {
                 // Do not update pull texts for killzones that do not have
                 if (futureKillZone.id > 0 && futureKillZone.getIndex() >= killZone.index) {
-                    self._getRowElementKillZone(futureKillZone).refresh();
+                    self._getRowElementKillZone(futureKillZone)!.refresh();
                 }
             });
         }
@@ -351,16 +350,13 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         this._updatePullTexts(killZone.getIndex());
     }
 
-    /**
-     * @param {Number} minIndex
-     */
-    _updatePullTexts(minIndex = 0) {
+    _updatePullTexts(minIndex: number = 0) {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         let self = this;
 
-        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
-        $.each(/** @type {Object<string, KillZone>} */ (killZoneMapObjectGroup.objects), function (index, killZone) {
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
+        $.each(killZoneMapObjectGroup.objects, function (index, killZone) {
             // Do not update pull texts for killzones that do not have
             if (killZone.id > 0 && killZone.getIndex() >= minIndex) {
                 self._updatePullText(killZone);
@@ -374,10 +370,9 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      * Rebuilds the upper text of a killzone (${index}: ${x} enemies (${enemyForces})
-     * @param {KillZone} killZone
      * @private
      */
-    _updatePullText(killZone) {
+    _updatePullText(killZone: KillZone) {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         let rowElementKillZone = this._getRowElementKillZone(killZone);
@@ -390,10 +385,9 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      * Removes a killzone from the sidebar.
-     * @param killZone
      * @private
      */
-    _removeKillZone(killZone) {
+    _removeKillZone(killZone: KillZone) {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         let rowElementKillZone = this._getRowElementKillZone(killZone);
@@ -414,10 +408,9 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      *
-     * @param killZone
      * @private
      */
-    _onKillZoneSaved(killZone) {
+    _onKillZoneSaved(killZone: KillZone) {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         // On save, add the row first time 'round
@@ -429,7 +422,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             this._schedulePullOrder();
 
             // Listen to changes in the killzone
-            killZone.register([KillZone.SIGNALS.KILLZONE_ENEMYADDED, KillZone.SIGNALS.KILLZONE_ENEMYREMOVED, KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, KillZone.SIGNALS.KILLZONE_SPELLSCHANGED, MapObject.SIGNALS.OBJECT_CHANGED], this, function (killZoneChangedEvent) {
+            killZone.register([KillZone.SIGNALS.KILLZONE_ENEMYADDED, KillZone.SIGNALS.KILLZONE_ENEMYREMOVED, KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, KillZone.SIGNALS.KILLZONE_SPELLSCHANGED, MapObject.SIGNALS.OBJECT_CHANGED], this, function (killZoneChangedEvent: SignalEvent) {
                 // Ignore killzones that haven't saved yet
                 if (killZoneChangedEvent.context.id <= 0) {
                     return;
@@ -447,11 +440,10 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      *
-     * @param {KillZone} killZone
-     * @param {string} signalName The signal of the pull that announced the change
+     * @param signalName The signal of the pull that announced the change
      * @private
      */
-    _onKillZoneStateChanged(killZone, signalName) {
+    _onKillZoneStateChanged(killZone: KillZone, signalName: string) {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         // Do not change the sidebar as we're refreshing the map; that's pointless (lots of adds/removes going on)
@@ -476,7 +468,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
      * @private
      */
     _onNewKillZoneClicked() {
-        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
         let killZone = killZoneMapObjectGroup.createNewPull();
         if (killZone === null) {
             return;
@@ -492,10 +484,9 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
     }
 
     /**
-     * @param {import('@shopify/draggable').DragStopEvent} dragStopEvent
      * @private
      */
-    _dragStop(dragStopEvent) {
+    _dragStop(dragStopEvent: DragStopEvent) {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         // Another user deleted the pull while it was dragged: without the cancel, Draggable puts its row back
@@ -507,10 +498,9 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      * The row is in its new place, and the only one of its pull again.
-     * @param {import('@shopify/draggable').DragStoppedEvent} dragStoppedEvent
      * @private
      */
-    _dragStopped(dragStoppedEvent) {
+    _dragStopped(dragStoppedEvent: DragStoppedEvent) {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         let startOrder = this._dragStartOrder ?? [];
@@ -528,18 +518,17 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             return;
         }
 
-        /** @type KillZoneMapObjectGroup */
-        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
 
         // Not simply the order of the rows: that misses what another user reordered during the drag
         placePullId(sortPullIds(shownIds, indexes), pullId, shownIds)
-            .forEach((id, position) => killZoneMapObjectGroup.findMapObjectById(id).setIndex(position + 1));
+            .forEach((id, position) => killZoneMapObjectGroup.findMapObjectById(id)!.setIndex(position + 1));
 
         // After all indices are set, otherwise cumulative enemy forces will not be correct
         this._applyPullOrder();
 
         // If the gradient should be retained, do it
-        if (/** @type {MapContextDungeonRoute} */ (getState().getMapContext()).getPullGradientApplyAlways()) {
+        if ((getState().getMapContext() as MapContextDungeonRoute).getPullGradientApplyAlways()) {
             killZoneMapObjectGroup.applyPullGradient();
         }
 
@@ -556,8 +545,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         let self = this;
 
         showConfirmYesCancel(lang.get('js.killzone_sidebar_delete_all_pulls_confirm_label'), function () {
-            /** @type KillZoneMapObjectGroup */
-            let killZoneMapObjectGroup = self.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+            let killZoneMapObjectGroup = self.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
 
             killZoneMapObjectGroup.deleteAll(() => self._rebuildFloorSwitches());
         }, null, {
@@ -567,19 +555,11 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
         });
     }
 
-    /**
-     *
-     * @returns {import('@simonwep/pickr').default|null}
-     */
-    getCurrentlyActiveColorPicker() {
+    getCurrentlyActiveColorPicker(): PickrModule | null {
         return this._currentlyActiveColorPicker;
     }
 
-    /**
-     *
-     * @param {import('@simonwep/pickr').default|null} colorpicker
-     */
-    setCurrentlyActiveColorPicker(colorpicker) {
+    setCurrentlyActiveColorPicker(colorpicker: PickrModule | null) {
         this._currentlyActiveColorPicker = colorpicker;
     }
 
@@ -629,26 +609,26 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             self._rebuildFloorSwitches();
         });
 
-        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent) {
+        this.map.register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent: SignalEvent) {
             // Update the UI based on the new map states
             let previousMapState = mapStateChangedEvent.data.previousMapState;
             if (previousMapState instanceof EnemySelection) {
-                self._selectKillZone(/** @type {KillZone} */ (previousMapState.getMapObject()), false);
+                self._selectKillZone(previousMapState.getMapObject() as KillZone, false);
             }
 
             let newMapState = mapStateChangedEvent.data.newMapState;
             if (newMapState instanceof EnemySelection) {
-                self._selectKillZone(/** @type {KillZone} */ (newMapState.getMapObject()), true);
+                self._selectKillZone(newMapState.getMapObject() as KillZone, true);
             }
         });
 
-        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
         // User interface action created a new killzone
-        killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.KILLZONE_NEW, this, function (killZoneCreatedEvent) {
+        killZoneMapObjectGroup.register(KillZoneMapObjectGroup.SIGNALS.KILLZONE_NEW, this, function (killZoneCreatedEvent: SignalEvent) {
             // We do not know the ID before this so we cannot scroll to the new killzone instantly
             self._newPullKillZone = killZoneCreatedEvent.data.newKillZone;
         });
-        killZoneMapObjectGroup.register([MapObjectGroup.SIGNALS.OBJECT_ADD, MapObjectGroup.SIGNALS.SAVE_SUCCESS], this, function (killZoneSaveSuccessEvent) {
+        killZoneMapObjectGroup.register([MapObjectGroup.SIGNALS.OBJECT_ADD, MapObjectGroup.SIGNALS.SAVE_SUCCESS], this, function (killZoneSaveSuccessEvent: SignalEvent) {
             // Ignore killzones that haven't saved yet
             if (killZoneSaveSuccessEvent.data.object.id <= 0) {
                 return;
@@ -657,7 +637,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             self._onKillZoneSaved(killZoneSaveSuccessEvent.data.object);
         });
         // If the killzone was deleted, get rid of our display too
-        killZoneMapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_DELETED, this, function (killZoneDeletedEvent) {
+        killZoneMapObjectGroup.register(MapObjectGroup.SIGNALS.OBJECT_DELETED, this, function (killZoneDeletedEvent: SignalEvent) {
             let killZone = killZoneDeletedEvent.data.object;
             // Add the killzone to our list
             self._removeKillZone(killZone);
@@ -674,7 +654,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
         killZoneMapObjectGroup.register([
             KillZoneMapObjectGroup.SIGNALS.KILLZONE_OBSOLETEENEMYCHANGED
-        ], this, function (overpulledEnemyChangedEvent) {
+        ], this, function (overpulledEnemyChangedEvent: SignalEvent) {
             self._refreshKillZone(overpulledEnemyChangedEvent.data.killzone);
         });
 
@@ -709,10 +689,10 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
         if (this.map.options.edit) {
             // Draggable emits drag:stopped, but its typings leave it out of the event names a Sortable listens to
-            this._draggable = /** @type {import('@shopify/draggable').Sortable<import('@shopify/draggable').SortableEventNames|'drag:stopped'>} */ (new Draggable.Sortable(document.querySelectorAll('#killzones_container'), {
+            this._draggable = new Draggable.Sortable(document.querySelectorAll('#killzones_container'), {
                 draggable: '.map_killzonessidebar_killzone',
                 distance: 5
-            }));
+            }) as Sortable<SortableEventNames | 'drag:stopped'>;
             this._draggable.on('drag:start', self._dragStart.bind(self));
             this._draggable.on('drag:stop', self._dragStop.bind(self));
             this._draggable.on('drag:stopped', self._dragStopped.bind(self));
@@ -724,7 +704,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             // }
         }
 
-        if (this.options.defaultState > 1 && $('#map').width() > this.options.defaultState) {
+        if (this.options.defaultState > 1 && $('#map').width()! > this.options.defaultState) {
             this.sidebar.showSidebar();
         }
 
@@ -733,11 +713,9 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      * Whether a keyboard event should be left alone because the user is typing, has a dialog open or is using a shortcut.
-     * @param {KeyboardEvent|JQuery.KeyDownEvent} keyEvent
-     * @returns {boolean}
      * @private
      */
-    _shouldIgnoreKeyEvent(keyEvent) {
+    _shouldIgnoreKeyEvent(keyEvent: KeyboardEvent | JQuery.KeyDownEvent): boolean {
         if (keyEvent.ctrlKey || keyEvent.metaKey || keyEvent.altKey) {
             return true;
         }
@@ -751,10 +729,9 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      * Cycles through the pulls with A/D or [/].
-     * @param {KeyboardEvent|JQuery.KeyDownEvent} keyEvent
      * @private
      */
-    _onDocumentKeyDown(keyEvent) {
+    _onDocumentKeyDown(keyEvent: KeyboardEvent | JQuery.KeyDownEvent) {
         console.assert(this instanceof CommonMapsKillZonesSidebar, 'this is not a CommonMapsKillZonesSidebar', this);
 
         if (typeof keyEvent.key !== 'string') {
@@ -778,14 +755,12 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      * Finds the pull next to the given one, ordered by pull index.
-     * @param {KillZone|null} currentKillZone The currently selected pull, if any.
-     * @param {Number} direction 1 for the next pull, -1 for the previous pull.
-     * @returns {KillZone|null}
+     * @param currentKillZone The currently selected pull, if any.
+     * @param direction 1 for the next pull, -1 for the previous pull.
      * @private
      */
-    _getAdjacentKillZone(currentKillZone, direction) {
-        /** @type {KillZone[]} */
-        let killZones = _.values(this.map.mapObjectGroupManager.getKillZoneMapObjectGroup().objects).sort(compareKillZoneOrder);
+    _getAdjacentKillZone(currentKillZone: KillZone | null, direction: number): KillZone | null {
+        let killZones: KillZone[] = _.values(this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!.objects).sort(compareKillZoneOrder);
 
         if (currentKillZone === null) {
             return (direction > 0 ? _.first(killZones) : _.last(killZones)) ?? null;
@@ -793,9 +768,9 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
         let result = null;
         if (direction > 0) {
-            result = _.find(killZones, (killZone) => compareKillZoneOrder(killZone, currentKillZone) > 0);
+            result = _.find(killZones, (killZone: KillZone) => compareKillZoneOrder(killZone, currentKillZone) > 0);
         } else {
-            result = _.findLast(killZones, (killZone) => compareKillZoneOrder(killZone, currentKillZone) < 0);
+            result = _.findLast(killZones, (killZone: KillZone) => compareKillZoneOrder(killZone, currentKillZone) < 0);
         }
 
         return result ?? null;
@@ -803,10 +778,10 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
     /**
      * Selects the pull next to the selected one, focuses the map on it and scrolls it into view in the sidebar.
-     * @param {Number} direction 1 for the next pull, -1 for the previous pull.
+     * @param direction 1 for the next pull, -1 for the previous pull.
      * @private
      */
-    _selectAdjacentKillZone(direction) {
+    _selectAdjacentKillZone(direction: number) {
         let mapState = this.map.getMapState();
 
         let currentKillZone = null;
@@ -851,7 +826,7 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
 
         this.map.unregister(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this);
         // this.map.unregister(DungeonMap.SIGNALS.MAP_BEFOREREFRESH, this);
-        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+        let killZoneMapObjectGroup = this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
         killZoneMapObjectGroup.unregister([MapObjectGroup.SIGNALS.OBJECT_ADD, MapObjectGroup.SIGNALS.OBJECT_DELETED, KillZoneMapObjectGroup.SIGNALS.KILLZONE_NEW, KillZoneMapObjectGroup.SIGNALS.KILLZONE_OVERPULLEDENEMYADDED, KillZoneMapObjectGroup.SIGNALS.KILLZONE_OVERPULLEDENEMYREMOVED], this);
 
         getState().unregister(StateManager.SIGNALS.KILLZONESNUMBERSTYLE_CHANGED, this);

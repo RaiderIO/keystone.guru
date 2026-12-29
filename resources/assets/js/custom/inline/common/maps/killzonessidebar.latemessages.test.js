@@ -10,7 +10,7 @@ import {KillZone} from '../../../models/killzone.ts';
 import {MapObject} from '../../../models/mapobject.ts';
 import {Signalable} from '../../../signalable.ts';
 import {StateManager} from '../../../statemanager.ts';
-import {CommonMapsKillZonesSidebar} from './killzonessidebar.js';
+import {CommonMapsKillZonesSidebar} from './killzonessidebar.ts';
 
 const jQuery = require('jquery');
 const lodash = require('lodash');

@@ -8,8 +8,6 @@ import {findBladeInlinePaths, INLINE_INCLUDE, readSources, REGISTRY_FILE} from '
  */
 export const UNTYPED_INLINE_PATHS = [
     'common/general/menuitemsanchor',
-    'common/group/composition',
-    'common/maps/killzonessidebar',
 ];
 
 /** Read by inlinemanager.ts for every class, so no class has to read them itself. */

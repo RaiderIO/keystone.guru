@@ -1,6 +1,6 @@
 // A real jQuery over a jsdom body stands in for the settings modal and the map header.
-import {CommonGroupComposition} from '../../group/composition.js';
-import {SettingsTabRoute} from './settingstabroute.js';
+import {CommonGroupComposition} from '../../group/composition.ts';
+import {SettingsTabRoute} from './settingstabroute.ts';
 
 const {buildInlineOptions} = require('#test/fixtures/createRouteForm');
 

@@ -5,7 +5,8 @@ import {Enemy} from '../../../models/enemy.ts';
 import {RouteOverlayManager} from '../../../routeoverlay/routeoverlaymanager.ts';
 import {getEnemyMapObjectGroup, getHandlebarsDefaultVariables} from '../../../util.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
-import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.js';
+import {PickerDungeonRoute} from '../dungeonroute/pickerdungeonroute.ts';
+import type {PickerDungeonRouteRow} from '../dungeonroute/pickerdungeonroute.ts';
 import {CommonMapsDungeonRouteCompare} from './dungeonroutecompare.ts';
 import type {DungeonRouteProperties} from '../../../mapcontext/mapcontextdungeonroute.ts';
 import type {SearchHandlerDungeonRouteSearchOptions} from '../search/searchhandlerdungeonroutesearch.ts';
@@ -271,7 +272,7 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
         let self = this;
 
         super._search({
-            success: function (response: Record<string, any>[], textStatus: string, xhr: JQuery.jqXHR) {
+            success: function (response: PickerDungeonRouteRow[], textStatus: string, xhr: JQuery.jqXHR) {
                 self._renderSearchResults(xhr.status === 200 ? response : null);
             },
         }, {}, ['dungeonId']);
@@ -284,7 +285,7 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
      * @param rows The found routes, shaped as /ajax/routes rows; null when none were found.
      * @private
      */
-    _renderSearchResults(rows: Record<string, any>[] | null) {
+    _renderSearchResults(rows: PickerDungeonRouteRow[] | null) {
         let self = this;
         let $searchResultsContainer = $(this.options.sidebarSearchResultSelector);
         let template = Handlebars.templates['map_sidebar_dungeon_route_search_results'];
@@ -348,7 +349,7 @@ export class CommonMapsDungeonRouteSearchSidebar extends SearchInlineBase {
      * @returns The variables of the row's input in the dungeonroute_picker_row template
      * @private
      */
-    _getRowInputTemplateData(row: Record<string, any>): object {
+    _getRowInputTemplateData(row: PickerDungeonRouteRow): object {
         if (this.routeCompare === null) {
             return {is_radio: true, input_name: 'dungeonroute_search_route'};
         }

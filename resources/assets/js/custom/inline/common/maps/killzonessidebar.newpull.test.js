@@ -1,6 +1,6 @@
 // The map and the pull group are stubs; the pull selection is the real map state.
-import {CommonMapsKillZonesSidebar} from './killzonessidebar.js';
-import {RowElementKillZone} from './killzonessidebar/rowelementkillzone.js';
+import {CommonMapsKillZonesSidebar} from './killzonessidebar.ts';
+import {RowElementKillZone} from './killzonessidebar/rowelementkillzone.ts';
 import {KillZone} from '../../../models/killzone.ts';
 import {Signalable} from '../../../signalable.ts';
 import {EditKillZoneEnemySelection} from '../../../mapstate/enemyselection/editkillzoneenemyselection.js';

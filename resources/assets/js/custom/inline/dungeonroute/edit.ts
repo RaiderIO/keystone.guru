@@ -1,4 +1,4 @@
-import {SettingsTabRoute, type SettingsTabRouteOptions} from '../common/maps/editsidebar/settingstabroute.js';
+import {SettingsTabRoute, type SettingsTabRouteOptions} from '../common/maps/editsidebar/settingstabroute.ts';
 import {InlineCode} from '../inlinecode.ts';
 
 export type DungeonRouteEditOptions = SettingsTabRouteOptions;

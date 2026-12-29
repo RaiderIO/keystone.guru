@@ -11,7 +11,7 @@ import {AddKillZoneMapState} from '../../../../mapstate/addkillzonemapstate.ts';
 import {KillZone} from '../../../../models/killzone.ts';
 import {Signalable} from '../../../../signalable.ts';
 import {StateManager} from '../../../../statemanager.ts';
-import {PullWorkBench} from './pullworkbench.js';
+import {PullWorkBench} from './pullworkbench.ts';
 
 const jQuery = require('jquery');
 const lodash = require('lodash');

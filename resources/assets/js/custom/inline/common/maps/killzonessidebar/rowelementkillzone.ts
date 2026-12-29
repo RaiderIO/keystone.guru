@@ -8,29 +8,39 @@ import {ViewKillZoneEnemySelection} from '../../../../mapstate/enemyselection/vi
 import {KillZone} from '../../../../models/killzone.ts';
 import {LiveSessionEnemy} from '../../../../models/livesessionenemy.ts';
 import {getFormattedPercentage, getHandlebarsDefaultVariables, isElementFullyVisible} from '../../../../util.ts';
-import {CommonMapsKillZonesSidebar} from '../killzonessidebar.js';
+import {CommonMapsKillZonesSidebar} from '../killzonessidebar.ts';
 import {RowElement} from './rowelement.ts';
+import type {Enemy} from '../../../../models/enemy.ts';
+import type {LiveSessionKillZone} from '../../../../models/livesessionkillzone.ts';
+import type PickrModule from '@simonwep/pickr';
+
+/** The enemies of one NPC in a pull, as one line of its enemy list. */
+interface PullNpc {
+    name: string;
+    awakened: boolean;
+    inspiring: boolean;
+    /** The first of the enemies */
+    enemy: Enemy;
+    count: number;
+    enemy_forces: number;
+}
 
 export class RowElementKillZone extends RowElement {
 
-    /**
-     *
-     * @param {CommonMapsKillZonesSidebar} killZonesSidebar
-     * @param {KillZone} killZone
-     */
-    constructor(killZonesSidebar, killZone) {
+    declare initialized: boolean;
+    declare selected: boolean;
+    declare killZone: KillZone;
+    declare colorPicker: PickrModule | null;
+
+    constructor(killZonesSidebar: CommonMapsKillZonesSidebar, killZone: KillZone) {
         super(killZonesSidebar, killZonesSidebar.options.edit ? 'map_killzonessidebar_killzone_row_edit_template' : 'map_killzonessidebar_killzone_row_view_template');
 
         console.assert(killZonesSidebar instanceof CommonMapsKillZonesSidebar, 'killZonesSidebar is not a CommonMapsKillZonesSidebar', this);
         console.assert(killZone instanceof KillZone, 'killZone is not a KillZone', this);
 
-        /** @type Boolean */
         this.initialized = false;
-        /** @type Boolean */
         this.selected = false;
-        /** @type KillZone */
         this.killZone = killZone;
-        /** @type {import('@simonwep/pickr').default|null} */
         this.colorPicker = null;
 
         this.killZone.register(KillZone.SIGNALS.KILLZONE_CHANGED, this, this.updateText.bind(this));
@@ -39,7 +49,7 @@ export class RowElementKillZone extends RowElement {
     /**
      * @inheritDoc
      */
-    _getTemplateData() {
+    _getTemplateData(): Record<string, any> {
         console.assert(this instanceof RowElementKillZone, 'this is not a RowElementKillZone', this);
 
         return {
@@ -56,10 +66,9 @@ export class RowElementKillZone extends RowElement {
 
     /**
      * Selects a killzone based on a killzone, instead of a button click.
-     * @param killZone
      * @private
      */
-    _selectKillZoneByMapObject(killZone) {
+    _selectKillZoneByMapObject(killZone: KillZone) {
         console.assert(this instanceof RowElementKillZone, 'this is not a RowElementKillZone', this);
 
         this._killZoneRowClicked.call($(`#map_killzonessidebar_killzone_${this.killZone.id}.selectable`));
@@ -69,7 +78,7 @@ export class RowElementKillZone extends RowElement {
      * Called when someone clicked on a killzone row and wants to switch selections accordingly
      * @private
      */
-    _killZoneRowClicked(clickEvent) {
+    _killZoneRowClicked(this: HTMLElement | JQuery, clickEvent?: JQuery.TriggeredEvent) {
         // this is the element that was clicked, NOT this class
 
         // If there was an event, prevent clicking the 'expand' button also selecting the kill zone
@@ -99,7 +108,7 @@ export class RowElementKillZone extends RowElement {
         // Find the killzone and if found, switch our map to a selection for that killzone
         let newMapState = null;
         if (selectedKillZoneId > 0) {
-            let killZoneMapObjectGroup = map.mapObjectGroupManager.getKillZoneMapObjectGroup();
+            let killZoneMapObjectGroup = map.mapObjectGroupManager.getKillZoneMapObjectGroup()!;
 
             let killZone = killZoneMapObjectGroup.findMapObjectById(selectedKillZoneId);
             if (killZone !== null) {
@@ -155,18 +164,18 @@ export class RowElementKillZone extends RowElement {
         $(`.map_killzonessidebar_killzone[data-id="${this.killZone.id}"]`).toggleClass('chained', this.killZone.getChainedPreviousKillZone() !== null);
 
         // Show boss icon or not
-        let bossNames = [];
+        let bossNames: string[] = [];
         let hasAwakened = false, hasInspiring = false, hasShrouded = false,
             hasShroudedZulGamux = false;
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
         for (let i = 0; i < this.killZone.enemies.length; i++) {
             let enemyId = this.killZone.enemies[i];
             for (let enemyKey in enemyMapObjectGroup.objects) {
                 let enemy = enemyMapObjectGroup.objects[enemyKey];
                 if (enemy.id === enemyId) {
                     if (enemy.isBossNpc()) {
-                        bossNames.push(lang.get(enemy.npc.name));
+                        bossNames.push(lang.get(enemy.npc!.name));
                     } else if (!hasAwakened && enemy.isAwakenedNpc()) {
                         hasAwakened = true;
                     } else if (!hasInspiring && enemy.isInspiring()) {
@@ -215,13 +224,13 @@ export class RowElementKillZone extends RowElement {
         let isLiveSession = getState().getMapContext() instanceof MapContextLiveSession;
 
         // Fill the enemy list
-        let npcs = [];
-        let obsoleteNpcs = [];
-        let overpulledNpcs = [];
+        let npcs: PullNpc[] = [];
+        let obsoleteNpcs: PullNpc[] = [];
+        let overpulledNpcs: PullNpc[] = [];
 
-        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup();
+        let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
 
-        let addEnemyToNpcList = (function (enemyId) {
+        let addEnemyToNpcList = (function (enemyId: number) {
             let enemy = enemyMapObjectGroup.findMapObjectById(enemyId);
 
             // If enemy found and said enemy has an npc
@@ -255,7 +264,7 @@ export class RowElementKillZone extends RowElement {
 
         // Add both overpulled enemies and regular enemies to their respective lists
         if(isLiveSession) {
-            let overpulledEnemies = /** @type {LiveSessionKillZone} */ (this.killZone).getOverpulledEnemies();
+            let overpulledEnemies = (this.killZone as LiveSessionKillZone).getOverpulledEnemies();
             for (let i = 0; i < overpulledEnemies.length; i++) {
                 addEnemyToNpcList(overpulledEnemies[i]);
             }
@@ -268,7 +277,7 @@ export class RowElementKillZone extends RowElement {
         let $enemyList = $(`#map_killzonessidebar_killzone_${this.killZone.id}_enemy_list`);
         $enemyList.children().remove();
 
-        let addNpcToUI = (function (index, npc) {
+        let addNpcToUI = (function (this: RowElementKillZone, index: string, npc: PullNpc) {
             let template = Handlebars.templates['map_killzonessidebar_killzone_row_enemy_template'];
 
             let data = $.extend({}, getHandlebarsDefaultVariables(), {
@@ -283,8 +292,8 @@ export class RowElementKillZone extends RowElement {
                 // Single source of truth for the state icon & color: see LiveSessionEnemy.getStateOverlay()
                 'state_overlay': npc.enemy.getStateOverlay(),
                 'boss': npc.enemy.isBossNpc(),
-                'dangerous': npc.enemy.npc.dangerous === 1,
-                'enemy_portrait_url': `${this.map.options.assetsBaseUrl}/${npc.enemy.npc.enemy_portrait_url}`,
+                'dangerous': npc.enemy.npc!.dangerous === 1,
+                'enemy_portrait_url': `${this.map.options.assetsBaseUrl}/${npc.enemy.npc!.enemy_portrait_url}`,
             });
 
             let $enemy = $(template(data));
@@ -341,13 +350,13 @@ export class RowElementKillZone extends RowElement {
     /**
      * @inheritDoc
      **/
-    render($targetContainer, $after = null) {
+    render($targetContainer: JQuery, $after: JQuery | null = null) {
         super.render($targetContainer, $after);
         console.assert(this instanceof RowElementKillZone, 'this is not a RowElementKillZone', this);
 
         let self = this;
 
-        this.$visual.find('.map_killzonessidebar_killzone_chained').refreshTooltips();
+        this.$visual!.find('.map_killzonessidebar_killzone_chained').refreshTooltips();
 
         // Make it interactive
         $(`#map_killzonessidebar_killzone_${self.killZone.id}.selectable`).unbind('click').bind('click', this._killZoneRowClicked);
@@ -362,10 +371,8 @@ export class RowElementKillZone extends RowElement {
 
     /**
      * Selects the killzone in the sidebar
-     *
-     * @param {Boolean} selected
      */
-    select(selected) {
+    select(selected: boolean) {
         console.assert(this instanceof RowElementKillZone, 'this is not a RowElementKillZone', this);
 
         // Deselect if we were selected and shouldn't be
@@ -400,19 +407,17 @@ export class RowElementKillZone extends RowElement {
 
     /**
      * Gets the kill zone for this enemy.
-     * @returns {KillZone|null}
      */
-    getKillZone() {
+    getKillZone(): KillZone {
         console.assert(this instanceof RowElementKillZone, 'this is not a RowElementKillZone', this);
 
         return this.killZone;
     }
 
     /**
-     *
-     * @param callback
+     * @param callback Called once the row has faded out
      */
-    remove(callback) {
+    remove(callback?: () => void) {
         super.remove();
 
         let self = this;

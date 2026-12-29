@@ -1,4 +1,4 @@
-import {PickerDungeonRoute} from './pickerdungeonroute.js';
+import {PickerDungeonRoute} from './pickerdungeonroute.ts';
 
 const Lang = require('lang.js');
 

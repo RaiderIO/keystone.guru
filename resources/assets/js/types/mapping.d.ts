@@ -75,7 +75,7 @@ export interface Npc {
     classification_id: number;
     npc_type_id: number;
     aggressiveness: string;
-    dangerous: boolean;
+    dangerous: number;
     class: {key: string} | null;
     type: {type: string};
     runs_away_in_fear: number;
