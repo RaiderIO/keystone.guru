@@ -20,6 +20,7 @@ use App\Service\PathFinding\PathFindingServiceInterface;
 use App\Service\WalkGraph\PackReachabilityServiceInterface;
 use App\Service\WalkGraph\WalkGraphServiceInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Collection;
 
 class KillZonePathService implements KillZonePathServiceInterface
@@ -110,8 +111,9 @@ class KillZonePathService implements KillZonePathServiceInterface
 
         $transports = $this->getTransportsForRoute($dungeonRoute, $floors);
 
+        // Without the npc of every enemy: nothing here reads it
         $killZones = $dungeonRoute->killZones()
-            ->with(['enemies.npc'])
+            ->with(['enemies' => static fn(BelongsToMany $query) => $query->without('npc')])
             ->get();
         Floor::fillRelation($killZones, $floors);
         Floor::fillRelation(new EloquentCollection($killZones->pluck('enemies')->flatten(1)->all()), $floors);
@@ -239,37 +241,32 @@ class KillZonePathService implements KillZonePathServiceInterface
                     $this->getAggroFreeDetours($floorNodes, $routeNodeIds, $standingEnemiesByKillZoneNodeId) :
                     [];
 
-                for ($i = 0; $i < $count; $i++) {
-                    for ($j = $i + 1; $j < $count; $j++) {
-                        $a        = $floorNodes[$i];
-                        $b        = $floorNodes[$j];
-                        $walkPath = $walkPaths[$a->id][$b->id] ?? null;
-                        // On a walked floor a path only takes its own legs: each pull to the next, and to and from
-                        // floor switches. Straight lines over a third pull would otherwise cut through walls
-                        if ($walkPaths !== [] && !$this->isLeg($routeLegs, $a->id, $b->id)) {
-                            continue;
-                        }
+                // A path only takes its own legs: each pull to the next, and to and from floor switches. The straight line
+                // to a third pull and on is never shorter, and on a walked floor it would cut through walls
+                foreach ($legs as [$aId, $bId]) {
+                    $a        = $nodes[$aId];
+                    $b        = $nodes[$bId];
+                    $walkPath = $walkPaths[$aId][$bId] ?? null;
 
-                        $straightDistance = $this->coordinatesService->distanceIngameXY($a->ingameXY, $b->ingameXY);
-                        // A walk far longer than the straight line means the graph misses a way through, not a detour
-                        if ($walkPath !== null && $walkPath['distance'] > $straightDistance * $maxDetourRatio) {
-                            $walkPath = null;
-                        }
+                    $straightDistance = $this->coordinatesService->distanceIngameXY($a->ingameXY, $b->ingameXY);
+                    // A walk far longer than the straight line means the graph misses a way through, not a detour
+                    if ($walkPath !== null && $walkPath['distance'] > $straightDistance * $maxDetourRatio) {
+                        $walkPath = null;
+                    }
 
-                        if ($walkPath !== null) {
-                            $walkPath = $detours[$a->id][$b->id] ?? $walkPath;
-                        }
+                    if ($walkPath !== null) {
+                        $walkPath = $detours[$a->id][$b->id] ?? $walkPath;
+                    }
 
-                        if ($walkPath === null) {
-                            // On a walked floor a straight leg crosses ground the walk graph could not confirm
-                            $weight  = $walkPaths === [] ? $straightDistance : $straightDistance * $straightLinePenalty;
-                            $edges[] = new PathEdge($a->id, $b->id, $weight);
-                            $edges[] = new PathEdge($b->id, $a->id, $weight);
-                        } else {
-                            $waypoints = $this->convertWalkPathToWaypoints($walkPath['path']);
-                            $edges[]   = new PathEdge($a->id, $b->id, $walkPath['distance'], $waypoints);
-                            $edges[]   = new PathEdge($b->id, $a->id, $walkPath['distance'], array_reverse($waypoints));
-                        }
+                    if ($walkPath === null) {
+                        // On a walked floor a straight leg crosses ground the walk graph could not confirm
+                        $weight  = $walkPaths === [] ? $straightDistance : $straightDistance * $straightLinePenalty;
+                        $edges[] = new PathEdge($a->id, $b->id, $weight);
+                        $edges[] = new PathEdge($b->id, $a->id, $weight);
+                    } else {
+                        $waypoints = $this->convertWalkPathToWaypoints($walkPath['path']);
+                        $edges[]   = new PathEdge($a->id, $b->id, $walkPath['distance'], $waypoints);
+                        $edges[]   = new PathEdge($b->id, $a->id, $walkPath['distance'], array_reverse($waypoints));
                     }
                 }
             }
@@ -610,16 +607,15 @@ class KillZonePathService implements KillZonePathServiceInterface
     private function convertSegmentsToOutput(array $segments, DungeonRoute $dungeonRoute, bool $useFacade): array
     {
         $result = [];
+        /** @var array<int, array{lat: float, lng: float, floor_id: int|null}> $convertedPoints object id => the point */
+        $convertedPoints = [];
         foreach ($segments as $segment) {
             $points = [];
             foreach ($segment['points'] as $latLng) {
-                if ($useFacade) {
-                    $latLng = $this->coordinatesService->convertMapLocationToFacadeMapLocation(
-                        $dungeonRoute->getMappingVersionOrFail(),
-                        $latLng,
-                    );
-                }
-                $points[] = $latLng->toArrayWithFloor();
+                // A segment starts at the very point the previous one ended at
+                $points[] = $convertedPoints[spl_object_id($latLng)] ??= ($useFacade ?
+                    $this->coordinatesService->convertMapLocationToFacadeMapLocation($dungeonRoute->getMappingVersionOrFail(), $latLng) :
+                    $latLng)->toArrayWithFloor();
             }
             $result[] = [...$segment, 'points' => $points];
         }
