@@ -11,7 +11,7 @@ describe('CommonModalLegal', () => {
         globalThis.bootstrap = {Modal: {getOrCreateInstance: () => modal}};
         vi.spyOn($, 'ajax').mockImplementation(() => undefined);
         document.body.innerHTML = '<div id="legal"><button id="agree"></button></div>';
-        new CommonModalLegal('id', 'common/modal/legal', {modalSelector: '#legal', confirmSelector: '#agree'}).activate();
+        new CommonModalLegal('id', 'common/modal/legal', {modalSelector: '#legal', confirmSelector: '#agree', agreeUrl: '/ajax/profile/legal'}).activate();
     });
 
     afterEach(() => {

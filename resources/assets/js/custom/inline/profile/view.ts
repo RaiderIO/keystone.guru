@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../ajaxrequest.ts';
 import {InlineCode} from '../inlinecode.ts';
 import {showSuccessNotification} from '../layouts/app.ts';
 
@@ -35,7 +36,7 @@ export class ProfileView extends InlineCode {
     _follow(value: boolean) {
         let self = this;
 
-        $.ajax({
+        ajaxRequest({
             type: !value ? 'DELETE' : 'POST',
             url: this.options.followUrl!,
             dataType: 'json',

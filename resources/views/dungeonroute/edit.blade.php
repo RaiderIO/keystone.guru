@@ -45,6 +45,7 @@ $settingsIdPrefix = 'route_settings_';
         'undoPartySelector' => sprintf('#%sreload_button', $settingsIdPrefix),
         'saveSelector' => '#save_route_settings',
         'savingSelector' => '#save_route_settings_saving',
+        'saveUrl' => route('api.dungeonroute.update', ['dungeonRoute' => $dungeonroute->public_key]),
     ],
 ])
 

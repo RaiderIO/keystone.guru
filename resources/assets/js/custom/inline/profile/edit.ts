@@ -1,6 +1,7 @@
+import {ajaxRequest} from '../../ajaxrequest.ts';
 import {copyToClipboard} from '../../util.ts';
 import {InlineCode} from '../inlinecode.ts';
-import {defaultAjaxErrorFn, showConfirmYesCancel, showSuccessNotification} from '../layouts/app.ts';
+import {showConfirmYesCancel, showSuccessNotification} from '../layouts/app.ts';
 
 export interface ProfileEditOptions {
     userReportsTableSelector: string;
@@ -47,7 +48,7 @@ export class ProfileEdit extends InlineCode {
                 let userPublicKey = $this.data('publickey');
                 let isChecked = $this.is(':checked');
 
-                $.ajax({
+                ajaxRequest({
                     type: isChecked ? 'POST' : 'DELETE',
                     url: `/ajax/profile/adfree/${userPublicKey}`,
                     dataType: 'json',
@@ -57,11 +58,9 @@ export class ProfileEdit extends InlineCode {
                             lang.get('js.ad_free_giveaway_remove_success')
                         );
                     },
-                    error: function (xhr, textStatus, errorThrown) {
+                    error: function () {
                         // Revert the checkbox
                         $this.prop('checked', !isChecked);
-
-                        defaultAjaxErrorFn(xhr, textStatus, errorThrown);
                     }
                 });
             });
@@ -80,7 +79,7 @@ export class ProfileEdit extends InlineCode {
             let $button = $(this);
             $button.prop('disabled', true);
 
-            $.ajax({
+            ajaxRequest({
                 type: 'DELETE',
                 url: $button.data('unfollow-url'),
                 dataType: 'json',
@@ -95,10 +94,8 @@ export class ProfileEdit extends InlineCode {
 
                     showSuccessNotification(lang.get('js.creator_follow_removed_success'));
                 },
-                error: function (xhr, textStatus, errorThrown) {
+                error: function () {
                     $button.prop('disabled', false);
-
-                    defaultAjaxErrorFn(xhr, textStatus, errorThrown);
                 }
             });
         });

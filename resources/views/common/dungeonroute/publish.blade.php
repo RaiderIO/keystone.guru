@@ -18,6 +18,7 @@ $publishStatesAvailable = PublishedState::getAvailablePublishedStates($dungeonro
 @include('common.general.inline', ['path' => 'common/dungeonroute/publish', 'options' => [
     'publishSelector' => '#map_route_publish',
     'publishStatesAvailable' => $publishStatesAvailable,
+    'publishUrl' => route('api.dungeonroute.publishedstate', ['dungeonRoute' => $dungeonroute->public_key]),
 ]])
 
 @include('common.forms.publishedstate', [

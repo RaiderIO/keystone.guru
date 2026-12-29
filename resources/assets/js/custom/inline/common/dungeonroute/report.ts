@@ -1,9 +1,12 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {InlineCode} from '../../inlinecode.ts';
 
 export interface CommonDungeonRouteReportOptions {
     selectorRoot: string;
     /** "auto" reads it from the element that opened the modal. */
     publicKey: string;
+    /** With :publicKey in place of the route's public key. */
+    reportUrl: string;
 }
 
 export class CommonDungeonRouteReport extends InlineCode {
@@ -43,26 +46,22 @@ export class CommonDungeonRouteReport extends InlineCode {
 
         let $root = $(this.options.selectorRoot);
 
-        $.ajax({
+        ajaxRequest({
             type: 'POST',
-            url: `/ajax/userreport/dungeonroute/${publicKey}`,
+            url: this.options.reportUrl.replace(':publicKey', publicKey),
             dataType: 'json',
             data: {
                 category: $root.find('.dungeonroute_report_category').val(),
                 message: $root.find('.dungeonroute_report_message').val(),
                 contact_ok: $root.find('.dungeonroute_report_contact_ok').is(':checked') ? 1 : 0
             },
-            beforeSend: function () {
-                $root.find('.dungeonroute_report_submit').hide();
-                $root.find('.dungeonroute_report_saving').show();
+            loading: {
+                hide: $root.find('.dungeonroute_report_submit'),
+                show: $root.find('.dungeonroute_report_saving'),
             },
             success: function (json) {
                 bootstrap.Modal.getOrCreateInstance(document.getElementById('userreport_dungeonroute_modal')).hide();
                 showSuccessNotification(lang.get('js.dungeonroute_report_enemy_success'));
-            },
-            complete: function () {
-                $root.find('.dungeonroute_report_submit').show();
-                $root.find('.dungeonroute_report_saving').hide();
             }
         });
     }

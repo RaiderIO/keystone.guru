@@ -26,6 +26,7 @@ $gameVersionsSelect = $allGameVersions
         'enemyForcesShroudedZulGamuxSelector' => '#map_mapping_version_enemy_forces_shrouded_zul_gamux',
         'timerMaxSecondsSelector' => '#map_mapping_version_timer_max_seconds',
         'timerMaxMinutesSelector' => '#map_mapping_version_timer_max_minutes',
+        'saveUrl' => route('ajax.admin.mappingversion.update', ['mappingVersion' => ':id']),
     ]
 ])
 

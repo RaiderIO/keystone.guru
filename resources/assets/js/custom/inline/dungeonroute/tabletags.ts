@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../ajaxrequest.ts';
 import {isColorDark} from '../../colorutil.ts';
 import {getHandlebarsDefaultVariables} from '../../util.ts';
 import type {DungeonRouteTableTag} from './table.ts';
@@ -115,7 +116,7 @@ export class DungeonRouteTableTagsHandler {
         console.assert(this instanceof DungeonRouteTableTagsHandler, 'this is not a DungeonRouteTableTagsHandler', this);
         let self = this;
 
-        $.ajax({
+        ajaxRequest<DungeonRouteTableTag>({
             type: 'POST',
             url: `/ajax/tag`,
             dataType: 'json',
@@ -146,7 +147,7 @@ export class DungeonRouteTableTagsHandler {
         console.assert(this instanceof DungeonRouteTableTagsHandler, 'this is not a DungeonRouteTableTagsHandler', this);
         let self = this;
 
-        $.ajax({
+        ajaxRequest({
             type: 'POST',
             url: `/ajax/tag/${id}`,
             dataType: 'json',

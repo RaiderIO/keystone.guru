@@ -39,6 +39,7 @@ describe('CommonDungeonRouteSimulate', () => {
             keyLevelSelector: '#simulate_key_level',
             keyLevelMin: 2,
             keyLevelMax: 30,
+            simulateUrl: '/ajax/abc/simulate',
         }).activate();
     });
 
@@ -129,6 +130,7 @@ describe('CommonDungeonRouteSimulate settings', () => {
             keyLevelSelector: '#simulate_key_level',
             keyLevelMin: 2,
             keyLevelMax: 30,
+            simulateUrl: '/ajax/abc/simulate',
         }, options));
         simulate.activate();
 

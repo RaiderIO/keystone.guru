@@ -15,7 +15,7 @@ use App\Models\LiveSession\LiveSession;
 
 /**
  * @var DungeonRoute $dungeonroute
- * @var LiveSession  $livesession
+ * @var LiveSession  $liveSession
  * @var Floor        $floor
  */
 
@@ -41,6 +41,10 @@ $dungeon = Dungeon::findOrFail($dungeonroute->dungeon_id);
         'stopLiveSessionSelector' => '.stop_live_session_trigger',
         'stoppedContainerSelector' => '#stopped_live_session_container',
         'countdownSelector' => '#stopped_live_session_countdown',
+        'stopUrl' => route('ajax.dungeonroute.livesession.delete', [
+            'dungeonRoute' => $dungeonroute->public_key,
+            'liveSession' => $liveSession->public_key,
+        ]),
     ],
 ])
 

@@ -14,6 +14,7 @@ use App\Models\DungeonRoute\DungeonRoute;
         'keyLevelSelector' => '#simulate_key_level',
         'keyLevelMin' => $dungeonroute->season?->key_level_min ?? config('keystoneguru.keystone.levels.default_min'),
         'keyLevelMax' => $dungeonroute->season?->key_level_max ?? config('keystoneguru.keystone.levels.default_max'),
+        'simulateUrl' => route('api.dungeonroute.simulate', ['dungeonRoute' => $dungeonroute->public_key]),
     ],
 ])
 

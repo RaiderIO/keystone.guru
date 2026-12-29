@@ -4,6 +4,7 @@ import {getKillZoneMapObjectGroup} from '../../../../util.ts';
 import {SettingsTab} from './settingstab.ts';
 import type {SettingsTabOptions} from './settingstab.ts';
 import type PickrModule from '@simonwep/pickr';
+import {ajaxRequest} from '../../../../ajaxrequest.ts';
 
 export interface SettingsTabPullOptions extends SettingsTabOptions {
     dungeonroute?: object | null;
@@ -142,7 +143,7 @@ export class SettingsTabPull extends SettingsTab {
      * @private
      */
     _savePullGradientSettings() {
-        $.ajax({
+        ajaxRequest<{pull_gradient: string}>({
             type: 'POST',
             url: `/ajax/${(getState().getMapContext() as MapContextDungeonRoute).getPublicKey()}/pullgradient`,
             dataType: 'json',
@@ -151,17 +152,13 @@ export class SettingsTabPull extends SettingsTab {
                 pull_gradient_apply_always: (getState().getMapContext() as MapContextDungeonRoute).getPullGradientApplyAlways() ? '1' : '0',
                 _method: 'PATCH'
             },
-            beforeSend: function () {
-                $('#save_pull_settings').hide();
-                $('#save_pull_settings_saving').show();
+            loading: {
+                hide: '#save_pull_settings',
+                show: '#save_pull_settings_saving',
             },
             success: function (json) {
                 SettingsTabPull.applySavedPullGradient(json);
                 // showSuccessNotification(lang.get('js.pull_gradient_settings_saved'));
-            },
-            complete: function () {
-                $('#save_pull_settings').show();
-                $('#save_pull_settings_saving').hide();
             }
         });
     }

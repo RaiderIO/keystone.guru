@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {InlineCode} from '../../inlinecode.ts';
 
 export interface CommonCollectionPublishRoutesConfirmOptions {
@@ -32,7 +33,7 @@ export class CommonCollectionPublishRoutesConfirm extends InlineCode {
 
         $button.prop('disabled', true);
 
-        $.ajax({
+        ajaxRequest<{raised_count: number}>({
             type: 'POST',
             url: this.options.publishUrl,
             dataType: 'json',
@@ -52,6 +53,7 @@ export class CommonCollectionPublishRoutesConfirm extends InlineCode {
                     showInfoNotification(lang.get('js.collection_publish_routes_confirm_none_raised', {state: stateLabel}));
                 }
             },
+            notifyError: false,
             error: function () {
                 $button.prop('disabled', false);
 

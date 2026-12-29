@@ -1,9 +1,11 @@
+import {ajaxRequest} from '../../ajaxrequest.ts';
 import {InlineCode} from '../inlinecode.ts';
 
 export interface DungeonRouteLiveSessionOptions {
     stopLiveSessionSelector: string;
     stoppedContainerSelector: string;
     countdownSelector: string;
+    stopUrl: string;
 }
 
 export class DungeonRouteLiveSession extends InlineCode {
@@ -59,9 +61,9 @@ export class DungeonRouteLiveSession extends InlineCode {
         let self = this;
         let mapContext = (getState().getMapContext() as MapContextLiveSession);
 
-        $.ajax({
+        ajaxRequest<{expires_in: string}>({
             type: 'DELETE',
-            url: `/ajax/${mapContext.getPublicKey()}/live/${mapContext.getLiveSessionPublicKey()}`,
+            url: this.options.stopUrl,
             dataType: 'json',
             success: function (json) {
                 (getState().getMapContext() as MapContextLiveSession).setExpiresInSeconds(parseInt(json.expires_in));

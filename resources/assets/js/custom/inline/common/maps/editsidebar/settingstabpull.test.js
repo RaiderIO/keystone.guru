@@ -41,7 +41,7 @@ function stubSaveEnvironment(responseJson) {
     };
     const ajaxOptions = [];
     global.getState = () => ({getMapContext: () => mapContext});
-    global.$ = Object.assign(() => ({show: () => null, hide: () => null}), {
+    global.$ = Object.assign(() => ({toggle: () => null}), {
         ajax: (options) => {
             ajaxOptions.push(options);
             options.success(responseJson);

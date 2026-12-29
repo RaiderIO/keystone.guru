@@ -29,6 +29,7 @@ describe('CommonDungeonRouteReport._submitDungeonRouteUserReport', () => {
         let report = new CommonDungeonRouteReport('report', 'common/dungeonroute/report', {
             selectorRoot: '.report_route_abc',
             publicKey: 'abc',
+            reportUrl: '/ajax/userreport/dungeonroute/:publicKey',
         });
 
         // Act
@@ -55,6 +56,7 @@ describe('CommonDungeonRouteReport._submitDungeonRouteUserReport', () => {
         let report = new CommonDungeonRouteReport('report', 'common/dungeonroute/report', {
             selectorRoot: '.report_route_abc',
             publicKey: publicKey,
+            reportUrl: '/ajax/userreport/dungeonroute/:publicKey',
         });
 
         // Act
@@ -74,6 +76,7 @@ describe('CommonDungeonRouteReport._submitDungeonRouteUserReport', () => {
         let report = new CommonDungeonRouteReport('report', 'common/dungeonroute/report', {
             selectorRoot: '.report_route_abc',
             publicKey: 'auto',
+            reportUrl: '/ajax/userreport/dungeonroute/:publicKey',
         });
         report.activate();
         $('#userreport_dungeonroute_modal').trigger($.Event('show.bs.modal', {relatedTarget: document.getElementById('report_link')}));
@@ -91,6 +94,7 @@ describe('CommonDungeonRouteReport._submitDungeonRouteUserReport', () => {
         let report = new CommonDungeonRouteReport('report', 'common/dungeonroute/report', {
             selectorRoot: '.report_route_abc',
             publicKey: 'auto',
+            reportUrl: '/ajax/userreport/dungeonroute/:publicKey',
         });
         report.activate();
         $('#userreport_dungeonroute_modal').trigger($.Event('show.bs.modal', {relatedTarget: document.getElementById('report_link')}));
@@ -133,6 +137,7 @@ function activateReport(publicKey) {
     const report = new CommonDungeonRouteReport('report', 'common/dungeonroute/report', {
         selectorRoot: `.report_route_${publicKey}`,
         publicKey: publicKey,
+        reportUrl: '/ajax/userreport/dungeonroute/:publicKey',
     });
     report.activate();
 

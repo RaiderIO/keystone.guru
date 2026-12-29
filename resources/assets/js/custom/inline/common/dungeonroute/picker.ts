@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {getHandlebarsDefaultVariables} from '../../../util.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
 import {DrawerDialog} from '../drawer/drawerdialog.ts';
@@ -665,7 +666,7 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
         let data: Record<string, string[]> = {};
         data[this.options.actionFieldName] = publicKeys;
 
-        $.ajax({
+        ajaxRequest({
             type: this.options.actionMethod,
             url: this.options.actionUrl,
             dataType: 'json',
@@ -691,6 +692,7 @@ export class CommonDungeonRoutePicker extends SearchInlineBase {
 
                 self.close();
             },
+            notifyError: false,
             error: function (xhr) {
                 let gonePublicKeys = self._getGonePublicKeys(publicKeys, xhr);
 

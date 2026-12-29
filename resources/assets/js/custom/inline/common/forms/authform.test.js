@@ -377,11 +377,12 @@ describe('CommonFormsAuthForm._renderErrors', () => {
     });
 });
 
-describe('CommonFormsAuthForm._onError', () => {
+describe('CommonFormsAuthForm after a failed request', () => {
     let previousJquery;
     let previousShowErrorNotification;
     let previousDefaultAjaxErrorFn;
     let defaultErrors;
+    let request;
 
     beforeEach(() => {
         previousJquery                = globalThis.$;
@@ -391,6 +392,9 @@ describe('CommonFormsAuthForm._onError', () => {
         globalThis.showErrorNotification = () => {};
         defaultErrors                    = [];
         globalThis.defaultAjaxErrorFn    = (...args) => defaultErrors.push(args);
+        vi.spyOn(globalThis.$, 'ajax').mockImplementation((settings) => {
+            request = settings;
+        });
 
         document.body.innerHTML = `
             <form id="modal-login_form">
@@ -405,12 +409,13 @@ describe('CommonFormsAuthForm._onError', () => {
         document.body.innerHTML          = '';
     });
 
-    it('_onError_givenAValidationFailure_rendersTheFieldErrorsInsteadOfTheDefaultToast', () => {
+    it('_submit_givenAValidationFailure_rendersTheFieldErrorsInsteadOfTheDefaultToast', () => {
         // Arrange
         const authform = makeAuthform({formSelector: '#modal-login_form'});
 
         // Act
-        authform._onError({status: 422, responseJSON: {errors: {email: ['These credentials do not match.']}}}, 'error', 'Unprocessable');
+        authform._submit({preventDefault: () => {}});
+        request.error({status: 422, responseJSON: {errors: {email: ['These credentials do not match.']}}}, 'error', 'Unprocessable');
 
         // Assert
         expect(defaultErrors).toEqual([]);
@@ -422,12 +427,13 @@ describe('CommonFormsAuthForm._onError', () => {
         ['AnExpiredSession', {status: 419, responseJSON: {message: 'Page Expired'}}],
         ['AValidationFailureWithoutErrors', {status: 422, responseJSON: {message: 'Invalid.'}}],
         ['AValidationFailureWithoutJson', {status: 422}],
-    ])('_onError_given%s_fallsBackToTheDefaultToast', (_, xhr) => {
+    ])('_submit_given%s_fallsBackToTheDefaultToast', (_, xhr) => {
         // Arrange
         const authform = makeAuthform({formSelector: '#modal-login_form'});
 
         // Act
-        authform._onError(xhr, 'error', 'Failed');
+        authform._submit({preventDefault: () => {}});
+        request.error(xhr, 'error', 'Failed');
 
         // Assert
         expect(defaultErrors).toEqual([[xhr, 'error', 'Failed']]);
@@ -498,7 +504,7 @@ describe('CommonFormsAuthForm against a real form', () => {
     it('_submit_givenAFailedRequest_allowsTheNextSubmit', () => {
         // Arrange
         const authform = makeAuthform({formSelector: '#modal-login_form', successUrl: null});
-        vi.spyOn(authform, '_onError').mockImplementation(() => {});
+        vi.stubGlobal('defaultAjaxErrorFn', vi.fn());
         authform._submit({preventDefault: () => {}});
         ajaxCalls[0].error?.({status: 500}, 'error', 'Internal Server Error');
         ajaxCalls[0].complete();
@@ -507,7 +513,7 @@ describe('CommonFormsAuthForm against a real form', () => {
         authform._submit({preventDefault: () => {}});
 
         // Assert
-        expect(authform._onError).toHaveBeenCalledWith({status: 500}, 'error', 'Internal Server Error');
+        expect(defaultAjaxErrorFn).toHaveBeenCalledWith({status: 500}, 'error', 'Internal Server Error');
         expect(ajaxCalls).toHaveLength(2);
     });
 

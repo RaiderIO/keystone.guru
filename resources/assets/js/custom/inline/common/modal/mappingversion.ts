@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {InlineCode} from '../../inlinecode.ts';
 
 export interface CommonModalMappingVersionOptions {
@@ -11,6 +12,8 @@ export interface CommonModalMappingVersionOptions {
     enemyForcesShroudedZulGamuxSelector: string;
     timerMaxSecondsSelector: string;
     timerMaxMinutesSelector: string;
+    /** With :id in place of the mapping version's id. */
+    saveUrl: string;
 }
 
 export class CommonModalMappingVersion extends InlineCode {
@@ -28,9 +31,9 @@ export class CommonModalMappingVersion extends InlineCode {
     _saveMappingVersion() {
         let self = this;
 
-        $.ajax({
+        ajaxRequest({
             type: 'POST',
-            url: `/ajax/admin/mappingVersion/${getState().getMapContext().getMappingVersion().id}`,
+            url: self.options.saveUrl.replace(':id', `${getState().getMapContext().getMappingVersion().id}`),
             dataType: 'json',
             data: {
                 game_version_id: $(self.options.gameVersionIdSelector).val(),
@@ -44,16 +47,12 @@ export class CommonModalMappingVersion extends InlineCode {
 
                 _method: 'PATCH'
             },
-            beforeSend: function () {
-                $(self.options.saveMappingVersionSelector).hide();
-                $(self.options.saveMappingVersionSavingSelector).show();
+            loading: {
+                hide: self.options.saveMappingVersionSelector,
+                show: self.options.saveMappingVersionSavingSelector,
             },
             success: function () {
                 showSuccessNotification(lang.get('js.mapping_version_saved'));
-            },
-            complete: function () {
-                $(self.options.saveMappingVersionSelector).show();
-                $(self.options.saveMappingVersionSavingSelector).hide();
             }
         });
     }
