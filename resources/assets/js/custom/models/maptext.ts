@@ -2,7 +2,9 @@ import {MAP_TEXT_PANE, c} from '../constants.ts';
 import {DungeonMap} from '../dungeonmap.ts';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';
+import {MapTextEditor} from './maptexteditor.ts';
 import {createMapTextIcon, createMapTextLabel, renderMapTextLabel, type MapTextAlign, type MapTextStyle} from './maptextlabel.ts';
+import {getMapTextPlainText, parseMapText} from './maptextmarkup.ts';
 import type {Floor} from '../../types/mapping.d.ts';
 
 L.Draw.MapText = L.Draw.Marker.extend({
@@ -42,6 +44,8 @@ export class MapText extends MapObject implements MapTextStyle {
     declare _savedStyle: Partial<MapTextStyle>;
     declare _savesInFlight: number;
     declare _afterSaving: (() => void) | null;
+    /** Edits the text while the popup is open */
+    declare _editor: MapTextEditor | null;
 
     constructor(map: DungeonMap, layer: L.Marker | null) {
         super(map, layer, {name: 'map_text', route_suffix: 'maptext', has_route_model_binding: true});
@@ -52,6 +56,7 @@ export class MapText extends MapObject implements MapTextStyle {
         this._savedStyle = {};
         this._savesInFlight = 0;
         this._afterSaving = null;
+        this._editor = null;
 
         this.setSynced(false);
         this.register(MapObject.SIGNALS.OBJECT_CHANGED, this, this._onObjectChanged.bind(this));
@@ -202,16 +207,33 @@ export class MapText extends MapObject implements MapTextStyle {
     _initPopup(parentAttribute: Attribute | null = null, popupId: string | number | null = null): void {
         super._initPopup(parentAttribute, popupId);
 
-        let $text = $(`#map_${this.options.name}_edit_popup_text_${this.id}`).attr('maxlength', c.map.mapText.maxLength);
+        let $text = $<HTMLTextAreaElement>(`#map_${this.options.name}_edit_popup_text_${this.id}`);
+        this._editor?.destroy();
+        this._editor = new MapTextEditor($text[0], () => this.text);
         // The popup is made anew every time it opens, and takes these listeners with it when it closes
         $text.closest('.leaflet-popup-content').off('.maptext').on('input.maptext change.maptext', this._previewLabel.bind(this));
         // Pickr fills in the colour's input without an event
         this._findAttributeByName('color', this._getAttributes())?._pickr?.on('save', this._previewLabel.bind(this));
-        this.layer!.off('popupclose').once('popupclose', this._refreshLabel.bind(this));
+        this.layer!.off('popupclose').once('popupclose', () => {
+            this._editor?.destroy();
+            this._editor = null;
+            this._refreshLabel();
+        });
 
         if (this._isJustPlaced) {
-            $text.trigger('focus').trigger('select');
+            this._editor.selectAll();
         }
+    }
+
+    /**
+     * @inheritDoc
+     */
+    _readPopupValue(attribute: Attribute, popupId: string | number): string | number | string[] | null | undefined {
+        if (attribute.name === 'text' && this._editor) {
+            return this._editor.getMarkup();
+        }
+
+        return super._readPopupValue(attribute, popupId);
     }
 
     /**
@@ -296,7 +318,7 @@ export class MapText extends MapObject implements MapTextStyle {
     }
 
     toString(): string {
-        return `${lang.get('js.map_text')} (${this.text.substring(0, 50)})`;
+        return `${lang.get('js.map_text')} (${getMapTextPlainText(parseMapText(this.text)).substring(0, 50)})`;
     }
 
     /**

@@ -337,3 +337,120 @@
     outline-offset: 2px;
   }
 }
+
+// Edits a text in its popup. The panels lie over the fields below it, so that the popup keeps its size.
+.map_text_editor {
+  position: relative;
+
+  &_field {
+    // A popup that grows ends up beneath the page's header
+    height: 6.75em;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    cursor: text;
+  }
+
+  &_toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+  }
+
+  &_current_color {
+    display: inline-block;
+    width: 0.75em;
+    height: 0.75em;
+    border: 1px solid currentcolor;
+    border-radius: 50%;
+  }
+
+  &_count,
+  &_message {
+    font-size: 0.85em;
+    text-align: right;
+  }
+
+  &_count,
+  &_message:not(:empty) {
+    margin-left: auto;
+  }
+
+  &_count:has(+ :not(:empty)) {
+    display: none;
+  }
+
+  &_panel {
+    position: absolute;
+    z-index: 10;
+    top: 100%;
+    right: 0;
+    left: 0;
+    padding: 0.5rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    // The same as the popup
+    background-color: var(--theme-dark);
+    color: var(--theme-light);
+  }
+
+  &_basic_colors,
+  &_class_colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+  }
+
+  &_swatch:not(.btn) {
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius-sm);
+  }
+
+  &_swatch[aria-pressed='true'],
+  &_swatch:focus-visible,
+  &_icon_grid button:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 1px;
+  }
+
+  &_icon_results {
+    height: 14rem;
+    margin-top: 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  &_icon_header {
+    margin: 0.25rem 0;
+    font-size: 0.85em;
+    font-weight: 700;
+  }
+
+  &_icon_grid {
+    display: flex;
+    flex-wrap: wrap;
+
+    button {
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0.125rem;
+      border: 0;
+      border-radius: var(--bs-border-radius-sm);
+      background: none;
+
+      &:hover {
+        background-color: var(--bs-primary);
+      }
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+    }
+  }
+}

@@ -1,0 +1,30 @@
+<div class="map_text_editor">
+    <div class="map_text_editor_field form-control" contenteditable="true" role="textbox" aria-multiline="true"
+         aria-label="{{t 'map_text_text_label'}}" aria-describedby="{{id}}_editor_message" spellcheck="false" autocapitalize="off"></div>
+    <div class="map_text_editor_toolbar" role="toolbar" aria-label="{{t 'map_text_editor_toolbar'}}">
+        <button type="button" class="map_text_editor_color_toggle btn btn-sm btn-secondary"
+                aria-expanded="false" title="{{t 'map_text_editor_color_title'}}">
+            <i class="fas fa-font" aria-hidden="true"></i>
+            <span class="map_text_editor_current_color" aria-hidden="true"></span>
+            {{t 'map_text_editor_color'}}
+        </button>
+        <button type="button" class="map_text_editor_icon_toggle btn btn-sm btn-secondary"
+                aria-expanded="false" title="{{t 'map_text_editor_icon_title'}}">
+            <i class="fas fa-icons" aria-hidden="true"></i>
+            {{t 'map_text_editor_icon'}}
+        </button>
+        <span class="map_text_editor_count" aria-hidden="true"></span>
+        <span id="{{id}}_editor_message" class="map_text_editor_message text-danger" role="status"></span>
+    </div>
+    <div class="map_text_editor_palette map_text_editor_panel" role="group" aria-label="{{t 'map_text_editor_color'}}" hidden>
+        <button type="button" class="map_text_editor_swatch map_text_editor_no_color btn btn-sm btn-secondary"
+                data-color="">{{t 'map_text_editor_no_color'}}</button>
+        <div class="map_text_editor_basic_colors"></div>
+        <div class="map_text_editor_class_colors"></div>
+    </div>
+    <div class="map_text_editor_icons map_text_editor_panel" role="group" aria-label="{{t 'map_text_editor_icon'}}" hidden>
+        <input type="search" class="form-control form-control-sm" autocomplete="off"
+               placeholder="{{t 'map_text_icons_search'}}" aria-label="{{t 'map_text_icons_search'}}"/>
+        <div class="map_text_editor_icon_results"></div>
+    </div>
+</div>

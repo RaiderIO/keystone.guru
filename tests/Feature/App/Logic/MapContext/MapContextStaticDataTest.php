@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\App\Logic\MapContext;
 
+use App\Logic\MDT\Data\MDTMapTextSpells;
+use App\Models\CharacterClass;
 use App\Models\Faction;
 use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
@@ -298,6 +300,37 @@ final class MapContextStaticDataTest extends PublicTestCase
             $this->deleteNameTranslations();
             $spell?->delete();
         }
+    }
+
+    #[Test]
+    public function toArray_givenALocale_returnsEveryMapTextSpellInItsLanguage(): void
+    {
+        // Arrange
+        $quellSpellId = 351338;
+        $this->assertFalse(Spell::query()->whereKey($quellSpellId)->exists(), 'Needs a spell that is not in our database');
+
+        // Act
+        /** @var array<int, array<string, mixed>> $mapTextSpells */
+        $mapTextSpells = app(MapContextServiceInterface::class)->createMapContextStaticData('de_DE')->toArray()['static']['mapTextSpells'];
+
+        // Assert
+        $mapTextSpellsById = array_column($mapTextSpells, null, 'id');
+        $this->assertSame(array_merge(...array_map(array_keys(...), array_values(MDTMapTextSpells::ALL))), array_keys($mapTextSpellsById));
+        $this->assertSame([
+            'id'           => 2825,
+            'name'         => 'Kampfrausch',
+            'english_name' => 'Bloodlust',
+            'category'     => 'groupcd',
+            'class'        => CharacterClass::CHARACTER_CLASS_SHAMAN,
+            'icon_url'     => ksgAssetImage('spells/spell_nature_bloodlust.jpg'),
+        ], $mapTextSpellsById[2825]);
+        $this->assertSame([
+            'id'       => $quellSpellId,
+            'name'     => 'Quell',
+            'category' => 'interrupt',
+            'class'    => CharacterClass::CHARACTER_CLASS_EVOKER,
+            'icon_url' => ksgAssetImage('spells/ability_evoker_quell.jpg'),
+        ], $mapTextSpellsById[$quellSpellId]);
     }
 
     private function createNameTranslations(string $english, ?string $german): void

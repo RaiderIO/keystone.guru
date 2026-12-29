@@ -30,6 +30,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\Middleware\CheckForMaintenanceMode;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Session\Middleware\StartSession;
@@ -72,6 +73,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'webhook/*',
             'ajax/metric',
             'ajax/metric/*',
+        ]);
+
+        // Where a text on the map starts and ends is part of how its author laid it out
+        $middleware->trimStrings(except: [
+            static fn(Request $request): bool => $request->is('ajax/*/maptext', 'ajax/*/maptext/*'),
         ]);
 
         // Prepend so every log line of the request - including those of other global middleware - carries the trace_id
