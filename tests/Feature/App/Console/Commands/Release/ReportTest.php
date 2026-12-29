@@ -10,6 +10,7 @@ use App\Repositories\Interfaces\ReleaseReportLogRepositoryInterface;
 use App\Service\Discord\DiscordApiServiceInterface;
 use App\Service\Notification\NotificationServiceInterface;
 use GrahamCampbell\GitHub\Facades\GitHub;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -296,6 +297,110 @@ final class ReportTest extends PublicTestCase
 
         // Act & Assert
         $this->artisan('release:report', ['version' => 'v15.3.3'])->assertExitCode(0);
+    }
+
+    /**
+     * @param list<string> $expectedImageUrls
+     *
+     * @throws Exception
+     */
+    #[Test]
+    #[DataProvider('handle_givenImages_attachesThemToTheEmbeds_DataProvider')]
+    public function handle_givenImages_attachesThemToTheEmbeds(string $body, string $expectedText, array $expectedImageUrls): void
+    {
+        // Arrange
+        $this->mockGithubReleases([
+            $this->githubRelease('v15.3.3', $body),
+            $this->githubRelease('v15.3.2', '* #1230 Some other change.'),
+        ]);
+
+        $sentEmbeds        = [];
+        $discordApiService = $this->createStubPublic(DiscordApiServiceInterface::class);
+        $discordApiService->method('sendEmbeds')->willReturnCallback(function (string $webhookUrl, array $embeds) use (&$sentEmbeds): bool {
+            $sentEmbeds = $embeds;
+
+            return true;
+        });
+        app()->instance(DiscordApiServiceInterface::class, $discordApiService);
+        app()->instance(ReleaseReportLogRepositoryInterface::class, $this->createStubPublic(ReleaseReportLogRepositoryInterface::class));
+
+        // Act
+        $this->artisan('release:report', ['version' => 'v15.3.3'])->assertExitCode(0);
+
+        // Assert
+        $this->assertCount(max(1, count($expectedImageUrls)), $sentEmbeds);
+        $this->assertStringStartsWith(sprintf("%s\n\n", $expectedText), $sentEmbeds[0]['description']);
+        $this->assertSame($expectedImageUrls, array_values(array_filter(array_map(
+            static fn(array $embed): ?string => $embed['image']['url'] ?? null,
+            $sentEmbeds,
+        ))));
+        // Discord only shows the images together when every embed has the same URL
+        $this->assertSame(['https://github.com/test/test/releases/tag/v15.3.3'], array_values(array_unique(array_column($sentEmbeds, 'url'))));
+        $this->assertCount(count($sentEmbeds), array_column($sentEmbeds, 'url'));
+    }
+
+    /** @return array<string, array{string, string, list<string>}> */
+    public static function handle_givenImages_attachesThemToTheEmbeds_DataProvider(): array
+    {
+        $image = static fn(int $number): string => sprintf('![Screenshot %1$d](https://example.test/%1$d.png)', $number);
+
+        return [
+            'no image' => [
+                "Team changes:\n* #1 See the [docs](https://example.test/docs).",
+                "Team changes:\n* #1 See the [docs](https://example.test/docs).",
+                [],
+            ],
+            'one image between the lines' => [
+                sprintf("Team changes:\r\n* #1 New pages.\r\n\r\n%s\r\n\r\nBugfixes:\r\n* #2 A fix.", $image(1)),
+                "Team changes:\r\n* #1 New pages.\r\n\r\nBugfixes:\r\n* #2 A fix.",
+                ['https://example.test/1.png'],
+            ],
+            'image with a title, and one from the GitHub editor' => [
+                "* #1 New pages.\n![Overview](https://example.test/1.png \"The overview\")\n<img width=\"900\" alt=\"Lineups\" src=\"https://example.test/2.png\" />",
+                '* #1 New pages.',
+                ['https://example.test/1.png', 'https://example.test/2.png'],
+            ],
+            'address that is not https' => [
+                "* #1 New pages.\n![Local](http://localhost/1.png)\n![File](/2.png)",
+                '* #1 New pages.',
+                [],
+            ],
+            'more images than Discord shows' => [
+                sprintf("* #1 New pages.\n%s", implode("\n", array_map($image, range(1, 6)))),
+                '* #1 New pages.',
+                ['https://example.test/1.png', 'https://example.test/2.png', 'https://example.test/3.png', 'https://example.test/4.png'],
+            ],
+        ];
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function handle_givenImagesInALongBody_truncatesTheTextWithoutThem(): void
+    {
+        // Arrange
+        $text = str_repeat('a', 3000);
+        $this->mockGithubReleases([
+            $this->githubRelease('v15.3.3', sprintf("![Long](https://example.test/%s.png)\n%s", str_repeat('b', 1500), $text)),
+            $this->githubRelease('v15.3.2', '* #1230 Some other change.'),
+        ]);
+
+        $description       = '';
+        $discordApiService = $this->createStubPublic(DiscordApiServiceInterface::class);
+        $discordApiService->method('sendEmbeds')->willReturnCallback(function (string $webhookUrl, array $embeds) use (&$description): bool {
+            $description = $embeds[0]['description'];
+
+            return true;
+        });
+        app()->instance(DiscordApiServiceInterface::class, $discordApiService);
+        app()->instance(ReleaseReportLogRepositoryInterface::class, $this->createStubPublic(ReleaseReportLogRepositoryInterface::class));
+
+        // Act
+        $this->artisan('release:report', ['version' => 'v15.3.3'])->assertExitCode(0);
+
+        // Assert
+        $this->assertStringStartsWith(sprintf("%s\n\n", $text), $description);
     }
 
     /**
