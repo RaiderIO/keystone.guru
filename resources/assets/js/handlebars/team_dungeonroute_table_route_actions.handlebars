@@ -5,20 +5,20 @@
         {{t 'actions_label'}}
     </button>
     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-        <a class="dropdown-item dungeonroute-add-tag cursor-pointer" data-publickey="{{public_key}}">
+        <button type="button" class="dropdown-item dungeonroute-add-tag" data-publickey="{{public_key}}">
             <i class="fas fa-tag"></i> {{t 'add_remove_tag_label'}}
-        </a>
+        </button>
         <div class="dropdown-divider"></div>
-        <a class="dropdown-item dungeonroute-clone cursor-pointer" data-publickey="{{public_key}}">
+        <button type="button" class="dropdown-item dungeonroute-clone" data-publickey="{{public_key}}">
             <i class="fas fa-clone"></i> {{t 'clone_to_profile_label'}}
-        </a>
-        <a class="dropdown-item dungeonroute-clone-to-team cursor-pointer" data-publickey="{{public_key}}">
+        </button>
+        <button type="button" class="dropdown-item dungeonroute-clone-to-team" data-publickey="{{public_key}}">
             <i class="fas fa-clone"></i> {{t 'clone_to_team_label'}}
-        </a>
+        </button>
         <div class="dropdown-divider"></div>
-        <a class="dropdown-item dungeonroute-remove-from-this-team text-danger cursor-pointer"
+        <button type="button" class="dropdown-item dungeonroute-remove-from-this-team text-danger"
            data-publickey="{{public_key}}">
             <i class="fas fa-minus"></i> {{t 'remove_route_label'}}
-        </a>
+        </button>
     </div>
 </div>

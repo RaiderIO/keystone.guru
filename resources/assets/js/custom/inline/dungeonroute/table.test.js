@@ -47,12 +47,13 @@ function buildRow(overrides = {}) {
  * the tested methods actually read.
  * @param {number} currentUserId
  * @param {boolean} isUserModerator
+ * @param {string} tableViewName
  * @returns {Object}
  */
-function buildTableContext(currentUserId = 1, isUserModerator = true) {
+function buildTableContext(currentUserId = 1, isUserModerator = true, tableViewName = 'team') {
     return Object.assign(Object.create(DungeonRouteTable.prototype), {
         options: {currentUserId},
-        _tableView: {isUserModerator: () => isUserModerator},
+        _tableView: {isUserModerator: () => isUserModerator, getName: () => tableViewName},
     });
 }
 
@@ -303,6 +304,24 @@ describe('DungeonRouteTable._renderTitle', () => {
         // Assert: the markup this method builds itself is still rendered as markup.
         expect(result).toContain('My route');
         expect(result).toContain('<i class="fas fa-globe"></i>');
+    });
+
+    it.each([
+        ['AnotherAuthorOnTheProfile', 'profile', 2, '/abc123'],
+        ['TheirOwnRouteOnTheProfile', 'profile', 1, '/abc123/edit'],
+        ['TheirOwnRouteOnTheTeamPage', 'team', 1, '/abc123'],
+    ])('_renderTitle_given%s_linksTheTitleToTheRoute', (name, tableViewName, authorId, expectedUrl) => {
+        // Arrange
+        buildRenderTitleContext();
+        const row = buildRow({title: 'My route', author: {id: authorId}});
+
+        // Act
+        const result = DungeonRouteTable.prototype._renderTitle.call(buildTableContext(1, true, tableViewName), null, 'display', row, null, false);
+
+        // Assert
+        const link = new DOMParser().parseFromString(result, 'text/html').querySelector('a');
+        expect(link.textContent).toBe('My route');
+        expect(link.getAttribute('href')).toBe(expectedUrl);
     });
 
     it('_renderTitle_givenTitleWithDescription_returnsBothInsideTheRoutesTableTitleWrapper', () => {
@@ -766,6 +785,26 @@ describe('DungeonRouteTable._getProfileActionsTemplateVariables upgrade drafts',
         // Assert
         expect(result.is_upgrade_draft).toBe(false);
         expect(result.has_upgrade_draft).toBe(false);
+    });
+});
+
+describe('DungeonRouteTable._getScheduledPublish', () => {
+    it('_getScheduledPublish_givenAFilledInForm_returnsTheChosenStateAndMoment', () => {
+        // Arrange
+        const jQuery = require('jquery');
+        const $form = jQuery(`<div class="scheduled-publish-form">
+            <input type="datetime-local" class="scheduled-publish-at" value="2027-03-01T18:00">
+            <select class="scheduled-publish-state selectpicker">
+                <option value="world_with_link">link</option>
+                <option value="world" selected>world</option>
+            </select>
+        </div>`);
+
+        // Act
+        const result = DungeonRouteTable.prototype._getScheduledPublish.call(buildTableContext(), $form);
+
+        // Assert
+        expect(result).toEqual({published_state: 'world', publish_at: '2027-03-01T18:00'});
     });
 });
 

@@ -281,7 +281,7 @@ final class TeamControllerVanityKeyTest extends PublicTestCase
 
         // Assert
         $response->assertSessionHasNoErrors();
-        $response->assertRedirect(url('/team/vanity-key-test-after'));
+        $response->assertRedirect(url('/team/vanity-key-test-after#settings'));
     }
 
     #[Test]

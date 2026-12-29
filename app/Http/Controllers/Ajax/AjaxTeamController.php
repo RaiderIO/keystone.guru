@@ -8,6 +8,7 @@ use App\Http\Requests\Team\TeamAddRoutesFormRequest;
 use App\Http\Requests\Team\TeamAdFreeGiveawayAddFormRequest;
 use App\Http\Requests\Team\TeamAdFreeGiveawayRemoveFormRequest;
 use App\Http\Requests\Team\TeamChangeRoleFormRequest;
+use App\Http\Requests\Team\TeamMemberRemovalImpactFormRequest;
 use App\Http\Requests\Team\TeamRemoveRouteFormRequest;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Patreon\PatreonAdFreeGiveaway;
@@ -22,6 +23,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
 use Throwable;
 
 class AjaxTeamController extends Controller
@@ -130,7 +132,32 @@ class AjaxTeamController extends Controller
 
         $teamMemberService->removeMember($actor, $team, $user);
 
+        // The page of a team they left is closed to them, so the page they go to next confirms it
+        if ($actor->is($user)) {
+            Session::flash('status', __($team->exists
+                ? 'controller.team.flash.left_team'
+                : 'controller.team.flash.left_and_disbanded_team', ['team' => $team->name]));
+        }
+
         return response()->noContent();
+    }
+
+    /**
+     * What the team loses when this member leaves or is removed, for the dialog that asks to confirm it.
+     */
+    public function removalImpact(
+        TeamMemberRemovalImpactFormRequest $request,
+        Team                               $team,
+        User                               $user,
+        TeamMemberServiceInterface         $teamMemberService,
+    ): JsonResponse {
+        $impact = $teamMemberService->getRemovalImpact($team, $user);
+
+        return response()->json([
+            'route_count'    => $impact->routeCount,
+            'new_admin_name' => $impact->newAdminName,
+            'disbands_team'  => $impact->disbandsTeam,
+        ]);
     }
 
     /**

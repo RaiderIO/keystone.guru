@@ -8,30 +8,30 @@
         {{#if can_current_user_ad_free_giveaway }}
             <h6 class="dropdown-header">{{t 'ad_free_giveaway_label'}}</h6>
             {{#if has_ad_free }}
-                <a class="dropdown-item">
+                <span class="dropdown-item-text">
                     {{t 'ad_free_giveaway_user_already_ad_free_label'}}
-                </a>
+                </span>
             {{else}}
                 {{#if has_ad_free_giveaway_by_current_user }}
-                    <a class="dropdown-item text-danger ad_free_giveaway_remove" data-userid="{{user_id}}">
+                    <button type="button" class="dropdown-item text-danger ad_free_giveaway_remove" data-userid="{{user_id}}">
                         <i class="fas fa-handshake-slash"></i> {{t 'ad_free_giveaway_remove_label'}}
-                    </a>
+                    </button>
                 {{else}}
                     {{#if has_ad_free_giveaway }}
-                        <a class="dropdown-item text-warning">
+                        <span class="dropdown-item-text text-warning">
                             {{t 'ad_free_giveaway_user_already_ad_free_giveaway_label'}}
-                        </a>
+                        </span>
                     {{else}}
-                        <a class="dropdown-item text-success ad_free_giveaway_add" data-userid="{{user_id}}">
+                        <button type="button" class="dropdown-item text-success ad_free_giveaway_add" data-userid="{{user_id}}">
                             <i class="fas fa-handshake"></i> {{t 'ad_free_giveaway_add_label'}}
-                        </a>
+                        </button>
                     {{/if}}
                 {{/if}}
             {{/if}}
             <div class="dropdown-divider"></div>
         {{/if}}
-        <a class="dropdown-item text-danger remove_user_btn" data-userid="{{user_id}}">
+        <button type="button" class="dropdown-item text-danger remove_user_btn" data-userid="{{user_id}}">
             <i class="fas fa-user-minus"></i> {{t 'remove_label'}}
-        </a>
+        </button>
     </div>
 </div>

@@ -157,12 +157,12 @@ if (Auth::check()) {
         <div class="mb-2 text-end">
             <button
                     class="btn {{ $cookieViewMode === 'biglist' ? 'btn-primary' : 'btn-default' }} biglist table_list_view_toggle"
-                    data-viewmode="biglist">
+                    data-viewmode="biglist" aria-label="{{ __('view_common.dungeonroute.table.view_mode_biglist') }}">
                 <i class="fas fa-th-list"></i>
             </button>
             <button
                     class="btn {{ $cookieViewMode === 'list' ? 'btn-primary' : 'btn-default' }} list table_list_view_toggle"
-                    data-viewmode="list">
+                    data-viewmode="list" aria-label="{{ __('view_common.dungeonroute.table.view_mode_list') }}">
                 <i class="fas fa-list"></i>
             </button>
         </div>

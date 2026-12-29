@@ -5,6 +5,7 @@ namespace App\Service\Team;
 use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
+use App\Service\Team\Dtos\TeamMemberRemovalImpact;
 use App\Service\Team\Exceptions\TeamMemberRemovalFailedException;
 use Illuminate\Auth\Access\AuthorizationException;
 
@@ -27,4 +28,9 @@ interface TeamMemberServiceInterface
      * @throws TeamMemberRemovalFailedException When the removal itself failed
      */
     public function removeMember(User $actor, Team $team, User $member): void;
+
+    /**
+     * What removeMember() would do to the team right now. $member must be on it.
+     */
+    public function getRemovalImpact(Team $team, User $member): TeamMemberRemovalImpact;
 }

@@ -16,78 +16,78 @@
             <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
                 {{#if is_user_admin}}
                 <h6 class="dropdown-header">{{t 'admin_label'}}</h6>
-                <a class="dropdown-item dungeonroute-refresh-thumbnails cursor-pointer"
+                <button type="button" class="dropdown-item dungeonroute-refresh-thumbnails"
                    data-publickey="{{public_key}}">
                     <i class="fas fa-sync"></i> {{t 'refresh_thumbnails_label'}}
-                </a>
+                </button>
                 {{/if}}
                 {{#unless is_upgrade_draft}}
                 <h6 class="dropdown-header">{{t 'sharing_label'}}</h6>
-                <a class="dropdown-item dungeonroute-publishedstate text-warning cursor-pointer {{#ifCond published '=='
+                <button type="button" class="dropdown-item dungeonroute-publishedstate text-warning {{#ifCond published '=='
                                                                                                           'unpublished'}} active {{/ifCond}}"
                    data-publickey="{{public_key}}" data-publishedstate="unpublished">
                     <i class="fas fa-plane-arrival"></i> {{t 'publish_state_title_unpublished'}}
-                </a>
-                <a class="dropdown-item dungeonroute-publishedstate cursor-pointer {{#ifCond published '=='
+                </button>
+                <button type="button" class="dropdown-item dungeonroute-publishedstate {{#ifCond published '=='
                                                                                              'team'}} active {{/ifCond}}"
                    data-publickey="{{public_key}}" data-publishedstate="team">
                     <i class="fas fa-users"></i> {{t 'publish_state_title_team'}}
-                </a>
-                <a class="dropdown-item dungeonroute-publishedstate cursor-pointer {{#ifCond published '=='
+                </button>
+                <button type="button" class="dropdown-item dungeonroute-publishedstate {{#ifCond published '=='
                                                                                              'world'}} active {{/ifCond}}"
                    data-publickey="{{public_key}}" data-publishedstate="world">
                     <i class="fas fa-globe"></i> {{t 'publish_state_title_world'}}
-                </a>
-                <a class="dropdown-item dungeonroute-publishedstate cursor-pointer {{#ifCond published '=='
+                </button>
+                <button type="button" class="dropdown-item dungeonroute-publishedstate {{#ifCond published '=='
                                                                                              'world_with_link'}} active {{/ifCond}}"
                    data-publickey="{{public_key}}" data-publishedstate="world_with_link">
                     <i class="fas fa-link"></i> {{t 'publish_state_title_world_with_link'}}
-                </a>
+                </button>
                 {{/unless}}
 
                 <div class="dropdown-divider"></div>
-                <a class="dropdown-item dungeonroute-add-tag cursor-pointer" data-publickey="{{public_key}}">
+                <button type="button" class="dropdown-item dungeonroute-add-tag" data-publickey="{{public_key}}">
                     <i class="fas fa-tag"></i> {{t 'add_remove_tag_label'}}
-                </a>
+                </button>
                 {{#if show_add_to_collection}}
-                <a class="dropdown-item dungeonroute-add-to-collection cursor-pointer" data-publickey="{{public_key}}">
+                <button type="button" class="dropdown-item dungeonroute-add-to-collection" data-publickey="{{public_key}}">
                     <i class="fas fa-layer-group"></i> {{t 'add_to_collection_label'}}
-                </a>
+                </button>
                 {{/if}}
 
                 <div class="dropdown-divider"></div>
-                <a class="dropdown-item dungeonroute-clone cursor-pointer" data-publickey="{{public_key}}">
+                <button type="button" class="dropdown-item dungeonroute-clone" data-publickey="{{public_key}}">
                     <i class="fas fa-clone"></i> {{clone_action_label}}
-                </a>
-                <a class="dropdown-item dungeonroute-clone-to-team cursor-pointer" data-publickey="{{public_key}}">
+                </button>
+                <button type="button" class="dropdown-item dungeonroute-clone-to-team" data-publickey="{{public_key}}">
                     <i class="fas fa-clone"></i> {{t 'clone_to_team_label'}}
-                </a>
+                </button>
                 {{#if show_migrate_to_encrypted }}
                     <div class="dropdown-divider"></div>
-                    <a class="dropdown-item dungeonroute-migrate-to-encrypted cursor-pointer"
+                    <button type="button" class="dropdown-item dungeonroute-migrate-to-encrypted"
                        data-publickey="{{public_key}}">
                         <i class="fas fa-fast-forward"></i> {{t 'migrate_to_encrypted_label'}}
-                    </a>
+                    </button>
                 {{/if}}
                 {{#if show_migrate_to_shrouded }}
                     <div class="dropdown-divider"></div>
-                    <a class="dropdown-item dungeonroute-migrate-to-shrouded cursor-pointer"
+                    <button type="button" class="dropdown-item dungeonroute-migrate-to-shrouded"
                        data-publickey="{{public_key}}">
                         <i class="fas fa-fast-forward"></i> {{t 'migrate_to_shrouded_label'}}
-                    </a>
+                    </button>
                 {{/if}}
                 {{#if show_continue_in_season }}
                     <div class="dropdown-divider"></div>
-                    <a class="dropdown-item dungeonroute-continue-in-season cursor-pointer"
+                    <button type="button" class="dropdown-item dungeonroute-continue-in-season"
                        data-publickey="{{public_key}}" data-season="{{continuation_season_name}}">
                         <i class="fas fa-forward"></i> {{continue_in_season_label}}
-                    </a>
+                    </button>
                 {{/if}}
                 {{> @partial-block}}
                 <div class="dropdown-divider"></div>
-                <a class="dropdown-item dungeonroute-delete text-danger cursor-pointer" data-publickey="{{public_key}}">
+                <button type="button" class="dropdown-item dungeonroute-delete text-danger" data-publickey="{{public_key}}">
                     <i class="fas fa-trash"></i> {{t 'delete_label'}}
-                </a>
+                </button>
             </div>
         </div>
     </div>

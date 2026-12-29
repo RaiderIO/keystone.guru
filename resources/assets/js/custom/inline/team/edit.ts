@@ -23,6 +23,7 @@ export interface TeamEditOptions {
     data: TeamEditMember[];
     teamName: string;
     teamPublicKey: string;
+    teamListUrl: string;
     userIsModerator: boolean;
     /** Whether the user may take the routes they wrote themselves out of the team. */
     userCanRemoveOwnRoute: boolean;
@@ -30,6 +31,11 @@ export interface TeamEditOptions {
     currentUserName: string;
     currentUserRole: string | null;
     adFreeGiveawayLeft: number;
+    tabsSelector: string;
+    routesTabSelector: string;
+    routesTableSelector: string;
+    routeCountSelector: string;
+    memberCountSelector: string;
     inviteLinkCopyButtonSelector: string;
     inviteLinkInputSelector: string;
     inviteLinkRefreshSelector: string;
@@ -39,6 +45,14 @@ export interface TeamEditOptions {
     teamMembersTableSelector: string;
     detailsMethodInputSelector: string;
     detailsFormSelector: string;
+}
+
+/** What the team loses when a member leaves or is removed. */
+export interface TeamMemberRemovalImpact {
+    route_count: number;
+    /** Null when nobody is promoted. */
+    new_admin_name: string | null;
+    disbands_team: boolean;
 }
 
 export interface TeamRoleIcon {
@@ -68,7 +82,8 @@ export class TeamEdit extends InlineCode {
         VanityKeyField.bindAll(document.querySelector(this.options.detailsFormSelector) ?? document);
 
         $(this.options.inviteLinkCopyButtonSelector).unbind('click').bind('click', function () {
-            copyToClipboard($(self.options.inviteLinkInputSelector).val()!);
+            // Selecting the field itself: the dialog takes the focus back from an element outside it
+            copyToClipboard($(self.options.inviteLinkInputSelector).val()!, $(self.options.inviteLinkInputSelector));
         });
 
         // Refresh invite link
@@ -88,16 +103,46 @@ export class TeamEdit extends InlineCode {
 
         this._bindTeamMembersTable();
         this.refreshTeamMembersTable();
+        this._bindRouteCount();
+        this._bindTabs();
+    }
 
-        // Fix members data table being in a separate tab ignoring width
-        // https://datatables.net/examples/api/tabs_and_scrolling.html
-        $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-            if ($(e.target).attr('href') === '#routes') {
+    /**
+     * @private
+     */
+    _bindTabs() {
+        let self = this;
+
+        $(this.options.tabsSelector).on('shown.bs.tab', 'a', function () {
+            // The arrow keys switch tabs without a click
+            history.replaceState(undefined, '', $(this).attr('href'));
+            this.scrollIntoView({block: 'nearest', inline: 'nearest'});
+
+            if ($(this).is(self.options.routesTabSelector)) {
                 // Refresh the table to trigger the preview being generated properly
                 $(self.options.dungeonrouteFilterSelector).trigger('click');
             }
 
+            // Fix members data table being in a separate tab ignoring width
+            // https://datatables.net/examples/api/tabs_and_scrolling.html
             $.fn.dataTable.tables({visible: true, api: true}).columns.adjust();
+        });
+    }
+
+    /**
+     * Keeps the number on the routes tab right while routes are added and removed. The table's own total counts only what
+     * matches its filters, and it opens filtered by season.
+     * @private
+     */
+    _bindRouteCount() {
+        let self = this;
+
+        $(this.options.routesTableSelector).on('draw.dt', function () {
+            let response = ($(this).DataTable().ajax.json() as {teamRouteCount: number} | undefined);
+
+            if (typeof response !== 'undefined') {
+                $(self.options.routeCountSelector).text(response.teamRouteCount);
+            }
         });
     }
 
@@ -376,13 +421,16 @@ export class TeamEdit extends InlineCode {
                     }
                 }
 
-                // Redirect to the home page
+                // The next page confirms it: this one is closed to them now
                 if (userId === self.options.currentUserId) {
-                    window.location.href = '/';
+                    window.location.href = self.options.teamListUrl;
                 } else {
                     showSuccessNotification(lang.get('js.remove_member_success'));
 
                     self.refreshTeamMembersTable();
+                    $(self.options.memberCountSelector).text(self.options.data.length);
+                    // The member's routes left the team with them
+                    self._refreshRoutesTable();
                 }
             }
         });
@@ -539,19 +587,20 @@ export class TeamEdit extends InlineCode {
     }
 
     /**
-     * Asks before removing a member from the team, naming the removal on the confirm button.
+     * Asks before removing a member from the team, naming what the team loses and the removal on the confirm button.
      * @private
      */
     _confirmRemoveMember(userId: number) {
         let self = this;
 
-        showConfirmYesCancel(lang.get('js.remove_member_confirm_label'), function () {
-            self._removeUserFromTeam(userId);
-        }, null, {
-            type: 'error',
-            yesLabel: lang.get('js.remove_member_confirm_yes'),
-            yesClass: 'btn btn-danger me-1',
-            cancelClass: 'btn btn-secondary',
+        this._withRemovalImpact(userId, function (impact) {
+            let name = Handlebars.escapeExpression(self.getDataByUserId(userId)!.name);
+
+            self._confirmRemoval(userId, [
+                lang.get('js.remove_member_confirm_label', {name: name}),
+                self._getRemovedRoutesText('remove_member', impact.route_count),
+                self._getNewAdminText(impact.new_admin_name),
+            ], lang.get('js.remove_member_confirm_yes'));
         });
     }
 
@@ -561,16 +610,61 @@ export class TeamEdit extends InlineCode {
      */
     _confirmLeaveTeam(userId: number) {
         let self = this;
-        let disbands = this.options.data.length === 1;
 
-        showConfirmYesCancel(lang.get(disbands ? 'js.leave_team_disband_confirm_label' : 'js.leave_team_confirm_label'), function () {
+        this._withRemovalImpact(userId, function (impact) {
+            self._confirmRemoval(userId, [
+                lang.get(impact.disbands_team ? 'js.leave_team_disband_confirm_label' : 'js.leave_team_confirm_label'),
+                self._getRemovedRoutesText('leave_team', impact.route_count),
+                self._getNewAdminText(impact.new_admin_name),
+            ], lang.get(impact.disbands_team ? 'js.leave_team_disband_confirm_yes' : 'js.leave_team_confirm_yes'));
+        });
+    }
+
+    /**
+     * Asked from the server at that moment: routes and roles may have changed since this page was opened.
+     * @private
+     */
+    _withRemovalImpact(userId: number, callback: (impact: TeamMemberRemovalImpact) => void) {
+        $.ajax({
+            type: 'GET',
+            url: `/ajax/team/${this.options.teamPublicKey}/member/${userId}/removalimpact`,
+            dataType: 'json',
+            success: callback,
+        });
+    }
+
+    /**
+     * @private
+     */
+    _confirmRemoval(userId: number, texts: string[], yesLabel: string) {
+        let self = this;
+
+        showConfirmYesCancel(texts.filter(text => text !== '').join('<br><br>'), function () {
             self._removeUserFromTeam(userId);
         }, null, {
             type: 'error',
-            yesLabel: lang.get(disbands ? 'js.leave_team_disband_confirm_yes' : 'js.leave_team_confirm_yes'),
+            yesLabel: yesLabel,
             yesClass: 'btn btn-danger me-1',
             cancelClass: 'btn btn-secondary',
         });
+    }
+
+    /**
+     * @private
+     */
+    _getRemovedRoutesText(keyPrefix: 'remove_member' | 'leave_team', routeCount: number): string {
+        if (routeCount === 0) {
+            return '';
+        }
+
+        return lang.get(`js.${keyPrefix}_routes_${routeCount === 1 ? 'one' : 'many'}`, {count: routeCount});
+    }
+
+    /**
+     * @private
+     */
+    _getNewAdminText(newAdminName: string | null): string {
+        return newAdminName === null ? '' : lang.get('js.team_new_admin', {name: Handlebars.escapeExpression(newAdminName)});
     }
 
     getDataByUserId(userId: number): TeamEditMember | null {

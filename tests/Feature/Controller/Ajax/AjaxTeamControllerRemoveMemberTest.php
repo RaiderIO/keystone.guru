@@ -4,6 +4,7 @@ namespace Tests\Feature\Controller\Ajax;
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Laratrust\Role;
+use App\Models\PublishedState;
 use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
@@ -70,6 +71,7 @@ final class AjaxTeamControllerRemoveMemberTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertNoContent();
+        $response->assertSessionHas('status', __('controller.team.flash.left_team', ['team' => $this->team->name]));
         $this->assertFalse($this->isTeamMember($this->member));
         $this->assertTrue($this->isTeamMember($this->teamAdmin));
     }
@@ -85,6 +87,7 @@ final class AjaxTeamControllerRemoveMemberTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertNoContent();
+        $response->assertSessionMissing('status');
         $this->assertFalse($this->isTeamMember($this->member));
     }
 
@@ -292,6 +295,7 @@ final class AjaxTeamControllerRemoveMemberTest extends AjaxPublicTestCase
 
         // Assert
         $response->assertNoContent();
+        $response->assertSessionHas('status', __('controller.team.flash.left_and_disbanded_team', ['team' => $this->team->name]));
         $this->assertFalse(Team::query()->whereKey($this->team->id)->exists());
         $this->assertFalse(TeamUser::query()->where('team_id', $this->team->id)->exists());
     }
@@ -308,6 +312,107 @@ final class AjaxTeamControllerRemoveMemberTest extends AjaxPublicTestCase
         // Assert
         $response->assertNoContent();
         $this->assertTrue(Team::query()->whereKey($this->team->id)->exists());
+    }
+
+    #[Test]
+    public function removalImpact_givenTheAdminLeaving_returnsTheirRouteCountAndTheNextAdmin(): void
+    {
+        // Arrange - an unpublished route leaves as well, one of somebody else does not
+        $dungeonRoutes = [
+            $this->createTeamRoute($this->teamAdmin, PublishedState::TEAM),
+            $this->createTeamRoute($this->teamAdmin, PublishedState::UNPUBLISHED),
+            $this->createTeamRoute($this->moderator, PublishedState::TEAM),
+        ];
+        $this->actingAs($this->teamAdmin);
+
+        try {
+            // Act
+            $response = $this->getJson($this->removalImpactUrl($this->teamAdmin));
+
+            // Assert
+            $response->assertOk();
+            $response->assertExactJson([
+                'route_count'    => 2,
+                'new_admin_name' => $this->moderator->name,
+                'disbands_team'  => false,
+            ]);
+        } finally {
+            foreach ($dungeonRoutes as $dungeonRoute) {
+                $dungeonRoute->delete();
+            }
+        }
+    }
+
+    #[Test]
+    public function removalImpact_givenAnotherAdminStays_returnsNoNewAdmin(): void
+    {
+        // Arrange
+        TeamUser::query()->where('team_id', $this->team->id)->where('user_id', $this->moderator->id)->update(['role' => TeamUserRole::Admin]);
+        $this->actingAs($this->teamAdmin);
+
+        // Act
+        $response = $this->getJson($this->removalImpactUrl($this->teamAdmin));
+
+        // Assert
+        $response->assertOk();
+        $response->assertExactJson(['route_count' => 0, 'new_admin_name' => null, 'disbands_team' => false]);
+    }
+
+    #[Test]
+    public function removalImpact_givenAModeratorRemovingAMember_returnsNoNewAdmin(): void
+    {
+        // Arrange
+        $this->actingAs($this->moderator);
+
+        // Act
+        $response = $this->getJson($this->removalImpactUrl($this->member));
+
+        // Assert
+        $response->assertOk();
+        $response->assertExactJson(['route_count' => 0, 'new_admin_name' => null, 'disbands_team' => false]);
+    }
+
+    #[Test]
+    public function removalImpact_givenTheLastMember_returnsThatTheTeamDisbands(): void
+    {
+        // Arrange
+        TeamUser::query()->where('team_id', $this->team->id)->whereIn('user_id', [$this->moderator->id, $this->member->id])->delete();
+        $this->actingAs($this->teamAdmin);
+
+        // Act
+        $response = $this->getJson($this->removalImpactUrl($this->teamAdmin));
+
+        // Assert
+        $response->assertOk();
+        $response->assertExactJson(['route_count' => 0, 'new_admin_name' => null, 'disbands_team' => true]);
+    }
+
+    #[Test]
+    public function removalImpact_givenAPlainMemberAskingAboutSomeoneElse_returnsForbidden(): void
+    {
+        // Arrange
+        $this->actingAs($this->member);
+
+        // Act
+        $response = $this->getJson($this->removalImpactUrl($this->moderator));
+
+        // Assert
+        $response->assertForbidden();
+    }
+
+    private function createTeamRoute(User $author, string $publishedState): DungeonRoute
+    {
+        return DungeonRoute::factory()->create([
+            'author_id'          => $author->id,
+            'team_id'            => $this->team->id,
+            'published_state_id' => PublishedState::ALL[$publishedState],
+            'expires_at'         => null,
+        ]);
+    }
+
+    private function removalImpactUrl(User $user): string
+    {
+        return route('ajax.team.member.removalimpact', ['team' => $this->team, 'user' => $user]);
     }
 
     private function createTeamMember(TeamUserRole $role): User

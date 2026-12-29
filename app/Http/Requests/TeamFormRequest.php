@@ -12,6 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
+use Override;
 
 class TeamFormRequest extends FormRequest
 {
@@ -71,6 +72,19 @@ class TeamFormRequest extends FormRequest
                     ]),
             ],
         ];
+    }
+
+    /**
+     * The form that changes a team's details is on the settings tab of its page.
+     */
+    #[Override]
+    protected function getRedirectUrl(): string
+    {
+        $team = $this->route('team');
+
+        return $team instanceof Team
+            ? sprintf('%s#settings', route('team.edit', $team))
+            : parent::getRedirectUrl();
     }
 
     /** @return array<string, string> */
