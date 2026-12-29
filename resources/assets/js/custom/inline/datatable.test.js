@@ -40,6 +40,7 @@ describe('initDataTable', () => {
             processing: true,
             serverSide: true,
             lengthMenu: [25],
+            lengthChange: false,
             order: [[2, 'desc']],
         });
     });

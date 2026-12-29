@@ -1,6 +1,8 @@
 import {AdminUserList} from './list.ts';
 
 globalThis.$ = globalThis.jQuery = require('jquery');
+const {escapeExpression} = require('handlebars');
+
 globalThis.isUserAdmin = false;
 globalThis.csrfToken = 'token';
 
@@ -18,7 +20,7 @@ describe('AdminUserList', () => {
         patreonTemplate = vi.fn(() => 'benefits');
         $.fn.DataTable = dataTable;
         globalThis.Handlebars = {
-            escapeExpression: value => value,
+            escapeExpression,
             templates: {
                 admin_users_table_row_actions: actionsTemplate,
                 admin_users_table_row_patreon: patreonTemplate,
@@ -55,6 +57,14 @@ describe('AdminUserList', () => {
 
         return dataTable.mock.calls[0][0].columns.find(column => column.title === title);
     }
+
+    it.each(['js.name_label', 'js.email_label'])('activate_givenHtmlIn_%s_escapesIt', title => {
+        const column = activateAndFindColumn(title);
+
+        const result = column.render('<img src=x onerror=alert(1)>');
+
+        expect(result).toBe('&lt;img src&#x3D;x onerror&#x3D;alert(1)&gt;');
+    });
 
     it('activate_givenRegistrationDate_padsEveryPart', () => {
         const column = activateAndFindColumn('js.registered_label');
