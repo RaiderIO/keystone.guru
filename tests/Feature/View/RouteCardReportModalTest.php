@@ -42,6 +42,7 @@ final class RouteCardReportModalTest extends PublicTestCase
             $xpath = $this->parse(view('home.sections.routes.popular', [
                 'dungeonRoutes'            => collect([$dungeonRoute]),
                 'userOrDefaultGameVersion' => GameVersion::getDefaultGameVersion(),
+                'gameVersionDungeons'      => collect([$dungeonRoute->dungeon]),
             ])->render());
 
             // Assert
