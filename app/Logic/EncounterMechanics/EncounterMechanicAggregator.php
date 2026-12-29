@@ -49,6 +49,7 @@ class EncounterMechanicAggregator
         private readonly float $firstTimeToleranceRatio,
         private readonly float $firstHealthTolerancePct,
         private readonly int   $addsMinFirstMs,
+        private readonly float $addsMinHealthLostPct,
         private readonly float $invulnerableMinHealthPct,
         private readonly int   $movementMinFirstMs,
         private readonly float $movementMaxCastsPerWindow,
@@ -158,7 +159,12 @@ class EncounterMechanicAggregator
 
             $lifetimes = [];
             foreach ($appearances as $appearance) {
-                array_push($lifetimes, ...array_values($appearance['npc']['lifetimes_ms'] ?? []));
+                array_push(
+                    $lifetimes,
+                    ...array_values($appearance['npc']['lifetimes_ms'] ?? []),
+                    // Not every stored observation has this key
+                    ...array_values($appearance['npc']['vanished_after_ms'] ?? []),
+                );
             }
 
             $this->addNpcIds[$npcId] = true;
@@ -175,7 +181,8 @@ class EncounterMechanicAggregator
                     $wavesPerRun,
                 )))),
                 data: [
-                    'attackable'       => $this->isMostly($appearances, static fn(array $npc) => ($npc['player_damage_events'] ?? 0) > 0),
+                    'attackable' => $this->isMostly($appearances, fn(array $npc) => ($npc['player_damage_events'] ?? 0) > 0 &&
+                        100 - ($npc['min_hp_pct'] ?? 100) >= $this->addsMinHealthLostPct),
                     'summoned_by_boss' => $this->isMostly($appearances, fn(array $npc) => isset($this->bossNpcIds[(int)($npc['summoned_by_npc_id'] ?? 0)])),
                 ],
             );
@@ -646,6 +653,7 @@ class EncounterMechanicAggregator
             (float)config('keystoneguru.combat_log_encounter_observations.mechanics.first_time_tolerance_ratio'),
             (float)config('keystoneguru.combat_log_encounter_observations.mechanics.first_health_tolerance_pct'),
             (int)config('keystoneguru.combat_log_encounter_observations.mechanics.adds_min_first_ms'),
+            (float)config('keystoneguru.combat_log_encounter_observations.mechanics.adds_min_health_lost_pct'),
             (float)config('keystoneguru.combat_log_encounter_observations.mechanics.invulnerable_min_health_pct'),
             (int)config('keystoneguru.combat_log_encounter_observations.mechanics.movement_min_first_ms'),
             (float)config('keystoneguru.combat_log_encounter_observations.mechanics.movement_max_casts_per_window'),
