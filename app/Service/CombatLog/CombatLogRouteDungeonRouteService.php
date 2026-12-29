@@ -27,33 +27,11 @@ use App\Models\Npc\Npc;
 use App\Models\Polyline;
 use App\Models\Season;
 use App\Models\User;
-use App\Repositories\Interfaces\DungeonRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
-use App\Repositories\Interfaces\EnemyRepositoryInterface;
-use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneEnemyRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneSpellRepositoryInterface;
-use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
-use App\Repositories\Interfaces\SpellRepositoryInterface;
-use App\Repositories\Stub\DungeonRoute\DungeonRouteAffixGroupRepository as DungeonRouteAffixGroupRepositoryStub;
-use App\Repositories\Stub\DungeonRoute\DungeonRouteRepository as DungeonRouteRepositoryStub;
-// The Stub\* repositories below are imported concretely on purpose and must NOT be replaced by their interfaces: the
-// container binds those interfaces to the persisting Database\* implementations. See the docblocks on
-// convertCombatLogRouteToCombatLogEvents() and correctCombatLogRoute() for why those two flows must not persist.
-use App\Repositories\Stub\KillZone\KillZoneEnemyRepository as KillZoneEnemyRepositoryStub;
-use App\Repositories\Stub\KillZone\KillZoneRepository as KillZoneRepositoryStub;
-use App\Repositories\Stub\KillZone\KillZoneSpellRepository as KillZoneSpellRepositoryStub;
-use App\Repositories\Swoole\Interfaces\DungeonRepositorySwooleInterface;
-use App\Repositories\Swoole\Interfaces\EnemyRepositorySwooleInterface;
-use App\Repositories\Swoole\Interfaces\FloorRepositorySwooleInterface;
-use App\Repositories\Swoole\Interfaces\NpcRepositorySwooleInterface;
-use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\Builders\CombatLogRouteCombatLogEventsBuilder;
 use App\Service\CombatLog\Builders\CombatLogRouteCorrectionBuilder;
 use App\Service\CombatLog\Builders\CombatLogRouteDungeonRouteBuilder;
 use App\Service\CombatLog\Builders\CombatLogRouteEnemyRecordingsBuilder;
+use App\Service\CombatLog\Builders\Repositories\RouteRepositoryFactory;
 use App\Service\CombatLog\Dtos\CombatLogRouteEnemyRecordings;
 use App\Service\CombatLog\Exceptions\CombatLogRouteRegeneratedConcurrentlyException;
 use App\Service\CombatLog\Exceptions\DungeonNotSupportedException;
@@ -109,23 +87,8 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
         protected readonly SeasonServiceInterface                            $seasonService,
         protected readonly CoordinatesServiceInterface                       $coordinatesService,
         protected readonly MapDrawingServiceInterface                        $mapDrawingService,
-        protected readonly DungeonRouteRepositoryInterface                   $dungeonRouteRepository,
-        protected readonly DungeonRouteAffixGroupRepositoryInterface         $dungeonRouteAffixGroupRepository,
+        protected readonly RouteRepositoryFactory                            $routeRepositoryFactory,
         protected readonly SeasonAffixGroupServiceInterface                  $seasonAffixGroupService,
-        protected readonly KillZoneRepositoryInterface                       $killZoneRepository,
-        protected readonly KillZoneEnemyRepositoryInterface                  $killZoneEnemyRepository,
-        protected readonly KillZoneSpellRepositoryInterface                  $killZoneSpellRepository,
-        protected readonly EnemyRepositoryInterface                          $enemyRepository,
-        protected readonly NpcRepositoryInterface                            $npcRepository,
-        protected readonly SpellRepositoryInterface                          $spellRepository,
-        protected readonly FloorRepositoryInterface                          $floorRepository,
-        protected readonly DungeonRepositoryInterface                        $dungeonRepository,
-        // Swoole
-        protected readonly EnemyRepositorySwooleInterface                    $enemyRepositorySwoole,
-        protected readonly NpcRepositorySwooleInterface                      $npcRepositorySwoole,
-        protected readonly SpellRepositorySwooleInterface                    $spellRepositorySwoole,
-        protected readonly FloorRepositorySwooleInterface                    $floorRepositorySwoole,
-        protected readonly DungeonRepositorySwooleInterface                  $dungeonRepositorySwoole,
         protected readonly DungeonRouteUpgradeDraftServiceInterface          $dungeonRouteUpgradeDraftService,
         protected readonly CombatLogRouteEnemyRecordingsBuilder              $combatLogRouteEnemyRecordingsBuilder,
         protected readonly CombatLogRouteDungeonRouteServiceLoggingInterface $log,
@@ -139,12 +102,14 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
      */
     public function convertCombatLogRouteToDungeonRoute(CombatLogRouteRequestDto $combatLogRoute, ?User $user = null): DungeonRoute
     {
+        $writers = $this->routeRepositoryFactory->databaseWriters();
+
         // Regeneration (settings->publicKey set) replaces the contents of an existing combat log route. That route -
         // and the ChallengeModeRun that makes it one - stays untouched until the replacement is completely built, so a
         // failure anywhere below leaves it exactly as it was and the regeneration can simply be retried (#4194).
         // findCombatLogRouteByPublicKey() only matches routes that have a run. Whether the caller may regenerate the
         // route is not checked here: the API authorizes it (DungeonRoutePolicy::regenerateFromCombatLog()) first.
-        $existingDungeonRoute = $this->dungeonRouteRepository->findCombatLogRouteByPublicKey($combatLogRoute->getSettings()->publicKey);
+        $existingDungeonRoute = $writers->dungeonRouteRepository->findCombatLogRouteByPublicKey($combatLogRoute->getSettings()->publicKey);
 
         if ($existingDungeonRoute !== null) {
             // Only one draft may exist per route (dungeon_routes_upgrade_of_unique), and a regeneration takes over
@@ -162,16 +127,8 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
             $this->seasonService,
             $this->seasonAffixGroupService,
             $this->coordinatesService,
-            $this->dungeonRouteRepository,
-            $this->dungeonRouteAffixGroupRepository,
-            $this->killZoneRepository,
-            $this->killZoneEnemyRepository,
-            $this->killZoneSpellRepository,
-            $this->enemyRepository,
-            $this->npcRepository,
-            $this->spellRepository,
-            $this->floorRepository,
-            $this->dungeonRepository,
+            $writers,
+            $this->routeRepositoryFactory->databaseReadCatalog(),
             $combatLogRoute,
             $user !== null ? $user->id : -1,
         );
@@ -315,9 +272,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
      * Converts a combat log route into CombatLogEvents WITHOUT persisting anything: the DungeonRoute and its kill zones
      * are only scaffolding needed to place the events on the map, and the caller discards them.
      *
-     * The builder writes through repositories, so the ones that would otherwise create rows are passed as explicit
-     * Stub\* instances rather than resolved from the container - the container binds those interfaces to the persisting
-     * Database\* implementations. The read-only repositories ($enemyRepository and friends) are the injected ones.
+     * The builder writes through repositories, so it gets the stub writers, which save nothing.
      *
      * @throws DungeonNotSupportedException
      * @throws Exception
@@ -328,16 +283,8 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
             $this->seasonService,
             new SeasonAffixGroupServiceStub(),
             $this->coordinatesService,
-            new DungeonRouteRepositoryStub(),
-            new DungeonRouteAffixGroupRepositoryStub(),
-            new KillZoneRepositoryStub(),
-            new KillZoneEnemyRepositoryStub(),
-            new KillZoneSpellRepositoryStub(),
-            $this->enemyRepository,
-            $this->npcRepository,
-            $this->spellRepository,
-            $this->floorRepository,
-            $this->dungeonRepository,
+            $this->routeRepositoryFactory->stubWriters(),
+            $this->routeRepositoryFactory->databaseReadCatalog(),
             $combatLogRoute,
         );
 
@@ -350,9 +297,8 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
      * Corrects a combat log route in-place and hands the corrected route back to the caller. Nothing is persisted - the
      * DungeonRoute built along the way exists only so the builder can resolve enemies/floors, and is thrown away.
      *
-     * Same reasoning as convertCombatLogRouteToCombatLogEvents(): the writing repositories are explicit Stub\* instances
-     * because the container binds their interfaces to the persisting Database\* implementations. The read-only ones pick
-     * the Swoole variant when running on Octane, which caches its data across requests instead of hitting the DB.
+     * Same reasoning as convertCombatLogRouteToCombatLogEvents() for the stub writers. The mapping is read through the
+     * memoizing catalog, which on Octane keeps its data across requests instead of hitting the DB.
      *
      * @throws DungeonNotSupportedException
      * @throws Exception
@@ -360,22 +306,12 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
     public function correctCombatLogRoute(
         CombatLogRouteRequestDto $combatLogRoute,
     ): CombatLogRouteCorrectionRequestDto {
-        $isSwoole = onSwooleServer();
-
         $builder = new CombatLogRouteCorrectionBuilder(
             new SeasonServiceStub(),
             new SeasonAffixGroupServiceStub(),
             $this->coordinatesService,
-            new DungeonRouteRepositoryStub(),
-            new DungeonRouteAffixGroupRepositoryStub(),
-            new KillZoneRepositoryStub(),
-            new KillZoneEnemyRepositoryStub(),
-            new KillZoneSpellRepositoryStub(),
-            $isSwoole ? $this->enemyRepositorySwoole : $this->enemyRepository,
-            $isSwoole ? $this->npcRepositorySwoole : $this->npcRepository,
-            $isSwoole ? $this->spellRepositorySwoole : $this->spellRepository,
-            $isSwoole ? $this->floorRepositorySwoole : $this->floorRepository,
-            $isSwoole ? $this->dungeonRepositorySwoole : $this->dungeonRepository,
+            $this->routeRepositoryFactory->stubWriters(),
+            $this->routeRepositoryFactory->memoizingReadCatalog(),
             $combatLogRoute,
         );
 
@@ -470,7 +406,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
             }
 
             // #1818 Filter out any NPC ids that are invalid
-            $validNpcIds = $this->npcRepository->getInUseNpcIds($dungeonRoute->getMappingVersionOrFail());
+            $validNpcIds = $this->routeRepositoryFactory->databaseReadCatalog()->npcRepository->getInUseNpcIds($dungeonRoute->getMappingVersionOrFail());
 
 //            dd($validNpcIds->pluck('id')->toArray());
 
@@ -703,9 +639,9 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
         $brushlineAttributes = [];
 
         /** @var \Illuminate\Database\Eloquent\Collection<int, Npc> $npcs */
-        $npcs = $this->npcRepository->getInUseNpcs($dungeonRoute->getMappingVersionOrFail())->keyBy('id');
+        $npcs = $this->routeRepositoryFactory->databaseReadCatalog()->npcRepository->getInUseNpcs($dungeonRoute->getMappingVersionOrFail())->keyBy('id');
         /** @var Collection<int, int> $validNpcIds */
-        $validNpcIds = $this->npcRepository->getInUseNpcIds($dungeonRoute->getMappingVersionOrFail());
+        $validNpcIds = $this->routeRepositoryFactory->databaseReadCatalog()->npcRepository->getInUseNpcIds($dungeonRoute->getMappingVersionOrFail());
         /** @var Floor|null $previousFloor */
         $previousFloor = $dungeonRoute->dungeon->floors()->firstWhere('default', 1);
         $latLngs       = [];

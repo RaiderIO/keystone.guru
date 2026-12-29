@@ -6,17 +6,9 @@ use App;
 use App\Dto\Request\CombatLog\Route\CombatLogRouteRequestDto;
 use App\Models\CombatLog\CombatLogEvent;
 use App\Models\CombatLog\CombatLogEventEventType;
-use App\Repositories\Interfaces\DungeonRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
-use App\Repositories\Interfaces\EnemyRepositoryInterface;
-use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneEnemyRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneSpellRepositoryInterface;
-use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
-use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\CombatLog\Builders\Logging\CombatLogRouteCombatLogEventsBuilderLoggingInterface;
+use App\Service\CombatLog\Builders\Repositories\RouteReadCatalog;
+use App\Service\CombatLog\Builders\Repositories\RouteWriterSet;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
@@ -36,20 +28,12 @@ class CombatLogRouteCombatLogEventsBuilder extends CombatLogRouteCorrectionBuild
     private readonly CombatLogRouteCombatLogEventsBuilderLoggingInterface $log;
 
     public function __construct(
-        SeasonServiceInterface                    $seasonService,
-        SeasonAffixGroupServiceInterface          $seasonAffixGroupService,
-        CoordinatesServiceInterface               $coordinatesService,
-        DungeonRouteRepositoryInterface           $dungeonRouteRepository,
-        DungeonRouteAffixGroupRepositoryInterface $dungeonRouteAffixGroupRepository,
-        KillZoneRepositoryInterface               $killZoneRepository,
-        KillZoneEnemyRepositoryInterface          $killZoneEnemyRepository,
-        KillZoneSpellRepositoryInterface          $killZoneSpellRepository,
-        EnemyRepositoryInterface                  $enemyRepository,
-        NpcRepositoryInterface                    $npcRepository,
-        SpellRepositoryInterface                  $spellRepository,
-        FloorRepositoryInterface                  $floorRepository,
-        DungeonRepositoryInterface                $dungeonRepository,
-        CombatLogRouteRequestDto                  $combatLogRoute,
+        SeasonServiceInterface           $seasonService,
+        SeasonAffixGroupServiceInterface $seasonAffixGroupService,
+        CoordinatesServiceInterface      $coordinatesService,
+        RouteWriterSet                   $writers,
+        RouteReadCatalog                 $readCatalog,
+        CombatLogRouteRequestDto         $combatLogRoute,
     ) {
         /** @var CombatLogRouteCombatLogEventsBuilderLoggingInterface $log */
         $log       = App::make(CombatLogRouteCombatLogEventsBuilderLoggingInterface::class);
@@ -59,16 +43,8 @@ class CombatLogRouteCombatLogEventsBuilder extends CombatLogRouteCorrectionBuild
             $seasonService,
             $seasonAffixGroupService,
             $coordinatesService,
-            $dungeonRouteRepository,
-            $dungeonRouteAffixGroupRepository,
-            $killZoneRepository,
-            $killZoneEnemyRepository,
-            $killZoneSpellRepository,
-            $enemyRepository,
-            $npcRepository,
-            $spellRepository,
-            $floorRepository,
-            $dungeonRepository,
+            $writers,
+            $readCatalog,
             $combatLogRoute,
         );
     }

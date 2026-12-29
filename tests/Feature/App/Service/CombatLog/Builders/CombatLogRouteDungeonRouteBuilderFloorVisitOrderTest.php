@@ -15,12 +15,9 @@ use App\Repositories\Interfaces\EnemyRepositoryInterface;
 use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Repositories\Interfaces\SpellRepositoryInterface;
-use App\Repositories\Stub\DungeonRoute\DungeonRouteAffixGroupRepository;
-use App\Repositories\Stub\DungeonRoute\DungeonRouteRepository;
-use App\Repositories\Stub\KillZone\KillZoneEnemyRepository;
-use App\Repositories\Stub\KillZone\KillZoneRepository;
-use App\Repositories\Stub\KillZone\KillZoneSpellRepository;
 use App\Service\CombatLog\Builders\CombatLogRouteDungeonRouteBuilder;
+use App\Service\CombatLog\Builders\Repositories\RouteReadCatalog;
+use App\Service\CombatLog\Builders\Repositories\RouteRepositoryFactory;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
@@ -211,16 +208,14 @@ final class CombatLogRouteDungeonRouteBuilderFloorVisitOrderTest extends PublicT
             app(SeasonServiceInterface::class),
             app(SeasonAffixGroupServiceInterface::class),
             app(CoordinatesServiceInterface::class),
-            new DungeonRouteRepository(),
-            new DungeonRouteAffixGroupRepository(),
-            new KillZoneRepository(),
-            new KillZoneEnemyRepository(),
-            new KillZoneSpellRepository(),
-            app(EnemyRepositoryInterface::class),
-            app(NpcRepositoryInterface::class),
-            app(SpellRepositoryInterface::class),
-            $floorRepository ?? app(FloorRepositoryInterface::class),
-            app(DungeonRepositoryInterface::class),
+            app(RouteRepositoryFactory::class)->stubWriters(),
+            new RouteReadCatalog(
+                app(EnemyRepositoryInterface::class),
+                app(NpcRepositoryInterface::class),
+                app(SpellRepositoryInterface::class),
+                $floorRepository ?? app(FloorRepositoryInterface::class),
+                app(DungeonRepositoryInterface::class),
+            ),
             $combatLogRoute,
         );
     }

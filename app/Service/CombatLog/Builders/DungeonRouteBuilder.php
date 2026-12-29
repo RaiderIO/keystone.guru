@@ -11,13 +11,9 @@ use App\Models\EnemyPatrol;
 use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
 use App\Models\KillZone\KillZoneEnemy;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
-use App\Repositories\Interfaces\EnemyRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneEnemyRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneSpellRepositoryInterface;
-use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Service\CombatLog\Builders\Logging\DungeonRouteBuilderLoggingInterface;
+use App\Service\CombatLog\Builders\Repositories\RouteReadCatalog;
+use App\Service\CombatLog\Builders\Repositories\RouteWriterSet;
 use App\Service\CombatLog\Builders\Rules\BossKillFloorCutoffRule;
 use App\Service\CombatLog\Builders\Rules\DenOfNalorakkDefeatedEncounterRule;
 use App\Service\CombatLog\Builders\Rules\DungeonRouteBuilderRuleInterface;
@@ -109,20 +105,16 @@ abstract class DungeonRouteBuilder
 
     public function __construct(
         protected CoordinatesServiceInterface                $coordinatesService,
-        protected DungeonRouteRepositoryInterface            $dungeonRouteRepository,
-        protected KillZoneRepositoryInterface                $killZoneRepository,
-        protected KillZoneEnemyRepositoryInterface           $killZoneEnemyRepository,
-        protected KillZoneSpellRepositoryInterface           $killZoneSpellRepository,
-        protected EnemyRepositoryInterface                   $enemyRepository,
-        protected NpcRepositoryInterface                     $npcRepository,
+        protected RouteWriterSet                             $writers,
+        protected RouteReadCatalog                           $readCatalog,
         protected DungeonRoute                               $dungeonRoute,
         private readonly DungeonRouteBuilderLoggingInterface $log,
     ) {
         $this->currentFloor     = null;
-        $this->availableEnemies = $enemyRepository->getAvailableEnemiesForDungeonRouteBuilder($this->dungeonRoute->getMappingVersionOrFail());
+        $this->availableEnemies = $this->readCatalog->enemyRepository->getAvailableEnemiesForDungeonRouteBuilder($this->dungeonRoute->getMappingVersionOrFail());
 
         // #1818 Filter out any NPC ids that are invalid
-        $this->validNpcIds = $this->npcRepository->getInUseNpcIds($this->dungeonRoute->getMappingVersionOrFail());
+        $this->validNpcIds = $this->readCatalog->npcRepository->getInUseNpcIds($this->dungeonRoute->getMappingVersionOrFail());
 
         $this->activePullCollection = new ActivePullCollection();
 
@@ -200,7 +192,7 @@ abstract class DungeonRouteBuilder
 
         // Direct update doesn't work.. no clue why
         $enemyForces = $this->dungeonRoute->getEnemyForces();
-        $this->dungeonRouteRepository->find($this->dungeonRoute->id)?->update(['enemy_forces' => $enemyForces]);
+        $this->writers->dungeonRouteRepository->find($this->dungeonRoute->id)?->update(['enemy_forces' => $enemyForces]);
         $this->dungeonRoute->enemy_forces = $enemyForces;
     }
 
@@ -212,7 +204,7 @@ abstract class DungeonRouteBuilder
             /** @var Collection<int, ActivePullEnemy> $killedEnemies */
             $killedEnemies = $activePull->getEnemiesKilled();
 
-            $killZone = $this->killZoneRepository->create([
+            $killZone = $this->writers->killZoneRepository->create([
                 'dungeon_route_id' => $this->dungeonRoute->id,
                 'color'            => randomHexColorNoMapColors(),
                 'index'            => $this->killZoneIndex,
@@ -263,7 +255,7 @@ abstract class DungeonRouteBuilder
             $killZone->setRelation('enemies', new EloquentCollection($resolvedEnemies->values()));
 
             if ($killZoneEnemiesAttributes->isNotEmpty()) {
-                $this->killZoneEnemyRepository->insert($killZoneEnemiesAttributes->toArray());
+                $this->writers->killZoneEnemyRepository->insert($killZoneEnemiesAttributes->toArray());
                 $this->killZoneIndex++;
                 $enemyCount = $killZoneEnemiesAttributes->count();
                 $this->log->createPullInsertedEnemies(enemyCount: $enemyCount);
@@ -278,7 +270,7 @@ abstract class DungeonRouteBuilder
                 }
 
                 if ($killZoneSpellsAttributes->isNotEmpty()) {
-                    $this->killZoneSpellRepository->insert($killZoneSpellsAttributes->toArray());
+                    $this->writers->killZoneSpellRepository->insert($killZoneSpellsAttributes->toArray());
                     $spellCount = $killZoneSpellsAttributes->count();
                     $this->log->createPullSpellsAttachedToKillZone(killZoneId: $killZone->id, spellIds: $killZoneSpellsAttributes->pluck('spell_id')->toArray(), spellCount: $spellCount);
                 }
@@ -286,7 +278,7 @@ abstract class DungeonRouteBuilder
                 $this->killZones->push($killZone);
             } else {
                 // No enemies were inserted for this pull, so it's worthless. Delete it
-                $this->killZoneRepository->delete($killZone);
+                $this->writers->killZoneRepository->delete($killZone);
                 $this->log->createPullNoEnemiesPullDeleted();
             }
         } finally {

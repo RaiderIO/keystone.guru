@@ -18,17 +18,9 @@ use App\Dto\Request\CombatLog\Route\CombatLogRouteSpellCorrectionRequestDto;
 use App\Dto\Request\CombatLog\Route\CombatLogRouteSpellRequestDto;
 use App\Logic\Structs\IngameXY;
 use App\Models\Floor\Floor;
-use App\Repositories\Interfaces\DungeonRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
-use App\Repositories\Interfaces\EnemyRepositoryInterface;
-use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneEnemyRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneSpellRepositoryInterface;
-use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
-use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\CombatLog\Builders\Logging\CombatLogRouteCorrectionBuilderLoggingInterface;
+use App\Service\CombatLog\Builders\Repositories\RouteReadCatalog;
+use App\Service\CombatLog\Builders\Repositories\RouteWriterSet;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
@@ -48,20 +40,12 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
     private readonly CombatLogRouteCorrectionBuilderLoggingInterface $log;
 
     public function __construct(
-        SeasonServiceInterface                    $seasonService,
-        SeasonAffixGroupServiceInterface          $seasonAffixGroupService,
-        CoordinatesServiceInterface               $coordinatesService,
-        DungeonRouteRepositoryInterface           $dungeonRouteRepository,
-        DungeonRouteAffixGroupRepositoryInterface $dungeonRouteAffixGroupRepository,
-        KillZoneRepositoryInterface               $killZoneRepository,
-        KillZoneEnemyRepositoryInterface          $killZoneEnemyRepository,
-        KillZoneSpellRepositoryInterface          $killZoneSpellRepository,
-        EnemyRepositoryInterface                  $enemyRepository,
-        NpcRepositoryInterface                    $npcRepository,
-        SpellRepositoryInterface                  $spellRepository,
-        FloorRepositoryInterface                  $floorRepository,
-        DungeonRepositoryInterface                $dungeonRepository,
-        CombatLogRouteRequestDto                  $combatLogRoute,
+        SeasonServiceInterface           $seasonService,
+        SeasonAffixGroupServiceInterface $seasonAffixGroupService,
+        CoordinatesServiceInterface      $coordinatesService,
+        RouteWriterSet                   $writers,
+        RouteReadCatalog                 $readCatalog,
+        CombatLogRouteRequestDto         $combatLogRoute,
     ) {
         /** @var CombatLogRouteCorrectionBuilderLoggingInterface $log */
         $log       = App::make(CombatLogRouteCorrectionBuilderLoggingInterface::class);
@@ -71,16 +55,8 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
             $seasonService,
             $seasonAffixGroupService,
             $coordinatesService,
-            $dungeonRouteRepository,
-            $dungeonRouteAffixGroupRepository,
-            $killZoneRepository,
-            $killZoneEnemyRepository,
-            $killZoneSpellRepository,
-            $enemyRepository,
-            $npcRepository,
-            $spellRepository,
-            $floorRepository,
-            $dungeonRepository,
+            $writers,
+            $readCatalog,
             $combatLogRoute,
         );
     }
@@ -140,7 +116,7 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
                         $npc->getCoord()->getX(),
                         $npc->getCoord()->getY(),
                         // Fallback on the enemy's floor just in case
-                        $this->floorRepository->findByUiMapId($npc->getCoord()->getUiMapId(), $this->dungeonRoute->dungeon_id) ?? $resolvedEnemy->floor,
+                        $this->readCatalog->floorRepository->findByUiMapId($npc->getCoord()->getUiMapId(), $this->dungeonRoute->dungeon_id) ?? $resolvedEnemy->floor,
                     ),
                     config('keystoneguru.heatmap.service.data.player.size_x'),
                     config('keystoneguru.heatmap.service.data.player.size_y'),
@@ -182,7 +158,7 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
             }
 
             foreach ($this->combatLogRoute->getSpells() as $spell) {
-                $floor = $this->floorRepository->findByUiMapId($spell->getCoord()->getUiMapId(), $this->dungeonRoute->dungeon_id);
+                $floor = $this->readCatalog->floorRepository->findByUiMapId($spell->getCoord()->getUiMapId(), $this->dungeonRoute->dungeon_id);
                 if ($floor === null) {
                     if (!Floor::isUiMapIdOpenWorld($spell->getCoord()->getUiMapId())) {
                         $this->log->getCombatLogRouteSpellFloorNotFound(uiMapId: $spell->getCoord()->getUiMapId());
@@ -192,7 +168,7 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
 
                 if ($darkflameCleftShadowRealmSwitchTime !== null &&
                     $spell->getCastAt()->isAfter($darkflameCleftShadowRealmSwitchTime)) {
-                    $floor                      = $this->floorRepository->findByUiMapId(Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID, $this->dungeonRoute->dungeon_id);
+                    $floor                      = $this->readCatalog->floorRepository->findByUiMapId(Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID, $this->dungeonRoute->dungeon_id);
                     $spell->getCoord()->uiMapId = Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID;
                 }
 
@@ -222,7 +198,7 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
             }
 
             foreach ($this->combatLogRoute->getPlayerDeaths() as $playerDeath) {
-                $floor = $this->floorRepository->findByUiMapId($playerDeath->getCoord()->getUiMapId(), $this->dungeonRoute->dungeon_id);
+                $floor = $this->readCatalog->floorRepository->findByUiMapId($playerDeath->getCoord()->getUiMapId(), $this->dungeonRoute->dungeon_id);
                 if ($floor === null) {
                     if (!Floor::isUiMapIdOpenWorld($playerDeath->getCoord()->getUiMapId())) {
                         $this->log->getCombatLogRoutePlayerDeathFloorNotFound(uiMapId: $playerDeath->getCoord()->getUiMapId());
@@ -232,7 +208,7 @@ class CombatLogRouteCorrectionBuilder extends CombatLogRouteDungeonRouteBuilder
 
                 if ($darkflameCleftShadowRealmSwitchTime !== null &&
                     $playerDeath->getDiedAt()->isAfter($darkflameCleftShadowRealmSwitchTime)) {
-                    $floor                            = $this->floorRepository->findByUiMapId(Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID, $this->dungeonRoute->dungeon_id);
+                    $floor                            = $this->readCatalog->floorRepository->findByUiMapId(Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID, $this->dungeonRoute->dungeon_id);
                     $playerDeath->getCoord()->uiMapId = Floor::DARKFLAME_CLEFT_SHADOW_REALM_UI_MAP_ID;
                 }
 

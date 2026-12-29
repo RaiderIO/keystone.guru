@@ -4,13 +4,9 @@ namespace App\Service\CombatLog\Builders;
 
 use App;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
-use App\Repositories\Interfaces\EnemyRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneEnemyRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneRepositoryInterface;
-use App\Repositories\Interfaces\KillZone\KillZoneSpellRepositoryInterface;
-use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Service\CombatLog\Builders\Logging\ResultEventDungeonRouteBuilderLoggingInterface;
+use App\Service\CombatLog\Builders\Repositories\RouteReadCatalog;
+use App\Service\CombatLog\Builders\Repositories\RouteWriterSet;
 use App\Service\CombatLog\Models\ActivePull\ActivePull;
 use App\Service\CombatLog\Models\ActivePull\ActivePullEnemy;
 use App\Service\CombatLog\ResultEvents\BaseResultEvent;
@@ -40,28 +36,20 @@ class ResultEventDungeonRouteBuilder extends DungeonRouteBuilder
     private Collection $engagedEnemiesByGuid;
 
     public function __construct(
-        CoordinatesServiceInterface      $coordinatesService,
-        DungeonRouteRepositoryInterface  $dungeonRouteRepository,
-        KillZoneRepositoryInterface      $killZoneRepository,
-        KillZoneEnemyRepositoryInterface $killZoneEnemyRepository,
-        KillZoneSpellRepositoryInterface $killZoneSpellRepository,
-        EnemyRepositoryInterface         $enemyRepository,
-        NpcRepositoryInterface           $npcRepository,
-        DungeonRoute                     $dungeonRoute,
+        CoordinatesServiceInterface $coordinatesService,
+        RouteWriterSet              $writers,
+        RouteReadCatalog            $readCatalog,
+        DungeonRoute                $dungeonRoute,
         /** @var Collection<int, BaseResultEvent> */
-        private readonly Collection      $resultEvents,
+        private readonly Collection $resultEvents,
     ) {
         $this->log                  = App::make(ResultEventDungeonRouteBuilderLoggingInterface::class);
         $this->engagedEnemiesByGuid = collect();
 
         parent::__construct(
             $coordinatesService,
-            $dungeonRouteRepository,
-            $killZoneRepository,
-            $killZoneEnemyRepository,
-            $killZoneSpellRepository,
-            $enemyRepository,
-            $npcRepository,
+            $writers,
+            $readCatalog,
             $dungeonRoute,
             $this->log,
         );
