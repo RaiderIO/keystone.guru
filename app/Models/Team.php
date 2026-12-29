@@ -392,6 +392,20 @@ class Team extends Model
     }
 
     /**
+     * The members who may perform moderation actions, admins first.
+     *
+     * @return EloquentCollection<int, User>
+     */
+    public function getModerators(): EloquentCollection
+    {
+        return $this->members()
+            ->wherePivotIn('role', [TeamUserRole::Admin->value, TeamUserRole::Moderator->value])
+            ->orderByRaw('team_users.role = ? DESC', [TeamUserRole::Admin->value])
+            ->orderBy('team_users.id')
+            ->get();
+    }
+
+    /**
      * Checks if a user is a member of this team or not.
      *
      * @param  User|null $user

@@ -64,6 +64,7 @@ class TeamOverviewService implements TeamOverviewServiceInterface
         $dungeonCoverage = $coverage->get($dungeon->id, collect());
 
         $dungeonRoutes = $this->getDungeonRoutes($team, $dungeon, $dungeonCoverage);
+        $agreedRoutes  = $this->teamAgreedRouteRepository->getByDungeonIds($team->id, $lineup?->id, $dungeons->modelKeys());
 
         return new TeamOverview(
             $season,
@@ -76,13 +77,14 @@ class TeamOverviewService implements TeamOverviewServiceInterface
             $coverage,
             $dungeonRoutes,
             $this->getProposedLevels($season, $dungeonRoutes, $dungeonCoverage),
-            $this->teamAgreedRouteRepository->getByDungeonIds($team->id, $lineup?->id, $dungeons->modelKeys()),
+            $agreedRoutes,
             $this->getContinuations($team, $season, $user, $dungeonCoverage),
             array_values(array_filter([
                 $choice->lineup !== null && $this->findLineup($lineups, $choice) === null ? TeamOverviewNotice::LineupGone : null,
                 $choice->dungeon !== null && $dungeon->slug !== $choice->dungeon ? TeamOverviewNotice::DungeonNotInSeason : null,
                 $choice->level !== null && $this->clampLevel($season, $choice->level) !== $choice->level ? TeamOverviewNotice::LevelNotInSeason : null,
             ])),
+            $dungeonRouteCounts->isNotEmpty() && $agreedRoutes->isEmpty() && !$this->teamAgreedRouteRepository->exists(['team_id' => $team->id]),
         );
     }
 

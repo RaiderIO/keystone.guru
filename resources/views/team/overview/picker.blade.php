@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Dungeon;
 use App\Models\Team;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
@@ -16,7 +15,6 @@ use App\Service\Team\Dtos\TeamOverviewChoice;
 
 $choiceUrl         = static fn(TeamOverviewChoice $choice): string => route('team.edit', ['team' => $team, ...$choice->toArray()]);
 $dungeon           = $teamOverview->dungeon;
-$keyLevel          = $teamOverview->keyLevel;
 
 // Read by the dialog that agrees on a route
 $context = $userCanManageAgreedRoutes ? $teamOverview->getAgreedRouteContext() : null;
@@ -27,7 +25,14 @@ $context = $userCanManageAgreedRoutes ? $teamOverview->getAgreedRouteContext() :
 
     <a href="#team_overview_answer" class="visually-hidden-focusable">{{ __('view_team.overview.skip_to_route') }}</a>
 
-    @if($teamOverview->hasLineupChoice() || $userCanManageAgreedRoutes)
+    @if($teamOverview->isStarting)
+        @include('team.overview.start', [
+            'team' => $team,
+            'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
+        ])
+    @endif
+
+    @if($teamOverview->hasLineupChoice() || ($userCanManageAgreedRoutes && !($teamOverview->isStarting && $teamOverview->lineups->isEmpty())))
         <div class="team_overview_group" role="group" aria-labelledby="team_overview_lineups_label">
             <span id="team_overview_lineups_label" class="team_overview_label">{{ __('view_team.overview.lineup') }}</span>
             <ul class="team_overview_lineups">
@@ -66,10 +71,11 @@ $context = $userCanManageAgreedRoutes ? $teamOverview->getAgreedRouteContext() :
                 <?php
                 $isAgreed   = $teamOverview->hasAgreedRoute($dungeonChoice);
                 $isOutdated = $teamOverview->hasOutdatedAgreedRoute($dungeonChoice);
+                $hasRoutes  = $teamOverview->dungeonRouteCounts->has($dungeonChoice->id);
                 ?>
                 <li>
                     <a id="team_overview_dungeon_{{ $dungeonChoice->id }}"
-                       class="team_overview_choice team_overview_dungeon {{ $isAgreed ? 'agreed' : '' }} {{ $isOutdated ? 'outdated' : '' }}"
+                       class="team_overview_choice team_overview_dungeon {{ $isAgreed ? 'agreed' : '' }} {{ $isOutdated ? 'outdated' : '' }} {{ $teamOverview->isStarting && $hasRoutes ? 'has_routes' : '' }}"
                        href="{{ $choiceUrl($teamOverview->getChoice(dungeon: $dungeonChoice)) }}"
                        @if($dungeonChoice->is($dungeon)) aria-current="true" @endif>
                         <span class="team_overview_dungeon_image" style="background-image: url('{{ $dungeonChoice->getImageUrl() }}');"></span>
@@ -79,8 +85,10 @@ $context = $userCanManageAgreedRoutes ? $teamOverview->getAgreedRouteContext() :
                         @elseif($isOutdated)
                             <i class="fas fa-history team_overview_check" aria-hidden="true"></i>
                             <span class="visually-hidden">{{ __('view_team.overview.outdated_route_short') }}</span>
-                        @else
+                        @elseif(!$teamOverview->isStarting)
                             <span class="visually-hidden">{{ __('view_team.overview.no_agreed_route_short') }}</span>
+                        @elseif(!$hasRoutes)
+                            <span class="visually-hidden">{{ __('view_team.overview.no_routes_short') }}</span>
                         @endif
                     </a>
                 </li>
@@ -88,37 +96,9 @@ $context = $userCanManageAgreedRoutes ? $teamOverview->getAgreedRouteContext() :
         </ul>
     </div>
 
-    <div class="team_overview_group" role="group" aria-labelledby="team_overview_levels_label">
-        <span id="team_overview_levels_label" class="team_overview_label">{{ __('view_team.overview.key_level') }}</span>
-        <ul class="team_overview_levels">
-            @foreach(range($teamOverview->season->key_level_min, $teamOverview->season->key_level_max) as $level)
-                <?php
-                $isAgreed   = $teamOverview->hasAgreedRoute($dungeon, $level);
-                $isOutdated = $teamOverview->hasOutdatedAgreedRoute($dungeon, $level);
-                ?>
-                <li>
-                    <a id="team_overview_level_{{ $level }}" class="team_overview_choice team_overview_level {{ $isAgreed ? 'agreed' : '' }} {{ $isOutdated ? 'outdated' : '' }}"
-                       href="{{ $choiceUrl($teamOverview->getChoice(keyLevel: $level)) }}"
-                       @if($level === $keyLevel) aria-current="true" @endif>
-                        {{ $level }}
-                        @if($isAgreed)
-                            <i class="fas fa-check team_overview_check" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ __('view_team.overview.agreed_route_short') }}</span>
-                        @elseif($isOutdated)
-                            <i class="fas fa-history team_overview_check" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ __('view_team.overview.outdated_route_short') }}</span>
-                        @endif
-                    </a>
-                </li>
-            @endforeach
-        </ul>
-        <p class="team_overview_legend" aria-hidden="true">
-            <span><i class="fas fa-check"></i> {{ __('view_team.overview.legend') }}</span>
-            @if($teamOverview->dungeons->contains(static fn(Dungeon $dungeonChoice): bool => $teamOverview->hasOutdatedAgreedRoute($dungeonChoice)))
-                <span><i class="fas fa-history"></i> {{ __('view_team.overview.legend_outdated') }}</span>
-            @endif
-        </p>
-    </div>
+    @if(!$teamOverview->isStarting)
+        @include('team.overview.levels', ['teamOverview' => $teamOverview, 'choiceUrl' => $choiceUrl])
+    @endif
 
     @include('team.overview.answer', [
         'teamOverview' => $teamOverview,

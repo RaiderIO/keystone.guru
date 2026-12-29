@@ -156,6 +156,7 @@ return [
         'no_dungeon_routes_collaborator' => 'Add one of your routes to the team to get started.',
         'no_dungeon_routes_member'       => 'Collaborators and moderators of the team can add one.',
         'no_routes'                      => 'This team has no routes yet',
+        'no_routes_short'                => 'no routes',
         'no_season'                      => 'There is no season right now',
         'no_season_description'          => 'Your team\'s routes are on the Routes tab.',
         'next_steps'                     => [
@@ -168,6 +169,14 @@ return [
             'agree'                        => 'Agree on a first route',
             'agree_description'            => 'Once there is a route, choose here which dungeon and key levels you run it for.',
             'agree_description_member'     => 'A moderator chooses the route for a dungeon and key level. From then on you find it here.',
+        ],
+        'start' => [
+            'title'              => 'Choose the routes your team runs',
+            'description'        => 'Agree on one route per dungeon and key level, and this page tells everybody in the team which one to open. Pick a dungeon, then use "Set as agreed" on one of its routes.',
+            'settings'           => 'Tags, route publishing and team details are under Settings.',
+            'title_member'       => 'Your team has not agreed on its routes yet',
+            'description_member' => 'Once a moderator chooses the route for a dungeon and key level, you find it here. Until then, open any route from the list.',
+            'moderators'         => 'Who can choose them: :names',
         ],
         'notices' => [
             'lineup_gone'           => 'The lineup in this link no longer exists. You see the routes of: :lineup.',
