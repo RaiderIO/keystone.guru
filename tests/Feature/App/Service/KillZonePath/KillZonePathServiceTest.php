@@ -26,6 +26,7 @@ use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
 
 #[Group('KillZonePath')]
+#[Group(Tier::FULL)]
 final class KillZonePathServiceTest extends PublicTestCase
 {
     use ProvidesDungeon;
@@ -440,7 +441,6 @@ final class KillZonePathServiceTest extends PublicTestCase
     }
 
     #[Test]
-    #[Group(Tier::FULL)]
     public function calculateForRoute_givenThreePullsOnOneFloor_onlySearchesTheLegsBetweenConsecutivePulls(): void
     {
         // Arrange
@@ -497,7 +497,6 @@ final class KillZonePathServiceTest extends PublicTestCase
     }
 
     #[Test]
-    #[Group(Tier::FULL)]
     public function calculateForRoute_givenFacade_convertsThePointTwoSegmentsShareOnce(): void
     {
         // Arrange

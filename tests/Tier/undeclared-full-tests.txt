@@ -37,7 +37,6 @@ tests/Feature/App/Service/DungeonRoute/DungeonRouteUpgradeDraftServiceTest.php
 tests/Feature/App/Service/DungeonRoute/ThumbnailServiceTest.php
 tests/Feature/App/Service/KillZone/KillZoneServiceBroadcastTest.php
 tests/Feature/App/Service/KillZonePath/KillZonePathServiceAggroTest.php
-tests/Feature/App/Service/KillZonePath/KillZonePathServiceTest.php
 tests/Feature/App/Service/KillZonePath/KillZonePathServiceTransportTest.php
 tests/Feature/App/Service/KillZonePath/KillZonePathServiceWalkGraphTest.php
 tests/Feature/App/Service/MDT/MDTExportStringServiceExtractObjectsTest.php
