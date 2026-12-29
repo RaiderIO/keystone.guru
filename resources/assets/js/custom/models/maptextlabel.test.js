@@ -22,6 +22,19 @@ describe('renderMapTextLabel', () => {
         expect(label.children).toHaveLength(0);
     });
 
+    it('renderMapTextLabel_givenAColourRunAndThenAnotherText_replacesTheEarlierContent', () => {
+        // Arrange
+        const label = render({text: 'a |cffff0000b|r'});
+        const colorOfTheRun = label.querySelector('span')?.style.color;
+
+        // Act
+        renderMapTextLabel(label, {...STYLE, text: 'c'});
+
+        // Assert
+        expect(colorOfTheRun).toBe('rgb(255, 0, 0)');
+        expect(label.innerHTML).toBe('c');
+    });
+
     it('renderMapTextLabel_givenAStyle_appliesItAndReplacesTheEarlierOne', () => {
         // Arrange
         const label = render({align: 'right', background: true, rotation: 90});

@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Service\MDT;
 use App\Models\GameServerRegion;
 use App\Models\KillZone\KillZone;
 use App\Models\MapIcon;
+use App\Models\MapText;
 use App\Service\MDT\MDTImportStringServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -50,7 +51,7 @@ class MDTImportStringServiceDetailsTest extends MDTImportStringServiceTestBase
 
     #[Test]
     #[Group('MDTImportStringServiceDetails')]
-    public function getDetails_givenRouteWithMapIcon_returnsOneAsNoteCount(): void
+    public function getDetails_givenRouteWithMapIconAndMapTexts_countsThemApart(): void
     {
         $dungeonRoute = null;
 
@@ -63,6 +64,7 @@ class MDTImportStringServiceDetailsTest extends MDTImportStringServiceTestBase
                 'dungeon_route_id' => $dungeonRoute->id,
                 'floor_id'         => $floor->id,
             ]);
+            MapText::factory()->count(2)->create(['dungeon_route_id' => $dungeonRoute->id]);
 
             $encodedString = $this->exportDungeonRouteToString($dungeonRoute);
 
@@ -73,6 +75,7 @@ class MDTImportStringServiceDetailsTest extends MDTImportStringServiceTestBase
 
             // Assert
             $this->assertEquals(1, $details->getNotes());
+            $this->assertSame(2, $details->toArray()['map_texts']);
         } finally {
             $dungeonRoute?->delete();
         }

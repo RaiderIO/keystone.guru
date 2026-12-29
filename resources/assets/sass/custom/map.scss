@@ -320,6 +320,18 @@
     background-color: rgba(0, 0, 0, 0.7);
   }
 
+  &_icon {
+    // As tall as the text, without making its line any higher
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.15em;
+  }
+
+  // A comparison tells the routes apart by their colour
+  .route_overlay_label_pane & span {
+    color: inherit !important;
+  }
+
   .leaflet-edit-marker-selected & {
     outline: 2px dashed rgba(254, 87, 161, 0.8);
     outline-offset: 2px;
