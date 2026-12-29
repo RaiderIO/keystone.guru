@@ -62,7 +62,9 @@ final class UnevaluatedTranslationTest extends PublicTestCase
             'text without braces'      => ["<p>trans_choice('a.b', 2)</p>", ["trans_choice('a.b', 2)"]],
             'echoes'                   => ["{{ __('a.b') }}{!! __('a.b') !!}", []],
             'directive argument'       => ["@include('a', ['b' => fn() => ')', 'c' => __('a.b')])", []],
-            'php blocks'               => ["@php(\$a = __('a.b'))\n@php\n\$b = __('a.b');\n@endphp\n<?php \$c = __('a.b'); ?>", []],
+            'inline php directive'     => ["@php(\$a = __('a.b'))", []],
+            'php directive block'      => ["@php\n\$a = __('a.b');\n@endphp", []],
+            'php tags'                 => ["<?php \$a = __('a.b'); ?>", []],
             'comment'                  => ["{{-- __('a.b') --}}", []],
         ];
     }
