@@ -3,10 +3,14 @@
 namespace Tests\Feature\Controller\AdminTools;
 
 use App\Features\CreatorProfiles;
+use App\Features\XalatathTheme;
 use App\Models\Feature\Feature;
+use App\Models\Feature\FeatureAudience;
 use App\Models\Laratrust\Role;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Laravel\Pennant\Feature as PennantFeature;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -39,127 +43,121 @@ final class AdminToolsFeaturesControllerTest extends PublicTestCase
     }
 
     #[Test]
-    public function toggleFeature_givenOrdinaryUserWithStoredFalseValue_grantsTheFeatureToThatUserOnceSwitchedOn(): void
-    {
-        // Arrange - the admin switch starts off, and an entitled (internal team) user already has a stored 'false'
-        // from browsing the site before the toggle. Once the admin switch flips on, that stale 'false' must be
-        // purged rather than left to shadow the now-enabled switch
+    #[DataProvider('audienceProvider')]
+    public function updateFeatureAudience_givenStaleStoredValues_givesTheFeatureToExactlyThatAudience(
+        FeatureAudience $audience,
+        bool            $adminHasIt,
+        bool            $internalTeamHasIt,
+        bool            $ordinaryUserHasIt,
+        bool            $guestHasIt,
+    ): void {
+        // Arrange - every scope already stores the opposite of what it should get, from browsing the site before
         $admin        = User::findOrFail(Feature::ADMIN_USER_ID);
-        $ordinaryUser = User::factory()->create();
-        $ordinaryUser->addRole(Role::ROLE_INTERNAL_TEAM);
+        $internalTeam = null;
+        $ordinaryUser = null;
+        $backup       = $this->backUpStoredFeatures([$this->serializeScopeOf($admin), self::NULL_SCOPE]);
         $this->assertTrue($admin->hasRole(Role::ROLE_ADMIN), 'User id=1 must be admin (seed the DB).');
-        $adminBackup = Feature::query()->where('scope', $this->serializeScopeOf($admin))
-            ->where('name', CreatorProfiles::class)
-            ->first();
 
         try {
-            PennantFeature::for($admin)->deactivate(CreatorProfiles::class);
-            PennantFeature::for($ordinaryUser)->deactivate(CreatorProfiles::class);
-            $this->assertFalse(Feature::getAdminValue(CreatorProfiles::class), 'Expected the switch to be arranged off.');
+            $internalTeam = User::factory()->create();
+            $internalTeam->addRole(Role::ROLE_INTERNAL_TEAM);
+            $ordinaryUser = User::factory()->create();
+            PennantFeature::for($admin)->activate(CreatorProfiles::class, !$adminHasIt);
+            PennantFeature::for($internalTeam)->activate(CreatorProfiles::class, !$internalTeamHasIt);
+            PennantFeature::for($ordinaryUser)->activate(CreatorProfiles::class, !$ordinaryUserHasIt);
+            PennantFeature::for(null)->activate(CreatorProfiles::class, !$guestHasIt);
 
             // Act
             $this->be($admin);
-            $response = $this->post(route('admin.tools.features.toggle'), ['feature' => CreatorProfiles::class]);
+            $response = $this->post(route('admin.tools.features.audience.update'), [
+                'feature'  => CreatorProfiles::class,
+                'audience' => $audience->value,
+            ]);
 
             // Assert
             $response->assertRedirect(route('admin.tools.features.list'));
-            $this->assertTrue(Feature::getAdminValue(CreatorProfiles::class), 'Expected the switch to be flipped on.');
-
-            $this->assertSame(
-                0,
-                $this->countStoredFeaturesOf($ordinaryUser),
-                'Expected the stale stored row to be purged, not left in place.',
-            );
-            $this->assertTrue(
-                PennantFeature::for($ordinaryUser)->active(CreatorProfiles::class),
-                'Expected the feature to resolve to true for an entitled user once the admin switch is on.',
-            );
+            $response->assertSessionHasNoErrors();
+            $this->assertSame($audience, Feature::getAudience(CreatorProfiles::class));
+            $this->assertSame($adminHasIt, PennantFeature::for($admin)->active(CreatorProfiles::class), 'The admin');
+            $this->assertSame($internalTeamHasIt, PennantFeature::for($internalTeam)->active(CreatorProfiles::class), 'The internal team');
+            $this->assertSame($ordinaryUserHasIt, PennantFeature::for($ordinaryUser)->active(CreatorProfiles::class), 'An ordinary user');
+            $this->assertSame($guestHasIt, PennantFeature::for(null)->active(CreatorProfiles::class), 'A guest');
         } finally {
-            $this->deleteStoredFeaturesOf($ordinaryUser);
-            $ordinaryUser->delete();
-
-            Feature::query()->where('scope', $this->serializeScopeOf($admin))
-                ->where('name', CreatorProfiles::class)
-                ->delete();
-            if ($adminBackup !== null) {
-                Feature::query()->insert([
-                    'name'       => $adminBackup->name,
-                    'scope'      => $adminBackup->scope,
-                    'value'      => $adminBackup->value,
-                    'created_at' => $adminBackup->created_at,
-                    'updated_at' => $adminBackup->updated_at,
-                ]);
+            foreach (array_filter([$internalTeam, $ordinaryUser]) as $user) {
+                $this->deleteStoredFeaturesOf($user);
+                $user->delete();
             }
+            $this->restoreStoredFeatures($backup);
         }
     }
 
-    #[Test]
-    public function toggleFeature_givenActiveSwitch_deactivatesItAndPurgesStoredValues(): void
+    /**
+     * @return array<string, array{0: FeatureAudience, 1: bool, 2: bool, 3: bool, 4: bool}>
+     */
+    public static function audienceProvider(): array
     {
-        // Arrange - a user's stored 'true' row must be purged, not merely updated to 'false' in place; updating it
-        // in place would leave a row that never re-resolves once the switch is turned back on, which would
-        // recreate the exact stale-value bug #3772 fixed for the role-change direction
-        $admin        = User::findOrFail(Feature::ADMIN_USER_ID);
-        $ordinaryUser = User::factory()->create();
-        $this->assertTrue($admin->hasRole(Role::ROLE_ADMIN), 'User id=1 must be admin (seed the DB).');
-        $adminBackup = Feature::query()->where('scope', $this->serializeScopeOf($admin))
-            ->where('name', CreatorProfiles::class)
-            ->first();
-
-        try {
-            PennantFeature::for($admin)->activate(CreatorProfiles::class);
-            PennantFeature::for($ordinaryUser)->activate(CreatorProfiles::class);
-            $this->assertTrue(Feature::getAdminValue(CreatorProfiles::class), 'Expected the switch to be arranged on.');
-            $this->assertSame(1, $this->countStoredFeaturesOf($ordinaryUser), 'Expected the stored value to be arranged.');
-
-            // Act
-            $this->be($admin);
-            $response = $this->post(route('admin.tools.features.toggle'), ['feature' => CreatorProfiles::class]);
-
-            // Assert
-            $response->assertRedirect(route('admin.tools.features.list'));
-            $this->assertFalse(Feature::getAdminValue(CreatorProfiles::class), 'Expected the switch to be flipped off.');
-            $this->assertSame(
-                0,
-                $this->countStoredFeaturesOf($ordinaryUser),
-                'Expected the stored row to be purged, not updated to false in place.',
-            );
-        } finally {
-            $this->deleteStoredFeaturesOf($ordinaryUser);
-            $ordinaryUser->delete();
-
-            Feature::query()->where('scope', $this->serializeScopeOf($admin))
-                ->where('name', CreatorProfiles::class)
-                ->delete();
-            if ($adminBackup !== null) {
-                Feature::query()->insert([
-                    'name'       => $adminBackup->name,
-                    'scope'      => $adminBackup->scope,
-                    'value'      => $adminBackup->value,
-                    'created_at' => $adminBackup->created_at,
-                    'updated_at' => $adminBackup->updated_at,
-                ]);
-            }
-        }
+        return [
+            'off'          => [FeatureAudience::Off, false, false, false, false],
+            'early access' => [FeatureAudience::EarlyAccess, true, true, false, false],
+            'everyone'     => [FeatureAudience::Everyone, true, true, true, true],
+        ];
     }
 
+    /**
+     * @param array<string, string> $payload
+     */
     #[Test]
-    public function listFeatures_givenAdmin_listsEveryFeatureClass(): void
+    #[DataProvider('invalidPayloadProvider')]
+    public function updateFeatureAudience_givenInvalidPayload_returnsAValidationErrorAndStoresNothing(array $payload, string $invalidField): void
     {
         // Arrange
         $this->be(User::findOrFail(Feature::ADMIN_USER_ID));
+        $countStoredEveryone = static fn(): int => Feature::query()->where('value', '"everyone"')->count();
+        $storedBefore        = $countStoredEveryone();
+
+        // Act
+        $response = $this->post(route('admin.tools.features.audience.update'), $payload);
+
+        // Assert
+        $response->assertSessionHasErrors([$invalidField]);
+        $this->assertSame($storedBefore, $countStoredEveryone());
+    }
+
+    /**
+     * @return array<string, array{0: array<string, string>, 1: string}>
+     */
+    public static function invalidPayloadProvider(): array
+    {
+        return [
+            'unknown feature'  => [['feature' => 'App\Features\DoesNotExist', 'audience' => 'everyone'], 'feature'],
+            'unknown audience' => [['feature' => CreatorProfiles::class, 'audience' => 'somebody'], 'audience'],
+        ];
+    }
+
+    #[Test]
+    public function listFeatures_givenAnAudiencePerFeature_selectsTheCurrentOne(): void
+    {
+        // Arrange
+        $admin        = User::findOrFail(Feature::ADMIN_USER_ID);
         $maxFeatureId = (int)Feature::query()->max('id');
+        $backup       = $this->backUpStoredFeatures([$this->serializeScopeOf($admin)]);
 
         try {
+            Feature::setAudience(CreatorProfiles::class, FeatureAudience::Everyone);
+            $this->be($admin);
+
             // Act
             $response = $this->get(route('admin.tools.features.list'));
 
             // Assert
             $response->assertOk();
-            $response->assertViewHas('features', static fn($features): bool => $features->contains(CreatorProfiles::class));
+            $response->assertViewHas('featureAudiences', static fn(Collection $featureAudiences): bool => $featureAudiences->get(CreatorProfiles::class) === FeatureAudience::Everyone
+                && $featureAudiences->has(XalatathTheme::class));
+            $response->assertSee('<option value="everyone" selected>', false);
         } finally {
-            // Rendering resolves every feature for the admin, which stores a value for each one not stored yet
+            // Rendering the header stores a value for each feature it checks that was not stored yet
             Feature::query()->where('id', '>', $maxFeatureId)->delete();
+            $this->restoreStoredFeatures($backup);
         }
     }
 
@@ -169,12 +167,7 @@ final class AdminToolsFeaturesControllerTest extends PublicTestCase
         // Arrange
         $admin        = User::findOrFail(Feature::ADMIN_USER_ID);
         $ordinaryUser = User::factory()->create();
-        $adminBackup  = Feature::query()->where('scope', $this->serializeScopeOf($admin))
-            ->where('name', CreatorProfiles::class)
-            ->first();
-        $nullScopeBackup = Feature::query()->where('scope', self::NULL_SCOPE)
-            ->where('name', CreatorProfiles::class)
-            ->first();
+        $backup       = $this->backUpStoredFeatures([$this->serializeScopeOf($admin), self::NULL_SCOPE]);
 
         try {
             PennantFeature::for($admin)->activate(CreatorProfiles::class);
@@ -201,17 +194,38 @@ final class AdminToolsFeaturesControllerTest extends PublicTestCase
             $this->deleteStoredFeaturesOf($ordinaryUser);
             $ordinaryUser->delete();
 
-            foreach ([[$this->serializeScopeOf($admin), $adminBackup], [self::NULL_SCOPE, $nullScopeBackup]] as [$scope, $backup]) {
-                Feature::query()->where('scope', $scope)->where('name', CreatorProfiles::class)->delete();
-                if ($backup !== null) {
-                    Feature::query()->insert([
-                        'name'       => $backup->name,
-                        'scope'      => $backup->scope,
-                        'value'      => $backup->value,
-                        'created_at' => $backup->created_at,
-                        'updated_at' => $backup->updated_at,
-                    ]);
-                }
+            $this->restoreStoredFeatures($backup);
+        }
+    }
+
+    /**
+     * @param list<string> $scopes
+     *
+     * @return array<string, array<string, mixed>|null> The stored row per scope, null where there was none
+     */
+    private function backUpStoredFeatures(array $scopes): array
+    {
+        $backup = [];
+        foreach ($scopes as $scope) {
+            $backup[$scope] = Feature::query()
+                ->where('scope', $scope)
+                ->where('name', CreatorProfiles::class)
+                ->first()
+                ?->getAttributes();
+        }
+
+        return $backup;
+    }
+
+    /**
+     * @param array<string, array<string, mixed>|null> $backup
+     */
+    private function restoreStoredFeatures(array $backup): void
+    {
+        foreach ($backup as $scope => $row) {
+            Feature::query()->where('scope', $scope)->where('name', CreatorProfiles::class)->delete();
+            if ($row !== null) {
+                Feature::query()->insert($row);
             }
         }
     }
