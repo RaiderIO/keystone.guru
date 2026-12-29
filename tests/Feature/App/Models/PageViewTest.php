@@ -5,6 +5,7 @@ namespace Tests\Feature\App\Models;
 use App\Models\PageView;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -153,6 +154,23 @@ final class PageViewTest extends PublicTestCase
                 ->pluck('session_id')
                 ->all(),
         );
+    }
+
+    #[Test]
+    public function trackPageView_givenANewSession_countsWithoutLookingForAnEarlierView(): void
+    {
+        // Arrange
+        DB::enableQueryLog();
+
+        // Act
+        $result  = PageView::trackPageView(null, self::SESSION_ID, self::MODEL_ID, self::MODEL_CLASS, null, true);
+        $queries = array_column(DB::getQueryLog(), 'query');
+        DB::disableQueryLog();
+
+        // Assert
+        $this->assertTrue($result);
+        $this->assertCount(1, $queries);
+        $this->assertStringStartsWith('insert into `page_views`', $queries[0]);
     }
 
     /**
