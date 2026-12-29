@@ -12,7 +12,7 @@ use App\Models\Floor\Floor;
  * @var array<string, mixed> $parameters
  */
 
-$dungeon = $dungeonroute->dungeon->load(['expansion', 'floors']);
+$dungeon = $dungeonroute->dungeon->loadMissing(['expansion', 'floors']);
 
 $sandbox = $dungeonroute->isSandbox();
 

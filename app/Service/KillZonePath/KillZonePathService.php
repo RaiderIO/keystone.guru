@@ -19,6 +19,7 @@ use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\PathFinding\PathFindingServiceInterface;
 use App\Service\WalkGraph\PackReachabilityServiceInterface;
 use App\Service\WalkGraph\WalkGraphServiceInterface;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 class KillZonePathService implements KillZonePathServiceInterface
@@ -100,16 +101,20 @@ class KillZonePathService implements KillZonePathServiceInterface
     {
         $dungeonRoute->loadMissing(['dungeon', 'mappingVersion', 'faction']);
 
-        /** @var Collection<int, DungeonFloorSwitchMarker> $allMarkers */
-        $allMarkers = DungeonFloorSwitchMarker::where('mapping_version_id', $dungeonRoute->mapping_version_id)
-            ->with('floor')
-            ->get();
+        // Every floor below is one of the dungeon's: read them once instead of once per kind of map object
+        $floors = $dungeonRoute->dungeon->floors;
 
-        $transports = $this->getTransportsForRoute($dungeonRoute);
+        /** @var EloquentCollection<int, DungeonFloorSwitchMarker> $allMarkers */
+        $allMarkers = DungeonFloorSwitchMarker::where('mapping_version_id', $dungeonRoute->mapping_version_id)->get();
+        Floor::fillRelation($allMarkers, $floors);
+
+        $transports = $this->getTransportsForRoute($dungeonRoute, $floors);
 
         $killZones = $dungeonRoute->killZones()
-            ->with(['floor', 'enemies.floor', 'enemies.npc'])
+            ->with(['enemies.npc'])
             ->get();
+        Floor::fillRelation($killZones, $floors);
+        Floor::fillRelation(new EloquentCollection($killZones->pluck('enemies')->flatten(1)->all()), $floors);
         $dungeonRoute->setRelation('killZones', $killZones);
 
         $dungeonStart = $dungeonRoute->getDungeonStart();
@@ -404,22 +409,25 @@ class KillZonePathService implements KillZonePathServiceInterface
     }
 
     /**
+     * @param  Collection<int, Floor>            $floors the floors of the route's dungeon
      * @return Collection<int, DungeonTransport> The transports of the route's mapping version that the route's faction
      *                                           can take within the dungeon, off the facade floor.
      */
-    private function getTransportsForRoute(DungeonRoute $dungeonRoute): Collection
+    private function getTransportsForRoute(DungeonRoute $dungeonRoute, Collection $floors): Collection
     {
         $factionKey = $dungeonRoute->faction->key;
 
-        return DungeonTransport::query()
+        $transports = DungeonTransport::query()
             ->where('mapping_version_id', $dungeonRoute->mapping_version_id)
             ->whereNull('target_dungeon_id')
             ->when(
                 $factionKey !== Faction::FACTION_UNSPECIFIED,
                 static fn($query) => $query->whereIn('faction', [MapObjectFaction::Any, $factionKey]),
             )
-            ->with('floor')
-            ->get()
+            ->get();
+        Floor::fillRelation($transports, $floors);
+
+        return $transports
             ->reject(static fn(DungeonTransport $transport): bool => $transport->floor->facade)
             ->values();
     }

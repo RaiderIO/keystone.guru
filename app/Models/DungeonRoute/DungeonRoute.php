@@ -347,8 +347,17 @@ class DungeonRoute extends Model implements TracksPageViewInterface
             return parent::resolveRouteBinding($value, $field);
         }
 
+        // One round trip for both keys: each half of the union keeps its own index, and a custom URL wins from the
+        // public key of another route
+        $matches = $this->newQuery()->select('id')->selectRaw('0 as precedence')->where('vanity_key', $value)->limit(1)
+            ->unionAll($this->newQuery()->select('id')->selectRaw('1 as precedence')->where('public_key', $value)->limit(1));
+
         /** @var static|null */
-        return $this->where('vanity_key', $value)->first() ?? $this->where('public_key', $value)->first();
+        return $this->newQuery()
+            ->joinSub($matches, 'matches', 'matches.id', '=', $this->qualifyColumn('id'))
+            ->orderBy('matches.precedence')
+            ->select($this->qualifyColumn('*'))
+            ->first();
     }
 
     /**
@@ -517,11 +526,25 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         return $this->belongsTo(MappingVersion::class);
     }
 
+    /**
+     * The mapping version shares the route's dungeon once that is loaded: it is the same dungeon, and whatever is read
+     * through either - its floors, most of all - is then read once.
+     */
     public function getMappingVersionOrFail(): MappingVersion
     {
-        return $this->mappingVersion ?? throw new UnexpectedValueException(
+        $mappingVersion = $this->mappingVersion ?? throw new UnexpectedValueException(
             sprintf('Dungeon route %d has no mapping version', $this->id),
         );
+
+        if (
+            $mappingVersion->dungeon_id === $this->dungeon_id &&
+            $this->relationLoaded('dungeon') &&
+            !$mappingVersion->relationLoaded('dungeon')
+        ) {
+            $mappingVersion->setRelation('dungeon', $this->dungeon);
+        }
+
+        return $mappingVersion;
     }
 
     /** @return BelongsTo<Dungeon, $this> */
@@ -738,15 +761,27 @@ class DungeonRoute extends Model implements TracksPageViewInterface
      */
     public function getDungeonStart(): ?DungeonStart
     {
-        $query = DungeonStart::query()->with('floor');
+        $query = DungeonStart::query();
 
-        if ($this->dungeon_start_id !== null) {
-            return $query->find($this->dungeon_start_id);
+        $dungeonStart = $this->dungeon_start_id !== null ?
+            $query->find($this->dungeon_start_id) :
+            $query->where('mapping_version_id', $this->mapping_version_id)
+                ->orderBy('id')
+                ->first();
+
+        if ($dungeonStart !== null) {
+            Floor::fillRelation(new EloquentCollection([$dungeonStart]), $this->getLoadedDungeonFloors());
         }
 
-        return $query->where('mapping_version_id', $this->mapping_version_id)
-            ->orderBy('id')
-            ->first();
+        return $dungeonStart;
+    }
+
+    /**
+     * @return EloquentCollection<int, Floor>|null The floors of the route's dungeon when they are already loaded
+     */
+    private function getLoadedDungeonFloors(): ?EloquentCollection
+    {
+        return $this->relationLoaded('dungeon') && $this->dungeon->relationLoaded('floors') ? $this->dungeon->floors : null;
     }
 
     /** @return BelongsToMany<RouteAttribute, $this> */
@@ -850,10 +885,9 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     /** @return Collection<int, MapIcon> */
     public function mapContextMapIcons(CoordinatesServiceInterface $coordinatesService, bool $useFacade): Collection
     {
-        /** @var Collection<int, MapIcon> $mapIcons */
-        $mapIcons = $this->mapIcons()
-            ->with(['floor'])
-            ->get();
+        /** @var EloquentCollection<int, MapIcon> $mapIcons */
+        $mapIcons = $this->mapIcons()->get();
+        Floor::fillRelation($mapIcons, $this->getLoadedDungeonFloors());
 
         if ($this->getMappingVersionOrFail()->facade_enabled && $useFacade) {
             foreach ($mapIcons as $mapIcon) {
@@ -872,8 +906,9 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     /** @return Collection<int, Brushline> */
     public function mapContextBrushlines(CoordinatesServiceInterface $coordinatesService, bool $useFacade): Collection
     {
-        /** @var Collection<int, Brushline> $brushlines */
-        $brushlines = $this->brushLines()->with(['floor'])->get();
+        /** @var EloquentCollection<int, Brushline> $brushlines */
+        $brushlines = $this->brushLines()->get();
+        Floor::fillRelation($brushlines, $this->getLoadedDungeonFloors());
 
         if ($useFacade) {
             $brushlines = $brushlines
@@ -897,8 +932,9 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     /** @return Collection<int, Path> */
     public function mapContextPaths(CoordinatesServiceInterface $coordinatesService, bool $useFacade): Collection
     {
-        /** @var Collection<int, Path> $paths */
-        $paths = $this->paths()->with(['floor'])->get();
+        /** @var EloquentCollection<int, Path> $paths */
+        $paths = $this->paths()->get();
+        Floor::fillRelation($paths, $this->getLoadedDungeonFloors());
 
         if ($useFacade) {
             $paths = $paths
@@ -921,8 +957,9 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     /** @return Collection<int, Arrow> */
     public function mapContextArrows(CoordinatesServiceInterface $coordinatesService, bool $useFacade): Collection
     {
-        /** @var Collection<int, Arrow> $arrows */
-        $arrows = $this->arrows()->with(['floor'])->get();
+        /** @var EloquentCollection<int, Arrow> $arrows */
+        $arrows = $this->arrows()->get();
+        Floor::fillRelation($arrows, $this->getLoadedDungeonFloors());
 
         if ($useFacade) {
             $arrows = $arrows

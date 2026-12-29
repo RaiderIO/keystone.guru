@@ -179,6 +179,8 @@ class DungeonRouteController extends Controller
         DungeonRoute                      $dungeonroute,
         ?string                           $title = null,
     ): RedirectResponse {
+        $this->useBoundDungeon($dungeonroute, $dungeon);
+
         $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         return redirect()->route('dungeonroute.present.floor', [
@@ -202,6 +204,8 @@ class DungeonRouteController extends Controller
         string                                 $title,
         string                                 $floorIndex,
     ) {
+        $this->useBoundDungeon($dungeonroute, $dungeon);
+
         if ($dungeonroute->getTitleSlug() !== $title) {
             return redirect()->route('dungeonroute.present', [
                 'dungeon'      => $dungeon,
@@ -400,6 +404,8 @@ class DungeonRouteController extends Controller
         DungeonRoute                    $dungeonroute,
         ?string                         $title = null,
     ): RedirectResponse {
+        $this->useBoundDungeon($dungeonroute, $dungeon);
+
         $defaultFloor = $floorResolutionService->resolveDefaultFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         // This action only ever redirects on to the floor URL, so flash data aimed at the editor - the status of
@@ -428,6 +434,8 @@ class DungeonRouteController extends Controller
         ?string                         $title,
         ?string                         $floorIndex,
     ) {
+        $this->useBoundDungeon($dungeonroute, $dungeon);
+
         if (!is_numeric($floorIndex)) {
             $floorIndex = '1';
         }
@@ -489,6 +497,8 @@ class DungeonRouteController extends Controller
         ?string                         $title = null,
         string                          $floorIndex = '1',
     ) {
+        $this->useBoundDungeon($dungeonroute, $dungeon);
+
         $dungeonroute->trackPageView($request->user(), $request->session()->getId(), DungeonRoute::PAGE_VIEW_SOURCE_VIEW_EMBED);
 
         $locale = $request->get('locale', App::getLocale());
@@ -519,7 +529,7 @@ class DungeonRouteController extends Controller
         $showHeader          = $validated['showHeader'] ?? true;
 
         return view('dungeonroute.embed', [
-            'dungeon' => $dungeonroute->dungeon->load([
+            'dungeon' => $dungeonroute->dungeon->loadMissing([
                 'expansion',
                 'floors',
             ]),

@@ -207,9 +207,8 @@ if ($isAdmin) {
 
 $floorSwitchFloors      ??= null;
 $mappingFacadeToggleUrl ??= null;
-$getFloorSwitchFloors = static fn() => $floorSwitchFloors ?? ($isAdmin ? $dungeon->floors() : $dungeon->floorsForMapFacade($mappingVersion, $useFacade, true)->active())
-    ->displayOrdered()
-    ->get();
+$getFloorSwitchFloors = static fn() => $floorSwitchFloors ??
+    ($isAdmin ? $dungeon->getDisplayOrderedFloors() : $dungeon->getActiveFloorsForMapFacade($mappingVersion, $useFacade, true));
 ?>
 @include('common.general.inline', ['path' => 'common/maps/map', 'options' => array_merge([
     'embed' => $embed,

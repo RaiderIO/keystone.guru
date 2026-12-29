@@ -400,20 +400,21 @@ class KillZone extends Model implements BelongsToDungeonRouteInterface
     }
 
     /**
-     * Serialize enemies as an array of integer IDs for the frontend instead of full model objects.
+     * Serialize enemies as an array of integer IDs for the frontend instead of full model objects. Turning every enemy
+     * into an array first, with its npc, only to keep the id cost ~10 ms on a 26 pull route.
      *
      * @return array<string, mixed>
      */
     #[Override]
-    public function toArray(): array
+    protected function getArrayableRelations(): array
     {
-        $array = parent::toArray();
+        $relations = parent::getArrayableRelations();
 
-        if (isset($array['enemies'])) {
-            $array['enemies'] = array_column($array['enemies'], 'id');
+        if (($relations['enemies'] ?? null) instanceof EloquentCollection) {
+            $relations['enemies'] = $relations['enemies']->pluck('id');
         }
 
-        return $array;
+        return $relations;
     }
 
     #[Override]

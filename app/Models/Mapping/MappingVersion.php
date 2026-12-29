@@ -355,12 +355,16 @@ class MappingVersion extends Model
      */
     private function getAllFloorUnions(): EloquentCollection
     {
-        return $this->cachedFloorUnions ??= $this->floorUnions()
-            ->with([
-                'floor',
-                'targetFloor',
-            ])
-            ->get();
+        if ($this->cachedFloorUnions === null) {
+            $floorUnions = $this->floorUnions()->get();
+            $floors      = $this->relationLoaded('dungeon') && $this->dungeon->relationLoaded('floors') ? $this->dungeon->floors : null;
+            Floor::fillRelation($floorUnions, $floors);
+            Floor::fillRelation($floorUnions, $floors, 'targetFloor');
+
+            $this->cachedFloorUnions = $floorUnions;
+        }
+
+        return $this->cachedFloorUnions;
     }
 
     /**
