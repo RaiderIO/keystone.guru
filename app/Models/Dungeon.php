@@ -595,10 +595,14 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
 
     /**
      * Link preview crawlers do not all render webp, so previews keep the jpg.
+     *
+     * Finds the expansion's key by its fixed id, so a page that did not load the expansion needs no query for it.
      */
     public function getLinkPreviewImageUrl(): string
     {
-        return ksgAssetImage(sprintf('dungeons/%s/%s.jpg', $this->expansion->key, $this->key));
+        $expansionKey = array_search($this->expansion_id, Expansion::ALL, true) ?: $this->expansion->key;
+
+        return ksgAssetImage(sprintf('dungeons/%s/%s.jpg', $expansionKey, $this->key));
     }
 
     public function getImage32Url(): string

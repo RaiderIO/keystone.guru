@@ -9,13 +9,24 @@ use Illuminate\Support\Collection;
  * @var Collection<int, Dungeon> $gameVersionDungeons
  * @var Collection<int, string>  $dungeonSlugsById
  */
+
+$title = __('view_compendium.spell.index.title', ['dungeon' => __($contextDungeon->name)]);
 ?>
 @extends('layouts.sitepage', [
-    'title' => __('view_compendium.spell.index.title'),
+    'title' => $title,
     'dungeonContextLinks' => $gameVersionDungeons->mapWithKeys(fn (Dungeon $dungeon) => [
         $dungeon->key => route('spell.compendium.index.dungeon', ['dungeon' => $dungeon])
     ]),
 ])
+
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => $title,
+        'description' => __('view_compendium.spell.index.linkpreview_description', ['dungeon' => __($contextDungeon->name)]),
+        'descriptionIsComplete' => true,
+        'image' => $contextDungeon->getLinkPreviewImageUrl(),
+    ])
+@endsection
 
 @section('header-title')
     {{ __('view_compendium.spell.index.header') }}

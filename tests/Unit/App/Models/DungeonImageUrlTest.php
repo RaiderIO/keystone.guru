@@ -3,6 +3,7 @@
 namespace Tests\Unit\App\Models;
 
 use App\Models\Dungeon;
+use App\Models\Expansion;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -42,5 +43,20 @@ final class DungeonImageUrlTest extends PublicTestCase
             sprintf('/images/dungeons/%s/%s.jpg', $dungeon->expansion->key, $dungeon->key),
             $imageUrl,
         );
+    }
+
+    #[Test]
+    public function getLinkPreviewImageUrl_givenDungeonWithoutLoadedExpansion_returnsUrlWithoutLoadingIt(): void
+    {
+        // Arrange
+        $dungeon      = Dungeon::query()->without('expansion')->firstOrFail();
+        $expansionKey = Expansion::query()->findOrFail($dungeon->expansion_id)->key;
+
+        // Act
+        $imageUrl = $dungeon->getLinkPreviewImageUrl();
+
+        // Assert
+        $this->assertStringEndsWith(sprintf('/images/dungeons/%s/%s.jpg', $expansionKey, $dungeon->key), $imageUrl);
+        $this->assertFalse($dungeon->relationLoaded('expansion'));
     }
 }

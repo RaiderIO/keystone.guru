@@ -18,6 +18,10 @@ use Illuminate\Support\Collection;
     'title'             => __('view_compendium.npc.show.title', ['name' => __($npc->name)]),
 ])
 
+@section('linkpreview')
+    @include('compendium.npc.sections.linkpreview')
+@endsection
+
 @section('scripts')
     @parent
 

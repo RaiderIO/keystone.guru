@@ -27,11 +27,14 @@ use Illuminate\Support\Collection;
  * }|null $reflectSection
  * @var Collection<int, Dungeon> $gameVersionDungeons
  */
+
+$titleParams = ['name' => __($characterClass->name), 'dungeon' => __($contextDungeon->name)];
+$title       = __('view_compendium.class.show.title', $titleParams);
 ?>
 @extends('layouts.sitepage', [
     'breadcrumbs'       => 'compendium.class.show',
     'breadcrumbsParams' => [$characterClass, $contextDungeon],
-    'title'             => __('view_compendium.class.show.title', ['name' => __($characterClass->name)]),
+    'title'             => $title,
     'dungeonContextLinks' => $gameVersionDungeons->mapWithKeys(fn (Dungeon $dungeon) => [
         $dungeon->key => route('compendium.class.show.dungeon', [
             'characterClass' => $characterClass,
@@ -39,6 +42,15 @@ use Illuminate\Support\Collection;
         ])
     ]),
 ])
+
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => $title,
+        'description' => __('view_compendium.class.show.linkpreview_description', $titleParams),
+        'descriptionIsComplete' => true,
+        'image' => $contextDungeon->getLinkPreviewImageUrl(),
+    ])
+@endsection
 
 @section('content')
     @include('dungeonroute.discover.wallpaper', ['dungeon' => $contextDungeon])
