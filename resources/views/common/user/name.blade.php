@@ -13,7 +13,8 @@ use App\Models\User;
 $link                   ??= false;
 $showAnonIcon           ??= true;
 $showRaiderIOStaffImage ??= true;
-$isRaiderIOStaff        = $showRaiderIOStaffImage && isset($user) && $user->hasRole(Role::ROLE_INTERNAL_TEAM);
+// hasRole() queries per user, also when the roles are eager loaded
+$isRaiderIOStaff        = $showRaiderIOStaffImage && isset($user) && $user->loadMissing('roles')->roles->contains('name', Role::ROLE_INTERNAL_TEAM);
 ?>
 
 @isset($user)

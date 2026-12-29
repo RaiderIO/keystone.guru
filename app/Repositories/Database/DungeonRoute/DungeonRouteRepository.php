@@ -805,6 +805,26 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
             ->paginate($perPage, ['*'], 'page', $page);
     }
 
+    public function getOpenToTeamCountsByDungeonId(int $teamId): Collection
+    {
+        /** @var Collection<int, int> */
+        return $this->openToTeamQuery($teamId)
+            ->toBase()
+            ->selectRaw('dungeon_id, COUNT(*) as aggregate')
+            ->groupBy('dungeon_id')
+            ->pluck('aggregate', 'dungeon_id');
+    }
+
+    public function getOpenToTeamForCards(int $teamId, int $dungeonId): Collection
+    {
+        return $this->openToTeamQuery($teamId)
+            ->where('dungeon_id', $dungeonId)
+            ->withCardRelations()
+            ->with(['author.roles', 'heroThumbnails'])
+            ->withCount('favorites')
+            ->get();
+    }
+
     public function lockForUpdate(DungeonRoute $dungeonRoute): void
     {
         DungeonRoute::query()->whereKey($dungeonRoute->id)->lockForUpdate()->first();
@@ -870,6 +890,20 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
         return DungeonRoute::query()
             ->where('author_id', $user->id)
             ->where(static fn(EloquentBuilder $query) => $query->whereNull('team_id')->orWhere('team_id', '<=', 0));
+    }
+
+    /**
+     * The same routes as the team's own route table shows to its members, whatever their role.
+     *
+     * @return EloquentBuilder<DungeonRoute>
+     */
+    private function openToTeamQuery(int $teamId): EloquentBuilder
+    {
+        return DungeonRoute::query()
+            ->visible()
+            ->where('team_id', $teamId)
+            ->whereIn('published_state_id', DungeonRoute::OPEN_TO_TEAM_PUBLISHED_STATE_IDS)
+            ->where(static fn(EloquentBuilder $query) => $query->whereNull('expires_at')->orWhere('expires_at', 0));
     }
 
     /**

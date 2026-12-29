@@ -21,6 +21,7 @@ use App\Models\Tags\TagCategory;
 use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\User;
+use App\Service\Team\TeamOverviewServiceInterface;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -80,10 +81,13 @@ class TeamController extends Controller
         return view('team.new');
     }
 
-    public function edit(TeamEditFormRequest $request, Team $team): View|RedirectResponse
-    {
+    public function edit(
+        TeamEditFormRequest          $request,
+        Team                         $team,
+        TeamOverviewServiceInterface $teamOverviewService,
+    ): View|RedirectResponse {
         if (($request->route()?->originalParameters()['team'] ?? '') !== $team->getRouteKey()) {
-            return redirect(route('team.edit', $team), 301);
+            return redirect(route('team.edit', ['team' => $team, ...$request->getOverviewChoice()->toArray()]), 301);
         }
 
         /** @var User $user */
@@ -96,7 +100,15 @@ class TeamController extends Controller
             'userIsModerator'                        => $team->isUserModerator($user) || $user->hasRole(Role::ROLE_ADMIN),
             'userCanAddRoute'                        => $team->canAddRoute($user),
             'userCanRemoveOwnRoute'                  => $team->canRemoveOwnRoute($user),
+            'userCanManageAgreedRoutes'              => $user->can('manage-agreed-routes', $team),
             'team'                                   => $team,
+            'teamOverview'                           => $teamOverviewService->getOverview(
+                $team,
+                $request->getSeason(),
+                $user,
+                $request->getOverviewChoice(),
+                $request->getRememberedOverviewChoice(),
+            ),
         ]);
     }
 

@@ -242,6 +242,14 @@ class MappingVersion extends Model
         return $this->isLatestForDungeonCache ?? false;
     }
 
+    /**
+     * Answers isLatestForDungeon() ahead of time, for a caller that looked it up for many mapping versions at once.
+     */
+    public function setIsLatestForDungeon(bool $isLatestForDungeon): void
+    {
+        $this->isLatestForDungeonCache = $isLatestForDungeon;
+    }
+
     public function getPrettyName(): string
     {
         $this->load([

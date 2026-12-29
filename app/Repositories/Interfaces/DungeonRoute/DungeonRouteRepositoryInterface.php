@@ -208,6 +208,20 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     public function paginateOwnedOutsideTeam(User $user, ?Dungeon $dungeon, int $page, int $perPage): LengthAwarePaginator;
 
     /**
+     * How many routes of the team its members can open, by the dungeon they are for.
+     *
+     * @return Collection<int, int> Dungeons without such a route are left out
+     */
+    public function getOpenToTeamCountsByDungeonId(int $teamId): Collection;
+
+    /**
+     * The routes of the team for one dungeon that its members can open, with everything the shared route cards read.
+     *
+     * @return Collection<int, DungeonRoute>
+     */
+    public function getOpenToTeamForCards(int $teamId, int $dungeonId): Collection;
+
+    /**
      * Locks the route's row until the surrounding transaction ends.
      */
     public function lockForUpdate(DungeonRoute $dungeonRoute): void;

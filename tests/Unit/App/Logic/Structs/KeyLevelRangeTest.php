@@ -57,4 +57,13 @@ final class KeyLevelRangeTest extends PublicTestCase
             'above with a gap'  => [13, 15, [[5, 10]]],
         ];
     }
+
+    #[Test]
+    #[TestWith([5, 10, '+5 – +10'])]
+    #[TestWith([7, 7, '+7'])]
+    public function getLabel_givenRange_returnsASingleLevelOnce(int $min, int $max, string $expected): void
+    {
+        // Act & Assert
+        $this->assertSame($expected, (new KeyLevelRange($min, $max))->getLabel());
+    }
 }

@@ -6,6 +6,7 @@ use App\Models\Team;
 use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
+use App\Service\Team\Dtos\TeamOverview;
 
 /**
  * @var Team $team
@@ -15,15 +16,19 @@ use App\Models\User;
  * @var bool $userHasAdFreeTeamMembersPatreonBenefit
  * @var int  $userAdFreeTeamMembersRemaining
  * @var int  $userAdFreeTeamMembersMax
+ * @var bool $userCanManageAgreedRoutes
+ * @var TeamOverview|null $teamOverview
  */
 
 $title                        = sprintf(__('view_team.edit.title'), $team->name);
+$overviewInlineId             = 'team_edit_overview';
 $routesTableInlineId          = 'team_edit_routes_table';
 $routePublishingTableInlineId = 'team_edit_route_publishing_table';
 $routePickerId                = 'team_edit_route_picker';
 $visibleRouteCount            = $team->getVisibleRouteCount();
 // The inline code only activates once every dependency has, so it may only list the ones rendered for this user
 $dependenciesById = array_values(array_filter([
+    $overviewInlineId,
     $routesTableInlineId,
     $userIsModerator ? $routePublishingTableInlineId : null,
     $userCanAddRoute ? $routePickerId : null,
@@ -71,6 +76,7 @@ foreach ($team->teamUsers as $teamUser) {
 ])
 @include('common.general.inline', ['path' => 'team/edit', 'options' => [
     'dependenciesById' => $dependenciesById,
+    'overviewInlineId' => $overviewInlineId,
     'routesTableInlineId' => $routesTableInlineId,
     'routePickerInlineId' => $userCanAddRoute ? $routePickerId : null,
 
@@ -139,7 +145,10 @@ foreach ($team->teamUsers as $teamUser) {
     <div class="tab-content">
         @include('team.edittabs.overview', [
             'team' => $team,
-            'visibleRouteCount' => $visibleRouteCount,
+            'teamOverview' => $teamOverview,
+            'inlineId' => $overviewInlineId,
+            'userCanAddRoute' => $userCanAddRoute,
+            'userCanManageAgreedRoutes' => $userCanManageAgreedRoutes,
         ])
         @include('team.edittabs.routes', [
             'inlineId' => $routesTableInlineId,

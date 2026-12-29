@@ -152,3 +152,431 @@
     white-space: normal;
     overflow-wrap: anywhere;
 }
+
+.team_overview {
+    transition: opacity 0.15s ease;
+}
+
+/* Only an answer that takes long enough to notice dims the page */
+.team_overview[aria-busy="true"] {
+    opacity: 0.6;
+    transition-delay: 0.2s;
+}
+
+.team_overview_empty {
+    max-width: 70ch;
+    padding: 2rem 0;
+}
+
+.team_overview_notices {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--bs-warning);
+    border-radius: 0.25rem;
+}
+
+.team_overview_notices i {
+    margin-top: 0.3rem;
+    color: var(--bs-warning);
+}
+
+.team_overview ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.team_overview_group {
+    display: grid;
+    grid-template:
+        "label choices"
+        ". legend" / 5.25rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.team_overview_label {
+    grid-area: label;
+    color: var(--bs-secondary-color);
+}
+
+.theme .team_overview_legend {
+    grid-area: legend;
+    margin: 0;
+    color: var(--bs-secondary-color);
+    font-size: 0.875rem;
+}
+
+.team_overview_group > ul {
+    grid-area: choices;
+}
+
+.theme .team_overview_choice {
+    text-decoration: none;
+}
+
+.team_overview_choice:focus-visible {
+    outline: 2px solid var(--theme-btn-accent);
+    outline-offset: 3px;
+}
+
+/* One mark for the chosen lineup, dungeon and level: a ring around it, with a gap so that it shows on any ground.
+   Green means agreed. */
+.theme .team_overview_choice[aria-current] {
+    box-shadow: 0 0 0 1px var(--bs-body-bg), 0 0 0 3px var(--theme-text-contrast);
+    font-weight: 700;
+}
+
+.team_overview .team_overview_lineups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.theme .team_overview_lineup {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid rgba(128, 128, 128, 0.5);
+    border-radius: 0.25rem;
+    color: var(--bs-body-color);
+    overflow-wrap: anywhere;
+}
+
+.team_overview_lineup img {
+    flex: none;
+    border-radius: 0.25rem;
+}
+
+.theme .team_overview_lineup:hover {
+    background-color: rgba(128, 128, 128, 0.2);
+    color: var(--theme-text-contrast);
+}
+
+.theme .team_overview_lineup[aria-current] {
+    border-color: transparent;
+    color: var(--theme-text-contrast);
+}
+
+.team_overview .team_overview_dungeons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.theme .team_overview_dungeon {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 72px;
+    padding: 0.35rem 0.5rem;
+    border-radius: 0.25rem;
+    overflow: hidden;
+    background-color: #222;
+    color: #fff;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.team_overview_dungeon_image {
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-size: cover;
+}
+
+.team_overview_dungeon_image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.8));
+}
+
+/* The filter sits on the image alone: the name keeps its contrast */
+.team_overview_dungeon:not(.agreed) .team_overview_dungeon_image {
+    filter: grayscale(1) brightness(0.65);
+}
+
+.team_overview_dungeon:hover .team_overview_dungeon_image {
+    filter: none;
+}
+
+.team_overview_dungeon_name {
+    position: relative;
+}
+
+.team_overview_dungeon .team_overview_check {
+    position: absolute;
+    top: 0.3rem;
+    right: 0.3rem;
+    padding: 0.2rem;
+    border-radius: 0.25rem;
+    background-color: var(--theme-btn-accent-hover);
+    font-size: 0.6875rem;
+    text-shadow: none;
+}
+
+.team_overview .team_overview_levels {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.team_overview_levels > li {
+    flex: 1 1 0;
+    max-width: 3rem;
+}
+
+.theme .team_overview_level {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    border-radius: 0.25rem;
+    background-color: rgba(128, 128, 128, 0.2);
+    color: var(--bs-body-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.theme .team_overview_level:hover {
+    background-color: rgba(128, 128, 128, 0.4);
+    color: var(--theme-text-contrast);
+}
+
+.theme .team_overview_level.agreed {
+    background-color: var(--theme-btn-accent-hover);
+    color: #fff;
+}
+
+.theme .team_overview_level.agreed:hover {
+    background-color: color-mix(in srgb, var(--theme-btn-accent-hover) 80%, #fff);
+}
+
+.team_overview_level .team_overview_check {
+    position: absolute;
+    bottom: 0.2rem;
+    font-size: 0.5625rem;
+}
+
+.team_overview_result {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.team_overview_result_empty {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.team_overview_answer:focus-visible {
+    outline: 2px solid var(--theme-btn-accent);
+    outline-offset: 4px;
+}
+
+.team_overview .card_dungeonroute.hero,
+.team_overview .card_dungeonroute.hero .hero_scrim {
+    min-height: 21rem;
+}
+
+/* The card is as large as the page gets, and only its title and button can be clicked */
+.team_overview .card_dungeonroute.hero:hover {
+    transform: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.theme .team_overview .hero_title {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+/* Each theme's heading rule outweighs the colour inherited from the card */
+.theme .team_overview_no_answer .hero_title,
+.team_overview_no_answer p {
+    color: #fff;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.team_overview_answer_levels {
+    width: fit-content;
+    padding: 0.15rem 0.6rem;
+    border-radius: 0.25rem;
+    background-color: var(--theme-btn-accent-hover);
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.theme .team_overview_answer_source {
+    max-width: 50ch;
+    margin: 0.5rem 0 0;
+    color: #fff;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.team_overview_routes .card_dungeonroute.leaderboard_row {
+    flex-direction: column;
+    align-items: stretch !important;
+}
+
+.team_overview_routes .card_dungeonroute.leaderboard_row:last-child {
+    border-bottom: 0;
+}
+
+/* Under the title, past the thumbnail */
+.team_overview_routes .leaderboard_footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    margin: 0.375rem 0 0 calc(96px + 0.75rem);
+}
+
+.team_overview_routes .leaderboard_footer .btn-link {
+    padding-inline: 0;
+}
+
+.team_overview_agreement {
+    display: contents;
+}
+
+.team_overview_agreement_text i {
+    color: var(--theme-btn-accent);
+}
+
+.team_agree_route {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* The whole line is the target */
+.team_agree_scope .form-check-label {
+    display: block;
+    padding-block: 0.2rem;
+}
+
+.team_agree_scope .form-check-input {
+    margin-top: 0.45rem;
+}
+
+@media (pointer: coarse) {
+    .team_agree_scope .form-check-label {
+        padding-block: 0.625rem;
+    }
+
+    .team_agree_scope .form-check-input {
+        margin-top: 0.875rem;
+    }
+}
+
+.team_agree_levels {
+    display: flex;
+    gap: 1rem;
+}
+
+.team_agree_levels > div {
+    flex: 1 1 0;
+}
+
+.team_agree_impact {
+    margin: 0 0 1rem;
+    padding-left: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.team_agree_impact:empty {
+    display: none;
+}
+
+.theme .team_agree_reload:not([hidden]) {
+    display: block;
+    margin-top: 0.75rem;
+}
+
+.team_agree_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.team_agree_remove {
+    margin-left: auto;
+}
+
+/* Stays beside a list of routes that is longer than the card */
+@media (min-width: 992px) {
+    .team_overview_answer {
+        position: sticky;
+        top: calc(var(--ksg-header-height, 0px) + 1rem);
+    }
+}
+
+@media (max-width: 991.98px) {
+    .team_overview_result {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .team_overview_group {
+        grid-template:
+            "label legend"
+            "choices choices" / 1fr auto;
+    }
+
+    .team_overview .team_overview_dungeons {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .theme .team_overview_dungeon {
+        padding: 0.3rem 0.35rem;
+        font-size: 0.75rem;
+        overflow-wrap: anywhere;
+    }
+
+    .theme .team_overview_lineup {
+        min-height: 44px;
+    }
+
+    .team_overview .team_overview_levels {
+        overflow-x: auto;
+        /* Room for the ring of the chosen level, which the strip would clip */
+        margin-inline: -4px;
+        padding: 4px 4px 0.5rem;
+    }
+
+    .team_overview_levels > li {
+        flex: none;
+    }
+
+    .theme .team_overview_level {
+        width: 44px;
+    }
+
+    /* The strip scrolls, and would clip an outline drawn outside a level */
+    .team_overview_level:focus-visible {
+        outline-offset: -2px;
+    }
+
+    .team_overview .card_dungeonroute.hero,
+    .team_overview .card_dungeonroute.hero .hero_scrim {
+        min-height: 16rem;
+    }
+
+    .team_overview .hero_open,
+    .team_overview .team_overview_agree,
+    .team_overview .team_overview_add_routes {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-height: 44px;
+    }
+}

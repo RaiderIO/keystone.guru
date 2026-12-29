@@ -143,6 +143,8 @@ return [
             'views'                  => '%s views',
             'favorites'              => '%s favorites',
             'pulls'                  => '{1} :count pull|[2,*] :count pulls',
+            'enemy_forces'           => ':percentage% enemy forces',
+            'open_route'             => 'Open route',
         ],
         'cardrow' => [
             'new'       => 'New',

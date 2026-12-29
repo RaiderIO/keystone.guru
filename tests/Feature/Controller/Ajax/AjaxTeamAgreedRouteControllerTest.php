@@ -258,6 +258,76 @@ final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    #[DataProvider('changedByAnotherModeratorProvider')]
+    public function update_givenWhatAnotherModeratorDidSinceTheDialogOpened_returnsConflictWhenItIsInTheWay(
+        string $change,
+        int    $status,
+    ): void {
+        // Arrange
+        $min         = $this->season->key_level_min;
+        $agreedRoute = TeamAgreedRoute::factory()->forDungeonRoute($this->dungeonRoute)->create(['level_min' => $min, 'level_max' => $min + 4]);
+        $seen        = [['id' => $agreedRoute->id, 'level_min' => $min, 'level_max' => $min + 4]];
+        $otherRoute  = $this->createTeamDungeonRoute($this->team, $this->dungeonRoute->dungeon_id);
+        $lineup      = TeamLineup::factory()->create(['team_id' => $this->team->id]);
+        if ($change === 'shortened') {
+            $agreedRoute->update(['level_max' => $min + 2]);
+        } elseif ($change !== 'nothing') {
+            TeamAgreedRoute::factory()->forDungeonRoute($otherRoute)->create([
+                'team_lineup_id' => $change === 'other lineup' ? $lineup->id : null,
+                'level_min'      => $change === 'other levels' ? $min + 9 : $min + 5,
+                'level_max'      => $min + 9,
+            ]);
+        }
+        $stored = $this->storedAgreedRoutes();
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        // Act
+        $response = $this->putJson($this->url($agreedRoute), array_merge($this->updateBody(), [
+            'level_max'          => $min + 6,
+            'seen_agreed_routes' => $seen,
+        ]));
+
+        // Assert
+        $response->assertStatus($status);
+        if ($status === 409) {
+            $response->assertJsonPath('message', __('services.team.agreed_route.gone'));
+            $this->assertSame($stored, $this->storedAgreedRoutes());
+        } else {
+            $this->assertNotSame($stored, $this->storedAgreedRoutes());
+        }
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: int}>
+     */
+    public static function changedByAnotherModeratorProvider(): array
+    {
+        return [
+            'nothing'                            => ['nothing', 200],
+            'another route for levels it covers' => ['overlapping', 409],
+            'another route for other levels'     => ['other levels', 200],
+            'a route of another lineup'          => ['other lineup', 200],
+            'the agreed route itself shortened'  => ['shortened', 409],
+        ];
+    }
+
+    #[Test]
+    public function store_givenARouteThatWasNotThereWhenTheDialogOpened_returnsConflict(): void
+    {
+        // Arrange
+        $this->agreedRoute();
+        $stored = $this->storedAgreedRoutes();
+        $this->actAs(TeamUserRole::Moderator->value);
+
+        // Act
+        $response = $this->postJson($this->url(), ['dungeon_route' => $this->dungeonRoute->public_key, 'seen_agreed_routes' => '']);
+
+        // Assert
+        $response->assertConflict();
+        $this->assertSame($stored, $this->storedAgreedRoutes());
+    }
+
+    #[Test]
     public function store_givenRouteOfAnotherTeam_returnsUnprocessable(): void
     {
         // Arrange
@@ -339,6 +409,14 @@ final class AjaxTeamAgreedRouteControllerTest extends AjaxPublicTestCase
         $response->assertUnprocessable();
         $this->assertSame([$field], array_keys($response->json('errors')));
         $this->assertSame(0, $this->team->agreedRoutes()->count());
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function storedAgreedRoutes(): array
+    {
+        return $this->team->agreedRoutes()->orderBy('id')->get(['id', 'level_min', 'level_max'])->toArray();
     }
 
     /**

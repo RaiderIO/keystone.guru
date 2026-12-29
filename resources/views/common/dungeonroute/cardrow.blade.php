@@ -7,6 +7,7 @@ use App\Service\Cache\CacheServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteAuthorCharacterPageResolver;
 use App\Service\DungeonRoute\DungeonRouteEnemyForcesPageResolver;
 use App\Service\DungeonRoute\DungeonRouteKillZoneServiceInterface;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Carbon;
 
 /**
@@ -18,6 +19,8 @@ use Illuminate\Support\Carbon;
  * @var bool                                      $cache
  * @var DungeonRouteEnemyForcesPageResolver|null  $pullForcesResolver Batches the per-pull enemy
  *      forces query for every card on the page instead of one per card - see leaderboard.blade.php.
+ * @var Htmlable|null                             $footer What the page itself has to say about the route or can do with it.
+ *      Rendered outside the cache.
  */
 
 $authorCharacterResolver ??= null;
@@ -26,6 +29,7 @@ $authorScore    = $authorCharacterResolver?->getAuthorScore($dungeonroute);
 $isAdmin           = Auth::user()?->hasRole(Role::ROLE_ADMIN) ?? false;
 $pullForcesResolver ??= null;
 $rank ??= null;
+$footer ??= null;
 ?>
 <?php
 // The route-dependent HTML is cached per route; the rank is positional and therefore rendered outside the cache.
@@ -55,7 +59,9 @@ $cacheFn = static function () use (
     $showLevel = $dungeonroute->level_min !== $dungeonroute->season?->key_level_min
         || $dungeonroute->level_max !== $dungeonroute->season?->key_level_max;
     // A route counts as "new" while it is within its first two weeks of being published
-    $isNew = $dungeonroute->published_at->greaterThan(Carbon::now()->subDays(14));
+    /** @var Carbon|null $publishedAt */
+    $publishedAt = $dungeonroute->published_at;
+    $isNew       = $publishedAt?->greaterThan(Carbon::now()->subDays(14)) ?? false;
     ob_start();
     ?>
 <div class="d-flex align-items-center flex-fill flex-wrap leaderboard_row_inner">
@@ -168,4 +174,7 @@ $cacheFn = static function () use (
         echo $cacheFn();
     }
 ?>
+    @if($footer !== null)
+        <div class="leaderboard_footer">{{ $footer }}</div>
+    @endif
 </div>

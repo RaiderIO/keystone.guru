@@ -181,6 +181,16 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
         return collect();
     }
 
+    public function getOpenToTeamCountsByDungeonId(int $teamId): Collection
+    {
+        return collect();
+    }
+
+    public function getOpenToTeamForCards(int $teamId, int $dungeonId): Collection
+    {
+        return collect();
+    }
+
     public function getIdAndDungeonIdByIds(Collection $dungeonRouteIds): Collection
     {
         return collect();
