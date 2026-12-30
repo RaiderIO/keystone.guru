@@ -89,6 +89,34 @@ final class CanonicalUrlTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function embed_givenUnpublishedRouteUnderAnotherDungeonAndTitle_sharesOnlyTheRequestedAddress(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion] = $this->findDungeon(challengeMode: true, requireDefaultFloor: true);
+
+        $otherDungeon = Dungeon::query()->where('id', '!=', $dungeon->id)->firstOrFail();
+        $dungeonRoute = DungeonRoute::factory()->create([
+            'dungeon_id'         => $dungeon->id,
+            'mapping_version_id' => $mappingVersion->id,
+            'expires_at'         => null,
+            'published_state_id' => PublishedState::ALL[PublishedState::UNPUBLISHED],
+        ]);
+        $requestedPath = sprintf('/route/%s/%s/old-title/embed', $otherDungeon->slug, $dungeonRoute->public_key);
+
+        try {
+            // Act
+            $response = $this->get($requestedPath);
+
+            // Assert
+            $response->assertForbidden();
+            self::assertSame([], $this->getCanonicalLinks($response));
+            self::assertSame([sprintf('https://canonical.example%s', $requestedPath)], $this->getSharedUrls($response));
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
     /**
      * @param  TestResponse<Response> $response
      * @return list<string>

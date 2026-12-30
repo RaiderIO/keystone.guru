@@ -16,7 +16,12 @@ readonly class CanonicalUrlComposer implements ViewComposerInterface
 
     public function compose(View $view): void
     {
-        $view->with('canonicalUrl', $this->canonicalUrlBuilder->getCanonicalUrl($this->request));
-        $view->with('shareUrl', $this->canonicalUrlBuilder->getShareUrl($this->request));
+        // The address of a page is made from its models, whose names a visitor who gets an error may not be allowed to see
+        $isErrorPage = $view->getData()['isErrorPage'] ?? false;
+
+        $view->with('canonicalUrl', $isErrorPage ? null : $this->canonicalUrlBuilder->getCanonicalUrl($this->request));
+        $view->with('shareUrl', $isErrorPage
+            ? $this->canonicalUrlBuilder->getRequestedUrl($this->request)
+            : $this->canonicalUrlBuilder->getShareUrl($this->request));
     }
 }

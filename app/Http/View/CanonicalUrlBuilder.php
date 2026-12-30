@@ -124,7 +124,15 @@ readonly class CanonicalUrlBuilder
      */
     public function getShareUrl(Request $request): string
     {
-        return $this->getCanonicalUrl($request) ?? $this->toCanonicalHost($request->getPathInfo());
+        return $this->getCanonicalUrl($request) ?? $this->getRequestedUrl($request);
+    }
+
+    /**
+     * The address as it was requested, without its query, which says nothing the visitor did not already know.
+     */
+    public function getRequestedUrl(Request $request): string
+    {
+        return $this->toCanonicalHost($request->getPathInfo());
     }
 
     private function hasCanonicalUrl(Request $request, Route $route): bool
