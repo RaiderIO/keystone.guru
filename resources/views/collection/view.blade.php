@@ -59,11 +59,11 @@ $uncoveredDungeonNames = $dungeonRouteGroups
 @section('linkpreview')
     @include('common.general.linkpreview', [
         'title' => $title,
-        'description' => Str::limit(sprintf(
+        'description' => limitPlainText(sprintf(
             '%s %s',
             trans_choice('view_collection.view.linkpreview_description', $dungeonRoutes->count(), ['author' => $author->name, 'count' => $dungeonRoutes->count()]),
             Str::squish((string)$dungeonRouteCollection->description) ?: __('view_collection.view.linkpreview_details'),
-        ), 300, '...', true),
+        ), 300),
     ])
 @endsection
 

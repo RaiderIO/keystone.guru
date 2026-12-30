@@ -123,6 +123,19 @@ final class PublicPageLinkPreviewTest extends PublicTestCase
     }
 
     #[Test]
+    public function routeLinkPreview_givenLongDescriptionWithALessThanSign_keepsTheTextBehindIt(): void
+    {
+        // Arrange
+        $dungeonRoute = $this->makeRoute(['description' => sprintf('Lust at boss &lt;20%% health. %s', str_repeat('pull ', 200))]);
+
+        // Act
+        $description = $this->readHeadTag($this->renderRouteLinkPreview($dungeonRoute), 'description');
+
+        // Assert
+        $this->assertStringContainsString('Lust at boss <20% health. pull pull', (string)$description);
+    }
+
+    #[Test]
     public function routeLinkPreview_givenTemporaryRoute_returnsNoAuthor(): void
     {
         // Arrange

@@ -176,3 +176,28 @@ function abbreviateNumber(int $number): string
 
     return (string)$number;
 }
+
+/**
+ * Cuts plain text to a width, in which a Chinese or Korean character counts double, between two words where it can.
+ *
+ * Str::limit() can do neither when it has to preserve words: it takes "<20%" for a html tag and drops the text behind it,
+ * and cuts a text without spaces back to nothing.
+ */
+function limitPlainText(string $text, int $width): string
+{
+    if (mb_strwidth($text) <= $width) {
+        return $text;
+    }
+
+    $limited       = mb_strimwidth($text, 0, $width);
+    $nextCharacter = mb_substr($text, mb_strlen($limited), 1);
+    $lastSpace     = mb_strrpos($limited, ' ');
+
+    // No word is this long: the text is in a language that does not put spaces between words
+    $maxWordWidth = 40;
+    if ($nextCharacter !== ' ' && $lastSpace !== false && mb_strwidth(mb_substr($limited, $lastSpace)) <= $maxWordWidth) {
+        $limited = mb_substr($limited, 0, $lastSpace);
+    }
+
+    return sprintf('%s...', rtrim($limited));
+}

@@ -23,11 +23,9 @@ $authorDescription = Str::squish($htmlSanitizer->toEditableText(
 ?>
 @include('common.general.linkpreview', [
     'title' => $dungeonroute->title,
-    'description' => Str::limit(
+    'description' => limitPlainText(
         sprintf('%s %s', $intro, $authorDescription ?: __('view_dungeonroute.sections.linkpreview.details')),
         300,
-        '...',
-        true,
     ),
     'image' => $dungeonroute->dungeon->getLinkPreviewImageUrl(),
 ])

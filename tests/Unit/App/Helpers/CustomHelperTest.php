@@ -67,4 +67,30 @@ class CustomHelperTest extends TestCase
             'multibyte single word'  => ['Ünter', 'ÜN'],
         ];
     }
+
+    #[Test]
+    #[DataProvider('limitPlainTextProvider')]
+    public function limitPlainText_givenText_returnsItCutToTheWidth(string $text, int $width, string $expected): void
+    {
+        // Act
+        $result = limitPlainText($text, $width);
+
+        // Assert
+        $this->assertSame($expected, $result);
+    }
+
+    /**
+     * @return array<string, array{string, int, string}>
+     */
+    public static function limitPlainTextProvider(): array
+    {
+        return [
+            'text that fits'                 => ['Lust at boss', 12, 'Lust at boss'],
+            'cut inside a word'              => ['Lust at boss two', 10, 'Lust at...'],
+            'cut right behind a word'        => ['Lust at boss two', 12, 'Lust at boss...'],
+            'less than sign before a number' => ['Lust at boss <20% health, then keep >3 kicks ready', 24, 'Lust at boss <20%...'],
+            'no spaces behind the intro'     => [sprintf('Route by Tester. %s', str_repeat('路', 60)), 100, sprintf('Route by Tester. %s...', str_repeat('路', 41))],
+            'no space at all'                => [str_repeat('a', 60), 50, sprintf('%s...', str_repeat('a', 50))],
+        ];
+    }
 }

@@ -66,6 +66,6 @@ $details = Str::squish((string)$spell->description) ?: __('view_compendium.spell
 ?>
 @include('common.general.linkpreview', [
     'title' => __('view_compendium.spell.show.title', ['name' => $name]),
-    'description' => Str::limit(sprintf('%s %s', $intro, $details), 300, '...', true),
+    'description' => limitPlainText(sprintf('%s %s', $intro, $details), 300),
     'image' => $dungeons->first()?->getLinkPreviewImageUrl(),
 ])
