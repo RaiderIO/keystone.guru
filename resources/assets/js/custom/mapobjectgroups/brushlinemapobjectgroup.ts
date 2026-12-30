@@ -1,6 +1,6 @@
 import {MAP_OBJECT_GROUP_BRUSHLINE} from '../constants.ts';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.ts';
-import type {RemoteMapObject} from './mapobjectgroup.ts';
+import type {BrushlinePayload} from '../../types/map-payload.d.ts';
 
 export class BrushlineMapObjectGroup extends PolylineMapObjectGroup<Brushline> {
     constructor(manager: MapObjectGroupManager, editable: boolean) {
@@ -12,7 +12,7 @@ export class BrushlineMapObjectGroup extends PolylineMapObjectGroup<Brushline> {
     /**
      * @inheritDoc
      **/
-    _getRawObjects(): RemoteMapObject[] {
+    _getRawObjects(): BrushlinePayload[] {
         return (getState().getMapContext() as MapContextDungeonRoute | MapContextDungeonRouteSearch).getBrushlines();
     }
 

@@ -69,6 +69,27 @@ final class DungeonRouteMapContextPolygonsTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function mapContextPolygons_givenFacadeAndAPolygonWithoutPolyline_returnsAList(): void
+    {
+        $route = null;
+
+        try {
+            // Arrange - the one that is left out comes before the one that stays
+            [$route, $floor] = $this->createRouteWithPolygonOnAFloorOfTheFacade();
+            $route->polygons()->firstOrFail()->polyline?->delete();
+            $polygon = Polygon::factory()->withPolyline(self::VERTICES)->create(['dungeon_route_id' => $route->id, 'floor_id' => $floor->id]);
+
+            // Act
+            $polygons = $route->mapContextPolygons(app(CoordinatesServiceInterface::class), true);
+
+            // Assert - with a gap in its keys it would reach the map as an object, and the map would draw none
+            $this->assertSame([0 => $polygon->id], $polygons->map(static fn(Polygon $polygon) => $polygon->id)->all());
+        } finally {
+            $route?->delete();
+        }
+    }
+
     /**
      * @return array{DungeonRoute, Floor, array<int, array<string, float>>, Floor} The route, the floor of its polygon, and the vertices and floor of that polygon on the facade
      */

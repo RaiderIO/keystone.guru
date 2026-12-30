@@ -67,7 +67,7 @@ export class MapIcon extends Icon {
                 type: 'bool',
                 default: null,
                 // This field only shows up when this route is assigned to a team
-                edit: getState().getMapContext().getTeamId() >= 1,
+                edit: (getState().getMapContext().getTeamId() ?? 0) >= 1,
                 setter: function (value: boolean) {
                     // If team_id is not null, we show this across the entire team
                     self.show_across_team = value;

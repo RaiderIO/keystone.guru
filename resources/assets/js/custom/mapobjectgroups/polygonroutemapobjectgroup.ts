@@ -1,6 +1,6 @@
 import {MAP_OBJECT_GROUP_POLYGON, POLYGON_PANE} from '../constants.ts';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.ts';
-import type {RemoteMapObject} from './mapobjectgroup.ts';
+import type {PolygonPayload} from '../../types/map-payload.d.ts';
 
 /** The polygons a route's author drew; PolygonMapObjectGroup is the base of the mapping's own shapes. */
 export class PolygonRouteMapObjectGroup extends PolylineMapObjectGroup<Polygon> {
@@ -48,7 +48,7 @@ export class PolygonRouteMapObjectGroup extends PolylineMapObjectGroup<Polygon> 
     /**
      * @inheritDoc
      **/
-    _getRawObjects(): RemoteMapObject[] {
+    _getRawObjects(): PolygonPayload[] {
         return (getState().getMapContext() as MapContextDungeonRoute | MapContextDungeonRouteSearch).getPolygons();
     }
 

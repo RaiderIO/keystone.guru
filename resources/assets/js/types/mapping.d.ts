@@ -77,18 +77,6 @@ export interface CharacterClassSpecialization {
     icon_url: string;
 }
 
-export interface RaidMarker {
-    id: number;
-    key: string;
-    name: string;
-}
-
-export interface GameVersion {
-    id: number;
-    key: string;
-    name?: string;
-}
-
 export interface AffixGroup {
     id: number;
     seasonal_index?: number | null;

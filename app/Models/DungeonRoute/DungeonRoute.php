@@ -904,7 +904,8 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                     $brushline->floor_id = $newFloor->id;
 
                     return $brushline;
-                });
+                })
+                ->values();
         }
 
         return $brushlines;
@@ -928,7 +929,8 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                     $path->floor_id = $newFloor->id;
 
                     return $path;
-                });
+                })
+                ->values();
         }
 
         return $paths;
@@ -952,7 +954,8 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                     $arrow->floor_id = $newFloor->id;
 
                     return $arrow;
-                });
+                })
+                ->values();
         }
 
         return $arrows;
@@ -976,7 +979,8 @@ class DungeonRoute extends Model implements TracksPageViewInterface
                     $polygon->floor_id = $newFloor->id;
 
                     return $polygon;
-                });
+                })
+                ->values();
         }
 
         return $polygons;

@@ -12,6 +12,7 @@ import {compareKillZoneOrder} from './killzoneorder.ts';
 import {MapObject} from './mapobject.ts';
 import {NewestValue} from './newestvalue.ts';
 import type {Spell} from './static/spell.ts';
+import type {KillZonePayload} from '../../types/map-payload.d.ts';
 import type {Floor} from '../../types/mapping.d.ts';
 
 export let LeafletKillZoneIcon = L.divIcon({
@@ -261,13 +262,13 @@ export class KillZone extends MapObject {
     /**
      * @inheritDoc
      **/
-    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
+    loadRemoteMapObject(remoteMapObject: Partial<KillZonePayload & {order_revision: number}> | null, parentAttribute: Attribute | null = null): void {
         if (parentAttribute === null && typeof remoteMapObject?.order_revision === 'number') {
             let {index, color, order_revision} = remoteMapObject;
             remoteMapObject = {
                 ...remoteMapObject,
-                index: this._newestIndex.receive(index, order_revision) ?? this.index,
-                color: this._newestColor.receive(color, order_revision) ?? this.color,
+                index: this._newestIndex.receive(index!, order_revision) ?? this.index,
+                color: this._newestColor.receive(color!, order_revision) ?? this.color,
             };
         }
 

@@ -1,4 +1,4 @@
-import type {CharacterClassSpecialization} from '../../../../../types/mapping.d.ts';
+import type {CharacterClassSpecializationPayload} from '../../../../../types/map-payload.d.ts';
 import type {SearchFilterOptions} from './filter.ts';
 import {SearchFilterSelect} from './filterselect.ts';
 
@@ -32,7 +32,7 @@ export class SearchFilterSpecializations extends SearchFilterSelect {
         for (let index in value) {
             let specializationId = parseInt(value[index]);
 
-            let characterClassSpecialization: CharacterClassSpecialization | null = null;
+            let characterClassSpecialization: CharacterClassSpecializationPayload | null = null;
             for (let characterClassSpecializationsIndex in characterClassSpecializations) {
                 let characterClassSpecializationCandidate = characterClassSpecializations[characterClassSpecializationsIndex];
                 if (characterClassSpecializationCandidate.specialization_id === specializationId) {

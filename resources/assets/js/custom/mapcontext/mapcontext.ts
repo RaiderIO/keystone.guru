@@ -1,6 +1,8 @@
 import {c} from '../constants.ts';
 import {Signalable} from '../signalable.ts';
 import type {
+    CharacterClassPayload,
+    CharacterClassSpecializationPayload,
     DungeonFloorSwitchMarkerPayload,
     DungeonPayload,
     DungeonSpeedrunRequiredNpcPayload,
@@ -10,27 +12,24 @@ import type {
     EnemyPackPayload,
     EnemyPatrolPayload,
     EnemyPayload,
+    FactionPayload,
     FloorUnionAreaPayload,
     FloorUnionPayload,
+    GameVersionPayload,
     LatestMappingVersionPayload,
     MapContextDungeonDataPayload,
     MapContextMappingVersionDataPayload,
+    MapContextStaticDataPayload,
+    MapIconPayload,
+    MapTextSpellPayload,
     MappingVersionPayload,
     MountableAreaPayload,
     NpcHealthPayload,
+    PublishedStatePayload,
+    RaidMarkerPayload,
 } from '../../types/map-payload.d.ts';
-import type {
-    CharacterClass,
-    CharacterClassSpecialization,
-    Faction,
-    Floor,
-    GameVersion,
-    Npc,
-    RaidMarker,
-} from '../../types/mapping.d.ts';
-import type {RemoteMapObject} from '../mapobjectgroups/mapobjectgroup.ts';
+import type {Floor, Npc} from '../../types/mapping.d.ts';
 import type {NpcWorthScore} from '../models/enemy.ts';
-import type {MapIconTypeRemoteObject} from '../models/static/mapicontype.ts';
 import type {SpellRemoteObject} from '../models/static/spell.ts';
 
 export interface SelectValue {
@@ -49,50 +48,19 @@ export interface DungeonTransportNavigation {
     url: string;
 }
 
-/** A spell whose icon can be put in a text on the map, see MDTMapTextSpells.php */
-export interface MapTextSpell {
-    id: number;
-    name: string;
-    /** Only when the name is another in the user's language */
-    english_name?: string;
-    category: string;
-    /** The key of its class, or null when it is of none */
-    class: string | null;
-    icon_url: string;
-}
-
-/** The `static` part of the payload, see MapContextStaticData.php */
-export interface MapContextStaticOptions {
-    mapIconTypes: MapIconTypeRemoteObject[];
-    unknownMapIconType: MapIconTypeRemoteObject;
-    awakenedObeliskGatewayMapIconType: MapIconTypeRemoteObject;
-    classColors: string[];
-    characterClasses: CharacterClass[];
-    characterClassSpecializations: CharacterClassSpecialization[];
-    raidMarkers: RaidMarker[];
-    factions: Faction[];
-    publishStates: {id: number, key: string, name: string}[];
-    gameVersions: GameVersion[];
-    selectableSpells: SpellRemoteObject[];
-    mapTextSpells: MapTextSpell[];
-    spellSchools: Record<string, string | number>;
-    spellMissTypes: Record<string, string | number>;
-    spellDispelTypes: string[];
-    bloodlustySpellIds: number[];
-}
-
 /** What every map context is constructed with; empty values are left out of the payload (see MapContextBase.php) */
-export interface MapContextOptions extends Omit<MapContextDungeonDataPayload, 'dungeonNpcs'>, MapContextMappingVersionDataPayload {
+export interface MapContextOptions extends Omit<MapContextDungeonDataPayload, 'dungeonNpcs'>, MapContextMappingVersionDataPayload,
+    MapContextStaticDataPayload {
     environment: string;
     type: string;
     echoChannelName: string;
-    static: MapContextStaticOptions;
     visibleFloors: Floor[];
     /** As sent, with the enemy forces of `npcEnemyForces` added to them by the constructor */
     dungeonNpcs: Npc[];
     npcWorthScores?: Record<number, NpcWorthScore[]>;
     faction: string;
-    teeming: boolean;
+    /** Not sent by any map context */
+    teeming?: boolean;
     dungeonStartNavigation?: Record<number, DungeonStartNavigation>;
     dungeonTransportNavigation?: Record<number, DungeonTransportNavigation>;
     focusedDungeonTransportId?: number | null;
@@ -150,7 +118,7 @@ export class MapContext extends Signalable {
         }
 
         // Init spells
-        let spells = this._options.static.selectableSpells.concat(this._options.dungeonSpells);
+        let spells: SpellRemoteObject[] = [...this._options.static.selectableSpells, ...this._options.dungeonSpells];
         this.spells = [];
         for (let i = 0; i < spells.length; i++) {
             this.spells[spells[i].id] = new Spell(spells[i]);
@@ -227,11 +195,11 @@ export class MapContext extends Signalable {
         return this.spells[spellId] ?? null;
     }
 
-    getStaticMapTextSpells(): MapTextSpell[] {
+    getStaticMapTextSpells(): MapTextSpellPayload[] {
         return this._options.static.mapTextSpells;
     }
 
-    findStaticMapTextSpellById(spellId: number): MapTextSpell | null {
+    findStaticMapTextSpellById(spellId: number): MapTextSpellPayload | null {
         return this._options.static.mapTextSpells.find((spell) => spell.id === spellId) ?? null;
     }
 
@@ -246,31 +214,31 @@ export class MapContext extends Signalable {
         return this._options.static.classColors;
     }
 
-    getStaticCharacterClasses(): CharacterClass[] {
+    getStaticCharacterClasses(): CharacterClassPayload[] {
         return this._options.static.characterClasses;
     }
 
-    getStaticCharacterClassSpecializations(): CharacterClassSpecialization[] {
+    getStaticCharacterClassSpecializations(): CharacterClassSpecializationPayload[] {
         return this._options.static.characterClassSpecializations;
     }
 
-    getStaticRaidMarkers(): RaidMarker[] {
+    getStaticRaidMarkers(): RaidMarkerPayload[] {
         return this._options.static.raidMarkers;
     }
 
-    getStaticFactions(): Faction[] {
+    getStaticFactions(): FactionPayload[] {
         return this._options.static.factions;
     }
 
-    getStaticPublishStates(): MapContextStaticOptions['publishStates'] {
+    getStaticPublishStates(): PublishedStatePayload[] {
         return this._options.static.publishStates;
     }
 
-    getStaticSpellSchools(): Record<string, string | number> {
+    getStaticSpellSchools(): Record<number, string> {
         return this._options.static.spellSchools;
     }
 
-    getStaticSpellMissTypes(): Record<string, string | number> {
+    getStaticSpellMissTypes(): Record<number, string> {
         return this._options.static.spellMissTypes;
     }
 
@@ -297,7 +265,7 @@ export class MapContext extends Signalable {
         this._options.faction = faction;
     }
 
-    getTeeming(): boolean {
+    getTeeming(): boolean | undefined {
         return this._options.teeming;
     }
 
@@ -393,7 +361,7 @@ export class MapContext extends Signalable {
         return this._options.dungeon;
     }
 
-    getGameVersion(): GameVersion {
+    getGameVersion(): GameVersionPayload {
         return this._options.mappingVersion.game_version;
     }
 
@@ -409,7 +377,7 @@ export class MapContext extends Signalable {
         return this._options.dungeon.enemyPatrols;
     }
 
-    getMapIcons(): RemoteMapObject[] {
+    getMapIcons(): MapIconPayload[] {
         return this._options.dungeon.mapIcons;
     }
 
@@ -653,7 +621,7 @@ export class MapContext extends Signalable {
         return this._options.npcsMaxHealth;
     }
 
-    getGameVersionById(gameVersionId: number): GameVersion | null {
+    getGameVersionById(gameVersionId: number): GameVersionPayload | null {
         let gameVersions = this._options.static.gameVersions;
         for (let i = 0; i < gameVersions.length; i++) {
             if (gameVersions[i].id === gameVersionId) {
