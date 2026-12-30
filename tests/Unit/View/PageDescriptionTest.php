@@ -39,7 +39,6 @@ final class PageDescriptionTest extends TestCase
         'misc/embedexplore'                            => 'a test page for the embed',
         'misc/embedheatmap'                            => 'a test page for the embed',
         'misc/status'                                  => 'read by monitoring',
-        'misc/test'                                    => 'no route shows it',
         'notification/index'                           => 'signed-in users only',
         'oauth/authorize'                              => 'signed-in users only',
         'profile/edit'                                 => 'signed-in users only',
