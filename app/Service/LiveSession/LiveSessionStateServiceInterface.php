@@ -26,6 +26,7 @@ use App\Service\LiveSession\Dtos\LiveSessionStateBroadcastResult;
  *     killed: array<int, int>,
  *     in_combat: array<int, int>,
  *     obsolete: array<int, int>,
+ *     kept: array<int, int>,
  *     overpulled: array<int, array{0: int, 1: int}>,
  *     players: array<int, LiveSessionStatePlayer>
  * }

@@ -16,4 +16,9 @@ enum LiveSessionEnemyStateType: string
      * it an overpull is replayed. Never part of the live state itself.
      */
     case OverpullDismissed = 'dismissed';
+
+    /**
+     * A viewer wants to kill this enemy after all, so it is never suggested as one to skip.
+     */
+    case Kept = 'kept';
 }

@@ -35,7 +35,11 @@ class OverpulledEnemyService implements OverpulledEnemyServiceInterface
             // Enemies that have actually been killed can never be marked obsolete (you cannot "skip" an
             // enemy you already killed). Excluding them keeps the correction budget honest and forces the
             // algorithm to keep looking further down the route for genuinely-skippable replacements.
-            $killedEnemyIds = $this->combatStateService->getEnemyIds($liveSession, LiveSessionEnemyStateType::Killed)->flip();
+            // The same goes for the enemies a viewer chose to keep.
+            $unskippableEnemyIds = $this->combatStateService->getEnemyIdsPerState(
+                $liveSession,
+                [LiveSessionEnemyStateType::Killed, LiveSessionEnemyStateType::Kept],
+            )->flatten()->flip();
 
             $tooMuchEnemyForces = $liveSession->dungeonRoute->getEnemyForcesTooMuch();
 
@@ -64,7 +68,7 @@ class OverpulledEnemyService implements OverpulledEnemyServiceInterface
 
                     $skippableEnemyForcesByKillZoneId[$availableKillZone->id] ??= $availableKillZone
                         ->getSkippableEnemyForces($liveSession->dungeonRoute->teeming)
-                        ->reject(static fn($row) => $killedEnemyIds->has($row->enemy_id));
+                        ->reject(static fn($row) => $unskippableEnemyIds->has($row->enemy_id));
 
                     // An enemy an earlier overpull already made obsolete has no enemy forces left to give
                     $obsoleteEnemyIds     = $dungeonRouteCorrection->getObsoleteEnemies()->flip();

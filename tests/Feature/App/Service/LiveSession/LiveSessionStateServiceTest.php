@@ -234,10 +234,41 @@ final class LiveSessionStateServiceTest extends PublicTestCase
                 'killed'     => [$killedEnemy->id],
                 'in_combat'  => [$inCombatEnemy->id],
                 'obsolete'   => [],
+                'kept'       => [],
                 'overpulled' => [],
                 'players'    => [],
             ], $state);
         } finally {
+            $this->cleanupLiveSession($liveSession);
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function getState_givenKeptEnemies_returnsTheirIdsDeltaEncodedOfThisSessionOnly(): void
+    {
+        // Arrange
+        $dungeonRoute     = $this->createNonFacadeDungeonRouteWithEnemies();
+        $liveSession      = null;
+        $otherLiveSession = null;
+
+        try {
+            $liveSession      = LiveSession::factory()->create(['dungeon_route_id' => $dungeonRoute->id]);
+            $otherLiveSession = LiveSession::factory()->create(['dungeon_route_id' => $dungeonRoute->id]);
+            $enemies          = $this->uniquelyMatchedEnemies($dungeonRoute->mappingVersion, 3);
+            $this->assertCount(3, $enemies, 'The route needs three enemies with a unique npc_id/mdt_id pair');
+
+            $this->storeEnemyState($liveSession, LiveSessionEnemyStateType::Kept, $enemies[1]);
+            $this->storeEnemyState($liveSession, LiveSessionEnemyStateType::Kept, $enemies[0]);
+            $this->storeEnemyState($otherLiveSession, LiveSessionEnemyStateType::Kept, $enemies[2]);
+
+            // Act
+            $state = $this->getService()->getState($liveSession);
+
+            // Assert
+            $this->assertSame([$enemies[0]->id, $enemies[1]->id - $enemies[0]->id], $state['kept']);
+        } finally {
+            $this->cleanupLiveSession($otherLiveSession);
             $this->cleanupLiveSession($liveSession);
             $dungeonRoute->delete();
         }
@@ -296,6 +327,7 @@ final class LiveSessionStateServiceTest extends PublicTestCase
                 'killed'     => [],
                 'in_combat'  => [],
                 'obsolete'   => [],
+                'kept'       => [],
                 'overpulled' => [],
                 'players'    => [],
             ], $state);

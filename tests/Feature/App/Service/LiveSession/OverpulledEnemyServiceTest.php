@@ -12,6 +12,7 @@ use App\Models\LiveSession\LiveSessionEnemyState;
 use App\Models\LiveSession\LiveSessionEnemyStateType;
 use App\Models\LiveSession\LiveSessionOverpulledEnemy;
 use App\Models\Npc\NpcEnemyForces;
+use App\Service\LiveSession\LiveSessionOverpullDetectionServiceInterface;
 use App\Service\LiveSession\OverpulledEnemyServiceInterface;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Collection;
@@ -291,6 +292,102 @@ final class OverpulledEnemyServiceTest extends PublicTestCase
             $killZone1->delete();
             $liveSession->delete();
             $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function getRouteCorrection_givenAKeptEnemy_skipsTheNextCandidateInstead(): void
+    {
+        // Arrange: 8 forces overpulled on pull 1, A (5) in pull 2 and B (5) in pull 4
+        [$liveSession, $killZoneIds] = $this->arrangeSessionWithSkippableEnemiesOnPullsTwoAndFour();
+        $liveSession->dungeonRoute->update(['enemy_forces' => 0]);
+        $service = app(OverpulledEnemyServiceInterface::class);
+
+        try {
+            $this->overpullOn($liveSession, [$killZoneIds[1]]);
+            $obsoleteEnemyIdsBefore = $service->getRouteCorrection($liveSession)->getObsoleteEnemies()->all();
+            $this->keepEnemy($liveSession, self::SKIPPABLE_A_NPC_ID, self::SKIPPABLE_A_MDT_ID);
+
+            // Act
+            $correction = $service->getRouteCorrection($liveSession);
+
+            // Assert
+            $this->assertSame([self::SKIPPABLE_A_ENEMY_ID], $obsoleteEnemyIdsBefore);
+            $this->assertSame([self::SKIPPABLE_B_ENEMY_ID], $correction->getObsoleteEnemies()->all());
+            $this->assertSame(8 - 5, $correction->getEnemyForces());
+        } finally {
+            $this->cleanupSession($liveSession, $killZoneIds);
+        }
+    }
+
+    #[Test]
+    public function getRouteCorrection_givenEveryCandidateKept_skipsNothingAndCountsTheWholeOverpull(): void
+    {
+        // Arrange
+        [$liveSession, $killZoneIds] = $this->arrangeSessionWithSkippableEnemiesOnPullsTwoAndFour();
+        $liveSession->dungeonRoute->update(['enemy_forces' => 0]);
+
+        try {
+            $this->overpullOn($liveSession, [$killZoneIds[1]]);
+            $this->keepEnemy($liveSession, self::SKIPPABLE_A_NPC_ID, self::SKIPPABLE_A_MDT_ID);
+            $this->keepEnemy($liveSession, self::SKIPPABLE_B_NPC_ID, self::SKIPPABLE_B_MDT_ID);
+
+            // Act
+            $correction = app(OverpulledEnemyServiceInterface::class)->getRouteCorrection($liveSession);
+
+            // Assert
+            $this->assertSame([], $correction->getObsoleteEnemies()->all());
+            $this->assertSame(8, $correction->getEnemyForces());
+        } finally {
+            $this->cleanupSession($liveSession, $killZoneIds);
+        }
+    }
+
+    #[Test]
+    public function getRouteCorrection_givenAnEnemyKeptInAnotherLiveSession_stillSkipsItInThisOne(): void
+    {
+        // Arrange
+        [$liveSession, $killZoneIds] = $this->arrangeSessionWithSkippableEnemiesOnPullsTwoAndFour();
+        /** @var LiveSession $otherLiveSession */
+        $otherLiveSession = LiveSession::factory()->create(['dungeon_route_id' => $liveSession->dungeon_route_id]);
+
+        try {
+            $this->overpullOn($liveSession, [$killZoneIds[1]]);
+            $this->keepEnemy($otherLiveSession, self::SKIPPABLE_A_NPC_ID, self::SKIPPABLE_A_MDT_ID);
+
+            // Act
+            $correction = app(OverpulledEnemyServiceInterface::class)->getRouteCorrection($liveSession);
+
+            // Assert
+            $this->assertSame([self::SKIPPABLE_A_ENEMY_ID], $correction->getObsoleteEnemies()->all());
+        } finally {
+            $otherLiveSession->delete();
+            $this->cleanupSession($liveSession, $killZoneIds);
+        }
+    }
+
+    #[Test]
+    public function getRouteCorrection_givenAnOverpullDetectedFromTheCombatLogAfterTheKeep_leavesTheKeptEnemyIn(): void
+    {
+        // Arrange
+        [$liveSession, $killZoneIds] = $this->arrangeSessionWithSkippableEnemiesOnPullsTwoAndFour();
+
+        try {
+            $this->keepEnemy($liveSession, self::SKIPPABLE_A_NPC_ID, self::SKIPPABLE_A_MDT_ID);
+            $overpulledEnemy = Enemy::query()
+                ->where('mapping_version_id', $liveSession->dungeonRoute->mapping_version_id)
+                ->where('npc_id', self::OVERPULL_NPC_ID)
+                ->where('mdt_id', self::OVERPULL_MDT_ID)
+                ->firstOrFail();
+
+            // Act
+            app(LiveSessionOverpullDetectionServiceInterface::class)->processResolvedKills($liveSession, collect([$overpulledEnemy]), collect());
+            $correction = app(OverpulledEnemyServiceInterface::class)->getRouteCorrection($liveSession);
+
+            // Assert
+            $this->assertSame([self::SKIPPABLE_B_ENEMY_ID], $correction->getObsoleteEnemies()->all());
+        } finally {
+            $this->cleanupSession($liveSession, $killZoneIds);
         }
     }
 
@@ -604,6 +701,16 @@ final class OverpulledEnemyServiceTest extends PublicTestCase
         ]);
 
         return [$liveSession->load('dungeonRoute.mappingVersion'), $killZoneIds];
+    }
+
+    private function keepEnemy(LiveSession $liveSession, int $npcId, int $mdtId): void
+    {
+        LiveSessionEnemyState::query()->create([
+            'live_session_id' => $liveSession->id,
+            'state'           => LiveSessionEnemyStateType::Kept,
+            'npc_id'          => $npcId,
+            'mdt_id'          => $mdtId,
+        ]);
     }
 
     /**
