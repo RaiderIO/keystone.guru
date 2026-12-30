@@ -676,11 +676,7 @@ export class KillZone extends MapObject {
 
             let currentFloorPercentageDisplayZoom = c.map.killzone.getCurrentFloorPercentageDisplayZoom();
             // Don't do any unnecessary redrawings, they are costly
-            if (// Zoomed out
-                (prevZoomLevel === currentFloorPercentageDisplayZoom && prevZoomLevel > currZoomLevel) ||
-                // Zoomed in
-                (currZoomLevel === currentFloorPercentageDisplayZoom && currZoomLevel > prevZoomLevel)
-            ) {
+            if ((prevZoomLevel >= currentFloorPercentageDisplayZoom) !== (currZoomLevel >= currentFloorPercentageDisplayZoom)) {
                 this.redrawConnectionsToEnemies();
             }
         }
