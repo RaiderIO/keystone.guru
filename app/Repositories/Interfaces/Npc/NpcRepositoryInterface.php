@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Repositories\BaseRepositoryInterface;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,6 +29,27 @@ interface NpcRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, string> The translation keys of the names, keyed by NPC id
      */
     public function getNamesById(Collection $npcIds): Collection;
+
+    /**
+     * The id and English name of the NPCs of a dungeon; an NPC without an English translation has no name.
+     *
+     * @return Collection<int, Npc>
+     */
+    public function getWithEnglishNameByDungeonId(int $dungeonId): Collection;
+
+    /**
+     * Every NPC, a chunk at a time.
+     *
+     * @param Closure(Collection<int, Npc>): void $callback
+     */
+    public function chunkAll(int $chunkSize, Closure $callback): void;
+
+    /**
+     * Every NPC, or only the given one, a chunk at a time, with its dungeons and the dungeons of its spells.
+     *
+     * @param Closure(Collection<int, Npc>): void $callback
+     */
+    public function chunkWithDungeonsAndSpellDungeons(?int $npcId, int $chunkSize, Closure $callback): void;
 
     /** The SQL expression for a dungeon's name in {@see self::getAdminListBuilder()}, falling back to English. */
     public const string ADMIN_LIST_DUNGEON_NAME_EXPRESSION = "COALESCE(NULLIF(dungeon_translations.translation, ''), dungeon_fallback_translations.translation)";

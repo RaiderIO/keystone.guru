@@ -50,6 +50,15 @@ class EnemyRepository extends DatabaseRepository implements EnemyRepositoryInter
         return $mappingVersion->enemies()->whereNotNull('dungeon_difficulty')->exists();
     }
 
+    public function getNpcIdsByMappingVersionId(int $mappingVersionId): Collection
+    {
+        return Enemy::query()
+            ->where('mapping_version_id', $mappingVersionId)
+            ->whereNotNull('npc_id')
+            ->distinct()
+            ->pluck('npc_id');
+    }
+
     /**
      * @param  array<int, int>                  $mappingVersionIds
      * @return Collection<int, array<int, int>>

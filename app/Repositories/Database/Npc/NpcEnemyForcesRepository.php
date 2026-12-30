@@ -20,6 +20,21 @@ class NpcEnemyForcesRepository extends DatabaseRepository implements NpcEnemyFor
         return NpcEnemyForces::where('npc_id', $oldNpcId)->update(['npc_id' => $newNpcId]);
     }
 
+    public function updateEnemyForces(int $mappingVersionId, int $npcId, int $enemyForces): int
+    {
+        return NpcEnemyForces::query()
+            ->where('mapping_version_id', $mappingVersionId)
+            ->where('npc_id', $npcId)
+            ->update(['enemy_forces' => $enemyForces]);
+    }
+
+    public function getEnemyForcesByNpcId(int $mappingVersionId): Collection
+    {
+        return NpcEnemyForces::query()
+            ->where('mapping_version_id', $mappingVersionId)
+            ->pluck('enemy_forces', 'npc_id');
+    }
+
     public function findByMappingVersionAndNpcId(MappingVersion $mappingVersion, int $npcId): ?NpcEnemyForces
     {
         return NpcEnemyForces::query()

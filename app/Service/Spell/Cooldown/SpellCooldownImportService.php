@@ -8,13 +8,14 @@ use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCategory;
 use App\Models\Spell\SpellCooldownSource;
 use App\Repositories\Interfaces\Spell\SpellSpecializationRepositoryInterface;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\Spell\Cooldown\Dtos\SpellCooldownImportResult;
 use App\Service\Spell\Cooldown\Logging\SpellCooldownImportServiceLoggingInterface;
 use App\Service\WagoTools\Exceptions\WagoToolsDownloadException;
 use App\Service\WagoTools\WagoToolsServiceInterface;
 use App\Service\Wowhead\WowheadServiceInterface;
 use Generator;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * Reads the base cooldown, charges and specializations of our spells from the game client's DB2 tables.
@@ -51,6 +52,7 @@ class SpellCooldownImportService implements SpellCooldownImportServiceInterface
     public function __construct(
         private readonly WagoToolsServiceInterface                  $wagoToolsService,
         private readonly WowheadServiceInterface                    $wowheadService,
+        private readonly SpellRepositoryInterface                   $spellRepository,
         private readonly SpellSpecializationRepositoryInterface     $spellSpecializationRepository,
         private readonly SpellCooldownImportServiceLoggingInterface $log,
     ) {
@@ -73,11 +75,7 @@ class SpellCooldownImportService implements SpellCooldownImportServiceInterface
         try {
             $this->log->importCooldownsStart(product: $product, build: $build, gameVersionId: $gameVersionId);
 
-            /** @var Collection<int, Spell> $spells */
-            $spells = Spell::query()
-                ->select(['id', 'category', 'cooldown_ms', 'charges', 'charge_cooldown_ms', 'cooldown_source'])
-                ->where('game_version_id', $gameVersionId)
-                ->get();
+            $spells = $this->spellRepository->getForCooldownImport($gameVersionId);
             $ourIds = array_fill_keys($spells->pluck('id')->all(), true);
 
             $presentIds = $this->readPresentSpellIds($build, $ourIds);
@@ -174,14 +172,7 @@ class SpellCooldownImportService implements SpellCooldownImportServiceInterface
                 continue;
             }
 
-            Spell::query()
-                ->whereKey($spell->id)
-                ->update([
-                    'cooldown_ms'        => $cooldownMs,
-                    'charges'            => $chargeCount,
-                    'charge_cooldown_ms' => $chargeCooldownMs,
-                    'cooldown_source'    => SpellCooldownSource::Db2->value,
-                ]);
+            $this->spellRepository->updateCooldown($spell->id, $cooldownMs, $chargeCount, $chargeCooldownMs, SpellCooldownSource::Db2);
 
             $updatedCount++;
         }
@@ -760,14 +751,7 @@ class SpellCooldownImportService implements SpellCooldownImportServiceInterface
                 continue;
             }
 
-            Spell::query()
-                ->whereKey($spell->id)
-                ->update([
-                    'cooldown_ms'        => $parsed['cooldownMs'],
-                    'charges'            => $parsed['charges'],
-                    'charge_cooldown_ms' => null,
-                    'cooldown_source'    => SpellCooldownSource::Wowhead->value,
-                ]);
+            $this->spellRepository->updateCooldown($spell->id, $parsed['cooldownMs'], $parsed['charges'], null, SpellCooldownSource::Wowhead);
 
             $this->log->fillGapsFromWowheadFilled(spellId: $spell->id, cooldownMs: $parsed['cooldownMs'], charges: $parsed['charges']);
 

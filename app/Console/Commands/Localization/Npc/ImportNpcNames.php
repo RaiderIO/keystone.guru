@@ -3,6 +3,7 @@
 namespace App\Console\Commands\Localization\Npc;
 
 use App\Models\Npc\Npc;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -24,7 +25,7 @@ class ImportNpcNames extends Command
      */
     protected $description = "Imports all NPC names from the en_US/npcs.php file and updates the database's NPCs with translation keys.";
 
-    public function handle(): int
+    public function handle(NpcRepositoryInterface $npcRepository): int
     {
         $npcNames = __('npcs', [], 'en_US');
 
@@ -35,9 +36,9 @@ class ImportNpcNames extends Command
         }
 
         $updatedCount = 0;
-        $progressBar  = $this->output->createProgressBar(Npc::count());
+        $progressBar  = $this->output->createProgressBar($npcRepository->countAll());
         $progressBar->setFormat(ProgressBar::FORMAT_DEBUG);
-        Npc::chunk(1000, function (Collection $npcs) use (&$npcNames, &$updatedCount, $progressBar): void {
+        $npcRepository->chunkAll(1000, function (Collection $npcs) use (&$npcNames, &$updatedCount, $progressBar): void {
             /** @var Collection<int, Npc> $npcs */
             foreach ($npcs as $npc) {
                 if (empty($npc->name) || Str::startsWith($npc->name, 'npcs.')) {

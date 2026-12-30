@@ -13,6 +13,14 @@ class SpellDungeonRepository extends DatabaseRepository implements SpellDungeonR
         parent::__construct(SpellDungeon::class);
     }
 
+    public function firstOrCreateLink(int $spellId, int $dungeonId): SpellDungeon
+    {
+        return SpellDungeon::firstOrCreate([
+            'spell_id'   => $spellId,
+            'dungeon_id' => $dungeonId,
+        ]);
+    }
+
     public function deleteBySpellIds(array $spellIds): int
     {
         return SpellDungeon::query()->whereIn('spell_id', $spellIds)->toBase()->delete();

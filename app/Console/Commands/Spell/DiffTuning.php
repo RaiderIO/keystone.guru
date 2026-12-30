@@ -3,8 +3,8 @@
 namespace App\Console\Commands\Spell;
 
 use App\Models\GameVersion\GameVersion;
-use App\Models\Spell\Spell;
 use App\Models\Spell\SpellTuningChangeType;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\Spell\Tuning\Dtos\SpellTuningChangeDto;
 use App\Service\Spell\Tuning\Dtos\SpellTuningDiffResult;
 use App\Service\Spell\Tuning\Exceptions\SpellTuningSnapshotException;
@@ -46,6 +46,7 @@ class DiffTuning extends Command
         SpellTuningSnapshotLoaderInterface $spellTuningSnapshotLoader,
         SpellTuningDiffServiceInterface    $spellTuningDiffService,
         WagoToolsServiceInterface          $wagoToolsService,
+        SpellRepositoryInterface           $spellRepository,
     ): int {
         $gameVersionKey = (string)$this->option('gameVersion');
         $gameVersion    = GameVersion::firstWhere('key', $gameVersionKey);
@@ -82,7 +83,7 @@ class DiffTuning extends Command
 
         $result = $spellTuningDiffService->diff($from, $to);
 
-        $this->printSummary($result);
+        $this->printSummary($result, $spellRepository);
 
         if ($this->option('dry-run')) {
             $this->comment('Dry run - nothing was stored.');
@@ -109,7 +110,7 @@ class DiffTuning extends Command
         return is_string($value) && $value !== '' ? $value : null;
     }
 
-    private function printSummary(SpellTuningDiffResult $result): void
+    private function printSummary(SpellTuningDiffResult $result, SpellRepositoryInterface $spellRepository): void
     {
         $this->info(sprintf(
             '%d of %d compared spells changed between %s and %s (%d changes, of which %d rewritten descriptions).',
@@ -125,9 +126,9 @@ class DiffTuning extends Command
             return;
         }
 
-        $spellNames = Spell::query()
-            ->whereIn('id', array_unique(array_map(static fn(SpellTuningChangeDto $change): int => $change->spellId, $result->changes)))
-            ->pluck('name', 'id');
+        $spellNames = $spellRepository->getNamesById(
+            collect($result->changes)->map(static fn(SpellTuningChangeDto $change): int => $change->spellId)->unique(),
+        );
 
         $scalable = array_filter($result->changes, static fn(SpellTuningChangeDto $change): bool => $change->isScalable());
         $other    = array_filter($result->changes, static fn(SpellTuningChangeDto $change): bool => !$change->isScalable());

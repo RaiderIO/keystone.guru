@@ -46,4 +46,9 @@ interface MappingVersionRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, MappingVersion>
      */
     public function getNewestOfVisibleDungeons(): Collection;
+
+    /**
+     * @return int The number of rows updated
+     */
+    public function updateEnemyForcesRequired(int $mappingVersionId, int $enemyForcesRequired): int;
 }

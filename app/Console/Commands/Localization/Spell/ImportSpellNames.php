@@ -3,6 +3,7 @@
 namespace App\Console\Commands\Localization\Spell;
 
 use App\Models\Spell\Spell;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -24,7 +25,7 @@ class ImportSpellNames extends Command
      */
     protected $description = "Imports all spell names from the en_US/spells.php file and updates the database's spells with translation keys.";
 
-    public function handle(): int
+    public function handle(SpellRepositoryInterface $spellRepository): int
     {
         $spellNames = __('spells', [], 'en_US');
 
@@ -35,9 +36,9 @@ class ImportSpellNames extends Command
         }
 
         $updatedCount = 0;
-        $progressBar  = $this->output->createProgressBar(Spell::count());
+        $progressBar  = $this->output->createProgressBar($spellRepository->countAll());
         $progressBar->setFormat(ProgressBar::FORMAT_DEBUG);
-        Spell::chunk(1000, function (Collection $spells) use (&$spellNames, &$updatedCount, $progressBar): void {
+        $spellRepository->chunkAll(1000, function (Collection $spells) use (&$spellNames, &$updatedCount, $progressBar): void {
             /** @var Collection<int, Spell> $spells */
             foreach ($spells as $spell) {
                 if (empty($spell->name) || Str::startsWith($spell->name, ['spells.'])) {

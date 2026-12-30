@@ -10,10 +10,12 @@ use App\Models\Npc\Npc;
 use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClass;
 use App\Models\Npc\NpcClassification;
-use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcHealth;
 use App\Models\Spell\KnownSpell;
-use App\Models\Spell\Spell;
+use App\Repositories\Interfaces\Npc\NpcDungeonRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcHealthRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\Wowhead\Exceptions\WowheadPageDataNotFoundException;
 use App\Service\Wowhead\WowheadServiceInterface;
 use Illuminate\Http\Request;
@@ -24,6 +26,14 @@ use UnexpectedValueException;
 
 class WowheadWebhookController extends Controller
 {
+    public function __construct(
+        private readonly SpellRepositoryInterface      $spellRepository,
+        private readonly NpcRepositoryInterface        $npcRepository,
+        private readonly NpcDungeonRepositoryInterface $npcDungeonRepository,
+        private readonly NpcHealthRepositoryInterface  $npcHealthRepository,
+    ) {
+    }
+
     public function wowheadOptions(Request $request): Response
     {
         return response()->noContent();
@@ -42,7 +52,7 @@ class WowheadWebhookController extends Controller
         $retail = GameVersion::where('key', GameVersion::GAME_VERSION_RETAIL)->first()
             ?? throw new UnexpectedValueException('The retail game version does not exist');
 
-        $spell = Spell::find($spellId) ?? Spell::create([
+        $spell = $this->spellRepository->find((int)$spellId) ?? $this->spellRepository->create([
             'id'              => $spellId,
             'game_version_id' => $retail->id,
         ]);
@@ -80,7 +90,7 @@ class WowheadWebhookController extends Controller
         $retail = GameVersion::where('key', GameVersion::GAME_VERSION_RETAIL)->first()
             ?? throw new UnexpectedValueException('The retail game version does not exist');
 
-        $npc = Npc::find($npcId);
+        $npc = $this->npcRepository->find((int)$npcId);
         if ($npc === null) {
             $npc = $this->createNpcFromWowheadPage($wowheadService, $retail, (int)$npcId, $validated['html']);
         } else {
@@ -101,7 +111,7 @@ class WowheadWebhookController extends Controller
         $npcData = $wowheadService->getNpcData($npcId, $html) ?? throw WowheadPageDataNotFoundException::forNpc($npcId);
 
         return DB::transaction(function () use ($npcData, $gameVersion): Npc {
-            $npc = Npc::query()->create([
+            $npc = $this->npcRepository->create([
                 'id'                => $npcData->getNpcId(),
                 'game_version_id'   => $gameVersion->id,
                 'classification_id' => NpcClassification::ALL[$npcData->getClassificationKey()],
@@ -117,13 +127,13 @@ class WowheadWebhookController extends Controller
                 ->pluck('id');
 
             foreach ($dungeonIds as $dungeonId) {
-                NpcDungeon::query()->create([
+                $this->npcDungeonRepository->create([
                     'npc_id'     => $npc->id,
                     'dungeon_id' => $dungeonId,
                 ]);
             }
 
-            NpcHealth::query()->create([
+            $this->npcHealthRepository->create([
                 'npc_id'          => $npc->id,
                 'game_version_id' => $gameVersion->id,
                 'health'          => NpcHealth::HEALTH_PLACEHOLDER,

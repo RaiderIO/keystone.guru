@@ -6,6 +6,7 @@ use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\Wowhead\WowheadServiceInterface;
 use Exception;
 use Illuminate\Console\Command;
@@ -34,8 +35,10 @@ class FetchSpellData extends Command
      *
      * @throws Exception
      */
-    public function handle(WowheadServiceInterface $wowheadService): void
-    {
+    public function handle(
+        WowheadServiceInterface  $wowheadService,
+        SpellRepositoryInterface $spellRepository,
+    ): void {
         $dungeonKey = $this->option('dungeon');
         $spellId    = (int)$this->option('spellId');
 
@@ -46,12 +49,9 @@ class FetchSpellData extends Command
 
             $spells = $dungeon->spells()->with('gameVersion')->get();
         } elseif ($spellId > 0) {
-            $spells = collect([Spell::with('gameVersion')->findOrFail($spellId)]);
+            $spells = collect([$spellRepository->findOrFailWithGameVersion($spellId)]);
         } else {
-            $spells = Spell::with('gameVersion')
-                ->whereNull('fetched_data_at')
-                ->orWhere('fetched_data_at', '<=', Carbon::now()->subWeek())
-                ->get();
+            $spells = $spellRepository->getNotFetchedAfter(Carbon::now()->subWeek());
         }
 
         /** @var Collection<int, Spell> $spells */

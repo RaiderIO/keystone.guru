@@ -24,6 +24,13 @@ class MappingVersionRepository extends DatabaseRepository implements MappingVers
         return MappingVersion::orderBy('dungeon_id')->get();
     }
 
+    public function updateEnemyForcesRequired(int $mappingVersionId, int $enemyForcesRequired): int
+    {
+        return MappingVersion::query()
+            ->whereKey($mappingVersionId)
+            ->update(['enemy_forces_required' => $enemyForcesRequired]);
+    }
+
     /**
      * @return Collection<int, MappingVersion>
      */

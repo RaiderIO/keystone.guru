@@ -6,7 +6,9 @@ use App\Models\CombatLog\SpellProperty;
 use App\Models\Dungeon;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Spell\Spell;
+use App\Models\Spell\SpellCooldownSource;
 use App\Repositories\BaseRepositoryInterface;
+use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Support\Collection;
 
@@ -56,6 +58,73 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
      * @param float|null $healingMultiplier only when the healing and absorbs scale differently from the damage
      */
     public function updateDamageMultiplier(int $spellId, float $damageMultiplier, ?float $healingMultiplier = null): void;
+
+    /**
+     * The spells of a game version, with only the columns the description import reads.
+     *
+     * @return Collection<int, Spell>
+     */
+    public function getForDescriptionImport(int $gameVersionId): Collection;
+
+    /**
+     * @param array<int, array<string, mixed>>|null $descriptionValues
+     */
+    public function updateDescription(int $spellId, ?string $descriptionTemplate, ?string $descriptionFormat, ?array $descriptionValues): void;
+
+    /**
+     * Flags those of the given spells that belong to the game version and are not flagged yet.
+     *
+     * @param  array<int, int> $spellIds
+     * @return int             The number of spells flagged
+     */
+    public function flagPvpTalents(int $gameVersionId, array $spellIds): int;
+
+    /**
+     * Takes the flag away from every flagged spell of the game version, except the given ones. Without any given
+     * spell it changes nothing.
+     *
+     * @param  array<int, int> $spellIds
+     * @return int             The number of spells unflagged
+     */
+    public function unflagPvpTalentsExcept(int $gameVersionId, array $spellIds): int;
+
+    /**
+     * The spells of a game version, with only the columns the cooldown import reads.
+     *
+     * @return Collection<int, Spell>
+     */
+    public function getForCooldownImport(int $gameVersionId): Collection;
+
+    public function updateCooldown(int $spellId, int $cooldownMs, ?int $charges, ?int $chargeCooldownMs, SpellCooldownSource $cooldownSource): void;
+
+    /**
+     * The spells of a game version, with only the columns a tuning snapshot holds.
+     *
+     * @return Collection<int, Spell>
+     */
+    public function getForTuningSnapshot(int $gameVersionId): Collection;
+
+    /**
+     * @param  Collection<int, int>    $spellIds
+     * @return Collection<int, string> The translation keys of the names, keyed by spell id
+     */
+    public function getNamesById(Collection $spellIds): Collection;
+
+    public function findOrFailWithGameVersion(int $spellId): Spell;
+
+    /**
+     * The spells whose data was never fetched, or not after the given moment, with their game version.
+     *
+     * @return Collection<int, Spell>
+     */
+    public function getNotFetchedAfter(CarbonInterface $fetchedAt): Collection;
+
+    /**
+     * Every spell, a chunk at a time.
+     *
+     * @param Closure(Collection<int, Spell>): void $callback
+     */
+    public function chunkAll(int $chunkSize, Closure $callback): void;
 
     /**
      * @return Collection<int, Spell> keyed by spell ID

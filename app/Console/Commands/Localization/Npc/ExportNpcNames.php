@@ -4,6 +4,7 @@ namespace App\Console\Commands\Localization\Npc;
 
 use App\Console\Commands\Localization\Traits\ExportsTranslations;
 use App\Models\Npc\Npc;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -26,7 +27,7 @@ class ExportNpcNames extends Command
      */
     protected $description = "Exports all current NPC names and saves them to the en_US/npcs.php file.";
 
-    public function handle(): int
+    public function handle(NpcRepositoryInterface $npcRepository): int
     {
         // Start off with the existing array
         $export = __('npcs', [], 'en_US');
@@ -34,7 +35,7 @@ class ExportNpcNames extends Command
             $export = [];
         }
 
-        Npc::chunk(1000, function (Collection $npcs) use (&$export): void {
+        $npcRepository->chunkAll(1000, function (Collection $npcs) use (&$export): void {
             /** @var Collection<int, Npc> $npcs */
             foreach ($npcs as $npc) {
                 if (empty($npc->name) || Str::startsWith($npc->name, ['npcs.'])) {

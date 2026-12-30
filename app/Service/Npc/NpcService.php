@@ -6,13 +6,14 @@ use App\Models\Npc\Npc;
 use App\Repositories\Interfaces\CombatLog\CombatLogNpcCharacteristicObservationRepositoryInterface;
 use App\Repositories\Interfaces\CombatLog\CombatLogNpcEventRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcCharacteristicRepositoryInterface;
-use Illuminate\Database\Query\JoinClause;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class NpcService implements NpcServiceInterface
 {
     public function __construct(
+        private readonly NpcRepositoryInterface                                   $npcRepository,
         private readonly NpcCharacteristicRepositoryInterface                     $npcCharacteristicRepository,
         private readonly CombatLogNpcCharacteristicObservationRepositoryInterface $npcCharacteristicObservationRepository,
         private readonly CombatLogNpcEventRepositoryInterface                     $npcEventRepository,
@@ -30,17 +31,7 @@ class NpcService implements NpcServiceInterface
         foreach ($dungeons as $dungeon) {
             $npcIds->put(
                 __($dungeon->name),
-                Npc::selectRaw('npcs.id, npc_name_translations.translation as name')
-                    ->leftJoin('translations as npc_name_translations', function (JoinClause $clause) {
-                        $clause->on('npc_name_translations.key', '=', 'npcs.name')
-                            ->where('npc_name_translations.locale', '=', 'en_US');
-                    })
-                    ->join('npc_dungeons', 'npc_dungeons.npc_id', '=', 'npcs.id')
-                    ->where('npc_dungeons.dungeon_id', $dungeon->id)
-                    ->get([
-                        'name',
-                        'id',
-                    ])
+                $this->npcRepository->getWithEnglishNameByDungeonId($dungeon->id)
                     ->mapWithKeys(static fn(Npc $npc) => [
                         $npc->id => sprintf('%s (%d)', $npc->translated_name ?? $npc->name, $npc->id),
                     ]),

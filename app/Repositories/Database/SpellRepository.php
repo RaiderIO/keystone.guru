@@ -7,9 +7,11 @@ use App\Models\Dungeon;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcSpell;
 use App\Models\Spell\Spell;
+use App\Models\Spell\SpellCooldownSource;
 use App\Models\Spell\SpellMissType;
 use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\CombatLog\DataExtractors\Characteristics\CharacteristicEvidenceRule;
+use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -58,6 +60,94 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
             ->when($spellIds !== null, static fn(Builder $query) => $query->whereKey($spellIds))
             ->orderBy('id')
             ->get(['id', 'description_format', 'description_values', 'damage_multiplier', 'healing_multiplier']);
+    }
+
+    public function getForDescriptionImport(int $gameVersionId): Collection
+    {
+        return Spell::query()
+            ->select(['id', 'description_template', 'description_format', 'description_values', 'damage_multiplier', 'healing_multiplier'])
+            ->where('game_version_id', $gameVersionId)
+            ->get();
+    }
+
+    public function updateDescription(int $spellId, ?string $descriptionTemplate, ?string $descriptionFormat, ?array $descriptionValues): void
+    {
+        Spell::query()->whereKey($spellId)->update([
+            'description_template' => $descriptionTemplate,
+            'description_format'   => $descriptionFormat,
+            'description_values'   => $descriptionValues === null ? null : json_encode($descriptionValues),
+        ]);
+    }
+
+    public function flagPvpTalents(int $gameVersionId, array $spellIds): int
+    {
+        return Spell::query()
+            ->where('game_version_id', $gameVersionId)
+            ->whereIn('id', $spellIds)
+            ->where('is_pvp_talent', false)
+            ->update(['is_pvp_talent' => true]);
+    }
+
+    public function unflagPvpTalentsExcept(int $gameVersionId, array $spellIds): int
+    {
+        // whereNotIn() with an empty list matches every row
+        if ($spellIds === []) {
+            return 0;
+        }
+
+        return Spell::query()
+            ->where('game_version_id', $gameVersionId)
+            ->whereNotIn('id', $spellIds)
+            ->where('is_pvp_talent', true)
+            ->update(['is_pvp_talent' => false]);
+    }
+
+    public function getForCooldownImport(int $gameVersionId): Collection
+    {
+        return Spell::query()
+            ->select(['id', 'category', 'cooldown_ms', 'charges', 'charge_cooldown_ms', 'cooldown_source'])
+            ->where('game_version_id', $gameVersionId)
+            ->get();
+    }
+
+    public function updateCooldown(int $spellId, int $cooldownMs, ?int $charges, ?int $chargeCooldownMs, SpellCooldownSource $cooldownSource): void
+    {
+        Spell::query()->whereKey($spellId)->update([
+            'cooldown_ms'        => $cooldownMs,
+            'charges'            => $charges,
+            'charge_cooldown_ms' => $chargeCooldownMs,
+            'cooldown_source'    => $cooldownSource->value,
+        ]);
+    }
+
+    public function getForTuningSnapshot(int $gameVersionId): Collection
+    {
+        return Spell::query()
+            ->where('game_version_id', $gameVersionId)
+            ->get(['id', 'game_version_id', 'description_format', 'description_values', 'icon_name', 'dispel_type']);
+    }
+
+    public function getNamesById(Collection $spellIds): Collection
+    {
+        return Spell::query()->whereIn('id', $spellIds)->pluck('name', 'id');
+    }
+
+    public function findOrFailWithGameVersion(int $spellId): Spell
+    {
+        return Spell::with('gameVersion')->findOrFail($spellId);
+    }
+
+    public function getNotFetchedAfter(CarbonInterface $fetchedAt): Collection
+    {
+        return Spell::with('gameVersion')
+            ->whereNull('fetched_data_at')
+            ->orWhere('fetched_data_at', '<=', $fetchedAt)
+            ->get();
+    }
+
+    public function chunkAll(int $chunkSize, Closure $callback): void
+    {
+        Spell::chunk($chunkSize, $callback);
     }
 
     public function updateDamageMultiplier(int $spellId, float $damageMultiplier, ?float $healingMultiplier = null): void

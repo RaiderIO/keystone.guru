@@ -27,6 +27,18 @@ interface NpcEnemyForcesRepositoryInterface extends BaseRepositoryInterface
      */
     public function updateNpcId(int $oldNpcId, int $newNpcId): int;
 
+    /**
+     * Sets the enemy forces of one NPC in one mapping version; its teeming enemy forces stay as they are.
+     *
+     * @return int The number of rows updated
+     */
+    public function updateEnemyForces(int $mappingVersionId, int $npcId, int $enemyForces): int;
+
+    /**
+     * @return Collection<int, int> The enemy forces of the mapping version, keyed by NPC id
+     */
+    public function getEnemyForcesByNpcId(int $mappingVersionId): Collection;
+
     public function findByMappingVersionAndNpcId(MappingVersion $mappingVersion, int $npcId): ?NpcEnemyForces;
 
     /**
