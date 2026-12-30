@@ -4,7 +4,7 @@ namespace App\Console\Commands\Scheduler\Metric;
 
 use App\Console\Commands\Scheduler\SchedulerCommand;
 use App\Logic\Utils\Stopwatch;
-use App\Models\Metrics\Metric;
+use App\Repositories\Interfaces\Metrics\MetricRepositoryInterface;
 use App\Service\Metric\MetricServiceInterface;
 use Illuminate\Support\Facades\Log;
 
@@ -34,8 +34,10 @@ class SavePending extends SchedulerCommand
     /**
      * Execute the console command.
      */
-    public function handle(MetricServiceInterface $metricService): int
-    {
+    public function handle(
+        MetricServiceInterface    $metricService,
+        MetricRepositoryInterface $metricRepository,
+    ): int {
         $pendingMetrics = $metricService->flushPendingMetrics(60);
 
         if (empty($pendingMetrics)) {
@@ -46,7 +48,7 @@ class SavePending extends SchedulerCommand
 
         Log::channel('scheduler')->info(sprintf('Flushing %d pending metrics to the database.', count($pendingMetrics)));
         Stopwatch::start('metric:savepending');
-        $result = Metric::insert($pendingMetrics);
+        $result = $metricRepository->insert($pendingMetrics);
         if ($result) {
             Log::channel('scheduler')->info(
                 sprintf('Successfully saved metrics to the database in %d ms.', Stopwatch::stop('metric:savepending')),

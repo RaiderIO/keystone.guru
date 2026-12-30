@@ -37,4 +37,6 @@ interface TeamRepositoryInterface extends BaseRepositoryInterface
      * @param User|null $user Whose role in the team the summary tells
      */
     public function getSummary(Team $team, ?User $user): TeamSummary;
+
+    public function countAll(): int;
 }

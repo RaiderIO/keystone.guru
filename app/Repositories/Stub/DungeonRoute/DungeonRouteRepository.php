@@ -246,6 +246,21 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
         return [];
     }
 
+    public function countAll(): int
+    {
+        return 0;
+    }
+
+    public function countWithoutAuthor(): int
+    {
+        return 0;
+    }
+
+    public function countWithAuthorByPublishedState(int $publishedStateId): int
+    {
+        return 0;
+    }
+
     public function countForAuthorOnOlderMappingVersion(int $authorId, int $dungeonId, int $gameVersionId, int $version): int
     {
         return 0;

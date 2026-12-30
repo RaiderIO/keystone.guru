@@ -8,6 +8,9 @@ use App\Models\AffixGroup\AffixGroupEaseTier;
 use App\Models\AffixGroup\AffixGroupEaseTierPull;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
+use App\Repositories\Interfaces\AffixGroup\AffixGroupEaseTierPullRepositoryInterface;
+use App\Repositories\Interfaces\AffixGroup\AffixGroupEaseTierRepositoryInterface;
+use App\Repositories\Interfaces\AffixRepositoryInterface;
 use App\Service\AffixGroup\Logging\AffixGroupEaseTierServiceLoggingInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
@@ -48,6 +51,9 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
     public function __construct(
         private readonly SeasonServiceInterface                    $seasonService,
         private readonly SeasonAffixGroupServiceInterface          $seasonAffixGroupService,
+        private readonly AffixRepositoryInterface                  $affixRepository,
+        private readonly AffixGroupEaseTierRepositoryInterface     $affixGroupEaseTierRepository,
+        private readonly AffixGroupEaseTierPullRepositoryInterface $affixGroupEaseTierPullRepository,
         private readonly AffixGroupEaseTierServiceLoggingInterface $log,
     ) {
     }
@@ -89,7 +95,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
      */
     public function parseTierList(array $tierListsResponse, GameServerRegion $region): ?AffixGroupEaseTierPull
     {
-        $lastEaseTierPull = AffixGroupEaseTierPull::latest()->first();
+        $lastEaseTierPull = $this->affixGroupEaseTierPullRepository->findLatest();
 
         $affixGroupString = $tierListsResponse['encounterTierList']['label'];
         // TWW S1 _kinda_ did away with affixes, but I still have them, Archon removed them
@@ -121,7 +127,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
             $lastEaseTierPull->affix_group_id !== $affixGroup->id ||
             $lastEaseTierPull->tiers_hash !== $tiersHash) {
             $affixGroupString       = $affixGroup->text;
-            $affixGroupEaseTierPull = AffixGroupEaseTierPull::create([
+            $affixGroupEaseTierPull = $this->affixGroupEaseTierPullRepository->create([
                 'affix_group_id'  => $affixGroup->id,
                 'tiers_hash'      => $tiersHash,
                 'last_updated_at' => $lastUpdatedAt,
@@ -169,7 +175,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
                 }
             }
 
-            $affixGroupEaseTierSaveResult = AffixGroupEaseTier::insert($affixGroupEaseTiersAttributes);
+            $affixGroupEaseTierSaveResult = $this->affixGroupEaseTierRepository->insert($affixGroupEaseTiersAttributes);
             $this->log->parseTierListSave(result: $affixGroupEaseTierSaveResult);
 
             $result = $affixGroupEaseTierPull;
@@ -187,14 +193,10 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
     {
         $result = null;
 
-        $latestAffixGroupEaseTierPull = AffixGroupEaseTierPull::latest()->first();
+        $latestAffixGroupEaseTierPull = $this->affixGroupEaseTierPullRepository->findLatest();
 
         if ($latestAffixGroupEaseTierPull !== null) {
-            /** @var AffixGroupEaseTier|null $affixGroupEaseTier */
-            $affixGroupEaseTier = $latestAffixGroupEaseTierPull->affixGroupEaseTiers()
-                ->where('affix_group_id', $affixGroup->id)
-                ->where('dungeon_id', $dungeon->id)
-                ->first();
+            $affixGroupEaseTier = $this->affixGroupEaseTierRepository->findInPull($latestAffixGroupEaseTierPull, $affixGroup->id, $dungeon->id);
 
             $result = $affixGroupEaseTier?->tier;
         }
@@ -210,12 +212,11 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
     {
         $result = collect();
 
-        $latestAffixGroupEaseTierPull = AffixGroupEaseTierPull::latest()->first();
+        $latestAffixGroupEaseTierPull = $this->affixGroupEaseTierPullRepository->findLatest();
         if ($latestAffixGroupEaseTierPull !== null) {
             /** @var Collection<int, AffixGroupEaseTier> $result */
-            $result = $latestAffixGroupEaseTierPull->affixGroupEaseTiers()
-                ->whereIn('affix_group_id', $affixGroups->pluck('id')->toArray())
-                ->get()
+            $result = $this->affixGroupEaseTierRepository
+                ->getInPullByAffixGroupIds($latestAffixGroupEaseTierPull, $affixGroups->pluck('id')->toArray())
                 ->groupBy('affix_group_id');
         }
 
@@ -229,7 +230,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
     {
         $result = collect();
 
-        $latestAffixGroupEaseTierPull = AffixGroupEaseTierPull::latest()->first();
+        $latestAffixGroupEaseTierPull = $this->affixGroupEaseTierPullRepository->findLatest();
         if ($latestAffixGroupEaseTierPull !== null) {
             $result = $latestAffixGroupEaseTierPull->affixGroupEaseTiers;
         }
@@ -248,7 +249,7 @@ class AffixGroupEaseTierService implements AffixGroupEaseTierServiceInterface
         }
 
         /** @var Collection<string, Affix> $affixesByName */
-        $affixesByName = Affix::all()->keyBy(static fn(Affix $affix): string => (string)__($affix->name, [], 'en_US'));
+        $affixesByName = $this->affixRepository->all()->keyBy(static fn(Affix $affix): string => (string)__($affix->name, [], 'en_US'));
 
         $affixNames = collect(explode(',', $easeTierAffixString))
             ->map(static fn(string $affixName): string => trim($affixName))

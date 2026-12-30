@@ -19,4 +19,5 @@ use Illuminate\Support\Collection;
  */
 interface AffixGroupEaseTierPullRepositoryInterface extends BaseRepositoryInterface
 {
+    public function findLatest(): ?AffixGroupEaseTierPull;
 }

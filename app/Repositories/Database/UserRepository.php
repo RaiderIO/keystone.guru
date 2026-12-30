@@ -117,6 +117,34 @@ class UserRepository extends DatabaseRepository implements UserRepositoryInterfa
         return $id === null ? null : (int)$id;
     }
 
+    public function findByEmail(string $email): ?User
+    {
+        return User::where('email', $email)->first();
+    }
+
+    public function findByIdAndEmail(int $userId, string $email): ?User
+    {
+        return User::query()
+            ->whereKey($userId)
+            ->where('email', $email)
+            ->first();
+    }
+
+    public function countAll(): int
+    {
+        return User::count();
+    }
+
+    public function countWithoutOauthId(): int
+    {
+        return User::whereNull('oauth_id')->count();
+    }
+
+    public function countByOauthProvider(string $provider): int
+    {
+        return User::where('oauth_id', 'LIKE', sprintf('%%@%s', $provider))->count();
+    }
+
     /** @return Builder<User> */
     private function buildListedCreatorsBaseQuery(?int $categoryId, ?int $seasonId): Builder
     {

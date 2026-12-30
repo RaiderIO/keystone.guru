@@ -25,4 +25,12 @@ class PageViewRepository extends DatabaseRepository implements PageViewRepositor
             ->pluck('views', 'model_id')
             ->map(static fn(int|string $views): int => (int)$views);
     }
+
+    public function deleteCreatedBefore(Carbon $cutoff, int $limit): int
+    {
+        return PageView::query()
+            ->where('created_at', '<', $cutoff)
+            ->limit($limit)
+            ->delete();
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\Repositories\Interfaces;
 
 use App\Models\DungeonTransport;
+use App\Models\Mapping\MappingVersion;
 use App\Repositories\BaseRepositoryInterface;
 use Illuminate\Support\Collection;
 
@@ -42,4 +43,12 @@ interface DungeonTransportRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, DungeonTransport>
      */
     public function getByLinkKeysInMappingVersion(array $linkKeys, int $mappingVersionId): Collection;
+
+    /**
+     * The transports in the mapping version that lead to another dungeon, each with that dungeon, its mapping
+     * versions and its floors.
+     *
+     * @return Collection<int, DungeonTransport>
+     */
+    public function getWithTargetDungeonInMappingVersion(MappingVersion $mappingVersion): Collection;
 }

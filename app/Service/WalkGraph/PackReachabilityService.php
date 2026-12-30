@@ -15,6 +15,7 @@ use App\Models\Floor\Floor;
 use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcType;
+use App\Repositories\Interfaces\EnemyPatrolRepositoryInterface;
 use App\Repositories\Interfaces\WalkGraph\WalkGraphRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -25,11 +26,12 @@ use InvalidArgumentException;
 class PackReachabilityService implements PackReachabilityServiceInterface
 {
     public function __construct(
-        private readonly CoordinatesServiceInterface  $coordinatesService,
-        private readonly PackDistanceServiceInterface $packDistanceService,
-        private readonly WalkGraphServiceInterface    $walkGraphService,
-        private readonly WalkGraphRepositoryInterface $walkGraphRepository,
-        private readonly CacheServiceInterface        $cacheService,
+        private readonly CoordinatesServiceInterface    $coordinatesService,
+        private readonly PackDistanceServiceInterface   $packDistanceService,
+        private readonly WalkGraphServiceInterface      $walkGraphService,
+        private readonly WalkGraphRepositoryInterface   $walkGraphRepository,
+        private readonly EnemyPatrolRepositoryInterface $enemyPatrolRepository,
+        private readonly CacheServiceInterface          $cacheService,
     ) {
     }
 
@@ -554,10 +556,8 @@ class PackReachabilityService implements PackReachabilityServiceInterface
 
         $patrolIds = $floorEnemies->pluck('enemy_patrol_id')->filter()->unique()->values();
         /** @var Collection<int, EnemyPatrol> $enemyPatrols */
-        $enemyPatrols = $patrolIds->isEmpty() ? collect() : EnemyPatrol::query()
-            ->with('polyline')
-            ->whereIn('id', $patrolIds)
-            ->get()
+        $enemyPatrols = $patrolIds->isEmpty() ? collect() : $this->enemyPatrolRepository
+            ->getWithPolylineByIds($patrolIds)
             ->keyBy('id');
 
         $patrolSpacing = (float)config('keystoneguru.walk_graph.aggro.radius') / 2;

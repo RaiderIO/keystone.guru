@@ -3,6 +3,7 @@
 namespace App\Service\User;
 
 use App\Models\User;
+use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\User\Dtos\BasicAuthenticationResult;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
@@ -22,7 +23,8 @@ class UserService implements UserServiceInterface
     private static ?string $unknownUserPasswordHash = null;
 
     public function __construct(
-        private readonly CacheServiceInterface $cacheService,
+        private readonly CacheServiceInterface   $cacheService,
+        private readonly UserRepositoryInterface $userRepository,
     ) {
     }
 
@@ -68,7 +70,7 @@ class UserService implements UserServiceInterface
             return true;
         }
 
-        $user = User::where('email', $email)->first();
+        $user = $this->userRepository->findByEmail($email);
 
         // An unknown email still costs one hash comparison, so the response time does not tell it apart
         if ($user === null) {
@@ -155,11 +157,7 @@ class UserService implements UserServiceInterface
         }
 
         // Compared in the database so the email matches under the same collation as the cold lookup
-        /** @var User|null $user */
-        $user = User::query()
-            ->whereKey($cached['user_id'])
-            ->where('email', $email)
-            ->first();
+        $user = $this->userRepository->findByIdAndEmail((int)$cached['user_id'], $email);
         if ($user === null) {
             return null;
         }

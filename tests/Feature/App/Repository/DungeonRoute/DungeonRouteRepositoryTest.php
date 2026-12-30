@@ -247,6 +247,63 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
+    public function countAll_givenNewRoutes_returnsThemAll(): void
+    {
+        // Arrange
+        $countBefore   = $this->repository->countAll();
+        $dungeonRoutes = $this->createRoutesWithAndWithoutAuthor();
+
+        try {
+            // Act
+            $result = $this->repository->countAll();
+
+            // Assert
+            $this->assertSame($countBefore + 5, $result);
+        } finally {
+            $dungeonRoutes->each(static fn(DungeonRoute $dungeonRoute) => $dungeonRoute->delete());
+        }
+    }
+
+    #[Test]
+    #[Group(Tier::FULL)]
+    public function countWithoutAuthor_givenRoutesWithAnAuthorToo_countsOnlyThoseWithout(): void
+    {
+        // Arrange
+        $countBefore   = $this->repository->countWithoutAuthor();
+        $dungeonRoutes = $this->createRoutesWithAndWithoutAuthor();
+
+        try {
+            // Act
+            $result = $this->repository->countWithoutAuthor();
+
+            // Assert
+            $this->assertSame($countBefore + 2, $result);
+        } finally {
+            $dungeonRoutes->each(static fn(DungeonRoute $dungeonRoute) => $dungeonRoute->delete());
+        }
+    }
+
+    #[Test]
+    #[Group(Tier::FULL)]
+    public function countWithAuthorByPublishedState_givenOtherStatesAndRoutesWithoutAuthor_countsOnlyTheState(): void
+    {
+        // Arrange
+        $countBefore   = $this->repository->countWithAuthorByPublishedState(PublishedState::ALL[PublishedState::WORLD]);
+        $dungeonRoutes = $this->createRoutesWithAndWithoutAuthor();
+
+        try {
+            // Act
+            $result = $this->repository->countWithAuthorByPublishedState(PublishedState::ALL[PublishedState::WORLD]);
+
+            // Assert
+            $this->assertSame($countBefore + 1, $result);
+        } finally {
+            $dungeonRoutes->each(static fn(DungeonRoute $dungeonRoute) => $dungeonRoute->delete());
+        }
+    }
+
+    #[Test]
     public function getEnemyForcesPerKillZoneForRoutes_givenEmptyCollection_returnsEmptyCollection(): void
     {
         // Act
@@ -663,5 +720,24 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
         ]);
 
         return $dungeonRoute->refresh();
+    }
+
+    /**
+     * Two without an author, one public with an author, two unpublished with an author.
+     *
+     * @return Collection<int, DungeonRoute>
+     */
+    private function createRoutesWithAndWithoutAuthor(): Collection
+    {
+        return collect([
+            [-1, PublishedState::WORLD],
+            [0, PublishedState::WORLD],
+            [1, PublishedState::WORLD],
+            [1, PublishedState::UNPUBLISHED],
+            [1, PublishedState::UNPUBLISHED],
+        ])->map(static fn(array $route): DungeonRoute => DungeonRoute::factory()->create([
+            'author_id'          => $route[0],
+            'published_state_id' => PublishedState::ALL[$route[1]],
+        ]));
     }
 }

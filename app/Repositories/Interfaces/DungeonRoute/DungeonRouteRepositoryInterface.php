@@ -267,6 +267,18 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
      */
     public function getAuthorIdsOnOlderMappingVersion(int $dungeonId, int $gameVersionId, int $version, Carbon $updatedSince): array;
 
+    public function countAll(): int;
+
+    /**
+     * How many routes have no author: `author_id` is zero or negative.
+     */
+    public function countWithoutAuthor(): int;
+
+    /**
+     * How many routes in this published state have an author.
+     */
+    public function countWithAuthorByPublishedState(int $publishedStateId): int;
+
     /**
      * How many of one user's routes {@see self::getAuthorIdsOnOlderMappingVersion()} counts them for.
      */

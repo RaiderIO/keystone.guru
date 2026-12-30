@@ -32,6 +32,110 @@ final class UserRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    public function findByEmail_givenAnEmail_returnsTheUserHoldingIt(): void
+    {
+        // Arrange
+        $otherUser = User::factory()->create();
+        $user      = User::factory()->create();
+
+        try {
+            // Act
+            $result        = $this->repository->findByEmail($user->email);
+            $unknownResult = $this->repository->findByEmail(sprintf('unknown-%s', $user->email));
+
+            // Assert
+            $this->assertSame($user->id, $result?->id);
+            $this->assertNull($unknownResult);
+        } finally {
+            $otherUser->delete();
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function findByIdAndEmail_givenTheEmailOfAnotherUser_returnsNull(): void
+    {
+        // Arrange
+        $otherUser = User::factory()->create();
+        $user      = User::factory()->create();
+
+        try {
+            // Act
+            $result           = $this->repository->findByIdAndEmail($user->id, $user->email);
+            $otherEmailResult = $this->repository->findByIdAndEmail($user->id, $otherUser->email);
+
+            // Assert
+            $this->assertSame($user->id, $result?->id);
+            $this->assertNull($otherEmailResult);
+        } finally {
+            $otherUser->delete();
+            $user->delete();
+        }
+    }
+
+    #[Test]
+    public function countAll_givenTwoNewUsers_returnsTwoMore(): void
+    {
+        // Arrange
+        $countBefore = $this->repository->countAll();
+        $siteUser    = User::factory()->create(['oauth_id' => null]);
+        $discordUser = User::factory()->create(['oauth_id' => sprintf('%s@discord', uniqid())]);
+
+        try {
+            // Act
+            $result = $this->repository->countAll();
+
+            // Assert
+            $this->assertSame($countBefore + 2, $result);
+        } finally {
+            $siteUser->delete();
+            $discordUser->delete();
+        }
+    }
+
+    #[Test]
+    public function countWithoutOauthId_givenAnOauthUserToo_countsOnlyTheOther(): void
+    {
+        // Arrange
+        $countBefore = $this->repository->countWithoutOauthId();
+        $siteUser    = User::factory()->create(['oauth_id' => null]);
+        $discordUser = User::factory()->create(['oauth_id' => sprintf('%s@discord', uniqid())]);
+
+        try {
+            // Act
+            $result = $this->repository->countWithoutOauthId();
+
+            // Assert
+            $this->assertSame($countBefore + 1, $result);
+        } finally {
+            $siteUser->delete();
+            $discordUser->delete();
+        }
+    }
+
+    #[Test]
+    public function countByOauthProvider_givenUsersOfOtherProviders_countsOnlyTheRequestedProvider(): void
+    {
+        // Arrange
+        $countBefore = $this->repository->countByOauthProvider('discord');
+        $siteUser    = User::factory()->create(['oauth_id' => null]);
+        $discordUser = User::factory()->create(['oauth_id' => sprintf('%s@discord', uniqid())]);
+        $googleUser  = User::factory()->create(['oauth_id' => sprintf('%s@google', uniqid())]);
+
+        try {
+            // Act
+            $result = $this->repository->countByOauthProvider('discord');
+
+            // Assert
+            $this->assertSame($countBefore + 1, $result);
+        } finally {
+            $siteUser->delete();
+            $discordUser->delete();
+            $googleUser->delete();
+        }
+    }
+
+    #[Test]
     public function buildListedCreatorsQuery_givenACreatorAboveTheThreshold_listsThem(): void
     {
         // Arrange

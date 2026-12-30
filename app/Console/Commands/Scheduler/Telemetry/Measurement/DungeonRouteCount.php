@@ -2,25 +2,29 @@
 
 namespace App\Console\Commands\Scheduler\Telemetry\Measurement;
 
-use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\PublishedState;
 use App\Models\Telemetry\TelemetryMetric;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
+use App\Repositories\Interfaces\PublishedStateRepositoryInterface;
 use App\Service\Telemetry\Dtos\TelemetryDataPoint;
-use Illuminate\Support\Collection;
 
 class DungeonRouteCount extends Measurement
 {
+    public function __construct(
+        private readonly DungeonRouteRepositoryInterface   $dungeonRouteRepository,
+        private readonly PublishedStateRepositoryInterface $publishedStateRepository,
+    ) {
+    }
+
     /**
      * {@inheritDoc}
      */
     public function getDataPoints(): array
     {
-        /** @var Collection<int, PublishedState> $publishedStates */
-        $publishedStates = PublishedState::all();
+        $publishedStates = $this->publishedStateRepository->all();
 
         $result = [
-            new TelemetryDataPoint(TelemetryMetric::MEASUREMENT_DUNGEON_ROUTE_COUNT, 'all', DungeonRoute::count()),
-            new TelemetryDataPoint(TelemetryMetric::MEASUREMENT_DUNGEON_ROUTE_COUNT, 'temporary', DungeonRoute::where('author_id', '<=', 0)->count()),
+            new TelemetryDataPoint(TelemetryMetric::MEASUREMENT_DUNGEON_ROUTE_COUNT, 'all', $this->dungeonRouteRepository->countAll()),
+            new TelemetryDataPoint(TelemetryMetric::MEASUREMENT_DUNGEON_ROUTE_COUNT, 'temporary', $this->dungeonRouteRepository->countWithoutAuthor()),
         ];
 
         // Get a count of routes by published state
@@ -28,9 +32,7 @@ class DungeonRouteCount extends Measurement
             $result[] = new TelemetryDataPoint(
                 TelemetryMetric::MEASUREMENT_DUNGEON_ROUTE_COUNT,
                 sprintf('published_%s', $publishedState->key),
-                DungeonRoute::where('published_state_id', $publishedState->id)
-                    ->where('author_id', '>', 0)
-                    ->count(),
+                $this->dungeonRouteRepository->countWithAuthorByPublishedState($publishedState->id),
             );
         }
 

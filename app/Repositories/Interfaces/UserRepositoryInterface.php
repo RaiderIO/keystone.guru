@@ -96,4 +96,28 @@ interface UserRepositoryInterface extends BaseRepositoryInterface
      * that resolves the email at sign-in.
      */
     public function findIdByEmail(string $email): ?int;
+
+    /**
+     * The user holding this email, compared like findIdByEmail().
+     */
+    public function findByEmail(string $email): ?User;
+
+    /**
+     * The user with this id, but only while they still hold this email. Compared like findIdByEmail().
+     */
+    public function findByIdAndEmail(int $userId, string $email): ?User;
+
+    public function countAll(): int;
+
+    /**
+     * How many users signed up on the site itself.
+     */
+    public function countWithoutOauthId(): int;
+
+    /**
+     * How many users signed up through this provider.
+     *
+     * @param string $provider What follows the @ in `users.oauth_id`, e.g. "discord"
+     */
+    public function countByOauthProvider(string $provider): int;
 }

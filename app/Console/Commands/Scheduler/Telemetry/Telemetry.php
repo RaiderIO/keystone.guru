@@ -29,21 +29,21 @@ class Telemetry extends SchedulerCommand
      */
     protected $description = 'Samples site gauges into the telemetry metrics store';
 
-    /** @var array|Measurement[] */
-    private $measurements;
-
     /**
-     * Create a new command instance.
+     * Execute the console command.
      */
-    public function __construct()
-    {
-        parent::__construct();
-
-        $this->measurements = [
+    public function handle(
+        TelemetryServiceInterface $telemetryService,
+        UserCount                 $userCount,
+        TeamCount                 $teamCount,
+        DungeonRouteCount         $dungeonRouteCount,
+    ): int {
+        /** @var Measurement[] $measurements */
+        $measurements = [
             // Site stats
-            new UserCount(),
-            new TeamCount(),
-            new DungeonRouteCount(),
+            $userCount,
+            $teamCount,
+            $dungeonRouteCount,
             new QueueSize(),
 
             // MySql
@@ -55,17 +55,11 @@ class Telemetry extends SchedulerCommand
             // AWS
             new EcsWorkerCount(),
         ];
-    }
 
-    /**
-     * Execute the console command.
-     */
-    public function handle(TelemetryServiceInterface $telemetryService): int
-    {
-        return $this->trackTime(function () use ($telemetryService) {
+        return $this->trackTime(function () use ($telemetryService, $measurements) {
             $dataPoints = [];
 
-            foreach ($this->measurements as $measurement) {
+            foreach ($measurements as $measurement) {
                 $dataPoints = array_merge($dataPoints, $measurement->getDataPoints());
             }
 

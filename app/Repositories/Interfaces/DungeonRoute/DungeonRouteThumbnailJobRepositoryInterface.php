@@ -4,6 +4,8 @@ namespace App\Repositories\Interfaces\DungeonRoute;
 
 use App\Models\DungeonRoute\DungeonRouteThumbnailJob;
 use App\Repositories\BaseRepositoryInterface;
+use Closure;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -19,4 +21,10 @@ use Illuminate\Support\Collection;
  */
 interface DungeonRouteThumbnailJobRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * Passes every job created before the given moment that is not expired yet to the callback, with its file.
+     *
+     * @param Closure(Collection<int, DungeonRouteThumbnailJob>): void $callback
+     */
+    public function chunkNotExpiredCreatedBefore(Carbon $createdBefore, int $chunkSize, Closure $callback): void;
 }

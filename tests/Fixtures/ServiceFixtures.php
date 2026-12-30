@@ -199,6 +199,7 @@ class ServiceFixtures
             ->onlyMethods($methodsToMock)
             ->setConstructorArgs([
                 $cacheService ?? self::getCacheServiceStub($testCase),
+                ...RepositoryFixtures::createMetricServiceRepositories(),
             ])
             ->getStub();
     }
@@ -331,6 +332,7 @@ class ServiceFixtures
         return [
             $seasonService ?? self::getSeasonServiceMock($testCase),
             $seasonAffixGroupService ?? self::getSeasonAffixGroupServiceMock($testCase),
+            ...RepositoryFixtures::createAffixGroupEaseTierServiceRepositories(),
             $log ?? LoggingFixtures::createAffixGroupEaseTierServiceLogging($testCase),
         ];
     }

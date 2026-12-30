@@ -39,6 +39,11 @@ class TeamRepository extends DatabaseRepository implements TeamRepositoryInterfa
         return TeamSummary::fromTeam($this->summaryQuery($user)->findOrFail($team->id));
     }
 
+    public function countAll(): int
+    {
+        return Team::count();
+    }
+
     /**
      * @return Builder<Team>
      */

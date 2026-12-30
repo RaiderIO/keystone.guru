@@ -5,21 +5,24 @@ namespace App\Service\Metric;
 use App\Models\Metrics\Metric;
 use App\Models\Metrics\MetricCategory;
 use App\Models\Metrics\MetricTag;
+use App\Repositories\Interfaces\Metrics\MetricAggregationRepositoryInterface;
+use App\Repositories\Interfaces\Metrics\MetricRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class MetricService implements MetricServiceInterface
 {
     public function __construct(
-        private readonly CacheServiceInterface $cacheService,
+        private readonly CacheServiceInterface                $cacheService,
+        private readonly MetricRepositoryInterface            $metricRepository,
+        private readonly MetricAggregationRepositoryInterface $metricAggregationRepository,
     ) {
     }
 
     public function storeMetric(?int $modelId, ?string $modelClass, MetricCategory $category, MetricTag $tag, int $value): Metric
     {
-        return Metric::create([
+        return $this->metricRepository->create([
             'model_id'    => $modelId,
             'model_class' => $modelClass,
             'category'    => $category,
@@ -30,7 +33,7 @@ class MetricService implements MetricServiceInterface
 
     public function storeMetricByModel(?Model $model, MetricCategory $category, MetricTag $tag, int $value): Metric
     {
-        return Metric::create([
+        return $this->metricRepository->create([
             'model_id'    => $model?->getKey(),
             'model_class' => $model !== null ? $model::class : null,
             'category'    => $category,
@@ -82,32 +85,9 @@ class MetricService implements MetricServiceInterface
         });
     }
 
-    /**
-     * A group whose count did not change keeps its updated_at, so InnoDB leaves the row unwritten and only groups
-     * that received new metrics cost write I/O. The assignments run left to right: updated_at has to come first.
-     */
     public function aggregateMetrics(): bool
     {
-        $result = DB::insert("
-            INSERT INTO metric_aggregations (model_id, model_class, category, tag, value, created_at, updated_at)
-            SELECT model_id, model_class, category, tag, value, created_at, updated_at
-            FROM (
-                SELECT IF(model_id is null, -1, model_id) as model_id,
-                       IF(model_class is null, '', model_class) as model_class,
-                       category,
-                       tag,
-                       count(0) as value,
-                       NOW() as created_at,
-                       NOW() as updated_at
-                FROM metrics
-                GROUP BY model_id, model_class, category, tag
-            ) as metrics
-        ON DUPLICATE KEY UPDATE
-            metric_aggregations.updated_at = IF(metric_aggregations.value = metrics.value, metric_aggregations.updated_at, metrics.updated_at),
-            metric_aggregations.value = metrics.value;
-        ");
-
-        return $result;
+        return $this->metricAggregationRepository->aggregateFromMetrics();
     }
 
     /**

@@ -12,4 +12,9 @@ class AffixGroupEaseTierPullRepository extends DatabaseRepository implements Aff
     {
         parent::__construct(AffixGroupEaseTierPull::class);
     }
+
+    public function findLatest(): ?AffixGroupEaseTierPull
+    {
+        return AffixGroupEaseTierPull::latest()->first();
+    }
 }

@@ -19,4 +19,8 @@ use Illuminate\Support\Collection;
  */
 interface MetricAggregationRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * Counts every metric per model, category and tag, and writes each count to its aggregation row.
+     */
+    public function aggregateFromMetrics(): bool;
 }

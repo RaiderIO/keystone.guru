@@ -2,6 +2,11 @@
 
 namespace Tests\Fixtures;
 
+use App\Repositories\Database\AffixGroup\AffixGroupEaseTierPullRepository;
+use App\Repositories\Database\AffixGroup\AffixGroupEaseTierRepository;
+use App\Repositories\Database\AffixRepository;
+use App\Repositories\Database\Metrics\MetricAggregationRepository;
+use App\Repositories\Database\Metrics\MetricRepository;
 use App\Repositories\Interfaces\ReleaseReportLogRepositoryInterface;
 use App\Repositories\Interfaces\SeasonRepositoryInterface;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -39,5 +44,25 @@ class RepositoryFixtures
         }
 
         return $mockBuilder->getMock();
+    }
+
+    /**
+     * In the order of AffixGroupEaseTierService's constructor.
+     *
+     * @return array{AffixRepository, AffixGroupEaseTierRepository, AffixGroupEaseTierPullRepository}
+     */
+    public static function createAffixGroupEaseTierServiceRepositories(): array
+    {
+        return [new AffixRepository(), new AffixGroupEaseTierRepository(), new AffixGroupEaseTierPullRepository()];
+    }
+
+    /**
+     * In the order of MetricService's constructor.
+     *
+     * @return array{MetricRepository, MetricAggregationRepository}
+     */
+    public static function createMetricServiceRepositories(): array
+    {
+        return [new MetricRepository(), new MetricAggregationRepository()];
     }
 }
