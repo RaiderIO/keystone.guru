@@ -3,18 +3,19 @@
 namespace App\Service\CombatLog;
 
 use App\Logic\Structs\LatLng;
-use App\Models\CombatLog\CombatLogRouteEnemyResolution;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
+use App\Repositories\Interfaces\CombatLog\CombatLogRouteEnemyResolutionRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Service\CombatLog\Dtos\CombatLogRouteEnemyResolutionHeatmapResult;
 use App\Service\CombatLog\Enums\EnemyResolutionHeatmapMetric;
 use App\Service\Coordinates\CoordinatesService;
 use App\Service\Coordinates\CoordinatesServiceInterface;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 readonly class CombatLogRouteEnemyResolutionService implements CombatLogRouteEnemyResolutionServiceInterface
@@ -22,8 +23,12 @@ readonly class CombatLogRouteEnemyResolutionService implements CombatLogRouteEne
     /** How many routes the sidebar offers to inspect for the current filter. */
     private const int MATCHING_DUNGEON_ROUTES_LIMIT = 5;
 
-    public function __construct(private CoordinatesServiceInterface $coordinatesService)
-    {
+    public function __construct(
+        private CoordinatesServiceInterface                      $coordinatesService,
+        private CombatLogRouteEnemyResolutionRepositoryInterface $combatLogRouteEnemyResolutionRepository,
+        private DungeonRouteRepositoryInterface                  $dungeonRouteRepository,
+        private NpcRepositoryInterface                           $npcRepository,
+    ) {
     }
 
     public function getResolutionHeatmapData(
@@ -38,14 +43,13 @@ readonly class CombatLogRouteEnemyResolutionService implements CombatLogRouteEne
         $gridSizeY  = (int)config('keystoneguru.heatmap.service.data.player.size_y');
         $minSamples = (int)config('keystoneguru.enemy_resolution.heatmap_min_samples');
 
-        $query = $this->resolutionsQuery($dungeon, $mappingVersion, $npcIds, $minDistance);
+        $resolutions = $this->combatLogRouteEnemyResolutionRepository->cursorForHeatmap($dungeon, $mappingVersion, $npcIds, $minDistance);
 
         /** @var array<int, array<string, array{count: int, sum: float, max: float}>> $dataPerFloor */
         $dataPerFloor = [];
         $totalCount   = 0;
 
-        foreach ($query->cursor() as $record) {
-            /** @var CombatLogRouteEnemyResolution $record */
+        foreach ($resolutions as $record) {
             $gridX = (int)floor(($record->lat / CoordinatesService::MAP_MAX_LAT) * $gridSizeX);
             $gridY = (int)floor(($record->lng / CoordinatesService::MAP_MAX_LNG) * $gridSizeY);
             $key   = sprintf('%d,%d', $gridX, $gridY);
@@ -84,25 +88,18 @@ readonly class CombatLogRouteEnemyResolutionService implements CombatLogRouteEne
         ?float         $minDistance,
         int            $limit,
     ): array {
-        /** @var Collection<int, CombatLogRouteEnemyResolution> $resolutions */
-        $resolutions = $this->resolutionsQuery($dungeon, $mappingVersion, $npcIds, $minDistance)
-            ->orderByDesc('weighted_distance')
-            ->limit($limit)
-            ->get();
+        $resolutions = $this->combatLogRouteEnemyResolutionRepository->getFurthest($dungeon, $mappingVersion, $npcIds, $minDistance, $limit);
 
         if ($resolutions->isEmpty()) {
             return [];
         }
 
-        /** @var Collection<int, Npc> $npcs */
-        $npcs = Npc::query()->whereIn('id', $resolutions->pluck('npc_id')->filter()->unique())->get()->keyBy('id');
+        $npcs = $this->npcRepository->findAllById($resolutions->pluck('npc_id')->filter()->unique());
         // An imported row's dungeon_route_id belongs to the deployment it came from and means nothing here, so only
         // rows this environment recorded itself get a route link - the others carry their source and public key
         // instead, which is what identifies the route where it lives
-        /** @var Collection<int, DungeonRoute> $dungeonRoutes */
-        $dungeonRoutes = DungeonRoute::with('dungeon')
-            ->whereIn('id', $resolutions->whereNull('source')->pluck('dungeon_route_id')->filter()->unique())
-            ->get()
+        $dungeonRoutes = $this->dungeonRouteRepository
+            ->getByIdsWithDungeon($resolutions->whereNull('source')->pluck('dungeon_route_id')->filter()->unique())
             ->keyBy('id');
 
         /** @var Collection<int, Floor> $floors */
@@ -165,28 +162,12 @@ readonly class CombatLogRouteEnemyResolutionService implements CombatLogRouteEne
 
     public function getResolutionCountsPerNpc(Dungeon $dungeon, MappingVersion $mappingVersion): Collection
     {
-        /** @var Collection<int, int> $result */
-        $result = $this->resolutionsQuery($dungeon, $mappingVersion, null, null)
-            ->whereNotNull('npc_id')
-            ->selectRaw('npc_id, COUNT(*) AS resolution_count')
-            ->groupBy('npc_id')
-            ->orderByDesc('resolution_count')
-            ->pluck('resolution_count', 'npc_id')
-            ->map(static fn($count): int => (int)$count);
-
-        return $result;
+        return $this->combatLogRouteEnemyResolutionRepository->getCountsPerNpc($dungeon, $mappingVersion);
     }
 
     public function getResolutionCountsPerMappingVersion(Dungeon $dungeon): Collection
     {
-        /** @var array<int, int> $counts */
-        $counts = CombatLogRouteEnemyResolution::query()
-            ->where('dungeon_id', $dungeon->id)
-            ->selectRaw('mapping_version_id, COUNT(*) AS resolution_count')
-            ->groupBy('mapping_version_id')
-            ->pluck('resolution_count', 'mapping_version_id')
-            ->map(static fn($count): int => (int)$count)
-            ->all();
+        $counts = $this->combatLogRouteEnemyResolutionRepository->getCountsPerMappingVersion($dungeon)->all();
 
         /** @var Collection<int, int> $result */
         $result = $dungeon->mappingVersions
@@ -201,29 +182,7 @@ readonly class CombatLogRouteEnemyResolutionService implements CombatLogRouteEne
             return collect();
         }
 
-        /** @var Collection<int, int> $result */
-        $result = CombatLogRouteEnemyResolution::query()
-            ->whereIn('dungeon_route_id', $dungeonRoutes->keys()->all())
-            ->whereNull('source')
-            ->selectRaw('dungeon_route_id, COUNT(*) AS resolution_count')
-            ->groupBy('dungeon_route_id')
-            ->pluck('resolution_count', 'dungeon_route_id')
-            ->map(static fn($count): int => (int)$count);
-
-        return $result;
-    }
-
-    /**
-     * @param  int[]|null                             $npcIds
-     * @return Builder<CombatLogRouteEnemyResolution>
-     */
-    private function resolutionsQuery(Dungeon $dungeon, MappingVersion $mappingVersion, ?array $npcIds, ?float $minDistance): Builder
-    {
-        return CombatLogRouteEnemyResolution::query()
-            ->where('dungeon_id', $dungeon->id)
-            ->where('mapping_version_id', $mappingVersion->id)
-            ->when(!empty($npcIds), static fn(Builder $builder) => $builder->whereIn('npc_id', $npcIds))
-            ->when($minDistance !== null, static fn(Builder $builder) => $builder->where('weighted_distance', '>=', $minDistance));
+        return $this->combatLogRouteEnemyResolutionRepository->getCountsPerDungeonRoute($dungeonRoutes->keys()->all());
     }
 
     /**
@@ -239,29 +198,22 @@ readonly class CombatLogRouteEnemyResolutionService implements CombatLogRouteEne
             return [];
         }
 
-        // Grouped rather than taking the worst rows and reducing them afterwards: one route that is off badly in
-        // several places would otherwise fill the whole shortlist and hide every other route that shares the problem
-        $dungeonRouteIds = $this->resolutionsQuery($dungeon, $mappingVersion, $npcIds, $minDistance)
-            ->whereNotNull('dungeon_route_id')
-            // An imported row's route id belongs to the deployment it came from and names an unrelated route here
-            ->whereNull('source')
-            ->selectRaw('dungeon_route_id, MAX(weighted_distance) AS worst_distance')
-            ->groupBy('dungeon_route_id')
-            ->orderByDesc('worst_distance')
-            ->limit(self::MATCHING_DUNGEON_ROUTES_LIMIT)
-            ->pluck('dungeon_route_id')
-            ->all();
+        $dungeonRouteIds = $this->combatLogRouteEnemyResolutionRepository->getFurthestDungeonRouteIds(
+            $dungeon,
+            $mappingVersion,
+            $npcIds,
+            $minDistance,
+            self::MATCHING_DUNGEON_ROUTES_LIMIT,
+        );
 
-        if (empty($dungeonRouteIds)) {
+        if ($dungeonRouteIds->isEmpty()) {
             return [];
         }
 
         /** @var array<int, int> $orderByDungeonRouteId worst first, which whereIn() does not preserve by itself */
-        $orderByDungeonRouteId = array_flip($dungeonRouteIds);
+        $orderByDungeonRouteId = array_flip($dungeonRouteIds->all());
 
-        return DungeonRoute::with('dungeon')
-            ->whereIn('id', $dungeonRouteIds)
-            ->get()
+        return $this->dungeonRouteRepository->getByIdsWithDungeon($dungeonRouteIds)
             ->sortBy(static fn(DungeonRoute $route) => $orderByDungeonRouteId[$route->id])
             ->map(static fn(DungeonRoute $route) => [
                 'public_key' => $route->public_key,

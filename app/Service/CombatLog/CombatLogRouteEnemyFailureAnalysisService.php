@@ -4,19 +4,20 @@ namespace App\Service\CombatLog;
 
 use App\Logic\Structs\IngameXY;
 use App\Logic\Structs\LatLng;
-use App\Models\CombatLog\CombatLogRouteEnemyFailure;
 use App\Models\Dungeon;
 use App\Models\Enemy;
 use App\Models\Floor\Floor;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
+use App\Repositories\Interfaces\CombatLog\CombatLogRouteEnemyFailureRepositoryInterface;
+use App\Repositories\Interfaces\EnemyRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Service\CombatLog\Dtos\EnemyFailureAnalysis\CombatLogRouteEnemyFailureAnalysisResult;
 use App\Service\CombatLog\Dtos\EnemyFailureAnalysis\EnemyFailureCluster;
 use App\Service\CombatLog\Dtos\EnemyFailureAnalysis\EnemyFailureVerdict;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
@@ -27,8 +28,11 @@ use InvalidArgumentException;
 readonly class CombatLogRouteEnemyFailureAnalysisService implements CombatLogRouteEnemyFailureAnalysisServiceInterface
 {
     public function __construct(
-        private CoordinatesServiceInterface                $coordinatesService,
-        private CombatLogRouteEnemyFailureServiceInterface $combatLogRouteEnemyFailureService,
+        private CoordinatesServiceInterface                   $coordinatesService,
+        private CombatLogRouteEnemyFailureServiceInterface    $combatLogRouteEnemyFailureService,
+        private CombatLogRouteEnemyFailureRepositoryInterface $combatLogRouteEnemyFailureRepository,
+        private EnemyRepositoryInterface                      $enemyRepository,
+        private NpcRepositoryInterface                        $npcRepository,
     ) {
     }
 
@@ -51,8 +55,14 @@ readonly class CombatLogRouteEnemyFailureAnalysisService implements CombatLogRou
         $pointsPerGroup = [];
         $skippedCount   = 0;
 
-        foreach ($this->failuresQuery($dungeon, $mappingVersion, $npcIds)->cursor() as $failure) {
-            /** @var CombatLogRouteEnemyFailure $failure */
+        $failures = $this->combatLogRouteEnemyFailureRepository->cursorForAnalysis(
+            $dungeon,
+            $mappingVersion,
+            // Npcs not worth any enemy forces are noise everywhere the failures are read - see CombatLogRouteEnemyFailureService
+            $this->combatLogRouteEnemyFailureService->getNonZeroEnemyForcesNpcIds($mappingVersion),
+            $npcIds,
+        );
+        foreach ($failures as $failure) {
             /** @var Floor|null $floor */
             $floor = $floors->get($failure->floor_id);
             if ($failure->npc_id === null || $floor === null || $floor->facade) {
@@ -87,8 +97,7 @@ readonly class CombatLogRouteEnemyFailureAnalysisService implements CombatLogRou
         // 2. The mapped enemies of every npc that failed, as ingame points too
         $failedNpcIds    = collect(array_keys($pointsPerGroup))->map(static fn(string $key): int => (int)explode('|', $key)[0])->unique()->values();
         $enemiesPerNpcId = $this->getEnemyPointsPerNpcId($mappingVersion, $failedNpcIds, $floors);
-        /** @var Collection<int, Npc> $npcs */
-        $npcs = Npc::query()->whereIn('id', $failedNpcIds)->get()->keyBy('id');
+        $npcs            = $this->npcRepository->findAllById($failedNpcIds);
 
         // 3. Cluster each group and judge every cluster
         $clusters = [];
@@ -119,31 +128,6 @@ readonly class CombatLogRouteEnemyFailureAnalysisService implements CombatLogRou
     }
 
     /**
-     * @param  int[]|null                          $npcIds
-     * @return Builder<CombatLogRouteEnemyFailure>
-     */
-    private function failuresQuery(Dungeon $dungeon, MappingVersion $mappingVersion, ?array $npcIds): Builder
-    {
-        $query = CombatLogRouteEnemyFailure::query()
-            ->where('dungeon_id', $dungeon->id)
-            ->where('mapping_version_id', $mappingVersion->id)
-            ->whereNotNull('npc_id')
-            ->orderBy('id');
-
-        if (!empty($npcIds)) {
-            $query->whereIn('npc_id', $npcIds);
-        }
-
-        // Npcs not worth any enemy forces are noise everywhere the failures are read - see CombatLogRouteEnemyFailureService
-        $nonZeroEnemyForcesNpcIds = $this->combatLogRouteEnemyFailureService->getNonZeroEnemyForcesNpcIds($mappingVersion);
-        if (!empty($nonZeroEnemyForcesNpcIds)) {
-            $query->whereIn('npc_id', $nonZeroEnemyForcesNpcIds);
-        }
-
-        return $query;
-    }
-
-    /**
      * @param  Collection<int, int>               $npcIds
      * @param  Collection<int, Floor>             $floors
      * @return array<int, array<int, EnemyPoint>> npc_id => enemy points (facade-floor and unconvertible enemies left out)
@@ -152,15 +136,7 @@ readonly class CombatLogRouteEnemyFailureAnalysisService implements CombatLogRou
     {
         $result = [];
 
-        /** @var Collection<int, Enemy> $enemies */
-        $enemies = $mappingVersion->enemies()
-            ->whereIn('npc_id', $npcIds)
-            ->whereNotNull('floor_id')
-            ->whereNull('teeming')
-            ->with(['enemyPack'])
-            ->get();
-
-        foreach ($enemies as $enemy) {
+        foreach ($this->enemyRepository->getNonTeemingByNpcIdsWithEnemyPack($mappingVersion, $npcIds) as $enemy) {
             /** @var Floor|null $floor */
             $floor = $floors->get($enemy->floor_id);
             if ($enemy->npc_id === null || $floor === null || $floor->facade) {

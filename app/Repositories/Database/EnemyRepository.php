@@ -40,6 +40,25 @@ class EnemyRepository extends DatabaseRepository implements EnemyRepositoryInter
             ->keyBy('id');
     }
 
+    public function getByIdsWithEnemyPack(Collection $enemyIds): Collection
+    {
+        return Enemy::query()
+            ->whereIn('id', $enemyIds)
+            ->with('enemyPack')
+            ->get()
+            ->keyBy('id');
+    }
+
+    public function getNonTeemingByNpcIdsWithEnemyPack(MappingVersion $mappingVersion, Collection $npcIds): Collection
+    {
+        return $mappingVersion->enemies()
+            ->whereIn('npc_id', $npcIds)
+            ->whereNotNull('floor_id')
+            ->whereNull('teeming')
+            ->with(['enemyPack'])
+            ->get();
+    }
+
     public function updateNpcId(int $oldNpcId, int $newNpcId): int
     {
         return Enemy::where('npc_id', $oldNpcId)->update(['npc_id' => $newNpcId]);

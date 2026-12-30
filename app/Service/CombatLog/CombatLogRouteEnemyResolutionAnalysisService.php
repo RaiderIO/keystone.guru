@@ -11,6 +11,9 @@ use App\Models\Floor\Floor;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
+use App\Repositories\Interfaces\CombatLog\CombatLogRouteEnemyResolutionRepositoryInterface;
+use App\Repositories\Interfaces\EnemyRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Service\CombatLog\Dtos\EnemyResolutionAnalysis\CombatLogRouteEnemyResolutionAnalysisResult;
 use App\Service\CombatLog\Dtos\EnemyResolutionAnalysis\EnemyResolutionGroup;
 use App\Service\CombatLog\Dtos\EnemyResolutionAnalysis\EnemyResolutionVerdict;
@@ -24,8 +27,12 @@ use InvalidArgumentException;
  */
 readonly class CombatLogRouteEnemyResolutionAnalysisService implements CombatLogRouteEnemyResolutionAnalysisServiceInterface
 {
-    public function __construct(private CoordinatesServiceInterface $coordinatesService)
-    {
+    public function __construct(
+        private CoordinatesServiceInterface                      $coordinatesService,
+        private CombatLogRouteEnemyResolutionRepositoryInterface $combatLogRouteEnemyResolutionRepository,
+        private EnemyRepositoryInterface                         $enemyRepository,
+        private NpcRepositoryInterface                           $npcRepository,
+    ) {
     }
 
     public function analyze(
@@ -43,20 +50,8 @@ readonly class CombatLogRouteEnemyResolutionAnalysisService implements CombatLog
         /** @var Collection<int, Floor> $floors */
         $floors = $dungeon->floors->keyBy('id');
 
-        $resolutions = CombatLogRouteEnemyResolution::query()
-            ->where('dungeon_id', $dungeon->id)
-            ->where('mapping_version_id', $mappingVersion->id)
-            ->when(!empty($npcIds), static fn($builder) => $builder->whereIn('npc_id', $npcIds))
-            ->when($minDistance !== null, static fn($builder) => $builder->where('weighted_distance', '>=', $minDistance))
-            ->orderBy('id')
-            ->get();
-
-        /** @var Collection<int, Enemy> $enemies */
-        $enemies = Enemy::query()
-            ->whereIn('id', $resolutions->pluck('enemy_id')->unique())
-            ->with('enemyPack')
-            ->get()
-            ->keyBy('id');
+        $resolutions = $this->combatLogRouteEnemyResolutionRepository->getForAnalysis($dungeon, $mappingVersion, $npcIds, $minDistance);
+        $enemies     = $this->enemyRepository->getByIdsWithEnemyPack($resolutions->pluck('enemy_id')->unique());
 
         // 1. Every analysable resolution as a pair of ingame points, grouped per mapped pack and floor
         /** @var array<string, array<int, ResolutionPoint>> $pointsPerGroup */
@@ -102,10 +97,11 @@ readonly class CombatLogRouteEnemyResolutionAnalysisService implements CombatLog
             ];
         }
 
-        $totalRouteCount = $this->countRoutes($dungeon, $mappingVersion);
+        // Regardless of the npc and distance filters - a group's share of routes must not change with what else is
+        // filtered out
+        $totalRouteCount = $this->combatLogRouteEnemyResolutionRepository->countDungeonRoutes($dungeon, $mappingVersion);
 
-        /** @var Collection<int, Npc> $npcs */
-        $npcs = Npc::query()->whereIn('id', $resolutions->pluck('npc_id')->filter()->unique())->get()->keyBy('id');
+        $npcs = $this->npcRepository->findAllById($resolutions->pluck('npc_id')->filter()->unique());
 
         // 2. Judge every group
         $groups = [];
@@ -144,23 +140,6 @@ readonly class CombatLogRouteEnemyResolutionAnalysisService implements CombatLog
             $minRouteShare,
             $skippedCount,
         );
-    }
-
-    /**
-     * The routes that recorded any long resolution in the mapping version, regardless of the npc and distance filters -
-     * a group's share of routes must not change with what else is filtered out.
-     */
-    private function countRoutes(Dungeon $dungeon, MappingVersion $mappingVersion): int
-    {
-        $routes = CombatLogRouteEnemyResolution::query()
-            ->select(['source', 'dungeon_route_id'])
-            ->where('dungeon_id', $dungeon->id)
-            ->where('mapping_version_id', $mappingVersion->id)
-            ->whereNotNull('dungeon_route_id')
-            ->distinct()
-            ->toBase();
-
-        return $routes->newQuery()->fromSub($routes, 'routes')->count();
     }
 
     /**

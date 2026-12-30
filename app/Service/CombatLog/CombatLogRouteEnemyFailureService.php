@@ -2,22 +2,26 @@
 
 namespace App\Service\CombatLog;
 
-use App\Models\CombatLog\CombatLogRouteEnemyFailure;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
-use App\Models\Npc\NpcEnemyForces;
+use App\Repositories\Interfaces\CombatLog\CombatLogRouteEnemyFailureRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcEnemyForcesRepositoryInterface;
 use App\Service\CombatLog\Dtos\CombatLogRouteEnemyFailureHeatmapResult;
 use App\Service\Coordinates\CoordinatesService;
 use App\Service\Coordinates\CoordinatesServiceInterface;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 readonly class CombatLogRouteEnemyFailureService implements CombatLogRouteEnemyFailureServiceInterface
 {
-    public function __construct(private CoordinatesServiceInterface $coordinatesService)
-    {
+    public function __construct(
+        private CoordinatesServiceInterface                   $coordinatesService,
+        private CombatLogRouteEnemyFailureRepositoryInterface $combatLogRouteEnemyFailureRepository,
+        private DungeonRouteRepositoryInterface               $dungeonRouteRepository,
+        private NpcEnemyForcesRepositoryInterface             $npcEnemyForcesRepository,
+    ) {
     }
 
     /**
@@ -32,18 +36,18 @@ readonly class CombatLogRouteEnemyFailureService implements CombatLogRouteEnemyF
         $gridSizeX = (int)config('keystoneguru.heatmap.service.data.player.size_x');
         $gridSizeY = (int)config('keystoneguru.heatmap.service.data.player.size_y');
 
-        $query = $this->failuresQuery($dungeon, $mappingVersion);
-
-        if (!empty($npcIds)) {
-            $query->whereIn('npc_id', $npcIds);
-        }
+        $failures = $this->combatLogRouteEnemyFailureRepository->cursorForHeatmap(
+            $dungeon,
+            $mappingVersion,
+            $this->getNonZeroEnemyForcesNpcIds($mappingVersion),
+            $npcIds,
+        );
 
         /** @var array<int, array<string, int>> $dataPerFloor */
         $dataPerFloor = [];
         $totalCount   = 0;
 
-        foreach ($query->cursor() as $record) {
-            /** @var CombatLogRouteEnemyFailure $record */
+        foreach ($failures as $record) {
             $gridX = (int)floor(($record->lat / CoordinatesService::MAP_MAX_LAT) * $gridSizeX);
             $gridY = (int)floor(($record->lng / CoordinatesService::MAP_MAX_LNG) * $gridSizeY);
             $key   = sprintf('%d,%d', $gridX, $gridY);
@@ -69,44 +73,30 @@ readonly class CombatLogRouteEnemyFailureService implements CombatLogRouteEnemyF
 
     public function getFailureCountsPerNpc(Dungeon $dungeon, MappingVersion $mappingVersion): Collection
     {
-        /** @var Collection<int, int> $result */
-        $result = $this->failuresQuery($dungeon, $mappingVersion)
-            ->whereNotNull('npc_id')
-            ->selectRaw('npc_id, COUNT(*) AS failure_count')
-            ->groupBy('npc_id')
-            ->orderByDesc('failure_count')
-            ->pluck('failure_count', 'npc_id')
-            ->map(static fn($count): int => (int)$count);
-
-        return $result;
+        return $this->combatLogRouteEnemyFailureRepository->getCountsPerNpc(
+            $dungeon,
+            $mappingVersion,
+            $this->getNonZeroEnemyForcesNpcIds($mappingVersion),
+        );
     }
 
     public function getFailureCountsPerMappingVersion(Dungeon $dungeon): Collection
     {
         $mappingVersionIds = $dungeon->mappingVersions->pluck('id');
 
-        // Which npcs are worth enemy forces differs per mapping version, so the filter that failuresQuery() applies for
+        // Which npcs are worth enemy forces differs per mapping version, so the filter the repository applies for
         // one mapping version is applied here per (mapping version, npc) pair - the counts must agree with what the
         // heatmap draws for each version.
         /** @var array<int, array<int, true>> $nonZeroEnemyForcesNpcIdsPerMappingVersion mapping_version_id => [npc_id => true] */
         $nonZeroEnemyForcesNpcIdsPerMappingVersion = [];
-        foreach (NpcEnemyForces::query()
-            ->whereIn('mapping_version_id', $mappingVersionIds)
-            ->where('enemy_forces', '>', 0)
-            ->get(['mapping_version_id', 'npc_id']) as $npcEnemyForces) {
-            /** @var NpcEnemyForces $npcEnemyForces */
+        foreach ($this->npcEnemyForcesRepository->getNonZeroByMappingVersionIds($mappingVersionIds) as $npcEnemyForces) {
             $nonZeroEnemyForcesNpcIdsPerMappingVersion[$npcEnemyForces->mapping_version_id][$npcEnemyForces->npc_id] = true;
         }
 
         /** @var array<int, int> $counts mapping_version_id => failure count */
         $counts = [];
         /** @var array<int, array{mapping_version_id: int, npc_id: int|null, failure_count: int}> $rows */
-        $rows = CombatLogRouteEnemyFailure::query()
-            ->where('dungeon_id', $dungeon->id)
-            ->selectRaw('mapping_version_id, npc_id, COUNT(*) AS failure_count')
-            ->groupBy('mapping_version_id', 'npc_id')
-            ->get()
-            ->toArray();
+        $rows = $this->combatLogRouteEnemyFailureRepository->getCountsPerMappingVersionAndNpc($dungeon)->toArray();
         foreach ($rows as $row) {
             $nonZeroEnemyForcesNpcIds = $nonZeroEnemyForcesNpcIdsPerMappingVersion[$row['mapping_version_id']] ?? [];
 
@@ -132,22 +122,15 @@ readonly class CombatLogRouteEnemyFailureService implements CombatLogRouteEnemyF
 
         /** @var array<int, array<int, true>> $nonZeroEnemyForcesNpcIdsPerMappingVersion mapping_version_id => [npc_id => true] */
         $nonZeroEnemyForcesNpcIdsPerMappingVersion = [];
-        foreach (NpcEnemyForces::query()
-            ->whereIn('mapping_version_id', $dungeonRoutes->pluck('mapping_version_id')->unique()->all())
-            ->where('enemy_forces', '>', 0)
-            ->get(['mapping_version_id', 'npc_id']) as $npcEnemyForces) {
-            /** @var NpcEnemyForces $npcEnemyForces */
+        foreach ($this->npcEnemyForcesRepository->getNonZeroByMappingVersionIds($dungeonRoutes->pluck('mapping_version_id')->unique()) as $npcEnemyForces) {
             $nonZeroEnemyForcesNpcIdsPerMappingVersion[$npcEnemyForces->mapping_version_id][$npcEnemyForces->npc_id] = true;
         }
 
         /** @var array<int, int> $counts dungeon_route_id => failure count */
         $counts = [];
         /** @var array<int, array{dungeon_route_id: int, npc_id: int|null, failure_count: int}> $rows */
-        $rows = CombatLogRouteEnemyFailure::query()
-            ->selectRaw('dungeon_route_id, npc_id, COUNT(*) AS failure_count')
-            ->whereIn('dungeon_route_id', $dungeonRoutes->keys()->all())
-            ->groupBy('dungeon_route_id', 'npc_id')
-            ->get()
+        $rows = $this->combatLogRouteEnemyFailureRepository
+            ->getCountsPerDungeonRouteAndNpc($dungeonRoutes->keys()->all())
             ->toArray();
         foreach ($rows as $row) {
             $mappingVersionId         = $dungeonRoutes->get($row['dungeon_route_id'])?->mapping_version_id;
@@ -165,36 +148,7 @@ readonly class CombatLogRouteEnemyFailureService implements CombatLogRouteEnemyF
 
     public function getNonZeroEnemyForcesNpcIds(MappingVersion $mappingVersion): array
     {
-        return NpcEnemyForces::query()
-            ->where('mapping_version_id', $mappingVersion->id)
-            ->where('enemy_forces', '>', 0)
-            ->pluck('npc_id')
-            ->map(static fn($npcId): int => (int)$npcId)
-            ->all();
-    }
-
-    /**
-     * The failures of the dungeon in the mapping version, minus those for npcs not worth any enemy forces there.
-     *
-     * @return Builder<CombatLogRouteEnemyFailure>
-     */
-    private function failuresQuery(Dungeon $dungeon, MappingVersion $mappingVersion): Builder
-    {
-        $query = CombatLogRouteEnemyFailure::query()
-            ->where('dungeon_id', $dungeon->id)
-            ->where('mapping_version_id', $mappingVersion->id);
-
-        // An empty set means nothing is tuned in this mapping version yet - filtering on it would blank the whole view
-        $nonZeroEnemyForcesNpcIds = $this->getNonZeroEnemyForcesNpcIds($mappingVersion);
-        if (!empty($nonZeroEnemyForcesNpcIds)) {
-            // npc_id may be null - IN would drop those rows, so keep them explicitly
-            $query->where(static function (Builder $builder) use ($nonZeroEnemyForcesNpcIds) {
-                $builder->whereNull('npc_id')
-                    ->orWhereIn('npc_id', $nonZeroEnemyForcesNpcIds);
-            });
-        }
-
-        return $query;
+        return $this->npcEnemyForcesRepository->getNonZeroNpcIds($mappingVersion)->all();
     }
 
     /**
@@ -207,21 +161,19 @@ readonly class CombatLogRouteEnemyFailureService implements CombatLogRouteEnemyF
             return [];
         }
 
-        $dungeonRouteIds = $this->failuresQuery($dungeon, $mappingVersion)
-            ->whereNotNull('dungeon_route_id')
-            ->whereIn('npc_id', $npcIds)
-            ->distinct()
-            ->limit(5)
-            ->pluck('dungeon_route_id')
-            ->all();
+        $dungeonRouteIds = $this->combatLogRouteEnemyFailureRepository->getDungeonRouteIds(
+            $dungeon,
+            $mappingVersion,
+            $this->getNonZeroEnemyForcesNpcIds($mappingVersion),
+            $npcIds,
+            5,
+        );
 
-        if (empty($dungeonRouteIds)) {
+        if ($dungeonRouteIds->isEmpty()) {
             return [];
         }
 
-        return DungeonRoute::with('dungeon')
-            ->whereIn('id', $dungeonRouteIds)
-            ->get()
+        return $this->dungeonRouteRepository->getByIdsWithDungeon($dungeonRouteIds)
             ->map(static fn(DungeonRoute $route) => [
                 'public_key' => $route->public_key,
                 'title'      => $route->title,

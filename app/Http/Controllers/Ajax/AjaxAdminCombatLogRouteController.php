@@ -9,8 +9,8 @@ use App\Http\Requests\Ajax\AjaxAdminCombatLogRouteGetEnemyFailuresFormRequest;
 use App\Http\Requests\Ajax\AjaxAdminCombatLogRouteGetEnemyResolutionGroupsFormRequest;
 use App\Http\Requests\Ajax\AjaxAdminCombatLogRouteGetEnemyResolutionLinesFormRequest;
 use App\Http\Requests\Ajax\AjaxAdminCombatLogRouteGetEnemyResolutionsFormRequest;
-use App\Models\CombatLog\CombatLogRouteEnemyFailure;
-use App\Models\CombatLog\CombatLogRouteEnemyResolution;
+use App\Repositories\Interfaces\CombatLog\CombatLogRouteEnemyFailureRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\CombatLogRouteEnemyResolutionRepositoryInterface;
 use App\Service\CombatLog\CombatLogRouteEnemyFailureAnalysisServiceInterface;
 use App\Service\CombatLog\CombatLogRouteEnemyFailureServiceInterface;
 use App\Service\CombatLog\CombatLogRouteEnemyResolutionAnalysisServiceInterface;
@@ -92,20 +92,20 @@ class AjaxAdminCombatLogRouteController extends Controller
         );
     }
 
-    public function deleteEnemyResolutions(AjaxAdminCombatLogRouteDeleteEnemyResolutionsFormRequest $request): JsonResponse
-    {
-        CombatLogRouteEnemyResolution::query()
-            ->where('dungeon_id', $request->dungeon()->id)
-            ->delete();
+    public function deleteEnemyResolutions(
+        AjaxAdminCombatLogRouteDeleteEnemyResolutionsFormRequest $request,
+        CombatLogRouteEnemyResolutionRepositoryInterface         $combatLogRouteEnemyResolutionRepository,
+    ): JsonResponse {
+        $combatLogRouteEnemyResolutionRepository->deleteByDungeonId($request->dungeon()->id);
 
         return response()->json([], StatusCode::OK);
     }
 
-    public function deleteEnemyFailures(AjaxAdminCombatLogRouteDeleteEnemyFailuresFormRequest $request): JsonResponse
-    {
-        CombatLogRouteEnemyFailure::query()
-            ->where('dungeon_id', $request->dungeon()->id)
-            ->delete();
+    public function deleteEnemyFailures(
+        AjaxAdminCombatLogRouteDeleteEnemyFailuresFormRequest $request,
+        CombatLogRouteEnemyFailureRepositoryInterface         $combatLogRouteEnemyFailureRepository,
+    ): JsonResponse {
+        $combatLogRouteEnemyFailureRepository->deleteByDungeonId($request->dungeon()->id);
 
         return response()->json([], StatusCode::OK);
     }

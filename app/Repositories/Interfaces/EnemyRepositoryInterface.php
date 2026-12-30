@@ -27,6 +27,23 @@ interface EnemyRepositoryInterface extends BaseRepositoryInterface
     public function getAvailableEnemiesForDungeonRouteBuilder(MappingVersion $mappingVersion): Collection;
 
     /**
+     * The enemies with the given ids, keyed by id, with their pack.
+     *
+     * @param  Collection<int, int>   $enemyIds
+     * @return Collection<int, Enemy>
+     */
+    public function getByIdsWithEnemyPack(Collection $enemyIds): Collection;
+
+    /**
+     * The enemies of the given npcs in the mapping version that are on a floor and do not depend on the Teeming affix,
+     * with their pack.
+     *
+     * @param  Collection<int, int>   $npcIds
+     * @return Collection<int, Enemy>
+     */
+    public function getNonTeemingByNpcIdsWithEnemyPack(MappingVersion $mappingVersion, Collection $npcIds): Collection;
+
+    /**
      * Re-point every enemy from one NPC id to another.
      *
      * @return int The number of enemies updated
