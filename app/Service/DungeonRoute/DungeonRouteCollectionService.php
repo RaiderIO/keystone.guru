@@ -265,17 +265,11 @@ class DungeonRouteCollectionService implements DungeonRouteCollectionServiceInte
 
     public function getRoutesLessVisibleThanCollection(DungeonRouteCollection $dungeonRouteCollection): Collection
     {
-        return DungeonRoute::query()
-            ->join('dungeon_route_collection_routes', 'dungeon_route_collection_routes.dungeon_route_id', '=', 'dungeon_routes.id')
-            ->where('dungeon_route_collection_routes.dungeon_route_collection_id', $dungeonRouteCollection->id)
-            ->whereIn(
-                'dungeon_routes.published_state_id',
-                PublishedState::getLessVisibleThan($dungeonRouteCollection->getPublishedStateName())
-                    ->map(static fn(string $publishedState): int => PublishedState::ALL[$publishedState]),
-            )
-            ->select('dungeon_routes.*')
-            ->with(['team', 'dungeon'])
-            ->get();
+        return $this->dungeonRouteRepository->getByCollectionAndPublishedStateIds(
+            $dungeonRouteCollection,
+            PublishedState::getLessVisibleThan($dungeonRouteCollection->getPublishedStateName())
+                ->map(static fn(string $publishedState): int => PublishedState::ALL[$publishedState]),
+        );
     }
 
     public function filterRoutesRaisableToCollection(

@@ -47,7 +47,7 @@ final class RegenerateCombatLogRouteTest extends PublicTestCase
 
         try {
             // Act
-            new RegenerateCombatLogRoute($dungeonRoute->id)->handle();
+            app()->call([new RegenerateCombatLogRoute($dungeonRoute->id), 'handle']);
 
             // Assert
             $this->assertSame(['handleStart', 'handleCredentialsNotConfigured', 'handleEnd'], $events->names());
@@ -76,7 +76,7 @@ final class RegenerateCombatLogRouteTest extends PublicTestCase
 
         try {
             // Act
-            new RegenerateCombatLogRoute($dungeonRoute->id)->handle();
+            app()->call([new RegenerateCombatLogRoute($dungeonRoute->id), 'handle']);
 
             // Assert
             $this->assertSame(['handleStart', 'handleCredentialsNotConfigured', 'handleEnd'], $events->names());
@@ -108,7 +108,7 @@ final class RegenerateCombatLogRouteTest extends PublicTestCase
 
         try {
             // Act
-            new RegenerateCombatLogRoute($dungeonRoute->id)->handle();
+            app()->call([new RegenerateCombatLogRoute($dungeonRoute->id), 'handle']);
 
             // Assert
             $this->assertSame(['handleStart', 'handleChallengeModeRunNotSet', 'handleEnd'], $events->names());
@@ -127,7 +127,7 @@ final class RegenerateCombatLogRouteTest extends PublicTestCase
         app()->instance(RegenerateCombatLogRouteLoggingInterface::class, $log);
 
         // Act
-        new RegenerateCombatLogRoute(PHP_INT_MAX)->handle();
+        app()->call([new RegenerateCombatLogRoute(PHP_INT_MAX), 'handle']);
 
         // Assert
         $this->assertSame(['handleStart', 'handleDungeonRouteNotFound', 'handleEnd'], $events->names());
@@ -151,7 +151,7 @@ final class RegenerateCombatLogRouteTest extends PublicTestCase
 
         try {
             // Act
-            new RegenerateCombatLogRoute($dungeonRoute->id)->handle();
+            app()->call([new RegenerateCombatLogRoute($dungeonRoute->id), 'handle']);
 
             // Assert
             $this->assertCount(1, $history);
@@ -188,7 +188,7 @@ final class RegenerateCombatLogRouteTest extends PublicTestCase
 
         try {
             // Act
-            new RegenerateCombatLogRoute($dungeonRoute->id)->handle();
+            app()->call([new RegenerateCombatLogRoute($dungeonRoute->id), 'handle']);
 
             // Assert
             $this->assertCount(1, $history);

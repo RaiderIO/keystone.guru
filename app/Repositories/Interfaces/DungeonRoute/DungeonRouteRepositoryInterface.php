@@ -5,6 +5,7 @@ namespace App\Repositories\Interfaces\DungeonRoute;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAiProvider;
+use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Models\User;
@@ -14,6 +15,7 @@ use App\Repositories\Database\DungeonRoute\Dtos\SimilarDungeonRoute;
 use App\Repositories\Database\DungeonRoute\Dtos\WeeklyRoute;
 use App\Repositories\Interfaces\DungeonRoute\Dtos\DungeonRouteSearchFilter;
 use Closure;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -99,6 +101,11 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     public function resetThumbnailTimestamps(Collection $dungeonRouteIds): int;
 
     /**
+     * Puts only the queue marker of the route's thumbnail back to its never-queued default. Does not touch updated_at.
+     */
+    public function resetThumbnailRefreshQueuedAt(int $dungeonRouteId): int;
+
+    /**
      * @param  Season|null                                      $season Defaults to the current season in $region.
      * @return Collection<string, Collection<int, WeeklyRoute>>
      */
@@ -135,6 +142,11 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     public function findCombatLogRouteByPublicKey(?string $publicKey): ?DungeonRoute;
 
     /**
+     * The route with its challenge mode run and the data of that run loaded.
+     */
+    public function findWithChallengeModeRunData(int $dungeonRouteId): ?DungeonRoute;
+
+    /**
      * Chunks all dungeon routes of the given season and/or dungeons, passing each chunk to the given callback.
      *
      * @param Collection<int, int>|null                    $dungeonIds
@@ -150,6 +162,19 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, DungeonRoute>
      */
     public function getClonesOf(Collection $publicKeys): Collection;
+
+    /**
+     * The first routes by id that carry a personal tag of their own author with this name.
+     *
+     * @param  User|null                     $author Only the routes of this user, or of everyone when null
+     * @return Collection<int, DungeonRoute>
+     */
+    public function getTaggedByAuthor(string $tagName, ?User $author, int $limit): Collection;
+
+    /**
+     * How many routes {@see self::getTaggedByAuthor()} finds without its limit.
+     */
+    public function countTaggedByAuthor(string $tagName, ?User $author): int;
 
     /**
      * Whether the user authored at least one route that is not a sandbox (try) route.
@@ -178,6 +203,22 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, DungeonRoute>
      */
     public function getWithoutExpiryByAuthorAndIds(User $user, array $dungeonRouteIds): Collection;
+
+    /**
+     * The user's own routes of the season without an expiry, with their affixes and an extra has_enemy_forces column:
+     * 1 when the route reaches the enemy forces its mapping version requires, 0 when it does not.
+     *
+     * @return EloquentCollection<int, DungeonRoute>
+     */
+    public function getWithoutExpiryByAuthorAndSeasonWithHasEnemyForces(User $user, Season $season): EloquentCollection;
+
+    /**
+     * The routes in the collection that are in one of the published states, with their team and dungeon.
+     *
+     * @param  Collection<int, int>          $publishedStateIds
+     * @return Collection<int, DungeonRoute>
+     */
+    public function getByCollectionAndPublishedStateIds(DungeonRouteCollection $dungeonRouteCollection, Collection $publishedStateIds): Collection;
 
     /**
      * Only the id and dungeon id of the routes with the given ids.

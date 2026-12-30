@@ -287,6 +287,19 @@ final class DungeonRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    public function getByKeys_givenKeys_returnsOnlyThoseDungeons(): void
+    {
+        // Arrange
+        $dungeons = Dungeon::query()->orderBy('id')->limit(3)->get()->all();
+
+        // Act
+        $result = $this->repository->getByKeys([$dungeons[0]->key, $dungeons[1]->key]);
+
+        // Assert
+        $this->assertEqualsCanonicalizing([$dungeons[0]->id, $dungeons[1]->id], $result->pluck('id')->all());
+    }
+
+    #[Test]
     public function getByZoneIds_givenZoneIds_returnsOnlyDungeonsInThoseZones(): void
     {
         // Arrange

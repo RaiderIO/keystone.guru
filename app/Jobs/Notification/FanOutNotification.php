@@ -3,7 +3,7 @@
 namespace App\Jobs\Notification;
 
 use App\Jobs\Enums\QueueName;
-use App\Models\Notification\NotificationMessage;
+use App\Repositories\Interfaces\Notification\NotificationMessageRepositoryInterface;
 use App\Service\Notification\NotificationServiceInterface;
 use App\Service\Notification\NotificationTarget;
 use Illuminate\Bus\Queueable;
@@ -40,9 +40,11 @@ class FanOutNotification implements ShouldQueue
         $this->queue = QueueName::LongRunning->queueName();
     }
 
-    public function handle(NotificationServiceInterface $notificationService): void
-    {
-        $notificationMessage = NotificationMessage::query()->find($this->notificationMessageId);
+    public function handle(
+        NotificationServiceInterface           $notificationService,
+        NotificationMessageRepositoryInterface $notificationMessageRepository,
+    ): void {
+        $notificationMessage = $notificationMessageRepository->find($this->notificationMessageId);
 
         if ($notificationMessage === null) {
             Log::channel('scheduler')->warning('Not fanning out notification; it no longer exists', [

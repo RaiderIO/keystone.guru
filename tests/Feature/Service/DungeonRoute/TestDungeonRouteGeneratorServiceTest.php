@@ -21,6 +21,15 @@ use App\Models\Tags\Tag;
 use App\Models\Tags\TagCategory;
 use App\Models\User;
 use App\Models\WalkGraph\WalkGraph;
+use App\Repositories\Interfaces\DungeonFloorSwitchMarkerRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
+use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
+use App\Repositories\Interfaces\EnemyPackRepositoryInterface;
+use App\Repositories\Interfaces\EnemyRepositoryInterface;
+use App\Repositories\Interfaces\KillZone\KillZoneEnemyRepositoryInterface;
+use App\Repositories\Interfaces\KillZone\KillZoneRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcEnemyForcesRepositoryInterface;
+use App\Repositories\Interfaces\Tags\TagRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\DungeonRoute\Dtos\GeneratedTestRoute;
 use App\Service\DungeonRoute\Exceptions\TestDungeonRouteGeneratorException;
@@ -209,6 +218,15 @@ final class TestDungeonRouteGeneratorServiceTest extends PublicTestCase
                 app(PackDistanceServiceInterface::class),
                 app(PackReachabilityServiceInterface::class),
                 app(WalkGraphServiceInterface::class),
+                app(DungeonRouteRepositoryInterface::class),
+                app(TagRepositoryInterface::class),
+                app(KillZoneRepositoryInterface::class),
+                app(KillZoneEnemyRepositoryInterface::class),
+                app(EnemyRepositoryInterface::class),
+                app(EnemyPackRepositoryInterface::class),
+                app(NpcEnemyForcesRepositoryInterface::class),
+                app(DungeonStartRepositoryInterface::class),
+                app(DungeonFloorSwitchMarkerRepositoryInterface::class),
             ])
             ->onlyMethods(['makeWorld'])
             ->getStub();

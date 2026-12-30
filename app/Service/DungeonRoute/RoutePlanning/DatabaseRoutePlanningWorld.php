@@ -20,8 +20,12 @@ use App\Models\EnemyPack;
 use App\Models\Floor\Floor;
 use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
-use App\Models\Npc\NpcEnemyForces;
 use App\Models\Npc\NpcType;
+use App\Repositories\Interfaces\DungeonFloorSwitchMarkerRepositoryInterface;
+use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
+use App\Repositories\Interfaces\EnemyPackRepositoryInterface;
+use App\Repositories\Interfaces\EnemyRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcEnemyForcesRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\WalkGraph\PackDistanceServiceInterface;
 use App\Service\WalkGraph\PackReachabilityServiceInterface;
@@ -92,11 +96,16 @@ class DatabaseRoutePlanningWorld implements RoutePlanningWorldInterface
     private array $crossFloorWalks = [];
 
     public function __construct(
-        private readonly CoordinatesServiceInterface      $coordinatesService,
-        private readonly PackDistanceServiceInterface     $packDistanceService,
-        private readonly PackReachabilityServiceInterface $packReachabilityService,
-        private readonly WalkGraphServiceInterface        $walkGraphService,
-        private readonly MappingVersion                   $mappingVersion,
+        private readonly CoordinatesServiceInterface                 $coordinatesService,
+        private readonly PackDistanceServiceInterface                $packDistanceService,
+        private readonly PackReachabilityServiceInterface            $packReachabilityService,
+        private readonly WalkGraphServiceInterface                   $walkGraphService,
+        private readonly EnemyRepositoryInterface                    $enemyRepository,
+        private readonly EnemyPackRepositoryInterface                $enemyPackRepository,
+        private readonly NpcEnemyForcesRepositoryInterface           $npcEnemyForcesRepository,
+        private readonly DungeonStartRepositoryInterface             $dungeonStartRepository,
+        private readonly DungeonFloorSwitchMarkerRepositoryInterface $dungeonFloorSwitchMarkerRepository,
+        private readonly MappingVersion                              $mappingVersion,
     ) {
         $this->loadGroups();
         $this->loadDungeonStarts();
@@ -179,26 +188,15 @@ class DatabaseRoutePlanningWorld implements RoutePlanningWorldInterface
     {
         $gameVersion      = $this->mappingVersion->gameVersion;
         $enemyForcesByKey = self::getEnemyForcesByKey(
-            Enemy::query()->where('mapping_version_id', $this->mappingVersion->id)->get(),
-            NpcEnemyForces::query()->where('mapping_version_id', $this->mappingVersion->id)->pluck('enemy_forces', 'npc_id'),
+            $this->enemyRepository->getByMappingVersion($this->mappingVersion),
+            $this->npcEnemyForcesRepository->getEnemyForcesByNpcId($this->mappingVersion),
         );
 
-        $enemies = Enemy::query()
-            ->with(['npc.npcHealths', 'floor'])
-            ->where('mapping_version_id', $this->mappingVersion->id)
-            ->whereNotNull('floor_id')
-            ->whereNotNull('npc_id')
-            ->whereNull('teeming')
-            ->whereNull('seasonal_type')
-            ->orderBy('id')
-            ->get()
+        $enemies = $this->enemyRepository->getForRoutePlanning($this->mappingVersion)
             ->filter(static fn(Enemy $enemy) => $enemy->npc !== null && !$enemy->floor->facade);
 
-        /** @var Collection<int, EnemyPack> $enemyPacks */
-        $enemyPacks = EnemyPack::query()
-            ->with('floor')
-            ->whereIn('id', $enemies->pluck('enemy_pack_id')->filter()->unique()->values())
-            ->get()
+        $enemyPacks = $this->enemyPackRepository
+            ->getByIdsWithFloor($enemies->pluck('enemy_pack_id')->filter()->unique()->values())
             ->keyBy('id');
 
         $enemies = $enemies->filter(static function (Enemy $enemy) use ($enemyForcesByKey) {
@@ -328,11 +326,7 @@ class DatabaseRoutePlanningWorld implements RoutePlanningWorldInterface
 
     private function loadDungeonStarts(): void
     {
-        $dungeonStarts = DungeonStart::query()
-            ->with('floor')
-            ->where('mapping_version_id', $this->mappingVersion->id)
-            ->orderBy('id')
-            ->get()
+        $dungeonStarts = $this->dungeonStartRepository->getByMappingVersionWithFloor($this->mappingVersion)
             ->filter(fn(DungeonStart $dungeonStart) => !$dungeonStart->floor->facade &&
                 ($dungeonStart->target_dungeon_id === null || $dungeonStart->target_dungeon_id === $this->mappingVersion->dungeon_id));
 
@@ -351,11 +345,7 @@ class DatabaseRoutePlanningWorld implements RoutePlanningWorldInterface
 
     private function loadFloorSwitchMarkers(): void
     {
-        $markers = DungeonFloorSwitchMarker::query()
-            ->with('floor')
-            ->where('mapping_version_id', $this->mappingVersion->id)
-            ->orderBy('id')
-            ->get()
+        $markers = $this->dungeonFloorSwitchMarkerRepository->getByMappingVersionWithFloor($this->mappingVersion)
             ->filter(static fn(DungeonFloorSwitchMarker $marker) => !$marker->floor->facade);
 
         foreach ($markers as $marker) {

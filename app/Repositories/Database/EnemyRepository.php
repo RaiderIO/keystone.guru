@@ -8,6 +8,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcClassification;
 use App\Repositories\Interfaces\EnemyRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 class EnemyRepository extends DatabaseRepository implements EnemyRepositoryInterface
@@ -15,6 +16,32 @@ class EnemyRepository extends DatabaseRepository implements EnemyRepositoryInter
     public function __construct()
     {
         parent::__construct(Enemy::class);
+    }
+
+    public function getByMappingVersion(MappingVersion $mappingVersion): Collection
+    {
+        return Enemy::query()->where('mapping_version_id', $mappingVersion->id)->get();
+    }
+
+    public function getByMappingVersionWithNpcAndFloor(MappingVersion $mappingVersion): EloquentCollection
+    {
+        return Enemy::query()
+            ->where('mapping_version_id', $mappingVersion->id)
+            ->with(['npc', 'floor'])
+            ->get();
+    }
+
+    public function getForRoutePlanning(MappingVersion $mappingVersion): Collection
+    {
+        return Enemy::query()
+            ->with(['npc.npcHealths', 'floor'])
+            ->where('mapping_version_id', $mappingVersion->id)
+            ->whereNotNull('floor_id')
+            ->whereNotNull('npc_id')
+            ->whereNull('teeming')
+            ->whereNull('seasonal_type')
+            ->orderBy('id')
+            ->get();
     }
     /**
      * @return Collection<int, Enemy>

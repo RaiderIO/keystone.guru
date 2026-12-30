@@ -3,6 +3,7 @@
 namespace App\Repositories\Interfaces;
 
 use App\Models\EnemyPatrol;
+use App\Models\Mapping\MappingVersion;
 use App\Repositories\BaseRepositoryInterface;
 use Illuminate\Support\Collection;
 
@@ -24,4 +25,6 @@ interface EnemyPatrolRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, EnemyPatrol>
      */
     public function getWithPolylineByIds(Collection $enemyPatrolIds): Collection;
+
+    public function countByMappingVersion(MappingVersion $mappingVersion): int;
 }

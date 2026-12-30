@@ -21,4 +21,12 @@ class EnemyPackRepository extends DatabaseRepository implements EnemyPackReposit
             ->where('floor_id', $floorId)
             ->get(['id', 'floor_id']);
     }
+
+    public function getByIdsWithFloor(Collection $enemyPackIds): Collection
+    {
+        return EnemyPack::query()
+            ->with('floor')
+            ->whereIn('id', $enemyPackIds)
+            ->get();
+    }
 }

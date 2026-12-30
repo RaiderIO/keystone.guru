@@ -4,7 +4,7 @@ namespace App\Jobs;
 
 use App\Jobs\Enums\QueueName;
 use App\Jobs\Logging\RegenerateCombatLogRouteLoggingInterface;
-use App\Models\DungeonRoute\DungeonRoute;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use GuzzleHttp\Client;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Container\BindingResolutionException;
@@ -31,7 +31,7 @@ class RegenerateCombatLogRoute implements ShouldQueue
     /**
      * @throws BindingResolutionException
      */
-    public function handle(): void
+    public function handle(DungeonRouteRepositoryInterface $dungeonRouteRepository): void
     {
         /** @var RegenerateCombatLogRouteLoggingInterface $log */
         $log    = app()->make(RegenerateCombatLogRouteLoggingInterface::class);
@@ -40,7 +40,7 @@ class RegenerateCombatLogRoute implements ShouldQueue
         try {
             $log->handleStart(dungeonRouteId: $this->dungeonRouteId);
 
-            $dungeonRoute = DungeonRoute::with(['challengeModeRun', 'challengeModeRun.challengeModeRunData'])->find($this->dungeonRouteId);
+            $dungeonRoute = $dungeonRouteRepository->findWithChallengeModeRunData($this->dungeonRouteId);
 
             if ($dungeonRoute === null) {
                 $log->handleDungeonRouteNotFound();

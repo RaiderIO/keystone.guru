@@ -5,8 +5,10 @@ namespace App\Console\Commands\DungeonRoute;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\PublishedState;
-use App\Models\Season;
 use App\Models\User;
+use App\Repositories\Interfaces\DungeonRepositoryInterface;
+use App\Repositories\Interfaces\SeasonRepositoryInterface;
+use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Service\DungeonRoute\Dtos\GeneratedTestRoute;
 use App\Service\DungeonRoute\Exceptions\TestDungeonRouteGeneratorException;
 use App\Service\DungeonRoute\TestDungeonRouteGeneratorServiceInterface;
@@ -45,11 +47,14 @@ class GenerateTestRoutes extends Command
     public function handle(
         TestDungeonRouteGeneratorServiceInterface $testDungeonRouteGeneratorService,
         SeasonServiceInterface                    $seasonService,
+        UserRepositoryInterface                   $userRepository,
+        DungeonRepositoryInterface                $dungeonRepository,
+        SeasonRepositoryInterface                 $seasonRepository,
     ): int {
         try {
             $authorOption = $this->option('author');
             $authorId     = $authorOption === null ? self::DEFAULT_AUTHOR_ID : filter_var($authorOption, FILTER_VALIDATE_INT);
-            $author       = $authorId === false ? null : User::find($authorId);
+            $author       = $authorId === false ? null : $userRepository->find($authorId);
             if ($author === null) {
                 $this->error(sprintf('No user with id %s.', $authorOption));
 
@@ -60,7 +65,7 @@ class GenerateTestRoutes extends Command
                 return $this->deleteGenerated($testDungeonRouteGeneratorService, $authorOption === null ? null : $author);
             }
 
-            $dungeons = $this->resolveDungeons($seasonService);
+            $dungeons = $this->resolveDungeons($seasonService, $dungeonRepository, $seasonRepository);
             if ($dungeons->isEmpty()) {
                 $this->error('Pass --dungeon=<key> or --season=<id|current>.');
 
@@ -175,15 +180,18 @@ class GenerateTestRoutes extends Command
     /**
      * @return Collection<int, Dungeon>
      */
-    private function resolveDungeons(SeasonServiceInterface $seasonService): Collection
-    {
+    private function resolveDungeons(
+        SeasonServiceInterface     $seasonService,
+        DungeonRepositoryInterface $dungeonRepository,
+        SeasonRepositoryInterface  $seasonRepository,
+    ): Collection {
         /** @var array<string> $dungeonKeys */
         $dungeonKeys = $this->option('dungeon');
         $seasonId    = $this->option('season');
 
         $dungeons = collect();
         if (!empty($dungeonKeys)) {
-            $dungeons = Dungeon::query()->whereIn('key', $dungeonKeys)->get();
+            $dungeons = $dungeonRepository->getByKeys($dungeonKeys);
 
             foreach (array_diff($dungeonKeys, $dungeons->pluck('key')->all()) as $unknownKey) {
                 $this->warn(sprintf('Unknown dungeon key %s, skipping.', $unknownKey));
@@ -191,7 +199,7 @@ class GenerateTestRoutes extends Command
         }
 
         if ($seasonId !== null) {
-            $season = $seasonId === 'current' ? $seasonService->getCurrentSeason(GameServerRegion::getDefaultRegion()) : Season::find((int)$seasonId);
+            $season = $seasonId === 'current' ? $seasonService->getCurrentSeason(GameServerRegion::getDefaultRegion()) : $seasonRepository->find((int)$seasonId);
             if ($season === null) {
                 $this->warn(sprintf('Unknown season %s, skipping.', $seasonId));
             } else {

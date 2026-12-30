@@ -2,27 +2,24 @@
 
 namespace App\Service\DungeonRoute;
 
-use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Season;
 use App\Models\User;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use Illuminate\Support\Collection;
 
 class CoverageService implements CoverageServiceInterface
 {
+    public function __construct(
+        private readonly DungeonRouteRepositoryInterface $dungeonRouteRepository,
+    ) {
+    }
+
     /**
      * {@inheritDoc}
      */
     public function getForUser(User $user, Season $season): Collection
     {
-        return DungeonRoute::with(['affixes'])
-            ->selectRaw('dungeon_routes.*, IF(dungeon_routes.enemy_forces < mapping_versions.enemy_forces_required, 0, 1) as has_enemy_forces')
-            ->join('dungeons', 'dungeons.id', 'dungeon_routes.dungeon_id')
-            ->join('mapping_versions', 'mapping_versions.id', 'dungeon_routes.mapping_version_id')
-            ->where('dungeon_routes.author_id', $user->id)
-            ->where('dungeon_routes.season_id', $season->id)
-            ->whereNull('expires_at')
-            ->groupBy('dungeon_routes.id')
-            ->get()
+        return $this->dungeonRouteRepository->getWithoutExpiryByAuthorAndSeasonWithHasEnemyForces($user, $season)
             ->groupBy('dungeon_id');
 
         //            select dungeon_routes.*, IF(mapping_versions.enemy_forces_required > dungeon_routes.enemy_forces, 0, 1) as has_enemy_forces

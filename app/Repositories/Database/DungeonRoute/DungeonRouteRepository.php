@@ -8,6 +8,7 @@ use App\Models\Creator\CreatorFollow;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAiProvider;
+use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\DungeonRoute\DungeonRouteThumbnailVariant;
 use App\Models\GameServerRegion;
 use App\Models\Mapping\MappingVersion;
@@ -260,6 +261,15 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
             ]);
     }
 
+    public function resetThumbnailRefreshQueuedAt(int $dungeonRouteId): int
+    {
+        // Through the base query builder: Eloquent would bump updated_at
+        return DungeonRoute::query()
+            ->whereKey($dungeonRouteId)
+            ->toBase()
+            ->update(['thumbnail_refresh_queued_at' => self::THUMBNAIL_REFRESH_QUEUED_AT_DEFAULT]);
+    }
+
     public function getClonesOf(Collection $publicKeys): Collection
     {
         if ($publicKeys->isEmpty()) {
@@ -270,6 +280,16 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
             ->select(['id', 'clone_of', 'author_id', 'team_id', 'season_id'])
             ->whereIn('clone_of', $publicKeys)
             ->get();
+    }
+
+    public function getTaggedByAuthor(string $tagName, ?User $author, int $limit): Collection
+    {
+        return $this->taggedByAuthorQuery($tagName, $author)->orderBy('id')->limit($limit)->get();
+    }
+
+    public function countTaggedByAuthor(string $tagName, ?User $author): int
+    {
+        return $this->taggedByAuthorQuery($tagName, $author)->count();
     }
 
     public function hasNonSandboxRoutesByAuthor(User $user): bool
@@ -566,6 +586,11 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
         return DungeonRoute::where('public_key', $publicKey)->first();
     }
 
+    public function findWithChallengeModeRunData(int $dungeonRouteId): ?DungeonRoute
+    {
+        return DungeonRoute::with(['challengeModeRun', 'challengeModeRun.challengeModeRunData'])->find($dungeonRouteId);
+    }
+
     public function findCombatLogRouteByPublicKey(?string $publicKey): ?DungeonRoute
     {
         if ($publicKey === null) {
@@ -767,6 +792,30 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
             ->get();
     }
 
+    public function getWithoutExpiryByAuthorAndSeasonWithHasEnemyForces(User $user, Season $season): EloquentCollection
+    {
+        return DungeonRoute::with(['affixes'])
+            ->selectRaw('dungeon_routes.*, IF(dungeon_routes.enemy_forces < mapping_versions.enemy_forces_required, 0, 1) as has_enemy_forces')
+            ->join('dungeons', 'dungeons.id', 'dungeon_routes.dungeon_id')
+            ->join('mapping_versions', 'mapping_versions.id', 'dungeon_routes.mapping_version_id')
+            ->where('dungeon_routes.author_id', $user->id)
+            ->where('dungeon_routes.season_id', $season->id)
+            ->whereNull('expires_at')
+            ->groupBy('dungeon_routes.id')
+            ->get();
+    }
+
+    public function getByCollectionAndPublishedStateIds(DungeonRouteCollection $dungeonRouteCollection, Collection $publishedStateIds): Collection
+    {
+        return DungeonRoute::query()
+            ->join('dungeon_route_collection_routes', 'dungeon_route_collection_routes.dungeon_route_id', '=', 'dungeon_routes.id')
+            ->where('dungeon_route_collection_routes.dungeon_route_collection_id', $dungeonRouteCollection->id)
+            ->whereIn('dungeon_routes.published_state_id', $publishedStateIds)
+            ->select('dungeon_routes.*')
+            ->with(['team', 'dungeon'])
+            ->get();
+    }
+
     /**
      * @param  Collection<int, int>          $dungeonRouteIds
      * @return Collection<int, DungeonRoute>
@@ -913,6 +962,24 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
         return $this->onOlderMappingVersionQuery($dungeonId, $gameVersionId, $version)
             ->where('dungeon_routes.author_id', $authorId)
             ->count();
+    }
+
+    /**
+     * @return EloquentBuilder<DungeonRoute>
+     */
+    private function taggedByAuthorQuery(string $tagName, ?User $author): EloquentBuilder
+    {
+        return DungeonRoute::query()
+            ->when($author !== null, static fn(EloquentBuilder $query) => $query->where('author_id', $author?->id))
+            ->whereExists(static fn($query) => $query
+                ->select(DB::raw(1))
+                ->from('tags')
+                ->whereColumn('tags.model_id', 'dungeon_routes.id')
+                ->whereColumn('tags.context_id', 'dungeon_routes.author_id')
+                ->where('tags.context_class', User::class)
+                ->where('tags.model_class', DungeonRoute::class)
+                ->where('tags.tag_category_id', TagCategory::ALL[TagCategory::DUNGEON_ROUTE_PERSONAL])
+                ->where('tags.name', $tagName));
     }
 
     /**

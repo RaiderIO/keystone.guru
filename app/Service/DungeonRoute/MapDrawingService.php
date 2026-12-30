@@ -6,10 +6,19 @@ use App\Logic\Structs\LatLng;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\EnemyPatrol;
 use App\Models\Path;
-use App\Models\Polyline;
+use App\Repositories\Interfaces\EnemyPatrolRepositoryInterface;
+use App\Repositories\Interfaces\PathRepositoryInterface;
+use App\Repositories\Interfaces\PolylineRepositoryInterface;
 
 class MapDrawingService implements MapDrawingServiceInterface
 {
+    public function __construct(
+        private readonly PolylineRepositoryInterface    $polylineRepository,
+        private readonly EnemyPatrolRepositoryInterface $enemyPatrolRepository,
+        private readonly PathRepositoryInterface        $pathRepository,
+    ) {
+    }
+
     /**
      * @param  DungeonRoute                         $dungeonRoute
      * @param  array<int, LatLng>                   $latLngs
@@ -67,7 +76,7 @@ class MapDrawingService implements MapDrawingServiceInterface
 
             $previousLatLng = $latLng;
 
-            $polyLines[] = Polyline::create($polyLineAttributes);
+            $polyLines[] = $this->polylineRepository->create($polyLineAttributes);
         }
 
         // Save all paths (as enemy patrols, so I can see them in the mapping version admin) and couple the polylines to them
@@ -82,11 +91,11 @@ class MapDrawingService implements MapDrawingServiceInterface
             ];
 
             if ($drawAsPatrols) {
-                $model = EnemyPatrol::create(array_merge($connectionAttributes, $attributes, [
+                $model = $this->enemyPatrolRepository->create(array_merge($connectionAttributes, $attributes, [
                     'mapping_version_id' => $dungeonRoute->mapping_version_id,
                 ]));
             } else {
-                $model = Path::create(array_merge($connectionAttributes, $attributes));
+                $model = $this->pathRepository->create(array_merge($connectionAttributes, $attributes));
             }
 
             $polyLine->update([

@@ -3,6 +3,7 @@
 namespace App\Repositories\Database;
 
 use App\Models\EnemyPatrol;
+use App\Models\Mapping\MappingVersion;
 use App\Repositories\Interfaces\EnemyPatrolRepositoryInterface;
 use Illuminate\Support\Collection;
 
@@ -19,5 +20,10 @@ class EnemyPatrolRepository extends DatabaseRepository implements EnemyPatrolRep
             ->with('polyline')
             ->whereIn('id', $enemyPatrolIds)
             ->get();
+    }
+
+    public function countByMappingVersion(MappingVersion $mappingVersion): int
+    {
+        return EnemyPatrol::query()->where('mapping_version_id', $mappingVersion->id)->count();
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Repositories\Database;
 
 use App\Models\DungeonStart;
+use App\Models\Mapping\MappingVersion;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
 use Illuminate\Support\Collection;
 
@@ -34,6 +35,15 @@ class DungeonStartRepository extends DatabaseRepository implements DungeonStartR
             ->value('id');
 
         return $matchingId !== null ? (int)$matchingId : null;
+    }
+
+    public function getByMappingVersionWithFloor(MappingVersion $mappingVersion): Collection
+    {
+        return DungeonStart::query()
+            ->with('floor')
+            ->where('mapping_version_id', $mappingVersion->id)
+            ->orderBy('id')
+            ->get();
     }
 
     public function getDungeonStartsTargetingDungeon(int $dungeonId): Collection
