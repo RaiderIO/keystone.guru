@@ -8,6 +8,7 @@ use App\Models\Laratrust\Role;
 use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\User;
+use Dom\HTMLDocument;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
@@ -67,6 +68,40 @@ final class DungeonRouteEditSidebarTest extends PublicTestCase
             // Assert
             $response->assertOk();
             $response->assertDontSee('map_controls_element_facade_toggle_btn', false);
+        } finally {
+            $route->delete();
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function editFloor_givenOwnRoute_showsTheClickShortcutsInTheTooltipAndTheEmptyPullList(): void
+    {
+        // Arrange
+        $owner = User::factory()->create();
+        $this->be($owner);
+
+        [$dungeon, $mappingVersion] = $this->dungeonWithFacadeEnabled(true);
+        $route                      = $this->createRoute($owner, $dungeon, $mappingVersion);
+
+        try {
+            // Act
+            $response = $this->followingRedirects()->get($this->editUrl($route));
+
+            // Assert
+            $response->assertOk();
+            $document  = HTMLDocument::createFromString((string)$response->getContent(), LIBXML_NOERROR);
+            $shortcuts = $document->querySelector('#killzones_shortcuts');
+            $noPulls   = $document->querySelector('#killzones_no_pulls_hints');
+            $this->assertNotNull($shortcuts);
+            $this->assertNotNull($noPulls);
+            $tooltip = (string)$shortcuts->getAttribute('title');
+            foreach (['click_enemy_hint', 'shift_click_enemy_hint', 'ctrl_click_enemy_hint'] as $key) {
+                $hint = __(sprintf('view_common.maps.controls.pulls.%s', $key));
+                $this->assertStringContainsString(sprintf('%s<br>', $hint), $tooltip);
+                $this->assertStringContainsString($hint, (string)$noPulls->textContent);
+            }
+            $this->assertStringContainsString(sprintf('<br>%s', __('view_common.maps.controls.pulls.cycle_pulls_hotkey_title')), $tooltip);
         } finally {
             $route->delete();
             $owner->delete();

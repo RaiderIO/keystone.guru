@@ -22,6 +22,12 @@ $defaultState           ??= $isMobile ? 0 : $pullsSidebarState;
 $shouldShowPullsSidebar = $defaultState === 1;
 $hideOnMove             ??= $isMobile;
 $showAds                ??= true;
+$clickHints             = [
+    __('view_common.maps.controls.pulls.click_enemy_hint'),
+    __('view_common.maps.controls.pulls.shift_click_enemy_hint'),
+    __('view_common.maps.controls.pulls.ctrl_click_enemy_hint'),
+];
+$shortcutHints          = [...$clickHints, __('view_common.maps.controls.pulls.cycle_pulls_hotkey_title')];
 ?>
 @include('common.general.inline', ['path' => 'common/maps/killzonessidebar', 'options' => [
     'stateCookie' => 'pulls_sidebar_state',
@@ -95,8 +101,10 @@ $showAds                ??= true;
                             <div id="edit_route_enemy_forces_container"></div>
                         @endif
                     </div>
-                    <div class="col-auto ps-2 pe-2 d-flex align-items-center" data-bs-toggle="tooltip"
-                         title="{{ __('view_common.maps.controls.pulls.cycle_pulls_hotkey_title') }}">
+                    <div id="killzones_shortcuts" class="col-auto ps-2 pe-2 d-flex align-items-center"
+                         data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="pull_shortcuts_tooltip"
+                         aria-label="{{ implode('. ', $shortcutHints) }}"
+                         title="{{ implode('<br>', array_map('e', $shortcutHints)) }}">
                         <i class="fas fa-keyboard"></i>
                     </div>
                 </div>
@@ -146,6 +154,13 @@ $showAds                ??= true;
                             {{ __('view_common.maps.controls.pulls.no_pulls_created_view') }}
                         @endif
                     </h5>
+                    @if($edit && !$isMobile)
+                        <ul id="killzones_no_pulls_hints" class="list-unstyled small mb-2">
+                            @foreach($clickHints as $clickHint)
+                                <li>{{ $clickHint }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
                 </div>
             </div>
             <div id="killzones_container">
