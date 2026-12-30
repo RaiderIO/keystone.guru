@@ -158,6 +158,7 @@ function makeFakeMap(enemiesById = {}, options = {}) {
     const genericGroup = {
         register: () => {},
         unregister: () => {},
+        signal: options.signal ?? (() => {}),
         findMapObjectById: () => null,
     };
 
@@ -802,12 +803,13 @@ describe('KillZone._enemySelected - pulls losing pack buddies', () => {
      *
      * @param {Object[]} enemies Every enemy on the map.
      * @param {Object<Number, Number[]>} enemyIdsByKillZoneId
+     * @param {Object} [mapOptions] See makeFakeMap().
      * @returns {Object<Number, KillZone>}
      */
-    function makeSavedKillZones(enemies, enemyIdsByKillZoneId) {
+    function makeSavedKillZones(enemies, enemyIdsByKillZoneId, mapOptions = {}) {
         const enemiesById = {};
         enemies.forEach((enemy) => (enemiesById[enemy.id] = enemy));
-        const map = makeFakeMap(enemiesById);
+        const map = makeFakeMap(enemiesById, mapOptions);
 
         const killZones = {};
         Object.entries(enemyIdsByKillZoneId).forEach(([id, enemyIds]) => {
@@ -836,6 +838,62 @@ describe('KillZone._enemySelected - pulls losing pack buddies', () => {
         const changed = emittedSignalsOf(killZones[6], 'killzone:enemieschanged');
         expect(changed).toHaveLength(1);
         expect(changed[0].data).toEqual({previousForces: 30, newForces: 0});
+    });
+
+    it.each([
+        ['the whole pack', false, {6: [1, 2], 7: [3]}],
+        ['one enemy without its pack', true, {6: [1]}],
+    ])('_enemySelected_givenEnemiesOfOtherPulls_announcesWhatWasTakenFromWhich (%s)', (label, ignorePackBuddies, expected) => {
+        // Arrange
+        const signal = vi.fn();
+        const pack = makeDetachingEnemyPack([1, 2, 3, 4]);
+        const killZones = makeSavedKillZones(pack, {5: [], 6: [1, 2], 7: [3]}, {signal});
+
+        // Act
+        killZones[5]._enemySelected({data: {enemy: pack[0], ignorePackBuddies}});
+
+        // Assert
+        expect(signal).toHaveBeenCalledOnce();
+        const [name, {killZone, takenEnemies}] = signal.mock.calls[0];
+        expect(name).toBe('killzone:enemiestaken');
+        expect(killZone).toBe(killZones[5]);
+        expect(Object.fromEntries([...takenEnemies].map(([losing, enemies]) => [losing.id, enemies.map(({id}) => id).sort()]))).toEqual(expected);
+    });
+
+    it.each([
+        ['added from no pull', {5: [], 6: []}],
+        ['removed from this pull', {5: [1, 2, 3], 6: []}],
+        ['removed while a buddy is in another pull', {5: [1, 2], 6: [3]}],
+    ])('_enemySelected_givenNoEnemyChangesPull_announcesNothing (%s)', (label, enemyIdsByKillZoneId) => {
+        // Arrange
+        const signal = vi.fn();
+        const pack = makeDetachingEnemyPack([1, 2, 3]);
+        const killZones = makeSavedKillZones(pack, enemyIdsByKillZoneId, {signal});
+        const countBefore = killZones[5].enemies.length;
+
+        // Act
+        killZones[5]._enemySelected(enemySelectedEvent(pack[0]));
+
+        // Assert
+        expect(killZones[5].enemies.length).not.toBe(countBefore);
+        expect(signal).not.toHaveBeenCalled();
+    });
+
+    it('addEnemies_givenEnemiesOfAnotherPull_movesThemWithOneSignalAndRedrawPerPull', () => {
+        // Arrange
+        const pack = makeDetachingEnemyPack([1, 2, 3]);
+        const killZones = makeSavedKillZones(pack, {5: [3], 6: [1, 2]});
+
+        // Act
+        killZones[5].addEnemies([pack[0], pack[1]]);
+
+        // Assert
+        expect([...killZones[5].enemies].sort()).toEqual([1, 2, 3]);
+        expect(killZones[6].enemies).toEqual([]);
+        expect(emittedSignalsOf(killZones[5], 'killzone:enemieschanged').map(({data}) => data)).toEqual([{previousForces: 10, newForces: 30}]);
+        expect(emittedSignalsOf(killZones[6], 'killzone:enemieschanged').map(({data}) => data)).toEqual([{previousForces: 20, newForces: 0}]);
+        expect(killZones[5].redrawConnectionsToEnemies).toHaveBeenCalledOnce();
+        expect(killZones[6].redrawConnectionsToEnemies).toHaveBeenCalledOnce();
     });
 
     it('_enemySelected_givenPackTakenFromAnotherPull_redrawsTheLosingPullOnce', () => {

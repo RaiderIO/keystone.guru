@@ -537,86 +537,86 @@ export class KillZone extends MapObject {
         // Already exists, user wants to deselect the enemy
         let removed = index >= 0;
 
-        // Keep track of the killzone it may have been attached to, we need to refresh it ourselves here since then
-        // the actions only get done once. If the previous enemy was part of a pack of 10 enemies, which were part of
-        // the same killzone, it would otherwise send 10 save messages (if this.save() was part of killzone:detached
-        // logic. By removing that there and adding it here, we get one clean save message.
-        let previousKillZone = enemy.getKillZone();
-        let losingKillZones: {killZone: KillZone, previousForces: number}[] = [];
+        let isPack = enemy.enemy_pack_id !== 0 && !ignorePackBuddies;
+        let enemies = isPack ?
+            [...enemy.getPackBuddies(), enemy].filter(candidate => candidate.enemy_pack_id === enemy.enemy_pack_id) :
+            [enemy];
+        let takenEnemies = removed ? new Map<KillZone, Enemy[]>() : this._getEnemiesInOtherKillZones(enemies);
 
-        // If the enemy was part of a pack..
-        if (enemy.enemy_pack_id !== 0 && !ignorePackBuddies) {
-            let packBuddies = enemy.getPackBuddies();
-            packBuddies.push(enemy);
-
-            // Every killzone:enemyadded/enemyremoved fans out to a killzone:changed, which rebinds the
-            // permanent tooltip of every later pull and updates every sidebar row; collapse the pack
-            // into the single killzone:enemieschanged that all of those listeners also handle.
-            let previousForces = this.getEnemyForces();
-            this._isBulkUpdating = true;
-
-            // Each pull the buddies are taken from signals and redraws once, not once per buddy
-            if (!removed) {
-                losingKillZones = this._getOtherKillZonesOfEnemies(packBuddies, enemy.enemy_pack_id!).map(killZone => {
-                    killZone._isBulkUpdating = true;
-                    return {killZone: killZone, previousForces: killZone.getEnemyForces()};
-                });
-            }
-
-            // Add all enemies in the pack to this killzone as well
-            for (let i = 0; i < packBuddies.length; i++) {
-                let packBuddy = packBuddies[i];
-                // If we should couple the enemy in addition to our own..
-                if (packBuddy.enemy_pack_id === enemy.enemy_pack_id) {
-                    // Remove it too if we should
-                    this._addOrRemoveEnemy(packBuddy, removed);
-                }
-            }
-
-            this._isBulkUpdating = false;
-
-            for (let i = 0; i < losingKillZones.length; i++) {
-                let losingKillZone = losingKillZones[i].killZone;
-                losingKillZone._isBulkUpdating = false;
-                losingKillZone.signal(KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, {
-                    previousForces: losingKillZones[i].previousForces,
-                    newForces: losingKillZone.getEnemyForces()
-                });
-            }
-
-            this.signal(KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, {previousForces: previousForces, newForces: this.getEnemyForces()});
+        if (isPack) {
+            this._addOrRemoveEnemies(enemies, removed);
         } else {
             this._addOrRemoveEnemy(enemy, removed);
         }
 
         this.redrawConnectionsToEnemies();
 
-        // The previous killzone lost a member, we have to notify it and save it
-        let killZonesToRedraw = losingKillZones.map(losingKillZone => losingKillZone.killZone);
-        if (previousKillZone !== null && previousKillZone.id !== this.id && !killZonesToRedraw.includes(previousKillZone)) {
-            killZonesToRedraw.push(previousKillZone);
+        // The pulls that lost an enemy do not redraw themselves during a bulk update
+        for (let killZone of takenEnemies.keys()) {
+            killZone.redrawConnectionsToEnemies();
         }
 
-        for (let i = 0; i < killZonesToRedraw.length; i++) {
-            killZonesToRedraw[i].redrawConnectionsToEnemies();
+        if (takenEnemies.size > 0) {
+            this.map.mapObjectGroupManager.getKillZoneMapObjectGroup()
+                ?.signal(KillZoneMapObjectGroup.SIGNALS.KILLZONE_ENEMIESTAKEN, {killZone: this, takenEnemies: takenEnemies});
         }
     }
 
     /**
-     * The distinct pulls other than this one that the given enemies of a pack are currently part of.
+     * Adds enemies to this pull and takes them out of the pull they are in now. Does not save.
+     */
+    addEnemies(enemies: Enemy[]): void {
+        let losingKillZones = [...this._getEnemiesInOtherKillZones(enemies).keys()];
+
+        this._addOrRemoveEnemies(enemies, false);
+
+        for (let killZone of [this, ...losingKillZones]) {
+            killZone.redrawConnectionsToEnemies();
+        }
+    }
+
+    /**
+     * The given enemies that are part of another pull than this one, by that pull.
      * @private
      */
-    _getOtherKillZonesOfEnemies(enemies: Enemy[], enemyPackId: number): KillZone[] {
-        let result: KillZone[] = [];
+    _getEnemiesInOtherKillZones(enemies: Enemy[]): Map<KillZone, Enemy[]> {
+        let result = new Map<KillZone, Enemy[]>();
 
-        for (let i = 0; i < enemies.length; i++) {
-            let killZone = enemies[i].enemy_pack_id === enemyPackId ? enemies[i].getKillZone() : null;
-            if (killZone !== null && killZone.id !== this.id && !result.includes(killZone)) {
-                result.push(killZone);
+        for (let enemy of enemies) {
+            let killZone = enemy.getKillZone();
+            if (killZone !== null && killZone.id !== this.id) {
+                result.set(killZone, [...(result.get(killZone) ?? []), enemy]);
             }
         }
 
         return result;
+    }
+
+    /**
+     * Every killzone:enemyadded/enemyremoved fans out to a killzone:changed, which rebinds the permanent tooltip of every
+     * later pull and updates every sidebar row; collapse the enemies into the single killzone:enemieschanged per pull that
+     * all of those listeners also handle.
+     * @private
+     */
+    _addOrRemoveEnemies(enemies: Enemy[], removed: boolean): void {
+        let changedKillZones = [...(removed ? [] : this._getEnemiesInOtherKillZones(enemies).keys()), this]
+            .map(killZone => ({killZone: killZone, previousForces: killZone.getEnemyForces()}));
+
+        for (let {killZone} of changedKillZones) {
+            killZone._isBulkUpdating = true;
+        }
+
+        for (let enemy of enemies) {
+            this._addOrRemoveEnemy(enemy, removed);
+        }
+
+        for (let {killZone} of changedKillZones) {
+            killZone._isBulkUpdating = false;
+        }
+
+        for (let {killZone, previousForces} of changedKillZones) {
+            killZone.signal(KillZone.SIGNALS.KILLZONE_ENEMIESCHANGED, {previousForces: previousForces, newForces: killZone.getEnemyForces()});
+        }
     }
 
     /**

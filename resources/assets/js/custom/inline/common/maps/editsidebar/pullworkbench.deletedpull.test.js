@@ -49,10 +49,12 @@ describe('PullWorkBench with a deleted pull', () => {
     let workBench;
     let colorPicker;
     let handler;
+    let notifications;
+    let enemies;
 
     beforeEach(() => {
         vi.useFakeTimers();
-        ['$', 'jQuery', '_', 'getState', 'bootstrap', 'Pickr', 'refreshTooltips', 'refreshSelectPickers', 'showSuccessNotification', 'showInfoNotification', 'defaultAjaxErrorFn', 'Handlebars']
+        ['$', 'jQuery', '_', 'getState', 'bootstrap', 'Pickr', 'refreshTooltips', 'refreshSelectPickers', 'showInfoNotification', 'defaultAjaxErrorFn', 'Handlebars', 'Noty']
             .forEach((name) => previous[name] = globalThis[name]);
         // Bootstrap sends its events through this one
         globalThis.$ = globalThis.jQuery = jQuery;
@@ -61,13 +63,26 @@ describe('PullWorkBench with a deleted pull', () => {
         globalThis.Handlebars = require('handlebars');
         globalThis.refreshTooltips = () => {};
         globalThis.refreshSelectPickers = () => {};
-        globalThis.showSuccessNotification = vi.fn();
+        notifications = [];
+        globalThis.Noty = class {
+            static button = (text, classes, onClick) => ({text, onClick});
+
+            constructor(options) {
+                this.options = options;
+                this.close = vi.fn();
+            }
+
+            show() {
+                notifications.push(this);
+            }
+        };
         globalThis.showInfoNotification = vi.fn();
         globalThis.defaultAjaxErrorFn = vi.fn();
         jQuery.fn.refreshTooltips = function () {
             return this;
         };
         requests = [];
+        enemies = {};
         vi.spyOn(jQuery, 'ajax').mockImplementation((options) => requests.push(options));
         vi.spyOn(console, 'log').mockImplementation(() => {});
         vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -81,7 +96,11 @@ describe('PullWorkBench with a deleted pull', () => {
         };
         globalThis.Pickr = {create: () => colorPicker};
 
-        const mapContext = Object.assign(signalableWith(MapContext.SIGNALS), {getPublicKey: () => 'abcdefg'});
+        const mapContext = Object.assign(signalableWith(MapContext.SIGNALS), {
+            getPublicKey: () => 'abcdefg',
+            getPullGradientApplyAlways: () => false,
+            findSpellById: (id) => ({id}),
+        });
         const state = Object.assign(signalableWith(StateManager.SIGNALS), {
             getMapContext: () => mapContext,
             getUser: () => ({public_key: 'anna'}),
@@ -104,7 +123,7 @@ describe('PullWorkBench with a deleted pull', () => {
             mapState: null,
         });
         map.mapObjectGroupManager = fakeMapObjectGroupManager((name) => ({
-            [MAP_OBJECT_GROUP_ENEMY]: {objects: {}, findMapObjectById: () => null},
+            [MAP_OBJECT_GROUP_ENEMY]: {objects: {}, findMapObjectById: (id) => enemies[id] ?? null},
             [MAP_OBJECT_GROUP_KILLZONE]: group,
         }[name] ?? {scheduleFetchAndRefresh: () => {}}));
         map.mapObjectGroupManager.map = map;
@@ -129,7 +148,10 @@ describe('PullWorkBench with a deleted pull', () => {
         });
         map.leafletMap.addControl(drawControls._mapControl);
 
-        workBench = new PullWorkBench({map});
+        const sidebar = {};
+        workBench = new PullWorkBench(sidebar);
+        // The page sets it only once it activates the sidebar
+        sidebar.map = map;
         workBench.activate();
     });
 
@@ -301,7 +323,8 @@ describe('PullWorkBench with a deleted pull', () => {
         // Assert
         expect(urls).toEqual(['1']);
         expect(isWorkBenchVisible()).toBe(false);
-        expect(showSuccessNotification).toHaveBeenCalledExactlyOnceWith('js.object.deleted');
+        expect(notifications).toHaveLength(1);
+        expect(notifications[0].options.text).toContain('js.pull_deleted');
     });
 
     test('delete_givenAnotherPullIsOpenedBeforeTheAnswer_keepsThatOneOpen', () => {
@@ -318,7 +341,103 @@ describe('PullWorkBench with a deleted pull', () => {
         expect(isSpinningForTheOther).toBe(false);
         expect(isWorkBenchVisible()).toBe(true);
         expect(workBench.isOpenFor(group.findMapObjectById(2))).toBe(true);
-        expect(showSuccessNotification).toHaveBeenCalledOnce();
+        expect(notifications).toHaveLength(1);
+    });
+
+    /** Deletes the pull the way a user does, and lets the server confirm it. */
+    function deletePull(id) {
+        workBench.editPull(id);
+        clickDelete();
+        requests.at(-1).success({enemy_forces: 0});
+    }
+
+    function clickUndo() {
+        const notification = notifications.at(-1);
+        notification.options.buttons[0].onClick(notification);
+
+        return notification;
+    }
+
+    /** @returns {Object[]} What was sent to make a new pull */
+    function createdPulls() {
+        return requests.filter((request) => request.type === 'POST' && request.url.endsWith('/killzone')).map((request) => request.data);
+    }
+
+    function pullOrder() {
+        return group._getKillZonesInOrder().map((killZone) => killZone.id);
+    }
+
+    test('undo_givenADeletedPull_makesItAgainAtItsPlaceWithEverythingItHad', () => {
+        // Arrange
+        const killZone = group.findMapObjectById(2);
+        Object.assign(killZone, {color: '#abcdef', description: 'Use a <b>potion</b>', floor_id: 1, chained: true, spellIds: [80353, 2825]});
+        killZone.layer = {getLatLng: () => ({lat: -12.5, lng: 34.5})};
+        deletePull(2);
+        const orderAfterDelete = pullOrder();
+
+        // Act
+        const notification = clickUndo();
+
+        // Assert
+        expect(orderAfterDelete).toEqual([1, 3]);
+        expect(pullOrder()).toEqual([1, -1, 3]);
+        expect(createdPulls()).toHaveLength(1);
+        expect(createdPulls()[0]).toMatchObject({
+            color: '#abcdef', description: 'Use a <b>potion</b>', floor_id: 1, lat: -12.5, lng: 34.5, spells: [80353, 2825], index: 2,
+        });
+        expect(Number(createdPulls()[0].chained)).toBe(1);
+        expect(notification.close).toHaveBeenCalledOnce();
+    });
+
+    test.each([
+        {name: 'the first pull', deleted: 1, change: () => {}, order: [-1, 2, 3]},
+        {name: 'the last pull', deleted: 3, change: () => {}, order: [1, 2, -1]},
+        {name: 'the pull before it moved', deleted: 3, change: () => group.findMapObjectById(2).setIndex(0), order: [2, -1, 1]},
+        {name: 'the pull before it is gone too', deleted: 2, change: () => deletedByBen(1), order: [3, -1]},
+    ])('undo_givenADeletedPull_putsItBackBehindThePullItFollowed ($name)', ({deleted, change, order}) => {
+        // Arrange
+        deletePull(deleted);
+        change();
+
+        // Act
+        clickUndo();
+
+        // Assert
+        expect(pullOrder()).toEqual(order);
+    });
+
+    test('undo_givenAnEnemyIsInAnotherPullByNow_restoresOnlyTheFreeOnes', () => {
+        // Arrange
+        const restored = vi.spyOn(group, 'loadMapObject');
+        group.findMapObjectById(2).enemies = [7, 8, 9];
+        workBench.editPull(2);
+        clickDelete();
+        enemies = {7: {getKillZone: () => null}, 8: {getKillZone: () => group.findMapObjectById(3)}};
+        vi.spyOn(KillZone.prototype, 'setEnemies').mockImplementation(() => {});
+        vi.spyOn(KillZone.prototype, '_detachFromEnemies').mockImplementation(() => {});
+        requests.at(-1).success({enemy_forces: 0});
+
+        // Act
+        clickUndo();
+
+        // Assert
+        expect(restored).toHaveBeenCalledOnce();
+        expect(restored.mock.calls[0][0].enemies).toEqual([7]);
+    });
+
+    test('undo_givenAnotherNewPullIsStillBeingSaved_keepsTheMessageForAnotherTry', () => {
+        // Arrange
+        deletePull(2);
+        group.createNewPull();
+        const createdBefore = createdPulls().length;
+
+        // Act
+        const notification = clickUndo();
+
+        // Assert
+        expect(createdBefore).toBe(1);
+        expect(createdPulls()).toHaveLength(1);
+        expect(notification.close).not.toHaveBeenCalled();
     });
 
     test('onReceive_givenAKillAreaIsBeingPlacedForTheDeletedPull_stopsPlacingIt', () => {

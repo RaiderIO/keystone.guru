@@ -7,6 +7,16 @@ import type {SignalEvent} from '../signalable.ts';
 import type {KillZonePathSegment} from './killzonepathmapobjectgroup.ts';
 import type {EchoMessageUser, RemoteMapObject} from './mapobjectgroup.ts';
 
+/** What it takes to make a deleted pull again. */
+export interface RememberedPull {
+    attributes: RemoteMapObject;
+    enemyIds: number[];
+    /** The pull it came after, null for the first pull */
+    previousKillZoneId: number | null;
+    /** How many pulls came before it */
+    position: number;
+}
+
 export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
     static SIGNALS = Object.freeze({
         ...MapObjectGroup.SIGNALS,
@@ -18,6 +28,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
         KILLZONE_OVERPULLEDENEMYADDED: 'killzone:overpulledenemyadded',
         KILLZONE_OBSOLETEENEMYCHANGED: 'killzone:obsoleteenemychanged',
         KILLZONE_NEW: 'killzone:new',
+        KILLZONE_ENEMIESTAKEN: 'killzone:enemiestaken',
         CHAINEDPULLS_CHANGED: 'chainedpulls:changed',
     });
 
@@ -274,37 +285,87 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
     createNewPull(enemyIds: number[] = [], afterKillZone: KillZone | null = null): KillZone | null {
         console.assert(this instanceof KillZoneMapObjectGroup, 'this is not a KillZoneMapObjectGroup', this);
 
+        let killZones = this._getKillZonesInOrder();
+        let position = afterKillZone === null ? killZones.length : killZones.indexOf(afterKillZone) + 1;
+
+        return this._insertPull(position, enemyIds);
+    }
+
+    /**
+     * Everything restorePull() needs to make this pull again after it was deleted.
+     */
+    rememberPull(killZone: KillZone): RememberedPull {
+        let location = killZone.layer?.getLatLng() ?? null;
+        let killZones = this._getKillZonesInOrder();
+        let position = killZones.indexOf(killZone);
+
+        return {
+            attributes: {
+                color: killZone.color,
+                description: killZone.description,
+                floor_id: killZone.floor_id,
+                lat: location?.lat ?? null,
+                lng: location?.lng ?? null,
+                chained: killZone.chained,
+                spells: killZone.spellIds.map(spellId => ({id: spellId})),
+            },
+            enemyIds: [...killZone.enemies],
+            previousKillZoneId: killZones[position - 1]?.id ?? null,
+            position: position,
+        };
+    }
+
+    /**
+     * Makes a deleted pull again, under a new id, with the enemies that are in no other pull by now.
+     * @returns Null when no pull can be added right now
+     */
+    restorePull(pull: RememberedPull): KillZone | null {
+        let killZones = this._getKillZonesInOrder();
+        let previousPosition = killZones.findIndex(killZone => killZone.id === pull.previousKillZoneId);
+        // Without the pull it came after, the same place in the order is the best guess
+        let position = previousPosition === -1 ? Math.min(pull.position, killZones.length) : previousPosition + 1;
+
+        let enemyMapObjectGroup = this.manager.getEnemyMapObjectGroup()!;
+        let enemyIds = pull.enemyIds.filter(enemyId => enemyMapObjectGroup.findMapObjectById(enemyId)?.getKillZone() === null);
+
+        return this._insertPull(position, enemyIds, pull.attributes);
+    }
+
+    /**
+     * Adds a pull with this many pulls before it, and saves it along with every pull that changes because of it.
+     * @returns Null when no pull can be added right now
+     * @private
+     */
+    _insertPull(position: number, enemyIds: number[], attributes: RemoteMapObject = {}): KillZone | null {
         if (this.warnIfRouteReplaced()) {
             return null;
         }
 
         if (this.hasPendingObject()) {
-            console.warn('KillZoneMapObjectGroup: ignoring createNewPull, a pull is still being synced');
+            console.warn('KillZoneMapObjectGroup: not adding a pull, another one is still being synced');
             this.retryFailedCreate();
             return null;
         }
 
-        let movedKillZones: KillZone[] = [];
-        let lastKillZone = this._findLastKillZone();
-        let previousKillZone = afterKillZone ?? lastKillZone;
-        // If we're inserting it last - we don't affect existing killzones
-        if (afterKillZone !== null) {
-            // But we do if it was inserted half way - we need to update all indices of everything that's after this pull
-            movedKillZones = this._getKillZonesInOrder().filter(killZone => compareKillZoneOrder(killZone, afterKillZone) > 0);
+        let killZones = this._getKillZonesInOrder();
+        let lastKillZone = killZones.at(-1) ?? null;
+        let previousKillZone = killZones[position - 1] ?? null;
+        // Everything after the new pull moves up
+        let movedKillZones = killZones.slice(position);
 
-            // A pull that shares the index of the pull we insert after must end up behind the new pull too
-            let shift = movedKillZones[0]?.index === afterKillZone.index ? 2 : 1;
-            for (let killZone of movedKillZones) {
-                killZone.index += shift;
-            }
+        // A pull that shares the index of the pull we insert after must end up behind the new pull too
+        let shift = movedKillZones[0]?.index === previousKillZone?.index ? 2 : 1;
+        for (let killZone of movedKillZones) {
+            killZone.index += shift;
         }
 
         let killZone = this.loadMapObject({
             color: c.map.killzone.polygonOptions.color(lastKillZone !== null ? lastKillZone.color : null),
             floor_id: null, // Only for the killzone location which is not set from a 'new pull'
-            enemies: enemyIds,
             lat: null,
             lng: null,
+            ...attributes,
+            enemies: enemyIds,
             index: (previousKillZone?.index ?? 0) + 1,
             // Bit of a hack, we don't want the synced event to be fired in this case, we only want it _after_ the ID has been
             // set by calling save() below. That will then trigger object:add and the killzone will have it's ID for the UI
